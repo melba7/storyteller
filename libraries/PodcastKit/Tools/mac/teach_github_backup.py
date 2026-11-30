@@ -258,28 +258,44 @@ def record(folder, clone, run, budget, now, say=print):
            "dollars": round(max(spent, 0), 6)})
     say("The backup marked %d episode%s for $%.2f." % (len(marked), "" if len(marked) == 1 else "s",
                                                        max(spent, 0)))
-    phone_file(clone, now)
+    phone_file(clone, now, say)
     return 0
 
 
-def phone_file(clone, now):
+def phone_file(clone, now, say=print):
     """Writes phone/ahead-ads.json: the Mac's last file with the job's entries of the last 14 days
     that it does not hold, so the phone that takes this file loses nothing the Mac told it. Its
-    writtenAt is now, so the phone prefers it until the Mac writes again."""
-    mac = read(os.path.join(clone, "mac", teach_ahead_ads.FILE), {})
-    episodes = [e for e in mac.get("episodes", []) if isinstance(e, dict)]
-    held = {(e.get("feed"), e.get("guid")) for e in episodes}
-    folder = os.path.join(clone, "cloud", "ahead")
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        for one in read(os.path.join(folder, name), {}).get("episodes", []):
-            key = (one.get("feed"), one.get("guid"))
-            if key not in held and now - one.get("marked", 0) <= teach_ahead_ads.KEEP_SECONDS:
-                episodes.append(one)
-                held.add(key)
-    data = teach_ahead_ads.encode(episodes, int(now))
-    while len(data) > LIMIT and episodes:
-        episodes = episodes[1:]
-        data = teach_ahead_ads.encode(episodes, int(now))
+    writtenAt is now, so the phone prefers it until the Mac writes again. Over the size limit the
+    job's oldest entries go first. A file that cannot be read is said and leaves the phone's file
+    as it was."""
+    try:
+        mac = read(os.path.join(clone, "mac", teach_ahead_ads.FILE), {})
+        mine = [e for e in (mac.get("episodes", []) if isinstance(mac, dict) else [])
+                if isinstance(e, dict)]
+        held = {(e.get("feed"), e.get("guid")) for e in mine}
+        added = []
+        folder = os.path.join(clone, "cloud", "ahead")
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            found = read(os.path.join(folder, name), {})
+            for one in found.get("episodes", []) if isinstance(found, dict) else []:
+                if not isinstance(one, dict):
+                    continue
+                key = (one.get("feed"), one.get("guid"))
+                marked = one.get("marked")
+                if key not in held and isinstance(marked, (int, float)) \
+                        and now - marked <= teach_ahead_ads.KEEP_SECONDS:
+                    added.append(one)
+                    held.add(key)
+    except teach_store.Problem as error:
+        say("The phone's file of the backup was not written: %s" % error)
+        return
+    data = teach_ahead_ads.encode(mine + added, int(now))
+    while len(data) > LIMIT and (added or mine):
+        if added:
+            added = added[1:]
+        else:
+            mine = mine[1:]
+        data = teach_ahead_ads.encode(mine + added, int(now))
     os.makedirs(os.path.join(clone, "phone"), exist_ok=True)
     with open(os.path.join(clone, "phone", teach_ahead_ads.FILE), "wb") as f:
         f.write(data)

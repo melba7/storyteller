@@ -127,15 +127,19 @@ export async function syncTeaching(
   if (!Podcasts || !LofiScore) return
   const read = await LofiScore.readLinkedFolderFileStatus(TEACHING_LIST_FILE)
   const list = read.status === "found" ? parseTeachingList(read.text) : null
-  // The GitHub backup's marks, when they were written after the Mac's (githubBackup.ts).
+  // The GitHub backup's marks, when they were written after the Mac's (githubBackup.ts). While
+  // iCloud has not brought the list or the Mac's file down, the Mac's file is not known, so the
+  // backup waits (else an older backup file could replace a newer one of the Mac's).
   const backup = await readBackupAhead().catch(() => null)
   let backupAhead: string | null = null
-  if (backup !== null) {
+  if (backup !== null && read.status !== "notDownloaded") {
     const icloud = list?.["ahead-ads.json"]
       ? await LofiScore.readLinkedFolderFileStatus("Podcasts/ahead-ads.json")
       : null
-    const icloudText = icloud?.status === "found" ? icloud.text : null
-    if (backupIsNewer(icloudText, backup)) backupAhead = backup
+    if (icloud?.status !== "notDownloaded") {
+      const icloudText = icloud?.status === "found" ? icloud.text : null
+      if (backupIsNewer(icloudText, backup)) backupAhead = backup
+    }
   }
   if (list === null && backupAhead === null) return
   // The tables go first, so a file that names shows or episodes is read the moment it is installed.

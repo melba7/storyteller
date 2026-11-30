@@ -126,6 +126,25 @@ class Backup(unittest.TestCase):
         self.assertEqual(phone["writtenAt"], NOW)
         self.assertEqual([(e["guid"], e["title"]) for e in phone["episodes"]], [("mac", "M"), ("new", "N")])
 
+    def test_a_damaged_job_file_is_said_and_the_mac_entries_go_last_over_the_limit(self):
+        os.makedirs(os.path.join(self.clone, "mac"))
+        with open(os.path.join(self.clone, "mac", "ahead-ads.json"), "w") as f:
+            json.dump({"version": 1, "writtenAt": NOW, "episodes": [
+                {"feed": "f", "guid": "mac", "marked": NOW, "ads": []}]}, f)
+        os.makedirs(os.path.join(self.clone, "cloud", "ahead"))
+        with open(os.path.join(self.clone, "cloud", "ahead", "run-1.json"), "w") as f:
+            json.dump({"episodes": [{"feed": "f", "guid": "job", "marked": NOW, "ads": [],
+                                     "title": "x" * 300}]}, f)
+        limit = backup.LIMIT
+        backup.LIMIT = 200
+        self.addCleanup(setattr, backup, "LIMIT", limit)
+        backup.phone_file(self.clone, NOW, self.say)
+        self.assertEqual([e["guid"] for e in self.read("phone", "ahead-ads.json")["episodes"]], ["mac"])
+        with open(os.path.join(self.clone, "cloud", "ahead", "run-2.json"), "w") as f:
+            f.write("not json")
+        backup.phone_file(self.clone, NOW, self.say)
+        self.assertIn("not written", self.lines[-1])
+
     def test_the_mac_waits_while_a_job_run_works(self):
         backup.share(self.mac, self.clone, NOW - 3 * 3600)
         backup.seed(self.job, self.clone, BUDGET, NOW, 90, self.say)
