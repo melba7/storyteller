@@ -10,6 +10,8 @@ import { LofiScore } from "@/modules/lofi-score"
 
 import { type AppleExport, parseAppleExport } from "./applePodcasts"
 import { onLibraryChanged } from "./changes"
+import { backupIsNewer } from "./githubBackup"
+import { readBackupAhead, sha256Of } from "./githubBackupSync"
 import { listShows, rows } from "./db"
 import { Podcasts } from "./index"
 import { type StoredEpisode, episodeFromRow, sortEpisodes } from "./library"
@@ -124,16 +126,27 @@ export async function syncTeaching(
 ): Promise<void> {
   if (!Podcasts || !LofiScore) return
   const read = await LofiScore.readLinkedFolderFileStatus(TEACHING_LIST_FILE)
-  if (read.status !== "found") return
-  const list = parseTeachingList(read.text)
-  if (list === null) return
+  const list = read.status === "found" ? parseTeachingList(read.text) : null
+  // The GitHub backup's marks, when they were written after the Mac's (githubBackup.ts).
+  const backup = await readBackupAhead().catch(() => null)
+  let backupAhead: string | null = null
+  if (backup !== null) {
+    const icloud = list?.["ahead-ads.json"]
+      ? await LofiScore.readLinkedFolderFileStatus("Podcasts/ahead-ads.json")
+      : null
+    const icloudText = icloud?.status === "found" ? icloud.text : null
+    if (backupIsNewer(icloudText, backup)) backupAhead = backup
+  }
+  if (list === null && backupAhead === null) return
   // The tables go first, so a file that names shows or episodes is read the moment it is installed.
   await sendTeachingShows()
-  aheadWanted = list["ahead-ads.json"] !== undefined
+  aheadWanted = list?.["ahead-ads.json"] !== undefined || backupAhead !== null
   await sendAheadEpisodes(true, readQueue)
   const state = parseTeachingState(await Podcasts.getTeachingState())
-  for (const name of filesToFetch(list, state.installed, refused)) {
-    const listed = list[name]
+  if (backupAhead !== null) await installBackup(backupAhead, state.installed)
+  for (const name of filesToFetch(list ?? {}, state.installed, refused)) {
+    if (name === "ahead-ads.json" && backupAhead !== null) continue
+    const listed = list?.[name]
     if (!listed) continue
     try {
       const file = await LofiScore.readLinkedFolderFileStatus(
@@ -152,5 +165,24 @@ export async function syncTeaching(
     } catch (cause) {
       console.warn(`Couldn't install ${name} from the Mac`, cause)
     }
+  }
+}
+
+/** Installs the backup's ahead-ads.json unless it is the one installed or was refused. */
+async function installBackup(
+  text: string,
+  installed: Readonly<Record<string, string>>,
+): Promise<void> {
+  if (!Podcasts) return
+  const name = "ahead-ads.json"
+  try {
+    const sha = await sha256Of(text)
+    if (installed[name]?.toLowerCase() === sha || refused[name] === sha) return
+    if (!(await Podcasts.installTeachingFile(name, text, sha))) {
+      refused[name] = sha
+      console.warn("The phone did not take the GitHub backup's marks")
+    }
+  } catch (cause) {
+    console.warn("Couldn't install the GitHub backup's marks", cause)
   }
 }

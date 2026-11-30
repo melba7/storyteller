@@ -88,6 +88,7 @@ class Backup(unittest.TestCase):
         self.job_marks([3], 0.25)
         run = self.read("cloud", "runs", "run-1.json")
         self.assertEqual((run["state"], run["ids"], run["dollars"]), ("done", [entry(3)["id"]], 0.25))
+        self.assertTrue(os.path.exists(os.path.join(self.clone, "phone", "ahead-ads.json")))
         # The next job run, before the Mac took the run in, counts it and knows the episode.
         shutil.rmtree(self.job)
         backup.seed(self.job, self.clone, BUDGET, NOW, 90, self.say)
@@ -107,6 +108,23 @@ class Backup(unittest.TestCase):
         shutil.rmtree(self.job)
         backup.seed(self.job, self.clone, BUDGET, NOW, 90, self.say)
         self.assertAlmostEqual(teach_budget.Budget(self.job, BUDGET, 35).dollars, 4.25)
+
+    def test_the_phone_file_holds_the_macs_entries_and_the_jobs_new_ones(self):
+        mac_file = {"version": 1, "writtenAt": NOW - 600, "episodes": [
+            {"feed": "f", "guid": "mac", "title": "M", "marked": NOW - 600, "ads": []}]}
+        with open(os.path.join(self.mac, "ahead-ads.json"), "w") as f:
+            json.dump(mac_file, f)
+        backup.share(self.mac, self.clone, NOW - 3 * 3600)
+        os.makedirs(os.path.join(self.clone, "cloud", "ahead"))
+        with open(os.path.join(self.clone, "cloud", "ahead", "run-1.json"), "w") as f:
+            json.dump({"episodes": [
+                {"feed": "f", "guid": "mac", "title": "again", "marked": NOW, "ads": []},
+                {"feed": "f", "guid": "new", "title": "N", "marked": NOW, "ads": []},
+                {"feed": "f", "guid": "old", "title": "O", "marked": NOW - 15 * 86400, "ads": []}]}, f)
+        backup.phone_file(self.clone, NOW)
+        phone = self.read("phone", "ahead-ads.json")
+        self.assertEqual(phone["writtenAt"], NOW)
+        self.assertEqual([(e["guid"], e["title"]) for e in phone["episodes"]], [("mac", "M"), ("new", "N")])
 
     def test_the_mac_waits_while_a_job_run_works(self):
         backup.share(self.mac, self.clone, NOW - 3 * 3600)
