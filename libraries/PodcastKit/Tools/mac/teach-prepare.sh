@@ -27,6 +27,9 @@
 #   7. writes ahead-ads.json, with the copy of each prepared episode and the times in that very file
 #      (teach_ahead.py write), and copies it with the other files to the phone's folders
 #      (teach_publish.py)
+# With the GitHub backup set up, it tells the backup this Mac is here (at the start, after the pick,
+# at the end, and when another run holds the lock) and takes in what the backup marked
+# (teach_github_backup.py).
 # Before step 1 it checks that the audio can reach iCloud (teach_prepared.py ready): when it cannot
 # (no Full Disk Access for /bin/bash, iCloud or this Mac full) it says why and exits 1 without
 # picking, downloading or marking anything, so no Claude usage is spent in a run that cannot
@@ -90,6 +93,19 @@ step() {
   return "${PIPESTATUS[0]}"
 }
 
+# The GitHub backup's clone and its token (teach_github_backup.py); backup_share tells the backup
+# this Mac is here and what it knows. Nothing happens when there is no clone.
+BACKUP_CLONE="${TEACH_BACKUP_CLONE:-$HOME/Storyteller Lofi/podcast-backup}"
+if [ -d "$BACKUP_CLONE/.git" ] && [ -z "$BACKUP_TOKEN" ] && command -v security > /dev/null; then
+  BACKUP_TOKEN="$(security find-generic-password -s storyteller-podcast-backup -a github -w 2> /dev/null)"
+fi
+export BACKUP_TOKEN
+backup_share() {
+  [ -d "$BACKUP_CLONE/.git" ] || return 0
+  python3 -u "$TOOLS/teach_github_backup.py" share --folder "$FOLDER" --clone "$BACKUP_CLONE" 2>&1 | tee -a "$LOG"
+  python3 -u "$TOOLS/teach_github_backup.py" push --clone "$BACKUP_CLONE" --message "$1" 2>&1 | tee -a "$LOG"
+}
+
 # The first start only: say so in the log and run it all again under the lock.
 if [ -z "$TEACH_HOLDING" ]; then
   say "=== $(date '+%Y-%m-%d %H:%M') episode preparing ==="
@@ -100,6 +116,8 @@ if [ -z "$TEACH_HOLDING" ]; then
   HELD="$?"
   if [ "$HELD" -eq 3 ]; then
     say "Another teaching run is already working in the teaching folder, so this run's episode preparing is skipped."
+    # The Mac is still here, working: the backup must not take over.
+    backup_share "Mac busy"
     exit 0
   fi
   exit "$HELD"
@@ -138,6 +156,26 @@ if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   exit 1
 fi
 
+# The GitHub backup (teach_github_backup.py), only when "Connect the GitHub backup.command" made its
+# clone. This Mac first tells the backup it is here (so a backup run that has not claimed yet stops),
+# then takes in what the backup marked while it was away. While a backup run is still marking, this
+# run does nothing (the next one takes its work in). A backup that cannot be reached is said and
+# never stops the run.
+if [ -d "$BACKUP_CLONE/.git" ]; then
+  backup_share "Mac run starts"
+  python3 -u "$TOOLS/teach_github_backup.py" pull --clone "$BACKUP_CLONE" 2>&1 | tee -a "$LOG"
+  FRESH=""
+  [ "${PIPESTATUS[0]}" -eq 0 ] && FRESH="--fresh"
+  python3 -u "$TOOLS/teach_github_backup.py" take --folder "$FOLDER" --clone "$BACKUP_CLONE" $FRESH 2>&1 | tee -a "$LOG"
+  TOOK="${PIPESTATUS[0]}"
+  if [ "$TOOK" -eq 3 ]; then
+    exit 0
+  elif [ "$TOOK" -ne 0 ]; then
+    say "What the GitHub backup marked could not be taken in (see above). The run goes on."
+    STATUS=1
+  fi
+fi
+
 # Exit 3 of teach_prepare.py is "nothing to do this run", said in one line by the tool itself.
 # What you tapped on the phone, read before the marking so that its lines can go into the prompt. A
 # notes file that cannot be read is said and skipped inside the tool; a failing tool never stops the run.
@@ -153,6 +191,8 @@ if [ "$PICKED" -ne 0 ] && [ "$PICKED" -ne 3 ]; then
   say "Choosing this run's episodes did not work (see above), so nothing was prepared."
   exit 1
 fi
+# What was just picked is the Mac's from now on: the backup must know it before it could pick.
+[ "$PICKED" -eq 0 ] && backup_share "Mac picked"
 
 step "Step 2 of 7: downloading them" $CAFFEINATE python3 -u "$TOOLS/teach_collect.py" --folder "$FOLDER" --only-ahead --own-gb "$OWN_GB"
 GATHERED="$?"
@@ -251,6 +291,8 @@ elif [ "$PUBLISHED" -ne 0 ]; then
   say "The list did not reach the phone's folders (see above)."
   STATUS=1
 fi
+
+backup_share "Mac run ends"
 
 if [ "$STATUS" -eq 0 ]; then
   say "This run's episode preparing is done."

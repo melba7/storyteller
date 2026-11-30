@@ -1,0 +1,125 @@
+# LOFI-FORK: the GitHub backup of the Mac's episode preparing (docs/PLAN.md, "GitHub as the Mac's
+# backup"). Every hour it looks at the private backup repository. When the Mac has not been heard
+# from for 90 minutes it picks the episodes the Mac would have picked, writes them down with
+# faster-whisper (Apple's recogniser does not run on GitHub's Macs), has Claude mark them under the
+# weekly cap both share, and leaves the marks there for the Mac (teach_github_backup.py). This repo
+# is public, so its log shows counts only: what is said about shows and episodes goes to the
+# private repository. Needs the secrets BACKUP_TOKEN (a fine-grained token: contents read and write
+# on the backup repository only) and CLAUDE_CODE_OAUTH_TOKEN (`claude setup-token`), and the
+# variable BACKUP_REPO (owner/name). Without them it says so and ends.
+name: Podcast backup
+
+on:
+  schedule:
+    - cron: "35 * * * *"
+  workflow_dispatch:
+    inputs:
+      stale_minutes:
+        description:
+          Minutes without the Mac before the backup works (0 = work now)
+        default: "90"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: podcast-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Mark what the Mac has not
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      BACKUP_TOKEN: ${{ secrets.BACKUP_TOKEN }}
+      BACKUP_REPO: ${{ vars.BACKUP_REPO }}
+      TOOLS: libraries/PodcastKit/Tools/mac
+      CLONE: ${{ github.workspace }}/../backup
+      FOLDER: ${{ github.workspace }}/../teaching
+      LOG: ${{ github.workspace }}/../backup-run.log
+      RUN: run-${{ github.run_id }}
+    steps:
+      - name: Set up?
+        id: ready
+        run: |
+          if [ -z "$BACKUP_TOKEN" ] || [ -z "$BACKUP_REPO" ] || [ -z "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}" ]; then
+            echo "The backup is not set up (BACKUP_TOKEN, CLAUDE_CODE_OAUTH_TOKEN or BACKUP_REPO missing), so it does nothing."
+            echo "go=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.go == 'yes'
+      - name: Read the backup and decide
+        id: seed
+        if: steps.ready.outputs.go == 'yes'
+        run: |
+          BASIC=$(printf 'x-access-token:%s' "$BACKUP_TOKEN" | base64 -w0)
+          echo "::add-mask::$BASIC"
+          git -c "http.extraHeader=Authorization: Basic $BASIC" clone -q "https://github.com/$BACKUP_REPO.git" "$CLONE"
+          echo "budget=prepare-$(TZ=America/New_York date +%G-W%V)" >> "$GITHUB_OUTPUT"
+          set +e
+          python3 -u "$TOOLS/teach_github_backup.py" seed --folder "$FOLDER" --clone "$CLONE" \
+            --budget "prepare-$(TZ=America/New_York date +%G-W%V)" --stale-minutes "${{ inputs.stale_minutes || '90' }}"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Pick and claim
+        id: pick
+        if: steps.seed.outputs.code == '0'
+        run: |
+          set +e
+          python3 -u "$TOOLS/teach_prepare.py" pick --folder "$FOLDER" --queue "$CLONE/mac/phone-queue.json" \
+            --shows "$CLONE/mac/shows.json" --budget "${{ steps.seed.outputs.budget }}" --cap 35 \
+            --estimate 0.19 --reserve 1.00 --most 6 >> "$LOG" 2>&1
+          echo "Pick: exit $?"
+          python3 -u "$TOOLS/teach_github_backup.py" claim --folder "$FOLDER" --clone "$CLONE" --run "$RUN"
+          CODE=$?
+          if [ "$CODE" -ne 0 ]; then
+            echo "code=$CODE" >> "$GITHUB_OUTPUT"
+            echo "Nothing to mark."
+            exit 0
+          fi
+          python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN claims" || CODE=2
+          # The claim is on GitHub: look at the Mac's heartbeat once more, since it may have come
+          # back while the pick read the feeds (it tells first, then reads).
+          if [ "$CODE" -eq 0 ]; then
+            python3 -u "$TOOLS/teach_github_backup.py" pull --clone "$CLONE"
+            python3 -u "$TOOLS/teach_github_backup.py" recheck --folder "$FOLDER" --clone "$CLONE" --run "$RUN"
+            CODE=$?
+          fi
+          if [ "$CODE" -eq 3 ]; then
+            python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN stops"
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+      - name: Download
+        if: steps.pick.outputs.code == '0'
+        run: |
+          set +e
+          python3 -u "$TOOLS/teach_collect.py" --folder "$FOLDER" --only-ahead --keep-free-gb 3 >> "$LOG" 2>&1; echo "Download: exit $?"
+      # faster-whisper: Apple's recogniser does not run on GitHub's Macs (podcast-backup-probe.yml).
+      - name: Write down
+        if: steps.pick.outputs.code == '0'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install --quiet faster-whisper==1.2.1
+          set +e
+          START=$(date +%s)
+          python3 -u "$TOOLS/teach_transcribe.py" --folder "$FOLDER" --tool "$TOOLS/teach_whisper.py" --only-ahead >> "$LOG" 2>&1
+          echo "Write down: exit $? in $(( ($(date +%s) - START) / 60 )) min"
+      - name: Mark
+        if: steps.pick.outputs.code == '0'
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          npm install -g @anthropic-ai/claude-code > /dev/null 2>&1
+          set +e
+          python3 -u "$TOOLS/teach_label.py" --folder "$FOLDER" --yes --only-ahead --limit 6 \
+            --budget "${{ steps.seed.outputs.budget }}" --cap 35 --reserve 1.00 --unknown-cost 0.19 >> "$LOG" 2>&1
+          echo "Mark: exit $? (5 is the weekly cap reached)"
+      - name: Record
+        if: always() && steps.pick.outputs.code == '0'
+        run: |
+          python3 -u "$TOOLS/teach_github_backup.py" record --folder "$FOLDER" --clone "$CLONE" --run "$RUN" \
+            --budget "${{ steps.seed.outputs.budget }}"
+          mkdir -p "$CLONE/cloud/logs" && cp "$LOG" "$CLONE/cloud/logs/$RUN.log"
+          python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN done"

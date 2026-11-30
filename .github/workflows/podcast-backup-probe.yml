@@ -1,0 +1,114 @@
+# LOFI-FORK: measures whether a GitHub runner could be the backup of the Mac's nightly podcast
+# marking: are the feeds and their audio reachable from here, how long the transcriber takes to
+# build and to write down an episode, and whether the claude command line installs. It spends
+# nothing (no Claude call, no secrets) and uses only shows of Apple's public chart, never the
+# listener's own. Apple's speech recognition answered "not available on this device" on the
+# macos-26 runner (a virtual Mac), so a second job times faster-whisper on Linux instead.
+# Runs when the probe changes on a claude/** branch, or by hand.
+name: Podcast backup probe
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - tools/fork/probe-podcast-backup.py
+      - .github/workflows/podcast-backup-probe.yml
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: macOS runner (the transcriber needs macOS 26)
+        type: choice
+        options: [macos-26]
+        default: macos-26
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe feeds, transcriber and claude
+    runs-on: ${{ inputs.macos || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner
+        run: |
+          sw_vers
+          sysctl -n machdep.cpu.brand_string hw.ncpu
+          df -h "$RUNNER_TEMP" | tail -1
+          xcodebuild -version | head -1
+      - name: Feeds and audio
+        run:
+          python3 -u tools/fork/probe-podcast-backup.py --out
+          "$RUNNER_TEMP/probe" --full 3
+      - name: Build the transcriber
+        working-directory: libraries/PodcastKit
+        run: |
+          START=$(date +%s)
+          swift build -c release --product podcast-transcribe 2>&1 | tail -3
+          echo "Build took $(( $(date +%s) - START )) s."
+      - name: Write down the episodes
+        working-directory: libraries/PodcastKit
+        run: |
+          TOOL="$(swift build -c release --show-bin-path)/podcast-transcribe"
+          while read -r EPISODE; do
+            [ -n "$EPISODE" ] || continue
+            LENGTH=$(afinfo "$EPISODE" 2>/dev/null | awk '/estimated duration/ {print int($3)}')
+            START=$(date +%s)
+            if "$TOOL" --locale en-US "$EPISODE" > "$EPISODE.txt" 2> "$EPISODE.err"; then
+              TOOK=$(( $(date +%s) - START ))
+              echo "$(basename "$EPISODE"): ${LENGTH:-?} s of audio written down in $TOOK s, $(wc -l < "$EPISODE.txt") lines."
+            else
+              echo "$(basename "$EPISODE"): failed after $(( $(date +%s) - START )) s: $(tail -2 "$EPISODE.err")"
+            fi
+          done < "$RUNNER_TEMP/probe/episodes.txt"
+      - name: Install the claude command line
+        run: |
+          START=$(date +%s)
+          npm install -g @anthropic-ai/claude-code > /dev/null 2>&1 && claude --version
+          echo "Install took $(( $(date +%s) - START )) s."
+
+  whisper:
+    name: Time faster-whisper on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner
+        run: nproc && free -g | head -2
+      - name: Feeds and audio
+        run:
+          python3 -u tools/fork/probe-podcast-backup.py --out
+          "$RUNNER_TEMP/probe" --full 2
+      # faster-whisper: Apple's recogniser does not run on GitHub's Macs, and this is the
+      # quickest open speech-to-text with word times on a plain CPU.
+      - name: Install faster-whisper
+        run: |
+          START=$(date +%s)
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install --quiet faster-whisper==1.2.1
+          echo "Install took $(( $(date +%s) - START )) s."
+      - name: Write down the episodes
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, time
+          import numpy
+          from faster_whisper import WhisperModel
+          # ffmpeg decodes; faster-whisper's own decoder broke on PyAV.
+          def pcm(path):
+              raw = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-f", "s16le",
+                                    "-ac", "1", "-ar", "16000", "-"], check=True, capture_output=True).stdout
+              return numpy.frombuffer(raw, numpy.int16).astype(numpy.float32) / 32768.0
+          folder = os.environ["RUNNER_TEMP"] + "/probe"
+          for size in ["base.en", "small.en"]:
+              started = time.monotonic()
+              model = WhisperModel(size, device="cpu", compute_type="int8")
+              print("%s loaded in %.0f s" % (size, time.monotonic() - started), flush=True)
+              for path in open(folder + "/episodes.txt").read().split():
+                  started = time.monotonic()
+                  segments, info = model.transcribe(pcm(path), language="en", word_timestamps=True, vad_filter=True)
+                  lines = sum(1 for _ in segments)
+                  took = time.monotonic() - started
+                  print("%s %s: %.0f s of audio in %.0f s (%.1fx real time), %d lines"
+                        % (size, os.path.basename(path), info.duration, took, info.duration / took, lines), flush=True)
+          PY

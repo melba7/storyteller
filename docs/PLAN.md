@@ -2568,7 +2568,84 @@ is the measure that decides.
     Python replay's +6 came from `teach_bar.py`, which does not score as the
     Swift bar does.
 
+### GitHub as the Mac's backup (Mo's ask, 2026-11-30)
+
+Mo: "Keep mac as original and github as backup". The Mac keeps preparing and
+marking episodes as it does now. A scheduled GitHub job marks only what the Mac
+has not done when the Mac is closed or failing, and both share one "done" list
+and one weekly cap ($35 for preparing).
+
+Measured first (`podcast-backup-probe.yml`, shows of Apple's public chart only):
+the fork is public, so GitHub's runners cost $0, and logs are public too, so no
+show, feed or queue of Mo's may be printed or stored in this repo. Feeds and
+audio download from GitHub on megaphone, omny, art19, simplecast, npr, libsyn
+and acast. Apple's speech recognition does not run on GitHub's macOS 26 runner
+("not available on this device"), so the backup writes down with faster-whisper
+on Linux: base.en 11x to 15x real time, small.en 5.7x (a 51 minute episode in
+3.3 or 9 minutes). A run of 6 episodes takes about 30 to 70 minutes. The cloud
+cannot write into iCloud, so how its marks reach the phone is Mo's choice (card
+of 2026-11-30): the phone reads the backup itself (needs a build), or the Mac
+publishes them when it wakes.
+
+The shared state lives in a private repository Mo makes once
+(`storyteller-podcast-backup`), read and written with one fine-grained token
+(contents read and write on that repository only): a GitHub secret for the job,
+the Mac's keychain for the Mac (a launcher asks Mo to paste it). Claude in the
+job uses the secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`, Mo's plan,
+the same allowance the Mac uses).
+
+- [x] **BK1 The Mac tells the backup what it wants and what it did**: after each
+      preparing run the Mac pushes `wanted.json` (the episodes its pick would
+      take next, with feed, guid and audio address), `done.json` (episode keys it
+      marked, `by: "mac"`), its week's spend under the budget name, and a
+      heartbeat time. A run that cannot push says so and goes on; nothing else
+      in the Mac's run changes.
+  - Done when: tests with a made-up remote show the three files written, a push
+    refusal said and not fatal, and no change to the run's other steps.
+- [x] **BK2 The backup job**: hourly; it does nothing unless the heartbeat is
+      over 90 minutes old. It claims each wanted episode not in `done.json` by a
+      commit (a refused push means the Mac or another run got there first),
+      downloads it, writes it down with faster-whisper in the Mac's transcript
+      format, marks it with `teach_label.py` under the shared cap (the Mac's
+      spend plus its own), and pushes the label and `by: "cloud"`. It prints
+      counts only.
+  - Done when: tests show a fresh heartbeat does nothing, a done episode is
+    never marked again, the cap counts both runners' spend, and one real run on
+    a test episode passes.
+- [x] **BK3 The Mac takes the backup's marks**: at the start of each preparing
+      run the Mac pulls the backup's labels into `PodcastTeaching/labels`, adds
+      their cost to the week's budget, and the rest of the run publishes them as
+      its own.
+  - Done when: tests show an imported label is never marked again and its cost
+    counts once.
+  - Built (2026-11-30): `teach_github_backup.py` (share, take, seed, claim, record, pull,
+    push), `teach_whisper.py` (the --tool for teach_transcribe.py), the job
+    `podcast-backup.yml` (hourly at :35, counts only in its public log, the run's
+    own log goes to the private repository), the steps in `teach-prepare.sh`
+    (only when the clone exists) and "Connect the GitHub backup.command". The
+    Mac shares at the start and the end of each run, so it is "heard from" every
+    20 minutes. The real run on a test episode waits for Mo's secrets.
+  - Opus check (2026-11-30), fixed: taken-in episodes now join with no file, so
+    the Mac downloads and publishes them; each side writes before it reads (the
+    Mac sends its heartbeat first, the job looks again after its claim), the
+    Mac also tells after its pick and when the lock is busy; a clone that could
+    not be pulled never holds the Mac back; the job's steps go on after a tool's
+    non-zero exit; a push is tried 4 times. Left under Later.
+- [ ] **BK4 (only if Mo picks "Phone reads the backup directly") The phone reads
+      the backup**: a token field in the Podcasts settings (kept in the
+      keychain); on Wi-Fi the phone reads the backup's `ahead-ads.json` when the
+      iCloud copy is older than the backup's.
+  - Done when: tests show the newer file wins and a missing or wrong token is
+    said once and changes nothing.
+- [ ] **BK5 Ship**: the Opus check, one pull request, Fork CI, merge; Mo's
+      one-time steps as double-click launchers ("Connect the GitHub
+      backup.command"), the repository and the two secrets.
+
 ## Later
+
+- GitHub backup: the job keeps no failures.json between runs, so an episode whose
+  marking fails is tried again each hour while the Mac is away (under the cap).
+  The job names the week in New York time, as the Mac does on Eastern time.
 
 - The show playbook on the phone (2026-11-28), from the Opus check, left: the
   scorecard looks a show's phrases (and its own cues) up by the exact feed
