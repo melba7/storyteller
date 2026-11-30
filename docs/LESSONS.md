@@ -327,7 +327,7 @@ One line per lesson.
   Swift scorecard row only, and keep a new rule switched off until it has one
   (2026-11-28).
 - A GitHub probe needed four pushes to time faster-whisper: its PyAV decoding
-  broke, ubuntu-latest has no ffmpeg, and `apt-get install` needs `apt-get
-  update` first. Check a runner's tools in the first try (2026-11-30).
+  broke, ubuntu-latest has no ffmpeg, and `apt-get install` needs
+  `apt-get update` first. Check a runner's tools in the first try (2026-11-30).
 - Apple's speech recognition does not run on GitHub's macOS runners (virtual
   Macs): transcribe in CI with Whisper (2026-11-30).

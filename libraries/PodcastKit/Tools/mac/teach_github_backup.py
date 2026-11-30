@@ -13,6 +13,9 @@ of a PRIVATE repository (the fork is public, so nothing of the listener's goes t
   mac/taken.json          {"runs": [names]}: the job's runs the Mac has taken in
   cloud/runs/<run>.json   {"state": "working"|"done", "at", "budget", "ids", "dollars"}
   cloud/episodes/<id>.json, cloud/labels/<id>.json, cloud/transcripts/<id>.txt
+  cloud/ahead/<run>.json  {"episodes": [...]}: the run's entries in ahead-ads.json's shape
+  phone/ahead-ads.json    what the phone reads from the backup: the Mac's last ahead-ads.json with
+                          the entries of the job's runs it lacks (the newer writtenAt wins there)
 
 An episode is never marked twice: the job's pick knows every episode of the Mac's set and of its
 own runs, and a Mac run that finds a job run still working (claimed in the last 3 hours, no record)
@@ -42,6 +45,7 @@ import subprocess
 import sys
 import time
 
+import teach_ahead_ads
 import teach_budget
 import teach_store
 from teach_ahead_set import add_ahead, read_ahead
@@ -50,12 +54,14 @@ from teach_prepared_file import add_picked
 from probe_shows import SHOWS_FILE
 from teach_shelf import SHELF_FILE
 
-COPIED = (teach_store.MANIFEST, "ahead.json", EXAM_FILE, SHELF_FILE)
+COPIED = (teach_store.MANIFEST, "ahead.json", EXAM_FILE, SHELF_FILE, teach_ahead_ads.FILE)
 SHOWS = "shows.json"
 QUEUE = "phone-queue.json"
 WORKING_SECONDS = 3 * 3600
 STALE_MINUTES = 90
 TRIES = 4
+# The most bytes of the phone's file, as teach_publish.LIMIT.
+LIMIT = 4500000
 
 
 def read(path, default):
@@ -245,12 +251,54 @@ def record(folder, clone, run, budget, now, say=print):
         entry = dict(by_id[identifier], ahead=item)
         write(os.path.join(cloud, "episodes", identifier + ".json"), entry)
         marked.append(identifier)
+    episodes = teach_ahead_ads.build(folder, int(now), say)
+    write(os.path.join(cloud, "ahead", run + ".json"), {"episodes": episodes})
     write(os.path.join(cloud, "runs", run + ".json"),
           {"state": "done", "at": int(now), "budget": budget, "ids": marked,
            "dollars": round(max(spent, 0), 6)})
     say("The backup marked %d episode%s for $%.2f." % (len(marked), "" if len(marked) == 1 else "s",
                                                        max(spent, 0)))
+    phone_file(clone, now, say)
     return 0
+
+
+def phone_file(clone, now, say=print):
+    """Writes phone/ahead-ads.json: the Mac's last file with the job's entries of the last 14 days
+    that it does not hold, so the phone that takes this file loses nothing the Mac told it. Its
+    writtenAt is now, so the phone prefers it until the Mac writes again. Over the size limit the
+    job's oldest entries go first. A file that cannot be read is said and leaves the phone's file
+    as it was."""
+    try:
+        mac = read(os.path.join(clone, "mac", teach_ahead_ads.FILE), {})
+        mine = [e for e in (mac.get("episodes", []) if isinstance(mac, dict) else [])
+                if isinstance(e, dict)]
+        held = {(e.get("feed"), e.get("guid")) for e in mine}
+        added = []
+        folder = os.path.join(clone, "cloud", "ahead")
+        for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+            found = read(os.path.join(folder, name), {})
+            for one in found.get("episodes", []) if isinstance(found, dict) else []:
+                if not isinstance(one, dict):
+                    continue
+                key = (one.get("feed"), one.get("guid"))
+                marked = one.get("marked")
+                if key not in held and isinstance(marked, (int, float)) \
+                        and now - marked <= teach_ahead_ads.KEEP_SECONDS:
+                    added.append(one)
+                    held.add(key)
+    except teach_store.Problem as error:
+        say("The phone's file of the backup was not written: %s" % error)
+        return
+    data = teach_ahead_ads.encode(mine + added, int(now))
+    while len(data) > LIMIT and (added or mine):
+        if added:
+            added = added[1:]
+        else:
+            mine = mine[1:]
+        data = teach_ahead_ads.encode(mine + added, int(now))
+    os.makedirs(os.path.join(clone, "phone"), exist_ok=True)
+    with open(os.path.join(clone, "phone", teach_ahead_ads.FILE), "wb") as f:
+        f.write(data)
 
 
 # MARK: git

@@ -18,6 +18,7 @@ import { exchangeLine } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
 import { parseTeachingState } from "@/modules/podcasts/teaching"
 
+import { GitHubBackupSetup } from "./GitHubBackupSetup"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ROW } from "./SettingsGroup"
 
@@ -141,6 +142,13 @@ export function AdResults() {
               ))
             )}
           </View>
+          <Text
+            className="text-muted-foreground px-4 pt-6 pb-2 text-sm font-semibold"
+            accessibilityRole="header"
+          >
+            GitHub backup
+          </Text>
+          <GitHubBackupSetup />
         </ScrollView>
       )}
       <ScreenBar title="Ad skipping results" />
