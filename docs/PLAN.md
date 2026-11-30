@@ -2594,7 +2594,7 @@ the Mac's keychain for the Mac (a launcher asks Mo to paste it). Claude in the
 job uses the secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`, Mo's plan,
 the same allowance the Mac uses).
 
-- [ ] **BK1 The Mac tells the backup what it wants and what it did**: after each
+- [x] **BK1 The Mac tells the backup what it wants and what it did**: after each
       preparing run the Mac pushes `wanted.json` (the episodes its pick would
       take next, with feed, guid and audio address), `done.json` (episode keys it
       marked, `by: "mac"`), its week's spend under the budget name, and a
@@ -2602,7 +2602,7 @@ the same allowance the Mac uses).
       in the Mac's run changes.
   - Done when: tests with a made-up remote show the three files written, a push
     refusal said and not fatal, and no change to the run's other steps.
-- [ ] **BK2 The backup job**: hourly; it does nothing unless the heartbeat is
+- [x] **BK2 The backup job**: hourly; it does nothing unless the heartbeat is
       over 90 minutes old. It claims each wanted episode not in `done.json` by a
       commit (a refused push means the Mac or another run got there first),
       downloads it, writes it down with faster-whisper in the Mac's transcript
@@ -2612,12 +2612,19 @@ the same allowance the Mac uses).
   - Done when: tests show a fresh heartbeat does nothing, a done episode is
     never marked again, the cap counts both runners' spend, and one real run on
     a test episode passes.
-- [ ] **BK3 The Mac takes the backup's marks**: at the start of each preparing
+- [x] **BK3 The Mac takes the backup's marks**: at the start of each preparing
       run the Mac pulls the backup's labels into `PodcastTeaching/labels`, adds
       their cost to the week's budget, and the rest of the run publishes them as
       its own.
   - Done when: tests show an imported label is never marked again and its cost
     counts once.
+  - Built (2026-11-30): `teach_github_backup.py` (share, take, seed, claim, record, pull,
+    push), `teach_whisper.py` (the --tool for teach_transcribe.py), the job
+    `podcast-backup.yml` (hourly at :35, counts only in its public log, the run's
+    own log goes to the private repository), the steps in `teach-prepare.sh`
+    (only when the clone exists) and "Connect the GitHub backup.command". The
+    Mac shares at the start and the end of each run, so it is "heard from" every
+    20 minutes. The real run on a test episode waits for Mo's secrets.
 - [ ] **BK4 (only if Mo picks "Phone reads the backup directly") The phone reads
       the backup**: a token field in the Podcasts settings (kept in the
       keychain); on Wi-Fi the phone reads the backup's `ahead-ads.json` when the

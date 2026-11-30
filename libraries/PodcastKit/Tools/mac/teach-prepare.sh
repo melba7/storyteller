@@ -27,6 +27,8 @@
 #   7. writes ahead-ads.json, with the copy of each prepared episode and the times in that very file
 #      (teach_ahead.py write), and copies it with the other files to the phone's folders
 #      (teach_publish.py)
+# With the GitHub backup set up, it first takes in what the backup marked and tells it this Mac is
+# here (teach_github_backup.py), and tells it again at the end.
 # Before step 1 it checks that the audio can reach iCloud (teach_prepared.py ready): when it cannot
 # (no Full Disk Access for /bin/bash, iCloud or this Mac full) it says why and exits 1 without
 # picking, downloading or marking anything, so no Claude usage is spent in a run that cannot
@@ -136,6 +138,33 @@ python3 -u "$TOOLS/teach_prepared.py" ready --folder "$FOLDER" --keep-days "$KEE
 if [ "${PIPESTATUS[0]}" -ne 0 ]; then
   say "Nothing was picked or marked this run, so nothing was spent."
   exit 1
+fi
+
+# The GitHub backup (teach_github_backup.py), only when "Connect the GitHub backup.command" made its
+# clone: take in what the backup marked while this Mac was away, then tell it this Mac is here and
+# what it knows. While a backup run is still marking, this run does nothing (the next one takes its
+# work in). A backup that cannot be reached is said and never stops the run.
+BACKUP_CLONE="${TEACH_BACKUP_CLONE:-$HOME/Storyteller Lofi/podcast-backup}"
+backup_share() {
+  [ -d "$BACKUP_CLONE/.git" ] || return 0
+  python3 -u "$TOOLS/teach_github_backup.py" share --folder "$FOLDER" --clone "$BACKUP_CLONE" 2>&1 | tee -a "$LOG"
+  python3 -u "$TOOLS/teach_github_backup.py" push --clone "$BACKUP_CLONE" --message "$1" 2>&1 | tee -a "$LOG"
+}
+if [ -d "$BACKUP_CLONE/.git" ]; then
+  if [ -z "$BACKUP_TOKEN" ] && command -v security > /dev/null; then
+    BACKUP_TOKEN="$(security find-generic-password -s storyteller-podcast-backup -a github -w 2> /dev/null)"
+  fi
+  export BACKUP_TOKEN
+  python3 -u "$TOOLS/teach_github_backup.py" pull --clone "$BACKUP_CLONE" 2>&1 | tee -a "$LOG"
+  python3 -u "$TOOLS/teach_github_backup.py" take --folder "$FOLDER" --clone "$BACKUP_CLONE" 2>&1 | tee -a "$LOG"
+  TOOK="${PIPESTATUS[0]}"
+  backup_share "Mac run starts"
+  if [ "$TOOK" -eq 3 ]; then
+    exit 0
+  elif [ "$TOOK" -ne 0 ]; then
+    say "What the GitHub backup marked could not be taken in (see above). The run goes on."
+    STATUS=1
+  fi
 fi
 
 # Exit 3 of teach_prepare.py is "nothing to do this run", said in one line by the tool itself.
@@ -251,6 +280,8 @@ elif [ "$PUBLISHED" -ne 0 ]; then
   say "The list did not reach the phone's folders (see above)."
   STATUS=1
 fi
+
+backup_share "Mac run ends"
 
 if [ "$STATUS" -eq 0 ]; then
   say "This run's episode preparing is done."
