@@ -16,13 +16,16 @@ of a PRIVATE repository (the fork is public, so nothing of the listener's goes t
 
 An episode is never marked twice: the job's pick knows every episode of the Mac's set and of its
 own runs, and a Mac run that finds a job run still working (claimed in the last 3 hours, no record)
-does nothing that time. The weekly cap is shared: the job counts the Mac's spend plus its runs the
+does nothing that time. Each side writes before it reads: the Mac sends its heartbeat before it
+looks for work of the job, and the job looks at the heartbeat again after its claim is pushed. The
+weekly cap is shared: the job counts the Mac's spend plus its runs the
 Mac has not taken in; the Mac adds a run's dollars to its own budget once, when it takes the run.
 
   teach_github_backup.py share  --folder F --clone C [--queue Q] [--shows S]   (Mac)
-  teach_github_backup.py take   --folder F --clone C                           (Mac)
+  teach_github_backup.py take   --folder F --clone C [--fresh]                 (Mac)
   teach_github_backup.py seed   --folder F --clone C --budget NAME [--stale-minutes 90] (job)
   teach_github_backup.py claim  --folder F --clone C --run NAME                (job)
+  teach_github_backup.py recheck --folder F --clone C --run NAME               (job)
   teach_github_backup.py record --folder F --clone C --run NAME --budget NAME  (job)
   teach_github_backup.py pull|push --clone C [--message M]   (git; token in BACKUP_TOKEN)
 
@@ -52,6 +55,7 @@ SHOWS = "shows.json"
 QUEUE = "phone-queue.json"
 WORKING_SECONDS = 3 * 3600
 STALE_MINUTES = 90
+TRIES = 4
 
 
 def read(path, default):
@@ -106,16 +110,18 @@ def share(folder, clone, now, queue=None, shows=None):
     write(os.path.join(mac, "heartbeat.json"), {"at": int(now)})
 
 
-def take(folder, clone, now, say=print):
+def take(folder, clone, now, say=print, fresh=True):
     """Takes in the job's finished runs: their episodes join the Mac's set with their labels and
     transcripts (so the Mac publishes them and never marks them again), and their dollars join the
-    Mac's budget once. Returns 3, said, when a run is still working."""
+    Mac's budget once. Their audio is not the Mac's, so each joins with no file and is downloaded
+    by the run's next step. Returns 3, said, when a run is still working and the clone was just
+    pulled (`fresh`); a clone that could not be pulled never holds the Mac back."""
     done_before = taken(clone)
     new = []
     for name, run in runs(clone).items():
         if name in done_before:
             continue
-        if run.get("state") == "working" and now - run.get("at", 0) < WORKING_SECONDS:
+        if fresh and run.get("state") == "working" and now - run.get("at", 0) < WORKING_SECONDS:
             say("The GitHub backup is marking episodes right now, so this run waits for it.")
             return 3
         if run.get("state") == "done":
@@ -136,6 +142,7 @@ def take(folder, clone, now, say=print):
             if not entry:
                 continue
             item = entry.pop("ahead")
+            entry.update(file=None, bytes=0, sha256=None, error=None)
             entries.append(entry)
             known.add(identifier)
             copy_if(label, os.path.join(folder, "labels", identifier + ".json"))
@@ -192,7 +199,7 @@ def seed(folder, clone, budget, now, stale_minutes=STALE_MINUTES, say=print):
     write(os.path.join(folder, "ahead.json"), {"version": 1, "episodes": []})
     write(os.path.join(folder, teach_budget.FILE),
           {"version": 1, "budgets": {budget: {"dollars": round(dollars, 6), "episodes": 0}}})
-    write(os.path.join(folder, "backup-start.json"), {"dollars": dollars, "ids": sorted(known),
+    write(os.path.join(folder, "backup-start.json"), {"dollars": dollars, "beat": beat, "ids": sorted(known),
                                                        "ahead": [e["id"] for e in ahead]})
     say("The Mac was last heard from %d minutes ago: the backup picks. This week's spend so far: "
         "$%.2f." % ((now - beat) // 60, dollars))
@@ -205,6 +212,20 @@ def claim(folder, clone, run, now):
     write(os.path.join(clone, "cloud", "runs", run + ".json"),
           {"state": "working", "at": int(now), "budget": None, "ids": ids, "dollars": 0})
     return 0 if ids else 3
+
+
+def recheck(folder, clone, run, now, say=print):
+    """After the claim was pushed and the clone pulled again: when the Mac was heard from since the
+    seed, it has taken over, so the run is closed with nothing done (3). Pushes are ordered by
+    GitHub, so the Mac (which tells first and reads after) or the job sees the other."""
+    seen = read(os.path.join(folder, "backup-start.json"), {}).get("beat")
+    beat = read(os.path.join(clone, "mac", "heartbeat.json"), {}).get("at")
+    if beat is not None and seen is not None and beat > seen:
+        write(os.path.join(clone, "cloud", "runs", run + ".json"),
+              {"state": "done", "at": int(now), "budget": None, "ids": [], "dollars": 0})
+        say("The Mac is back, so the backup stops before downloading or marking anything.")
+        return 3
+    return 0
 
 
 def record(folder, clone, run, budget, now, say=print):
@@ -243,16 +264,17 @@ def git(clone, *arguments, runner=subprocess.run, token=None):
 
 
 def push(clone, message, runner=subprocess.run, token=None, say=print):
-    """Commits everything in the clone and pushes; a refused push is pulled over once and retried."""
+    """Commits everything in the clone and pushes; a refused push is pulled over and tried again,
+    TRIES times in all."""
     git(clone, "add", "-A", runner=runner)
     if git(clone, "diff", "--cached", "--quiet", runner=runner).returncode == 0:
         return 0
     git(clone, "-c", "user.name=Storyteller Lofi", "-c", "user.email=backup@localhost",
         "commit", "-q", "-m", message, runner=runner)
-    for attempt in range(2):
+    for attempt in range(TRIES):
         if git(clone, "push", "-q", "origin", "HEAD", runner=runner, token=token).returncode == 0:
             return 0
-        if attempt == 0:
+        if attempt < TRIES - 1:
             git(clone, "pull", "-q", "--rebase", "origin", "HEAD", runner=runner, token=token)
     say("The backup could not be sent to GitHub this time (the push was refused).")
     return 2
@@ -260,7 +282,8 @@ def push(clone, message, runner=subprocess.run, token=None, say=print):
 
 def main(argv, say=print, now=time.time):
     parser = argparse.ArgumentParser(prog="teach_github_backup.py")
-    parser.add_argument("command", choices=("share", "take", "seed", "claim", "record", "pull", "push"))
+    parser.add_argument("command", choices=("share", "take", "seed", "claim", "recheck", "record", "pull",
+                                                 "push"))
     parser.add_argument("--folder", default=teach_store.FOLDER)
     parser.add_argument("--clone", required=True)
     parser.add_argument("--queue")
@@ -268,6 +291,7 @@ def main(argv, say=print, now=time.time):
     parser.add_argument("--budget")
     parser.add_argument("--run")
     parser.add_argument("--message", default="Backup")
+    parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--stale-minutes", type=int, default=STALE_MINUTES)
     options = parser.parse_args(argv)
     folder, clone = os.path.expanduser(options.folder), os.path.expanduser(options.clone)
@@ -289,7 +313,7 @@ def main(argv, say=print, now=time.time):
             share(folder, clone, now(), queue, os.path.expanduser(options.shows or SHOWS_FILE))
             return 0
         if options.command == "take":
-            return take(folder, clone, now(), say)
+            return take(folder, clone, now(), say, options.fresh)
         if not options.budget and options.command in ("seed", "record"):
             say("seed and record need --budget.")
             return 2
@@ -300,6 +324,8 @@ def main(argv, say=print, now=time.time):
             return 2
         if options.command == "claim":
             return claim(folder, clone, options.run, now())
+        if options.command == "recheck":
+            return recheck(folder, clone, options.run, now(), say)
         return record(folder, clone, options.run, options.budget, now(), say)
     except (teach_store.Problem, teach_store.ManifestError, OSError) as error:
         say(str(error))

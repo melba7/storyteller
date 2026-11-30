@@ -2625,6 +2625,12 @@ the same allowance the Mac uses).
     (only when the clone exists) and "Connect the GitHub backup.command". The
     Mac shares at the start and the end of each run, so it is "heard from" every
     20 minutes. The real run on a test episode waits for Mo's secrets.
+  - Opus check (2026-11-30), fixed: taken-in episodes now join with no file, so
+    the Mac downloads and publishes them; each side writes before it reads (the
+    Mac sends its heartbeat first, the job looks again after its claim), the
+    Mac also tells after its pick and when the lock is busy; a clone that could
+    not be pulled never holds the Mac back; the job's steps go on after a tool's
+    non-zero exit; a push is tried 4 times. Left under Later.
 - [ ] **BK4 (only if Mo picks "Phone reads the backup directly") The phone reads
       the backup**: a token field in the Podcasts settings (kept in the
       keychain); on Wi-Fi the phone reads the backup's `ahead-ads.json` when the
@@ -2636,6 +2642,10 @@ the same allowance the Mac uses).
       backup.command"), the repository and the two secrets.
 
 ## Later
+
+- GitHub backup: the job keeps no failures.json between runs, so an episode whose
+  marking fails is tried again each hour while the Mac is away (under the cap).
+  The job names the week in New York time, as the Mac does on Eastern time.
 
 - The show playbook on the phone (2026-11-28), from the Opus check, left: the
   scorecard looks a show's phrases (and its own cues) up by the exact feed

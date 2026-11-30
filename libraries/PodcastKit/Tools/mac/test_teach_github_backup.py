@@ -45,7 +45,7 @@ class Backup(unittest.TestCase):
 
     def job_marks(self, numbers, dollars):
         """The job picks and marks these episodes, as the steps between claim and record would."""
-        store.save_manifest(self.job, store.load_manifest(self.job) + [entry(n) for n in numbers])
+        store.save_manifest(self.job, store.load_manifest(self.job) + [entry(n, audio=True) for n in numbers])
         add_ahead(self.job, [item(n) for n in numbers])
         backup.claim(self.job, self.clone, "run-1", NOW)
         for n in numbers:
@@ -100,6 +100,8 @@ class Backup(unittest.TestCase):
         self.assertIn(entry(3)["id"], {e["id"] for e in store.load_manifest(self.mac)})
         self.assertEqual([e["id"] for e in read_ahead(self.mac)], [entry(3)["id"]])
         self.assertTrue(os.path.exists(os.path.join(self.mac, "labels", entry(3)["id"] + ".json")))
+        taken_in = [e for e in store.load_manifest(self.mac) if e["id"] == entry(3)["id"]][0]
+        self.assertEqual((taken_in["file"], taken_in["bytes"], taken_in["sha256"]), (None, 0, None))
         # After the Mac shares again, the job counts the dollars once, inside the Mac's spend.
         backup.share(self.mac, self.clone, NOW - 3 * 3600)
         shutil.rmtree(self.job)
@@ -112,8 +114,21 @@ class Backup(unittest.TestCase):
         add_ahead(self.job, [item(3)])
         backup.claim(self.job, self.clone, "run-1", NOW - 600)
         self.assertEqual(backup.take(self.mac, self.clone, NOW, self.say), 3)
+        # A clone that could not be pulled just now never holds the Mac back.
+        self.assertEqual(backup.take(self.mac, self.clone, NOW, self.say, fresh=False), 0)
         # A claim left by a run that died long ago no longer holds the Mac back.
         self.assertEqual(backup.take(self.mac, self.clone, NOW + 4 * 3600, self.say), 0)
+
+    def test_the_job_stops_when_the_mac_came_back_after_the_seed(self):
+        backup.share(self.mac, self.clone, NOW - 3 * 3600)
+        backup.seed(self.job, self.clone, BUDGET, NOW, 90, self.say)
+        add_ahead(self.job, [item(3)])
+        backup.claim(self.job, self.clone, "run-1", NOW)
+        self.assertEqual(backup.recheck(self.job, self.clone, "run-1", NOW), 0)
+        backup.share(self.mac, self.clone, NOW + 60)
+        self.assertEqual(backup.recheck(self.job, self.clone, "run-1", NOW + 120, self.say), 3)
+        run = self.read("cloud", "runs", "run-1.json")
+        self.assertEqual((run["state"], run["ids"]), ("done", []))
 
     def test_an_episode_the_mac_already_has_is_not_taken_twice(self):
         backup.share(self.mac, self.clone, NOW - 3 * 3600)
@@ -143,6 +158,19 @@ class Backup(unittest.TestCase):
         with_token = [c for c in calls if any("extraHeader" in part for part in c)]
         self.assertTrue(all("push" in c or "pull" in c for c in with_token))
         self.assertEqual(len(with_token), 3)
+
+    def test_push_gives_up_after_four_refusals(self):
+        calls = []
+
+        class Done:
+            def __init__(self, code):
+                self.returncode = code
+
+        def runner(arguments, **_):
+            calls.append(arguments)
+            return Done(1 if ("diff" in arguments or "push" in arguments) else 0)
+        self.assertEqual(backup.push(self.clone, "m", runner=runner, token="t", say=self.say), 2)
+        self.assertEqual(sum("push" in c for c in calls), 4)
 
     def test_push_with_nothing_new_sends_nothing(self):
         calls = []

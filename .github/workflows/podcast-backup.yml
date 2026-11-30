@@ -74,15 +74,27 @@ jobs:
           echo "Pick: exit $?"
           python3 -u "$TOOLS/teach_github_backup.py" claim --folder "$FOLDER" --clone "$CLONE" --run "$RUN"
           CODE=$?
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          if [ "$CODE" -eq 0 ]; then
-            python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN claims"
-          else
+          if [ "$CODE" -ne 0 ]; then
+            echo "code=$CODE" >> "$GITHUB_OUTPUT"
             echo "Nothing to mark."
+            exit 0
           fi
+          python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN claims" || CODE=2
+          # The claim is on GitHub: look at the Mac's heartbeat once more, since it may have come
+          # back while the pick read the feeds (it tells first, then reads).
+          if [ "$CODE" -eq 0 ]; then
+            python3 -u "$TOOLS/teach_github_backup.py" pull --clone "$CLONE"
+            python3 -u "$TOOLS/teach_github_backup.py" recheck --folder "$FOLDER" --clone "$CLONE" --run "$RUN"
+            CODE=$?
+          fi
+          if [ "$CODE" -eq 3 ]; then
+            python3 -u "$TOOLS/teach_github_backup.py" push --clone "$CLONE" --message "Backup $RUN stops"
+          fi
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
       - name: Download
         if: steps.pick.outputs.code == '0'
         run: |
+          set +e
           python3 -u "$TOOLS/teach_collect.py" --folder "$FOLDER" --only-ahead --keep-free-gb 3 >> "$LOG" 2>&1; echo "Download: exit $?"
       # faster-whisper: Apple's recogniser does not run on GitHub's Macs (podcast-backup-probe.yml).
       - name: Write down
@@ -90,6 +102,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install --quiet faster-whisper==1.2.1
+          set +e
           START=$(date +%s)
           python3 -u "$TOOLS/teach_transcribe.py" --folder "$FOLDER" --tool "$TOOLS/teach_whisper.py" --only-ahead >> "$LOG" 2>&1
           echo "Write down: exit $? in $(( ($(date +%s) - START) / 60 )) min"
@@ -99,6 +112,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           npm install -g @anthropic-ai/claude-code > /dev/null 2>&1
+          set +e
           python3 -u "$TOOLS/teach_label.py" --folder "$FOLDER" --yes --only-ahead --limit 6 \
             --budget "${{ steps.seed.outputs.budget }}" --cap 35 --reserve 1.00 --unknown-cost 0.19 >> "$LOG" 2>&1
           echo "Mark: exit $? (5 is the weekly cap reached)"
