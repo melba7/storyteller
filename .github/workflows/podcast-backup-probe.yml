@@ -1,0 +1,65 @@
+# LOFI-FORK: measures whether a GitHub runner could be the backup of the Mac's nightly podcast
+# marking: are the feeds and their audio reachable from here, how long the transcriber takes to
+# build and to write down an episode, and whether the claude command line installs. It spends
+# nothing (no Claude call, no secrets) and uses only shows of Apple's public chart, never the
+# listener's own. Runs when the probe changes on a claude/** branch, or by hand.
+name: Podcast backup probe
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - tools/fork/probe-podcast-backup.py
+      - .github/workflows/podcast-backup-probe.yml
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: macOS runner (the transcriber needs macOS 26)
+        type: choice
+        options: [macos-26]
+        default: macos-26
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Probe feeds, transcriber and claude
+    runs-on: ${{ inputs.macos || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner
+        run: |
+          sw_vers
+          sysctl -n machdep.cpu.brand_string hw.ncpu
+          df -h "$RUNNER_TEMP" | tail -1
+          xcodebuild -version | head -1
+      - name: Feeds and audio
+        run: python3 -u tools/fork/probe-podcast-backup.py --out "$RUNNER_TEMP/probe" --full 3
+      - name: Build the transcriber
+        working-directory: libraries/PodcastKit
+        run: |
+          START=$(date +%s)
+          swift build -c release --product podcast-transcribe 2>&1 | tail -3
+          echo "Build took $(( $(date +%s) - START )) s."
+      - name: Write down the episodes
+        working-directory: libraries/PodcastKit
+        run: |
+          TOOL="$(swift build -c release --show-bin-path)/podcast-transcribe"
+          while read -r EPISODE; do
+            [ -n "$EPISODE" ] || continue
+            LENGTH=$(afinfo "$EPISODE" 2>/dev/null | awk '/estimated duration/ {print int($3)}')
+            START=$(date +%s)
+            if "$TOOL" --locale en-US "$EPISODE" > "$EPISODE.txt" 2> "$EPISODE.err"; then
+              TOOK=$(( $(date +%s) - START ))
+              echo "$(basename "$EPISODE"): ${LENGTH:-?} s of audio written down in $TOOK s, $(wc -l < "$EPISODE.txt") lines."
+            else
+              echo "$(basename "$EPISODE"): failed after $(( $(date +%s) - START )) s: $(tail -2 "$EPISODE.err")"
+            fi
+          done < "$RUNNER_TEMP/probe/episodes.txt"
+      - name: Install the claude command line
+        run: |
+          START=$(date +%s)
+          npm install -g @anthropic-ai/claude-code > /dev/null 2>&1 && claude --version
+          echo "Install took $(( $(date +%s) - START )) s."
