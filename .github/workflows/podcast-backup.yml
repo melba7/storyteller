@@ -15,7 +15,8 @@ on:
   workflow_dispatch:
     inputs:
       stale_minutes:
-        description: Minutes without the Mac before the backup works (0 = work now)
+        description:
+          Minutes without the Mac before the backup works (0 = work now)
         default: "90"
 
 permissions:

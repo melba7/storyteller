@@ -38,7 +38,9 @@ jobs:
           df -h "$RUNNER_TEMP" | tail -1
           xcodebuild -version | head -1
       - name: Feeds and audio
-        run: python3 -u tools/fork/probe-podcast-backup.py --out "$RUNNER_TEMP/probe" --full 3
+        run:
+          python3 -u tools/fork/probe-podcast-backup.py --out
+          "$RUNNER_TEMP/probe" --full 3
       - name: Build the transcriber
         working-directory: libraries/PodcastKit
         run: |
@@ -75,7 +77,9 @@ jobs:
       - name: Runner
         run: nproc && free -g | head -2
       - name: Feeds and audio
-        run: python3 -u tools/fork/probe-podcast-backup.py --out "$RUNNER_TEMP/probe" --full 2
+        run:
+          python3 -u tools/fork/probe-podcast-backup.py --out
+          "$RUNNER_TEMP/probe" --full 2
       # faster-whisper: Apple's recogniser does not run on GitHub's Macs, and this is the
       # quickest open speech-to-text with word times on a plain CPU.
       - name: Install faster-whisper
