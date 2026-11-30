@@ -2,7 +2,9 @@
 # marking: are the feeds and their audio reachable from here, how long the transcriber takes to
 # build and to write down an episode, and whether the claude command line installs. It spends
 # nothing (no Claude call, no secrets) and uses only shows of Apple's public chart, never the
-# listener's own. Runs when the probe changes on a claude/** branch, or by hand.
+# listener's own. Apple's speech recognition answered "not available on this device" on the
+# macos-26 runner (a virtual Mac), so a second job times faster-whisper on Linux instead.
+# Runs when the probe changes on a claude/** branch, or by hand.
 name: Podcast backup probe
 
 on:
@@ -63,3 +65,39 @@ jobs:
           START=$(date +%s)
           npm install -g @anthropic-ai/claude-code > /dev/null 2>&1 && claude --version
           echo "Install took $(( $(date +%s) - START )) s."
+
+  whisper:
+    name: Time faster-whisper on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - name: Runner
+        run: nproc && free -g | head -2
+      - name: Feeds and audio
+        run: python3 -u tools/fork/probe-podcast-backup.py --out "$RUNNER_TEMP/probe" --full 2
+      # faster-whisper: Apple's recogniser does not run on GitHub's Macs, and this is the
+      # quickest open speech-to-text with word times on a plain CPU.
+      - name: Install faster-whisper
+        run: |
+          START=$(date +%s)
+          pip install --quiet faster-whisper==1.2.1
+          echo "Install took $(( $(date +%s) - START )) s."
+      - name: Write down the episodes
+        run: |
+          python3 - <<'PY'
+          import os, time
+          from faster_whisper import WhisperModel
+          folder = os.environ["RUNNER_TEMP"] + "/probe"
+          for size in ["base.en", "small.en"]:
+              started = time.monotonic()
+              model = WhisperModel(size, device="cpu", compute_type="int8")
+              print("%s loaded in %.0f s" % (size, time.monotonic() - started), flush=True)
+              for path in open(folder + "/episodes.txt").read().split():
+                  started = time.monotonic()
+                  segments, info = model.transcribe(path, language="en", word_timestamps=True, vad_filter=True)
+                  lines = sum(1 for _ in segments)
+                  took = time.monotonic() - started
+                  print("%s %s: %.0f s of audio in %.0f s (%.1fx real time), %d lines"
+                        % (size, os.path.basename(path), info.duration, took, info.duration / took, lines), flush=True)
+          PY
