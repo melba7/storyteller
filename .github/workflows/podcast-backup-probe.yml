@@ -81,7 +81,7 @@ jobs:
       - name: Install faster-whisper
         run: |
           START=$(date +%s)
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install --quiet faster-whisper==1.2.1
           echo "Install took $(( $(date +%s) - START )) s."
       - name: Write down the episodes
