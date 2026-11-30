@@ -81,6 +81,7 @@ jobs:
       - name: Install faster-whisper
         run: |
           START=$(date +%s)
+          sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install --quiet faster-whisper==1.2.1
           echo "Install took $(( $(date +%s) - START )) s."
       - name: Write down the episodes
@@ -89,7 +90,7 @@ jobs:
           import os, subprocess, time
           import numpy
           from faster_whisper import WhisperModel
-          # ffmpeg decodes (the runner has it); faster-whisper's own decoder broke on PyAV.
+          # ffmpeg decodes; faster-whisper's own decoder broke on PyAV.
           def pcm(path):
               raw = subprocess.run(["ffmpeg", "-nostdin", "-loglevel", "error", "-i", path, "-f", "s16le",
                                     "-ac", "1", "-ar", "16000", "-"], check=True, capture_output=True).stdout
