@@ -2651,6 +2651,10 @@ the same allowance the Mac uses).
 - [ ] **BK5 Ship**: the Opus check, one pull request, Fork CI, merge; Mo's
       one-time steps as double-click launchers ("Connect the GitHub
       backup.command"), the repository and the two secrets.
+      Progress 2026-11-30: PRs #70 and #71 merged; the Mac's tools copy has the
+      backup steps; TestFlight 47.1 waits on Mo's double-click ("Upload
+      TestFlight with the backup"); then the repository, token, secrets and
+      the connect launcher.
 
 ## Later
 

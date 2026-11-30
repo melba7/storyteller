@@ -331,3 +331,6 @@ One line per lesson.
   `apt-get update` first. Check a runner's tools in the first try (2026-11-30).
 - Apple's speech recognition does not run on GitHub's macOS runners (virtual
   Macs): transcribe in CI with Whisper (2026-11-30).
+- oxfmt sorted imports only when run on the folder set Fork CI uses: a
+  single-file check passed while CI failed. Run the CI's exact format command
+  (2026-11-30).
