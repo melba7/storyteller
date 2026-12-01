@@ -2660,8 +2660,8 @@ Planned by Fable, built by Sonnet, checked and fixed by Opus. One pull request.
       the followed shows' newest 20 episodes, newest release first; a tile opens
       the episode and the header opens the Latest page (`latestShelf.ts`,
       tested; `LatestShelf.tsx`).
-- [x] **N2 Open on Podcasts**: a plain launch opens the Podcasts section once;
-      a launch from a link or a shared file stays where it was sent. Books stays
+- [x] **N2 Open on Podcasts**: a plain launch opens the Podcasts section once; a
+      launch from a link or a shared file stays where it was sent. Books stays
       under it, so the side menu goes back as before (`launchSection.ts`,
       tested; one hook line in the Books home touch point).
 - [x] **N3 Forgiving episode search**: the followed shows' episodes are matched
