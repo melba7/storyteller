@@ -329,7 +329,7 @@ final class PodcastPlayer {
     // A stream that plays through its own download is skipped by the head scan, which uses the
     // Mac's marks of the episode when it has them; a stream is not in the ads table, so say it here.
     if streamDownload != nil, let episodeId,
-      PodcastTeaching.shared.aheadEntry(episode: episodeId) != nil
+      PodcastTeaching.shared.aheadEntryIfReady(episode: episodeId) != nil
     {
       object["macMarks"] = true
     }
