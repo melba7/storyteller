@@ -6,6 +6,7 @@ import {
   gridColumns,
   gridTileSize,
   latestShelfTiles,
+  peekSize,
   tileActions,
   tilePreview,
 } from "./latestShelf"
@@ -164,6 +165,20 @@ describe("tilePreview", () => {
     const p = tilePreview(episode("a"), null, NOW)
     expect(p.snippet).toBe("")
     expect(p.showTitle).toBe("")
+  })
+})
+
+describe("peekSize", () => {
+  it("is tall enough for the notes, and shorter without them", () => {
+    const base = { title: "T", showTitle: "S", meta: "1h ago" }
+    const withNotes = peekSize({ ...base, snippet: "Some notes" })
+    const without = peekSize({ ...base, snippet: "" })
+    // 16 + 72 art + 12 + 4 x 24 title + 8 + 6 x 20 notes + 16 = 340 at the usual text size.
+    expect(withNotes.height).toBeGreaterThanOrEqual(340)
+    // The same without the notes and their gap is 212.
+    expect(without.height).toBeGreaterThanOrEqual(212)
+    expect(without.height).toBeLessThan(withNotes.height)
+    expect(without.width).toBe(withNotes.width)
   })
 })
 

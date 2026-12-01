@@ -86,6 +86,18 @@ export function tilePreview(
   }
 }
 
+/**
+ * The size of the long-press preview card. With notes it holds the art row, four lines of
+ * title and six of notes, with the text up to 1.1 times its size; without notes it is shorter,
+ * so the card has no empty lower half.
+ */
+export function peekSize(preview: Pick<TilePreview, "snippet">): {
+  width: number
+  height: number
+} {
+  return { width: 320, height: preview.snippet === "" ? 224 : 364 }
+}
+
 /** The long-press menu on a tile: Apple's titles and symbols, in this order. */
 export function tileActions({ starred }: { starred: boolean }): MenuItem[] {
   return [

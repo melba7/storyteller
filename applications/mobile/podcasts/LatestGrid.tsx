@@ -2,7 +2,7 @@
 import { useRouter, useSegments } from "expo-router"
 import { Clock } from "lucide-react-native"
 import { type ReactNode, useMemo } from "react"
-import { FlatList, RefreshControl, View } from "react-native"
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
@@ -16,7 +16,7 @@ import {
   tilePreview,
 } from "@/modules/podcasts/latestShelf"
 import { type Show } from "@/modules/podcasts/library"
-import { SEARCH_HREF, episodeHref, latestHref } from "@/modules/podcasts/routes"
+import { SEARCH_HREF, latestHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
@@ -28,9 +28,11 @@ import { useLatest } from "./useEpisodeLists"
 import { usePageFrame } from "./usePageFrame"
 import { useRefreshShows } from "./useRefreshShows"
 
+/** How far the play button's disc sits from the artwork's edges, clear of its round corner. */
+const PLAY_INSET = 6
+
+/** One grid tile. The peek's Link opens the episode on a tap, so the tile has no onPress of its own. */
 function Tile({ tile, size }: { tile: LatestTile; size: number }) {
-  const router = useRouter()
-  const segments = useSegments()
   const { episode, show, played } = tile
   const preview = tilePreview(episode, show, Date.now())
   return (
@@ -46,7 +48,6 @@ function Tile({ tile, size }: { tile: LatestTile; size: number }) {
           accessibilityLabel={[tile.title, tile.showTitle, tile.eyebrow]
             .filter((part) => part !== "")
             .join(", ")}
-          onPress={() => router.push(episodeHref(segments, tile.episodeId))}
         >
           <View style={{ opacity: played ? 0.6 : 1 }}>
             <Artwork
@@ -58,7 +59,7 @@ function Tile({ tile, size }: { tile: LatestTile; size: number }) {
           {tile.eyebrow ? (
             <Text
               maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-              className="text-muted-foreground mt-2 text-[11px] font-semibold uppercase"
+              className="text-muted-foreground mt-2 text-[12px] leading-4 font-semibold"
               numberOfLines={1}
             >
               {tile.eyebrow}
@@ -66,7 +67,7 @@ function Tile({ tile, size }: { tile: LatestTile; size: number }) {
           ) : null}
           <Text
             maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-            className={`text-[15px] leading-5 font-semibold ${played ? "text-muted-foreground" : ""}`}
+            className={`text-[15px] leading-5 font-semibold ${tile.eyebrow ? "mt-0.5" : "mt-2"} ${played ? "text-muted-foreground" : ""}`}
             numberOfLines={3}
           >
             {tile.title}
@@ -74,7 +75,7 @@ function Tile({ tile, size }: { tile: LatestTile; size: number }) {
           {tile.showTitle ? (
             <Text
               maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-              className="text-muted-foreground text-[13px] leading-[18px]"
+              className="text-muted-foreground mt-0.5 text-[13px] leading-[18px]"
               numberOfLines={1}
             >
               {tile.showTitle}
@@ -82,16 +83,21 @@ function Tile({ tile, size }: { tile: LatestTile; size: number }) {
           ) : null}
         </PressableScale>
       </EpisodePeek>
+      {/* The play button sits in the artwork's lower right corner, on a disc of the page's
+          colour so it reads on any cover. The box around it lets touches through to the tile. */}
       <View
-        className="bg-background/85 absolute rounded-full"
-        style={{ right: 3, top: size - 3 - 42 }}
+        pointerEvents="box-none"
+        className="absolute top-0 left-0 items-end justify-end"
+        style={{ width: size, height: size, padding: PLAY_INSET }}
       >
-        <PlayButton
-          episode={episode}
-          show={show}
-          size={32}
-          ring={capsuleLook(episode).progress}
-        />
+        <View className="bg-background/90 rounded-full">
+          <PlayButton
+            episode={episode}
+            show={show}
+            size={32}
+            ring={capsuleLook(episode).progress}
+          />
+        </View>
       </View>
     </View>
   )
@@ -156,7 +162,10 @@ export function LatestGrid({
             onPress={() => router.push(latestHref(segments))}
           />
           {refresh.problem ? (
-            <Text className="text-destructive px-safe-or-4 pb-2 text-sm">
+            <Text
+              className="text-destructive px-safe-or-4 pb-2 text-sm"
+              accessibilityRole="alert"
+            >
               {refresh.problem}
             </Text>
           ) : null}
@@ -177,7 +186,22 @@ export function LatestGrid({
           />
         )
       }
-      ListFooterComponent={<View className="pt-1">{footer}</View>}
+      ListFooterComponent={
+        <View>
+          {tiles.length > 0 ? (
+            // A hairline closes the grid, so the discovery shelves read as a new part.
+            <View
+              className="bg-border mt-7"
+              style={{
+                height: StyleSheet.hairlineWidth,
+                marginLeft: frame.left,
+                marginRight: frame.right,
+              }}
+            />
+          ) : null}
+          {footer}
+        </View>
+      }
       renderItem={({ item }) => <Tile tile={item} size={size} />}
     />
   )

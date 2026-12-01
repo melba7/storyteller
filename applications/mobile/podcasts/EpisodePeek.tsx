@@ -5,7 +5,11 @@ import { View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
 import { Text } from "@/components/ui/text"
-import { type TilePreview, tileActions } from "@/modules/podcasts/latestShelf"
+import {
+  type TilePreview,
+  peekSize,
+  tileActions,
+} from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { episodeHref, showHref } from "@/modules/podcasts/routes"
 
@@ -14,10 +18,13 @@ import { starAction } from "./EpisodeMenu"
 import { pressEpisode } from "./PlayButton"
 import { addToUpNext } from "./useUpNext"
 
-/** The size of the peek card; it shows the whole title and the start of the notes. */
-const PEEK_SIZE = { width: 320, height: 380 }
+/** The peek's text grows with the system text size only this far, so it stays inside the card. */
+const MAX_SCALE = 1.1
 
-/** The card a long press lifts: the art, the show, the whole title, the length and the notes. */
+/**
+ * The card a long press lifts: the art beside the show and the age, then the whole title and
+ * the start of the notes.
+ */
 function PeekCard({
   imageUrl,
   preview,
@@ -26,28 +33,43 @@ function PeekCard({
   preview: TilePreview
 }) {
   return (
-    <View className="bg-background flex-1 gap-3 p-4">
-      <Artwork uri={imageUrl} size={96} className="rounded-[10px]" />
-      <View className="gap-1">
-        {preview.showTitle ? (
-          <Text
-            className="text-muted-foreground text-[13px] font-semibold uppercase"
-            numberOfLines={1}
-          >
-            {preview.showTitle}
-          </Text>
-        ) : null}
-        <Text className="text-xl font-bold" numberOfLines={5}>
-          {preview.title}
-        </Text>
-        {preview.meta ? (
-          <Text className="text-muted-foreground text-[13px]">
-            {preview.meta}
-          </Text>
-        ) : null}
+    <View className="bg-background flex-1 overflow-hidden p-4">
+      <View className="flex-row items-center gap-3">
+        <Artwork uri={imageUrl} size={72} className="rounded-lg" />
+        <View className="flex-1 gap-0.5">
+          {preview.showTitle ? (
+            <Text
+              maxFontSizeMultiplier={MAX_SCALE}
+              className="text-[15px] leading-5 font-semibold"
+              numberOfLines={2}
+            >
+              {preview.showTitle}
+            </Text>
+          ) : null}
+          {preview.meta ? (
+            <Text
+              maxFontSizeMultiplier={MAX_SCALE}
+              className="text-muted-foreground text-[13px] leading-[18px] font-semibold"
+              numberOfLines={1}
+            >
+              {preview.meta}
+            </Text>
+          ) : null}
+        </View>
       </View>
+      <Text
+        maxFontSizeMultiplier={MAX_SCALE}
+        className="mt-3 text-[20px] leading-6 font-bold"
+        numberOfLines={4}
+      >
+        {preview.title}
+      </Text>
       {preview.snippet ? (
-        <Text className="text-[15px]" numberOfLines={6}>
+        <Text
+          maxFontSizeMultiplier={MAX_SCALE}
+          className="text-muted-foreground mt-2 text-[15px] leading-5"
+          numberOfLines={6}
+        >
           {preview.snippet}
         </Text>
       ) : null}
@@ -86,7 +108,7 @@ export function EpisodePeek({
   return (
     <Link href={episodeHref(segments, episode.id)} asChild>
       <Link.Trigger>{children}</Link.Trigger>
-      <Link.Preview style={PEEK_SIZE}>
+      <Link.Preview style={peekSize(preview)}>
         <PeekCard imageUrl={imageUrl} preview={preview} />
       </Link.Preview>
       <Link.Menu>

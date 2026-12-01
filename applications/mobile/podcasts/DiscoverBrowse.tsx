@@ -67,7 +67,11 @@ export function DiscoverBrowse() {
         </Text>
       ) : null}
 
-      {cards.length > 0 ? <FeaturedCards cards={cards} /> : null}
+      {cards.length > 0 ? (
+        <View className="pt-7">
+          <FeaturedCards cards={cards} />
+        </View>
+      ) : null}
 
       {topShows.length > 0 ? (
         <>
