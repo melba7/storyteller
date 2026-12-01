@@ -286,6 +286,7 @@ export function createPlayback(deps: PlaybackDeps) {
         isBuffering: true,
         error: null,
       })
+      persist(view.position)
       if (show) tintFor(show).catch(() => {})
     } catch (cause) {
       deps.report?.(cause)

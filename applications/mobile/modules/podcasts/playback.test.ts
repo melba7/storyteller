@@ -524,7 +524,8 @@ describe("the next button starting another episode", () => {
     deps.savePlayback.mockClear()
     handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
     await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
-    expect(deps.savePlayback).not.toHaveBeenCalled()
+    // Only the new episode's place is saved; the one that ended is not saved again.
+    expect(deps.savePlayback.mock.calls.map(([id]) => id)).toEqual(["e2"])
   })
 })
 
@@ -1123,6 +1124,19 @@ describe("saving the place without making every list load again", () => {
     state(42, true)
     handlers.onPlaybackError?.({ episodeId: "e1", message: "Lost the stream." })
     expect(saved().map(([, position]) => position)).toEqual([42])
+  })
+
+  it("saves the place of an episode that Up Next started by itself", async () => {
+    const { playback, deps, handlers, saved } = onFakeClock()
+    deps.getEpisode.mockResolvedValue(
+      episode({ id: "e2", positionSeconds: 90 }),
+    )
+    await playback.playEpisode(episode(), show)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
+    await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
+    expect(saved().map(([id, position]) => [id, position])).toEqual([
+      ["e2", 90],
+    ])
   })
 
   it("a save after a pause notifies", async () => {
