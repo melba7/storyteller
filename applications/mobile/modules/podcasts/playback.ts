@@ -611,11 +611,21 @@ export function createPlayback(deps: PlaybackDeps) {
         shown !== null &&
         shown.id === freshShow.id &&
         JSON.stringify(freshShow.settings) !== JSON.stringify(shown.settings)
-      if (!renamed && !settingsChanged) return
+      // Played elsewhere (the Apple Podcasts sync) while it sits paused: the next save keeps it.
+      const playedElsewhere =
+        fresh?.played === true &&
+        !loaded.played &&
+        !(told?.episodeId === loaded.id && told.played) &&
+        !view.isPlaying &&
+        !view.isBuffering
+      if (playedElsewhere) markedPlayed = true
+      if (!renamed && !settingsChanged && !playedElsewhere) return
       set({
-        episode: renamed
-          ? { ...loaded, title: fresh.title, imageUrl: fresh.imageUrl }
-          : loaded,
+        episode: {
+          ...loaded,
+          ...(renamed ? { title: fresh.title, imageUrl: fresh.imageUrl } : {}),
+          ...(playedElsewhere ? { played: true } : {}),
+        },
         show:
           settingsChanged && shown !== null
             ? { ...shown, settings: freshShow.settings }

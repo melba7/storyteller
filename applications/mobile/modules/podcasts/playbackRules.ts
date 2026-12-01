@@ -76,6 +76,8 @@ export function resumeStart(
 /**
  * Played to its end, or stopped within 5 seconds of the end. `within` is the listener's
  * "mark played when this many seconds are left" (0 is off); it never shrinks the 5 seconds.
+ * It counts only for an episode longer than twice the window, so a short one is not played
+ * the moment it starts.
  * A place more than a second past the length is not the end: the length is the feed's
  * guess (the audio has not told its own yet), so the episode is not played.
  */
@@ -89,7 +91,8 @@ export function isPlayed(
   if (duration === null || !(duration > 0)) return false
   const left = duration - position
   if (left < -PAST_END_SLACK_SECONDS) return false
-  return left <= Math.max(within, PLAYED_WITHIN_SECONDS)
+  const window = duration > within * 2 ? within : 0
+  return left <= Math.max(window, PLAYED_WITHIN_SECONDS)
 }
 
 /** One save of the listener's place, as far as a list could show it. */

@@ -488,6 +488,18 @@ describe("marking played when seconds are left", () => {
     expect(deps.savePlayback).not.toHaveBeenCalled()
   })
 
+  it("does not save a short episode as played the moment it starts", async () => {
+    const { playback, deps, state } = setup()
+    deps.playedWithin.mockReturnValue(60)
+    await playback.playEpisode(episode(), show)
+    state(0, true, { duration: 45 })
+    expect(deps.savePlayback.mock.calls.some(([, , played]) => played)).toBe(
+      false,
+    )
+    state(41, false, { duration: 45 })
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 41, true, true)
+  })
+
   it("counts a pause inside the window as played", async () => {
     const { playback, deps, state } = setup()
     deps.playedWithin.mockReturnValue(60)
@@ -1004,6 +1016,30 @@ describe("a renamed episode", () => {
     deps.getEpisode.mockResolvedValue(episode({ title: "Renamed" }))
     await playback.refreshEpisode()
     expect(playback.getView().episode?.title).toBe("Renamed")
+  })
+
+  it("keeps an episode played that the Apple Podcasts sync marked while it was paused", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(300, false)
+    deps.getEpisode.mockResolvedValue(episode({ played: true }))
+    await playback.refreshEpisode()
+    expect(playback.getView().episode?.played).toBe(true)
+    deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    const saves = deps.savePlayback.mock.calls.filter(([id]) => id === "e1")
+    expect(saves.at(-1)?.[2]).toBe(true)
+  })
+
+  it("does not mark an episode played while the listener is listening to it", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(300, true)
+    deps.getEpisode.mockResolvedValue(episode({ played: true }))
+    await playback.refreshEpisode()
+    expect(playback.getView().episode?.played).toBe(false)
+    state(301, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 301, false, true)
   })
 
   it("shows the show's new ad choices while the episode is loaded", async () => {

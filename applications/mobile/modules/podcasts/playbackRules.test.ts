@@ -104,6 +104,13 @@ describe("resumeStart and isPlayed", () => {
     expect(isPlayed(595, null, false)).toBe(false)
   })
 
+  it("counts the listener's window only for an episode longer than twice the window", () => {
+    expect(isPlayed(0, 45, false, 60)).toBe(false)
+    expect(isPlayed(41, 45, false, 60)).toBe(true)
+    expect(isPlayed(3545, 3600, false, 60)).toBe(true)
+    expect(isPlayed(3539, 3600, false, 60)).toBe(false)
+  })
+
   it("does not count a place well past the length: the length is wrong, not the end", () => {
     expect(isPlayed(3660, 3600, false)).toBe(false)
     expect(isPlayed(3660, 3600, false, 60)).toBe(false)
