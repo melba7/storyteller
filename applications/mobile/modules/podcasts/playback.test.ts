@@ -267,6 +267,26 @@ describe("an Up Next start racing a tap on another episode", () => {
   })
 })
 
+describe("two Up Next starts in a row", () => {
+  it("follows the later one even when the earlier one's read ends first", async () => {
+    const { playback, deps, handlers } = setup()
+    await playback.playEpisode(episode(), show)
+    const reads: ((found: StoredEpisode | null) => void)[] = []
+    deps.getEpisode.mockImplementation(
+      () =>
+        new Promise<StoredEpisode | null>((resolve) => {
+          reads.push(resolve)
+        }),
+    )
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
+    handlers.onPlaybackAdvanced?.({ episodeId: "e3" })
+    reads[0]?.(episode({ id: "e2" }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    reads[1]?.(episode({ id: "e3" }))
+    await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e3"))
+  })
+})
+
 describe("an episode built from its Up Next item", () => {
   it("has no date rather than January 1970", async () => {
     const { episodeFromQueueItem } = await import("./playback")

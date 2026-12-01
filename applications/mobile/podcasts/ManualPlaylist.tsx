@@ -101,7 +101,8 @@ export function ManualPlaylist({ playlist }: { playlist: Playlist }) {
       pending.current = null
       saveItemOrder(playlist.id, next).then(
         () => {
-          saved.current = true
+          // A newer drag still waiting keeps its order up until its own save.
+          if (pending.current === null) saved.current = true
         },
         (cause: unknown) => {
           setOrder(null)

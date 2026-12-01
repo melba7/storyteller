@@ -71,10 +71,19 @@ enum PodcastFeedFetcher {
     if response.expectedContentLength > 0 {
       data.reserveCapacity(Int(response.expectedContentLength))
     }
+    // Gathered in chunks: appending to Data one byte at a time is slow for a big feed.
+    var chunk = [UInt8]()
+    chunk.reserveCapacity(64 * 1024)
     for try await byte in bytes {
-      data.append(byte)
-      if data.count > maxBytes { throw tooBig }
+      chunk.append(byte)
+      if chunk.count == 64 * 1024 {
+        data.append(contentsOf: chunk)
+        chunk.removeAll(keepingCapacity: true)
+        if data.count > maxBytes { throw tooBig }
+      }
     }
+    data.append(contentsOf: chunk)
+    if data.count > maxBytes { throw tooBig }
     return data
   }
 }

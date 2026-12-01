@@ -219,7 +219,6 @@ export function describeRules(
   return rulePills(rules, showCount).join(" · ")
 }
 
-/** The same words, one for each rule, to show as pills; "Every episode" when there are none. */
 /**
  * The rules with only the shows still followed. Unfollowing a show does not edit the
  * playlists that picked it, so a playlist can name shows the library no longer has.
@@ -235,6 +234,7 @@ export function followedOnly(
     : { ...rules, showIds: kept }
 }
 
+/** The same words, one for each rule, to show as pills; "Every episode" when there are none. */
 export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
   const parts: string[] = []
   if (rules.showIds !== null) {

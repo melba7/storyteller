@@ -196,7 +196,8 @@ final class PodcastPlayer {
     if let duration = currentDuration, position >= duration - 0.5, place >= duration - 0.5 {
       startOver()
     } else if ShowRules.startsOverAfterOutro(
-      position: position, outroStart: showState.outroStart, ended: showState.outroHandled)
+      position: position, place: place, outroStart: showState.outroStart,
+      ended: showState.outroHandled)
     {
       // The show's outro skip ended it: Play starts over rather than playing the credits, and
       // the outro is skipped again next time.

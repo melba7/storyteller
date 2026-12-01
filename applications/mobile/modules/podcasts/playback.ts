@@ -256,16 +256,15 @@ export function createPlayback(deps: PlaybackDeps) {
   /** Swift started the next queued episode (the one before ended): follow along. */
   async function onAdvanced(event: PlaybackAdvanced) {
     try {
-      const before = takeovers
+      // Claimed now: a later advance, or an episode tapped meanwhile, takes over from this one.
+      const mine = ++takeovers
       const item = knownItems.get(event.episodeId)
       const episode =
         (await deps.getEpisode(event.episodeId)) ??
         (item ? episodeFromQueueItem(item) : null)
       if (!episode) return
       const show = await deps.getShow(episode.showId)
-      // An episode tapped while this was reading took over: it is the one playing now.
-      if (takeovers !== before) return
-      takeovers++
+      if (takeovers !== mine) return
       // One that was still playing (the next button on the headphones) keeps its place.
       if (view.episode && view.isPlaying) persist(view.position)
       markedEarly = false

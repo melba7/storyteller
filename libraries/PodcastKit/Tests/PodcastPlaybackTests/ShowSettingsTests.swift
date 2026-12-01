@@ -69,12 +69,24 @@ final class ShowSettingsTests: XCTestCase {
 
   func testPlayAfterTheOutroEndedTheEpisodeStartsOver() {
     // Ended at the outro: Play starts the episode again instead of playing the credits.
-    XCTAssertTrue(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: 1755, ended: true))
-    // A scrub back into the episode after that end is a place to play from.
-    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 900, outroStart: 1755, ended: true))
+    XCTAssertTrue(
+      ShowRules.startsOverAfterOutro(
+        position: 1755.2, place: 1755.2, outroStart: 1755, ended: true))
+    // A scrub back into the episode after that end is a place to play from, also while the
+    // seek is still on its way (the clock is still at the outro).
+    XCTAssertFalse(
+      ShowRules.startsOverAfterOutro(position: 900, place: 900, outroStart: 1755, ended: true))
+    XCTAssertFalse(
+      ShowRules.startsOverAfterOutro(position: 1755.2, place: 900, outroStart: 1755, ended: true))
+    // A scrub further into the outro, to hear the credits, plays them.
+    XCTAssertFalse(
+      ShowRules.startsOverAfterOutro(position: 1790, place: 1790, outroStart: 1755, ended: true))
     // Not ended by the outro (it is not set, or not reached yet).
-    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: 1755, ended: false))
-    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: nil, ended: true))
+    XCTAssertFalse(
+      ShowRules.startsOverAfterOutro(
+        position: 1755.2, place: 1755.2, outroStart: 1755, ended: false))
+    XCTAssertFalse(
+      ShowRules.startsOverAfterOutro(position: 1755.2, place: 1755.2, outroStart: nil, ended: true))
   }
 
   // MARK: The speed

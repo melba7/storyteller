@@ -136,12 +136,16 @@ public enum ShowRules {
     return position >= outroStart
   }
 
-  /// Whether Play starts the episode over: the outro `ended` it, and the playhead is still at
-  /// the outro (a scrub back into the episode after that end is a place to play from).
-  public static func startsOverAfterOutro(position: Double, outroStart: Double?, ended: Bool)
-    -> Bool
-  {
-    guard ended, let outroStart, position.isFinite else { return false }
-    return position >= outroStart - 0.5
+  /// Whether Play starts the episode over: the outro `ended` it, and both the player's clock
+  /// (`position`) and the listener's place (`place`, ahead of the clock while a seek is on its
+  /// way) are still where it stopped, at the outro's start. A scrub back into the episode, or
+  /// further into the outro to hear the credits, is a place to play from.
+  public static func startsOverAfterOutro(
+    position: Double, place: Double, outroStart: Double?, ended: Bool
+  ) -> Bool {
+    guard ended, let outroStart, position.isFinite, place.isFinite else { return false }
+    // The outro is checked every half second at up to 3x speed: it stops within 1.5 s of it.
+    let stoppedAt = (outroStart - 0.5)...(outroStart + 3)
+    return stoppedAt.contains(position) && stoppedAt.contains(place)
   }
 }
