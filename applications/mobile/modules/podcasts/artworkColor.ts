@@ -15,14 +15,19 @@ export interface ArtworkColorDeps {
 const pending = new Map<string, Promise<string | null>>()
 
 // Colours measured so far, by image address, so a cover that is drawn again (a card on a page
-// that opens again) has its colour on the first frame. Kept in memory only.
-const measured = new Map<string, string>()
+// that opens again) has its colour on the first frame. Kept in memory only. Each also names
+// the measurer that made it: a later call with that same measurer is not measured again.
+// (Another measurer is another source of colours and measures for itself.)
+const measured = new Map<
+  string,
+  { color: string; by: ArtworkColorDeps["measure"] }
+>()
 
 /** The colour already measured for this image address, or null. */
 export function keptArtworkColor(
   url: string | null | undefined,
 ): string | null {
-  return (url ? measured.get(url) : undefined) ?? null
+  return (url ? measured.get(url)?.color : undefined) ?? null
 }
 
 /** For tests: forget every measured colour. */
@@ -31,8 +36,8 @@ export function forgetArtworkColors(): void {
 }
 
 /**
- * The show's artwork colour: the one it already has, a colour measured before for this
- * image address, or one measured and saved now. Null
+ * The show's artwork colour: the one it already has, a colour this measurer made before for
+ * this image address, or one measured and saved now. Null
  * when there is no native module, no artwork or no colour. A failure rejects, and the
  * next call tries again.
  */
@@ -42,9 +47,9 @@ export async function ensureArtworkColor(
 ): Promise<string | null> {
   if (show.artworkColor) return show.artworkColor
   if (!show.imageUrl) return null
-  const before = measured.get(show.imageUrl)
-  if (before) return before
   if (!deps) return null
+  const before = measured.get(show.imageUrl)
+  if (before && before.by === deps.measure) return before.color
   const running = pending.get(show.id)
   if (running) return running
   const url = show.imageUrl
@@ -52,7 +57,7 @@ export async function ensureArtworkColor(
     const color = await deps.measure(url)
     if (!color) return null
     await deps.save(show.id, color)
-    measured.set(url, color)
+    measured.set(url, { color, by: deps.measure })
     return color
   })()
   pending.set(show.id, job)

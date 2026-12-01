@@ -2,10 +2,10 @@
 //
 // While the app starts, the saved charts are read from the library's cache (never fetched), so
 // New and Home draw their shelves from the first frame instead of as skeletons.
+import type { FollowedShow } from "./categories"
 import { keptChart } from "./chartBatch"
 import { planChartLists } from "./chartLists"
 import type { ChartDeps } from "./charts"
-import type { FollowedShow } from "./categories"
 
 /**
  * The chart ids New and Home ask for: "Top Shows" and every category (New plans all of them,
