@@ -4,9 +4,9 @@ import { Link } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
-import { useIsFocused } from "@/hooks/useIsFocused"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
+import { useIsFocused } from "@/hooks/useIsFocused"
 import {
   type DirectoryShow,
   searchDirectory,
@@ -14,7 +14,12 @@ import {
 import { followLink } from "@/modules/podcasts/followLink"
 import { Podcasts } from "@/modules/podcasts/index"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { episodeHref, previewHref, showHref } from "@/modules/podcasts/routes"
+import {
+  episodeHref,
+  previewHref,
+  showHref,
+  pushOnce,
+} from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { useDebouncedSearch } from "./useDebouncedSearch"
@@ -37,7 +42,7 @@ export function ShowResult({ show }: { show: DirectoryShow }) {
       className="active:bg-secondary flex-row items-center gap-3 rounded-xl py-1"
       accessibilityRole="button"
       accessibilityLabel={`Preview ${show.title}`}
-      onPress={() => router.push(previewHref(segments, show.feedUrl))}
+      onPress={() => pushOnce(router, previewHref(segments, show.feedUrl))}
     >
       <Artwork uri={show.imageUrl} size={60} />
       <View className="flex-1">

@@ -12,7 +12,7 @@ import {
   episodeColumnWidth,
   pagesOfRows,
 } from "@/modules/podcasts/homeLook"
-import { previewHref } from "@/modules/podcasts/routes"
+import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
 import { Artwork } from "./Artwork"
@@ -82,7 +82,8 @@ export function EpisodeChartShelf({
                 gap: 12,
               }}
               onPress={() =>
-                router.push(
+                pushOnce(
+                  router,
                   previewHref(segments, episode.feedUrl, {
                     title: episode.title,
                   }),

@@ -15,7 +15,7 @@ import {
   formatEpisodeDate,
   formatEpisodeLength,
 } from "@/modules/podcasts/library"
-import { episodeHref, previewHref } from "@/modules/podcasts/routes"
+import { episodeHref, previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type EpisodeHit } from "@/modules/podcasts/search"
 import { searchSpoken } from "@/modules/podcasts/spokenSearch"
 
@@ -130,7 +130,7 @@ function mineRow(
       formatEpisodeLength(episode),
     ]),
     imageUrl: episode.imageUrl ?? showImageUrl,
-    open: () => router.push(episodeHref(segments, episode.id)),
+    open: () => pushOnce(router, episodeHref(segments, episode.id)),
   }
 }
 
@@ -195,7 +195,8 @@ export function useEpisodeSearch(scope: Scope, term: string) {
               ]),
               imageUrl: found.imageUrl,
               open: () =>
-                router.push(
+                pushOnce(
+                  router,
                   previewHref(segments, found.feedUrl, {
                     guid: found.guid,
                     audioUrl: found.audioUrl,

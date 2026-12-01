@@ -20,7 +20,7 @@ import {
   formatEpisodeDate,
 } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import { withTranscript } from "@/modules/podcasts/transcripts"
 
 import { Artwork } from "./Artwork"
@@ -147,7 +147,7 @@ const DownloadRow = memo(function DownloadRow({
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${details}`}
         disabled={!episode}
-        onPress={() => router.push(episodeHref(segments, info.episodeId))}
+        onPress={() => pushOnce(router, episodeHref(segments, info.episodeId))}
       >
         <Artwork uri={artwork} size={56} />
         <View className="flex-1 gap-1">

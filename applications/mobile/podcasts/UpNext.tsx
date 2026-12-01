@@ -19,7 +19,7 @@ import { Text } from "@/components/ui/text"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { formatDuration } from "@/modules/podcasts/library"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
-import { SEARCH_HREF, episodeHref } from "@/modules/podcasts/routes"
+import { SEARCH_HREF, episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import {
   moveBetween,
   outsideQueue,
@@ -274,7 +274,7 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
         accessibilityRole="button"
         accessibilityLabel={`${item.title}. ${details}`}
         disabled={!openable}
-        onPress={() => router.push(episodeHref(segments, item.id))}
+        onPress={() => pushOnce(router, episodeHref(segments, item.id))}
       >
         <Artwork
           uri={item.artworkUrl ?? null}

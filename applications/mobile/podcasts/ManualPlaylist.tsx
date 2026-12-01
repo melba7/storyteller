@@ -31,7 +31,12 @@ import {
   episodeCount,
 } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
-import { episodeHref, previewHref, tabBase } from "@/modules/podcasts/routes"
+import {
+  episodeHref,
+  previewHref,
+  tabBase,
+  pushOnce,
+} from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
 
 import { Artwork } from "./Artwork"
@@ -245,9 +250,10 @@ function EntryRow({
   const details = entryDetails(entry)
 
   function open() {
-    if (entry.inLibrary) router.push(episodeHref(segments, episode.id))
+    if (entry.inLibrary) pushOnce(router, episodeHref(segments, episode.id))
     else if (show) {
-      router.push(
+      pushOnce(
+        router,
         previewHref(segments, show.feedUrl, {
           guid: episode.guid,
           audioUrl: episode.audioUrl,

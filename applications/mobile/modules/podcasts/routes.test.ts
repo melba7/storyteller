@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's routes (see FORK.md).
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
 import {
   ACCOUNT_AD_RESULTS_HREF,
@@ -15,6 +15,7 @@ import {
   playlistEditHref,
   playlistHref,
   previewHref,
+  pushOnce,
   savedHref,
   settingsHref,
   showHref,
@@ -134,6 +135,50 @@ describe("the account sheet", () => {
 
   it("has the Ad skipping results page inside it", () => {
     expect(ACCOUNT_AD_RESULTS_HREF).toBe("/podcasts/account/ad-results")
+  })
+})
+
+describe("pushOnce", () => {
+  const router = () => ({ push: vi.fn() })
+
+  it("drops the same page pushed again within 600 ms", () => {
+    const r = router()
+    const href = showHref([], "once-a")
+    pushOnce(r, href, 10_000)
+    pushOnce(r, showHref([], "once-a"), 10_300)
+    pushOnce(r, href, 10_599)
+    expect(r.push).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens it again after 600 ms", () => {
+    const r = router()
+    pushOnce(r, showHref([], "once-b"), 20_000)
+    pushOnce(r, showHref([], "once-b"), 20_600)
+    expect(r.push).toHaveBeenCalledTimes(2)
+  })
+
+  it("opens a different page at once", () => {
+    const r = router()
+    pushOnce(r, showHref([], "once-c"), 30_000)
+    pushOnce(r, showHref([], "once-d"), 30_001)
+    pushOnce(r, "/podcasts/account", 30_002)
+    expect(r.push).toHaveBeenCalledTimes(3)
+  })
+
+  it("takes the same parameters in another order for the same page", () => {
+    const r = router()
+    const one = { pathname: "/p", params: { a: "1", b: "2" } }
+    const two = { pathname: "/p", params: { b: "2", a: "1" } }
+    pushOnce(r, one, 40_000)
+    pushOnce(r, two, 40_100)
+    expect(r.push).toHaveBeenCalledTimes(1)
+  })
+
+  it("compares a page by its parameters, not only its path", () => {
+    const r = router()
+    pushOnce(r, previewHref([], "https://a.example/rss"), 50_000)
+    pushOnce(r, previewHref([], "https://b.example/rss"), 50_100)
+    expect(r.push).toHaveBeenCalledTimes(2)
   })
 })
 

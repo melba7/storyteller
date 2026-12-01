@@ -31,6 +31,7 @@ import {
   showHref,
   showsHref,
   upNextHref,
+  pushOnce,
 } from "@/modules/podcasts/routes"
 
 import { LibraryRow } from "./LibraryRow"
@@ -44,8 +45,8 @@ import { useDownloadCount } from "./useDownloads"
 import { useRecentShows, useStarred } from "./useEpisodeLists"
 import { usePageFrame } from "./usePageFrame"
 import { useItemCounts, usePlaylists } from "./usePlaylists"
-import { useSmartCount } from "./useSmartCount"
 import { useStatusBarStyle } from "./usePodcastsTheme"
+import { useSmartCount } from "./useSmartCount"
 import { useUpNext } from "./useUpNext"
 
 /** One playlist as a row: a smart one is counted through its rules, a hand-filled one by its items. */
@@ -115,17 +116,17 @@ export function Library() {
   const now = Date.now()
 
   function newSmart() {
-    router.push(playlistEditHref(segments, "new"))
+    pushOnce(router, playlistEditHref(segments, "new"))
   }
   function newManual() {
-    askNewPlaylist((id) => router.push(playlistHref(segments, id)))
+    askNewPlaylist((id) => pushOnce(router, playlistHref(segments, id)))
   }
   function arrangeFirst() {
     if ((shows.data ?? []).length === 0) {
       Alert.alert("No shows yet", "Follow a show first, then arrange them.")
       return
     }
-    router.push(arrangeHref(segments))
+    pushOnce(router, arrangeHref(segments))
   }
 
   const header = (
@@ -133,48 +134,48 @@ export function Library() {
       <LibraryRow
         icon={Layers}
         title="Shows"
-        onPress={() => router.push(showsHref(segments))}
+        onPress={() => pushOnce(router, showsHref(segments))}
       />
       <LibraryRow
         icon={Bookmark}
         title="Saved"
         count={saved.data?.length || null}
-        onPress={() => router.push(savedHref(segments))}
+        onPress={() => pushOnce(router, savedHref(segments))}
       />
       <LibraryRow
         icon={CircleArrowDown}
         title="Downloaded"
         count={downloadCount || null}
-        onPress={() => router.push(downloadsHref(segments))}
+        onPress={() => pushOnce(router, downloadsHref(segments))}
       />
       <LibraryRow
         icon={Clock}
         title="Latest Episodes"
-        onPress={() => router.push(latestHref(segments))}
+        onPress={() => pushOnce(router, latestHref(segments))}
       />
       <LibraryRow
         icon={ListEnd}
         title="Up Next"
         count={queue.length || null}
-        onPress={() => router.push(upNextHref(segments))}
+        onPress={() => pushOnce(router, upNextHref(segments))}
       />
       {(playlists.data ?? []).map((playlist) => (
         <PlaylistRow
           key={playlist.id}
           playlist={playlist}
           itemCount={itemCounts?.get(playlist.id) ?? 0}
-          onPress={() => router.push(playlistHref(segments, playlist.id))}
+          onPress={() => pushOnce(router, playlistHref(segments, playlist.id))}
         />
       ))}
       <LibraryRow
         icon={History}
         title="History"
-        onPress={() => router.push(historyHref(segments))}
+        onPress={() => pushOnce(router, historyHref(segments))}
       />
       <LibraryRow
         icon={Flag}
         title="Bookmarks"
-        onPress={() => router.push(bookmarksHref(segments))}
+        onPress={() => pushOnce(router, bookmarksHref(segments))}
       />
       {grid.length > 0 ? (
         <Text
