@@ -95,7 +95,10 @@ final class PodcastAdFinder: @unchecked Sendable {
 
   func playbackChanged(isPlaying: Bool) {
     lock.withLock { playing = isPlaying }
-    if isPlaying { kick() }
+    if isPlaying {
+      kick()
+      startSoundLooks()
+    }
   }
 
   /// Every episode's state, for the app to read at start.
@@ -194,6 +197,7 @@ final class PodcastAdFinder: @unchecked Sendable {
     if AdsRules.looksAgainLater(unavailable) { scanAgainLater() }
     lookAhead()
     kick()
+    startSoundLooks()
   }
 
   /// Whether the episode's full pass is at work now.
@@ -266,6 +270,7 @@ final class PodcastAdFinder: @unchecked Sendable {
   func prefer(_ id: String?) {
     lock.withLock { urgent = id }
     kick()
+    startSoundLooks()
   }
 
   /// A not playing episode's transcript reached its head (the first three minutes): the ads in
