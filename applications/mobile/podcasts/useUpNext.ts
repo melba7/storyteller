@@ -38,8 +38,8 @@ function reread() {
   })
 }
 
-/** Starts the first read of the queue (the app's start can call it; it runs once). */
-export function startUpNext() {
+/** Starts the first read of the queue. It runs once, with the first screen that listens. */
+function startUpNext() {
   if (Podcasts === null || !firstRead.begin()) return
   // Listening comes first, so a change during the first read is not lost. It is added once,
   // even when a failed first read lets this run again.

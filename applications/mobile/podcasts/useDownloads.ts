@@ -39,8 +39,8 @@ function publish(next: DownloadMap) {
   for (const listener of [...listeners]) listener()
 }
 
-/** Starts the first read of the downloads (the app's start can call it; it runs once). */
-export function startDownloads() {
+/** Starts the first read of the downloads. It runs once, with the first screen that listens. */
+function startDownloads() {
   if (Podcasts === null || !firstRead.begin()) return
   // Listening comes first, so a change during the first read is not lost. It is added once,
   // even when a failed first read lets this run again.

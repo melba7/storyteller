@@ -15,7 +15,7 @@ import {
 import { peopleForEpisode } from "@/modules/podcasts/people"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { showHref } from "@/modules/podcasts/routes"
+import { pushOnce, showHref } from "@/modules/podcasts/routes"
 
 import { AdsFound } from "./AdsFound"
 import { Artwork } from "./Artwork"
@@ -184,7 +184,7 @@ export function PodcastEpisode({ id }: { id: string }) {
               accessibilityLabel={`Open the show ${show.data.title}`}
               onPress={() =>
                 show.data
-                  ? router.push(showHref(segments, show.data.id))
+                  ? pushOnce(router, showHref(segments, show.data.id))
                   : undefined
               }
             >

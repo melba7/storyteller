@@ -27,7 +27,7 @@ import {
 } from "@/modules/podcasts/episodeRowLook"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { settingsHref, tabBase } from "@/modules/podcasts/routes"
+import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
 import { BelowBar, ScreenBar } from "./ScreenBar"
@@ -219,7 +219,7 @@ export function PodcastShow({ id }: { id: string }) {
                 onFilter: setFilter,
                 onSelect: () => selection.begin(),
                 onSettings: () =>
-                  router.push(settingsHref(segments, current.id)),
+                  pushOnce(router, settingsHref(segments, current.id)),
                 onUnfollow: () => confirmUnsubscribe(current.title),
               })
             : undefined

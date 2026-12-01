@@ -25,7 +25,7 @@ import {
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import { sameRowProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
@@ -144,7 +144,7 @@ function EpisodeRowView({
             }
             // The page opens with this episode instead of a spinner, then reads it again.
             handOverEpisode(episode)
-            router.push(episodeHref(lastTabSegments(), episode.id))
+            pushOnce(router, episodeHref(lastTabSegments(), episode.id))
           }}
           onLongPress={
             selection && openable && !picking
