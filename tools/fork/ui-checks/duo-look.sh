@@ -1,19 +1,27 @@
 #!/usr/bin/env bash
 # Takes screenshots of the app on the iPhone Duo simulator, closed (the outer screen) and open
-# (the inner screen), so a run shows whether the app fills both screens. Used by the "UI checks"
-# workflow after the Maestro flows; it can also run on a Mac with Xcode 27.1 or newer.
+# (the inner screen), page by page, so a run shows whether the app fills both screens and how
+# each page lays out. Used by the "UI checks" workflow; it also runs on a Mac with Xcode 27.1 or
+# newer and Maestro.
 #
-#   duo-look.sh --app PATH --results DIR
+#   duo-look.sh --app PATH --results DIR [--feed URL] [--selectors ids|labels]
 #
-# It exits 0 when it took the screenshots and 1 when the simulator or the app would not start.
+# simctl has no command for the fold, so duo-hinge.m (vendored, MIT) sends the hinge angle the
+# way Xcode's Device Hub does. It exits 0 when it took the screenshots and 1 when the simulator
+# or the app would not start. A step that fails later is written down and the tour goes on.
 set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
 APP=""
 RESULTS=""
+FEED="https://feeds.npr.org/510289/podcast.xml"
+SELECTORS="labels"
 while [ $# -gt 0 ]; do
   case "$1" in
     --app) APP="$2"; shift 2 ;;
     --results) RESULTS="$2"; shift 2 ;;
+    --feed) FEED="$2"; shift 2 ;;
+    --selectors) SELECTORS="$2"; shift 2 ;;
     *) echo "Unknown option $1" >&2; exit 2 ;;
   esac
 done
@@ -22,61 +30,84 @@ done
 DIR="$RESULTS/duo"
 mkdir -p "$DIR"
 APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")"
+if [ "$SELECTORS" != "ids" ] && grep -aq "podcasts-mini-player" "$APP/main.jsbundle" 2> /dev/null; then
+  SELECTORS="ids"
+fi
 
-# The simulator's devices and the Duo's two screens, written down so the run shows them.
-{
-  echo "== Devices"
-  xcrun simctl list devices available
-} > "$DIR/devices.txt" 2>&1
-cat "$DIR/devices.txt"
-
-UDID="$(xcrun simctl list devices available | grep -i "iPhone Duo (" | head -n 1 | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}')"
+# The newest runtime is listed last, so the last iPhone Duo is the newest one.
+UDID="$(xcrun simctl list devices available | grep "iPhone Duo (" | tail -n 1 | grep -oE '[0-9A-Fa-f]{8}-([0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}')"
 [ -n "$UDID" ] || { echo "This Mac has no iPhone Duo simulator (it needs Xcode 27.1 or newer)."; exit 1; }
-echo "iPhone Duo simulator: $UDID"
-xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || { echo "The iPhone Duo simulator would not start."; exit 1; }
-xcrun simctl install "$UDID" "$APP" || { echo "The simulator would not take the app."; exit 1; }
-xcrun simctl ui "$UDID" appearance dark > /dev/null 2>&1 || true
-echo "== Screens"
-xcrun simctl io "$UDID" enumerate 2>&1 | tee "$DIR/screens.txt"
+echo "iPhone Duo simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^ *//')"
 
-# Takes a screenshot of each screen the Duo has, named after the moment and the screen. A
-# screen that is off gives no picture, which is how the closed and open states show.
-shots() {
-  local display
-  for display in 1 2 3; do
-    if xcrun simctl io "$UDID" screenshot --display="$display" --mask=black "$DIR/$1-screen$display.png" > "$DIR/$1-screen$display.log" 2>&1; then
-      echo "Took $1-screen$display.png"
-    else
-      echo "No picture from screen $display: $(tail -n 1 "$DIR/$1-screen$display.log")"
-      rm -f "$DIR/$1-screen$display.png"
-    fi
-  done
+HINGE="$DIR/duo-hinge"
+clang -fobjc-arc -framework Foundation -o "$HINGE" "$HERE/duo-hinge.m" || { echo "duo-hinge would not build."; exit 1; }
+export DEVELOPER_DIR="${DEVELOPER_DIR:-$(xcode-select -p)}"
+
+xcrun simctl boot "$UDID" > /dev/null 2>&1
+xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || { echo "The iPhone Duo simulator would not start."; exit 1; }
+xcrun simctl ui "$UDID" appearance dark > /dev/null 2>&1 || true
+xcrun simctl install "$UDID" "$APP" || { echo "The simulator would not take the app."; exit 1; }
+"$HINGE" -d "$UDID" closed || { echo "The simulator would not close."; exit 1; }
+sleep 5
+
+# The id of the screen with this pixel size, from simctl's list of the Duo's screens.
+screen_id() {
+  xcrun simctl io "$UDID" enumerate 2> /dev/null | awk -v size="$1" '
+    /Screen ID:/ { id = $3 }
+    /Pixel Size:/ { if (index($0, size) > 0 && id != "") { print id; exit } }'
+}
+OUTER="$(screen_id "{1398, 2034}")"
+INNER="$(screen_id "{2007, 2853}")"
+echo "Outer screen: ${OUTER:-not found}, inner screen: ${INNER:-not found}"
+[ -n "$OUTER" ] && [ -n "$INNER" ] || { echo "Could not tell the Duo's two screens apart."; exit 1; }
+
+FAILED=""
+maestro_step() {
+  local name="$1"; shift
+  if ! maestro --device "$UDID" test -e APP_ID="$APP_ID" -e SELECTORS="$SELECTORS" \
+    -e FEED_URL="$FEED" "$@" --test-output-dir "$DIR/maestro-$name" > "$DIR/maestro-$name.txt" 2>&1; then
+    echo "Step $name did not finish (see maestro-$name.txt)."
+    tail -n 15 "$DIR/maestro-$name.txt"
+    FAILED="$FAILED $name"
+  fi
 }
 
-xcrun simctl launch "$UDID" "$APP_ID" > /dev/null || { echo "The app would not start."; exit 1; }
-sleep 25
-shots "1-booted"
-# Closing and opening the Duo turns one screen off and the other on.
-for display in 1 2; do
-  echo "== Screen $display off"
-  xcrun simctl io "$UDID" screenConfig --display="$display" power off 2>&1
-  sleep 8
-  shots "2-screen$display-off"
-  xcrun simctl io "$UDID" screenConfig --display="$display" power on 2>&1
-  sleep 8
+# A screenshot closed, then open, then closed again, so the next step starts on the outer screen.
+look() {
+  xcrun simctl io "$UDID" screenshot --display="$OUTER" --mask=black "$DIR/$1-closed.png" > /dev/null 2>&1 &&
+    echo "Took $1-closed.png"
+  "$HINGE" -d "$UDID" flat > /dev/null
+  sleep 10
+  xcrun simctl io "$UDID" screenshot --display="$INNER" --mask=black "$DIR/$1-open.png" > /dev/null 2>&1 &&
+    echo "Took $1-open.png"
+  "$HINGE" -d "$UDID" closed > /dev/null
+  sleep 10
+}
+
+maestro_step start "$HERE/flows/duo/start.yaml"
+look 1-home-empty
+maestro_step follow "$HERE/flows/duo/follow.yaml"
+look 2-show
+step=3
+for tab in Home New Library Search; do
+  maestro_step "tab-$tab" -e TAB="$tab" "$HERE/flows/duo/tab.yaml"
+  look "$step-$(echo "$tab" | tr '[:upper:]' '[:lower:]')"
+  step=$((step + 1))
 done
-shots "3-end"
+maestro_step player "$HERE/flows/duo/player.yaml"
+look "$step-player"
 
 # GitHub's artifact store is out of reach for some readers of the run, so each picture is also
 # written to the log, small, between markers.
 for png in "$DIR"/*.png; do
   [ -f "$png" ] || continue
   small="${png%.png}.small.jpg"
-  sips -Z 1100 -s format jpeg -s formatOptions 60 "$png" --out "$small" > /dev/null 2>&1 || continue
+  sips -Z 1000 -s format jpeg -s formatOptions 55 "$png" --out "$small" > /dev/null 2>&1 || continue
   echo "=== IMAGE $(basename "$small") BEGIN"
   base64 -i "$small" | fold -w 1000
   echo "=== IMAGE END"
 done
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1 || true
 xcrun simctl shutdown "$UDID" > /dev/null 2>&1 || true
+[ -z "$FAILED" ] || echo "Steps that did not finish:$FAILED"
 exit 0

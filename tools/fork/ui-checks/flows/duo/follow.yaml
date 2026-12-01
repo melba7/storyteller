@@ -1,0 +1,5 @@
+# iPhone Duo tour: follows the test feed and plays its newest episode, so the pages have shows and
+# the mini player shows.
+appId: ${APP_ID}
+---
+- runFlow: ../lib/follow-and-play.yaml

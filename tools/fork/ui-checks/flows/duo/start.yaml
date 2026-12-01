@@ -1,0 +1,4 @@
+# iPhone Duo tour, step 1 (duo-look.sh): a clean start, on the Podcasts tabs.
+appId: ${APP_ID}
+---
+- runFlow: ../lib/launch.yaml

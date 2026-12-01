@@ -145,12 +145,13 @@ jobs:
           tools/fork/ui-checks/run.sh --app "$APP_PATH" \
             --selectors "$SELECTORS" --flows "$FLOWS" \
             --results "$RUNNER_TEMP/ui-check-results"
-      # Screenshots on the iPhone Duo simulator, closed and open (Xcode 27.1 or newer only).
+      # A tour of the Podcasts pages on the iPhone Duo simulator, each page closed and open
+      # (Xcode 27.1 or newer only). The screenshots are in the results and, small, in the log.
       - name: Look at the app on the iPhone Duo
         if: always() && env.APP_PATH != ''
         run: |
           tools/fork/ui-checks/duo-look.sh --app "$APP_PATH" \
-            --results "$RUNNER_TEMP/ui-check-results"
+            --selectors "$SELECTORS" --results "$RUNNER_TEMP/ui-check-results"
       - name: Write the summary
         if: always()
         run: |

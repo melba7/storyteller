@@ -1,0 +1,5 @@
+# iPhone Duo tour: opens the player from the mini player.
+appId: ${APP_ID}
+---
+- runFlow: ../lib/tap-mini-player.yaml
+- runFlow: ../lib/player-visible.yaml
