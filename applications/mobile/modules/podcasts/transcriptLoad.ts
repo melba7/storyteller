@@ -45,6 +45,56 @@ function cachedLines(value: string): TranscriptLine[] | null {
   }
 }
 
+/** How long the transcript file may take before it is treated as not loadable. */
+const FETCH_TIMEOUT_MS = 12_000
+
+/**
+ * The transcript file's text. A network that hangs would otherwise keep the transcript
+ * loading for the system's own 60 s limit, so one limit covers the answer and its body. A
+ * file whose announced size is too big is refused before its body is read.
+ */
+export async function fetchTranscriptText(url: string): Promise<string> {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // The timer also rejects, so a fetch or a body that ignores the abort signal can't hang us.
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error("timeout"))
+    }, FETCH_TIMEOUT_MS)
+  })
+  // Whichever of the two loses the race must not become an unhandled rejection.
+  timeout.catch(() => {})
+  try {
+    const response = await Promise.race([
+      fetch(url, { signal: controller.signal }),
+      timeout,
+    ])
+    if (!response.ok) {
+      throw new TranscriptFormatError(
+        `The transcript couldn't be loaded (the server said ${response.status}).`,
+      )
+    }
+    // The header counts bytes, and a character is at most three of them.
+    const announced = Number(response.headers.get("content-length"))
+    if (announced > MAX_CHARS * 3) {
+      throw new TranscriptFormatError("This transcript is too big to open.")
+    }
+    const text = await Promise.race([response.text(), timeout])
+    if (text.length > MAX_CHARS) {
+      throw new TranscriptFormatError("This transcript is too big to open.")
+    }
+    return text
+  } catch (cause) {
+    if (cause instanceof TranscriptFormatError) throw cause
+    throw new TranscriptFormatError(
+      "The transcript couldn't be loaded. Check the connection and try again.",
+    )
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 async function fromFeed(url: string, type: string): Promise<TranscriptLine[]> {
   const key = transcriptCacheKey(url)
   const kept = await cacheGet(key).catch(() => null)
@@ -52,24 +102,7 @@ async function fromFeed(url: string, type: string): Promise<TranscriptLine[]> {
     const lines = cachedLines(kept.value)
     if (lines) return lines
   }
-  let text: string
-  try {
-    const response = await fetch(url)
-    if (!response.ok) {
-      throw new TranscriptFormatError(
-        `The transcript couldn't be loaded (the server said ${response.status}).`,
-      )
-    }
-    text = await response.text()
-  } catch (cause) {
-    if (cause instanceof TranscriptFormatError) throw cause
-    throw new TranscriptFormatError(
-      "The transcript couldn't be loaded. Check the connection and try again.",
-    )
-  }
-  if (text.length > MAX_CHARS) {
-    throw new TranscriptFormatError("This transcript is too big to open.")
-  }
+  const text = await fetchTranscriptText(url)
   const lines = parseTranscript(text, type)
   await cachePut(key, JSON.stringify(lines)).catch(() => {})
   return lines

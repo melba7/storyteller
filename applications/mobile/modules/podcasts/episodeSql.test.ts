@@ -6,6 +6,7 @@ import {
   HISTORY_SQL,
   LAST_LISTENED_SQL,
   MARK_PLAYED_FROM_APPLE_SQL,
+  markPlayedFromAppleStatements,
   SET_PLAYED_SQL,
   SET_STARRED_SQL,
   STAR_ORDER_SQL,
@@ -170,6 +171,35 @@ describe("marking played from Apple Podcasts", () => {
     expect(
       db.prepare(MARK_PLAYED_FROM_APPLE_SQL).run(900, "show-1", "g1").changes,
     ).toBe(0)
+  })
+})
+
+describe("marking many episodes played from Apple Podcasts", () => {
+  it("makes a statement per 200 guids and marks only the unplayed ones", () => {
+    const db = openTestDatabase()
+    addShow(db)
+    const guids = Array.from({ length: 450 }, (_, i) => `g${i}`)
+    for (const guid of guids) addEpisode(db, { id: guid })
+    db.prepare(
+      "UPDATE episodes SET played = 1, last_played_at = 50 WHERE id = 'g7'",
+    ).run()
+    const statements = markPlayedFromAppleStatements(900, "show-1", guids)
+    expect(statements).toHaveLength(3)
+    let changed = 0
+    for (const [sql, params] of statements) {
+      changed += Number(db.prepare(sql).run(...params).changes)
+    }
+    expect(changed).toBe(449)
+    expect(
+      db.prepare("SELECT COUNT(*) AS n FROM episodes WHERE played = 1").get(),
+    ).toEqual({ n: 450 })
+    expect(
+      db.prepare("SELECT last_played_at FROM episodes WHERE id = 'g7'").get(),
+    ).toEqual({ last_played_at: 50 })
+  })
+
+  it("makes no statement for no guids", () => {
+    expect(markPlayedFromAppleStatements(900, "show-1", [])).toEqual([])
   })
 })
 

@@ -13,7 +13,7 @@ import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
 import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
-import { movedFeedUrl } from "./feedMove"
+import { movedFeedUrl, sameShowFollowed } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
 import { inParallel } from "./inParallel"
 import { Podcasts, type PodcastFeedData } from "./index"
@@ -139,6 +139,19 @@ async function follow(feedUrl: string): Promise<Show> {
   // Looked at again: another follow of a feed that moved may have saved it meanwhile.
   const savedMeanwhile = findShowByFeed(await listShows(), feedUrl)
   if (savedMeanwhile) return savedMeanwhile
+  // The same show followed under an address that has since moved is not followed twice.
+  const followed = await listShows()
+  const title = feed.title.trim().toLowerCase()
+  const guidsByShow = new Map<string, Set<string>>()
+  for (const show of followed) {
+    if (show.title.trim().toLowerCase() !== title) continue
+    const stored = await rows("SELECT guid FROM episodes WHERE show_id = ?", [
+      show.id,
+    ])
+    guidsByShow.set(show.id, new Set(stored.map((row) => String(row["guid"]))))
+  }
+  const same = sameShowFollowed(feed, followed, guidsByShow)
+  if (same) return same
   const now = Date.now()
   const id = randomUUID()
   const { insert } = mergeEpisodes([], feed.episodes.map(fetchedEpisode))

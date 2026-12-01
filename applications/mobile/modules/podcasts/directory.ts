@@ -55,28 +55,65 @@ export function parseDirectoryResults(json: unknown): DirectoryShow[] {
   return shows
 }
 
-type FetchFn = (url: string) => Promise<Response>
+type FetchFn = (
+  url: string,
+  init?: { signal?: AbortSignal },
+) => Promise<Response>
 
-async function directoryJson(url: string, fetchFn: FetchFn): Promise<unknown> {
-  let response: Response
+/** How long one request may take before the directory is treated as unreachable. */
+const FETCH_TIMEOUT_MS = 12_000
+
+const UNREACHABLE =
+  "Couldn't reach Apple's podcast directory. Check your connection."
+
+/**
+ * Reads one address as JSON. A network that hangs (a captive Wi-Fi, one bar) would otherwise
+ * keep the search spinning for the system's own 60 s limit. The one limit covers the answer's
+ * headers and its body, so a body that stalls is cut off too.
+ */
+async function directoryJson(
+  url: string,
+  fetchFn: FetchFn,
+  timeoutMs = FETCH_TIMEOUT_MS,
+): Promise<unknown> {
+  const controller = new AbortController()
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // The timer also rejects, so a fetch or a body that ignores the abort signal can't hang us.
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort()
+      reject(new Error("timeout"))
+    }, timeoutMs)
+  })
+  // Whichever of the two loses the race must not become an unhandled rejection.
+  timeout.catch(() => {})
   try {
-    response = await fetchFn(url)
-  } catch {
-    throw new Error(
-      "Couldn't reach Apple's podcast directory. Check your connection.",
-    )
-  }
-  if (!response.ok) {
-    throw new Error(
-      `Apple's podcast directory answered with status ${response.status}.`,
-    )
-  }
-  try {
-    return await response.json()
-  } catch {
-    throw new Error(
-      "Apple's podcast directory sent an answer that couldn't be read.",
-    )
+    let response: Response
+    try {
+      response = await Promise.race([
+        fetchFn(url, { signal: controller.signal }),
+        timeout,
+      ])
+    } catch {
+      throw new Error(UNREACHABLE)
+    }
+    if (!response.ok) {
+      throw new Error(
+        `Apple's podcast directory answered with status ${response.status}.`,
+      )
+    }
+    try {
+      return await Promise.race([response.json() as Promise<unknown>, timeout])
+    } catch (cause) {
+      if (cause instanceof Error && cause.message === "timeout") {
+        throw new Error(UNREACHABLE)
+      }
+      throw new Error(
+        "Apple's podcast directory sent an answer that couldn't be read.",
+      )
+    }
+  } finally {
+    clearTimeout(timer)
   }
 }
 
