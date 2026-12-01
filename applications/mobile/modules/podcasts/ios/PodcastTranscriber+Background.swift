@@ -79,23 +79,47 @@ extension PodcastTranscriber {
   func runInBackground(_ task: BGTask) {
     lock.withLock { inBackgroundTask = true }
     // The worker stops before its next piece, after saving the one it is on.
+    let end = BackgroundTaskEnd()
     task.expirationHandler = { [weak self] in
-      self?.lock.withLock { self?.inBackgroundTask = false }
+      guard let self else { return }
+      lock.withLock { inBackgroundTask = false }
+      // The worker may keep going while a podcast plays, so the turn is given back here.
+      end.once {
+        if hasWork { askForBackgroundTime(force: true) }
+        task.setTaskCompleted(success: false)
+      }
     }
     Task { [self] in
       // Too little battery: give the turn back and ask again later.
       guard await PodcastPower.mayRunInBackground() else {
         lock.withLock { inBackgroundTask = false }
         if hasWork { askForBackgroundTime() }
-        return task.setTaskCompleted(success: false)
+        return end.once { task.setTaskCompleted(success: false) }
       }
       scan()
       let running = lock.withLock { worker }
       await running?.value
       lock.withLock { inBackgroundTask = false }
-      let left = hasWork
-      if left { askForBackgroundTime(force: true) }
-      task.setTaskCompleted(success: !left)
+      end.once {
+        let left = hasWork
+        if left { askForBackgroundTime(force: true) }
+        task.setTaskCompleted(success: !left)
+      }
     }
+  }
+}
+
+/// Lets a background task be completed exactly once, by whichever of iOS's time running out or
+/// the work ending comes first.
+final class BackgroundTaskEnd: @unchecked Sendable {
+  private let lock = NSLock()
+  private var finished = false
+
+  func once(_ work: () -> Void) {
+    let first = lock.withLock { () -> Bool in
+      defer { finished = true }
+      return !finished
+    }
+    if first { work() }
   }
 }
