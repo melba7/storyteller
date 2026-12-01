@@ -12,10 +12,11 @@ on:
     inputs:
       macos:
         description:
-          macOS runner for the iOS build. xcode-27 builds with the iOS 27.1 SDK, which
-          the iPhone Duo needs to give the app its whole screen, closed and open.
-          macos-26 and macos-15-intel only have Xcode 26, so their builds show
-          black bars on the Duo; use them only when the Xcode 27 Macs are too busy.
+          macOS runner for the iOS build. xcode-27 builds with the iOS 27.1 SDK,
+          which the iPhone Duo needs to give the app its whole screen, closed
+          and open. macos-26 and macos-15-intel only have Xcode 26, so their
+          builds show black bars on the Duo; use them only when the Xcode 27
+          Macs are too busy.
         type: choice
         options: [xcode-27, macos-26, macos-15-intel]
         default: xcode-27
