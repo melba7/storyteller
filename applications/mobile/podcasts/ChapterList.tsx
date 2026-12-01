@@ -42,7 +42,7 @@ export function ChapterList({
     <ScrollView contentContainerClassName="px-1 pb-3 gap-1">
       {chapters.map((chapter, index) => (
         <View
-          key={chapter.start}
+          key={`${chapter.start}-${index}`}
           className="flex-row items-center gap-3 rounded-xl px-2 py-2"
           style={
             index === playing ? { backgroundColor: sheet.rest } : undefined
