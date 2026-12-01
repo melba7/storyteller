@@ -11,6 +11,7 @@ import {
   episodeHref,
   historyHref,
   latestHref,
+  oneParam,
   playlistEditHref,
   playlistHref,
   previewHref,
@@ -133,5 +134,24 @@ describe("the account sheet", () => {
 
   it("has the Ad skipping results page inside it", () => {
     expect(ACCOUNT_AD_RESULTS_HREF).toBe("/podcasts/account/ad-results")
+  })
+})
+
+describe("oneParam", () => {
+  it("takes a string as it is", () => {
+    expect(oneParam("https://a.example/rss")).toBe("https://a.example/rss")
+    expect(oneParam("")).toBe("")
+  })
+
+  it("takes the first item when the parameter was repeated", () => {
+    expect(oneParam(["first", "second"])).toBe("first")
+  })
+
+  it("gives undefined for anything else", () => {
+    expect(oneParam(undefined)).toBeUndefined()
+    expect(oneParam([])).toBeUndefined()
+    expect(oneParam([1, "x"])).toBeUndefined()
+    expect(oneParam(5)).toBeUndefined()
+    expect(oneParam(null)).toBeUndefined()
   })
 })
