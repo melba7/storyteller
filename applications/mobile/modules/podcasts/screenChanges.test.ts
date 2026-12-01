@@ -70,10 +70,10 @@ describe("screen changes", () => {
     stop()
   })
 
-  it("counts only the background and inactive states as not in front", () => {
+  it("counts only the background as not in front", () => {
     expect(screensActive("active")).toBe(true)
     expect(screensActive("unknown")).toBe(true)
-    expect(screensActive("inactive")).toBe(false)
+    expect(screensActive("inactive")).toBe(true)
     expect(screensActive("background")).toBe(false)
   })
 })

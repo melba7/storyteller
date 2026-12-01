@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's change notice for screens (see FORK.md).
 //
-// What the open screens hear of changes.ts. While the app is not in front (playing with the
+// What the open screens hear of changes.ts. While the app is in the background (playing with the
 // screen off, for example) the library keeps changing, but nobody looks at the screens, so
 // they are not told and read nothing. When the app comes back to the front they are told
 // once, if the library changed meanwhile. Listeners that are not screens (the player's
@@ -24,9 +24,13 @@ onLibraryChanged(() => {
   tell()
 })
 
-/** Whether the screens are in front for this app state ("active" or one not yet known). */
+/**
+ * Whether the screens can be seen in this app state. Only "background" hides them: "inactive"
+ * is a moment in between (the app switcher, a system sheet over the app, the launch itself),
+ * and a state not yet known counts as in front.
+ */
 export function screensActive(appState: string | null | undefined): boolean {
-  return appState !== "background" && appState !== "inactive"
+  return appState !== "background"
 }
 
 /** Says whether the app is in front. Coming back tells the screens once if the library changed. */
