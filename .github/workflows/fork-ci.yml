@@ -126,10 +126,8 @@ jobs:
         run: |
           # The Xcode 27 image links Xcode_27.2.app to a release candidate, so each name is
           # followed to the folder it points at, and betas and release candidates are left out.
-          xcode=$(for app in /Applications/Xcode_[0-9]*.app; do
-            real=$(cd "$app" && pwd -P)
-            case "$real" in *[Bb]eta* | *Release_Candidate*) ;; *) echo "$real" ;; esac
-          done | sort -u -V | tail -n 1)
+          xcode=$(for app in /Applications/Xcode_[0-9]*.app; do (cd "$app" && pwd -P); done |
+            grep -vi -e beta -e release_candidate | sort -u -V | tail -n 1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
       - name: LofiScoreKit tests
