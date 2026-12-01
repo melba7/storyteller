@@ -38,7 +38,7 @@ final class MapFollowing: @unchecked Sendable {
       defer { try? handle.close() }
       do {
         try handle.seek(toOffset: UInt64(following.bytesFed))
-        while let data = try handle.read(upToCount: 1 << 20), !data.isEmpty {
+        while let data = ChunkRead.next(handle, upTo: 1 << 20) {
           following.feed([UInt8](data))
         }
       } catch {
