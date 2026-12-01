@@ -337,3 +337,12 @@ One line per lesson.
 - A screen that copies upstream code can copy an opt-out too: every Podcasts
   page had `verticalBarBehaviorIOS="disabled"`, which kept the iPhone Duo's tab
   bar horizontal (2026-12-01).
+- GitHub's `xcode-27` Macs can be too busy: a run started by hand fails after 15
+  minutes with "The job was not acquired by Runner". Start it again; the UI
+  checks need that image, as `macos-26` has no iOS 26 simulator (2026-12-01).
+- A fix retold to a coder can lose a condition (the place was saved on an error
+  even when the episode had never loaded). Check each fix against the reviewer's
+  own words, not the coder's summary (2026-12-01).
+- A git worktree with a linked `node_modules` passes vitest but breaks `tsc`,
+  which follows the links back to the main checkout. Run a real `yarn install`
+  in each worktree (2026-12-01).
