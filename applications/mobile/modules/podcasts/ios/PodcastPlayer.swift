@@ -465,7 +465,7 @@ final class PodcastPlayer {
       Task { @MainActor in
         guard let self, self.wantsToPlay, self.lockScreen.owner.current == .podcast else { return }
         if shouldResume {
-          self.play()
+          self.resumeAfterInterruption()
         } else if self.player.timeControlStatus == .paused {
           // The system did not say to carry on: it is paused for good until the listener plays.
           self.wantsToPlay = false

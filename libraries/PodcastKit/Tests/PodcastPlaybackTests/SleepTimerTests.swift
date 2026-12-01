@@ -137,6 +137,17 @@ final class SleepTimerTests: XCTestCase {
     }
   }
 
+  func testPlayerResumesAfterACallUnlessTheCountdownRanOutMeanwhile() throws {
+    let countdown = try XCTUnwrap(SleepTimer.countdown(minutes: 5, from: 0))
+    XCTAssertTrue(SleepTimer.resumesAfterInterruption(nil, at: 1000))
+    XCTAssertTrue(SleepTimer.resumesAfterInterruption(countdown, at: 200))
+    XCTAssertFalse(SleepTimer.resumesAfterInterruption(countdown, at: 300))
+    XCTAssertFalse(SleepTimer.resumesAfterInterruption(countdown, at: 1000))
+    XCTAssertTrue(SleepTimer.resumesAfterInterruption(SleepTimer.endOfEpisode, at: 1000))
+    let chapter = try XCTUnwrap(SleepTimer.endOfChapter(endingAt: 600))
+    XCTAssertTrue(SleepTimer.resumesAfterInterruption(chapter, at: 1000))
+  }
+
   func testOwnTimeIsWholeMinutesFromOneToTwelveHours() {
     XCTAssertEqual(SleepTimer.customMinutes("20"), 20)
     XCTAssertEqual(SleepTimer.customMinutes(" 90 "), 90)
