@@ -33,7 +33,7 @@ describe("fetchTranscriptText", () => {
     const text = vi.fn(async () => "never read")
     vi.stubGlobal("fetch", async () => ({
       ok: true,
-      headers: new Headers({ "content-length": "9000000" }),
+      headers: new Headers({ "content-length": "16000000" }),
       text,
     }))
     await expect(

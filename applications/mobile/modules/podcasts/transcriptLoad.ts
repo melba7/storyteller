@@ -75,8 +75,9 @@ export async function fetchTranscriptText(url: string): Promise<string> {
         `The transcript couldn't be loaded (the server said ${response.status}).`,
       )
     }
+    // The header counts bytes, and a character is at most three of them.
     const announced = Number(response.headers.get("content-length"))
-    if (announced > MAX_CHARS) {
+    if (announced > MAX_CHARS * 3) {
       throw new TranscriptFormatError("This transcript is too big to open.")
     }
     const text = await Promise.race([response.text(), timeout])
