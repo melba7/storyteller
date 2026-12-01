@@ -34,6 +34,30 @@ export const RECORD_LISTEN_SQL =
 export const MARK_PLAYED_FROM_APPLE_SQL =
   "UPDATE episodes SET played = 1, last_played_at = COALESCE(last_played_at, ?) WHERE show_id = ? AND guid = ? AND played = 0"
 
+/** The guids go to the database a few at a time, well under SQLite's limit on placeholders. */
+const MARK_CHUNK = 200
+
+/**
+ * The statements that mark many episodes finished in Apple Podcasts, as MARK_PLAYED_FROM_APPLE_SQL
+ * does for one: a statement per 200 guids, each as [sql, params]. Episodes already played are
+ * left alone, so their clean-up clock does not move.
+ */
+export function markPlayedFromAppleStatements(
+  now: number,
+  showId: string,
+  guids: readonly string[],
+): [string, (string | number)[]][] {
+  const statements: [string, (string | number)[]][] = []
+  for (let start = 0; start < guids.length; start += MARK_CHUNK) {
+    const chunk = guids.slice(start, start + MARK_CHUNK)
+    statements.push([
+      `UPDATE episodes SET played = 1, last_played_at = COALESCE(last_played_at, ?) WHERE show_id = ? AND played = 0 AND guid IN (${chunk.map(() => "?").join(", ")})`,
+      [now, showId, ...chunk],
+    ])
+  }
+  return statements
+}
+
 /** Episodes listened to, the most recent first. */
 export const HISTORY_SQL =
   "SELECT * FROM episodes WHERE history_at IS NOT NULL ORDER BY history_at DESC"
