@@ -48,7 +48,9 @@ export function Artwork({ uri, size, className }: Props) {
         <Image
           source={{ uri: source }}
           recyclingKey={source}
-          transition={150}
+          // Kept in memory too, and a cover that is already there appears without the fade.
+          cachePolicy="memory-disk"
+          transition={{ duration: 150, skipOnCacheHit: "all" }}
           onError={() => setFailure({ uri, index: nextSource(sources, index) })}
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"
