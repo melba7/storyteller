@@ -216,15 +216,17 @@ public enum AdScoreCommand {
     // episode of a show, so the labelled episodes that are not scored come first and only teach.
     plan.teach(labelled.filter { episode in !chosen.contains { $0.id == episode.id } }, audio: audio, base: base)
     let layers = [plan.finders.baseRow] + plan.layers + [remembering(finalAds)]
-    var allLayers: [AdScoreLayer] =
-      layers
-      + (apple.flatMap { all in
-        placed.map { AppleScoreRow.layers(all, placed: $0, standingOn: finalAds) }
-      } ?? [])
-      + (passageAds.map {
-        [AnswerScoreRow.layer(name: PassageScoreRow.name, $0, standingOn: finalAds)]
-      } ?? [])
-      + (ahead.map { [$0.layer] } ?? []) + cueRun.layers
+    // Built step by step: as one long sum the type checker ran out of time on slower Macs.
+    var allLayers: [AdScoreLayer] = layers
+    if let all = apple, let placed {
+      allLayers += AppleScoreRow.layers(all, placed: placed, standingOn: finalAds)
+    }
+    if let passageAds {
+      allLayers.append(
+        AnswerScoreRow.layer(name: PassageScoreRow.name, passageAds, standingOn: finalAds))
+    }
+    if let ahead { allLayers.append(ahead.layer) }
+    allLayers += cueRun.layers
     if let prepared { allLayers.append(prepared.layer) }
     if let week { allLayers.append(week.layer) }
     let everyRow = AdScoreRun.runLayers(

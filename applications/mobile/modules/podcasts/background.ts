@@ -49,6 +49,14 @@ async function refreshInForeground() {
 }
 
 if (Podcasts !== null) {
+  // The first screen's shows and episodes are read now, while the app is still starting (not
+  // when iOS starts the app in the background for a task).
+  if (AppState.currentState !== "background") {
+    import("./warmUp")
+      .then(({ warmUp }) => warmUp())
+      .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
+  }
+
   BackgroundTask.registerTaskAsync(TASK, {
     minimumInterval: MINIMUM_INTERVAL,
   }).catch((cause: unknown) => {

@@ -8,6 +8,7 @@
 import AVFoundation
 import Foundation
 import MediaPlayer
+import UIKit
 import PodcastAds
 import PodcastPlayback
 import Readium
@@ -195,7 +196,16 @@ final class PodcastPlayer {
     // back after the end is a seek on its way too (the place is behind it). Neither starts over.
     if let duration = currentDuration, position >= duration - 0.5, place >= duration - 0.5 {
       startOver()
+    } else if ShowRules.startsOverAfterOutro(
+      position: position, place: place, outroStart: showState.outroStart,
+      ended: showState.outroHandled)
+    {
+      // The show's outro skip ended it: Play starts over rather than playing the credits, and
+      // the outro is skipped again next time.
+      showState.outroHandled = false
+      startOver()
     }
+    dropRunOutSleep()
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
     player.play()
@@ -387,8 +397,13 @@ final class PodcastPlayer {
     endAtOutroIfReached()
     chapterTick()
     sleepTick()
-    // The lock screen card keeps its own clock, so it is rewritten only now and then.
-    publish(refreshCard: ticks % 10 == 0)
+    // The lock screen card keeps its own clock, so it is rewritten only now and then. With the
+    // app in the background nothing on screen needs the clock twice a second, so JavaScript is
+    // told only on that same beat (a pause, a seek or an ending still publishes at once).
+    let beat = ticks % 10 == 0
+    if beat || UIApplication.shared.applicationState != .background {
+      publish(refreshCard: beat)
+    }
   }
 
   private func playStateChanged() {

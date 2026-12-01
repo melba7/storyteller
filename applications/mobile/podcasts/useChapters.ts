@@ -9,6 +9,8 @@ import {
   Podcasts,
 } from "@/modules/podcasts/index"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { nativeIdFor } from "@/modules/podcasts/playback"
+import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 // What the screens know about the loaded episode's chapters: read once from Swift, then kept
 // fresh by its onChaptersChange event. One copy is shared by every screen.
@@ -48,8 +50,10 @@ const NONE: PodcastChapter[] = []
 
 /** The chapters of this episode, when it is the one loaded in the player (else none). */
 export function useChapters(episodeId: string): readonly PodcastChapter[] {
+  // A followed preview is still known to Swift by its preview id.
+  const nativeId = usePlayerValue((view) => nativeIdFor(view, episodeId))
   return useSyncExternalStore(subscribe, () =>
-    current !== null && current.episodeId === episodeId
+    current !== null && current.episodeId === nativeId
       ? current.chapters
       : NONE,
   )

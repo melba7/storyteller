@@ -218,6 +218,24 @@ final class FeedParserTests: XCTestCase {
     XCTAssertEqual(episode.audioBytes, nil)
   }
 
+  func testAcceptsAnAudioFileWithAnOddType() throws {
+    let data = feed(
+      """
+      <item><title>Plain</title><guid>a</guid>
+        <enclosure url="https://example.com/a.mp3" length="1" type="mp3"/></item>
+      <item><title>Old</title><guid>b</guid>
+        <enclosure url="https://example.com/b.mp3" length="1" type="application/x-mp3"/></item>
+      <item><title>Labelled video</title><guid>c</guid>
+        <enclosure url="https://example.com/c.m4a" length="1" type="video/mp4"/></item>
+      <item><title>Real video</title><guid>d</guid>
+        <enclosure url="https://example.com/d.mp4" length="1" type="video/mp4"/></item>
+      """)
+    let episodes = try FeedParser.parse(data).episodes
+    XCTAssertEqual(episodes.map(\.title), ["Plain", "Old", "Labelled video"])
+    // The type kept is the file's, so a download is named and played as audio.
+    XCTAssertEqual(episodes.map(\.audioType), ["audio/mpeg", "audio/mpeg", "audio/x-m4a"])
+  }
+
   func testEpisodeWithoutATitleStillGetsOne() throws {
     let episode = try XCTUnwrap(
       try FeedParser.parse(feed(item("<guid>x</guid>"))).episodes.first)

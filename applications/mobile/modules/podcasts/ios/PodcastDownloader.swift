@@ -35,6 +35,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   private var sink: ((String, [String: Any]) -> Void)?
   /// Episodes that have a task in this session.
   private var active = Set<String>()
+  /// Episodes a `download` call is setting up right now (between its checks and its task).
+  private var starting = Set<String>()
   private var throttles: [Int: ProgressThrottle] = [:]
   private var retries: [String: Int] = [:]
   /// Episodes the player is fetching as they play (PodcastStreamDownload), each with what stops
@@ -138,6 +140,11 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     let plain = scheme == "http" ? given.absoluteString : nil
     // The player is already fetching it as the episode plays.
     if lock.withLock({ playThrough[episodeId] != nil }) { return }
+    // Two asks at once (a tap on Download while download-ahead takes the same episode) must
+    // not both pass the checks below: that started two tasks, and the second install wiped
+    // the folder the first had filled.
+    guard lock.withLock({ starting.insert(episodeId).inserted }) else { return }
+    defer { lock.withLock { _ = starting.remove(episodeId) } }
     if let existing = store.entry(for: episodeId) {
       if existing.state.isActive, lock.withLock({ active.contains(episodeId) }) { return }
       if case .downloaded = existing.state, store.localFile(for: episodeId) != nil { return }

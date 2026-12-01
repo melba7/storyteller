@@ -64,6 +64,14 @@ export function ManualPlaylist({ playlist }: { playlist: Playlist }) {
   const byId = new Map(list.map((entry) => [entry.episode.id, entry]))
   const savedIds = list.map((entry) => entry.episode.id)
   const ids = order ?? savedIds
+  // The save is done: the dragged order stays up until the list has been read again,
+  // so the row doesn't jump back to its old place in between.
+  const saved = useRef(false)
+  useEffect(() => {
+    if (!saved.current) return
+    saved.current = false
+    setOrder(null)
+  }, [entries.data])
 
   // A drag still waiting to be saved is saved when the screen goes, not lost.
   const pending = useRef<string[] | null>(null)
@@ -85,13 +93,17 @@ export function ManualPlaylist({ playlist }: { playlist: Playlist }) {
   function reorder(next: string[]) {
     if (!moveBetween(ids, next)) return
     setOrder(next)
+    saved.current = false
     pending.current = next
     if (timer.current) clearTimeout(timer.current)
     // Saved once the finger rests, not at every row it passes.
     timer.current = setTimeout(() => {
       pending.current = null
       saveItemOrder(playlist.id, next).then(
-        () => setOrder(null),
+        () => {
+          // A newer drag still waiting keeps its order up until its own save.
+          if (pending.current === null) saved.current = true
+        },
         (cause: unknown) => {
           setOrder(null)
           tell("Couldn't move the episode", cause)

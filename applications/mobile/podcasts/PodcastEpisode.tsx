@@ -51,7 +51,8 @@ function EpisodeChapters({ episodeId }: { episodeId: string }) {
       </Text>
       {chapters.map((chapter, index) => (
         <Pressable
-          key={chapter.start}
+          // Two chapters can start on the same second in a sloppy chapter file.
+          key={`${chapter.start}-${index}`}
           className="active:bg-secondary min-h-11 flex-row items-center justify-between gap-3 rounded-md py-2"
           accessibilityRole="button"
           accessibilityLabel={`Play chapter ${chapter.title} from ${formatTime(chapter.start)}`}

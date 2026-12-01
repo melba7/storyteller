@@ -25,6 +25,9 @@ extension PodcastAdFinder {
     }
   }
 
+  /// Where the downloads are taken stock of: one at a time, away from the main thread.
+  static let scanQueue = DispatchQueue(label: "storyteller.podcasts.ad-finder-scan", qos: .utility)
+
   /// Takes stock of the downloads and listens for the app coming to the front and leaving.
   /// Called while the app launches (also when iOS launches it in the background).
   func start() {
@@ -38,7 +41,8 @@ extension PodcastAdFinder {
       [weak self] _ in
       self?.lock.withLock { self?.appActive = true }
       self?.forgetFailures()
-      self?.scan()
+      // Reading every download's files is kept off the main thread, so the app opens smoothly.
+      Self.scanQueue.async { self?.scan() }
     }
     center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) {
       [weak self] _ in
@@ -49,7 +53,8 @@ extension PodcastAdFinder {
       PodcastPower.startWatching()
       let active = UIApplication.shared.applicationState == .active
       self?.lock.withLock { self?.appActive = active }
-      self?.scan()
+      // Reading every download's files is kept off the main thread, so the app opens smoothly.
+      Self.scanQueue.async { self?.scan() }
     }
   }
 

@@ -4,6 +4,7 @@ import { ScrollView, Switch, Pressable, View } from "react-native"
 import { Text } from "@/components/ui/text"
 import { currentChapterIndex } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
+import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayer } from "@/modules/podcasts/playerInstance"
 
@@ -77,7 +78,11 @@ export function ChapterList({
             value={chapter.skipped}
             accessibilityLabel={`Skip the chapter ${chapter.title}`}
             onValueChange={(skipped) =>
-              chapterActions.setSkipped(episodeId, chapter.start, skipped)
+              chapterActions.setSkipped(
+                nativeIdFor(view, episodeId),
+                chapter.start,
+                skipped,
+              )
             }
           />
         </View>
