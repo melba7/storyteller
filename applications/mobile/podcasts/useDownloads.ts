@@ -58,6 +58,8 @@ function startDownloads() {
     (cause: unknown) => {
       firstRead.fail()
       console.warn("Couldn't read the downloads", cause)
+      // The screens stop waiting and draw what is known.
+      publish(current)
     },
   )
 }

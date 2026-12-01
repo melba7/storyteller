@@ -2732,10 +2732,12 @@ the data), built by Sonnet, checked by Fable and then by Opus. One pull request.
   question first; a double tap on a cover tile (`ZoomLink`) or a section header
   still opens the page twice; the Latest grid jumps when new rows arrive above;
   Top Episodes still starts as grey boxes and the smart playlist counts arrive a
-  moment late; a failed first read leaves Up Next or Downloads blank until the
-  page is opened again; `PodcastPlayer.swift` (about 510 lines) and
-  `playback.ts` are past 300 lines; the splash screen is still held by
-  upstream's `StorytellerProvider`.
+  moment late; `PodcastPlayer.swift` (about 510 lines) and `playback.ts` are
+  past 300 lines; the splash screen is still held by upstream's
+  `StorytellerProvider`; after iOS restarts its sound service the same
+  `AVPlayer` is used again, where Apple advises a new one (needs a phone to
+  check); a sound look that is queued in the moment the finder stops waits for
+  the next start.
 - Two indexes (`episodes_latest`, `episodes_show_state`) would make the Latest
   and Unplayed lists faster on a big library. They change the database
   structure, so they wait on Mo's OK.

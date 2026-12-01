@@ -20,6 +20,22 @@ final class FeedMarkTests: XCTestCase {
     XCTAssertEqual(FeedMark(json: mark.json), mark)
   }
 
+  func testAMarkIsReadBackByTheBuildThatKeptIt() {
+    let mark = FeedMark(etag: "\"v1\"", lastModified: nil, data: Data("x".utf8))
+    let kept = mark.kept(byBuild: "2.12.0-51")
+    XCTAssertEqual(FeedMark(kept: kept, byBuild: "2.12.0-51"), mark)
+  }
+
+  func testAMarkKeptByAnotherBuildIsNotUsed() {
+    let mark = FeedMark(etag: "\"v1\"", lastModified: nil, data: Data("x".utf8))
+    XCTAssertNil(FeedMark(kept: mark.kept(byBuild: "2.12.0-51"), byBuild: "2.12.0-52"))
+    XCTAssertNil(FeedMark(kept: mark.kept(byBuild: "2.12.0-5"), byBuild: "2.12.0-51"))
+    // A mark with no build in front (kept before builds were told apart) starts over too.
+    XCTAssertNil(FeedMark(kept: mark.json, byBuild: "2.12.0-51"))
+    XCTAssertNil(FeedMark(kept: nil, byBuild: "2.12.0-51"))
+    XCTAssertNil(FeedMark(kept: "2.12.0-51|not json", byBuild: "2.12.0-51"))
+  }
+
   func testUnreadableJSONGivesNil() {
     XCTAssertNil(FeedMark(json: nil))
     XCTAssertNil(FeedMark(json: ""))

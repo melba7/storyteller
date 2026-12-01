@@ -19,14 +19,18 @@ describe("createFirstRead", () => {
     expect(first.begin()).toBe(false)
   })
 
-  it("lets the next use try again after a failed read, still not loaded", () => {
+  it("stops the wait after a failed read, and lets the next use try again", () => {
     const first = createFirstRead()
     first.begin()
     first.fail()
-    expect(first.loaded()).toBe(false)
+    // The screen leaves its blank wait and draws the store as it is.
+    expect(first.loaded()).toBe(true)
     expect(first.begin()).toBe(true)
+    // The second try does not blank the screen again.
+    expect(first.loaded()).toBe(true)
     first.succeed()
     expect(first.loaded()).toBe(true)
+    expect(first.begin()).toBe(false)
   })
 
   it("does not read again once loaded", () => {

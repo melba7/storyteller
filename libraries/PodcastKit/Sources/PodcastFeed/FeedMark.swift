@@ -45,6 +45,19 @@ public struct FeedMark: Codable, Equatable, Sendable {
     return String(decoding: data, as: UTF8.self)
   }
 
+  /// The mark as one build of the app keeps it, with the build in front.
+  public func kept(byBuild build: String) -> String {
+    "\(build)|\(json)"
+  }
+
+  /// Reads a mark saved with `kept(byBuild:)`. A mark that another build kept reads as nil, so
+  /// a build that reads more from a feed reads every feed in full once, changed or not.
+  public init?(kept: String?, byBuild build: String) {
+    let front = "\(build)|"
+    guard let kept, kept.hasPrefix(front) else { return nil }
+    self.init(json: String(kept.dropFirst(front.count)))
+  }
+
   /// The headers that ask the server to answer "not modified" when nothing changed.
   public var requestHeaders: [String: String] {
     var headers: [String: String] = [:]
