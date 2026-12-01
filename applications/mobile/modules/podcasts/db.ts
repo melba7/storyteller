@@ -12,7 +12,7 @@ import {
 import { Platform } from "react-native"
 
 import { rememberUnsubscribed } from "./appleMemory"
-import { libraryVersion, notifyLibraryChanged } from "./changes"
+import { notifyLibraryChanged, wordsVersion } from "./changes"
 import { deleteDownloads } from "./downloadsNative"
 import {
   LAST_LISTENED_SQL,
@@ -145,7 +145,7 @@ export async function getEpisode(id: string): Promise<StoredEpisode | null> {
 
 const searchIndex = createSearchIndex(
   () => rows(SEARCH_INDEX_SQL),
-  libraryVersion,
+  wordsVersion,
 )
 
 /**
@@ -193,7 +193,7 @@ export async function savePlayback(
     now,
     episodeId,
   ])
-  if (notify) notifyLibraryChanged()
+  if (notify) notifyLibraryChanged(false)
 }
 
 /** The episode played most recently, for the mini player after the app restarts. */

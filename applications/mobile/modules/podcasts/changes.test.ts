@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   libraryVersion,
   SOON_MS,
+  wordsVersion,
   notifyLibraryChanged,
   notifyLibraryChangedSoon,
   onLibraryChanged,
@@ -20,6 +21,17 @@ describe("library changes", () => {
     stop()
     notifyLibraryChanged()
     expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it("raises the words version only for a change that touches search words", () => {
+    const library = libraryVersion()
+    const words = wordsVersion()
+    notifyLibraryChanged(false)
+    expect(libraryVersion()).toBe(library + 1)
+    expect(wordsVersion()).toBe(words)
+    notifyLibraryChanged()
+    expect(libraryVersion()).toBe(library + 2)
+    expect(wordsVersion()).toBe(words + 1)
   })
 
   it("lets a listener stop itself while being told", () => {

@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's forgiving episode search (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
+import { notifyLibraryChanged, wordsVersion } from "./changes"
 import { rankEpisodes } from "./fuzzySearch"
 import { createSearchIndex, docFromRow } from "./searchIndex"
 
@@ -37,6 +38,20 @@ describe("createSearchIndex", () => {
     await index.docs()
     expect(load).toHaveBeenCalledTimes(1)
     version = 1
+    await index.docs()
+    expect(load).toHaveBeenCalledTimes(2)
+  })
+
+  it("is not read again for a change that touches no search word", async () => {
+    const load = vi.fn(async () => [row])
+    const index = createSearchIndex(load, wordsVersion)
+    await index.docs()
+    await index.docs()
+    expect(load).toHaveBeenCalledTimes(1)
+    notifyLibraryChanged(false)
+    await index.docs()
+    expect(load).toHaveBeenCalledTimes(1)
+    notifyLibraryChanged()
     await index.docs()
     expect(load).toHaveBeenCalledTimes(2)
   })
