@@ -13,8 +13,11 @@ import {
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import {
   type KeyedQuery,
+  LIBRARY_KEYS,
   type Query,
+  firstState,
   queryForKey,
+  rememberRead,
 } from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -33,17 +36,14 @@ export function useLibraryQuery<T>(
   { keepPrevious = false }: { keepPrevious?: boolean } = {},
 ): Query<T> {
   const version = useSyncExternalStore(onLibraryChanged, libraryVersion)
-  const [state, setState] = useState<KeyedQuery<T>>({
-    key,
-    data: undefined,
-    loading: true,
-    error: null,
-  })
+  // A read kept from before (another screen, or the warm-up at launch) shows at once.
+  const [state, setState] = useState<KeyedQuery<T>>(() => firstState<T>(key))
 
   useEffect(() => {
     let current = true
     load().then(
       (data) => {
+        rememberRead(key, data)
         if (current) setState({ key, data, loading: false, error: null })
       },
       (cause: unknown) => {
@@ -72,12 +72,12 @@ export function useLibraryQuery<T>(
 }
 
 export function useShows(): Query<Show[]> {
-  return useLibraryQuery(listShows, "shows")
+  return useLibraryQuery(listShows, LIBRARY_KEYS.shows)
 }
 
 /** Each show's newest episode and unplayed count, for the library's order and badges. */
 export function useShowActivity(): Query<ActivityByShow> {
-  return useLibraryQuery(listShowActivity, "show-activity")
+  return useLibraryQuery(listShowActivity, LIBRARY_KEYS.showActivity)
 }
 
 /** The show, or null when the library has no show with this id. */

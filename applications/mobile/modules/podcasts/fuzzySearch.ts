@@ -31,6 +31,14 @@ export function tokens(text: string): string[] {
   return clean === "" ? [] : clean.split(" ")
 }
 
+/** The most typed words a search reads: a pasted paragraph would take seconds otherwise. */
+export const MAX_QUERY_WORDS = 8
+
+/** The words of what was typed that a search reads, at most `MAX_QUERY_WORDS`. */
+export function queryWords(input: string): string[] {
+  return tokens(input).slice(0, MAX_QUERY_WORDS)
+}
+
 /**
  * The number of edits (insert, delete, change, or swap of two neighbours) to turn `a` into
  * `b`; `max + 1` as soon as it is clear that it is more than `max`.
@@ -193,7 +201,7 @@ export function rankEpisodes(
   limit = 100,
   related: string[][] = [],
 ): string[] {
-  const query = tokens(input)
+  const query = queryWords(input)
   if (query.length === 0) return []
   const scored: { doc: SearchDoc; score: number }[] = []
   for (const doc of docs) {

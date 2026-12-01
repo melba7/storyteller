@@ -8,6 +8,7 @@ import {
   editDistance,
   makeDoc,
   normalize,
+  queryWords,
   rankEpisodes,
   scoreDoc,
   tokens,
@@ -197,5 +198,23 @@ describe("cleanRelated", () => {
   it("gives an empty list for each word when the answer is wrong", () => {
     expect(cleanRelated(["a", "b"], null)).toEqual([[], []])
     expect(cleanRelated(["a", "b"], [["x"]])).toEqual([["x"], []])
+  })
+})
+
+describe("a long or pasted query", () => {
+  it("reads only the first words, so a pasted paragraph stays quick", () => {
+    const docs = Array.from({ length: 300 }, (_, i) =>
+      doc(`e${i}`, `the history of rome part ${i}`, {
+        notes: "emperors senate legions republic empire caesar augustus",
+      }),
+    )
+    const pasted = `history of rome ${"lorem ipsum dolor sit amet ".repeat(200)}`
+    const started = performance.now()
+    const found = rankEpisodes(pasted, docs, 5)
+    expect(performance.now() - started).toBeLessThan(1000)
+    // Only the first eight words are read, and with three of those words found it still matches.
+    expect(queryWords(pasted)).toHaveLength(8)
+    expect(found).toHaveLength(0)
+    expect(rankEpisodes("history of rome", docs, 5)).toHaveLength(5)
   })
 })

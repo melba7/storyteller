@@ -11,21 +11,22 @@ export const UP_NEXT_LIMIT = 20
 /**
  * The shelf's candidates: every episode in progress (a place saved, not played, not
  * archived), and the newest unplayed, unarchived, dated episode of each followed show. The
- * order and the cap are `orderUpNextShelf`'s.
+ * order and the cap are `orderUpNextShelf`'s. The second half starts from the shows, so each
+ * show's newest episode is found through its index instead of by reading every episode.
  */
 export const UP_NEXT_CANDIDATES_SQL = `SELECT * FROM episodes
   WHERE position_seconds > 0 AND played = 0 AND archived = 0
 UNION
-SELECT e.* FROM episodes e
-  WHERE e.show_id != 'local-files' AND e.played = 0 AND e.archived = 0
-    AND e.published_at IS NOT NULL
-    AND e.id = (SELECT n.id FROM episodes n
-      WHERE n.show_id = e.show_id AND n.played = 0 AND n.archived = 0
+SELECT e.* FROM shows s JOIN episodes e
+  ON e.id = (SELECT n.id FROM episodes n
+      WHERE n.show_id = s.id AND n.played = 0 AND n.archived = 0
         AND n.published_at IS NOT NULL
-      ORDER BY n.published_at DESC, n.id LIMIT 1)`
+      ORDER BY n.published_at DESC, n.id LIMIT 1)
+  WHERE s.id != 'local-files'`
 
-/** Per show, when it was last listened to, from the listening history. */
-export const SHOW_PLAYS_SQL = `SELECT show_id, MAX(history_at) AS last_at FROM episodes
+/** Per show, when it was last listened to, from the listening history (through its index). */
+export const SHOW_PLAYS_SQL = `SELECT show_id, MAX(history_at) AS last_at
+  FROM episodes INDEXED BY episodes_history
   WHERE history_at IS NOT NULL AND show_id != 'local-files'
   GROUP BY show_id`
 

@@ -377,10 +377,11 @@ export function createPlayback(deps: PlaybackDeps) {
 
   /** Starts the episode, at its saved place. The same episode again resumes it. */
   async function playEpisode(
-    episode: StoredEpisode,
+    given: StoredEpisode,
     show: Show | null,
     startChosen = false,
   ) {
+    let episode = given
     if (!deps.native) {
       set({ error: "Podcasts need the iOS app." })
       return
@@ -392,6 +393,22 @@ export function createPlayback(deps: PlaybackDeps) {
       return
     }
     const turn = ++playTurn
+    // A row read a while ago (a search result, a list not read again) can hold an old place:
+    // the library's saved place wins, unless the listener chose where to start.
+    if (!startChosen && !isPreviewId(episode.id)) {
+      try {
+        const saved = await deps.getEpisode(episode.id)
+        if (saved) {
+          episode = {
+            ...episode,
+            positionSeconds: saved.positionSeconds,
+            played: saved.played,
+          }
+        }
+      } catch (cause) {
+        deps.report?.(cause)
+      }
+    }
     let throughDownload = false
     try {
       throughDownload =

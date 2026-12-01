@@ -34,8 +34,16 @@ enum ShowSettingsStore {
 /// What the loaded episode's show asks for.
 struct ShowPlaybackState {
   var settings = ShowPlaybackSettings()
-  /// The speed the listener chose in the player; a show's own speed does not replace it.
-  var listenerSpeed = Speed.normal
+  /// The speed the listener chose in the player; a show's own speed does not replace it. It is
+  /// kept on the phone, so it is still theirs after iOS has ended the app.
+  var listenerSpeed = ShowPlaybackState.savedSpeed
+
+  static let speedKey = "podcastListenerSpeed"
+
+  static var savedSpeed: Speed {
+    let saved = UserDefaults.standard.double(forKey: speedKey)
+    return saved > 0 ? Speed.clamped(saved) : Speed.normal
+  }
   var showSpeedActive = false
   /// Where the outro begins for the loaded episode, if it has one.
   var outroStart: Double?
@@ -60,7 +68,9 @@ extension PodcastPlayer {
   /// The listener changed the speed in the player. That is their speed from now on, unless
   /// this show has its own, which only lasts for this episode.
   func noteListenerSpeed() {
-    if !showState.showSpeedActive { showState.listenerSpeed = speed }
+    guard !showState.showSpeedActive else { return }
+    showState.listenerSpeed = speed
+    UserDefaults.standard.set(speed.value, forKey: ShowPlaybackState.speedKey)
   }
 
   /// Works out where the outro begins, once the loaded item's own length is known. The feed's

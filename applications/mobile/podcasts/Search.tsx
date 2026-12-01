@@ -6,7 +6,7 @@ import { ActivityIndicator, FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type DirectoryShow } from "@/modules/podcasts/directory"
-import { isFollowLink } from "@/modules/podcasts/followLinkText"
+import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
@@ -44,8 +44,8 @@ export function Search() {
   const [term, setTerm] = useState("")
   const link = isFollowLink(term)
   const typed = term.trim() !== ""
-  // A link is followed, not searched for.
-  const searched = link ? "" : term
+  // A link is followed, not searched for, unless it is a bare dotted word such as "node.js".
+  const searched = link && !searchesToo(term) ? "" : term
   const shows = useShowSearch(searched, scope === "all")
   const episodes = useEpisodeSearch(scope, searched)
   const state = episodes.state

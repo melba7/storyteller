@@ -245,7 +245,7 @@ describe("an Up Next start racing a tap on another episode", () => {
     const { playback, deps, handlers } = setup()
     await playback.playEpisode(episode(), show)
     let readNext: (found: StoredEpisode | null) => void = () => {}
-    deps.getEpisode.mockReturnValue(
+    deps.getEpisode.mockReturnValueOnce(
       new Promise<StoredEpisode | null>((resolve) => {
         readNext = resolve
       }),
@@ -284,6 +284,30 @@ describe("two Up Next starts in a row", () => {
     await new Promise((resolve) => setTimeout(resolve, 0))
     reads[1]?.(episode({ id: "e3" }))
     await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e3"))
+  })
+})
+
+describe("playing a row read a while ago", () => {
+  it("starts from the place saved since, not the row's old one", async () => {
+    // A search result read at 0:00, then listened to for ten minutes from another screen.
+    const { playback, deps, native } = setup()
+    deps.getEpisode.mockResolvedValue(
+      episode({ positionSeconds: 600, played: false }),
+    )
+    await playback.playEpisode(episode({ positionSeconds: 0 }), show)
+    expect(playback.getView().position).toBe(600)
+    expect(native.load).toHaveBeenCalledWith(
+      expect.objectContaining({ savedPosition: 600 }),
+    )
+  })
+
+  it("keeps a start the listener chose", async () => {
+    const { playback, deps, native } = setup()
+    deps.getEpisode.mockResolvedValue(episode({ positionSeconds: 600 }))
+    await playback.playFrom(episode(), show, 42)
+    expect(native.load).toHaveBeenCalledWith(
+      expect.objectContaining({ savedPosition: 42 }),
+    )
   })
 })
 

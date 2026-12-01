@@ -9,8 +9,30 @@ import UIKit
 
 enum PodcastPower {
   /// Turns the battery readings on; iOS gives none before that. Call on the main thread.
+  /// Also starts the waiting work again when Low Power Mode goes off or the phone cools down.
   @MainActor static func startWatching() {
     UIDevice.current.isBatteryMonitoringEnabled = true
+    guard !watching else { return }
+    watching = true
+    for name in [
+      Notification.Name.NSProcessInfoPowerStateDidChange,
+      ProcessInfo.thermalStateDidChangeNotification,
+    ] {
+      NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { _ in
+        PodcastTranscriber.shared.kick()
+        PodcastAdFinder.shared.kick()
+      }
+    }
+  }
+
+  @MainActor private static var watching = false
+
+  /// Low Power Mode is on, or the phone is hot: only the playing episode is transcribed and
+  /// looked through for ads, so the rest of the phone stays smooth and the battery lasts.
+  static var saving: Bool {
+    let info = ProcessInfo.processInfo
+    return info.isLowPowerModeEnabled || info.thermalState == .serious
+      || info.thermalState == .critical
   }
 
   @MainActor static func mayRunInBackground() -> Bool {

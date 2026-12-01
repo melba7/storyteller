@@ -14,7 +14,11 @@ extension PodcastAdFinder {
   /// The next piece of work: a partial pass (the playing episode's growing transcript, or another
   /// episode's head) or a full pass (a rest).
   private func peekNext() -> PrepStep? {
-    let (rests, heads, playing) = lock.withLock { (waiting, partialWanted, urgent) }
+    let (allRests, allHeads, playing) = lock.withLock { (waiting, partialWanted, urgent) }
+    // Saving power: only the playing episode's work.
+    let saving = PodcastPower.saving
+    let rests = saving ? allRests.filter { $0 == playing } : allRests
+    let heads = saving ? allHeads.filter { $0 == playing } : allHeads
     return PrepQueue.nextStep(heads: heads, rests: rests, playing: playing)
   }
 
@@ -46,8 +50,9 @@ extension PodcastAdFinder {
 
   /// Starts the worker when there is work and it may run; otherwise asks iOS for a turn.
   func kick() {
+    let ready = peekNext() != nil
     let started = lock.withLock { () -> Bool in
-      guard worker == nil, !waiting.isEmpty || !partialWanted.isEmpty,
+      guard worker == nil, ready,
         AdsRules.mayRun(appActive: appActive, playing: playing, inBackgroundTask: inBackgroundTask)
       else { return false }
       var priority = TaskPriority.utility

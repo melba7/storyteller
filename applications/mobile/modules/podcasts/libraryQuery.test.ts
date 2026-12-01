@@ -1,7 +1,14 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
 
-import { queryForKey } from "./libraryQuery"
+import {
+  firstState,
+  forgetReads,
+  queryForKey,
+  rememberRead,
+} from "./libraryQuery"
+
+beforeEach(() => forgetReads())
 
 describe("queryForKey", () => {
   it("shows the read when it was made for this key", () => {
@@ -31,5 +38,40 @@ describe("queryForKey", () => {
       error: "No",
     }
     expect(queryForKey(state, "show:b").error).toBeNull()
+  })
+})
+
+describe("the reads kept for the next screen", () => {
+  it("shows a kept read at once while the screen reads again", () => {
+    forgetReads()
+    rememberRead("shows", ["a"])
+    expect(firstState("shows")).toEqual({
+      key: "shows",
+      data: ["a"],
+      loading: false,
+      error: null,
+    })
+  })
+
+  it("is loading for a key nothing was kept for", () => {
+    forgetReads()
+    expect(firstState("shows")).toEqual({
+      key: "shows",
+      data: undefined,
+      loading: true,
+      error: null,
+    })
+  })
+
+  it("answers a changed key with its kept read rather than loading", () => {
+    forgetReads()
+    rememberRead("show:b", { id: "b" })
+    const state = {
+      key: "show:a",
+      data: { id: "a" },
+      loading: false,
+      error: null,
+    }
+    expect(queryForKey(state, "show:b").data).toEqual({ id: "b" })
   })
 })
