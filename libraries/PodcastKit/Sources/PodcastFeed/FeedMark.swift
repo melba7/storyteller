@@ -13,9 +13,12 @@ public struct FeedMark: Codable, Equatable, Sendable {
   /// count. It is no security check, only a cheap way to see that a feed is the same as before.
   public static func hash(of data: Data) -> String {
     var value: UInt64 = 0xcbf2_9ce4_8422_2325
-    for byte in data {
-      value ^= UInt64(byte)
-      value = value &* 0x0000_0100_0000_01b3
+    // Read through the bytes in place: a feed can be several megabytes.
+    data.withUnsafeBytes { bytes in
+      for byte in bytes {
+        value ^= UInt64(byte)
+        value = value &* 0x0000_0100_0000_01b3
+      }
     }
     let digits = String(value, radix: 16)
     return String(repeating: "0", count: 16 - digits.count) + digits + "-\(data.count)"
