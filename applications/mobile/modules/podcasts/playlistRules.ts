@@ -148,7 +148,12 @@ export function rulesWhere(
   rules: PlaylistRules,
   now: number,
 ): { where: string; params: (string | number)[] } {
-  const conditions = ["archived = 0"]
+  // The unary plus keeps SQLite from walking an index to test `archived`, which nearly every
+  // episode passes, so it reads the table once. A release window keeps the plain test, which
+  // lets SQLite use `episodes_latest`, the index of unarchived episodes by date.
+  const conditions = [
+    rules.release === "any" ? "+archived = 0" : "archived = 0",
+  ]
   const params: (string | number)[] = []
   if (rules.showIds !== null) {
     if (rules.showIds.length === 0) conditions.push("0 = 1")

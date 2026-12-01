@@ -31,7 +31,7 @@ the phone's first files reached the Mac 2026-11-28) | After prepared episodes
 and checked three times (PR #63); the Mac's tests run by themselves after the
 merge | The show playbook on the phone (PB1 to PB3, Mo's OK 2026-11-28): built
 (PR #68, TestFlight 45.1) and measured: not kept, so the phrases stay off |
-Second bug review and stress test (Q1 to Q8, Mo's ask 2026-12-01): about 50 bugs
+Second bug review and stress test (Q1 to Q9, Mo's ask 2026-12-01): about 50 bugs
 fixed, the app opens on New with its saved lists already there, one pull request
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
@@ -2720,6 +2720,13 @@ the data), built by Sonnet, checked by Fable and then by Opus. One pull request.
       the tap to New and to the small player), `background-play` (close the app
       while it plays) and `stress` (fast taps, odd pages, odd searches), in
       `tools/fork/ui-checks/flows`.
+- [x] **Q9 List indexes** (Mo's OK 2026-12-01): schema step 15 adds
+      `episodes_latest` and `episodes_show_state`, so "Latest Episodes", the
+      Recently Updated grid and each show's unplayed count read an index instead
+      of every episode. Done when the query plans of `LATEST_SQL`,
+      `RECENT_SHOWS_SQL` and `SHOW_ACTIVITY_SQL` use them (tested). A smart
+      playlist without a release window tests `+archived`, so it still reads the
+      table once instead of walking the new index (found by the review).
 
 ## Later
 
@@ -2738,10 +2745,6 @@ the data), built by Sonnet, checked by Fable and then by Opus. One pull request.
   service the same `AVPlayer` is used again, where Apple advises a new one
   (needs a phone to check); a sound look that is queued in the moment the finder
   stops waits for the next start.
-- Two indexes (`episodes_latest`, `episodes_show_state`) would make the Latest
-  and Unplayed lists faster on a big library. They change the database
-  structure, so they wait on Mo's OK.
-
 - GitHub backup: the job keeps no failures.json between runs, so an episode
   whose marking fails is tried again each hour while the Mac is away (under the
   cap). The job names the week in New York time, as the Mac does on Eastern

@@ -17,7 +17,12 @@ import {
   rulePills,
   serializeRules,
 } from "./playlistRules"
-import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
+import {
+  addEpisode,
+  addShow,
+  openTestDatabase,
+  queryPlan,
+} from "./testDatabase"
 
 const DAY = 24 * 60 * 60 * 1000
 const NOW = 100 * DAY
@@ -91,6 +96,23 @@ describe("playlistIdsQuery", () => {
     addEpisode(db, { id: "b", show_id: "s1", published_at: NOW - 1 })
     const { sql, params } = playlistIdsQuery(rules({}), "newest", NOW)
     expect(db.prepare(sql).all(...params)).toEqual([{ id: "b" }, { id: "a" }])
+  })
+
+  it("reads the table once when no rule narrows the episodes down", () => {
+    // Nearly every episode is not archived, so walking an index that holds `archived` and
+    // then fetching each row is slower than one pass over the table.
+    const db = openTestDatabase()
+    for (const patch of [{}, { starredOnly: true }, { shorterThan: 20 }]) {
+      const { sql } = playlistIdsQuery(rules(patch), "newest", NOW)
+      expect(queryPlan(db, sql)).toMatch(/^SCAN episodes \|/)
+    }
+  })
+
+  it("finds a release window's episodes through the index of the newest", () => {
+    const { sql } = playlistIdsQuery(rules({ release: "week" }), "newest", NOW)
+    expect(queryPlan(openTestDatabase(), sql)).toContain(
+      "INDEX episodes_latest",
+    )
   })
 })
 
