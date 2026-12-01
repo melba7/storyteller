@@ -5,7 +5,7 @@ import { Modal, Pressable, ScrollView, TextInput, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
-import { usePlayer } from "@/modules/podcasts/playerInstance"
+import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import {
   SLEEP_EXTRA_MINUTES,
   SLEEP_PRESET_MINUTES,
@@ -25,16 +25,13 @@ import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
 export function SleepTimerButton() {
   const sheet = useSheet()
   const state = useSleepTimer()
-  const view = usePlayer()
-  const chapters = useChapters(view.episode?.id ?? "")
+  const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
+  const chapters = useChapters(episodeId)
   const [open, setOpen] = useState(false)
   const now = useNow(state.kind === "countdown")
-  const left = sleepSecondsLeft(
-    state,
-    now,
-    view.position,
-    view.duration,
-    view.rate,
+  // The time left is read from the player, so a timer that is not running draws nothing on a tick.
+  const left = usePlayerValue((v) =>
+    sleepSecondsLeft(state, now, v.position, v.duration, v.rate),
   )
   const text = sleepButtonText(left, state)
 

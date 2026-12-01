@@ -4,7 +4,7 @@ import { ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type ChartShow } from "@/modules/podcasts/charts"
-import { previewHref } from "@/modules/podcasts/routes"
+import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
@@ -15,7 +15,7 @@ export const TILE = 140
 export function useOpenPreview() {
   const router = useRouter()
   const segments = useSegments()
-  return (feedUrl: string) => router.push(previewHref(segments, feedUrl))
+  return (feedUrl: string) => pushOnce(router, previewHref(segments, feedUrl))
 }
 
 /** One show in a row: its picture, title and, when given, a line under it. */

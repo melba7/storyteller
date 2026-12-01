@@ -16,7 +16,12 @@ import {
   sortShows,
 } from "@/modules/podcasts/libraryView"
 import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
-import { SEARCH_HREF, arrangeHref, showHref } from "@/modules/podcasts/routes"
+import {
+  SEARCH_HREF,
+  arrangeHref,
+  showHref,
+  pushOnce,
+} from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { GRID_GAP, ShowCell, ShowRow, cellSize } from "./LibraryShows"
@@ -125,7 +130,7 @@ export function PodcastsHome() {
     const props = {
       show: item,
       count: badgeCount(found?.[item.id], item.addedAt),
-      onPress: () => router.push(showHref(segments, item.id)),
+      onPress: () => pushOnce(router, showHref(segments, item.id)),
     }
     return isList ? (
       <ShowRow key={item.id} {...props} />

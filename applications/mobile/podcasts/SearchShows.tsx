@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { Link } from "lucide-react-native"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
+import { useIsFocused } from "@/hooks/useIsFocused"
 import {
   type DirectoryShow,
   searchDirectory,
@@ -13,7 +14,12 @@ import {
 import { followLink } from "@/modules/podcasts/followLink"
 import { Podcasts } from "@/modules/podcasts/index"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { episodeHref, previewHref, showHref } from "@/modules/podcasts/routes"
+import {
+  episodeHref,
+  previewHref,
+  showHref,
+  pushOnce,
+} from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { useDebouncedSearch } from "./useDebouncedSearch"
@@ -36,7 +42,7 @@ export function ShowResult({ show }: { show: DirectoryShow }) {
       className="active:bg-secondary flex-row items-center gap-3 rounded-xl py-1"
       accessibilityRole="button"
       accessibilityLabel={`Preview ${show.title}`}
-      onPress={() => router.push(previewHref(segments, show.feedUrl))}
+      onPress={() => pushOnce(router, previewHref(segments, show.feedUrl))}
     >
       <Artwork uri={show.imageUrl} size={60} />
       <View className="flex-1">
@@ -63,20 +69,37 @@ export function FollowLinkRow({ term }: { term: string }) {
   const [adding, setAdding] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const canAdd = Podcasts !== null && !adding
+  // The answer opens the show's page only while this row is still there, on screen, and still
+  // holds the link that was asked about: a listener who left or typed on is not taken away.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+  const isFocused = useIsFocused()
+  const focused = useRef(isFocused)
+  focused.current = isFocused
+  const latestTerm = useRef(term)
+  latestTerm.current = term
 
   async function add() {
     if (!canAdd) return
+    const asked = term
     setAdding(true)
     setError(null)
     try {
-      const { show, episodeId } = await followLink(term)
+      const { show, episodeId } = await followLink(asked)
+      if (!mounted.current || !focused.current || latestTerm.current !== asked)
+        return
       // Back from the show returns to Search.
       router.push(showHref(segments, show.id))
       if (episodeId) router.push(episodeHref(segments, episodeId))
     } catch (cause) {
-      setError(readableError(cause))
+      if (mounted.current) setError(readableError(cause))
     } finally {
-      setAdding(false)
+      if (mounted.current) setAdding(false)
     }
   }
 

@@ -28,7 +28,6 @@ function input(extra: Partial<PlayerMenuInput> = {}): PlayerMenuInput {
     preview: false,
     saved: false,
     played: false,
-    timeText: "1:02",
     hasChapters: true,
     hasShow: true,
     on,
@@ -99,7 +98,7 @@ describe("playerMenuActions", () => {
   it("names the share time and the save and played states", () => {
     const actions = playerMenuActions(input({ saved: true, played: true }))
     const titles = JSON.stringify(actions)
-    expect(titles).toContain("Share from 1:02")
+    expect(titles).toContain("Share from here")
     expect(titles).toContain("Unsave Episode")
     expect(titles).toContain("Mark as Unplayed")
   })

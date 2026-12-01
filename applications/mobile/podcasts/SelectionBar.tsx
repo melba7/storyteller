@@ -1,15 +1,20 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useHeaderHeight } from "expo-router/react-navigation"
+import { useMemo, useState } from "react"
 import { View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { type BulkAction, selectionLabel } from "@/modules/podcasts/selection"
+import {
+  type BulkAction,
+  pickedEpisodes,
+  selectionLabel,
+} from "@/modules/podcasts/selection"
 
 import { runBulk } from "./bulk"
-import { useDownloadMap } from "./useDownloads"
+import { useNotFailedIds } from "./useDownloads"
 import { type Selection } from "./useSelection"
 
 const ACTIONS: { id: BulkAction; title: string }[] = [
@@ -51,15 +56,24 @@ export function SelectionBar({
   shows: ReadonlyMap<string, Show>
 }) {
   const headerHeight = useHeaderHeight()
-  const downloads = useDownloadMap()
-  const onPhone = new Set(
-    Object.values(downloads)
-      .filter((info) => info.state !== "failed")
-      .map((info) => info.episodeId),
+  const onPhone = useNotFailedIds()
+  const picked = useMemo(
+    () => pickedEpisodes(episodes, selection.selected),
+    [episodes, selection.selected],
   )
-  const picked = episodes.filter((episode) =>
-    selection.selected.includes(episode.id),
-  )
+  // While an action runs the menu is off, so a second tap cannot start the same action again.
+  const [busy, setBusy] = useState(false)
+
+  async function run(action: BulkAction) {
+    if (busy) return
+    setBusy(true)
+    try {
+      await runBulk(action, picked, shows, onPhone)
+      selection.done()
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
     <View
       className="bg-background px-safe-or-4 border-border absolute inset-x-0 flex-row items-center gap-1 border-b"
@@ -80,16 +94,12 @@ export function SelectionBar({
         actions={ACTIONS.map((action) => ({
           id: action.id,
           title: action.title,
-          onPress: () => {
-            void runBulk(action.id, picked, shows, onPhone).then(() =>
-              selection.done(),
-            )
-          },
+          onPress: () => void run(action.id),
         }))}
       >
         <Button
           variant="ghost"
-          disabled={picked.length === 0}
+          disabled={picked.length === 0 || busy}
           accessibilityLabel="Actions for the selected episodes"
         >
           <Text className="text-primary">Actions</Text>

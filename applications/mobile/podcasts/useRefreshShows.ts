@@ -4,6 +4,7 @@ import { useState } from "react"
 import { followUpNew } from "@/modules/podcasts/automaticRun"
 import { refreshAllShows } from "@/modules/podcasts/dbFeeds"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { refreshProblem } from "@/modules/podcasts/refreshProblem"
 
 /**
  * Pull to refresh for the screens that list the followed shows: reads every feed again, lets
@@ -19,8 +20,7 @@ export function useRefreshShows() {
     try {
       const { failed, added } = await refreshAllShows()
       await followUpNew(added)
-      if (failed.length > 0)
-        setProblem(`Couldn't refresh ${failed.join(", ")}.`)
+      if (failed.length > 0) setProblem(refreshProblem(failed))
     } catch (cause) {
       setProblem(readableError(cause))
     } finally {

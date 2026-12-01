@@ -16,7 +16,7 @@ import {
 import { type Show } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { DownloadButton } from "./DownloadButton"
@@ -86,7 +86,7 @@ export function UpNextCard({
         style={{ width, height }}
         accessibilityRole="button"
         accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}
-        onPress={() => router.push(episodeHref(segments, episode.id))}
+        onPress={() => pushOnce(router, episodeHref(segments, episode.id))}
       >
         <Artwork
           uri={episode.imageUrl ?? show.imageUrl}

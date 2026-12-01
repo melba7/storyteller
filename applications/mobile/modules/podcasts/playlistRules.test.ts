@@ -12,6 +12,7 @@ import {
   parseRules,
   parseSort,
   playlistDownloads,
+  playlistIdsQuery,
   playlistQuery,
   rulePills,
   serializeRules,
@@ -71,6 +72,27 @@ function pick(patch: Partial<PlaylistRules>, sort: PlaylistSort = "newest") {
     .all(...params)
     .map((row) => String((row as { id: string }).id))
 }
+
+describe("playlistIdsQuery", () => {
+  it("has the same WHERE, params and order as the full query, and selects only the id", () => {
+    for (const sort of ["newest", "oldest", "shortest", "longest"] as const) {
+      const patch = { showIds: ["s1", "s2"], played: ["unplayed" as const] }
+      const full = playlistQuery(rules(patch), sort, NOW)
+      const ids = playlistIdsQuery(rules(patch), sort, NOW)
+      expect(ids.sql).toBe(full.sql.replace("SELECT *", "SELECT id"))
+      expect(ids.params).toEqual(full.params)
+    }
+  })
+
+  it("picks the same episodes in the same order", () => {
+    const db = openTestDatabase()
+    addShow(db, "s1")
+    addEpisode(db, { id: "a", show_id: "s1", published_at: NOW - 3 })
+    addEpisode(db, { id: "b", show_id: "s1", published_at: NOW - 1 })
+    const { sql, params } = playlistIdsQuery(rules({}), "newest", NOW)
+    expect(db.prepare(sql).all(...params)).toEqual([{ id: "b" }, { id: "a" }])
+  })
+})
 
 describe("playlistQuery", () => {
   it("takes every episode that is not archived, newest first, undated last", () => {

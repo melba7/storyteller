@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest"
 import {
   applyChange,
   downloadFraction,
-  downloadedCount,
   downloadedIds,
   downloadedIdsKey,
   downloadLook,
+  downloadedCount,
   finishedIdsReader,
+  notFailedIdsReader,
   downloadsSummary,
   downloadMenuTitle,
   formatStorage,
@@ -461,5 +462,40 @@ describe("finishedIdsReader", () => {
     const one = finishedIdsReader()
     const two = finishedIdsReader()
     expect(one(moving(1))).not.toBe(two(moving(1)))
+  })
+})
+
+describe("the count and the id set of the downloads not failed", () => {
+  const at = (bytes: number) =>
+    mapFromList([
+      info({ episodeId: "a", state: "downloading", bytes, expected: 100 }),
+      info({ episodeId: "b", state: "downloaded" }),
+      info({ episodeId: "c", state: "failed" }),
+    ])
+
+  it("keep their value through progress steps", () => {
+    const read = notFailedIdsReader()
+    const first = read(at(10))
+    expect(first).toEqual(new Set(["a", "b"]))
+    expect(downloadedCount(at(10))).toBe(2)
+    expect(read(at(50))).toBe(first)
+    expect(read(at(90))).toBe(first)
+    expect(downloadedCount(at(90))).toBe(2)
+  })
+
+  it("change when a download starts, fails or goes", () => {
+    const read = notFailedIdsReader()
+    const first = read(at(10))
+    const failed = applyChange(
+      at(10),
+      info({ episodeId: "a", state: "failed" }),
+    )
+    expect(read(failed)).toEqual(new Set(["b"]))
+    const started = applyChange(
+      failed,
+      info({ episodeId: "d", state: "queued" }),
+    )
+    expect(read(started)).toEqual(new Set(["b", "d"]))
+    expect(read(started)).not.toBe(first)
   })
 })

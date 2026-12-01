@@ -1,9 +1,11 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
 import { useLocalSearchParams } from "expo-router"
 
+import { oneParam } from "@/modules/podcasts/routes"
 import { PodcastEpisode } from "@/podcasts/PodcastEpisode"
 
 export default function PodcastEpisodeScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>()
+  const params = useLocalSearchParams()
+  const id = oneParam(params["id"]) ?? ""
   return <PodcastEpisode id={id} />
 }

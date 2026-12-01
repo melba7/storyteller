@@ -16,7 +16,7 @@ import {
 } from "@/modules/podcasts/automaticSettings"
 import { getWifiOnly, setWifiOnly } from "@/modules/podcasts/downloadsNative"
 import { Podcasts } from "@/modules/podcasts/index"
-import { ACCOUNT_AD_RESULTS_HREF } from "@/modules/podcasts/routes"
+import { ACCOUNT_AD_RESULTS_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { AdSkipSwitches } from "./AdSkipSwitches"
 import { AddAudioFilesRow } from "./AddAudioFilesRow"
@@ -144,7 +144,7 @@ export function Profile() {
               title="Ad skipping results"
               body="What your phone skipped, show by show, and what your Mac taught it."
               label="Ad skipping results"
-              onPress={() => router.push(ACCOUNT_AD_RESULTS_HREF)}
+              onPress={() => pushOnce(router, ACCOUNT_AD_RESULTS_HREF)}
             />
             <SkipLogRow />
           </SettingsGroup>
