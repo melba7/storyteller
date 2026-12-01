@@ -11,7 +11,7 @@
 #   --last-build        check the app that the last --build made
 #   --simulator NAME    the simulator's name, for example "iPhone 17 Pro" (default: the best
 #                       iPhone with iOS 26 or newer)
-#   --flows "a b"       which flows to run (default: all four, in this order)
+#   --flows "a b"       which flows to run (default: all seven, in this order)
 #   --selectors MODE    auto (default), ids or labels: how the flows find the mini player and the
 #                       player page. auto uses the test ids when the app has them.
 #   --feed URL          the public podcast feed the flows follow
@@ -26,7 +26,7 @@ BUILD_DIR="$HOME/Storyteller Lofi/ui-checks-build"
 # The tools the installer puts in these places are not always on the PATH of a new window.
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="smoke player-opens-once player-tap-during-close scroll"
+ALL_FLOWS="smoke player-opens-once player-tap-during-close scroll cold-start background-play stress"
 # A public show (NPR's Planet Money). Its newest episode is played, whatever it is.
 DEFAULT_FEED="https://feeds.npr.org/510289/podcast.xml"
 

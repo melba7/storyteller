@@ -1,0 +1,52 @@
+# Flow 5. The app starts on Podcasts' New tab by itself, and a second start shows what the phone
+# already has: the New tab, and the episode that was playing in the mini player.
+#
+# The first start is a clean install: New must show without the side menu being touched. Then it
+# follows a public feed and plays the newest episode, ends the app the hard way while it plays
+# (as iOS does to an app it needs the memory of) and starts it again. The New tab must show
+# within 20 seconds on the simulator and the mini player must come back with the episode.
+#
+# It prints two lines for the log, START_TO_NEW_MS and START_TO_MINI_PLAYER_MS: the time from the
+# start command until Maestro saw each one. Maestro looks about once a second, so the numbers are
+# rough, and a simulator is not an iPhone. They are for comparing two builds on the same Mac.
+appId: ${APP_ID}
+name: Cold start
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Latest Episodes"
+    timeout: 90000
+- assertVisible: "Library"
+- takeScreenshot: cold-start-1-first-start-on-new
+- runFlow: lib/follow-and-play.yaml
+- stopApp
+- evalScript: ${output.startedAt = Date.now()}
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Latest Episodes"
+    timeout: 20000
+- evalScript:
+    ${console.log('START_TO_NEW_MS ' + (Date.now() - output.startedAt))}
+- takeScreenshot: cold-start-2-second-start
+- runFlow: lib/mini-player-visible.yaml
+- evalScript:
+    ${console.log('START_TO_MINI_PLAYER_MS ' + (Date.now() - output.startedAt))}
+- takeScreenshot: cold-start-3-mini-player-back
+# The player still opens and closes after a restart.
+- runFlow: lib/open-and-close.yaml
+# The side menu still leads to Books and back.
+- tapOn: "New"
+- tapOn: "Open the section menu"
+- tapOn: "Books"
+- extendedWaitUntil:
+    notVisible: "Latest Episodes"
+    timeout: 15000
+- takeScreenshot: cold-start-4-books
+- tapOn: "Open the section menu"
+- tapOn: "Podcasts"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 15000
+- takeScreenshot: cold-start-5-podcasts-again

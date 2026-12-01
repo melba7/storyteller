@@ -29,13 +29,19 @@ const flowsDir = join(here, "flows")
 /** The commands the flows may use. Each one is on a page of docs.maestro.dev's API reference. */
 const COMMANDS = new Set([
   "assertNotVisible",
+  "assertTrue",
   "assertVisible",
+  "copyTextFrom",
+  "evalScript",
   "extendedWaitUntil",
   "inputText",
   "launchApp",
+  "pressKey",
   "repeat",
   "runFlow",
   "scroll",
+  "setOrientation",
+  "stopApp",
   "swipe",
   "takeScreenshot",
   "tapOn",
@@ -48,12 +54,15 @@ const TEST_IDS = new Set([
   "podcasts-player-close",
 ])
 
-/** The four flows Mo (or CI) runs. The files in `flows/lib` are only called by these. */
+/** The seven flows Mo (or CI) runs. The files in `flows/lib` are only called by these. */
 const FLOWS = [
   "smoke",
   "player-opens-once",
   "player-tap-during-close",
   "scroll",
+  "cold-start",
+  "background-play",
+  "stress",
 ]
 
 function yamlFiles(dir) {
@@ -81,7 +90,7 @@ function codeLines(file) {
     .filter((line) => !line.trim().startsWith("#"))
 }
 
-test("the four flows exist at the top of flows/", () => {
+test("the seven flows exist at the top of flows/", () => {
   for (const name of FLOWS) {
     assert.ok(existsSync(join(flowsDir, `${name}.yaml`)), `${name}.yaml`)
   }

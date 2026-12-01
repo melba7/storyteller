@@ -1,0 +1,62 @@
+# Flow 7. Rough handling: fast tab changes, a hammered play button, a turned phone, the app sent
+# to the background and brought back five times, and two hard restarts. The app must still
+# answer at the end: the tabs show, the mini player is there and the player opens and closes.
+#
+# Seven quick taps on the mini player's play button are an odd number, so an episode that was
+# playing must end up paused, and one more tap must play it again.
+appId: ${APP_ID}
+name: Stress
+---
+- runFlow: lib/launch.yaml
+- runFlow: lib/follow-and-play.yaml
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 60000
+- repeat:
+    times: 6
+    commands:
+      - tapOn: "Home"
+      - tapOn: "New"
+      - tapOn: "Library"
+      - tapOn: "Search"
+- tapOn: "New"
+- takeScreenshot: stress-1-after-tab-changes
+- runFlow: lib/mini-player-visible.yaml
+- tapOn:
+    text: "Pause"
+    repeat: 7
+    delay: 80
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 15000
+- takeScreenshot: stress-2-paused-after-seven-taps
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- runFlow: lib/tap-mini-player.yaml
+- runFlow: lib/player-visible.yaml
+- setOrientation: LANDSCAPE_LEFT
+- takeScreenshot: stress-3-player-on-its-side
+- setOrientation: PORTRAIT
+- runFlow: lib/player-visible.yaml
+- runFlow: lib/swipe-player-down.yaml
+- runFlow: lib/player-gone.yaml
+- repeat:
+    times: 5
+    commands:
+      - pressKey: Home
+      - launchApp:
+          stopApp: false
+- runFlow: lib/mini-player-visible.yaml
+- takeScreenshot: stress-4-after-five-trips-to-the-background
+- repeat:
+    times: 2
+    commands:
+      - stopApp
+      - launchApp:
+          stopApp: false
+      - runFlow: lib/launch-wait.yaml
+- runFlow: lib/mini-player-visible.yaml
+- runFlow: lib/open-and-close.yaml
+- takeScreenshot: stress-5-still-answers

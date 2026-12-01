@@ -1,0 +1,45 @@
+# Flow 6. The episode keeps playing while the app is in the background.
+#
+# It plays the newest episode of a public feed and reads the mini player's spoken label, which
+# ends in the time left. Then it presses the Home button, waits 80 seconds and opens the app
+# again without restarting it. The mini player must still say Pause (so it is playing) and the
+# time left must have changed. It then ends the app while it plays, starts it again and checks
+# that the episode is back in the mini player.
+#
+# A simulator on a GitHub Mac has no speakers. If the time left does not change, look at the
+# recording before blaming the app.
+appId: ${APP_ID}
+name: Background play
+---
+- runFlow: lib/launch.yaml
+- runFlow: lib/follow-and-play.yaml
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 60000
+- copyTextFrom:
+    text: "Open the player.*"
+- evalScript: ${output.before = maestro.copiedText}
+- takeScreenshot: background-play-1-playing
+- pressKey: Home
+# Nothing with this text ever shows: the step only waits.
+- extendedWaitUntil:
+    visible: "never shown, this step only waits 80 seconds"
+    timeout: 80000
+    optional: true
+- launchApp:
+    stopApp: false
+- runFlow: lib/mini-player-visible.yaml
+- takeScreenshot: background-play-2-back-in-front
+- assertVisible: "Pause"
+- copyTextFrom:
+    text: "Open the player.*"
+- evalScript:
+    ${console.log('TIME_LEFT before "' + output.before + '" after "' +
+    maestro.copiedText + '"')}
+- assertTrue: ${maestro.copiedText != output.before}
+- stopApp
+- launchApp:
+    stopApp: false
+- runFlow: lib/launch-wait.yaml
+- runFlow: lib/mini-player-visible.yaml
+- takeScreenshot: background-play-3-after-restart

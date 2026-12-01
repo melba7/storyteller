@@ -21,7 +21,8 @@ on:
       flows:
         description:
           "Which flows to run, separated by spaces: smoke, player-opens-once,
-          player-tap-during-close, scroll. Empty runs all four."
+          player-tap-during-close, scroll, cold-start, background-play, stress.
+          Empty runs all seven."
         type: string
         default: ""
       selectors:
