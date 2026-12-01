@@ -177,7 +177,12 @@ export function PlayerScreen() {
           </Text>
         ) : (
           <>
-            <View className={split ? "flex-1 flex-row" : "flex-1"}>
+            {/* The direction is a style, not a class: the iPhone Duo opening with the player up
+                turned a split sheet into one column with the controls under the artwork. */}
+            <View
+              className="flex-1"
+              style={{ flexDirection: split ? "row" : "column" }}
+            >
               <View
                 className="flex-1"
                 style={{

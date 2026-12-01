@@ -153,7 +153,7 @@ export function Home() {
         <SectionHeader title="Browse Categories" />
         <CategoryTiles />
       </ScrollView>
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         account

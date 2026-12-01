@@ -168,7 +168,7 @@ export function Search() {
           )
         }}
       />
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         account

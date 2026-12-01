@@ -225,3 +225,14 @@ commands `launchApp` (with `clearState`), `tapOn` (with `id`, `text`, `enabled`,
 `--test-output-dir` and `--debug-output`. Maestro's `startRecording` is not
 used: its page does not say it works on iOS, so `run.sh` records the screen with
 `xcrun simctl io recordVideo`.
+
+## The iPhone Duo tour
+
+`duo-look.sh` installs the built app on the newest iPhone Duo simulator (Xcode
+27.1 or newer), follows the test feed, and takes a screenshot of each Podcasts
+page (Home, the show, New, Library, Search and the player) closed and open.
+simctl has no command for the fold, so `duo-hinge.m` (vendored from
+tosbaha/duo-fold-control, MIT) sends the hinge angle the way Xcode's Device Hub
+does. It uses private Simulator calls and may need an update with a later Xcode.
+The UI checks workflow runs the tour after the flows and writes small copies of
+the pictures to its log.

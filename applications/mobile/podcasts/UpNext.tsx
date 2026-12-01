@@ -178,7 +178,7 @@ export function UpNext() {
           }}
         />
       )}
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         title="Up Next"

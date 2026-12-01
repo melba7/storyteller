@@ -331,3 +331,9 @@ One line per lesson.
   `apt-get update` first. Check a runner's tools in the first try (2026-11-30).
 - Apple's speech recognition does not run on GitHub's macOS runners (virtual
   Macs): transcribe in CI with Whisper (2026-11-30).
+- The GitHub log is the only way to see UI check pictures from the cloud: its
+  artifact store is blocked here, so `duo-look.sh` also prints small copies
+  between `=== IMAGE` markers (2026-12-01).
+- A screen that copies upstream code can copy an opt-out too: every Podcasts
+  page had `verticalBarBehaviorIOS="disabled"`, which kept the iPhone Duo's tab
+  bar horizontal (2026-12-01).

@@ -1,0 +1,7 @@
+# iPhone Duo tour: opens the tab named in TAB (Home, New, Library or Search).
+appId: ${APP_ID}
+---
+- tapOn: ${TAB}
+- extendedWaitUntil:
+    visible: ${TAB}
+    timeout: 5000

@@ -244,7 +244,7 @@ export function PodcastPreview({
       )}
       {/* White clock and battery while the coloured header is under the bar. */}
       {preview && !titleInBar ? (
-        <StatusBar style="light" verticalBarBehaviorIOS="disabled" />
+        <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
         title={preview?.show.title ?? "Podcast"}
