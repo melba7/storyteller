@@ -69,6 +69,34 @@ extension AudiobookPlayerActor {
         pause()
     }
 
+    /// Writes the book's lock-screen card again. The book writes it only when a track loads, so
+    /// after a podcast held the card it has to be put back: a picture that is not this track's
+    /// (the podcast's, or another book's) is dropped, and the clock is set to the book's place.
+    public func lofiRefreshCard() {
+        guard let track = getCurrentTrack() else { return }
+        let nowPlayingInfoCenter = MPNowPlayingInfoCenter.default()
+        var nowPlayingInfo = nowPlayingInfoCenter.nowPlayingInfo ?? [String: Any]()
+        if nowPlayingInfo[MPMediaItemPropertyAlbumTitle] as? String != track.bookTitle
+            || nowPlayingInfo[MPMediaItemPropertyTitle] as? String != track.title
+        {
+            nowPlayingInfo = [String: Any]()
+        }
+
+        nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = track.bookTitle
+        nowPlayingInfo[MPMediaItemPropertyTitle] = track.title
+        nowPlayingInfo[MPMediaItemPropertyArtist] = track.author
+        nowPlayingInfo[MPMediaItemPropertyPlaybackDuration] = track.duration
+        if track.narrator != nil {
+            nowPlayingInfo[MPMediaItemPropertyComposer] = track.narrator
+        }
+        nowPlayingInfo[MPMediaItemPropertyAlbumTrackCount] = NSNumber(value: getTracks().count)
+        nowPlayingInfo[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.audio.rawValue
+        nowPlayingInfo[MPNowPlayingInfoPropertyIsLiveStream] = NSNumber(value: false)
+        nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = getPosition()
+
+        nowPlayingInfoCenter.nowPlayingInfo = nowPlayingInfo
+    }
+
     /// Whether the book is playing right now (a narration hold counts as playing).
     public func lofiIsPlaying() -> Bool {
         getIsPlaying()

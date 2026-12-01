@@ -77,8 +77,11 @@ final class PodcastLockScreen {
     let stillOurs =
       current?[MPMediaItemPropertyTitle] as? String == title
       && current?[MPMediaItemPropertyArtist] as? String == showTitle
-    if let saved = savedBookInfo, stillOurs {
-      MPNowPlayingInfoCenter.default().nowPlayingInfo = saved
+    if stillOurs {
+      // With no saved card the podcast's must not stay up while the book plays.
+      MPNowPlayingInfoCenter.default().nowPlayingInfo = savedBookInfo
+      // The saved card may be an old book's or none: the book writes its own again.
+      Task { await AudiobookPlayerActor.shared.lofiRefreshCard() }
     }
     savedBookInfo = nil
   }
