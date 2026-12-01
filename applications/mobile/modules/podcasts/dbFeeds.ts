@@ -15,6 +15,7 @@ import { feedChanged } from "./feedChanges"
 import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
 import { movedFeedUrl } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
+import { inParallel } from "./inParallel"
 import { Podcasts, type PodcastFeedData } from "./index"
 import {
   type FetchedEpisode,
@@ -280,18 +281,24 @@ async function readFeedAgain(
   )
 }
 
+/** How many feeds are read at once: enough to be quick, few enough to be kind to the phone. */
+const FEEDS_AT_ONCE = 4
+
 /**
- * Refreshes every show, one after the other. A show that fails does not stop the rest. The
+ * Refreshes every show, four at a time. A show that fails does not stop the rest. The
  * screens are told once when the run is over, whatever the shows said on their own, so a
  * change that `feedChanged` missed still reaches them. `added` is every episode the refresh
- * added. `onAdded` is called with each show's new episodes as soon as that show is read, so a
- * run that is cut short loses none of them. The Apple Podcasts list is read first, but for no
- * more than 30 seconds (a pull-to-refresh reads it too); the automatic run reads it itself and
- * passes `appleSync: false`.
+ * added, in the shows' order. `onAdded` is called with each show's new episodes as soon as
+ * that show is read, one call after the other, so a run that is cut short loses none of them;
+ * the run is over only when the last call has finished. The Apple Podcasts list is read first,
+ * but for no more than 30 seconds (a pull-to-refresh reads it too); the automatic run reads it
+ * itself and passes `appleSync: false`. A feed that has not changed since the last read is
+ * skipped, unless `force` reads every one in full.
  */
 export async function refreshAllShows(
   options: {
     appleSync?: boolean
+    force?: boolean
     onAdded?: (added: NewEpisode[]) => Promise<void>
   } = {},
 ): Promise<{
@@ -304,14 +311,23 @@ export async function refreshAllShows(
     const { syncApplePodcastsBriefly } = await import("./appleSync")
     await syncApplePodcastsBriefly()
   }
-  for (const show of feedShows(await listShows())) {
-    try {
-      const batch = await refreshShow(show.id)
-      added.push(...batch)
-      if (batch.length > 0) await options.onAdded?.(batch)
-    } catch {
-      failed.push(show.title)
+  const shows = feedShows(await listShows())
+  // The saves of new episodes queue up, so a later one never finishes before an earlier one.
+  let saving: Promise<void> = Promise.resolve()
+  const results = await inParallel(shows, FEEDS_AT_ONCE, async (show) => {
+    const batch = await refreshShow(show.id, { force: options.force === true })
+    if (batch.length > 0 && options.onAdded) {
+      const onAdded = options.onAdded
+      const mine = saving.then(() => onAdded(batch))
+      // A failed save is that show's failure; the saves after it still run.
+      saving = mine.catch(() => undefined)
+      await mine
     }
+    return batch
+  })
+  for (const [at, result] of results.entries()) {
+    if (result.status === "fulfilled") added.push(...result.value)
+    else failed.push((shows[at] as Show).title)
   }
   notifyLibraryChanged()
   return { failed, added }
