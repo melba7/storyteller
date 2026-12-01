@@ -79,7 +79,8 @@ extension AudiobookPlayerActor {
         if nowPlayingInfo[MPMediaItemPropertyAlbumTitle] as? String != track.bookTitle
             || nowPlayingInfo[MPMediaItemPropertyTitle] as? String != track.title
         {
-            nowPlayingInfo = [String: Any]()
+            // The book's card starts with this entry (AudiobookPlayerActor.init).
+            nowPlayingInfo = [MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0]
         }
 
         nowPlayingInfo[MPMediaItemPropertyAlbumTitle] = track.bookTitle

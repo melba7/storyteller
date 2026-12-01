@@ -1153,6 +1153,13 @@ describe("saving the place without making every list load again", () => {
     expect(saved().map(([, position]) => position)).toEqual([42])
   })
 
+  it("saves nothing when the episode fails before it has loaded", async () => {
+    const { playback, handlers, saved } = onFakeClock()
+    await playback.playEpisode(episode({ played: true }), show)
+    handlers.onPlaybackError?.({ episodeId: "e1", message: "No network." })
+    expect(saved()).toEqual([])
+  })
+
   it("saves the place of an episode that Up Next started by itself", async () => {
     const { playback, deps, handlers, saved } = onFakeClock()
     deps.getEpisode.mockResolvedValue(
