@@ -3,10 +3,14 @@ import * as Linking from "expo-linking"
 import { useRouter } from "expo-router"
 import { useEffect } from "react"
 
-import { claimLaunch, opensOnPodcasts } from "@/modules/podcasts/launchSection"
+import {
+  LAUNCH_HREF,
+  claimLaunch,
+  opensOnPodcasts,
+} from "@/modules/podcasts/launchSection"
 
 /**
- * Once per launch, opens Podcasts when the app was opened plainly. An open with a link, a
+ * Once per launch, opens Podcasts on the New tab when the app was opened plainly. An open with a link, a
  * shared file or a notification stays where it was sent.
  */
 export function useOpenPodcastsAtLaunch(): void {
@@ -15,7 +19,7 @@ export function useOpenPodcastsAtLaunch(): void {
     if (!claimLaunch()) return
     Linking.getInitialURL()
       .then((url) => {
-        if (opensOnPodcasts(url)) router.push("/podcasts")
+        if (opensOnPodcasts(url)) router.push(LAUNCH_HREF)
       })
       .catch(() => {})
     // The launch is claimed only once, so a rerun after the router changes does nothing.

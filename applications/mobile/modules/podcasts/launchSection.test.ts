@@ -1,7 +1,13 @@
 // LOFI-FORK: the podcasts section's launch rule tests (see FORK.md).
 import { beforeEach, describe, expect, it } from "vitest"
 
-import { claimLaunch, opensOnPodcasts, resetLaunch } from "./launchSection"
+import {
+  LAUNCH_HREF,
+  claimLaunch,
+  opensOnPodcasts,
+  resetLaunch,
+} from "./launchSection"
+import { NEW_HREF } from "./routes"
 
 describe("opensOnPodcasts", () => {
   it("is true for a plain open", () => {
@@ -31,5 +37,11 @@ describe("claimLaunch", () => {
     expect(claimLaunch()).toBe(false)
     resetLaunch()
     expect(claimLaunch()).toBe(true)
+  })
+})
+
+describe("LAUNCH_HREF", () => {
+  it("is the New tab", () => {
+    expect(LAUNCH_HREF).toBe(NEW_HREF)
   })
 })
