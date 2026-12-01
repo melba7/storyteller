@@ -346,3 +346,6 @@ One line per lesson.
 - A git worktree with a linked `node_modules` passes vitest but breaks `tsc`,
   which follows the links back to the main checkout. Run a real `yarn install`
   in each worktree (2026-12-01).
+- Maestro can hang for good when its driver on the simulator dies: one flow held
+  GitHub's Mac for 35 minutes, and no other job got a Mac meanwhile. `run.sh`
+  now stops a flow after 25 minutes or when the driver is gone (2026-12-01).

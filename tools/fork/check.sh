@@ -34,7 +34,7 @@ FORMAT=(FORK.md CLAUDE.md docs .github/workflows tools/fork
 
 [ -d node_modules ] || step install yarn install --immutable --mode=skip-build
 step fork-rules node tools/fork/check-fork.mjs
-step tool-tests node --test 'tools/fork/*.test.mjs'
+step tool-tests node --test 'tools/fork/*.test.mjs' 'tools/fork/ui-checks/*.test.mjs'
 step typecheck yarn tsc --build applications/mobile
 step lint yarn oxlint "${FORK_JS[@]}"
 step format yarn oxfmt --check "${FORMAT[@]}"

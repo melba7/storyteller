@@ -254,6 +254,35 @@ stop_recorder() {
   return 0
 }
 
+# Runs one flow and returns Maestro's exit code. Maestro can hang for good when its driver on the
+# simulator dies (seen on GitHub's Mac), so a watcher stops it then, and after FLOW_MINUTES.
+FLOW_MINUTES="${UI_CHECK_FLOW_MINUTES:-25}"
+run_flow() { # name, results folder
+  : > "$2/maestro-output.txt"
+  maestro --device "$UDID" test \
+    -e APP_ID="$APP_ID" -e SELECTORS="$SELECTORS" -e FEED_URL="$FEED" \
+    --test-output-dir "$2/maestro" --debug-output "$2/debug" \
+    "$HERE/flows/$1.yaml" > >(tee -a "$2/maestro-output.txt") 2>&1 &
+  local flow=$! watcher status
+  (
+    end=$((SECONDS + FLOW_MINUTES * 60))
+    while [ "$SECONDS" -lt "$end" ] && ! grep -q "became unreachable" "$2/maestro-output.txt"; do
+      sleep 5
+    done
+    pkill -P "$flow"
+    kill "$flow"
+  ) > /dev/null 2>&1 &
+  watcher=$!
+  wait "$flow"
+  status=$?
+  pkill -P "$watcher" 2> /dev/null
+  kill "$watcher" 2> /dev/null
+  wait "$watcher" 2> /dev/null
+  # The last lines reach the file a moment after Maestro ends.
+  sleep 1
+  return "$status"
+}
+
 PASSED=""
 FAILED=""
 for name in $FLOWS; do
@@ -267,11 +296,14 @@ for name in $FLOWS; do
   RECORDER=$!
   # The recorder needs a moment before it takes Ctrl-C.
   sleep 2
-  maestro --device "$UDID" test \
-    -e APP_ID="$APP_ID" -e SELECTORS="$SELECTORS" -e FEED_URL="$FEED" \
-    --test-output-dir "$DIR/maestro" --debug-output "$DIR/debug" \
-    "$HERE/flows/$name.yaml" 2>&1 | tee "$DIR/maestro-output.txt"
-  STATUS=${PIPESTATUS[0]}
+  run_flow "$name" "$DIR"
+  STATUS=$?
+  # A driver that died says nothing about the app, so the flow gets one more try.
+  if [ "$STATUS" -ne 0 ] && grep -q "became unreachable" "$DIR/maestro-output.txt"; then
+    say "The simulator's test driver stopped answering. Trying $name once more."
+    run_flow "$name" "$DIR"
+    STATUS=$?
+  fi
   stop_recorder "$RECORDER"
   if [ "$STATUS" -eq 0 ]; then
     PASSED="$PASSED $name"

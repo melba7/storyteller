@@ -143,6 +143,12 @@ installer.
 `--last-build`, `--simulator`, `--flows`, `--selectors`, `--feed`, `--results`,
 `--keep-simulator`) are at the top of the file and in `run.sh --help`.
 
+A flow that has not ended after 25 minutes is stopped and counts as failed
+(`UI_CHECK_FLOW_MINUTES` changes the limit). Maestro can hang for good when its
+driver on the simulator dies, which happened on GitHub's Mac. When Maestro says
+the simulator "became unreachable", the flow is stopped at once and tried one
+more time, because that says nothing about the app.
+
 To run one flow by hand against a simulator that has the app installed:
 
 ```
