@@ -8,6 +8,7 @@ import {
   createAskNotes,
 } from "@/modules/podcasts/askNote"
 import { Podcasts } from "@/modules/podcasts/index"
+import { nativeIdFor } from "@/modules/podcasts/playback"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 // The "Ad? Skip" question: set by Swift's onAdAsk, gone when its stretch ends, when another
@@ -42,7 +43,11 @@ start()
 export function useAskNote(): AskNote | null {
   const note = useSyncExternalStore(subscribe, notes.note)
   const shown = usePlayerValue((view) =>
-    askNoteShown(note, view.episode?.id ?? null, view.position),
+    askNoteShown(
+      note,
+      view.episode ? nativeIdFor(view, view.episode.id) : null,
+      view.position,
+    ),
   )
   useEffect(() => {
     if (note !== null && !shown) notes.hide(note)

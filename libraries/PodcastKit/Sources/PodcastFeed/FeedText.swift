@@ -89,14 +89,21 @@ extension FeedParser {
     "flac": "audio/flac",
   ]
 
-  /// An enclosure is audio when its type says so. A missing or generic type is trusted when the
-  /// address ends in a known audio extension.
+  /// An enclosure is audio when its type says so. Otherwise the address decides: a known audio
+  /// extension is trusted whatever the type says ("mp3", "application/x-mp3", a .m4a labelled
+  /// video), except .mp4, which is trusted only with a missing or generic type (it is often video).
   static func looksLikeAudio(type: String, url: URL) -> Bool {
     if type.hasPrefix("audio/") { return true }
-    if type.isEmpty || type == "application/octet-stream" || type == "binary/octet-stream" {
-      return audioExtensions[url.pathExtension.lowercased()] != nil
-    }
-    return false
+    let ext = url.pathExtension.lowercased()
+    guard audioExtensions[ext] != nil else { return false }
+    if ext != "mp4" { return true }
+    return type.isEmpty || type == "application/octet-stream" || type == "binary/octet-stream"
+  }
+
+  /// The type to keep for an enclosure taken as audio: its own when it says audio, else the
+  /// one its extension names.
+  static func audioType(_ type: String, url: URL) -> String {
+    type.hasPrefix("audio/") ? type : guessedType(url)
   }
 
   /// The type to store when the feed gave none.

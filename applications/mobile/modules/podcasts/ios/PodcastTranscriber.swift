@@ -170,7 +170,9 @@ final class PodcastTranscriber: @unchecked Sendable {
   }
 
   private func peekNext() -> PrepStep? {
-    let (list, done, playing) = lock.withLock { (waiting, headDone, urgent) }
+    let (all, done, playing) = lock.withLock { (waiting, headDone, urgent) }
+    // Saving power: only the playing episode's work.
+    let list = PodcastPower.saving ? all.filter { $0 == playing } : all
     return PrepQueue.nextStep(
       heads: Set(list).subtracting(done), rests: list, playing: playing)
   }
@@ -186,8 +188,9 @@ final class PodcastTranscriber: @unchecked Sendable {
 
   /// Starts the worker when there is work and it may run; otherwise asks iOS for a turn.
   func kick() {
+    let ready = peekNext() != nil
     let started = lock.withLock { () -> Bool in
-      guard worker == nil, !waiting.isEmpty, appActive || playing || inBackgroundTask else {
+      guard worker == nil, ready, appActive || playing || inBackgroundTask else {
         return false
       }
       var priority = TaskPriority.utility
@@ -209,6 +212,8 @@ final class PodcastTranscriber: @unchecked Sendable {
   /// Whether the episode may go on with its next piece.
   private func mayContinue(_ step: PrepStep) -> Bool {
     allowedNow && !makesWay(step) && PodcastDownloader.shared.store?.entry(for: step.id) != nil
+      // Saving power: another episode's work stops at its next piece and waits.
+      && (!PodcastPower.saving || step.id == lock.withLock { urgent })
   }
 
   /// A piece of the playing episode is saved: its ads can be looked for now.

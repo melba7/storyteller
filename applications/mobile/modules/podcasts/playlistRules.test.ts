@@ -8,6 +8,7 @@ import {
   type PlaylistSort,
   describeRules,
   filterDownloaded,
+  followedOnly,
   parseRules,
   parseSort,
   playlistDownloads,
@@ -231,6 +232,26 @@ describe("rulePills", () => {
     expect(
       rulePills(rules({ played: ["unplayed"], starredOnly: true })),
     ).toEqual(["Unplayed", "Starred"])
+  })
+})
+
+describe("followedOnly", () => {
+  it("drops the shows that are no longer followed", () => {
+    expect(
+      followedOnly(rules({ showIds: ["a", "gone", "b"] }), ["a", "b", "c"])
+        .showIds,
+    ).toEqual(["a", "b"])
+  })
+
+  it("leaves no show picked when every picked show is gone, so saving asks for one", () => {
+    expect(followedOnly(rules({ showIds: ["gone"] }), ["a"]).showIds).toEqual(
+      [],
+    )
+  })
+
+  it("leaves all shows alone", () => {
+    const all = rules({ showIds: null })
+    expect(followedOnly(all, ["a"])).toBe(all)
   })
 })
 

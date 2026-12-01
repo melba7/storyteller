@@ -7,9 +7,9 @@ import { ActivityIndicator, FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
+import { findShowByFeed } from "@/modules/podcasts/applePodcasts"
 import { listEpisodes } from "@/modules/podcasts/db"
 import { fetchFeed, subscribe } from "@/modules/podcasts/dbFeeds"
-import { normalizeFeedUrl } from "@/modules/podcasts/feedUrl"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { adoptFollowedPreview } from "@/modules/podcasts/playerInstance"
@@ -28,14 +28,6 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { shareContent } from "./ShareButton"
 import { ShowHeader } from "./ShowHeader"
 import { useShows } from "./hooks"
-
-function sameFeed(a: string, b: string): boolean {
-  try {
-    return normalizeFeedUrl(a) === normalizeFeedUrl(b)
-  } catch {
-    return a === b
-  }
-}
 
 /**
  * A show read from its feed without saving it: the header with Follow, and the episodes
@@ -107,7 +99,8 @@ export function PodcastPreview({
   }, [feedUrl])
 
   const followed = useMemo(
-    () => shows.data?.find((show) => sameFeed(show.feedUrl, feedUrl)),
+    // The same key following uses, so an http or www spelling still finds the followed show.
+    () => findShowByFeed(shows.data ?? [], feedUrl),
     [shows.data, feedUrl],
   )
 

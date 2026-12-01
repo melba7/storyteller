@@ -176,6 +176,11 @@ export function formatStorage(bytes: number): string {
     unit += 1
   }
   if (unit === 0) return `${Math.round(value)} bytes`
+  // 999.95 MB rounds to "1000", which should read "1 GB".
+  if (Number(value.toFixed(0)) >= 1000 && unit < UNITS.length - 1) {
+    value /= 1000
+    unit += 1
+  }
   const text = value >= 100 ? value.toFixed(0) : value.toFixed(1)
   return `${text.replace(/\.0$/, "")} ${UNITS[unit]}`
 }

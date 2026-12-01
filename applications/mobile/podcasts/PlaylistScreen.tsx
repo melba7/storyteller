@@ -5,7 +5,7 @@ import { ActivityIndicator, FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
-import { rulePills } from "@/modules/podcasts/playlistRules"
+import { followedOnly, rulePills } from "@/modules/podcasts/playlistRules"
 import { playlistEditHref } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
@@ -33,6 +33,17 @@ export function PlaylistScreen({ id }: { id: string }) {
     [shows.data],
   )
   const current = playlist.data
+  // A show unfollowed since is not counted in the "N shows" pill.
+  const pills = current
+    ? rulePills(
+        shows.data
+          ? followedOnly(
+              current.rules,
+              shows.data.map((show) => show.id),
+            )
+          : current.rules,
+      )
+    : []
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the shows or the selection change.
   const renderItem = useCallback(
@@ -70,9 +81,9 @@ export function PlaylistScreen({ id }: { id: string }) {
               <View
                 className="flex-row flex-wrap gap-2 py-2"
                 accessible
-                accessibilityLabel={rulePills(current.rules).join(", ")}
+                accessibilityLabel={pills.join(", ")}
               >
-                {rulePills(current.rules).map((pill) => (
+                {pills.map((pill) => (
                   <View
                     key={pill}
                     className="bg-foreground/10 rounded-full px-3 py-1"

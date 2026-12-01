@@ -164,7 +164,7 @@ private final class FeedReader: NSObject, XMLParserDelegate {
     let type = clean(attributes["type"] ?? "").lowercased()
     guard FeedParser.looksLikeAudio(type: type, url: url) else { return }
     let bytes = Int64(clean(attributes["length"] ?? "")).flatMap { $0 > 0 ? $0 : nil }
-    item?.audio = (url, type.isEmpty ? FeedParser.guessedType(url) : type, bytes)
+    item?.audio = (url, FeedParser.audioType(type, url: url), bytes)
   }
 
   /// Keeps every transcript tag that has a web address.

@@ -17,3 +17,14 @@ export function isFollowLink(text: string): boolean {
     return false
   }
 }
+
+/**
+ * Whether the typed text is also searched for. A bare dotted word ("node.js", "Mr.Beast",
+ * "3.14") reads as an address with no scheme, but is far more often words: it is searched
+ * for, with the link to follow shown as well. A link with a scheme or a path is only followed.
+ */
+export function searchesToo(text: string): boolean {
+  if (!isFollowLink(text)) return true
+  const trimmed = text.trim()
+  return !/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !trimmed.includes("/")
+}

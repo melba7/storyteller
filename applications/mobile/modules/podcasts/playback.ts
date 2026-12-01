@@ -46,6 +46,11 @@ export type PlayerView = {
   /** The skips of the stream that plays come from the Mac's marks. */
   macMarks: boolean
   error: string | null
+  /**
+   * The id Swift knows the loaded episode by. It differs from `episode.id` after a preview
+   * playing was followed: Swift's chapters, skip notes and questions keep the preview id.
+   */
+  nativeId: string | null
 }
 
 export const EMPTY_VIEW: PlayerView = {
@@ -61,6 +66,17 @@ export const EMPTY_VIEW: PlayerView = {
   checkingStart: false,
   macMarks: false,
   error: null,
+  nativeId: null,
+}
+
+/**
+ * The id to match Swift's chapters, skip notes and questions against for this episode: the
+ * loaded one's native id, or the id itself for any other episode.
+ */
+export function nativeIdFor(view: PlayerView, episodeId: string): string {
+  return view.episode?.id === episodeId
+    ? (view.nativeId ?? episodeId)
+    : episodeId
 }
 
 export interface NativePlayer {
@@ -119,7 +135,7 @@ export function episodeFromQueueItem(item: UpNextItem): StoredEpisode {
     showId: item.showId ?? "",
     guid: item.id,
     title: item.title,
-    publishedAt: 0,
+    publishedAt: null,
     durationSeconds: item.duration ?? null,
     notes: "",
     audioUrl: item.url,
@@ -155,6 +171,8 @@ export function createPlayback(deps: PlaybackDeps) {
   let nativeId: string | null = null
   /** Counts the plays that load an episode, so one that was deciding can see it was replaced. */
   let playTurn = 0
+  /** Counts the times a new episode took over the player, so a slow Up Next read can step aside. */
+  let takeovers = 0
   /** Every Up Next item seen lately: Swift drops one from its queue before it announces it. */
   const knownItems = new Map<string, UpNextItem>()
 
@@ -238,18 +256,22 @@ export function createPlayback(deps: PlaybackDeps) {
   /** Swift started the next queued episode (the one before ended): follow along. */
   async function onAdvanced(event: PlaybackAdvanced) {
     try {
+      // Claimed now: a later advance, or an episode tapped meanwhile, takes over from this one.
+      const mine = ++takeovers
       const item = knownItems.get(event.episodeId)
       const episode =
         (await deps.getEpisode(event.episodeId)) ??
         (item ? episodeFromQueueItem(item) : null)
       if (!episode) return
       const show = await deps.getShow(episode.showId)
+      if (takeovers !== mine) return
       // One that was still playing (the next button on the headphones) keeps its place.
       if (view.episode && view.isPlaying) persist(view.position)
       markedEarly = false
       markedPlayed = false
       nativeId = episode.id
       set({
+        nativeId,
         episode,
         show,
         loaded: true,
@@ -355,10 +377,11 @@ export function createPlayback(deps: PlaybackDeps) {
 
   /** Starts the episode, at its saved place. The same episode again resumes it. */
   async function playEpisode(
-    episode: StoredEpisode,
+    given: StoredEpisode,
     show: Show | null,
     startChosen = false,
   ) {
+    let episode = given
     if (!deps.native) {
       set({ error: "Podcasts need the iOS app." })
       return
@@ -370,6 +393,22 @@ export function createPlayback(deps: PlaybackDeps) {
       return
     }
     const turn = ++playTurn
+    // A row read a while ago (a search result, a list not read again) can hold an old place:
+    // the library's saved place wins, unless the listener chose where to start.
+    if (!startChosen && !isPreviewId(episode.id)) {
+      try {
+        const saved = await deps.getEpisode(episode.id)
+        if (saved) {
+          episode = {
+            ...episode,
+            positionSeconds: saved.positionSeconds,
+            played: saved.played,
+          }
+        }
+      } catch (cause) {
+        deps.report?.(cause)
+      }
+    }
     let throughDownload = false
     try {
       throughDownload =
@@ -382,8 +421,10 @@ export function createPlayback(deps: PlaybackDeps) {
     if (view.episode && view.loaded) persist(view.position)
     markedEarly = false
     markedPlayed = false
+    takeovers++
     nativeId = episode.id
     set({
+      nativeId,
       episode,
       show,
       loaded: false,

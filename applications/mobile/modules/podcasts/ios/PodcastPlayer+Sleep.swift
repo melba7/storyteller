@@ -67,6 +67,16 @@ extension PodcastPlayer {
     sink?("onSleepTimerChange", sleepObject())
   }
 
+  /// Play was pressed. A countdown that ran out while the app was suspended (its alarm never
+  /// ran) or that was paused in its fade is over, so it goes now instead of pausing this Play
+  /// at the first tick.
+  func dropRunOutSleep() {
+    guard let timer = SleepState.shared.timer, timer.kind == .countdown,
+      timer.isFinished(at: Self.clock)
+    else { return }
+    cancelSleep()
+  }
+
   /// Called with every tick of the clock: turns the volume down in the last 10 seconds.
   func sleepTick() {
     guard let timer = SleepState.shared.timer else { return }

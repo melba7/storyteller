@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's links (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { isFollowLink } from "./followLinkText"
+import { isFollowLink, searchesToo } from "./followLinkText"
 
 describe("isFollowLink", () => {
   it("accepts an http or https feed link", () => {
@@ -45,5 +45,24 @@ describe("isFollowLink", () => {
     expect(isFollowLink("ftp://example.com/feed.xml")).toBe(false)
     expect(isFollowLink("https://")).toBe(false)
     expect(isFollowLink("https://localhost")).toBe(false)
+  })
+})
+
+describe("searchesToo", () => {
+  it("still searches for dotted words that could also be a bare address", () => {
+    for (const text of ["node.js", "Mr.Beast", "3.14", "S.W.A.T", "e.g"]) {
+      expect(searchesToo(text)).toBe(true)
+    }
+    expect(searchesToo("example.com")).toBe(true)
+  })
+
+  it("does not search for a link with a scheme or a path", () => {
+    expect(searchesToo("https://example.com")).toBe(false)
+    expect(searchesToo("feed://example.com/rss")).toBe(false)
+    expect(searchesToo("example.com/feed.xml")).toBe(false)
+  })
+
+  it("searches for anything that is not a link", () => {
+    expect(searchesToo("true crime")).toBe(true)
   })
 })

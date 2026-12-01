@@ -1,7 +1,7 @@
 // LOFI-FORK: the atmosphere's section in Settings (see FORK.md).
 import { FolderInput, FolderSync } from "lucide-react-native"
 import { useState } from "react"
-import { Modal, ScrollView, View } from "react-native"
+import { Alert, Modal, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
@@ -18,6 +18,7 @@ import {
 } from "@/modules/lofi-score/status"
 import { exchangeLine } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
+import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 
 import { LofiAtmosphereControls } from "./LofiAtmosphereControls"
 import { useLofiAtmosphere } from "./useLofiAtmosphere"
@@ -269,7 +270,21 @@ export function LofiAtmosphereSettings() {
                 accessibilityLabel="Remove the imported sounds"
                 variant="ghost"
                 disabled={busy}
-                onPress={() => void atmosphere.removeImportedSounds()}
+                onPress={() => {
+                  // It deletes every copied sound and forgets the folder: ask first.
+                  Alert.alert(
+                    "Remove imported sounds?",
+                    "The sounds copied to this phone are deleted and the linked folder is forgotten. Picking the folder again copies them back.",
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      {
+                        text: "Remove",
+                        style: "destructive",
+                        onPress: () => void atmosphere.removeImportedSounds(),
+                      },
+                    ],
+                  )
+                }}
               >
                 <Text>Remove imported sounds</Text>
               </Button>
@@ -279,6 +294,7 @@ export function LofiAtmosphereSettings() {
       )}
       <Modal
         visible={credits !== null}
+        supportedOrientations={ALL_ORIENTATIONS}
         animationType="slide"
         presentationStyle="pageSheet"
         onRequestClose={() => {

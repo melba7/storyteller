@@ -20,6 +20,7 @@ import {
   type PlaylistRules,
   RELEASE_CHOICES,
   SORT_CHOICES,
+  followedOnly,
 } from "@/modules/podcasts/playlistRules"
 import {
   type Playlist,
@@ -71,25 +72,33 @@ export function PlaylistEditor({ id }: { id: string }) {
         (position) => setDraft(newPlaylist(randomUUID(), position, Date.now())),
         (cause: unknown) => setProblem(readableError(cause)),
       )
-    } else if (existing.data) {
-      setDraft(existing.data)
+    } else if (existing.data && shows.data) {
+      // Shows unfollowed since are dropped, so the editor and Save see what is really picked.
+      const followed = shows.data.map((show) => show.id)
+      setDraft({
+        ...existing.data,
+        rules: followedOnly(existing.data.rules, followed),
+      })
       const { shorterThan, longerThan } = existing.data.rules
       setShorter(shorterThan === null ? "" : String(shorterThan))
       setLonger(longerThan === null ? "" : String(longerThan))
     }
-  }, [creating, existing.data, draft])
+  }, [creating, existing.data, shows.data, draft])
 
   if (!draft) {
     return (
       <>
-        {existing.loading && !creating ? (
+        {(existing.loading || shows.loading) && !creating ? (
           <BelowBar>
             <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
           </BelowBar>
         ) : (
           <BelowBar>
             <Text className="text-muted-foreground px-8 py-12 text-center">
-              {problem ?? existing.error ?? "This playlist isn't there."}
+              {problem ??
+                existing.error ??
+                shows.error ??
+                "This playlist isn't there."}
             </Text>
           </BelowBar>
         )}

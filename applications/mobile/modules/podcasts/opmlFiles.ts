@@ -13,6 +13,9 @@ import { feedShows } from "./localFiles"
 import { OpmlError, parseOpml, writeOpml } from "./opml"
 import { type ImportSummary, importFeeds } from "./opmlImport"
 
+/** An OPML file of thousands of shows is well under this. */
+const MAX_OPML_BYTES = 10 * 1024 * 1024
+
 /** What an import found out before following anything. */
 export type ImportOutcome =
   | { kind: "cancelled" }
@@ -32,6 +35,10 @@ export async function importOpmlFile(
   })
   const file = picked.canceled ? null : picked.assets[0]
   if (!file) return { kind: "cancelled" }
+  // Any file can be picked: a video read whole as text would run the phone out of memory.
+  if (file.size !== undefined && file.size > MAX_OPML_BYTES) {
+    throw new OpmlError("That file is too big to be a list of shows.")
+  }
   let text: string
   try {
     text = await FileSystem.readAsStringAsync(file.uri)

@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 import { logger } from "@/logger"
 import { restoreLeftoverPlace } from "@/modules/lofi-score/soundCheckRunner"
+import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import { Storyteller } from "@/modules/readium"
 import { useAppSelector } from "@/store/appState"
 import { getCurrentlyPlayingBookUuid } from "@/store/selectors/bookshelfSelectors"
@@ -97,6 +98,8 @@ export function LofiAtmosphereToolbarItem({
       <Modal
         visible={open}
         transparent
+        // Without it React Native's Modal is portrait only, and the reader turns sideways.
+        supportedOrientations={ALL_ORIENTATIONS}
         animationType="slide"
         onRequestClose={() => {
           setOpen(false)

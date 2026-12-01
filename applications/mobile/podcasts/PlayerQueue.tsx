@@ -13,6 +13,7 @@ import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { formatDuration } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { episodeFromQueueItem } from "@/modules/podcasts/playback"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { player } from "@/modules/podcasts/playerInstance"
 import { moveBetween } from "@/modules/podcasts/upNext"
@@ -121,8 +122,9 @@ export function PlayerQueue() {
 /** Plays a queued episode now; Swift takes it out of the queue as it starts. */
 async function playQueued(item: UpNextItem) {
   try {
-    const episode = await getEpisode(item.id)
-    if (!episode) throw new Error("This episode is no longer in your library.")
+    // A preview episode, or one of a show unfollowed since, plays from its queue item, the
+    // way Swift plays it when Up Next moves on by itself.
+    const episode = (await getEpisode(item.id)) ?? episodeFromQueueItem(item)
     const show = episode.showId ? await getShow(episode.showId) : null
     await player.playEpisode(episode, show)
   } catch (cause) {

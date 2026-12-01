@@ -9,6 +9,7 @@ import {
 } from "@/modules/podcasts/ads"
 import { backAfterSkip, undoAdSkip } from "@/modules/podcasts/adsNative"
 import { Podcasts } from "@/modules/podcasts/index"
+import { nativeIdFor } from "@/modules/podcasts/playback"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { adsEdited } from "./useAds"
@@ -52,7 +53,10 @@ function subscribe(listener: () => void): () => void {
  */
 export function useSkipNote(): SkipNote | null {
   const note = useSyncExternalStore(subscribe, () => current)
-  const loadedId = usePlayerValue((view) => view.episode?.id ?? null)
+  // Swift names the note by its own id, which a followed preview keeps.
+  const loadedId = usePlayerValue((view) =>
+    view.episode ? nativeIdFor(view, view.episode.id) : null,
+  )
   return note !== null && note.episodeId === loadedId ? note : null
 }
 

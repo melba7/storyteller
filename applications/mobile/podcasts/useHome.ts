@@ -9,20 +9,21 @@ import {
 } from "@/modules/podcasts/dbHome"
 import { type ShelfEntry, rankTopShows } from "@/modules/podcasts/home"
 import { type Show } from "@/modules/podcasts/library"
+import { LIBRARY_KEYS } from "@/modules/podcasts/libraryQuery"
 
 import { useForYou } from "./discoverHooks"
 import { type Query, useLibraryQuery, useShowActivity, useShows } from "./hooks"
 
 /** Home's Up Next shelf: episodes in progress, then the newest unplayed one of each show. */
 export function useUpNextShelf(): Query<ShelfEntry[]> {
-  return useLibraryQuery(listUpNextShelf, "home-up-next")
+  return useLibraryQuery(listUpNextShelf, LIBRARY_KEYS.upNextShelf)
 }
 
 /** "Your Top Shows": the followed shows ranked by recent listening (see `rankTopShows`). */
 export function useTopShows(): Show[] {
   const shows = useShows().data
   const activity = useShowActivity().data
-  const plays = useLibraryQuery(listShowPlays, "home-plays").data
+  const plays = useLibraryQuery(listShowPlays, LIBRARY_KEYS.showPlays).data
   return useMemo(
     () =>
       rankTopShows(
@@ -55,5 +56,5 @@ export function useYouMightLike(limit = 12): ChartShow[] {
 
 /** Each show's six newest episode dates, for "Updated Weekly" and the like. */
 export function useShowDates(): ReadonlyMap<string, number[]> | undefined {
-  return useLibraryQuery(listShowDates, "home-dates").data
+  return useLibraryQuery(listShowDates, LIBRARY_KEYS.showDates).data
 }

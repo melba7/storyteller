@@ -3,7 +3,7 @@
 // Asks the phone's word embedding for words that mean nearly the same as the typed ones, so
 // "car" can find "automobile". Where there is no native module, or it is slow or fails, there
 // are simply no related words. Not imported by any test.
-import { cleanRelated, tokens } from "./fuzzySearch"
+import { cleanRelated, queryWords } from "./fuzzySearch"
 import { Podcasts } from "./index"
 
 const WAIT_MS = 300
@@ -13,7 +13,7 @@ const MIN_LETTERS = 4
 
 /** The related words of each word of what was typed (one list per word, often empty). */
 export async function relatedWordsFor(input: string): Promise<string[][]> {
-  const words = tokens(input)
+  const words = queryWords(input)
   const none = words.map(() => [])
   if (!Podcasts?.relatedWords || !words.some((w) => w.length >= MIN_LETTERS)) {
     return none
