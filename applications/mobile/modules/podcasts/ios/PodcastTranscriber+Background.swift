@@ -82,10 +82,10 @@ extension PodcastTranscriber {
     let end = BackgroundTaskEnd()
     task.expirationHandler = { [weak self, weak task] in
       guard let self else { return }
-      lock.withLock { inBackgroundTask = false }
+      self.lock.withLock { self.inBackgroundTask = false }
       // The worker may keep going while a podcast plays, so the turn is given back here.
       end.once {
-        if hasWork { askForBackgroundTime(force: true) }
+        if self.hasWork { self.askForBackgroundTime(force: true) }
         task?.setTaskCompleted(success: false)
       }
     }
