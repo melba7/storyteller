@@ -81,7 +81,7 @@ extension PodcastAdFinder {
   func runInBackground(_ task: BGTask) {
     lock.withLock { inBackgroundTask = true }
     let end = BackgroundTaskEnd()
-    task.expirationHandler = { [weak self] in
+    task.expirationHandler = { [weak self, weak task] in
       guard let self else { return }
       lock.withLock { inBackgroundTask = false }
       // A new finder may be running in this task: its stop flag is raised and its marks on disk
@@ -90,7 +90,7 @@ extension PodcastAdFinder {
       // The worker may keep going while a podcast plays, so the turn is given back here.
       end.once {
         if hasWork { askForBackgroundTime(force: true) }
-        task.setTaskCompleted(success: false)
+        task?.setTaskCompleted(success: false)
       }
     }
     Task { [self] in

@@ -50,6 +50,8 @@ extension PodcastAdFinder {
 
   /// Starts the worker when there is work and it may run; otherwise asks iOS for a turn.
   func kick() {
+    // The downloads waiting to be read for sounds start with the same call.
+    startSoundLooks()
     let ready = peekNext() != nil
     let started = lock.withLock { () -> Bool in
       guard worker == nil, ready,

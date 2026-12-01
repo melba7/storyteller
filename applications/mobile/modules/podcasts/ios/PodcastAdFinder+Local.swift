@@ -183,7 +183,7 @@ extension PodcastAdFinder {
   /// this launch, and what they find goes into its partial ads file. The files are read one after
   /// another, never several at once, and only while the finder may work (`allowedNow`); saving
   /// power, only the playing episode's file is read. The rest waits until the finder is started
-  /// again (`startSoundLooks`, called where the finder is kicked). Returns at once.
+  /// again (`startSoundLooks`, called by `kick`). Returns at once.
   func lookForSounds(_ id: String, ads: AdsStore) {
     let queued = lock.withLock { () -> Bool in
       guard soundLooks[ads.sha256] == nil, soundLooking.insert(ads.sha256).inserted else {

@@ -80,13 +80,13 @@ extension PodcastTranscriber {
     lock.withLock { inBackgroundTask = true }
     // The worker stops before its next piece, after saving the one it is on.
     let end = BackgroundTaskEnd()
-    task.expirationHandler = { [weak self] in
+    task.expirationHandler = { [weak self, weak task] in
       guard let self else { return }
       lock.withLock { inBackgroundTask = false }
       // The worker may keep going while a podcast plays, so the turn is given back here.
       end.once {
         if hasWork { askForBackgroundTime(force: true) }
-        task.setTaskCompleted(success: false)
+        task?.setTaskCompleted(success: false)
       }
     }
     Task { [self] in

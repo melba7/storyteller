@@ -363,10 +363,7 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
       return fetch()
     }
     // Nothing arrived, so nothing is lost by playing the plain address instead.
-    // A web page is no better at the plain address, so the row says so.
-    if available == 0, !stopped, !failure.notAudio, onFallback != nil {
-      return giveUp(.noFirstByte)
-    }
+    if available == 0, !stopped, onFallback != nil { return giveUp(.noFirstByte) }
     ended = true
     head.stop()
     PodcastDownloader.shared.unregisterPlayThrough(episodeId)
