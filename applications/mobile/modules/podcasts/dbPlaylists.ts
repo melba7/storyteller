@@ -6,7 +6,11 @@ import { notifyLibraryChanged } from "./changes"
 import { database, listEpisodesByIds, listShows, rows } from "./db"
 import { type Show, type StoredEpisode, episodeFromRow } from "./library"
 import { type PlaylistEntry, resolveItems, snapshotOf } from "./manualPlaylist"
-import { playlistQuery, serializeRules } from "./playlistRules"
+import {
+  playlistIdsQuery,
+  playlistQuery,
+  serializeRules,
+} from "./playlistRules"
 import {
   ADD_ITEM_SQL,
   DELETE_PLAYLIST_SQL,
@@ -66,6 +70,15 @@ export async function smartEpisodes(
 ): Promise<StoredEpisode[]> {
   const { sql, params } = playlistQuery(playlist.rules, playlist.sort, now)
   return (await rows(sql, params)).map(episodeFromRow)
+}
+
+/** The ids of those episodes, in the same order: enough to count them without reading them. */
+export async function smartEpisodeIds(
+  playlist: Pick<Playlist, "rules" | "sort">,
+  now: number = Date.now(),
+): Promise<{ id: string }[]> {
+  const { sql, params } = playlistIdsQuery(playlist.rules, playlist.sort, now)
+  return (await rows(sql, params)).map((row) => ({ id: String(row["id"]) }))
 }
 
 // MARK: Hand-filled playlists

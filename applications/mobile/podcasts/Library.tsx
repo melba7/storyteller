@@ -44,22 +44,25 @@ import { useShows } from "./hooks"
 import { useDownloadMap } from "./useDownloads"
 import { useRecentShows, useStarred } from "./useEpisodeLists"
 import { usePageFrame } from "./usePageFrame"
-import { useItemCounts, usePlaylists, useSmartEpisodes } from "./usePlaylists"
+import { useItemCounts, usePlaylists } from "./usePlaylists"
+import { useSmartCount } from "./useSmartCount"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useUpNext } from "./useUpNext"
 
 /** One playlist as a row: a smart one is counted through its rules, a hand-filled one by its items. */
 function PlaylistRow({
   playlist,
+  itemCount,
   onPress,
 }: {
   playlist: Playlist
+  /** How many items a hand-filled playlist holds, read once for all the rows. */
+  itemCount: number
   onPress: () => void
 }) {
   const manual = playlist.kind === "manual"
-  const smartCount = useSmartEpisodes(manual ? null : playlist).data?.length
-  const counts = useItemCounts().data
-  const count = manual ? (counts?.get(playlist.id) ?? 0) : smartCount
+  const smartCount = useSmartCount(manual ? null : playlist)
+  const count = manual ? itemCount : smartCount
   return (
     <LibraryRow
       icon={manual ? ListMusic : Radio}
@@ -91,6 +94,7 @@ export function Library() {
   const downloads = useDownloadMap()
   const queue = useUpNext()
   const playlists = usePlaylists()
+  const itemCounts = useItemCounts().data
 
   const showById = useMemo(
     () => new Map((shows.data ?? []).map((show) => [show.id, show])),
@@ -159,6 +163,7 @@ export function Library() {
         <PlaylistRow
           key={playlist.id}
           playlist={playlist}
+          itemCount={itemCounts?.get(playlist.id) ?? 0}
           onPress={() => router.push(playlistHref(segments, playlist.id))}
         />
       ))}
