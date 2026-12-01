@@ -102,7 +102,7 @@ export function PodcastShow({ id }: { id: string }) {
     setRefreshing(true)
     setProblem(null)
     try {
-      await followUpNew(await refreshShow(id))
+      await followUpNew(await refreshShow(id, { force: true }))
     } catch (cause) {
       setProblem(readableError(cause))
     } finally {

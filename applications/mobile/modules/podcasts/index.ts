@@ -23,6 +23,11 @@ export type PodcastFeedData = {
   newFeedUrl?: string
   /** In feed order. */
   episodes: PodcastFeedEpisode[]
+  /**
+   * What the phone needs to ask the next time whether this feed changed (see feedMarks.ts).
+   * Opaque text; the native side made it from the answer's headers and bytes.
+   */
+  mark?: string
 }
 
 /** A `podcast:person` tag. `img` and `href` are http(s) addresses or missing. */
@@ -325,8 +330,15 @@ export type PodcastsEvents = {
 }
 
 type PodcastsNativeModule = {
-  /** Downloads and reads the feed. Rejects with a message the listener can read. */
-  fetchFeed(url: string): Promise<PodcastFeedData>
+  /**
+   * Downloads and reads the feed. Rejects with a message the listener can read. With the `known`
+   * mark of a copy the phone has, a feed that has not changed since answers `{ unchanged: true }`
+   * and nothing is read. Pass null to always read the whole feed.
+   */
+  fetchFeed(
+    url: string,
+    known: string | null,
+  ): Promise<PodcastFeedData | { unchanged: true }>
 
   /** Loads an episode and, with `autoplay`, starts it. */
   load(options: PlaybackLoadOptions): Promise<void>

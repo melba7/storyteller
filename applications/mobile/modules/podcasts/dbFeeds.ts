@@ -12,6 +12,7 @@ import { notifyLibraryChanged } from "./changes"
 import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
+import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
 import { movedFeedUrl } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
 import { Podcasts, type PodcastFeedData } from "./index"
@@ -32,14 +33,28 @@ function orNull<T>(value: T | null | undefined): T | null {
   return value ?? null
 }
 
-/** Downloads and reads a feed without saving it. Throws a message to show the listener. */
-export async function fetchFeed(feedUrl: string): Promise<PodcastFeedData> {
+/**
+ * Downloads and reads a feed without saving it. Throws a message to show the listener. With a
+ * `known` mark, a feed that has not changed since answers `{ unchanged: true }`.
+ */
+async function readFeed(
+  feedUrl: string,
+  known: string | null,
+): Promise<PodcastFeedData | { unchanged: true }> {
   if (!Podcasts) throw new Error("Podcasts need the iOS app.")
   try {
-    return await Podcasts.fetchFeed(feedUrl)
+    return await Podcasts.fetchFeed(feedUrl, known)
   } catch (cause) {
     throw new Error(readableError(cause))
   }
+}
+
+/** A full read of a feed, never "unchanged". Throws a message to show the listener. */
+export async function fetchFeed(feedUrl: string): Promise<PodcastFeedData> {
+  const feed = await readFeed(feedUrl, null)
+  // Nothing was sent to compare with, so the phone cannot say "unchanged".
+  if (isUnchanged(feed)) throw new Error("The feed couldn't be read.")
+  return feed
 }
 
 // MARK: Writing
@@ -161,17 +176,29 @@ async function follow(feedUrl: string): Promise<Show> {
 
 /**
  * Reads the show's feed again: adds new episodes, updates changed ones, deletes none. Returns
- * the episodes it added, for downloading the newest one by itself.
+ * the episodes it added, for downloading the newest one by itself. A feed that has not changed
+ * since the last read is skipped, unless `force` reads it in full anyway.
  */
-export function refreshShow(id: string): Promise<NewEpisode[]> {
-  return oneRefreshAtATime(id, () => readFeedAgain(id))
+export function refreshShow(
+  id: string,
+  options: { force?: boolean } = {},
+): Promise<NewEpisode[]> {
+  return oneRefreshAtATime(id, () => readFeedAgain(id, options.force === true))
 }
 
-async function readFeedAgain(id: string): Promise<NewEpisode[]> {
+async function readFeedAgain(
+  id: string,
+  force: boolean,
+): Promise<NewEpisode[]> {
   const show = await getShow(id)
   // "Your files" has no feed to read.
   if (!show || isLocalFeedUrl(show.feedUrl)) return []
-  const feed = await fetchFeed(show.feedUrl)
+  const known = force
+    ? null
+    : storedMark((await cacheGet(markKey(id)))?.value ?? null, show.feedUrl)
+  const feed = await readFeed(show.feedUrl, known)
+  // Nothing new: no database write and no screen reads the library again.
+  if (isUnchanged(feed)) return []
   const stored = await listEpisodes(id)
   // A feed that announced a new address is followed there, so the show keeps matching the
   // Mac's teaching table and Apple Podcasts.
@@ -227,6 +254,12 @@ async function readFeedAgain(id: string): Promise<NewEpisode[]> {
       await tx.execute(sql, [...params])
     }
   })
+  // Kept only after the save worked, and not for a feed that moved: its next read starts over.
+  if (movedTo === null && feed.mark) {
+    await cachePut(markKey(id), markValue(show.feedUrl, feed.mark)).catch(
+      (cause) => console.warn("Couldn't keep the feed's mark", cause),
+    )
+  }
   await settleArrived(
     show.feedUrl,
     insert.filter((_, at) => arrived[at]).map((episode) => episode.guid),

@@ -1,5 +1,6 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 import Foundation
+import PodcastFeed
 
 /// Why a feed could not be downloaded. The message is shown to the listener as it is.
 struct PodcastFetchError: LocalizedError {
@@ -18,11 +19,19 @@ extension URL {
   }
 }
 
+/// What a feed read found: nothing new since the `known` copy, or the feed's bytes and its mark.
+enum FeedDownload: Sendable {
+  case unchanged
+  case fresh(Data, FeedMark)
+}
+
 enum PodcastFeedFetcher {
   /// The most a feed may weigh. Real feeds are well under this.
   static let maxBytes = 30 * 1024 * 1024
 
-  static func download(_ address: String) async throws -> Data {
+  /// With `known`, the server is asked whether the feed changed since then. A "not modified"
+  /// answer, or a full answer with the same bytes, is `.unchanged`.
+  static func download(_ address: String, known: FeedMark? = nil) async throws -> FeedDownload {
     let trimmed = address.trimmingCharacters(in: .whitespacesAndNewlines)
     guard let url = URL(string: trimmed), let scheme = url.scheme?.lowercased(),
       scheme == "http" || scheme == "https", url.host != nil
@@ -34,14 +43,14 @@ enum PodcastFeedFetcher {
     // original address is the second try, for a feed that has no https at all.
     if scheme == "http", var secure = URLComponents(url: url, resolvingAgainstBaseURL: false) {
       secure.scheme = "https"
-      if let secureURL = secure.url, let data = try? await load(secureURL) {
-        return data
+      if let secureURL = secure.url, let result = try? await load(secureURL, known: known) {
+        return result
       }
     }
-    return try await load(url)
+    return try await load(url, known: known)
   }
 
-  private static func load(_ url: URL) async throws -> Data {
+  private static func load(_ url: URL, known: FeedMark?) async throws -> FeedDownload {
     var request = URLRequest(url: url)
     request.timeoutInterval = 30
     // A refresh must see an episode published a minute ago, whatever the server's cache headers.
@@ -50,6 +59,9 @@ enum PodcastFeedFetcher {
     request.setValue(
       "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8",
       forHTTPHeaderField: "Accept")
+    for (name, value) in known?.requestHeaders ?? [:] {
+      request.setValue(value, forHTTPHeaderField: name)
+    }
 
     let bytes: URLSession.AsyncBytes
     let response: URLResponse
@@ -59,6 +71,8 @@ enum PodcastFeedFetcher {
       // Only if the build's App Transport Security setting ever stops allowing plain http.
       throw PodcastFetchError(message: "This feed only works over plain http, which iOS blocks.")
     }
+    // "Not modified" is only an answer to a question that was asked.
+    if known != nil, (response as? HTTPURLResponse)?.statusCode == 304 { return .unchanged }
     if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
       throw PodcastFetchError(
         message: "The podcast's server answered with status \(http.statusCode).")
@@ -84,6 +98,11 @@ enum PodcastFeedFetcher {
     }
     data.append(contentsOf: chunk)
     if data.count > maxBytes { throw tooBig }
-    return data
+    let http = response as? HTTPURLResponse
+    let mark = FeedMark(
+      etag: http?.value(forHTTPHeaderField: "ETag"),
+      lastModified: http?.value(forHTTPHeaderField: "Last-Modified"), data: data)
+    if let known, known.sameContent(as: mark) { return .unchanged }
+    return .fresh(data, mark)
   }
 }
