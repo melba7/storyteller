@@ -1,7 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
-import { libraryVersion, onLibraryChanged } from "@/modules/podcasts/changes"
 import {
   getEpisode,
   getShow,
@@ -21,6 +20,7 @@ import {
 } from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { getSnapshot, subscribe } from "@/modules/podcasts/screenChanges"
 
 export type { Query }
 
@@ -35,7 +35,9 @@ export function useLibraryQuery<T>(
   key: string,
   { keepPrevious = false }: { keepPrevious?: boolean } = {},
 ): Query<T> {
-  const version = useSyncExternalStore(onLibraryChanged, libraryVersion)
+  // Told of changes only while the app is in front (see screenChanges.ts). The first read is
+  // the effect's, whatever the version, so a screen opened meanwhile still reads.
+  const version = useSyncExternalStore(subscribe, getSnapshot)
   // A read kept from before (another screen, or the warm-up at launch) shows at once.
   const [state, setState] = useState<KeyedQuery<T>>(() => firstState<T>(key))
 

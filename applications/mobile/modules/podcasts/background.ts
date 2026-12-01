@@ -10,6 +10,7 @@ import * as TaskManager from "expo-task-manager"
 import { AppState } from "react-native"
 
 import { Podcasts } from "./index"
+import { screensActive, setActive } from "./screenChanges"
 
 const TASK = "podcasts-background-refresh"
 /** Minutes. iOS treats this as a hint. */
@@ -68,9 +69,12 @@ if (Podcasts !== null) {
     void importBookmarks()
   })
 
+  // The open screens read again after a library change only while the app is in front.
+  setActive(screensActive(AppState.currentState))
   const later = () => setTimeout(refreshInForeground, FOREGROUND_DELAY_MS)
   if (AppState.currentState === "active") later()
   AppState.addEventListener("change", (state) => {
+    setActive(screensActive(state))
     if (state === "active") later()
   })
 }
