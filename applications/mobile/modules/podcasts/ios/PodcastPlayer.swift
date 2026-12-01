@@ -68,6 +68,7 @@ final class PodcastPlayer {
   private init() {
     lockScreen.onCommand = { [weak self] command in self?.handle(command) }
     observeSession()
+    observeMediaServicesReset()
     // Starts watching the network, so "on Wi-Fi now" is known by the first play.
     _ = PodcastNetwork.shared
     // What is known about how shows start is read now, so the first stream's start hold has it.
@@ -328,7 +329,7 @@ final class PodcastPlayer {
     // A stream that plays through its own download is skipped by the head scan, which uses the
     // Mac's marks of the episode when it has them; a stream is not in the ads table, so say it here.
     if streamDownload != nil, let episodeId,
-      PodcastTeaching.shared.aheadEntry(episode: episodeId) != nil
+      PodcastTeaching.shared.aheadEntryIfReady(episode: episodeId) != nil
     {
       object["macMarks"] = true
     }
@@ -354,6 +355,7 @@ final class PodcastPlayer {
   // MARK: Watching the player
 
   func watch(_ item: AVPlayerItem) {
+    let itemID = ObjectIdentifier(item)
     if timeObserver == nil {
       timeObserver = player.addPeriodicTimeObserver(
         forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main
@@ -366,21 +368,37 @@ final class PodcastPlayer {
     }
     itemObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
       let failure = item.status == .failed ? (item.error?.localizedDescription ?? "") : nil
-      Task { @MainActor in self?.itemStatusChanged(failure) }
+      Task { @MainActor in
+        guard let self, self.isCurrentItem(itemID) else { return }
+        self.itemStatusChanged(failure)
+      }
     }
     let center = NotificationCenter.default
     itemObservers.append(
       center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) {
         [weak self] _ in
-        Task { @MainActor in self?.ended() }
+        Task { @MainActor in
+          guard let self, self.isCurrentItem(itemID) else { return }
+          self.ended()
+        }
       })
     itemObservers.append(
       center.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) {
         [weak self] note in
         let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
         let message = error?.localizedDescription ?? "The episode stopped playing."
-        Task { @MainActor in self?.failed(message) }
+        Task { @MainActor in
+          guard let self, self.isCurrentItem(itemID) else { return }
+          self.failed(message)
+        }
       })
+  }
+
+  /// Whether this is the item the player holds now, so a late notice from the episode before is
+  /// not taken for the new one's.
+  private func isCurrentItem(_ id: ObjectIdentifier) -> Bool {
+    guard let current = player.currentItem else { return false }
+    return ObjectIdentifier(current) == id
   }
 
   func removeItemObservers() {
@@ -465,7 +483,7 @@ final class PodcastPlayer {
       Task { @MainActor in
         guard let self, self.wantsToPlay, self.lockScreen.owner.current == .podcast else { return }
         if shouldResume {
-          self.play()
+          self.resumeAfterInterruption()
         } else if self.player.timeControlStatus == .paused {
           // The system did not say to carry on: it is paused for good until the listener plays.
           self.wantsToPlay = false
