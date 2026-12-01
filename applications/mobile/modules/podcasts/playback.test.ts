@@ -488,6 +488,18 @@ describe("marking played when seconds are left", () => {
     expect(deps.savePlayback).not.toHaveBeenCalled()
   })
 
+  it("does not save a short episode as played the moment it starts", async () => {
+    const { playback, deps, state } = setup()
+    deps.playedWithin.mockReturnValue(60)
+    await playback.playEpisode(episode(), show)
+    state(0, true, { duration: 45 })
+    expect(
+      deps.savePlayback.mock.calls.some(([, , played]) => played),
+    ).toBe(false)
+    state(41, false, { duration: 45 })
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 41, true, true)
+  })
+
   it("counts a pause inside the window as played", async () => {
     const { playback, deps, state } = setup()
     deps.playedWithin.mockReturnValue(60)
