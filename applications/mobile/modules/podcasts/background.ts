@@ -14,8 +14,8 @@ import { Podcasts } from "./index"
 const TASK = "podcasts-background-refresh"
 /** Minutes. iOS treats this as a hint. */
 const MINIMUM_INTERVAL = 60
-/** A moment after the app opens, so the screens are not slowed down. */
-const FOREGROUND_DELAY_MS = 3000
+/** A moment after the app opens, so the screens settle first. The refresh itself is light. */
+const FOREGROUND_DELAY_MS = 1500
 
 TaskManager.defineTask(TASK, async () => {
   try {

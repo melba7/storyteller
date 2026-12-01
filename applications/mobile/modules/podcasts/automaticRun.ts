@@ -11,6 +11,8 @@ import { archivesByItself, episodesToArchive } from "./archive"
 // in automatic.ts and archive.ts. Not imported by any test, because the database and the
 // native module are not there.
 import {
+  APPLE_WAIT_BACKGROUND_MS,
+  APPLE_WAIT_OPEN_MS,
   type AutomaticSettings,
   EXCHANGE_WAIT_MS,
   downloadsToDelete,
@@ -175,9 +177,12 @@ async function deletePlayed(now: number, settings: AutomaticSettings) {
 
 /**
  * Refreshes the feeds, starts the new downloads, queues new episodes where asked, deletes the
- * played downloads and archives by the shows' rules.
+ * played downloads and archives by the shows' rules. A run already going is joined, and then
+ * the first caller's `appleWaitMs` stays.
  */
-export function runAutomatic(): Promise<void> {
+export function runAutomatic(
+  options: { appleWaitMs?: number } = {},
+): Promise<void> {
   running ??= (async () => {
     try {
       const now = Date.now()
@@ -190,8 +195,11 @@ export function runAutomatic(): Promise<void> {
         console.warn("Couldn't import the headphone bookmarks", cause),
       )
       // First, so a show followed on the Mac is in the library when the feeds are read, but
-      // the feeds do not wait more than 30 seconds for it.
-      await syncApplePodcastsBriefly()
+      // the feeds wait for it no longer than `appleWaitMs` (the background task's long wait
+      // unless the caller says otherwise).
+      await syncApplePodcastsBriefly(
+        options.appleWaitMs ?? APPLE_WAIT_BACKGROUND_MS,
+      )
       // The Mac's teaching files come in and the phone's notes go out, in the background.
       runTeachingSync()
       // The new episodes are kept as each show is read, so a run that is cut short (the
@@ -235,7 +243,7 @@ export function runAutomatic(): Promise<void> {
 export async function runIfDue(): Promise<void> {
   if (!refreshDue(await loadLastRun(), Date.now())) {
     await lookAheadInUpNext()
-    await syncApplePodcastsBriefly()
+    await syncApplePodcastsBriefly(APPLE_WAIT_OPEN_MS)
     runTeachingSync()
     // In full at startup, so the player has every show's settings even on a quiet open.
     await syncShowSettings().catch((cause) =>
@@ -243,5 +251,5 @@ export async function runIfDue(): Promise<void> {
     )
     return
   }
-  await runAutomatic()
+  await runAutomatic({ appleWaitMs: APPLE_WAIT_OPEN_MS })
 }

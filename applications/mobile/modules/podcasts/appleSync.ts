@@ -203,13 +203,13 @@ export function syncApplePodcasts(): Promise<void> {
   return running
 }
 
-/** The read, but the caller waits for it no more than 30 seconds (it carries on by itself). */
-export async function syncApplePodcastsBriefly(): Promise<void> {
+/** The read, but the caller waits for it no more than `ms` (it carries on by itself). */
+export async function syncApplePodcastsBriefly(ms = 30_000): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
   await Promise.race([
     syncApplePodcasts(),
     new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, 30_000)
+      timer = setTimeout(resolve, ms)
     }),
   ])
   clearTimeout(timer)

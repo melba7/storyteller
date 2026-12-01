@@ -258,6 +258,12 @@ export function downloadsToDelete(
 /** While the app is open, feeds refresh when it comes to the front, at most this often. */
 export const FOREGROUND_GAP_MS = 30 * 60 * 1000
 
+/** The background task has little to wait for, so it gives the Apple Podcasts list this long. */
+export const APPLE_WAIT_BACKGROUND_MS = 30_000
+
+/** With the app open, the feeds wait only this long for the Apple Podcasts list. */
+export const APPLE_WAIT_OPEN_MS = 3_000
+
 /** Whether the last refresh was long enough ago. A never-run or future time counts as due. */
 export function refreshDue(lastRunAt: number | null, now: number): boolean {
   if (lastRunAt === null || lastRunAt > now) return true
