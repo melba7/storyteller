@@ -20,6 +20,7 @@ import {
   startDownload,
   storageUsed,
 } from "@/modules/podcasts/downloadsNative"
+import { createFirstRead } from "@/modules/podcasts/firstRead"
 import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
@@ -28,7 +29,8 @@ import { readableError } from "@/modules/podcasts/nativeError"
 // What the screens know about downloads: read once from Swift, then kept fresh by its
 // onDownloadChange event. One copy is shared by every screen.
 let current: DownloadMap = {}
-let started = false
+// Tells "not read yet" from "no downloads"; a failed first read lets the next use try again.
+const firstRead = createFirstRead()
 let listening = false
 const listeners = new Set<() => void>()
 
@@ -37,9 +39,9 @@ function publish(next: DownloadMap) {
   for (const listener of [...listeners]) listener()
 }
 
-function start() {
-  if (started || Podcasts === null) return
-  started = true
+/** Starts the first read of the downloads (the app's start can call it; it runs once). */
+export function startDownloads() {
+  if (Podcasts === null || !firstRead.begin()) return
   // Listening comes first, so a change during the first read is not lost. It is added once,
   // even when a failed first read lets this run again.
   if (!listening) {
@@ -49,20 +51,34 @@ function start() {
     )
   }
   listDownloads().then(
-    (list) => publish({ ...mapFromList(list), ...current }),
+    (list) => {
+      firstRead.succeed()
+      publish({ ...mapFromList(list), ...current })
+    },
     (cause: unknown) => {
-      started = false
+      firstRead.fail()
       console.warn("Couldn't read the downloads", cause)
     },
   )
 }
 
 function subscribe(listener: () => void): () => void {
-  start()
+  startDownloads()
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
+}
+
+/**
+ * Whether the downloads were read from Swift yet. A screen draws nothing for them until then,
+ * not "No downloads yet". Where there is no native module there is nothing to wait for.
+ */
+export function useDownloadsLoaded(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => Podcasts === null || firstRead.loaded(),
+  )
 }
 
 /** Every download, by episode id. */
@@ -106,11 +122,12 @@ export function useDownload(episodeId: string): DownloadInfo | undefined {
 
 /**
  * Bytes taken by finished downloads, asked of Swift again whenever the set of finished
- * downloads changes.
+ * downloads changes. Null until the first answer, so a screen does not show a zero.
  */
-export function useStorageUsed(): number {
+export function useStorageUsed(): number | null {
   const map = useDownloadMap()
-  const [bytes, setBytes] = useState(0)
+  const loaded = useDownloadsLoaded()
+  const [bytes, setBytes] = useState<number | null>(null)
   const finished = Object.values(map)
     .filter((info) => info.state === "downloaded")
     .map((info) => info.episodeId)
@@ -122,17 +139,17 @@ export function useStorageUsed(): number {
       (value) => {
         if (live) setBytes(value)
       },
-      // Swift can't be asked: what the screens know is close enough.
+      // Swift can't be asked: what the screens know is close enough, once they know it.
       () => {
-        if (live) setBytes(storageOf(map))
+        if (live && loaded) setBytes(storageOf(map))
       },
     )
     return () => {
       live = false
     }
-    // Only a change in which downloads are finished can change the number.
+    // Only a change in which downloads are finished (or their first read) can change the number.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [finished])
+  }, [finished, loaded])
   return bytes
 }
 

@@ -43,6 +43,7 @@ import {
   moveToEnd,
   removeQueued,
   useUpNext,
+  useUpNextLoaded,
 } from "./useUpNext"
 
 const ROW_HEIGHT = 76
@@ -64,6 +65,7 @@ export function UpNext() {
   const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
   const queue = useUpNext()
+  const loaded = useUpNextLoaded()
   const byId = useMemo(
     () => new Map(queue.map((item) => [item.id, item])),
     [queue],
@@ -109,7 +111,8 @@ export function UpNext() {
             body="This version of the app can't play podcasts."
           />
         </BelowBar>
-      ) : queue.length === 0 && shelf.length === 0 ? (
+      ) : !loaded && queue.length === 0 ? null : queue.length === 0 &&
+        shelf.length === 0 ? (
         <BelowBar>
           <EmptyState
             icon={ListEnd}

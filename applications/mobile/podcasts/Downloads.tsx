@@ -29,7 +29,12 @@ import { EmptyState } from "./EmptyState"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAdsInfo } from "./useAds"
-import { confirmDelete, useDownloadMap, useStorageUsed } from "./useDownloads"
+import {
+  confirmDelete,
+  useDownloadMap,
+  useDownloadsLoaded,
+  useStorageUsed,
+} from "./useDownloads"
 import { useTranscript } from "./useTranscripts"
 
 /**
@@ -39,6 +44,7 @@ import { useTranscript } from "./useTranscripts"
 export function Downloads() {
   const map = useDownloadMap()
   const storage = useStorageUsed()
+  const loaded = useDownloadsLoaded()
   const list = useMemo(() => sortDownloads(Object.values(map)), [map])
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
@@ -81,15 +87,17 @@ export function Downloads() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 grow"
         ListHeaderComponent={
-          <Text
-            className="text-muted-foreground py-2 text-sm"
-            accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
-          >
-            Storage used: {formatStorage(storage)}
-          </Text>
+          storage === null ? undefined : (
+            <Text
+              className="text-muted-foreground py-2 text-sm"
+              accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
+            >
+              Storage used: {formatStorage(storage)}
+            </Text>
+          )
         }
         ListEmptyComponent={
-          episodes.loading && ids.length > 0 ? (
+          !loaded ? undefined : episodes.loading && ids.length > 0 ? (
             <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
           ) : (
             <EmptyState
