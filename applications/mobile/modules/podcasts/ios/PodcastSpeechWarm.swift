@@ -1,6 +1,7 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// Loads the speech model when the app comes to the front with Skip ads on, so the first look at
+// Loads the speech model, a few seconds after the app comes to the front with Skip ads on
+// (and not while the phone saves power), so the first look at
 // a stream's head does not wait for it. The system keeps the model in memory for the life of the
 // app once it has been loaded (`AppleSpeech.warm`), about 100 MB. Nothing is loaded when Skip
 // ads is off, when the speech model is not on the phone yet (it is never downloaded here), or
@@ -35,8 +36,13 @@ final class PodcastSpeechWarm: @unchecked Sendable {
     }
   }
 
+  /// How long the app has been in front before the model is loaded, so the launch itself is not
+  /// slowed. Until then, the first look at a stream's head loads the model by itself.
+  private static let delay: UInt64 = 5_000_000_000
+
   private func warmIfWanted() {
-    guard AdSkipDefaults.settings.skipsAnySort else { return }
+    // Saving power (Low Power Mode, a hot phone): nothing is loaded ahead of need.
+    guard AdSkipDefaults.settings.skipsAnySort, !PodcastPower.saving else { return }
     let go = lock.withLock { () -> Bool in
       guard !loaded, !working else { return false }
       working = true
@@ -46,6 +52,14 @@ final class PodcastSpeechWarm: @unchecked Sendable {
     let locale = LocalePick.identifier(
       feedLanguage: nil, phone: Locale.preferredLanguages.first ?? "en-US")
     Task.detached(priority: .utility) { [self] in
+      try? await Task.sleep(nanoseconds: Self.delay)
+      // Left the front or began saving power during the wait: nothing is loaded now, and the
+      // next time the app comes to the front asks again.
+      let stillActive = await MainActor.run { UIApplication.shared.applicationState == .active }
+      guard stillActive, !PodcastPower.saving else {
+        lock.withLock { working = false }
+        return
+      }
       let ready = await AppleSpeech.warm(locale: locale)
       lock.withLock {
         working = false
