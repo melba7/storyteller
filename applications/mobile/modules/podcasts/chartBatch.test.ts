@@ -232,6 +232,27 @@ describe("loadChart and loadChartGroups together", () => {
   })
 })
 
+describe("an empty answer while an old copy is kept", () => {
+  it("gives a waiting loadChart the old list", async () => {
+    const store = new Map()
+    const old = keep(store, "1", 10 * 24 * 3600 * 1000)
+    const { deps } = setup(store)
+    let release: () => void = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    deps.fetchFn = vi.fn(async () => {
+      await gate
+      return json({ feed: { entry: [] } })
+    })
+    const groups = loadChartGroups(["1"], deps, () => {})
+    await vi.waitFor(() => expect(deps.fetchFn).toHaveBeenCalled())
+    const waiting = loadChart("1", deps)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    release()
+    await groups
+    expect(await waiting).toEqual(old)
+  })
+})
+
 describe("keptChart", () => {
   it("gives null for nothing kept, damage or a failing cache", async () => {
     const { deps } = setup(

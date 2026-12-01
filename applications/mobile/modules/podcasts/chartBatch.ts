@@ -118,7 +118,11 @@ async function loadGroup(
         .cachePut(`chart:${p.id}`, JSON.stringify(shows))
         .catch(() => {})
     }
-    results.set(p.id, { status: "loaded", shows })
+    // An empty answer must not replace the kept list a waiting page would draw.
+    results.set(
+      p.id,
+      shows.length > 0 || !p.old ? { status: "loaded", shows } : failed(p),
+    )
   }
   return results
 }
