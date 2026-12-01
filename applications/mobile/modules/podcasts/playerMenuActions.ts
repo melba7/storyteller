@@ -10,8 +10,6 @@ export type PlayerMenuInput = {
   preview: boolean
   saved: boolean
   played: boolean
-  /** The playback position as text, like "1:02". */
-  timeText: string
   hasChapters: boolean
   hasShow: boolean
   on: {
@@ -59,7 +57,7 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
         },
         {
           id: "share-from",
-          title: `Share from ${input.timeText}`,
+          title: "Share from here",
           image: "clock.arrow.circlepath",
           onPress: on.shareFrom,
         },

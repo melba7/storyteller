@@ -6,7 +6,7 @@ import { currentChapterIndex } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
-import { player, usePlayer } from "@/modules/podcasts/playerInstance"
+import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { Artwork } from "./Artwork"
 import { pick } from "./haptics"
@@ -25,8 +25,11 @@ export function ChapterList({
   episodeId: string
   chapters: readonly PodcastChapter[]
 }) {
-  const view = usePlayer()
-  const playing = currentChapterIndex(chapters, view.position)
+  // Only the chapter playing is read, so the list draws again when it changes, not on every tick.
+  const playing = usePlayerValue((v) =>
+    currentChapterIndex(chapters, v.position),
+  )
+  const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
 
   function play(chapter: PodcastChapter) {
@@ -78,11 +81,7 @@ export function ChapterList({
             value={chapter.skipped}
             accessibilityLabel={`Skip the chapter ${chapter.title}`}
             onValueChange={(skipped) =>
-              chapterActions.setSkipped(
-                nativeIdFor(view, episodeId),
-                chapter.start,
-                skipped,
-              )
+              chapterActions.setSkipped(nativeId, chapter.start, skipped)
             }
           />
         </View>

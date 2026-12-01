@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -21,7 +21,7 @@ import {
   playerGone,
   playerShown,
 } from "@/modules/podcasts/playerGate"
-import { usePlayer } from "@/modules/podcasts/playerInstance"
+import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
 import { sheetColors } from "@/modules/podcasts/playerSheet"
 import { isPreviewId } from "@/modules/podcasts/preview"
@@ -56,7 +56,6 @@ export function PlayerScreen() {
   const router = useRouter()
   // The player is a modal, so its own segments name no tab: use the tab you were in.
   const segments = lastTabSegments()
-  const view = usePlayer()
   // The gate (playerGate.ts) knows the sheet is up from here to the unmount.
   useEffect(() => {
     playerShown()
@@ -74,12 +73,22 @@ export function PlayerScreen() {
   const sheetHeight = sheet.height
   // The sheet's own width: on iPad the modal sheet is narrower than the window.
   const width = sheet.width > 0 ? sheet.width : windowSize.width
-  const { episode, show } = view
+  // The episode and the show are read as they are, so a tick of the clock draws nothing here.
+  const episode = useSyncExternalStore(
+    player.subscribe,
+    () => player.getView().episode,
+  )
+  const show = useSyncExternalStore(
+    player.subscribe,
+    () => player.getView().show,
+  )
   const colors = useMemo(
     () => sheetColors(show?.artworkColor ?? null),
     [show?.artworkColor],
   )
   const chapters = useChapters(episode?.id ?? "")
+  // The chapter's own picture, which changes at a chapter and not on every tick.
+  const chapterArt = usePlayerValue((v) => chapterArtwork(chapters, v.position))
   // The chapters panel goes away with the chapters (a new episode without any).
   const panel = chosen === "chapters" && chapters.length === 0 ? "art" : chosen
   // A short, wide sheet (phone landscape) puts the artwork or panel left of the controls.
@@ -142,12 +151,7 @@ export function PlayerScreen() {
       >
         {panel === "art" && plan.kind !== "hidden" && episode ? (
           <PlayerArtwork
-            uri={
-              chapterArtwork(chapters, view.position) ??
-              episode.imageUrl ??
-              show?.imageUrl ??
-              null
-            }
+            uri={chapterArt ?? episode.imageUrl ?? show?.imageUrl ?? null}
             width={split ? columns.area : width}
             height={plan.kind === "contained" ? plan.height : artHeight}
             fadeTo={fadeTo}
@@ -245,7 +249,8 @@ export function PlayerScreen() {
                 showsVerticalScrollIndicator={false}
               >
                 <PlayerNowPlaying
-                  view={view}
+                  episode={episode}
+                  show={show ?? null}
                   chapters={chapters}
                   onPanel={setChosen}
                   onShow={goToShow}
