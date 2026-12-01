@@ -2652,6 +2652,25 @@ the same allowance the Mac uses).
       one-time steps as double-click launchers ("Connect the GitHub
       backup.command"), the repository and the two secrets.
 
+## New episodes row, Podcasts first, forgiving search (Mo's ask 2026-12-01)
+
+Planned by Fable, built by Sonnet, checked and fixed by Opus. One pull request.
+
+- [x] **N1 Latest Episodes row**: New opens with a "Latest Episodes" shelf of
+      the followed shows' newest 20 episodes, newest release first; a tile opens
+      the episode and the header opens the Latest page (`latestShelf.ts`,
+      tested; `LatestShelf.tsx`).
+- [x] **N2 Open on Podcasts**: a plain launch opens the Podcasts section once; a
+      launch from a link or a shared file stays where it was sent. Books stays
+      under it, so the side menu goes back as before (`launchSection.ts`,
+      tested; one hook line in the Books home touch point).
+- [x] **N3 Forgiving episode search**: the followed shows' episodes are matched
+      word by word with typos, word starts, the show's name and the notes, then
+      ranked by where they matched and by date (`fuzzySearch.ts`, tested;
+      in-memory index in `searchIndex.ts`). "All podcasts" shows the best five
+      of your shows' episodes first. On the phone, Apple's word embedding adds
+      words of nearly the same meaning at a low weight (`PodcastRelatedWords`).
+
 ## Later
 
 - GitHub backup: the job keeps no failures.json between runs, so an episode

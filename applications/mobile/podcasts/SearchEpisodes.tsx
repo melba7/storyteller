@@ -8,6 +8,7 @@ import {
   type DirectoryEpisode,
   searchDirectoryEpisodes,
 } from "@/modules/podcasts/directory"
+import { normalize } from "@/modules/podcasts/fuzzySearch"
 import {
   type StoredEpisode,
   formatDuration,
@@ -111,9 +112,38 @@ export type EpisodeRowData = {
   open: () => void
 }
 
+type Router = ReturnType<typeof useRouter>
+
+/** The row of an episode of a followed show, drawn as a full episode row. */
+function mineRow(
+  { episode, showTitle, showImageUrl }: EpisodeHit,
+  router: Router,
+  segments: string[],
+): EpisodeRowData {
+  return {
+    key: episode.id,
+    episode,
+    title: episode.title,
+    line: join([
+      showTitle,
+      formatEpisodeDate(episode.publishedAt),
+      formatEpisodeLength(episode),
+    ]),
+    imageUrl: episode.imageUrl ?? showImageUrl,
+    open: () => router.push(episodeHref(segments, episode.id)),
+  }
+}
+
+/** How many of the followed shows' episodes come first in "All podcasts". */
+const MINE_IN_ALL = 5
+
+const sameEpisode = (title: string, show: string) =>
+  `${normalize(title)}|${normalize(show)}`
+
 /**
  * Episode search for the words typed: in the followed shows (on the phone), in all of Apple's
- * podcasts, or in the words spoken inside downloaded episodes. Only the chosen scope searches.
+ * podcasts (with the best few of the followed shows' episodes in front), or in the words
+ * spoken inside downloaded episodes. Only the chosen scope searches.
  */
 export function useEpisodeSearch(scope: Scope, term: string) {
   const router = useRouter()
@@ -121,6 +151,11 @@ export function useEpisodeSearch(scope: Scope, term: string) {
   const mine = useDebouncedSearch<EpisodeHit>(
     scope === "mine" ? term : "",
     searchEpisodes,
+    250,
+  )
+  const mineInAll = useDebouncedSearch<EpisodeHit>(
+    scope === "all" ? term : "",
+    (typed) => searchEpisodes(typed, MINE_IN_ALL),
     250,
   )
   const all = useDebouncedSearch<DirectoryEpisode>(
@@ -133,39 +168,41 @@ export function useEpisodeSearch(scope: Scope, term: string) {
     searchSpoken,
     400,
   )
+  const mineRows = mineInAll.results.map((hit) =>
+    mineRow(hit, router, segments),
+  )
+  // An Apple result that is one of the followed shows' episodes shows only once.
+  const known = new Set(
+    mineInAll.results.map((hit) =>
+      sameEpisode(hit.episode.title, hit.showTitle),
+    ),
+  )
   const rows: EpisodeRowData[] =
     scope === "mine"
-      ? mine.results.map(({ episode, showTitle, showImageUrl }) => ({
-          key: episode.id,
-          episode,
-          title: episode.title,
-          line: join([
-            showTitle,
-            formatEpisodeDate(episode.publishedAt),
-            formatEpisodeLength(episode),
-          ]),
-          imageUrl: episode.imageUrl ?? showImageUrl,
-          open: () => router.push(episodeHref(segments, episode.id)),
-        }))
+      ? mine.results.map((hit) => mineRow(hit, router, segments))
       : scope === "all"
-        ? all.results.map((found) => ({
-            key: found.id,
-            title: found.title,
-            line: join([
-              found.showTitle,
-              formatEpisodeDate(found.publishedAt),
-              formatDuration(found.durationSeconds),
-            ]),
-            imageUrl: found.imageUrl,
-            open: () =>
-              router.push(
-                previewHref(segments, found.feedUrl, {
-                  guid: found.guid,
-                  audioUrl: found.audioUrl,
-                }),
-              ),
-          }))
+        ? all.results
+            .filter(
+              (found) => !known.has(sameEpisode(found.title, found.showTitle)),
+            )
+            .map((found) => ({
+              key: found.id,
+              title: found.title,
+              line: join([
+                found.showTitle,
+                formatEpisodeDate(found.publishedAt),
+                formatDuration(found.durationSeconds),
+              ]),
+              imageUrl: found.imageUrl,
+              open: () =>
+                router.push(
+                  previewHref(segments, found.feedUrl, {
+                    guid: found.guid,
+                    audioUrl: found.audioUrl,
+                  }),
+                ),
+            }))
         : []
   const state = scope === "mine" ? mine : scope === "all" ? all : spoken
-  return { rows, spoken: spoken.results, state }
+  return { rows, mineRows, spoken: spoken.results, state }
 }

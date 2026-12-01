@@ -12,13 +12,14 @@ import {
 import { Platform } from "react-native"
 
 import { rememberUnsubscribed } from "./appleMemory"
-import { notifyLibraryChanged } from "./changes"
+import { libraryVersion, notifyLibraryChanged } from "./changes"
 import { deleteDownloads } from "./downloadsNative"
 import {
   LAST_LISTENED_SQL,
   RECORD_LISTEN_SQL,
   SHOW_ACTIVITY_SQL,
 } from "./episodeSql"
+import { rankEpisodes } from "./fuzzySearch"
 import {
   type Show,
   type StoredEpisode,
@@ -27,8 +28,16 @@ import {
   sortEpisodes,
 } from "./library"
 import { type ActivityByShow } from "./libraryView"
+import { relatedWordsFor } from "./relatedWordsNative"
 import { migrationStatements } from "./schema"
-import { type EpisodeHit, hitFromRow, localSearchQuery } from "./search"
+import {
+  type EpisodeHit,
+  SEARCH_INDEX_SQL,
+  SEARCH_LIMIT,
+  hitFromRow,
+  hitsByIdsQuery,
+} from "./search"
+import { createSearchIndex } from "./searchIndex"
 import { removeManyFromUpNext } from "./upNextNative"
 
 let opened: Promise<DB> | null = null
@@ -134,11 +143,33 @@ export async function getEpisode(id: string): Promise<StoredEpisode | null> {
   return found[0] ? episodeFromRow(found[0]) : null
 }
 
-/** Episodes of followed shows with every word in the title or notes (see search.ts). */
-export async function searchEpisodes(input: string): Promise<EpisodeHit[]> {
-  const query = localSearchQuery(input)
-  if (!query) return []
-  return (await rows(query.sql, query.params)).map(hitFromRow)
+const searchIndex = createSearchIndex(
+  () => rows(SEARCH_INDEX_SQL),
+  libraryVersion,
+)
+
+/**
+ * Episodes of followed shows that match what was typed, best first (see fuzzySearch.ts).
+ * Typos, the start of a word, the show's name and nearly the same words are allowed.
+ */
+export async function searchEpisodes(
+  input: string,
+  limit = SEARCH_LIMIT,
+): Promise<EpisodeHit[]> {
+  const [docs, related] = await Promise.all([
+    searchIndex.docs(),
+    relatedWordsFor(input),
+  ])
+  const ids = rankEpisodes(input, docs, limit, related)
+  if (ids.length === 0) return []
+  const query = hitsByIdsQuery(ids)
+  const hits = new Map(
+    (await rows(query.sql, query.params)).map((row) => {
+      const hit = hitFromRow(row)
+      return [hit.episode.id, hit] as const
+    }),
+  )
+  return ids.flatMap((id) => hits.get(id) ?? [])
 }
 
 // MARK: Playing
