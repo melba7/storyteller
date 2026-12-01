@@ -2,11 +2,17 @@
 import { useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
+import { getEpisode } from "@/modules/podcasts/db"
 import { createFirstRead } from "@/modules/podcasts/firstRead"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { orderAfterMove, queuedLabel } from "@/modules/podcasts/upNext"
+import { isPreviewId } from "@/modules/podcasts/preview"
+import {
+  orderAfterMove,
+  queuedLabel,
+  withSavedPlace,
+} from "@/modules/podcasts/upNext"
 import {
   clearUpNext,
   listUpNext,
@@ -101,13 +107,30 @@ function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
 }
 
+/** Queues the row with the place the library has saved; a failed read queues the row as it is. */
+async function queueWithSavedPlace(
+  episode: StoredEpisode,
+  show: Show | null,
+  place: "next" | "last",
+) {
+  let row = episode
+  if (!isPreviewId(episode.id)) {
+    try {
+      row = withSavedPlace(episode, await getEpisode(episode.id))
+    } catch {
+      row = episode
+    }
+  }
+  await queueEpisode(row, show, place)
+}
+
 /** Puts an episode at the top or bottom of Up Next. */
 export function addToUpNext(
   episode: StoredEpisode,
   show: Show | null,
   place: "next" | "last",
 ) {
-  queueEpisode(episode, show, place).catch((cause: unknown) =>
+  queueWithSavedPlace(episode, show, place).catch((cause: unknown) =>
     tell("Couldn't add to Up Next", cause),
   )
 }

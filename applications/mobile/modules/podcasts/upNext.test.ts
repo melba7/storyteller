@@ -15,6 +15,7 @@ import {
   rowLabel,
   upNextBadge,
   upNextSummary,
+  withSavedPlace,
 } from "./upNext"
 
 const item = (
@@ -126,6 +127,30 @@ describe("queued episodes", () => {
     expect(rowLabel(item("a", 3600, 600), 0, 2)).toBe(
       "Episode a, The Show, 50 min left, place 1 of 2",
     )
+  })
+})
+
+describe("withSavedPlace", () => {
+  const row = { notes: "", positionSeconds: 0, played: false } as StoredEpisode
+  const place = (saved: Partial<StoredEpisode> | null) =>
+    queueItem(
+      {
+        ...withSavedPlace(row, saved as StoredEpisode | null),
+        durationSeconds: 3600,
+      },
+      null,
+    ).position
+
+  it("queues the saved place, not the place the row was read with", () => {
+    expect(place({ positionSeconds: 1800, played: false })).toBe(1800)
+  })
+
+  it("keeps the row's place when nothing is saved", () => {
+    expect(withSavedPlace(row, null)).toBe(row)
+  })
+
+  it("starts a played episode from the top", () => {
+    expect(place({ positionSeconds: 1800, played: true })).toBe(0)
   })
 })
 

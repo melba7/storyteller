@@ -39,6 +39,22 @@ export function queueItem(
   }
 }
 
+/**
+ * The row with the place the library has saved for it. A row read a while ago can hold an
+ * old place; with nothing saved the row stays as it is.
+ */
+export function withSavedPlace(
+  row: StoredEpisode,
+  saved: StoredEpisode | null,
+): StoredEpisode {
+  if (!saved) return row
+  return {
+    ...row,
+    positionSeconds: saved.positionSeconds,
+    played: saved.played,
+  }
+}
+
 /** Seconds left in one item; 0 when its length is not known. */
 function timeLeft(item: UpNextItem): number {
   const { duration, position } = item
