@@ -33,7 +33,9 @@ export function movedFeedUrl(
  * same title already holds the feed's newest episode (the newest by date, else the first in
  * the feed). `guidsByShow` holds the stored episode guids per show id.
  */
-export function sameShowFollowed<T extends { id: string; feedUrl: string; title: string }>(
+export function sameShowFollowed<
+  T extends { id: string; feedUrl: string; title: string },
+>(
   feed: {
     title: string
     newFeedUrl?: unknown
@@ -42,9 +44,15 @@ export function sameShowFollowed<T extends { id: string; feedUrl: string; title:
   shows: readonly T[],
   guidsByShow: ReadonlyMap<string, ReadonlySet<string>>,
 ): T | null {
-  if (typeof feed.newFeedUrl === "string" && /^https?:\/\//i.test(feed.newFeedUrl.trim())) {
+  if (
+    typeof feed.newFeedUrl === "string" &&
+    /^https?:\/\//i.test(feed.newFeedUrl.trim())
+  ) {
     try {
-      const moved = findShowByFeed(shows, normalizeFeedUrl(feed.newFeedUrl.trim()))
+      const moved = findShowByFeed(
+        shows,
+        normalizeFeedUrl(feed.newFeedUrl.trim()),
+      )
       if (moved) return moved
     } catch {
       // A malformed address is no move.
@@ -53,7 +61,10 @@ export function sameShowFollowed<T extends { id: string; feedUrl: string; title:
   let newest: { guid: string; publishedAt?: number | null } | undefined
   for (const episode of feed.episodes) {
     if (episode.guid === "") continue
-    if (!newest || (episode.publishedAt ?? -Infinity) > (newest.publishedAt ?? -Infinity)) {
+    if (
+      !newest ||
+      (episode.publishedAt ?? -Infinity) > (newest.publishedAt ?? -Infinity)
+    ) {
       newest = episode
     }
   }

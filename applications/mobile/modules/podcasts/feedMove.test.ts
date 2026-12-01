@@ -85,7 +85,11 @@ describe("sameShowFollowed", () => {
 
   it("is null for an empty feed with no move", () => {
     expect(
-      sameShowFollowed({ title: "The Show", episodes: [] }, followed, new Map()),
+      sameShowFollowed(
+        { title: "The Show", episodes: [] },
+        followed,
+        new Map(),
+      ),
     ).toBeNull()
   })
 })

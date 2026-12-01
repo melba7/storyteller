@@ -36,9 +36,9 @@ describe("fetchTranscriptText", () => {
       headers: new Headers({ "content-length": "9000000" }),
       text,
     }))
-    await expect(fetchTranscriptText("https://example.com/t.vtt")).rejects.toThrow(
-      /too big/,
-    )
+    await expect(
+      fetchTranscriptText("https://example.com/t.vtt"),
+    ).rejects.toThrow(/too big/)
     expect(text).not.toHaveBeenCalled()
   })
 
