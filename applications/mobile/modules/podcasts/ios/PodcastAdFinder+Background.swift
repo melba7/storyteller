@@ -83,13 +83,13 @@ extension PodcastAdFinder {
     let end = BackgroundTaskEnd()
     task.expirationHandler = { [weak self, weak task] in
       guard let self else { return }
-      lock.withLock { inBackgroundTask = false }
+      self.lock.withLock { self.inBackgroundTask = false }
       // A new finder may be running in this task: its stop flag is raised and its marks on disk
       // are ended before iOS takes the time back, so a kill is not counted as a crash.
       PodcastFinderGuard.shared.expireAll()
       // The worker may keep going while a podcast plays, so the turn is given back here.
       end.once {
-        if hasWork { askForBackgroundTime(force: true) }
+        if self.hasWork { self.askForBackgroundTime(force: true) }
         task?.setTaskCompleted(success: false)
       }
     }
