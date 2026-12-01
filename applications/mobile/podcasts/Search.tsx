@@ -66,8 +66,19 @@ export function Search() {
         : [],
     ),
     ...headed(
+      "header:mine",
+      "From your shows",
+      scope === "all"
+        ? episodes.mineRows.map((row) => ({
+            kind: "episode" as const,
+            key: `mine:${row.key}`,
+            row,
+          }))
+        : [],
+    ),
+    ...headed(
       "header:episodes",
-      "Episodes",
+      scope === "all" ? "All episodes" : "Episodes",
       episodes.rows.map((row) => ({
         kind: "episode" as const,
         key: `episode:${row.key}`,

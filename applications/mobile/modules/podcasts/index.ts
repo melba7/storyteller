@@ -349,6 +349,11 @@ type PodcastsNativeModule = {
   /** Saves every show's playback settings (JSON, show id to settings) for the player. */
   writeShowSettings(json: string): Promise<void>
   /**
+   * For each word, up to 4 English words that mean nearly the same (the system's word
+   * embedding). An empty list for an unknown word or an empty one.
+   */
+  relatedWords(words: string[]): Promise<string[][]>
+  /**
    * The bookmarks the headphones made (`Podcasts/pending-bookmarks.json`) as a JSON list;
    * "[]" when there are none. They stay in the file until `removePendingBookmarks`.
    */
