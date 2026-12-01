@@ -22,8 +22,8 @@ describe("migrationStatements", () => {
     expect(statements.at(-1)).toBe(`PRAGMA user_version = ${SCHEMA_VERSION}`)
   })
 
-  it("is at version 14", () => {
-    expect(SCHEMA_VERSION).toBe(14)
+  it("is at version 15", () => {
+    expect(SCHEMA_VERSION).toBe(15)
   })
 
   it("upgrades a version 1 file in place by only adding columns", () => {
@@ -169,6 +169,13 @@ describe("migrationStatements", () => {
       "ALTER TABLE shows ADD COLUMN funding TEXT",
       "ALTER TABLE shows ADD COLUMN people TEXT",
       "ALTER TABLE episodes ADD COLUMN people TEXT",
+    ])
+  })
+
+  it("version 15 adds indexes for the newest episodes and each show's played state", () => {
+    expect(stepFrom(14)).toEqual([
+      "CREATE INDEX episodes_latest ON episodes (published_at DESC, id) WHERE archived = 0 AND published_at IS NOT NULL",
+      "CREATE INDEX episodes_show_state ON episodes (show_id, published_at, played, archived)",
     ])
   })
 

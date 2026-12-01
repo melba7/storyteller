@@ -349,3 +349,7 @@ One line per lesson.
 - Maestro can hang for good when its driver on the simulator dies: one flow held
   GitHub's Mac for 35 minutes, and no other job got a Mac meanwhile. `run.sh`
   now stops a flow after 25 minutes or when the driver is gone (2026-12-01).
+- 2026-12-01: an index that holds a column nearly every row passes (`archived`)
+  made SQLite walk it for smart playlists that test only that column, twice as
+  slow. After adding an index, compare `EXPLAIN QUERY PLAN` of every query on
+  that table, not only the ones it is for.

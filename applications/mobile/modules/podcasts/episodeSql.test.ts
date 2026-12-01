@@ -14,7 +14,12 @@ import {
   SHOW_ACTIVITY_SQL,
 } from "./episodeSql"
 import { migrationStatements } from "./schema"
-import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
+import {
+  addEpisode,
+  addShow,
+  openTestDatabase,
+  queryPlan,
+} from "./testDatabase"
 
 function setup() {
   const db = openTestDatabase()
@@ -222,6 +227,12 @@ describe("the episode to restore in the mini player", () => {
 })
 
 describe("the Library activity", () => {
+  it("reads the played state from an index, not from the wide episode rows", () => {
+    const plan = queryPlan(openTestDatabase(), SHOW_ACTIVITY_SQL)
+    expect(plan).toContain("COVERING INDEX episodes_show_state")
+    expect(plan).not.toMatch(/SEARCH [mnu] USING INDEX/)
+  })
+
   it("counts an archived newest episode as done, like a played one", () => {
     const db = setup()
     const newest = () =>

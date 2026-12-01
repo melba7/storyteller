@@ -42,3 +42,12 @@ export function addEpisode(
     `INSERT INTO episodes (${columns.join(", ")}) VALUES (${columns.map(() => "?").join(", ")})`,
   ).run(...Object.values(row))
 }
+
+/** How SQLite will run `sql`: the lines of its `EXPLAIN QUERY PLAN`, joined with " | ". */
+export function queryPlan(db: DatabaseSync, sql: string): string {
+  return db
+    .prepare(`EXPLAIN QUERY PLAN ${sql}`)
+    .all()
+    .map((row) => String((row as { detail: unknown }).detail))
+    .join(" | ")
+}

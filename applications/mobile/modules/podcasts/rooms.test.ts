@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest"
 
 import { recentShowsFromRows, updatedLabel } from "./rooms"
 import { LATEST_SQL, RECENT_SHOWS_SQL } from "./roomsSql"
-import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
+import {
+  addEpisode,
+  addShow,
+  openTestDatabase,
+  queryPlan,
+} from "./testDatabase"
 
 function ids(rows: unknown[], key = "id"): string[] {
   return rows.map((row) => String((row as Record<string, unknown>)[key]))
@@ -30,9 +35,21 @@ describe("Latest Episodes", () => {
     addEpisode(db, { id: "a", published_at: 1000, played: 1 })
     expect(ids(db.prepare(LATEST_SQL).all())).toEqual(["a"])
   })
+
+  it("walks an index instead of reading and sorting every episode", () => {
+    const plan = queryPlan(openTestDatabase(), LATEST_SQL)
+    expect(plan).toContain("USING INDEX episodes_latest")
+    expect(plan).not.toContain("TEMP B-TREE")
+  })
 })
 
 describe("Recently Updated", () => {
+  it("reads the episodes from an index, not from the wide episode rows", () => {
+    expect(queryPlan(openTestDatabase(), RECENT_SHOWS_SQL)).toContain(
+      "COVERING INDEX episodes_show_state",
+    )
+  })
+
   function setup() {
     const db = openTestDatabase()
     for (const [id, title, added] of [

@@ -7,7 +7,7 @@
 import { starterStatements } from "./playlists"
 
 /** The version a finished `podcasts.db` has (SQLite's `PRAGMA user_version`). */
-export const SCHEMA_VERSION = 14
+export const SCHEMA_VERSION = 15
 
 const VERSION_1 = [
   `CREATE TABLE shows (
@@ -189,6 +189,17 @@ const VERSION_14 = [
   "ALTER TABLE episodes ADD COLUMN people TEXT",
 ]
 
+/**
+ * Version 15: two indexes, so the lists that refresh at launch and while an episode plays do
+ * not read every episode. `episodes_latest` hands "Latest Episodes" the newest episodes in
+ * order; `episodes_show_state` answers each show's newest date and unplayed count without
+ * reading the wide episode rows. Mo's OK, 2026-12-01.
+ */
+const VERSION_15 = [
+  "CREATE INDEX episodes_latest ON episodes (published_at DESC, id) WHERE archived = 0 AND published_at IS NOT NULL",
+  "CREATE INDEX episodes_show_state ON episodes (show_id, published_at, played, archived)",
+]
+
 /** The steps in order: the one at index 0 takes a file from version 0 to 1. */
 const STEPS = [
   VERSION_1,
@@ -205,6 +216,7 @@ const STEPS = [
   VERSION_12,
   VERSION_13,
   VERSION_14,
+  VERSION_15,
 ]
 
 /**
