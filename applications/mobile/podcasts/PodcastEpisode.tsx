@@ -232,7 +232,7 @@ export function PodcastEpisode({ id }: { id: string }) {
         </View>
       </ScrollView>
       {/* The episode's colour is under the bar: white clock and battery. */}
-      <StatusBar style="light" verticalBarBehaviorIOS="disabled" />
+      <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       <ScreenBar title={current.title} titleHidden />
     </>
   )

@@ -16,7 +16,7 @@ export function Discover() {
   return (
     <>
       <DiscoverBrowse />
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         account

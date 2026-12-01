@@ -205,7 +205,7 @@ export function PodcastShow({ id }: { id: string }) {
       )}
       {/* White clock and battery while the coloured header is under the bar. */}
       {current && !titleInBar ? (
-        <StatusBar style="light" verticalBarBehaviorIOS="disabled" />
+        <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
         title={current ? current.title : "Podcast"}
