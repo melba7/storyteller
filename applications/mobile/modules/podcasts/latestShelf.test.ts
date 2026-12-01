@@ -1,7 +1,14 @@
 // LOFI-FORK: the podcasts section's "Latest Episodes" shelf tests (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { LATEST_SHELF_CAP, latestShelfTiles } from "./latestShelf"
+import {
+  LATEST_SHELF_CAP,
+  gridColumns,
+  gridTileSize,
+  latestShelfTiles,
+  tileActions,
+  tilePreview,
+} from "./latestShelf"
 import { type Show, type StoredEpisode } from "./library"
 
 const HOUR = 60 * 60 * 1000
@@ -51,12 +58,12 @@ describe("latestShelfTiles", () => {
     expect(episodes.map((e) => e.id)).toEqual(["a", "b"])
   })
 
-  it("holds 20 by default and the given cap otherwise", () => {
-    const episodes = Array.from({ length: 30 }, (_, i) =>
+  it("holds 30 by default and the given cap otherwise", () => {
+    const episodes = Array.from({ length: 40 }, (_, i) =>
       episode(`e${i}`, { publishedAt: NOW - i * HOUR }),
     )
-    expect(LATEST_SHELF_CAP).toBe(20)
-    expect(latestShelfTiles(episodes, [show()], NOW)).toHaveLength(20)
+    expect(LATEST_SHELF_CAP).toBe(30)
+    expect(latestShelfTiles(episodes, [show()], NOW)).toHaveLength(30)
     expect(latestShelfTiles(episodes, [show()], NOW, 5)).toHaveLength(5)
   })
 
@@ -86,18 +93,97 @@ describe("latestShelfTiles", () => {
     expect(latestShelfTiles([episode("a")], [], NOW)[0]?.imageUrl).toBeNull()
   })
 
-  it("captions with the age and the show, or the age alone", () => {
-    const e = episode("a", { publishedAt: NOW - 17 * HOUR })
-    expect(latestShelfTiles([e], [show()], NOW)[0]?.caption).toBe(
-      "17h ago · Show Name",
-    )
-    expect(latestShelfTiles([e], [], NOW)[0]?.caption).toBe("17h ago")
-  })
-
   it("keys each tile by its episode id and shows the episode title", () => {
     const tile = latestShelfTiles([episode("a")], [show()], NOW)[0]
     expect(tile?.key).toBe("a")
     expect(tile?.episodeId).toBe("a")
     expect(tile?.title).toBe("Episode a")
+  })
+})
+
+describe("grid sizes", () => {
+  it("uses two columns on a phone and more on a wide window", () => {
+    expect(gridColumns(393)).toBe(2)
+    expect(gridColumns(430)).toBe(2)
+    expect(gridColumns(820)).toBeGreaterThan(2)
+  })
+
+  it("sizes a tile from the width, the gutters and the column gaps", () => {
+    expect(gridTileSize(393, 2)).toBe(174)
+  })
+})
+
+describe("tile facts", () => {
+  it("builds the eyebrow from the age and the length, dropping a missing length", () => {
+    const e = episode("a", {
+      publishedAt: NOW - 17 * HOUR,
+      durationSeconds: 42 * 60,
+    })
+    const tile = latestShelfTiles([e], [show()], NOW)[0]
+    expect(tile?.eyebrow).toBe("17h ago · 42m")
+    expect(tile?.showTitle).toBe("Show Name")
+    const none = episode("b", { publishedAt: NOW - 17 * HOUR })
+    expect(latestShelfTiles([none], [show()], NOW)[0]?.eyebrow).toBe("17h ago")
+  })
+
+  it("carries the episode and show and whether it was played", () => {
+    const e = episode("a", { played: true })
+    const tile = latestShelfTiles([e], [show()], NOW)[0]
+    expect(tile?.episode).toBe(e)
+    expect(tile?.show?.id).toBe("s")
+    expect(tile?.played).toBe(true)
+    expect(latestShelfTiles([e], [], NOW)[0]?.showTitle).toBe("")
+  })
+})
+
+describe("tilePreview", () => {
+  it("keeps a 120 character title whole", () => {
+    const title = "x".repeat(120)
+    const p = tilePreview(episode("a", { title }), show(), NOW)
+    expect(p.title).toBe(title)
+  })
+
+  it("strips the HTML from the notes", () => {
+    const p = tilePreview(
+      episode("a", { notes: "<p>Hello <b>there</b> &amp; you</p>" }),
+      show(),
+      NOW,
+    )
+    expect(p.snippet).toBe("Hello there & you")
+  })
+
+  it("cuts a long snippet at a word boundary with an ellipsis", () => {
+    const words = Array.from({ length: 200 }, () => "word").join(" ")
+    const p = tilePreview(episode("a", { notes: words }), show(), NOW)
+    expect(p.snippet.endsWith("…")).toBe(true)
+    expect(p.snippet.length).toBeLessThanOrEqual(281)
+    expect(p.snippet.slice(0, -1).endsWith("word")).toBe(true)
+  })
+
+  it("is empty without notes and has no show title for an unknown show", () => {
+    const p = tilePreview(episode("a"), null, NOW)
+    expect(p.snippet).toBe("")
+    expect(p.showTitle).toBe("")
+  })
+})
+
+describe("tileActions", () => {
+  it("lists the actions in order", () => {
+    expect(tileActions({ starred: false }).map((a) => a.id)).toEqual([
+      "play",
+      "next",
+      "last",
+      "save",
+      "episode",
+      "show",
+    ])
+  })
+
+  it("flips Save to Unsave", () => {
+    const save = (starred: boolean) =>
+      tileActions({ starred }).find((a) => a.id === "save")
+    expect(save(false)?.title).toBe("Save")
+    expect(save(true)?.title).toBe("Unsave")
+    expect(save(true)?.icon).toBe("bookmark.fill")
   })
 })

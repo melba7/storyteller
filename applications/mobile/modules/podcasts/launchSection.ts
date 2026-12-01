@@ -1,7 +1,12 @@
 // LOFI-FORK: which section the app opens in (see FORK.md).
 //
-// A plain open (the icon, no link) lands on Podcasts, once per launch. A link, a shared file
+// A plain open (the icon, no link) lands on Podcasts' New tab, once per launch. A link, a shared file
 // or a notification tap goes where it says.
+
+import { NEW_HREF } from "./routes"
+
+/** Where a plain open goes: the New tab. */
+export const LAUNCH_HREF = NEW_HREF
 
 /** True when the app was opened with no link, or with the bare app link and nothing after it. */
 export function opensOnPodcasts(initialUrl: string | null): boolean {
