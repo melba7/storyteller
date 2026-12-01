@@ -181,14 +181,25 @@ extension PodcastAdFinder {
 
   /// A download that has no transcript yet: its sounds are looked for in the background, once in
   /// this launch, and what they find goes into its partial ads file. The files are read one after
-  /// another, never several at once. Returns at once.
+  /// another, never several at once, and only while the finder may work (`allowedNow`); saving
+  /// power, only the playing episode's file is read. The rest waits until the finder is started
+  /// again (`startSoundLooks`, called by `kick`). Returns at once.
   func lookForSounds(_ id: String, ads: AdsStore) {
-    let start = lock.withLock { () -> Bool in
+    let queued = lock.withLock { () -> Bool in
       guard soundLooks[ads.sha256] == nil, soundLooking.insert(ads.sha256).inserted else {
         return false
       }
       soundQueue.append((id: id, ads: ads))
-      guard !soundRunning else { return false }
+      return true
+    }
+    if queued { startSoundLooks() }
+  }
+
+  /// Starts reading the waiting files for sounds when none is being read and the finder may work.
+  func startSoundLooks() {
+    guard allowedNow else { return }
+    let start = lock.withLock { () -> Bool in
+      guard !soundRunning, !soundQueue.isEmpty else { return false }
       soundRunning = true
       return true
     }
@@ -198,14 +209,23 @@ extension PodcastAdFinder {
     }
   }
 
-  /// The next file waiting to be read for sounds, or nil (and the reader stops) when none waits.
+  /// The next file to be read for sounds, or nil (and the reader stops) when none waits or the
+  /// finder may not work now. The waiting files stay queued for the next start.
   private func nextSoundLook() -> (id: String, ads: AdsStore)? {
-    lock.withLock {
-      guard !soundQueue.isEmpty else {
+    let allowed = allowedNow
+    let saving = PodcastPower.saving
+    return lock.withLock {
+      guard allowed, !soundQueue.isEmpty else {
         soundRunning = false
         return nil
       }
-      return soundQueue.removeFirst()
+      // Saving power: only the playing episode's file is read.
+      let wanted: Int? = saving ? soundQueue.firstIndex(where: { $0.id == urgent }) : 0
+      guard let index = wanted else {
+        soundRunning = false
+        return nil
+      }
+      return soundQueue.remove(at: index)
     }
   }
 

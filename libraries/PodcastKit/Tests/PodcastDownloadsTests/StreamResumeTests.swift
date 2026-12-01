@@ -93,6 +93,23 @@ final class StreamResumeTests: XCTestCase {
     XCTAssertFalse(StreamResume.givesUpWaiting(available: 5_000_000))
   }
 
+  func testAWaitForWiFiIsGivenUpWhenAnotherConnectionIsThere() {
+    // Wi-Fi only, Wi-Fi gone, mobile data there: the player plays the plain address.
+    XCTAssertTrue(
+      StreamResume.givesUpWaiting(available: 1_000, wifiOnly: true, onWiFi: false, hasConnection: true))
+    // No connection at all: the plain address would wait too, so the wait goes on.
+    XCTAssertFalse(
+      StreamResume.givesUpWaiting(available: 1_000, wifiOnly: true, onWiFi: false, hasConnection: false))
+    // On Wi-Fi, or any network allowed: the wait is for a resume.
+    XCTAssertFalse(
+      StreamResume.givesUpWaiting(available: 1_000, wifiOnly: true, onWiFi: true, hasConnection: true))
+    XCTAssertFalse(
+      StreamResume.givesUpWaiting(available: 1_000, wifiOnly: false, onWiFi: false, hasConnection: true))
+    // Before any byte the old rule holds whatever the network.
+    XCTAssertTrue(
+      StreamResume.givesUpWaiting(available: 0, wifiOnly: false, onWiFi: false, hasConnection: false))
+  }
+
   func testTheWaitBeforeAnotherTryGrowsAndStops() {
     XCTAssertEqual(StreamResume.delay(afterResumes: 0), 2)
     XCTAssertEqual(StreamResume.delay(afterResumes: 1), 4)

@@ -60,10 +60,9 @@ struct SoundPass: Sendable {
     guard chunkSize > 0, let handle = try? FileHandle(forReadingFrom: url) else { return nil }
     defer { try? handle.close() }
     var state = State(self)
-    // A folder opens but cannot be read: that ends the loop at once, like the end of a file.
-    while !(stop?.isStopped ?? false), let chunk = try? handle.read(upToCount: chunkSize),
-      !chunk.isEmpty
-    {
+    // Each chunk is read inside an autorelease pool, so memory does not grow with the file. A
+    // folder opens but cannot be read: that ends the loop at once, like the end of a file.
+    while !(stop?.isStopped ?? false), let chunk = ChunkRead.next(handle, upTo: chunkSize) {
       state.feed([UInt8](chunk))
     }
     return state.finish(complete: !(stop?.isStopped ?? false))

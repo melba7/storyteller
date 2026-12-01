@@ -202,12 +202,24 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
   }
 
   /// No network: before the first byte the player plays the plain address instead, which says
-  /// at once that it couldn't be played. After bytes arrived the wait goes on for a resume.
+  /// at once that it couldn't be played. After bytes arrived the wait goes on for a resume,
+  /// unless only Wi-Fi is allowed, Wi-Fi is gone and the phone has another connection: then the
+  /// player would wait for a download that waits for Wi-Fi, so it plays the plain address.
   func urlSession(_ session: URLSession, taskIsWaitingForConnectivity task: URLSessionTask) {
-    guard StreamResume.givesUpWaiting(available: available), !stopped, onFallback != nil else {
-      return
-    }
-    giveUp(.noFirstByte)
+    guard !stopped, onFallback != nil else { return }
+    if StreamResume.givesUpWaiting(available: available) { return giveUp(.noFirstByte) }
+    guard DownloadSettings.wifiOnly, !PodcastNetwork.shared.onWiFi else { return }
+    OtherConnectionCheck { [weak self] hasConnection in
+      guard let self else { return }
+      self.queue.async {
+        guard !self.stopped, !self.ended, self.onFallback != nil,
+          StreamResume.givesUpWaiting(
+            available: self.available, wifiOnly: DownloadSettings.wifiOnly,
+            onWiFi: PodcastNetwork.shared.onWiFi, hasConnection: hasConnection)
+        else { return }
+        self.giveUp(.noFirstByte)
+      }
+    }.start()
   }
 
   func urlSession(
@@ -220,6 +232,13 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     if let status = http?.statusCode, !(200..<300).contains(status) {
       completionHandler(.cancel)
       return failed(DownloadFailure(httpStatus: status))
+    }
+    // A web page that came with a good status (an error or login page) is not the episode. An
+    // unknown length (-1) is not an empty answer.
+    let announced = response.expectedContentLength
+    if DownloadFile.isNotAudio(mimeType: response.mimeType, bytes: announced < 0 ? 1 : announced) {
+      completionHandler(.cancel)
+      return failed(DownloadFailure(notAudio: true))
     }
     // A length that is for the compressed bytes says nothing about the file.
     let encoded = http?.value(forHTTPHeaderField: "Content-Encoding").map { $0 != "identity" } ?? false

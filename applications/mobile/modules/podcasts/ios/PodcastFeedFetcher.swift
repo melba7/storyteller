@@ -29,6 +29,14 @@ enum PodcastFeedFetcher {
   /// The most a feed may weigh. Real feeds are well under this.
   static let maxBytes = 30 * 1024 * 1024
 
+  /// Feeds are fetched here: the idle timeout of each request stays, and a feed that keeps
+  /// trickling in is cut off after 90 seconds, so it does not hold a refresh slot forever.
+  private static let session: URLSession = {
+    let config = URLSessionConfiguration.default
+    config.timeoutIntervalForResource = 90
+    return URLSession(configuration: config)
+  }()
+
   /// With `known`, the server is asked whether the feed changed since then. A "not modified"
   /// answer, or a full answer with the same bytes, is `.unchanged`.
   static func download(_ address: String, known: FeedMark? = nil) async throws -> FeedDownload {
@@ -66,7 +74,7 @@ enum PodcastFeedFetcher {
     let bytes: URLSession.AsyncBytes
     let response: URLResponse
     do {
-      (bytes, response) = try await URLSession.shared.bytes(for: request)
+      (bytes, response) = try await session.bytes(for: request)
     } catch let error as URLError where error.code == .appTransportSecurityRequiresSecureConnection {
       // Only if the build's App Transport Security setting ever stops allowing plain http.
       throw PodcastFetchError(message: "This feed only works over plain http, which iOS blocks.")
