@@ -53,6 +53,11 @@ describe("the reads kept for the next screen", () => {
     })
   })
 
+  it("keeps only the first screen's reads, and nothing for other keys", () => {
+    rememberRead("episodes:s1", ["a"])
+    expect(firstState("episodes:s1").loading).toBe(true)
+  })
+
   it("is loading for a key nothing was kept for", () => {
     forgetReads()
     expect(firstState("shows")).toEqual({
@@ -65,13 +70,8 @@ describe("the reads kept for the next screen", () => {
 
   it("answers a changed key with its kept read rather than loading", () => {
     forgetReads()
-    rememberRead("show:b", { id: "b" })
-    const state = {
-      key: "show:a",
-      data: { id: "a" },
-      loading: false,
-      error: null,
-    }
-    expect(queryForKey(state, "show:b").data).toEqual({ id: "b" })
+    rememberRead("shows", ["b"])
+    const state = { key: "latest", data: ["a"], loading: false, error: null }
+    expect(queryForKey(state, "shows").data).toEqual(["b"])
   })
 })

@@ -78,6 +78,8 @@ extension PodcastAdFinder {
 
   func mayContinue(_ step: PrepStep) -> Bool {
     allowedNow && !makesWay(step) && PodcastDownloader.shared.store?.entry(for: step.id) != nil
+      // Saving power: another episode's work stops at its next piece and waits.
+      && (!PodcastPower.saving || step.id == lock.withLock { urgent })
   }
 
   /// Checks the transcript's finished pieces so far, so the player can skip ads in an episode

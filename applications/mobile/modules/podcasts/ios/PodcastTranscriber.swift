@@ -212,6 +212,8 @@ final class PodcastTranscriber: @unchecked Sendable {
   /// Whether the episode may go on with its next piece.
   private func mayContinue(_ step: PrepStep) -> Bool {
     allowedNow && !makesWay(step) && PodcastDownloader.shared.store?.entry(for: step.id) != nil
+      // Saving power: another episode's work stops at its next piece and waits.
+      && (!PodcastPower.saving || step.id == lock.withLock { urgent })
   }
 
   /// A piece of the playing episode is saved: its ads can be looked for now.

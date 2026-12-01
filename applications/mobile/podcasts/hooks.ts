@@ -43,8 +43,10 @@ export function useLibraryQuery<T>(
     let current = true
     load().then(
       (data) => {
+        // Only the newest read is kept: an older one finishing late must not replace it.
+        if (!current) return
         rememberRead(key, data)
-        if (current) setState({ key, data, loading: false, error: null })
+        setState({ key, data, loading: false, error: null })
       },
       (cause: unknown) => {
         if (current) {

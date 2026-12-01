@@ -19,13 +19,15 @@ export const LIBRARY_KEYS = {
   latest: "latest",
 } as const
 
-// The last read of each key, so a screen opened again (or opened at launch, after the warm-up)
-// shows what the library held a moment ago at once, while it reads again.
+// The last read of each of the first screen's keys, so it shows what the library held a
+// moment ago at once (at launch, after the warm-up, or opened again) while it reads again.
+// Other keys are not kept: a page that saves what it shows must start from a fresh read.
 const kept = new Map<string, unknown>()
+const KEPT_KEYS = new Set<string>(Object.values(LIBRARY_KEYS))
 
-/** Keeps a finished read for the next screen that asks for this key. */
+/** Keeps a finished read of one of `LIBRARY_KEYS` for the next screen that asks for it. */
 export function rememberRead(key: string, data: unknown): void {
-  kept.set(key, data)
+  if (KEPT_KEYS.has(key)) kept.set(key, data)
 }
 
 /** For tests: forget every kept read. */
