@@ -354,6 +354,7 @@ final class PodcastPlayer {
   // MARK: Watching the player
 
   func watch(_ item: AVPlayerItem) {
+    let itemID = ObjectIdentifier(item)
     if timeObserver == nil {
       timeObserver = player.addPeriodicTimeObserver(
         forInterval: CMTime(seconds: 0.5, preferredTimescale: 600), queue: .main
@@ -366,21 +367,37 @@ final class PodcastPlayer {
     }
     itemObservation = item.observe(\.status, options: [.new]) { [weak self] item, _ in
       let failure = item.status == .failed ? (item.error?.localizedDescription ?? "") : nil
-      Task { @MainActor in self?.itemStatusChanged(failure) }
+      Task { @MainActor in
+        guard let self, self.isCurrentItem(itemID) else { return }
+        self.itemStatusChanged(failure)
+      }
     }
     let center = NotificationCenter.default
     itemObservers.append(
       center.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) {
         [weak self] _ in
-        Task { @MainActor in self?.ended() }
+        Task { @MainActor in
+          guard let self, self.isCurrentItem(itemID) else { return }
+          self.ended()
+        }
       })
     itemObservers.append(
       center.addObserver(forName: .AVPlayerItemFailedToPlayToEndTime, object: item, queue: .main) {
         [weak self] note in
         let error = note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
         let message = error?.localizedDescription ?? "The episode stopped playing."
-        Task { @MainActor in self?.failed(message) }
+        Task { @MainActor in
+          guard let self, self.isCurrentItem(itemID) else { return }
+          self.failed(message)
+        }
       })
+  }
+
+  /// Whether this is the item the player holds now, so a late notice from the episode before is
+  /// not taken for the new one's.
+  private func isCurrentItem(_ id: ObjectIdentifier) -> Bool {
+    guard let current = player.currentItem else { return false }
+    return ObjectIdentifier(current) == id
   }
 
   func removeItemObservers() {
