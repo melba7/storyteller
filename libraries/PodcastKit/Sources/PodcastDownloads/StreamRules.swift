@@ -129,8 +129,16 @@ public enum StreamResume {
   /// Whether a request that is waiting for the network is given up: only when nothing has arrived
   /// yet, so the player plays the plain address (which reports the network error at once). Once
   /// bytes are on disk the wait goes on, because a resume will carry on from them.
-  public static func givesUpWaiting(available: Int64) -> Bool {
-    available == 0
+  ///
+  /// With "Download only on Wi-Fi" on, Wi-Fi gone and another connection (mobile data) there, the
+  /// wait is given up even with bytes on disk: the download waits for Wi-Fi and the player waits
+  /// for the download, so the player plays the plain address instead. With no connection at all
+  /// the plain address would wait too, so the wait goes on.
+  public static func givesUpWaiting(
+    available: Int64, wifiOnly: Bool = false, onWiFi: Bool = true, hasConnection: Bool = true
+  ) -> Bool {
+    if available == 0 { return true }
+    return wifiOnly && !onWiFi && hasConnection
   }
 
   /// What `If-Range` carries: a strong ETag, else Last-Modified, else nil (the file cannot be
