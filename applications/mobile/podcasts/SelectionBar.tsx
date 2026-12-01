@@ -9,7 +9,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type BulkAction, selectionLabel } from "@/modules/podcasts/selection"
 
 import { runBulk } from "./bulk"
-import { useDownloadMap } from "./useDownloads"
+import { useNotFailedIds } from "./useDownloads"
 import { type Selection } from "./useSelection"
 
 const ACTIONS: { id: BulkAction; title: string }[] = [
@@ -51,12 +51,7 @@ export function SelectionBar({
   shows: ReadonlyMap<string, Show>
 }) {
   const headerHeight = useHeaderHeight()
-  const downloads = useDownloadMap()
-  const onPhone = new Set(
-    Object.values(downloads)
-      .filter((info) => info.state !== "failed")
-      .map((info) => info.episodeId),
-  )
+  const onPhone = useNotFailedIds()
   const picked = episodes.filter((episode) =>
     selection.selected.includes(episode.id),
   )

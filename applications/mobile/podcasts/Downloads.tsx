@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { Download, Ellipsis } from "lucide-react-native"
-import { useMemo } from "react"
+import { memo, useCallback, useMemo } from "react"
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
@@ -44,10 +44,33 @@ export function Downloads() {
   const episodes = useEpisodesByIds(ids)
   const shows = useShows()
 
-  const byId = new Map(
-    (episodes.data ?? []).map((episode) => [episode.id, episode]),
+  const byId = useMemo(
+    () =>
+      new Map((episodes.data ?? []).map((episode) => [episode.id, episode])),
+    [episodes.data],
   )
-  const showById = new Map((shows.data ?? []).map((show) => [show.id, show]))
+  const showById = useMemo(
+    () => new Map((shows.data ?? []).map((show) => [show.id, show])),
+    [shows.data],
+  )
+  const renderItem = useCallback(
+    ({ item }: { item: DownloadInfo }) => {
+      const episode = byId.get(item.episodeId)
+      return (
+        <DownloadRow
+          info={item}
+          episode={episode}
+          artwork={
+            episode?.imageUrl ??
+            showById.get(episode?.showId ?? "")?.imageUrl ??
+            null
+          }
+          showTitle={showById.get(episode?.showId ?? "")?.title ?? ""}
+        />
+      )
+    },
+    [byId, showById],
+  )
 
   return (
     <>
@@ -76,28 +99,14 @@ export function Downloads() {
             />
           )
         }
-        renderItem={({ item }) => {
-          const episode = byId.get(item.episodeId)
-          return (
-            <DownloadRow
-              info={item}
-              episode={episode}
-              artwork={
-                episode?.imageUrl ??
-                showById.get(episode?.showId ?? "")?.imageUrl ??
-                null
-              }
-              showTitle={showById.get(episode?.showId ?? "")?.title ?? ""}
-            />
-          )
-        }}
+        renderItem={renderItem}
       />
       <ScreenBar large title="Downloaded" />
     </>
   )
 }
 
-function DownloadRow({
+const DownloadRow = memo(function DownloadRow({
   info,
   episode,
   artwork,
@@ -176,4 +185,4 @@ function DownloadRow({
       )}
     </View>
   )
-}
+})

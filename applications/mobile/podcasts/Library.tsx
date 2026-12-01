@@ -16,7 +16,6 @@ import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
-import { downloadedCount } from "@/modules/podcasts/downloads"
 import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
 import { episodeCount } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
@@ -41,7 +40,7 @@ import { SectionMenuButton } from "./SectionMenu"
 import { addAudioFiles } from "./addAudioFiles"
 import { askNewPlaylist } from "./addToPlaylist"
 import { useShows } from "./hooks"
-import { useDownloadMap } from "./useDownloads"
+import { useDownloadCount } from "./useDownloads"
 import { useRecentShows, useStarred } from "./useEpisodeLists"
 import { usePageFrame } from "./usePageFrame"
 import { useItemCounts, usePlaylists } from "./usePlaylists"
@@ -91,7 +90,7 @@ export function Library() {
   const shows = useShows()
   const recent = useRecentShows()
   const saved = useStarred()
-  const downloads = useDownloadMap()
+  const downloadCount = useDownloadCount()
   const queue = useUpNext()
   const playlists = usePlaylists()
   const itemCounts = useItemCounts().data
@@ -145,7 +144,7 @@ export function Library() {
       <LibraryRow
         icon={CircleArrowDown}
         title="Downloaded"
-        count={downloadedCount(downloads) || null}
+        count={downloadCount || null}
         onPress={() => router.push(downloadsHref(segments))}
       />
       <LibraryRow

@@ -7,8 +7,10 @@ import {
   type DownloadAction,
   type DownloadMap,
   applyChange,
+  downloadedCount,
   finishedIdsReader,
   mapFromList,
+  notFailedIdsReader,
   storageOf,
 } from "@/modules/podcasts/downloads"
 import {
@@ -77,6 +79,24 @@ const finishedIds = finishedIdsReader()
  */
 export function useDownloadedIds(): ReadonlySet<string> {
   return useSyncExternalStore(subscribe, () => finishedIds(current))
+}
+
+/**
+ * How many downloads Library's "Downloaded" row counts. A number, so it draws again only when
+ * the count changes, not at every progress step.
+ */
+export function useDownloadCount(): number {
+  return useSyncExternalStore(subscribe, () => downloadedCount(current))
+}
+
+const notFailedIds = notFailedIdsReader()
+
+/**
+ * The episodes whose download is on the phone or on its way (not failed). Keeps its identity
+ * through progress steps, so the selection bar does not draw again at each one.
+ */
+export function useNotFailedIds(): ReadonlySet<string> {
+  return useSyncExternalStore(subscribe, () => notFailedIds(current))
 }
 
 /** One episode's download, or undefined when it has none. Draws again only when it changes. */
