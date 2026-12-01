@@ -39,6 +39,18 @@ export function selectionLabel(count: number): string {
   return count === 0 ? "Select episodes" : `${count} selected`
 }
 
+/**
+ * The episodes of the list whose ids are picked, in the list's order. The ids are put in a
+ * set once, so a long list with many picked does not search the picked ids for every episode.
+ */
+export function pickedEpisodes<T extends { id: string }>(
+  episodes: readonly T[],
+  selectedIds: readonly string[],
+): T[] {
+  const wanted = new Set(selectedIds)
+  return episodes.filter((episode) => wanted.has(episode.id))
+}
+
 type Pickable = {
   id: string
   played: boolean
