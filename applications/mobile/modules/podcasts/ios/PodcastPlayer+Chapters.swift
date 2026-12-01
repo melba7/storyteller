@@ -82,7 +82,7 @@ extension PodcastPlayer {
     guard state.episodeId == id else { return }
     state.chapters = chapters
     // The place playback is at now was not reached by playing, so it is not skipped.
-    state.skipper.seeked(to: position, in: chapters)
+    state.skipper.seeked(to: place, in: chapters)
     emitChapters()
   }
 
@@ -159,7 +159,7 @@ extension PodcastPlayer {
   /// Called with every tick of the clock: jumps over a skipped chapter that playback reached.
   func chapterTick() {
     let state = ChapterState.shared
-    guard wantsToPlay, !state.jumping, !state.chapters.isEmpty,
+    guard wantsToPlay, !seekPending, !state.jumping, !state.chapters.isEmpty,
       let target = state.skipper.check(
         position: position, in: state.chapters, duration: currentDuration)
     else { return }

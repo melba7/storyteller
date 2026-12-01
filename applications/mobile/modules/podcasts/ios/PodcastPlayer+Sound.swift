@@ -208,7 +208,7 @@ final class PodcastSound {
   /// Playback crossed the start of a gap: jump to its end, unless the listener got there by a
   /// seek.
   private func reachedMarker() {
-    guard owner.wantsToPlay else { return }
+    guard owner.wantsToPlay, !owner.seekPending else { return }
     let rate = Double(owner.player.rate)
     guard let trim = skipper.reached(position: owner.position, rate: rate > 0 ? rate : 1)
     else { return }
