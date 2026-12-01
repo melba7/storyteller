@@ -207,7 +207,7 @@ export function PodcastsHome() {
           }
         />
       )}
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         title="Shows"

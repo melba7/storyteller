@@ -12,11 +12,14 @@ on:
     inputs:
       macos:
         description:
-          macOS runner for the iOS build. Pick macos-15-intel when GitHub's
-          Apple-silicon Macs are too busy to take the job.
+          macOS runner for the iOS build. xcode-27 builds with the iOS 27.1 SDK,
+          which the iPhone Duo needs to give the app its whole screen, closed
+          and open. macos-26 and macos-15-intel only have Xcode 26, so their
+          builds show black bars on the Duo; use them only when the Xcode 27
+          Macs are too busy.
         type: choice
-        options: [macos-26, macos-15-intel]
-        default: macos-26
+        options: [xcode-27, macos-26, macos-15-intel]
+        default: xcode-27
 
 permissions:
   contents: read
@@ -107,7 +110,7 @@ jobs:
     if: needs.fork-checks.outputs.native == 'true'
     # GitHub's Apple-silicon Macs are sometimes too busy to take a job for
     # hours; a run started by hand can pick an Intel Mac instead.
-    runs-on: ${{ inputs.macos || 'macos-26' }}
+    runs-on: ${{ inputs.macos || 'xcode-27' }}
     timeout-minutes: 120
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
@@ -122,7 +125,10 @@ jobs:
           package-manager-cache: false
       - name: Select the newest stable Xcode
         run: |
-          xcode=$(ls -d /Applications/Xcode_[0-9]*.app | grep -vi beta | sort -V | tail -n 1)
+          # The Xcode 27 image links Xcode_27.2.app to a release candidate, so each name is
+          # followed to the folder it points at, and betas and release candidates are left out.
+          xcode=$(for app in /Applications/Xcode_[0-9]*.app; do (cd "$app" && pwd -P); done |
+            grep -vi -e beta -e release_candidate | sort -u -V | tail -n 1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
       - name: LofiScoreKit tests

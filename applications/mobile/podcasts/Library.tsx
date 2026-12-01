@@ -215,7 +215,7 @@ export function Library() {
           </View>
         )}
       />
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="disabled" />
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar
         large
         account

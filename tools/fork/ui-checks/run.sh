@@ -106,6 +106,8 @@ find_simulator() {
     ok {
       line = $0
       sub(/^ +/, "", line)
+      # Xcode 27 ends each line with a space.
+      sub(/ +$/, "", line)
       sub(/ \([A-Za-z ]+\)$/, "", line)
       n = match(line, / \([0-9A-Fa-f-]+\)$/)
       if (n == 0) next
