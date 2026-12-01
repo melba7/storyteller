@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
+import type { StoredEpisode } from "./library"
 
 export type Query<T> = {
   data: T | undefined
@@ -9,7 +10,11 @@ export type Query<T> = {
 /** A finished read and the key it was made for. */
 export type KeyedQuery<T> = Query<T> & { key: string }
 
-/** The keys of the reads the app makes ready while it starts (see warmUp.ts). */
+/**
+ * The keys of the reads that are kept for the next screen: the first screen's, made ready
+ * while the app starts (see warmUp.ts), and the lists the Library tab and its pages only show.
+ * Every one is a list a screen draws and never edits.
+ */
 export const LIBRARY_KEYS = {
   shows: "shows",
   showActivity: "show-activity",
@@ -17,29 +22,82 @@ export const LIBRARY_KEYS = {
   showPlays: "home-plays",
   showDates: "home-dates",
   latest: "latest",
+  playlists: "playlists",
+  playlistItemCounts: "playlist-item-counts",
+  starred: "starred",
+  recentShows: "recent-shows",
+  history: "history",
+  bookmarks: "bookmarks",
 } as const
 
-// The last read of each of the first screen's keys, so it shows what the library held a
-// moment ago at once (at launch, after the warm-up, or opened again) while it reads again.
-// Other keys are not kept: a page that saves what it shows must start from a fresh read.
+// The last read of each of those keys, so a screen shows what the library held a moment ago
+// at once (at launch, after the warm-up, or opened again) while it reads again. Other keys
+// are not kept: a page that saves what it shows must start from a fresh read (a playlist's
+// editor seeds its draft from the first data it sees, so `playlist:<id>` is never kept).
 const kept = new Map<string, unknown>()
 const KEPT_KEYS = new Set<string>(Object.values(LIBRARY_KEYS))
 
-/** Keeps a finished read of one of `LIBRARY_KEYS` for the next screen that asks for it. */
+// The last few shows' episode lists (`episodes:<showId>`), least recently used out first, so
+// going back and forth between shows is instant. A page only draws them.
+const EPISODES_PREFIX = "episodes:"
+const EPISODE_LISTS_KEPT = 5
+const episodeLists = new Map<string, unknown>()
+
+/** Keeps a finished read of a kept key for the next screen that asks for it. */
 export function rememberRead(key: string, data: unknown): void {
-  if (KEPT_KEYS.has(key)) kept.set(key, data)
+  if (KEPT_KEYS.has(key)) {
+    kept.set(key, data)
+  } else if (key.startsWith(EPISODES_PREFIX)) {
+    episodeLists.delete(key)
+    episodeLists.set(key, data)
+    for (const old of episodeLists.keys()) {
+      if (episodeLists.size <= EPISODE_LISTS_KEPT) break
+      episodeLists.delete(old)
+    }
+  }
+}
+
+// The one episode a row hands over just before it opens the episode's page.
+const HANDOVER_MS = 5000
+let handedOver: { key: string; episode: StoredEpisode; at: number } | null =
+  null
+
+/**
+ * A row has the whole episode already: it hands it over just before it opens the episode's
+ * page, so the page draws at once while it reads again. It is used once, by the first screen
+ * that asks for this episode within a few seconds.
+ */
+export function handOverEpisode(
+  episode: StoredEpisode,
+  now: number = Date.now(),
+): void {
+  handedOver = { key: `episode:${episode.id}`, episode, at: now }
 }
 
 /** For tests: forget every kept read. */
 export function forgetReads(): void {
   kept.clear()
+  episodeLists.clear()
+  handedOver = null
 }
 
 /** What a screen starts with: the kept read of this key, else loading. */
-export function firstState<T>(key: string): KeyedQuery<T> {
-  return kept.has(key)
-    ? { key, data: kept.get(key) as T, loading: false, error: null }
-    : { key, data: undefined, loading: true, error: null }
+export function firstState<T>(
+  key: string,
+  now: number = Date.now(),
+): KeyedQuery<T> {
+  if (handedOver && handedOver.key === key) {
+    const { episode, at } = handedOver
+    handedOver = null
+    if (now - at <= HANDOVER_MS) {
+      return { key, data: episode as T, loading: false, error: null }
+    }
+  }
+  const map = key.startsWith(EPISODES_PREFIX) ? episodeLists : kept
+  if (!map.has(key)) {
+    return { key, data: undefined, loading: true, error: null }
+  }
+  return { key, data: map.get(key) as T, loading: false, error: null }
 }
 
 /**

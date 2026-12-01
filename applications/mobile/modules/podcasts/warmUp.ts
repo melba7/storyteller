@@ -9,7 +9,9 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 import { cacheGet, cachePut } from "./dbFeeds"
 import { listShowActivity, listShows } from "./db"
 import { listShowDates, listShowPlays, listUpNextShelf } from "./dbHome"
-import { listLatest } from "./dbRooms"
+import { listStarred } from "./dbEpisodes"
+import { itemCounts, listPlaylists } from "./dbPlaylists"
+import { listLatest, listRecentShows } from "./dbRooms"
 import { warmCharts } from "./chartWarm"
 import { LIBRARY_KEYS, rememberRead } from "./libraryQuery"
 import { warmLibraryView } from "./libraryViewStore"
@@ -36,6 +38,12 @@ const READS: [string, () => Promise<unknown>][] = [
   [LIBRARY_KEYS.showActivity, listShowActivity],
   [LIBRARY_KEYS.showPlays, listShowPlays],
   [LIBRARY_KEYS.showDates, listShowDates],
+  // What the Library tab's first screen shows: its playlists and their counts, the Saved
+  // count and "Recently Updated".
+  [LIBRARY_KEYS.playlists, listPlaylists],
+  [LIBRARY_KEYS.playlistItemCounts, itemCounts],
+  [LIBRARY_KEYS.starred, listStarred],
+  [LIBRARY_KEYS.recentShows, listRecentShows],
 ]
 
 /** The saved choices the first screen draws in: the theme and the Shows page's layout. */

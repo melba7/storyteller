@@ -1,9 +1,12 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
 import { beforeEach, describe, expect, it } from "vitest"
 
+import type { StoredEpisode } from "./library"
 import {
+  LIBRARY_KEYS,
   firstState,
   forgetReads,
+  handOverEpisode,
   queryForKey,
   rememberRead,
 } from "./libraryQuery"
@@ -54,8 +57,8 @@ describe("the reads kept for the next screen", () => {
   })
 
   it("keeps only the first screen's reads, and nothing for other keys", () => {
-    rememberRead("episodes:s1", ["a"])
-    expect(firstState("episodes:s1").loading).toBe(true)
+    rememberRead("show:s1", ["a"])
+    expect(firstState("show:s1").loading).toBe(true)
   })
 
   it("is loading for a key nothing was kept for", () => {
@@ -73,5 +76,85 @@ describe("the reads kept for the next screen", () => {
     rememberRead("shows", ["b"])
     const state = { key: "latest", data: ["a"], loading: false, error: null }
     expect(queryForKey(state, "shows").data).toEqual(["b"])
+  })
+})
+
+describe("the Library tab's lists", () => {
+  it("keeps each list the Library tab and its pages only draw", () => {
+    for (const key of [
+      "playlists",
+      "playlist-item-counts",
+      "starred",
+      "recent-shows",
+      "history",
+      "bookmarks",
+    ]) {
+      expect(Object.values(LIBRARY_KEYS)).toContain(key)
+      rememberRead(key, [key])
+      expect(firstState(key).data).toEqual([key])
+    }
+  })
+
+  it("never keeps a playlist's own read, whose editor seeds its draft from it", () => {
+    rememberRead("playlist:p1", { id: "p1" })
+    rememberRead("playlist-entries:p1", [])
+    expect(firstState("playlist:p1").loading).toBe(true)
+    expect(firstState("playlist-entries:p1").loading).toBe(true)
+  })
+})
+
+describe("the last shows' episode lists", () => {
+  it("shows a kept list at once, for the shows read last", () => {
+    rememberRead("episodes:s1", ["e1"])
+    expect(firstState("episodes:s1")).toEqual({
+      key: "episodes:s1",
+      data: ["e1"],
+      loading: false,
+      error: null,
+    })
+  })
+
+  it("keeps five and lets the one used longest ago go", () => {
+    for (const id of ["a", "b", "c", "d", "e"])
+      rememberRead(`episodes:${id}`, [id])
+    // "a" is asked for again, so "b" is now the one used longest ago.
+    rememberRead("episodes:a", ["a2"])
+    rememberRead("episodes:f", ["f"])
+    expect(firstState("episodes:b").loading).toBe(true)
+    expect(firstState("episodes:a").data).toEqual(["a2"])
+    for (const id of ["c", "d", "e", "f"]) {
+      expect(firstState(`episodes:${id}`).loading).toBe(false)
+    }
+  })
+
+  it("does not take a list of another kind for an episode list", () => {
+    rememberRead("episodes-by-ids:x", ["x"])
+    expect(firstState("episodes-by-ids:x").loading).toBe(true)
+  })
+})
+
+describe("the episode a row hands over", () => {
+  const episode = { id: "e1", title: "One" } as StoredEpisode
+
+  it("is the first state of that episode's page, once", () => {
+    handOverEpisode(episode, 1000)
+    expect(firstState("episode:e1", 1500)).toEqual({
+      key: "episode:e1",
+      data: episode,
+      loading: false,
+      error: null,
+    })
+    expect(firstState("episode:e1", 1500).loading).toBe(true)
+  })
+
+  it("is not given to another episode's page", () => {
+    handOverEpisode(episode, 1000)
+    expect(firstState("episode:e2", 1000).loading).toBe(true)
+    expect(firstState("episode:e1", 1000).loading).toBe(false)
+  })
+
+  it("is dropped when the page did not open within a few seconds", () => {
+    handOverEpisode(episode, 1000)
+    expect(firstState("episode:e1", 1000 + 60_000).loading).toBe(true)
   })
 })
