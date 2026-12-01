@@ -8,7 +8,7 @@ import { forYouOmit } from "@/modules/podcasts/categories"
 import { planChartLists } from "@/modules/podcasts/chartLists"
 import { TOP_CHART } from "@/modules/podcasts/charts"
 import { featuredCards } from "@/modules/podcasts/featured"
-import { categoryHref } from "@/modules/podcasts/routes"
+import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { CategoryTiles } from "./CategoryTiles"
 import { useOpenPreview } from "./ChartRow"
@@ -77,7 +77,7 @@ export function DiscoverBrowse() {
         <>
           <SectionHeader
             title="Top Shows"
-            onPress={() => router.push(categoryHref(TOP_CHART, segments))}
+            onPress={() => pushOnce(router, categoryHref(TOP_CHART, segments))}
           />
           <ShowShelf
             shows={topShows.slice(0, TOP_SHELF).map((show, index) => ({
@@ -97,7 +97,7 @@ export function DiscoverBrowse() {
           <SectionHeader
             title={index === 0 ? "For You" : suggestion.category.name}
             onPress={() =>
-              router.push(categoryHref(suggestion.category.id, segments))
+              pushOnce(router, categoryHref(suggestion.category.id, segments))
             }
           />
           <Text className="text-muted-foreground px-safe-or-4 -mt-2 mb-3 text-base">

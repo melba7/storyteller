@@ -34,7 +34,7 @@ import { problemFor, retryDelay, setAppleSyncStatus } from "./appleStatus"
 import { notifyLibraryChanged } from "./changes"
 import { database, listShows, rows } from "./db"
 import { subscribe } from "./dbFeeds"
-import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
+import { markPlayedFromAppleStatements } from "./episodeSql"
 import { feedShows } from "./localFiles"
 import { readableError } from "./nativeError"
 
@@ -74,16 +74,14 @@ async function episodesOnPhone(
 /** Marks the guids played; returns how many episodes changed. */
 async function markPlayed(showId: string, guids: string[]): Promise<number> {
   const db = await database()
-  const now = Date.now()
+  const statements = markPlayedFromAppleStatements(Date.now(), showId, guids)
+  // One transaction: closing the app half way leaves nothing marked, so the next sync redoes it.
   let changed = 0
-  for (const guid of guids) {
-    const result = await db.execute(MARK_PLAYED_FROM_APPLE_SQL, [
-      now,
-      showId,
-      guid,
-    ])
-    changed += result.rowsAffected
-  }
+  await db.transaction(async (tx) => {
+    for (const [sql, params] of statements) {
+      changed += (await tx.execute(sql, params)).rowsAffected
+    }
+  })
   return changed
 }
 
@@ -203,13 +201,13 @@ export function syncApplePodcasts(): Promise<void> {
   return running
 }
 
-/** The read, but the caller waits for it no more than 30 seconds (it carries on by itself). */
-export async function syncApplePodcastsBriefly(): Promise<void> {
+/** The read, but the caller waits for it no more than `ms` (it carries on by itself). */
+export async function syncApplePodcastsBriefly(ms = 30_000): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
   await Promise.race([
     syncApplePodcasts(),
     new Promise<void>((resolve) => {
-      timer = setTimeout(resolve, 30_000)
+      timer = setTimeout(resolve, ms)
     }),
   ])
   clearTimeout(timer)

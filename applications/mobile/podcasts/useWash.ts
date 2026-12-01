@@ -2,7 +2,10 @@
 import { useEffect, useState } from "react"
 import { useCSSVariable } from "uniwind"
 
-import { ensureArtworkColor } from "@/modules/podcasts/artworkColor"
+import {
+  ensureArtworkColor,
+  keptArtworkColor,
+} from "@/modules/podcasts/artworkColor"
 import { saveArtworkColor } from "@/modules/podcasts/db"
 import { headerWash, washStyle } from "@/modules/podcasts/headerWash"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -11,7 +14,8 @@ import { type Show } from "@/modules/podcasts/library"
 /**
  * The show's artwork colour for its page. A show opened without one is measured here, and
  * saved when `persist` is on (a library show; a preview's show isn't in the database). The
- * colour is null until it is known, and then the page simply has no wash.
+ * colour is null until it is known, and then the page simply has no wash. A colour measured
+ * before for the same picture is there at once.
  */
 export function useArtworkColor(
   show: Pick<Show, "id" | "imageUrl" | "artworkColor"> | null,
@@ -25,7 +29,9 @@ export function useArtworkColor(
   const id = show?.id
   const imageUrl = show?.imageUrl
   useEffect(() => {
-    if (id === undefined || known || !imageUrl) return
+    if (id === undefined || known || !imageUrl || keptArtworkColor(imageUrl)) {
+      return
+    }
     let live = true
     const native = Podcasts
     ensureArtworkColor(
@@ -47,7 +53,9 @@ export function useArtworkColor(
     }
   }, [id, known, imageUrl, persist])
   if (known) return known
-  return measured && measured.id === id ? measured.color : null
+  if (measured && measured.id === id) return measured.color
+  // A colour measured before for this picture is there on the first frame.
+  return keptArtworkColor(imageUrl)
 }
 
 /**

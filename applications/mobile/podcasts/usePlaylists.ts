@@ -9,6 +9,7 @@ import {
   smartEpisodes,
 } from "@/modules/podcasts/dbPlaylists"
 import { type StoredEpisode } from "@/modules/podcasts/library"
+import { LIBRARY_KEYS } from "@/modules/podcasts/libraryQuery"
 import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import {
   filterDownloaded,
@@ -20,7 +21,7 @@ import { type Query, useLibraryQuery } from "./hooks"
 import { useDownloadedIds } from "./useDownloads"
 
 export function usePlaylists(): Query<Playlist[]> {
-  return useLibraryQuery(listPlaylists, "playlists")
+  return useLibraryQuery(listPlaylists, LIBRARY_KEYS.playlists)
 }
 
 /** The playlist, or null when there is no playlist with this id. */
@@ -57,5 +58,5 @@ export function useEntries(playlistId: string): Query<PlaylistEntry[]> {
 
 /** How many items each hand-filled playlist holds, by playlist id. */
 export function useItemCounts(): Query<Map<string, number>> {
-  return useLibraryQuery(itemCounts, "playlist-item-counts")
+  return useLibraryQuery(itemCounts, LIBRARY_KEYS.playlistItemCounts)
 }

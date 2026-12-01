@@ -38,7 +38,10 @@ final class MapFollowing: @unchecked Sendable {
       defer { try? handle.close() }
       do {
         try handle.seek(toOffset: UInt64(following.bytesFed))
-        while let data = try handle.read(upToCount: 1 << 20), !data.isEmpty {
+        // Each chunk is read inside an autorelease pool, so memory does not grow with the file.
+        while let data = try autoreleasepool(invoking: { try handle.read(upToCount: 1 << 20) }),
+          !data.isEmpty
+        {
           following.feed([UInt8](data))
         }
       } catch {

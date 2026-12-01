@@ -30,7 +30,9 @@ the phone's first files reached the Mac 2026-11-28) | After prepared episodes
 (Z1 to Z23, Mo's picks 2026-11-28): part 1, the map and the ad-end check built
 and checked three times (PR #63); the Mac's tests run by themselves after the
 merge | The show playbook on the phone (PB1 to PB3, Mo's OK 2026-11-28): built
-(PR #68, TestFlight 45.1) and measured: not kept, so the phrases stay off
+(PR #68, TestFlight 45.1) and measured: not kept, so the phrases stay off |
+Second bug review and stress test (Q1 to Q8, Mo's ask 2026-12-01): about 50 bugs
+fixed, the app opens on New with its saved lists already there, one pull request
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2671,7 +2673,74 @@ Planned by Fable, built by Sonnet, checked and fixed by Opus. One pull request.
       of your shows' episodes first. On the phone, Apple's word embedding adds
       words of nearly the same meaning at a low weight (`PodcastRelatedWords`).
 
+## Second bug review and stress test (Mo's ask 2026-12-01)
+
+Reviewed by Fable in four parts (the player, the background work, the screens,
+the data), built by Sonnet, checked by Fable and then by Opus. One pull request.
+
+- [x] **Q1 Open on New at once**: a plain open goes straight to Podcasts' New
+      tab before the first screen is drawn (`app/+native-intent.tsx`,
+      `launchPath` in `launchSection.ts`, tested). The hook in the Books home
+      stays as the fallback.
+- [x] **Q2 Everything already there**: the saved lists, the theme, the charts
+      and the last episode are read while the app starts (`warmUp.ts`, started
+      from `background.ts`), and each screen starts from the kept value instead
+      of an empty one (`libraryQuery.ts`, `charts.ts`, `forYouKept.ts`,
+      `themeStore.ts`, `libraryViewStore.ts`). A show or episode page opens with
+      the row it was tapped from. Covers come from the disk without a fade.
+- [x] **Q3 A faster refresh**: a feed that has not changed is skipped by its
+      mark (ETag, Last-Modified or a hash of the text; `FeedMark`), four feeds
+      load at a time, and the open waits 3 s for Apple Podcasts at most. The
+      screens hear of a refresh once a second, not once per show
+      (`notifyLibraryChangedSoon`), and not at all in the background
+      (`screenChanges.ts`).
+- [x] **Q4 Player and lock screen**: the place is saved when the next episode
+      starts by itself and when one fails; the clock keeps running while it
+      buffers; a call or Siri resumes only when the sleep timer has not run out;
+      the player comes back after iOS restarts its sound service; a seek during
+      a chapter change or an ad skip is not undone; the lock screen goes back to
+      the book when a podcast ends over one.
+- [x] **Q5 Background work and downloads**: a background task that runs out of
+      time is ended at once and asked for again; in Low Power Mode the sound
+      look runs only for the episode being played; a web page or an empty answer
+      is not filed as an episode; a Wi-Fi-only play-through falls back to the
+      plain address on mobile data; long files are read in pieces; a feed or
+      chapter file that never ends is cut off.
+- [x] **Q6 Smooth under fast taps**: each part of the player redraws only for
+      its own value; a double tap opens a page once (`pushOnce`); the bulk
+      actions show a busy state; a smart playlist's count is one query; Up Next
+      and Downloads do not flash "empty" before their first read.
+- [x] **Q7 Data**: a slow directory answer gives up after 12 s; a show whose
+      feed has moved is not followed twice; the Apple Podcasts sync writes one
+      show at a time; a short episode is not marked played the moment it starts;
+      a saved place no longer rebuilds the search index (`wordsVersion`); Play
+      Next queues the place the library has saved; an empty chart answer keeps
+      yesterday's chart.
+- [x] **Q8 Stress flows**: three more simulator flows, `cold-start` (time from
+      the tap to New and to the small player), `background-play` (close the app
+      while it plays) and `stress` (fast taps, odd pages, odd searches), in
+      `tools/fork/ui-checks/flows`.
+
 ## Later
+
+- Second bug review (2026-12-01), found and left: the ads and silence files are
+  read again on the main thread at every seek (needs a phone to measure); Cancel
+  then a quick Download can cancel the new download; the sound look still reads
+  every downloaded episode without a transcript once per launch; the seek bar is
+  drawn through React state; a deleted playlist or an unfollowed show flashes
+  "isn't there" as its page closes; a bulk action over 50 episodes asks no
+  question first; a double tap on a cover tile (`ZoomLink`) or a section header
+  still opens the page twice; the Latest grid jumps when new rows arrive above;
+  Top Episodes still starts as grey boxes and the smart playlist counts arrive a
+  moment late; `PodcastPlayer.swift` (about 510 lines), `playback.ts` and the
+  simulator checks' `run.sh` (329) are past 300 lines; the splash screen is
+  still held by upstream's `StorytellerProvider`; after iOS restarts its sound
+  service the same `AVPlayer` is used again, where Apple advises a new one
+  (needs a phone to check); a sound look that is queued in the moment the finder
+  stops waits for the next start.
+- Two indexes (`episodes_latest`, `episodes_show_state`) would make the Latest
+  and Unplayed lists faster on a big library. They change the database
+  structure, so they wait on Mo's OK.
 
 - GitHub backup: the job keeps no failures.json between runs, so an episode
   whose marking fails is tried again each hour while the Mac is away (under the

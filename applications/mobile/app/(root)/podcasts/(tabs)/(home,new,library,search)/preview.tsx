@@ -1,16 +1,20 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
 import { useLocalSearchParams } from "expo-router"
 
+import { oneParam } from "@/modules/podcasts/routes"
 import { PodcastPreview } from "@/podcasts/PodcastPreview"
 
 export default function PodcastPreviewScreen() {
-  const { feed, guid, audio, title } = useLocalSearchParams<{
-    feed: string
-    guid?: string
-    audio?: string
-    title?: string
-  }>()
+  // A link can repeat a parameter (expo-router then gives a list) or leave one out.
+  const { feed, guid, audio, title } = useLocalSearchParams()
   return (
-    <PodcastPreview feedUrl={feed} episode={{ guid, audioUrl: audio, title }} />
+    <PodcastPreview
+      feedUrl={oneParam(feed) ?? ""}
+      episode={{
+        guid: oneParam(guid),
+        audioUrl: oneParam(audio),
+        title: oneParam(title),
+      }}
+    />
   )
 }

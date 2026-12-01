@@ -191,9 +191,27 @@ export function playlistQuery(
   sort: PlaylistSort,
   now: number,
 ): { sql: string; params: (string | number)[] } {
+  return playlistSelect("*", rules, sort, now)
+}
+
+/** The same query with only each episode's id, enough to count the episodes without reading them. */
+export function playlistIdsQuery(
+  rules: PlaylistRules,
+  sort: PlaylistSort,
+  now: number,
+): { sql: string; params: (string | number)[] } {
+  return playlistSelect("id", rules, sort, now)
+}
+
+function playlistSelect(
+  columns: string,
+  rules: PlaylistRules,
+  sort: PlaylistSort,
+  now: number,
+): { sql: string; params: (string | number)[] } {
   const { where, params } = rulesWhere(rules, now)
   return {
-    sql: `SELECT * FROM episodes WHERE ${where} ORDER BY ${ORDER_SQL[sort]}, published_at DESC, id`,
+    sql: `SELECT ${columns} FROM episodes WHERE ${where} ORDER BY ${ORDER_SQL[sort]}, published_at DESC, id`,
     params,
   }
 }

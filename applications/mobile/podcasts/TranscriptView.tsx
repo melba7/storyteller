@@ -12,7 +12,7 @@ import {
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
-import { player, usePlayer } from "@/modules/podcasts/playerInstance"
+import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { partialFooter } from "@/modules/podcasts/transcriptChoice"
 import { type TranscriptLine } from "@/modules/podcasts/transcriptFormats"
 import {
@@ -83,7 +83,6 @@ function Lines({
   /** The transcript is still being made: its percent (null when not known). */
   partial: { percent: number | null } | null
 }) {
-  const view = usePlayer()
   const sheet = useSheet()
   // The "Follow along" button sits at the bottom, and the last line scrolls clear of it.
   const bottomGap = 12
@@ -94,8 +93,11 @@ function Lines({
   const matches = useMemo(() => searchLines(lines, query), [lines, query])
   const matchSet = useMemo(() => new Set(matches), [matches])
   // Only while this episode is the one loaded does the playing position mean anything here.
-  const playingHere = view.episode?.id === episode.id
-  const playing = playingHere ? lineAt(lines, view.position) : -1
+  const playingHere = usePlayerValue((v) => v.episode?.id === episode.id)
+  // Only the playing line is read, so the list draws again when the line changes, not on every tick.
+  const playing = usePlayerValue((v) =>
+    v.episode?.id === episode.id ? lineAt(lines, v.position) : -1,
+  )
 
   // The line last asked for, so a retry goes to where the list should be now.
   const wanted = useRef(-1)
@@ -134,15 +136,38 @@ function Lines({
     scrollTo(next)
   }
 
-  async function playFrom(line: TranscriptLine) {
-    if (!view.episode || view.episode.id !== episode.id || !view.loaded) {
-      await player.playEpisode(episode, view.show)
+  // The player is read at the moment of the tap, so the lines need not redraw as it moves.
+  const playFrom = useCallback(
+    async (line: TranscriptLine) => {
+      const view = player.getView()
+      if (!view.episode || view.episode.id !== episode.id || !view.loaded) {
+        await player.playEpisode(episode, view.show)
+        await player.seekTo(line.start)
+        return
+      }
       await player.seekTo(line.start)
-      return
-    }
-    await player.seekTo(line.start)
-    await player.play()
-  }
+      await player.play()
+    },
+    [episode],
+  )
+
+  const extraData = useMemo(
+    () => [playing, current, matchSet],
+    [playing, current, matchSet],
+  )
+  const renderItem = useCallback(
+    ({ item, index }: { item: TranscriptLine; index: number }) => (
+      <Row
+        line={item}
+        showSpeaker={speakerChanges(lines, index)}
+        active={index === playing}
+        matched={matchSet.has(index)}
+        focused={index === current && matchSet.has(index)}
+        onPress={playFrom}
+      />
+    ),
+    [lines, playing, matchSet, current, playFrom],
+  )
 
   function followAlong() {
     setFollowing(true)
@@ -216,8 +241,9 @@ function Lines({
       <FlatList
         ref={listRef}
         data={lines}
-        extraData={[playing, current, matchSet]}
-        keyExtractor={(_, index) => String(index)}
+        extraData={extraData}
+        keyExtractor={keyOf}
+        windowSize={7}
         contentContainerClassName="px-safe-or-4"
         contentContainerStyle={{ paddingBottom: bottomGap + 56 }}
         ListFooterComponent={
@@ -240,16 +266,7 @@ function Lines({
           })
           setTimeout(() => scrollTo(wanted.current), 50)
         }}
-        renderItem={({ item, index }) => (
-          <Row
-            line={item}
-            showSpeaker={speakerChanges(lines, index)}
-            active={index === playing}
-            matched={matchSet.has(index)}
-            focused={index === current && matchSet.has(index)}
-            onPress={() => void playFrom(item)}
-          />
-        )}
+        renderItem={renderItem}
       />
 
       <View
@@ -276,6 +293,8 @@ function Lines({
   )
 }
 
+const keyOf = (_: TranscriptLine, index: number) => String(index)
+
 const Row = memo(function Row({
   line,
   showSpeaker,
@@ -289,7 +308,7 @@ const Row = memo(function Row({
   active: boolean
   matched: boolean
   focused: boolean
-  onPress: () => void
+  onPress: (line: TranscriptLine) => void | Promise<void>
 }) {
   const sheet = useSheet()
   return (
@@ -310,7 +329,7 @@ const Row = memo(function Row({
         accessibilityLabel={`${lineTimeLabel(line.start)}. ${line.text}`}
         accessibilityHint="Plays from here"
         accessibilityState={{ selected: active }}
-        onPress={onPress}
+        onPress={() => void onPress(line)}
       >
         <Text
           className={`text-lg leading-7 ${active ? "font-semibold" : ""}`}

@@ -1,0 +1,6 @@
+# Waits until the Podcasts tabs show after a start that kept the app's data.
+appId: ${APP_ID}
+---
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 60000

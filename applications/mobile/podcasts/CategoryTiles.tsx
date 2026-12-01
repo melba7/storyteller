@@ -29,7 +29,7 @@ import { Text } from "@/components/ui/text"
 import { categoryColors } from "@/modules/podcasts/categoryColors"
 import { CHART_CATEGORIES } from "@/modules/podcasts/charts"
 import { categoryColumns } from "@/modules/podcasts/pageFrame"
-import { categoryHref } from "@/modules/podcasts/routes"
+import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { PressableScale } from "./PressableScale"
 import { usePageFrame } from "./usePageFrame"
@@ -91,7 +91,9 @@ export function CategoryTiles() {
             style={{ width: tile }}
             accessibilityRole="button"
             accessibilityLabel={`${category.name}, top podcasts`}
-            onPress={() => router.push(categoryHref(category.id, segments))}
+            onPress={() =>
+              pushOnce(router, categoryHref(category.id, segments))
+            }
           >
             <View
               className="justify-end overflow-hidden rounded-xl p-3"

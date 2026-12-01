@@ -5,19 +5,16 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import {
   DEFAULT_VIEW,
   type LibraryView,
-  parseLibraryView,
   serializeLibraryView,
 } from "@/modules/podcasts/libraryView"
+import {
+  LIBRARY_VIEW_KEY as STORAGE_KEY,
+  readLibraryView,
+  rememberLibraryView,
+  savedLibraryView,
+} from "@/modules/podcasts/libraryViewStore"
 
-const STORAGE_KEY = "podcasts.libraryView"
-
-async function readSaved(): Promise<LibraryView> {
-  try {
-    return parseLibraryView(await AsyncStorage.getItem(STORAGE_KEY))
-  } catch {
-    return DEFAULT_VIEW
-  }
-}
+const readSaved = () => readLibraryView(AsyncStorage)
 
 async function save(view: LibraryView): Promise<void> {
   try {
@@ -33,15 +30,16 @@ async function save(view: LibraryView): Promise<void> {
 const listeners = new Set<(view: LibraryView) => void>()
 
 /**
- * The library's layout and order, kept on the phone. `view` is null until the saved choice
- * has been read, so the screen does not flash the default first. A failure to read or save
+ * The library's layout and order, kept on the phone. The app start reads the saved choice
+ * (warmUp.ts), so `view` is there at the first frame; it is null only if that read has not
+ * finished, so the screen does not flash the default first. A failure to read or save
  * never breaks the screen.
  */
 export function useLibraryView(): {
   view: LibraryView | null
   change: (patch: Partial<LibraryView>) => void
 } {
-  const [view, setView] = useState<LibraryView | null>(null)
+  const [view, setView] = useState<LibraryView | null>(savedLibraryView)
   const latest = useRef<LibraryView | null>(null)
 
   useEffect(() => {
@@ -61,6 +59,7 @@ export function useLibraryView(): {
       // A choice made before the read finished wins.
       if (current && latest.current === null) {
         latest.current = saved
+        rememberLibraryView(saved)
         setView(saved)
       }
     })
@@ -70,8 +69,12 @@ export function useLibraryView(): {
   }, [])
 
   const change = useCallback((patch: Partial<LibraryView>) => {
-    const next = { ...(latest.current ?? DEFAULT_VIEW), ...patch }
+    const next = {
+      ...(latest.current ?? savedLibraryView() ?? DEFAULT_VIEW),
+      ...patch,
+    }
     latest.current = next
+    rememberLibraryView(next)
     for (const listener of listeners) listener(next)
     void save(next)
   }, [])

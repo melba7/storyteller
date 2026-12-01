@@ -87,6 +87,8 @@ export interface NativePlayer {
   seekTo(seconds: number): Promise<void>
   skipBy(seconds: number): Promise<void>
   setRate(rate: number): Promise<number>
+  /** What the player is doing now, including the speed it really has. */
+  getPlaybackState?(): Promise<PlaybackState>
   artworkColor(url: string): Promise<string | null>
   addListener<E extends keyof PodcastsEvents>(
     event: E,
@@ -202,12 +204,13 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   function syncTimer() {
-    if (view.isPlaying && timer === null) {
+    const active = view.isPlaying || view.isBuffering
+    if (active && timer === null) {
       timer = deps.setInterval(
         () => persist(view.position, false, true),
         SAVE_EVERY_MS,
       )
-    } else if (!view.isPlaying && timer !== null) {
+    } else if (!active && timer !== null) {
       deps.clearInterval(timer)
       timer = null
     }
@@ -285,6 +288,7 @@ export function createPlayback(deps: PlaybackDeps) {
         isBuffering: true,
         error: null,
       })
+      persist(view.position)
       if (show) tintFor(show).catch(() => {})
     } catch (cause) {
       deps.report?.(cause)
@@ -307,6 +311,8 @@ export function createPlayback(deps: PlaybackDeps) {
     if (!view.episode || event.episodeId !== (nativeId ?? view.episode.id))
       return
     set({ error: event.message, isPlaying: false, isBuffering: false })
+    // Only a place the player reported: an episode that failed before it loaded keeps its saved one.
+    if (view.loaded) persist(view.position)
     syncTimer()
   }
 
@@ -373,6 +379,17 @@ export function createPlayback(deps: PlaybackDeps) {
       ),
       duration: episode.durationSeconds,
     })
+    await showRealRate()
+  }
+
+  /** Shows the speed the player really has (it keeps its saved one), if it can tell. */
+  async function showRealRate() {
+    try {
+      const state = await deps.native?.getPlaybackState?.()
+      if (state && !view.loaded) set({ rate: state.rate })
+    } catch {
+      // The speed button stays at its default; the restore itself went through.
+    }
   }
 
   /** Starts the episode, at its saved place. The same episode again resumes it. */
@@ -594,11 +611,21 @@ export function createPlayback(deps: PlaybackDeps) {
         shown !== null &&
         shown.id === freshShow.id &&
         JSON.stringify(freshShow.settings) !== JSON.stringify(shown.settings)
-      if (!renamed && !settingsChanged) return
+      // Played elsewhere (the Apple Podcasts sync) while it sits paused: the next save keeps it.
+      const playedElsewhere =
+        fresh?.played === true &&
+        !loaded.played &&
+        !(told?.episodeId === loaded.id && told.played) &&
+        !view.isPlaying &&
+        !view.isBuffering
+      if (playedElsewhere) markedPlayed = true
+      if (!renamed && !settingsChanged && !playedElsewhere) return
       set({
-        episode: renamed
-          ? { ...loaded, title: fresh.title, imageUrl: fresh.imageUrl }
-          : loaded,
+        episode: {
+          ...loaded,
+          ...(renamed ? { title: fresh.title, imageUrl: fresh.imageUrl } : {}),
+          ...(playedElsewhere ? { played: true } : {}),
+        },
         show:
           settingsChanged && shown !== null
             ? { ...shown, settings: freshShow.settings }

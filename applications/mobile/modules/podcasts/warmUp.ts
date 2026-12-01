@@ -4,27 +4,70 @@
 // fonts, the Books screen underneath), so the screen draws the saved shows and episodes at
 // once instead of loading them one after another. The answers are kept by libraryQuery.ts.
 // Not imported by any test, because it opens the phone's database.
+import AsyncStorage from "@react-native-async-storage/async-storage"
+
+import { warmCharts } from "./chartWarm"
 import { listShowActivity, listShows } from "./db"
+import { listStarred } from "./dbEpisodes"
+import { cacheGet, cachePut } from "./dbFeeds"
 import { listShowDates, listShowPlays, listUpNextShelf } from "./dbHome"
-import { listLatest } from "./dbRooms"
+import { itemCounts, listPlaylists } from "./dbPlaylists"
+import { listLatest, listRecentShows } from "./dbRooms"
 import { LIBRARY_KEYS, rememberRead } from "./libraryQuery"
+import { warmLibraryView } from "./libraryViewStore"
+import { themeStore } from "./themeInstance"
+
+/**
+ * The shows, and, as soon as they are there, the saved charts New and Home ask for (which
+ * charts come first follows the shows). The shows are kept first so they never wait for the
+ * charts.
+ */
+async function listShowsThenCharts() {
+  const shows = await listShows()
+  rememberRead(LIBRARY_KEYS.shows, shows)
+  void warmCharts(shows, { cacheGet, cachePut }).catch((cause: unknown) =>
+    console.warn("Couldn't read the charts ahead", cause),
+  )
+  return shows
+}
 
 const READS: [string, () => Promise<unknown>][] = [
-  [LIBRARY_KEYS.shows, listShows],
+  [LIBRARY_KEYS.shows, listShowsThenCharts],
   [LIBRARY_KEYS.upNextShelf, listUpNextShelf],
   [LIBRARY_KEYS.latest, listLatest],
   [LIBRARY_KEYS.showActivity, listShowActivity],
   [LIBRARY_KEYS.showPlays, listShowPlays],
   [LIBRARY_KEYS.showDates, listShowDates],
+  // What the Library tab's first screen shows: its playlists and their counts, the Saved
+  // count and "Recently Updated".
+  [LIBRARY_KEYS.playlists, listPlaylists],
+  [LIBRARY_KEYS.playlistItemCounts, itemCounts],
+  [LIBRARY_KEYS.starred, listStarred],
+  [LIBRARY_KEYS.recentShows, listRecentShows],
 ]
 
-/** Reads them all; one that fails is left for its screen to read and report. */
+/** The saved choices the first screen draws in: the theme and the Shows page's layout. */
+const SETTINGS: [string, () => Promise<unknown>][] = [
+  ["the theme", () => themeStore.load()],
+  ["the library layout", () => warmLibraryView(AsyncStorage)],
+]
+
+/** Reads them all together; one that fails is left for its screen to read and report. */
 export async function warmUp(): Promise<void> {
-  for (const [key, load] of READS) {
-    try {
-      rememberRead(key, await load())
-    } catch (cause) {
-      console.warn(`Couldn't read ${key} ahead`, cause)
-    }
-  }
+  await Promise.all([
+    ...READS.map(async ([key, load]) => {
+      try {
+        rememberRead(key, await load())
+      } catch (cause) {
+        console.warn(`Couldn't read ${key} ahead`, cause)
+      }
+    }),
+    ...SETTINGS.map(async ([name, load]) => {
+      try {
+        await load()
+      } catch (cause) {
+        console.warn(`Couldn't read ${name} ahead`, cause)
+      }
+    }),
+  ])
 }

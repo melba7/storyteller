@@ -8,7 +8,7 @@ phone. The tool is [Maestro](https://docs.maestro.dev). It drives the finished
 app from outside, so nothing is added to the app. Building the app for it does
 touch `applications/mobile/package.json` for a while; see "Run it on Mo's Mac".
 
-## The four flows
+## The seven flows
 
 They are in `flows/`. Every flow starts the app on a clean install.
 
@@ -34,6 +34,20 @@ They are in `flows/`. Every flow starts the app on a clean install.
    and up ten times, then checks that the mini player is still there and the
    player still opens. The recording shows a hang or a blank row. It does
    **not** measure smoothness.
+
+5. **`cold-start.yaml`** checks that a clean install starts on Podcasts' New tab
+   by itself. Then it plays an episode, ends the app while it plays and starts
+   it again: New must show within 20 seconds and the mini player must come back
+   with the episode. It prints `START_TO_NEW_MS` and `START_TO_MINI_PLAYER_MS`
+   (rough, for comparing two builds on the same Mac), and goes to Books and back
+   through the side menu.
+6. **`background-play.yaml`** plays an episode, presses Home, waits 80 seconds
+   and opens the app again: it must still be playing and the time left must have
+   changed. Then it ends the app and checks the episode comes back.
+7. **`stress.yaml`** changes tabs fast, taps the mini player's play button seven
+   times in a row (it must end up paused), turns the phone with the player open,
+   sends the app to the background five times and restarts it twice. The app
+   must still answer at the end.
 
 The pieces the flows share are in `flows/lib/`. Maestro runs only the files at
 the top of `flows/`.
@@ -79,9 +93,9 @@ To prove the bug on the code before S1, build that code and run
 ## Run it on Mo's Mac (the first choice)
 
 The Mac builds a Release app in about 4 minutes once it has built it before. The
-first build takes an estimated 20 to 40 minutes. A run of the four flows takes
-an estimated 10 minutes more (not measured yet). It needs Xcode 26 or newer,
-Node with corepack, CocoaPods and about 10 GB free.
+first build takes an estimated 20 to 40 minutes. A run of the first four flows
+takes an estimated 10 minutes more (not measured yet). It needs Xcode 26 or
+newer, Node with corepack, CocoaPods and about 10 GB free.
 
 1. Once: double-click `Install the UI check tools.command`. It installs Maestro
    (with Homebrew, which brings Java), downloads Apple's iOS simulator if the
@@ -128,6 +142,12 @@ installer.
 `run.sh` can also be run in a terminal. Its options (`--app`, `--build`,
 `--last-build`, `--simulator`, `--flows`, `--selectors`, `--feed`, `--results`,
 `--keep-simulator`) are at the top of the file and in `run.sh --help`.
+
+A flow that has not ended after 25 minutes is stopped and counts as failed
+(`UI_CHECK_FLOW_MINUTES` changes the limit). Maestro can hang for good when its
+driver on the simulator dies, which happened on GitHub's Mac. When Maestro says
+the simulator "became unreachable", the flow is stopped at once and tried one
+more time, because that says nothing about the app.
 
 To run one flow by hand against a simulator that has the app installed:
 

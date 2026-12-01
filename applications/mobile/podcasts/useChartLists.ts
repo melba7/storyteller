@@ -6,6 +6,7 @@ import {
   type ChartListUpdate,
   type ListState,
   applyListEvent,
+  initialListStates,
   loadChartGroups,
   startListStates,
 } from "@/modules/podcasts/chartBatch"
@@ -34,7 +35,10 @@ export type ChartListStates = Record<string, ListState | EpisodesState>
  */
 export function useChartLists(ids: string[], enabled: boolean) {
   const key = ids.join(",")
-  const [states, setStates] = useState<ChartListStates>({})
+  // A list the phone already holds (read while the app started) is ready on the first frame.
+  const [states, setStates] = useState<ChartListStates>(() =>
+    initialListStates(ids),
+  )
   // `skeletons` is false for a retry on focus: missing lists then stay missing meanwhile.
   const [round, setRound] = useState({ n: 0, skeletons: true })
 

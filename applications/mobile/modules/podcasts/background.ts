@@ -10,12 +10,13 @@ import * as TaskManager from "expo-task-manager"
 import { AppState } from "react-native"
 
 import { Podcasts } from "./index"
+import { screensActive, setActive } from "./screenChanges"
 
 const TASK = "podcasts-background-refresh"
 /** Minutes. iOS treats this as a hint. */
 const MINIMUM_INTERVAL = 60
-/** A moment after the app opens, so the screens are not slowed down. */
-const FOREGROUND_DELAY_MS = 3000
+/** A moment after the app opens, so the screens settle first. The refresh itself is light. */
+const FOREGROUND_DELAY_MS = 1500
 
 TaskManager.defineTask(TASK, async () => {
   try {
@@ -55,6 +56,19 @@ if (Podcasts !== null) {
     import("./warmUp")
       .then(({ warmUp }) => warmUp())
       .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
+    // The last played episode is loaded now, so the mini player is in the tab bar from the
+    // first frame. It is safe to ask twice: the mini player asks again when it opens.
+    import("./playerInstance")
+      .then(({ player }) => player.restoreLast())
+      .catch((cause: unknown) =>
+        console.warn("Couldn't restore the last episode", cause),
+      )
+    // The skip button's seconds are read now, so it never shows the default ones first.
+    import("./playbackSettingsStore")
+      .then(({ getPlaybackSettings }) => getPlaybackSettings())
+      .catch((cause: unknown) =>
+        console.warn("Couldn't read the playback settings ahead", cause),
+      )
   }
 
   BackgroundTask.registerTaskAsync(TASK, {
@@ -68,9 +82,12 @@ if (Podcasts !== null) {
     void importBookmarks()
   })
 
+  // The open screens read again after a library change only while the app is in front.
+  setActive(screensActive(AppState.currentState))
   const later = () => setTimeout(refreshInForeground, FOREGROUND_DELAY_MS)
   if (AppState.currentState === "active") later()
   AppState.addEventListener("change", (state) => {
+    setActive(screensActive(state))
     if (state === "active") later()
   })
 }

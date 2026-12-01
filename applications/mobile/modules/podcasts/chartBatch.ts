@@ -13,11 +13,13 @@ import {
   genreUrl,
   getJson,
   joinFeeds,
+  keptNow,
   lookupUrl,
   parseCategoryChart,
   parseLookup,
   parseSavedChart,
   parseTopChart,
+  rememberChart,
   topUrl,
 } from "./charts"
 
@@ -43,6 +45,7 @@ export async function keptChart(
   if (!kept) return null
   const shows = parseSavedChart(kept.value)
   if (!shows) return null
+  rememberChart(id, shows)
   return { shows, fresh: now() - kept.savedAt < CACHE_MS }
 }
 
@@ -115,7 +118,11 @@ async function loadGroup(
         .cachePut(`chart:${p.id}`, JSON.stringify(shows))
         .catch(() => {})
     }
-    results.set(p.id, { status: "loaded", shows })
+    // An empty answer must not replace the kept list a waiting page would draw.
+    results.set(
+      p.id,
+      shows.length > 0 || !p.old ? { status: "loaded", shows } : failed(p),
+    )
   }
   return results
 }
@@ -128,8 +135,13 @@ async function loadGroup(
 export async function loadChartGroups(
   ids: string[],
   deps: ChartDeps,
-  onList: OnList,
+  report: OnList,
 ): Promise<void> {
+  // What a page is told is also held for the next page that starts from `keptNow`.
+  const onList: OnList = (id, update) => {
+    if (update.shows) rememberChart(id, update.shows)
+    report(id, update)
+  }
   const unique = [...new Set(ids)]
   const kept = await Promise.all(unique.map((id) => keptChart(id, deps)))
 
@@ -195,6 +207,27 @@ export function applyListEvent(
   return state.status === "ready" ? state : { status: "missing" }
 }
 
+/** A list's state from the shows this run already holds for it, or null when it holds none. */
+export function heldListState(id: string): ListState | null {
+  const shows = keptNow(id)
+  return shows ? { status: "ready", shows } : null
+}
+
+/**
+ * What a page starts with before any answer: each list that is held is ready to draw, the
+ * others are not in the map (they read as loading).
+ */
+export function initialListStates(
+  ids: readonly string[],
+): Record<string, ListState> {
+  const states: Record<string, ListState> = {}
+  for (const id of ids) {
+    const held = heldListState(id)
+    if (held) states[id] = held
+  }
+  return states
+}
+
 /**
  * The states a page starts a round of loading from. A new list is loading. A list that was
  * missing shows its skeleton again only when `skeletons` is set (the first load and pull to
@@ -211,7 +244,7 @@ export function startListStates<T extends { status: string }>(
     const old = before[id]
     next[id] =
       !old || (skeletons && old.status === "missing")
-        ? { status: "loading" }
+        ? (heldListState(id) ?? { status: "loading" })
         : old
   }
   return next

@@ -8,12 +8,14 @@ import { settleArrived, loadList, PENDING_KEY } from "./appleMemory"
 import { feedKey, findShowByFeed, pendingGuids } from "./applePodcasts"
 import { type NewEpisode, newEpisodes } from "./automatic"
 import { CACHE_KEEP_MS, PRUNE_CACHE_SQL } from "./cacheSql"
-import { notifyLibraryChanged } from "./changes"
+import { notifyLibraryChanged, notifyLibraryChangedSoon } from "./changes"
 import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
-import { movedFeedUrl } from "./feedMove"
+import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
+import { movedFeedUrl, sameShowFollowed } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
+import { inParallel } from "./inParallel"
 import { Podcasts, type PodcastFeedData } from "./index"
 import {
   type FetchedEpisode,
@@ -32,14 +34,28 @@ function orNull<T>(value: T | null | undefined): T | null {
   return value ?? null
 }
 
-/** Downloads and reads a feed without saving it. Throws a message to show the listener. */
-export async function fetchFeed(feedUrl: string): Promise<PodcastFeedData> {
+/**
+ * Downloads and reads a feed without saving it. Throws a message to show the listener. With a
+ * `known` mark, a feed that has not changed since answers `{ unchanged: true }`.
+ */
+async function readFeed(
+  feedUrl: string,
+  known: string | null,
+): Promise<PodcastFeedData | { unchanged: true }> {
   if (!Podcasts) throw new Error("Podcasts need the iOS app.")
   try {
-    return await Podcasts.fetchFeed(feedUrl)
+    return await Podcasts.fetchFeed(feedUrl, known)
   } catch (cause) {
     throw new Error(readableError(cause))
   }
+}
+
+/** A full read of a feed, never "unchanged". Throws a message to show the listener. */
+export async function fetchFeed(feedUrl: string): Promise<PodcastFeedData> {
+  const feed = await readFeed(feedUrl, null)
+  // Nothing was sent to compare with, so the phone cannot say "unchanged".
+  if (isUnchanged(feed)) throw new Error("The feed couldn't be read.")
+  return feed
 }
 
 // MARK: Writing
@@ -123,6 +139,19 @@ async function follow(feedUrl: string): Promise<Show> {
   // Looked at again: another follow of a feed that moved may have saved it meanwhile.
   const savedMeanwhile = findShowByFeed(await listShows(), feedUrl)
   if (savedMeanwhile) return savedMeanwhile
+  // The same show followed under an address that has since moved is not followed twice.
+  const followed = await listShows()
+  const title = feed.title.trim().toLowerCase()
+  const guidsByShow = new Map<string, Set<string>>()
+  for (const show of followed) {
+    if (show.title.trim().toLowerCase() !== title) continue
+    const stored = await rows("SELECT guid FROM episodes WHERE show_id = ?", [
+      show.id,
+    ])
+    guidsByShow.set(show.id, new Set(stored.map((row) => String(row["guid"]))))
+  }
+  const same = sameShowFollowed(feed, followed, guidsByShow)
+  if (same) return same
   const now = Date.now()
   const id = randomUUID()
   const { insert } = mergeEpisodes([], feed.episodes.map(fetchedEpisode))
@@ -161,17 +190,33 @@ async function follow(feedUrl: string): Promise<Show> {
 
 /**
  * Reads the show's feed again: adds new episodes, updates changed ones, deletes none. Returns
- * the episodes it added, for downloading the newest one by itself.
+ * the episodes it added, for downloading the newest one by itself. A feed that has not changed
+ * since the last read is skipped, unless `force` reads it in full anyway.
  */
-export function refreshShow(id: string): Promise<NewEpisode[]> {
-  return oneRefreshAtATime(id, () => readFeedAgain(id))
+export function refreshShow(
+  id: string,
+  options: { force?: boolean; soon?: boolean } = {},
+): Promise<NewEpisode[]> {
+  return oneRefreshAtATime(id, () =>
+    readFeedAgain(id, options.force === true, options.soon === true),
+  )
 }
 
-async function readFeedAgain(id: string): Promise<NewEpisode[]> {
+/** `soon` lets the screens hear of the change within a second, with the other shows' changes. */
+async function readFeedAgain(
+  id: string,
+  force: boolean,
+  soon: boolean,
+): Promise<NewEpisode[]> {
   const show = await getShow(id)
   // "Your files" has no feed to read.
   if (!show || isLocalFeedUrl(show.feedUrl)) return []
-  const feed = await fetchFeed(show.feedUrl)
+  const known = force
+    ? null
+    : storedMark((await cacheGet(markKey(id)))?.value ?? null, show.feedUrl)
+  const feed = await readFeed(show.feedUrl, known)
+  // Nothing new: no database write and no screen reads the library again.
+  if (isUnchanged(feed)) return []
   const stored = await listEpisodes(id)
   // A feed that announced a new address is followed there, so the show keeps matching the
   // Mac's teaching table and Apple Podcasts.
@@ -227,6 +272,12 @@ async function readFeedAgain(id: string): Promise<NewEpisode[]> {
       await tx.execute(sql, [...params])
     }
   })
+  // Kept only after the save worked, and not for a feed that moved: its next read starts over.
+  if (movedTo === null && feed.mark) {
+    await cachePut(markKey(id), markValue(show.feedUrl, feed.mark)).catch(
+      (cause) => console.warn("Couldn't keep the feed's mark", cause),
+    )
+  }
   await settleArrived(
     show.feedUrl,
     insert.filter((_, at) => arrived[at]).map((episode) => episode.guid),
@@ -236,7 +287,8 @@ async function readFeedAgain(id: string): Promise<NewEpisode[]> {
     movedTo !== null ||
     feedChanged(show, feed, { inserted: insert.length, updated: update.length })
   ) {
-    notifyLibraryChanged()
+    if (soon) notifyLibraryChangedSoon()
+    else notifyLibraryChanged()
   }
   return newEpisodes(
     id,
@@ -247,18 +299,24 @@ async function readFeedAgain(id: string): Promise<NewEpisode[]> {
   )
 }
 
+/** How many feeds are read at once: enough to be quick, few enough to be kind to the phone. */
+const FEEDS_AT_ONCE = 4
+
 /**
- * Refreshes every show, one after the other. A show that fails does not stop the rest. The
+ * Refreshes every show, four at a time. A show that fails does not stop the rest. The
  * screens are told once when the run is over, whatever the shows said on their own, so a
  * change that `feedChanged` missed still reaches them. `added` is every episode the refresh
- * added. `onAdded` is called with each show's new episodes as soon as that show is read, so a
- * run that is cut short loses none of them. The Apple Podcasts list is read first, but for no
- * more than 30 seconds (a pull-to-refresh reads it too); the automatic run reads it itself and
- * passes `appleSync: false`.
+ * added, in the shows' order. `onAdded` is called with each show's new episodes as soon as
+ * that show is read, one call after the other, so a run that is cut short loses none of them;
+ * the run is over only when the last call has finished. The Apple Podcasts list is read first,
+ * but for no more than 30 seconds (a pull-to-refresh reads it too); the automatic run reads it
+ * itself and passes `appleSync: false`. A feed that has not changed since the last read is
+ * skipped, unless `force` reads every one in full.
  */
 export async function refreshAllShows(
   options: {
     appleSync?: boolean
+    force?: boolean
     onAdded?: (added: NewEpisode[]) => Promise<void>
   } = {},
 ): Promise<{
@@ -271,14 +329,26 @@ export async function refreshAllShows(
     const { syncApplePodcastsBriefly } = await import("./appleSync")
     await syncApplePodcastsBriefly()
   }
-  for (const show of feedShows(await listShows())) {
-    try {
-      const batch = await refreshShow(show.id)
-      added.push(...batch)
-      if (batch.length > 0) await options.onAdded?.(batch)
-    } catch {
-      failed.push(show.title)
+  const shows = feedShows(await listShows())
+  // The saves of new episodes queue up, so a later one never finishes before an earlier one.
+  let saving: Promise<void> = Promise.resolve()
+  const results = await inParallel(shows, FEEDS_AT_ONCE, async (show) => {
+    const batch = await refreshShow(show.id, {
+      force: options.force === true,
+      soon: true,
+    })
+    if (batch.length > 0 && options.onAdded) {
+      const onAdded = options.onAdded
+      const mine = saving.then(() => onAdded(batch))
+      // A failed save is that show's failure; the saves after it still run.
+      saving = mine.catch(() => undefined)
+      await mine
     }
+    return batch
+  })
+  for (const [at, result] of results.entries()) {
+    if (result.status === "fulfilled") added.push(...result.value)
+    else failed.push((shows[at] as Show).title)
   }
   notifyLibraryChanged()
   return { failed, added }

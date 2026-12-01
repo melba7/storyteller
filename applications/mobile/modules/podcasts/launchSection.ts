@@ -1,7 +1,10 @@
 // LOFI-FORK: which section the app opens in (see FORK.md).
 //
 // A plain open (the icon, no link) lands on Podcasts' New tab, once per launch. A link, a shared file
-// or a notification tap goes where it says.
+// or a notification tap goes where it says. The router asks `launchPath` for the first screen
+// before it draws anything (app/+native-intent.tsx), so the app starts on New with no Books
+// screen first and no slide. The Books screen's own redirect (useOpenPodcastsAtLaunch) stays
+// as the fallback for a start the router did not ask about.
 
 import { NEW_HREF } from "./routes"
 
@@ -10,7 +13,8 @@ export const LAUNCH_HREF = NEW_HREF
 
 /** True when the app was opened with no link, or with the bare app link and nothing after it. */
 export function opensOnPodcasts(initialUrl: string | null): boolean {
-  if (initialUrl === null || initialUrl === "") return true
+  if (initialUrl === null || initialUrl === "" || initialUrl === "/")
+    return true
   return /^[a-z][a-z0-9+.-]*:\/{2,3}$/i.test(initialUrl)
 }
 
@@ -21,6 +25,17 @@ export function claimLaunch(): boolean {
   if (claimed) return false
   claimed = true
   return true
+}
+
+/**
+ * Where the app starts, given the address the router was opened with. A plain open starts on
+ * the New tab and claims the launch; anything else, and any link that arrives later, is left
+ * as it is.
+ */
+export function launchPath(path: string, initial: boolean): string {
+  if (!initial || !opensOnPodcasts(path)) return path
+  claimed = true
+  return LAUNCH_HREF
 }
 
 export function resetLaunch(): void {

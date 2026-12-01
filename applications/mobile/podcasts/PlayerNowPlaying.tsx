@@ -1,11 +1,13 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { Volume1, Volume2 } from "lucide-react-native"
+import { useMemo } from "react"
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
-import { adMarks, adRows } from "@/modules/podcasts/ads"
+import { type AdMark, adMarks, adRows } from "@/modules/podcasts/ads"
 import type { PodcastChapter } from "@/modules/podcasts/index"
-import { player, type usePlayer } from "@/modules/podcasts/playerInstance"
+import type { Show, StoredEpisode } from "@/modules/podcasts/library"
+import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import {
   dateWords,
   isLightSheet,
@@ -33,14 +35,16 @@ import { useAdsFile } from "./useAds"
  * volume slider.
  */
 export function PlayerNowPlaying({
-  view,
+  episode,
+  show,
   chapters,
   onPanel,
   onShow,
   left,
   right,
 }: {
-  view: ReturnType<typeof usePlayer>
+  episode: StoredEpisode
+  show: Show | null
   chapters: readonly PodcastChapter[]
   onPanel: (panel: PlayerPanel) => void
   /** Go to the show and close the player. */
@@ -50,11 +54,22 @@ export function PlayerNowPlaying({
   right: number
 }) {
   const sheet = useSheet()
-  const { episode, show } = view
-  const adsFile = useAdsFile(episode?.id ?? "")
+  const duration = usePlayerValue((v) => v.duration)
+  const error = usePlayerValue((v) => v.error)
+  const adsFile = useAdsFile(episode.id)
   const settings = useEffectiveAdSettings(show)
-  const marks = adsFile ? adMarks(adRows(adsFile, settings), view.duration) : []
-  if (!episode) return null
+  const { skipAds, skipOwnPlugs, skipPromos, skipCredits } = settings
+  // The ad marks are worked out again only when the ads, the switches or the length change.
+  const marks = useMemo(
+    () =>
+      adsFile
+        ? adMarks(
+            adRows(adsFile, { skipAds, skipOwnPlugs, skipPromos, skipCredits }),
+            duration,
+          )
+        : [],
+    [adsFile, skipAds, skipOwnPlugs, skipPromos, skipCredits, duration],
+  )
   const date = dateWords(episode.publishedAt)
 
   return (
@@ -105,29 +120,22 @@ export function PlayerNowPlaying({
         ) : null}
       </View>
 
-      {view.error ? (
+      {error ? (
         <Text
           className="text-center text-sm font-semibold"
           style={{ color: sheet.ink }}
           accessibilityRole="alert"
         >
-          {view.error}
+          {error}
         </Text>
       ) : null}
 
       <View>
-        <SeekBar
-          position={view.position}
-          duration={view.duration}
-          onSeek={(seconds) => void player.seekTo(seconds)}
+        <PlaybackBar
+          duration={duration}
           marks={marks}
-          center={
-            <ChapterTitle
-              chapters={chapters}
-              position={view.position}
-              onOpen={() => onPanel("chapters")}
-            />
-          }
+          chapters={chapters}
+          onPanel={onPanel}
         />
       </View>
       <AdFindingLine episode={episode} show={show} />
@@ -135,7 +143,7 @@ export function PlayerNowPlaying({
       <MissedAdNote />
       <AskAdNote />
 
-      <PlayerTransport view={view} />
+      <Transport />
 
       {VolumeView === null ? null : (
         <View className="flex-row items-center gap-3">
@@ -162,4 +170,47 @@ export function PlayerNowPlaying({
       )}
     </View>
   )
+}
+
+/** The seek bar and the chapter title: the only parts of the player that follow the position. */
+function PlaybackBar({
+  duration,
+  marks,
+  chapters,
+  onPanel,
+}: {
+  duration: number | null
+  marks: readonly AdMark[]
+  chapters: readonly PodcastChapter[]
+  onPanel: (panel: PlayerPanel) => void
+}) {
+  const position = usePlayerValue((v) => v.position)
+  return (
+    <SeekBar
+      position={position}
+      duration={duration}
+      onSeek={(seconds) => void player.seekTo(seconds)}
+      marks={marks}
+      center={
+        <ChapterTitle
+          chapters={chapters}
+          position={position}
+          onOpen={() => onPanel("chapters")}
+        />
+      }
+    />
+  )
+}
+
+/** The transport row, drawn again only when the speed, play or buffering changes. */
+function Transport() {
+  const rate = usePlayerValue((v) => v.rate)
+  const isPlaying = usePlayerValue((v) => v.isPlaying)
+  const isBuffering = usePlayerValue((v) => v.isBuffering)
+  // The row reads these three; the rest of the state is taken as it is now.
+  const view = useMemo(
+    () => ({ ...player.getView(), rate, isPlaying, isBuffering }),
+    [rate, isPlaying, isBuffering],
+  )
+  return <PlayerTransport view={view} />
 }

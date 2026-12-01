@@ -1,0 +1,49 @@
+// LOFI-FORK: the podcasts section's charts, read ahead (see FORK.md).
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { chartsToWarm, warmCharts } from "./chartWarm"
+import { CHART_CATEGORIES, TOP_CHART, forgetCharts, keptNow } from "./charts"
+
+beforeEach(() => forgetCharts())
+
+const saved = JSON.stringify([
+  {
+    appleId: "1",
+    title: "One",
+    author: "A",
+    feedUrl: "https://feeds.test/1",
+    imageUrl: null,
+  },
+])
+
+describe("chartsToWarm", () => {
+  it("is the top chart and every category, and not the episode list", () => {
+    const ids = chartsToWarm([])
+    expect(ids).toContain(TOP_CHART)
+    expect(ids).toHaveLength(CHART_CATEGORIES.length + 1)
+    expect(ids).not.toContain("top-episodes")
+  })
+})
+
+describe("warmCharts", () => {
+  it("holds each saved chart for the first frame, without fetching", async () => {
+    const cacheGet = vi.fn(async (key: string) =>
+      key === "chart:top" || key === "chart:1303"
+        ? { value: saved, savedAt: 0 }
+        : null,
+    )
+    await warmCharts([], { cacheGet, cachePut: async () => {} })
+    expect(keptNow(TOP_CHART)?.[0]?.title).toBe("One")
+    expect(keptNow("1303")).not.toBeNull()
+    expect(keptNow("1301")).toBeNull()
+  })
+
+  it("leaves a chart whose cache can't be read to its page", async () => {
+    const cacheGet = async () => {
+      throw new Error("no db")
+    }
+    await expect(
+      warmCharts([], { cacheGet, cachePut: async () => {} }),
+    ).resolves.toBeUndefined()
+  })
+})

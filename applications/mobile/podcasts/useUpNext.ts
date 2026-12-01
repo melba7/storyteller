@@ -2,10 +2,17 @@
 import { useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
+import { getEpisode } from "@/modules/podcasts/db"
+import { createFirstRead } from "@/modules/podcasts/firstRead"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { orderAfterMove, queuedLabel } from "@/modules/podcasts/upNext"
+import { isPreviewId } from "@/modules/podcasts/preview"
+import {
+  orderAfterMove,
+  queuedLabel,
+  withSavedPlace,
+} from "@/modules/podcasts/upNext"
 import {
   clearUpNext,
   listUpNext,
@@ -18,7 +25,8 @@ import {
 // What the screens know about Up Next: read once from Swift, then kept fresh by its
 // onUpNextChange event. One copy is shared by every screen.
 let current: readonly UpNextItem[] = []
-let started = false
+// Tells "not read yet" from "nothing queued"; a failed first read lets the next use try again.
+const firstRead = createFirstRead()
 let listening = false
 // Counts the changes Swift sent, so a read that began before one does not overwrite it.
 let changes = 0
@@ -36,36 +44,52 @@ function reread() {
   })
 }
 
-function start() {
-  if (started || Podcasts === null) return
-  started = true
+/** Starts the first read of the queue. It runs once, with the first screen that listens. */
+function startUpNext() {
+  if (Podcasts === null || !firstRead.begin()) return
   // Listening comes first, so a change during the first read is not lost. It is added once,
   // even when a failed first read lets this run again.
   if (!listening) {
     listening = true
     Podcasts.addListener("onUpNextChange", (change) => {
       changes += 1
+      // The event carries the whole queue, so it is as good as a first read.
+      firstRead.succeed()
       publish(change.items)
     })
   }
   const seen = changes
   listUpNext().then(
     (items) => {
+      firstRead.succeed()
       if (changes === seen) publish(items)
     },
     (cause: unknown) => {
-      started = false
+      firstRead.fail()
       console.warn("Couldn't read Up Next", cause)
+      // The screens stop waiting and draw what is known.
+      publish(current)
     },
   )
 }
 
 function subscribe(listener: () => void): () => void {
-  start()
+  startUpNext()
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
+}
+
+/**
+ * Whether the queue was read from Swift yet. A screen draws nothing for it until then, not
+ * "Nothing in Up Next". Where there is no native module there is nothing to wait for.
+ */
+export function useUpNextLoaded(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => Podcasts === null || firstRead.loaded(),
+  )
 }
 
 /** The queue, in play order. */
@@ -85,13 +109,30 @@ function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
 }
 
+/** Queues the row with the place the library has saved; a failed read queues the row as it is. */
+async function queueWithSavedPlace(
+  episode: StoredEpisode,
+  show: Show | null,
+  place: "next" | "last",
+) {
+  let row = episode
+  if (!isPreviewId(episode.id)) {
+    try {
+      row = withSavedPlace(episode, await getEpisode(episode.id))
+    } catch {
+      row = episode
+    }
+  }
+  await queueEpisode(row, show, place)
+}
+
 /** Puts an episode at the top or bottom of Up Next. */
 export function addToUpNext(
   episode: StoredEpisode,
   show: Show | null,
   place: "next" | "last",
 ) {
-  queueEpisode(episode, show, place).catch((cause: unknown) =>
+  queueWithSavedPlace(episode, show, place).catch((cause: unknown) =>
     tell("Couldn't add to Up Next", cause),
   )
 }

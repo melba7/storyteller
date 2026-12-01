@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { Download, Ellipsis } from "lucide-react-native"
-import { useMemo } from "react"
+import { memo, useCallback, useMemo } from "react"
 import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
@@ -20,7 +20,7 @@ import {
   formatEpisodeDate,
 } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import { withTranscript } from "@/modules/podcasts/transcripts"
 
 import { Artwork } from "./Artwork"
@@ -29,7 +29,12 @@ import { EmptyState } from "./EmptyState"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAdsInfo } from "./useAds"
-import { confirmDelete, useDownloadMap, useStorageUsed } from "./useDownloads"
+import {
+  confirmDelete,
+  useDownloadMap,
+  useDownloadsLoaded,
+  useStorageUsed,
+} from "./useDownloads"
 import { useTranscript } from "./useTranscripts"
 
 /**
@@ -39,15 +44,39 @@ import { useTranscript } from "./useTranscripts"
 export function Downloads() {
   const map = useDownloadMap()
   const storage = useStorageUsed()
+  const loaded = useDownloadsLoaded()
   const list = useMemo(() => sortDownloads(Object.values(map)), [map])
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
   const shows = useShows()
 
-  const byId = new Map(
-    (episodes.data ?? []).map((episode) => [episode.id, episode]),
+  const byId = useMemo(
+    () =>
+      new Map((episodes.data ?? []).map((episode) => [episode.id, episode])),
+    [episodes.data],
   )
-  const showById = new Map((shows.data ?? []).map((show) => [show.id, show]))
+  const showById = useMemo(
+    () => new Map((shows.data ?? []).map((show) => [show.id, show])),
+    [shows.data],
+  )
+  const renderItem = useCallback(
+    ({ item }: { item: DownloadInfo }) => {
+      const episode = byId.get(item.episodeId)
+      return (
+        <DownloadRow
+          info={item}
+          episode={episode}
+          artwork={
+            episode?.imageUrl ??
+            showById.get(episode?.showId ?? "")?.imageUrl ??
+            null
+          }
+          showTitle={showById.get(episode?.showId ?? "")?.title ?? ""}
+        />
+      )
+    },
+    [byId, showById],
+  )
 
   return (
     <>
@@ -58,15 +87,17 @@ export function Downloads() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 grow"
         ListHeaderComponent={
-          <Text
-            className="text-muted-foreground py-2 text-sm"
-            accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
-          >
-            Storage used: {formatStorage(storage)}
-          </Text>
+          storage === null ? undefined : (
+            <Text
+              className="text-muted-foreground py-2 text-sm"
+              accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
+            >
+              Storage used: {formatStorage(storage)}
+            </Text>
+          )
         }
         ListEmptyComponent={
-          episodes.loading && ids.length > 0 ? (
+          !loaded ? undefined : episodes.loading && ids.length > 0 ? (
             <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
           ) : (
             <EmptyState
@@ -76,28 +107,14 @@ export function Downloads() {
             />
           )
         }
-        renderItem={({ item }) => {
-          const episode = byId.get(item.episodeId)
-          return (
-            <DownloadRow
-              info={item}
-              episode={episode}
-              artwork={
-                episode?.imageUrl ??
-                showById.get(episode?.showId ?? "")?.imageUrl ??
-                null
-              }
-              showTitle={showById.get(episode?.showId ?? "")?.title ?? ""}
-            />
-          )
-        }}
+        renderItem={renderItem}
       />
       <ScreenBar large title="Downloaded" />
     </>
   )
 }
 
-function DownloadRow({
+const DownloadRow = memo(function DownloadRow({
   info,
   episode,
   artwork,
@@ -138,7 +155,7 @@ function DownloadRow({
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${details}`}
         disabled={!episode}
-        onPress={() => router.push(episodeHref(segments, info.episodeId))}
+        onPress={() => pushOnce(router, episodeHref(segments, info.episodeId))}
       >
         <Artwork uri={artwork} size={56} />
         <View className="flex-1 gap-1">
@@ -176,4 +193,4 @@ function DownloadRow({
       )}
     </View>
   )
-}
+})

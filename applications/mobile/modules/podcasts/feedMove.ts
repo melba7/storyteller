@@ -26,3 +26,55 @@ export function movedFeedUrl(
   const other = findShowByFeed(shows, moved)
   return other && other.id !== show.id ? null : moved
 }
+
+/**
+ * The followed show this fetched feed already is, or null. A feed is the same show when its
+ * `itunes:new-feed-url` is the address of a followed show, or when a followed show with the
+ * same title already holds the feed's newest episode (the newest by date, else the first in
+ * the feed). `guidsByShow` holds the stored episode guids per show id.
+ */
+export function sameShowFollowed<
+  T extends { id: string; feedUrl: string; title: string },
+>(
+  feed: {
+    title: string
+    newFeedUrl?: unknown
+    episodes: readonly { guid: string; publishedAt?: number | null }[]
+  },
+  shows: readonly T[],
+  guidsByShow: ReadonlyMap<string, ReadonlySet<string>>,
+): T | null {
+  if (
+    typeof feed.newFeedUrl === "string" &&
+    /^https?:\/\//i.test(feed.newFeedUrl.trim())
+  ) {
+    try {
+      const moved = findShowByFeed(
+        shows,
+        normalizeFeedUrl(feed.newFeedUrl.trim()),
+      )
+      if (moved) return moved
+    } catch {
+      // A malformed address is no move.
+    }
+  }
+  let newest: { guid: string; publishedAt?: number | null } | undefined
+  for (const episode of feed.episodes) {
+    if (episode.guid === "") continue
+    if (
+      !newest ||
+      (episode.publishedAt ?? -Infinity) > (newest.publishedAt ?? -Infinity)
+    ) {
+      newest = episode
+    }
+  }
+  const title = feed.title.trim().toLowerCase()
+  if (!newest || title === "") return null
+  return (
+    shows.find(
+      (show) =>
+        show.title.trim().toLowerCase() === title &&
+        guidsByShow.get(show.id)?.has(newest.guid) === true,
+    ) ?? null
+  )
+}

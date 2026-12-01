@@ -29,13 +29,19 @@ const flowsDir = join(here, "flows")
 /** The commands the flows may use. Each one is on a page of docs.maestro.dev's API reference. */
 const COMMANDS = new Set([
   "assertNotVisible",
+  "assertTrue",
   "assertVisible",
+  "copyTextFrom",
+  "evalScript",
   "extendedWaitUntil",
   "inputText",
   "launchApp",
+  "pressKey",
   "repeat",
   "runFlow",
   "scroll",
+  "setOrientation",
+  "stopApp",
   "swipe",
   "takeScreenshot",
   "tapOn",
@@ -48,12 +54,15 @@ const TEST_IDS = new Set([
   "podcasts-player-close",
 ])
 
-/** The four flows Mo (or CI) runs. The files in `flows/lib` are only called by these. */
+/** The seven flows Mo (or CI) runs. The files in `flows/lib` are only called by these. */
 const FLOWS = [
   "smoke",
   "player-opens-once",
   "player-tap-during-close",
   "scroll",
+  "cold-start",
+  "background-play",
+  "stress",
 ]
 
 function yamlFiles(dir) {
@@ -81,7 +90,7 @@ function codeLines(file) {
     .filter((line) => !line.trim().startsWith("#"))
 }
 
-test("the four flows exist at the top of flows/", () => {
+test("the seven flows exist at the top of flows/", () => {
   for (const name of FLOWS) {
     assert.ok(existsSync(join(flowsDir, `${name}.yaml`)), `${name}.yaml`)
   }
@@ -271,6 +280,62 @@ for (const [what, yarnFails] of [
     assert.ok(kept && kept.includes("package.json.before-build"), String(kept))
   })
 }
+
+/**
+ * Runs run.sh's `run_flow` alone, with a stub in place of Maestro. Returns its exit code, what
+ * it printed and how long it took.
+ */
+function runFlowWith(maestroBody) {
+  const script = readFileSync(join(here, "run.sh"), "utf8")
+  const part = /^FLOW_MINUTES=.*\nrun_flow\(\) \{[^]*?\n\}\n/m.exec(script)
+  assert.ok(part, "run.sh has no run_flow function")
+  const scratch =
+    // oxlint-disable-next-line storyteller/no-tmpdir
+    process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
+  const root = mkdtempSync(join(scratch, "ui-checks-flow-"))
+  try {
+    mkdirSync(join(root, "bin"))
+    mkdirSync(join(root, "out"))
+    writeFileSync(join(root, "bin/maestro"), `#!/bin/sh\n${maestroBody}\n`)
+    chmodSync(join(root, "bin/maestro"), 0o755)
+    const started = Date.now()
+    const run = spawnSync(
+      "bash",
+      [
+        "-c",
+        `UDID=X APP_ID=a SELECTORS=ids FEED=f HERE="$1"\n${part[0]}\nrun_flow slow "$1/out"`,
+        "bash",
+        root,
+      ],
+      {
+        encoding: "utf8",
+        timeout: 60000,
+        env: {
+          ...process.env,
+          PATH: `${join(root, "bin")}:${process.env.PATH}`,
+        },
+      },
+    )
+    return { run, seconds: (Date.now() - started) / 1000 }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+}
+
+test("run.sh gives a flow's own exit code back", () => {
+  assert.equal(runFlowWith("echo done; exit 0").run.status, 0)
+  assert.equal(runFlowWith("echo failed; exit 1").run.status, 1)
+})
+
+test("run.sh stops Maestro when its driver died and it hangs", () => {
+  // The real one prints this and then never ends.
+  const { run, seconds } = runFlowWith(
+    'echo "Device became unreachable while processing terminateApp"; sleep 600',
+  )
+  assert.notEqual(run.status, 0, run.stdout + run.stderr)
+  assert.ok(seconds < 30, `it took ${seconds} s`)
+  assert.match(run.stdout, /became unreachable/)
+})
 
 test("the folder holds no audio, keys or .env files", () => {
   for (const file of allFiles(here)) {

@@ -27,10 +27,21 @@ enum PodcastChapterSource {
     var request = URLRequest(url: given.upgradedToHTTPS)
     request.timeoutInterval = 20
     request.setValue("StorytellerLofi/1.0 podcast client", forHTTPHeaderField: "User-Agent")
-    guard let (data, response) = try? await URLSession.shared.data(for: request),
+    // Read as it arrives, so a file that says it is too big, or turns out to be, is dropped
+    // before it is held in memory whole.
+    guard let (bytes, response) = try? await URLSession.shared.bytes(for: request),
       (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
-      data.count <= maxJSONBytes
+      response.expectedContentLength <= Int64(maxJSONBytes)
     else { return [] }
+    var data = Data()
+    do {
+      for try await byte in bytes {
+        data.append(byte)
+        if data.count > maxJSONBytes { return [] }
+      }
+    } catch {
+      return []
+    }
     return ChapterJSON.parse(data)
   }
 

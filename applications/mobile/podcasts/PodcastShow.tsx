@@ -27,7 +27,7 @@ import {
 } from "@/modules/podcasts/episodeRowLook"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { settingsHref, tabBase } from "@/modules/podcasts/routes"
+import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
 import { BelowBar, ScreenBar } from "./ScreenBar"
@@ -35,7 +35,7 @@ import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowHeader } from "./ShowHeader"
-import { useEpisodes, useShow } from "./hooks"
+import { useEpisodes, usePageShow } from "./hooks"
 import { useDownloadedIds } from "./useDownloads"
 import { useSelection } from "./useSelection"
 
@@ -50,7 +50,7 @@ function itemKey(item: EpisodeListItem) {
 export function PodcastShow({ id }: { id: string }) {
   const router = useRouter()
   const segments = useSegments()
-  const show = useShow(id)
+  const show = usePageShow(id)
   const episodes = useEpisodes(id)
   const [refreshing, setRefreshing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -102,7 +102,7 @@ export function PodcastShow({ id }: { id: string }) {
     setRefreshing(true)
     setProblem(null)
     try {
-      await followUpNew(await refreshShow(id))
+      await followUpNew(await refreshShow(id, { force: true }))
     } catch (cause) {
       setProblem(readableError(cause))
     } finally {
@@ -219,7 +219,7 @@ export function PodcastShow({ id }: { id: string }) {
                 onFilter: setFilter,
                 onSelect: () => selection.begin(),
                 onSettings: () =>
-                  router.push(settingsHref(segments, current.id)),
+                  pushOnce(router, settingsHref(segments, current.id)),
                 onUnfollow: () => confirmUnsubscribe(current.title),
               })
             : undefined

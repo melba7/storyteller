@@ -65,6 +65,10 @@ Files and folders that belong to the fork, which upstream never touches:
   looks up the clip at the top of the page, so the sounds can follow the pages
   while you read with the narration stopped.
 - `applications/mobile/lofi/`: the React Native UI.
+- `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
+  the first screen before it draws anything. A plain open starts on Podcasts'
+  New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
+  shared file goes where it was sent. Upstream has no such file.
 - `libraries/PodcastKit/`: the Swift package for the Podcasts section. It holds
   the feed reader (`PodcastFeed`) and the player's rules (`PodcastPlayback`),
   the transcripts and the ad finder (`PodcastAds`, with the Apple-only

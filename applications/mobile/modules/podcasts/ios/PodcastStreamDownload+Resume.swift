@@ -7,6 +7,7 @@
 // way of playing does not work. Runs on the loader's queue, like the rest of the class.
 
 import Foundation
+import Network
 import PodcastDownloads
 import UIKit
 
@@ -128,5 +129,30 @@ extension PodcastStreamDownload {
     }
     guard id != .invalid else { return }
     DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(id) }
+  }
+}
+
+/// Looks once at whether the phone has any network now (mobile data counts), reports, and stops.
+final class OtherConnectionCheck: @unchecked Sendable {
+  private let monitor = NWPathMonitor()
+  private let lock = NSLock()
+  private var report: (@Sendable (Bool) -> Void)?
+
+  init(_ report: @escaping @Sendable (Bool) -> Void) { self.report = report }
+
+  func start() {
+    monitor.pathUpdateHandler = { [self] path in finish(path.status == .satisfied) }
+    monitor.start(queue: DispatchQueue(label: "PodcastOtherConnectionCheck"))
+  }
+
+  private func finish(_ hasConnection: Bool) {
+    let send = lock.withLock { () -> (@Sendable (Bool) -> Void)? in
+      defer { report = nil }
+      return report
+    }
+    guard let send else { return }
+    monitor.pathUpdateHandler = nil
+    monitor.cancel()
+    send(hasConnection)
   }
 }

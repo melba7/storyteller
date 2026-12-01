@@ -78,12 +78,22 @@ public final class PodcastsModule: Module {
 
     // Downloads the feed at this address and reads it. Rejects with a message the listener
     // can read: a bad link, no connection, the server's status, a feed that is too big or
-    // a page that is not a podcast feed.
-    AsyncFunction("fetchFeed") { (url: String) async throws -> [String: Any] in
+    // a page that is not a podcast feed. `known` is the mark of the copy the phone already
+    // has; a feed that has not changed since answers ["unchanged": true] and nothing else.
+    // The mark carries this build, so a new build reads every feed in full once.
+    AsyncFunction("fetchFeed") { (url: String, known: String?) async throws -> [String: Any] in
       do {
-        let data = try await PodcastFeedFetcher.download(url)
-        let feed = try FeedParser.parse(data)
-        return PodcastFeedJSON.object(feed)
+        let build = PodcastFinderGuard.currentBuild
+        let knownMark = FeedMark(kept: known, byBuild: build)
+        switch try await PodcastFeedFetcher.download(url, known: knownMark) {
+        case .unchanged:
+          return ["unchanged": true]
+        case .fresh(let data, let mark):
+          let feed = try FeedParser.parse(data)
+          var object = PodcastFeedJSON.object(feed)
+          object["mark"] = mark.kept(byBuild: build)
+          return object
+        }
       } catch {
         throw NSError(domain: "Podcasts", code: 1, userInfo: [
           NSLocalizedDescriptionKey: error.localizedDescription,

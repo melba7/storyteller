@@ -121,6 +121,13 @@ public struct SleepTimer: Equatable, Sendable {
     return min(1, left / Self.fadeSeconds)
   }
 
+  /// Whether the player carries on when a call or another app's audio lets go of it. Not when
+  /// a countdown ran out while it was interrupted: the listener asked to stop by then.
+  public static func resumesAfterInterruption(_ timer: SleepTimer?, at now: Double) -> Bool {
+    guard let timer, timer.kind == .countdown else { return true }
+    return !timer.isFinished(at: now)
+  }
+
   /// When the episode ends and the queue has more: a timer set for the end of the episode
   /// means stop here rather than go on to the next one.
   public var stopsBeforeNextEpisode: Bool { kind == .endOfEpisode || kind == .endOfChapter }

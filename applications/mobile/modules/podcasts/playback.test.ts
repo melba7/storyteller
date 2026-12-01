@@ -488,6 +488,18 @@ describe("marking played when seconds are left", () => {
     expect(deps.savePlayback).not.toHaveBeenCalled()
   })
 
+  it("does not save a short episode as played the moment it starts", async () => {
+    const { playback, deps, state } = setup()
+    deps.playedWithin.mockReturnValue(60)
+    await playback.playEpisode(episode(), show)
+    state(0, true, { duration: 45 })
+    expect(deps.savePlayback.mock.calls.some(([, , played]) => played)).toBe(
+      false,
+    )
+    state(41, false, { duration: 45 })
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 41, true, true)
+  })
+
   it("counts a pause inside the window as played", async () => {
     const { playback, deps, state } = setup()
     deps.playedWithin.mockReturnValue(60)
@@ -524,7 +536,8 @@ describe("the next button starting another episode", () => {
     deps.savePlayback.mockClear()
     handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
     await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
-    expect(deps.savePlayback).not.toHaveBeenCalled()
+    // Only the new episode's place is saved; the one that ended is not saved again.
+    expect(deps.savePlayback.mock.calls.map(([id]) => id)).toEqual(["e2"])
   })
 })
 
@@ -855,6 +868,33 @@ describe("restoreLast", () => {
     expect(playback.getView().episode).toBeNull()
   })
 
+  it("shows the speed the player really has", async () => {
+    const last = episode({ positionSeconds: 200, lastPlayedAt: 5 })
+    const { playback, native } = setup(last)
+    Object.assign(native, {
+      getPlaybackState: vi.fn(() =>
+        Promise.resolve({
+          position: 0,
+          isPlaying: false,
+          isBuffering: false,
+          rate: 1.5,
+        }),
+      ),
+    })
+    await playback.restoreLast()
+    expect(playback.getView().rate).toBe(1.5)
+  })
+
+  it("restores the episode when the player cannot tell its speed", async () => {
+    const last = episode({ positionSeconds: 200, lastPlayedAt: 5 })
+    const { playback, native } = setup(last)
+    Object.assign(native, {
+      getPlaybackState: vi.fn(() => Promise.reject(new Error("not ready"))),
+    })
+    await playback.restoreLast()
+    expect(playback.getView()).toMatchObject({ episode: last, rate: 1 })
+  })
+
   it("does not replace an episode that is already loaded", async () => {
     const { playback } = setup(episode({ id: "old" }))
     await playback.playEpisode(episode(), show)
@@ -976,6 +1016,30 @@ describe("a renamed episode", () => {
     deps.getEpisode.mockResolvedValue(episode({ title: "Renamed" }))
     await playback.refreshEpisode()
     expect(playback.getView().episode?.title).toBe("Renamed")
+  })
+
+  it("keeps an episode played that the Apple Podcasts sync marked while it was paused", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(300, false)
+    deps.getEpisode.mockResolvedValue(episode({ played: true }))
+    await playback.refreshEpisode()
+    expect(playback.getView().episode?.played).toBe(true)
+    deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    const saves = deps.savePlayback.mock.calls.filter(([id]) => id === "e1")
+    expect(saves.at(-1)?.[2]).toBe(true)
+  })
+
+  it("does not mark an episode played while the listener is listening to it", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(300, true)
+    deps.getEpisode.mockResolvedValue(episode({ played: true }))
+    await playback.refreshEpisode()
+    expect(playback.getView().episode?.played).toBe(false)
+    state(301, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 301, false, true)
   })
 
   it("shows the show's new ad choices while the episode is loaded", async () => {
@@ -1105,6 +1169,43 @@ describe("saving the place without making every list load again", () => {
       true,
       false,
       true,
+    ])
+  })
+
+  it("keeps saving the place every 15 seconds while the episode buffers", async () => {
+    const { playThrough, saved, state } = onFakeClock()
+    await playThrough([15])
+    state(20, false, { isBuffering: true })
+    vi.advanceTimersByTime(15_000)
+    vi.advanceTimersByTime(15_000)
+    expect(saved().map(([, position]) => position)).toEqual([15, 20, 20])
+  })
+
+  it("saves the place once when the player fails", async () => {
+    const { playback, handlers, saved, state } = onFakeClock()
+    await playback.playEpisode(episode(), show)
+    state(42, true)
+    handlers.onPlaybackError?.({ episodeId: "e1", message: "Lost the stream." })
+    expect(saved().map(([, position]) => position)).toEqual([42])
+  })
+
+  it("saves nothing when the episode fails before it has loaded", async () => {
+    const { playback, handlers, saved } = onFakeClock()
+    await playback.playEpisode(episode({ played: true }), show)
+    handlers.onPlaybackError?.({ episodeId: "e1", message: "No network." })
+    expect(saved()).toEqual([])
+  })
+
+  it("saves the place of an episode that Up Next started by itself", async () => {
+    const { playback, deps, handlers, saved } = onFakeClock()
+    deps.getEpisode.mockResolvedValue(
+      episode({ id: "e2", positionSeconds: 90 }),
+    )
+    await playback.playEpisode(episode(), show)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
+    await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
+    expect(saved().map(([id, position]) => [id, position])).toEqual([
+      ["e2", 90],
     ])
   })
 

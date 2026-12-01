@@ -32,6 +32,8 @@ final class PodcastTeaching: @unchecked Sendable {
   private var taught: Taught?
   private var passes: AheadPasses?
   private var soundsInstallCount = 0
+  /// A background read of the files is under way, so a second one is not started.
+  private var loading = false
 
   private init() {}
 
@@ -108,6 +110,28 @@ final class PodcastTeaching: @unchecked Sendable {
   /// episode's guid, or its feed and title, from the table the app sent), or nil.
   func aheadEntry(episode: String, now: Date = Date()) -> AheadEntry? {
     let taught = read()
+    return taught.files.aheadEntry(episode: episode, table: taught.episodes, now: now)
+  }
+
+  /// The same as `aheadEntry`, for the main actor, which publishes the player's state twice a
+  /// second: it never reads the files and never waits for the lock. When the files are not read
+  /// yet, or the lock is busy, the answer is nil, and a background task reads the files so a later
+  /// call finds them.
+  func aheadEntryIfReady(episode: String, now: Date = Date()) -> AheadEntry? {
+    guard lock.try() else { return nil }
+    guard let taught else {
+      let startLoad = !loading
+      loading = true
+      lock.unlock()
+      if startLoad {
+        Task.detached(priority: .utility) { [self] in
+          _ = read()
+          lock.withLock { loading = false }
+        }
+      }
+      return nil
+    }
+    lock.unlock()
     return taught.files.aheadEntry(episode: episode, table: taught.episodes, now: now)
   }
 

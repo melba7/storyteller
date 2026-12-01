@@ -77,6 +77,16 @@ extension PodcastPlayer {
     cancelSleep()
   }
 
+  /// A call or another app's audio let go of the player, and the system says to carry on. A
+  /// countdown that ran out meanwhile ends the listening instead: the episode stays paused.
+  func resumeAfterInterruption() {
+    if SleepTimer.resumesAfterInterruption(SleepState.shared.timer, at: Self.clock) {
+      play()
+    } else {
+      sleepRanOut()
+    }
+  }
+
   /// Called with every tick of the clock: turns the volume down in the last 10 seconds.
   func sleepTick() {
     guard let timer = SleepState.shared.timer else { return }

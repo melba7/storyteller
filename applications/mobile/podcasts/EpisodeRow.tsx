@@ -22,9 +22,10 @@ import {
   type StoredEpisode,
   formatEpisodeLength,
 } from "@/modules/podcasts/library"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import { sameRowProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
@@ -136,11 +137,15 @@ function EpisodeRowView({
             .filter((part) => part !== "")
             .join(", ")}
           disabled={!openable && !picking}
-          onPress={() =>
-            picking
-              ? selection.toggle(episode.id)
-              : router.push(episodeHref(lastTabSegments(), episode.id))
-          }
+          onPress={() => {
+            if (picking) {
+              selection.toggle(episode.id)
+              return
+            }
+            // The page opens with this episode instead of a spinner, then reads it again.
+            handOverEpisode(episode)
+            pushOnce(router, episodeHref(lastTabSegments(), episode.id))
+          }}
           onLongPress={
             selection && openable && !picking
               ? () => selection.begin(episode.id)

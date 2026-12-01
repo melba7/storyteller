@@ -127,3 +127,46 @@ export const ACCOUNT_HREF = "/podcasts/account"
 export const ACCOUNT_STATS_HREF = "/podcasts/account/stats"
 /** The "Ad skipping results" page, also inside the account sheet. */
 export const ACCOUNT_AD_RESULTS_HREF = "/podcasts/account/ad-results"
+
+/**
+ * One value of a route parameter. expo-router gives an array when a link repeats the
+ * parameter: its first value is used. A string stays as it is, and anything else (the
+ * parameter missing) is undefined.
+ */
+export function oneParam(value: unknown): string | undefined {
+  const first: unknown = Array.isArray(value) ? value[0] : value
+  return typeof first === "string" ? first : undefined
+}
+
+/** How long a second push of the same page is taken for a double tap. */
+const DOUBLE_TAP_MS = 600
+
+type PushTarget = string | { pathname: string; params?: object }
+
+/** The same string for the same page, whatever order the parameters were written in. */
+function hrefKey(href: PushTarget): string {
+  if (typeof href === "string") return href
+  const params = Object.entries(href.params ?? {}).sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  )
+  return `${href.pathname}?${JSON.stringify(params)}`
+}
+
+let lastPush: { key: string; at: number } | null = null
+
+/**
+ * Opens a page like `router.push`, but drops a push of the same page that comes within 600 ms
+ * of the last one, so a fast double tap on a row opens it once. `now` is the clock (for tests).
+ */
+export function pushOnce<H extends PushTarget>(
+  router: { push: (href: H) => void },
+  href: H,
+  now: number = Date.now(),
+): void {
+  const key = hrefKey(href)
+  if (lastPush && lastPush.key === key && now - lastPush.at < DOUBLE_TAP_MS) {
+    return
+  }
+  lastPush = { key, at: now }
+  router.push(href)
+}

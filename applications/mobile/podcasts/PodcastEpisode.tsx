@@ -15,7 +15,7 @@ import {
 import { peopleForEpisode } from "@/modules/podcasts/people"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { showHref } from "@/modules/podcasts/routes"
+import { pushOnce, showHref } from "@/modules/podcasts/routes"
 
 import { AdsFound } from "./AdsFound"
 import { Artwork } from "./Artwork"
@@ -27,7 +27,7 @@ import { HeaderCapsule } from "./HeaderCapsule"
 import { LinkedNotes } from "./LinkedNotes"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
-import { useEpisode, useShow } from "./hooks"
+import { useEpisode, usePageShow } from "./hooks"
 import { useChapters } from "./useChapters"
 import { useArtworkColor } from "./useWash"
 
@@ -88,7 +88,7 @@ export function PodcastEpisode({ id }: { id: string }) {
   const segments = useSegments()
   const headerHeight = useHeaderHeight()
   const episode = useEpisode(id)
-  const show = useShow(episode.data?.showId ?? "")
+  const show = usePageShow(episode.data?.showId ?? "")
   const current = episode.data
   const status = useEpisodeStatus(id)
   const { background, tint } = headerColors(useArtworkColor(show.data ?? null))
@@ -184,7 +184,7 @@ export function PodcastEpisode({ id }: { id: string }) {
               accessibilityLabel={`Open the show ${show.data.title}`}
               onPress={() =>
                 show.data
-                  ? router.push(showHref(segments, show.data.id))
+                  ? pushOnce(router, showHref(segments, show.data.id))
                   : undefined
               }
             >

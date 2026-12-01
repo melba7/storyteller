@@ -67,6 +67,33 @@ export function finishedIdsReader(): (map: DownloadMap) => ReadonlySet<string> {
   }
 }
 
+/**
+ * Like finishedIdsReader, for the episodes whose download is not failed (on the phone or on
+ * the way): the very same set until one of them is added, finishes or goes, not at every
+ * progress step.
+ */
+export function notFailedIdsReader(): (
+  map: DownloadMap,
+) => ReadonlySet<string> {
+  let readMap: DownloadMap | null = null
+  let readKey: string | null = null
+  let ids: ReadonlySet<string> = new Set()
+  return (map) => {
+    if (map === readMap) return ids
+    readMap = map
+    const found = Object.values(map)
+      .filter((info) => info.state !== "failed")
+      .map((info) => info.episodeId)
+      .sort()
+    const key = JSON.stringify(found)
+    if (key !== readKey) {
+      readKey = key
+      ids = new Set(found)
+    }
+    return ids
+  }
+}
+
 /** How far a download has come, 0 to 1, or null when the size is not known. */
 export function downloadFraction(info: DownloadInfo): number | null {
   if (info.state === "downloaded") return 1

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   bulkTargets,
+  pickedEpisodes,
   selectAll,
   selectionLabel,
   toggleSelected,
@@ -104,5 +105,23 @@ describe("upNextOrder", () => {
       { id: "b", place: "next" },
       { id: "a", place: "next" },
     ])
+  })
+})
+
+describe("pickedEpisodes", () => {
+  const list = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }]
+
+  it("keeps the picked episodes in the order of the list, not the order they were picked", () => {
+    expect(pickedEpisodes(list, ["d", "b"])).toEqual([{ id: "b" }, { id: "d" }])
+  })
+
+  it("leaves out picked ids the list no longer shows", () => {
+    expect(pickedEpisodes(list, ["c", "gone"])).toEqual([{ id: "c" }])
+    expect(pickedEpisodes(list, [])).toEqual([])
+    expect(pickedEpisodes([], ["a"])).toEqual([])
+  })
+
+  it("gives the very same episodes, not copies", () => {
+    expect(pickedEpisodes(list, ["a"])[0]).toBe(list[0])
   })
 })
