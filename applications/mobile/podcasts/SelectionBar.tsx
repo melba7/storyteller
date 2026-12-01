@@ -66,7 +66,8 @@ export function SelectionBar({
       style={{ top: headerHeight, height: BAR_HEIGHT }}
     >
       <Text className="flex-1 font-semibold">
-        {selectionLabel(selection.selected.length)}
+        {/* Only the rows still shown count: a filter or Clear can hide picked ones. */}
+        {selectionLabel(picked.length)}
       </Text>
       <Button
         variant="ghost"

@@ -195,7 +195,15 @@ final class PodcastPlayer {
     // back after the end is a seek on its way too (the place is behind it). Neither starts over.
     if let duration = currentDuration, position >= duration - 0.5, place >= duration - 0.5 {
       startOver()
+    } else if ShowRules.startsOverAfterOutro(
+      position: position, outroStart: showState.outroStart, ended: showState.outroHandled)
+    {
+      // The show's outro skip ended it: Play starts over rather than playing the credits, and
+      // the outro is skipped again next time.
+      showState.outroHandled = false
+      startOver()
     }
+    dropRunOutSleep()
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
     player.play()

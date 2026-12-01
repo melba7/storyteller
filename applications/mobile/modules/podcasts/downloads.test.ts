@@ -174,6 +174,11 @@ describe("formatStorage", () => {
     expect(formatStorage(Number.NaN)).toBe("0 MB")
     expect(formatStorage(-5)).toBe("0 MB")
   })
+  it("moves up a unit when rounding reaches 1000", () => {
+    expect(formatStorage(999_950)).toBe("1 MB")
+    expect(formatStorage(999_700_000)).toBe("1 GB")
+    expect(formatStorage(999_400_000)).toBe("999 MB")
+  })
 })
 
 describe("storage and the summary", () => {

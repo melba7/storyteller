@@ -7,6 +7,7 @@ import {
   type NativePlayer,
   type PlaybackDeps,
   createPlayback,
+  nativeIdFor,
 } from "./playback"
 import { shouldNotifyListen, showsMiniPlayer } from "./playbackRules"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
@@ -236,6 +237,50 @@ describe("an episode that Swift starts from Up Next", () => {
       rate: 1,
     })
     expect(playback.getView()).toMatchObject({ isPlaying: true, position: 40 })
+  })
+})
+
+describe("an Up Next start racing a tap on another episode", () => {
+  it("leaves the tapped episode showing when the advance finishes reading later", async () => {
+    const { playback, deps, handlers } = setup()
+    await playback.playEpisode(episode(), show)
+    let readNext: (found: StoredEpisode | null) => void = () => {}
+    deps.getEpisode.mockReturnValue(
+      new Promise<StoredEpisode | null>((resolve) => {
+        readNext = resolve
+      }),
+    )
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
+    await playback.playEpisode(episode({ id: "e3", title: "Tapped" }), show)
+    readNext(episode({ id: "e2" }))
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(playback.getView().episode?.id).toBe("e3")
+    handlers.onPlaybackState?.({
+      episodeId: "e3",
+      position: 7,
+      duration: 600,
+      isPlaying: true,
+      isBuffering: false,
+      rate: 1,
+    })
+    expect(playback.getView()).toMatchObject({ isPlaying: true, position: 7 })
+  })
+})
+
+describe("an episode built from its Up Next item", () => {
+  it("has no date rather than January 1970", async () => {
+    const { episodeFromQueueItem } = await import("./playback")
+    const built = episodeFromQueueItem({
+      id: "preview:x#g9",
+      showId: "preview:x",
+      url: "https://cdn.example.com/9.mp3",
+      type: "audio/mpeg",
+      title: "Unfollowed one",
+      showTitle: "Other",
+      duration: 300,
+      position: 12,
+    })
+    expect(built.publishedAt).toBeNull()
   })
 })
 
@@ -844,6 +889,16 @@ describe("a followed preview", () => {
       rate: 1,
     })
     expect(playback.getView().position).toBe(80)
+  })
+
+  it("still names the preview id that Swift's chapters and skip notes use", async () => {
+    const { playback } = setup()
+    await playback.playEpisode(preview, show)
+    playback.adoptLibrary([episode({ id: "lib1", guid: "g1" })], show)
+    const view = playback.getView()
+    expect(view.nativeId).toBe("preview:f#g1")
+    expect(nativeIdFor(view, "lib1")).toBe("preview:f#g1")
+    expect(nativeIdFor(view, "other")).toBe("other")
   })
 
   it("leaves a library episode alone", async () => {

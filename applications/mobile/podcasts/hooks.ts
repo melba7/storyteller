@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
 import { libraryVersion, onLibraryChanged } from "@/modules/podcasts/changes"
 import {
@@ -11,25 +11,30 @@ import {
   listShows,
 } from "@/modules/podcasts/db"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import {
+  type KeyedQuery,
+  type Query,
+  queryForKey,
+} from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
 
-export type Query<T> = {
-  data: T | undefined
-  loading: boolean
-  error: string | null
-}
+export type { Query }
 
 /**
  * Reads from the library and reads again whenever the library changes (a show added,
- * refreshed or removed) or `key` changes.
+ * refreshed or removed) or `key` changes. Right after `key` changes it is loading, unless
+ * `keepPrevious` says the last key's rows may stay up until the new read ends (a list
+ * whose ids just changed by one row).
  */
 export function useLibraryQuery<T>(
   load: () => Promise<T>,
   key: string,
+  { keepPrevious = false }: { keepPrevious?: boolean } = {},
 ): Query<T> {
   const version = useSyncExternalStore(onLibraryChanged, libraryVersion)
-  const [state, setState] = useState<Query<T>>({
+  const [state, setState] = useState<KeyedQuery<T>>({
+    key,
     data: undefined,
     loading: true,
     error: null,
@@ -39,11 +44,12 @@ export function useLibraryQuery<T>(
     let current = true
     load().then(
       (data) => {
-        if (current) setState({ data, loading: false, error: null })
+        if (current) setState({ key, data, loading: false, error: null })
       },
       (cause: unknown) => {
         if (current) {
           setState({
+            key,
             data: undefined,
             loading: false,
             error: readableError(cause),
@@ -58,7 +64,11 @@ export function useLibraryQuery<T>(
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [key, version])
 
-  return state
+  // Memoized so screens that depend on the query object do not re-run every render.
+  return useMemo(
+    () => (keepPrevious ? state : queryForKey(state, key)),
+    [state, key, keepPrevious],
+  )
 }
 
 export function useShows(): Query<Show[]> {
@@ -91,5 +101,7 @@ export function useEpisodesByIds(
   return useLibraryQuery(
     () => listEpisodesByIds(ids),
     `episodes-by-ids:${ids.join(",")}`,
+    // Removing a download or moving an Up Next row keeps the list up while it reads again.
+    { keepPrevious: true },
   )
 }

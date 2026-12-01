@@ -3,7 +3,7 @@
 // serves it at GET /api/v2/books/<id>/lofi-score; a server without the route
 // answers 404 and is asked again an hour later.
 import { skipToken } from "@reduxjs/toolkit/query"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
 import { logger } from "@/logger"
 import { LofiScore, type LofiStatus } from "@/modules/lofi-score"
@@ -18,6 +18,8 @@ import { type UUID } from "@/uuid"
 /** When each book was last asked for, so a book without a score is asked once an hour. */
 const askedAt = new Map<string, number>()
 const ASK_AGAIN_AFTER = 60 * 60 * 1000
+/** A failed ask (offline, the server down) is tried again this soon. */
+const RETRY_AFTER = 60 * 1000
 
 /** For tests: forget when books were asked for. */
 export function resetScoreRequests() {
@@ -64,11 +66,26 @@ export function useBookScore(
     serverUuid ? { serverUuid } : skipToken,
   )
 
+  // Bumped by a timer to ask again while the book stays open: nothing else changes then.
+  const [again, setAgain] = useState(0)
+
   useEffect(() => {
     if (!bookUuid || !server || !accessToken) return
+    let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const askAgainIn = (ms: number) => {
+      if (!cancelled) timer = setTimeout(() => setAgain((n) => n + 1), ms)
+    }
+    const cleanup = () => {
+      cancelled = true
+      if (timer !== undefined) clearTimeout(timer)
+    }
     const now = Date.now()
     const last = askedAt.get(bookUuid)
-    if (last !== undefined && now - last < ASK_AGAIN_AFTER) return
+    if (last !== undefined && now - last < ASK_AGAIN_AFTER) {
+      askAgainIn(last + ASK_AGAIN_AFTER - now)
+      return cleanup
+    }
     askedAt.set(bookUuid, now)
     void (async () => {
       try {
@@ -80,12 +97,16 @@ export function useBookScore(
         if (result === "installed") {
           logger.info(`Lofi score for book ${bookUuid} fetched from the server`)
           await refresh()
+        } else {
+          askAgainIn(ASK_AGAIN_AFTER)
         }
       } catch (error) {
-        // Ask again at the next chance rather than in an hour.
+        // Ask again in a minute rather than in an hour.
         askedAt.delete(bookUuid)
         logger.error(`Lofi score for book ${bookUuid}: ${String(error)}`)
+        askAgainIn(RETRY_AFTER)
       }
     })()
-  }, [bookUuid, server, accessToken, refresh])
+    return cleanup
+  }, [bookUuid, server, accessToken, refresh, again])
 }

@@ -67,6 +67,16 @@ final class ShowSettingsTests: XCTestCase {
     XCTAssertFalse(ShowRules.shouldEnd(position: 99999, outroStart: nil))
   }
 
+  func testPlayAfterTheOutroEndedTheEpisodeStartsOver() {
+    // Ended at the outro: Play starts the episode again instead of playing the credits.
+    XCTAssertTrue(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: 1755, ended: true))
+    // A scrub back into the episode after that end is a place to play from.
+    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 900, outroStart: 1755, ended: true))
+    // Not ended by the outro (it is not set, or not reached yet).
+    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: 1755, ended: false))
+    XCTAssertFalse(ShowRules.startsOverAfterOutro(position: 1755.2, outroStart: nil, ended: true))
+  }
+
   // MARK: The speed
 
   func testTheShowsOwnSpeedBeatsThePlayers() {

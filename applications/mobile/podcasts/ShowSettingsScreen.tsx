@@ -136,11 +136,12 @@ function ChoiceRow<T extends string | number | boolean | null>({
 function SkipRow({
   title,
   seconds,
-  onChange,
+  onStep,
 }: {
   title: string
   seconds: number
-  onChange: (seconds: number) => void
+  /** One step less (-1) or more (1), from the value last asked for. */
+  onStep: (direction: 1 | -1) => void
 }) {
   return (
     <Row title={title}>
@@ -149,7 +150,7 @@ function SkipRow({
         size="icon"
         accessibilityLabel={`Less ${title}`}
         disabled={seconds <= 0}
-        onPress={() => onChange(stepSkip(seconds, -1))}
+        onPress={() => onStep(-1)}
       >
         <Icon as={Minus} size={18} className="text-foreground" />
       </Button>
@@ -159,7 +160,7 @@ function SkipRow({
         size="icon"
         accessibilityLabel={`More ${title}`}
         disabled={seconds >= SKIP_MAX}
-        onPress={() => onChange(stepSkip(seconds, 1))}
+        onPress={() => onStep(1)}
       >
         <Icon as={Plus} size={18} className="text-foreground" />
       </Button>
@@ -213,8 +214,9 @@ export function ShowSettingsScreen({ id }: { id: string }) {
     )
   }
   const settings = current.settings
+  const latest = () => pending.current ?? settings
   const change = (patch: Partial<ShowSettings>) => {
-    const next = { ...(pending.current ?? settings), ...patch }
+    const next = { ...latest(), ...patch }
     pending.current = next
     saveShowSettings(id, next).catch((cause: unknown) => {
       pending.current = null
@@ -233,12 +235,21 @@ export function ShowSettingsScreen({ id }: { id: string }) {
         <SkipRow
           title="Skip intro"
           seconds={settings.skipIntro}
-          onChange={(skipIntro) => change({ skipIntro })}
+          // A quick second tap steps on from the first one, not from the value shown.
+          onStep={(direction) =>
+            change({
+              skipIntro: stepSkip(latest().skipIntro, direction),
+            })
+          }
         />
         <SkipRow
           title="Skip outro"
           seconds={settings.skipOutro}
-          onChange={(skipOutro) => change({ skipOutro })}
+          onStep={(direction) =>
+            change({
+              skipOutro: stepSkip(latest().skipOutro, direction),
+            })
+          }
         />
         <ChoiceRow
           title="Speed"

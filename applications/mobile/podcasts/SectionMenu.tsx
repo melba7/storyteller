@@ -45,6 +45,8 @@ export function SectionMenuButton({ current }: Props) {
   const [mounted, setMounted] = useState(false)
   // 0 is closed, 1 is open.
   const progress = useRef(new Animated.Value(0)).current
+  // A second tap while the panel slides out must not go there twice.
+  const closing = useRef(false)
 
   function animateTo(value: 0 | 1, done?: () => void) {
     if (reduceMotion) {
@@ -56,17 +58,24 @@ export function SectionMenuButton({ current }: Props) {
       toValue: value,
       duration: SLIDE_MS,
       useNativeDriver: true,
-    }).start(() => done?.())
+    }).start(({ finished }) => {
+      // An animation cut short by the next one is not where the listener ended up.
+      if (finished) done?.()
+    })
   }
 
   function open() {
+    closing.current = false
     setMounted(true)
     animateTo(1)
   }
 
   /** Slides the panel out, then goes where the listener chose (the screen change waits for the modal to leave). */
   function close(after?: () => void) {
+    if (closing.current) return
+    closing.current = true
     animateTo(0, () => {
+      closing.current = false
       setMounted(false)
       after?.()
     })

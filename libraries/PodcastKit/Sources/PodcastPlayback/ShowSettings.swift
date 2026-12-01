@@ -135,4 +135,13 @@ public enum ShowRules {
     guard let outroStart, position.isFinite else { return false }
     return position >= outroStart
   }
+
+  /// Whether Play starts the episode over: the outro `ended` it, and the playhead is still at
+  /// the outro (a scrub back into the episode after that end is a place to play from).
+  public static func startsOverAfterOutro(position: Double, outroStart: Double?, ended: Bool)
+    -> Bool
+  {
+    guard ended, let outroStart, position.isFinite else { return false }
+    return position >= outroStart - 0.5
+  }
 }
