@@ -1,9 +1,11 @@
 // LOFI-FORK: the podcasts section's change notice (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import {
   libraryVersion,
+  SOON_MS,
   notifyLibraryChanged,
+  notifyLibraryChangedSoon,
   onLibraryChanged,
 } from "./changes"
 
@@ -31,5 +33,53 @@ describe("library changes", () => {
     notifyLibraryChanged()
     expect(calls).toEqual(["first", "second", "second"])
     stopSecond()
+  })
+})
+
+describe("a notice that may wait", () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("tells the listeners once, a second later, however often it is called", () => {
+    vi.useFakeTimers()
+    const listener = vi.fn()
+    const stop = onLibraryChanged(listener)
+    const before = libraryVersion()
+    notifyLibraryChangedSoon()
+    notifyLibraryChangedSoon()
+    vi.advanceTimersByTime(SOON_MS - 1)
+    notifyLibraryChangedSoon()
+    expect(listener).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(1)
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(libraryVersion()).toBe(before + 1)
+    vi.advanceTimersByTime(SOON_MS * 3)
+    expect(listener).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it("tells at once for a plain notice and drops the waiting one", () => {
+    vi.useFakeTimers()
+    const listener = vi.fn()
+    const stop = onLibraryChanged(listener)
+    notifyLibraryChangedSoon()
+    notifyLibraryChanged()
+    expect(listener).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(SOON_MS * 3)
+    expect(listener).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
+  it("can wait again after it was delivered", () => {
+    vi.useFakeTimers()
+    const listener = vi.fn()
+    const stop = onLibraryChanged(listener)
+    notifyLibraryChangedSoon()
+    vi.advanceTimersByTime(SOON_MS)
+    notifyLibraryChangedSoon()
+    vi.advanceTimersByTime(SOON_MS)
+    expect(listener).toHaveBeenCalledTimes(2)
+    stop()
   })
 })

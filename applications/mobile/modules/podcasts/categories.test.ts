@@ -12,6 +12,13 @@ import {
   topLevelNames,
 } from "./categories"
 import { type ChartShow } from "./charts"
+import {
+  buildFromHeld,
+  forgetForYou,
+  lastForYou,
+  rememberForYou,
+  sameSuggestions,
+} from "./forYouKept"
 
 function followed(
   title: string,
@@ -202,5 +209,63 @@ describe("forYouKey", () => {
     expect(forYouKey(pickForYou([a, b, c]), [a, b, c])).not.toBe(
       forYouKey(pickForYou([a, b]), [a, b]),
     )
+  })
+})
+
+describe("suggestions built from held charts", () => {
+  const mine = [
+    followed("My Money Show", ["Business"], "https://feeds.test/money"),
+    followed("My Jokes", ["Comedy"]),
+  ]
+  const picks = pickForYou(mine)
+  const held = (chart: string) =>
+    chart === "1321"
+      ? [
+          chartShow("Planet Money"),
+          chartShow("Same Feed", "https://feeds.test/money"),
+        ]
+      : null
+
+  it("builds from the held chart of each pick, whatever its age", () => {
+    const result = buildFromHeld(picks, mine, held)
+    expect(result?.map((s) => s.category.id)).toEqual(["1321"])
+    expect(result?.[0]?.shows.map((s) => s.title)).toEqual(["Planet Money"])
+  })
+
+  it("is null when no pick has a held chart, so the page waits for the network", () => {
+    expect(buildFromHeld(picks, mine, () => null)).toBeNull()
+  })
+
+  it("is empty, not null, when the held charts hold only followed shows", () => {
+    const only = (chart: string) =>
+      chart === "1321"
+        ? [chartShow("Same Feed", "https://feeds.test/money")]
+        : null
+    expect(buildFromHeld(picks, mine, only)).toEqual([])
+  })
+
+  it("knows when a newer answer draws the same shelves", () => {
+    const a = buildForYou(picks, new Map([["1321", [chartShow("A")]]]), mine)
+    const same = buildForYou(picks, new Map([["1321", [chartShow("A")]]]), mine)
+    const other = buildForYou(
+      picks,
+      new Map([["1321", [chartShow("B")]]]),
+      mine,
+    )
+    expect(sameSuggestions(a, same)).toBe(true)
+    expect(sameSuggestions(a, other)).toBe(false)
+    expect(sameSuggestions(a, [])).toBe(false)
+  })
+
+  it("keeps the last built suggestions only for the key they were built for", () => {
+    forgetForYou()
+    const built = buildForYou(
+      picks,
+      new Map([["1321", [chartShow("A")]]]),
+      mine,
+    )
+    rememberForYou(forYouKey(picks, mine), built)
+    expect(lastForYou(forYouKey(picks, mine))).toBe(built)
+    expect(lastForYou("another")).toBeNull()
   })
 })

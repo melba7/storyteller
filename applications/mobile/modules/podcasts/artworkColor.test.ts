@@ -1,7 +1,13 @@
 // LOFI-FORK: the podcasts section's show colours (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { ensureArtworkColor } from "./artworkColor"
+import {
+  ensureArtworkColor,
+  forgetArtworkColors,
+  keptArtworkColor,
+} from "./artworkColor"
+
+beforeEach(() => forgetArtworkColors())
 
 const show = (
   id: string,
@@ -65,5 +71,28 @@ describe("ensureArtworkColor", () => {
     d.measure.mockRejectedValueOnce(new Error("offline"))
     await expect(ensureArtworkColor(show("a7"), d)).rejects.toThrow("offline")
     expect(await ensureArtworkColor(show("a7"), d)).toBe("#336699")
+  })
+})
+
+describe("colours kept by image address", () => {
+  it("does not measure again for a second call for one address", async () => {
+    const d = deps()
+    expect(await ensureArtworkColor(show("b1"), d)).toBe("#336699")
+    expect(await ensureArtworkColor(show("b1"), d)).toBe("#336699")
+    expect(d.measure).toHaveBeenCalledTimes(1)
+  })
+
+  it("gives the kept colour at once, for a first frame", async () => {
+    expect(keptArtworkColor("http://i/a")).toBeNull()
+    await ensureArtworkColor(show("b2"), deps())
+    expect(keptArtworkColor("http://i/a")).toBe("#336699")
+    expect(keptArtworkColor(null)).toBeNull()
+  })
+
+  it("keeps nothing for an address that has no colour", async () => {
+    const d = deps(null)
+    await ensureArtworkColor(show("b3"), d)
+    await ensureArtworkColor(show("b3"), d)
+    expect(d.measure).toHaveBeenCalledTimes(2)
   })
 })

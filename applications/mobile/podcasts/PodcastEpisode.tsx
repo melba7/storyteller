@@ -27,7 +27,7 @@ import { HeaderCapsule } from "./HeaderCapsule"
 import { LinkedNotes } from "./LinkedNotes"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
-import { useEpisode, useShow } from "./hooks"
+import { useEpisode, usePageShow } from "./hooks"
 import { useChapters } from "./useChapters"
 import { useArtworkColor } from "./useWash"
 
@@ -88,7 +88,7 @@ export function PodcastEpisode({ id }: { id: string }) {
   const segments = useSegments()
   const headerHeight = useHeaderHeight()
   const episode = useEpisode(id)
-  const show = useShow(episode.data?.showId ?? "")
+  const show = usePageShow(episode.data?.showId ?? "")
   const current = episode.data
   const status = useEpisodeStatus(id)
   const { background, tint } = headerColors(useArtworkColor(show.data ?? null))

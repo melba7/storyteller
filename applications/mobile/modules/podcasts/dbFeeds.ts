@@ -8,7 +8,7 @@ import { settleArrived, loadList, PENDING_KEY } from "./appleMemory"
 import { feedKey, findShowByFeed, pendingGuids } from "./applePodcasts"
 import { type NewEpisode, newEpisodes } from "./automatic"
 import { CACHE_KEEP_MS, PRUNE_CACHE_SQL } from "./cacheSql"
-import { notifyLibraryChanged } from "./changes"
+import { notifyLibraryChanged, notifyLibraryChangedSoon } from "./changes"
 import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
@@ -195,14 +195,18 @@ async function follow(feedUrl: string): Promise<Show> {
  */
 export function refreshShow(
   id: string,
-  options: { force?: boolean } = {},
+  options: { force?: boolean; soon?: boolean } = {},
 ): Promise<NewEpisode[]> {
-  return oneRefreshAtATime(id, () => readFeedAgain(id, options.force === true))
+  return oneRefreshAtATime(id, () =>
+    readFeedAgain(id, options.force === true, options.soon === true),
+  )
 }
 
+/** `soon` lets the screens hear of the change within a second, with the other shows' changes. */
 async function readFeedAgain(
   id: string,
   force: boolean,
+  soon: boolean,
 ): Promise<NewEpisode[]> {
   const show = await getShow(id)
   // "Your files" has no feed to read.
@@ -283,7 +287,8 @@ async function readFeedAgain(
     movedTo !== null ||
     feedChanged(show, feed, { inserted: insert.length, updated: update.length })
   ) {
-    notifyLibraryChanged()
+    if (soon) notifyLibraryChangedSoon()
+    else notifyLibraryChanged()
   }
   return newEpisodes(
     id,
@@ -328,7 +333,10 @@ export async function refreshAllShows(
   // The saves of new episodes queue up, so a later one never finishes before an earlier one.
   let saving: Promise<void> = Promise.resolve()
   const results = await inParallel(shows, FEEDS_AT_ONCE, async (show) => {
-    const batch = await refreshShow(show.id, { force: options.force === true })
+    const batch = await refreshShow(show.id, {
+      force: options.force === true,
+      soon: true,
+    })
     if (batch.length > 0 && options.onAdded) {
       const onAdded = options.onAdded
       const mine = saving.then(() => onAdded(batch))
