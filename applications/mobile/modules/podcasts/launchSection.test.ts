@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import {
   LAUNCH_HREF,
   claimLaunch,
+  launchPath,
   opensOnPodcasts,
   resetLaunch,
 } from "./launchSection"
@@ -11,7 +12,7 @@ import { NEW_HREF } from "./routes"
 
 describe("opensOnPodcasts", () => {
   it("is true for a plain open", () => {
-    for (const url of [null, "", "storyteller://", "storyteller:///"]) {
+    for (const url of [null, "", "/", "storyteller://", "storyteller:///"]) {
       expect(opensOnPodcasts(url)).toBe(true)
     }
   })
@@ -43,5 +44,41 @@ describe("claimLaunch", () => {
 describe("LAUNCH_HREF", () => {
   it("is the New tab", () => {
     expect(LAUNCH_HREF).toBe(NEW_HREF)
+  })
+})
+
+describe("launchPath", () => {
+  beforeEach(resetLaunch)
+
+  it("starts a plain open on the New tab and claims the launch", () => {
+    expect(launchPath("storyteller:///", true)).toBe(NEW_HREF)
+    // The Books screen's own redirect then has nothing left to do.
+    expect(claimLaunch()).toBe(false)
+  })
+
+  it("starts an app with no link scheme on the New tab too", () => {
+    expect(launchPath("/", true)).toBe(NEW_HREF)
+  })
+
+  it("leaves a link, a shared file and a notification where they point", () => {
+    for (const path of [
+      "storyteller:///notification.click",
+      "storyteller:///listen/abc",
+      "file:///x.epub",
+    ]) {
+      expect(launchPath(path, true)).toBe(path)
+    }
+    // Nothing was claimed, so the rules stay as they were for such an open.
+    expect(claimLaunch()).toBe(true)
+  })
+
+  it("leaves a link that arrives while the app is open alone", () => {
+    expect(launchPath("storyteller:///", false)).toBe("storyteller:///")
+    expect(claimLaunch()).toBe(true)
+  })
+
+  it("gives the same answer when the router asks twice", () => {
+    expect(launchPath("storyteller:///", true)).toBe(NEW_HREF)
+    expect(launchPath("storyteller:///", true)).toBe(NEW_HREF)
   })
 })
