@@ -202,12 +202,13 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   function syncTimer() {
-    if (view.isPlaying && timer === null) {
+    const active = view.isPlaying || view.isBuffering
+    if (active && timer === null) {
       timer = deps.setInterval(
         () => persist(view.position, false, true),
         SAVE_EVERY_MS,
       )
-    } else if (!view.isPlaying && timer !== null) {
+    } else if (!active && timer !== null) {
       deps.clearInterval(timer)
       timer = null
     }
@@ -307,6 +308,7 @@ export function createPlayback(deps: PlaybackDeps) {
     if (!view.episode || event.episodeId !== (nativeId ?? view.episode.id))
       return
     set({ error: event.message, isPlaying: false, isBuffering: false })
+    persist(view.position)
     syncTimer()
   }
 

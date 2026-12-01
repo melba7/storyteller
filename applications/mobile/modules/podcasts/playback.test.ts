@@ -1108,6 +1108,23 @@ describe("saving the place without making every list load again", () => {
     ])
   })
 
+  it("keeps saving the place every 15 seconds while the episode buffers", async () => {
+    const { playThrough, saved, state } = onFakeClock()
+    await playThrough([15])
+    state(20, false, { isBuffering: true })
+    vi.advanceTimersByTime(15_000)
+    vi.advanceTimersByTime(15_000)
+    expect(saved().map(([, position]) => position)).toEqual([15, 20, 20])
+  })
+
+  it("saves the place once when the player fails", async () => {
+    const { playback, handlers, saved, state } = onFakeClock()
+    await playback.playEpisode(episode(), show)
+    state(42, true)
+    handlers.onPlaybackError?.({ episodeId: "e1", message: "Lost the stream." })
+    expect(saved().map(([, position]) => position)).toEqual([42])
+  })
+
   it("a save after a pause notifies", async () => {
     const { playThrough, saved, state } = onFakeClock()
     await playThrough([15, 30])
