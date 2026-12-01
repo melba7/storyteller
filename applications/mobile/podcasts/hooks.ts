@@ -89,6 +89,23 @@ export function useShow(id: string): Query<Show | null> {
   return useLibraryQuery(() => getShow(id), `show:${id}`)
 }
 
+/**
+ * The show for a page that opens from a list of shows: while its own read runs, this show's
+ * row from the shows list the app already holds, so the page draws its header on the first
+ * frame. It is not in `useShow`, because the show's settings screen starts from a fresh read.
+ */
+export function usePageShow(id: string): Query<Show | null> {
+  const read = useShow(id)
+  const listed = useShows().data?.find((show) => show.id === id)
+  return useMemo(
+    () =>
+      read.loading && listed
+        ? { data: listed, loading: false, error: null }
+        : read,
+    [read, listed],
+  )
+}
+
 /** The show's episodes, newest first. */
 export function useEpisodes(showId: string): Query<StoredEpisode[]> {
   return useLibraryQuery(() => listEpisodes(showId), `episodes:${showId}`)
