@@ -856,6 +856,33 @@ describe("restoreLast", () => {
     expect(playback.getView().episode).toBeNull()
   })
 
+  it("shows the speed the player really has", async () => {
+    const last = episode({ positionSeconds: 200, lastPlayedAt: 5 })
+    const { playback, native } = setup(last)
+    Object.assign(native, {
+      getPlaybackState: vi.fn(() =>
+        Promise.resolve({
+          position: 0,
+          isPlaying: false,
+          isBuffering: false,
+          rate: 1.5,
+        }),
+      ),
+    })
+    await playback.restoreLast()
+    expect(playback.getView().rate).toBe(1.5)
+  })
+
+  it("restores the episode when the player cannot tell its speed", async () => {
+    const last = episode({ positionSeconds: 200, lastPlayedAt: 5 })
+    const { playback, native } = setup(last)
+    Object.assign(native, {
+      getPlaybackState: vi.fn(() => Promise.reject(new Error("not ready"))),
+    })
+    await playback.restoreLast()
+    expect(playback.getView()).toMatchObject({ episode: last, rate: 1 })
+  })
+
   it("does not replace an episode that is already loaded", async () => {
     const { playback } = setup(episode({ id: "old" }))
     await playback.playEpisode(episode(), show)

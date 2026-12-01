@@ -87,6 +87,8 @@ export interface NativePlayer {
   seekTo(seconds: number): Promise<void>
   skipBy(seconds: number): Promise<void>
   setRate(rate: number): Promise<number>
+  /** What the player is doing now, including the speed it really has. */
+  getPlaybackState?(): Promise<PlaybackState>
   artworkColor(url: string): Promise<string | null>
   addListener<E extends keyof PodcastsEvents>(
     event: E,
@@ -376,6 +378,17 @@ export function createPlayback(deps: PlaybackDeps) {
       ),
       duration: episode.durationSeconds,
     })
+    await showRealRate()
+  }
+
+  /** Shows the speed the player really has (it keeps its saved one), if it can tell. */
+  async function showRealRate() {
+    try {
+      const state = await deps.native?.getPlaybackState?.()
+      if (state && !view.loaded) set({ rate: state.rate })
+    } catch {
+      // The speed button stays at its default; the restore itself went through.
+    }
   }
 
   /** Starts the episode, at its saved place. The same episode again resumes it. */
