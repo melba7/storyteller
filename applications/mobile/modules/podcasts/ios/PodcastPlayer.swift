@@ -68,6 +68,7 @@ final class PodcastPlayer {
   private init() {
     lockScreen.onCommand = { [weak self] command in self?.handle(command) }
     observeSession()
+    observeMediaServicesReset()
     // Starts watching the network, so "on Wi-Fi now" is known by the first play.
     _ = PodcastNetwork.shared
     // What is known about how shows start is read now, so the first stream's start hold has it.
