@@ -116,6 +116,7 @@ describe("searchDirectory", () => {
     const shows = await searchDirectory("true crime & more", fetchFn)
     expect(fetchFn).toHaveBeenCalledWith(
       "https://itunes.apple.com/search?media=podcast&entity=podcast&limit=25&term=true%20crime%20%26%20more",
+      expect.anything(),
     )
     expect(shows).toHaveLength(1)
   })
@@ -206,6 +207,7 @@ describe("searchDirectoryEpisodes", () => {
     expect(await searchDirectoryEpisodes(" moon & base ", fetchFn)).toEqual([])
     expect(fetchFn).toHaveBeenCalledWith(
       "https://itunes.apple.com/search?media=podcast&entity=podcastEpisode&limit=50&term=moon%20%26%20base",
+      expect.anything(),
     )
   })
 
@@ -361,6 +363,7 @@ describe("the feed address from Apple's lookup", () => {
     )
     expect(fetchFn).toHaveBeenCalledWith(
       "https://itunes.apple.com/lookup?id=1535809341&entity=podcast",
+      expect.anything(),
     )
   })
 
@@ -415,6 +418,7 @@ describe("the episode a share link named", () => {
     })
     expect(fetchFn).toHaveBeenCalledWith(
       "https://itunes.apple.com/lookup?id=1535809341&entity=podcastEpisode&limit=200",
+      expect.anything(),
     )
   })
 
@@ -460,5 +464,21 @@ describe("pickEpisode", () => {
   it("is null when the feed does not have the episode", () => {
     expect(pickEpisode(stored, { guid: "zzz", audioUrl: null })).toBeNull()
     expect(pickEpisode([], { guid: "abc-123", audioUrl: null })).toBeNull()
+  })
+})
+
+describe("directory time limit", () => {
+  it("gives up on a directory that never answers", async () => {
+    vi.useFakeTimers()
+    try {
+      const outcome = searchDirectory("x", () => new Promise(() => {})).then(
+        () => "answered",
+        (error: Error) => error.message,
+      )
+      await vi.advanceTimersByTimeAsync(12_000)
+      expect(await outcome).toMatch(/couldn't reach/i)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
