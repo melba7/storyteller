@@ -221,6 +221,13 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
       completionHandler(.cancel)
       return failed(DownloadFailure(httpStatus: status))
     }
+    // A web page that came with a good status (an error or login page) is not the episode. An
+    // unknown length (-1) is not an empty answer.
+    let announced = response.expectedContentLength
+    if DownloadFile.isNotAudio(mimeType: response.mimeType, bytes: announced < 0 ? 1 : announced) {
+      completionHandler(.cancel)
+      return failed(DownloadFailure(notAudio: true))
+    }
     // A length that is for the compressed bytes says nothing about the file.
     let encoded = http?.value(forHTTPHeaderField: "Content-Encoding").map { $0 != "identity" } ?? false
     if response.expectedContentLength > 0, !encoded { expected = response.expectedContentLength }
@@ -344,7 +351,10 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
       return fetch()
     }
     // Nothing arrived, so nothing is lost by playing the plain address instead.
-    if available == 0, !stopped, onFallback != nil { return giveUp(.noFirstByte) }
+    // A web page is no better at the plain address, so the row says so.
+    if available == 0, !stopped, !failure.notAudio, onFallback != nil {
+      return giveUp(.noFirstByte)
+    }
     ended = true
     head.stop()
     PodcastDownloader.shared.unregisterPlayThrough(episodeId)

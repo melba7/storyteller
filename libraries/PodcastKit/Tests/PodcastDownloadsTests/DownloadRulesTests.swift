@@ -24,6 +24,26 @@ final class DownloadRulesTests: XCTestCase {
     XCTAssertFalse(DownloadFile.isSha256(String(repeating: "A", count: 64)))
   }
 
+  func testAWebPageOrAnEmptyAnswerIsNotAudio() {
+    XCTAssertTrue(DownloadFile.isNotAudio(mimeType: "text/html", bytes: 5000))
+    XCTAssertTrue(DownloadFile.isNotAudio(mimeType: "TEXT/HTML; charset=utf-8", bytes: 5000))
+    XCTAssertTrue(DownloadFile.isNotAudio(mimeType: " application/xhtml+xml ", bytes: 5000))
+    XCTAssertTrue(DownloadFile.isNotAudio(mimeType: "audio/mpeg", bytes: 0))
+    XCTAssertTrue(DownloadFile.isNotAudio(mimeType: nil, bytes: 0))
+  }
+
+  func testANotAudioAnswerFailsWithAReadableReason() {
+    XCTAssertEqual(
+      DownloadRecovery.decide(DownloadFailure(httpStatus: 200, notAudio: true)),
+      .fail("The server sent a web page instead of the episode."))
+  }
+
+  func testAudioAndUnknownTypesAreKept() {
+    XCTAssertFalse(DownloadFile.isNotAudio(mimeType: "audio/mpeg", bytes: 5000))
+    XCTAssertFalse(DownloadFile.isNotAudio(mimeType: "application/octet-stream", bytes: 5000))
+    XCTAssertFalse(DownloadFile.isNotAudio(mimeType: nil, bytes: 5000))
+  }
+
   func testTheExtensionComesFromTheTypeFirst() {
     let url = URL(string: "https://cdn.example.com/ep.mp3")
     XCTAssertEqual(DownloadFile.fileExtension(type: "audio/mpeg", url: url), "mp3")

@@ -18,13 +18,16 @@ public struct DownloadFailure: Sendable, Equatable {
   public var stoppedByIOS: Bool
   /// The phone had no room for the file.
   public var diskFull: Bool
+  /// The server answered with a web page or no bytes instead of the episode
+  /// (`DownloadFile.isNotAudio`).
+  public var notAudio: Bool
   /// How many times this download has already been retried after a dropped connection.
   public var attempts: Int
 
   public init(
     urlErrorCode: Int? = nil, httpStatus: Int? = nil, hasResumeData: Bool = false,
     forceQuit: Bool = false, stoppedByIOS: Bool = false, diskFull: Bool = false,
-    attempts: Int = 0
+    notAudio: Bool = false, attempts: Int = 0
   ) {
     self.urlErrorCode = urlErrorCode
     self.httpStatus = httpStatus
@@ -32,6 +35,7 @@ public struct DownloadFailure: Sendable, Equatable {
     self.forceQuit = forceQuit
     self.stoppedByIOS = stoppedByIOS || forceQuit
     self.diskFull = diskFull
+    self.notAudio = notAudio
     self.attempts = attempts
   }
 }
@@ -92,6 +96,7 @@ public enum DownloadRecovery {
   public static func decide(_ failure: DownloadFailure) -> RecoveryAction {
     if failure.forceQuit { return failure.hasResumeData ? .resume : .restart }
     if failure.diskFull { return .fail(phoneFullReason) }
+    if failure.notAudio { return .fail(DownloadFile.notAudioReason) }
     if let status = failure.httpStatus, !(200..<300).contains(status) {
       if status == 404 || status == 410 { return .fail("The episode is no longer there (\(status))") }
       return .fail("The server answered \(status)")

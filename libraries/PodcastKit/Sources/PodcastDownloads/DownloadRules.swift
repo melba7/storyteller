@@ -13,6 +13,19 @@ public enum DownloadFile {
     }
   }
 
+  /// What the row says when the server answered with a web page or nothing at all.
+  public static let notAudioReason = "The server sent a web page instead of the episode."
+
+  /// Whether an answer cannot be the episode: a web page (an error or login page that came with
+  /// a good status) or no bytes at all. The type's case and parameters ("; charset=utf-8") do
+  /// not matter.
+  public static func isNotAudio(mimeType: String?, bytes: Int64) -> Bool {
+    if bytes <= 0 { return true }
+    let kind = (mimeType ?? "").split(separator: ";", maxSplits: 1).first
+      .map { $0.trimmingCharacters(in: .whitespaces).lowercased() } ?? ""
+    return kind == "text/html" || kind == "application/xhtml+xml"
+  }
+
   public static func isSha256(_ text: String) -> Bool {
     text.utf8.count == 64 && text.utf8.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102) }
   }

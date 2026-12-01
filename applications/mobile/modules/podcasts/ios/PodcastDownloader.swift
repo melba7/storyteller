@@ -261,6 +261,12 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     if let status, !(200..<300).contains(status) {
       return recover(id, DownloadFailure(httpStatus: status))
     }
+    // A web page that came with a good status (an error or login page) is not the episode.
+    let bytes = Int64((try? location.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 1)
+    if DownloadFile.isNotAudio(mimeType: downloadTask.response?.mimeType, bytes: bytes) {
+      try? FileManager.default.removeItem(at: location)
+      return recover(id, DownloadFailure(notAudio: true))
+    }
     do {
       let staged = try store.stage(location, episodeId: id)
       let done = try store.installStaged(staged, episodeId: id, fileExtension: entry.fileExtension)
