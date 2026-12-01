@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's tests (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { movedFeedUrl } from "./feedMove"
+import { movedFeedUrl, sameShowFollowed } from "./feedMove"
 
 const show = { id: "a", feedUrl: "https://old.example.com/feed.xml" }
 const other = { id: "b", feedUrl: "https://other.example.com/feed.xml" }
@@ -41,6 +41,51 @@ describe("movedFeedUrl", () => {
         show,
         other,
       ]),
+    ).toBeNull()
+  })
+})
+
+describe("sameShowFollowed", () => {
+  const followed = [
+    { id: "a", feedUrl: "https://old.example.com/feed.xml", title: "The Show" },
+    { id: "b", feedUrl: "https://other.example.com/feed.xml", title: "Other" },
+  ]
+  const feed = (extra: { newFeedUrl?: string; title?: string } = {}) => ({
+    title: "the show ",
+    episodes: [
+      { guid: "old", publishedAt: 1000 },
+      { guid: "new", publishedAt: 3000 },
+      { guid: "mid", publishedAt: 2000 },
+    ],
+    ...extra,
+  })
+
+  it("is the followed show with the same title that holds the newest episode", () => {
+    const guids = new Map([["a", new Set(["x", "new"])]])
+    expect(sameShowFollowed(feed(), followed, guids)?.id).toBe("a")
+  })
+
+  it("is null when the same title shares no newest episode", () => {
+    const guids = new Map([["a", new Set(["old", "mid"])]])
+    expect(sameShowFollowed(feed(), followed, guids)).toBeNull()
+  })
+
+  it("is null when only another show holds the newest episode", () => {
+    const guids = new Map([["b", new Set(["new"])]])
+    expect(sameShowFollowed(feed(), followed, guids)).toBeNull()
+  })
+
+  it("is the followed show whose address the feed says it moved to", () => {
+    const moved = feed({
+      title: "Renamed",
+      newFeedUrl: "http://www.other.example.com/feed.xml",
+    })
+    expect(sameShowFollowed(moved, followed, new Map())?.id).toBe("b")
+  })
+
+  it("is null for an empty feed with no move", () => {
+    expect(
+      sameShowFollowed({ title: "The Show", episodes: [] }, followed, new Map()),
     ).toBeNull()
   })
 })
