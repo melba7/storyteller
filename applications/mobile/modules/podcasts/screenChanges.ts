@@ -25,7 +25,7 @@ onLibraryChanged(() => {
 })
 
 /** Whether the screens are in front for this app state ("active" or one not yet known). */
-export function screensActive(appState: string): boolean {
+export function screensActive(appState: string | null | undefined): boolean {
   return appState !== "background" && appState !== "inactive"
 }
 
