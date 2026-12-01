@@ -4,14 +4,17 @@
 // can't reach Apple. The first build checks the real addresses on the phone.
 import { readFileSync } from "node:fs"
 
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { keptChart } from "./chartBatch"
 import {
   CACHE_MS,
   CHART_CATEGORIES,
   TOP_CHART,
   type ChartDeps,
+  forgetCharts,
   getJson,
+  keptNow,
   loadChart,
   parseCategoryChart,
   parseLookup,
@@ -371,5 +374,46 @@ describe("getJson's timeout", () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe("keptNow", () => {
+  beforeEach(() => forgetCharts())
+
+  const shows = [
+    {
+      appleId: "1",
+      title: "One",
+      author: "A",
+      feedUrl: "https://feeds.test/1",
+      imageUrl: null,
+    },
+  ]
+  const deps = (age: number): ChartDeps => ({
+    cacheGet: async () => ({ value: JSON.stringify(shows), savedAt: 0 - age }),
+    cachePut: async () => {},
+    now: () => 0,
+    fetchFn: async () => {
+      throw new Error("offline")
+    },
+  })
+
+  it("is null before anything was read", () => {
+    expect(keptNow("1301")).toBeNull()
+  })
+
+  it("returns the shows synchronously after one keptChart", async () => {
+    await keptChart("1301", deps(CACHE_MS * 5))
+    expect(keptNow("1301")).toEqual(shows)
+  })
+
+  it("returns the shows after loadChart answered, from the kept copy or the network", async () => {
+    await loadChart("1303", deps(1000))
+    expect(keptNow("1303")).toEqual(shows)
+  })
+
+  it("holds an old copy that could not be fetched again", async () => {
+    await loadChart("1304", deps(CACHE_MS * 5))
+    expect(keptNow("1304")).toEqual(shows)
   })
 })

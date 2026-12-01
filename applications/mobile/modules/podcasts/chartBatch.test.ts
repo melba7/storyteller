@@ -1,16 +1,25 @@
 // LOFI-FORK: the podcasts section's grouped chart loading (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   applyListEvent,
   startChartLoad,
+  initialListStates,
   startListStates,
   loadChartGroups,
   keptChart,
   type ChartListUpdate,
   type ListState,
 } from "./chartBatch"
-import { CACHE_MS, type ChartDeps, type ChartShow, loadChart } from "./charts"
+import {
+  CACHE_MS,
+  type ChartDeps,
+  type ChartShow,
+  forgetCharts,
+  loadChart,
+} from "./charts"
+
+beforeEach(() => forgetCharts())
 
 const NOW = 10_000_000_000
 
@@ -238,6 +247,48 @@ describe("keptChart", () => {
         },
       }),
     ).toBeNull()
+  })
+})
+
+describe("keptChart for an old copy", () => {
+  it("gives a copy over a day old as not fresh, so a page can draw it at once", async () => {
+    const { deps, store } = setup()
+    const shows = keep(store, "1301", CACHE_MS + 1000)
+    expect(await keptChart("1301", deps)).toEqual({ shows, fresh: false })
+  })
+})
+
+describe("initialListStates", () => {
+  it("starts each list that is kept ready to draw, the others not in the map", async () => {
+    const { deps, store } = setup()
+    const shows = keep(store, "1301", 1000)
+    keep(store, "1303", CACHE_MS * 3)
+    await keptChart("1301", deps)
+    await keptChart("1303", deps)
+    const states = initialListStates(["1301", "1303", "1304"])
+    expect(states["1301"]).toEqual({ status: "ready", shows })
+    expect(states["1303"]?.status).toBe("ready")
+    expect(states["1304"]).toBeUndefined()
+  })
+
+  it("gives every list that is not kept no state, so nothing is made up", () => {
+    expect(initialListStates(["1301"])).toEqual({})
+  })
+
+  it("lets a round of loading start a kept list ready instead of as a skeleton", async () => {
+    const { deps, store } = setup()
+    const shows = keep(store, "1301", 1000)
+    await keptChart("1301", deps)
+    expect(startListStates({}, ["1301", "1304"], true)).toEqual({
+      "1301": { status: "ready", shows },
+      "1304": { status: "loading" },
+    })
+  })
+
+  it("holds what a round of loading reports, for the next page", async () => {
+    const { deps } = setup()
+    await loadChartGroups(["1301"], deps, () => {})
+    expect(initialListStates(["1301"])["1301"]?.status).toBe("ready")
   })
 })
 

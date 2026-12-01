@@ -258,6 +258,25 @@ export async function getJson(
   }
 }
 
+// The last answer of each chart this run has read or fetched, of any age, so a page starts
+// from the saved shows instead of a skeleton. The warm-up fills it while the app starts.
+const keptCharts = new Map<string, ChartShow[]>()
+
+/** The shows this run already holds for a chart (`TOP_CHART` or a genre id), or null. */
+export function keptNow(chart: string): ChartShow[] | null {
+  return keptCharts.get(chart) ?? null
+}
+
+/** Holds a chart's shows for `keptNow`. A list with no shows is not worth holding. */
+export function rememberChart(chart: string, shows: ChartShow[]): void {
+  if (shows.length > 0) keptCharts.set(chart, shows)
+}
+
+/** For tests: forget every held chart. */
+export function forgetCharts(): void {
+  keptCharts.clear()
+}
+
 export interface ChartDeps {
   fetchFn?: FetchFn
   cacheGet(key: string): Promise<{ value: string; savedAt: number } | null>
@@ -286,6 +305,12 @@ export async function loadChart(
   chart: string,
   deps: ChartDeps,
 ): Promise<ChartShow[]> {
+  const shows = await readChart(chart, deps)
+  rememberChart(chart, shows)
+  return shows
+}
+
+async function readChart(chart: string, deps: ChartDeps): Promise<ChartShow[]> {
   const fetchFn = deps.fetchFn ?? fetch
   const now = deps.now ?? Date.now
   const key = `chart:${chart}`

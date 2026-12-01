@@ -6,15 +6,31 @@
 // Not imported by any test, because it opens the phone's database.
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
+import { cacheGet, cachePut } from "./dbFeeds"
 import { listShowActivity, listShows } from "./db"
 import { listShowDates, listShowPlays, listUpNextShelf } from "./dbHome"
 import { listLatest } from "./dbRooms"
+import { warmCharts } from "./chartWarm"
 import { LIBRARY_KEYS, rememberRead } from "./libraryQuery"
 import { warmLibraryView } from "./libraryViewStore"
 import { themeStore } from "./themeInstance"
 
+/**
+ * The shows, and, as soon as they are there, the saved charts New and Home ask for (which
+ * charts come first follows the shows). The shows are kept first so they never wait for the
+ * charts.
+ */
+async function listShowsThenCharts() {
+  const shows = await listShows()
+  rememberRead(LIBRARY_KEYS.shows, shows)
+  void warmCharts(shows, { cacheGet, cachePut }).catch((cause: unknown) =>
+    console.warn("Couldn't read the charts ahead", cause),
+  )
+  return shows
+}
+
 const READS: [string, () => Promise<unknown>][] = [
-  [LIBRARY_KEYS.shows, listShows],
+  [LIBRARY_KEYS.shows, listShowsThenCharts],
   [LIBRARY_KEYS.upNextShelf, listUpNextShelf],
   [LIBRARY_KEYS.latest, listLatest],
   [LIBRARY_KEYS.showActivity, listShowActivity],

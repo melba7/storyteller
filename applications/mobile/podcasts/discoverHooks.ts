@@ -10,8 +10,14 @@ import {
   pickForYou,
 } from "@/modules/podcasts/categories"
 import { keptChart, startChartLoad } from "@/modules/podcasts/chartBatch"
-import { type ChartShow, loadChart } from "@/modules/podcasts/charts"
+import { type ChartShow, keptNow, loadChart } from "@/modules/podcasts/charts"
 import { cacheGet, cachePut } from "@/modules/podcasts/dbFeeds"
+import {
+  buildFromHeld,
+  lastForYou,
+  rememberForYou,
+  sameSuggestions,
+} from "@/modules/podcasts/forYouKept"
 import { readableError } from "@/modules/podcasts/nativeError"
 
 import { type Query, useShows } from "./hooks"
@@ -28,11 +34,12 @@ type ChartState = Query<ChartShow[]> & { chart: string }
 export function useChart(chart: string): Query<ChartShow[]> & {
   retry: () => void
 } {
-  const [state, setState] = useState<ChartState>({
-    chart,
-    data: undefined,
-    loading: true,
-    error: null,
+  // A chart the phone already holds (read while the app started) is there on the first frame.
+  const [state, setState] = useState<ChartState>(() => {
+    const held = keptNow(chart)
+    return held
+      ? { chart, data: held, loading: false, error: null }
+      : { chart, data: undefined, loading: true, error: null }
   })
   // `quiet` is a round started by returning to the screen: an error stays on screen meanwhile.
   const [round, setRound] = useState({ n: 0, quiet: false })
@@ -98,10 +105,15 @@ export function useForYouState(): {
 } {
   const shows = useShows().data
   const picks = useMemo(() => pickForYou(shows ?? []), [shows])
-  const [done, setDone] = useState<ForYouSuggestion[] | null>(null)
   // The library changes often (an episode saves its place every 15 s). The effect depends only
   // on what the suggestions are made from, and keeps the last answer on screen while it runs.
   const key = shows ? forYouKey(picks, shows) : null
+  // Built from the charts the phone holds, of any age, so the page does not wait for Apple.
+  const [done, setDone] = useState<ForYouSuggestion[] | null>(() =>
+    shows && key !== null && picks.length > 0
+      ? (buildFromHeld(picks, shows, keptNow) ?? lastForYou(key))
+      : null,
+  )
   const latest = useRef({ shows, picks })
   latest.current = { shows, picks }
 
@@ -112,19 +124,33 @@ export function useForYouState(): {
       return
     }
     let current = true
-    Promise.allSettled(wanted.map((p) => loadChart(p.category.id, store))).then(
-      (settled) => {
-        if (!current) return
-        const charts = new Map<string, ChartShow[]>()
-        settled.forEach((result, index) => {
-          const pick = wanted[index]
-          if (pick && result.status === "fulfilled") {
-            charts.set(pick.category.id, result.value)
-          }
-        })
-        setDone(buildForYou(wanted, charts, followed))
-      },
-    )
+    // What was built is shown at once, and a newer build replaces it only when it differs.
+    const show = (next: ForYouSuggestion[]) => {
+      rememberForYou(key ?? "", next)
+      setDone((before) =>
+        before && sameSuggestions(before, next) ? before : next,
+      )
+    }
+    const ask = async () => {
+      // First the saved charts, of any age: a read of the phone's cache, not the network.
+      await Promise.all(wanted.map((p) => keptChart(p.category.id, store)))
+      if (!current) return
+      const early = buildFromHeld(wanted, followed, keptNow)
+      if (early) show(early)
+      const settled = await Promise.allSettled(
+        wanted.map((p) => loadChart(p.category.id, store)),
+      )
+      if (!current) return
+      const charts = new Map<string, ChartShow[]>()
+      settled.forEach((result, index) => {
+        const pick = wanted[index]
+        if (pick && result.status === "fulfilled") {
+          charts.set(pick.category.id, result.value)
+        }
+      })
+      show(buildForYou(wanted, charts, followed))
+    }
+    void ask()
     return () => {
       current = false
     }
