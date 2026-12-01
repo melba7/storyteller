@@ -1,51 +1,30 @@
 // LOFI-FORK: the podcasts section's episode search in your shows (see FORK.md).
 //
-// Turns what the listener typed into one SQL query over the library's episodes. Every word
-// must be in the title or the notes; `%` and `_` count as the characters they are. Title
-// matches come first, then the newest. db.ts runs the query.
+// The SQL around the search. One query reads the words of every episode for the in-memory
+// index (searchIndex.ts, ranked by fuzzySearch.ts); another reads the full rows of the ranked
+// episodes to show. db.ts runs them.
 import { type StoredEpisode, episodeFromRow } from "./library"
 
 /** How many results one search gives. */
 export const SEARCH_LIMIT = 100
 
-/** The words typed: split on spaces, none empty. */
-export function searchWords(input: string): string[] {
-  return input.split(/\s+/).filter((word) => word !== "")
-}
+/** What the index needs of every episode that is not archived. Notes are cut to 2000 characters. */
+export const SEARCH_INDEX_SQL = `SELECT e.id, e.title, substr(e.notes, 1, 2000) AS notes,
+    e.published_at, s.title AS show_title
+  FROM episodes e JOIN shows s ON s.id = e.show_id
+  WHERE e.archived = 0`
 
-/** A LIKE pattern that finds the word anywhere, with `\`, `%` and `_` taken literally. */
-export function likePattern(word: string): string {
-  return `%${word.replace(/[\\%_]/g, (character) => `\\${character}`)}%`
-}
-
-const LIKE = "LIKE ? ESCAPE '\\'"
-
-/**
- * The query and its values for what was typed, or null when no word was typed. Each word
- * must be in the title or the notes. Episodes whose title has every word come first, then
- * the newest first, undated last.
- */
-export function localSearchQuery(
-  input: string,
-  limit = SEARCH_LIMIT,
-): { sql: string; params: (string | number)[] } | null {
-  const patterns = searchWords(input).map(likePattern)
-  if (patterns.length === 0) return null
-  const anywhere = patterns.map(() => `(e.title ${LIKE} OR e.notes ${LIKE})`)
-  const inTitle = patterns.map(() => `e.title ${LIKE}`)
-  const sql = `SELECT e.*, s.title AS show_title, s.image_url AS show_image_url
-    FROM episodes e JOIN shows s ON s.id = e.show_id
-    WHERE e.archived = 0 AND ${anywhere.join(" AND ")}
-    ORDER BY (${inTitle.join(" AND ")}) DESC,
-      e.published_at IS NULL, e.published_at DESC, e.id
-    LIMIT ?`
+/** The query and its values for the full rows of these episodes (in no set order). */
+export function hitsByIdsQuery(ids: string[]): {
+  sql: string
+  params: string[]
+} {
+  const marks = ids.map(() => "?").join(", ")
   return {
-    sql,
-    params: [
-      ...patterns.flatMap((pattern) => [pattern, pattern]),
-      ...patterns,
-      limit,
-    ],
+    sql: `SELECT e.*, s.title AS show_title, s.image_url AS show_image_url
+    FROM episodes e JOIN shows s ON s.id = e.show_id
+    WHERE e.archived = 0 AND e.id IN (${marks})`,
+    params: ids,
   }
 }
 

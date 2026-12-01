@@ -27,6 +27,7 @@ import { type Collection } from "@/database/collections"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { useOpenPodcastsAtLaunch } from "@/podcasts/useOpenPodcastsAtLaunch" // LOFI-FORK: opens Podcasts on a plain launch (see FORK.md)
 import { SectionMenuButton } from "@/podcasts/SectionMenu" // LOFI-FORK: the side menu with Books and Podcasts (see FORK.md)
 import { bookImported } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
@@ -57,6 +58,8 @@ async function pickBookFile() {
 }
 
 export default function Home() {
+  // LOFI-FORK: opens Podcasts once per launch on a plain open (see FORK.md)
+  useOpenPodcastsAtLaunch()
   const router = useRouter()
   const dispatch = useAppDispatch()
 

@@ -187,6 +187,13 @@ public final class PodcastsModule: Module {
       }
     }
 
+    // MARK: Search
+
+    // Words that mean nearly the same as each typed word (see PodcastRelatedWords).
+    AsyncFunction("relatedWords") { (words: [String]) async -> [[String]] in
+      PodcastRelatedWords.shared.neighbors(for: words)
+    }
+
     // MARK: AirPlay
 
     // The system's AirPlay button, for the player (see AirPlayRouteView).

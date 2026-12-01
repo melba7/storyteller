@@ -19,6 +19,7 @@ import { CategoryTiles } from "./CategoryTiles"
 import { useOpenPreview } from "./ChartRow"
 import { ChartShelves } from "./ChartShelves"
 import { FeaturedCards } from "./FeaturedCards"
+import { LatestShelf } from "./LatestShelf"
 import { SectionHeader } from "./SectionHeader"
 import { ShowShelf } from "./ShowShelf"
 import { useChart, useForYouState } from "./discoverHooks"
@@ -29,7 +30,7 @@ import { useChartLists } from "./useChartLists"
 const TOP_SHELF = 25
 
 /**
- * What New shows, Apple's way: the featured cards, "Top Shows >" with ranks, "For You >"
+ * What New shows, Apple's way: "Latest Episodes >" of the followed shows, the featured cards, "Top Shows >" with ranks, "For You >"
  * (one shelf per category you follow), a chart for every other category and the tiles. It is
  * the New tab's scroll view: pulling down retries the chart lists that failed or are old.
  */
@@ -73,6 +74,8 @@ export function DiscoverBrowse() {
       }
     >
       <View className="pt-2">
+        <LatestShelf shows={shows.data ?? []} />
+
         {top.loading ? (
           <ActivityIndicator
             className="mt-8"
