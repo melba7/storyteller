@@ -33,6 +33,8 @@ merge | The show playbook on the phone (PB1 to PB3, Mo's OK 2026-11-28): built
 (PR #68, TestFlight 45.1) and measured: not kept, so the phrases stay off |
 Second bug review and stress test (Q1 to Q9, Mo's ask 2026-12-01): about 50 bugs
 fixed, the app opens on New with its saved lists already there, one pull request
+| Third bug review, opening things (T1 to T6, Mo's ask 2026-12-06): 18 bugs
+fixed, one pull request
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2728,7 +2730,48 @@ the data), built by Sonnet, checked by Fable and then by Opus. One pull request.
       playlist without a release window tests `+archived`, so it still reads the
       table once instead of walking the new index (found by the review).
 
+## Third bug review: opening things (Mo's ask 2026-12-06)
+
+Mo gets bugs when opening things. Reviewed by Fable in four parts (launch and
+moving between screens, starting an episode, the Podcasts data and pages, the
+Books side with its sounds), built by Sonnet, checked and fixed by Opus. No
+crash was found. One pull request.
+
+- [x] **T1 A show's preview opens for every feed address**: the router decodes a
+      link's values twice, so an address holding `%20` or `%2F` arrived changed
+      and the preview could not be read or Follow saved the wrong address.
+      `previewHref` encodes each value once more (tested).
+- [x] **T2 A book opened twice still gets its audio**: a second open while the
+      first was loading left the book with no tracks until another book was
+      opened. The second open now loads fully, and an open that fails ends the
+      loading (`lofi/bookOpenFailure.ts`; two new touch points, tested).
+- [x] **T3 The sounds' engine is not built at launch**: it is built when a book
+      is loaded, when the sounds are switched on or when Settings looks. This is
+      where the simulator checks aborted on the Mac. A book opened during a sync
+      of the sounds folder no longer waits for the sync (its own queue, tested),
+      and an expired background import ends its task.
+- [x] **T4 A far resume does not spin for minutes**: with ad skipping on, a
+      start more than 1 MiB past what is downloaded falls back to the plain
+      address after 8 s and downloads the file the ordinary way
+      (`StreamWatchdog`, tested). A slow start keeps waiting.
+- [x] **T5 Pages keep what they show**: a re-read that fails keeps the rows on
+      screen; the listen page shows "Book not found" in place of a blank sheet;
+      a smart playlist's page reads at most 500 episodes and says so; a refresh
+      of a show unfollowed meanwhile no longer undoes other writes.
+- [x] **T6 Smaller ones**: a failed start of an episode pauses the one before; a
+      tap on a transcript line starts at that line; ad marks stay after a
+      follow; the account button opens once; the look at Up Next reads the show
+      settings once; the podcast's lock screen card comes back at once when a
+      book is opened; `&constructor;` in notes stays as text.
+
 ## Later
+
+- Third bug review (2026-12-06), found and left: opening an `.epub` from Files
+  may show the router's "Unmatched Route" page while the book is imported (not
+  confirmed on a phone); the stream watchdog does not cover a seek far ahead
+  made after playback started; Books Settings would crash on a saved server
+  address that cannot be parsed (no path saves one); the unfollow guard in
+  `readFeedAgain` has no test (the database code does not run in node).
 
 - Second bug review (2026-12-01), found and left: the ads and silence files are
   read again on the main thread at every seek (needs a phone to measure); Cancel

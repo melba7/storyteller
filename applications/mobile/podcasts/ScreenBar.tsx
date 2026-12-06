@@ -4,7 +4,7 @@ import { Children, Fragment, type ReactNode, isValidElement } from "react"
 import { ScrollView } from "react-native"
 import { useCSSVariable } from "uniwind"
 
-import { ACCOUNT_HREF } from "@/modules/podcasts/routes"
+import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 interface Props {
   title: string
@@ -64,7 +64,7 @@ export function ScreenBar({
             icon="person.crop.circle"
             separateBackground
             accessibilityLabel="Account and settings"
-            onPress={() => router.push(ACCOUNT_HREF)}
+            onPress={() => pushOnce(router, ACCOUNT_HREF)}
           />,
         ]
       : []),

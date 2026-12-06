@@ -116,10 +116,15 @@ final class AtmosphereHostTests: XCTestCase {
 
     // MARK: - The whole host
 
-    private func makeHost(defaults: UserDefaults, canPlay: Bool = true, hold: (@Sendable (Double) -> Bool)? = nil) -> (LofiAtmosphereHost, () -> FakeAmbienceBackend?) {
+    private func makeHost(
+        defaults: UserDefaults,
+        canPlay: Bool = true,
+        hold: (@Sendable (Double) -> Bool)? = nil,
+        resolveBookmark: ((Data) throws -> URL)? = nil
+    ) -> (LofiAtmosphereHost, () -> FakeAmbienceBackend?) {
         let lock = NSLock()
         var ambience: FakeAmbienceBackend?
-        let environment = LofiAtmosphereHost.Environment(
+        var environment = LofiAtmosphereHost.Environment(
             settings: AtmosphereSettings(defaults: defaults),
             soundsFolder: folder.appendingPathComponent("app/Music", isDirectory: true),
             booksFolder: folder.appendingPathComponent("books/extracted", isDirectory: true),
@@ -133,6 +138,7 @@ final class AtmosphereHostTests: XCTestCase {
             holdNarration: hold,
             staleFolders: [folder.appendingPathComponent("app/Placeholders", isDirectory: true)]
         )
+        if let resolveBookmark { environment.resolveBookmark = resolveBookmark }
         return (LofiAtmosphereHost(environment: environment), { lock.withLock { ambience } })
     }
 
@@ -174,6 +180,125 @@ final class AtmosphereHostTests: XCTestCase {
                 end: Double(index + 1) * 3
             ))
         }
+    }
+
+    /// Holds a sounds sync where it resolves the linked folder, as a copy waiting on iCloud would.
+    private final class SyncGate: @unchecked Sendable {
+        private let lock = NSLock()
+        private let released = DispatchSemaphore(value: 0)
+        private var blocking = false
+        private var blocked = false
+
+        var isBlocked: Bool { lock.withLock { blocked } }
+
+        func close() { lock.withLock { blocking = true } }
+
+        func open() {
+            lock.withLock { blocking = false }
+            released.signal()
+        }
+
+        func pass() {
+            let wait = lock.withLock { () -> Bool in
+                if blocking { blocked = true }
+                return blocking
+            }
+            if wait { released.wait() }
+        }
+    }
+
+    func testStartDoesNotBuildTheSoundEngineUntilABookOrTheSettingsAsk() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try prepareBook()
+        let (host, ambience) = makeHost(defaults: defaults)
+        host.start()
+        // Any call on the host's queue comes after start's work.
+        await host.setMutedInCar(false)
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(ambience(), "a launch builds no engine")
+
+        // Folder state alone does not build it either.
+        let folderOnly = await host.status(prepare: false)
+        XCTAssertEqual(folderOnly.atmosphere.sounds, 0)
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(ambience())
+
+        // A book loaded by the narrator does.
+        host.narratorLoadedBook(id: "book-1", trackFile: nil)
+        let deadline = Date().addingTimeInterval(10)
+        while ambience() == nil, Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertNotNil(ambience())
+        let status = try await waitFor(host) { $0.atmosphere.sounds == 1 && $0.book?.text == "ready" }
+        XCTAssertEqual(status.atmosphere.source, "imported")
+    }
+
+    func testLookingAtTheSettingsLoadsTheSounds() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try prepareBook()
+        let (host, ambience) = makeHost(defaults: defaults)
+        host.start()
+        _ = await host.status()
+        let status = try await waitFor(host) { $0.atmosphere.sounds == 1 }
+        XCTAssertEqual(status.atmosphere.source, "imported")
+        XCTAssertNotNil(ambience())
+    }
+
+    func testABookLoadsWhileTheSoundsFolderSyncWaits() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try prepareBook()
+        try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
+        let gate = SyncGate()
+        let (host, _) = makeHost(defaults: defaults, resolveBookmark: { _ in
+            gate.pass()
+            return self.folder.appendingPathComponent("Linked")
+        })
+        host.start()
+        // Start's own look at the folder is queued from inside its block: let it pass first.
+        await host.setMutedInCar(false)
+        _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+
+        gate.close()
+        let sync = Task { try await host.syncSoundsFolder(reason: .manual) }
+        let syncDeadline = Date().addingTimeInterval(10)
+        while !gate.isBlocked, Date() < syncDeadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertTrue(gate.isBlocked, "the sync should be waiting")
+
+        // The sync holds `work`; the book must not wait for it. A failure here must still let the sync go.
+        host.narratorLoadedBook(id: "book-1", trackFile: nil)
+        let status = try await waitFor(host, timeout: 5) { $0.book?.text == "ready" && $0.atmosphere.sounds > 0 }
+        gate.open()
+        _ = try await sync.value
+        XCTAssertEqual(status.book?.text, "ready")
+        XCTAssertTrue(status.atmosphere.track)
+    }
+
+    /// New sounds from the linked folder build the engine again only when it was built: never
+    /// on a launch for Podcasts, always under an open book (with no look at the settings).
+    func testNewSoundsRebuildTheEngineOnlyWhenItWasBuilt() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try prepareBook()
+        try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
+        let (host, ambience) = makeHost(defaults: defaults)
+        host.start()
+        // Start's own look at the folder is queued from inside its block: let it pass first.
+        await host.setMutedInCar(false)
+        _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(ambience(), "an import with no book builds no engine")
+
+        host.narratorLoadedBook(id: "book-1", trackFile: nil)
+        var deadline = Date().addingTimeInterval(10)
+        while ambience() == nil, Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        let first = try XCTUnwrap(ambience())
+
+        try write(Data([0]), to: "Linked/Atmosphere/Crowd/crowd.m4a")
+        let synced = try await host.syncSoundsFolder(reason: .manual)
+        XCTAssertEqual(synced?.recordings, 1)
+        deadline = Date().addingTimeInterval(10)
+        while ambience() === first, Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertFalse(ambience() === first, "the open book's sounds are built again")
+        let status = await host.status(prepare: false)
+        XCTAssertEqual(status.atmosphere.sounds, 2)
     }
 
     func testTheAtmosphereFollowsTheBook() async throws {

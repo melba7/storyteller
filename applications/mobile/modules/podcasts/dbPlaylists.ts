@@ -62,13 +62,20 @@ export async function deletePlaylist(id: string): Promise<void> {
 
 /**
  * The episodes a smart playlist's rules take, in its order. The "downloaded" rule is not
- * applied here (the database doesn't know): see filterDownloaded.
+ * applied here (the database doesn't know): see filterDownloaded. A `limit` caps the rows
+ * (see playlistQuery).
  */
 export async function smartEpisodes(
   playlist: Pick<Playlist, "rules" | "sort">,
   now: number = Date.now(),
+  limit?: number,
 ): Promise<StoredEpisode[]> {
-  const { sql, params } = playlistQuery(playlist.rules, playlist.sort, now)
+  const { sql, params } = playlistQuery(
+    playlist.rules,
+    playlist.sort,
+    now,
+    limit,
+  )
   return (await rows(sql, params)).map(episodeFromRow)
 }
 

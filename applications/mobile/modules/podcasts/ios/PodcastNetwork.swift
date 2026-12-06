@@ -35,6 +35,12 @@ final class PodcastNetwork: @unchecked Sendable {
     }
   }
 
+  /// Whether the phone has any network at all (mobile data counts). True until the monitor has
+  /// reported once, so nothing is taken for offline before the network is known.
+  var hasConnection: Bool {
+    lock.withLock { path.map { $0.status == .satisfied } ?? true }
+  }
+
   /// Whether prepared copies may be fetched now: on Wi-Fi and not in Low Data Mode. The first
   /// report of the path monitor is waited for, for one second at most, so a run right after the
   /// launch is not skipped.

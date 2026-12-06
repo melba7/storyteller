@@ -141,7 +141,11 @@ export function stripHtml(html: string): string {
           ? String.fromCodePoint(code)
           : whole
       }
-      return ENTITIES[name.toLowerCase()] ?? whole
+      const key = name.toLowerCase()
+      // Own entries only: `&constructor;` must not reach Object.prototype.
+      return Object.prototype.hasOwnProperty.call(ENTITIES, key)
+        ? (ENTITIES[key] ?? whole)
+        : whole
     })
     .replace(/\s+/g, " ")
     .trim()

@@ -143,9 +143,9 @@ export function SeekBar({
                 backgroundColor: sheet.fill,
               }}
             />
-            {marks.map((mark) => (
+            {marks.map((mark, index) => (
               <View
-                key={mark.left}
+                key={`${mark.left}-${mark.width}-${index}`}
                 className={
                   mark.skipped && !mark.unsure
                     ? "absolute h-full bg-amber-300"

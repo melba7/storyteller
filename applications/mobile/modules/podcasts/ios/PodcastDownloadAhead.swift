@@ -66,9 +66,12 @@ final class PodcastDownloadAhead {
     let network = PodcastNetwork.shared
     let entries = store.entries()
     if DownloadAhead.phoneIsFull(in: entries) { phoneFull = true }
+    // The show settings are read once, not once for each queued episode.
+    let showSettings = ShowSettingsFile.load(from: ShowSettingsStore.url)
     let plan = DownloadAhead.plan(
       upNext: queued.map {
-        DownloadAhead.Item(id: $0.id, url: $0.url, skipAds: player.skipAds(forShow: $0.showId))
+        DownloadAhead.Item(
+          id: $0.id, url: $0.url, skipAds: player.skipAds(forShow: $0.showId, in: showSettings))
       },
       playingId: player.current?.id, entries: entries, started: started,
       onWiFi: network.onWiFi, lowData: network.isConstrained, phoneFull: phoneFull, held: held)

@@ -113,3 +113,18 @@ export function queryForKey<T>(state: KeyedQuery<T>, key: string): Query<T> {
   }
   return { data: state.data, loading: state.loading, error: state.error }
 }
+
+/**
+ * The state after a read of `key` failed. A screen already showing this key's rows keeps them
+ * (the next change reads again), and only a screen with nothing to show gets the error text.
+ */
+export function afterFailedRead<T>(
+  state: KeyedQuery<T>,
+  key: string,
+  error: string,
+): KeyedQuery<T> {
+  if (state.key === key && state.data !== undefined) {
+    return { key, data: state.data, loading: false, error: null }
+  }
+  return { key, data: undefined, loading: false, error }
+}

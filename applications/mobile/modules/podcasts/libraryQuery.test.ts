@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import type { StoredEpisode } from "./library"
 import {
   LIBRARY_KEYS,
+  afterFailedRead,
   firstState,
   forgetReads,
   handOverEpisode,
@@ -156,5 +157,29 @@ describe("the episode a row hands over", () => {
   it("is dropped when the page did not open within a few seconds", () => {
     handOverEpisode(episode, 1000)
     expect(firstState("episode:e1", 1000 + 60_000).loading).toBe(true)
+  })
+})
+
+describe("a read that failed", () => {
+  it("keeps the rows the screen already shows for the same key", () => {
+    const shown = { key: "shows", data: ["a"], loading: false, error: null }
+    expect(afterFailedRead(shown, "shows", "offline")).toEqual({
+      key: "shows",
+      data: ["a"],
+      loading: false,
+      error: null,
+    })
+  })
+
+  it("shows the error when there was nothing, or the rows were another key's", () => {
+    const empty = { key: "shows", data: undefined, loading: true, error: null }
+    expect(afterFailedRead(empty, "shows", "offline").error).toBe("offline")
+    const other = { key: "show:a", data: ["a"], loading: false, error: null }
+    expect(afterFailedRead(other, "shows", "offline")).toEqual({
+      key: "shows",
+      data: undefined,
+      loading: false,
+      error: "offline",
+    })
   })
 })

@@ -234,7 +234,11 @@ export type LofiSoundCheckReading = {
 }
 
 type LofiScoreNativeModule = {
-  getStatus(): Promise<LofiStatus>
+  /**
+   * With `prepare` false the sound engine is not built, for callers that only
+   * read the folder's state.
+   */
+  getStatus(prepare?: boolean): Promise<LofiStatus>
   setMutedInCar(muted: boolean): Promise<LofiStatus>
   /**
    * Shows the Files folder picker, copies the sounds and keeps a link to the

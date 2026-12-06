@@ -93,7 +93,7 @@ describe("preview and category links", () => {
   it("open a preview in the tab you are in, with the feed as a parameter", () => {
     expect(previewHref(["(tabs)", "(search)"], "https://f.test/rss")).toEqual({
       pathname: "/podcasts/(tabs)/(search)/preview",
-      params: { feed: "https://f.test/rss" },
+      params: { feed: encodeURIComponent("https://f.test/rss") },
     })
     expect(previewHref(["(tabs)", "(library)"], "u").pathname).toBe(
       "/podcasts/(tabs)/(library)/preview",
@@ -114,7 +114,35 @@ describe("preview and category links", () => {
   it("passes the episode title for a chart that has no guid or audio", () => {
     expect(
       previewHref(["(tabs)", "(home)"], "u", { title: "Episode One" }).params,
-    ).toEqual({ feed: "u", title: "Episode One" })
+    ).toEqual({ feed: "u", title: "Episode%20One" })
+  })
+
+  it("round-trips feed, guid, audio and title through the router's two decodes", () => {
+    const feed = "https://f.test/a%20b%2Fc%26d%25?x=1&y=a+b#frag é"
+    const episode = {
+      guid: "tag:x,2020:100%/a b&c",
+      audioUrl: "https://cdn.test/a%2Fb.mp3?t=%41&u=1+2",
+      title: "50% off & more + 100%25",
+    }
+    const { params } = previewHref(["(tabs)", "(home)"], feed, episode)
+    // The link puts each value in the query once (href.js), the router parses the query once
+    // (URLSearchParams), and useLocalSearchParams decodes it once more.
+    const seen = Object.fromEntries(
+      new URLSearchParams(
+        Object.entries(params)
+          .map(([k, v]) => `${k}=${encodeURIComponent(v)}`)
+          .join("&"),
+      ).entries(),
+    )
+    const hook = Object.fromEntries(
+      Object.entries(seen).map(([k, v]) => [k, decodeURIComponent(v)]),
+    )
+    expect(hook).toEqual({
+      feed,
+      guid: episode.guid,
+      audio: episode.audioUrl,
+      title: episode.title,
+    })
   })
 
   it("open a category's chart in New, or in Search when you are there", () => {

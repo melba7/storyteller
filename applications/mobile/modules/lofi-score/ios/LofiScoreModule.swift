@@ -52,8 +52,10 @@ public final class LofiScoreModule: Module {
       LofiScoreRuntime.shared.start()
     }
 
-    AsyncFunction("getStatus") { () async -> [String: Any] in
-      await LofiScoreRuntime.shared.host.status().jsonObject()
+    // Asking with `prepare` false leaves the sound engine unbuilt (Podcasts only wants the
+    // folder's state); otherwise sounds that are on are loaded first, so the counts are true.
+    AsyncFunction("getStatus") { (prepare: Bool?) async -> [String: Any] in
+      await LofiScoreRuntime.shared.host.status(prepare: prepare ?? true).jsonObject()
     }
 
     AsyncFunction("setMutedInCar") { (muted: Bool) async -> [String: Any] in

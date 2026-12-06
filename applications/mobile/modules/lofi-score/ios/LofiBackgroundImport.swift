@@ -28,17 +28,39 @@ enum LofiBackgroundImport {
     }
   }
 
+  /// Completes the task exactly once, by whichever of the sync or the expiration handler gets
+  /// there first. iOS ends the app if a task is never completed. The task is held here, under a
+  /// lock, so neither closure captures it, and it is let go once completed.
+  private final class Completion: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: BGTask?
+
+    init(_ task: BGTask) { self.task = task }
+
+    /// Completes the task, the first time only. A copy that is not finished asks for another turn.
+    func complete(success: Bool) {
+      lock.lock()
+      let task = self.task
+      self.task = nil
+      lock.unlock()
+      guard let task else { return }
+      if !success { LofiBackgroundImport.schedule() }
+      task.setTaskCompleted(success: success)
+    }
+  }
+
   static func run(_ task: BGTask) {
     let host = LofiScoreRuntime.shared.host
-    Task {
-      let done = await host.finishSyncInBackground()
-      if !done { schedule() }
-      task.setTaskCompleted(success: done)
-    }
+    let completion = Completion(task)
     task.expirationHandler = {
-      // The copy saves its place and stops after the current file; the task above then
-      // asks for another turn.
+      // A copy can wait on iCloud for longer than iOS allows, so the task is completed
+      // here rather than after the sync returns. The copy saves its place and stops after
+      // the current file, and the next turn carries on from there.
       host.stopSync()
+      completion.complete(success: false)
+    }
+    Task {
+      completion.complete(success: await host.finishSyncInBackground())
     }
   }
 }

@@ -61,7 +61,13 @@ extension PodcastPlayer {
   /// Whether any sort of ad is skipped for a show: the listener's switches, with the show's own
   /// choices for ads and plugs where it has them.
   func skipAds(forShow showId: String?) -> Bool {
-    let own = showId.flatMap { ShowSettingsFile.load(from: ShowSettingsStore.url)[$0] }
+    skipAds(forShow: showId, in: ShowSettingsFile.load(from: ShowSettingsStore.url))
+  }
+
+  /// The same, with the shows' settings already read: a caller that asks about many shows reads
+  /// the file once.
+  func skipAds(forShow showId: String?, in settings: [String: ShowPlaybackSettings]) -> Bool {
+    let own = showId.flatMap { settings[$0] }
     return AdSkipDefaults.settings.overridden(skipAds: own?.skipAds, skipOwnPlugs: own?.skipPlugs)
       .skipsAnySort
   }

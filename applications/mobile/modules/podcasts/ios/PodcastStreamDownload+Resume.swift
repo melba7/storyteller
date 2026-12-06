@@ -20,6 +20,11 @@ enum StreamFallback: Sendable {
   case noLength
   /// The listener removed the download while it was arriving.
   case removed
+  /// Play was asked for and the player still waits for bytes well past the download a few seconds
+  /// later, as when a resume far into the episode waits for the download to get there. Only the
+  /// player's watchdog gives this reason (PodcastPlayer+Stream.swift). As for `noLength`, the
+  /// player starts an ordinary download, so the ads can still be found.
+  case stalled
 }
 
 extension PodcastStreamDownload {

@@ -65,7 +65,8 @@ export const bookshelfSlice = createSlice({
         state.currentlyPlayingBookUuid === bookUuid &&
         state.currentlyPlayingFormat === format
 
-      state.isAudioLoading = !openingSameBookFormat
+      // LOFI-FORK: a reopen while the first load runs keeps isAudioLoading, see FORK.md
+      state.isAudioLoading = openingSameBookFormat ? state.isAudioLoading : true
       state.currentlyPlayingBookUuid = bookUuid
       state.currentlyPlayingFormat = format
 

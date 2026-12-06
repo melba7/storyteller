@@ -28,7 +28,9 @@ extension PodcastPlayer {
     watchingBook = true
     Task {
       await AudiobookPlayerActor.shared.lofiObserve(
-        track: { _ in },
+        // The book writes its own card when its track changes: the podcast's goes back over it
+        // (publish writes the card only while the podcast owns it).
+        track: { _ in Task { @MainActor in PodcastPlayer.shared.publish() } },
         playing: { isPlaying, _ in
           guard isPlaying else { return }
           Task { @MainActor in PodcastPlayer.shared.bookStartedPlaying() }

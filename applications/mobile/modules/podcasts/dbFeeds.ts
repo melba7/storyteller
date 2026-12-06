@@ -234,7 +234,15 @@ async function readFeedAgain(
   )
   const arrived = insert.map((episode) => finished.has(episode.guid))
   const db = await database()
+  let gone = false
   await db.transaction(async (tx) => {
+    // The show may have been unfollowed since the feed was read: its episodes could not be
+    // saved (the foreign key), and a failing transaction would undo the other writes too.
+    const present = await tx.execute("SELECT 1 FROM shows WHERE id = ?", [id])
+    if (present.rows.length === 0) {
+      gone = true
+      return
+    }
     // feedChanged (feedChanges.ts) compares these same values: a new column needs a line there.
     await tx.execute(
       `UPDATE shows SET title = ?, author = ?, description = ?, image_url = ?, link = ?,
@@ -272,6 +280,7 @@ async function readFeedAgain(
       await tx.execute(sql, [...params])
     }
   })
+  if (gone) return []
   // Kept only after the save worked, and not for a feed that moved: its next read starts over.
   if (movedTo === null && feed.mark) {
     await cachePut(markKey(id), markValue(show.feedUrl, feed.mark)).catch(

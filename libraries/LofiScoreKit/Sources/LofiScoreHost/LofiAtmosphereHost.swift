@@ -88,6 +88,14 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     private var settings: AtmosphereSettings { environment.settings }
     private let queue = DispatchQueue(label: "LofiScore.host")
     private let work = DispatchQueue(label: "LofiScore.host.work", qos: .userInitiated)
+    /// The jobs a book opening waits for (its text, the sounds, a score, the credits), apart
+    /// from `work`: a sounds sync there can wait on iCloud for long. These jobs touch only
+    /// copies of the environment and their own arguments, and hand their result back to
+    /// `queue`, so they need no lock. One serial queue keeps two loads of the sounds from
+    /// writing the stand-ins at once. They may read the sounds folder while a sync copies into
+    /// it: each file arrives whole (a hidden `.part` file renamed into place), and a sync that
+    /// brought recordings or scores loads the sounds or the book again when it ends.
+    private let bookWork = DispatchQueue(label: "LofiScore.host.book", qos: .userInitiated)
     /// Reads of small linked files, apart from `work` (a sounds sync can wait on iCloud for long).
     private let reads = DispatchQueue(label: "LofiScore.host.read", qos: .userInitiated, attributes: .concurrent)
 
@@ -137,15 +145,16 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         follower = NarrationFollower(scheduler: environment.followerScheduler)
     }
 
-    /// Loads the sounds if the atmosphere is on, and tidies what the shelved music left
-    /// behind. Call once, at launch.
+    /// Tidies what the shelved music left behind and looks at the linked folder. The sounds
+    /// are not loaded here: the audio engine is built when a book is loaded, when the
+    /// settings are looked at, or when the atmosphere is switched on, so a launch for
+    /// Podcasts or in the background never builds it. Call once, at launch.
     public func start() {
         queue.async { [self] in
             guard !started else { return }
             started = true
             HostLog.note("started, atmosphere \(atmosphereOn ? "on" : "off"), \(environment.soundEdition.rawValue) edition")
             tidyMusicLeftovers()
-            if atmosphereOn { prepareAtmosphere() }
             syncSoundsFolderIfDue(reason: .launch)
         }
     }
@@ -177,7 +186,10 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             book = (id, trackFile)
             bookText = .none
             track = nil
-            if atmosphereOn { loadBookText() }
+            if atmosphereOn {
+                prepareAtmosphere()
+                loadBookText()
+            }
         }
     }
 
@@ -555,7 +567,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             (self.book?.id == id ? self.book?.trackFile : nil, self.environment)
         }
         let file: URL = try await withCheckedThrowingContinuation { continuation in
-            work.async {
+            bookWork.async {
                 guard let folder = BookTextLocator.epubDirectory(bookID: id, booksFolder: environment.booksFolder, trackFile: trackFile) else {
                     continuation.resume(throwing: BookTextError.notFound)
                     return
@@ -581,7 +593,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     public func atmosphereCredits() async -> String? {
         let folder = environment.soundsFolder.appendingPathComponent(SoundsFolderImport.atmosphereFolderName, isDirectory: true)
         return await withCheckedContinuation { continuation in
-            work.async {
+            bookWork.async {
                 let text = SoundsFolderImport.creditsFile(in: folder).flatMap { try? String(contentsOf: $0, encoding: .utf8) }
                 continuation.resume(returning: text)
             }
@@ -603,14 +615,19 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
 
     // MARK: - Status
 
-    public func status() async -> LofiHostStatus {
+    /// With `prepare` (the default) a status asked for while the atmosphere is on loads the
+    /// sounds first if that has not happened yet, so the settings screen shows true counts.
+    /// A caller that only wants the folder's state passes false, which never builds the
+    /// audio engine.
+    public func status(prepare: Bool = true) async -> LofiHostStatus {
         let followerStatus = await withCheckedContinuation { continuation in
             follower.status { continuation.resume(returning: $0) }
         }
         // Named apart from the property it copies: Swift 6.2 (Xcode 26) takes a bare
         // `atmosphere` in the closure for the variable this statement declares.
         let (status, currentPlayer) = await onQueue { [self] () -> (LofiHostStatus, AmbiencePlayer?) in
-            (makeStatus(followerStatus), self.atmosphere)
+            if prepare, atmosphereOn { prepareAtmosphere() }
+            return (makeStatus(followerStatus), self.atmosphere)
         }
         var result = status
         guard let player = currentPlayer else { return result }
@@ -646,7 +663,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         let id = book.id
         bookText = .loading(id)
         let environment = environment
-        work.async { [weak self] in
+        bookWork.async { [weak self] in
             let outcome = Self.openText(bookID: id, trackFile: book.trackFile, environment: environment)
             guard let host = self else { return }
             host.queue.async {
@@ -724,7 +741,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         generation += 1
         let generation = generation
         let environment = environment
-        work.async { [weak self] in
+        bookWork.async { [weak self] in
             let (library, source) = Self.loadAmbience(environment)
             let oneShots = Self.loadOneShots(environment)
             guard let host = self else { return }
@@ -737,6 +754,9 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     }
 
     private func reloadAtmosphere() {
+        // Only a sound engine that was built or is being built is built again. One that was
+        // never wanted (a launch for Podcasts) stays unbuilt until a book or the settings ask.
+        let wanted = atmosphere != nil || preparing
         preparing = false
         generation += 1
         if let old = atmosphere {
@@ -753,7 +773,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         soundCount = 0
         variantCount = 0
         oneShotCount = 0
-        if atmosphereOn { prepareAtmosphere() }
+        if atmosphereOn, wanted { prepareAtmosphere() }
     }
 
     /// The imported sounds (`Atmosphere/` in the sounds folder) this build may play, with

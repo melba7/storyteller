@@ -139,14 +139,8 @@ function Lines({
   // The player is read at the moment of the tap, so the lines need not redraw as it moves.
   const playFrom = useCallback(
     async (line: TranscriptLine) => {
-      const view = player.getView()
-      if (!view.episode || view.episode.id !== episode.id || !view.loaded) {
-        await player.playEpisode(episode, view.show)
-        await player.seekTo(line.start)
-        return
-      }
-      await player.seekTo(line.start)
-      await player.play()
+      // Plays from this line: a loaded episode seeks, one only remembered loads there.
+      await player.playFrom(episode, player.getView().show, line.start)
     },
     [episode],
   )

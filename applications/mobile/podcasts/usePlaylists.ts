@@ -12,6 +12,7 @@ import { type StoredEpisode } from "@/modules/podcasts/library"
 import { LIBRARY_KEYS } from "@/modules/podcasts/libraryQuery"
 import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import {
+  PLAYLIST_PAGE_LIMIT,
   filterDownloaded,
   serializeRules,
 } from "@/modules/podcasts/playlistRules"
@@ -38,7 +39,10 @@ export function useSmartEpisodes(
     ? `smart:${playlist.id}:${serializeRules(playlist.rules)}:${playlist.sort}`
     : "smart:none"
   const found = useLibraryQuery(
-    () => (playlist ? smartEpisodes(playlist) : Promise.resolve([])),
+    () =>
+      playlist
+        ? smartEpisodes(playlist, Date.now(), PLAYLIST_PAGE_LIMIT)
+        : Promise.resolve([]),
     key,
   )
   const data = useMemo(() => {

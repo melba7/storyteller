@@ -2,6 +2,7 @@ import { File } from "expo-file-system"
 
 import { db } from "@/database/db"
 import { describeError } from "@/describeError"
+import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   type ReadiumManifest,
@@ -30,7 +31,8 @@ import { startAppListening } from "./listenerMiddleware"
 
 startAppListening({
   actionCreator: bookshelfSlice.actions.bookOpened,
-  effect: async (action, listenerApi) => {
+  // LOFI-FORK: an open that throws ends the loading, see FORK.md
+  effect: endLoadingOnFailure(async (action, listenerApi) => {
     listenerApi.cancelActiveListeners()
 
     const { bookUuid, format } = action.payload
@@ -40,11 +42,15 @@ startAppListening({
       currentlyPlayingBookUuid: previouslyPlayingBookUuid,
       currentlyPlayingFormat: previouslyPlayingFormat,
       tracks: currentTracks,
+      isAudioLoading: wasAudioLoading, // LOFI-FORK
     } = listenerApi.getOriginalState().bookshelf
 
     if (
       previouslyPlayingBookUuid === bookUuid &&
-      previouslyPlayingFormat === format
+      previouslyPlayingFormat === format &&
+      // LOFI-FORK: a reopen while the first load runs must load, see FORK.md
+      !wasAudioLoading &&
+      (format === "ebook" || currentTracks.length > 0)
     ) {
       logger.debug(`Book already opened and loaded, doing nothing`)
       listenerApi.dispatch(
@@ -305,5 +311,5 @@ startAppListening({
     }
 
     logger.debug(`Book opened`)
-  },
+  }),
 })

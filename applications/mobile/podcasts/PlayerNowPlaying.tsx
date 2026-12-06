@@ -7,6 +7,7 @@ import { Text } from "@/components/ui/text"
 import { type AdMark, adMarks, adRows } from "@/modules/podcasts/ads"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
+import { nativeIdFor } from "@/modules/podcasts/playback"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import {
   dateWords,
@@ -56,7 +57,9 @@ export function PlayerNowPlaying({
   const sheet = useSheet()
   const duration = usePlayerValue((v) => v.duration)
   const error = usePlayerValue((v) => v.error)
-  const adsFile = useAdsFile(episode.id)
+  // Ads are kept under the native id, which differs from the episode's after a preview follows.
+  const adsId = usePlayerValue((v) => nativeIdFor(v, episode.id))
+  const adsFile = useAdsFile(adsId)
   const settings = useEffectiveAdSettings(show)
   const { skipAds, skipOwnPlugs, skipPromos, skipCredits } = settings
   // The ad marks are worked out again only when the ads, the switches or the length change.
