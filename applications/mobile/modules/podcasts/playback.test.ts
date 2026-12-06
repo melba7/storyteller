@@ -482,6 +482,20 @@ describe("playEpisode", () => {
     expect(playback.getView().error).toBeNull()
   })
 
+  it("stops the save clock when the new episode fails to load", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(10, true, { loaded: true })
+    expect(deps.setInterval).toHaveBeenCalledTimes(1)
+    native.load.mockRejectedValueOnce(new Error("No link."))
+    // The clock would save e2 at the start (and unplayed) every 15 seconds.
+    await playback.playEpisode(
+      episode({ id: "e2", positionSeconds: 300, played: true }),
+      show,
+    )
+    expect(deps.clearInterval).toHaveBeenCalledWith(1)
+  })
+
   it("says so when there is no native player", async () => {
     const { deps } = setup()
     const playback = createPlayback({ ...deps, native: null })

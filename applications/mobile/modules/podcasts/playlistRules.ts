@@ -190,7 +190,7 @@ const ORDER_SQL: Record<PlaylistSort, string> = {
   longest: "duration_seconds IS NULL, duration_seconds DESC",
 }
 
-/** How many episodes a playlist's page reads (and so shows, and plays from "play all"). */
+/** How many episodes a smart playlist's page reads (and so shows, and Select All reaches). */
 export const PLAYLIST_PAGE_LIMIT = 500
 
 /**
@@ -208,6 +208,17 @@ export function playlistQuery(
   const query = playlistSelect("*", rules, sort, now)
   if (limit === undefined || rules.downloaded !== "any") return query
   return { ...query, sql: `${query.sql} LIMIT ${Math.floor(limit)}` }
+}
+
+/**
+ * True when a playlist's page may show only the first `PLAYLIST_PAGE_LIMIT` episodes of more:
+ * it read as many rows as the limit lets it (the "downloaded" rule reads every row).
+ */
+export function pageCapped(
+  rules: Pick<PlaylistRules, "downloaded">,
+  shown: number,
+): boolean {
+  return rules.downloaded === "any" && shown >= PLAYLIST_PAGE_LIMIT
 }
 
 /** The same query with only each episode's id, enough to count the episodes without reading them. */

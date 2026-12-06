@@ -48,7 +48,9 @@ function decode(text: string): string {
           : whole
       }
       // Own entries only: `&constructor;` must not reach Object.prototype.
-      return Object.hasOwn(ENTITIES, name) ? (ENTITIES[name] ?? whole) : whole
+      return Object.prototype.hasOwnProperty.call(ENTITIES, name)
+        ? (ENTITIES[name] ?? whole)
+        : whole
     },
   )
 }

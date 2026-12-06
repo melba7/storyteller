@@ -5,7 +5,12 @@ import { ActivityIndicator, FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
-import { followedOnly, rulePills } from "@/modules/podcasts/playlistRules"
+import {
+  PLAYLIST_PAGE_LIMIT,
+  followedOnly,
+  pageCapped,
+  rulePills,
+} from "@/modules/podcasts/playlistRules"
 import { playlistEditHref } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
@@ -100,6 +105,14 @@ export function PlaylistScreen({ id }: { id: string }) {
                 {episodes.error ?? "No episodes match this playlist's rules."}
               </Text>
             )
+          }
+          // The page reads only the first episodes, so Select All and its actions reach only these.
+          ListFooterComponent={
+            pageCapped(current.rules, episodes.data?.length ?? 0) ? (
+              <Text className="text-muted-foreground py-6 text-center text-sm">
+                {`Only the first ${PLAYLIST_PAGE_LIMIT} episodes are shown.`}
+              </Text>
+            ) : undefined
           }
           renderItem={renderItem}
           strictMode

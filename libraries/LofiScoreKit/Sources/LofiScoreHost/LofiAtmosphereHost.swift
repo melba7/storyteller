@@ -92,7 +92,9 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     /// from `work`: a sounds sync there can wait on iCloud for long. These jobs touch only
     /// copies of the environment and their own arguments, and hand their result back to
     /// `queue`, so they need no lock. One serial queue keeps two loads of the sounds from
-    /// writing the stand-ins at once.
+    /// writing the stand-ins at once. They may read the sounds folder while a sync copies into
+    /// it: each file arrives whole (a hidden `.part` file renamed into place), and a sync that
+    /// brought recordings or scores loads the sounds or the book again when it ends.
     private let bookWork = DispatchQueue(label: "LofiScore.host.book", qos: .userInitiated)
     /// Reads of small linked files, apart from `work` (a sounds sync can wait on iCloud for long).
     private let reads = DispatchQueue(label: "LofiScore.host.read", qos: .userInitiated, attributes: .concurrent)

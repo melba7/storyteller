@@ -90,7 +90,7 @@ export async function runPrepared(
       syncPrepared(
         {
           hasLinkedFolder: async () =>
-            (await lofi.getStatus()).folder.linkedFolder !== undefined,
+            (await lofi.getStatus(false)).folder.linkedFolder !== undefined,
           onWiFi: () => podcasts.isOnWiFi(),
           copiesOnMobileData: async () =>
             (await loadSettings()).copiesOnMobileData,

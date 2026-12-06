@@ -353,3 +353,10 @@ One line per lesson.
   made SQLite walk it for smart playlists that test only that column, twice as
   slow. After adding an index, compare `EXPLAIN QUERY PLAN` of every query on
   that table, not only the ones it is for.
+- 2026-12-06: expo-router decodes a link's query values twice (once when it
+  parses the link, once in `useLocalSearchParams`). A helper that puts a web
+  address or free text into a link must encode it once more, with a round-trip
+  test.
+- 2026-12-06: the local fork check skips the comparison with upstream in a
+  shallow clone, so a new file in an upstream folder passes here and fails in
+  CI. Register it in `forkPaths` in the same commit.

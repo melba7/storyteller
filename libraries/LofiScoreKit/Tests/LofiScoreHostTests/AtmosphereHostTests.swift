@@ -272,6 +272,35 @@ final class AtmosphereHostTests: XCTestCase {
         XCTAssertTrue(status.atmosphere.track)
     }
 
+    /// New sounds from the linked folder build the engine again only when it was built: never
+    /// on a launch for Podcasts, always under an open book (with no look at the settings).
+    func testNewSoundsRebuildTheEngineOnlyWhenItWasBuilt() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try prepareBook()
+        try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
+        let (host, ambience) = makeHost(defaults: defaults)
+        host.start()
+        // Start's own look at the folder is queued from inside its block: let it pass first.
+        await host.setMutedInCar(false)
+        _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+        try await Task.sleep(nanoseconds: 300_000_000)
+        XCTAssertNil(ambience(), "an import with no book builds no engine")
+
+        host.narratorLoadedBook(id: "book-1", trackFile: nil)
+        var deadline = Date().addingTimeInterval(10)
+        while ambience() == nil, Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        let first = try XCTUnwrap(ambience())
+
+        try write(Data([0]), to: "Linked/Atmosphere/Crowd/crowd.m4a")
+        let synced = try await host.syncSoundsFolder(reason: .manual)
+        XCTAssertEqual(synced?.recordings, 1)
+        deadline = Date().addingTimeInterval(10)
+        while ambience() === first, Date() < deadline { try await Task.sleep(nanoseconds: 20_000_000) }
+        XCTAssertFalse(ambience() === first, "the open book's sounds are built again")
+        let status = await host.status(prepare: false)
+        XCTAssertEqual(status.atmosphere.sounds, 2)
+    }
+
     func testTheAtmosphereFollowsTheBook() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
         try prepareBook()

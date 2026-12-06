@@ -16,6 +16,7 @@
     "applications/mobile/modules/readium/ios/LofiNarratorBridge.swift",
     "applications/mobile/modules/readium/ios/LofiRemoteHandoff.swift",
     "applications/mobile/podcasts/",
+    "applications/mobile/store/slices/bookshelfSlice.test.ts",
     "applications/web/src/app/api/v2/books/[bookId]/lofi-score/",
     "docs/",
     "libraries/LofiScoreKit/",
@@ -67,8 +68,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
-      "markers": 1,
-      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list."
+      "markers": 4,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",

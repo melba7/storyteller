@@ -489,6 +489,8 @@ export function createPlayback(deps: PlaybackDeps) {
         isPlaying: false,
         isBuffering: false,
       })
+      // The old episode's save clock stops: it would save this one's start as its place.
+      syncTimer()
       // The old episode is still sounding in the native player, with no controls for it now.
       if (wasLoaded) await run(() => native().pause())
     }

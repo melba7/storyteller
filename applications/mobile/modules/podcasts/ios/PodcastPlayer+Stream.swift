@@ -75,8 +75,9 @@ extension PodcastPlayer {
       id, isStream: streamDownload != nil || playsPlainAddress, duration: currentDuration)
   }
 
-  /// Playing from the download does not work (the server refused it or sends no length, or the
-  /// listener removed it): the same place plays from the episode's plain address instead.
+  /// Playing from the download does not work (the server refused it or sends no length, the
+  /// listener removed it, or play waits for bytes far past the download): the same place plays
+  /// from the episode's plain address instead.
   func fallBackToStream(from loader: PodcastStreamDownload, reason: StreamFallback) {
     guard streamDownload === loader else { return }
     cancelStreamWatchdog()
@@ -92,9 +93,10 @@ extension PodcastPlayer {
     loader.stop()
     streamDownload = nil
     playsPlainAddress = true
-    if reason == .noLength, let type = current?.type {
-      // The ad finder still needs the file; an ordinary download handles any length. stop()
-      // forgot the show's language, so it is noted again for the transcriber.
+    if reason == .noLength || reason == .stalled, let type = current?.type {
+      // The ad finder still needs the file, and stop() dropped the part that had arrived: an
+      // ordinary download fetches it (any length), and the next play uses it instead of waiting
+      // again. stop() forgot the show's language, so it is noted again for the transcriber.
       PodcastTranscriber.shared.noteLanguage(current?.language, for: loader.episodeId)
       try? PodcastDownloader.shared.download(
         episodeId: loader.episodeId, url: loader.originalURL.absoluteString, type: type,
@@ -113,9 +115,11 @@ extension PodcastPlayer {
   // MARK: A play that waits too long
 
   /// Play was asked for while the episode plays from its own download: after a few seconds, a
-  /// player that still waits with its clock where it was falls back to the plain address (see
-  /// StreamWatchdog). A resume far into the episode is a request for bytes the download has not
-  /// reached, and it is answered only when it gets there. One check for each start of play.
+  /// player that still waits with its clock where it was, for bytes well past what the download
+  /// has, falls back to the plain address (see StreamWatchdog). A resume far into the episode is a
+  /// request for bytes the download has not reached, and it is answered only when it gets there.
+  /// A slow start waits for the download's next bytes and keeps waiting. One check for each start
+  /// of play.
   func startStreamWatchdog() {
     cancelStreamWatchdog()
     guard let loader = streamDownload, let id = current?.id else { return }
@@ -126,11 +130,14 @@ extension PodcastPlayer {
       // The episode may have changed or the download may have been given up in the meantime.
       guard self.streamDownload === loader, self.current?.id == id else { return }
       self.streamWatchdog = nil
+      let waits = loader.waitingOffsets()
       guard
         StreamWatchdog.shouldFallBack(
           wantsToPlay: self.wantsToPlay, usesDownload: true,
           waiting: self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate,
           clockMoved: StreamWatchdog.clockMoved(from: clockAtStart, to: self.position),
+          beyondDownload: StreamWatchdog.waitsBeyondDownload(
+            waitingAt: waits.offsets, available: waits.available),
           hasConnection: PodcastNetwork.shared.hasConnection)
       else { return }
       PodcastTimeline.mark(id, "stream stalled, plain address")

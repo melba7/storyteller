@@ -64,7 +64,11 @@ Files and folders that belong to the fork, which upstream never touches:
   atmosphere swells at a big scene change (see the touch point below). It also
   looks up the clip at the top of the page, so the sounds can follow the pages
   while you read with the narration stopped.
-- `applications/mobile/lofi/`: the React Native UI.
+- `applications/mobile/lofi/`: the React Native UI, and `bookOpenFailure.ts`,
+  which ends a book's loading when opening it fails (see the touch point below).
+- `applications/mobile/store/slices/bookshelfSlice.test.ts`: the fork's tests of
+  opening a book twice and of an open that fails. It is a new file in upstream's
+  store folder, because the app's tests run only there and in `modules/`.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
@@ -130,6 +134,13 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   the clip at the top of each page you turn to, the same way the app keeps the
   audio in step with the page, and hands it to the atmosphere, which plays the
   scene from there and never from further down the page.
+- `applications/mobile/store/listeners/bookOpenListener.ts` (4 markers) and
+  `applications/mobile/store/slices/bookshelfSlice.ts` (1 marker): a book opened
+  again while its first open still loads (two quick taps, or a screen that
+  mounts twice) gets the full load, and keeps its loading flag until then,
+  instead of an empty track list. The listener's effect is wrapped in
+  `endLoadingOnFailure` (`lofi/bookOpenFailure.ts`), so an open that throws ends
+  the loading instead of leaving the book's page hidden.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (16
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a

@@ -4,11 +4,13 @@ import { describe, expect, it } from "vitest"
 import {
   AUTO_DOWNLOAD_LIMIT,
   DEFAULT_RULES,
+  PLAYLIST_PAGE_LIMIT,
   type PlaylistRules,
   type PlaylistSort,
   describeRules,
   filterDownloaded,
   followedOnly,
+  pageCapped,
   parseRules,
   parseSort,
   playlistDownloads,
@@ -131,6 +133,15 @@ describe("playlistQuery with a limit", () => {
     expect(
       playlistQuery(rules({ downloaded: "downloaded" }), "newest", NOW, 2).sql,
     ).not.toMatch(/LIMIT/)
+  })
+
+  it("says when the page may show only the first episodes", () => {
+    expect(pageCapped(rules({}), PLAYLIST_PAGE_LIMIT)).toBe(true)
+    expect(pageCapped(rules({}), PLAYLIST_PAGE_LIMIT - 1)).toBe(false)
+    // The downloaded rule reads every row, so nothing is left out.
+    expect(
+      pageCapped(rules({ downloaded: "downloaded" }), PLAYLIST_PAGE_LIMIT),
+    ).toBe(false)
   })
 })
 
