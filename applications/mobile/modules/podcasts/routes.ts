@@ -81,7 +81,10 @@ export const arrangeHref = page("arrange")
 
 /**
  * A show read from its feed without saving it, in the tab you are in. A search result also
- * names its episode (guid, audio address, title) so the preview can point at it.
+ * names its episode (guid, audio address, title) so the preview can point at it. The values are
+ * encoded once here on top of the link's own encoding: the router parses the query once and
+ * useLocalSearchParams decodes it once more, so one encoding alone would alter a value that
+ * holds %20, %2F, %25 and the like.
  */
 export function previewHref(
   segments: readonly string[],
@@ -97,10 +100,10 @@ export function previewHref(
     guid?: string
     audio?: string
     title?: string
-  } = { feed: feedUrl }
-  if (episode.guid) params.guid = episode.guid
-  if (episode.audioUrl) params.audio = episode.audioUrl
-  if (episode.title) params.title = episode.title
+  } = { feed: encodeURIComponent(feedUrl) }
+  if (episode.guid) params.guid = encodeURIComponent(episode.guid)
+  if (episode.audioUrl) params.audio = encodeURIComponent(episode.audioUrl)
+  if (episode.title) params.title = encodeURIComponent(episode.title)
   return { pathname: `${tabBase(segments)}/preview`, params }
 }
 

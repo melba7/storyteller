@@ -435,6 +435,7 @@ export function createPlayback(deps: PlaybackDeps) {
     }
     // A newer play pressed while this one was deciding wins.
     if (turn !== playTurn) return
+    const wasLoaded = view.loaded
     if (view.episode && view.loaded) persist(view.position)
     markedEarly = false
     markedPlayed = false
@@ -458,7 +459,7 @@ export function createPlayback(deps: PlaybackDeps) {
       macMarks: false,
       error: null,
     })
-    await run(() =>
+    const loading = () =>
       native().load({
         episodeId: episode.id,
         showId: episode.showId,
@@ -477,8 +478,20 @@ export function createPlayback(deps: PlaybackDeps) {
         language: show?.language ?? null,
         notes: episode.notes,
         showLink: show?.link ?? null,
-      }),
-    )
+      })
+    try {
+      await loading()
+    } catch (cause) {
+      // A newer play took over: its episode is the one on screen, not this failure's.
+      if (turn !== playTurn) return
+      set({
+        error: cause instanceof Error ? cause.message : "Playback failed.",
+        isPlaying: false,
+        isBuffering: false,
+      })
+      // The old episode is still sounding in the native player, with no controls for it now.
+      if (wasLoaded) await run(() => native().pause())
+    }
     if (show) tintFor(show).catch(() => {})
   }
 

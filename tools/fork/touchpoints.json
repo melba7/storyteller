@@ -66,6 +66,16 @@
       "purpose": "Imports lofi/readerFollow.ts for its listeners, so the sounds follow the pages while the listener reads a readaloud book on screen with the narration stopped. Also imports modules/podcasts/background.ts, which defines the podcasts background task while the app starts (iOS may start the app in the background just to run it)."
     },
     {
+      "file": "applications/mobile/store/listeners/bookOpenListener.ts",
+      "markers": 1,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list."
+    },
+    {
+      "file": "applications/mobile/store/slices/bookshelfSlice.ts",
+      "markers": 1,
+      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost."
+    },
+    {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
       "markers": 17,
       "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode)."

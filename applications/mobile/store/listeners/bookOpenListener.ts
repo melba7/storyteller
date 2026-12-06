@@ -40,11 +40,15 @@ startAppListening({
       currentlyPlayingBookUuid: previouslyPlayingBookUuid,
       currentlyPlayingFormat: previouslyPlayingFormat,
       tracks: currentTracks,
+      isAudioLoading: wasAudioLoading,
     } = listenerApi.getOriginalState().bookshelf
 
     if (
       previouslyPlayingBookUuid === bookUuid &&
-      previouslyPlayingFormat === format
+      previouslyPlayingFormat === format &&
+      // LOFI-FORK: a reopen while the first load runs must load, see FORK.md
+      !wasAudioLoading &&
+      (format === "ebook" || currentTracks.length > 0)
     ) {
       logger.debug(`Book already opened and loaded, doing nothing`)
       listenerApi.dispatch(

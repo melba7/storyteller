@@ -32,7 +32,11 @@ function rules(patch: Partial<PlaylistRules>): PlaylistRules {
 }
 
 /** The ids the rules pick from a small library, in order. */
-function pick(patch: Partial<PlaylistRules>, sort: PlaylistSort = "newest") {
+function pick(
+  patch: Partial<PlaylistRules>,
+  sort: PlaylistSort = "newest",
+  limit?: number,
+) {
   const db = openTestDatabase()
   addShow(db, "s1")
   addShow(db, "s2")
@@ -71,7 +75,7 @@ function pick(patch: Partial<PlaylistRules>, sort: PlaylistSort = "newest") {
     duration_seconds: 600,
     archived: 1,
   })
-  const { sql, params } = playlistQuery(rules(patch), sort, NOW)
+  const { sql, params } = playlistQuery(rules(patch), sort, NOW, limit)
   return db
     .prepare(sql)
     .all(...params)
@@ -113,6 +117,20 @@ describe("playlistIdsQuery", () => {
     expect(queryPlan(openTestDatabase(), sql)).toContain(
       "INDEX episodes_latest",
     )
+  })
+})
+
+describe("playlistQuery with a limit", () => {
+  it("reads only the first rows of the playlist's order", () => {
+    expect(pick({}, "newest", 2)).toEqual(["fresh", "week"])
+    expect(playlistQuery(rules({}), "newest", NOW, 2).sql).toMatch(/LIMIT 2$/)
+  })
+
+  it("reads everything without a limit, and when the downloaded rule filters afterwards", () => {
+    expect(playlistQuery(rules({}), "newest", NOW).sql).not.toMatch(/LIMIT/)
+    expect(
+      playlistQuery(rules({ downloaded: "downloaded" }), "newest", NOW, 2).sql,
+    ).not.toMatch(/LIMIT/)
   })
 })
 

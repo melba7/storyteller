@@ -79,7 +79,11 @@ export default function PlayerScreen() {
     format?: "readaloud" | "ebook" | "audiobook"
   }
 
-  const { data: book } = useGetBookQuery(uuid ? { uuid } : skipToken)
+  const {
+    data: book,
+    isLoading: isBookLoading,
+    isUninitialized: isBookUninitialized,
+  } = useGetBookQuery(uuid ? { uuid } : skipToken)
   const { data: bookmarks } = useGetBookBookmarksQuery(
     uuid ? { bookUuid: uuid } : skipToken,
   )
@@ -283,7 +287,27 @@ export default function PlayerScreen() {
     Storyteller.seekTo(relativeUri!, target)
   }
 
-  if (!book) return null
+  if (isBookLoading || isBookUninitialized) return <LoadingView />
+
+  if (!book) {
+    return (
+      <View className="flex-1 items-center justify-center">
+        <Text>Book not found</Text>
+        <Button
+          accessibilityLabel="Go back"
+          onPress={() => {
+            if (router.canGoBack()) {
+              router.back()
+            } else {
+              router.replace("/")
+            }
+          }}
+        >
+          <Text>Go back</Text>
+        </Button>
+      </View>
+    )
+  }
 
   const toolbar = (
     <Toolbar

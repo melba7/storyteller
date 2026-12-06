@@ -61,6 +61,9 @@ final class PodcastPlayer {
   private var seekCount = 0
   /// Play is waiting a moment for the first look at a stream's start (PodcastPlayer+StartHold).
   var startHold: PodcastStartHold?
+  /// The one-shot check that a play from the download is not stuck waiting
+  /// (PodcastPlayer+Stream.swift).
+  var streamWatchdog: Task<Void, Never>?
   /// The last good place and whether the item failed, so Play can start it again
   /// (PodcastPlayer+Reload.swift).
   var recovery = PlayRecovery()
@@ -120,6 +123,7 @@ final class PodcastPlayer {
     // At once, not with the look at Up Next a few seconds from now (see PodcastDownloadAhead).
     PodcastDownloadAhead.shared.handOver(episode.id)
     cancelStartHold()
+    cancelStreamWatchdog()
     watchTheBook()
     currentEnded = false
     current = QueueItem(
@@ -210,6 +214,7 @@ final class PodcastPlayer {
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
     player.play()
+    startStreamWatchdog()
     // An ad found while paused, with the playhead inside it, is left now (unless it was entered
     // by a seek, or a seek is still on its way).
     adSkipping.refresh()
@@ -219,6 +224,7 @@ final class PodcastPlayer {
 
   func pause() {
     cancelStartHold()
+    cancelStreamWatchdog()
     wantsToPlay = false
     player.pause()
     publish()
@@ -425,7 +431,10 @@ final class PodcastPlayer {
   }
 
   private func playStateChanged() {
-    if player.timeControlStatus == .playing { takeTheLockScreen() }
+    if player.timeControlStatus == .playing {
+      cancelStreamWatchdog()
+      takeTheLockScreen()
+    }
     if player.timeControlStatus == .paused {
       notePaused()
       StatsStore.shared.flush()

@@ -79,6 +79,7 @@ extension PodcastPlayer {
   /// listener removed it): the same place plays from the episode's plain address instead.
   func fallBackToStream(from loader: PodcastStreamDownload, reason: StreamFallback) {
     guard streamDownload === loader else { return }
+    cancelStreamWatchdog()
     // The plain address plays now, with no ads to wait for.
     cancelStartHold()
     // A seek to the saved place may not have happened yet, on an item that never became ready or
@@ -107,5 +108,38 @@ extension PodcastPlayer {
     if wantsToPlay { player.play() }
     sound.refresh()
     publish()
+  }
+
+  // MARK: A play that waits too long
+
+  /// Play was asked for while the episode plays from its own download: after a few seconds, a
+  /// player that still waits with its clock where it was falls back to the plain address (see
+  /// StreamWatchdog). A resume far into the episode is a request for bytes the download has not
+  /// reached, and it is answered only when it gets there. One check for each start of play.
+  func startStreamWatchdog() {
+    cancelStreamWatchdog()
+    guard let loader = streamDownload, let id = current?.id else { return }
+    let clockAtStart = position
+    streamWatchdog = Task { [weak self] in
+      try? await Task.sleep(nanoseconds: UInt64(StreamWatchdog.seconds * 1_000_000_000))
+      guard !Task.isCancelled, let self else { return }
+      // The episode may have changed or the download may have been given up in the meantime.
+      guard self.streamDownload === loader, self.current?.id == id else { return }
+      self.streamWatchdog = nil
+      guard
+        StreamWatchdog.shouldFallBack(
+          wantsToPlay: self.wantsToPlay, usesDownload: true,
+          waiting: self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate,
+          clockMoved: StreamWatchdog.clockMoved(from: clockAtStart, to: self.position),
+          hasConnection: PodcastNetwork.shared.hasConnection)
+      else { return }
+      PodcastTimeline.mark(id, "stream stalled, plain address")
+      self.fallBackToStream(from: loader, reason: .stalled)
+    }
+  }
+
+  func cancelStreamWatchdog() {
+    streamWatchdog?.cancel()
+    streamWatchdog = nil
   }
 }

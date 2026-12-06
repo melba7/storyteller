@@ -109,6 +109,12 @@ describe("stripHtml", () => {
     ).toBe("Tom & Jerry say “hi” Next")
   })
 
+  it("keeps names that only Object.prototype knows", () => {
+    expect(stripHtml("a &constructor; b &toString; c &__proto__;")).toBe(
+      "a &constructor; b &toString; c &__proto__;",
+    )
+  })
+
   it("drops scripts, keeps unknown entities and squeezes white space", () => {
     expect(stripHtml("a<script>x()</script>\n\n b &foo; <br/>c")).toBe(
       "a b &foo; c",

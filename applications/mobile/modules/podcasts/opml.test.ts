@@ -99,6 +99,13 @@ describe("parseOpml", () => {
     ])
   })
 
+  it("keeps names that only Object.prototype knows", () => {
+    const xml = `<opml><body>
+      <outline text="a &constructor; b &toString;" xmlUrl="https://a.example.com/f"/>
+    </body></opml>`
+    expect(parseOpml(xml).feeds[0]?.title).toBe("a &constructor; b &toString;")
+  })
+
   it("accepts a > inside a quoted value, CDATA and a byte order mark", () => {
     const xml = `﻿<opml><head><title><![CDATA[<odd>]]></title></head><body>
       <outline text="a > b" xmlUrl="https://a.example.com/f"/>

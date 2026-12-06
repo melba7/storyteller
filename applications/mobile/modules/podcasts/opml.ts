@@ -47,7 +47,8 @@ function decode(text: string): string {
           ? String.fromCodePoint(code)
           : whole
       }
-      return ENTITIES[name] ?? whole
+      // Own entries only: `&constructor;` must not reach Object.prototype.
+      return Object.hasOwn(ENTITIES, name) ? (ENTITIES[name] ?? whole) : whole
     },
   )
 }

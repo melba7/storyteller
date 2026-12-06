@@ -450,6 +450,38 @@ describe("playEpisode", () => {
     expect(playback.getView().isBuffering).toBe(false)
   })
 
+  it("pauses the old episode when the new one fails to load", async () => {
+    const { playback, native, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(10, true, { loaded: true })
+    native.load.mockRejectedValueOnce(new Error("No link."))
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    expect(playback.getView().error).toBe("No link.")
+    expect(native.pause).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not pause when nothing was loaded before", async () => {
+    const { playback, native } = setup()
+    native.load.mockRejectedValueOnce(new Error("No link."))
+    await playback.playEpisode(episode(), show)
+    expect(native.pause).not.toHaveBeenCalled()
+  })
+
+  it("keeps a superseded load's failure off the newer episode", async () => {
+    const { playback, native } = setup()
+    let fail: (cause: Error) => void = () => {}
+    native.load.mockImplementationOnce(
+      () => new Promise<void>((_, reject) => (fail = reject)),
+    )
+    const first = playback.playEpisode(episode(), show)
+    await vi.waitFor(() => expect(native.load).toHaveBeenCalledTimes(1))
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    fail(new Error("old one failed"))
+    await first
+    expect(playback.getView().episode?.id).toBe("e2")
+    expect(playback.getView().error).toBeNull()
+  })
+
   it("says so when there is no native player", async () => {
     const { deps } = setup()
     const playback = createPlayback({ ...deps, native: null })

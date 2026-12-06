@@ -14,6 +14,7 @@ import {
   type KeyedQuery,
   LIBRARY_KEYS,
   type Query,
+  afterFailedRead,
   firstState,
   queryForKey,
   rememberRead,
@@ -51,13 +52,9 @@ export function useLibraryQuery<T>(
         setState({ key, data, loading: false, error: null })
       },
       (cause: unknown) => {
+        // A screen already showing this key's rows keeps them rather than blank to an error.
         if (current) {
-          setState({
-            key,
-            data: undefined,
-            loading: false,
-            error: readableError(cause),
-          })
+          setState((was) => afterFailedRead(was, key, readableError(cause)))
         }
       },
     )
