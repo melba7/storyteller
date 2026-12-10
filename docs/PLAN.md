@@ -2764,6 +2764,47 @@ crash was found. One pull request.
       settings once; the podcast's lock screen card comes back at once when a
       book is opened; `&constructor;` in notes stays as text.
 
+## Download ahead on the way out, and a full-screen transcript (Mo's ask 2026-12-10)
+
+Mo presses Play as he leaves for the subway. The playing episode is saved whole
+first, then the next two of Up Next, one at a time, on mobile data too unless
+"Download only on Wi-Fi" is on. The next two wait in Low Data Mode. The
+transcript opens as its own page over the whole screen, folded and open, upright
+and turned. Planned by Fable, built by Sonnet, checked by Opus. One pull request,
+one build.
+
+- [ ] **N1 The rules** (PodcastKit): `DownloadAhead.plan` starts one episode at a
+      time, in order, for the first two places of Up Next, with or without "Skip
+      ads", wherever the phone may fetch (`mayFetch`), and not while the playing
+      episode still downloads. The network watch fires when mobile data returns.
+      Ahead downloads follow "Download only on Wi-Fi". Done when: `swift test`
+      passes with the new tests.
+- [ ] **N2 The playing episode is always saved**: every feed episode plays
+      through its own download; the first-minutes ad scan runs only with ad
+      skipping on. Done when: the vitest passes and Fork CI builds.
+- [ ] **N3 The chain**: a download that ends (filed, failed, removed, the
+      play-through too) looks at Up Next at once; so does a change of the Wi-Fi
+      switch. Done when: on mobile data, Play gives three finished downloads in
+      order with the screen locked.
+- [ ] **N4 Words and docs**: the "Download only on Wi-Fi" row says what it now
+      covers; SPEC and ARCHITECTURE updated. Done when: the check passes.
+- [ ] **N5 No second fetch on mobile data**: off Wi-Fi, with "Take your Mac's
+      copies on mobile data" on, an Up Next episode whose Mac copy is listed
+      waits up to 3 minutes for it before its own download. Done when: the rule's
+      tests pass.
+- [ ] **T1 The page's sizes** (`transcriptFrame.ts`): a centred reading column of
+      at most 680 pt, clear of the safe areas, and a lower bar on a short screen.
+      Done when: the vitest passes.
+- [ ] **T2 The transcript page**: a full-screen route with Close, search, the
+      lines, and skip back, play and skip forward; it follows along through a
+      turn or an unfold and keeps the screen on while playing. The player's
+      Transcript button and "View Transcript" open it. Done when: tests pass and
+      the pictures are right.
+- [ ] **T3 The tour**: `duo-look.sh` takes the transcript folded and open,
+      upright and turned. Done when: the four pictures exist.
+- [ ] **S Check and ship**: the Opus check, one pull request, Fork CI, one
+      TestFlight build.
+
 ## Later
 
 - Third bug review (2026-12-06), found and left: opening an `.epub` from Files
