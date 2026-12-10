@@ -217,6 +217,13 @@ final class PodcastPlayer {
       showState.outroHandled = false
       startOver()
     }
+    // The episode plays again, so it is no longer one that ended: it goes back to Up Next when
+    // another one is chosen, and an outro skip that ended it counts again once the listener is
+    // before the outro.
+    currentEnded = false
+    if ShowRules.outroCountsAgain(place: place, outroStart: showState.outroStart) {
+      showState.outroHandled = false
+    }
     dropRunOutSleep()
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
