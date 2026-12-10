@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar"
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { useIsFocused } from "@/hooks/useIsFocused"
 import { headerColors } from "@/modules/podcasts/artworkTint"
 import { currentChapterIndex } from "@/modules/podcasts/chapters"
 import {
@@ -87,6 +88,7 @@ export function PodcastEpisode({ id }: { id: string }) {
   const router = useRouter()
   const segments = useSegments()
   const headerHeight = useHeaderHeight()
+  const focused = useIsFocused()
   const episode = useEpisode(id)
   const show = usePageShow(episode.data?.showId ?? "")
   const current = episode.data
@@ -231,8 +233,11 @@ export function PodcastEpisode({ id }: { id: string }) {
           <AdsFound episode={current} show={show.data ?? null} />
         </View>
       </ScrollView>
-      {/* The episode's colour is under the bar: white clock and battery. */}
-      <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
+      {/* The episode's colour is under the bar: white clock and battery, while this page is
+          the one on screen. */}
+      {focused ? (
+        <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
+      ) : null}
       <ScreenBar title={current.title} titleHidden />
     </>
   )

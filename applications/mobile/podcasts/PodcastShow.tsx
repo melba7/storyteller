@@ -12,9 +12,11 @@ import {
 } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { useIsFocused } from "@/hooks/useIsFocused"
 import { followUpNew } from "@/modules/podcasts/automaticRun"
 import { unsubscribe } from "@/modules/podcasts/db"
 import { refreshShow } from "@/modules/podcasts/dbFeeds"
+import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import {
   type EpisodeListItem,
   archivedCount,
@@ -61,6 +63,7 @@ export function PodcastShow({ id }: { id: string }) {
   const headerHeight = useHeaderHeight()
   const titleBottom = useRef<number | null>(null)
   const [titleInBar, setTitleInBar] = useState(false)
+  const focused = useIsFocused()
   const items = useMemo(() => {
     if (!show.data) return []
     // The Archived filter has to see the archived episodes the view hides.
@@ -204,7 +207,11 @@ export function PodcastShow({ id }: { id: string }) {
         />
       )}
       {/* White clock and battery while the coloured header is under the bar. */}
-      {current && !titleInBar ? (
+      {statusBarOnWash({
+        focused,
+        hasData: Boolean(current),
+        titleInBar,
+      }) ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
