@@ -37,7 +37,7 @@ import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowHeader } from "./ShowHeader"
-import { useEpisodes, usePageShow } from "./hooks"
+import { useEpisodes, useHeldWhileLeaving, usePageShow } from "./hooks"
 import { useDownloadedIds } from "./useDownloads"
 import { useSelection } from "./useSelection"
 
@@ -52,8 +52,10 @@ function itemKey(item: EpisodeListItem) {
 export function PodcastShow({ id }: { id: string }) {
   const router = useRouter()
   const segments = useSegments()
-  const show = usePageShow(id)
-  const episodes = useEpisodes(id)
+  // Set while the show is being removed: the page keeps what it shows until it has slid away.
+  const [leaving, setLeaving] = useState(false)
+  const show = useHeldWhileLeaving(usePageShow(id), leaving)
+  const episodes = useHeldWhileLeaving(useEpisodes(id), leaving)
   const [refreshing, setRefreshing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<EpisodeFilter>("all")
@@ -128,13 +130,17 @@ export function PodcastShow({ id }: { id: string }) {
             : "Unsubscribe",
           style: "destructive",
           onPress: () => {
+            setLeaving(true)
             unsubscribe(id).then(
               () => {
                 // Back within this tab's stack, not into the other tab.
                 if (router.canGoBack()) router.back()
                 else router.navigate(tabBase(segments))
               },
-              (cause: unknown) => setProblem(readableError(cause)),
+              (cause: unknown) => {
+                setLeaving(false)
+                setProblem(readableError(cause))
+              },
             )
           },
         },
