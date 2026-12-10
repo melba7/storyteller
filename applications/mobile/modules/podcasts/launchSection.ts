@@ -1,7 +1,7 @@
 // LOFI-FORK: which section the app opens in (see FORK.md).
 //
-// A plain open (the icon, no link) lands on Podcasts' New tab, once per launch. A link, a shared file
-// or a notification tap goes where it says. The router asks `launchPath` for the first screen
+// A plain open (the icon, no link) lands on Podcasts' New tab, once per launch. A link or a
+// notification tap goes where it says; a shared file is left to the Books side. The router asks `launchPath` for the first screen
 // before it draws anything (app/+native-intent.tsx), so the app starts on New with no Books
 // screen first and no slide. The Books screen's own redirect (useOpenPodcastsAtLaunch) stays
 // as the fallback for a start the router did not ask about.
@@ -29,10 +29,13 @@ export function claimLaunch(): boolean {
 
 /**
  * Where the app starts, given the address the router was opened with. A plain open starts on
- * the New tab and claims the launch; anything else, and any link that arrives later, is left
+ * the New tab and claims the launch. A shared file (a path that is no route) is not for the
+ * router: Books home at the start, and an empty answer later, which the router skips. The
+ * Books side imports the book itself. Anything else, and any link that arrives later, is left
  * as it is.
  */
 export function launchPath(path: string, initial: boolean): string {
+  if (/^(file|content):\/\//i.test(path)) return initial ? "/" : ""
   if (!initial || !opensOnPodcasts(path)) return path
   claimed = true
   return LAUNCH_HREF

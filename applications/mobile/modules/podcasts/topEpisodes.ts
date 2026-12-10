@@ -145,6 +145,35 @@ export function parseSavedEpisodes(value: string): ChartEpisode[] | null {
   return episodes
 }
 
+// The last answer of the episode chart this run has read or fetched, of any age, so a page
+// starts from the saved episodes instead of a skeleton. The warm-up fills it while the app
+// starts (see chartWarm.ts).
+let keptEpisodes: ChartEpisode[] | null = null
+
+/** The episodes this run already holds for the chart, or null. */
+export function keptEpisodesNow(): ChartEpisode[] | null {
+  return keptEpisodes
+}
+
+/** Holds the chart's episodes for `keptEpisodesNow`. A list with no episodes is not held. */
+export function rememberEpisodes(episodes: ChartEpisode[]): void {
+  if (episodes.length > 0) keptEpisodes = episodes
+}
+
+/** For tests: forget the held chart. */
+export function forgetEpisodes(): void {
+  keptEpisodes = null
+}
+
+/** Reads the saved chart (never fetches) and holds it. A chart that can't be read is left to its page. */
+export async function warmTopEpisodes(
+  deps: Pick<ChartDeps, "cacheGet">,
+): Promise<void> {
+  const saved = await deps.cacheGet(`chart:${EPISODES_CHART}`).catch(() => null)
+  const episodes = saved ? parseSavedEpisodes(saved.value) : null
+  if (episodes) rememberEpisodes(episodes)
+}
+
 /** What `loadTopEpisodes` reports, as `loadChartGroups` does for the show lists. */
 export type EpisodesUpdate =
   | { status: "kept"; episodes: ChartEpisode[]; fresh: boolean }
@@ -187,12 +216,17 @@ export async function loadTopEpisodes(
   deps: ChartDeps,
   onUpdate: (update: EpisodesUpdate) => void,
 ): Promise<void> {
+  // What a page is told is also held for the next page that starts from `keptEpisodesNow`.
+  const report = (update: EpisodesUpdate) => {
+    if (update.episodes) rememberEpisodes(update.episodes)
+    onUpdate(update)
+  }
   const now = deps.now ?? Date.now
   const key = `chart:${EPISODES_CHART}`
   const kept = await deps.cacheGet(key).catch(() => null)
   const old = kept ? parseSavedEpisodes(kept.value) : null
   const fresh = !!kept && now() - kept.savedAt < CACHE_MS
-  if (old) onUpdate({ status: "kept", episodes: old, fresh })
+  if (old) report({ status: "kept", episodes: old, fresh })
   if (old && fresh) return
 
   if (!inFlight) {
@@ -201,7 +235,7 @@ export async function loadTopEpisodes(
     })
     inFlight = pending
   }
-  onUpdate(await inFlight)
+  report(await inFlight)
 }
 
 /** What a page knows about the episode list. */
@@ -209,6 +243,11 @@ export type EpisodesState =
   | { status: "loading" }
   | { status: "ready"; episodes: ChartEpisode[] }
   | { status: "missing" }
+
+/** The episode list's state from the episodes this run already holds, or null when it holds none. */
+export function heldEpisodesState(): EpisodesState | null {
+  return keptEpisodes ? { status: "ready", episodes: keptEpisodes } : null
+}
 
 /** Folds a report into the state; episodes already drawn are never taken away. */
 export function applyEpisodesEvent(

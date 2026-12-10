@@ -22,6 +22,8 @@ extension PodcastPlayer {
     state.skipper.seeked(to: target, in: state.chapters)
     movePlayhead(to: target)
     recovery.moved(to: target)
+    // The same watch as for a listener's seek (see `seek(to:)`).
+    if wantsToPlay { startStreamWatchdog() }
     publish(positionOverride: target)
   }
 

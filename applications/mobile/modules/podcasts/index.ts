@@ -155,6 +155,8 @@ export type DownloadInfo = {
   reason?: string
   /** Asked for by the app by itself (a new episode), not by the listener. */
   automatic?: boolean
+  /** The player is fetching it as the episode plays (not a download of the listener's own). */
+  playThrough?: boolean
   /** Milliseconds since 1970. */
   updatedAt: number
 }
@@ -347,8 +349,11 @@ type PodcastsNativeModule = {
   pause(): Promise<void>
   togglePlayPause(): Promise<void>
   seekTo(seconds: number): Promise<void>
-  /** Jumps by this many seconds (negative for back), staying inside the episode. */
-  skipBy(seconds: number): Promise<void>
+  /**
+   * Jumps by this many seconds (negative for back), staying inside the episode. Resolves the
+   * place the player is at after the jump: skipping forward in an ad leaves the ad instead.
+   */
+  skipBy(seconds: number): Promise<number>
   /** Ahead 45 seconds. */
   skipForward(): Promise<void>
   /** Back 10 seconds. */
@@ -415,6 +420,8 @@ type PodcastsNativeModule = {
   moveInUpNext(from: number, to: number): Promise<void>
   removeFromUpNext(id: string): Promise<void>
   clearUpNext(): Promise<void>
+  /** Sets the saved place of queued episodes where they stand (the ones not queued are skipped). */
+  setUpNextPlace(ids: string[], position: number): Promise<void>
 
   /**
    * Starts downloading an episode. It carries on with the app closed. `automatic` is for new

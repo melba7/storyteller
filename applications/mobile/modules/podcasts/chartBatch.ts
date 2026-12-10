@@ -22,6 +22,11 @@ import {
   rememberChart,
   topUrl,
 } from "./charts"
+import {
+  EPISODES_CHART,
+  type EpisodesState,
+  heldEpisodesState,
+} from "./topEpisodes"
 
 /** How many lists are fetched together. 3 lists of 50 make 150 ids, under Apple's 200. */
 export const GROUP_SIZE = 3
@@ -219,10 +224,10 @@ export function heldListState(id: string): ListState | null {
  */
 export function initialListStates(
   ids: readonly string[],
-): Record<string, ListState> {
-  const states: Record<string, ListState> = {}
+): Record<string, ListState | EpisodesState> {
+  const states: Record<string, ListState | EpisodesState> = {}
   for (const id of ids) {
-    const held = heldListState(id)
+    const held = id === EPISODES_CHART ? heldEpisodesState() : heldListState(id)
     if (held) states[id] = held
   }
   return states

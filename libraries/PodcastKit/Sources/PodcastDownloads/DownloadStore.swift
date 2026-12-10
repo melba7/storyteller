@@ -254,6 +254,27 @@ public final class DownloadStore: @unchecked Sendable {
     }
   }
 
+  /// Forgets the unfinished play-through downloads, with their folders, that the player is not
+  /// feeding, and returns their episode ids. Called when the app starts, before anything plays:
+  /// no loader is alive then (`keeping` names the episodes of any that is), so an entry like this
+  /// was left by a run that was stopped, and until it is gone the app reads it as a download the
+  /// listener asked for. `reconcile` does the same later, once iOS has handed over what finished.
+  @discardableResult
+  public func dropUnfinishedPlayThrough(keeping: Set<String> = []) throws -> [String] {
+    try lock.withLock {
+      let dropped = index.entries.filter {
+        $0.playThrough && $0.state.isActive && !keeping.contains($0.episodeId)
+      }.map(\.episodeId)
+      guard !dropped.isEmpty else { return [] }
+      for id in dropped {
+        index.entries.removeAll { $0.episodeId == id }
+        if let folder = try? folder(for: id) { try? FileManager.default.removeItem(at: folder) }
+      }
+      try save()
+      return dropped
+    }
+  }
+
   // MARK: The index file
 
   private func replace(_ entry: DownloadEntry) {

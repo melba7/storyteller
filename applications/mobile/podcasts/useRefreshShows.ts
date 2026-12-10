@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useState } from "react"
 
+import { APPLE_WAIT_OPEN_MS } from "@/modules/podcasts/automatic"
 import { followUpNew } from "@/modules/podcasts/automaticRun"
 import { refreshAllShows } from "@/modules/podcasts/dbFeeds"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -18,7 +19,10 @@ export function useRefreshShows() {
     setRefreshing(true)
     setProblem(null)
     try {
-      const { failed, added } = await refreshAllShows()
+      // The feeds wait for the Apple Podcasts list no longer than the app's open does.
+      const { failed, added } = await refreshAllShows({
+        appleWaitMs: APPLE_WAIT_OPEN_MS,
+      })
       await followUpNew(added)
       if (failed.length > 0) setProblem(refreshProblem(failed))
     } catch (cause) {

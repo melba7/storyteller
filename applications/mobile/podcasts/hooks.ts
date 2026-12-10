@@ -1,5 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 
 import {
   getEpisode,
@@ -70,6 +76,19 @@ export function useLibraryQuery<T>(
     () => (keepPrevious ? state : queryForKey(state, key)),
     [state, key, keepPrevious],
   )
+}
+
+/**
+ * `query` as it was when `leaving` turned true, for a page that deletes what it shows and then
+ * slides away. Without it the emptied library would draw "isn't there" over the 350 ms slide.
+ */
+export function useHeldWhileLeaving<T>(
+  query: Query<T>,
+  leaving: boolean,
+): Query<T> {
+  const last = useRef(query)
+  if (!leaving) last.current = query
+  return last.current
 }
 
 export function useShows(): Query<Show[]> {

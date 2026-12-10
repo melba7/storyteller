@@ -183,16 +183,41 @@ extension PodcastAdFinder {
   /// this launch, and what they find goes into its partial ads file. The files are read one after
   /// another, never several at once, and only while the finder may work (`allowedNow`); saving
   /// power, only the playing episode's file is read. The rest waits until the finder is started
-  /// again (`startSoundLooks`, called by `kick`). Returns at once.
+  /// again (`startSoundLooks`, called by `kick`). A file that an earlier launch looked through with
+  /// the sounds and finders of now is not read again (`soundLookKept`). Returns at once.
   func lookForSounds(_ id: String, ads: AdsStore) {
+    // Every scan asks: what this launch knows already costs a lock and nothing more.
+    guard lock.withLock({ soundLooks[ads.sha256] == nil && !soundLooking.contains(ads.sha256) })
+    else { return }
+    // A kept look is not queued, but its sha is noted all the same, so this launch asks no more.
+    let kept = soundLookKept(id, ads: ads)
     let queued = lock.withLock { () -> Bool in
-      guard soundLooks[ads.sha256] == nil, soundLooking.insert(ads.sha256).inserted else {
+      guard soundLooks[ads.sha256] == nil, soundLooking.insert(ads.sha256).inserted, !kept else {
         return false
       }
       soundQueue.append((id: id, ads: ads))
       return true
     }
     if queued { startSoundLooks() }
+  }
+
+  /// Whether the note next to the download's audio says its file was looked through with the
+  /// taught sounds installed now and the new finders that would read it now (SoundLookNote).
+  private func soundLookKept(_ id: String, ads: AdsStore) -> Bool {
+    guard let note = ads.loadSoundLook() else { return false }
+    return note.stillGood(
+      sha256: ads.sha256, library: PodcastTeaching.shared.soundsSha256,
+      finders: soundLookFinders(newModes(id)))
+  }
+
+  /// The new finders that read a file along with the taught sounds under these modes, by name.
+  private func soundLookFinders(_ modes: NewModes?) -> [String] {
+    guard let modes else { return [] }
+    var names: [String] = []
+    if modes.level(FinderNames.ownSound) != .off { names.append(FinderNames.ownSound) }
+    if modes.level(FinderNames.repeatSound) != .off { names.append(FinderNames.repeatSound) }
+    if modes.joints { names.append(FinderNames.joints) }
+    return names
   }
 
   /// Starts reading the waiting files for sounds when none is being read and the finder may work.
@@ -229,13 +254,28 @@ extension PodcastAdFinder {
     }
   }
 
-  /// Reads one download's file for sounds and adds what they find to its partial ads file.
+  /// Reads one download's file for sounds and adds what they find to its partial ads file. Leaves
+  /// a note next to the audio when the look is done, so the next launch does not read it again.
   private func lookedForSounds(_ id: String, ads: AdsStore) {
+    // The scan may have queued it while the finders were not known (not allowed then): asked
+    // again now, a kept look is left out, and its sha stays in `soundLooking`.
+    if soundLookKept(id, ads: ads) { return }
+    // The note is made before the read, so it never claims more than took part.
+    let note = SoundLookNote(
+      sha256: ads.sha256, library: PodcastTeaching.shared.soundsSha256,
+      finders: soundLookFinders(newModes(id)))
     let found = soundLook(id, sha256: ads.sha256)
     lock.withLock { _ = soundLooking.remove(ads.sha256) }
-    guard !found.isEmpty else { return }
-    PodcastTimeline.mark(id, "local finders: 0 ads from words, \(found.count) from sounds")
-    guard addLocalToPartial(found, ads: ads, duration: 0) else { return }
+    var added = false
+    if !found.isEmpty {
+      PodcastTimeline.mark(id, "local finders: 0 ads from words, \(found.count) from sounds")
+      added = addLocalToPartial(found, ads: ads, duration: 0)
+    }
+    // A download whose file is gone was not looked through, so nothing is noted for it.
+    if note.readsFile, PodcastDownloader.shared.localFile(for: id) != nil {
+      try? ads.saveSoundLook(note)
+    }
+    guard added else { return }
     refreshIfPlaying(id)
     scan()
   }

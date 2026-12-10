@@ -269,6 +269,16 @@ final class FeedParserTests: XCTestCase {
     XCTAssertNil(FeedParser.parseDuration("12:xx"))
   }
 
+  /// Some hosts write a length of zero when they did not measure the file. That is no length.
+  func testAZeroDurationIsNil() throws {
+    for text in ["0", "0:00", "00:00", "00:00:00", "0.0", " 0 "] {
+      XCTAssertNil(FeedParser.parseDuration(text), text)
+    }
+    let data = feed(item("<guid>z</guid><itunes:duration>00:00:00</itunes:duration>"))
+    let episode = try XCTUnwrap(try FeedParser.parse(data).episodes.first)
+    XCTAssertNil(episode.durationSeconds)
+  }
+
   func testDurationInAnItem() throws {
     for (text, seconds) in [("10:00", 600.0), ("90", 90.0), ("1:00:00", 3600.0)] {
       let data = feed(item("<guid>d</guid><itunes:duration>\(text)</itunes:duration>"))

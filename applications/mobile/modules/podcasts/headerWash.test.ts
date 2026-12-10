@@ -5,7 +5,13 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { blendOver, contrastBetween } from "./artworkTint"
-import { WASH_MAX, WASH_MIN, headerWash, washStyle } from "./headerWash"
+import {
+  WASH_MAX,
+  WASH_MIN,
+  headerWash,
+  statusBarOnWash,
+  washStyle,
+} from "./headerWash"
 
 const root = join(__dirname, "../..")
 const globalCss = readFileSync(join(root, "global.css"), "utf8")
@@ -108,5 +114,29 @@ describe("washStyle", () => {
     expect(washStyle("nope", 0.3, "#101010")).toEqual({
       backgroundColor: "#101010",
     })
+  })
+})
+
+describe("statusBarOnWash", () => {
+  it("is white while the page is on top, has its wash and the title is not in the bar", () => {
+    expect(
+      statusBarOnWash({ focused: true, hasData: true, titleInBar: false }),
+    ).toBe(true)
+  })
+
+  it("is not drawn once the page is covered or in another tab", () => {
+    // A white clock left behind would stay white on the white page that opens over this one.
+    expect(
+      statusBarOnWash({ focused: false, hasData: true, titleInBar: false }),
+    ).toBe(false)
+  })
+
+  it("is not drawn without the show or once the title is in the bar", () => {
+    expect(
+      statusBarOnWash({ focused: true, hasData: false, titleInBar: false }),
+    ).toBe(false)
+    expect(
+      statusBarOnWash({ focused: true, hasData: true, titleInBar: true }),
+    ).toBe(false)
   })
 })

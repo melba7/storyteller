@@ -12,6 +12,7 @@ import {
 } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { useIsFocused } from "@/hooks/useIsFocused"
 import { followUpNew } from "@/modules/podcasts/automaticRun"
 import { unsubscribe } from "@/modules/podcasts/db"
 import { refreshShow } from "@/modules/podcasts/dbFeeds"
@@ -25,6 +26,7 @@ import {
   type EpisodeFilter,
   filterEpisodes,
 } from "@/modules/podcasts/episodeRowLook"
+import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
@@ -35,7 +37,7 @@ import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowHeader } from "./ShowHeader"
-import { useEpisodes, usePageShow } from "./hooks"
+import { useEpisodes, useHeldWhileLeaving, usePageShow } from "./hooks"
 import { useDownloadedIds } from "./useDownloads"
 import { useSelection } from "./useSelection"
 
@@ -50,8 +52,10 @@ function itemKey(item: EpisodeListItem) {
 export function PodcastShow({ id }: { id: string }) {
   const router = useRouter()
   const segments = useSegments()
-  const show = usePageShow(id)
-  const episodes = useEpisodes(id)
+  // Set while the show is being removed: the page keeps what it shows until it has slid away.
+  const [leaving, setLeaving] = useState(false)
+  const show = useHeldWhileLeaving(usePageShow(id), leaving)
+  const episodes = useHeldWhileLeaving(useEpisodes(id), leaving)
   const [refreshing, setRefreshing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<EpisodeFilter>("all")
@@ -61,6 +65,7 @@ export function PodcastShow({ id }: { id: string }) {
   const headerHeight = useHeaderHeight()
   const titleBottom = useRef<number | null>(null)
   const [titleInBar, setTitleInBar] = useState(false)
+  const focused = useIsFocused()
   const items = useMemo(() => {
     if (!show.data) return []
     // The Archived filter has to see the archived episodes the view hides.
@@ -125,13 +130,17 @@ export function PodcastShow({ id }: { id: string }) {
             : "Unsubscribe",
           style: "destructive",
           onPress: () => {
+            setLeaving(true)
             unsubscribe(id).then(
               () => {
                 // Back within this tab's stack, not into the other tab.
                 if (router.canGoBack()) router.back()
                 else router.navigate(tabBase(segments))
               },
-              (cause: unknown) => setProblem(readableError(cause)),
+              (cause: unknown) => {
+                setLeaving(false)
+                setProblem(readableError(cause))
+              },
             )
           },
         },
@@ -192,9 +201,11 @@ export function PodcastShow({ id }: { id: string }) {
             ) : (
               <Text className="text-muted-foreground px-safe-or-4 py-6 text-center text-sm">
                 {episodes.error ??
-                  (filter === "all"
-                    ? "This feed has no episodes yet."
-                    : "No episodes match this filter.")}
+                  (filter !== "all"
+                    ? "No episodes match this filter."
+                    : isLocalFeedUrl(current.feedUrl)
+                      ? "Files you add appear here."
+                      : "This feed has no episodes yet.")}
               </Text>
             )
           }
@@ -204,7 +215,11 @@ export function PodcastShow({ id }: { id: string }) {
         />
       )}
       {/* White clock and battery while the coloured header is under the bar. */}
-      {current && !titleInBar ? (
+      {statusBarOnWash({
+        focused,
+        hasData: Boolean(current),
+        titleInBar,
+      }) ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar

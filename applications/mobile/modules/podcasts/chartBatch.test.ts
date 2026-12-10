@@ -18,8 +18,12 @@ import {
   forgetCharts,
   loadChart,
 } from "./charts"
+import { EPISODES_CHART, forgetEpisodes, rememberEpisodes } from "./topEpisodes"
 
-beforeEach(() => forgetCharts())
+beforeEach(() => {
+  forgetCharts()
+  forgetEpisodes()
+})
 
 const NOW = 10_000_000_000
 
@@ -290,6 +294,22 @@ describe("initialListStates", () => {
     expect(states["1301"]).toEqual({ status: "ready", shows })
     expect(states["1303"]?.status).toBe("ready")
     expect(states["1304"]).toBeUndefined()
+  })
+
+  it("starts the episode list ready too when the warm-up held it", () => {
+    const episode = {
+      episodeId: "e1",
+      title: "One",
+      showId: "1",
+      showName: "S",
+      imageUrl: null,
+      feedUrl: "https://feeds.test/1",
+    }
+    expect(initialListStates([EPISODES_CHART])).toEqual({})
+    rememberEpisodes([episode])
+    expect(initialListStates([EPISODES_CHART, "1301"])).toEqual({
+      [EPISODES_CHART]: { status: "ready", episodes: [episode] },
+    })
   })
 
   it("gives every list that is not kept no state, so nothing is made up", () => {

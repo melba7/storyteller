@@ -89,6 +89,20 @@ final class ShowSettingsTests: XCTestCase {
       ShowRules.startsOverAfterOutro(position: 1755.2, place: 1755.2, outroStart: nil, ended: true))
   }
 
+  func testAScrubBackBeforeTheOutroSwitchesTheOutroSkipOnAgain() {
+    // The outro ended the episode and the listener moved back into it: the outro counts again.
+    XCTAssertTrue(ShowRules.outroCountsAgain(place: 900, outroStart: 1755))
+    XCTAssertTrue(ShowRules.outroCountsAgain(place: 0, outroStart: 1755))
+    XCTAssertTrue(ShowRules.outroCountsAgain(place: 1754, outroStart: 1755))
+    // At the outro's start (Play starts over there) and inside the outro (to hear the credits)
+    // it stays off.
+    XCTAssertFalse(ShowRules.outroCountsAgain(place: 1755, outroStart: 1755))
+    XCTAssertFalse(ShowRules.outroCountsAgain(place: 1790, outroStart: 1755))
+    // No outro known, or no usable place.
+    XCTAssertFalse(ShowRules.outroCountsAgain(place: 900, outroStart: nil))
+    XCTAssertFalse(ShowRules.outroCountsAgain(place: .nan, outroStart: 1755))
+  }
+
   // MARK: The speed
 
   func testTheShowsOwnSpeedBeatsThePlayers() {

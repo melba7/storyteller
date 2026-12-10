@@ -14,6 +14,20 @@ const STEP = 0.01
 const HEX = /^#[0-9a-f]{6}$/i
 
 /**
+ * True when a page draws its white status bar text: only while it is the focused page, with
+ * its wash under the bar. A page left under another, or in another tab, keeps its entry in the
+ * status bar stack otherwise, and pages with no status bar of their own would show white
+ * clock and battery on a light page.
+ */
+export function statusBarOnWash(page: {
+  focused: boolean
+  hasData: boolean
+  titleInBar: boolean
+}): boolean {
+  return page.focused && page.hasData && !page.titleInBar
+}
+
+/**
  * The strongest alpha from 0.15 to 0.45 that keeps `foreground` at 4.5:1 over `color` laid on
  * `background`. When even the weakest wash can't hold it (or the colour can't be read) it is
  * 0.15. All three are "#rrggbb".

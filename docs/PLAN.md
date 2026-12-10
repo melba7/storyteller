@@ -36,7 +36,9 @@ fixed, the app opens on New with its saved lists already there, one pull request
 | Third bug review, opening things (T1 to T6, Mo's ask 2026-12-06): 18 bugs
 fixed, one pull request | Download ahead on the way out and a full-screen
 transcript (N1 to N5, T1 to T3, Mo's ask 2026-12-10): built, checked twice by
-Opus; waiting on Fork CI, the merge and Mo's phone
+Opus; waiting on Fork CI, the merge and Mo's phone | Fourth bug review, the
+whole app (R1 to R7, Mo's ask 2026-12-10): about 30 bugs fixed on top of the
+download-ahead work, one pull request
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2810,6 +2812,60 @@ request, one build.
 - [ ] **S Check and ship**: the Opus check, one pull request, Fork CI, one
       TestFlight build.
 
+## Fourth bug review: the whole app (Mo's ask 2026-12-10)
+
+Mo asked for a deep bug check of the whole app, Books and Podcasts. Six Fable
+reviews (the player, downloads and data, the Podcasts pages, the Books side and
+its sounds, the ad engine, and the download-ahead work above), fixed by four
+Sonnet builders, checked and fixed by three Opus reviews. It sits on the
+download-ahead pull request. One pull request.
+
+- [x] **R1 The player keeps the right place**: a far seek on an episode that
+      plays through its own download falls back after 8 s like a far resume; an
+      episode whose feed gives its length as 0 no longer starts over at 0:00
+      (`EpisodeLength.usable`, `parseDuration`); "Mark as Unplayed" also resets
+      the place Up Next starts it from (`setUpNextPlace`); a chosen chapter,
+      line or scrub is not moved back by "Rewind after a pause"; a move made
+      while paused (lock screen, headphones) is saved, but not the place an
+      outro skip ends at; skip forward saves where the player really landed; an
+      ended episode played again counts as unfinished; the saved speed shows
+      from the start; the silence file is read once per episode, and the ads
+      file once per seek instead of twice.
+- [x] **R2 Downloads on the way out**: a network drop after progress gives the
+      retries back (`RetryBudget`), so a subway ride does not end an Up Next
+      download; a play-through entry left by a killed app is dropped at once; an
+      Up Next download held by iOS in the background session moves to the
+      ordinary one when the podcast plays; the Wi-Fi switch restarts the
+      downloads it changes; Up Next downloads already moving give way (parked,
+      resumed after) while the playing episode is saved; partial files of a
+      killed ordinary session are deleted at the next start; Cancel then a quick
+      Download keeps the new download; a Download tap and an ahead start in the
+      same moment stay the listener's download.
+- [x] **R3 The Podcasts pages**: New keeps its place when the Duo opens or the
+      phone turns (rows, no remount) and, once scrolled, when new episodes
+      arrive; the clock is no longer white on a white page after a show, episode
+      or preview page; unfollowing a show or deleting a playlist no longer
+      flashes "isn't there"; section headers open once; the empty "Your files"
+      page says "Files you add appear here."; Top Episodes and the smart
+      playlist counts are there from the first frame.
+- [x] **R4 The data**: a played episode downloaded again is not deleted by the
+      next automatic run (`downloadedAt`); a feed that names a dead or other
+      feed as its new address keeps its show (`acceptsMove`); on a connection
+      that carries no data a refresh stops after four reads hang for 15 s
+      (`connectionWatch.ts`), and pull to refresh waits 3 s for Apple Podcasts.
+- [x] **R5 Books and sounds**: pause or play in audio after a book's last
+      sentence (closing credits, a file with no text) no longer crashes the app
+      (`searchForClip`, one touch point line); an `.epub` opened from Files
+      while the app runs no longer shows "Unmatched Route"; a wrong sounds
+      folder picked by mistake keeps the good link and the sounds; a server
+      score the app cannot use is asked for again in an hour, not every minute;
+      a bad or expired QR code shows one alert (new touch point in
+      `server.tsx`).
+- [x] **R6 Battery**: the sound look does not read every downloaded episode
+      without a transcript again at each launch (`SoundLookNote`).
+- [ ] **R7 Check and ship**: Fork CI with the iOS build, the merge, one
+      TestFlight build; the simulator stress flows.
+
 ## Later
 
 - Download ahead (2026-12-10), found and left: an Up Next download that is half
@@ -2820,28 +2876,30 @@ request, one build.
   and is not tried again by itself; `learnHabits` skips play-through entries, so
   a show played with skipping off learns no start habits; the Duo tour does not
   open the transcript turned and then turn it upright.
-- Third bug review (2026-12-06), found and left: opening an `.epub` from Files
-  may show the router's "Unmatched Route" page while the book is imported (not
-  confirmed on a phone); the stream watchdog does not cover a seek far ahead
-  made after playback started; Books Settings would crash on a saved server
-  address that cannot be parsed (no path saves one); the unfollow guard in
+- Fourth bug review (2026-12-10), found and left: unplayed automatic downloads
+  of new episodes are never removed, so storage only grows (needs Mo's rule);
+  after a call the book starts playing even when it was paused before
+  (upstream's interruption handler; not confirmed on a phone); an automatic ad
+  jump on a streamed episode does not start the stream watchdog; the ads file is
+  still read once per landed seek; a download that cannot be opened before the
+  first unlock is noted as looked through for sounds; the Wi-Fi switch restarts
+  the downloads it changes from the start, on Wi-Fi too; in a rare race a park
+  can write "queued" over a finished download (it is fetched again); the Latest
+  grid still reflows when new episodes do not fill whole rows; a bad QR code
+  still in front of the camera alerts again after OK. Not reached: the sounds'
+  scene changes (`AmbiencePlayer`), the sound check and `LofiLinkedCopy`; the
+  screens and ad engine reviews were cut short by the usage limit after their
+  assigned leftovers.
+- Third bug review (2026-12-06), found and left: the unfollow guard in
   `readFeedAgain` has no test (the database code does not run in node).
 
-- Second bug review (2026-12-01), found and left: the ads and silence files are
-  read again on the main thread at every seek (needs a phone to measure); Cancel
-  then a quick Download can cancel the new download; the sound look still reads
-  every downloaded episode without a transcript once per launch; the seek bar is
-  drawn through React state; a deleted playlist or an unfollowed show flashes
-  "isn't there" as its page closes; a bulk action over 50 episodes asks no
-  question first; a double tap on a cover tile (`ZoomLink`) or a section header
-  still opens the page twice; the Latest grid jumps when new rows arrive above;
-  Top Episodes still starts as grey boxes and the smart playlist counts arrive a
-  moment late; `PodcastPlayer.swift` (about 510 lines), `playback.ts` and the
-  simulator checks' `run.sh` (329) are past 300 lines; the splash screen is
-  still held by upstream's `StorytellerProvider`; after iOS restarts its sound
-  service the same `AVPlayer` is used again, where Apple advises a new one
-  (needs a phone to check); a sound look that is queued in the moment the finder
-  stops waits for the next start.
+- Second bug review (2026-12-01), found and left: the seek bar is drawn through
+  React state; a bulk action over 50 episodes asks no question first;
+  `PodcastPlayer.swift` (about 510 lines), `playback.ts` and the simulator
+  checks' `run.sh` (329) are past 300 lines; the splash screen is still held by
+  upstream's `StorytellerProvider`; after iOS restarts its sound service the
+  same `AVPlayer` is used again, where Apple advises a new one (needs a phone to
+  check).
 - GitHub backup: the job keeps no failures.json between runs, so an episode
   whose marking fails is tried again each hour while the Mac is away (under the
   cap). The job names the week in New York time, as the Mac does on Eastern
@@ -2960,16 +3018,6 @@ request, one build.
   show has ten marked episodes; the meaning model in the head scan once the
   diary shows its speed.
 
-- Podcasts: with a dark Podcasts theme on a light iPhone (or the other way
-  round) the status bar text follows iOS, not the theme. The three screens that
-  draw a `StatusBar` could take its style from the theme.
-- Podcasts: marking an episode unplayed does not reset its saved place for Up
-  Next in Swift.
-- Podcasts: deleting an imported file from the Downloads screen leaves its row
-  in "Your files"; the empty "Your files" page says "This feed has no episodes
-  yet."
-- Podcasts: the trimmer reads the ads only when an episode loads, so ads found
-  while it plays are not avoided until the next load.
 - Podcasts: since the Books look, Appearance's Dark and Extra Dark are both
   black and differ only in their accent colour.
 
@@ -2993,9 +3041,6 @@ request, one build.
   an audio address changes.
 
 - Run lint (`oxlint` on fork paths) in Fork CI too.
-- Podcasts: `savePlayback` notifies the library on every 15 s save, so open
-  lists re-read the database while playing. Notify only when what a row shows
-  (minutes left or played) changes.
 - Split the big Swift files (`AmbienceSynth`, `AmbiencePlayer`,
   `LofiAtmosphereHost`).
 - Stop building the mood code while the music is shelved.

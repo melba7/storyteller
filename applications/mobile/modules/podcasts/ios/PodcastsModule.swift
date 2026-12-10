@@ -129,8 +129,12 @@ public final class PodcastsModule: Module {
     AsyncFunction("seekTo") { (seconds: Double) async in
       await MainActor.run { PodcastPlayer.shared.seek(to: seconds) }
     }
-    AsyncFunction("skipBy") { (seconds: Double) async in
-      await MainActor.run { PodcastPlayer.shared.skip(by: seconds) }
+    // Says where the player went: skipping forward in an ad leaves the ad, not 45 seconds ahead.
+    AsyncFunction("skipBy") { (seconds: Double) async -> Double in
+      await MainActor.run {
+        PodcastPlayer.shared.skip(by: seconds)
+        return PodcastPlayer.shared.place
+      }
     }
     AsyncFunction("skipForward") { () async in
       let amount = Double(PlaybackSettingsStore.current.skipForward)
@@ -176,6 +180,9 @@ public final class PodcastsModule: Module {
     }
     AsyncFunction("clearUpNext") { () async in
       await MainActor.run { PodcastPlayer.shared.clearUpNext() }
+    }
+    AsyncFunction("setUpNextPlace") { (ids: [String], position: Double) async in
+      await MainActor.run { PodcastPlayer.shared.setUpNextPlace(ids, to: position) }
     }
 
     // MARK: Notifications
@@ -341,10 +348,13 @@ public final class PodcastsModule: Module {
     }
     // The switch also decides whether episodes are fetched ahead on mobile data, so Up Next is
     // looked at again, and the network watch is told, so reaching Wi-Fi after turning it on over
-    // mobile data is still noticed.
+    // mobile data is still noticed. A download that is already under way takes the new rule too:
+    // it starts again.
     AsyncFunction("setWifiOnly") { (on: Bool) async in
+      let was = DownloadSettings.wifiOnly
       DownloadSettings.wifiOnly = on
       PodcastNetwork.shared.wifiOnlyChanged()
+      PodcastDownloader.shared.wifiOnlyChanged(from: was)
       await MainActor.run { PodcastDownloadAhead.shared.changed() }
     }
     AsyncFunction("getWifiOnly") { () -> Bool in DownloadSettings.wifiOnly }

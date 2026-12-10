@@ -32,6 +32,8 @@ final class PodcastTeaching: @unchecked Sendable {
   private var taught: Taught?
   private var passes: AheadPasses?
   private var soundsInstallCount = 0
+  /// What `soundsSha256` read, and how many installs there had been then.
+  private var soundsSha256Known: (installs: Int, stamp: String)?
   /// A background read of the files is under way, so a second one is not started.
   private var loading = false
 
@@ -40,6 +42,19 @@ final class PodcastTeaching: @unchecked Sendable {
   /// How many times a new sounds file was installed in this launch. The finder looks at it to know
   /// when the files it read for sounds are to be read again.
   var soundsInstalls: Int { lock.withLock { soundsInstallCount } }
+
+  /// The SHA-256 of the installed sounds file, or "" when none is installed. Unlike
+  /// `soundsInstalls` it lasts between launches, so a note kept with a download (SoundLookNote) can
+  /// tell that the sounds are the ones it was made with. The state is read again after an install.
+  var soundsSha256: String {
+    lock.withLock {
+      if let known = soundsSha256Known, known.installs == soundsInstallCount { return known.stamp }
+      let installed = TeachingState.load(from: Self.folder).files[AdSoundLibrary.fileName]
+      let stamp = installed?.sha256 ?? ""
+      soundsSha256Known = (installs: soundsInstallCount, stamp: stamp)
+      return stamp
+    }
+  }
 
   /// The model, the taught ads, the habits and the local finders made of them.
   var files: TeachingFiles { read().files }

@@ -43,6 +43,7 @@ import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { PlayButton } from "./PlayButton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
 
@@ -57,11 +58,20 @@ function tell(title: string, cause: unknown) {
  * A playlist you fill by hand: its episodes in order, drag a row by its handle to move it,
  * swipe left to remove it, and Play all. Rename and delete are in the menu.
  */
-export function ManualPlaylist({ playlist }: { playlist: Playlist }) {
+export function ManualPlaylist({
+  playlist,
+  leaving,
+  onLeaving,
+}: {
+  playlist: Playlist
+  /** True while this playlist is being deleted, so the page keeps its rows as it slides away. */
+  leaving: boolean
+  onLeaving: (leaving: boolean) => void
+}) {
   const { fontScale } = useWindowDimensions()
   const router = useRouter()
   const segments = useSegments()
-  const entries = useEntries(playlist.id)
+  const entries = useHeldWhileLeaving(useEntries(playlist.id), leaving)
   const list = entries.data ?? []
   // The order shown while it is dragged, until the saved order catches up.
   const [order, setOrder] = useState<string[] | null>(null)
@@ -143,9 +153,13 @@ export function ManualPlaylist({ playlist }: { playlist: Playlist }) {
           text: "Delete",
           style: "destructive",
           onPress: () => {
+            onLeaving(true)
             deletePlaylist(playlist.id).then(
               () => router.dismissTo(tabBase(segments)),
-              (cause: unknown) => tell("Couldn't delete the playlist", cause),
+              (cause: unknown) => {
+                onLeaving(false)
+                tell("Couldn't delete the playlist", cause)
+              },
             )
           },
         },

@@ -46,4 +46,39 @@ describe("inParallel", () => {
   it("gives an empty list for no items", async () => {
     expect(await inParallel([], 4, async () => 1)).toEqual([])
   })
+
+  it("starts no more jobs once `stop` says so, and reports the rest as not run", async () => {
+    let started = 0
+    let failures = 0
+    const results = await inParallel(
+      Array.from({ length: 10 }, (_, at) => at),
+      2,
+      async () => {
+        started += 1
+        await later()
+        failures += 1
+        throw new Error("timed out")
+      },
+      () => failures >= 1,
+    )
+    // The first two ran side by side and failed; nothing after them was started.
+    expect(started).toBe(2)
+    expect(results).toHaveLength(10)
+    expect(results.every((result) => result.status === "rejected")).toBe(true)
+    expect((results[9] as PromiseRejectedResult).reason).toBeInstanceOf(Error)
+  })
+
+  it("runs everything when `stop` never says so", async () => {
+    const results = await inParallel(
+      [1, 2, 3],
+      2,
+      async (n) => n,
+      () => false,
+    )
+    expect(results.map((result) => result.status)).toEqual([
+      "fulfilled",
+      "fulfilled",
+      "fulfilled",
+    ])
+  })
 })

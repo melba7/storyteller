@@ -113,7 +113,8 @@ extension FeedParser {
 
   // MARK: Durations
 
-  /// `HH:MM:SS`, `MM:SS` or plain seconds (decimals allowed). Anything else is nil.
+  /// `HH:MM:SS`, `MM:SS` or plain seconds (decimals allowed). Anything else is nil, and so is a
+  /// length of 0: some hosts write that when they did not measure the file, and it is no length.
   static func parseDuration(_ text: String) -> Double? {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     let parts = trimmed.components(separatedBy: ":")
@@ -126,7 +127,7 @@ extension FeedParser {
       else { return nil }
       total = total * 60 + value
     }
-    return total
+    return total > 0 ? total : nil
   }
 
   // MARK: Dates

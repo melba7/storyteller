@@ -36,6 +36,9 @@ final class PodcastSound {
   private unowned let owner: PodcastPlayer
   private var episodeId: String?
   private var silenceStore: SilenceStore?
+  /// The loaded episode's silence file once it has been read. It is made once for a file and
+  /// never changes, so a seek or a settings change does not read and decode it again.
+  private var silence: SilenceFile?
   private var adsStore: AdsStore?
   private var file: URL?
   private var skipper = TrimSkipper(gaps: [], strength: .off)
@@ -74,6 +77,7 @@ final class PodcastSound {
     episodeId = id
     skipper = TrimSkipper(gaps: [], strength: .off)
     silenceStore = nil
+    silence = nil
     adsStore = nil
     file = PodcastDownloader.shared.localFile(for: id)
     if let downloads = PodcastDownloader.shared.store, let entry = downloads.entry(for: id),
@@ -90,8 +94,15 @@ final class PodcastSound {
 
   /// A choice changed (the listener's or the loaded show's), or the episode was just loaded.
   func refresh() {
+    refresh(ads: savedAds())
+  }
+
+  /// The same, when the caller has just read the loaded episode's saved ads (the ad skipping
+  /// has): they are used as they are, not read from the file again. Trimming keeps out of them.
+  /// Nothing is read at all when trimming is off.
+  func refresh(ads: @autoclosure () -> AdsFile?) {
     applyBoost()
-    updateTrimming()
+    updateTrimming(ads: ads)
   }
 
   /// The playhead was moved by the listener or a lock screen button.
@@ -123,15 +134,16 @@ final class PodcastSound {
 
   // MARK: Trimming
 
-  private func updateTrimming() {
+  private func updateTrimming(ads: () -> AdsFile?) {
     guard trimStrength != .off, let silenceStore, let file, let id = episodeId else {
       skipper = TrimSkipper(gaps: [], strength: .off)
       removeMarkers()
       return
     }
-    if let saved = silenceStore.load() {
-      let ads = avoidedStretches()
-      skipper = TrimSkipper(gaps: saved.gaps, strength: trimStrength, avoiding: ads)
+    if let saved = silence ?? silenceStore.load() {
+      silence = saved
+      let avoided = avoidedStretches(in: ads())
+      skipper = TrimSkipper(gaps: saved.gaps, strength: trimStrength, avoiding: avoided)
       skipper.seeked(to: startHint ?? owner.position)
       setMarkers(from: startHint ?? owner.position)
     } else {
@@ -154,15 +166,22 @@ final class PodcastSound {
       guard let self else { return }
       self.analyzing.remove(id)
       // A failed read is not tried again until the episode is loaded again.
-      if self.episodeId == id, store.load() != nil { self.updateTrimming() }
+      if self.episodeId == id, store.load() != nil {
+        self.updateTrimming(ads: { self.savedAds() })
+      }
     }
   }
 
+  /// The loaded episode's saved ads: the final file, else the partial one.
+  private func savedAds() -> AdsFile? {
+    adsStore?.best(detector: PodcastAdFinder.detectorName)
+  }
+
   /// The sure and unsure ads, which the ad skipping owns (it skips both), and the questions that
-  /// are still open (a jump over the start of one would lose it): the final file's, else the
-  /// partial one's.
-  private func avoidedStretches() -> [ClosedRange<Double>] {
-    guard let file = adsStore?.best(detector: PodcastAdFinder.detectorName) else { return [] }
+  /// are still open (a jump over the start of one would lose it): those of `file`, the final
+  /// ads file or else the partial one.
+  private func avoidedStretches(in file: AdsFile?) -> [ClosedRange<Double>] {
+    guard let file else { return [] }
     return (file.ads.filter { $0.confidence >= .unsure && $0.end > $0.start }
       + AdAsking.open(in: file)).map { $0.start...$0.end }
   }

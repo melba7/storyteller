@@ -9,11 +9,12 @@ import { feedKey, findShowByFeed, pendingGuids } from "./applePodcasts"
 import { type NewEpisode, newEpisodes } from "./automatic"
 import { CACHE_KEEP_MS, PRUNE_CACHE_SQL } from "./cacheSql"
 import { notifyLibraryChanged, notifyLibraryChangedSoon } from "./changes"
+import { connectionWatch } from "./connectionWatch"
 import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
 import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
-import { movedFeedUrl, sameShowFollowed } from "./feedMove"
+import { acceptsMove, movedFeedUrl, sameShowFollowed } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
 import { inParallel } from "./inParallel"
 import { Podcasts, type PodcastFeedData } from "./index"
@@ -47,6 +48,16 @@ async function readFeed(
     return await Podcasts.fetchFeed(feedUrl, known)
   } catch (cause) {
     throw new Error(readableError(cause))
+  }
+}
+
+/** The feed at the address another feed says it moved to, or null when it can't be read. */
+async function readMovedFeed(feedUrl: string): Promise<PodcastFeedData | null> {
+  try {
+    const feed = await readFeed(feedUrl, null)
+    return isUnchanged(feed) ? null : feed
+  } catch {
+    return null
   }
 }
 
@@ -219,8 +230,13 @@ async function readFeedAgain(
   if (isUnchanged(feed)) return []
   const stored = await listEpisodes(id)
   // A feed that announced a new address is followed there, so the show keeps matching the
-  // Mac's teaching table and Apple Podcasts.
-  const movedTo = movedFeedUrl(show, feed.newFeedUrl, await listShows())
+  // Mac's teaching table and Apple Podcasts. The new address is read first, and the show moves
+  // only if it answers as this show: a stale address would break the show for good.
+  const named = movedFeedUrl(show, feed.newFeedUrl, await listShows())
+  const movedTo =
+    named !== null && acceptsMove(feed, await readMovedFeed(named))
+      ? named
+      : null
   const { insert, update } = mergeEpisodes(
     stored,
     feed.episodes.map(fetchedEpisode),
@@ -318,13 +334,17 @@ const FEEDS_AT_ONCE = 4
  * added, in the shows' order. `onAdded` is called with each show's new episodes as soon as
  * that show is read, one call after the other, so a run that is cut short loses none of them;
  * the run is over only when the last call has finished. The Apple Podcasts list is read first,
- * but for no more than 30 seconds (a pull-to-refresh reads it too); the automatic run reads it
- * itself and passes `appleSync: false`. A feed that has not changed since the last read is
- * skipped, unless `force` reads every one in full.
+ * but for no more than `appleWaitMs` (a pull-to-refresh reads it too); the automatic run reads
+ * it itself and passes `appleSync: false`. A feed that has not changed since the last read is
+ * skipped, unless `force` reads every one in full. When a whole batch of feeds is held up by
+ * the connection (see connectionWatch.ts), the shows not yet read are not tried and come back
+ * in `failed`.
  */
 export async function refreshAllShows(
   options: {
     appleSync?: boolean
+    /** How long to wait for the Apple Podcasts list, in milliseconds (30 s by default). */
+    appleWaitMs?: number
     force?: boolean
     onAdded?: (added: NewEpisode[]) => Promise<void>
   } = {},
@@ -336,25 +356,41 @@ export async function refreshAllShows(
   const added: NewEpisode[] = []
   if (options.appleSync !== false) {
     const { syncApplePodcastsBriefly } = await import("./appleSync")
-    await syncApplePodcastsBriefly()
+    await syncApplePodcastsBriefly(options.appleWaitMs)
   }
   const shows = feedShows(await listShows())
   // The saves of new episodes queue up, so a later one never finishes before an earlier one.
   let saving: Promise<void> = Promise.resolve()
-  const results = await inParallel(shows, FEEDS_AT_ONCE, async (show) => {
-    const batch = await refreshShow(show.id, {
-      force: options.force === true,
-      soon: true,
-    })
-    if (batch.length > 0 && options.onAdded) {
-      const onAdded = options.onAdded
-      const mine = saving.then(() => onAdded(batch))
-      // A failed save is that show's failure; the saves after it still run.
-      saving = mine.catch(() => undefined)
-      await mine
-    }
-    return batch
-  })
+  // On a connection that carries no data, every read waits out its 30 seconds: once a whole
+  // batch is hung, the rest are not tried and are named as failed.
+  const watch = connectionWatch(FEEDS_AT_ONCE)
+  const results = await inParallel(
+    shows,
+    FEEDS_AT_ONCE,
+    async (show, at) => {
+      watch.start(at, Date.now())
+      let batch: NewEpisode[]
+      try {
+        batch = await refreshShow(show.id, {
+          force: options.force === true,
+          soon: true,
+        })
+      } catch (cause) {
+        watch.end(at, Date.now(), true)
+        throw cause
+      }
+      watch.end(at, Date.now(), false)
+      if (batch.length > 0 && options.onAdded) {
+        const onAdded = options.onAdded
+        const mine = saving.then(() => onAdded(batch))
+        // A failed save is that show's failure; the saves after it still run.
+        saving = mine.catch(() => undefined)
+        await mine
+      }
+      return batch
+    },
+    () => watch.shouldGiveUp(Date.now()),
+  )
   for (const [at, result] of results.entries()) {
     if (result.status === "fulfilled") added.push(...result.value)
     else failed.push((shows[at] as Show).title)

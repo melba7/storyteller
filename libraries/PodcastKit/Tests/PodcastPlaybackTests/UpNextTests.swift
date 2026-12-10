@@ -96,6 +96,30 @@ final class UpNextTests: XCTestCase {
     XCTAssertTrue(q.isEmpty)
   }
 
+  // MARK: A place that changes
+
+  /// "Mark as Unplayed" puts an episode's place back to 0:00. If it is queued, it starts from
+  /// there when Up Next reaches it, and the queue keeps its order.
+  func testSettingAQueuedPlaceKeepsTheOrderAndStartsFromTheNewPlace() {
+    var q = UpNextQueue(items: [item("a"), item("b", position: 1800), item("c", position: 90)])
+    XCTAssertTrue(q.setPosition(0, for: "b"))
+    XCTAssertEqual(ids(q), ["a", "b", "c"])
+    XCTAssertEqual(q.items.map(\.position), [0, 0, 90])
+    XCTAssertEqual(q.takeNext()?.id, "a")
+    XCTAssertEqual(q.takeNext()?.position, 0)
+  }
+
+  func testSettingThePlaceOfAnEpisodeThatIsNotQueuedChangesNothing() {
+    var q = UpNextQueue(items: [item("a", position: 30)])
+    XCTAssertFalse(q.setPosition(0, for: "zzz"))
+    XCTAssertEqual(q.items.map(\.position), [30])
+  }
+
+  func testSettingThePlaceToWhatItAlreadyIsReportsNoChange() {
+    var q = UpNextQueue(items: [item("a", position: 0)])
+    XCTAssertFalse(q.setPosition(0, for: "a"))
+  }
+
   // MARK: Playing
 
   func testAnEpisodeThatStartsPlayingLeavesTheQueue() {
