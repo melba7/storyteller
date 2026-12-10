@@ -250,6 +250,9 @@ final class PodcastPlayer {
     chapterSeeked(to: target)
     movePlayhead(to: target)
     recovery.moved(to: target)
+    // A far seek on an episode that plays through its own download waits for bytes the download
+    // has not reached, so it is watched like a start of play.
+    if wantsToPlay { startStreamWatchdog() }
     // Report the new place at once, before the seek has finished.
     publish(positionOverride: target)
   }

@@ -124,7 +124,8 @@ extension PodcastPlayer {
   /// has, falls back to the plain address (see StreamWatchdog). A resume far into the episode is a
   /// request for bytes the download has not reached, and it is answered only when it gets there.
   /// A slow start waits for the download's next bytes and keeps waiting. One check for each start
-  /// of play.
+  /// of play, and for each seek made while the listener wants to play (a far seek waits the same
+  /// way).
   func startStreamWatchdog() {
     cancelStreamWatchdog()
     guard let loader = streamDownload, let id = current?.id else { return }
