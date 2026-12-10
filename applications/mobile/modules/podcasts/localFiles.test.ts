@@ -62,7 +62,7 @@ describe("the local show is never treated as a feed", () => {
 
   it("never has its files deleted as played downloads", () => {
     const day = 24 * 60 * 60 * 1000
-    const old = { played: true, lastPlayedAt: 0 }
+    const old = { played: true, lastPlayedAt: 0, downloadedAt: null }
     const ids = downloadsToDelete(
       [
         { id: "file-abc", ...old },
