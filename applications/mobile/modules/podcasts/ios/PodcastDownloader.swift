@@ -94,6 +94,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       return made
     }
     guard let made else { return }
+    OrdinaryDownloads.removeOrphanedTempFiles()
     // An unfinished play-through download left by a kill is gone now, not 5 seconds from now: no
     // loader can be alive yet, and until it is gone a quick Play reads it as the listener's own
     // download and plays the episode as a plain stream (`settle` would only drop it later).

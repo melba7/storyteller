@@ -26,6 +26,19 @@ public enum DownloadFile {
     return kind == "text/html" || kind == "application/xhtml+xml"
   }
 
+  /// Whether a name in the app's temporary folder is the partial file of an ordinary URLSession
+  /// download task (`CFNetworkDownload_<letters and digits>.tmp`). Such a task writes there and
+  /// removes the file only when it ends inside the process, so one that is found before this run
+  /// has made a task was left by a run that was killed. Nothing else in the folder matches.
+  public static func isOrphanedDownloadTemp(name: String) -> Bool {
+    let prefix = "CFNetworkDownload_"
+    let suffix = ".tmp"
+    guard name.hasPrefix(prefix), name.hasSuffix(suffix) else { return false }
+    let middle = name.dropFirst(prefix.count).dropLast(suffix.count)
+    return !middle.isEmpty
+      && middle.unicodeScalars.allSatisfy { $0.value < 128 && CharacterSet.alphanumerics.contains($0) }
+  }
+
   public static func isSha256(_ text: String) -> Bool {
     text.utf8.count == 64 && text.utf8.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102) }
   }

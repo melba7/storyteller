@@ -20,6 +20,7 @@
 // queued starts again (DownloadRules, Relaunch.action), so the background session's list of tasks
 // is the right one for `start()` and `settle()` to take stock of.
 import Foundation
+import PodcastDownloads
 import UIKit
 
 /// The ordinary session, whether the app is in the background, and the background task that
@@ -60,6 +61,21 @@ final class OrdinaryDownloads: @unchecked Sendable {
       let made = URLSession(configuration: config, delegate: delegate, delegateQueue: queue)
       session = made
       return made
+    }
+  }
+
+  /// Deletes the partial files that ordinary download tasks of an earlier run left in the app's
+  /// temporary folder (50 to 100 MB each), on a background queue. The ordinary session's tasks
+  /// write there and remove the file only when they end inside the process, so a kill leaves it.
+  /// Called once per launch, before this run has made an ordinary task, so every one is an orphan.
+  static func removeOrphanedTempFiles() {
+    DispatchQueue.global(qos: .utility).async {
+      let fm = FileManager.default
+      let folder = fm.temporaryDirectory
+      guard let names = try? fm.contentsOfDirectory(atPath: folder.path) else { return }
+      for name in names where DownloadFile.isOrphanedDownloadTemp(name: name) {
+        try? fm.removeItem(at: folder.appendingPathComponent(name))
+      }
     }
   }
 
