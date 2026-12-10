@@ -2,10 +2,8 @@
 import { useMemo } from "react"
 
 import { smartEpisodeIds } from "@/modules/podcasts/dbPlaylists"
-import {
-  filterDownloaded,
-  serializeRules,
-} from "@/modules/podcasts/playlistRules"
+import { smartCountKey } from "@/modules/podcasts/libraryQuery"
+import { filterDownloaded } from "@/modules/podcasts/playlistRules"
 import { type Playlist } from "@/modules/podcasts/playlists"
 
 import { useLibraryQuery } from "./hooks"
@@ -19,9 +17,7 @@ export function useSmartCount(
   playlist: Playlist | null | undefined,
 ): number | undefined {
   const onPhone = useDownloadedIds()
-  const key = playlist
-    ? `smart-count:${playlist.id}:${serializeRules(playlist.rules)}:${playlist.sort}`
-    : "smart-count:none"
+  const key = playlist ? smartCountKey(playlist) : "smart-count:none"
   const found = useLibraryQuery(
     () => (playlist ? smartEpisodeIds(playlist) : Promise.resolve([])),
     key,

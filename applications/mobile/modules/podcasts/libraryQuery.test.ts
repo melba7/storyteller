@@ -10,7 +10,9 @@ import {
   handOverEpisode,
   queryForKey,
   rememberRead,
+  smartCountKey,
 } from "./libraryQuery"
+import { DEFAULT_RULES } from "./playlistRules"
 
 beforeEach(() => forgetReads())
 
@@ -94,6 +96,16 @@ describe("the Library tab's lists", () => {
       rememberRead(key, [key])
       expect(firstState(key).data).toEqual([key])
     }
+  })
+
+  it("keeps a smart playlist's count read, so its row has the count on the first draw", () => {
+    const playlist = { id: "p1", rules: DEFAULT_RULES, sort: "newest" as const }
+    const key = smartCountKey(playlist)
+    expect(key.startsWith("smart-count:p1:")).toBe(true)
+    rememberRead(key, ["e1", "e2"])
+    expect(firstState(key).data).toEqual(["e1", "e2"])
+    // Changing the rules is another key, which starts loading.
+    expect(smartCountKey({ ...playlist, sort: "oldest" })).not.toBe(key)
   })
 
   it("never keeps a playlist's own read, whose editor seeds its draft from it", () => {
