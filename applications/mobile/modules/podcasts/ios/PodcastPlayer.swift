@@ -245,6 +245,9 @@ final class PodcastPlayer {
 
   func seek(to seconds: Double) {
     let target = Skip.clamp(seconds, duration: currentDuration)
+    // The rewind after a pause is for carrying on where the pause was. A place the listener has
+    // chosen (a chapter, a transcript line, a scrub) is played from exactly there.
+    PauseNote.shared.at = nil
     adSkipping.seeked(to: target)
     sound.seeked(to: target)
     chapterSeeked(to: target)
