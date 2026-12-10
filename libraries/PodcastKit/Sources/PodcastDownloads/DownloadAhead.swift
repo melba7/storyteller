@@ -61,25 +61,28 @@ public enum DownloadAhead {
 
   /// The plan for this moment. `upNext` is the queue after the playing episode, in order.
   /// `started` is every episode this run of the app has already started ahead. Nothing starts
-  /// unless the phone `mayFetch`, while the episode that plays is still being saved
-  /// (`playingBusy`), or once an ahead download failed for lack of room (`phoneFull`), but the
-  /// other two things still happen, so a switch of network never leaves files behind.
+  /// unless the phone `mayFetch`, the Mac's files are read (`copiesRead`: until then it is not
+  /// known which episodes have a listed copy to wait for) and the chain is free
+  /// (`chainIsBlocked`: the episode that plays is still being saved, an ahead download failed for
+  /// lack of room, or any episode of Up Next is already queued or moving, so they come one at a
+  /// time). The other two things still happen, so a switch of network never leaves files behind.
   ///
-  /// One episode starts at most, so they come one at a time, in order. Up Next is walked from the
-  /// top (the playing episode is passed over) and only its first `count` places are looked at. An
-  /// episode takes a place when it can be fetched and is not in `held`. Then, for each place: a
-  /// finished download of any kind (the listener's own too) is done, so on to the next; a download
-  /// that is queued or moving is the one in progress, so nothing else starts; a failed one keeps
-  /// its place and is not tried again by this rule (the listener can tap it), so a run of failures
-  /// never works through the queue; an episode in `started` that has no download (the listener
-  /// deleted it) is never started again and keeps its place, so the third in line is not fetched
-  /// in its stead; any other episode starts. An episode in `held` with no download is one the Mac is
-  /// preparing a copy of and the phone waits for, or one that waits for a copy the Mac already
-  /// lists (`CopyWaits`): it takes no place, so the next in line is fetched instead. One that does
-  /// have a download keeps its place like any other.
+  /// One episode starts at most. Up Next is walked from the top (the playing episode is passed
+  /// over) and only its first `count` places are looked at. An episode takes a place when it can
+  /// be fetched and is not in `held`. Then, for each place: a finished download of any kind (the
+  /// listener's own too) is done, so on to the next; a failed one keeps its place and is not tried
+  /// again by this rule (the listener can tap it), so a run of failures never works through the
+  /// queue; an episode in `started` that has no download (the listener deleted it) is never
+  /// started again and keeps its place, so the third in line is not fetched in its stead; an
+  /// episode in `waiting` (it waits for a copy the Mac already lists, `CopyWaits`) keeps its place
+  /// and is not started, and the walk goes on to the next place; any other episode starts. An
+  /// episode in `held` with no download is one the Mac is preparing a copy of and the phone waits
+  /// for: it takes no place, so the next in line is fetched instead. One that does have a download
+  /// keeps its place like any other.
   public static func plan(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], started: Set<String>,
-    mayFetch: Bool, playingBusy: Bool, phoneFull: Bool, held: Set<String> = []
+    mayFetch: Bool, playingBusy: Bool, phoneFull: Bool, held: Set<String> = [],
+    waiting: Set<String> = [], copiesRead: Bool = true
   ) -> Plan {
     let queued = Set(upNext.map(\.id))
     let marked = entries.filter(\.ahead)
@@ -87,26 +90,43 @@ public enum DownloadAhead {
     plan.adopt = marked.filter { $0.episodeId == playingId }.map(\.episodeId)
     plan.drop = marked.filter { $0.episodeId != playingId && !queued.contains($0.episodeId) }
       .map(\.episodeId)
-    guard mayFetch, !phoneFull, !playingBusy else { return plan }
+    guard mayFetch, copiesRead,
+      !chainIsBlocked(
+        upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
+        phoneFull: phoneFull)
+    else { return plan }
 
-    var states: [String: DownloadState] = [:]
-    for entry in entries { states[entry.episodeId] = entry.state }
+    let have = Set(entries.map(\.episodeId))
     var seen = Set<String>()
     var places = 0
     for item in upNext where places < count {
       guard item.id != playingId, canFetch(item), seen.insert(item.id).inserted else { continue }
-      if let state = states[item.id] {
-        if state.isActive { return plan }
+      if have.contains(item.id) {
         places += 1
         continue
       }
       if held.contains(item.id) { continue }
       places += 1
-      if started.contains(item.id) { continue }
+      if waiting.contains(item.id) || started.contains(item.id) { continue }
       plan.start = [item.id]
       return plan
     }
     return plan
+  }
+
+  /// Whether something already stops the next episode from starting, apart from the network:
+  /// the episode that plays is still being saved (`playingBusy`), an ahead download failed for
+  /// lack of room (`phoneFull`), or any episode in Up Next other than the playing one has a
+  /// download that is queued or moving, of any kind, so the episodes come one at a time.
+  public static func chainIsBlocked(
+    upNext: [Item], playingId: String?, entries: [DownloadEntry], playingBusy: Bool,
+    phoneFull: Bool
+  ) -> Bool {
+    if playingBusy || phoneFull { return true }
+    let queued = Set(upNext.map(\.id))
+    return entries.contains {
+      $0.state.isActive && $0.episodeId != playingId && queued.contains($0.episodeId)
+    }
   }
 
   /// Notices when the network turns into one where episodes may be fetched ahead (`mayFetch`,
@@ -140,8 +160,9 @@ public enum DownloadAhead {
 
   /// The episodes of Up Next that the phone is to leave to the Mac's copy now (off Wi-Fi, with
   /// "Take your Mac's copies on mobile data" on): of the first `copyPlaces` places, those with no
-  /// download of any kind whose copy the Mac already lists (`listed`, asked for these only).
-  /// The caller asks this off Wi-Fi only; on Wi-Fi nothing waits.
+  /// download of any kind whose copy the Mac already lists (`listed`, asked for these only). A
+  /// place is counted as `plan` counts it, so what cannot be fetched takes none. The caller asks
+  /// this off Wi-Fi only; on Wi-Fi nothing waits.
   public static func copyCandidates(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], listed: (String) -> Bool
   ) -> Set<String> {
@@ -149,15 +170,17 @@ public enum DownloadAhead {
     var seen = Set<String>()
     var found = Set<String>()
     for item in upNext where seen.count < copyPlaces {
-      guard item.id != playingId, seen.insert(item.id).inserted else { continue }
+      guard item.id != playingId, canFetch(item), seen.insert(item.id).inserted else { continue }
       if !have.contains(item.id), listed(item.id) { found.insert(item.id) }
     }
     return found
   }
 
-  /// When each episode was first seen waiting for the Mac's copy in this run of the app. The
-  /// first sight is kept for the run, so a wait is at most `copyWaitLimit` seconds in all, and an
-  /// episode that has waited its time is fetched as it is.
+  /// When each episode was first seen waiting for the Mac's copy in this run of the app, counted
+  /// from the first look made while nothing blocks the chain (see `chainIsBlocked`), so an episode
+  /// gets its three minutes once it is its turn and not while the playing episode, or the episode
+  /// before it, is still being saved. The first sight is kept for the run, so a wait is at most
+  /// `copyWaitLimit` seconds in all, and an episode that has waited its time is fetched as it is.
   public struct CopyWaits: Sendable, Equatable {
     private var firstSeen: [String: Date] = [:]
 
@@ -170,11 +193,16 @@ public enum DownloadAhead {
       public var endsAt: Date?
     }
 
-    public mutating func look(candidates: Set<String>, now: Date) -> Answer {
+    /// With `blocked` (the chain is blocked), an episode whose clock has not started still waits
+    /// but its clock does not start yet; one whose clock is running keeps running.
+    public mutating func look(candidates: Set<String>, now: Date, blocked: Bool = false) -> Answer {
       var waiting = Set<String>()
       var endsAt: Date?
       for id in candidates {
-        let first = firstSeen[id] ?? now
+        guard let first = firstSeen[id] ?? (blocked ? nil : now) else {
+          waiting.insert(id)
+          continue
+        }
         firstSeen[id] = first
         guard DownloadAhead.waitsForCopy(firstSeen: first, now: now) else { continue }
         waiting.insert(id)

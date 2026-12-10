@@ -114,15 +114,19 @@ public final class DownloadStore: @unchecked Sendable {
   }
 
   /// Takes the "ahead" mark, and the mark of a copy taken only for the list, off an episode's
-  /// entry: it is being played or the listener asked for it, so it is theirs now. Done inside the
-  /// store's lock, so it cannot undo a progress report that arrives at the same time. Returns the
-  /// entry as it now stands, or nil when it had neither mark (or was not there).
+  /// entry: it is being played or the listener asked for it, so it is theirs now. With
+  /// `andAutomatic` an ahead download also stops being an automatic one, so a restart of it
+  /// follows the listener's "Download only on Wi-Fi" and does not wait for Wi-Fi. A download that
+  /// was never ahead keeps its automatic mark. Done inside the store's lock, so it cannot undo a
+  /// progress report that arrives at the same time. Returns the entry as it now stands, or nil
+  /// when it had neither mark (or was not there).
   @discardableResult
-  public func clearAhead(episodeId: String) throws -> DownloadEntry? {
+  public func clearAhead(episodeId: String, andAutomatic: Bool = false) throws -> DownloadEntry? {
     try lock.withLock {
       guard let at = index.entries.firstIndex(where: { $0.episodeId == episodeId }),
         index.entries[at].ahead || index.entries[at].copyForList
       else { return nil }
+      if andAutomatic && index.entries[at].ahead { index.entries[at].automatic = false }
       index.entries[at].ahead = false
       index.entries[at].copyForList = false
       try save()

@@ -92,6 +92,45 @@ final class DownloadAheadTests: XCTestCase {
     XCTAssertEqual(plan(four.map { item($0) }, entries: [playThrough]).start, [])
   }
 
+  func testNothingStartsWhileAnyEpisodeOfUpNextIsQueuedOrMovingWhereverItStands() {
+    for state in [DownloadState.queued, moving] {
+      // An ahead download moving for "b" while "a" is free: one at a time, so "a" waits.
+      XCTAssertEqual(
+        plan(four.map { item($0) }, entries: [entry("b", state, ahead: true)]).start, [])
+      // Beyond the first two places as well, and whoever asked for it.
+      XCTAssertEqual(
+        plan(four.map { item($0) }, entries: [entry("d", state, automatic: false)]).start, [])
+      XCTAssertEqual(
+        plan(four.map { item($0) }, entries: [entry("c", state, ahead: true)]).start, [])
+    }
+    // What is not in Up Next, or is the episode that plays, does not stop the chain here.
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("x", moving)]).start, ["a"])
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("now", moving)]).start, ["a"])
+    // Finished or failed ones do not run.
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("c", filed)]).start, ["a"])
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("c", no)]).start, ["a"])
+  }
+
+  func testNeverMoreThanOneRunsAtOnce() {
+    // Whatever the first three episodes have, a start is never added to a download that runs.
+    let states: [DownloadState?] = [nil, .queued, moving, filed, no]
+    for a in states {
+      for b in states {
+        for c in states {
+          var entries: [DownloadEntry] = []
+          for (id, state) in [("a", a), ("b", b), ("c", c)] {
+            if let state { entries.append(entry(id, state, ahead: true)) }
+          }
+          let result = plan(four.map { item($0) }, entries: entries)
+          XCTAssertLessThanOrEqual(result.start.count, 1)
+          if entries.contains(where: { $0.state.isActive }) {
+            XCTAssertEqual(result.start, [], "a download is running: \(entries)")
+          }
+        }
+      }
+    }
+  }
+
   func testTheListenersOwnFinishedDownloadsTakeAPlaceToo() {
     XCTAssertEqual(
       plan(four.map { item($0) }, entries: [entry("a", filed, automatic: false)]).start, ["b"])

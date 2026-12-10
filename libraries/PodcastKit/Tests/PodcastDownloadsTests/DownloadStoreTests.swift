@@ -133,6 +133,63 @@ final class DownloadStoreTests: XCTestCase {
     XCTAssertEqual(store.entry(for: "b")?.ahead, false)
   }
 
+  func testHandingAnAheadDownloadOverAlsoTakesTheAutomaticMarkOff() throws {
+    let store = try DownloadStore(root: root)
+    let movingState = DownloadState.downloading(bytes: 3, expected: 9)
+    var moving = entry("a", movingState)
+    moving.automatic = true
+    moving.ahead = true
+    try store.put(moving)
+    // A new episode's own automatic download is not one fetched ahead: it keeps its mark.
+    var own = entry("b", .queued)
+    own.automatic = true
+    try store.put(own)
+
+    // Plainly clearing the ahead mark leaves the entry automatic, so a restart waits for Wi-Fi.
+    var handed = try XCTUnwrap(store.clearAhead(episodeId: "a"))
+    XCTAssertTrue(handed.automatic)
+    XCTAssertTrue(
+      NetworkPolicy.wifiOnly(automatic: handed.automatic, setting: false, ahead: handed.ahead))
+
+    // Handing it over to the listener takes both marks off and changes nothing else.
+    try store.put(moving)
+    handed = try XCTUnwrap(store.clearAhead(episodeId: "a", andAutomatic: true))
+    XCTAssertFalse(handed.ahead)
+    XCTAssertFalse(handed.automatic)
+    XCTAssertEqual(handed.state, movingState)
+    XCTAssertEqual(handed.url, moving.url)
+    XCTAssertEqual(try DownloadStore(root: root).entry(for: "a"), handed)
+    // Now a restart follows the listener's "Download only on Wi-Fi", whatever it is.
+    for setting in [false, true] {
+      XCTAssertEqual(
+        NetworkPolicy.wifiOnly(automatic: handed.automatic, setting: setting, ahead: handed.ahead),
+        setting)
+    }
+
+    XCTAssertNil(try store.clearAhead(episodeId: "b", andAutomatic: true))
+    XCTAssertEqual(store.entry(for: "b")?.automatic, true)
+    XCTAssertNil(try store.clearAhead(episodeId: "nope", andAutomatic: true))
+  }
+
+  func testHandingAFinishedAheadDownloadOverAlsoTakesTheAutomaticMarkOff() throws {
+    let store = try DownloadStore(root: root)
+    var ahead = entry("a", .queued)
+    ahead.automatic = true
+    ahead.ahead = true
+    try store.put(ahead)
+    let done = try finish(store, "a")
+    XCTAssertTrue(done.automatic)
+    XCTAssertTrue(done.ahead)
+
+    let handed = try XCTUnwrap(store.clearAhead(episodeId: "a", andAutomatic: true))
+    var expected = done
+    expected.ahead = false
+    expected.automatic = false
+    XCTAssertEqual(handed, expected)
+    XCTAssertEqual(try DownloadStore(root: root).entry(for: "a"), expected)
+    XCTAssertNotNil(store.localFile(for: "a"))
+  }
+
   // MARK: A copy taken only for the list
 
   func testTheForListFlagSurvivesARestartAndAnOldIndexMeansFalse() throws {
