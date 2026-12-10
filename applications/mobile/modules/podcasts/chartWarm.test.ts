@@ -3,8 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { chartsToWarm, warmCharts } from "./chartWarm"
 import { CHART_CATEGORIES, TOP_CHART, forgetCharts, keptNow } from "./charts"
+import { forgetEpisodes, keptEpisodesNow } from "./topEpisodes"
 
-beforeEach(() => forgetCharts())
+beforeEach(() => {
+  forgetCharts()
+  forgetEpisodes()
+})
 
 const saved = JSON.stringify([
   {
@@ -36,6 +40,23 @@ describe("warmCharts", () => {
     expect(keptNow(TOP_CHART)?.[0]?.title).toBe("One")
     expect(keptNow("1303")).not.toBeNull()
     expect(keptNow("1301")).toBeNull()
+  })
+
+  it("holds the saved episode chart too", async () => {
+    const episodes = JSON.stringify([
+      {
+        episodeId: "e1",
+        title: "One",
+        showId: "1",
+        showName: "S",
+        imageUrl: null,
+        feedUrl: "https://feeds.test/1",
+      },
+    ])
+    const cacheGet = async (key: string) =>
+      key === "chart:top-episodes" ? { value: episodes, savedAt: 0 } : null
+    await warmCharts([], { cacheGet, cachePut: async () => {} })
+    expect(keptEpisodesNow()?.[0]?.title).toBe("One")
   })
 
   it("leaves a chart whose cache can't be read to its page", async () => {
