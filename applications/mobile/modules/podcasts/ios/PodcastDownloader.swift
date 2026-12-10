@@ -192,9 +192,11 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     lock.withLock { playThrough[episodeId] = stop }
   }
 
-  /// The player's fetch of this episode is over (filed, failed, stopped or given up).
+  /// The player's fetch of this episode is over (filed, failed, stopped or given up). The next
+  /// episode of Up Next may start now (PodcastDownloadAhead).
   func unregisterPlayThrough(_ episodeId: String) {
     lock.withLock { _ = playThrough.removeValue(forKey: episodeId) }
+    announceEnd()
   }
 
   func isPlayThrough(_ episodeId: String) -> Bool {
@@ -207,9 +209,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       return fail(entry.episodeId, "This episode has no downloadable link.")
     }
     var request = URLRequest(url: address)
-    // New episodes the app fetches by itself always wait for Wi-Fi.
+    // New episodes the app fetches by itself always wait for Wi-Fi. What is fetched ahead from Up
+    // Next follows the listener's switch, like a download they ask for.
     let wifiOnly = NetworkPolicy.wifiOnly(
-      automatic: entry.automatic, setting: DownloadSettings.wifiOnly)
+      automatic: entry.automatic, setting: DownloadSettings.wifiOnly, ahead: entry.ahead)
     request.allowsCellularAccess = !wifiOnly
     request.allowsExpensiveNetworkAccess = !wifiOnly
     // What is fetched ahead, unasked, also waits while Low Data Mode is on (the others do not).
@@ -273,6 +276,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       finished(id, taskIdentifier: downloadTask.taskIdentifier)
       emit(done)
       PodcastTranscriber.shared.downloaded(id)
+      announceEnd()
     } catch DownloadError.noEntry {
       // Removed by the listener while the file was being filed: nothing is brought back.
       finished(id, taskIdentifier: downloadTask.taskIdentifier)
@@ -357,6 +361,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   private func fail(_ id: String, _ reason: String) {
     finished(id, taskIdentifier: nil)
     if let entry = try? store?.markFailed(episodeId: id, reason: reason) { emit(entry) }
+    announceEnd()
   }
 
   private func finished(_ id: String, taskIdentifier: Int?) {

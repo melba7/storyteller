@@ -102,7 +102,7 @@ export function Profile() {
           <SettingsGroup title="Downloads">
             <SwitchRow
               title="Download only on Wi-Fi"
-              body="Applies to downloads you start from now on."
+              body="Off: the episode you play and the next 2 in Up Next also download on mobile data, one at a time. The next 2 wait in Low Data Mode."
               checked={wifiOnly}
               onChange={change}
             />

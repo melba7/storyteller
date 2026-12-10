@@ -439,11 +439,14 @@ type PodcastsNativeModule = {
   deleteDownload(episodeId: string): Promise<void>
   listDownloads(): Promise<DownloadInfo[]>
   /**
-   * Looks at Up Next now and fetches the next episodes ahead where the rules allow it (never off
-   * Wi-Fi). Called when the app comes to the front and in the background refresh. `held` are the
-   * episodes the Mac is preparing a copy of: they are not fetched ahead.
+   * Looks at Up Next now and fetches the next episodes ahead where the rules allow it (one at a
+   * time, on Wi-Fi, and on mobile data unless "Download only on Wi-Fi" is on). Called when the
+   * app comes to the front and in the background refresh. `held` are the episodes the Mac is
+   * preparing a copy of: they are not fetched ahead. `copiesOnMobileData` is the switch "Take your
+   * Mac's copies on mobile data", which the phone keeps until told again: with it on, an episode
+   * whose copy the Mac already lists waits up to 3 minutes for it off Wi-Fi.
    */
-  lookAhead(held: string[]): Promise<void>
+  lookAhead(held: string[], copiesOnMobileData: boolean): Promise<void>
   /** Where each downloaded episode's transcript is. */
   listTranscripts(): Promise<TranscriptInfo[]>
   /** A finished transcript as JSON (`Transcript` in PodcastTranscripts), or null. */

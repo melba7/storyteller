@@ -113,6 +113,14 @@ final class PodcastTeaching: @unchecked Sendable {
     return taught.files.aheadEntry(episode: episode, table: taught.episodes, now: now)
   }
 
+  /// Whether the files have been read, so `aheadEntryIfReady` can tell an episode with no marks
+  /// from a read that has not happened. False while they are being read; it never waits.
+  var isRead: Bool {
+    guard lock.try() else { return false }
+    defer { lock.unlock() }
+    return taught != nil
+  }
+
   /// The same as `aheadEntry`, for the main actor, which publishes the player's state twice a
   /// second: it never reads the files and never waits for the lock. When the files are not read
   /// yet, or the lock is busy, the answer is nil, and a background task reads the files so a later

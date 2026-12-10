@@ -1,7 +1,8 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // Small pieces of the downloader: the Wi-Fi only setting, how a URLSession error reads as a
-// DownloadFailure, and how a download becomes the object the app receives.
+// DownloadFailure, how a download becomes the object the app receives, and how the end of a
+// download reaches the downloads ahead.
 import Foundation
 import PodcastDownloads
 
@@ -15,6 +16,16 @@ enum DownloadSettings {
   static var wifiOnly: Bool {
     get { UserDefaults.standard.object(forKey: wifiOnlyKey) as? Bool ?? false }
     set { UserDefaults.standard.set(newValue, forKey: wifiOnlyKey) }
+  }
+}
+
+extension PodcastDownloader {
+  /// A download ended (filed or failed), or the player's own fetch of an episode did: the next
+  /// episode of Up Next may start at once (PodcastDownloadAhead). It looks and starts at most one
+  /// download, which does the same when it ends, and a look that starts nothing ends the chain,
+  /// so this can never go round in a circle.
+  func announceEnd() {
+    Task { @MainActor in PodcastDownloadAhead.shared.downloadEnded() }
   }
 }
 

@@ -169,11 +169,19 @@ enum PodcastPrepared {
       NSLog("Podcasts: the ads of a prepared copy could not be saved: \(error)")
       downloader.emit(done)
       PodcastTranscriber.shared.downloaded(episodeId)
+      await copyInstalled()
       return "adsNotSaved"
     }
     downloader.emit(done)
     PodcastTranscriber.shared.downloaded(episodeId)
+    await copyInstalled()
     return "installed"
+  }
+
+  /// A copy took the place of a download: the episode has one now, so the downloads ahead go on
+  /// with the next in Up Next (the episode may have been waiting for its copy).
+  private static func copyInstalled() async {
+    await MainActor.run { PodcastDownloadAhead.shared.downloadEnded() }
   }
 
   // MARK: Giving back

@@ -320,17 +320,28 @@ public final class PodcastsModule: Module {
     AsyncFunction("listDownloads") { () -> [[String: Any]] in
       (PodcastDownloader.shared.store?.entries() ?? []).map(DownloadJSON.object)
     }
-    // Looks at Up Next now and fetches the next episodes ahead where the rules allow it (never
-    // off Wi-Fi). The app asks when it comes to the front and in the background refresh.
-    // `held` are the episodes the Mac is preparing a copy of: they are not fetched ahead.
-    AsyncFunction("lookAhead") { (held: [String]) async in
-      await MainActor.run { PodcastDownloadAhead.shared.look(held: Set(held)) }
+    // Looks at Up Next now and fetches the next episodes ahead where the rules allow it (one at a
+    // time, on Wi-Fi, and on mobile data unless "Download only on Wi-Fi" is on). The app asks when
+    // it comes to the front and in the background refresh. `held` are the episodes the Mac is
+    // preparing a copy of: they are not fetched ahead. `copiesOnMobileData` is the listener's
+    // switch "Take your Mac's copies on mobile data": with it on, an episode whose copy the Mac
+    // already lists waits up to 3 minutes for it off Wi-Fi.
+    AsyncFunction("lookAhead") { (held: [String], copiesOnMobileData: Bool) async in
+      await MainActor.run {
+        PodcastDownloadAhead.shared.look(
+          held: Set(held), copiesOnMobileData: copiesOnMobileData)
+      }
     }
     // Bytes taken by finished downloads.
     AsyncFunction("storageUsed") { () -> Double in
       Double(PodcastDownloader.shared.store?.storageUsed() ?? 0)
     }
-    AsyncFunction("setWifiOnly") { (on: Bool) in DownloadSettings.wifiOnly = on }
+    // The switch also decides whether episodes are fetched ahead on mobile data, so Up Next is
+    // looked at again.
+    AsyncFunction("setWifiOnly") { (on: Bool) async in
+      DownloadSettings.wifiOnly = on
+      await MainActor.run { PodcastDownloadAhead.shared.changed() }
+    }
     AsyncFunction("getWifiOnly") { () -> Bool in DownloadSettings.wifiOnly }
 
     // MARK: Show settings

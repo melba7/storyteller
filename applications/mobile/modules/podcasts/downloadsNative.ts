@@ -25,12 +25,18 @@ export async function startDownload(
 }
 
 /**
- * Has the phone look at Up Next now and fetch the next episodes ahead, which it never does off
- * Wi-Fi. The rule is native (DownloadAhead); this only asks for a look. `held` are the episodes
- * the Mac is preparing a copy of, which are not fetched ahead (coming.ts).
+ * Has the phone look at Up Next now and fetch the next episodes ahead, one at a time: on Wi-Fi,
+ * and on mobile data too unless "Download only on Wi-Fi" is on, never in Low Data Mode. The rule is
+ * native (DownloadAhead); this only asks for a look. `held` are the episodes the Mac is preparing a
+ * copy of, which are not fetched ahead (coming.ts). `copiesOnMobileData` is the switch "Take your
+ * Mac's copies on mobile data": with it on, off Wi-Fi, an episode whose copy the Mac already lists
+ * waits up to 3 minutes for that copy before it is fetched as it is.
  */
-export async function lookAhead(held: readonly string[] = []): Promise<void> {
-  await Podcasts?.lookAhead([...held])
+export async function lookAhead(
+  held: readonly string[] = [],
+  copiesOnMobileData = true,
+): Promise<void> {
+  await Podcasts?.lookAhead([...held], copiesOnMobileData)
 }
 
 export async function cancelDownload(episodeId: string): Promise<void> {

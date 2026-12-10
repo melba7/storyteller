@@ -4,12 +4,12 @@ import { archivesByItself, episodesToArchive } from "./archive"
 //
 // What the app does by itself when it comes to the front and in the background task: follow
 // what the Mac wrote from Apple Podcasts (appleSync.ts), have the phone look at Up Next and
-// fetch the next two episodes ahead (on Wi-Fi), read every feed, download each show's
-// newest new episode (always on Wi-Fi), download the first episodes of the playlists that
-// ask for it, put new episodes in Up Next where a show says so (both in newEpisodesRun.ts),
-// delete played downloads after a day and archive what each show's rules say. The rules are
-// in automatic.ts and archive.ts. Not imported by any test, because the database and the
-// native module are not there.
+// fetch the next two episodes ahead (one at a time, on mobile data too unless "Download only on
+// Wi-Fi" is on), read every feed, download each show's newest new episode (always on Wi-Fi),
+// download the first episodes of the playlists that ask for it, put new episodes in Up Next
+// where a show says so (both in newEpisodesRun.ts), delete played downloads after a day and
+// archive what each show's rules say. The rules are in automatic.ts and archive.ts. Not
+// imported by any test, because the database and the native module are not there.
 import {
   APPLE_WAIT_BACKGROUND_MS,
   APPLE_WAIT_OPEN_MS,
@@ -98,14 +98,18 @@ async function downloadForPlaylists(now: number, settings: AutomaticSettings) {
 }
 
 /**
- * Has the phone look at Up Next and fetch the next episodes ahead, which it does only on Wi-Fi.
- * An episode queued away from home is fetched this way once the app opens or the background
- * refresh runs at home (the phone itself looks when Wi-Fi returns while the app is running). A
- * failure is logged, not thrown.
+ * Has the phone look at Up Next and fetch the next episodes ahead, one at a time, on Wi-Fi and on
+ * mobile data too unless "Download only on Wi-Fi" is on. An episode queued with no network is
+ * fetched this way once the app opens or the background refresh runs (the phone itself looks when
+ * the network returns while the app is running). The listener's switch for the Mac's copies on
+ * mobile data goes along, read here when the caller has not just read the settings. A failure is
+ * logged, not thrown.
  */
-async function lookAheadInUpNext() {
-  await heldEpisodeIds()
-    .then((held) => lookAhead([...held]))
+async function lookAheadInUpNext(settings?: AutomaticSettings) {
+  await Promise.all([heldEpisodeIds(), settings ?? loadSettings()])
+    .then(([held, { copiesOnMobileData }]) =>
+      lookAhead([...held], copiesOnMobileData),
+    )
     .catch((cause: unknown) =>
       console.warn("Couldn't look ahead in Up Next", cause),
     )
@@ -189,7 +193,7 @@ export function runAutomatic(
       const settings = await loadSettings()
       // First, before the feeds: the background task's time may run out in them, and a download
       // that has started carries on after it.
-      await lookAheadInUpNext()
+      await lookAheadInUpNext(settings)
       // The headphones' bookmarks, which the background task may be the first to see.
       await importPendingBookmarks().catch((cause) =>
         console.warn("Couldn't import the headphone bookmarks", cause),
