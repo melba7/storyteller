@@ -475,6 +475,8 @@ final class AtmosphereHostTests: XCTestCase {
         try fileManager.createDirectory(at: folder.appendingPathComponent("Documents/Notes"), withIntermediateDirectories: true)
         let (host, _) = makeHost(defaults: defaults)
         host.start()
+        // Start's own look at the folder is queued from inside its block: let it pass first.
+        await host.setMutedInCar(false)
         _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
         // Only an import that cleared the sounds folder would take this away.
         try write(Data([0]), to: "app/Music/kept.txt")
@@ -507,6 +509,8 @@ final class AtmosphereHostTests: XCTestCase {
         try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
         let (host, _) = makeHost(defaults: defaults)
         host.start()
+        // Start's own look at the folder is queued from inside its block: let it pass first.
+        await host.setMutedInCar(false)
         _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
 
         // The folder goes away (deleted, renamed, iCloud Drive off): each look fails before
