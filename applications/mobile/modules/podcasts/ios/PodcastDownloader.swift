@@ -44,7 +44,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   private var starting = Set<String>()
   /// Keyed by task, not by its number, which is only unique within one session.
   private var throttles: [ObjectIdentifier: ProgressThrottle] = [:]
-  private var retries: [String: Int] = [:]
+  /// Dropped connections used up per episode. Bytes that arrive give the retries back
+  /// (`RetryBudget`), so a trip with many tunnels does not end the download.
+  private var retries: [String: RetryBudget] = [:]
   /// Episodes the player is fetching as they play (PodcastStreamDownload), each with what stops
   /// that. The background session knows nothing about them, so this keeps clean-up and a second
   /// download from treating their entries as its own.
@@ -273,6 +275,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     guard let id = downloadTask.taskDescription, let store else { return }
     let expected = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : nil
     let report = lock.withLock { () -> Bool in
+      retries[id, default: RetryBudget()].wrote(totalBytesWritten)
       let key = ObjectIdentifier(downloadTask)
       var throttle = throttles[key] ?? ProgressThrottle()
       let report = throttle.shouldReport(bytes: totalBytesWritten, expected: expected, at: Date())
@@ -332,7 +335,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     guard let entry = store.entry(for: id) else {
       return finished(id, task: task)
     }
-    let attempts = lock.withLock { retries[id] ?? 0 }
+    let attempts = lock.withLock { retries[id]?.attempts ?? 0 }
     let failure = DownloadFailure(error: error, response: task.response, attempts: attempts)
     // The cancelled automatic download the player replaced reports late, beside the new entry.
     if DownloadRecovery.ignoresCompletion(failure, playThrough: entry.playThrough) { return }
@@ -400,7 +403,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// A swipe-away is not the connection's fault, so it does not use up a retry.
   private func count(retry failure: DownloadFailure, _ id: String) {
     guard !failure.forceQuit else { return }
-    lock.withLock { retries[id, default: 0] += 1 }
+    lock.withLock { retries[id, default: RetryBudget()].failed() }
   }
 
   private func fail(_ id: String, _ reason: String) {

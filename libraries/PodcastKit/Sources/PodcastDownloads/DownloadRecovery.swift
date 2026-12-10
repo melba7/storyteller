@@ -21,7 +21,8 @@ public struct DownloadFailure: Sendable, Equatable {
   /// The server answered with a web page or no bytes instead of the episode
   /// (`DownloadFile.isNotAudio`).
   public var notAudio: Bool
-  /// How many times this download has already been retried after a dropped connection.
+  /// How many times in a row this download has been retried after a dropped connection without
+  /// getting any further (`RetryBudget.attempts`).
   public var attempts: Int
 
   public init(
@@ -49,8 +50,39 @@ public enum RecoveryAction: Sendable, Equatable {
   case fail(String)
 }
 
+/// Counts the dropped connections of one download that moved it no further, so a long trip with
+/// many tunnels does not use up the retries while each stretch still brings bytes. It is fed the
+/// byte count of every progress report (`wrote`) and told of every failure that is retried
+/// (`failed`); `attempts` is what `DownloadFailure.attempts` takes. Bytes beyond the furthest
+/// point any earlier try reached give all the retries back. A try that starts again from the
+/// beginning and only gets as far as before gives nothing back, so a server that always cuts the
+/// connection at the same place is still given up on.
+public struct RetryBudget: Sendable, Equatable {
+  private var used = 0
+  private var furthest: Int64 = 0
+  private var furthestAtLastFailure: Int64 = 0
+
+  public init() {}
+
+  /// A progress report: `bytes` of the file have arrived so far (all tries counted, as URLSession
+  /// reports them, also after a resume).
+  public mutating func wrote(_ bytes: Int64) {
+    furthest = max(furthest, bytes)
+  }
+
+  /// The retries used up since the download last moved on.
+  public var attempts: Int { furthest > furthestAtLastFailure ? 0 : used }
+
+  /// A dropped connection that is going to be retried.
+  public mutating func failed() {
+    used = attempts + 1
+    furthestAtLastFailure = furthest
+  }
+}
+
 public enum DownloadRecovery {
-  /// A dropped connection is retried this many times before the row says it failed.
+  /// A dropped connection is retried this many times in a row, with nothing arriving between
+  /// them (`RetryBudget`), before the row says it failed.
   public static let maxRetries = 3
 
   /// What the row says when the phone had no room for the file.
