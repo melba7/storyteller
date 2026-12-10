@@ -24,7 +24,9 @@ final class PodcastPlayer {
   let lockScreen = PodcastLockScreen()
   private var episodeId: String?
   private var knownDuration: Double?
-  var speed = Speed.normal
+  /// The listener's saved speed from the start, so the speed button is right after a restart,
+  /// before any episode is loaded (a loaded episode's show may then set its own).
+  var speed = ShowPlaybackState.savedSpeed
   /// The show's settings for the loaded episode (PodcastPlayer+ShowSettings.swift).
   var showState = ShowPlaybackState()
   /// What the listener asked for: playing, even while the stream is still buffering. The
