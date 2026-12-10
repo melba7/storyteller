@@ -29,6 +29,7 @@ export function resetScoreRequests() {
 /**
  * Fetches the score of the book the sounds are following and hands it to the
  * native module, which keeps it with the book and reads the book again.
+ * A score the native module rejects is "none"; a failed request throws.
  */
 export async function fetchBookScore(
   bookUuid: string,
@@ -45,7 +46,17 @@ export async function fetchBookScore(
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`)
   }
-  await LofiScore.installBookScore(bookUuid, await response.text())
+  const score = await response.text()
+  try {
+    await LofiScore.installBookScore(bookUuid, score)
+  } catch (error) {
+    // The app cannot use this score (another format, no cues). The server will
+    // answer the same again, so it is asked in an hour, like a book with no score.
+    logger.error(
+      `Lofi score for book ${bookUuid} was rejected: ${String(error)}`,
+    )
+    return "none"
+  }
   return "installed"
 }
 
