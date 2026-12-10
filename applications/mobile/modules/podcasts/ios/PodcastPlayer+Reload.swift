@@ -26,7 +26,7 @@ extension PodcastPlayer {
         played: false, autoplay: true, type: item.type, showId: item.showId,
         chaptersUrl: item.chaptersUrl,
         // As the app asks when the listener plays an episode (see startNextInQueue).
-        playThroughDownload: skipAds(forShow: item.showId), language: item.language,
+        playThroughDownload: true, language: item.language,
         notes: item.notes, showLink: item.showLink, queueURL: item.url))
     return true
   }

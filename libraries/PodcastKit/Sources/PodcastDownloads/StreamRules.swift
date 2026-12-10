@@ -1,10 +1,10 @@
 // LOFI-FORK: playing an episode while it downloads (see FORK.md).
 //
-// With "Skip ads" on, an episode that is not downloaded plays from its own download as the
-// bytes arrive, so what is heard is the file that is then saved, transcribed and checked for
-// ads. The player asks for byte ranges; these are the rules for what can be answered from the
-// file so far, what type to tell the player, and when to play this way at all. Plain values:
-// AVFoundation's side is in the app's PodcastStreamDownload.
+// An episode that is not downloaded plays from its own download as the bytes arrive, whatever
+// the ad settings are, so the whole episode is saved and what is heard is the file that is then
+// transcribed and checked for ads. The player asks for byte ranges; these are the rules for
+// what can be answered from the file so far, what type to tell the player, and when to play
+// this way at all. Plain values: AVFoundation's side is in the app's PodcastStreamDownload.
 import Foundation
 
 /// The bytes of a request that can be handed over now.
@@ -68,10 +68,11 @@ public enum StreamContentType {
 }
 
 public enum StreamThroughDownload {
-  /// Whether an episode plays from its own download. `asked` is the app saying so (Skip ads is
-  /// on and the episode is a feed episode). Not for an added file or a preview (their ids are
-  /// not folder names, or start with "file-"), not when the episode already has a download or
-  /// one on its way (`hasDownload`), and with "Download only on Wi-Fi" on only while on Wi-Fi.
+  /// Whether an episode plays from its own download. `asked` is the app saying so (the episode
+  /// is a feed episode, whatever the ad settings are). Not for an added file or a preview
+  /// (their ids are not folder names, or start with "file-"), not when the episode already has
+  /// a download or one on its way (`hasDownload`), and with "Download only on Wi-Fi" on only
+  /// while on Wi-Fi.
   public static func shouldUse(
     asked: Bool, episodeId: String, hasDownload: Bool, wifiOnly: Bool, onWiFi: Bool
   ) -> Bool {

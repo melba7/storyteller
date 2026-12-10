@@ -261,7 +261,8 @@ export function skipAdsFor(
  * Whether any sort of ad is skipped for a show. The show's own choice replaces the main switch
  * for sponsor ads and for the hosts' plugs. Promos follow the main switch, but a show whose own
  * ad choice is off keeps its promos too. Credits follow the main switch.
- * Ads are skipped only in a file on the phone, so this is what asks for the download.
+ * Every feed episode plays through its own download; this says whether ads are looked for in
+ * it, so the player's ad line (AdFindingLine) shows only when it is true.
  */
 export function skippingAnyFor(
   show: { skipAds: boolean | null; skipPlugs: boolean | null } | undefined,
@@ -276,17 +277,17 @@ export function skippingAnyFor(
 }
 
 /**
- * Whether playing this episode should start its download: "Skip ads" is on, the episode is a
- * feed episode (not an added file or a preview) and it is not downloaded, queued or on its way.
- * A failed download is tried again, and so is a new episode's automatic one that has not
- * received a byte (it waits for Wi-Fi; the player cancels it and plays through its own).
+ * Whether playing this episode should start its download: the episode is a feed episode (not
+ * an added file or a preview) and it is not downloaded, queued or on its way. Whatever the ad
+ * settings are, a feed episode plays through its own download, so it is saved whole for a
+ * place with no signal. A failed download is tried again, and so is a new episode's automatic
+ * one that has not received a byte (it waits for Wi-Fi; the player cancels it and plays
+ * through its own).
  */
 export function shouldDownloadOnPlay(
   episode: { id: string },
   download: DownloadInfo | undefined,
-  skipAds: boolean,
 ): boolean {
-  if (!skipAds) return false
   if (isLocalEpisodeId(episode.id) || isPreviewId(episode.id)) return false
   if (download === undefined || download.state === "failed") return true
   if (download.automatic !== true) return false
