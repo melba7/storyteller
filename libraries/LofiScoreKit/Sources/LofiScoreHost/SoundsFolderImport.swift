@@ -233,6 +233,20 @@ public enum SoundsFolderImport {
         return looksLikeAtmosphere ? .atmosphereFolderPicked(name) : .noSounds(name)
     }
 
+    /// Looks at a picked folder as a first sync would and throws what that sync would throw: the
+    /// folder holds nothing to copy and nothing waiting in iCloud. Nothing is changed, so a
+    /// wrong pick can be refused before the link or the record of the imported sounds is.
+    static func check(_ source: URL, fileManager: FileManager = .default) throws {
+        #if canImport(Darwin)
+        let scoped = source.startAccessingSecurityScopedResource()
+        defer { if scoped { source.stopAccessingSecurityScopedResource() } }
+        #endif
+        let plan = try plan(for: source, fileManager: fileManager)
+        if plan.items.isEmpty, plan.notDownloaded == 0 {
+            throw nothingToImport(in: source, fileManager: fileManager)
+        }
+    }
+
     static func plan(for source: URL, fileManager: FileManager) throws -> Plan {
         var plan = Plan()
         let root = source.standardizedFileURL.resolvingSymlinksInPath()

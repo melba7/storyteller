@@ -469,6 +469,59 @@ final class AtmosphereHostTests: XCTestCase {
         XCTAssertFalse(wantedAfter)
     }
 
+    func testAWrongPickKeepsTheLinkAndTheSounds() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
+        try fileManager.createDirectory(at: folder.appendingPathComponent("Documents/Notes"), withIntermediateDirectories: true)
+        let (host, _) = makeHost(defaults: defaults)
+        host.start()
+        _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+        // Only an import that cleared the sounds folder would take this away.
+        try write(Data([0]), to: "app/Music/kept.txt")
+
+        // The Atmosphere folder itself and a folder without sounds are both refused.
+        for wrong in ["Linked/Atmosphere", "Documents"] {
+            do {
+                _ = try await host.linkSoundsFolder(folder.appendingPathComponent(wrong))
+                XCTFail("\(wrong) holds no sounds to pick")
+            } catch {
+                XCTAssertTrue(error is SoundsFolderImport.ImportError, "\(error)")
+            }
+            let status = await host.status()
+            XCTAssertEqual(status.folder.linkedFolder?.name, "Linked", "a refused pick keeps the link")
+            XCTAssertEqual(status.folder.importedFolderName, "Linked")
+            XCTAssertTrue(status.folder.imported, "a refused pick keeps the record of what was copied")
+            let wanted = await host.wantsBackgroundSync()
+            XCTAssertFalse(wanted)
+        }
+
+        // The right folder again finds everything copied already.
+        let summary = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+        XCTAssertEqual(summary.recordings, 0, "nothing is copied again")
+        XCTAssertTrue(fileManager.fileExists(atPath: folder.appendingPathComponent("app/Music/kept.txt").path), "the sounds folder is not cleared")
+        XCTAssertTrue(fileManager.fileExists(atPath: folder.appendingPathComponent("app/Music/Atmosphere/Rain/rain.m4a").path))
+    }
+
+    func testALinkedFolderThatCannotBeReadDoesNotAskForBackgroundTimeAgain() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
+        let (host, _) = makeHost(defaults: defaults)
+        host.start()
+        _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+
+        // The folder goes away (deleted, renamed, iCloud Drive off): each look fails before
+        // anything is copied, so there is nothing for iOS to finish.
+        try fileManager.removeItem(at: folder.appendingPathComponent("Linked"))
+        do {
+            _ = try await host.syncSoundsFolder(reason: .manual)
+            XCTFail("a missing folder should throw")
+        } catch {}
+        let wanted = await host.wantsBackgroundSync()
+        XCTAssertFalse(wanted, "a background task could only fail the same way")
+        let done = await host.finishSyncInBackground()
+        XCTAssertTrue(done, "the background task ends without asking for another turn")
+    }
+
     func testALinkedFolderFileIsReadOnlyWhileTheFolderIsLinked() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
         try write(Data([0]), to: "Linked/Atmosphere/Rain/rain.m4a")
@@ -571,14 +624,17 @@ final class AtmosphereHostTests: XCTestCase {
         status = await host.status()
         XCTAssertTrue(status.folder.linkedFolder?.lastResult?.hasPrefix("Could not read the folder") == true)
 
-        // A folder with nothing to copy says what to pick instead, in a sentence.
+        // A folder with nothing to copy says what to pick instead, in a sentence, and the
+        // link stays with the folder it was (see testAWrongPickKeepsTheLinkAndTheSounds).
         try fileManager.createDirectory(at: folder.appendingPathComponent("Documents/Notes"), withIntermediateDirectories: true)
         do {
             _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Documents"))
             XCTFail("a folder without sounds should throw")
-        } catch {}
+        } catch {
+            XCTAssertEqual((error as? SoundsFolderImport.ImportError)?.description, SoundsFolderImport.ImportError.noSounds("Documents").description)
+        }
         status = await host.status()
-        XCTAssertEqual(status.folder.linkedFolder?.lastResult, SoundsFolderImport.ImportError.noSounds("Documents").description)
+        XCTAssertEqual(status.folder.linkedFolder?.name, "Linked")
 
         // Removing the sounds forgets the link too.
         await host.removeImportedSounds()

@@ -199,6 +199,21 @@ final class SoundsFolderTests: XCTestCase {
         }
     }
 
+    func testCheckingAPickedFolderRefusesWhatASyncWouldRefuseAndChangesNothing() throws {
+        try touch("LofiMusic/Atmosphere/Rain/rain.m4a")
+        try touch("Empty/notes.txt")
+        try touch("Waiting/Atmosphere/Crowd/.crowd.m4a.icloud")
+        try SoundsFolderImport.check(folder.appendingPathComponent("LofiMusic"))
+        try SoundsFolderImport.check(folder.appendingPathComponent("Waiting"))
+        XCTAssertThrowsError(try SoundsFolderImport.check(folder.appendingPathComponent("Empty"))) { error in
+            XCTAssertEqual(error as? SoundsFolderImport.ImportError, .noSounds("Empty"))
+        }
+        XCTAssertThrowsError(try SoundsFolderImport.check(folder.appendingPathComponent("LofiMusic/Atmosphere"))) { error in
+            XCTAssertEqual(error as? SoundsFolderImport.ImportError, .atmosphereFolderPicked("Atmosphere"))
+        }
+        XCTAssertEqual(files(under: folder.appendingPathComponent("LofiMusic")), ["Atmosphere/Rain/rain.m4a"])
+    }
+
     func testImportErrorsReadAsSentencesOnThePhone() {
         // The app shows `localizedDescription`: without it the phone said
         // "The operation couldn't be completed. (LofiScoreHost.SoundsFolderImport.ImportError error 0.)".

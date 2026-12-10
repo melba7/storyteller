@@ -335,7 +335,8 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     /// The link is kept before anything is copied, and the copy goes file by file (book
     /// scores first), so an import cut short (the app closed, the phone locked for long)
     /// carries on from where it stopped at the next look at the folder instead of starting
-    /// again. ``status()`` reports how far it has got.
+    /// again. ``status()`` reports how far it has got. A folder with nothing to copy is refused
+    /// first, before the link or the record of the imported sounds is touched.
     public func linkSoundsFolder(_ folder: URL) async throws -> SoundsFolderImport.Summary {
         let bookmark: Data
         do {
@@ -351,6 +352,13 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             return summary
         }
         let destination = environment.soundsFolder
+        // Look at the folder before anything changes: a wrong pick (the Atmosphere folder
+        // itself, a folder without sounds) leaves the link and the imported sounds as they were.
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            reads.async {
+                continuation.resume(with: Result { try SoundsFolderImport.check(folder) })
+            }
+        }
         await onQueue { [self] in
             // Another folder than last time replaces the sounds; the same folder picked
             // again carries on with (or adds to) what is there.
@@ -517,6 +525,9 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         completion: (Result<SoundsFolderImport.SyncSummary?, Error>) -> Void
     ) {
         syncing = false
+        // The first progress report comes just before the first copy, so a look that failed
+        // without one never began copying: the folder is gone, unreadable, or has nothing.
+        let copyBegan = syncProgress != nil
         syncProgress = nil
         settings.lastSyncDate = Date()
         switch result {
@@ -532,7 +543,10 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             }
             completion(.success(summary))
         case let .failure(error):
-            syncUnfinished = true
+            // Only a copy that began has files left behind. A folder that cannot be read is
+            // tried again at the next launch or return to the app, not by asking iOS for
+            // background time again and again.
+            syncUnfinished = copyBegan
             // A folder with nothing to copy says what to pick instead; it was read fine.
             settings.lastSyncResult = (error as? SoundsFolderImport.ImportError)?.description
                 ?? "Could not read the folder: \(error.localizedDescription)"
