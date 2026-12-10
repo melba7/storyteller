@@ -3,8 +3,8 @@ import XCTest
 @testable import PodcastDownloads
 
 final class DownloadAheadTests: XCTestCase {
-  private func item(_ id: String, url: String? = nil, skipAds: Bool = true) -> DownloadAhead.Item {
-    DownloadAhead.Item(id: id, url: url ?? "https://cdn.example.com/\(id).mp3", skipAds: skipAds)
+  private func item(_ id: String, url: String? = nil) -> DownloadAhead.Item {
+    DownloadAhead.Item(id: id, url: url ?? "https://cdn.example.com/\(id).mp3")
   }
 
   private func entry(
@@ -18,110 +18,154 @@ final class DownloadAheadTests: XCTestCase {
   private let filed = DownloadState.downloaded(
     file: "f.mp3", sha256: String(repeating: "a", count: 64), bytes: 10,
     date: Date(timeIntervalSince1970: 1_700_000_000))
+  private let moving = DownloadState.downloading(bytes: 1, expected: 9)
+  private let no = DownloadState.failed(reason: "no")
 
   private func plan(
     _ upNext: [DownloadAhead.Item], playing: String? = "now", entries: [DownloadEntry] = [],
-    started: Set<String> = [], onWiFi: Bool = true, lowData: Bool = false, phoneFull: Bool = false
+    started: Set<String> = [], mayFetch: Bool = true, playingBusy: Bool = false,
+    phoneFull: Bool = false
   ) -> DownloadAhead.Plan {
     DownloadAhead.plan(
-      upNext: upNext, playingId: playing, entries: entries, started: started, onWiFi: onWiFi,
-      lowData: lowData, phoneFull: phoneFull)
+      upNext: upNext, playingId: playing, entries: entries, started: started, mayFetch: mayFetch,
+      playingBusy: playingBusy, phoneFull: phoneFull)
   }
 
   private let four = ["a", "b", "c", "d"]
 
   // MARK: What starts
 
-  func testTheNextTwoEpisodesStart() {
-    XCTAssertEqual(plan(four.map { item($0) }).start, ["a", "b"])
+  func testTheFirstEpisodeStartsOnMobileDataWithDownloadOnlyOnWiFiOff() {
+    let mobile = DownloadAhead.mayFetch(
+      onWiFi: false, hasConnection: true, wifiOnly: false, lowData: false)
+    XCTAssertEqual(plan(four.map { item($0) }, mayFetch: mobile).start, ["a"])
+  }
+
+  func testNothingStartsOnMobileDataWithDownloadOnlyOnWiFiOn() {
+    let mobile = DownloadAhead.mayFetch(
+      onWiFi: false, hasConnection: true, wifiOnly: true, lowData: false)
+    XCTAssertEqual(plan(four.map { item($0) }, mayFetch: mobile).start, [])
+  }
+
+  func testNothingStartsInLowDataMode() {
+    let constrained = DownloadAhead.mayFetch(
+      onWiFi: true, hasConnection: true, wifiOnly: false, lowData: true)
+    XCTAssertEqual(plan(four.map { item($0) }, mayFetch: constrained).start, [])
+    XCTAssertEqual(plan(four.map { item($0) }, mayFetch: !constrained).start, ["a"])
+  }
+
+  func testOnlyOneEpisodeStartsAtATime() {
+    XCTAssertEqual(plan(four.map { item($0) }).start, ["a"])
     XCTAssertEqual(plan([item("a")]).start, ["a"])
     XCTAssertEqual(plan([]).start, [])
   }
 
-  func testNothingStartsOffWiFi() {
-    XCTAssertEqual(plan(four.map { item($0) }, onWiFi: false).start, [])
+  func testNothingStartsWhileTheEpisodeThatPlaysIsStillBeingSaved() {
+    XCTAssertEqual(plan(four.map { item($0) }, playingBusy: true).start, [])
+    XCTAssertEqual(plan(four.map { item($0) }, playingBusy: false).start, ["a"])
   }
 
-  func testNothingStartsInLowDataMode() {
-    XCTAssertEqual(plan(four.map { item($0) }, lowData: true).start, [])
-    XCTAssertEqual(plan(four.map { item($0) }, lowData: false).start, ["a", "b"])
-  }
-
-  func testOnlyEpisodesOfShowsWithSkipAdsOnStart() {
+  func testTheNextEpisodeStartsWhenTheOneBeforeItIsDownloaded() {
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("a", filed)]).start, ["b"])
     XCTAssertEqual(
-      plan([item("a", skipAds: false), item("b"), item("c"), item("d")]).start, ["b", "c"])
-    XCTAssertEqual(plan(four.map { item($0, skipAds: false) }).start, [])
+      plan(four.map { item($0) }, entries: [entry("a", filed, ahead: true)]).start, ["b"])
   }
 
-  func testAnEpisodeThatHasAnyDownloadIsLeftAlone() {
-    let states: [(String, DownloadState)] = [
-      ("waiting", .queued), ("moving", .downloading(bytes: 5, expected: 10)),
-      ("filed", filed), ("failed", .failed(reason: "no")),
-    ]
-    for (name, state) in states {
+  func testTheNextEpisodeStartsWhenTheOneBeforeItFailed() {
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("a", no, ahead: true)]).start, ["b"])
+  }
+
+  func testNothingStartsWhileOneIsQueuedOrMoving() {
+    for (name, state) in [("waiting", DownloadState.queued), ("moving", moving)] {
       XCTAssertEqual(
-        plan(four.map { item($0) }, entries: [entry("a", state)]).start, ["b", "c"], name)
+        plan(four.map { item($0) }, entries: [entry("a", state, ahead: true)]).start, [], name)
+      // Whatever kind of download it is: the listener's own, one of a new episode.
+      XCTAssertEqual(
+        plan(four.map { item($0) }, entries: [entry("a", state, automatic: false)]).start, [], name)
+      // And the same for the second place.
+      XCTAssertEqual(
+        plan(four.map { item($0) }, entries: [entry("a", filed), entry("b", state)]).start, [], name)
     }
-    // Also the listener's own download, and one the player is fetching as it plays.
-    XCTAssertEqual(
-      plan(four.map { item($0) }, entries: [entry("a", filed, automatic: false)]).start,
-      ["b", "c"])
+    // One the player is fetching as it plays counts as well.
     var playThrough = entry("a", .downloading(bytes: 5, expected: nil), automatic: false)
     playThrough.playThrough = true
-    XCTAssertEqual(plan(four.map { item($0) }, entries: [playThrough]).start, ["b", "c"])
+    XCTAssertEqual(plan(four.map { item($0) }, entries: [playThrough]).start, [])
   }
 
-  func testWhatCannotBeFetchedIsSkippedAndTheNextOnesTakeItsPlace() {
+  func testTheListenersOwnFinishedDownloadsTakeAPlaceToo() {
+    XCTAssertEqual(
+      plan(four.map { item($0) }, entries: [entry("a", filed, automatic: false)]).start, ["b"])
+    XCTAssertEqual(
+      plan(
+        four.map { item($0) },
+        entries: [entry("a", filed, automatic: false), entry("b", filed, automatic: true)]
+      ).start, [])
+  }
+
+  func testWhatCannotBeFetchedIsSkippedAndTheNextOneTakesItsPlace() {
     let bad = [
       item("file-0123"), item("../x"), item(""), item("preview:1"),
       item("ftp", url: "ftp://cdn.example.com/a.mp3"), item("none", url: "not a web address"),
       item("local", url: "file:///var/mobile/a.mp3"), item("nohost", url: "https:///a.mp3"),
     ]
-    XCTAssertEqual(plan(bad + four.map { item($0) }).start, ["a", "b"])
+    XCTAssertEqual(plan(bad + four.map { item($0) }).start, ["a"])
+    XCTAssertEqual(
+      plan(bad + four.map { item($0) }, entries: [entry("a", filed), entry("b", filed)]).start, [])
     XCTAssertEqual(plan(bad).start, [])
   }
 
   func testTheEpisodeThatIsPlayingIsNeverFetchedAndAnEpisodeCountsOnce() {
-    XCTAssertEqual(plan([item("now"), item("a"), item("a"), item("b")]).start, ["a", "b"])
-    XCTAssertEqual(plan([item("a"), item("now")], playing: nil).start, ["a", "now"])
+    XCTAssertEqual(plan([item("now"), item("a"), item("a"), item("b")]).start, ["a"])
+    // The second "a" is the same episode, so it is not a second place: "b" is the second.
+    XCTAssertEqual(
+      plan([item("now"), item("a"), item("a"), item("b"), item("c")], entries: [entry("a", filed)])
+        .start, ["b"])
+    XCTAssertEqual(
+      plan(
+        [item("now"), item("a"), item("a"), item("b"), item("c")],
+        entries: [entry("a", filed), entry("b", filed)]
+      ).start, [])
+    XCTAssertEqual(plan([item("a"), item("now")], playing: nil).start, ["a"])
+    XCTAssertEqual(
+      plan([item("a"), item("now")], playing: nil, entries: [entry("a", filed)]).start, ["now"])
   }
 
-  // MARK: Never more than two ahead
+  // MARK: Only the first two places
 
-  func testNeverMoreThanTwoAheadAtOnce() {
+  func testTwoDownloadsAreAllThatIsFetchedAhead() {
     let queued = four.map { item($0) } + [item("e"), item("f")]
-    // Two are ahead already, one filed and one still moving: no room for a third.
-    let moving = DownloadState.downloading(bytes: 1, expected: 9)
-    let two = [entry("a", filed, ahead: true), entry("b", moving, ahead: true)]
-    XCTAssertEqual(plan(queued, entries: two).start, [])
-    // One is ahead: room for one more, the first that has no download.
+    XCTAssertEqual(plan(queued, entries: [entry("a", filed), entry("b", filed)]).start, [])
+    XCTAssertEqual(
+      plan(queued, entries: [entry("a", filed, ahead: true), entry("b", filed, ahead: true)]).start,
+      [])
+    // The second place is the next to start when the first is done and the second has nothing.
     XCTAssertEqual(plan(queued, entries: [entry("a", filed, ahead: true)]).start, ["b"])
-    XCTAssertEqual(plan(queued, entries: [entry("b", .queued, ahead: true)]).start, ["a"])
+    // One that is not in the first two is not looked at, even when the two before it are not
+    // there to be fetched.
+    XCTAssertEqual(plan(queued, entries: [entry("b", filed, ahead: true)]).start, ["a"])
   }
 
-  func testOneThatLeftTheListDoesNotTakeUpRoom() {
+  func testOneThatLeftTheListDoesNotTakeAPlace() {
     let queued = four.map { item($0) }
-    // "x" is no longer in Up Next (it is dropped by this same plan), so it takes up no room.
-    XCTAssertEqual(
-      plan(queued, entries: [entry("x", filed, ahead: true), entry("b", filed, ahead: true)]).start,
-      ["a"])
-    XCTAssertEqual(
-      plan(queued, entries: [entry("x", .failed(reason: "no"), ahead: true)]).start, ["a", "b"])
+    // "x" is no longer in Up Next (it is dropped by this same plan), so it takes up no place.
+    let gone = [entry("x", filed, ahead: true), entry("b", filed, ahead: true)]
+    XCTAssertEqual(plan(queued, entries: gone).start, ["a"])
+    XCTAssertEqual(plan(queued, entries: gone + [entry("a", filed)]).start, [])
+    XCTAssertEqual(plan(queued, entries: [entry("x", no, ahead: true)]).start, ["a"])
   }
 
-  func testAFailedOneKeepsItsPlaceAmongTheTwoWhileItIsInUpNext() {
+  func testAFailedOneKeepsItsPlaceWhileItIsInUpNext() {
     let queued = four.map { item($0) }
-    let no = DownloadState.failed(reason: "no")
-    // One failed and one filed: no room left, so the third in line is not tried in its stead.
+    // One failed and one filed: both places are used, so the third in line is not tried.
     XCTAssertEqual(
       plan(queued, entries: [entry("a", no, ahead: true), entry("b", filed, ahead: true)]).start,
       [])
     XCTAssertEqual(plan(queued, entries: [entry("a", no, ahead: true)]).start, ["b"])
     XCTAssertEqual(
       plan(queued, entries: [entry("a", no, ahead: true), entry("b", no, ahead: true)]).start, [])
+    XCTAssertEqual(plan(queued, entries: [entry("b", no, ahead: true)]).start, ["a"])
     // The one that is playing is not in the two, failed or not.
-    XCTAssertEqual(
-      plan(queued, playing: "a", entries: [entry("a", no, ahead: true)]).start, ["b", "c"])
+    XCTAssertEqual(plan(queued, playing: "a", entries: [entry("a", no, ahead: true)]).start, ["b"])
   }
 
   func testNothingStartsOnceThePhoneIsFull() {
@@ -146,30 +190,29 @@ final class DownloadAheadTests: XCTestCase {
       .fail(DownloadRecovery.phoneFullReason))
   }
 
-  func testTheListenersOwnDownloadsDoNotUseUpTheRoom() {
-    let own = [entry("a", filed, automatic: false), entry("b", filed, automatic: true)]
-    XCTAssertEqual(plan(four.map { item($0) }, entries: own).start, ["c", "d"])
-  }
-
   // MARK: Never started twice
 
   func testAnEpisodeStartedAheadBeforeIsNotStartedAgainAndKeepsItsPlace() {
     // Its file was deleted by the listener, so it has no entry. It is not fetched again, and it
-    // still counts as one of the two, so the third episode in line is not fetched in its place.
+    // still takes its place, so the third episode in line is not fetched in its stead.
     XCTAssertEqual(plan(four.map { item($0) }, started: ["a"]).start, ["b"])
     XCTAssertEqual(plan(four.map { item($0) }, started: ["a", "b"]).start, [])
     XCTAssertEqual(plan(four.map { item($0) }, started: ["b"]).start, ["a"])
   }
 
-  func testAStartedEpisodeCountsOnceWithItsEntry() {
+  func testAStartedEpisodeIsCountedOnceWithItsEntry() {
     let kept = [entry("a", filed, ahead: true)]
     XCTAssertEqual(plan(four.map { item($0) }, entries: kept, started: ["a"]).start, ["b"])
+    XCTAssertEqual(
+      plan(four.map { item($0) }, entries: [entry("a", moving, ahead: true)], started: ["a"]).start,
+      [])
   }
 
-  func testAStartedEpisodeThatLeftUpNextOrIsPlayingTakesUpNoRoom() {
-    XCTAssertEqual(plan(four.map { item($0) }, started: ["x", "now"]).start, ["a", "b"])
-    // It comes back later: it is still not fetched again.
+  func testAStartedEpisodeThatLeftUpNextOrIsPlayingTakesUpNoPlace() {
+    XCTAssertEqual(plan(four.map { item($0) }, started: ["x", "now"]).start, ["a"])
+    // It comes back later: it is still not fetched again, and it takes its place.
     XCTAssertEqual(plan([item("x")] + four.map { item($0) }, started: ["x"]).start, ["a"])
+    XCTAssertEqual(plan([item("x")] + four.map { item($0) }, started: ["x", "a"]).start, [])
   }
 
   // MARK: Ahead downloads that are played or no longer wanted
@@ -202,15 +245,15 @@ final class DownloadAheadTests: XCTestCase {
     XCTAssertEqual(plan([], entries: entries).drop, [])
   }
 
-  func testDroppingAndAdoptingNeedNeitherWiFiNorSkipAds() {
+  func testDroppingAndAdoptingNeedNoNetwork() {
     let entries = [entry("a", filed, ahead: true), entry("b", filed, ahead: true)]
-    let result = plan([item("c", skipAds: false)], playing: "a", entries: entries, onWiFi: false)
+    let result = plan([item("c")], playing: "a", entries: entries, mayFetch: false)
     XCTAssertEqual(result, DownloadAhead.Plan(start: [], adopt: ["a"], drop: ["b"]))
   }
 
-  func testLowDataModeStillHandsOverAndDrops() {
+  func testDroppingAndAdoptingStillHappenWhileThePlayingEpisodeIsBeingSaved() {
     let entries = [entry("a", filed, ahead: true), entry("b", filed, ahead: true)]
-    let result = plan([item("c")], playing: "a", entries: entries, lowData: true)
+    let result = plan([item("c")], playing: "a", entries: entries, playingBusy: true)
     XCTAssertEqual(result, DownloadAhead.Plan(start: [], adopt: ["a"], drop: ["b"]))
   }
 
@@ -218,58 +261,5 @@ final class DownloadAheadTests: XCTestCase {
     let kept = [entry("a", filed, ahead: true)]
     let result = plan(four.map { item($0) }, playing: "z", entries: kept)
     XCTAssertEqual(result, DownloadAhead.Plan(start: ["b"], adopt: [], drop: []))
-  }
-
-  // MARK: When Wi-Fi comes back
-
-  func testAnEpisodeQueuedAwayFromWiFiStartsOnceWiFiReturns() {
-    var watch = DownloadAhead.NetworkWatch()
-    let queued = four.map { item($0) }
-    // Queued on the way home: the look at Up Next finds nothing it may start.
-    XCTAssertFalse(watch.reported(onWiFi: false, lowData: false))
-    XCTAssertEqual(plan(queued, onWiFi: false).start, [])
-    // Home again: the report says to look, and the look starts the next two.
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-    XCTAssertEqual(plan(queued, onWiFi: true).start, ["a", "b"])
-  }
-
-  func testTheLookHappensOnceWhenWiFiReturnsNotOnEveryReport() {
-    var watch = DownloadAhead.NetworkWatch()
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-    // The same network reported again (the phone does this when anything about it changes).
-    XCTAssertFalse(watch.reported(onWiFi: true, lowData: false))
-    XCTAssertFalse(watch.reported(onWiFi: true, lowData: false))
-    // Gone and back: once more.
-    XCTAssertFalse(watch.reported(onWiFi: false, lowData: false))
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-  }
-
-  func testNothingIsLookedAtWhileTheNetworkStaysOneThatFetchesNothing() {
-    var watch = DownloadAhead.NetworkWatch()
-    // Mobile data, then none at all.
-    XCTAssertFalse(watch.reported(onWiFi: false, lowData: false))
-    XCTAssertFalse(watch.reported(onWiFi: false, lowData: true))
-    XCTAssertFalse(watch.reported(onWiFi: false, lowData: false))
-  }
-
-  func testLowDataModeBeingTurnedOffCountsAsTheNetworkComingBack() {
-    var watch = DownloadAhead.NetworkWatch()
-    // On Wi-Fi in Low Data Mode, where nothing starts, so there is nothing to look at.
-    XCTAssertFalse(watch.reported(onWiFi: true, lowData: true))
-    XCTAssertEqual(plan(four.map { item($0) }, lowData: true).start, [])
-    // Turned off: now there is.
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-    // Turned on again and off again: once more.
-    XCTAssertFalse(watch.reported(onWiFi: true, lowData: true))
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-  }
-
-  func testTheFirstReportOnWiFiAfterTheAppOpensIsALook() {
-    // The network is not known until the first report, so an app that opens at home has only
-    // looked at Up Next with no Wi-Fi so far.
-    var watch = DownloadAhead.NetworkWatch()
-    XCTAssertTrue(watch.reported(onWiFi: true, lowData: false))
-    var away = DownloadAhead.NetworkWatch()
-    XCTAssertFalse(away.reported(onWiFi: false, lowData: false))
   }
 }
