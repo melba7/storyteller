@@ -8,11 +8,12 @@
 // background, so every step of the chain that begins with the screen locked (the next episode
 // starts the moment the one before it ends) could be held by iOS until the phone is on Wi-Fi and
 // power. That would defeat the point: the listener presses Play as they leave home and locks the
-// phone. So a download ahead that begins while the app is in the background goes to an ordinary
-// session, which has no such rule and which the playing audio keeps running. It waits for the
-// network instead of failing, and takes the same rules as the background one for mobile data and
-// Low Data Mode (PodcastDownloader.begin). A download that begins with the app in front keeps the
-// background session, so it carries on with the app closed.
+// phone. So a download ahead that begins while the app is in the background with the podcast
+// playing goes to an ordinary session, which has no such rule and which the playing audio keeps
+// running. It waits for the network instead of failing, and takes the same rules as the
+// background one for mobile data and Low Data Mode (PodcastDownloader.begin). A download that
+// begins with the app in front, or in the background with nothing playing, keeps the background
+// session, so it carries on with the app closed.
 //
 // An ordinary session's tasks die with the process. After a kill the relaunch rule decides:
 // a download that was moving is marked failed ("Stopped, tap to try again") and one that was only
@@ -26,6 +27,7 @@ import UIKit
 final class OrdinaryDownloads: @unchecked Sendable {
   private let lock = NSLock()
   private var inBackground = false
+  private var playing = false
   private var watching = false
   private var session: URLSession?
   /// Episodes that have a task in the ordinary session.
@@ -35,6 +37,12 @@ final class OrdinaryDownloads: @unchecked Sendable {
   /// Whether the app is in the background now. A launch by iOS to deliver a background session's
   /// events is a background launch, so it counts too.
   var appIsInBackground: Bool { lock.withLock { inBackground } }
+
+  /// Whether the podcast player wants to play (PodcastPlayer's `wantsToPlay`), which is what keeps
+  /// the app running in the background.
+  var audioWantsToPlay: Bool { lock.withLock { playing } }
+
+  func set(audioWantsToPlay now: Bool) { lock.withLock { playing = now } }
 
   /// The ordinary session, once it has been made.
   var existingSession: URLSession? { lock.withLock { session } }
@@ -112,13 +120,14 @@ final class OrdinaryDownloads: @unchecked Sendable {
     }
   }
 
-  /// iOS is about to take the time back: the task is ended, as it must be.
+  /// iOS is about to take the time back: the task is ended before the handler returns, as it must
+  /// be (iOS calls the handler on the main thread).
   private func expired() {
     let id = lock.withLock { () -> UIBackgroundTaskIdentifier in
       defer { holding = .invalid }
       return holding
     }
     guard id != .invalid else { return }
-    DispatchQueue.main.async { UIApplication.shared.endBackgroundTask(id) }
+    UIApplication.shared.endBackgroundTask(id)
   }
 }

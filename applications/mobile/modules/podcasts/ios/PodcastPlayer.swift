@@ -27,8 +27,12 @@ final class PodcastPlayer {
   var speed = Speed.normal
   /// The show's settings for the loaded episode (PodcastPlayer+ShowSettings.swift).
   var showState = ShowPlaybackState()
-  /// What the listener asked for: playing, even while the stream is still buffering.
-  var wantsToPlay = false
+  /// What the listener asked for: playing, even while the stream is still buffering. The
+  /// downloader is told, because only playing audio keeps the app running in the background for
+  /// its ordinary session (PodcastDownloader+Foreground.swift).
+  var wantsToPlay = false {
+    didSet { if wantsToPlay != oldValue { PodcastDownloader.shared.audioWantsToPlay(wantsToPlay) } }
+  }
   private var timeObserver: Any?
   private var playerObservation: NSKeyValueObservation?
   private var itemObservation: NSKeyValueObservation?

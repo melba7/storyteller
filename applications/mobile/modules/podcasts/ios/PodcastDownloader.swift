@@ -217,17 +217,24 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     announceEnd()
   }
 
+  /// The player's "wants to play", from the main thread.
+  func audioWantsToPlay(_ playing: Bool) { ordinaryDownloads.set(audioWantsToPlay: playing) }
+
   func isPlayThrough(_ episodeId: String) -> Bool {
     lock.withLock { playThrough[episodeId] != nil }
   }
 
   /// The session a new task for this download begins in. A download ahead that begins while the
-  /// app is in the background goes to the ordinary session, because the system holds anything the
-  /// background session starts then until Wi-Fi and power; everything else goes to the background
-  /// session. Nil before the background session is made.
+  /// app is in the background with the podcast playing goes to the ordinary session, because the
+  /// system holds anything the background session starts then until Wi-Fi and power, and the
+  /// audio keeps the app running. Everything else goes to the background session, also in the
+  /// background with nothing playing (a background refresh that queued an episode): the app is
+  /// suspended soon then, and an ordinary task would die with it. Nil before the background
+  /// session is made.
   private func sessionForNewTask(_ entry: DownloadEntry) -> (session: URLSession, ordinary: Bool)? {
     guard let background = lock.withLock({ self.session }) else { return nil }
-    guard entry.ahead, ordinaryDownloads.appIsInBackground else { return (background, false) }
+    guard entry.ahead, ordinaryDownloads.appIsInBackground, ordinaryDownloads.audioWantsToPlay
+    else { return (background, false) }
     return (ordinaryDownloads.session(delegate: self, queue: queue), true)
   }
 
