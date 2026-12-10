@@ -103,9 +103,9 @@ async function downloadForPlaylists(now: number, settings: AutomaticSettings) {
  * fetched this way once the app opens or the background refresh runs (the phone itself looks when
  * the network returns while the app is running). The listener's switch for the Mac's copies on
  * mobile data goes along, read here when the caller has not just read the settings. A failure is
- * logged, not thrown.
+ * logged, not thrown. The settings screen calls it too, once that switch has been saved.
  */
-async function lookAheadInUpNext(settings?: AutomaticSettings) {
+export async function lookAheadInUpNext(settings?: AutomaticSettings) {
   await Promise.all([heldEpisodeIds(), settings ?? loadSettings()])
     .then(([held, { copiesOnMobileData }]) =>
       lookAhead([...held], copiesOnMobileData),
