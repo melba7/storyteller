@@ -370,7 +370,6 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     if available == 0, !stopped, onFallback != nil { return giveUp(.noFirstByte) }
     ended = true
     head.stop()
-    PodcastDownloader.shared.unregisterPlayThrough(episodeId)
     releaseBackground()
     let reason = DownloadRecovery.reason(for: failure)
     self.failure = PodcastFetchError(message: reason)
@@ -381,6 +380,9 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     if let entry = try? store.markFailed(episodeId: episodeId, reason: reason) {
       PodcastDownloader.shared.emit(entry)
     }
+    // After the entry is marked failed: letting go of it starts the look at Up Next, which must
+    // not see the playing episode's download as still moving.
+    PodcastDownloader.shared.unregisterPlayThrough(episodeId)
     serve()
   }
 }

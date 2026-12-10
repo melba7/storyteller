@@ -106,9 +106,10 @@ export type PlaybackLoadOptions = {
   /** The feed's JSON chapters file, for the chapters of an episode that is not downloaded. */
   chaptersUrl?: string | null
   /**
-   * Play from the episode's own download as its bytes arrive (Skip ads is on and the episode
-   * is not downloaded), so what is heard is the file that is saved and checked for ads. The
-   * player may still stream, for example with Wi-Fi only on and no Wi-Fi.
+   * Play from the episode's own download as its bytes arrive (a feed episode that is not
+   * downloaded), so it is saved whole as it plays, and what is heard is the file that is checked
+   * for ads when ad skipping is on for its show. The player may still stream, for example with
+   * Wi-Fi only on and no Wi-Fi.
    */
   playThroughDownload?: boolean
   /**
