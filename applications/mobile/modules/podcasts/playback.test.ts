@@ -69,7 +69,9 @@ function setup(last: StoredEpisode | null = null) {
     pause: vi.fn(() => Promise.resolve()),
     togglePlayPause: vi.fn(() => Promise.resolve()),
     seekTo: vi.fn(() => Promise.resolve()),
-    skipBy: vi.fn(() => Promise.resolve()),
+    skipBy: vi.fn((_seconds: number) =>
+      Promise.resolve<number | undefined>(undefined),
+    ),
     setRate: vi.fn((rate: number) => Promise.resolve(rate)),
     artworkColor: vi.fn(() => Promise.resolve<string | null>("#336699")),
     addListener: vi.fn((name: keyof PodcastsEvents, listener: never) => {
@@ -712,6 +714,25 @@ describe("keeping the place", () => {
     await playback.skip(-10)
     expect(native.skipBy).toHaveBeenCalledWith(-10)
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 0, false, true)
+  })
+
+  it("saves the place Swift moved to when a skip left an ad", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    // Swift left an ad that ran to 130 instead of moving the plain 45 seconds to 95.
+    native.skipBy.mockResolvedValueOnce(130)
+    await playback.skip(45)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 130, false, true)
+  })
+
+  it("saves the computed place when Swift does not say where a skip went", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    native.skipBy.mockResolvedValueOnce(Number.NaN)
+    await playback.skip(45)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 95, false, true)
   })
 
   it("marks played when it plays to the end", async () => {

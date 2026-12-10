@@ -88,7 +88,8 @@ export interface NativePlayer {
   pause(): Promise<void>
   togglePlayPause(): Promise<void>
   seekTo(seconds: number): Promise<void>
-  skipBy(seconds: number): Promise<void>
+  /** Resolves where the player is after the skip (an ad may have been left instead). */
+  skipBy(seconds: number): Promise<number>
   setRate(rate: number): Promise<number>
   /** What the player is doing now, including the speed it really has. */
   getPlaybackState?(): Promise<PlaybackState>
@@ -588,8 +589,14 @@ export function createPlayback(deps: PlaybackDeps) {
     const target = clampPosition(view.position + seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
     set({ position: target })
-    await run(() => native().skipBy(seconds))
-    persist(target)
+    // Swift may have moved somewhere else than the plain skip, such as the end of an ad.
+    let landed: unknown
+    await run(async () => {
+      landed = await native().skipBy(seconds)
+    })
+    persist(
+      typeof landed === "number" && Number.isFinite(landed) ? landed : target,
+    )
   }
 
   async function setRate(rate: number) {

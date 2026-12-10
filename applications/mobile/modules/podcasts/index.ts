@@ -347,8 +347,11 @@ type PodcastsNativeModule = {
   pause(): Promise<void>
   togglePlayPause(): Promise<void>
   seekTo(seconds: number): Promise<void>
-  /** Jumps by this many seconds (negative for back), staying inside the episode. */
-  skipBy(seconds: number): Promise<void>
+  /**
+   * Jumps by this many seconds (negative for back), staying inside the episode. Resolves the
+   * place the player is at after the jump: skipping forward in an ad leaves the ad instead.
+   */
+  skipBy(seconds: number): Promise<number>
   /** Ahead 45 seconds. */
   skipForward(): Promise<void>
   /** Back 10 seconds. */
