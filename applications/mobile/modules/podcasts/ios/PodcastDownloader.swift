@@ -48,6 +48,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// Dropped connections used up per episode. Bytes that arrive give the retries back
   /// (`RetryBudget`), so a trip with many tunnels does not end the download.
   private var retries: [String: RetryBudget] = [:]
+  /// The task last launched for each episode, in either session, so a removal can cancel exactly
+  /// that one and not a task that a quick new download has made since.
+  private var launched: [String: URLSessionTask] = [:]
   /// Episodes the player is fetching as they play (PodcastStreamDownload), each with what stops
   /// that. The background session knows nothing about them, so this keeps clean-up and a second
   /// download from treating their entries as its own.
@@ -200,12 +203,23 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     let stopLoader = lock.withLock { playThrough[episodeId] }
     stopLoader?()
     _ = try store.delete(episodeId: episodeId)
-    lock.withLock { active.remove(episodeId); retries[episodeId] = nil }
+    let own = lock.withLock { () -> URLSessionTask? in
+      active.remove(episodeId)
+      retries[episodeId] = nil
+      return launched.removeValue(forKey: episodeId)
+    }
+    own?.cancel()
     ordinaryDownloads.note(episodeId, running: false)
+    // The sessions' own lists catch a task from an earlier run of the app. Their answer can come
+    // late, after a quick new download has made a task of the same name: that one is kept.
     let sessions = [lock.withLock { self.session }, ordinaryDownloads.existingSession]
     for target in sessions.compactMap({ $0 }) {
-      target.getAllTasks { tasks in
-        for task in tasks where task.taskDescription == episodeId { task.cancel() }
+      target.getAllTasks { [self] tasks in
+        let listed = tasks.filter { $0.taskDescription == episodeId }
+        let newer = lock.withLock { launched[episodeId] }.map { ObjectIdentifier($0) }
+        let doomed = RemovalSweep.tasksToCancel(
+          listed: listed.map { ObjectIdentifier($0) }, launchedSince: newer)
+        for task in listed where doomed.contains(ObjectIdentifier(task)) { task.cancel() }
       }
     }
     emitRemoved(episodeId)
@@ -278,7 +292,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
 
   private func launch(_ task: URLSessionDownloadTask, for episodeId: String, ordinary: Bool) {
     task.taskDescription = episodeId
-    lock.withLock { active.insert(episodeId) }
+    lock.withLock {
+      active.insert(episodeId)
+      launched[episodeId] = task
+    }
     ordinaryDownloads.note(episodeId, running: ordinary)
     task.resume()
   }
@@ -434,6 +451,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       active.remove(id)
       retries[id] = nil
       if let task { throttles[ObjectIdentifier(task)] = nil }
+      // A late report of an older task does not drop the newer one.
+      if task == nil || launched[id] === task { launched[id] = nil }
     }
     ordinaryDownloads.note(id, running: false)
   }

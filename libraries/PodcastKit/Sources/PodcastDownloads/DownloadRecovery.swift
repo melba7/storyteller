@@ -153,3 +153,13 @@ public enum DownloadRecovery {
     }
   }
 }
+
+public enum RemovalSweep {
+  /// Which of the tasks a session lists for an episode a removal cancels, when the session
+  /// answers. The answer can come late, and a download asked for in the meantime has a task of
+  /// the same name, so the one launched since the removal began (`launchedSince`, nil when none)
+  /// is kept; every other one is an older task of the removed download.
+  public static func tasksToCancel<ID: Hashable>(listed: [ID], launchedSince: ID?) -> [ID] {
+    listed.filter { $0 != launchedSince }
+  }
+}
