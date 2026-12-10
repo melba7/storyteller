@@ -112,6 +112,23 @@ final class ResumeRuleTests: XCTestCase {
   }
 }
 
+final class EpisodeLengthTests: XCTestCase {
+  func testAUsableLengthIsKept() {
+    XCTAssertEqual(EpisodeLength.usable(600), 600)
+    XCTAssertEqual(EpisodeLength.usable(0.5), 0.5)
+  }
+
+  /// A feed that says 0 (or nothing sensible) gives no length. With a length of 0 an episode
+  /// resumed at 20:00 looked finished by the clock, which still read 0, and started over.
+  func testAZeroOrBrokenLengthIsNoLength() {
+    XCTAssertNil(EpisodeLength.usable(nil))
+    XCTAssertNil(EpisodeLength.usable(0))
+    XCTAssertNil(EpisodeLength.usable(-1))
+    XCTAssertNil(EpisodeLength.usable(.nan))
+    XCTAssertNil(EpisodeLength.usable(.infinity))
+  }
+}
+
 final class PlayedRuleTests: XCTestCase {
   func testPlayingToTheEndCountsAsPlayed() {
     XCTAssertTrue(PlayedRule.isPlayed(position: 100, duration: 600, reachedEnd: true))

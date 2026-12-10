@@ -327,7 +327,9 @@ final class PodcastPlayer {
     if let seconds = player.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 {
       return seconds
     }
-    return knownDuration
+    // The feed's length counts only when it is a real one: a feed that says 0 would make the
+    // episode look finished at 0:00 (`startPlaying`) and start over at every load.
+    return EpisodeLength.usable(knownDuration)
   }
 
   private func stateObject(position: Double) -> [String: Any] {
