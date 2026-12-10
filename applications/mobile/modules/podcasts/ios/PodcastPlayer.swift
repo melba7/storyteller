@@ -24,7 +24,9 @@ final class PodcastPlayer {
   let lockScreen = PodcastLockScreen()
   private var episodeId: String?
   private var knownDuration: Double?
-  var speed = Speed.normal
+  /// The listener's saved speed from the start, so the speed button is right after a restart,
+  /// before any episode is loaded (a loaded episode's show may then set its own).
+  var speed = ShowPlaybackState.savedSpeed
   /// The show's settings for the loaded episode (PodcastPlayer+ShowSettings.swift).
   var showState = ShowPlaybackState()
   /// What the listener asked for: playing, even while the stream is still buffering. The
@@ -217,6 +219,13 @@ final class PodcastPlayer {
       showState.outroHandled = false
       startOver()
     }
+    // The episode plays again, so it is no longer one that ended: it goes back to Up Next when
+    // another one is chosen, and an outro skip that ended it counts again once the listener is
+    // before the outro.
+    currentEnded = false
+    if ShowRules.outroCountsAgain(place: place, outroStart: showState.outroStart) {
+      showState.outroHandled = false
+    }
     dropRunOutSleep()
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
@@ -245,11 +254,17 @@ final class PodcastPlayer {
 
   func seek(to seconds: Double) {
     let target = Skip.clamp(seconds, duration: currentDuration)
+    // The rewind after a pause is for carrying on where the pause was. A place the listener has
+    // chosen (a chapter, a transcript line, a scrub) is played from exactly there.
+    PauseNote.shared.at = nil
     adSkipping.seeked(to: target)
     sound.seeked(to: target)
     chapterSeeked(to: target)
     movePlayhead(to: target)
     recovery.moved(to: target)
+    // A far seek on an episode that plays through its own download waits for bytes the download
+    // has not reached, so it is watched like a start of play.
+    if wantsToPlay { startStreamWatchdog() }
     // Report the new place at once, before the seek has finished.
     publish(positionOverride: target)
   }
@@ -324,7 +339,9 @@ final class PodcastPlayer {
     if let seconds = player.currentItem?.duration.seconds, seconds.isFinite, seconds > 0 {
       return seconds
     }
-    return knownDuration
+    // The feed's length counts only when it is a real one: a feed that says 0 would make the
+    // episode look finished at 0:00 (`startPlaying`) and start over at every load.
+    return EpisodeLength.usable(knownDuration)
   }
 
   private func stateObject(position: Double) -> [String: Any] {

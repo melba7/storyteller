@@ -129,8 +129,12 @@ public final class PodcastsModule: Module {
     AsyncFunction("seekTo") { (seconds: Double) async in
       await MainActor.run { PodcastPlayer.shared.seek(to: seconds) }
     }
-    AsyncFunction("skipBy") { (seconds: Double) async in
-      await MainActor.run { PodcastPlayer.shared.skip(by: seconds) }
+    // Says where the player went: skipping forward in an ad leaves the ad, not 45 seconds ahead.
+    AsyncFunction("skipBy") { (seconds: Double) async -> Double in
+      await MainActor.run {
+        PodcastPlayer.shared.skip(by: seconds)
+        return PodcastPlayer.shared.place
+      }
     }
     AsyncFunction("skipForward") { () async in
       let amount = Double(PlaybackSettingsStore.current.skipForward)
@@ -176,6 +180,9 @@ public final class PodcastsModule: Module {
     }
     AsyncFunction("clearUpNext") { () async in
       await MainActor.run { PodcastPlayer.shared.clearUpNext() }
+    }
+    AsyncFunction("setUpNextPlace") { (ids: [String], position: Double) async in
+      await MainActor.run { PodcastPlayer.shared.setUpNextPlace(ids, to: position) }
     }
 
     // MARK: Notifications

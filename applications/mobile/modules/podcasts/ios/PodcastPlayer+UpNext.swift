@@ -96,6 +96,16 @@ extension PodcastPlayer {
     changed()
   }
 
+  /// Sets the saved place of queued episodes where they stand in the queue (an episode marked
+  /// unplayed starts from 0:00 when Up Next reaches it). Episodes that are not queued are skipped.
+  func setUpNextPlace(_ ids: [String], to position: Double) {
+    var moved = false
+    for id in ids {
+      if queue.setPosition(position, for: id) { moved = true }
+    }
+    if moved { changed() }
+  }
+
   private func changed() {
     saveQueue()
     emitQueue()

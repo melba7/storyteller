@@ -148,8 +148,9 @@ final class PodcastAdSkipping {
     setMarkers()
     asking.update(saved, episode: episodeId)
     if let leave { jump(leave) }
-    // Silence trimming keeps out of the ads that are skipped, so it reads them again too.
-    owner.sound.refresh()
+    // Silence trimming keeps out of the ads that are skipped, so it takes the file just read
+    // (not reading it a second time on the main thread at every landed seek).
+    owner.sound.refresh(ads: saved)
   }
 
   /// The ads store of a downloaded episode, or nil while it is not downloaded. With `sha256`,

@@ -69,7 +69,9 @@ function setup(last: StoredEpisode | null = null) {
     pause: vi.fn(() => Promise.resolve()),
     togglePlayPause: vi.fn(() => Promise.resolve()),
     seekTo: vi.fn(() => Promise.resolve()),
-    skipBy: vi.fn(() => Promise.resolve()),
+    skipBy: vi.fn((_seconds: number) =>
+      Promise.resolve<number | undefined>(undefined),
+    ),
     setRate: vi.fn((rate: number) => Promise.resolve(rate)),
     artworkColor: vi.fn(() => Promise.resolve<string | null>("#336699")),
     addListener: vi.fn((name: keyof PodcastsEvents, listener: never) => {
@@ -714,6 +716,25 @@ describe("keeping the place", () => {
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 0, false, true)
   })
 
+  it("saves the place Swift moved to when a skip left an ad", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    // Swift left an ad that ran to 130 instead of moving the plain 45 seconds to 95.
+    native.skipBy.mockResolvedValueOnce(130)
+    await playback.skip(45)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 130, false, true)
+  })
+
+  it("saves the computed place when Swift does not say where a skip went", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    native.skipBy.mockResolvedValueOnce(Number.NaN)
+    await playback.skip(45)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 95, false, true)
+  })
+
   it("marks played when it plays to the end", async () => {
     const { playback, deps, handlers } = setup()
     await playback.playEpisode(episode(), show)
@@ -733,6 +754,49 @@ describe("keeping the place", () => {
     state(590, true)
     state(597, false)
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 597, true, true)
+  })
+
+  it("saves a move made while paused (lock screen, headphones, chapter buttons)", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(100, true)
+    state(100, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 100, false, true)
+    state(400, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 400, false, true)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not save a pause that stayed within a second of the saved place", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(100, true)
+    state(100, false)
+    state(100.8, false)
+    state(99.2, false)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not save the place Swift first reports for a loaded episode", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode({ positionSeconds: 100 }), show)
+    // Swift may start after an intro, or somewhere else than the library says: nothing is
+    // saved until the listener plays or moves the episode.
+    state(130, false)
+    expect(deps.savePlayback).not.toHaveBeenCalled()
+    state(131.5, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 131.5, false, true)
+  })
+
+  it("does not save again the place a seek has just saved", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    state(50, false)
+    await playback.seekTo(200)
+    state(200, false)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(2)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 200, false, true)
   })
 
   it("does not save while the stream is only buffering", async () => {

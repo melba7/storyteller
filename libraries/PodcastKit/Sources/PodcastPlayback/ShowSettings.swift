@@ -148,4 +148,13 @@ public enum ShowRules {
     let stoppedAt = (outroStart - 0.5)...(outroStart + 3)
     return stoppedAt.contains(position) && stoppedAt.contains(place)
   }
+
+  /// Whether the outro skip counts again when Play starts: the listener's place is before the
+  /// outro (they scrubbed back after the outro ended the episode), so the credits are skipped
+  /// again. A place at the outro's start is `startsOverAfterOutro`'s, and one inside the outro is
+  /// a request to hear the credits.
+  public static func outroCountsAgain(place: Double, outroStart: Double?) -> Bool {
+    guard let outroStart, place.isFinite else { return false }
+    return place < outroStart - 0.5
+  }
 }

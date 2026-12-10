@@ -22,6 +22,16 @@ public enum Skip {
   }
 }
 
+/// The length of an episode, as far as it can be trusted.
+public enum EpisodeLength {
+  /// `seconds` when it is a real length (finite and above 0), else nil. A feed may say 0 for an
+  /// episode it did not measure, and that must not count as "the episode is over at 0:00".
+  public static func usable(_ seconds: Double?) -> Double? {
+    guard let seconds, seconds.isFinite, seconds > 0 else { return nil }
+    return seconds
+  }
+}
+
 /// Where an episode starts when it is loaded.
 public enum ResumeRule {
   /// An intro that reaches within this many seconds of the end of an episode is not skipped
