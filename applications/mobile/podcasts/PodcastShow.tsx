@@ -16,7 +16,6 @@ import { useIsFocused } from "@/hooks/useIsFocused"
 import { followUpNew } from "@/modules/podcasts/automaticRun"
 import { unsubscribe } from "@/modules/podcasts/db"
 import { refreshShow } from "@/modules/podcasts/dbFeeds"
-import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import {
   type EpisodeListItem,
   archivedCount,
@@ -27,6 +26,7 @@ import {
   type EpisodeFilter,
   filterEpisodes,
 } from "@/modules/podcasts/episodeRowLook"
+import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
