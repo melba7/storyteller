@@ -33,6 +33,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
 
   let store: DownloadStore?
   let lock = NSLock()
+  /// Held by `download` from its first check to its task, so asks come one at a time.
+  private let askLock = NSLock()
   private let queue = OperationQueue()
   var session: URLSession?
   /// The second session, for downloads ahead that begin while the app is in the background.
@@ -157,6 +159,11 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     guard let given = URL(string: url), let scheme = given.scheme?.lowercased(),
       scheme == "http" || scheme == "https", given.host != nil
     else { throw PodcastFetchError(message: "This episode has no downloadable link.") }
+    // One ask at a time: a tap on Download in the same moment as download-ahead takes the episode
+    // waits until that ask has made its entry, so the tap's `clearAhead` below finds it and takes
+    // the ahead mark off (else the ask that came second returned early and the mark stayed).
+    askLock.lock()
+    defer { askLock.unlock() }
     // A download the listener asks for is theirs, also when the app is already fetching this
     // episode ahead (or has fetched it): the mark comes off before any early return below, so the
     // file is kept when the episode leaves Up Next, and it is no longer automatic, so a restart of
