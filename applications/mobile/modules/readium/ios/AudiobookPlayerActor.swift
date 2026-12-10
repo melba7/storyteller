@@ -797,7 +797,7 @@ private func hasHeadphones(in routeDescription: AVAudioSessionRouteDescription) 
 
 func searchForClip(clips: [OverlayPar], position: Double) -> OverlayPar? {
     var startIndex = clips.startIndex
-    var endIndex = clips.endIndex
+    var endIndex = clips.endIndex - 1 // LOFI-FORK: the last index, so a position past the last clip (or an empty list) ends the search
     while (startIndex <= endIndex) {
         let midIndex = Int((startIndex + endIndex) / 2)
         let midItem = clips[midIndex]

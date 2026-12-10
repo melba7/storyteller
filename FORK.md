@@ -129,6 +129,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   (`podcasts/SectionMenu.tsx`).
 - `applications/mobile/app/(root)/settings.tsx` (2 markers): the atmosphere's
   section in Settings, which also imports a sounds folder.
+- `applications/mobile/app/(root)/server.tsx` (5 markers): a scanned QR code is
+  handled once until its failure alert is closed (a `useRef` flag in
+  `handleBarcodeScanned`), so one bad or expired code shows one alert and not
+  one for every camera frame.
 - `applications/mobile/store/store.ts` (1 marker): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
@@ -141,7 +145,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   instead of an empty track list. The listener's effect is wrapped in
   `endLoadingOnFailure` (`lofi/bookOpenFailure.ts`), so an open that throws ends
   the loading instead of leaving the book's page hidden.
-- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (16
+- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (18
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a
   second (0.8 s by default, switchable in Settings) and then carries on. These
@@ -154,7 +158,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `LofiRemoteHandoff.swift` first: while a podcast is the active player, the
   command goes to the podcast player and the book does nothing. The handoff and
   a small extension that lets the podcast player pause the book live in that
-  fork-owned file.
+  fork-owned file. One more line makes `searchForClip` stop at the last clip, so
+  a position after a file's last sentence no longer crashes the app.
 
 The Expo module needs no touch point: it starts with the app and follows the
 narrator through `LofiNarratorBridge.swift`.

@@ -57,6 +57,11 @@
       "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title."
     },
     {
+      "file": "applications/mobile/app/(root)/server.tsx",
+      "markers": 5,
+      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md)."
+    },
+    {
       "file": "applications/mobile/components/Toolbar.tsx",
       "markers": 2,
       "purpose": "Adds the atmosphere sounds button to the player's toolbar for readaloud books, in both the read-along and listening screens. The toolbar is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): round buttons, a glass capsule in the reader, white icons over the player's cover wash."
@@ -78,8 +83,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
-      "markers": 17,
-      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode)."
+      "markers": 18,
+      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode). searchForClip stops at the last clip, so a position after the last sentence of a file (or a file with no clips) finds no clip instead of crashing."
     }
   ],
   "allowedChanges": [
@@ -92,7 +97,6 @@
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
-    "applications/mobile/app/(root)/server.tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",
     "applications/mobile/components/BookDescription.tsx",
     "applications/mobile/components/BookGrid.tsx",
