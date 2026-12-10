@@ -1,7 +1,4 @@
-# iPhone Duo tour: turns the phone upright again and closes the transcript page, so the player is
-# showing for any step that follows.
+# iPhone Duo tour: closes the transcript page, so the player is showing for any step that follows.
 appId: ${APP_ID}
 ---
-- setOrientation: PORTRAIT
-- runFlow: ../lib/transcript-visible.yaml
 - runFlow: ../lib/transcript-close.yaml
