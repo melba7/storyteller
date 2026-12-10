@@ -19,6 +19,7 @@ import { Podcasts } from "./index"
 import { type PlayerView, createPlayback } from "./playback"
 import { getPlaybackSettings } from "./playbackSettingsStore"
 import { isPreviewId } from "./preview"
+import { resetUpNextPlace } from "./upNextNative"
 
 export const player = createPlayback({
   native: Podcasts,
@@ -47,6 +48,9 @@ export async function markPlayed(
 ): Promise<void> {
   await setPlayed(ids, played)
   await player.episodesMarked(ids, played)
+  // The queue keeps its own copy of the place, so an episode marked unplayed would start from
+  // the old place when Up Next reaches it.
+  if (!played) await resetUpNextPlace(ids)
 }
 
 /** After following a show: a preview episode that is playing becomes its library episode. */

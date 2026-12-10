@@ -177,6 +177,9 @@ public final class PodcastsModule: Module {
     AsyncFunction("clearUpNext") { () async in
       await MainActor.run { PodcastPlayer.shared.clearUpNext() }
     }
+    AsyncFunction("setUpNextPlace") { (ids: [String], position: Double) async in
+      await MainActor.run { PodcastPlayer.shared.setUpNextPlace(ids, to: position) }
+    }
 
     // MARK: Notifications
 

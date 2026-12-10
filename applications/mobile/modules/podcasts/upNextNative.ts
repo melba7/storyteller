@@ -49,3 +49,8 @@ export async function removeManyFromUpNext(
   const queued = new Set((await listUpNext()).map((item) => item.id))
   for (const id of ids) if (queued.has(id)) await removeFromUpNext(id)
 }
+
+/** Puts the place of queued episodes back to 0:00, in the queue, for episodes marked unplayed. */
+export async function resetUpNextPlace(ids: readonly string[]): Promise<void> {
+  if (ids.length > 0) await Podcasts?.setUpNextPlace([...ids], 0)
+}

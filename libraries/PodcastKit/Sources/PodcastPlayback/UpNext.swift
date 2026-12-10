@@ -103,6 +103,17 @@ public struct UpNextQueue: Sendable, Equatable, Codable {
     items.removeAll { $0.id == id }
   }
 
+  /// Changes the saved place of a queued episode where it stands, so the order is kept (adding it
+  /// again would move it). Returns whether the queue changed: false when the episode is not
+  /// queued or already has that place.
+  @discardableResult
+  public mutating func setPosition(_ position: Double, for id: String) -> Bool {
+    guard let index = items.firstIndex(where: { $0.id == id }), items[index].position != position
+    else { return false }
+    items[index].position = position
+    return true
+  }
+
   public mutating func clear() { items = [] }
 
   /// An episode started playing, from a list, from the queue or from the lock screen: it is

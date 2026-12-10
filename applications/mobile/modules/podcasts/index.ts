@@ -415,6 +415,8 @@ type PodcastsNativeModule = {
   moveInUpNext(from: number, to: number): Promise<void>
   removeFromUpNext(id: string): Promise<void>
   clearUpNext(): Promise<void>
+  /** Sets the saved place of queued episodes where they stand (the ones not queued are skipped). */
+  setUpNextPlace(ids: string[], position: number): Promise<void>
 
   /**
    * Starts downloading an episode. It carries on with the app closed. `automatic` is for new
