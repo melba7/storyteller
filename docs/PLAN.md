@@ -2770,15 +2770,15 @@ Mo presses Play as he leaves for the subway. The playing episode is saved whole
 first, then the next two of Up Next, one at a time, on mobile data too unless
 "Download only on Wi-Fi" is on. The next two wait in Low Data Mode. The
 transcript opens as its own page over the whole screen, folded and open, upright
-and turned. Planned by Fable, built by Sonnet, checked by Opus. One pull request,
-one build.
+and turned. Planned by Fable, built by Sonnet, checked by Opus. One pull
+request, one build.
 
-- [ ] **N1 The rules** (PodcastKit): `DownloadAhead.plan` starts one episode at a
-      time, in order, for the first two places of Up Next, with or without "Skip
-      ads", wherever the phone may fetch (`mayFetch`), and not while the playing
-      episode still downloads. The network watch fires when mobile data returns.
-      Ahead downloads follow "Download only on Wi-Fi". Done when: `swift test`
-      passes with the new tests.
+- [ ] **N1 The rules** (PodcastKit): `DownloadAhead.plan` starts one episode at
+      a time, in order, for the first two places of Up Next, with or without
+      "Skip ads", wherever the phone may fetch (`mayFetch`), and not while the
+      playing episode still downloads. The network watch fires when mobile data
+      returns. Ahead downloads follow "Download only on Wi-Fi". Done when:
+      `swift test` passes with the new tests.
 - [ ] **N2 The playing episode is always saved**: every feed episode plays
       through its own download; the first-minutes ad scan runs only with ad
       skipping on. Done when: the vitest passes and Fork CI builds.
@@ -2790,11 +2790,11 @@ one build.
       covers; SPEC and ARCHITECTURE updated. Done when: the check passes.
 - [ ] **N5 No second fetch on mobile data**: off Wi-Fi, with "Take your Mac's
       copies on mobile data" on, an Up Next episode whose Mac copy is listed
-      waits up to 3 minutes for it before its own download. Done when: the rule's
-      tests pass.
-- [ ] **T1 The page's sizes** (`transcriptFrame.ts`): a centred reading column of
-      at most 680 pt, clear of the safe areas, and a lower bar on a short screen.
-      Done when: the vitest passes.
+      waits up to 3 minutes for it before its own download. Done when: the
+      rule's tests pass.
+- [ ] **T1 The page's sizes** (`transcriptFrame.ts`): a centred reading column
+      of at most 680 pt, clear of the safe areas, and a lower bar on a short
+      screen. Done when: the vitest passes.
 - [ ] **T2 The transcript page**: a full-screen route with Close, search, the
       lines, and skip back, play and skip forward; it follows along through a
       turn or an unfold and keeps the screen on while playing. The player's
