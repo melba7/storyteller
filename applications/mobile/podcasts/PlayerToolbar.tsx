@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
+import { useRouter } from "expo-router"
 import { List, MessageSquareQuote } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
@@ -9,6 +10,7 @@ import {
   SKIP_AD_BUTTON,
   SKIP_AD_LABEL,
 } from "@/modules/podcasts/skipAdLook"
+import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
 import { AirPlayButton } from "./AirPlayButton"
 import { type PlayerPanel } from "./PlayerPages"
@@ -18,9 +20,10 @@ import { useSheet } from "./playerSheetContext"
 import { pressSkipAd } from "./useMissedNote"
 
 /**
- * The player's bottom row: Skip ad, transcript, AirPlay and the queue spread evenly, the
- * transcript and queue lit while their panel shows. Each panel button toggles its panel in place
- * of the artwork. Skip ad is a capsule with its words in it; the others are round icons.
+ * The player's bottom row: Skip ad, transcript, AirPlay and the queue spread evenly. The
+ * transcript button opens the transcript's own page over the whole screen; the queue button
+ * toggles its panel in place of the artwork, and is lit while it shows. Skip ad is a capsule
+ * with its words in it; the others are round icons.
  */
 export function PlayerToolbar({
   panel,
@@ -32,14 +35,7 @@ export function PlayerToolbar({
   return (
     <View className="w-full flex-row items-center justify-around">
       <SkipAdButton />
-      <PanelButton
-        symbol="quote.bubble"
-        icon={MessageSquareQuote}
-        label="Transcript"
-        target="transcript"
-        panel={panel}
-        onPanel={onPanel}
-      />
+      <TranscriptButton />
       <AirPlayButton />
       <PanelButton
         symbol="list.bullet"
@@ -50,6 +46,30 @@ export function PlayerToolbar({
         onPanel={onPanel}
       />
     </View>
+  )
+}
+
+/** Opens the transcript page, once however often it is pressed (modules/podcasts/transcriptGate.ts). */
+function TranscriptButton() {
+  const sheet = useSheet()
+  const router = useRouter()
+  return (
+    <Pressable
+      className="size-11 items-center justify-center rounded-full active:opacity-60"
+      accessibilityRole="button"
+      accessibilityLabel="Transcript"
+      onPress={() => {
+        pick()
+        openTranscript(router)
+      }}
+    >
+      <SFIcon
+        name="quote.bubble"
+        size={24}
+        color={sheet.tint}
+        fallback={MessageSquareQuote}
+      />
+    </Pressable>
   )
 }
 

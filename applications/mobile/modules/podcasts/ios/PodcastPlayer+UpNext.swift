@@ -50,10 +50,10 @@ extension PodcastPlayer {
         artworkUrl: next.artworkUrl, savedPosition: next.position, duration: next.duration,
         played: false, autoplay: true, type: next.type, showId: next.showId,
         chaptersUrl: next.chaptersUrl,
-        // As the app asks when the listener plays an episode: through its own download while
-        // any sort of ad is skipped for the show (its own choices, else the listener's), so its
-        // ads can be skipped (PodcastPlayer+Stream.swift checks the rest).
-        playThroughDownload: skipAds(forShow: next.showId), language: next.language,
+        // As the app asks when the listener plays an episode: always through its own download,
+        // so it is saved whole and its ads can be skipped (PodcastPlayer+Stream.swift checks the
+        // rest and scans the start for ads only where an ad is skipped for the show).
+        playThroughDownload: true, language: next.language,
         notes: next.notes, showLink: next.showLink, queueURL: next.url))
     return true
   }

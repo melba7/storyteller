@@ -18,7 +18,9 @@
 // they are kept under a made-up name ("stream-<episode>"), which `adsStore` gives the player;
 // when the file is filed they are saved again under its real hash (`filed`). Whatever goes wrong
 // here (no speech model, a file that is not MP3, an error) only ends the scan: the normal path
-// transcribes and checks the file once it is whole.
+// transcribes and checks the file once it is whole. The scan runs only when ad skipping is on for
+// the show (`scans`): otherwise the stream is only saved, no speech model runs, and nothing waits
+// for a scan that will never come.
 import Foundation
 import PodcastAds
 import PodcastAdsOnDevice
@@ -38,6 +40,8 @@ final class PodcastStreamHead: @unchecked Sendable {
   private var isFiled = false
   private var stopped = false
   private var started = false
+  /// False when ad skipping is off for the show: the head is not scanned.
+  private let scans: Bool
   private var scanDone = false
   /// The first look at the stream's start is done (the 15 second step's rules and the memory of
   /// ads have answered), whether or not it found an ad. A look that found none leaves no ads file.
@@ -60,13 +64,16 @@ final class PodcastStreamHead: @unchecked Sendable {
   private let feed: AsyncStream<Int64>.Continuation
   private let arrivals: AsyncStream<Int64>
 
-  init(episodeId: String, store: DownloadStore) {
+  init(episodeId: String, store: DownloadStore, scans: Bool) {
     self.episodeId = episodeId
     self.store = store
+    self.scans = scans
     key = "stream-" + episodeId
     var continuation: AsyncStream<Int64>.Continuation!
     arrivals = AsyncStream(Int64.self, bufferingPolicy: .bufferingNewest(1)) { continuation = $0 }
     feed = continuation
+    // A scan that never runs is over from the start, so nothing waits for it (`hasChecked`).
+    scanDone = !scans
     // The taught habits are read now, off the main thread, so Play never has to (PodcastHabits).
     PodcastHabits.shared.warm()
   }
@@ -96,6 +103,8 @@ final class PodcastStreamHead: @unchecked Sendable {
     }
     guard go else { return }
     discardEarlierStream()
+    // Without ad skipping the bytes are only saved: no speech model is made ready.
+    guard scans else { return }
     task = Task.detached(priority: .userInitiated) { [self] in
       await run()
       scanEnded()
@@ -129,8 +138,8 @@ final class PodcastStreamHead: @unchecked Sendable {
   }
 
   /// Whether the scan has said what matters for the start: its first look is done (also when it
-  /// found no ad, which saves no file), or it is over (finished, stopped or failed). Play does
-  /// not wait for a stream like that again.
+  /// found no ad, which saves no file), or it is over (finished, stopped, failed or never asked
+  /// for). Play does not wait for a stream like that again.
   var hasChecked: Bool { lock.withLock { firstLookDone || scanDone } }
 
   private func scanEnded() {

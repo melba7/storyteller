@@ -1,35 +1,40 @@
 // LOFI-FORK: downloading what is next in Up Next ahead of time (see FORK.md).
 //
-// With "Skip ads" on, an episode is checked for ads from its file, so one that is already
-// downloaded when it comes up can skip its first ad at 0:00. These are the rules for which
-// episodes in Up Next the app fetches by itself, on Wi-Fi, as a new episode's automatic
-// download, and which of those fetches it takes back. Plain values; the player reads the
-// queue, the index and the network and acts on the answer (PodcastDownloadAhead).
+// The listener presses Play on the way out, so the episode that plays is saved whole first (the
+// player's own download, PodcastStreamDownload), then the next two episodes of Up Next, one at a
+// time and in order. These are the rules for which episodes in Up Next the app fetches by itself,
+// as a new episode's automatic download, and which of those fetches it takes back. The phone
+// fetches wherever it may (`mayFetch`): on Wi-Fi, and on mobile data too unless "Download only on
+// Wi-Fi" is on, but never in Low Data Mode, and whether or not "Skip ads" is on. Plain values; the
+// player reads the queue, the index and the network and acts on the answer (PodcastDownloadAhead).
 import Foundation
 
 public enum DownloadAhead {
-  /// At most this many episodes are fetched ahead at one time. They are about 50 to 100 MB each.
+  /// Only the first this many places of Up Next are fetched ahead. They are about 50 to 100 MB each.
   public static let count = 2
+
+  /// How long an episode whose copy the Mac already lists is left to that copy, off Wi-Fi, before
+  /// it is fetched as it is (see `CopyWaits`).
+  public static let copyWaitLimit: TimeInterval = 180
+
+  /// Off Wi-Fi the phone takes the Mac's copies for the first this many places of Up Next only.
+  public static let copyPlaces = 3
 
   /// One episode in Up Next.
   public struct Item: Sendable, Equatable {
     public var id: String
     /// The episode's audio address.
     public var url: String
-    /// "Skip ads" is on for the episode's show (its own choice, else the listener's). There is
-    /// nothing to gain from a file in advance otherwise.
-    public var skipAds: Bool
 
-    public init(id: String, url: String, skipAds: Bool) {
+    public init(id: String, url: String) {
       self.id = id
       self.url = url
-      self.skipAds = skipAds
     }
   }
 
   /// What to do now, as episode ids.
   public struct Plan: Sendable, Equatable {
-    /// Episodes to download ahead, in Up Next's order.
+    /// The episode to download ahead now: none, or one, because they are fetched one at a time.
     public var start: [String]
     /// Ahead downloads of the episode that is playing now: it is the listener's from here on, so
     /// the mark comes off and the ordinary rules for a played download apply.
@@ -45,25 +50,39 @@ public enum DownloadAhead {
     }
   }
 
+  /// Whether the phone may fetch an episode by itself now: not in Low Data Mode (`lowData`: the
+  /// listener asked the phone to use less data, and an episode is 50 to 100 MB), and either on
+  /// Wi-Fi or, with "Download only on Wi-Fi" off, on any network at all (mobile data).
+  public static func mayFetch(onWiFi: Bool, hasConnection: Bool, wifiOnly: Bool, lowData: Bool)
+    -> Bool
+  {
+    !lowData && (onWiFi || (!wifiOnly && hasConnection))
+  }
+
   /// The plan for this moment. `upNext` is the queue after the playing episode, in order.
   /// `started` is every episode this run of the app has already started ahead. Nothing starts
-  /// off Wi-Fi, while the network is in Low Data Mode (`lowData`: the listener asked the phone to
-  /// use less data, and an episode is 50 to 100 MB), or once an ahead download failed for lack of
-  /// room (`phoneFull`), but the other two still happen, so a switch of network or of "Skip ads"
-  /// never leaves files behind.
+  /// unless the phone `mayFetch`, the Mac's files are read (`copiesRead`: until then it is not
+  /// known which episodes have a listed copy to wait for) and the chain is free
+  /// (`chainIsBlocked`: the episode that plays is still being saved, an ahead download failed for
+  /// lack of room, or any episode of Up Next is already queued or moving, so they come one at a
+  /// time). The other two things still happen, so a switch of network never leaves files behind.
   ///
-  /// The next episodes of Up Next that can be fetched, have "Skip ads" on and have no download
-  /// of any kind (finished, moving, failed, the listener's own) start, but never so many that more
-  /// than `count` ahead downloads exist at once. An ahead download that failed still counts while
-  /// its episode is in Up Next, and is not tried again by this rule (the listener can tap it), so
-  /// a run of failures never works through the queue. An episode in `started` is never started
-  /// again, even when its file is gone (the listener deleted it), and while it is still in Up
-  /// Next it keeps its place among the two, so the third in line is not fetched in its stead.
-  /// An episode in `held` is one the Mac is preparing a copy of and the phone waits for: it is not
-  /// started, and it takes no place among the two, so the next in line is fetched instead.
+  /// One episode starts at most. Up Next is walked from the top (the playing episode is passed
+  /// over) and only its first `count` places are looked at. An episode takes a place when it can
+  /// be fetched and is not in `held`. Then, for each place: a finished download of any kind (the
+  /// listener's own too) is done, so on to the next; a failed one keeps its place and is not tried
+  /// again by this rule (the listener can tap it), so a run of failures never works through the
+  /// queue; an episode in `started` that has no download (the listener deleted it) is never
+  /// started again and keeps its place, so the third in line is not fetched in its stead; an
+  /// episode in `waiting` (it waits for a copy the Mac already lists, `CopyWaits`) keeps its place
+  /// and is not started, and the walk goes on to the next place; any other episode starts. An
+  /// episode in `held` with no download is one the Mac is preparing a copy of and the phone waits
+  /// for: it takes no place, so the next in line is fetched instead. One that does have a download
+  /// keeps its place like any other.
   public static func plan(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], started: Set<String>,
-    onWiFi: Bool, lowData: Bool, phoneFull: Bool, held: Set<String> = []
+    mayFetch: Bool, playingBusy: Bool, phoneFull: Bool, held: Set<String> = [],
+    waiting: Set<String> = [], copiesRead: Bool = true, onWiFi: Bool = true, wifiOnly: Bool = false
   ) -> Plan {
     let queued = Set(upNext.map(\.id))
     let marked = entries.filter(\.ahead)
@@ -71,40 +90,131 @@ public enum DownloadAhead {
     plan.adopt = marked.filter { $0.episodeId == playingId }.map(\.episodeId)
     plan.drop = marked.filter { $0.episodeId != playingId && !queued.contains($0.episodeId) }
       .map(\.episodeId)
-    guard onWiFi, !lowData, !phoneFull else { return plan }
+    guard mayFetch, copiesRead,
+      !chainIsBlocked(
+        upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
+        phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
+    else { return plan }
 
-    var taken = Set(
-      marked.filter { queued.contains($0.episodeId) && $0.episodeId != playingId }
-        .map(\.episodeId))
-    taken.formUnion(started.filter { queued.contains($0) && $0 != playingId })
-    var room = max(0, count - taken.count)
-    var have = Set(entries.map(\.episodeId))
-    for item in upNext where room > 0 {
-      guard item.id != playingId, !started.contains(item.id), !held.contains(item.id), item.skipAds,
-        canFetch(item),
-        have.insert(item.id).inserted
-      else { continue }
-      plan.start.append(item.id)
-      room -= 1
+    let have = Set(entries.map(\.episodeId))
+    var seen = Set<String>()
+    var places = 0
+    for item in upNext where places < count {
+      guard item.id != playingId, canFetch(item), seen.insert(item.id).inserted else { continue }
+      if have.contains(item.id) {
+        places += 1
+        continue
+      }
+      if held.contains(item.id) { continue }
+      places += 1
+      if waiting.contains(item.id) || started.contains(item.id) { continue }
+      plan.start = [item.id]
+      return plan
     }
     return plan
   }
 
-  /// Notices when the network turns into one where episodes may be fetched ahead: on Wi-Fi and
-  /// not in Low Data Mode, the two things `plan` asks of it. An episode queued away from home
-  /// waits for that, and nothing else would tell the player that it came. The network counts as
-  /// closed until the first report, as it does for `plan`, so an app that opens at home looks.
+  /// Whether something already stops the next episode from starting, apart from the network:
+  /// the episode that plays is still being saved (`playingBusy`), an ahead download failed for
+  /// lack of room (`phoneFull`), or any episode in Up Next other than the playing one has a
+  /// download that is queued or moving, of any kind, so the episodes come one at a time. A download
+  /// that waits for Wi-Fi while the phone is off it (a new episode's automatic download, or any
+  /// with "Download only on Wi-Fi" on, `wifiOnly`) moves no bytes, so it does not hold the others
+  /// up for the whole trip.
+  public static func chainIsBlocked(
+    upNext: [Item], playingId: String?, entries: [DownloadEntry], playingBusy: Bool,
+    phoneFull: Bool, onWiFi: Bool = true, wifiOnly: Bool = false
+  ) -> Bool {
+    if playingBusy || phoneFull { return true }
+    let queued = Set(upNext.map(\.id))
+    return entries.contains {
+      $0.state.isActive && $0.episodeId != playingId && queued.contains($0.episodeId)
+        && (onWiFi
+          || !NetworkPolicy.wifiOnly(automatic: $0.automatic, setting: wifiOnly, ahead: $0.ahead))
+    }
+  }
+
+  /// Notices when the network turns into one where episodes may be fetched ahead (`mayFetch`,
+  /// which the caller works out: Wi-Fi, or mobile data with "Download only on Wi-Fi" off, and not
+  /// in Low Data Mode). An episode queued while the phone could fetch nothing waits for that, and
+  /// nothing else would tell the player that it came. The network counts as closed until the
+  /// first report, as it does for `plan`, so an app that opens with the network up looks.
   public struct NetworkWatch: Sendable, Equatable {
     private var open = false
 
     public init() {}
 
-    /// Feed this every report of the network. True when this one opens it, so Up Next is to be
-    /// looked at again; false when it is the same network once more or one that fetches nothing.
-    public mutating func reported(onWiFi: Bool, lowData: Bool) -> Bool {
-      let now = onWiFi && !lowData
+    /// Feed this every report of the network, with whether episodes may be fetched on it. True
+    /// when this one opens it, so Up Next is to be looked at again; false when it is the same
+    /// network once more or one that fetches nothing.
+    public mutating func reported(open now: Bool) -> Bool {
       defer { open = now }
       return now && !open
+    }
+  }
+
+  // MARK: Leaving a listed copy to the Mac
+
+  /// Whether an episode that waits for the Mac's copy still does, `now`, when it was first seen
+  /// waiting at `firstSeen`: for `copyWaitLimit` seconds, and not at all when the clock was put
+  /// back, so the wait can never be longer than that.
+  public static func waitsForCopy(firstSeen: Date, now: Date) -> Bool {
+    let elapsed = now.timeIntervalSince(firstSeen)
+    return elapsed >= 0 && elapsed < copyWaitLimit
+  }
+
+  /// The episodes of Up Next that the phone is to leave to the Mac's copy now (off Wi-Fi, with
+  /// "Take your Mac's copies on mobile data" on): of the first `copyPlaces` places, those with no
+  /// download of any kind whose copy the Mac already lists (`listed`, asked for these only). A
+  /// place is counted as `plan` counts it, so what cannot be fetched takes none. The caller asks
+  /// this off Wi-Fi only; on Wi-Fi nothing waits.
+  public static func copyCandidates(
+    upNext: [Item], playingId: String?, entries: [DownloadEntry], listed: (String) -> Bool
+  ) -> Set<String> {
+    let have = Set(entries.map(\.episodeId))
+    var seen = Set<String>()
+    var found = Set<String>()
+    for item in upNext where seen.count < copyPlaces {
+      guard item.id != playingId, canFetch(item), seen.insert(item.id).inserted else { continue }
+      if !have.contains(item.id), listed(item.id) { found.insert(item.id) }
+    }
+    return found
+  }
+
+  /// When each episode was first seen waiting for the Mac's copy in this run of the app, counted
+  /// from the first look made while nothing blocks the chain (see `chainIsBlocked`), so an episode
+  /// gets its three minutes once it is its turn and not while the playing episode, or the episode
+  /// before it, is still being saved. The first sight is kept for the run, so a wait is at most
+  /// `copyWaitLimit` seconds in all, and an episode that has waited its time is fetched as it is.
+  public struct CopyWaits: Sendable, Equatable {
+    private var firstSeen: [String: Date] = [:]
+
+    public init() {}
+
+    /// What a look at `candidates` (`copyCandidates`) finds at `now`: those that still wait, and
+    /// when the first of those waits ends (nil when none does), so the app can look again then.
+    public struct Answer: Sendable, Equatable {
+      public var waiting: Set<String>
+      public var endsAt: Date?
+    }
+
+    /// With `blocked` (the chain is blocked), an episode whose clock has not started still waits
+    /// but its clock does not start yet; one whose clock is running keeps running.
+    public mutating func look(candidates: Set<String>, now: Date, blocked: Bool = false) -> Answer {
+      var waiting = Set<String>()
+      var endsAt: Date?
+      for id in candidates {
+        guard let first = firstSeen[id] ?? (blocked ? nil : now) else {
+          waiting.insert(id)
+          continue
+        }
+        firstSeen[id] = first
+        guard DownloadAhead.waitsForCopy(firstSeen: first, now: now) else { continue }
+        waiting.insert(id)
+        let ends = first.addingTimeInterval(DownloadAhead.copyWaitLimit)
+        if endsAt.map({ ends < $0 }) ?? true { endsAt = ends }
+      }
+      return Answer(waiting: waiting, endsAt: endsAt)
     }
   }
 

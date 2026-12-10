@@ -1,0 +1,22 @@
+# Waits until the transcript page is open. The ids mode looks for the page's test id and its Close
+# button's. The labels mode looks for the Close button's label, "Close the transcript". The page
+# shows its Close button whether the episode has a transcript or not.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${SELECTORS == 'ids'}
+    commands:
+      - extendedWaitUntil:
+          visible:
+            id: "podcasts-transcript-close"
+          timeout: 15000
+      - assertVisible:
+          id: "podcasts-transcript"
+- runFlow:
+    when:
+      true: ${SELECTORS != 'ids'}
+    commands:
+      - extendedWaitUntil:
+          visible: "Close the transcript"
+          timeout: 15000

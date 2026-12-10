@@ -27,8 +27,12 @@ final class PodcastPlayer {
   var speed = Speed.normal
   /// The show's settings for the loaded episode (PodcastPlayer+ShowSettings.swift).
   var showState = ShowPlaybackState()
-  /// What the listener asked for: playing, even while the stream is still buffering.
-  var wantsToPlay = false
+  /// What the listener asked for: playing, even while the stream is still buffering. The
+  /// downloader is told, because only playing audio keeps the app running in the background for
+  /// its ordinary session (PodcastDownloader+Foreground.swift).
+  var wantsToPlay = false {
+    didSet { if wantsToPlay != oldValue { PodcastDownloader.shared.audioWantsToPlay(wantsToPlay) } }
+  }
   private var timeObserver: Any?
   private var playerObservation: NSKeyValueObservation?
   private var itemObservation: NSKeyValueObservation?
@@ -120,8 +124,6 @@ final class PodcastPlayer {
 
   /// Loads an episode and, unless told not to, starts it.
   func begin(_ episode: Episode) {
-    // At once, not with the look at Up Next a few seconds from now (see PodcastDownloadAhead).
-    PodcastDownloadAhead.shared.handOver(episode.id)
     cancelStartHold()
     cancelStreamWatchdog()
     watchTheBook()
@@ -151,6 +153,11 @@ final class PodcastPlayer {
     // A downloaded episode plays from its file; any other streams from its address, or from
     // its own download as it arrives.
     let item = makeItem(for: episode)
+    // The episode is the listener's now: its download, if it was fetched ahead, is no longer
+    // marked ahead or automatic. At once, not with the look at Up Next a few seconds from now,
+    // and after the item is made, which cancels a moving automatic download (see
+    // PodcastDownloadAhead).
+    PodcastDownloadAhead.shared.handOver(episode.id)
     // Keeps voices natural at any speed.
     item.audioTimePitchAlgorithm = .timeDomain
     player.defaultRate = Float(speed.value)

@@ -34,7 +34,9 @@ merge | The show playbook on the phone (PB1 to PB3, Mo's OK 2026-11-28): built
 Second bug review and stress test (Q1 to Q9, Mo's ask 2026-12-01): about 50 bugs
 fixed, the app opens on New with its saved lists already there, one pull request
 | Third bug review, opening things (T1 to T6, Mo's ask 2026-12-06): 18 bugs
-fixed, one pull request
+fixed, one pull request | Download ahead on the way out and a full-screen
+transcript (N1 to N5, T1 to T3, Mo's ask 2026-12-10): built, checked twice by
+Opus; waiting on Fork CI, the merge and Mo's phone
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2764,8 +2766,60 @@ crash was found. One pull request.
       settings once; the podcast's lock screen card comes back at once when a
       book is opened; `&constructor;` in notes stays as text.
 
+## Download ahead on the way out, and a full-screen transcript (Mo's ask 2026-12-10)
+
+Mo presses Play as he leaves for the subway. The playing episode is saved whole
+first, then the next two of Up Next, one at a time, on mobile data too unless
+"Download only on Wi-Fi" is on. The next two wait in Low Data Mode. The
+transcript opens as its own page over the whole screen, folded and open, upright
+and turned. Planned by Fable, built by Sonnet, checked by Opus. One pull
+request, one build.
+
+- [x] **N1 The rules** (PodcastKit): `DownloadAhead.plan` starts one episode at
+      a time, in order, for the first two places of Up Next, with or without
+      "Skip ads", wherever the phone may fetch (`mayFetch`), and not while the
+      playing episode still downloads. The network watch fires when mobile data
+      returns. Ahead downloads follow "Download only on Wi-Fi". Done when:
+      `swift test` passes with the new tests.
+- [x] **N2 The playing episode is always saved**: every feed episode plays
+      through its own download; the first-minutes ad scan runs only with ad
+      skipping on. Done when: the vitest passes and Fork CI builds.
+- [x] **N3 The chain**: a download that ends (filed, failed, removed, the
+      play-through too) looks at Up Next at once; so does a change of the Wi-Fi
+      switch. A download ahead that begins with the app in the background and
+      the podcast playing uses an ordinary session, because iOS holds a
+      background session's transfers started from the background. Done when: the
+      rules' tests pass and Fork CI builds; on mobile data, Play gives three
+      finished downloads in order with the screen locked (Mo's phone).
+- [x] **N4 Words and docs**: the "Download only on Wi-Fi" row says what it now
+      covers; SPEC and ARCHITECTURE updated. Done when: the check passes.
+- [x] **N5 No second fetch on mobile data**: off Wi-Fi, with "Take your Mac's
+      copies on mobile data" on, an Up Next episode whose Mac copy is listed
+      waits up to 3 minutes for it before its own download. Done when: the
+      rule's tests pass.
+- [x] **T1 The page's sizes** (`transcriptFrame.ts`): a centred reading column
+      of at most 680 pt, clear of the safe areas, and a lower bar on a short
+      screen. Done when: the vitest passes.
+- [x] **T2 The transcript page**: a full-screen route with Close, search, the
+      lines, and skip back, play and skip forward; it follows along through a
+      turn or an unfold and keeps the screen on while playing. The player's
+      Transcript button and "View Transcript" open it. Done when: tests pass and
+      the pictures are right.
+- [x] **T3 The tour**: `duo-look.sh` takes the transcript folded and open,
+      upright and turned. Done when: the four pictures exist.
+- [ ] **S Check and ship**: the Opus check, one pull request, Fork CI, one
+      TestFlight build.
+
 ## Later
 
+- Download ahead (2026-12-10), found and left: an Up Next download that is half
+  done when its episode starts is cancelled and fetched again from the start
+  (the play-through must hear the exact file it checks for ads); a held episode
+  (the Mac is preparing it) is not fetched raw off Wi-Fi; an ahead download in
+  the ordinary session that dies with the app shows "Stopped, tap to try again"
+  and is not tried again by itself; `learnHabits` skips play-through entries, so
+  a show played with skipping off learns no start habits; the Duo tour does not
+  open the transcript turned and then turn it upright.
 - Third bug review (2026-12-06), found and left: opening an `.epub` from Files
   may show the router's "Unmatched Route" page while the book is imported (not
   confirmed on a phone); the stream watchdog does not cover a seek far ahead

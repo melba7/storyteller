@@ -2,7 +2,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const download = vi.fn<(...args: unknown[]) => Promise<void>>()
-const lookAheadNative = vi.fn<() => Promise<void>>()
+const lookAheadNative =
+  vi.fn<(held: string[], copiesOnMobileData: boolean) => Promise<void>>()
 
 vi.mock("./index", () => ({
   Podcasts: { download, lookAhead: lookAheadNative },
@@ -58,5 +59,14 @@ describe("lookAhead", () => {
     const { lookAhead } = await import("./downloadsNative")
     await lookAhead()
     expect(lookAheadNative).toHaveBeenCalledTimes(1)
+    expect(lookAheadNative).toHaveBeenCalledWith([], true)
+  })
+
+  it("hands over the held episodes and the switch for the Mac's copies", async () => {
+    const { lookAhead } = await import("./downloadsNative")
+    await lookAhead(["e1", "e2"], false)
+    expect(lookAheadNative).toHaveBeenCalledWith(["e1", "e2"], false)
+    await lookAhead(["e3"], true)
+    expect(lookAheadNative).toHaveBeenLastCalledWith(["e3"], true)
   })
 })

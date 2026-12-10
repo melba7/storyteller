@@ -1,13 +1,19 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// Downloads the next episodes of Up Next ahead of time, so their first minutes are checked for
-// ads before they play and the first ad can be skipped at 0:00. The rules (which episodes, how
-// many, what to take back) are PodcastDownloads' DownloadAhead. The download is the same one a
-// new episode gets: automatic, so it waits for Wi-Fi, gives way to the play-through when the
-// episode is started before it is done, and is deleted after it was played like any other. It
-// follows "Skip ads" (the show's own choice, else the listener's); it has no switch of its own.
+// Downloads the next episodes of Up Next ahead of time, on the way out: the episode that plays is
+// saved whole first (its own download, PodcastStreamDownload), then the next two of Up Next, one
+// at a time, each started the moment the one before it ends. The rules (which episodes, in what
+// order, what to take back) are PodcastDownloads' DownloadAhead. The download is the same one a
+// new episode gets, but it follows "Download only on Wi-Fi" (so it also runs on mobile data when
+// that is off) and waits in Low Data Mode; it gives way to the play-through when the episode is
+// started before it is done, and is deleted after it was played like any other. It does not
+// depend on "Skip ads" and has no switch of its own. Off Wi-Fi, an episode whose copy the Mac
+// already lists is left to that copy for 3 minutes first, so it is not fetched twice. The 3
+// minutes begin when it is that episode's turn, with nothing else moving, and nothing starts
+// until the Mac's files have been read, because until then it is not known which copies are listed.
 
 import Foundation
+import PodcastAds
 import PodcastDownloads
 import PodcastPlayback
 
@@ -30,11 +36,19 @@ final class PodcastDownloadAhead {
   /// The episodes the Mac is preparing a copy of, as the app last told (automaticRun.ts). Not
   /// fetched ahead; the app tells again each time it looks, so a wait that is over is dropped.
   private var held = Set<String>()
+  /// "Take your Mac's copies on mobile data", as the app last told (automaticRun.ts). On until
+  /// told.
+  private var copiesOnMobileData = true
+  /// When each episode was first seen waiting for the Mac's copy in this run of the app.
+  private var copyWaits = DownloadAhead.CopyWaits()
+  /// The look that is due when the first of those waits ends.
+  private var copyTimer: Task<Void, Never>?
 
   private init() {}
 
-  /// Up Next changed, an episode started or ended (the player changes Up Next then too), or Wi-Fi
-  /// came back (PodcastNetwork), where an episode queued away from home waits to be fetched.
+  /// Up Next changed, an episode started or ended (the player changes Up Next then too), the
+  /// network came back or the Wi-Fi switch changed (PodcastNetwork, PodcastsModule), where an
+  /// episode queued with no network waits to be fetched.
   func changed() {
     pending?.cancel()
     pending = Task { [weak self] in
@@ -45,20 +59,44 @@ final class PodcastDownloadAhead {
   }
 
   /// An episode starts to play or load: it is the listener's from here on, so its download (if it
-  /// was fetched ahead) is no longer marked and is never dropped for leaving Up Next. The player
-  /// calls this the moment it begins an episode, because the look below waits a few seconds, and
-  /// an episode paused and put aside, or the app closed, within them would lose its file.
+  /// was fetched ahead) is no longer marked and is never dropped for leaving Up Next, and no
+  /// longer automatic, so a restart of it follows "Download only on Wi-Fi" like a download the
+  /// listener asked for. The player calls this the moment it has made the episode's item, because
+  /// the look below waits a few seconds, and an episode paused and put aside, or the app closed,
+  /// within them would lose its file. It is called after the item is made, not before, because
+  /// the player cancels an automatic download that is still moving to play through its own, and
+  /// that rule goes by the automatic mark.
   func handOver(_ episodeId: String) {
-    do { _ = try PodcastDownloader.shared.store?.clearAhead(episodeId: episodeId) } catch {
+    do {
+      // The list hears of it at once, so the app's own rules (shouldDownloadOnPlay) read the
+      // download as the listener's.
+      if let entry = try PodcastDownloader.shared.store?.clearAhead(
+        episodeId: episodeId, andAutomatic: true)
+      {
+        PodcastDownloader.shared.emit(entry)
+      }
+    } catch {
       NSLog("Podcasts: an ahead download could not be handed over to the listener: \(error)")
     }
   }
 
+  /// The listener cancelled or deleted this episode's download: while the app runs it is not
+  /// fetched ahead again (it keeps its place among the next two), as for a file deleted after it
+  /// was fetched ahead.
+  func declined(_ episodeId: String) { started.insert(episodeId) }
+
+  /// A download ended: filed, failed, or the player's own fetch of its episode is over (filed,
+  /// failed, stopped or given up), and so was a Mac copy installed. The next episode in Up Next
+  /// starts now, with no wait for Up Next to settle, because a background wake of the app may be
+  /// suspended before that wait is over. It only looks; a look that starts nothing calls nothing.
+  func downloadEnded() { look() }
+
   /// Asks the rule what to do now and does it. JavaScript asks for this when the app comes to the
   /// front and in the background refresh (automaticRun.ts), at once because the refresh may end,
   /// and the app be suspended, before the few seconds of `changed()` are up.
-  func look(held newHeld: Set<String>? = nil) {
+  func look(held newHeld: Set<String>? = nil, copiesOnMobileData newValue: Bool? = nil) {
     if let newHeld { held = newHeld }
+    if let newValue { copiesOnMobileData = newValue }
     let player = PodcastPlayer.shared
     let downloader = PodcastDownloader.shared
     guard let store = downloader.store else { return }
@@ -66,15 +104,29 @@ final class PodcastDownloadAhead {
     let network = PodcastNetwork.shared
     let entries = store.entries()
     if DownloadAhead.phoneIsFull(in: entries) { phoneFull = true }
-    // The show settings are read once, not once for each queued episode.
-    let showSettings = ShowSettingsFile.load(from: ShowSettingsStore.url)
+    let playingId = player.current?.id
+    let mayFetch = network.mayFetchAhead
+    let upNext = queued.map { DownloadAhead.Item(id: $0.id, url: $0.url) }
+    // The episode that plays comes first: nothing else is fetched while it is still being saved.
+    // A play-through entry the downloader is not feeding was left by a run that was stopped.
+    var playingBusy = false
+    if let id = playingId {
+      let entry = store.entry(for: id)
+      let stale = (entry?.playThrough ?? false) && !downloader.isPlayThrough(id)
+      playingBusy = downloader.isPlayThrough(id) || ((entry?.state.isActive ?? false) && !stale)
+    }
+    let onWiFi = network.onWiFi
+    let wifiOnly = DownloadSettings.wifiOnly
+    let blocked = DownloadAhead.chainIsBlocked(
+      upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
+      phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
+    let copies = macCopies(
+      upNext, playingId: playingId, entries: entries, mayFetch: mayFetch, onWiFi: onWiFi,
+      blocked: blocked)
     let plan = DownloadAhead.plan(
-      upNext: queued.map {
-        DownloadAhead.Item(
-          id: $0.id, url: $0.url, skipAds: player.skipAds(forShow: $0.showId, in: showSettings))
-      },
-      playingId: player.current?.id, entries: entries, started: started,
-      onWiFi: network.onWiFi, lowData: network.isConstrained, phoneFull: phoneFull, held: held)
+      upNext: upNext, playingId: playingId, entries: entries, started: started,
+      mayFetch: mayFetch, playingBusy: playingBusy, phoneFull: phoneFull, held: held,
+      waiting: copies.waiting, copiesRead: copies.read, onWiFi: onWiFi, wifiOnly: wifiOnly)
 
     for id in plan.adopt { handOver(id) }
     for id in plan.drop {
@@ -95,5 +147,53 @@ final class PodcastDownloadAhead {
         NSLog("Podcasts: an episode could not be downloaded ahead: \(error)")
       }
     }
+  }
+
+  /// The episodes the phone leaves to the Mac's copy for now, and whether the Mac's files are read.
+  /// Off Wi-Fi, with "Take your Mac's copies on mobile data" on, one of the first places of Up Next
+  /// that has no download and whose copy the Mac already lists waits up to 3 minutes, counted from
+  /// the first look at it while nothing blocks the chain (`blocked`), then it is fetched as it is.
+  /// Until the files are read nothing is known of the copies: the read is started here (on a
+  /// background thread, also when iOS woke the app for a download), `read` is false so nothing
+  /// starts, and a look follows when the read is over, with a short timer as a second chance for a
+  /// read that was busy. Elsewhere (on Wi-Fi, mobile data not allowed) no copy is waited for, so
+  /// nothing waits for the files. A look is also due when the first of the waits ends.
+  private func macCopies(
+    _ upNext: [DownloadAhead.Item], playingId: String?, entries: [DownloadEntry], mayFetch: Bool,
+    onWiFi: Bool, blocked: Bool
+  ) -> (waiting: Set<String>, read: Bool) {
+    var waiting = Set<String>()
+    var read = true
+    var due: Date?
+    if mayFetch, !onWiFi, copiesOnMobileData {
+      let teaching = PodcastTeaching.shared
+      // The copy is asked for in memory only, never by reading the Mac's files here.
+      if teaching.isRead {
+        let candidates = DownloadAhead.copyCandidates(
+          upNext: upNext, playingId: playingId, entries: entries,
+          listed: { teaching.aheadEntryIfReady(episode: $0)?.copy != nil })
+        let answer = copyWaits.look(candidates: candidates, now: Date(), blocked: blocked)
+        waiting = answer.waiting
+        due = answer.endsAt
+      } else {
+        read = false
+        teaching.readInBackground {
+          Task { @MainActor in PodcastDownloadAhead.shared.look() }
+        }
+        due = Date().addingTimeInterval(1)
+      }
+    }
+    copyTimer?.cancel()
+    copyTimer = nil
+    if let due {
+      // A little after it, so the look finds the wait over.
+      let seconds = max(0, due.timeIntervalSinceNow) + 0.5
+      copyTimer = Task { [weak self] in
+        try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+        guard !Task.isCancelled else { return }
+        self?.look()
+      }
+    }
+    return (waiting, read)
   }
 }

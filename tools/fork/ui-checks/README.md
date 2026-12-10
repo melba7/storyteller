@@ -74,8 +74,10 @@ the top of `flows/`.
 ## How the flows find the mini player and the player page
 
 Milestone S1 gives the Podcasts screens three test ids: `podcasts-mini-player`,
-`podcasts-player` and `podcasts-player-close`. Maestro reads a React Native
-`testID` as the `id` of an element.
+`podcasts-player` and `podcasts-player-close`. The transcript page has two more,
+used by the iPhone Duo tour: `podcasts-transcript` and
+`podcasts-transcript-close`. Maestro reads a React Native `testID` as the `id`
+of an element.
 
 A build from before S1 has no ids, so each step also exists in a second form
 that uses what the app already says out loud: the mini player's label "Open the
@@ -210,7 +212,7 @@ kept for 14 days, and the summary is on the run's page.
 
 `node --test 'tools/fork/ui-checks/*.test.mjs'` reads the flows as text and
 checks that every command is one Maestro's documentation lists, that every
-subflow that is called exists, that an id is one of the three above, that every
+subflow that is called exists, that an id is one of the app's five, that every
 id step has its labels step, that the scripts are executable and have no syntax
 error, and that the folder holds no audio, key or `.env` file. It also runs
 `run.sh --build` in a made-up checkout with stand-ins for the build tools, and
@@ -236,9 +238,11 @@ used: its page does not say it works on iOS, so `run.sh` records the screen with
 
 `duo-look.sh` installs the built app on the newest iPhone Duo simulator (Xcode
 27.1 or newer), follows the test feed, and takes a screenshot of each Podcasts
-page (Home, the show, New, Library, Search and the player) closed and open.
-simctl has no command for the fold, so `duo-hinge.m` (vendored from
-tosbaha/duo-fold-control, MIT) sends the hinge angle the way Xcode's Device Hub
-does. It uses private Simulator calls and may need an update with a later Xcode.
-The UI checks workflow runs the tour after the flows and writes small copies of
-the pictures to its log.
+page (Home, the show, New, Library, Search and the player) closed and open. It
+ends with the transcript page, which covers the whole display: upright, turned
+on its side (Maestro's `setOrientation`) and upright again with the page still
+open, closed and open each time. simctl has no command for the fold, so
+`duo-hinge.m` (vendored from tosbaha/duo-fold-control, MIT) sends the hinge
+angle the way Xcode's Device Hub does. It uses private Simulator calls and may
+need an update with a later Xcode. The UI checks workflow runs the tour after
+the flows and writes small copies of the pictures to its log.

@@ -264,14 +264,20 @@ final class PlainHTTPFallbackTests: XCTestCase {
 }
 
 final class NetworkPolicyTests: XCTestCase {
-  func testAutomaticDownloadsAlwaysWaitForWifi() {
+  func testAutomaticDownloadsOfNewEpisodesAlwaysWaitForWifi() {
     XCTAssertTrue(NetworkPolicy.wifiOnly(automatic: true, setting: false))
     XCTAssertTrue(NetworkPolicy.wifiOnly(automatic: true, setting: true))
+    XCTAssertTrue(NetworkPolicy.wifiOnly(automatic: true, setting: false, ahead: false))
   }
 
   func testTheListenersDownloadsFollowTheSwitch() {
     XCTAssertFalse(NetworkPolicy.wifiOnly(automatic: false, setting: false))
     XCTAssertTrue(NetworkPolicy.wifiOnly(automatic: false, setting: true))
+  }
+
+  func testDownloadsAheadFollowTheSwitchToo() {
+    XCTAssertFalse(NetworkPolicy.wifiOnly(automatic: true, setting: false, ahead: true))
+    XCTAssertTrue(NetworkPolicy.wifiOnly(automatic: true, setting: true, ahead: true))
   }
 }
 

@@ -12,6 +12,9 @@
 //
 // The files and the index are PodcastDownloads' DownloadStore; the rules (what to do after
 // a restart, after an error, how often to report progress) are plain values in that package.
+//
+// One kind of download uses a second, ordinary session: a download ahead that begins while the app
+// is in the background (PodcastDownloader+Foreground.swift says why).
 
 import Foundation
 import PodcastDownloads
@@ -32,12 +35,15 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   private let lock = NSLock()
   private let queue = OperationQueue()
   private var session: URLSession?
+  /// The second session, for downloads ahead that begin while the app is in the background.
+  private let ordinaryDownloads = OrdinaryDownloads()
   private var sink: ((String, [String: Any]) -> Void)?
-  /// Episodes that have a task in this session.
+  /// Episodes that have a task in either session.
   private var active = Set<String>()
   /// Episodes a `download` call is setting up right now (between its checks and its task).
   private var starting = Set<String>()
-  private var throttles: [Int: ProgressThrottle] = [:]
+  /// Keyed by task, not by its number, which is only unique within one session.
+  private var throttles: [ObjectIdentifier: ProgressThrottle] = [:]
   private var retries: [String: Int] = [:]
   /// Episodes the player is fetching as they play (PodcastStreamDownload), each with what stops
   /// that. The background session knows nothing about them, so this keeps clean-up and a second
@@ -71,8 +77,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   // MARK: Starting
 
   /// Makes the session and takes stock of it. Called from the app delegate while the app
-  /// launches, so a background relaunch gets its finished files without JavaScript.
+  /// launches, so a background relaunch gets its finished files without JavaScript. It also starts
+  /// noting whether the app is in the background, which decides the session a download ahead uses.
   func start() {
+    ordinaryDownloads.watchTheApp()
     let made: URLSession? = lock.withLock {
       guard session == nil, store != nil else { return nil }
       let config = URLSessionConfiguration.background(withIdentifier: Self.identifier)
@@ -83,6 +91,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       return made
     }
     guard let made else { return }
+    // Only this session's tasks are listed: the ordinary session's die with the process.
     made.getAllTasks { [weak self] tasks in
       guard let self else { return }
       let live = tasks.filter { $0.state == .running || $0.state == .suspended }
@@ -106,6 +115,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       if now.state != entry.state { emit(now) }
     }
     for entry in restart { begin(entry) }
+    // What was queued before may have ended with the app closed, so the next one is due.
+    announceEnd()
   }
 
   /// iOS woke the app for this session's events: keep the handler until they are all handled.
@@ -129,8 +140,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     else { throw PodcastFetchError(message: "This episode has no downloadable link.") }
     // A download the listener asks for is theirs, also when the app is already fetching this
     // episode ahead (or has fetched it): the mark comes off before any early return below, so the
-    // file is kept when the episode leaves Up Next. A new entry made below starts unmarked.
-    if !automatic { try store.clearAhead(episodeId: episodeId) }
+    // file is kept when the episode leaves Up Next, and it is no longer automatic, so a restart of
+    // it follows "Download only on Wi-Fi". A new entry made below starts unmarked.
+    if !automatic { try store.clearAhead(episodeId: episodeId, andAutomatic: true) }
     // Whatever asks for this download but the list's own read-ahead makes a copy taken for the
     // list an ordinary download, so it is never given back (before the early returns below).
     if !ahead { try store.clearCopyForList(episodeId: episodeId) }
@@ -167,7 +179,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     try remove(episodeId: episodeId)
   }
 
-  /// Stops any task for the episode and removes its folder, files and entry.
+  /// Stops any task for the episode, in either session, and removes its folder, files and entry.
+  /// The next episode of Up Next may start now: it looks and starts at most one download (see
+  /// `announceEnd`), and what it takes back (`drop`) is gone by the next look.
   func remove(episodeId: String) throws {
     guard let store else { return }
     // A download the player is feeding stops too, and the player plays the plain address.
@@ -175,11 +189,16 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     stopLoader?()
     _ = try store.delete(episodeId: episodeId)
     lock.withLock { active.remove(episodeId); retries[episodeId] = nil }
-    session?.getAllTasks { tasks in
-      for task in tasks where task.taskDescription == episodeId { task.cancel() }
+    ordinaryDownloads.note(episodeId, running: false)
+    let sessions = [lock.withLock { self.session }, ordinaryDownloads.existingSession]
+    for target in sessions.compactMap({ $0 }) {
+      target.getAllTasks { tasks in
+        for task in tasks where task.taskDescription == episodeId { task.cancel() }
+      }
     }
     emitRemoved(episodeId)
     PodcastTranscriber.shared.removed(episodeId)
+    announceEnd()
   }
 
   func localFile(for episodeId: String) -> URL? { store?.localFile(for: episodeId) }
@@ -192,34 +211,56 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     lock.withLock { playThrough[episodeId] = stop }
   }
 
-  /// The player's fetch of this episode is over (filed, failed, stopped or given up).
+  /// The player's fetch of this episode is over (filed, failed, stopped or given up). The next
+  /// episode of Up Next may start now (PodcastDownloadAhead).
   func unregisterPlayThrough(_ episodeId: String) {
     lock.withLock { _ = playThrough.removeValue(forKey: episodeId) }
+    announceEnd()
   }
+
+  /// The player's "wants to play", from the main thread.
+  func audioWantsToPlay(_ playing: Bool) { ordinaryDownloads.set(audioWantsToPlay: playing) }
 
   func isPlayThrough(_ episodeId: String) -> Bool {
     lock.withLock { playThrough[episodeId] != nil }
   }
 
+  /// The session a new task for this download begins in. A download ahead that begins while the
+  /// app is in the background with the podcast playing goes to the ordinary session, because the
+  /// system holds anything the background session starts then until Wi-Fi and power, and the
+  /// audio keeps the app running. Everything else goes to the background session, also in the
+  /// background with nothing playing (a background refresh that queued an episode): the app is
+  /// suspended soon then, and an ordinary task would die with it. Nil before the background
+  /// session is made.
+  private func sessionForNewTask(_ entry: DownloadEntry) -> (session: URLSession, ordinary: Bool)? {
+    guard let background = lock.withLock({ self.session }) else { return nil }
+    guard entry.ahead, ordinaryDownloads.appIsInBackground, ordinaryDownloads.audioWantsToPlay
+    else { return (background, false) }
+    return (ordinaryDownloads.session(delegate: self, queue: queue), true)
+  }
+
   /// Begins a task for the entry's address. Wi-Fi only is read now, per request.
   private func begin(_ entry: DownloadEntry) {
-    guard let address = URL(string: entry.url), let session = lock.withLock({ self.session }) else {
+    guard let address = URL(string: entry.url), let target = sessionForNewTask(entry) else {
       return fail(entry.episodeId, "This episode has no downloadable link.")
     }
     var request = URLRequest(url: address)
-    // New episodes the app fetches by itself always wait for Wi-Fi.
+    // New episodes the app fetches by itself always wait for Wi-Fi. What is fetched ahead from Up
+    // Next follows the listener's switch, like a download they ask for. Both sessions take these.
     let wifiOnly = NetworkPolicy.wifiOnly(
-      automatic: entry.automatic, setting: DownloadSettings.wifiOnly)
+      automatic: entry.automatic, setting: DownloadSettings.wifiOnly, ahead: entry.ahead)
     request.allowsCellularAccess = !wifiOnly
     request.allowsExpensiveNetworkAccess = !wifiOnly
     // What is fetched ahead, unasked, also waits while Low Data Mode is on (the others do not).
     if entry.ahead { request.allowsConstrainedNetworkAccess = false }
-    launch(session.downloadTask(with: request), for: entry.episodeId)
+    launch(
+      target.session.downloadTask(with: request), for: entry.episodeId, ordinary: target.ordinary)
   }
 
-  private func launch(_ task: URLSessionDownloadTask, for episodeId: String) {
+  private func launch(_ task: URLSessionDownloadTask, for episodeId: String, ordinary: Bool) {
     task.taskDescription = episodeId
     lock.withLock { active.insert(episodeId) }
+    ordinaryDownloads.note(episodeId, running: ordinary)
     task.resume()
   }
 
@@ -232,9 +273,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     guard let id = downloadTask.taskDescription, let store else { return }
     let expected = totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : nil
     let report = lock.withLock { () -> Bool in
-      var throttle = throttles[downloadTask.taskIdentifier] ?? ProgressThrottle()
+      let key = ObjectIdentifier(downloadTask)
+      var throttle = throttles[key] ?? ProgressThrottle()
       let report = throttle.shouldReport(bytes: totalBytesWritten, expected: expected, at: Date())
-      throttles[downloadTask.taskIdentifier] = throttle
+      throttles[key] = throttle
       return report
     }
     guard report else { return }
@@ -270,12 +312,13 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     do {
       let staged = try store.stage(location, episodeId: id)
       let done = try store.installStaged(staged, episodeId: id, fileExtension: entry.fileExtension)
-      finished(id, taskIdentifier: downloadTask.taskIdentifier)
+      finished(id, task: downloadTask)
       emit(done)
       PodcastTranscriber.shared.downloaded(id)
+      announceEnd()
     } catch DownloadError.noEntry {
       // Removed by the listener while the file was being filed: nothing is brought back.
-      finished(id, taskIdentifier: downloadTask.taskIdentifier)
+      finished(id, task: downloadTask)
     } catch {
       let full = DownloadFailure.isDiskFull(error)
       recover(id, DownloadFailure(diskFull: full, attempts: DownloadRecovery.maxRetries))
@@ -283,11 +326,11 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   }
 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-    lock.withLock { _ = throttles.removeValue(forKey: task.taskIdentifier) }
+    lock.withLock { _ = throttles.removeValue(forKey: ObjectIdentifier(task)) }
     guard let error, let id = task.taskDescription, let store else { return }
     // Removed by the listener (their cancel is an error too): nothing left to keep.
     guard let entry = store.entry(for: id) else {
-      return finished(id, taskIdentifier: task.taskIdentifier)
+      return finished(id, task: task)
     }
     let attempts = lock.withLock { retries[id] ?? 0 }
     let failure = DownloadFailure(error: error, response: task.response, attempts: attempts)
@@ -322,9 +365,15 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     switch DownloadRecovery.decide(failure) {
     case .resume:
       count(retry: failure, id)
+      // Resume data is used only in the kind of session the failed task ran in. A retry that now
+      // belongs to the other (the app came back to the front, or went to the background) starts
+      // again from the beginning, which is always safe.
+      let wasOrdinary = ordinaryDownloads.contains(id)
       reactivate(entry)
-      if let resumeData, let session = lock.withLock({ self.session }) {
-        launch(session.downloadTask(withResumeData: resumeData), for: id)
+      if let resumeData, let target = sessionForNewTask(entry), target.ordinary == wasOrdinary {
+        launch(
+          target.session.downloadTask(withResumeData: resumeData), for: id,
+          ordinary: target.ordinary)
       } else {
         begin(entry)
       }
@@ -355,16 +404,18 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   }
 
   private func fail(_ id: String, _ reason: String) {
-    finished(id, taskIdentifier: nil)
+    finished(id, task: nil)
     if let entry = try? store?.markFailed(episodeId: id, reason: reason) { emit(entry) }
+    announceEnd()
   }
 
-  private func finished(_ id: String, taskIdentifier: Int?) {
+  private func finished(_ id: String, task: URLSessionTask?) {
     lock.withLock {
       active.remove(id)
       retries[id] = nil
-      if let taskIdentifier { throttles[taskIdentifier] = nil }
+      if let task { throttles[ObjectIdentifier(task)] = nil }
     }
+    ordinaryDownloads.note(id, running: false)
   }
 
   func emit(_ entry: DownloadEntry) {

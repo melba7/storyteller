@@ -106,9 +106,10 @@ export type PlaybackLoadOptions = {
   /** The feed's JSON chapters file, for the chapters of an episode that is not downloaded. */
   chaptersUrl?: string | null
   /**
-   * Play from the episode's own download as its bytes arrive (Skip ads is on and the episode
-   * is not downloaded), so what is heard is the file that is saved and checked for ads. The
-   * player may still stream, for example with Wi-Fi only on and no Wi-Fi.
+   * Play from the episode's own download as its bytes arrive (a feed episode that is not
+   * downloaded), so it is saved whole as it plays, and what is heard is the file that is checked
+   * for ads when ad skipping is on for its show. The player may still stream, for example with
+   * Wi-Fi only on and no Wi-Fi.
    */
   playThroughDownload?: boolean
   /**
@@ -439,11 +440,14 @@ type PodcastsNativeModule = {
   deleteDownload(episodeId: string): Promise<void>
   listDownloads(): Promise<DownloadInfo[]>
   /**
-   * Looks at Up Next now and fetches the next episodes ahead where the rules allow it (never off
-   * Wi-Fi). Called when the app comes to the front and in the background refresh. `held` are the
-   * episodes the Mac is preparing a copy of: they are not fetched ahead.
+   * Looks at Up Next now and fetches the next episodes ahead where the rules allow it (one at a
+   * time, on Wi-Fi, and on mobile data unless "Download only on Wi-Fi" is on). Called when the
+   * app comes to the front and in the background refresh. `held` are the episodes the Mac is
+   * preparing a copy of: they are not fetched ahead. `copiesOnMobileData` is the switch "Take your
+   * Mac's copies on mobile data", which the phone keeps until told again: with it on, an episode
+   * whose copy the Mac already lists waits up to 3 minutes for it off Wi-Fi.
    */
-  lookAhead(held: string[]): Promise<void>
+  lookAhead(held: string[], copiesOnMobileData: boolean): Promise<void>
   /** Where each downloaded episode's transcript is. */
   listTranscripts(): Promise<TranscriptInfo[]>
   /** A finished transcript as JSON (`Transcript` in PodcastTranscripts), or null. */

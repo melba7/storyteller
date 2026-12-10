@@ -10,6 +10,7 @@ import {
   type AutomaticSettings,
   DEFAULT_SETTINGS,
 } from "@/modules/podcasts/automatic"
+import { lookAheadInUpNext } from "@/modules/podcasts/automaticRun"
 import {
   loadSettings,
   saveSettings,
@@ -70,10 +71,18 @@ export function Profile() {
     const before = automatic ?? DEFAULT_SETTINGS
     const next = { ...before, ...patch }
     setAutomatic(next)
-    // After a failure the switches show what is saved, not what was tapped.
-    saveSettings(next).catch(() => {
-      loadSettings().then(setAutomatic, () => setAutomatic(before))
-    })
+    // After a failure the switches show what is saved, not what was tapped. The Mac's copies
+    // switch is told to the phone at once, so Up Next is looked at with the new value (the look
+    // reads what was just saved and never throws).
+    saveSettings(next)
+      .then(() =>
+        patch.copiesOnMobileData === undefined
+          ? undefined
+          : lookAheadInUpNext(),
+      )
+      .catch(() => {
+        loadSettings().then(setAutomatic, () => setAutomatic(before))
+      })
   }
 
   function change(on: boolean) {
@@ -102,7 +111,7 @@ export function Profile() {
           <SettingsGroup title="Downloads">
             <SwitchRow
               title="Download only on Wi-Fi"
-              body="Applies to downloads you start from now on."
+              body="Off: the episode you play and the next 2 in Up Next also download on mobile data, one at a time. The next 2 wait in Low Data Mode."
               checked={wifiOnly}
               onChange={change}
             />

@@ -1,0 +1,4 @@
+# iPhone Duo tour: closes the transcript page, so the player is showing for any step that follows.
+appId: ${APP_ID}
+---
+- runFlow: ../lib/transcript-close.yaml

@@ -1,7 +1,8 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// Plays an episode from its own download while the bytes arrive. Ads are found only in the
-// exact file that was downloaded (ads inserted on the fly differ between requests), so a
+// Plays an episode from its own download while the bytes arrive. Every feed episode plays this
+// way, so the whole episode is saved even where there is no signal later. Ads are found only in
+// the exact file that was downloaded (ads inserted on the fly differ between requests), so a
 // separate stream can never be skipped; this makes the player listen to the file that is then
 // saved, transcribed and checked for ads.
 //
@@ -73,7 +74,8 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
   let backgroundLock = NSLock()
   var backgroundTask = UIBackgroundTaskIdentifier.invalid
   private let shaLock = NSLock()
-  /// Checks the first minutes for ads while the rest downloads (PodcastStreamHead.swift).
+  /// Checks the first minutes for ads while the rest downloads (PodcastStreamHead.swift), when
+  /// ad skipping is on for the show. With it off the download is only saved.
   let head: PodcastStreamHead
   private var filed: String?
   var serveScheduled = false
@@ -84,15 +86,17 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
   var completed = false
   var failure: Error?
 
-  /// Nil when downloads are not available or the episode cannot be played this way.
-  init?(episodeId: String, url: URL, type: String) {
+  /// Nil when downloads are not available or the episode cannot be played this way. `scansHead`
+  /// says whether the first minutes are scanned for ads: only when ad skipping is on for the
+  /// show, so no speech model runs for nothing.
+  init?(episodeId: String, url: URL, type: String, scansHead: Bool) {
     guard let store = PodcastDownloader.shared.store, DownloadFile.isSafeEpisodeId(episodeId)
     else { return nil }
     let upgraded = url.upgradedToHTTPS
     guard let custom = StreamScheme.customURL(for: upgraded) else { return nil }
     self.store = store
     self.episodeId = episodeId
-    self.head = PodcastStreamHead(episodeId: episodeId, store: store)
+    self.head = PodcastStreamHead(episodeId: episodeId, store: store, scans: scansHead)
     self.originalURL = url
     self.enclosureType = type
     self.fileExtension = DownloadFile.fileExtension(type: type, url: upgraded)
@@ -366,7 +370,6 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     if available == 0, !stopped, onFallback != nil { return giveUp(.noFirstByte) }
     ended = true
     head.stop()
-    PodcastDownloader.shared.unregisterPlayThrough(episodeId)
     releaseBackground()
     let reason = DownloadRecovery.reason(for: failure)
     self.failure = PodcastFetchError(message: reason)
@@ -377,6 +380,9 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     if let entry = try? store.markFailed(episodeId: episodeId, reason: reason) {
       PodcastDownloader.shared.emit(entry)
     }
+    // After the entry is marked failed: letting go of it starts the look at Up Next, which must
+    // not see the playing episode's download as still moving.
+    PodcastDownloader.shared.unregisterPlayThrough(episodeId)
     serve()
   }
 }

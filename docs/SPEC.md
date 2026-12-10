@@ -86,6 +86,11 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
 - The user can download episodes (also with the app closed) and keep an Up Next
   list that carries on with the screen locked. Check: a downloaded episode plays
   in airplane mode, and the next one starts by itself.
+- An episode the user plays is saved whole as it plays, then the next two in Up
+  Next download one at a time, on mobile data too unless "Download only on
+  Wi-Fi" is on, and not in Low Data Mode (Mo's ask, 2026-12-10: he presses Play
+  as he leaves for the subway). Check: on mobile data, press Play and lock the
+  phone; a few minutes later Downloads shows the three finished, in that order.
 - The phone transcribes each downloaded episode and finds its ads, with nothing
   sent off the phone and no paid service. Check: the episode shows "N ads found"
   and an "Ads found" list.
@@ -93,7 +98,10 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   read-along: it scrolls with the audio, highlights the line playing now, and
   plays from a line when tapped (Mo's ask, 2026-11-17). The feed's own
   transcript is used when there is one, else the phone's. Check: the transcript
-  follows a playing episode and a tap plays from that line.
+  follows a playing episode and a tap plays from that line. Since 2026-12-10 it
+  opens over the whole screen, folded and open on the iPhone Duo, upright and
+  turned, with Close and play controls (Mo's ask). Check: open it, turn the
+  phone and unfold it, and it keeps following.
 - The user can search the words spoken in the episodes on the phone and play
   from the line found, and an episode's description shows the show's support
   links and its hosts and guests when the feed has them (Mo's ask, 2026-11-17).

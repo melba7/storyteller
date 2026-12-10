@@ -71,9 +71,12 @@ public enum DownloadFile {
 }
 
 public enum NetworkPolicy {
-  /// Whether a download may only use Wi-Fi. The app's own downloads of new episodes always
-  /// wait for Wi-Fi; the listener's follow the "Download only on Wi-Fi" switch.
-  public static func wifiOnly(automatic: Bool, setting: Bool) -> Bool { automatic || setting }
+  /// Whether a download may only use Wi-Fi. The app's own downloads of new episodes always wait
+  /// for Wi-Fi; the listener's, and the episodes fetched ahead from Up Next (`ahead`), follow the
+  /// "Download only on Wi-Fi" switch.
+  public static func wifiOnly(automatic: Bool, setting: Bool, ahead: Bool = false) -> Bool {
+    setting || (automatic && !ahead)
+  }
 }
 
 /// What to do with an index entry when the app starts again.

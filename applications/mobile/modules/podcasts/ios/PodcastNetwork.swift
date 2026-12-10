@@ -4,13 +4,15 @@ import Network
 import PodcastDownloads
 
 /// Whether the phone is on Wi-Fi right now (or any network that is not expensive, such as
-/// Ethernet), by the same test the downloader uses to keep a download off mobile data.
+/// Ethernet), by the same test the downloader uses to keep a download off mobile data, and whether
+/// it may fetch episodes ahead on the network it has.
 final class PodcastNetwork: @unchecked Sendable {
   static let shared = PodcastNetwork()
 
   private let lock = NSLock()
   private var path: NWPath?
-  /// Notices Wi-Fi coming back, so what waited for it is looked at again (PodcastDownloadAhead).
+  /// Notices the network coming back (Wi-Fi, or mobile data where that is allowed), so what waited
+  /// for it is looked at again (PodcastDownloadAhead).
   private var watch = DownloadAhead.NetworkWatch()
   private let monitor = NWPathMonitor()
 
@@ -19,12 +21,39 @@ final class PodcastNetwork: @unchecked Sendable {
       guard let self else { return }
       let returned = self.lock.withLock { () -> Bool in
         self.path = path
-        return self.watch.reported(
-          onWiFi: path.status == .satisfied && !path.isExpensive, lowData: path.isConstrained)
+        return self.watch.reported(open: PodcastNetwork.fetchesAhead(on: path))
       }
       if returned { Task { @MainActor in PodcastDownloadAhead.shared.changed() } }
     }
     monitor.start(queue: DispatchQueue(label: "PodcastNetwork"))
+  }
+
+  /// Whether episodes may be fetched ahead on this path (DownloadAhead.mayFetch): on Wi-Fi, or on
+  /// mobile data with "Download only on Wi-Fi" off, and not in Low Data Mode. The switch is read
+  /// from UserDefaults, which any thread may do.
+  private static func fetchesAhead(on path: NWPath) -> Bool {
+    DownloadAhead.mayFetch(
+      onWiFi: path.status == .satisfied && !path.isExpensive,
+      hasConnection: path.status == .satisfied, wifiOnly: DownloadSettings.wifiOnly,
+      lowData: path.isConstrained)
+  }
+
+  /// "Download only on Wi-Fi" changed. Whether episodes may be fetched ahead on the network the
+  /// phone has changed with it, though the network did not, so the watch is told from the current
+  /// path. Without this, turning the switch on while on mobile data left the watch thinking the
+  /// network was still open, and reaching Wi-Fi next was not noticed as the network coming back.
+  /// It never looks by itself: the caller of the switch looks at Up Next.
+  func wifiOnlyChanged() {
+    lock.withLock {
+      guard let path else { return }
+      _ = watch.reported(open: PodcastNetwork.fetchesAhead(on: path))
+    }
+  }
+
+  /// Whether episodes may be fetched ahead now. False until the monitor has reported once, which it
+  /// does within moments of starting.
+  var mayFetchAhead: Bool {
+    lock.withLock { path.map { PodcastNetwork.fetchesAhead(on: $0) } ?? false }
   }
 
   /// False until the monitor has reported once, which it does within moments of starting.
