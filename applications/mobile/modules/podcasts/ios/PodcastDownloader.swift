@@ -51,6 +51,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// The task last launched for each episode, in either session, so a removal can cancel exactly
   /// that one and not a task that a quick new download has made since.
   private var launched: [String: URLSessionTask] = [:]
+  /// Ahead downloads stopped while the playing episode saves itself, with what resumes them
+  /// (PodcastDownloader+Restart.swift). In memory only: after a kill their entries are queued
+  /// and start again like any queued download.
+  var parked: [String: ParkedDownload] = [:]
   /// Episodes the player is fetching as they play (PodcastStreamDownload), each with what stops
   /// that. The background session knows nothing about them, so this keeps clean-up and a second
   /// download from treating their entries as its own.
@@ -177,7 +181,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       if case .downloaded = existing.state, store.localFile(for: episodeId) != nil { return }
     }
     start()
-    lock.withLock { retries[episodeId] = nil }
+    lock.withLock {
+      retries[episodeId] = nil
+      parked[episodeId] = nil
+    }
     let entry = DownloadEntry(
       episodeId: episodeId, url: address.absoluteString,
       fileExtension: DownloadFile.fileExtension(type: type, url: address), state: .queued,
@@ -206,6 +213,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     let own = lock.withLock { () -> URLSessionTask? in
       active.remove(episodeId)
       retries[episodeId] = nil
+      parked[episodeId] = nil
       return launched.removeValue(forKey: episodeId)
     }
     own?.cancel()
@@ -235,6 +243,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// removes or cancels the download meanwhile.
   func registerPlayThrough(_ episodeId: String, stop: @escaping @Sendable () -> Void) {
     lock.withLock { playThrough[episodeId] = stop }
+    // The playing episode gets the whole line: ahead downloads that are moving wait for it.
+    parkAheadDownloads(except: episodeId)
   }
 
   /// The player's fetch of this episode is over (filed, failed, stopped or given up). The next
@@ -265,7 +275,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// background with nothing playing (a background refresh that queued an episode): the app is
   /// suspended soon then, and an ordinary task would die with it. Nil before the background
   /// session is made.
-  private func sessionForNewTask(_ entry: DownloadEntry) -> (session: URLSession, ordinary: Bool)? {
+  func sessionForNewTask(_ entry: DownloadEntry) -> (session: URLSession, ordinary: Bool)? {
     guard let background = lock.withLock({ self.session }) else { return nil }
     guard entry.ahead, ordinaryDownloads.appIsInBackground, ordinaryDownloads.audioWantsToPlay
     else { return (background, false) }
@@ -290,7 +300,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       target.session.downloadTask(with: request), for: entry.episodeId, ordinary: target.ordinary)
   }
 
-  private func launch(_ task: URLSessionDownloadTask, for episodeId: String, ordinary: Bool) {
+  func launch(_ task: URLSessionDownloadTask, for episodeId: String, ordinary: Bool) {
     task.taskDescription = episodeId
     lock.withLock {
       active.insert(episodeId)

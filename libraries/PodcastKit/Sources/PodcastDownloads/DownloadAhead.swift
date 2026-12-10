@@ -78,11 +78,14 @@ public enum DownloadAhead {
   /// and is not started, and the walk goes on to the next place; any other episode starts. An
   /// episode in `held` with no download is one the Mac is preparing a copy of and the phone waits
   /// for: it takes no place, so the next in line is fetched instead. One that does have a download
-  /// keeps its place like any other.
+  /// keeps its place like any other. An episode in `parked` (`parks`) had its download stopped so
+  /// the playing episode could have the line; it is the first to start again, from where it
+  /// stopped, once the chain is free.
   public static func plan(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], started: Set<String>,
     mayFetch: Bool, playingBusy: Bool, phoneFull: Bool, held: Set<String> = [],
-    waiting: Set<String> = [], copiesRead: Bool = true, onWiFi: Bool = true, wifiOnly: Bool = false
+    waiting: Set<String> = [], copiesRead: Bool = true, onWiFi: Bool = true, wifiOnly: Bool = false,
+    parked: Set<String> = []
   ) -> Plan {
     let queued = Set(upNext.map(\.id))
     let marked = entries.filter(\.ahead)
@@ -93,7 +96,7 @@ public enum DownloadAhead {
     guard mayFetch, copiesRead,
       !chainIsBlocked(
         upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
-        phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
+        phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly, parked: parked)
     else { return plan }
 
     let have = Set(entries.map(\.episodeId))
@@ -101,6 +104,10 @@ public enum DownloadAhead {
     var places = 0
     for item in upNext where places < count {
       guard item.id != playingId, canFetch(item), seen.insert(item.id).inserted else { continue }
+      if parked.contains(item.id) {
+        plan.start = [item.id]
+        return plan
+      }
       if have.contains(item.id) {
         places += 1
         continue
@@ -120,18 +127,28 @@ public enum DownloadAhead {
   /// download that is queued or moving, of any kind, so the episodes come one at a time. A download
   /// that waits for Wi-Fi while the phone is off it (a new episode's automatic download, or any
   /// with "Download only on Wi-Fi" on, `wifiOnly`) moves no bytes, so it does not hold the others
-  /// up for the whole trip.
+  /// up for the whole trip. One that is `parked` has no task, so it holds nothing up either.
   public static func chainIsBlocked(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], playingBusy: Bool,
-    phoneFull: Bool, onWiFi: Bool = true, wifiOnly: Bool = false
+    phoneFull: Bool, onWiFi: Bool = true, wifiOnly: Bool = false, parked: Set<String> = []
   ) -> Bool {
     if playingBusy || phoneFull { return true }
     let queued = Set(upNext.map(\.id))
     return entries.contains {
       $0.state.isActive && $0.episodeId != playingId && queued.contains($0.episodeId)
+        && !parked.contains($0.episodeId)
         && (onWiFi
           || !NetworkPolicy.wifiOnly(automatic: $0.automatic, setting: wifiOnly, ahead: $0.ahead))
     }
+  }
+
+  /// Whether an ahead download is to be stopped (parked) because the playing episode has started
+  /// to save itself (its own download, the play-through): an ahead download of another episode
+  /// that is queued or moving. Its entry stays queued and the transfer is cancelled with its resume
+  /// data kept; it starts again from there when the play-through ends (`plan`'s `parked`). So the
+  /// episode in the listener's ears gets the whole line, and the next ones come after it.
+  public static func parks(_ entry: DownloadEntry, playingId: String) -> Bool {
+    entry.ahead && entry.state.isActive && entry.episodeId != playingId
   }
 
   /// Whether an ahead download that waits in the background session should be moved to the

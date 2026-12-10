@@ -120,16 +120,20 @@ final class PodcastDownloadAhead {
     }
     let onWiFi = network.onWiFi
     let wifiOnly = DownloadSettings.wifiOnly
+    // Ahead downloads that were stopped while the playing episode saved itself, to go on from
+    // where they stopped once it is saved (they move nothing and hold nothing up meanwhile).
+    let parked = downloader.parkedEpisodes
     let blocked = DownloadAhead.chainIsBlocked(
       upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
-      phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
+      phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly, parked: parked)
     let copies = macCopies(
       upNext, playingId: playingId, entries: entries, mayFetch: mayFetch, onWiFi: onWiFi,
       blocked: blocked)
     let plan = DownloadAhead.plan(
       upNext: upNext, playingId: playingId, entries: entries, started: started,
       mayFetch: mayFetch, playingBusy: playingBusy, phoneFull: phoneFull, held: held,
-      waiting: copies.waiting, copiesRead: copies.read, onWiFi: onWiFi, wifiOnly: wifiOnly)
+      waiting: copies.waiting, copiesRead: copies.read, onWiFi: onWiFi, wifiOnly: wifiOnly,
+      parked: parked)
 
     for id in plan.adopt { handOver(id) }
     for id in plan.drop {
@@ -143,6 +147,8 @@ final class PodcastDownloadAhead {
       started.insert(id)
       // The language is noted before the download can finish, as when the app asks for one.
       PodcastTranscriber.shared.noteLanguage(item.language, for: id)
+      // A parked download goes on from where it stopped, not as a new one.
+      if downloader.resumeParked(id) { continue }
       do {
         try downloader.download(
           episodeId: id, url: item.url, type: item.type, automatic: true, ahead: true)
