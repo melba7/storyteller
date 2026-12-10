@@ -1,7 +1,13 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react"
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -71,10 +77,15 @@ export function PlayerScreen() {
     requested === "transcript" ? "art" : (requested ?? "art"),
   )
   // The transcript is its own page, pushed once this sheet is up: a modal pushed while the
-  // sheet still slides can be dropped by the native stack.
+  // sheet still slides can be dropped by the native stack. The request is for this mount only:
+  // once it has run, the effect running again (the router changed, Fast Refresh) does not open
+  // the page again, for instance after it was closed.
+  const transcriptAsked = useRef(false)
   useEffect(() => {
-    if (requested !== "transcript") return
+    if (requested !== "transcript" || transcriptAsked.current) return
     return whenPlayerPresented(() => {
+      if (transcriptAsked.current) return
+      transcriptAsked.current = true
       if (player.getView().episode) openTranscript(router)
     })
   }, [requested, router])
