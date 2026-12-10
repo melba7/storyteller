@@ -14,7 +14,7 @@ import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
 import { feedChanged } from "./feedChanges"
 import { isUnchanged, markKey, markValue, storedMark } from "./feedMarks"
-import { movedFeedUrl, sameShowFollowed } from "./feedMove"
+import { acceptsMove, movedFeedUrl, sameShowFollowed } from "./feedMove"
 import { normalizeFeedUrl } from "./feedUrl"
 import { inParallel } from "./inParallel"
 import { Podcasts, type PodcastFeedData } from "./index"
@@ -48,6 +48,16 @@ async function readFeed(
     return await Podcasts.fetchFeed(feedUrl, known)
   } catch (cause) {
     throw new Error(readableError(cause))
+  }
+}
+
+/** The feed at the address another feed says it moved to, or null when it can't be read. */
+async function readMovedFeed(feedUrl: string): Promise<PodcastFeedData | null> {
+  try {
+    const feed = await readFeed(feedUrl, null)
+    return isUnchanged(feed) ? null : feed
+  } catch {
+    return null
   }
 }
 
@@ -220,8 +230,13 @@ async function readFeedAgain(
   if (isUnchanged(feed)) return []
   const stored = await listEpisodes(id)
   // A feed that announced a new address is followed there, so the show keeps matching the
-  // Mac's teaching table and Apple Podcasts.
-  const movedTo = movedFeedUrl(show, feed.newFeedUrl, await listShows())
+  // Mac's teaching table and Apple Podcasts. The new address is read first, and the show moves
+  // only if it answers as this show: a stale address would break the show for good.
+  const named = movedFeedUrl(show, feed.newFeedUrl, await listShows())
+  const movedTo =
+    named !== null && acceptsMove(feed, await readMovedFeed(named))
+      ? named
+      : null
   const { insert, update } = mergeEpisodes(
     stored,
     feed.episodes.map(fetchedEpisode),

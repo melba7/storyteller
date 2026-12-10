@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's tests (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { movedFeedUrl, sameShowFollowed } from "./feedMove"
+import { acceptsMove, movedFeedUrl, sameShowFollowed } from "./feedMove"
 
 const show = { id: "a", feedUrl: "https://old.example.com/feed.xml" }
 const other = { id: "b", feedUrl: "https://other.example.com/feed.xml" }
@@ -91,5 +91,45 @@ describe("sameShowFollowed", () => {
         new Map(),
       ),
     ).toBeNull()
+  })
+})
+
+describe("acceptsMove", () => {
+  const episodes = (...guids: string[]) => guids.map((guid) => ({ guid }))
+  const old = { title: "The Show", episodes: episodes("a", "b", "c") }
+
+  it("accepts a feed with the same title that shares an episode", () => {
+    const moved = { title: " the show ", episodes: episodes("c", "d") }
+    expect(acceptsMove(old, moved)).toBe(true)
+  })
+
+  it("accepts a renamed feed that shares an episode", () => {
+    const moved = { title: "The Show, Renamed", episodes: episodes("b") }
+    expect(acceptsMove(old, moved)).toBe(true)
+  })
+
+  it("accepts a feed with the same title and new episodes only", () => {
+    const moved = { title: "The Show", episodes: episodes("x", "y") }
+    expect(acceptsMove(old, moved)).toBe(true)
+  })
+
+  it("refuses an address that could not be read", () => {
+    expect(acceptsMove(old, null)).toBe(false)
+  })
+
+  it("refuses a feed of another show", () => {
+    const other = { title: "Another Show", episodes: episodes("x", "y") }
+    expect(acceptsMove(old, other)).toBe(false)
+  })
+
+  it("refuses an empty feed, even with the same title", () => {
+    expect(acceptsMove(old, { title: "The Show", episodes: [] })).toBe(false)
+  })
+
+  it("does not take two empty guids or two empty titles for a match", () => {
+    const blank = { title: "", episodes: episodes("") }
+    expect(acceptsMove({ title: "", episodes: episodes("") }, blank)).toBe(
+      false,
+    )
   })
 })

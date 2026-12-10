@@ -28,6 +28,25 @@ export function movedFeedUrl(
 }
 
 /**
+ * Whether the feed at a new address (`moved`, null when it could not be read) is the same show
+ * as `old`, the feed that named it: it has episodes, and it has the same title or shares an
+ * episode with the old feed. A feed that names a dead or foreign address keeps its show where
+ * it is, because a show moved to such an address is never read again.
+ */
+export function acceptsMove(
+  old: { title: string; episodes: readonly { guid: string }[] },
+  moved: { title: string; episodes: readonly { guid: string }[] } | null,
+): boolean {
+  if (moved === null || moved.episodes.length === 0) return false
+  const title = old.title.trim().toLowerCase()
+  if (title !== "" && title === moved.title.trim().toLowerCase()) return true
+  const known = new Set(old.episodes.map((episode) => episode.guid))
+  return moved.episodes.some(
+    (episode) => episode.guid !== "" && known.has(episode.guid),
+  )
+}
+
+/**
  * The followed show this fetched feed already is, or null. A feed is the same show when its
  * `itunes:new-feed-url` is the address of a followed show, or when a followed show with the
  * same title already holds the feed's newest episode (the newest by date, else the first in
