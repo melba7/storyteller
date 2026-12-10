@@ -281,8 +281,9 @@ export function skippingAnyFor(
  * an added file or a preview) and it is not downloaded, queued or on its way. Whatever the ad
  * settings are, a feed episode plays through its own download, so it is saved whole for a
  * place with no signal. A failed download is tried again, and so is a new episode's automatic
- * one that has not received a byte (it waits for Wi-Fi; the player cancels it and plays
- * through its own).
+ * one that is queued or moving, whatever its bytes: that download waits for Wi-Fi, so off
+ * Wi-Fi the episode would never be saved, and a plain stream finds no ads. The player cancels
+ * it and plays through its own, as the native StreamThroughDownload.givesWay says.
  */
 export function shouldDownloadOnPlay(
   episode: { id: string },
@@ -291,8 +292,5 @@ export function shouldDownloadOnPlay(
   if (isLocalEpisodeId(episode.id) || isPreviewId(episode.id)) return false
   if (download === undefined || download.state === "failed") return true
   if (download.automatic !== true) return false
-  return (
-    download.state === "queued" ||
-    (download.state === "downloading" && (download.bytes ?? 0) === 0)
-  )
+  return download.state === "queued" || download.state === "downloading"
 }

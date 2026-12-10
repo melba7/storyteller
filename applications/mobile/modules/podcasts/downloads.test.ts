@@ -253,7 +253,7 @@ describe("shouldDownloadOnPlay", () => {
       ).toBe(false)
     }
   })
-  it("plays through its own download when the automatic one has not started", () => {
+  it("plays through its own download when the automatic one is queued or moving, whatever its bytes", () => {
     const waiting = { episodeId: "e1", automatic: true }
     expect(
       shouldDownloadOnPlay(stream, info({ ...waiting, state: "queued" })),
@@ -264,17 +264,44 @@ describe("shouldDownloadOnPlay", () => {
         info({ ...waiting, state: "downloading", bytes: 0 }),
       ),
     ).toBe(true)
-    // Once bytes have arrived, or when the listener asked for it, it is left alone.
+    // Bytes that have arrived do not change it: that download waits for Wi-Fi, so off Wi-Fi the
+    // episode would never be saved, and a plain stream finds no ads. The player cancels it.
     expect(
       shouldDownloadOnPlay(
         stream,
         info({ ...waiting, state: "downloading", bytes: 5 }),
       ),
-    ).toBe(false)
+    ).toBe(true)
+    expect(
+      shouldDownloadOnPlay(
+        stream,
+        info({ ...waiting, state: "downloading", bytes: 5, expected: 10 }),
+      ),
+    ).toBe(true)
+    // One the listener asked for is left alone, started or not.
     expect(
       shouldDownloadOnPlay(
         stream,
         info({ episodeId: "e1", automatic: false, state: "queued" }),
+      ),
+    ).toBe(false)
+    expect(
+      shouldDownloadOnPlay(
+        stream,
+        info({
+          episodeId: "e1",
+          automatic: false,
+          state: "downloading",
+          bytes: 5,
+        }),
+      ),
+    ).toBe(false)
+  })
+  it("leaves a finished automatic download alone", () => {
+    expect(
+      shouldDownloadOnPlay(
+        stream,
+        info({ episodeId: "e1", automatic: true, state: "downloaded" }),
       ),
     ).toBe(false)
   })
