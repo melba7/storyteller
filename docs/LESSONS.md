@@ -366,3 +366,11 @@ One line per lesson.
 - 2026-12-10: Agent worktree isolation is refused here. Parallel builders get
   hand-made `git worktree`s with the `node_modules` folders symlinked and
   `.yarn/install-state.gz` copied, each told to work only in its own path.
+- 2026-12-10: six Fable reviewers at extra effort, all at once, used the
+  account's 5-hour limit in 13 minutes and stopped every session, the lead too,
+  for 5 hours. Run at most four, cap each at about 45 tool calls, and have them
+  append each finding to their file as soon as it is confirmed.
+- 2026-12-10: the Mac tools' Python tests fail in the cloud when free disk is
+  under 15 GB (a pulled `swift:6.2` image is enough) or when the checkout's path
+  contains "swift". Remove the image after the Swift run and keep worktree names
+  free of "swift".
