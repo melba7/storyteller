@@ -735,6 +735,49 @@ describe("keeping the place", () => {
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 597, true, true)
   })
 
+  it("saves a move made while paused (lock screen, headphones, chapter buttons)", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(100, true)
+    state(100, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 100, false, true)
+    state(400, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 400, false, true)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(2)
+  })
+
+  it("does not save a pause that stayed within a second of the saved place", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(100, true)
+    state(100, false)
+    state(100.8, false)
+    state(99.2, false)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(1)
+  })
+
+  it("does not save the place Swift first reports for a loaded episode", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode({ positionSeconds: 100 }), show)
+    // Swift may start after an intro, or somewhere else than the library says: nothing is
+    // saved until the listener plays or moves the episode.
+    state(130, false)
+    expect(deps.savePlayback).not.toHaveBeenCalled()
+    state(131.5, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 131.5, false, true)
+  })
+
+  it("does not save again the place a seek has just saved", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(50, true)
+    state(50, false)
+    await playback.seekTo(200)
+    state(200, false)
+    expect(deps.savePlayback).toHaveBeenCalledTimes(2)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 200, false, true)
+  })
+
   it("does not save while the stream is only buffering", async () => {
     const { playback, deps, state } = setup()
     await playback.playEpisode(episode(), show)

@@ -27,6 +27,9 @@ import {
 } from "./playbackRules"
 import { isPreviewId } from "./preview"
 
+/** A move made while paused is saved when it is this far from the last saved place. */
+const MOVED_BY_SECONDS = 1
+
 // MARK: Controller
 
 export type PlayerView = {
@@ -170,6 +173,11 @@ export function createPlayback(deps: PlaybackDeps) {
   let markedPlayed = false
   /** The last save the lists were told about (see `shouldNotifyListen`). */
   let told: ListenSave | null = null
+  /**
+   * The place last saved for an episode, or the first one Swift reported for it, so a move made
+   * while paused (lock screen, headphones, chapter buttons) can be told from a pause that stayed.
+   */
+  let settled: { episodeId: string; position: number } | null = null
   /** The id the native player knows the loaded episode by (a followed preview keeps its old one). */
   let nativeId: string | null = null
   /** Counts the plays that load an episode, so one that was deciding can see it was replaced. */
@@ -195,6 +203,7 @@ export function createPlayback(deps: PlaybackDeps) {
       markedPlayed ||
       isPlayed(position, view.duration, reachedEnd, deps.playedWithin?.() ?? 0)
     const save = { episodeId: episode.id, position, played }
+    settled = { episodeId: episode.id, position }
     const notify = shouldNotifyListen(told, save, timed)
     if (notify) told = save
     deps
@@ -233,11 +242,26 @@ export function createPlayback(deps: PlaybackDeps) {
       macMarks: state.macMarks === true,
       error: state.isPlaying ? null : view.error,
     })
-    if (wasPlaying && !state.isPlaying && !state.isBuffering) {
-      persist(state.position)
+    if (!state.isPlaying && !state.isBuffering) {
+      if (wasPlaying || movedWhileQuiet(episode.id, state.position)) {
+        persist(state.position)
+      }
     }
     markEarly(state.position)
     syncTimer()
+  }
+
+  /**
+   * Whether a player that is neither playing nor buffering is a second or more away from the
+   * last saved place. The first place Swift reports for an episode only becomes the mark: it may
+   * be a start after the show's intro, which is not the listener's move.
+   */
+  function movedWhileQuiet(episodeId: string, position: number) {
+    if (settled?.episodeId !== episodeId) {
+      settled = { episodeId, position }
+      return false
+    }
+    return Math.abs(position - settled.position) >= MOVED_BY_SECONDS
   }
 
   /** Saves the episode as played the moment it enters the listener's "N seconds left" window. */
