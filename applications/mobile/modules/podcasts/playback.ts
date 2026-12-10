@@ -116,8 +116,9 @@ export interface PlaybackDeps {
   playedWithin?(): number
   /**
    * Asked when a different episode starts to play (not on a resume): should it play from its
-   * own download as the bytes arrive (so ads can be skipped in it)? It is asked before the
-   * episode loads; a play pressed meanwhile wins. An answer that fails means "no".
+   * own download as the bytes arrive (so it is saved whole, and ads can be skipped in it)? It
+   * is asked before the episode loads; a play pressed meanwhile wins. An answer that fails
+   * means "no".
    */
   playThroughDownload?(
     episode: StoredEpisode,

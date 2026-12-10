@@ -1,7 +1,8 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // Which source an episode plays from: its downloaded file, its own download as it arrives
-// (PodcastStreamDownload, so ads can be found in the exact file that is heard), or its address.
+// (PodcastStreamDownload: every feed episode, so it is saved whole and ads can be found in the
+// exact file that is heard), or its address.
 import AVFoundation
 import Foundation
 import PodcastAds
@@ -36,8 +37,12 @@ extension PodcastPlayer {
       StreamThroughDownload.shouldUse(
         asked: episode.playThroughDownload, episodeId: episode.id, hasDownload: hasDownload,
         wifiOnly: DownloadSettings.wifiOnly, onWiFi: PodcastNetwork.shared.onWiFi),
+      // The first minutes are scanned for ads only when some sort of ad is skipped for the show
+      // (its own choices for ads and plugs, else the listener's), so no speech model runs for
+      // nothing. The start hold asks the same question of the same settings.
       let loader = PodcastStreamDownload(
-        episodeId: episode.id, url: episode.url, type: episode.type)
+        episodeId: episode.id, url: episode.url, type: episode.type,
+        scansHead: skipAds(forShow: episode.showId))
     else {
       playsPlainAddress = true
       return AVPlayerItem(url: episode.url)

@@ -238,35 +238,30 @@ describe("downloadMenuTitle", () => {
 describe("shouldDownloadOnPlay", () => {
   const stream = { id: "e1" }
 
-  it("downloads a streamed episode when Skip ads is on and nothing is downloaded", () => {
-    expect(shouldDownloadOnPlay(stream, undefined, true)).toBe(true)
+  it("downloads a streamed episode when nothing is downloaded, whatever the ad settings", () => {
+    expect(shouldDownloadOnPlay(stream, undefined)).toBe(true)
   })
   it("downloads again one whose download failed", () => {
     expect(
-      shouldDownloadOnPlay(
-        stream,
-        info({ episodeId: "e1", state: "failed" }),
-        true,
-      ),
+      shouldDownloadOnPlay(stream, info({ episodeId: "e1", state: "failed" })),
     ).toBe(true)
   })
   it("leaves one that is queued, downloading or downloaded alone", () => {
     for (const state of ["queued", "downloading", "downloaded"] as const) {
       expect(
-        shouldDownloadOnPlay(stream, info({ episodeId: "e1", state }), true),
+        shouldDownloadOnPlay(stream, info({ episodeId: "e1", state })),
       ).toBe(false)
     }
   })
   it("plays through its own download when the automatic one has not started", () => {
     const waiting = { episodeId: "e1", automatic: true }
     expect(
-      shouldDownloadOnPlay(stream, info({ ...waiting, state: "queued" }), true),
+      shouldDownloadOnPlay(stream, info({ ...waiting, state: "queued" })),
     ).toBe(true)
     expect(
       shouldDownloadOnPlay(
         stream,
         info({ ...waiting, state: "downloading", bytes: 0 }),
-        true,
       ),
     ).toBe(true)
     // Once bytes have arrived, or when the listener asked for it, it is left alone.
@@ -274,25 +269,18 @@ describe("shouldDownloadOnPlay", () => {
       shouldDownloadOnPlay(
         stream,
         info({ ...waiting, state: "downloading", bytes: 5 }),
-        true,
       ),
     ).toBe(false)
     expect(
       shouldDownloadOnPlay(
         stream,
         info({ episodeId: "e1", automatic: false, state: "queued" }),
-        true,
       ),
     ).toBe(false)
   })
-  it("does nothing when Skip ads is off", () => {
-    expect(shouldDownloadOnPlay(stream, undefined, false)).toBe(false)
-  })
   it("does nothing for an added file or a preview", () => {
-    expect(shouldDownloadOnPlay({ id: "file-1" }, undefined, true)).toBe(false)
-    expect(shouldDownloadOnPlay({ id: "preview:s:1" }, undefined, true)).toBe(
-      false,
-    )
+    expect(shouldDownloadOnPlay({ id: "file-1" }, undefined)).toBe(false)
+    expect(shouldDownloadOnPlay({ id: "preview:s:1" }, undefined)).toBe(false)
   })
 })
 

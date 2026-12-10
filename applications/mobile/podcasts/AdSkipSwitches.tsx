@@ -13,8 +13,9 @@ import { useAdsUnavailable } from "./useAds"
 
 /**
  * What the sponsor ads switch says: what it skips, and that a streamed episode plays through its
- * own download (on Wi-Fi only, when "Download only on Wi-Fi" is on) because ads are skipped
- * once they are found. Why ads can't be found comes last, when there is a reason.
+ * own download (on Wi-Fi only, when "Download only on Wi-Fi" is on), as every feed episode does,
+ * because ads are skipped once they are found in that file. Why ads can't be found comes last,
+ * when there is a reason.
  */
 function sponsorBody(base: string, unavailable: string | null): string {
   const body = `${base} It works while streaming too: the episode plays from its own download, which on mobile data needs "Download only on Wi-Fi" to be off. An ad it is not sure about is skipped too, and you can undo any skip.`
