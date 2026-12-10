@@ -60,15 +60,30 @@ describe("launchPath", () => {
     expect(launchPath("/", true)).toBe(NEW_HREF)
   })
 
-  it("leaves a link, a shared file and a notification where they point", () => {
+  it("leaves a link and a notification where they point", () => {
     for (const path of [
       "storyteller:///notification.click",
       "storyteller:///listen/abc",
-      "file:///x.epub",
     ]) {
       expect(launchPath(path, true)).toBe(path)
+      expect(launchPath(path, false)).toBe(path)
     }
     // Nothing was claimed, so the rules stay as they were for such an open.
+    expect(claimLaunch()).toBe(true)
+  })
+
+  it("keeps a shared file out of the router: Books home first, nothing when warm", () => {
+    // The book is imported by the Books side; a path to the file matches no route and would
+    // show "Unmatched Route". An empty answer makes the router skip the link.
+    for (const path of [
+      "file:///var/mobile/Inbox/Book.epub",
+      "FILE:///x.epub",
+      "content://media/1",
+    ]) {
+      expect(launchPath(path, true)).toBe("/")
+      expect(launchPath(path, false)).toBe("")
+    }
+    // The launch is not claimed, so Books home stays where the open lands.
     expect(claimLaunch()).toBe(true)
   })
 
