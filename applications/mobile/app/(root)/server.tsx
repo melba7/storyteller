@@ -5,7 +5,7 @@ import {
 } from "expo-camera"
 import { useRouter } from "expo-router"
 import { CameraIcon } from "lucide-react-native"
-import { useState } from "react"
+import { useRef, useState } from "react" // LOFI-FORK
 import { Alert, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
@@ -31,6 +31,8 @@ export default function ServerPage() {
   const [isScannerOpen, setIsScannerOpen] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
   const [scannerError, setScannerError] = useState<string | null>(null)
+  // LOFI-FORK: set while a scanned code is handled (see FORK.md)
+  const handlingScan = useRef(false)
 
   async function openScanner() {
     setScannerError(null)
@@ -53,6 +55,9 @@ export default function ServerPage() {
     if (isScanning) {
       return
     }
+    // LOFI-FORK: the camera reports one code in many frames, and state changes too late to stop them
+    if (handlingScan.current) return
+    handlingScan.current = true
 
     try {
       setIsScanning(true)
@@ -79,11 +84,19 @@ export default function ServerPage() {
         `Connected to ${new URL(session.serverUrl).hostname}`,
       )
       router.replace("/settings")
+      handlingScan.current = false // LOFI-FORK
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       logger.error(`Failed to scan QR login: ${message}`)
       setScannerError(message)
-      Alert.alert("QR sign-in failed", message)
+      Alert.alert("QR sign-in failed", message, [
+        {
+          text: "OK", // LOFI-FORK: the same code may be scanned again after this
+          onPress: () => {
+            handlingScan.current = false
+          },
+        },
+      ])
     } finally {
       setIsScanning(false)
     }
