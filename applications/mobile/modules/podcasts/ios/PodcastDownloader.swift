@@ -32,16 +32,17 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   private static let settleSeconds = 5.0
 
   let store: DownloadStore?
-  private let lock = NSLock()
+  let lock = NSLock()
   private let queue = OperationQueue()
-  private var session: URLSession?
+  var session: URLSession?
   /// The second session, for downloads ahead that begin while the app is in the background.
-  private let ordinaryDownloads = OrdinaryDownloads()
+  let ordinaryDownloads = OrdinaryDownloads()
   private var sink: ((String, [String: Any]) -> Void)?
   /// Episodes that have a task in either session.
-  private var active = Set<String>()
-  /// Episodes a `download` call is setting up right now (between its checks and its task).
-  private var starting = Set<String>()
+  var active = Set<String>()
+  /// Episodes a `download` call is setting up right now (between its checks and its task), or a
+  /// restart of the task is (PodcastDownloader+Restart.swift).
+  var starting = Set<String>()
   /// Keyed by task, not by its number, which is only unique within one session.
   private var throttles: [ObjectIdentifier: ProgressThrottle] = [:]
   /// Dropped connections used up per episode. Bytes that arrive give the retries back
@@ -228,8 +229,15 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     announceEnd()
   }
 
-  /// The player's "wants to play", from the main thread.
-  func audioWantsToPlay(_ playing: Bool) { ordinaryDownloads.set(audioWantsToPlay: playing) }
+  /// The player's "wants to play", from the main thread. Play pressed with the app in the
+  /// background (the lock screen, AirPods, CarPlay) looks at once, so an ahead download that the
+  /// background session holds is moved to the ordinary one (`moveHeldAheadToOrdinary`).
+  func audioWantsToPlay(_ playing: Bool) {
+    ordinaryDownloads.set(audioWantsToPlay: playing)
+    if playing, ordinaryDownloads.appIsInBackground {
+      Task { @MainActor in PodcastDownloadAhead.shared.look() }
+    }
+  }
 
   func isPlayThrough(_ episodeId: String) -> Bool {
     lock.withLock { playThrough[episodeId] != nil }
@@ -250,7 +258,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   }
 
   /// Begins a task for the entry's address. Wi-Fi only is read now, per request.
-  private func begin(_ entry: DownloadEntry) {
+  func begin(_ entry: DownloadEntry) {
     guard let address = URL(string: entry.url), let target = sessionForNewTask(entry) else {
       return fail(entry.episodeId, "This episode has no downloadable link.")
     }

@@ -100,6 +100,9 @@ final class PodcastDownloadAhead {
     let player = PodcastPlayer.shared
     let downloader = PodcastDownloader.shared
     guard let store = downloader.store else { return }
+    // With the app in the background and the podcast playing, what the background session still
+    // holds without a byte is moved to the ordinary session, or it would block the chain.
+    downloader.moveHeldAheadToOrdinary()
     let queued = player.queue.items
     let network = PodcastNetwork.shared
     let entries = store.entries()

@@ -134,6 +134,19 @@ public enum DownloadAhead {
     }
   }
 
+  /// Whether an ahead download that waits in the background session should be moved to the
+  /// ordinary one now. A download ahead that began while the app was in the background with
+  /// nothing playing went to the background session, which iOS may hold until the phone is on
+  /// Wi-Fi and power. Once the podcast plays with the app still in the background, the audio keeps
+  /// the app running and the ordinary session has no such wait, so one that has not received a byte
+  /// yet (still queued) is cancelled and begun again there. One that is moving, one in front or one
+  /// already in the ordinary session stays where it is.
+  public static func movesToOrdinarySession(
+    _ entry: DownloadEntry, appInBackground: Bool, audioPlaying: Bool, inOrdinarySession: Bool
+  ) -> Bool {
+    entry.ahead && entry.state == .queued && appInBackground && audioPlaying && !inOrdinarySession
+  }
+
   /// Notices when the network turns into one where episodes may be fetched ahead (`mayFetch`,
   /// which the caller works out: Wi-Fi, or mobile data with "Download only on Wi-Fi" off, and not
   /// in Low Data Mode). An episode queued while the phone could fetch nothing waits for that, and
