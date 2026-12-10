@@ -37,6 +37,19 @@ extension PodcastDownloader {
     }
   }
 
+  /// "Download only on Wi-Fi" was switched from `was` to what it is now: the downloads under way
+  /// whose rule changed start again, so the switch reaches a transfer that is already moving and
+  /// releases one that waits for Wi-Fi (`NetworkPolicy.restartsForWifiOnly`). They start again
+  /// from the beginning, because resume data keeps the old request.
+  func wifiOnlyChanged(from was: Bool) {
+    let now = DownloadSettings.wifiOnly
+    guard let store, was != now else { return }
+    for entry in store.entries()
+    where NetworkPolicy.restartsForWifiOnly(entry, was: was, now: now) {
+      restartTask(for: entry.episodeId)
+    }
+  }
+
   /// With the app in the background and the podcast playing, moves the ahead downloads that the
   /// background session holds without a byte to the ordinary session
   /// (`DownloadAhead.movesToOrdinarySession`). They would block the chain for as long as iOS holds

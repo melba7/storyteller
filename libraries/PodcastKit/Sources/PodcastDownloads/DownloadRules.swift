@@ -77,6 +77,19 @@ public enum NetworkPolicy {
   public static func wifiOnly(automatic: Bool, setting: Bool, ahead: Bool = false) -> Bool {
     setting || (automatic && !ahead)
   }
+
+  /// Whether a download that is under way must start again because "Download only on Wi-Fi"
+  /// changed from `was` to `now`. A task keeps the request it was made with, and so does its
+  /// resume data, so only a new task takes the changed rule: turned on, a transfer that began on
+  /// mobile data would keep using it; turned off, a task that waits for Wi-Fi would wait for good
+  /// and, being counted as moving, hold the whole chain of downloads ahead. Only an entry whose
+  /// own answer changed restarts (a new episode's automatic download always waits for Wi-Fi), and
+  /// only one that is queued or moving.
+  public static func restartsForWifiOnly(_ entry: DownloadEntry, was: Bool, now: Bool) -> Bool {
+    entry.state.isActive
+      && wifiOnly(automatic: entry.automatic, setting: was, ahead: entry.ahead)
+        != wifiOnly(automatic: entry.automatic, setting: now, ahead: entry.ahead)
+  }
 }
 
 /// What to do with an index entry when the app starts again.
