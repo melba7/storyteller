@@ -155,15 +155,21 @@ async function archiveByRules(now: number) {
 
 async function deletePlayed(now: number, settings: AutomaticSettings) {
   if (!settings.deletePlayed) return
-  const finished = (await listDownloads())
-    .filter((info) => info.state === "downloaded")
-    .map((info) => info.episodeId)
-  const episodes = await listEpisodesByIds(finished)
+  const finished = (await listDownloads()).filter(
+    (info) => info.state === "downloaded",
+  )
+  const episodes = await listEpisodesByIds(
+    finished.map((info) => info.episodeId),
+  )
+  const downloadedAt = new Map(
+    finished.map((info) => [info.episodeId, info.date]),
+  )
   const ids = downloadsToDelete(
     episodes.map((episode) => ({
       id: episode.id,
       played: episode.played,
       lastPlayedAt: episode.lastPlayedAt,
+      downloadedAt: downloadedAt.get(episode.id) ?? null,
     })),
     now,
     player.getView().episode?.id ?? null,

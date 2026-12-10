@@ -1,5 +1,7 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
 import type { StoredEpisode } from "./library"
+import { serializeRules } from "./playlistRules"
+import type { Playlist } from "./playlists"
 
 export type Query<T> = {
   data: T | undefined
@@ -30,12 +32,26 @@ export const LIBRARY_KEYS = {
   bookmarks: "bookmarks",
 } as const
 
+const SMART_COUNT_PREFIX = "smart-count:"
+
+/** The key of a smart playlist's count read, which changes with its rules and sort. */
+export function smartCountKey(
+  playlist: Pick<Playlist, "id" | "rules" | "sort">,
+): string {
+  return `${SMART_COUNT_PREFIX}${playlist.id}:${serializeRules(playlist.rules)}:${playlist.sort}`
+}
+
 // The last read of each of those keys, so a screen shows what the library held a moment ago
 // at once (at launch, after the warm-up, or opened again) while it reads again. Other keys
 // are not kept: a page that saves what it shows must start from a fresh read (a playlist's
 // editor seeds its draft from the first data it sees, so `playlist:<id>` is never kept).
+// The Library's smart playlist counts are kept too: a row only draws them.
 const kept = new Map<string, unknown>()
 const KEPT_KEYS = new Set<string>(Object.values(LIBRARY_KEYS))
+
+function isKept(key: string): boolean {
+  return KEPT_KEYS.has(key) || key.startsWith(SMART_COUNT_PREFIX)
+}
 
 // The last few shows' episode lists (`episodes:<showId>`), least recently used out first, so
 // going back and forth between shows is instant. A page only draws them.
@@ -45,7 +61,7 @@ const episodeLists = new Map<string, unknown>()
 
 /** Keeps a finished read of a kept key for the next screen that asks for it. */
 export function rememberRead(key: string, data: unknown): void {
-  if (KEPT_KEYS.has(key)) {
+  if (isKept(key)) {
     kept.set(key, data)
   } else if (key.startsWith(EPISODES_PREFIX)) {
     episodeLists.delete(key)

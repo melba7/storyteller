@@ -204,11 +204,12 @@ describe("episodesToNotify", () => {
 describe("downloadsToDelete", () => {
   const now = 10 * DAY_MS
   const on = DEFAULT_SETTINGS
-  const ep = (id: string, played: boolean, lastPlayedAt: number | null) => ({
-    id,
-    played,
-    lastPlayedAt,
-  })
+  const ep = (
+    id: string,
+    played: boolean,
+    lastPlayedAt: number | null,
+    downloadedAt: number | null = null,
+  ) => ({ id, played, lastPlayedAt, downloadedAt })
 
   it("deletes a played download last played more than a day ago", () => {
     expect(
@@ -254,6 +255,22 @@ describe("downloadsToDelete", () => {
         queued,
       ),
     ).toEqual(["b"])
+  })
+
+  it("keeps a played episode that was downloaded again after the listen", () => {
+    // Played three days ago, fetched an hour ago for the next listen: not for deleting yet.
+    const fresh = ep("a", true, now - 3 * DAY_MS, now - 60 * 60 * 1000)
+    expect(downloadsToDelete([fresh], now, null, on)).toEqual([])
+    // The same file fetched before the listen is deleted as before.
+    const before = ep("b", true, now - 3 * DAY_MS, now - 4 * DAY_MS)
+    expect(downloadsToDelete([before], now, null, on)).toEqual(["b"])
+  })
+
+  it("deletes an episode downloaded again once a day has passed since", () => {
+    const old = ep("a", true, now - 3 * DAY_MS, now - DAY_MS - 1)
+    expect(downloadsToDelete([old], now, null, on)).toEqual(["a"])
+    const edge = ep("b", true, now - 3 * DAY_MS, now - DAY_MS)
+    expect(downloadsToDelete([edge], now, null, on)).toEqual([])
   })
 
   it("keeps a played download with no last-played time", () => {

@@ -10,6 +10,7 @@ import { useIsFocused } from "@/hooks/useIsFocused"
 import { findShowByFeed } from "@/modules/podcasts/applePodcasts"
 import { listEpisodes } from "@/modules/podcasts/db"
 import { fetchFeed, subscribe } from "@/modules/podcasts/dbFeeds"
+import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { adoptFollowedPreview } from "@/modules/podcasts/playerInstance"
@@ -243,7 +244,11 @@ export function PodcastPreview({
         />
       )}
       {/* White clock and battery while the coloured header is under the bar. */}
-      {preview && !titleInBar ? (
+      {statusBarOnWash({
+        focused: isFocused,
+        hasData: Boolean(preview),
+        titleInBar,
+      }) ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar

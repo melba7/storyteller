@@ -11,9 +11,9 @@ import { listShowActivity, listShows } from "./db"
 import { listStarred } from "./dbEpisodes"
 import { cacheGet, cachePut } from "./dbFeeds"
 import { listShowDates, listShowPlays, listUpNextShelf } from "./dbHome"
-import { itemCounts, listPlaylists } from "./dbPlaylists"
+import { itemCounts, listPlaylists, smartEpisodeIds } from "./dbPlaylists"
 import { listLatest, listRecentShows } from "./dbRooms"
-import { LIBRARY_KEYS, rememberRead } from "./libraryQuery"
+import { LIBRARY_KEYS, rememberRead, smartCountKey } from "./libraryQuery"
 import { warmLibraryView } from "./libraryViewStore"
 import { themeStore } from "./themeInstance"
 
@@ -31,6 +31,25 @@ async function listShowsThenCharts() {
   return shows
 }
 
+/**
+ * The playlists, and, as soon as they are there, the episodes of each smart playlist (its row
+ * in the Library shows their count). The playlists are kept first so they never wait for the
+ * counts.
+ */
+async function listPlaylistsThenCounts() {
+  const playlists = await listPlaylists()
+  rememberRead(LIBRARY_KEYS.playlists, playlists)
+  for (const playlist of playlists) {
+    if (playlist.kind === "manual") continue
+    smartEpisodeIds(playlist).then(
+      (ids) => rememberRead(smartCountKey(playlist), ids),
+      (cause: unknown) =>
+        console.warn("Couldn't count a playlist ahead", cause),
+    )
+  }
+  return playlists
+}
+
 const READS: [string, () => Promise<unknown>][] = [
   [LIBRARY_KEYS.shows, listShowsThenCharts],
   [LIBRARY_KEYS.upNextShelf, listUpNextShelf],
@@ -40,7 +59,7 @@ const READS: [string, () => Promise<unknown>][] = [
   [LIBRARY_KEYS.showDates, listShowDates],
   // What the Library tab's first screen shows: its playlists and their counts, the Saved
   // count and "Recently Updated".
-  [LIBRARY_KEYS.playlists, listPlaylists],
+  [LIBRARY_KEYS.playlists, listPlaylistsThenCounts],
   [LIBRARY_KEYS.playlistItemCounts, itemCounts],
   [LIBRARY_KEYS.starred, listStarred],
   [LIBRARY_KEYS.recentShows, listRecentShows],

@@ -225,11 +225,14 @@ export type DownloadedEpisode = {
   played: boolean
   /** Milliseconds since 1970, or null when it was never played. */
   lastPlayedAt: number | null
+  /** When the file finished downloading, or null when that is not known. */
+  downloadedAt: number | null
 }
 
 /**
- * Which downloads to delete: played ones whose last listen was more than a day ago. An
- * episode with no last-played time is kept, and so is the one loaded in the player and any
+ * Which downloads to delete: played ones whose last listen and whose download are both more
+ * than a day ago (a played episode that was downloaded again is wanted for the next listen).
+ * An episode with no last-played time is kept, and so is the one loaded in the player and any
  * in Up Next (`queuedIds`): one put back there would be fetched ahead again (50 to 100 MB).
  */
 export function downloadsToDelete(
@@ -248,7 +251,8 @@ export function downloadsToDelete(
         episode.id !== loadedId &&
         !queuedIds.has(episode.id) &&
         episode.lastPlayedAt !== null &&
-        now - episode.lastPlayedAt > DAY_MS,
+        now - Math.max(episode.lastPlayedAt, episode.downloadedAt ?? 0) >
+          DAY_MS,
     )
     .map((episode) => episode.id)
 }

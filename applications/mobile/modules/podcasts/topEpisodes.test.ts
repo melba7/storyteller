@@ -1,17 +1,20 @@
 // LOFI-FORK: the podcasts section's top episodes chart (see FORK.md).
 import { readFileSync } from "node:fs"
 
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { CACHE_MS, type ChartDeps } from "./charts"
 import {
   EPISODES_CHART,
   EPISODE_COUNT,
   applyEpisodesEvent,
+  forgetEpisodes,
   joinEpisodes,
+  keptEpisodesNow,
   loadTopEpisodes,
   parseShowLookup,
   parseTopEpisodes,
+  warmTopEpisodes,
   type EpisodesState,
   type EpisodesUpdate,
 } from "./topEpisodes"
@@ -185,6 +188,57 @@ describe("loadTopEpisodes", () => {
     ])
     expect(t.calls).toHaveLength(2)
     expect(second.at(-1)).toMatchObject({ status: "loaded" })
+  })
+})
+
+describe("the episode chart held for the next page", () => {
+  beforeEach(() => forgetEpisodes())
+
+  it("holds what a load reports, an old copy and then the new answer", async () => {
+    const t = setup({
+      value: JSON.stringify([savedEpisode]),
+      savedAt: NOW - CACHE_MS - 1,
+    })
+    expect(keptEpisodesNow()).toBeNull()
+    await loadTopEpisodes(t.deps, t.onUpdate)
+    expect(keptEpisodesNow()?.length).toBeGreaterThan(1)
+  })
+
+  it("holds the old copy when the fetch fails, and nothing when there is none", async () => {
+    const old = setup(
+      { value: JSON.stringify([savedEpisode]), savedAt: NOW - CACHE_MS - 1 },
+      true,
+    )
+    await loadTopEpisodes(old.deps, old.onUpdate)
+    expect(keptEpisodesNow()).toEqual([savedEpisode])
+    forgetEpisodes()
+    const none = setup(undefined, true)
+    await loadTopEpisodes(none.deps, none.onUpdate)
+    expect(keptEpisodesNow()).toBeNull()
+  })
+
+  it("is read from the saved chart by the warm-up, with no request", async () => {
+    const t = setup({
+      value: JSON.stringify([savedEpisode]),
+      savedAt: NOW - 10 * CACHE_MS,
+    })
+    await warmTopEpisodes(t.deps)
+    expect(keptEpisodesNow()).toEqual([savedEpisode])
+    expect(t.calls).toHaveLength(0)
+  })
+
+  it("leaves a saved chart that can't be read to its page", async () => {
+    const t = setup({ value: "not json", savedAt: NOW })
+    await warmTopEpisodes(t.deps)
+    expect(keptEpisodesNow()).toBeNull()
+    const broken: ChartDeps = {
+      ...t.deps,
+      cacheGet: async () => {
+        throw new Error("no db")
+      },
+    }
+    await expect(warmTopEpisodes(broken)).resolves.toBeUndefined()
+    expect(keptEpisodesNow()).toBeNull()
   })
 })
 
