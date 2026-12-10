@@ -16,6 +16,7 @@ import {
   tilePreview,
 } from "@/modules/podcasts/latestShelf"
 import { type Show } from "@/modules/podcasts/library"
+import { chunkRows } from "@/modules/podcasts/pageFrame"
 import { SEARCH_HREF, latestHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
@@ -129,22 +130,20 @@ export function LatestGrid({
     () => latestShelfTiles(latest.data ?? [], shows, Date.now()),
     [latest.data, shows],
   )
+  // The rows are laid out here, as one-column list items, so a fold or unfold changes the
+  // columns without remounting the list (nothing is keyed on the width).
+  const rows = useMemo(() => chunkRows(tiles, columns), [tiles, columns])
   return (
     <FlatList
-      key={columns}
       className="bg-background flex-1"
-      data={tiles}
-      numColumns={columns}
-      keyExtractor={(tile) => tile.key}
+      data={rows}
+      keyExtractor={(row) => row[0]!.key}
       contentInsetAdjustmentBehavior="automatic"
+      // New rows that arrive above the place Mo has scrolled to push it down; keep it.
+      maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
       initialNumToRender={6}
       windowSize={5}
       contentContainerStyle={{ paddingBottom: 24 }}
-      columnWrapperStyle={{
-        gap: SHELF_GAP,
-        paddingLeft: frame.left,
-        paddingRight: frame.right,
-      }}
       ItemSeparatorComponent={() => <View style={{ height: GRID_ROW_GAP }} />}
       refreshControl={
         <RefreshControl
@@ -202,7 +201,20 @@ export function LatestGrid({
           {footer}
         </View>
       }
-      renderItem={({ item }) => <Tile tile={item} size={size} />}
+      renderItem={({ item: row }) => (
+        <View
+          style={{
+            flexDirection: "row",
+            gap: SHELF_GAP,
+            paddingLeft: frame.left,
+            paddingRight: frame.right,
+          }}
+        >
+          {row.map((tile) => (
+            <Tile key={tile.key} tile={tile} size={size} />
+          ))}
+        </View>
+      )}
     />
   )
 }
