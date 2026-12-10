@@ -5,12 +5,12 @@ import { Pressable, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
 import { Text } from "@/components/ui/text"
-import { openTranscript } from "@/modules/podcasts/transcriptGate"
 import {
   SKIP_AD_ACCESSIBILITY,
   SKIP_AD_BUTTON,
   SKIP_AD_LABEL,
 } from "@/modules/podcasts/skipAdLook"
+import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
 import { AirPlayButton } from "./AirPlayButton"
 import { type PlayerPanel } from "./PlayerPages"

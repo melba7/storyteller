@@ -9,12 +9,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { Icon } from "@/components/ui/icon"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { sheetColors } from "@/modules/podcasts/playerSheet"
+import { transcriptFrame } from "@/modules/podcasts/transcriptFrame"
 import {
   closeTranscript,
   transcriptGone,
   transcriptShown,
 } from "@/modules/podcasts/transcriptGate"
-import { transcriptFrame } from "@/modules/podcasts/transcriptFrame"
 
 import { TranscriptBar } from "./TranscriptBar"
 import { TranscriptView } from "./TranscriptView"
