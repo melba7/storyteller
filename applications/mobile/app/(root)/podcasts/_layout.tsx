@@ -4,6 +4,8 @@ import type { ComponentProps } from "react"
 import { ScopedTheme, useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
+import { playerPresented } from "@/modules/podcasts/playerPresented"
+import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 
 // The generated uniwind-types.d.ts only lists light and dark until Metro runs with the extra
@@ -11,9 +13,10 @@ import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 type ThemeName = ComponentProps<typeof ScopedTheme>["theme"]
 
 /**
- * The tabs, the account sheet (Profile) and the player as sheets that slides up over them and swipes down. Everything in
- * the section, the sheets and the mini player too, takes its colours from the listener's chosen
- * theme (Profile > Appearance) because the whole section sits inside one ScopedTheme.
+ * The tabs, the account sheet (Profile) and the player as sheets that slides up over them and swipes down,
+ * and the transcript as a page over the whole display. Everything in the section, the sheets and
+ * the mini player too, takes its colours from the listener's chosen theme (Profile > Appearance)
+ * because the whole section sits inside one ScopedTheme.
  */
 export default function PodcastsLayout() {
   const { name } = usePodcastsTheme()
@@ -30,10 +33,18 @@ export default function PodcastsLayout() {
  * away is then remembered, and opens the player once the sheet is gone, instead of stacking
  * another sheet on one that is leaving. (A cancelled swipe sends `gestureCancel`: the sheet's
  * own `transitionEnd` is not sent for it.)
+ *
+ * The transcript page is a full-screen modal, and iOS tells the player under it that it will
+ * disappear, just as for a swipe down: that is not the player closing, so it is not passed on.
+ * The end of the sheet's slide up lets a waiting "View Transcript" push the page
+ * (modules/podcasts/playerPresented.ts).
  */
 const playerListeners = {
   transitionStart: (event: { data: { closing: boolean } }) => {
-    if (event.data.closing) playerLeaving()
+    if (event.data.closing && !transcriptCovers()) playerLeaving()
+  },
+  transitionEnd: (event: { data: { closing: boolean } }) => {
+    if (!event.data.closing) playerPresented()
   },
   gestureCancel: () => playerStayed(),
 }
@@ -57,6 +68,13 @@ function ThemedStack() {
         listeners={playerListeners}
       />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
+      {/* The transcript covers the whole display, folded or open, upright or turned, and fades in
+          over the player. One page at a time, like the player (transcriptGate.ts guards the rest). */}
+      <Stack.Screen
+        name="transcript"
+        dangerouslySingular
+        options={{ presentation: "fullScreenModal", animation: "fade" }}
+      />
     </Stack>
   )
 }

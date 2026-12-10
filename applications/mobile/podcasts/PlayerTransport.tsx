@@ -28,7 +28,6 @@ export function PlayerTransport({
   view: ReturnType<typeof usePlayer>
 }) {
   const sheet = useSheet()
-  const { skipBack, skipForward } = usePlaybackSettings()
   const [showSpeed, setShowSpeed] = useState(false)
   // The row's own width, so a 320 pt screen gets smaller boxes instead of an overflowing row.
   const [rowWidth, setRowWidth] = useState<number | null>(null)
@@ -55,50 +54,13 @@ export function PlayerTransport({
           </Text>
         </Pressable>
       </View>
-      <SkipButton
-        label={skipLabel("back", skipBack)}
-        symbol={skipSymbol("back", skipBack)}
-        seconds={skipBack}
-        box={sizes.skip}
-        icon={RotateCcw}
-        onPress={() => {
-          tap()
-          void player.skip(-skipBack)
-        }}
+      <SkipBackButton box={sizes.skip} />
+      <PlayPauseButton
+        isPlaying={view.isPlaying}
+        isBuffering={view.isBuffering}
+        box={sizes.play}
       />
-      <Pressable
-        className="items-center justify-center active:opacity-60"
-        style={{ width: sizes.play, height: sizes.play }}
-        accessibilityRole="button"
-        accessibilityLabel={view.isPlaying ? "Pause" : "Play"}
-        onPress={() => {
-          tap()
-          void player.togglePlayPause()
-        }}
-      >
-        {view.isBuffering ? (
-          <ActivityIndicator color={sheet.ink} accessibilityLabel="Buffering" />
-        ) : (
-          <SFIcon
-            name={view.isPlaying ? "pause.fill" : "play.fill"}
-            size={56}
-            color={sheet.ink}
-            fallback={view.isPlaying ? Pause : Play}
-            filled
-          />
-        )}
-      </Pressable>
-      <SkipButton
-        label={skipLabel("ahead", skipForward)}
-        symbol={skipSymbol("ahead", skipForward)}
-        seconds={skipForward}
-        box={sizes.skip}
-        icon={RotateCw}
-        onPress={() => {
-          tap()
-          void player.skip(skipForward)
-        }}
-      />
+      <SkipForwardButton box={sizes.skip} />
       <View className="items-end" style={{ width: sizes.side }}>
         <SleepTimerButton />
       </View>
@@ -109,6 +71,84 @@ export function PlayerTransport({
         onChange={(rate) => void player.setRate(rate)}
       />
     </View>
+  )
+}
+
+/** Skip back by the listener's own number of seconds (Profile > Playback). */
+export function SkipBackButton({ box }: { box: number }) {
+  const { skipBack } = usePlaybackSettings()
+  return (
+    <SkipButton
+      label={skipLabel("back", skipBack)}
+      symbol={skipSymbol("back", skipBack)}
+      seconds={skipBack}
+      box={box}
+      icon={RotateCcw}
+      onPress={() => {
+        tap()
+        void player.skip(-skipBack)
+      }}
+    />
+  )
+}
+
+/** Skip ahead by the listener's own number of seconds (Profile > Playback). */
+export function SkipForwardButton({ box }: { box: number }) {
+  const { skipForward } = usePlaybackSettings()
+  return (
+    <SkipButton
+      label={skipLabel("ahead", skipForward)}
+      symbol={skipSymbol("ahead", skipForward)}
+      seconds={skipForward}
+      box={box}
+      icon={RotateCw}
+      onPress={() => {
+        tap()
+        void player.skip(skipForward)
+      }}
+    />
+  )
+}
+
+/**
+ * The big play or pause button, or a spinner while the audio buffers. `box` is the side of the
+ * touch box, and the icon is `icon` points (56 unless the caller needs a smaller one).
+ */
+export function PlayPauseButton({
+  isPlaying,
+  isBuffering,
+  box,
+  icon = 56,
+}: {
+  isPlaying: boolean
+  isBuffering: boolean
+  box: number
+  icon?: number
+}) {
+  const sheet = useSheet()
+  return (
+    <Pressable
+      className="items-center justify-center active:opacity-60"
+      style={{ width: box, height: box }}
+      accessibilityRole="button"
+      accessibilityLabel={isPlaying ? "Pause" : "Play"}
+      onPress={() => {
+        tap()
+        void player.togglePlayPause()
+      }}
+    >
+      {isBuffering ? (
+        <ActivityIndicator color={sheet.ink} accessibilityLabel="Buffering" />
+      ) : (
+        <SFIcon
+          name={isPlaying ? "pause.fill" : "play.fill"}
+          size={icon}
+          color={sheet.ink}
+          fallback={isPlaying ? Pause : Play}
+          filled
+        />
+      )}
+    </Pressable>
   )
 }
 

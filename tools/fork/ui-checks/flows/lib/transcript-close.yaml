@@ -1,0 +1,22 @@
+# Presses the transcript page's Close button and waits until the player is showing again.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${SELECTORS == 'ids'}
+    commands:
+      - tapOn:
+          id: "podcasts-transcript-close"
+      - extendedWaitUntil:
+          notVisible:
+            id: "podcasts-transcript-close"
+          timeout: 10000
+- runFlow:
+    when:
+      true: ${SELECTORS != 'ids'}
+    commands:
+      - tapOn: "Close the transcript"
+      - extendedWaitUntil:
+          notVisible: "Close the transcript"
+          timeout: 10000
+- runFlow: player-visible.yaml

@@ -1,0 +1,6 @@
+# iPhone Duo tour: turns the phone on its side with the transcript page open and checks that the
+# page is still there (the screenshot is taken by duo-look.sh afterwards).
+appId: ${APP_ID}
+---
+- setOrientation: LANDSCAPE_LEFT
+- runFlow: ../lib/transcript-visible.yaml

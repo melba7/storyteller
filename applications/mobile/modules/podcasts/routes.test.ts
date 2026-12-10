@@ -16,6 +16,7 @@ import {
   playlistHref,
   previewHref,
   pushOnce,
+  TRANSCRIPT_HREF,
   savedHref,
   settingsHref,
   showHref,
@@ -163,6 +164,12 @@ describe("the account sheet", () => {
 
   it("has the Ad skipping results page inside it", () => {
     expect(ACCOUNT_AD_RESULTS_HREF).toBe("/podcasts/account/ad-results")
+  })
+})
+
+describe("the transcript page", () => {
+  it("is a page of the podcasts section with no tab, like the player", () => {
+    expect(TRANSCRIPT_HREF).toBe("/podcasts/transcript")
   })
 })
 
