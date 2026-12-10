@@ -56,6 +56,45 @@ final class StreamStoreTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: staged.path))
   }
 
+  func testUnfinishedPlayThroughDownloadsAreDroppedWithTheirFolders() throws {
+    let store = try DownloadStore(root: root)
+    var left = entry("left")
+    left.playThrough = true
+    var queued = entry("queued")
+    queued.state = .queued
+    queued.playThrough = true
+    var feeding = entry("feeding")
+    feeding.playThrough = true
+    var finished = entry("finished")
+    finished.playThrough = true
+    finished.state = .failed(reason: "no")
+    for each in [left, queued, feeding, finished, entry("asked")] { try store.put(each) }
+    let folder = try store.folder(for: "left")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+
+    let dropped = try store.dropUnfinishedPlayThrough(keeping: ["feeding"])
+
+    XCTAssertEqual(Set(dropped), ["left", "queued"])
+    XCTAssertNil(store.entry(for: "left"))
+    XCTAssertNil(store.entry(for: "queued"))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
+    // The one a loader feeds, a finished one and the listener's own download stay.
+    XCTAssertNotNil(store.entry(for: "feeding"))
+    XCTAssertNotNil(store.entry(for: "finished"))
+    XCTAssertNotNil(store.entry(for: "asked"))
+    // The change is on disk.
+    let reopened = try DownloadStore(root: root)
+    XCTAssertNil(reopened.entry(for: "left"))
+    XCTAssertNotNil(reopened.entry(for: "asked"))
+  }
+
+  func testNothingIsDroppedWhenThereIsNoUnfinishedPlayThroughDownload() throws {
+    let store = try DownloadStore(root: root)
+    try store.put(entry("asked"))
+    XCTAssertEqual(try store.dropUnfinishedPlayThrough(), [])
+    XCTAssertNotNil(store.entry(for: "asked"))
+  }
+
   func testAFileOpenedBeforeItWasFiledCanStillBeRead() throws {
     let store = try DownloadStore(root: root)
     try store.put(entry("a"))

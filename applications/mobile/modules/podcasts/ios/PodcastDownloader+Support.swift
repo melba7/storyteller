@@ -63,6 +63,7 @@ enum DownloadJSON {
       "episodeId": entry.episodeId,
       "updatedAt": entry.updatedAt.timeIntervalSince1970 * 1000,
       "automatic": entry.automatic,
+      "playThrough": entry.playThrough,
     ]
     switch entry.state {
     case .queued:

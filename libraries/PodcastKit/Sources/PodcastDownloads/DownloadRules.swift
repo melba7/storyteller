@@ -26,6 +26,19 @@ public enum DownloadFile {
     return kind == "text/html" || kind == "application/xhtml+xml"
   }
 
+  /// Whether a name in the app's temporary folder is the partial file of an ordinary URLSession
+  /// download task (`CFNetworkDownload_<letters and digits>.tmp`). Such a task writes there and
+  /// removes the file only when it ends inside the process, so one that is found before this run
+  /// has made a task was left by a run that was killed. Nothing else in the folder matches.
+  public static func isOrphanedDownloadTemp(name: String) -> Bool {
+    let prefix = "CFNetworkDownload_"
+    let suffix = ".tmp"
+    guard name.hasPrefix(prefix), name.hasSuffix(suffix) else { return false }
+    let middle = name.dropFirst(prefix.count).dropLast(suffix.count)
+    return !middle.isEmpty
+      && middle.unicodeScalars.allSatisfy { $0.value < 128 && CharacterSet.alphanumerics.contains($0) }
+  }
+
   public static func isSha256(_ text: String) -> Bool {
     text.utf8.count == 64 && text.utf8.allSatisfy { ($0 >= 48 && $0 <= 57) || ($0 >= 97 && $0 <= 102) }
   }
@@ -76,6 +89,19 @@ public enum NetworkPolicy {
   /// "Download only on Wi-Fi" switch.
   public static func wifiOnly(automatic: Bool, setting: Bool, ahead: Bool = false) -> Bool {
     setting || (automatic && !ahead)
+  }
+
+  /// Whether a download that is under way must start again because "Download only on Wi-Fi"
+  /// changed from `was` to `now`. A task keeps the request it was made with, and so does its
+  /// resume data, so only a new task takes the changed rule: turned on, a transfer that began on
+  /// mobile data would keep using it; turned off, a task that waits for Wi-Fi would wait for good
+  /// and, being counted as moving, hold the whole chain of downloads ahead. Only an entry whose
+  /// own answer changed restarts (a new episode's automatic download always waits for Wi-Fi), and
+  /// only one that is queued or moving.
+  public static func restartsForWifiOnly(_ entry: DownloadEntry, was: Bool, now: Bool) -> Bool {
+    entry.state.isActive
+      && wifiOnly(automatic: entry.automatic, setting: was, ahead: entry.ahead)
+        != wifiOnly(automatic: entry.automatic, setting: now, ahead: entry.ahead)
   }
 }
 

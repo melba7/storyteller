@@ -291,6 +291,8 @@ export function shouldDownloadOnPlay(
 ): boolean {
   if (isLocalEpisodeId(episode.id) || isPreviewId(episode.id)) return false
   if (download === undefined || download.state === "failed") return true
-  if (download.automatic !== true) return false
+  // An unfinished play-through entry may be one that a stopped run left behind. The native
+  // player tells it from one that is being fed and replaces only the first.
+  if (download.automatic !== true && download.playThrough !== true) return false
   return download.state === "queued" || download.state === "downloading"
 }

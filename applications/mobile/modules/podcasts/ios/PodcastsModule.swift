@@ -348,10 +348,13 @@ public final class PodcastsModule: Module {
     }
     // The switch also decides whether episodes are fetched ahead on mobile data, so Up Next is
     // looked at again, and the network watch is told, so reaching Wi-Fi after turning it on over
-    // mobile data is still noticed.
+    // mobile data is still noticed. A download that is already under way takes the new rule too:
+    // it starts again.
     AsyncFunction("setWifiOnly") { (on: Bool) async in
+      let was = DownloadSettings.wifiOnly
       DownloadSettings.wifiOnly = on
       PodcastNetwork.shared.wifiOnlyChanged()
+      PodcastDownloader.shared.wifiOnlyChanged(from: was)
       await MainActor.run { PodcastDownloadAhead.shared.changed() }
     }
     AsyncFunction("getWifiOnly") { () -> Bool in DownloadSettings.wifiOnly }

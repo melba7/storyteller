@@ -155,6 +155,8 @@ export type DownloadInfo = {
   reason?: string
   /** Asked for by the app by itself (a new episode), not by the listener. */
   automatic?: boolean
+  /** The player is fetching it as the episode plays (not a download of the listener's own). */
+  playThrough?: boolean
   /** Milliseconds since 1970. */
   updatedAt: number
 }
