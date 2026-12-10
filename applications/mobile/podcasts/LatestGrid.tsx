@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { Clock } from "lucide-react-native"
-import { type ReactNode, useMemo } from "react"
+import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
@@ -133,6 +133,10 @@ export function LatestGrid({
   // The rows are laid out here, as one-column list items, so a fold or unfold changes the
   // columns without remounting the list (nothing is keyed on the width).
   const rows = useMemo(() => chunkRows(tiles, columns), [tiles, columns])
+  // True once the page is scrolled into the grid (0 is where the content's top passes under the
+  // transparent bar). The place is kept only then: at the top, new episodes must show first,
+  // and keeping the first row where it was would scroll them and the header out of view.
+  const [scrolled, setScrolled] = useState(false)
   return (
     <FlatList
       className="bg-background flex-1"
@@ -140,7 +144,14 @@ export function LatestGrid({
       keyExtractor={(row) => row[0]!.key}
       contentInsetAdjustmentBehavior="automatic"
       // New rows that arrive above the place Mo has scrolled to push it down; keep it.
-      maintainVisibleContentPosition={{ minIndexForVisible: 0 }}
+      maintainVisibleContentPosition={
+        scrolled ? { minIndexForVisible: 0 } : undefined
+      }
+      onScroll={(event) => {
+        const down = event.nativeEvent.contentOffset.y > 0
+        if (down !== scrolled) setScrolled(down)
+      }}
+      scrollEventThrottle={100}
       initialNumToRender={6}
       windowSize={5}
       contentContainerStyle={{ paddingBottom: 24 }}
