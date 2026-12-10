@@ -124,4 +124,32 @@ final class DownloadAheadNetworkTests: XCTestCase {
     var away = DownloadAhead.NetworkWatch()
     XCTAssertFalse(away.reported(open: false))
   }
+
+  func testTurningDownloadOnlyOnWiFiOnOverMobileDataStillLooksWhenWiFiComes() {
+    var watch = DownloadAhead.NetworkWatch()
+    func fetches(onWiFi: Bool, wifiOnly: Bool) -> Bool {
+      DownloadAhead.mayFetch(
+        onWiFi: onWiFi, hasConnection: true, wifiOnly: wifiOnly, lowData: false)
+    }
+    // On mobile data with the switch off: open, and the look is made.
+    XCTAssertTrue(watch.reported(open: fetches(onWiFi: false, wifiOnly: false)))
+    // The listener turns the switch on. The network did not change, but what it allows did, and
+    // the player recomputes the watch from the current path (PodcastNetwork.wifiOnlyChanged).
+    XCTAssertFalse(watch.reported(open: fetches(onWiFi: false, wifiOnly: true)))
+    // Wi-Fi comes: a look, which starts what waited.
+    XCTAssertTrue(watch.reported(open: fetches(onWiFi: true, wifiOnly: true)))
+    // Without the recompute, the watch would still think the network open and miss it.
+    var stale = DownloadAhead.NetworkWatch()
+    XCTAssertTrue(stale.reported(open: fetches(onWiFi: false, wifiOnly: false)))
+    XCTAssertFalse(stale.reported(open: fetches(onWiFi: true, wifiOnly: true)))
+  }
+
+  func testTurningDownloadOnlyOnWiFiOffOverMobileDataOpensTheWatchForTheNextReport() {
+    var watch = DownloadAhead.NetworkWatch()
+    XCTAssertFalse(watch.reported(open: false))
+    // Switched off on mobile data: recomputed, open (the switch's own look is made by its caller).
+    XCTAssertTrue(watch.reported(open: true))
+    // The next report of the same network is not a second look.
+    XCTAssertFalse(watch.reported(open: true))
+  }
 }

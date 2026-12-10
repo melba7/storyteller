@@ -38,6 +38,18 @@ final class PodcastNetwork: @unchecked Sendable {
       lowData: path.isConstrained)
   }
 
+  /// "Download only on Wi-Fi" changed. Whether episodes may be fetched ahead on the network the
+  /// phone has changed with it, though the network did not, so the watch is told from the current
+  /// path. Without this, turning the switch on while on mobile data left the watch thinking the
+  /// network was still open, and reaching Wi-Fi next was not noticed as the network coming back.
+  /// It never looks by itself: the caller of the switch looks at Up Next.
+  func wifiOnlyChanged() {
+    lock.withLock {
+      guard let path else { return }
+      _ = watch.reported(open: PodcastNetwork.fetchesAhead(on: path))
+    }
+  }
+
   /// Whether episodes may be fetched ahead now. False until the monitor has reported once, which it
   /// does within moments of starting.
   var mayFetchAhead: Bool {

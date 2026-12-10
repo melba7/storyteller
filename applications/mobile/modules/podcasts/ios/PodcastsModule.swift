@@ -337,9 +337,11 @@ public final class PodcastsModule: Module {
       Double(PodcastDownloader.shared.store?.storageUsed() ?? 0)
     }
     // The switch also decides whether episodes are fetched ahead on mobile data, so Up Next is
-    // looked at again.
+    // looked at again, and the network watch is told, so reaching Wi-Fi after turning it on over
+    // mobile data is still noticed.
     AsyncFunction("setWifiOnly") { (on: Bool) async in
       DownloadSettings.wifiOnly = on
+      PodcastNetwork.shared.wifiOnlyChanged()
       await MainActor.run { PodcastDownloadAhead.shared.changed() }
     }
     AsyncFunction("getWifiOnly") { () -> Bool in DownloadSettings.wifiOnly }

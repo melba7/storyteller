@@ -114,11 +114,25 @@ final class PodcastTeaching: @unchecked Sendable {
   }
 
   /// Whether the files have been read, so `aheadEntryIfReady` can tell an episode with no marks
-  /// from a read that has not happened. False while they are being read; it never waits.
+  /// from a read that has not happened. False while they are being read; it never waits. A read
+  /// always ends with something taught, even nothing (no folder or no files read as an empty set),
+  /// so this turns true once any read is done.
   var isRead: Bool {
     guard lock.try() else { return false }
     defer { lock.unlock() }
     return taught != nil
+  }
+
+  /// Starts a background read of the files when they are not read and none is under way, and calls
+  /// `done` on that thread when a read it started is over. It never reads on the caller's thread
+  /// and never waits; when the lock is busy a read or an install is under way, and the caller
+  /// asks again. For the downloads ahead, which need to know which copies the Mac lists.
+  func readInBackground(then done: (@Sendable () -> Void)? = nil) {
+    guard lock.try() else { return }
+    let start = taught == nil && !loading
+    if start { loading = true }
+    lock.unlock()
+    if start { loadInBackground(then: done) }
   }
 
   /// The same as `aheadEntry`, for the main actor, which publishes the player's state twice a
@@ -131,16 +145,20 @@ final class PodcastTeaching: @unchecked Sendable {
       let startLoad = !loading
       loading = true
       lock.unlock()
-      if startLoad {
-        Task.detached(priority: .utility) { [self] in
-          _ = read()
-          lock.withLock { loading = false }
-        }
-      }
+      if startLoad { loadInBackground() }
       return nil
     }
     lock.unlock()
     return taught.files.aheadEntry(episode: episode, table: taught.episodes, now: now)
+  }
+
+  /// The read itself, on a background thread. `loading` is already set by the caller.
+  private func loadInBackground(then done: (@Sendable () -> Void)? = nil) {
+    Task.detached(priority: .utility) { [self] in
+      _ = read()
+      lock.withLock { loading = false }
+      done?()
+    }
   }
 
   /// Saves what the app knows of its episodes (`{"<episode id>": {"feed", "guid", "title"}}`). A
