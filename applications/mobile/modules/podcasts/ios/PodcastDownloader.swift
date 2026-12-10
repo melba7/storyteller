@@ -51,8 +51,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// (`RetryBudget`), so a trip with many tunnels does not end the download.
   private var retries: [String: RetryBudget] = [:]
   /// The task last launched for each episode, in either session, so a removal can cancel exactly
-  /// that one and not a task that a quick new download has made since.
-  private var launched: [String: URLSessionTask] = [:]
+  /// that one and not a task that a quick new download has made since. A report of any other
+  /// task for the episode is from one that was replaced (`isReplaced`).
+  var launched: [String: URLSessionTask] = [:]
   /// Ahead downloads stopped while the playing episode saves itself, with what resumes them
   /// (PodcastDownloader+Restart.swift). In memory only: after a kill their entries are queued
   /// and start again like any queued download.
@@ -124,7 +125,9 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   /// Applies the restart rule: downloads that lost their task fail, queued ones start again.
   private func settle() {
     guard let store else { return }
-    let live = lock.withLock { active.union(playThrough.keys) }
+    // A parked download has no task on purpose: it waits for the playing episode, and is not
+    // started again here (that would make a second task when the look resumes it).
+    let live = lock.withLock { active.union(playThrough.keys).union(parked.keys) }
     let before = store.entries()
     guard let restart = try? store.reconcile(liveEpisodeIds: live) else { return }
     for entry in before {
@@ -348,6 +351,12 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     _ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL
   ) {
     guard let id = downloadTask.taskDescription, let store else { return }
+    // A task that a newer one replaced (a restart, or a retry or a new download made meanwhile):
+    // only the newest counts, so the episode is never filed twice.
+    if isReplaced(downloadTask, id) {
+      try? FileManager.default.removeItem(at: location)
+      return
+    }
     let status = (downloadTask.response as? HTTPURLResponse)?.statusCode
     guard let entry = store.entry(for: id) else {
       // Cancelled or deleted while it finished.
@@ -382,6 +391,10 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
   func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
     lock.withLock { _ = throttles.removeValue(forKey: ObjectIdentifier(task)) }
     guard let error, let id = task.taskDescription, let store else { return }
+    // A task that a newer one replaced, or one stopped for the playing episode (parked), that
+    // reports late, also with a real error from before it was stopped: its retry would make a
+    // second task beside the newer one or the parked entry.
+    if isReplaced(task, id) || lock.withLock({ parked[id] != nil }) { return }
     // Removed by the listener (their cancel is an error too): nothing left to keep.
     guard let entry = store.entry(for: id) else {
       return finished(id, task: task)
@@ -461,6 +474,12 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     finished(id, task: nil)
     if let entry = try? store?.markFailed(episodeId: id, reason: reason) { emit(entry) }
     announceEnd()
+  }
+
+  /// Whether a newer task has been launched for the episode since this one. A task of an earlier
+  /// run of the app (none launched in this one) is not replaced.
+  private func isReplaced(_ task: URLSessionTask, _ id: String) -> Bool {
+    lock.withLock { launched[id].map { $0 !== task } ?? false }
   }
 
   private func finished(_ id: String, task: URLSessionTask?) {

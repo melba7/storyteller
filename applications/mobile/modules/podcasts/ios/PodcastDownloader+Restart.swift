@@ -48,6 +48,10 @@ extension PodcastDownloader {
     target.getAllTasks { [self] tasks in
       defer { lock.withLock { _ = starting.remove(episodeId) } }
       for task in tasks where task.taskDescription == episodeId { task.cancel() }
+      // A retry may have made a newer task after the session took its list. Late reports of
+      // the old tasks are ignored once the new one is launched (`isReplaced`).
+      let newest = lock.withLock { launched[episodeId] }
+      newest?.cancel()
       // Removed, finished or failed while the session was answering: nothing to begin.
       guard let entry = store.entry(for: episodeId), entry.state.isActive else { return }
       begin(entry)
@@ -107,14 +111,18 @@ extension PodcastDownloader {
   /// play-through may have ended meanwhile.
   private func parkTask(for episodeId: String) {
     guard let store else { return }
-    let wasOrdinary = ordinaryDownloads.contains(episodeId)
     guard claimTask(of: episodeId) else { return }
     guard let target = sessionOfTask(episodeId) else {
       lock.withLock { _ = starting.remove(episodeId) }
       return
     }
     target.getAllTasks { [self] tasks in
-      let found = tasks.first { $0.taskDescription == episodeId } as? URLSessionDownloadTask
+      // The task launched last in this run (a retry may have made it after the session took its
+      // list), else the one the session lists, from an earlier run of the app.
+      let newest = lock.withLock { launched[episodeId] }
+      let listed = tasks.first { $0.taskDescription == episodeId }
+      let found = (newest ?? listed) as? URLSessionDownloadTask
+      let wasOrdinary = ordinaryDownloads.contains(episodeId)
       guard let found else {
         lock.withLock { _ = starting.remove(episodeId) }
         return
@@ -125,11 +133,16 @@ extension PodcastDownloader {
           lock.withLock { _ = starting.remove(episodeId) }
           return
         }
-        lock.withLock {
+        let parkedNow = lock.withLock { () -> Bool in
           starting.remove(episodeId)
+          // A dropped connection was retried with a newer task meanwhile: that one runs on, and
+          // parking the entry now would leave it running unseen beside a resume later.
+          guard launched[episodeId].map({ $0 === found }) ?? true else { return false }
           active.remove(episodeId)
           parked[episodeId] = ParkedDownload(resumeData: data, wasOrdinary: wasOrdinary)
+          return true
         }
+        guard parkedNow else { return }
         ordinaryDownloads.note(episodeId, running: false)
         entry.state = .queued
         entry.updatedAt = Date()
