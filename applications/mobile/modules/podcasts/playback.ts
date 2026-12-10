@@ -179,6 +179,12 @@ export function createPlayback(deps: PlaybackDeps) {
    * while paused (lock screen, headphones, chapter buttons) can be told from a pause that stayed.
    */
   let settled: { episodeId: string; position: number } | null = null
+  /**
+   * The loaded episode ended and has not played since. Swift's quiet states then are not moves
+   * of the listener's: an outro skip pauses at the outro's start and reports that place after
+   * the end, which would save the finished episode as unplayed there.
+   */
+  let endedSincePlay = false
   /** The id the native player knows the loaded episode by (a followed preview keeps its old one). */
   let nativeId: string | null = null
   /** Counts the plays that load an episode, so one that was deciding can see it was replaced. */
@@ -243,6 +249,7 @@ export function createPlayback(deps: PlaybackDeps) {
       macMarks: state.macMarks === true,
       error: state.isPlaying ? null : view.error,
     })
+    if (state.isPlaying || state.isBuffering) endedSincePlay = false
     if (!state.isPlaying && !state.isBuffering) {
       if (wasPlaying || movedWhileQuiet(episode.id, state.position)) {
         persist(state.position)
@@ -255,10 +262,11 @@ export function createPlayback(deps: PlaybackDeps) {
   /**
    * Whether a player that is neither playing nor buffering is a second or more away from the
    * last saved place. The first place Swift reports for an episode only becomes the mark: it may
-   * be a start after the show's intro, which is not the listener's move.
+   * be a start after the show's intro, which is not the listener's move. So does every place
+   * after the episode ended, until it plays again (`endedSincePlay`).
    */
   function movedWhileQuiet(episodeId: string, position: number) {
-    if (settled?.episodeId !== episodeId) {
+    if (settled?.episodeId !== episodeId || endedSincePlay) {
       settled = { episodeId, position }
       return false
     }
@@ -279,6 +287,7 @@ export function createPlayback(deps: PlaybackDeps) {
       return
     set({ position: event.position, isPlaying: false, isBuffering: false })
     persist(event.position, true)
+    endedSincePlay = true
     syncTimer()
   }
 

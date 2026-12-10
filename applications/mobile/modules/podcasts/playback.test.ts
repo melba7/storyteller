@@ -788,6 +788,28 @@ describe("keeping the place", () => {
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 131.5, false, true)
   })
 
+  it("keeps an episode that an outro skip ended played, though the player stopped at the outro", async () => {
+    const { playback, deps, handlers, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(560, true)
+    // The outro skip pauses at the outro's start and ends the episode; Swift then reports the
+    // end, and the pause at the outro after it. That place is not a move of the listener's.
+    handlers.onPlaybackEnded?.({
+      episodeId: "e1",
+      position: 600,
+      duration: 600,
+      played: true,
+    })
+    state(600, false)
+    state(570, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 600, true, true)
+    // Once it plays again, a move made while paused is saved as usual.
+    state(0, true)
+    state(0, false)
+    state(300, false)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 300, false, true)
+  })
+
   it("does not save again the place a seek has just saved", async () => {
     const { playback, deps, state } = setup()
     await playback.playEpisode(episode(), show)
