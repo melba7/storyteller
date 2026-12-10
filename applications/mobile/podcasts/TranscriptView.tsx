@@ -72,7 +72,7 @@ export function TranscriptView({ episode, leading }: Props) {
             style={{ color: sheet.tint }}
             accessibilityRole="alert"
           >
-            {state.lines === null ? state.reason : ""}
+            {state.lines === null ? state.reason : null}
           </Text>
         )}
       </View>
