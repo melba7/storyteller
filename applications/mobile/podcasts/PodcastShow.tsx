@@ -201,9 +201,11 @@ export function PodcastShow({ id }: { id: string }) {
             ) : (
               <Text className="text-muted-foreground px-safe-or-4 py-6 text-center text-sm">
                 {episodes.error ??
-                  (filter === "all"
-                    ? "This feed has no episodes yet."
-                    : "No episodes match this filter.")}
+                  (filter !== "all"
+                    ? "No episodes match this filter."
+                    : isLocalFeedUrl(current.feedUrl)
+                      ? "Files you add appear here."
+                      : "This feed has no episodes yet.")}
               </Text>
             )
           }
