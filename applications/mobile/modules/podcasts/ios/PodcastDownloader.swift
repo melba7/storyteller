@@ -93,6 +93,14 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
       return made
     }
     guard let made else { return }
+    // An unfinished play-through download left by a kill is gone now, not 5 seconds from now: no
+    // loader can be alive yet, and until it is gone a quick Play reads it as the listener's own
+    // download and plays the episode as a plain stream (`settle` would only drop it later).
+    if let store {
+      let feeding = lock.withLock { Set(playThrough.keys) }
+      let dropped = (try? store.dropUnfinishedPlayThrough(keeping: feeding)) ?? []
+      for id in dropped { emitRemoved(id) }
+    }
     // Only this session's tasks are listed: the ordinary session's die with the process.
     made.getAllTasks { [weak self] tasks in
       guard let self else { return }

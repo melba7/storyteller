@@ -305,6 +305,28 @@ describe("shouldDownloadOnPlay", () => {
       ),
     ).toBe(false)
   })
+  it("plays through its own download when a stopped run left an unfinished play-through one", () => {
+    // Its row says it is the listener's own (automatic false), but nobody feeds it any more.
+    for (const state of ["queued", "downloading"] as const) {
+      expect(
+        shouldDownloadOnPlay(
+          stream,
+          info({ episodeId: "e1", automatic: false, playThrough: true, state }),
+        ),
+      ).toBe(true)
+    }
+    expect(
+      shouldDownloadOnPlay(
+        stream,
+        info({
+          episodeId: "e1",
+          automatic: false,
+          playThrough: true,
+          state: "downloaded",
+        }),
+      ),
+    ).toBe(false)
+  })
   it("does nothing for an added file or a preview", () => {
     expect(shouldDownloadOnPlay({ id: "file-1" }, undefined)).toBe(false)
     expect(shouldDownloadOnPlay({ id: "preview:s:1" }, undefined)).toBe(false)
