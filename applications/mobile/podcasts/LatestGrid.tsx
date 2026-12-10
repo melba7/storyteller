@@ -17,7 +17,7 @@ import {
 } from "@/modules/podcasts/latestShelf"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
-import { SEARCH_HREF, latestHref } from "@/modules/podcasts/routes"
+import { SEARCH_HREF, latestHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
@@ -158,7 +158,7 @@ export function LatestGrid({
         <View className="pt-2">
           <SectionHeader
             title="Latest Episodes"
-            onPress={() => router.push(latestHref(segments))}
+            onPress={() => pushOnce(router, latestHref(segments))}
           />
           {refresh.problem ? (
             <Text

@@ -11,6 +11,7 @@ import { topShowCaption, updateCadence } from "@/modules/podcasts/homeLook"
 import {
   NEW_HREF,
   SEARCH_HREF,
+  pushOnce,
   showHref,
   showsHref,
   upNextHref,
@@ -110,7 +111,7 @@ export function Home() {
           <>
             <SectionHeader
               title="Up Next"
-              onPress={() => router.push(upNextHref(segments))}
+              onPress={() => pushOnce(router, upNextHref(segments))}
             />
             <UpNextShelf entries={shelf} showById={showById} />
           </>
@@ -119,7 +120,7 @@ export function Home() {
           <>
             <SectionHeader
               title="Your Top Shows"
-              onPress={() => router.push(showsHref(segments))}
+              onPress={() => pushOnce(router, showsHref(segments))}
             />
             <ShowShelf
               shows={top.map((show) => ({

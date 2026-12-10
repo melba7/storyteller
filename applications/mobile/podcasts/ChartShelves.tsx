@@ -4,7 +4,7 @@ import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type ChartListPlan } from "@/modules/podcasts/chartLists"
-import { categoryHref } from "@/modules/podcasts/routes"
+import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { useOpenPreview } from "./ChartRow"
 import { EpisodeChartShelf, EpisodeShelfSkeleton } from "./EpisodeChartShelf"
@@ -65,7 +65,7 @@ export function ChartShelves({
           <View key={list.id}>
             <SectionHeader
               title={list.title}
-              onPress={() => router.push(categoryHref(list.id, segments))}
+              onPress={() => pushOnce(router, categoryHref(list.id, segments))}
             />
             {state?.status === "ready" && "shows" in state ? (
               <ShowShelf
