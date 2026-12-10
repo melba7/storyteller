@@ -128,6 +128,6 @@ final class OrdinaryDownloads: @unchecked Sendable {
       return holding
     }
     guard id != .invalid else { return }
-    UIApplication.shared.endBackgroundTask(id)
+    MainActor.assumeIsolated { UIApplication.shared.endBackgroundTask(id) }
   }
 }

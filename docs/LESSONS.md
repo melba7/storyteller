@@ -360,3 +360,9 @@ One line per lesson.
 - 2026-12-06: the local fork check skips the comparison with upstream in a
   shallow clone, so a new file in an upstream folder passes here and fails in
   CI. Register it in `forkPaths` in the same commit.
+- 2026-12-10: oxfmt sorts imports one way when given a single file and another
+  way when given the folder, and CI checks folders. Format with the same folder
+  paths as `tools/fork/check.sh`, or CI fails on files that passed by name.
+- 2026-12-10: Agent worktree isolation is refused here. Parallel builders get
+  hand-made `git worktree`s with the `node_modules` folders symlinked and
+  `.yarn/install-state.gz` copied, each told to work only in its own path.

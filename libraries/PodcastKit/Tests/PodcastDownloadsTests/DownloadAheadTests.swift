@@ -111,6 +111,29 @@ final class DownloadAheadTests: XCTestCase {
     XCTAssertEqual(plan(four.map { item($0) }, entries: [entry("c", no)]).start, ["a"])
   }
 
+  func testADownloadThatWaitsForWiFiDoesNotHoldTheOthersUpOffWiFi() {
+    // A new episode's automatic download of "b" waits for Wi-Fi: off Wi-Fi it moves no bytes.
+    let waits = [entry("b", moving, automatic: true, ahead: false)]
+    let upNext = four.map { item($0) }
+    func offWiFi(wifiOnly: Bool = false, entries: [DownloadEntry]) -> [String] {
+      DownloadAhead.plan(
+        upNext: upNext, playingId: "now", entries: entries, started: [], mayFetch: true,
+        playingBusy: false, phoneFull: false, onWiFi: false, wifiOnly: wifiOnly
+      ).start
+    }
+    XCTAssertEqual(offWiFi(entries: waits), ["a"])
+    // On Wi-Fi it is moving, so the others wait for it.
+    XCTAssertEqual(plan(upNext, entries: waits).start, [])
+    // A download ahead or one of the listener's own moves on mobile data, so it still holds up.
+    XCTAssertEqual(offWiFi(entries: [entry("b", moving, automatic: true, ahead: true)]), [])
+    XCTAssertEqual(offWiFi(entries: [entry("b", moving, automatic: false)]), [])
+    // With "Download only on Wi-Fi" on, the listener's own waits too.
+    XCTAssertFalse(
+      DownloadAhead.chainIsBlocked(
+        upNext: upNext, playingId: "now", entries: [entry("b", moving, automatic: false)],
+        playingBusy: false, phoneFull: false, onWiFi: false, wifiOnly: true))
+  }
+
   func testNeverMoreThanOneRunsAtOnce() {
     // Whatever the first three episodes have, a start is never added to a download that runs.
     let states: [DownloadState?] = [nil, .queued, moving, filed, no]

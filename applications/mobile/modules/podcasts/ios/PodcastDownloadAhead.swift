@@ -68,11 +68,22 @@ final class PodcastDownloadAhead {
   /// that rule goes by the automatic mark.
   func handOver(_ episodeId: String) {
     do {
-      _ = try PodcastDownloader.shared.store?.clearAhead(episodeId: episodeId, andAutomatic: true)
+      // The list hears of it at once, so the app's own rules (shouldDownloadOnPlay) read the
+      // download as the listener's.
+      if let entry = try PodcastDownloader.shared.store?.clearAhead(
+        episodeId: episodeId, andAutomatic: true)
+      {
+        PodcastDownloader.shared.emit(entry)
+      }
     } catch {
       NSLog("Podcasts: an ahead download could not be handed over to the listener: \(error)")
     }
   }
+
+  /// The listener cancelled or deleted this episode's download: while the app runs it is not
+  /// fetched ahead again (it keeps its place among the next two), as for a file deleted after it
+  /// was fetched ahead.
+  func declined(_ episodeId: String) { started.insert(episodeId) }
 
   /// A download ended: filed, failed, or the player's own fetch of its episode is over (filed,
   /// failed, stopped or given up), and so was a Mac copy installed. The next episode in Up Next
@@ -104,16 +115,18 @@ final class PodcastDownloadAhead {
       let stale = (entry?.playThrough ?? false) && !downloader.isPlayThrough(id)
       playingBusy = downloader.isPlayThrough(id) || ((entry?.state.isActive ?? false) && !stale)
     }
+    let onWiFi = network.onWiFi
+    let wifiOnly = DownloadSettings.wifiOnly
     let blocked = DownloadAhead.chainIsBlocked(
       upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
-      phoneFull: phoneFull)
+      phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
     let copies = macCopies(
-      upNext, playingId: playingId, entries: entries, mayFetch: mayFetch, onWiFi: network.onWiFi,
+      upNext, playingId: playingId, entries: entries, mayFetch: mayFetch, onWiFi: onWiFi,
       blocked: blocked)
     let plan = DownloadAhead.plan(
       upNext: upNext, playingId: playingId, entries: entries, started: started,
       mayFetch: mayFetch, playingBusy: playingBusy, phoneFull: phoneFull, held: held,
-      waiting: copies.waiting, copiesRead: copies.read)
+      waiting: copies.waiting, copiesRead: copies.read, onWiFi: onWiFi, wifiOnly: wifiOnly)
 
     for id in plan.adopt { handOver(id) }
     for id in plan.drop {

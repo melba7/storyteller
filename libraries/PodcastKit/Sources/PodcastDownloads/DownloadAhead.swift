@@ -82,7 +82,7 @@ public enum DownloadAhead {
   public static func plan(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], started: Set<String>,
     mayFetch: Bool, playingBusy: Bool, phoneFull: Bool, held: Set<String> = [],
-    waiting: Set<String> = [], copiesRead: Bool = true
+    waiting: Set<String> = [], copiesRead: Bool = true, onWiFi: Bool = true, wifiOnly: Bool = false
   ) -> Plan {
     let queued = Set(upNext.map(\.id))
     let marked = entries.filter(\.ahead)
@@ -93,7 +93,7 @@ public enum DownloadAhead {
     guard mayFetch, copiesRead,
       !chainIsBlocked(
         upNext: upNext, playingId: playingId, entries: entries, playingBusy: playingBusy,
-        phoneFull: phoneFull)
+        phoneFull: phoneFull, onWiFi: onWiFi, wifiOnly: wifiOnly)
     else { return plan }
 
     let have = Set(entries.map(\.episodeId))
@@ -117,15 +117,20 @@ public enum DownloadAhead {
   /// Whether something already stops the next episode from starting, apart from the network:
   /// the episode that plays is still being saved (`playingBusy`), an ahead download failed for
   /// lack of room (`phoneFull`), or any episode in Up Next other than the playing one has a
-  /// download that is queued or moving, of any kind, so the episodes come one at a time.
+  /// download that is queued or moving, of any kind, so the episodes come one at a time. A download
+  /// that waits for Wi-Fi while the phone is off it (a new episode's automatic download, or any
+  /// with "Download only on Wi-Fi" on, `wifiOnly`) moves no bytes, so it does not hold the others
+  /// up for the whole trip.
   public static func chainIsBlocked(
     upNext: [Item], playingId: String?, entries: [DownloadEntry], playingBusy: Bool,
-    phoneFull: Bool
+    phoneFull: Bool, onWiFi: Bool = true, wifiOnly: Bool = false
   ) -> Bool {
     if playingBusy || phoneFull { return true }
     let queued = Set(upNext.map(\.id))
     return entries.contains {
       $0.state.isActive && $0.episodeId != playingId && queued.contains($0.episodeId)
+        && (onWiFi
+          || !NetworkPolicy.wifiOnly(automatic: $0.automatic, setting: wifiOnly, ahead: $0.ahead))
     }
   }
 

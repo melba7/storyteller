@@ -310,11 +310,14 @@ public final class PodcastsModule: Module {
       }
     }
     // Stops a download that is not finished and forgets it.
-    AsyncFunction("cancelDownload") { (episodeId: String) throws in
+    // The look at Up Next that the removal starts must not fetch it again at once.
+    AsyncFunction("cancelDownload") { (episodeId: String) async throws in
+      await MainActor.run { PodcastDownloadAhead.shared.declined(episodeId) }
       try PodcastDownloader.shared.cancel(episodeId: episodeId)
     }
     // Removes a download: the audio, its side files and its entry.
-    AsyncFunction("deleteDownload") { (episodeId: String) throws in
+    AsyncFunction("deleteDownload") { (episodeId: String) async throws in
+      await MainActor.run { PodcastDownloadAhead.shared.declined(episodeId) }
       try PodcastDownloader.shared.remove(episodeId: episodeId)
     }
     AsyncFunction("listDownloads") { () -> [[String: Any]] in

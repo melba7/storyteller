@@ -241,9 +241,8 @@ used: its page does not say it works on iOS, so `run.sh` records the screen with
 page (Home, the show, New, Library, Search and the player) closed and open. It
 ends with the transcript page, which covers the whole display: upright, turned
 on its side (Maestro's `setOrientation`) and upright again with the page still
-open, closed and open each time.
-simctl has no command for the fold, so `duo-hinge.m` (vendored from
-tosbaha/duo-fold-control, MIT) sends the hinge angle the way Xcode's Device Hub
-does. It uses private Simulator calls and may need an update with a later Xcode.
-The UI checks workflow runs the tour after the flows and writes small copies of
-the pictures to its log.
+open, closed and open each time. simctl has no command for the fold, so
+`duo-hinge.m` (vendored from tosbaha/duo-fold-control, MIT) sends the hinge
+angle the way Xcode's Device Hub does. It uses private Simulator calls and may
+need an update with a later Xcode. The UI checks workflow runs the tour after
+the flows and writes small copies of the pictures to its log.
