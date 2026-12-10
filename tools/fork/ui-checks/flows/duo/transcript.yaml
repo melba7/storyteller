@@ -1,0 +1,6 @@
+# iPhone Duo tour: from the open player, taps "Transcript" and checks that the transcript page
+# covers the screen.
+appId: ${APP_ID}
+---
+- runFlow: ../lib/tap-transcript.yaml
+- runFlow: ../lib/transcript-visible.yaml

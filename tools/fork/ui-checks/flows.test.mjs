@@ -47,11 +47,13 @@ const COMMANDS = new Set([
   "tapOn",
 ])
 
-/** The test ids the app's Podcasts screens get in milestone S1. */
+/** The test ids the app's Podcasts screens get in milestone S1, and the transcript page's. */
 const TEST_IDS = new Set([
   "podcasts-mini-player",
   "podcasts-player",
   "podcasts-player-close",
+  "podcasts-transcript",
+  "podcasts-transcript-close",
 ])
 
 /** The seven flows Mo (or CI) runs. The files in `flows/lib` are only called by these. */
@@ -134,7 +136,7 @@ test("every subflow that is called exists", () => {
   }
 })
 
-test("an id selector is one of the three test ids", () => {
+test("an id selector is one of the app's test ids", () => {
   for (const file of yamlFiles(flowsDir)) {
     for (const line of codeLines(file)) {
       const match = /^\s*id:\s+"?([^"\s]+)"?\s*$/.exec(line)

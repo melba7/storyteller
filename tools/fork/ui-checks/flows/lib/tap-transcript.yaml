@@ -1,0 +1,5 @@
+# One tap on the player's Transcript button (its spoken label has been "Transcript" from the start,
+# so it works with ids and with labels).
+appId: ${APP_ID}
+---
+- tapOn: "Transcript"
