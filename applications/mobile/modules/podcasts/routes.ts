@@ -125,6 +125,12 @@ export const NEW_HREF = "/podcasts/(tabs)/(new)"
 export const LIBRARY_HREF = "/podcasts/(tabs)/(library)"
 export const SEARCH_HREF = "/podcasts/(tabs)/(search)"
 
+/**
+ * The transcript page: a full-screen modal over the player (and over everything else), so it
+ * has no tab. It is opened through transcriptGate.ts.
+ */
+export const TRANSCRIPT_HREF = "/podcasts/transcript"
+
 /** The account sheet (Profile) and the Stats page inside it. */
 export const ACCOUNT_HREF = "/podcasts/account"
 export const ACCOUNT_STATS_HREF = "/podcasts/account/stats"

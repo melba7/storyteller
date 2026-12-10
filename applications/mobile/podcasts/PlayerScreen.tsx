@@ -23,9 +23,11 @@ import {
 } from "@/modules/podcasts/playerGate"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
+import { whenPlayerPresented } from "@/modules/podcasts/playerPresented"
 import { sheetColors } from "@/modules/podcasts/playerSheet"
 import { isPreviewId } from "@/modules/podcasts/preview"
 import { previewHref, showHref } from "@/modules/podcasts/routes"
+import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
 import { ChapterList } from "./ChapterList"
 import { PlayerArtwork } from "./PlayerArtwork"
@@ -38,7 +40,6 @@ import {
 } from "./PlayerPages"
 import { PlayerQueue } from "./PlayerQueue"
 import { PlayerToolbar } from "./PlayerToolbar"
-import { TranscriptView } from "./TranscriptView"
 import { SheetProvider } from "./playerSheetContext"
 import { useChapters } from "./useChapters"
 
@@ -49,8 +50,9 @@ const GRABBER = 24
 
 /**
  * The player sheet: the artwork's colour as the whole background with a grabber at the top.
- * The artwork, or the transcript, the queue, the chapters, the notes or the bookmarks in its
- * place, then the title, scrubber, transport row, volume and the bottom row.
+ * The artwork, or the queue, the chapters, the notes or the bookmarks in its place, then the
+ * title, scrubber, transport row, volume and the bottom row. The transcript is a page of its
+ * own over the whole screen (TranscriptScreen), opened from the bottom row.
  */
 export function PlayerScreen() {
   const router = useRouter()
@@ -64,9 +66,18 @@ export function PlayerScreen() {
   const windowSize = useWindowDimensions()
   const insets = useSafeAreaInsets()
   // A screen that opened the player may have asked for a page (the menu's "View Transcript").
+  const [requested] = useState(() => takePlayerPageRequest())
   const [chosen, setChosen] = useState<PlayerPanel>(
-    () => takePlayerPageRequest() ?? "art",
+    requested === "transcript" ? "art" : (requested ?? "art"),
   )
+  // The transcript is its own page, pushed once this sheet is up: a modal pushed while the
+  // sheet still slides can be dropped by the native stack.
+  useEffect(() => {
+    if (requested !== "transcript") return
+    return whenPlayerPresented(() => {
+      if (player.getView().episode) openTranscript(router)
+    })
+  }, [requested, router])
   // Null until the room above the controls is measured: a measured 0 means no room at all.
   const [areaHeight, setAreaHeight] = useState<number | null>(null)
   const [sheet, setSheet] = useState({ width: 0, height: 0 })
@@ -208,8 +219,6 @@ export function PlayerScreen() {
               >
                 {panel === "art" ? (
                   <View className="flex-1" />
-                ) : panel === "transcript" ? (
-                  <TranscriptView key={episode.id} episode={episode} />
                 ) : panel === "queue" ? (
                   <PlayerQueue />
                 ) : panel === "chapters" ? (

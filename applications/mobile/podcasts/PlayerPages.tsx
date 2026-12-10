@@ -17,13 +17,7 @@ import { useSheet } from "./playerSheetContext"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
 /** What takes the artwork's place in the player. */
-export type PlayerPanel =
-  | "art"
-  | "transcript"
-  | "queue"
-  | "chapters"
-  | "notes"
-  | "bookmarks"
+export type PlayerPanel = "art" | "queue" | "chapters" | "notes" | "bookmarks"
 
 /** A panel's bold title, with an optional button at its right. */
 export function PanelTitle({
