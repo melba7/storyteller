@@ -1,0 +1,8 @@
+# iPhone Duo tour: turns the phone upright again with the transcript page still open (it was
+# turned on its side by the step before) and checks that the page is still there (the screenshot is
+# taken by duo-look.sh afterwards). Close must be back under the status bar and not under the
+# Dynamic Island.
+appId: ${APP_ID}
+---
+- setOrientation: PORTRAIT
+- runFlow: ../lib/transcript-visible.yaml

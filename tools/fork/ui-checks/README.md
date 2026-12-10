@@ -239,8 +239,9 @@ used: its page does not say it works on iOS, so `run.sh` records the screen with
 `duo-look.sh` installs the built app on the newest iPhone Duo simulator (Xcode
 27.1 or newer), follows the test feed, and takes a screenshot of each Podcasts
 page (Home, the show, New, Library, Search and the player) closed and open. It
-ends with the transcript page, which covers the whole display: upright, then
-turned on its side (Maestro's `setOrientation`), closed and open each time.
+ends with the transcript page, which covers the whole display: upright, turned
+on its side (Maestro's `setOrientation`) and upright again with the page still
+open, closed and open each time.
 simctl has no command for the fold, so `duo-hinge.m` (vendored from
 tosbaha/duo-fold-control, MIT) sends the hinge angle the way Xcode's Device Hub
 does. It uses private Simulator calls and may need an update with a later Xcode.

@@ -5,6 +5,7 @@ import {
   MIN_SIDE,
   TALL_BAR,
   SHORT_BAR,
+  searchOnTwoLines,
   transcriptFrame,
 } from "./transcriptFrame"
 
@@ -127,6 +128,44 @@ describe("large text", () => {
         }).columnWidth,
       ).toBe(680)
     }
+  })
+})
+
+describe("the search row", () => {
+  it("keeps everything on one line in a wide column at the normal text size", () => {
+    expect(searchOnTwoLines({ columnWidth: 680, fontScale: 1 })).toBe(false)
+    expect(searchOnTwoLines({ columnWidth: 420, fontScale: 1 })).toBe(false)
+    expect(searchOnTwoLines({ columnWidth: 884, fontScale: 1.3 })).toBe(false)
+  })
+
+  it("puts the counter and the arrows on a second line in a narrow column", () => {
+    // A 320 pt screen, an upright phone and a Pro Max all have a column under 420 pt.
+    expect(searchOnTwoLines({ columnWidth: 288, fontScale: 1 })).toBe(true)
+    expect(searchOnTwoLines({ columnWidth: 370, fontScale: 1 })).toBe(true)
+    expect(searchOnTwoLines({ columnWidth: 419, fontScale: 1 })).toBe(true)
+  })
+
+  it("puts them on a second line with text larger than 1.3, however wide the column", () => {
+    expect(searchOnTwoLines({ columnWidth: 884, fontScale: 1.31 })).toBe(true)
+    expect(searchOnTwoLines({ columnWidth: 756, fontScale: 2 })).toBe(true)
+  })
+
+  it("takes a bad text size as the normal one", () => {
+    for (const fontScale of [0, -1, Number.NaN]) {
+      expect(searchOnTwoLines({ columnWidth: 680, fontScale })).toBe(false)
+    }
+  })
+
+  it("is part of the frame, chosen from the column the frame made", () => {
+    const frame = (width: number, fontScale: number) =>
+      transcriptFrame({ width, height: 800, insets: NO_INSETS, fontScale })
+        .searchOnTwoLines
+    // A 402 pt phone upright: a 370 pt column.
+    expect(frame(402, 1)).toBe(true)
+    // The same phone turned: a 680 pt column.
+    expect(frame(874, 1)).toBe(false)
+    // Turned, with text size 2: the column is the room there is, and the text is large.
+    expect(frame(874, 2)).toBe(true)
   })
 })
 

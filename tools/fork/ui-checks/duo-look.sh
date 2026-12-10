@@ -96,13 +96,16 @@ for tab in Home New Library Search; do
 done
 maestro_step player "$HERE/flows/duo/player.yaml"
 look "$step-player"
-# The transcript is a page of its own over the whole display: upright, then turned on its side.
-# Last, the phone is turned upright again and the page is closed, so the player shows once more.
+# The transcript is a page of its own over the whole display: upright, turned on its side, then
+# upright again with the page still open (the safe areas must follow the turn back). Last, the
+# page is closed, so the player shows once more.
 step=$((step + 1))
 maestro_step transcript "$HERE/flows/duo/transcript.yaml"
-look "$step-transcript"
+look "$step-transcript-portrait"
 maestro_step transcript-landscape "$HERE/flows/duo/transcript-landscape.yaml"
 look "$step-transcript-landscape"
+maestro_step transcript-portrait-again "$HERE/flows/duo/transcript-portrait-again.yaml"
+look "$step-transcript-portrait-again"
 maestro_step transcript-close "$HERE/flows/duo/transcript-close.yaml"
 
 # GitHub's artifact store is out of reach for some readers of the run, so each picture is also

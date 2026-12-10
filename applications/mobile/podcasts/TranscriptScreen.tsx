@@ -90,8 +90,14 @@ export function TranscriptScreen() {
               key={episode.id}
               episode={episode}
               leading={<CloseButton onPress={close} />}
+              searchOnTwoLines={frame.searchOnTwoLines}
             />
-          ) : null}
+          ) : (
+            // Nothing is loaded: the page is about to leave, and the button is there if it does not.
+            <View className="pb-2">
+              <CloseButton onPress={close} />
+            </View>
+          )}
         </View>
         {episode ? (
           <View style={{ paddingBottom: frame.padBottom }}>

@@ -36,6 +36,8 @@ interface Props {
    * there while the transcript loads, and when there is none, so the page can always be left.
    */
   leading?: ReactNode
+  /** The match counter and arrows go on a second line under the search field (a narrow page). */
+  searchOnTwoLines?: boolean
 }
 
 /**
@@ -44,7 +46,11 @@ interface Props {
  * stops the following until "Follow along" is pressed, and a search field finds words. The
  * page gives it the column's width, so it adds no side space of its own.
  */
-export function TranscriptView({ episode, leading }: Props) {
+export function TranscriptView({
+  episode,
+  leading,
+  searchOnTwoLines = false,
+}: Props) {
   const sheet = useSheet()
   const state = useTranscriptLines(episode)
   if (state.status === "done" && state.lines !== null) {
@@ -54,6 +60,7 @@ export function TranscriptView({ episode, leading }: Props) {
         episode={episode}
         partial={state.partial ?? null}
         leading={leading}
+        searchOnTwoLines={searchOnTwoLines}
       />
     )
   }
@@ -85,12 +92,14 @@ function Lines({
   episode,
   partial,
   leading,
+  searchOnTwoLines,
 }: {
   lines: TranscriptLine[]
   episode: StoredEpisode
   /** The transcript is still being made: its percent (null when not known). */
   partial: { percent: number | null } | null
   leading?: ReactNode
+  searchOnTwoLines: boolean
 }) {
   const sheet = useSheet()
   // The "Follow along" button sits at the bottom, and the last line scrolls clear of it.
@@ -110,19 +119,25 @@ function Lines({
     v.episode?.id === episode.id ? lineAt(lines, v.position) : -1,
   )
 
-  // The line last asked for, so a retry goes to where the list should be now.
-  const wanted = useRef(-1)
-  const scrollTo = useCallback((index: number) => {
-    wanted.current = index
+  // The line last asked for (and how), so a retry goes to where the list should be now.
+  const wanted = useRef({ index: -1, animated: true })
+  const scrollTo = useCallback((index: number, animated = true) => {
+    wanted.current = { index, animated }
     listRef.current?.scrollToIndex({
       index,
       viewPosition: FOLLOW_POSITION,
-      animated: true,
+      animated,
     })
   }, [])
 
+  // The playing line is followed with a scroll you can watch. After a turn or an unfold (a new
+  // list size) it is put back at once, because the list is still changing size and an animated
+  // scroll would chase it.
+  const lastSize = useRef(listSize)
   useEffect(() => {
-    if (following && playing >= 0) scrollTo(playing)
+    const resized = lastSize.current !== listSize
+    lastSize.current = listSize
+    if (following && playing >= 0) scrollTo(playing, !resized)
   }, [following, playing, scrollTo, listSize])
 
   // A new search starts at its first match, and looking at a match stops the following.
@@ -188,6 +203,7 @@ function Lines({
         matches={matches}
         current={current}
         onStep={step}
+        twoLines={searchOnTwoLines}
       />
 
       <FlatList
@@ -223,7 +239,10 @@ function Lines({
             offset: info.averageItemLength * info.index,
             animated: false,
           })
-          setTimeout(() => scrollTo(wanted.current), 50)
+          setTimeout(
+            () => scrollTo(wanted.current.index, wanted.current.animated),
+            50,
+          )
         }}
         renderItem={renderItem}
       />
