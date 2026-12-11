@@ -9,8 +9,8 @@
 // plugin/withPodcastShortcuts.ts copies this file into the generated Xcode project at prebuild.
 // The work is done by PodcastShortcutActions in the pod; each intent only says its line.
 
-import AppIntents
-import Podcasts
+internal import AppIntents
+internal import Podcasts
 
 struct SkipAdIntent: AppIntent {
   static let title: LocalizedStringResource = "Skip ad"
