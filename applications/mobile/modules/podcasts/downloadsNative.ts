@@ -43,8 +43,12 @@ export async function cancelDownload(episodeId: string): Promise<void> {
   await Podcasts?.cancelDownload(episodeId)
 }
 
-export async function deleteDownload(episodeId: string): Promise<void> {
-  await Podcasts?.deleteDownload(episodeId)
+/** `byListener` false is the app's own clean-up, which does not stop download-ahead taking it. */
+export async function deleteDownload(
+  episodeId: string,
+  byListener = true,
+): Promise<void> {
+  await Podcasts?.deleteDownload(episodeId, byListener)
 }
 
 /** Removes the downloads of these episodes (the ones that have none are skipped). */

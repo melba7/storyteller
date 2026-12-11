@@ -117,7 +117,7 @@ export function Profile() {
             />
             <SwitchRow
               title="Download new episodes"
-              body="New episodes of the shows you follow download by themselves, on Wi-Fi only."
+              body="New episodes of the shows you follow download by themselves, on Wi-Fi only. Each show keeps its newest 2 you haven't started."
               checked={automatic?.downloadNew ?? null}
               onChange={(on) => changeAutomatic({ downloadNew: on })}
             />

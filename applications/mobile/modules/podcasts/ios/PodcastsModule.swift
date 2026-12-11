@@ -322,9 +322,10 @@ public final class PodcastsModule: Module {
       await MainActor.run { PodcastDownloadAhead.shared.declined(episodeId) }
       try PodcastDownloader.shared.cancel(episodeId: episodeId)
     }
-    // Removes a download: the audio, its side files and its entry.
-    AsyncFunction("deleteDownload") { (episodeId: String) async throws in
-      await MainActor.run { PodcastDownloadAhead.shared.declined(episodeId) }
+    // Removes a download: the audio, its side files and its entry. The app's own clean-up passes
+    // `byListener` false, so the episode is still fetched ahead if it is put in Up Next again.
+    AsyncFunction("deleteDownload") { (episodeId: String, byListener: Bool?) async throws in
+      if byListener ?? true { await MainActor.run { PodcastDownloadAhead.shared.declined(episodeId) } }
       try PodcastDownloader.shared.remove(episodeId: episodeId)
     }
     AsyncFunction("listDownloads") { () -> [[String: Any]] in
