@@ -7,8 +7,11 @@ import { LOCAL_SHOW_ID } from "./localFiles"
 
 export type ShelfEntry = {
   episode: StoredEpisode
-  /** "resume" for one in progress, "new" for the newest unplayed one of its show. */
-  kind: "resume" | "new"
+  /**
+   * "resume" for one in progress, "new" for the newest unplayed one of its show, "played" for a
+   * played one still on the phone (the offline shelf only).
+   */
+  kind: "resume" | "new" | "played"
 }
 
 const inProgress = (episode: StoredEpisode) =>

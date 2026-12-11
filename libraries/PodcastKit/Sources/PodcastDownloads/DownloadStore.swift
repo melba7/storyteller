@@ -9,8 +9,9 @@ import Foundation
 
 public final class DownloadStore: @unchecked Sendable {
   public let root: URL
-  private let lock = NSLock()
-  private var index = DownloadIndex()
+  // Internal, so the cover file (DownloadStore+Cover.swift) is written under the same lock.
+  let lock = NSLock()
+  var index = DownloadIndex()
 
   private var indexURL: URL { root.appendingPathComponent("index.json") }
   private var incomingURL: URL { root.appendingPathComponent(".incoming", isDirectory: true) }

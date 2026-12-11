@@ -276,6 +276,7 @@ export function PlayerScreen() {
                   onShow={goToShow}
                   left={gutters.controlsLeft}
                   right={gutters.controlsRight}
+                  compact={split}
                 />
                 <View className="pt-1">
                   <PlayerToolbar panel={panel} onPanel={setChosen} />

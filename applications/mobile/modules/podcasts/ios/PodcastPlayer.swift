@@ -73,9 +73,13 @@ final class PodcastPlayer {
   /// The last good place and whether the item failed, so Play can start it again
   /// (PodcastPlayer+Reload.swift).
   var recovery = PlayRecovery()
+  /// How the loaded episode was started by Up Next, for the offline recovery
+  /// (PodcastPlayer+UpNext.swift).
+  var queueStart = QueueStartNote()
 
   private init() {
     lockScreen.onCommand = { [weak self] command in self?.handle(command) }
+    lockScreen.onNeedsPublish = { [weak self] in self?.publish() }
     observeSession()
     observeMediaServicesReset()
     // Starts watching the network, so "on Wi-Fi now" is known by the first play.
@@ -130,6 +134,8 @@ final class PodcastPlayer {
     cancelStreamWatchdog()
     watchTheBook()
     currentEnded = false
+    // Whatever starts an episode is the listener's, unless the queue says otherwise right after.
+    queueStart.listenerStarted()
     current = QueueItem(
       id: episode.id, url: episode.queueURL ?? episode.url.absoluteString, type: episode.type,
       title: episode.title, showTitle: episode.showTitle, artworkUrl: episode.artworkUrl,
@@ -456,6 +462,7 @@ final class PodcastPlayer {
 
   private func playStateChanged() {
     if player.timeControlStatus == .playing {
+      queueStart.playedAudio()
       cancelStreamWatchdog()
       takeTheLockScreen()
     }
@@ -472,6 +479,7 @@ final class PodcastPlayer {
     if let failure {
       wantsToPlay = false
       recovery.itemFailed()
+      if recoverOffline() { return }
       emitError(episodeId, readableFailure(failure))
     }
     publish()
@@ -484,6 +492,7 @@ final class PodcastPlayer {
   private func failed(_ message: String) {
     wantsToPlay = false
     recovery.itemFailed()
+    if recoverOffline() { return }
     emitError(episodeId, readableFailure(message))
     publish()
   }

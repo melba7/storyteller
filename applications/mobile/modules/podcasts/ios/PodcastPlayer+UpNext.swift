@@ -33,12 +33,13 @@ extension PodcastPlayer {
   /// Starts the first queued episode that can be played, from its saved place. With a connection,
   /// items with no file and no usable address are dropped. With none, the first one on the phone
   /// starts, the ones before it stay queued in their order, and JavaScript is told how many (for
-  /// the note in the player). Returns whether one started.
-  func startNextInQueue() -> Bool {
+  /// the note in the player). Returns whether one started. `offline` takes the offline rule even
+  /// when the phone reports a connection (see `recoverOffline`).
+  func startNextInQueue(offline: Bool = false) -> Bool {
     let downloader = PodcastDownloader.shared
     let before = queue.items.count
     let taken = queue.take(
-      offline: !PodcastNetwork.shared.hasConnection,
+      offline: offline || !PodcastNetwork.shared.hasConnection,
       hasFile: { downloader.localFile(for: $0.id) != nil },
       canPlay: {
         QueueSource.url(for: $0, localFile: downloader.localFile(for: $0.id)) != nil
@@ -54,6 +55,7 @@ extension PodcastPlayer {
     var advanced: [String: Any] = ["episodeId": next.id]
     if taken.passedOver > 0 { advanced["passedOver"] = taken.passedOver }
     sink?("onPlaybackAdvanced", advanced)
+    let recovered = queueStart.recovered
     begin(
       Episode(
         id: next.id, url: source, title: next.title, showTitle: next.showTitle,
@@ -65,7 +67,27 @@ extension PodcastPlayer {
         // rest and scans the start for ads only where an ad is skipped for the show).
         playThroughDownload: true, language: next.language,
         notes: next.notes, showLink: next.showLink, queueURL: next.url))
+    queueStart.queueStarted(fromAddress: !source.isFileURL, recovered: recovered)
     return true
+  }
+
+  /// An episode the queue started from a network address failed before any audio: the phone
+  /// reports a connection that does not carry data (a tunnel, a Wi-Fi login page). It goes back
+  /// to the top of Up Next with its place, and the first episode on the phone starts, with the
+  /// failed one counted as passed over. Once for each ending. Returns whether one started; with
+  /// nothing on the phone the failed one stays loaded (Play tries it again), is not left in Up
+  /// Next too, and the failure shows as before.
+  func recoverOffline() -> Bool {
+    guard queueStart.failed(), var failed = current else { return false }
+    failed.position = place
+    queue.add(failed, at: .next)
+    if startNextInQueue(offline: true) {
+      saveQueue()
+      emitQueue()
+      return true
+    }
+    queue.remove(failed.id)
+    return false
   }
 
   /// Whether any sort of ad is skipped for a show: the listener's switches, with the show's own

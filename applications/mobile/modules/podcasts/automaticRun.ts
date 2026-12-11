@@ -84,7 +84,9 @@ async function downloadForPlaylists(
     )
   }
   const wanted = playlistDownloads(playlists, matches, new Set(), skipPlayed)
-  const languages = new Map((await listShows()).map((s) => [s.id, s.language]))
+  const shows = await listShows()
+  const languages = new Map(shows.map((s) => [s.id, s.language]))
+  const covers = new Map(shows.map((s) => [s.id, s.imageUrl]))
   for (const episode of withoutHeld(
     playlistDownloads(playlists, matches, known, skipPlayed),
     await heldEpisodeIds(),
@@ -97,7 +99,7 @@ async function downloadForPlaylists(
         true,
         languages.get(episode.showId) ?? null,
         episode.showId,
-        episode.imageUrl,
+        episode.imageUrl ?? covers.get(episode.showId) ?? null,
       )
     } catch (cause) {
       console.warn("Couldn't start a playlist download", cause)

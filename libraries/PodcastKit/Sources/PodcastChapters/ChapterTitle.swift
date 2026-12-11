@@ -27,15 +27,26 @@ public enum ChapterTitle {
     return finish(short)
   }
 
-  /// What a model answered, as a title: its first line without quotes, a "Title:" lead or a
-  /// full stop at the end, at most 50 characters. Nil when nothing is left.
+  /// The most words of a model's answer that can be a title. A longer answer is an explanation.
+  static let maxAnswerWords = 10
+  /// How a refusal or an apology starts, lower case, with straight apostrophes.
+  static let refusals = ["sorry", "i'm sorry", "i can't", "i cannot", "as an ai", "i am unable"]
+
+  /// What a model answered, as a title: its first line without markdown marks (`*`, `#`,
+  /// backticks), quotes, a "Title:" lead or a full stop at the end, at most 50 characters. Nil
+  /// when nothing is left, when it is a refusal or an apology, or when it runs over 10 words (the
+  /// caller then uses the chapter's first words).
   public static func clean(_ answer: String) -> String? {
     guard
       let line = answer.split(whereSeparator: { $0.isNewline }).map({ $0.trimmingCharacters(in: .whitespaces) })
         .first(where: { !$0.isEmpty })
     else { return nil }
-    var text = unquoted(line)
+    let marks = CharacterSet(charactersIn: "*#`")
+    var text = unquoted(String(line.unicodeScalars.filter { !marks.contains($0) }.map(Character.init)))
     if text.lowercased().hasPrefix("title:") { text = unquoted(String(text.dropFirst(6))) }
+    let lower = text.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+    if refusals.contains(where: { lower.hasPrefix($0) }) { return nil }
+    if text.split(whereSeparator: { $0.isWhitespace }).count > maxAnswerWords { return nil }
     let title = finish(text)
     return title.isEmpty ? nil : title
   }

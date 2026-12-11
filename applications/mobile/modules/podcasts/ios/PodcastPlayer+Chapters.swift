@@ -80,25 +80,31 @@ extension PodcastPlayer {
           return
         }
       }
-      // The feed and the file have none: the phone's own, made from the transcript (saved with
-      // the download), or made now in the background when the transcript and the ad search are
-      // done and they come later.
-      guard file.isEmpty, local != nil else { return }
+      // The file has none and the feed gives no chapters address: the phone's own, made from the
+      // transcript (saved with the download), or made now in the background when the transcript
+      // and the ad search are done and they come later. An episode with a chapters address never
+      // shows made chapters, also when the feed's file could not be fetched this time.
+      guard file.isEmpty, local != nil, address == nil else { return }
       let made = await PodcastMadeChapters.shared.saved(id)
       if Task.isCancelled { return }
-      if made.isEmpty {
-        PodcastMadeChapters.shared.makeIfNeeded(id)
-      } else {
-        self?.setChapters(made, for: id)
-      }
+      if !made.isEmpty { self?.setChapters(made, for: id) }
+      // Also with chapters saved: the ads may have changed or the titles may still be fallbacks.
+      PodcastMadeChapters.shared.makeIfNeeded(id)
     }
+  }
+
+  /// Whether the episode loaded now is this one and its feed has no chapters address: the only
+  /// kind of episode whose chapters the phone makes when its ad search ends.
+  func hasNoFeedChapters(_ id: String) -> Bool {
+    current?.id == id && current?.chaptersUrl == nil
   }
 
   /// Chapters the phone made arrived. They show only when the episode has no chapters of its own
   /// on screen, and the feed's or the file's still win when they come after.
   func madeChaptersArrived(_ chapters: [Chapter], for id: String) {
-    guard ChapterState.shared.episodeId == id, ChapterState.shared.chapters.isEmpty,
-      !chapters.isEmpty
+    let state = ChapterState.shared
+    guard state.episodeId == id, !chapters.isEmpty, hasNoFeedChapters(id),
+      state.chapters.isEmpty || state.chapters.allSatisfy(\.made), state.chapters != chapters
     else { return }
     setChapters(chapters, for: id)
   }

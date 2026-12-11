@@ -24,6 +24,48 @@ function entry(
   }
 }
 
+describe("readyLine while offline", () => {
+  it("leaves out saving, since nothing is saving", () => {
+    const line = readyLine(
+      null,
+      [entry("a", "finished", 30), entry("b", "downloading", 30)],
+      { offline: true },
+    )
+    expect(line).toBe("1 episode ready · 30 min")
+  })
+
+  it("says nothing saved yet when only downloads are waiting", () => {
+    expect(
+      readyLine(null, [entry("a", "downloading", 30)], { offline: true }),
+    ).toBe("Nothing saved yet")
+  })
+})
+
+describe("readyLine against the ride", () => {
+  const ride = 60 * MIN
+  it("says Up Next is shorter than the ride", () => {
+    expect(
+      readyLine(null, [entry("a", "finished", 20)], { rideSeconds: ride }),
+    ).toBe("1 episode ready · 20 min · Up Next is shorter than your ride")
+  })
+
+  it("counts episodes that are not saved yet", () => {
+    expect(
+      readyLine(null, [entry("a", "none", 20)], { rideSeconds: ride }),
+    ).toBe("Nothing saved yet · Up Next is shorter than your ride")
+  })
+
+  it("says nothing extra when the ride is covered", () => {
+    expect(
+      readyLine(null, [entry("a", "finished", 70)], { rideSeconds: ride }),
+    ).toBe("1 episode ready · 1 h 10 min")
+  })
+
+  it("stays empty with nothing at all", () => {
+    expect(readyLine(null, [], { rideSeconds: ride })).toBe("")
+  })
+})
+
 describe("readyLine", () => {
   it("is empty with nothing playing and nothing queued", () => {
     expect(readyLine(null, [])).toBe("")

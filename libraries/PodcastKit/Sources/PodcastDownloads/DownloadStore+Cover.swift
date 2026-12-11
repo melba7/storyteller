@@ -24,22 +24,17 @@ extension DownloadStore {
   }
 
   /// Keeps `jpeg` as the episode's cover. Only an episode that has a folder and an entry gets
-  /// one (a folder is never made for it), and a cover for an episode removed meanwhile is taken
-  /// back out. Returns whether it is kept.
+  /// one (a folder is never made for it). It is written under the store's lock, as `delete` and
+  /// `install` work, so a write cannot land in the middle of a delete. Returns whether it is kept.
   @discardableResult
   public func saveCover(_ jpeg: Data, for episodeId: String) -> Bool {
-    guard !jpeg.isEmpty, hasFolder(for: episodeId), entry(for: episodeId) != nil,
-      let url = try? folder(for: episodeId).appendingPathComponent(DownloadFile.coverName)
+    guard !jpeg.isEmpty, let url = try? folder(for: episodeId).appendingPathComponent(
+      DownloadFile.coverName)
     else { return false }
-    do {
-      try jpeg.write(to: url, options: .atomic)
-    } catch {
-      return false
+    return lock.withLock {
+      guard hasFolder(for: episodeId), index.entries.contains(where: { $0.episodeId == episodeId })
+      else { return false }
+      return (try? jpeg.write(to: url, options: .atomic)) != nil
     }
-    if entry(for: episodeId) == nil || !hasFolder(for: episodeId) {
-      try? FileManager.default.removeItem(at: url)
-      return false
-    }
-    return true
   }
 }

@@ -43,7 +43,7 @@ public enum ChapterMaker {
   }
 
   /// The chapters of an episode, or none when it is shorter than 10 minutes or the transcript
-  /// has fewer than 40 lines. `ads` are the ad spans (start, end) in seconds.
+  /// has fewer than 40 lines, or when fewer than two chapters result. `ads` are the ad spans (start, end) in seconds.
   public static func make(
     lines: [TranscriptLine], duration: Double, ads: [(start: Double, end: Double)]
   ) -> [MadeChapter] {
@@ -72,6 +72,8 @@ public enum ChapterMaker {
     mergeShort(&cuts, spans: spans, duration: duration)
     splitLong(&cuts, gaps: gaps, talk: talk, spans: spans, duration: duration)
 
+    // One chapter is no chapters.
+    guard !cuts.isEmpty else { return [] }
     let starts = [0.0] + cuts.map(\.time)
     return starts.indices.map { index in
       let end = index + 1 < starts.count ? starts[index + 1] : duration
@@ -127,7 +129,9 @@ public enum ChapterMaker {
   }
 
   /// A chapter over 15 minutes gets one more cut: the deepest valley inside it that leaves 4
-  /// minutes of talk on each side, else the line start nearest its middle.
+  /// minutes of talk on each side, else the line start nearest its middle that does. With no such
+  /// place (the transcript stops early, or has a long hole) it stays long: a long chapter is
+  /// better than a sliver.
   private static func splitLong(
     _ cuts: inout [Cut], gaps: [ChapterGap], talk: [TranscriptLine],
     spans: [(start: Double, end: Double)], duration: Double
@@ -149,12 +153,10 @@ public enum ChapterMaker {
         let middle = (start + end) / 2
         let nearest = talk.map(\.start).filter { room($0) }
           .min { (abs($0 - middle), $0) < (abs($1 - middle), $1) }
-        let loose = talk.map(\.start).filter { $0 > start && $0 < end && allowed($0, spans) }
-          .min { (abs($0 - middle), $0) < (abs($1 - middle), $1) }
         var made: Cut?
         if let valley {
           made = Cut(time: valley.time, depth: valley.depth, forced: false)
-        } else if let time = nearest ?? loose {
+        } else if let time = nearest {
           made = Cut(time: time, depth: 0, forced: false)
         }
         if let made {

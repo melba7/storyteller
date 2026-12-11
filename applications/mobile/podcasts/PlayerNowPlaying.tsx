@@ -36,6 +36,7 @@ export function PlayerNowPlaying({
   onShow,
   left,
   right,
+  compact = false,
 }: {
   episode: StoredEpisode
   show: Show | null
@@ -46,6 +47,8 @@ export function PlayerNowPlaying({
   /** The space left and right of the controls, clear of the safe-area insets. */
   left: number
   right: number
+  /** The side-by-side layout, short of height: a one-line title, and a slot that can collapse. */
+  compact?: boolean
 }) {
   const sheet = useSheet()
   const duration = usePlayerValue((v) => v.duration)
@@ -89,7 +92,7 @@ export function PlayerNowPlaying({
             <Text
               className="text-xl font-bold"
               style={{ color: sheet.ink }}
-              numberOfLines={2}
+              numberOfLines={compact ? 1 : 2}
               accessibilityRole="header"
             >
               {episode.title}
@@ -129,7 +132,12 @@ export function PlayerNowPlaying({
           onPanel={onPanel}
         />
       </View>
-      <PlayerNoteSlot episode={episode} show={show} notice={notice} />
+      <PlayerNoteSlot
+        episode={episode}
+        show={show}
+        notice={notice}
+        compact={compact}
+      />
 
       <Transport />
 

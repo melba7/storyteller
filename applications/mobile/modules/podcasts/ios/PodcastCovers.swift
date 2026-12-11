@@ -6,6 +6,7 @@
 // rule is PodcastKit's CoverSize; the drawing is here.
 
 import Foundation
+import ImageIO
 import PodcastDownloads
 import UIKit
 
@@ -23,16 +24,22 @@ final class PodcastCovers: @unchecked Sendable {
   /// Episodes whose cover is being fetched now, so one filing does not fetch it twice.
   private var fetching = Set<String>()
 
-  /// Notes where an episode's picture is, for the day its download is filed.
+  /// Notes where an episode's picture is, for the day its download is filed. A new address for an
+  /// episode that already has a filed download with no cover is a picture that can be fetched
+  /// now, so it is (the filing found no address before).
   func remember(_ address: String?, for episodeId: String) {
     guard DownloadFile.isSafeEpisodeId(episodeId) else { return }
+    let before = addresses.address(for: episodeId)
     addresses.remember(address, for: episodeId)
+    if addresses.address(for: episodeId) != before { fileIfNeeded(episodeId) }
   }
 
-  /// A download is filed (any kind): saves its cover when it has none and the phone has a
-  /// connection. It never holds the download up: a detached task that ignores every error.
+  /// A download is filed (any kind), or its picture's address became known: saves its cover when
+  /// it has none. Not in Low Data Mode, and with "Download only on Wi-Fi" on only on Wi-Fi (the
+  /// downloader's own rule). It never holds the download up: a detached task that ignores every
+  /// error.
   func fileIfNeeded(_ episodeId: String) {
-    guard PodcastNetwork.shared.hasConnection, let store = PodcastDownloader.shared.store,
+    guard PodcastNetwork.shared.mayFetchAhead, let store = PodcastDownloader.shared.store,
       store.hasFolder(for: episodeId), store.coverFile(for: episodeId) == nil,
       let address = addresses.address(for: episodeId), let url = URL(string: address)
     else { return }
@@ -62,18 +69,28 @@ final class PodcastCovers: @unchecked Sendable {
     }.value
   }
 
-  /// The picture drawn at most 600 px on its longest side (never enlarged), as a JPEG.
+  /// The picture at most 600 px on its longest side (never enlarged), as a JPEG. ImageIO makes
+  /// the small picture straight from the data, so a huge one is never decoded whole.
   static func shrunk(_ data: Data) -> Data? {
-    guard let image = UIImage(data: data),
-      let size = CoverSize.scaled(
-        width: Double(image.size.width * image.scale),
-        height: Double(image.size.height * image.scale))
+    guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+      let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+      let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
+      let height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
+      let longest = CoverSize.scaled(width: width, height: height).map({ max($0.width, $0.height) })
     else { return nil }
+    let options: [CFString: Any] = [
+      kCGImageSourceCreateThumbnailFromImageAlways: true,
+      kCGImageSourceCreateThumbnailWithTransform: true,
+      kCGImageSourceThumbnailMaxPixelSize: longest,
+    ]
+    guard let thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    else { return nil }
+    let image = UIImage(cgImage: thumbnail)
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1
     // A picture with see-through parts gets a white ground, not black.
     format.opaque = true
-    let box = CGRect(x: 0, y: 0, width: size.width, height: size.height)
+    let box = CGRect(x: 0, y: 0, width: thumbnail.width, height: thumbnail.height)
     let renderer = UIGraphicsImageRenderer(size: box.size, format: format)
     return renderer.jpegData(withCompressionQuality: quality) { context in
       UIColor.white.setFill()

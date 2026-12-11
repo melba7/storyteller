@@ -66,6 +66,17 @@ public enum PodcastShortcutActions {
     }
     guard player.current != nil else { return ShortcutWords.playPause(nowPlaying: nil) }
     player.togglePlayPause()
-    return ShortcutWords.playPause(nowPlaying: !wasPlaying)
+    // The line says what the player really does, not what was asked: an episode that cannot be
+    // played (no signal, a failed item) stays paused. Play takes a moment to start, so the
+    // player's status is given up to a second to settle on what was asked.
+    let askedToPlay = !wasPlaying
+    for _ in 0..<20 {
+      let paused = player.player.timeControlStatus == .paused
+      // Play has settled once the player plays or buffers (it is on its way); pause once it is
+      // paused.
+      if paused != askedToPlay { break }
+      try? await Task.sleep(nanoseconds: 50_000_000)
+    }
+    return ShortcutWords.playPause(nowPlaying: player.player.timeControlStatus != .paused)
   }
 }

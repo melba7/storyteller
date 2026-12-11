@@ -14,6 +14,8 @@ export type ConnectionSource = {
 }
 
 let offline = false
+/** How many times the connection came back after being lost. */
+let returns = 0
 let started = false
 /** An event came in, so the first answer of the function may be older and is not used. */
 let heard = false
@@ -22,6 +24,7 @@ const listeners = new Set<() => void>()
 function set(connected: boolean) {
   const next = !connected
   if (next === offline) return
+  if (offline && !next) returns += 1
   offline = next
   for (const listener of [...listeners]) listener()
 }
@@ -46,6 +49,11 @@ export function isOffline(): boolean {
   return offline
 }
 
+/** How many times the connection has come back, so a caller can tell whether it did meanwhile. */
+export function connectionReturns(): number {
+  return returns
+}
+
 export function subscribeConnection(listener: () => void): () => void {
   listeners.add(listener)
   return () => {
@@ -56,6 +64,7 @@ export function subscribeConnection(listener: () => void): () => void {
 /** Puts the store back to its first state. For tests only. */
 export function resetConnectionForTest() {
   offline = false
+  returns = 0
   started = false
   heard = false
   listeners.clear()

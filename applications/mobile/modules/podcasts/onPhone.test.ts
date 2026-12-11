@@ -79,6 +79,24 @@ describe("onPhoneEntries", () => {
   })
 })
 
+describe("onPhoneEntries kinds", () => {
+  it("calls a played but still downloaded episode played, not new", () => {
+    const list = [download("a"), download("b"), download("c")]
+    const episodes = [
+      episode("a", { played: true, positionSeconds: 600 }),
+      episode("b", { positionSeconds: 30 }),
+      episode("c"),
+    ]
+    const kinds = Object.fromEntries(
+      onPhoneEntries(list, episodes, new Set()).map((e) => [
+        e.episode.id,
+        e.kind,
+      ]),
+    )
+    expect(kinds).toEqual({ a: "played", b: "resume", c: "new" })
+  })
+})
+
 describe("finishedDownloadsReader", () => {
   const moving = (bytes: number) =>
     mapFromList([

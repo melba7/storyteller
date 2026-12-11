@@ -30,6 +30,8 @@ final class PodcastLockScreen {
   private(set) var owner = RemoteOwner()
   /// Handles a command from the lock screen or the headphones.
   var onCommand: (@MainActor (LofiRemoteCommand) -> Void)?
+  /// A picture arrived: the player writes the whole card afresh, with the clock as it is now.
+  var onNeedsPublish: (@MainActor () -> Void)?
 
   private var savedBookInfo: [String: Any]?
   private var title = ""
@@ -66,7 +68,7 @@ final class PodcastLockScreen {
       guard let jpeg, !Task.isCancelled, let image = UIImage(data: jpeg) else { return }
       let artwork = Self.makeArtwork(image)
       self?.artwork = artwork
-      if let self, self.owner.current == .podcast { self.refreshArtwork() }
+      if let self, self.owner.current == .podcast { self.onNeedsPublish?() }
     }
   }
 
@@ -152,9 +154,11 @@ final class PodcastLockScreen {
         let image = UIImage(data: jpeg)
       else { return }
       let made = Self.makeArtwork(image)
-      guard let self, self.followed == chapter, self.owner.current == .podcast else { return }
+      // The picture is kept for its chapter even while the book owns the card, so it is there
+      // when the podcast takes the card back; only the card's refresh waits for the owner.
+      guard let self, self.followed == chapter else { return }
       self.chapterArtwork = made
-      self.refreshArtwork()
+      if self.owner.current == .podcast { self.onNeedsPublish?() }
     }
   }
 
@@ -177,13 +181,6 @@ final class PodcastLockScreen {
   /// main-actor handler would crash there.
   nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
     MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-  }
-
-  private func refreshArtwork() {
-    guard let shown = chapterArtwork ?? artwork, owner.current == .podcast else { return }
-    var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-    info[MPMediaItemPropertyArtwork] = shown
-    MPNowPlayingInfoCenter.default().nowPlayingInfo = info
   }
 }
 

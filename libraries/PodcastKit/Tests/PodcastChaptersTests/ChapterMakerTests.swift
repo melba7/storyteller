@@ -200,4 +200,23 @@ final class ChapterMakerTests: XCTestCase {
       lines: talk, ads: [(start: 100, end: 200)], start: 100, end: 200, words: 12)
     XCTAssertEqual(none, "")
   }
+
+  func testATranscriptThatStopsEarlyLeavesALongChapterLongInsteadOfASliver() {
+    let talk = Self.lines(topic: 0, from: 0, to: 200) + Self.lines(topic: 1, from: 1700, to: 1800)
+    let chapters = ChapterMaker.make(lines: talk, duration: 1800, ads: [])
+    for chapter in chapters { XCTAssertGreaterThanOrEqual(chapter.end - chapter.start, 240) }
+  }
+
+  func testATwentyMinuteHoleInTheTranscriptMakesNoSliver() {
+    let talk =
+      Self.lines(topic: 0, from: 0, to: 120) + Self.lines(topic: 1, from: 1320, to: 1500)
+      + Self.lines(topic: 2, from: 1500, to: 1800)
+    let chapters = ChapterMaker.make(lines: talk, duration: 1800, ads: [])
+    for chapter in chapters { XCTAssertGreaterThanOrEqual(chapter.end - chapter.start, 240) }
+  }
+
+  func testOneChapterIsNoChapters() {
+    let talk = Self.lines(topic: 0, from: 0, to: 800)
+    XCTAssertEqual(ChapterMaker.make(lines: talk, duration: 800, ads: []), [])
+  }
 }

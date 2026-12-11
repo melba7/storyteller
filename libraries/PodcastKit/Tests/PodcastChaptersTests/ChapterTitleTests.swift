@@ -66,4 +66,28 @@ final class ChapterTitleTests: XCTestCase {
     XCTAssertEqual(answer?.count, ChapterTitle.maxLength)
     XCTAssertEqual(answer?.last, "…")
   }
+
+  func testMarkdownMarksAreStripped() {
+    XCTAssertEqual(ChapterTitle.clean("**Moving house**"), "Moving house")
+    XCTAssertEqual(ChapterTitle.clean("## `Rain` on the roof"), "Rain on the roof")
+    XCTAssertEqual(ChapterTitle.clean("**Title:** Moving house"), "Moving house")
+  }
+
+  func testRefusalsAndApologiesGiveNil() {
+    XCTAssertNil(ChapterTitle.clean("Sorry, I can't help with that"))
+    XCTAssertNil(ChapterTitle.clean("I'm sorry but no"))
+    XCTAssertNil(ChapterTitle.clean("I\u{2019}m sorry but no"))
+    XCTAssertNil(ChapterTitle.clean("I cannot name this"))
+    XCTAssertNil(ChapterTitle.clean("I can't do that"))
+    XCTAssertNil(ChapterTitle.clean("As an AI model, I name things"))
+    XCTAssertNil(ChapterTitle.clean("I am unable to say"))
+    XCTAssertEqual(ChapterTitle.clean("Sorting the mail"), "Sorting the mail")
+  }
+
+  func testAnswersOverTenWordsGiveNil() {
+    XCTAssertNil(ChapterTitle.clean("one two three four five six seven eight nine ten eleven"))
+    XCTAssertEqual(
+      ChapterTitle.clean("one two three four five six seven eight nine ten"),
+      "One two three four five six seven eight nine ten")
+  }
 }

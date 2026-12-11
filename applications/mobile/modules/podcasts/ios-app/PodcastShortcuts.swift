@@ -45,7 +45,10 @@ struct BookmarkSpotIntent: AppIntent {
   }
 }
 
-struct PlayPauseIntent: AppIntent {
+// An audio playback intent, so the system lets it start sound from the locked screen and keeps
+// the app running for it. AudioStartingIntent, not its iOS 17 name AudioPlaybackIntent, because
+// the app still runs on iOS 16.4 (deprecated from iOS 17, it still works there).
+struct PlayPauseIntent: AudioStartingIntent {
   static let title: LocalizedStringResource = "Play or pause"
   static let description = IntentDescription(
     "Plays the podcast, or pauses it when it is playing. A book that is playing is paused.")

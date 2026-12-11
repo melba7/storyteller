@@ -40,7 +40,9 @@ Opus; waiting on Fork CI, the merge and Mo's phone | Fourth bug review, the
 whole app (R1 to R7, Mo's ask 2026-12-10): about 30 bugs fixed on top of the
 download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
 2026-12-11) merged (PR #81) | Subway and lock screen picks (G1 to G7, Mo's pick
-2026-12-11 from the design review): being built
+2026-12-11 from the design review): G1 to G6 built by Sonnet, checked and fixed
+by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
+Opus (PR #82); waiting on Fork CI, the merge and the TestFlight build
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2886,7 +2888,7 @@ screen. Planned by Fable, built by Sonnet, checked and fixed by Opus, then a
 deep bug check by Fable. One pull request, one build; Mo's OK to merge and
 upload when checked.
 
-- [ ] **G1 Up Next plays what is on the phone when there is no signal**
+- [x] **G1 Up Next plays what is on the phone when there is no signal**
       (PodcastKit rule and the player): when an episode ends with no connection,
       the next episode started is the first queued one that is on the phone.
       Queued episodes before it that are not on the phone stay queued, in their
@@ -2895,7 +2897,7 @@ upload when checked.
       queue is kept. The player says once how many were passed over ("2 episodes
       aren't on your phone. They stay in Up Next."). Done when: the queue rule's
       Swift tests pass and Fork CI builds.
-- [ ] **G2 Ready for the ride** (Home and Up Next): one line under Home's Up
+- [x] **G2 Ready for the ride** (Home and Up Next): one line under Home's Up
       Next heading says what is on the phone of the playing episode and Up Next
       ("3 episodes ready · 1 h 52 min", "Saving 2 of 3", "Nothing saved yet"),
       from a pure, tested rule. A "Fill for my ride" button saves Up Next in
@@ -2904,25 +2906,25 @@ upload when checked.
       downloads. With no connection, Home leads with an "On Your Phone" shelf of
       downloaded episodes and leaves out the shelves that need the network. Done
       when: the vitest for the line and the fill plan pass and the check passes.
-- [ ] **G3 The lock screen cover is kept with the download**: a cover of at most
+- [x] **G3 The lock screen cover is kept with the download**: a cover of at most
       600 px is saved beside an episode's download (when the download is filed,
       and for the playing episode while there is a connection). The lock screen
       uses that file first and falls back to the network, where it also shrinks
       the picture and saves it. Removed with the download. Done when: the size
       rule's test passes and Fork CI builds.
-- [ ] **G4 A calmer player**: the ad status line, "Skipped ad", the missed-ad
+- [x] **G4 A calmer player**: the ad status line, "Skipped ad", the missed-ad
       note and the question note share one slot of fixed height between the seek
       bar and the buttons, so nothing moves when one comes or goes; the status
       line may wrap to two lines. The episode title takes up to two lines and
       ends in "…" (the fade goes). Done when: the slot's rule is tested and the
       check passes.
-- [ ] **G5 Skip ad, Undo, Bookmark and Play without unlocking**: four App
+- [x] **G5 Skip ad, Undo, Bookmark and Play without unlocking**: four App
       Shortcuts ("Skip ad", "Undo ad skip", "Bookmark this spot", "Play or
       pause") that run in the background without opening the app, so they can
       sit on the Action button, in Spotlight and in the Shortcuts app. They call
       the same Swift paths as the player's buttons. Done when: Fork CI builds
       and the built app holds the shortcuts' metadata.
-- [ ] **G6 Chapters on the lock screen, and chapters made by the phone**: the
+- [x] **G6 Chapters on the lock screen, and chapters made by the phone**: the
       lock screen's second line says the chapter ("Chapter name · Show") and
       shows the chapter's own picture when it has one. For a downloaded episode
       with no chapters of its own, the phone makes chapters from its transcript
@@ -2938,6 +2940,23 @@ upload when checked.
       and its fixes, one pull request, Fork CI, the merge, one TestFlight build.
 
 ## Later
+
+- Subway and lock screen picks (2026-12-11), found and left: nothing from this
+  round has run on a phone (the fixed note slot at large text, the folded
+  landscape player, the lock screen cover and chapter line, the shortcuts from
+  the Action button, the dead-signal recovery in a tunnel, made chapters and
+  their titles). A shortcut run after iOS has ended the app finds no episode
+  loaded and says "Nothing is playing". The ready line and Fill for My Ride
+  follow the player's Up Next, not Home's Up Next shelf, so with an empty queue
+  there is no line. New episodes fetched by the hourly run save the show's
+  cover, not the episode's own. A chapter of 15 minutes that is mostly ads can
+  be cut into one with under 4 minutes of talk. A chapter title that really
+  begins "Sorry" is replaced by the chapter's first words. Not built from the
+  review: a morning "3 episodes ready" notice, the shrunken playing card on
+  Home, the Library clean-up (D6), swipe actions (D7), time left at the playing
+  speed (D8), simpler download switches (D9), a Live Activity for skipped ads
+  (F5), "Previously" for books (F6), bookmarks that keep the words (F7), shake
+  to extend the sleep timer (F8).
 
 - Download ahead (2026-12-10), found and left: an Up Next download that is half
   done when its episode starts is cancelled and fetched again from the start

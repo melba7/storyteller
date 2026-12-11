@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { View, useWindowDimensions } from "react-native"
+import { useEffect } from "react"
+import { AccessibilityInfo, View, useWindowDimensions } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
@@ -7,6 +8,7 @@ import {
   NOTE_MAX_SCALE,
   noteSlotHeight,
   noteToShow,
+  slotKeepsHeight,
 } from "@/modules/podcasts/noteSlot"
 
 import { AdFindingLine, useAdFindingLine } from "./AdFindingLine"
@@ -30,10 +32,13 @@ export function PlayerNoteSlot({
   episode,
   show,
   notice = null,
+  compact = false,
 }: {
   episode: Pick<StoredEpisode, "id">
   show: Show | null
   notice?: string | null
+  /** The side-by-side layout: the slot takes room only while a note shows. */
+  compact?: boolean
 }) {
   const { fontScale } = useWindowDimensions()
   const sheet = useSheet()
@@ -42,11 +47,16 @@ export function PlayerNoteSlot({
   const missed = useMissedNote() !== null
   const status = useAdFindingLine(episode, show)
   const choice = noteToShow({ ask, skipped, missed, notice, status })
+  // VoiceOver does not read a live region, so the notice is announced when it appears.
+  useEffect(() => {
+    if (notice) AccessibilityInfo.announceForAccessibility(notice)
+  }, [notice])
+  const height =
+    slotKeepsHeight(compact) || choice !== "none"
+      ? noteSlotHeight(fontScale)
+      : 0
   return (
-    <View
-      className="w-full justify-center"
-      style={{ height: noteSlotHeight(fontScale) }}
-    >
+    <View className="w-full justify-center" style={{ height }}>
       {choice === "ask" ? (
         <AskAdNote />
       ) : choice === "skipped" ? (

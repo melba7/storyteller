@@ -94,6 +94,7 @@ function setup(last: StoredEpisode | null = null) {
     clearInterval: vi.fn(),
     playedWithin: vi.fn(() => 0),
     playThroughDownload: vi.fn((): Promise<boolean> | boolean => false),
+    connectionReturns: vi.fn(() => 0),
   } satisfies PlaybackDeps
   const playback = createPlayback(deps)
   const state = (
@@ -192,20 +193,62 @@ describe("an episode that Swift starts from Up Next", () => {
     await playback.togglePlayPause()
     expect(playback.getView().notice).toBeNull()
 
+    deps.connectionReturns.mockReturnValue(1)
     handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
     await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
     await playback.skip(30)
     expect(playback.getView().notice).toBeNull()
 
+    deps.connectionReturns.mockReturnValue(2)
     handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
     await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
     await playback.seekTo(10)
     expect(playback.getView().notice).toBeNull()
 
+    deps.connectionReturns.mockReturnValue(3)
     handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
     await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
     await playback.playEpisode(episode({ id: "e3" }), show)
     expect(playback.getView().notice).toBeNull()
+  })
+
+  it("goes by itself after 12 seconds", async () => {
+    vi.useFakeTimers()
+    try {
+      const { playback, deps, handlers } = setup()
+      deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+      await playback.playEpisode(episode(), show)
+      handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
+      await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+      vi.advanceTimersByTime(11_000)
+      expect(playback.getView().notice).not.toBeNull()
+      vi.advanceTimersByTime(1_500)
+      expect(playback.getView().notice).toBeNull()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it("is not set again for the same count unless the connection came back", async () => {
+    const { playback, deps, handlers } = setup()
+    deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+    await playback.playEpisode(episode(), show)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 2 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.seekTo(10)
+    expect(playback.getView().notice).toBeNull()
+
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 2 })
+    await vi.waitFor(() => expect(playback.getView().position).toBe(0))
+    expect(playback.getView().notice).toBeNull()
+
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 3 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.seekTo(10)
+
+    deps.connectionReturns.mockReturnValue(1)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 3 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
   })
 
   it("then follows that episode's state", async () => {

@@ -20,8 +20,8 @@ export type NoteChoice =
   | "none"
 
 /**
- * Which note the slot shows. Only one at a time: the question (it needs an answer), then
- * "Skipped ad" with Undo, then the missed-ad note, then a plain notice, then the quiet ad
+ * Which note the slot shows. Only one at a time: "Skipped ad" with Undo (it is gone in six
+ * seconds, so it goes first), then the question, then the missed-ad note, then a plain notice, then the quiet ad
  * status line.
  */
 export function noteToShow(present: {
@@ -31,8 +31,9 @@ export function noteToShow(present: {
   notice: string | null
   status: string
 }): NoteChoice {
-  if (present.ask) return "ask"
+  // "Skipped ad" lasts only six seconds, while the question lasts its whole stretch and shows after.
   if (present.skipped) return "skipped"
+  if (present.ask) return "ask"
   if (present.missed) return "missed"
   if (present.notice !== null && present.notice !== "") return "notice"
   if (present.status !== "") return "status"
@@ -43,4 +44,13 @@ export function noteToShow(present: {
 export function noteSlotHeight(fontScale: number): number {
   const scale = Math.min(NOTE_MAX_SCALE, Math.max(1, fontScale))
   return Math.ceil(NOTE_PADDING + NOTE_TEXT * scale)
+}
+
+/**
+ * Whether the slot keeps its height while it is empty. The upright player does, so nothing moves
+ * when a note comes or goes. The side-by-side layout has no height to spare for the controls
+ * column, so there the slot takes room only while a note shows.
+ */
+export function slotKeepsHeight(compact: boolean): boolean {
+  return !compact
 }

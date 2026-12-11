@@ -4,8 +4,8 @@ import { Alert } from "react-native"
 
 import { getShow } from "@/modules/podcasts/db"
 import type { DownloadMap } from "@/modules/podcasts/downloads"
-import { startDownload } from "@/modules/podcasts/downloadsNative"
-import type { UpNextItem } from "@/modules/podcasts/index"
+import { getWifiOnly, startDownload } from "@/modules/podcasts/downloadsNative"
+import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
@@ -15,7 +15,7 @@ import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 
 import { done } from "./haptics"
 import { useOffline } from "./useConnection"
-import { useDownloadMap } from "./useDownloads"
+import { useDownloadMap, useDownloadsLoaded } from "./useDownloads"
 import { useRideMinutes } from "./useRide"
 import { useUpNext } from "./useUpNext"
 
@@ -41,6 +41,15 @@ function itemEntry(item: UpNextItem, map: DownloadMap): ReadyEntry {
   }
 }
 
+/** True when the Wi-Fi-only setting is on and the phone is not on Wi-Fi. A failed read says no. */
+async function waitingForWiFi(): Promise<boolean> {
+  try {
+    return (await getWifiOnly()) && !(await Podcasts?.isOnWiFi())
+  } catch {
+    return false
+  }
+}
+
 /**
  * The "ready for the ride" line for the playing episode and Up Next, the ids "Fill for my ride"
  * would download, and the button's action. Nothing is offered with no connection.
@@ -48,6 +57,8 @@ function itemEntry(item: UpNextItem, map: DownloadMap): ReadyEntry {
 export function useReady() {
   const queue = useUpNext()
   const map = useDownloadMap()
+  // Until the downloads are read, nothing is known to be saved, so the line waits.
+  const downloadsLoaded = useDownloadsLoaded()
   const minutes = useRideMinutes()
   const offline = useOffline()
   const episode = useSyncExternalStore(
@@ -79,10 +90,15 @@ export function useReady() {
     () => queue.map((item) => itemEntry(item, map)),
     [queue, map],
   )
-  const line = readyLine(playing, entries)
+  const line = downloadsLoaded
+    ? readyLine(playing, entries, { offline, rideSeconds: minutes * 60 })
+    : ""
   const plan = useMemo(
-    () => (offline ? [] : ridePlan(playing, entries, minutes * 60)),
-    [offline, playing, entries, minutes],
+    () =>
+      offline || !downloadsLoaded
+        ? []
+        : ridePlan(playing, entries, minutes * 60),
+    [offline, downloadsLoaded, playing, entries, minutes],
   )
 
   // A second tap while the first is still starting its downloads does nothing.
@@ -100,6 +116,8 @@ export function useReady() {
   }
 
   async function fillPlan() {
+    // With "Download only on Wi-Fi" on and no Wi-Fi the downloads only wait, so say so.
+    const waiting = await waitingForWiFi()
     const targets: RideTarget[] = []
     for (const id of plan) {
       const item = queue.find((queued) => queued.id === id)
@@ -134,6 +152,11 @@ export function useReady() {
       Alert.alert(
         "Couldn't save for the ride",
         readableError(result.firstError),
+      )
+    } else if (waiting) {
+      Alert.alert(
+        "Waiting for Wi-Fi",
+        '"Download only on Wi-Fi" is on, so these episodes will save when you\'re on Wi-Fi. You can turn it off in Profile.',
       )
     } else {
       done()

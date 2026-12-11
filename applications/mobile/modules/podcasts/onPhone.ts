@@ -32,7 +32,7 @@ export const ON_PHONE_LIMIT = 12
 /**
  * The downloaded episodes for the offline Home: newest download first, no more than 12, none
  * already on the Up Next shelf, none that has left the library. An episode in progress is a
- * "resume" card, any other a "new" one.
+ * "resume" card, a played one a "played" card, any other a "new" one.
  */
 export function onPhoneEntries(
   downloads: readonly DownloadInfo[],
@@ -48,7 +48,8 @@ export function onPhoneEntries(
     const found = byId.get(info.episodeId)
     if (!found) continue
     const started = !found.played && found.positionSeconds > 0
-    entries.push({ episode: found, kind: started ? "resume" : "new" })
+    const kind = found.played ? "played" : started ? "resume" : "new"
+    entries.push({ episode: found, kind })
   }
   return entries
 }

@@ -33,20 +33,31 @@ const everyone = (
  * the first ones, since with no signal the player jumps to the next downloaded one). While
  * others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is ready yet.
  * "Nothing saved yet" when none is on the phone, and nothing when there is nothing at all.
- * An unknown length counts as an episode but adds no minutes.
+ * An unknown length counts as an episode but adds no minutes. With no connection nothing is
+ * saving, so the saving part is left out. When `rideSeconds` is given and everything in Up Next
+ * (saved or not) is shorter than the ride, the line ends with " · Up Next is shorter than your ride".
  */
 export function readyLine(
   playing: ReadyEntry | null,
   queue: readonly ReadyEntry[],
+  options: { offline?: boolean; rideSeconds?: number } = {},
 ): string {
   const all = everyone(playing, queue)
   if (all.length === 0) return ""
   const ready = all.filter((item) => item.state === "finished")
-  const saving = all.filter((item) => item.state === "downloading").length
+  const saving = options.offline
+    ? 0
+    : all.filter((item) => item.state === "downloading").length
+  const short =
+    options.rideSeconds !== undefined &&
+    all.reduce((sum, item) => sum + (item.secondsLeft ?? UNKNOWN_SECONDS), 0) <
+      options.rideSeconds
+      ? "Up Next is shorter than your ride"
+      : ""
   if (ready.length === 0) {
-    return saving > 0
-      ? `Saving ${saving} of ${all.length}`
-      : "Nothing saved yet"
+    const first =
+      saving > 0 ? `Saving ${saving} of ${all.length}` : "Nothing saved yet"
+    return [first, short].filter((part) => part !== "").join(" · ")
   }
   const noun = ready.length === 1 ? "episode" : "episodes"
   const seconds = ready.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
@@ -54,6 +65,7 @@ export function readyLine(
     `${ready.length} ${noun} ready`,
     formatDuration(seconds),
     saving > 0 ? `saving ${saving} more` : "",
+    short,
   ]
     .filter((part) => part !== "")
     .join(" · ")

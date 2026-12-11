@@ -132,9 +132,17 @@ export interface PlaybackDeps {
     episode: StoredEpisode,
     show: Show | null,
   ): Promise<boolean> | boolean
+  /**
+   * How many times the connection has come back. The note about passed-over episodes is not
+   * shown twice for the same count unless this went up in between.
+   */
+  connectionReturns?(): number
   /** Reports a failure that has no screen to show it (saving the place). */
   report?(cause: unknown): void
 }
+
+/** How long the note about episodes passed over stays, in milliseconds. */
+export const NOTICE_MS = 12_000
 
 /** How many Up Next items the controller remembers, for episodes the library lacks. */
 const KNOWN_QUEUE_ITEMS = 200
@@ -326,8 +334,8 @@ export function createPlayback(deps: PlaybackDeps) {
         isPlaying: false,
         isBuffering: true,
         error: null,
-        notice: passedOverNotice(event.passedOver),
       })
+      showPassedOver(event.passedOver)
       persist(view.position)
       if (show) tintFor(show).catch(() => {})
     } catch (cause) {
@@ -582,8 +590,36 @@ export function createPlayback(deps: PlaybackDeps) {
     }
   }
 
-  /** The listener acted, so the note about episodes passed over has been seen. */
+  // What the note about episodes passed over last said, and the connection count at that time.
+  let lastShown: { text: string; returns: number } | null = null
+  let noticeTimer: ReturnType<typeof setTimeout> | null = null
+
+  /**
+   * Shows the note for an advance that passed `count` episodes over, for 12 seconds. The same
+   * note is not shown again unless the connection came back since.
+   */
+  function showPassedOver(count: number | undefined) {
+    const text = passedOverNotice(count)
+    const returns = deps.connectionReturns?.() ?? 0
+    if (text === null) {
+      lastShown = null
+      return clearNotice()
+    }
+    if (lastShown?.text === text && lastShown.returns === returns) {
+      return clearNotice()
+    }
+    lastShown = { text, returns }
+    if (noticeTimer !== null) clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(clearNotice, NOTICE_MS)
+    set({ notice: text })
+  }
+
+  /** The listener acted or time passed, so the note about episodes passed over has been seen. */
   function clearNotice() {
+    if (noticeTimer !== null) {
+      clearTimeout(noticeTimer)
+      noticeTimer = null
+    }
     if (view.notice !== null) set({ notice: null })
   }
 

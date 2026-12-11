@@ -149,6 +149,23 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   prepared says "Your Mac's marks" and its ads are skipped at the marked times,
   and with the Mac off a new episode still plays and skips as before.
 
+- Listening holds up underground and on the locked screen (Mo's pick,
+  2026-12-11, from the design review). With no signal, Up Next plays the next
+  episode that is on the phone and keeps the others queued; if a dead signal
+  lets an episode start that cannot play, it goes back to the top and the next
+  one on the phone plays. Home and Up Next say what is saved ("3 episodes ready
+  · 1 h 52 min"), "Fill for My Ride" saves Up Next up to the ride length chosen
+  in Profile, and with no connection Home shows what is on the phone. A small
+  cover is kept with each download for the lock screen. The player's ad notes
+  share one fixed slot and the title takes two lines. "Skip ad", "Undo ad skip",
+  "Bookmark this spot" and "Play or pause" are App Shortcuts that run without
+  opening the app. The lock screen names the chapter, and an episode with no
+  chapters gets chapters made by the phone from its transcript, marked as such.
+  Check: in airplane mode the episode after the playing one is one that is
+  downloaded and the lock screen shows its cover; the Shortcuts app lists the
+  four actions; an episode without chapters shows "Made by your phone" chapters
+  after its ads are found.
+
 ## Out of scope (v1)
 
 - Changing upstream code beyond the registered touch points (6 today; the

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { NOTE_MAX_SCALE, noteSlotHeight, noteToShow } from "./noteSlot"
+import {
+  NOTE_MAX_SCALE,
+  noteSlotHeight,
+  noteToShow,
+  slotKeepsHeight,
+} from "./noteSlot"
 
 const none = {
   ask: false,
@@ -15,7 +20,7 @@ describe("noteToShow", () => {
     expect(noteToShow(none)).toBe("none")
   })
 
-  it("puts the question first, because it needs an answer", () => {
+  it("puts Skipped ad first, since it is gone in six seconds and the question stays", () => {
     expect(
       noteToShow({
         ask: true,
@@ -24,19 +29,19 @@ describe("noteToShow", () => {
         notice: "Hello",
         status: "3 ads found",
       }),
-    ).toBe("ask")
+    ).toBe("skipped")
   })
 
-  it("then Skipped ad with Undo", () => {
+  it("then the question, because it needs an answer", () => {
     expect(
       noteToShow({
         ...none,
-        skipped: true,
+        ask: true,
         missed: true,
         notice: "Hello",
         status: "3 ads found",
       }),
-    ).toBe("skipped")
+    ).toBe("ask")
   })
 
   it("then the missed-ad note", () => {
@@ -77,5 +82,15 @@ describe("noteSlotHeight", () => {
 
   it("never goes under the normal height", () => {
     expect(noteSlotHeight(0.8)).toBe(56)
+  })
+})
+
+describe("slotKeepsHeight", () => {
+  it("keeps the fixed height in the upright layout", () => {
+    expect(slotKeepsHeight(false)).toBe(true)
+  })
+
+  it("collapses while empty in the side-by-side layout", () => {
+    expect(slotKeepsHeight(true)).toBe(false)
   })
 })
