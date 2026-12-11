@@ -39,8 +39,9 @@ final class PodcastLockScreen {
   /// The second line as last written, so `bookStartedPlaying` can tell the card is still ours.
   private var artistLine = ""
   /// The chapter whose picture is on the card (or being fetched), and that picture. The episode's
-  /// cover returns when the chapter has none or ends.
-  private var chapterKey: Int?
+  /// cover returns when the chapter has none or ends. The whole chapter is kept, not its key, so
+  /// chapters that arrive later with the same start and another picture are followed too.
+  private var followed: LockChapter?
   private var chapterArtwork: MPMediaItemArtwork?
   private var chapterTask: Task<Void, Never>?
 
@@ -53,7 +54,7 @@ final class PodcastLockScreen {
     artwork = nil
     artworkTask?.cancel()
     chapterTask?.cancel()
-    chapterKey = nil
+    followed = nil
     chapterArtwork = nil
     PodcastCovers.shared.remember(artworkUrl, for: episodeId)
     let address = artworkUrl.flatMap { URL(string: $0) }
@@ -141,18 +142,17 @@ final class PodcastLockScreen {
   /// The picture is shown only if it comes back while that chapter is still the one playing.
   /// It is shrunk like a cover, never saved, and a failure leaves the cover.
   private func followChapter(_ chapter: LockChapter?) {
-    guard chapter?.key != chapterKey else { return }
-    chapterKey = chapter?.key
+    guard chapter != followed else { return }
+    followed = chapter
     chapterTask?.cancel()
     chapterArtwork = nil
     guard let chapter, let address = chapter.imageUrl.flatMap({ URL(string: $0) }) else { return }
-    let key = chapter.key
     chapterTask = Task { [weak self] in
       guard let jpeg = await Self.chapterPicture(address), !Task.isCancelled,
         let image = UIImage(data: jpeg)
       else { return }
       let made = Self.makeArtwork(image)
-      guard let self, self.chapterKey == key, self.owner.current == .podcast else { return }
+      guard let self, self.followed == chapter, self.owner.current == .podcast else { return }
       self.chapterArtwork = made
       self.refreshArtwork()
     }

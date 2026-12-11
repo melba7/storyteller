@@ -183,6 +183,31 @@ describe("an episode that Swift starts from Up Next", () => {
     )
   })
 
+  it("drops that note when the listener acts or the next episode loads", async () => {
+    const { playback, deps, handlers } = setup()
+    deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+    await playback.playEpisode(episode(), show)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.togglePlayPause()
+    expect(playback.getView().notice).toBeNull()
+
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.skip(30)
+    expect(playback.getView().notice).toBeNull()
+
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.seekTo(10)
+    expect(playback.getView().notice).toBeNull()
+
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 1 })
+    await vi.waitFor(() => expect(playback.getView().notice).not.toBeNull())
+    await playback.playEpisode(episode({ id: "e3" }), show)
+    expect(playback.getView().notice).toBeNull()
+  })
+
   it("then follows that episode's state", async () => {
     const { playback, deps, handlers } = setup()
     deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))

@@ -25,6 +25,7 @@ import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { finishedDownloadsReader } from "@/modules/podcasts/onPhone"
 
 // What the screens know about downloads: read once from Swift, then kept fresh by its
 // onDownloadChange event. One copy is shared by every screen.
@@ -107,6 +108,13 @@ export function useDownloadCount(): number {
   return useSyncExternalStore(subscribe, () => downloadedCount(current))
 }
 
+const finishedList = finishedDownloadsReader()
+
+/** The finished downloads. Draws again only when one finishes or goes, not at every progress step. */
+export function useFinishedDownloads(): readonly DownloadInfo[] {
+  return useSyncExternalStore(subscribe, () => finishedList(current))
+}
+
 const notFailedIds = notFailedIdsReader()
 
 /**
@@ -165,7 +173,7 @@ export function pressDownload(
   episode: Pick<
     StoredEpisode,
     "id" | "showId" | "title" | "audioUrl" | "audioType"
-  >,
+  > & { imageUrl?: string | null },
 ) {
   switch (action) {
     case "download":
@@ -181,7 +189,8 @@ export function pressDownload(
               false,
               show?.language ?? null,
               episode.showId,
-              show?.imageUrl ?? null,
+              // The picture the player shows for it, so the saved cover is the same one.
+              episode.imageUrl ?? show?.imageUrl ?? null,
             ),
           () =>
             startDownload(
@@ -191,6 +200,7 @@ export function pressDownload(
               false,
               null,
               episode.showId,
+              episode.imageUrl ?? null,
             ),
         )
         .catch((cause: unknown) => tell("Couldn't download", cause))

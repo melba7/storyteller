@@ -10,11 +10,19 @@
 import AVFoundation
 import Foundation
 import PodcastPlayback
+import Readium
 
 public enum PodcastShortcutActions {
+  /// Whether the podcast is what the listener last played. While a book has the lock screen
+  /// (it played after the podcast), Skip ad, Undo and Bookmark leave the paused podcast alone:
+  /// a skip would move it and note a missed ad that nobody heard.
+  @MainActor private static var podcastIsOn: Bool {
+    PodcastPlayer.shared.lockScreen.owner.current == .podcast
+  }
+
   /// The Skip ad button: leaves the ad being played, or goes ahead when none is known.
   @MainActor public static func skipAd() -> String {
-    guard let result = PodcastPlayer.shared.adSkipping.skipAdNow() else {
+    guard podcastIsOn, let result = PodcastPlayer.shared.adSkipping.skipAdNow() else {
       return ShortcutWords.skipAd(.nothing)
     }
     return ShortcutWords.skipAd(result.known ? .leftAd : .wentAhead)
@@ -22,7 +30,7 @@ public enum PodcastShortcutActions {
 
   /// Undo on the skip note: back to the start of the ad that was just skipped.
   @MainActor public static func undoAdSkip() -> String {
-    ShortcutWords.undo(undone: PodcastPlayer.shared.adSkipping.undo())
+    ShortcutWords.undo(undone: podcastIsOn && PodcastPlayer.shared.adSkipping.undo())
   }
 
   /// The headphones' bookmark action: notes the place playing now in the file the app imports
@@ -30,7 +38,9 @@ public enum PodcastShortcutActions {
   /// the file afterwards, so a bookmark that could not be saved is not reported as saved.
   @MainActor public static func bookmark() -> String {
     let player = PodcastPlayer.shared
-    guard let episode = player.current, PendingBookmarks.canBookmark(episodeId: episode.id) else {
+    guard podcastIsOn, let episode = player.current,
+      PendingBookmarks.canBookmark(episodeId: episode.id)
+    else {
       return ShortcutWords.bookmark(at: nil)
     }
     let place = player.place
@@ -42,11 +52,19 @@ public enum PodcastShortcutActions {
   }
 
   /// The play and pause button of the lock screen (the remote command): one press plays, the
-  /// next pauses. Nothing happens when no episode is loaded.
-  @MainActor public static func togglePlayPause() -> String {
+  /// next pauses. Nothing happens when no episode is loaded. A book that is playing is what the
+  /// listener hears, so the press pauses the book and starts no podcast over it.
+  @MainActor public static func togglePlayPause() async -> String {
     let player = PodcastPlayer.shared
+    let wasPlaying = player.current != nil && player.player.timeControlStatus != .paused
+    if !wasPlaying, player.lockScreen.owner.current == .book {
+      let book = AudiobookPlayerActor.shared
+      if await book.lofiIsPlaying() {
+        await book.lofiPauseForPodcast()
+        return ShortcutWords.playPause(nowPlaying: false)
+      }
+    }
     guard player.current != nil else { return ShortcutWords.playPause(nowPlaying: nil) }
-    let wasPlaying = player.player.timeControlStatus != .paused
     player.togglePlayPause()
     return ShortcutWords.playPause(nowPlaying: !wasPlaying)
   }

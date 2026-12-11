@@ -1,9 +1,10 @@
 // LOFI-FORK: chapters made from a finished transcript (see FORK.md). Plain values only.
 //
 // For an episode that has no chapters of its own. The cuts are where the talk changes subject
-// (ChapterValleys), kept to what a listener can use: a chapter starts at 0, an ad's end is
-// always a cut, no other cut lies inside an ad or in the 30 seconds after one, every chapter
-// has at least 4 minutes that are not ad, and none is longer than 15 minutes. The same input
+// (ChapterValleys), kept to what a listener can use: a chapter starts at 0, an ad's end is a
+// cut (unless the talk around it is too short to be a chapter: an ad is never a chapter of its
+// own), no other cut lies inside an ad or in the 30 seconds after one, every chapter has at
+// least 4 minutes that are not ad, and none is longer than 15 minutes. The same input
 // always gives the same chapters.
 import Foundation
 import PodcastTranscripts
@@ -93,17 +94,22 @@ public enum ChapterMaker {
 
   // MARK: Keeping to the rules
 
-  /// Cuts are removed, weakest first, while a chapter has less than 4 minutes of talk. A cut
-  /// at an ad's end stays whatever happens, so a chapter between two of those may stay short.
+  /// Cuts are removed, weakest first, while a chapter has less than 4 minutes of talk. A cut at
+  /// an ad's end goes only when a short chapter has no other cut to lose (it lies between two ad
+  /// ends, or it is a pre-roll ad or a short end after the last ad): then the earliest such
+  /// chapter joins the next one (the last joins the one before). So an ad is never a chapter of
+  /// its own.
   private static func mergeShort(
     _ cuts: inout [Cut], spans: [(start: Double, end: Double)], duration: Double
   ) {
     while true {
       let starts = [0.0] + cuts.map(\.time)
       var weakest: Int?
+      var stuck: Int?
       for chapter in starts.indices {
         let end = chapter < cuts.count ? cuts[chapter].time : duration
         guard talkTime(starts[chapter], end, spans) < minChapter else { continue }
+        if stuck == nil { stuck = chapter < cuts.count ? chapter : chapter - 1 }
         // The cuts on both sides of this chapter: index chapter - 1 is its start, chapter its end.
         for side in [chapter - 1, chapter] where cuts.indices.contains(side) && !cuts[side].forced {
           guard let current = weakest else {
@@ -115,7 +121,7 @@ public enum ChapterMaker {
           }
         }
       }
-      guard let remove = weakest else { return }
+      guard let remove = weakest ?? stuck, cuts.indices.contains(remove) else { return }
       cuts.remove(at: remove)
     }
   }

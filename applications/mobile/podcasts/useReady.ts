@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useMemo, useSyncExternalStore } from "react"
+import { useMemo, useRef, useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
 import { getShow } from "@/modules/podcasts/db"
 import type { DownloadMap } from "@/modules/podcasts/downloads"
 import { startDownload } from "@/modules/podcasts/downloadsNative"
 import type { UpNextItem } from "@/modules/podcasts/index"
+import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { isPreviewId } from "@/modules/podcasts/preview"
@@ -33,7 +34,10 @@ function itemEntry(item: UpNextItem, map: DownloadMap): ReadyEntry {
     id: item.id,
     state: stateOf(map, item.id),
     secondsLeft: left,
-    downloadable: !isPreviewId(item.id) && Boolean(item.showId),
+    downloadable:
+      !isPreviewId(item.id) &&
+      !isLocalEpisodeId(item.id) &&
+      Boolean(item.showId),
   }
 }
 
@@ -56,17 +60,20 @@ export function useReady() {
       ? Math.round(Math.max(0, view.duration - view.position) / 60) * 60
       : -1,
   )
+  const loaded = usePlayerValue((view) => view.loaded)
+  // An episode remembered after a restart that was already played is not what plays next.
   const playing = useMemo<ReadyEntry | null>(
     () =>
-      episode
+      episode && (loaded || !episode.played)
         ? {
             id: episode.id,
             state: stateOf(map, episode.id),
             secondsLeft: left < 0 ? null : left,
-            downloadable: !isPreviewId(episode.id),
+            downloadable:
+              !isPreviewId(episode.id) && !isLocalEpisodeId(episode.id),
           }
         : null,
-    [episode, map, left],
+    [episode, loaded, map, left],
   )
   const entries = useMemo(
     () => queue.map((item) => itemEntry(item, map)),
@@ -78,8 +85,21 @@ export function useReady() {
     [offline, playing, entries, minutes],
   )
 
+  // A second tap while the first is still starting its downloads does nothing.
+  const filling = useRef(false)
+
   /** Starts the planned downloads quietly; one short alert only if none could start. */
   async function fill() {
+    if (filling.current) return
+    filling.current = true
+    try {
+      await fillPlan()
+    } finally {
+      filling.current = false
+    }
+  }
+
+  async function fillPlan() {
     const targets: RideTarget[] = []
     for (const id of plan) {
       const item = queue.find((queued) => queued.id === id)

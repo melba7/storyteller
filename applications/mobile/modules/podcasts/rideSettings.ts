@@ -11,6 +11,8 @@ const RIDE_KEY = "podcasts.rideMinutes"
 
 let current = DEFAULT_RIDE_MINUTES
 let started = false
+/** The listener chose a length, so a first read that answers after it is not used. */
+let chosen = false
 const listeners = new Set<() => void>()
 
 function publish(next: number) {
@@ -22,7 +24,9 @@ function start() {
   if (started) return
   started = true
   AsyncStorage.getItem(RIDE_KEY).then(
-    (saved) => publish(parseRideMinutes(saved)),
+    (saved) => {
+      if (!chosen) publish(parseRideMinutes(saved))
+    },
     () => {
       started = false
     },
@@ -45,6 +49,7 @@ export function subscribeRideMinutes(listener: () => void): () => void {
 /** Shows the new length at once and saves it; on a failure the old one comes back. */
 export async function changeRideMinutes(minutes: number): Promise<void> {
   const before = current
+  chosen = true
   publish(minutes)
   try {
     await AsyncStorage.setItem(RIDE_KEY, String(minutes))

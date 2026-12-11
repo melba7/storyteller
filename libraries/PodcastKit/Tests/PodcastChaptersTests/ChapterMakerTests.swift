@@ -100,6 +100,48 @@ final class ChapterMakerTests: XCTestCase {
     XCTAssertFalse(starts(chapters).contains { $0 >= 1000 })
   }
 
+  /// The seconds of a chapter that are not inside one of `ads`.
+  func talk(_ chapter: MadeChapter, _ ads: [(start: Double, end: Double)]) -> Double {
+    chapter.end - chapter.start
+      - ads.reduce(0) { $0 + max(0, min(chapter.end, $1.end) - max(chapter.start, $1.start)) }
+  }
+
+  func testAPreRollAdIsNotAChapterOfItsOwn() {
+    let ads = [(start: 0.0, end: 90.0)]
+    var lines = Self.lines(topic: 0, from: 0, to: 90, words: Self.adWords)
+    lines += Self.lines(topic: 0, from: 90, to: 700) + Self.lines(topic: 1, from: 700, to: 1400)
+    let chapters = ChapterMaker.make(lines: lines, duration: 1400, ads: ads)
+    XCTAssertEqual(starts(chapters).first, 0)
+    XCTAssertGreaterThan(chapters.count, 1)
+    for chapter in chapters { XCTAssertGreaterThanOrEqual(talk(chapter, ads), 240) }
+  }
+
+  func testShortTalkBetweenTwoAdsJoinsTheNextChapter() {
+    // Ninety seconds of talk between two ads: the first ad's end stays a cut, the second's goes.
+    let ads = [(start: 500.0, end: 560.0), (start: 650.0, end: 710.0)]
+    var lines = Self.lines(topic: 0, from: 0, to: 500)
+    lines += Self.lines(topic: 0, from: 500, to: 560, words: Self.adWords)
+    lines += Self.lines(topic: 1, from: 560, to: 650)
+    lines += Self.lines(topic: 0, from: 650, to: 710, words: Self.adWords)
+    lines += Self.lines(topic: 1, from: 710, to: 1300)
+    let chapters = ChapterMaker.make(lines: lines, duration: 1300, ads: ads)
+    XCTAssertTrue(starts(chapters).contains(560))
+    XCTAssertFalse(starts(chapters).contains(710))
+    for chapter in chapters { XCTAssertGreaterThanOrEqual(talk(chapter, ads), 240) }
+    XCTAssertEqual(chapters, ChapterMaker.make(lines: lines.reversed(), duration: 1300, ads: ads))
+  }
+
+  func testAShortEndAfterTheLastAdJoinsTheChapterBefore() {
+    let ads = [(start: 1100.0, end: 1160.0)]
+    var lines = Self.lines(topic: 0, from: 0, to: 600) + Self.lines(topic: 1, from: 600, to: 1100)
+    lines += Self.lines(topic: 1, from: 1100, to: 1160, words: Self.adWords)
+    lines += Self.lines(topic: 2, from: 1160, to: 1220)
+    let chapters = ChapterMaker.make(lines: lines, duration: 1220, ads: ads)
+    XCTAssertFalse(starts(chapters).contains(1160))
+    XCTAssertEqual(chapters.last?.end, 1220)
+    for chapter in chapters { XCTAssertGreaterThanOrEqual(talk(chapter, ads), 240) }
+  }
+
   func testTooShortChaptersAreMergedAway() {
     // A two-minute detour inside a long talk is not a chapter.
     let talk =

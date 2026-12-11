@@ -60,6 +60,7 @@ export function PlayerNoteSlot({
           numberOfLines={2}
           maxFontSizeMultiplier={NOTE_MAX_SCALE}
           accessibilityLabel={notice ?? undefined}
+          accessibilityLiveRegion="polite"
         >
           {notice}
         </Text>

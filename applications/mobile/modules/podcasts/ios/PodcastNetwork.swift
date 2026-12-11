@@ -24,12 +24,15 @@ final class PodcastNetwork: @unchecked Sendable {
   private init() {
     monitor.pathUpdateHandler = { [weak self] path in
       guard let self else { return }
-      let returned = self.lock.withLock { () -> Bool in
+      let (returned, first) = self.lock.withLock { () -> (Bool, Bool) in
+        let first = self.path == nil
         self.path = path
-        return self.watch.reported(open: PodcastNetwork.fetchesAhead(on: path))
+        return (self.watch.reported(open: PodcastNetwork.fetchesAhead(on: path)), first)
       }
       if returned { Task { @MainActor in PodcastDownloadAhead.shared.changed() } }
-      self.settleConnection()
+      // The first report is the state at launch, not a flicker: it is told at once, so the app
+      // opened underground does not show the shelves that need the network for two seconds.
+      if first { self.commitConnection() } else { self.settleConnection() }
     }
     monitor.start(queue: queue)
   }

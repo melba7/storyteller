@@ -573,12 +573,18 @@ export function createPlayback(deps: PlaybackDeps) {
    * second Play ends that wait.
    */
   async function togglePlayPause() {
+    clearNotice()
     const { loaded, isPlaying, isBuffering, checkingStart } = view
     if (loaded && (isPlaying || (isBuffering && !checkingStart))) {
       await run(() => native().pause())
     } else {
       await play()
     }
+  }
+
+  /** The listener acted, so the note about episodes passed over has been seen. */
+  function clearNotice() {
+    if (view.notice !== null) set({ notice: null })
   }
 
   /** Before the first Play: remembers the place and starts there when the episode loads. */
@@ -593,6 +599,7 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function seekTo(seconds: number) {
+    clearNotice()
     const target = clampPosition(seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
     set({ position: target })
@@ -601,6 +608,7 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function skip(seconds: number) {
+    clearNotice()
     const target = clampPosition(view.position + seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
     set({ position: target })

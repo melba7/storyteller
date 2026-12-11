@@ -1,10 +1,30 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 //
 // Pure rule for Home's "On Your Phone" shelf, shown with no connection.
-import { sortDownloads } from "./downloads"
+import { type DownloadMap, finishedIdsReader, sortDownloads } from "./downloads"
 import type { ShelfEntry } from "./home"
 import type { DownloadInfo } from "./index"
 import type { StoredEpisode } from "./library"
+
+/**
+ * The finished downloads as a list that keeps its identity through every progress step of the
+ * others, so Home draws again only when a download finishes or goes.
+ */
+export function finishedDownloadsReader(): (
+  map: DownloadMap,
+) => readonly DownloadInfo[] {
+  const ids = finishedIdsReader()
+  let readIds: ReadonlySet<string> | null = null
+  let list: readonly DownloadInfo[] = []
+  return (map) => {
+    const now = ids(map)
+    if (now !== readIds) {
+      readIds = now
+      list = [...now].flatMap((id) => (map[id] ? [map[id]] : []))
+    }
+    return list
+  }
+}
 
 /** How many episodes the "On Your Phone" shelf shows. */
 export const ON_PHONE_LIMIT = 12

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
 
+import { mapFromList } from "./downloads"
 import type { DownloadInfo } from "./index"
 import type { StoredEpisode } from "./library"
-import { onPhoneEntries } from "./onPhone"
+import { finishedDownloadsReader, onPhoneEntries } from "./onPhone"
 
 const download = (
   episodeId: string,
@@ -75,5 +76,28 @@ describe("onPhoneEntries", () => {
     const episodes = [episode("a", { positionSeconds: 30 }), episode("b")]
     const kinds = onPhoneEntries(list, episodes, new Set()).map((e) => e.kind)
     expect(kinds.sort()).toEqual(["new", "resume"])
+  })
+})
+
+describe("finishedDownloadsReader", () => {
+  const moving = (bytes: number) =>
+    mapFromList([
+      download("a", { state: "downloading", bytes, expected: 100 }),
+      download("b"),
+    ])
+
+  it("gives the very same list while only progress changes", () => {
+    const read = finishedDownloadsReader()
+    const first = read(moving(10))
+    expect(first.map((info) => info.episodeId)).toEqual(["b"])
+    expect(read(moving(40))).toBe(first)
+  })
+
+  it("gives a new list when a download finishes", () => {
+    const read = finishedDownloadsReader()
+    const first = read(moving(10))
+    const next = read(mapFromList([download("a"), download("b")]))
+    expect(next).not.toBe(first)
+    expect(next.map((info) => info.episodeId).sort()).toEqual(["a", "b"])
   })
 })

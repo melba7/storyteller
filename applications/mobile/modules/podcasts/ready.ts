@@ -22,7 +22,11 @@ const UNKNOWN_SECONDS = 20 * 60
 const everyone = (
   playing: ReadyEntry | null,
   queue: readonly ReadyEntry[],
-): ReadyEntry[] => (playing ? [playing, ...queue] : [...queue])
+): ReadyEntry[] =>
+  // The playing episode counts once, also in the moment it is still listed in Up Next.
+  playing
+    ? [playing, ...queue.filter((item) => item.id !== playing.id)]
+    : [...queue]
 
 /**
  * The line under Up Next: "3 episodes ready · 1 h 52 min" (every episode on the phone, not only

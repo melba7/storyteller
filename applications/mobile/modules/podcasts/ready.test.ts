@@ -81,6 +81,13 @@ describe("readyLine", () => {
     ).toBe("2 episodes ready · 5 min")
   })
 
+  it("counts the playing episode once when Up Next still lists it", () => {
+    const playing = entry("p", "finished", 30)
+    expect(readyLine(playing, [entry("p", "finished", 30)])).toBe(
+      "1 episode ready · 30 min",
+    )
+  })
+
   it("counts the playing episode when it is the only one", () => {
     expect(readyLine(entry("p", "finished", 10), [])).toBe(
       "1 episode ready · 10 min",
@@ -105,6 +112,17 @@ describe("ridePlan", () => {
         60 * MIN,
       ),
     ).toEqual(["a", "b"])
+  })
+
+  it("plans the playing episode once when Up Next still lists it", () => {
+    const playing = entry("p", "none", 10)
+    expect(
+      ridePlan(
+        playing,
+        [entry("p", "none", 10), entry("a", "none", 30)],
+        60 * MIN,
+      ),
+    ).toEqual(["p", "a"])
   })
 
   it("starts from the playing episode", () => {

@@ -170,6 +170,14 @@ final class UpNextTests: XCTestCase {
     XCTAssertEqual(ids(q), ["a", "bad", "c"])
   }
 
+  func testOfflineWithAnEmptyQueueStartsNothing() {
+    var q = queue()
+    let take = q.take(offline: true, hasFile: { _ in true })
+    XCTAssertNil(take.item)
+    XCTAssertEqual(take.passedOver, 0)
+    XCTAssertTrue(q.isEmpty)
+  }
+
   func testOnlineItWorksAsTakeNextAndDropsWhatCannotBePlayed() {
     var q = queue("a", "bad", "c", "d")
     let take = q.take(

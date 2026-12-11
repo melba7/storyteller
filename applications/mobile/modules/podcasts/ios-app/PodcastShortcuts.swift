@@ -47,12 +47,14 @@ struct BookmarkSpotIntent: AppIntent {
 
 struct PlayPauseIntent: AppIntent {
   static let title: LocalizedStringResource = "Play or pause"
-  static let description = IntentDescription("Plays the podcast, or pauses it when it is playing.")
+  static let description = IntentDescription(
+    "Plays the podcast, or pauses it when it is playing. A book that is playing is paused.")
   static let openAppWhenRun = false
 
   @MainActor
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    .result(dialog: IntentDialog(LocalizedStringResource(stringLiteral: PodcastShortcutActions.togglePlayPause())))
+    let line = await PodcastShortcutActions.togglePlayPause()
+    return .result(dialog: IntentDialog(LocalizedStringResource(stringLiteral: line)))
   }
 }
 

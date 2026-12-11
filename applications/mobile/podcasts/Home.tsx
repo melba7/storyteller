@@ -32,7 +32,7 @@ import { UpNextShelf } from "./UpNextShelf"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useChartLists } from "./useChartLists"
 import { useOffline } from "./useConnection"
-import { useDownloadMap } from "./useDownloads"
+import { useFinishedDownloads } from "./useDownloads"
 import {
   useShowDates,
   useTopShows,
@@ -73,12 +73,10 @@ export function Home() {
     !shows.loading && !offline,
   )
   // With no connection Home leads with what is on the phone.
-  const downloads = useDownloadMap()
+  // Only finished downloads: the whole of Home must not draw again at every progress step.
+  const downloads = useFinishedDownloads()
   const finished = useMemo(
-    () =>
-      offline
-        ? Object.values(downloads).filter((info) => info.state === "downloaded")
-        : [],
+    () => (offline ? downloads : []),
     [offline, downloads],
   )
   const downloadedEpisodes = useEpisodesByIds(
