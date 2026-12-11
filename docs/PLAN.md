@@ -39,7 +39,8 @@ transcript (N1 to N5, T1 to T3, Mo's ask 2026-12-10): built, checked twice by
 Opus; waiting on Fork CI, the merge and Mo's phone | Fourth bug review, the
 whole app (R1 to R7, Mo's ask 2026-12-10): about 30 bugs fixed on top of the
 download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
-2026-12-11) built, waiting on Fork CI and the merge
+2026-12-11) merged (PR #81) | Subway and lock screen picks (G1 to G7, Mo's pick
+2026-12-11 from the design review): being built
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2876,6 +2877,67 @@ download-ahead pull request. One pull request.
       run after the played clean-up), never the loaded episode, Up Next, a
       playlist's downloads or the listener's own; the clean-up's delete does not
       stop download-ahead taking the episode if it is queued again.
+
+## Subway and lock screen picks (Mo's pick 2026-12-11)
+
+Mo asked for a design and feature review and chose its six top picks, "all six
+in order". Each one makes listening more dependable underground or on the locked
+screen. Planned by Fable, built by Sonnet, checked and fixed by Opus, then a
+deep bug check by Fable. One pull request, one build; Mo's OK to merge and
+upload when checked.
+
+- [ ] **G1 Up Next plays what is on the phone when there is no signal**
+      (PodcastKit rule and the player): when an episode ends with no connection,
+      the next episode started is the first queued one that is on the phone.
+      Queued episodes before it that are not on the phone stay queued, in their
+      order, behind nothing (they are not dropped). With a connection nothing
+      changes. With no connection and nothing downloaded, nothing starts and the
+      queue is kept. The player says once how many were passed over ("2
+      episodes aren't on your phone. They stay in Up Next."). Done when: the
+      queue rule's Swift tests pass and Fork CI builds.
+- [ ] **G2 Ready for the ride** (Home and Up Next): one line under Home's Up
+      Next heading says what is on the phone of the playing episode and Up Next
+      ("3 episodes ready · 1 h 52 min", "Saving 2 of 3", "Nothing saved yet"),
+      from a pure, tested rule. A "Fill for my ride" button saves Up Next in
+      order until the saved time reaches the ride length (30, 45, 60, 90 or 120
+      minutes, chosen once in Profile, 60 to start), as the listener's own
+      downloads. With no connection, Home leads with an "On Your Phone" shelf of
+      downloaded episodes and leaves out the shelves that need the network.
+      Done when: the vitest for the line and the fill plan pass and the check
+      passes.
+- [ ] **G3 The lock screen cover is kept with the download**: a cover of at
+      most 600 px is saved beside an episode's download (when the download is
+      filed, and for the playing episode while there is a connection). The lock
+      screen uses that file first and falls back to the network, where it also
+      shrinks the picture and saves it. Removed with the download. Done when:
+      the size rule's test passes and Fork CI builds.
+- [ ] **G4 A calmer player**: the ad status line, "Skipped ad", the missed-ad
+      note and the question note share one slot of fixed height between the
+      seek bar and the buttons, so nothing moves when one comes or goes; the
+      status line may wrap to two lines. The episode title takes up to two
+      lines and ends in "…" (the fade goes). Done when: the slot's rule is
+      tested and the check passes.
+- [ ] **G5 Skip ad, Undo, Bookmark and Play without unlocking**: four App
+      Shortcuts ("Skip ad", "Undo ad skip", "Bookmark this spot", "Play or
+      pause") that run in the background without opening the app, so they can
+      sit on the Action button, in Spotlight and in the Shortcuts app. They call
+      the same Swift paths as the player's buttons. Done when: Fork CI builds
+      and the built app holds the shortcuts' metadata.
+- [ ] **G6 Chapters on the lock screen, and chapters made by the phone**: the
+      lock screen's second line says the chapter ("Chapter name · Show") and
+      shows the chapter's own picture when it has one. For a downloaded episode
+      with no chapters of its own, the phone makes chapters from its transcript
+      when the transcript and the ad search are done: cuts where the talk
+      changes subject (word overlap between neighbouring stretches, the classic
+      TextTiling idea), never inside an ad, 4 to 15 minutes each, titled by
+      Apple Intelligence when it can be asked and by the stretch's first words
+      when not. They are marked "Made by your phone" in the chapter list, work
+      with next chapter, the sleep timer and the lock screen, and give way to
+      the feed's or file's own chapters. Done when: the cutting rule's Swift
+      tests pass and Fork CI builds.
+- [ ] **G7 Check and ship**: the Opus check and fixes, the Fable deep bug
+      check and its fixes, one pull request, Fork CI, the merge, one TestFlight
+      build.
 
 ## Later
 
