@@ -2892,9 +2892,9 @@ upload when checked.
       Queued episodes before it that are not on the phone stay queued, in their
       order, behind nothing (they are not dropped). With a connection nothing
       changes. With no connection and nothing downloaded, nothing starts and the
-      queue is kept. The player says once how many were passed over ("2
-      episodes aren't on your phone. They stay in Up Next."). Done when: the
-      queue rule's Swift tests pass and Fork CI builds.
+      queue is kept. The player says once how many were passed over ("2 episodes
+      aren't on your phone. They stay in Up Next."). Done when: the queue rule's
+      Swift tests pass and Fork CI builds.
 - [ ] **G2 Ready for the ride** (Home and Up Next): one line under Home's Up
       Next heading says what is on the phone of the playing episode and Up Next
       ("3 episodes ready · 1 h 52 min", "Saving 2 of 3", "Nothing saved yet"),
@@ -2902,21 +2902,20 @@ upload when checked.
       order until the saved time reaches the ride length (30, 45, 60, 90 or 120
       minutes, chosen once in Profile, 60 to start), as the listener's own
       downloads. With no connection, Home leads with an "On Your Phone" shelf of
-      downloaded episodes and leaves out the shelves that need the network.
-      Done when: the vitest for the line and the fill plan pass and the check
-      passes.
-- [ ] **G3 The lock screen cover is kept with the download**: a cover of at
-      most 600 px is saved beside an episode's download (when the download is
-      filed, and for the playing episode while there is a connection). The lock
-      screen uses that file first and falls back to the network, where it also
-      shrinks the picture and saves it. Removed with the download. Done when:
-      the size rule's test passes and Fork CI builds.
+      downloaded episodes and leaves out the shelves that need the network. Done
+      when: the vitest for the line and the fill plan pass and the check passes.
+- [ ] **G3 The lock screen cover is kept with the download**: a cover of at most
+      600 px is saved beside an episode's download (when the download is filed,
+      and for the playing episode while there is a connection). The lock screen
+      uses that file first and falls back to the network, where it also shrinks
+      the picture and saves it. Removed with the download. Done when: the size
+      rule's test passes and Fork CI builds.
 - [ ] **G4 A calmer player**: the ad status line, "Skipped ad", the missed-ad
-      note and the question note share one slot of fixed height between the
-      seek bar and the buttons, so nothing moves when one comes or goes; the
-      status line may wrap to two lines. The episode title takes up to two
-      lines and ends in "…" (the fade goes). Done when: the slot's rule is
-      tested and the check passes.
+      note and the question note share one slot of fixed height between the seek
+      bar and the buttons, so nothing moves when one comes or goes; the status
+      line may wrap to two lines. The episode title takes up to two lines and
+      ends in "…" (the fade goes). Done when: the slot's rule is tested and the
+      check passes.
 - [ ] **G5 Skip ad, Undo, Bookmark and Play without unlocking**: four App
       Shortcuts ("Skip ad", "Undo ad skip", "Bookmark this spot", "Play or
       pause") that run in the background without opening the app, so they can
@@ -2935,9 +2934,8 @@ upload when checked.
       with next chapter, the sleep timer and the lock screen, and give way to
       the feed's or file's own chapters. Done when: the cutting rule's Swift
       tests pass and Fork CI builds.
-- [ ] **G7 Check and ship**: the Opus check and fixes, the Fable deep bug
-      check and its fixes, one pull request, Fork CI, the merge, one TestFlight
-      build.
+- [ ] **G7 Check and ship**: the Opus check and fixes, the Fable deep bug check
+      and its fixes, one pull request, Fork CI, the merge, one TestFlight build.
 
 ## Later
 

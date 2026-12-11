@@ -175,9 +175,25 @@ jobs:
           xcodebuild -workspace "$workspace" -scheme "$scheme" \
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/derived" \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO build |
             if command -v xcbeautify >/dev/null; then
               xcbeautify --renderer github-actions
             else
               tail -n 300
             fi
+      # The podcast App Shortcuts (modules/podcasts/ios-app) only work when Xcode extracted their
+      # metadata into the app. A build without that folder has shortcuts that never show up.
+      - name: The built app holds the App Shortcuts' metadata
+        run: |
+          app=$(find "$RUNNER_TEMP/derived/Build/Products/Debug-iphonesimulator" -maxdepth 1 -name '*.app' | head -n 1)
+          echo "App: $app"
+          if [ -z "$app" ] || [ ! -d "$app/Metadata.appintents" ]; then
+            echo "::error::The built app has no Metadata.appintents folder, so its App Shortcuts would not show up."
+            exit 1
+          fi
+          ls "$app/Metadata.appintents"
+          grep -rq "SkipAdIntent" "$app/Metadata.appintents" || {
+            echo "::error::The extracted App Intents do not include SkipAdIntent."
+            exit 1
+          }

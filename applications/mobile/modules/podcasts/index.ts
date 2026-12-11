@@ -305,6 +305,8 @@ export type PodcastChapter = {
   url: string | null
   /** The listener switched this chapter off: the player jumps over it. */
   skipped: boolean
+  /** The phone made this chapter from the transcript (the feed and file had none). */
+  made?: true
 }
 
 /** The chapters of the loaded episode (none until they are read). */
@@ -331,6 +333,8 @@ export type PodcastsEvents = {
   onAdAsk: (event: AdAsk) => void
   /** The headphones made a bookmark: `readPendingBookmarks` has it. */
   onBookmarksPending: () => void
+  /** The phone's connection changed and has held for about two seconds. */
+  onConnectionChange: (event: { connected: boolean }) => void
   onPlaybackState: (state: PlaybackState) => void
   onPlaybackEnded: (event: PlaybackEnded) => void
   onPlaybackError: (event: PlaybackError) => void
@@ -578,6 +582,8 @@ type PodcastsNativeModule = {
   storageUsed(): Promise<number>
   setWifiOnly(on: boolean): Promise<void>
   getWifiOnly(): Promise<boolean>
+  /** Whether the phone has any connection; true until the network is known. */
+  hasConnection(): Promise<boolean>
   addListener<E extends keyof PodcastsEvents>(
     event: E,
     listener: PodcastsEvents[E],

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import {
   chapterArtwork,
   chapterEndOf,
+  chaptersMadeByPhone,
+  MADE_CHAPTERS_NOTE,
   currentChapterIndex,
   readChapters,
 } from "./chapters"
@@ -41,6 +43,32 @@ describe("readChapters", () => {
     expect(read.map((c) => c.title)).toEqual(["A", "B"])
     expect(read[0]?.skipped).toBe(true)
     expect(read[1]?.skipped).toBe(false)
+  })
+})
+
+describe("chapters made by the phone", () => {
+  it("keeps the made flag only when Swift says true", () => {
+    const read = readChapters([
+      { start: 0, title: "A", made: true },
+      { start: 300, title: "B", made: false },
+      { start: 600, title: "C" },
+    ])
+    expect(read[0]?.made).toBe(true)
+    expect(read[1]).not.toHaveProperty("made")
+    expect(read[2]).not.toHaveProperty("made")
+  })
+
+  it("knows when the whole list was made by the phone", () => {
+    const made = readChapters([
+      { start: 0, title: "A", made: true },
+      { start: 300, title: "B", made: true },
+    ])
+    expect(chaptersMadeByPhone(made)).toBe(true)
+    expect(chaptersMadeByPhone(chapters)).toBe(false)
+    expect(chaptersMadeByPhone([])).toBe(false)
+    expect(MADE_CHAPTERS_NOTE).toBe(
+      "Made by your phone from the transcript. They may be a little off.",
+    )
   })
 })
 

@@ -1,15 +1,20 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useMemo, useSyncExternalStore } from "react"
+import { Alert } from "react-native"
 
+import { getShow } from "@/modules/podcasts/db"
 import type { DownloadMap } from "@/modules/podcasts/downloads"
+import { startDownload } from "@/modules/podcasts/downloadsNative"
 import type { UpNextItem } from "@/modules/podcasts/index"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
+import { readableError } from "@/modules/podcasts/nativeError"
 import { isPreviewId } from "@/modules/podcasts/preview"
 import { type ReadyEntry, readyLine, ridePlan } from "@/modules/podcasts/ready"
+import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 
 import { done } from "./haptics"
 import { useOffline } from "./useConnection"
-import { useDownloadMap, pressDownload } from "./useDownloads"
+import { useDownloadMap } from "./useDownloads"
 import { useRideMinutes } from "./useRide"
 import { useUpNext } from "./useUpNext"
 
@@ -73,22 +78,46 @@ export function useReady() {
     [offline, playing, entries, minutes],
   )
 
-  function fill() {
+  /** Starts the planned downloads quietly; one short alert only if none could start. */
+  async function fill() {
+    const targets: RideTarget[] = []
     for (const id of plan) {
       const item = queue.find((queued) => queued.id === id)
-      if (item?.showId) {
-        pressDownload("download", {
-          id,
-          showId: item.showId,
-          title: item.title,
-          audioUrl: item.url,
-          audioType: item.type,
-        })
-      } else if (episode?.id === id) {
-        pressDownload("download", episode)
-      }
+      const source = item?.showId
+        ? {
+            url: item.url,
+            type: item.type,
+            showId: item.showId,
+            artworkUrl: item.artworkUrl ?? null,
+          }
+        : episode?.id === id
+          ? {
+              url: episode.audioUrl,
+              type: episode.audioType,
+              showId: episode.showId,
+              artworkUrl: episode.imageUrl ?? null,
+            }
+          : null
+      if (!source) continue
+      const show = await getShow(source.showId).catch(() => null)
+      targets.push({
+        id,
+        url: source.url,
+        type: source.type,
+        language: show?.language ?? null,
+        showId: source.showId,
+        artworkUrl: source.artworkUrl ?? show?.imageUrl ?? null,
+      })
     }
-    done()
+    const result = await startAll(targets, startDownload)
+    if (result.started === 0 && result.failed > 0) {
+      Alert.alert(
+        "Couldn't save for the ride",
+        readableError(result.firstError),
+      )
+    } else {
+      done()
+    }
   }
 
   return { line, plan, fill }

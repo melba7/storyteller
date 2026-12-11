@@ -7,6 +7,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { planChartLists } from "@/modules/podcasts/chartLists"
+import { homeSections } from "@/modules/podcasts/connection"
 import { topShowCaption, updateCadence } from "@/modules/podcasts/homeLook"
 import { onPhoneEntries } from "@/modules/podcasts/onPhone"
 import {
@@ -30,7 +31,7 @@ import { ShowShelf } from "./ShowShelf"
 import { UpNextShelf } from "./UpNextShelf"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useChartLists } from "./useChartLists"
-import { useOffline, useRecheckWhenOffline } from "./useConnection"
+import { useOffline } from "./useConnection"
 import { useDownloadMap } from "./useDownloads"
 import {
   useShowDates,
@@ -67,7 +68,6 @@ export function Home() {
     [shows.data],
   )
   const offline = useOffline()
-  useRecheckWhenOffline(offline)
   const charts = useChartLists(
     lists.map((list) => list.id),
     !shows.loading && !offline,
@@ -93,7 +93,14 @@ export function Home() {
       ),
     [finished, downloadedEpisodes.data, shelfData],
   )
-  const empty = !shows.loading && (shows.data ?? []).length === 0
+  const section = homeSections({
+    offline,
+    empty: !shows.loading && (shows.data ?? []).length === 0,
+    shelf: shelf.length,
+    onPhone: onPhone.length,
+    topShows: top.length,
+    mightLike: mightLike.length,
+  })
 
   return (
     <>
@@ -124,15 +131,15 @@ export function Home() {
             </Text>
           </View>
         ) : null}
-        {offline ? (
+        {section.offlineLine ? (
           <Text
             className="text-muted-foreground px-safe-or-4 pt-3 text-sm"
             accessibilityRole="alert"
           >
-            You&apos;re offline. Showing what&apos;s on your phone.
+            {section.offlineLine}
           </Text>
         ) : null}
-        {empty && mightLike.length === 0 && !offline ? (
+        {section.emptyState ? (
           <EmptyState
             icon={Podcast}
             title="No podcasts yet"
@@ -143,7 +150,7 @@ export function Home() {
             }}
           />
         ) : null}
-        {shelf.length > 0 ? (
+        {section.upNext ? (
           <>
             <SectionHeader
               title="Up Next"
@@ -153,13 +160,13 @@ export function Home() {
             <UpNextShelf entries={shelf} showById={showById} />
           </>
         ) : null}
-        {offline && onPhone.length > 0 ? (
+        {section.onPhone ? (
           <>
             <SectionHeader title="On Your Phone" />
             <UpNextShelf entries={onPhone} showById={showById} />
           </>
         ) : null}
-        {top.length > 0 ? (
+        {section.topShows ? (
           <>
             <SectionHeader
               title="Your Top Shows"
@@ -176,7 +183,7 @@ export function Home() {
             />
           </>
         ) : null}
-        {!offline && mightLike.length > 0 ? (
+        {section.mightLike ? (
           <>
             <SectionHeader
               title="You Might Like"
@@ -193,13 +200,13 @@ export function Home() {
             />
           </>
         ) : null}
-        {offline ? null : (
+        {section.charts ? (
           <>
             <ChartShelves lists={lists} states={charts.states} />
             <SectionHeader title="Browse Categories" />
             <CategoryTiles />
           </>
-        )}
+        ) : null}
       </ScrollView>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar

@@ -1,38 +1,60 @@
 import { describe, expect, it } from "vitest"
 
-import { connectionAfterRefresh } from "./connection"
+import { OFFLINE_LINE, homeSections } from "./connection"
 
-describe("connectionAfterRefresh", () => {
-  it("is offline when the refresh gave up on a connection that carries no data", () => {
-    expect(connectionAfterRefresh({ shows: 8, failed: 5, gaveUp: true })).toBe(
-      "offline",
-    )
+const loaded = {
+  empty: false,
+  shelf: 3,
+  onPhone: 2,
+  topShows: 4,
+  mightLike: 5,
+}
+
+describe("homeSections", () => {
+  it("shows everything that has data while connected", () => {
+    expect(homeSections({ ...loaded, offline: false })).toEqual({
+      offlineLine: null,
+      emptyState: false,
+      upNext: true,
+      onPhone: false,
+      topShows: true,
+      mightLike: true,
+      charts: true,
+    })
   })
 
-  it("is offline when every one of several shows failed", () => {
-    expect(connectionAfterRefresh({ shows: 4, failed: 4, gaveUp: false })).toBe(
-      "offline",
-    )
+  it("leads with what is on the phone and drops online-only sections when offline", () => {
+    expect(homeSections({ ...loaded, offline: true })).toEqual({
+      offlineLine: OFFLINE_LINE,
+      emptyState: false,
+      upNext: true,
+      onPhone: true,
+      topShows: true,
+      mightLike: false,
+      charts: false,
+    })
   })
 
-  it("is back when any show was read", () => {
-    expect(connectionAfterRefresh({ shows: 4, failed: 3, gaveUp: false })).toBe(
-      "online",
-    )
-    expect(connectionAfterRefresh({ shows: 4, failed: 0, gaveUp: false })).toBe(
-      "online",
-    )
+  it("hides sections with no data", () => {
+    const sections = homeSections({
+      empty: false,
+      shelf: 0,
+      onPhone: 0,
+      topShows: 0,
+      mightLike: 0,
+      offline: true,
+    })
+    expect(sections.upNext).toBe(false)
+    expect(sections.onPhone).toBe(false)
+    expect(sections.topShows).toBe(false)
   })
 
-  it("knows nothing from a refresh of one or two shows that all failed", () => {
+  it("asks for a first show only when connected, with no shows and nothing to like", () => {
+    const none = { ...loaded, empty: true, shelf: 0, topShows: 0, mightLike: 0 }
+    expect(homeSections({ ...none, offline: false }).emptyState).toBe(true)
+    expect(homeSections({ ...none, offline: true }).emptyState).toBe(false)
     expect(
-      connectionAfterRefresh({ shows: 2, failed: 2, gaveUp: false }),
-    ).toBeNull()
-  })
-
-  it("knows nothing when there were no shows to read", () => {
-    expect(
-      connectionAfterRefresh({ shows: 0, failed: 0, gaveUp: false }),
-    ).toBeNull()
+      homeSections({ ...none, mightLike: 2, offline: false }).emptyState,
+    ).toBe(false)
   })
 })

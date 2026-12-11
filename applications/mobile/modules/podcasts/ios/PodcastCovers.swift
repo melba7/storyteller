@@ -63,7 +63,7 @@ final class PodcastCovers: @unchecked Sendable {
   }
 
   /// The picture drawn at most 600 px on its longest side (never enlarged), as a JPEG.
-  private static func shrunk(_ data: Data) -> Data? {
+  static func shrunk(_ data: Data) -> Data? {
     guard let image = UIImage(data: data),
       let size = CoverSize.scaled(
         width: Double(image.size.width * image.scale),

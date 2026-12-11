@@ -13,6 +13,7 @@ Pod::Spec.new do |s|
   s.static_framework = true
   s.swift_version  = '6.0'
 
+  s.dependency 'PodcastTranscripts'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.source_files = 'Sources/PodcastChapters/**/*.swift'
 end

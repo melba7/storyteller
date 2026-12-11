@@ -179,7 +179,11 @@ export function applyForkIdentity(config: ExpoConfig): ExpoConfig {
     slug: forkIdentity.slug,
     ios,
     android: { ...config.android, package: appId },
-    plugins: withLofiScorePods(config.plugins ?? []),
+    plugins: [
+      ...withLofiScorePods(config.plugins ?? []),
+      // The podcast App Shortcuts, compiled into the app target (see the plugin).
+      "./modules/podcasts/plugin/withPodcastShortcuts.ts",
+    ],
   }
 
   // Upstream's EAS account and project belong to upstream. Drop them unless

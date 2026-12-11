@@ -375,7 +375,7 @@ final class PodcastPlayer {
     guard refreshCard else { return }
     lockScreen.update(
       position: place, duration: currentDuration, rate: speed.value,
-      isPlaying: player.timeControlStatus == .playing)
+      isPlaying: player.timeControlStatus == .playing, chapter: lockChapter(at: place))
   }
 
   private func emitError(_ id: String?, _ message: String) {

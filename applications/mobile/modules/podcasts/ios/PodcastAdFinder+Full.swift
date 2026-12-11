@@ -62,6 +62,7 @@ extension PodcastAdFinder {
           id, ads: ads, transcript: transcript, file: withChapters, modelAsks: placing.asked)
         let file = made.file
         set(id, AdsRules.finished(file))
+        PodcastMadeChapters.shared.makeIfNeeded(id)
         // An episode that is playing now starts skipping the new ads at once, not after the
         // learning below.
         Task { @MainActor in PodcastPlayer.shared.adSkipping.refresh() }
@@ -116,6 +117,7 @@ extension PodcastAdFinder {
     let made = addNewFinders(id, ads: ads, transcript: transcript, file: withChapters)
     let file = made.file
     set(id, AdsRules.finished(file))
+    PodcastMadeChapters.shared.makeIfNeeded(id)
     Task { @MainActor in PodcastPlayer.shared.adSkipping.refresh() }
     PodcastTimeline.mark(id, "full pass ended without the model: \(file.ads.count) ads")
     // Only what the show said and sounded like is noted; the rest is learned from the model's pass.

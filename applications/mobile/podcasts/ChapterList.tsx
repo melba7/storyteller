@@ -2,7 +2,11 @@
 import { ScrollView, Switch, Pressable, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
-import { currentChapterIndex } from "@/modules/podcasts/chapters"
+import {
+  chaptersMadeByPhone,
+  currentChapterIndex,
+  MADE_CHAPTERS_NOTE,
+} from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
@@ -40,6 +44,11 @@ export function ChapterList({
 
   return (
     <ScrollView contentContainerClassName="px-1 pb-3 gap-1">
+      {chaptersMadeByPhone(chapters) ? (
+        <Text className="px-2 pb-1 text-sm" style={{ color: sheet.muted }}>
+          {MADE_CHAPTERS_NOTE}
+        </Text>
+      ) : null}
       {chapters.map((chapter, index) => (
         <View
           key={`${chapter.start}-${index}`}
