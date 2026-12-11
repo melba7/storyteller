@@ -144,6 +144,41 @@ final class UpNextTests: XCTestCase {
     XCTAssertTrue(q.isEmpty)
   }
 
+  // MARK: Without a connection
+
+  func testOfflineTheFirstEpisodeOnThePhoneStartsAndTheOthersStayInOrder() {
+    var q = queue("a", "b", "c", "d")
+    let take = q.take(offline: true, hasFile: { $0.id == "c" || $0.id == "d" })
+    XCTAssertEqual(take.item?.id, "c")
+    XCTAssertEqual(take.passedOver, 2)
+    XCTAssertEqual(ids(q), ["a", "b", "d"])
+  }
+
+  func testOfflineWithTheFirstOneOnThePhoneNothingIsPassedOver() {
+    var q = queue("a", "b")
+    let take = q.take(offline: true, hasFile: { _ in true })
+    XCTAssertEqual(take.item?.id, "a")
+    XCTAssertEqual(take.passedOver, 0)
+    XCTAssertEqual(ids(q), ["b"])
+  }
+
+  func testOfflineWithNothingOnThePhoneStartsNothingAndKeepsTheQueue() {
+    var q = queue("a", "bad", "c")
+    let take = q.take(offline: true, hasFile: { _ in false }, canPlay: { $0.id == "c" })
+    XCTAssertNil(take.item)
+    XCTAssertEqual(take.passedOver, 0)
+    XCTAssertEqual(ids(q), ["a", "bad", "c"])
+  }
+
+  func testOnlineItWorksAsTakeNextAndDropsWhatCannotBePlayed() {
+    var q = queue("a", "bad", "c", "d")
+    let take = q.take(
+      offline: false, hasFile: { $0.id == "d" }, canPlay: { $0.id != "a" && $0.id != "bad" })
+    XCTAssertEqual(take.item?.id, "c")
+    XCTAssertEqual(take.passedOver, 0)
+    XCTAssertEqual(ids(q), ["d"])
+  }
+
   func testPlayingFromAListPutsTheEpisodeThatWasPlayingBackAtTheTopWithItsPlace() {
     var q = queue("a", "b")
     q.startedFromList("x", previous: item("p", position: 321), previousFinished: false)

@@ -181,6 +181,7 @@ export function pressDownload(
               false,
               show?.language ?? null,
               episode.showId,
+              show?.imageUrl ?? null,
             ),
           () =>
             startDownload(

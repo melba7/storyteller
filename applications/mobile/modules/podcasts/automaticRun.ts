@@ -97,6 +97,7 @@ async function downloadForPlaylists(
         true,
         languages.get(episode.showId) ?? null,
         episode.showId,
+        episode.imageUrl,
       )
     } catch (cause) {
       console.warn("Couldn't start a playlist download", cause)

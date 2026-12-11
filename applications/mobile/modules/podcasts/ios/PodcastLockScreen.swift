@@ -27,15 +27,21 @@ final class PodcastLockScreen {
   private var artwork: MPMediaItemArtwork?
   private var artworkTask: Task<Void, Never>?
 
-  /// A new episode: its card text, and its picture once that has downloaded.
-  func setEpisode(title: String, showTitle: String, artworkUrl: String?) {
+  /// A new episode: its card text, and its picture once that is ready: the cover saved with its
+  /// download first, and only then the network (which also saves a cover, shrunk to 600 px).
+  func setEpisode(episodeId: String, title: String, showTitle: String, artworkUrl: String?) {
     self.title = title
     self.showTitle = showTitle
     artwork = nil
     artworkTask?.cancel()
-    guard let artworkUrl, let url = URL(string: artworkUrl) else { return }
+    PodcastCovers.shared.remember(artworkUrl, for: episodeId)
+    let address = artworkUrl.flatMap { URL(string: $0) }
     artworkTask = Task { [weak self] in
-      guard let image = await ArtworkLoader.image(url), !Task.isCancelled else { return }
+      var jpeg = await PodcastCovers.saved(episodeId)
+      if jpeg == nil, let address, PodcastNetwork.shared.hasConnection {
+        jpeg = await PodcastCovers.fromNetwork(address, episodeId: episodeId)
+      }
+      guard let jpeg, !Task.isCancelled, let image = UIImage(data: jpeg) else { return }
       let artwork = Self.makeArtwork(image)
       self?.artwork = artwork
       if let self, self.owner.current == .podcast { self.refreshArtwork() }

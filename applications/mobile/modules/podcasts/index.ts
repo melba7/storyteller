@@ -287,7 +287,11 @@ export type UpNextItem = {
 export type UpNextChange = { items: UpNextItem[] }
 
 /** The player started the next queued episode by itself. */
-export type PlaybackAdvanced = { episodeId: string }
+export type PlaybackAdvanced = {
+  episodeId: string
+  /** With no signal: how many queued episodes that are not on the phone were passed over. */
+  passedOver?: number
+}
 
 /** One chapter of the loaded episode, as Swift sends it. */
 export type PodcastChapter = {
@@ -435,6 +439,8 @@ type PodcastsNativeModule = {
     automatic: boolean,
     language: string | null,
     showId: string | null,
+    /** The episode's picture, so a small cover is kept with the download for the lock screen. */
+    artworkUrl: string | null,
   ): Promise<void>
   /**
    * Copies an audio file from the Files app in and installs it like a finished download. The

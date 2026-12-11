@@ -89,7 +89,7 @@ export function PlaybackSection() {
   )
 }
 
-function Choices<T extends string | number>({
+export function Choices<T extends string | number>({
   title,
   body,
   choices,

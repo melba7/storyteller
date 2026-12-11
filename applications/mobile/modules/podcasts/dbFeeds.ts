@@ -9,6 +9,8 @@ import { feedKey, findShowByFeed, pendingGuids } from "./applePodcasts"
 import { type NewEpisode, newEpisodes } from "./automatic"
 import { CACHE_KEEP_MS, PRUNE_CACHE_SQL } from "./cacheSql"
 import { notifyLibraryChanged, notifyLibraryChangedSoon } from "./changes"
+import { connectionAfterRefresh } from "./connection"
+import { reportConnection } from "./connectionStore"
 import { connectionWatch } from "./connectionWatch"
 import { database, getShow, listEpisodes, listShows, rows } from "./db"
 import { MARK_PLAYED_FROM_APPLE_SQL } from "./episodeSql"
@@ -395,6 +397,14 @@ export async function refreshAllShows(
     if (result.status === "fulfilled") added.push(...result.value)
     else failed.push((shows[at] as Show).title)
   }
+  // Home leads with what is on the phone while a refresh finds no connection.
+  reportConnection(
+    connectionAfterRefresh({
+      shows: shows.length,
+      failed: failed.length,
+      gaveUp: watch.shouldGiveUp(Date.now()),
+    }),
+  )
   notifyLibraryChanged()
   return { failed, added }
 }

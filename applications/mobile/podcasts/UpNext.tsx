@@ -32,6 +32,7 @@ import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { ReadyBar } from "./ReadyBar"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { pick } from "./haptics"
 import { useEpisodesByIds, useShows } from "./hooks"
@@ -141,6 +142,7 @@ export function UpNext() {
                   ? "Nothing queued. Choose Play Next or Play Last from an episode's menu."
                   : upNextSummary(queue)}
               </Text>
+              <ReadyBar />
             </View>
           }
           footer={

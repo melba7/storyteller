@@ -9,29 +9,22 @@ import type { PodcastChapter } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { nativeIdFor } from "@/modules/podcasts/playback"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import {
-  dateWords,
-  isLightSheet,
-  titleFade,
-} from "@/modules/podcasts/playerSheet"
+import { dateWords, isLightSheet } from "@/modules/podcasts/playerSheet"
 import { VolumeView } from "@/modules/podcasts/volumeView"
 
-import { AdFindingLine } from "./AdFindingLine"
-import { AskAdNote } from "./AskAdNote"
 import { ChapterTitle } from "./ChapterBar"
-import { MissedAdNote } from "./MissedAdNote"
 import { PlayerMenu } from "./PlayerMenu"
+import { PlayerNoteSlot } from "./PlayerNoteSlot"
 import { type PlayerPanel } from "./PlayerPages"
 import { PlayerTransport } from "./PlayerTransport"
 import { SFIcon } from "./SFIcon"
 import { SeekBar } from "./SeekBar"
-import { SkippedAdNote } from "./SkippedAdNote"
 import { useSheet } from "./playerSheetContext"
 import { useEffectiveAdSettings } from "./useAdSettings"
 import { useAdsFile } from "./useAds"
 
 /**
- * Everything under the artwork: the date, the title (fading out at the right) with its "..."
+ * Everything under the artwork: the date, the title (up to two lines) with its "..."
  * menu, the show, the scrubber with the chapter between its times, the transport row and the
  * volume slider.
  */
@@ -57,6 +50,7 @@ export function PlayerNowPlaying({
   const sheet = useSheet()
   const duration = usePlayerValue((v) => v.duration)
   const error = usePlayerValue((v) => v.error)
+  const notice = usePlayerValue((v) => v.notice)
   // Ads are kept under the native id, which differs from the episode's after a preview follows.
   const adsId = usePlayerValue((v) => nativeIdFor(v, episode.id))
   const adsFile = useAdsFile(adsId)
@@ -91,21 +85,15 @@ export function PlayerNowPlaying({
           </Text>
         )}
         <View className="flex-row items-center">
-          <View className="flex-1 overflow-hidden">
+          <View className="flex-1">
             <Text
               className="text-xl font-bold"
               style={{ color: sheet.ink }}
-              numberOfLines={1}
-              ellipsizeMode="clip"
+              numberOfLines={2}
               accessibilityRole="header"
             >
               {episode.title}
             </Text>
-            <View
-              pointerEvents="none"
-              className="absolute inset-y-0 right-0 w-8"
-              style={{ backgroundImage: titleFade(sheet.mid) }}
-            />
           </View>
           <PlayerMenu onPanel={onPanel} />
         </View>
@@ -141,10 +129,7 @@ export function PlayerNowPlaying({
           onPanel={onPanel}
         />
       </View>
-      <AdFindingLine episode={episode} show={show} />
-      <SkippedAdNote />
-      <MissedAdNote />
-      <AskAdNote />
+      <PlayerNoteSlot episode={episode} show={show} notice={notice} />
 
       <Transport />
 

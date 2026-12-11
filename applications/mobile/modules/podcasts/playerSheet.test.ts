@@ -10,7 +10,6 @@ import {
   leftWords,
   miniSubtitle,
   sheetColors,
-  titleFade,
 } from "./playerSheet"
 
 describe("inkFor", () => {
@@ -66,18 +65,6 @@ describe("sheetColors", () => {
     expect(isLightSheet("#ffffff")).toBe(true)
     expect(isLightSheet("#000080")).toBe(false)
     expect(isLightSheet(null)).toBe(false)
-  })
-})
-
-describe("titleFade", () => {
-  it("goes from clear to the sheet's colour", () => {
-    expect(titleFade("#102030")).toBe(
-      "linear-gradient(90deg, rgba(16,32,48,0), rgb(16,32,48))",
-    )
-  })
-
-  it("draws nothing for a colour it can't read", () => {
-    expect(titleFade("blue")).toBe("none")
   })
 })
 

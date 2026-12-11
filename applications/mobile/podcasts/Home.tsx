@@ -8,6 +8,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { Text } from "@/components/ui/text"
 import { planChartLists } from "@/modules/podcasts/chartLists"
 import { topShowCaption, updateCadence } from "@/modules/podcasts/homeLook"
+import { onPhoneEntries } from "@/modules/podcasts/onPhone"
 import {
   NEW_HREF,
   SEARCH_HREF,
@@ -21,13 +22,16 @@ import { CategoryTiles } from "./CategoryTiles"
 import { useOpenPreview } from "./ChartRow"
 import { ChartShelves } from "./ChartShelves"
 import { EmptyState } from "./EmptyState"
+import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { SectionMenuButton } from "./SectionMenu"
 import { ShowShelf } from "./ShowShelf"
 import { UpNextShelf } from "./UpNextShelf"
-import { useShows } from "./hooks"
+import { useEpisodesByIds, useShows } from "./hooks"
 import { useChartLists } from "./useChartLists"
+import { useOffline, useRecheckWhenOffline } from "./useConnection"
+import { useDownloadMap } from "./useDownloads"
 import {
   useShowDates,
   useTopShows,
@@ -52,7 +56,8 @@ export function Home() {
   const refresh = useRefreshShows()
   const shows = useShows()
   const showById = new Map((shows.data ?? []).map((show) => [show.id, show]))
-  const shelf = useUpNextShelf().data ?? []
+  const shelfData = useUpNextShelf().data
+  const shelf = shelfData ?? []
   const top = useTopShows()
   const dates = useShowDates()
   const mightLike = useYouMightLike()
@@ -61,9 +66,32 @@ export function Home() {
     () => planChartLists(shows.data ?? [], "home"),
     [shows.data],
   )
+  const offline = useOffline()
+  useRecheckWhenOffline(offline)
   const charts = useChartLists(
     lists.map((list) => list.id),
-    !shows.loading,
+    !shows.loading && !offline,
+  )
+  // With no connection Home leads with what is on the phone.
+  const downloads = useDownloadMap()
+  const finished = useMemo(
+    () =>
+      offline
+        ? Object.values(downloads).filter((info) => info.state === "downloaded")
+        : [],
+    [offline, downloads],
+  )
+  const downloadedEpisodes = useEpisodesByIds(
+    useMemo(() => finished.map((info) => info.episodeId), [finished]),
+  )
+  const onPhone = useMemo(
+    () =>
+      onPhoneEntries(
+        finished,
+        downloadedEpisodes.data ?? [],
+        new Set((shelfData ?? []).map((entry) => entry.episode.id)),
+      ),
+    [finished, downloadedEpisodes.data, shelfData],
   )
   const empty = !shows.loading && (shows.data ?? []).length === 0
 
@@ -96,7 +124,15 @@ export function Home() {
             </Text>
           </View>
         ) : null}
-        {empty && mightLike.length === 0 ? (
+        {offline ? (
+          <Text
+            className="text-muted-foreground px-safe-or-4 pt-3 text-sm"
+            accessibilityRole="alert"
+          >
+            You&apos;re offline. Showing what&apos;s on your phone.
+          </Text>
+        ) : null}
+        {empty && mightLike.length === 0 && !offline ? (
           <EmptyState
             icon={Podcast}
             title="No podcasts yet"
@@ -113,7 +149,14 @@ export function Home() {
               title="Up Next"
               onPress={() => pushOnce(router, upNextHref(segments))}
             />
+            <ReadyBar inset />
             <UpNextShelf entries={shelf} showById={showById} />
+          </>
+        ) : null}
+        {offline && onPhone.length > 0 ? (
+          <>
+            <SectionHeader title="On Your Phone" />
+            <UpNextShelf entries={onPhone} showById={showById} />
           </>
         ) : null}
         {top.length > 0 ? (
@@ -133,7 +176,7 @@ export function Home() {
             />
           </>
         ) : null}
-        {mightLike.length > 0 ? (
+        {!offline && mightLike.length > 0 ? (
           <>
             <SectionHeader
               title="You Might Like"
@@ -150,9 +193,13 @@ export function Home() {
             />
           </>
         ) : null}
-        <ChartShelves lists={lists} states={charts.states} />
-        <SectionHeader title="Browse Categories" />
-        <CategoryTiles />
+        {offline ? null : (
+          <>
+            <ChartShelves lists={lists} states={charts.states} />
+            <SectionHeader title="Browse Categories" />
+            <CategoryTiles />
+          </>
+        )}
       </ScrollView>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar

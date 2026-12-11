@@ -74,21 +74,6 @@ export function isLightSheet(color: string | null): boolean {
 /** How bright a "#rrggbb" colour is, from 0 to 1 (re-exported for the screens). */
 export const brightness = luminanceOf
 
-/**
- * The CSS gradient laid over the title's right edge: from clear to the sheet's colour, so a
- * long title fades out instead of ending in "...". `background` is a "#rrggbb" colour.
- */
-export function titleFade(background: string): string {
-  const match = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(
-    background.trim(),
-  )
-  if (!match) return "none"
-  const [r, g, b] = [match[1], match[2], match[3]].map((part) =>
-    parseInt(part ?? "0", 16),
-  )
-  return `linear-gradient(90deg, rgba(${r},${g},${b},0), rgb(${r},${g},${b}))`
-}
-
 const MONTHS = [
   "January",
   "February",

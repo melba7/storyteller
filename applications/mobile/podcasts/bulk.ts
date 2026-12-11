@@ -66,6 +66,7 @@ export async function runBulk(
             false,
             show?.language ?? null,
             episode.showId,
+            episode.imageUrl ?? show?.imageUrl ?? null,
           )
         }
         return

@@ -495,6 +495,8 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
 
   func emit(_ entry: DownloadEntry) {
     let send = lock.withLock { sink }
+    // Every kind of filing ends here: the cover is kept beside the file, without waiting for it.
+    if case .downloaded = entry.state { PodcastCovers.shared.fileIfNeeded(entry.episodeId) }
     send?("onDownloadChange", DownloadJSON.object(entry))
   }
 

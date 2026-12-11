@@ -26,6 +26,7 @@ import {
   shouldNotifyListen,
 } from "./playbackRules"
 import { isPreviewId } from "./preview"
+import { passedOverNotice } from "./upNextNotice"
 
 /** A move made while paused is saved when it is this far from the last saved place. */
 const MOVED_BY_SECONDS = 1
@@ -49,6 +50,8 @@ export type PlayerView = {
   /** The skips of the stream that plays come from the Mac's marks. */
   macMarks: boolean
   error: string | null
+  /** A note for the player: Up Next passed over episodes that are not on the phone. */
+  notice: string | null
   /**
    * The id Swift knows the loaded episode by. It differs from `episode.id` after a preview
    * playing was followed: Swift's chapters, skip notes and questions keep the preview id.
@@ -69,6 +72,7 @@ export const EMPTY_VIEW: PlayerView = {
   checkingStart: false,
   macMarks: false,
   error: null,
+  notice: null,
   nativeId: null,
 }
 
@@ -322,6 +326,7 @@ export function createPlayback(deps: PlaybackDeps) {
         isPlaying: false,
         isBuffering: true,
         error: null,
+        notice: passedOverNotice(event.passedOver),
       })
       persist(view.position)
       if (show) tintFor(show).catch(() => {})
@@ -493,6 +498,7 @@ export function createPlayback(deps: PlaybackDeps) {
       checkingStart: false,
       macMarks: false,
       error: null,
+      notice: null,
     })
     const loading = () =>
       native().load({

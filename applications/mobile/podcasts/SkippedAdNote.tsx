@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { skipNoteBackLabels, skipNoteText } from "@/modules/podcasts/ads"
+import { NOTE_MAX_SCALE } from "@/modules/podcasts/noteSlot"
 
 import { useSheet } from "./playerSheetContext"
 import { pressBack, pressUndo, useSkipNote } from "./useSkipNote"
@@ -23,6 +24,7 @@ export function SkippedAdNote() {
       accessibilityLiveRegion="polite"
     >
       <Text
+        maxFontSizeMultiplier={NOTE_MAX_SCALE}
         className="flex-1 text-sm font-medium"
         style={{ color: sheet.ink }}
         numberOfLines={1}
@@ -36,7 +38,11 @@ export function SkippedAdNote() {
           accessibilityLabel={back.accessibility}
           onPress={pressBack}
         >
-          <Text className="text-sm font-semibold" style={{ color: sheet.ink }}>
+          <Text
+            className="text-sm font-semibold"
+            style={{ color: sheet.ink }}
+            maxFontSizeMultiplier={NOTE_MAX_SCALE}
+          >
             {back.text}
           </Text>
         </Pressable>
@@ -47,7 +53,11 @@ export function SkippedAdNote() {
           accessibilityLabel="Undo the ad skip"
           onPress={pressUndo}
         >
-          <Text className="text-sm font-semibold" style={{ color: sheet.top }}>
+          <Text
+            className="text-sm font-semibold"
+            style={{ color: sheet.top }}
+            maxFontSizeMultiplier={NOTE_MAX_SCALE}
+          >
             Undo
           </Text>
         </Pressable>

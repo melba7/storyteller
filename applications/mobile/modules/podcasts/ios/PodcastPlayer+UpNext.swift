@@ -30,20 +30,30 @@ extension PodcastPlayer {
     return item
   }
 
-  /// Starts the first queued episode that can be played, from its saved place. Items with no
-  /// file and no usable address are dropped. Returns whether one started.
+  /// Starts the first queued episode that can be played, from its saved place. With a connection,
+  /// items with no file and no usable address are dropped. With none, the first one on the phone
+  /// starts, the ones before it stay queued in their order, and JavaScript is told how many (for
+  /// the note in the player). Returns whether one started.
   func startNextInQueue() -> Bool {
-    var source: URL?
-    let next = queue.takeNext { item in
-      source = QueueSource.url(
-        for: item, localFile: PodcastDownloader.shared.localFile(for: item.id))
-      return source != nil
+    let downloader = PodcastDownloader.shared
+    let before = queue.items.count
+    let taken = queue.take(
+      offline: !PodcastNetwork.shared.hasConnection,
+      hasFile: { downloader.localFile(for: $0.id) != nil },
+      canPlay: {
+        QueueSource.url(for: $0, localFile: downloader.localFile(for: $0.id)) != nil
+      })
+    if queue.items.count != before {
+      saveQueue()
+      emitQueue()
     }
-    saveQueue()
-    emitQueue()
-    guard let next, let source else { return false }
+    guard let next = taken.item,
+      let source = QueueSource.url(for: next, localFile: downloader.localFile(for: next.id))
+    else { return false }
     // JavaScript follows along: it loads this episode's details for the mini player.
-    sink?("onPlaybackAdvanced", ["episodeId": next.id])
+    var advanced: [String: Any] = ["episodeId": next.id]
+    if taken.passedOver > 0 { advanced["passedOver"] = taken.passedOver }
+    sink?("onPlaybackAdvanced", advanced)
     begin(
       Episode(
         id: next.id, url: source, title: next.title, showTitle: next.showTitle,
@@ -123,6 +133,7 @@ extension PodcastPlayer {
   /// starting from the list or from the queue, so this is also where what is next is looked at
   /// for a download ahead (PodcastDownloadAhead.swift waits a few seconds first).
   func emitQueue() {
+    for item in queue.items { PodcastCovers.shared.remember(item.artworkUrl, for: item.id) }
     sink?("onUpNextChange", ["items": upNextObjects()])
     PodcastDownloadAhead.shared.changed()
   }

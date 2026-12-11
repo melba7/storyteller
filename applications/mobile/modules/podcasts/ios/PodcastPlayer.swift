@@ -167,7 +167,7 @@ final class PodcastPlayer {
     player.replaceCurrentItem(with: item)
     watch(item)
     lockScreen.setEpisode(
-      title: episode.title, showTitle: episode.showTitle, artworkUrl: episode.artworkUrl)
+      episodeId: episode.id, title: episode.title, showTitle: episode.showTitle, artworkUrl: episode.artworkUrl)
 
     let start = ShowRules.start(
       savedPosition: episode.savedPosition, duration: episode.duration, played: episode.played,

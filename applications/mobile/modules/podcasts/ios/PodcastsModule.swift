@@ -295,8 +295,9 @@ public final class PodcastsModule: Module {
     // that is checked before it is ever played.
     AsyncFunction("download") {
       (episodeId: String, url: String, type: String, automatic: Bool, language: String?,
-       showId: String?) throws in
+       showId: String?, artworkUrl: String?) throws in
       if let showId, !showId.isEmpty { EpisodeShows.shared.remember(showId, for: episodeId) }
+      PodcastCovers.shared.remember(artworkUrl, for: episodeId)
       PodcastTranscriber.shared.noteLanguage(language, for: episodeId)
       do {
         try PodcastDownloader.shared.download(

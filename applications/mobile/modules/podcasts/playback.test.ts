@@ -172,6 +172,17 @@ describe("an episode that Swift starts from Up Next", () => {
     expect(view.isBuffering).toBe(true)
   })
 
+  it("carries the note about episodes passed over with no signal", async () => {
+    const { playback, deps, handlers } = setup()
+    deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
+    await playback.playEpisode(episode(), show)
+    handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 2 })
+    await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
+    expect(playback.getView().notice).toBe(
+      "2 episodes aren't on your phone. They stay in Up Next.",
+    )
+  })
+
   it("then follows that episode's state", async () => {
     const { playback, deps, handlers } = setup()
     deps.getEpisode.mockResolvedValue(episode({ id: "e2" }))
