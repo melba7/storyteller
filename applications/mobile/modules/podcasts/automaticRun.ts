@@ -223,7 +223,7 @@ async function deleteUnstarted(playlistIds: ReadonlySet<string>) {
   )
   for (const id of ids) {
     try {
-      await deleteDownload(id)
+      await deleteDownload(id, false)
     } catch (cause) {
       console.warn("Couldn't delete an unstarted download", cause)
     }

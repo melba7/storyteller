@@ -2869,11 +2869,13 @@ download-ahead pull request. One pull request.
 - [x] **R8 The two leftovers** (Mo's ask 2026-12-11: "Tell me the two leftovers.
       Why didn't you add them?"): after a call the book resumes only if the
       listener had it playing (Apple's rule for `shouldResume`; play sets it,
-      pause, the sleep timer, the book's end and unload clear it; six more lines
-      in the `AudiobookPlayerActor.swift` touch point). Automatic downloads
-      never started are cleared past each show's newest 2
-      (`unstartedDownloads.ts`, run after the played clean-up), never the loaded
-      episode, Up Next, a playlist's downloads or the listener's own.
+      pause, the sleep timer, the book's end, a lost Bluetooth or car route that
+      stopped it and unload clear it; seven more lines in the
+      `AudiobookPlayerActor.swift` touch point). Automatic downloads never
+      started are cleared past each show's newest 2 (`unstartedDownloads.ts`,
+      run after the played clean-up), never the loaded episode, Up Next, a
+      playlist's downloads or the listener's own; the clean-up's delete does not
+      stop download-ahead taking the episode if it is queued again.
 
 ## Later
 
@@ -2886,17 +2888,19 @@ download-ahead pull request. One pull request.
   a show played with skipping off learns no start habits; the Duo tour does not
   open the transcript turned and then turn it upright.
 - Fourth bug review (2026-12-10), found and left (the first two, unplayed
-  automatic downloads and the book after a call, are fixed in R8): an automatic
-  ad jump on a streamed episode does not start the stream watchdog; the ads file
-  is still read once per landed seek; a download that cannot be opened before
-  the first unlock is noted as looked through for sounds; the Wi-Fi switch
-  restarts the downloads it changes from the start, on Wi-Fi too; in a rare race
-  a park can write "queued" over a finished download (it is fetched again); the
-  Latest grid still reflows when new episodes do not fill whole rows; a bad QR
-  code still in front of the camera alerts again after OK. Not reached: the
-  sounds' scene changes (`AmbiencePlayer`), the sound check and
-  `LofiLinkedCopy`; the screens and ad engine reviews were cut short by the
-  usage limit after their assigned leftovers.
+  automatic downloads and the book after a call, are fixed in R8): the played
+  clean-up's delete still counts as the listener declining the episode, so one
+  queued again in the same session is not fetched ahead; an automatic ad jump on
+  a streamed episode does not start the stream watchdog; the ads file is still
+  read once per landed seek; a download that cannot be opened before the first
+  unlock is noted as looked through for sounds; the Wi-Fi switch restarts the
+  downloads it changes from the start, on Wi-Fi too; in a rare race a park can
+  write "queued" over a finished download (it is fetched again); the Latest grid
+  still reflows when new episodes do not fill whole rows; a bad QR code still in
+  front of the camera alerts again after OK. Not reached: the sounds' scene
+  changes (`AmbiencePlayer`), the sound check and `LofiLinkedCopy`; the screens
+  and ad engine reviews were cut short by the usage limit after their assigned
+  leftovers.
 - Third bug review (2026-12-06), found and left: the unfollow guard in
   `readFeedAgain` has no test (the database code does not run in node).
 

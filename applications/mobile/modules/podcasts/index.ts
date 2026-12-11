@@ -443,8 +443,11 @@ type PodcastsNativeModule = {
   importAudioFile(uri: string, fileName: string | null): Promise<ImportedAudio>
   /** Stops a download that is not finished and forgets it. */
   cancelDownload(episodeId: string): Promise<void>
-  /** Removes a download: the audio, its side files and its entry. */
-  deleteDownload(episodeId: string): Promise<void>
+  /**
+   * Removes a download: the audio, its side files and its entry. With `byListener` false (the
+   * app's own clean-up) the episode is still fetched ahead if it is put in Up Next again.
+   */
+  deleteDownload(episodeId: string, byListener?: boolean): Promise<void>
   listDownloads(): Promise<DownloadInfo[]>
   /**
    * Looks at Up Next now and fetches the next episodes ahead where the rules allow it (one at a

@@ -83,8 +83,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
-      "markers": 24,
-      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode). After a call the book resumes only if the listener had it playing: play sets that, and pause, the sleep timer, the book's end and unload clear it. searchForClip stops at the last clip, so a position after the last sentence of a file (or a file with no clips) finds no clip instead of crashing."
+      "markers": 25,
+      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode). After a call the book resumes only if the listener had it playing: play sets that, and pause, the sleep timer, the book's end, a lost Bluetooth or car route that stopped it and unload clear it. searchForClip stops at the last clip, so a position after the last sentence of a file (or a file with no clips) finds no clip instead of crashing."
     }
   ],
   "allowedChanges": [

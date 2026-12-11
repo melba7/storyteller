@@ -688,6 +688,7 @@ public actor AudiobookPlayerActor {
                         self.pause()
                     }
                 }
+                if !getIsPlaying() { lofiPlayWanted = false } // LOFI-FORK: Bluetooth or a car gone stopped the book, so a call after it does not start it
             default: ()
         }
 
