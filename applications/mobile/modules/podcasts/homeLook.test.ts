@@ -64,6 +64,11 @@ describe("cardLine", () => {
       "Resume · 2d ago",
     )
   })
+  it("says Played from the last play", () => {
+    expect(
+      cardLine(entry("played", { lastPlayedAt: now - 3 * DAY }), now),
+    ).toBe("Played · 3d ago")
+  })
   it("has no time for an undated episode", () => {
     expect(cardLine(entry("new", {}), now)).toBe("New")
   })

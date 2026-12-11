@@ -14,6 +14,7 @@ Pod::Spec.new do |s|
   s.swift_version  = '5.9'
 
   s.dependency 'PodcastAds'
+  s.dependency 'PodcastChapters'
   s.weak_frameworks = 'FoundationModels'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.source_files = 'Sources/PodcastAdsOnDevice/**/*.swift'

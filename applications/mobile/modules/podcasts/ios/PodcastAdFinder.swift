@@ -31,6 +31,9 @@ final class PodcastAdFinder: @unchecked Sendable {
   /// Episodes whose transcript grew since their last partial pass, so the finished pieces of it
   /// can be checked for ads now.
   var partialWanted: Set<String> = []
+  /// Episodes whose made chapters are to be made or titled by this worker, after its ad work, so
+  /// the on-device model is never used by two things at once (PodcastMadeChapters.swift).
+  var chaptersWanted: Set<String> = []
   /// Why the last full pass of an episode failed; it is tried again after a wait
   /// (PodcastAdFinder+Retry.swift).
   var failures: [String: String] = [:]

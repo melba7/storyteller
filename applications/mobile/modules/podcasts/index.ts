@@ -287,7 +287,11 @@ export type UpNextItem = {
 export type UpNextChange = { items: UpNextItem[] }
 
 /** The player started the next queued episode by itself. */
-export type PlaybackAdvanced = { episodeId: string }
+export type PlaybackAdvanced = {
+  episodeId: string
+  /** With no signal: how many queued episodes that are not on the phone were passed over. */
+  passedOver?: number
+}
 
 /** One chapter of the loaded episode, as Swift sends it. */
 export type PodcastChapter = {
@@ -301,6 +305,8 @@ export type PodcastChapter = {
   url: string | null
   /** The listener switched this chapter off: the player jumps over it. */
   skipped: boolean
+  /** The phone made this chapter from the transcript (the feed and file had none). */
+  made?: true
 }
 
 /** The chapters of the loaded episode (none until they are read). */
@@ -327,6 +333,8 @@ export type PodcastsEvents = {
   onAdAsk: (event: AdAsk) => void
   /** The headphones made a bookmark: `readPendingBookmarks` has it. */
   onBookmarksPending: () => void
+  /** The phone's connection changed and has held for about two seconds. */
+  onConnectionChange: (event: { connected: boolean }) => void
   onPlaybackState: (state: PlaybackState) => void
   onPlaybackEnded: (event: PlaybackEnded) => void
   onPlaybackError: (event: PlaybackError) => void
@@ -435,6 +443,8 @@ type PodcastsNativeModule = {
     automatic: boolean,
     language: string | null,
     showId: string | null,
+    /** The episode's picture, so a small cover is kept with the download for the lock screen. */
+    artworkUrl: string | null,
   ): Promise<void>
   /**
    * Copies an audio file from the Files app in and installs it like a finished download. The
@@ -572,6 +582,8 @@ type PodcastsNativeModule = {
   storageUsed(): Promise<number>
   setWifiOnly(on: boolean): Promise<void>
   getWifiOnly(): Promise<boolean>
+  /** Whether the phone has any connection; true until the network is known. */
+  hasConnection(): Promise<boolean>
   addListener<E extends keyof PodcastsEvents>(
     event: E,
     listener: PodcastsEvents[E],

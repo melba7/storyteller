@@ -374,3 +374,13 @@ One line per lesson.
   under 15 GB (a pulled `swift:6.2` image is enough) or when the checkout's path
   contains "swift". Remove the image after the Swift run and keep worktree names
   free of "swift".
+- 2026-12-11: Swift added to the app target by a config plugin must write
+  `internal import Podcasts`, as Expo's generated provider does; a bare import
+  fails with "ambiguous implicit access level". The app's deployment target is
+  iOS 16.4, so check an Apple API's first iOS version before using it
+  (`AudioPlaybackIntent` is 17.0).
+- 2026-12-11: format with the same folder list Fork CI uses; `oxfmt` on single
+  files can sort imports differently and fail CI.
+- 2026-12-11: when Docker Hub answers 429 for `swift:6.2`, keep retrying every
+  few minutes in the background; it came through within the hour. The daemon
+  must be started first (`dockerd &`).

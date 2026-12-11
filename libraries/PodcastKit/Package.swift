@@ -69,8 +69,11 @@ let package = Package(
         // Chapters: the feed's JSON chapters, the ID3 chapter frames of an MP3 file, which
         // chapter is playing, the previous and next chapter and the chapters to skip. Foundation
         // only, so it tests on Linux with hand-built bytes.
-        .target(name: "PodcastChapters"),
-        .testTarget(name: "PodcastChaptersTests", dependencies: ["PodcastChapters"]),
+        // It also makes chapters from a finished transcript (TextTiling), so it reads the
+        // transcript's lines.
+        .target(name: "PodcastChapters", dependencies: ["PodcastTranscripts"]),
+        .testTarget(
+            name: "PodcastChaptersTests", dependencies: ["PodcastChapters", "PodcastTranscripts"]),
         // Audio matching without decoding: cuts an MP3 file into frames (skipping the ID3 tag) and
         // lines up two downloads of one episode by frame hashes, to find what differs (inserted
         // ads). Foundation only, so it tests on Linux with hand-built bytes.
@@ -80,7 +83,7 @@ let package = Package(
         // Empty where there is no such framework. Swift 5 mode for the same reason as
         // PodcastSpeech: it cannot be compiled here.
         .target(
-            name: "PodcastAdsOnDevice", dependencies: ["PodcastAds"],
+            name: "PodcastAdsOnDevice", dependencies: ["PodcastAds", "PodcastChapters"],
             swiftSettings: [.swiftLanguageMode(.v5)]),
         // `swift run podcast-ads <transcript or audio file>`: prints the ads in an episode.
         .executableTarget(

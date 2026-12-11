@@ -15,17 +15,61 @@ final class PodcastNetwork: @unchecked Sendable {
   /// for it is looked at again (PodcastDownloadAhead).
   private var watch = DownloadAhead.NetworkWatch()
   private let monitor = NWPathMonitor()
+  private let queue = DispatchQueue(label: "PodcastNetwork")
+  /// The connection state last told to the app, and the check that will tell the next one.
+  private var heldConnection = true
+  private var pendingConnection: DispatchWorkItem?
+  private var connectionSink: (@Sendable (Bool) -> Void)?
 
   private init() {
     monitor.pathUpdateHandler = { [weak self] path in
       guard let self else { return }
-      let returned = self.lock.withLock { () -> Bool in
+      let (returned, first) = self.lock.withLock { () -> (Bool, Bool) in
+        let first = self.path == nil
         self.path = path
-        return self.watch.reported(open: PodcastNetwork.fetchesAhead(on: path))
+        return (self.watch.reported(open: PodcastNetwork.fetchesAhead(on: path)), first)
       }
       if returned { Task { @MainActor in PodcastDownloadAhead.shared.changed() } }
+      // The first report is the state at launch, not a flicker: it is told at once, so the app
+      // opened underground does not show the shelves that need the network for two seconds.
+      if first { self.commitConnection() } else { self.settleConnection() }
     }
-    monitor.start(queue: DispatchQueue(label: "PodcastNetwork"))
+    monitor.start(queue: queue)
+  }
+
+  /// Tells the app a change of connection only once it has held for two seconds, so a flapping
+  /// signal in a tunnel does not flicker the screens. Each new path replaces the check waiting.
+  private func settleConnection() {
+    lock.withLock {
+      pendingConnection?.cancel()
+      pendingConnection = nil
+      guard let path, (path.status == .satisfied) != heldConnection else { return }
+      let item = DispatchWorkItem { [weak self] in self?.commitConnection() }
+      pendingConnection = item
+      queue.asyncAfter(deadline: .now() + 2, execute: item)
+    }
+  }
+
+  private func commitConnection() {
+    let told = lock.withLock { () -> (Bool, (@Sendable (Bool) -> Void)?)? in
+      guard let path else { return nil }
+      let now = path.status == .satisfied
+      guard now != heldConnection else { return nil }
+      heldConnection = now
+      return (now, connectionSink)
+    }
+    if let told { told.1?(told.0) }
+  }
+
+  /// Where a settled change of connection goes (the module's "onConnectionChange" event).
+  func setConnectionSink(_ sink: (@Sendable (Bool) -> Void)?) {
+    lock.withLock { connectionSink = sink }
+  }
+
+  /// The connection state the app was last told: true until the network is known, and changed
+  /// only by a change that held for two seconds.
+  var settledConnection: Bool {
+    lock.withLock { heldConnection }
   }
 
   /// Whether episodes may be fetched ahead on this path (DownloadAhead.mayFetch): on Wi-Fi, or on

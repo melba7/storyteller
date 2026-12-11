@@ -7,9 +7,19 @@
 
 import Foundation
 import MediaPlayer
+import PodcastChapters
 import PodcastPlayback
 import Readium
 import UIKit
+
+/// The chapter that plays now, as the card needs it.
+struct LockChapter: Equatable {
+  /// The chapter's `key`: its start in milliseconds.
+  var key: Int
+  var title: String
+  /// The chapter's own picture: a web address, or a file address of art read from the audio.
+  var imageUrl: String?
+}
 
 @MainActor
 final class PodcastLockScreen {
@@ -20,25 +30,45 @@ final class PodcastLockScreen {
   private(set) var owner = RemoteOwner()
   /// Handles a command from the lock screen or the headphones.
   var onCommand: (@MainActor (LofiRemoteCommand) -> Void)?
+  /// A picture arrived: the player writes the whole card afresh, with the clock as it is now.
+  var onNeedsPublish: (@MainActor () -> Void)?
 
   private var savedBookInfo: [String: Any]?
   private var title = ""
   private var showTitle = ""
   private var artwork: MPMediaItemArtwork?
   private var artworkTask: Task<Void, Never>?
+  /// The second line as last written, so `bookStartedPlaying` can tell the card is still ours.
+  private var artistLine = ""
+  /// The chapter whose picture is on the card (or being fetched), and that picture. The episode's
+  /// cover returns when the chapter has none or ends. The whole chapter is kept, not its key, so
+  /// chapters that arrive later with the same start and another picture are followed too.
+  private var followed: LockChapter?
+  private var chapterArtwork: MPMediaItemArtwork?
+  private var chapterTask: Task<Void, Never>?
 
-  /// A new episode: its card text, and its picture once that has downloaded.
-  func setEpisode(title: String, showTitle: String, artworkUrl: String?) {
+  /// A new episode: its card text, and its picture once that is ready: the cover saved with its
+  /// download first, and only then the network (which also saves a cover, shrunk to 600 px).
+  func setEpisode(episodeId: String, title: String, showTitle: String, artworkUrl: String?) {
     self.title = title
     self.showTitle = showTitle
+    artistLine = showTitle
     artwork = nil
     artworkTask?.cancel()
-    guard let artworkUrl, let url = URL(string: artworkUrl) else { return }
+    chapterTask?.cancel()
+    followed = nil
+    chapterArtwork = nil
+    PodcastCovers.shared.remember(artworkUrl, for: episodeId)
+    let address = artworkUrl.flatMap { URL(string: $0) }
     artworkTask = Task { [weak self] in
-      guard let image = await ArtworkLoader.image(url), !Task.isCancelled else { return }
+      var jpeg = await PodcastCovers.saved(episodeId)
+      if jpeg == nil, let address, PodcastNetwork.shared.hasConnection {
+        jpeg = await PodcastCovers.fromNetwork(address, episodeId: episodeId)
+      }
+      guard let jpeg, !Task.isCancelled, let image = UIImage(data: jpeg) else { return }
       let artwork = Self.makeArtwork(image)
       self?.artwork = artwork
-      if let self, self.owner.current == .podcast { self.refreshArtwork() }
+      if let self, self.owner.current == .podcast { self.onNeedsPublish?() }
     }
   }
 
@@ -76,7 +106,7 @@ final class PodcastLockScreen {
     let current = MPNowPlayingInfoCenter.default().nowPlayingInfo
     let stillOurs =
       current?[MPMediaItemPropertyTitle] as? String == title
-      && current?[MPMediaItemPropertyArtist] as? String == showTitle
+      && current?[MPMediaItemPropertyArtist] as? String == artistLine
     if stillOurs {
       // With no saved card the podcast's must not stay up while the book plays.
       MPNowPlayingInfoCenter.default().nowPlayingInfo = savedBookInfo
@@ -87,12 +117,17 @@ final class PodcastLockScreen {
   }
 
   /// Writes the card while the podcast owns it: elapsed time and rate follow play, pause,
-  /// seeks and speed changes.
-  func update(position: Double, duration: Double?, rate: Double, isPlaying: Bool) {
+  /// seeks and speed changes. The second line names the chapter that plays (with the show), and
+  /// the chapter's own picture takes the place of the cover while it plays.
+  func update(
+    position: Double, duration: Double?, rate: Double, isPlaying: Bool, chapter: LockChapter? = nil
+  ) {
     guard owner.current == .podcast else { return }
+    followChapter(chapter)
+    artistLine = LockScreenLine.artist(chapter: chapter?.title, show: showTitle)
     var info: [String: Any] = [
       MPMediaItemPropertyTitle: title,
-      MPMediaItemPropertyArtist: showTitle,
+      MPMediaItemPropertyArtist: artistLine,
       MPNowPlayingInfoPropertyElapsedPlaybackTime: position,
       MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? rate : 0.0,
       MPNowPlayingInfoPropertyDefaultPlaybackRate: rate,
@@ -101,21 +136,51 @@ final class PodcastLockScreen {
     if let duration, duration.isFinite, duration > 0 {
       info[MPMediaItemPropertyPlaybackDuration] = duration
     }
-    if let artwork { info[MPMediaItemPropertyArtwork] = artwork }
+    if let shown = chapterArtwork ?? artwork { info[MPMediaItemPropertyArtwork] = shown }
     MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+  }
+
+  /// A new chapter began (or none): forgets the last chapter's picture and fetches this one's.
+  /// The picture is shown only if it comes back while that chapter is still the one playing.
+  /// It is shrunk like a cover, never saved, and a failure leaves the cover.
+  private func followChapter(_ chapter: LockChapter?) {
+    guard chapter != followed else { return }
+    followed = chapter
+    chapterTask?.cancel()
+    chapterArtwork = nil
+    guard let chapter, let address = chapter.imageUrl.flatMap({ URL(string: $0) }) else { return }
+    chapterTask = Task { [weak self] in
+      guard let jpeg = await Self.chapterPicture(address), !Task.isCancelled,
+        let image = UIImage(data: jpeg)
+      else { return }
+      let made = Self.makeArtwork(image)
+      // The picture is kept for its chapter even while the book owns the card, so it is there
+      // when the podcast takes the card back; only the card's refresh waits for the owner.
+      guard let self, self.followed == chapter else { return }
+      self.chapterArtwork = made
+      if self.owner.current == .podcast { self.onNeedsPublish?() }
+    }
+  }
+
+  /// A chapter's picture, read and shrunk off the main thread. Nil when it cannot be had.
+  nonisolated private static func chapterPicture(_ address: URL) async -> Data? {
+    await Task.detached(priority: .utility) { () -> Data? in
+      let data: Data?
+      if address.isFileURL {
+        data = try? Data(contentsOf: address, options: .mappedIfSafe)
+      } else if PodcastNetwork.shared.hasConnection {
+        data = await ArtworkLoader.data(address)
+      } else {
+        data = nil
+      }
+      return data.flatMap { PodcastCovers.shrunk($0) }
+    }.value
   }
 
   /// Built outside the main actor: iOS calls the request handler on another thread, and a
   /// main-actor handler would crash there.
   nonisolated private static func makeArtwork(_ image: UIImage) -> MPMediaItemArtwork {
     MPMediaItemArtwork(boundsSize: image.size) { _ in image }
-  }
-
-  private func refreshArtwork() {
-    guard let artwork else { return }
-    var info = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-    info[MPMediaItemPropertyArtwork] = artwork
-    MPNowPlayingInfoCenter.default().nowPlayingInfo = info
   }
 }
 

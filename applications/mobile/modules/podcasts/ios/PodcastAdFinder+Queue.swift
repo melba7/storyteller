@@ -46,13 +46,25 @@ extension PodcastAdFinder {
       AdsRules.mayRun(appActive: appActive, playing: playing, inBackgroundTask: inBackgroundTask)
     }
   }
-  var hasWork: Bool { lock.withLock { !waiting.isEmpty || !partialWanted.isEmpty } }
+  var hasWork: Bool {
+    lock.withLock { !waiting.isEmpty || !partialWanted.isEmpty || !chaptersWanted.isEmpty }
+  }
+
+  /// The episode's made chapters are to be made or titled when the worker is free of ad work.
+  func wantChapters(_ id: String) {
+    lock.withLock { _ = chaptersWanted.insert(id) }
+    kick()
+  }
+
+  private func takeChaptersWanted() -> String? {
+    lock.withLock { chaptersWanted.popFirst() }
+  }
 
   /// Starts the worker when there is work and it may run; otherwise asks iOS for a turn.
   func kick() {
     // The downloads waiting to be read for sounds start with the same call.
     startSoundLooks()
-    let ready = peekNext() != nil
+    let ready = peekNext() != nil || lock.withLock { !chaptersWanted.isEmpty }
     let started = lock.withLock { () -> Bool in
       guard worker == nil, ready,
         AdsRules.mayRun(appActive: appActive, playing: playing, inBackgroundTask: inBackgroundTask)
@@ -68,10 +80,25 @@ extension PodcastAdFinder {
   }
 
   private func drain() async {
-    while allowedNow, let step = takeNext() {
-      switch step.stage {
-      case .head: await findPartial(step.id)
-      case .rest: await find(step.id)
+    while allowedNow {
+      if let step = takeNext() {
+        switch step.stage {
+        case .head: await findPartial(step.id)
+        case .rest:
+          await find(step.id)
+          // Right after the episode's find, awaited, so a background turn stays open for it.
+          // The finder cannot know whether the feed has chapters for the episode, so only the
+          // episode the player has loaded without a chapters address is made here; the others
+          // are made when they play (PodcastPlayer+Chapters.swift).
+          let known = await MainActor.run { PodcastPlayer.shared.hasNoFeedChapters(step.id) }
+          if known {
+            await PodcastMadeChapters.shared.run(step.id)
+          }
+        }
+      } else if let id = takeChaptersWanted() {
+        await PodcastMadeChapters.shared.run(id)
+      } else {
+        break
       }
     }
     lock.withLock { worker = nil }

@@ -32,9 +32,23 @@ export function readChapters(value: unknown): PodcastChapter[] {
       imageUrl: text(record["imageUrl"]),
       url: text(record["url"]),
       skipped: record["skipped"] === true,
+      ...(record["made"] === true ? { made: true as const } : {}),
     })
   }
   return chapters.sort((a, b) => a.start - b.start)
+}
+
+/** The line the chapter list shows when the phone made its chapters. */
+export const MADE_CHAPTERS_NOTE =
+  "Made by your phone from the transcript. They may be a little off."
+
+/** Whether the phone made these chapters (it makes all of an episode's or none). */
+export function chaptersMadeByPhone(
+  chapters: readonly PodcastChapter[],
+): boolean {
+  return (
+    chapters.length > 0 && chapters.every((chapter) => chapter.made === true)
+  )
 }
 
 /**

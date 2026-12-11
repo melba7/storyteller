@@ -26,6 +26,7 @@ import {
   shouldNotifyListen,
 } from "./playbackRules"
 import { isPreviewId } from "./preview"
+import { passedOverNotice } from "./upNextNotice"
 
 /** A move made while paused is saved when it is this far from the last saved place. */
 const MOVED_BY_SECONDS = 1
@@ -49,6 +50,8 @@ export type PlayerView = {
   /** The skips of the stream that plays come from the Mac's marks. */
   macMarks: boolean
   error: string | null
+  /** A note for the player: Up Next passed over episodes that are not on the phone. */
+  notice: string | null
   /**
    * The id Swift knows the loaded episode by. It differs from `episode.id` after a preview
    * playing was followed: Swift's chapters, skip notes and questions keep the preview id.
@@ -69,6 +72,7 @@ export const EMPTY_VIEW: PlayerView = {
   checkingStart: false,
   macMarks: false,
   error: null,
+  notice: null,
   nativeId: null,
 }
 
@@ -128,9 +132,17 @@ export interface PlaybackDeps {
     episode: StoredEpisode,
     show: Show | null,
   ): Promise<boolean> | boolean
+  /**
+   * How many times the connection has come back. The note about passed-over episodes is not
+   * shown twice for the same count unless this went up in between.
+   */
+  connectionReturns?(): number
   /** Reports a failure that has no screen to show it (saving the place). */
   report?(cause: unknown): void
 }
+
+/** How long the note about episodes passed over stays, in milliseconds. */
+export const NOTICE_MS = 12_000
 
 /** How many Up Next items the controller remembers, for episodes the library lacks. */
 const KNOWN_QUEUE_ITEMS = 200
@@ -323,6 +335,7 @@ export function createPlayback(deps: PlaybackDeps) {
         isBuffering: true,
         error: null,
       })
+      showPassedOver(event.passedOver)
       persist(view.position)
       if (show) tintFor(show).catch(() => {})
     } catch (cause) {
@@ -493,6 +506,7 @@ export function createPlayback(deps: PlaybackDeps) {
       checkingStart: false,
       macMarks: false,
       error: null,
+      notice: null,
     })
     const loading = () =>
       native().load({
@@ -567,12 +581,46 @@ export function createPlayback(deps: PlaybackDeps) {
    * second Play ends that wait.
    */
   async function togglePlayPause() {
+    clearNotice()
     const { loaded, isPlaying, isBuffering, checkingStart } = view
     if (loaded && (isPlaying || (isBuffering && !checkingStart))) {
       await run(() => native().pause())
     } else {
       await play()
     }
+  }
+
+  // What the note about episodes passed over last said, and the connection count at that time.
+  let lastShown: { text: string; returns: number } | null = null
+  let noticeTimer: ReturnType<typeof setTimeout> | null = null
+
+  /**
+   * Shows the note for an advance that passed `count` episodes over, for 12 seconds. The same
+   * note is not shown again unless the connection came back since.
+   */
+  function showPassedOver(count: number | undefined) {
+    const text = passedOverNotice(count)
+    const returns = deps.connectionReturns?.() ?? 0
+    if (text === null) {
+      lastShown = null
+      return clearNotice()
+    }
+    if (lastShown?.text === text && lastShown.returns === returns) {
+      return clearNotice()
+    }
+    lastShown = { text, returns }
+    if (noticeTimer !== null) clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(clearNotice, NOTICE_MS)
+    set({ notice: text })
+  }
+
+  /** The listener acted or time passed, so the note about episodes passed over has been seen. */
+  function clearNotice() {
+    if (noticeTimer !== null) {
+      clearTimeout(noticeTimer)
+      noticeTimer = null
+    }
+    if (view.notice !== null) set({ notice: null })
   }
 
   /** Before the first Play: remembers the place and starts there when the episode loads. */
@@ -587,6 +635,7 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function seekTo(seconds: number) {
+    clearNotice()
     const target = clampPosition(seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
     set({ position: target })
@@ -595,6 +644,7 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function skip(seconds: number) {
+    clearNotice()
     const target = clampPosition(view.position + seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
     set({ position: target })

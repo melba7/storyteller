@@ -9,6 +9,7 @@ import {
   ASK_YES_ACCESSIBILITY,
   ASK_YES_LABEL,
 } from "@/modules/podcasts/askNote"
+import { NOTE_MAX_SCALE } from "@/modules/podcasts/noteSlot"
 import type { SheetColors } from "@/modules/podcasts/playerSheet"
 
 import { useSheet } from "./playerSheetContext"
@@ -40,6 +41,7 @@ export function AskAdNoteView({
       accessibilityLiveRegion="polite"
     >
       <Text
+        maxFontSizeMultiplier={NOTE_MAX_SCALE}
         className="flex-1 text-sm font-medium"
         style={{ color: sheet.ink }}
         numberOfLines={1}
@@ -53,7 +55,11 @@ export function AskAdNoteView({
           accessibilityLabel={ASK_NO_ACCESSIBILITY}
           onPress={() => onAnswer(false)}
         >
-          <Text className="text-sm font-semibold" style={{ color: sheet.ink }}>
+          <Text
+            className="text-sm font-semibold"
+            style={{ color: sheet.ink }}
+            maxFontSizeMultiplier={NOTE_MAX_SCALE}
+          >
             {ASK_NO_LABEL}
           </Text>
         </Pressable>
@@ -64,7 +70,11 @@ export function AskAdNoteView({
           accessibilityLabel={ASK_YES_ACCESSIBILITY}
           onPress={() => onAnswer(true)}
         >
-          <Text className="text-sm font-semibold" style={{ color: sheet.top }}>
+          <Text
+            className="text-sm font-semibold"
+            style={{ color: sheet.top }}
+            maxFontSizeMultiplier={NOTE_MAX_SCALE}
+          >
             {ASK_YES_LABEL}
           </Text>
         </Pressable>

@@ -15,10 +15,12 @@ public struct Chapter: Sendable, Equatable {
   public var imageData: Data?
   /// A web page about the chapter.
   public var url: String?
+  /// The phone made this chapter from the transcript; the feed and the file had none.
+  public var made: Bool
 
   public init(
     start: Double, end: Double? = nil, title: String, imageURL: String? = nil,
-    imageData: Data? = nil, url: String? = nil
+    imageData: Data? = nil, url: String? = nil, made: Bool = false
   ) {
     self.start = start
     self.end = end
@@ -26,6 +28,7 @@ public struct Chapter: Sendable, Equatable {
     self.imageURL = imageURL
     self.imageData = imageData
     self.url = url
+    self.made = made
   }
 
   /// The key a chapter is known by when the listener's skip choices are saved: its start in

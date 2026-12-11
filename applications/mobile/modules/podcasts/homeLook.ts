@@ -24,15 +24,17 @@ export function agoLabel(at: number, now: number): string {
 
 /**
  * The tinted line over a card's title: "New · 17h ago" for a new episode (from its date),
- * "Resume · 5d ago" for one in progress (from when it was last played).
+ * "Resume · 5d ago" for one in progress and "Played · 5d ago" for a played one (both from when
+ * it was last played).
  */
 export function cardLine(entry: ShelfEntry, now: number): string {
   const { episode, kind } = entry
-  const word = kind === "resume" ? "Resume" : "New"
+  const word =
+    kind === "resume" ? "Resume" : kind === "played" ? "Played" : "New"
   const at =
-    kind === "resume"
-      ? (episode.lastPlayedAt ?? episode.publishedAt)
-      : episode.publishedAt
+    kind === "new"
+      ? episode.publishedAt
+      : (episode.lastPlayedAt ?? episode.publishedAt)
   return at === null ? word : `${word} · ${agoLabel(at, now)}`
 }
 

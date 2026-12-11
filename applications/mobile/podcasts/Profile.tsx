@@ -17,6 +17,7 @@ import {
 } from "@/modules/podcasts/automaticSettings"
 import { getWifiOnly, setWifiOnly } from "@/modules/podcasts/downloadsNative"
 import { Podcasts } from "@/modules/podcasts/index"
+import { RIDE_CHOICES } from "@/modules/podcasts/ready"
 import { ACCOUNT_AD_RESULTS_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { AdSkipSwitches } from "./AdSkipSwitches"
@@ -25,12 +26,13 @@ import { AppearanceSection } from "./AppearanceSection"
 import { AppleSyncStatus } from "./AppleSyncStatus"
 import { NotifyRow } from "./NotifyRow"
 import { OpmlSection } from "./OpmlSection"
-import { PlaybackSection } from "./PlaybackSection"
+import { Choices, PlaybackSection } from "./PlaybackSection"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { LinkRow, SettingsGroup, SwitchRow } from "./SettingsGroup"
 import { SkipLogRow } from "./SkipLogRow"
 import { StatsCard } from "./StatsCard"
 import { useStatusBarStyle } from "./usePodcastsTheme"
+import { updateRideMinutes, useRideMinutes } from "./useRide"
 
 /**
  * Profile, the account sheet: your stats, then the settings in titled cards. Downloads,
@@ -40,6 +42,7 @@ export function Profile() {
   const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
   const [wifiOnly, setWifi] = useState<boolean | null>(null)
+  const rideMinutes = useRideMinutes()
   const [automatic, setAutomatic] = useState<AutomaticSettings | null>(null)
 
   useEffect(() => {
@@ -132,6 +135,14 @@ export function Profile() {
               body="On mobile data the phone takes the Mac's copy of your next 3 episodes. On Wi-Fi it takes more."
               checked={automatic?.copiesOnMobileData ?? null}
               onChange={(on) => changeAutomatic({ copiesOnMobileData: on })}
+            />
+            <Choices
+              title="Ride length"
+              body="Fill for My Ride saves your next episodes until this much listening is on the phone."
+              choices={RIDE_CHOICES}
+              selected={rideMinutes}
+              label={(minutes) => `${minutes} min`}
+              onChoose={updateRideMinutes}
             />
             <NotifyRow />
           </SettingsGroup>

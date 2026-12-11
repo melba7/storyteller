@@ -5,6 +5,7 @@
 import { useEffect, useSyncExternalStore } from "react"
 
 import { onLibraryChanged } from "./changes"
+import { connectionReturns, startConnection } from "./connectionStore"
 import {
   getEpisode,
   getShow,
@@ -21,6 +22,9 @@ import { getPlaybackSettings } from "./playbackSettingsStore"
 import { isPreviewId } from "./preview"
 import { resetUpNextPlace } from "./upNextNative"
 
+// The note about passed-over episodes needs to know when the connection came back.
+startConnection(Podcasts)
+
 export const player = createPlayback({
   native: Podcasts,
   savePlayback,
@@ -33,6 +37,7 @@ export const player = createPlayback({
     clearInterval(handle as ReturnType<typeof setInterval>),
   playedWithin: () => getPlaybackSettings().markPlayedWhenLeft,
   playThroughDownload,
+  connectionReturns,
   report: (cause) => console.warn("Couldn't save the place", cause),
 })
 

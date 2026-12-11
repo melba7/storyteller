@@ -19,6 +19,9 @@ final class ChapterState {
   var chapters: [Chapter] = []
   var skipper = ChapterSkipper()
   var loading: Task<Void, Never>?
+  /// The chapter the lock screen card was last written for (its key), so a change of chapter
+  /// between the card's slow beats rewrites it at once.
+  var cardKey: Int?
   /// A jump over a skipped chapter is under way.
   var jumping = false
 }
@@ -70,11 +73,40 @@ extension PodcastPlayer {
       }
       if let address {
         let feed = await PodcastChapterSource.fromFeed(address)
-        if Task.isCancelled || feed.isEmpty { return }
-        let chosen = ChapterList.choose(feed: feed, file: file)
-        self?.setChapters(PodcastChapterSource.savingPictures(chosen, episodeId: id), for: id)
+        if Task.isCancelled { return }
+        if !feed.isEmpty {
+          let chosen = ChapterList.choose(feed: feed, file: file)
+          self?.setChapters(PodcastChapterSource.savingPictures(chosen, episodeId: id), for: id)
+          return
+        }
       }
+      // The file has none and the feed gives no chapters address: the phone's own, made from the
+      // transcript (saved with the download), or made now in the background when the transcript
+      // and the ad search are done and they come later. An episode with a chapters address never
+      // shows made chapters, also when the feed's file could not be fetched this time.
+      guard file.isEmpty, local != nil, address == nil else { return }
+      let made = await PodcastMadeChapters.shared.saved(id)
+      if Task.isCancelled { return }
+      if !made.isEmpty { self?.setChapters(made, for: id) }
+      // Also with chapters saved: the ads may have changed or the titles may still be fallbacks.
+      PodcastMadeChapters.shared.makeIfNeeded(id)
     }
+  }
+
+  /// Whether the episode loaded now is this one and its feed has no chapters address: the only
+  /// kind of episode whose chapters the phone makes when its ad search ends.
+  func hasNoFeedChapters(_ id: String) -> Bool {
+    current?.id == id && current?.chaptersUrl == nil
+  }
+
+  /// Chapters the phone made arrived. They show only when the episode has no chapters of its own
+  /// on screen, and the feed's or the file's still win when they come after.
+  func madeChaptersArrived(_ chapters: [Chapter], for id: String) {
+    let state = ChapterState.shared
+    guard state.episodeId == id, !chapters.isEmpty, hasNoFeedChapters(id),
+      state.chapters.isEmpty || state.chapters.allSatisfy(\.made), state.chapters != chapters
+    else { return }
+    setChapters(chapters, for: id)
   }
 
   private func setChapters(_ chapters: [Chapter], for id: String) {
@@ -84,6 +116,8 @@ extension PodcastPlayer {
     // The place playback is at now was not reached by playing, so it is not skipped.
     state.skipper.seeked(to: place, in: chapters)
     emitChapters()
+    // The lock screen names the chapter: chapters that came late change its second line.
+    publish()
   }
 
   // MARK: Telling the app
@@ -98,6 +132,7 @@ extension PodcastPlayer {
       if let end = chapter.end { object["end"] = end }
       if let image = chapter.imageURL { object["imageUrl"] = image }
       if let url = chapter.url { object["url"] = url }
+      if chapter.made { object["made"] = true }
       return object
     }
     return ["episodeId": state.episodeId ?? "", "chapters": chapters]
@@ -156,9 +191,23 @@ extension PodcastPlayer {
     sleepSeeked(to: position)
   }
 
+  /// The chapter playing at `position`, for the lock screen's second line and picture. Notes it,
+  /// so `chapterTick` can tell when the card needs writing again.
+  func lockChapter(at position: Double) -> LockChapter? {
+    let state = ChapterState.shared
+    let index = ChapterRules.current(at: position, in: state.chapters)
+    let chapter = index.map { state.chapters[$0] }
+    state.cardKey = chapter?.key
+    guard let chapter else { return nil }
+    return LockChapter(key: chapter.key, title: chapter.title, imageUrl: chapter.imageURL)
+  }
+
   /// Called with every tick of the clock: jumps over a skipped chapter that playback reached.
   func chapterTick() {
     let state = ChapterState.shared
+    // A new chapter began: the card is written now, not at its next beat.
+    let playing = ChapterRules.current(at: place, in: state.chapters).map { state.chapters[$0].key }
+    if playing != state.cardKey, lockScreen.owner.current == .podcast { publish() }
     guard wantsToPlay, !seekPending, !state.jumping, !state.chapters.isEmpty,
       let target = state.skipper.check(
         position: position, in: state.chapters, duration: currentDuration)

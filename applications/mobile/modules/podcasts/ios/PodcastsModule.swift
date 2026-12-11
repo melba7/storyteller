@@ -62,7 +62,7 @@ public final class PodcastsModule: Module {
     Events("onPlaybackState", "onPlaybackEnded", "onPlaybackError", "onDownloadChange",
       "onUpNextChange", "onPlaybackAdvanced", "onTranscriptChange", "onSleepTimerChange",
       "onAdsChange", "onAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
-      "onBookmarksPending")
+      "onBookmarksPending", "onConnectionChange")
 
     OnCreate {
       PodcastDownloader.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
@@ -71,6 +71,9 @@ public final class PodcastsModule: Module {
       PodcastTranscriber.shared.start()
       PodcastAdFinder.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
       PodcastAdFinder.shared.start()
+      PodcastNetwork.shared.setConnectionSink { [weak self] connected in
+        self?.sendEvent("onConnectionChange", ["connected": connected])
+      }
       Task { @MainActor [weak self] in
         PodcastPlayer.shared.sink = { name, body in self?.sendEvent(name, body) }
       }
@@ -295,8 +298,9 @@ public final class PodcastsModule: Module {
     // that is checked before it is ever played.
     AsyncFunction("download") {
       (episodeId: String, url: String, type: String, automatic: Bool, language: String?,
-       showId: String?) throws in
+       showId: String?, artworkUrl: String?) throws in
       if let showId, !showId.isEmpty { EpisodeShows.shared.remember(showId, for: episodeId) }
+      PodcastCovers.shared.remember(artworkUrl, for: episodeId)
       PodcastTranscriber.shared.noteLanguage(language, for: episodeId)
       do {
         try PodcastDownloader.shared.download(
@@ -359,6 +363,9 @@ public final class PodcastsModule: Module {
       await MainActor.run { PodcastDownloadAhead.shared.changed() }
     }
     AsyncFunction("getWifiOnly") { () -> Bool in DownloadSettings.wifiOnly }
+    // Whether the phone has a connection, as the screens last heard it (the "onConnectionChange"
+    // event follows a change that held for two seconds). True until the network is known.
+    AsyncFunction("hasConnection") { () -> Bool in PodcastNetwork.shared.settledConnection }
 
     // MARK: Show settings
 

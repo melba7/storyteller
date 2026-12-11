@@ -141,6 +141,20 @@ public struct UpNextQueue: Sendable, Equatable, Codable {
     return nil
   }
 
+  /// An episode ended, and the phone may have no connection. With a connection this is
+  /// `takeNext`. Without one, the first queued episode that is on the phone (`hasFile`) comes off
+  /// the queue, and the ones before it that are not stay where they are, in their order: they are
+  /// passed over, not dropped. With nothing on the phone nothing is taken and the queue is kept.
+  public mutating func take(
+    offline: Bool, hasFile: (QueueItem) -> Bool, canPlay: (QueueItem) -> Bool = { _ in true }
+  ) -> QueueTake {
+    guard offline else { return QueueTake(item: takeNext(canPlay: canPlay), passedOver: 0) }
+    guard let index = items.firstIndex(where: hasFile) else {
+      return QueueTake(item: nil, passedOver: 0)
+    }
+    return QueueTake(item: items.remove(at: index), passedOver: index)
+  }
+
   // MARK: The file
 
   /// The queue saved in `file`. A missing or unreadable file is an empty queue.
@@ -157,6 +171,18 @@ public struct UpNextQueue: Sendable, Equatable, Codable {
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
     try encoder.encode(self).write(to: file, options: .atomic)
+  }
+}
+
+/// What `UpNextQueue.take` found: the episode to start (nil when none can start) and how many
+/// queued episodes before it were passed over because they are not on the phone.
+public struct QueueTake: Sendable, Equatable {
+  public var item: QueueItem?
+  public var passedOver: Int
+
+  public init(item: QueueItem?, passedOver: Int) {
+    self.item = item
+    self.passedOver = passedOver
   }
 }
 
