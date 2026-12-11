@@ -99,6 +99,7 @@ public actor AudiobookPlayerActor {
     private var afterInterruptionRewind = 0.0
     private var afterBreakRewind = 0.0
     private var lastPaused: Date?
+    private var lofiPlayWanted = false // LOFI-FORK: the listener's play or pause, so a call resumes only a book that was playing
     private var headphonesConnected = hasHeadphones(in: AVAudioSession.sharedInstance().currentRoute)
 
     private var clipChangedCallbacks: [ClipChangedCallback] = [ClipChangedCallback]()
@@ -339,6 +340,7 @@ public actor AudiobookPlayerActor {
     }
 
     func play(automaticRewind: Bool) async {
+        lofiPlayWanted = true // LOFI-FORK: see handleAudioSessionInterruption
         if lofiResumeHeldNarration() { return } // LOFI-FORK: play during a narration hold carries on now, with no rewind
         guard automaticRewind && self.automaticRewind else {
             player.play()
@@ -360,6 +362,7 @@ public actor AudiobookPlayerActor {
     }
 
     func pause() {
+        lofiPlayWanted = false // LOFI-FORK: see handleAudioSessionInterruption
         if lofiEndHold() { lofiReportPaused() } // LOFI-FORK: a pause ends a narration hold
         player.pause()
     }
@@ -386,6 +389,7 @@ public actor AudiobookPlayerActor {
 
         sleepTimerDeadline = nil
         sleepTimerTask = nil
+        lofiPlayWanted = false // LOFI-FORK: see handleAudioSessionInterruption
         if lofiEndHold() { lofiReportPaused() } // LOFI-FORK: the sleep timer ends a narration hold
         player.pause()
         sleepTimerExpiredCallbacks.forEach { $0(deadline) }
@@ -486,6 +490,7 @@ public actor AudiobookPlayerActor {
     }
 
     func unload() {
+        lofiPlayWanted = false // LOFI-FORK: see handleAudioSessionInterruption
         if let interruptionObserver = self.interruptionObserver {
             NotificationCenter.default.removeObserver(interruptionObserver)
         }
@@ -555,6 +560,7 @@ public actor AudiobookPlayerActor {
             Task { @AudiobookPlayerActor in
                 let currentIndex = await AudiobookPlayerActor.shared.currentIndex
                 let tracks = await AudiobookPlayerActor.shared.tracks
+                if currentIndex >= tracks.count - 1 { await AudiobookPlayerActor.shared.pause() } // LOFI-FORK: the book's end is a stop, so a call after it does not play the end again
                 if currentIndex < tracks.count - 1 {
                     await AudiobookPlayerActor.shared.loadTrack(index: currentIndex + 1, position: 0.0, shouldContinuePlaying: true)
                 }
@@ -704,7 +710,7 @@ public actor AudiobookPlayerActor {
                 try AVAudioSession.sharedInstance().setActive(true)
 
                 if let optionsUInt = userInfo[AVAudioSessionInterruptionOptionKey] as? UInt,
-                    AVAudioSession.InterruptionOptions(rawValue: optionsUInt).contains(.shouldResume), !LofiRemoteHandoff.shared.podcastIsActive { // LOFI-FORK: a playing podcast, not the book, resumes after a call
+                    AVAudioSession.InterruptionOptions(rawValue: optionsUInt).contains(.shouldResume), lofiPlayWanted, !LofiRemoteHandoff.shared.podcastIsActive { // LOFI-FORK: only a book that was playing resumes after a call (Apple: ignore shouldResume if not playing), and not while a podcast plays
                     Task { @AudiobookPlayerActor in
                         await AudiobookPlayerActor.shared.play(automaticRewind: true)
                     }

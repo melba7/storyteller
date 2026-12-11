@@ -145,7 +145,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   instead of an empty track list. The listener's effect is wrapped in
   `endLoadingOnFailure` (`lofi/bookOpenFailure.ts`), so an open that throws ends
   the loading instead of leaving the book's page hidden.
-- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (18
+- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (24
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a
   second (0.8 s by default, switchable in Settings) and then carries on. These
@@ -159,7 +159,11 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   command goes to the podcast player and the book does nothing. The handoff and
   a small extension that lets the podcast player pause the book live in that
   fork-owned file. One more line makes `searchForClip` stop at the last clip, so
-  a position after a file's last sentence no longer crashes the app.
+  a position after a file's last sentence no longer crashes the app. Six more
+  lines remember whether the listener has the book playing (play sets it; pause,
+  the sleep timer, the book's end and unload clear it), and the interruption
+  handler resumes the book after a call only when it was playing, as Apple asks.
+  Before, a paused book could start by itself when a call ended.
 
 The Expo module needs no touch point: it starts with the app and follows the
 narrator through `LofiNarratorBridge.swift`.

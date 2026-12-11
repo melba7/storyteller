@@ -7,9 +7,10 @@ import { archivesByItself, episodesToArchive } from "./archive"
 // fetch the next two episodes ahead (one at a time, on mobile data too unless "Download only on
 // Wi-Fi" is on), read every feed, download each show's newest new episode (always on Wi-Fi),
 // download the first episodes of the playlists that ask for it, put new episodes in Up Next
-// where a show says so (both in newEpisodesRun.ts), delete played downloads after a day and
-// archive what each show's rules say. The rules are in automatic.ts and archive.ts. Not
-// imported by any test, because the database and the native module are not there.
+// where a show says so (both in newEpisodesRun.ts), delete played downloads after a day, delete
+// automatic downloads never started past each show's newest 2 and archive what each show's rules
+// say. The rules are in automatic.ts, unstartedDownloads.ts and archive.ts. Not imported by any
+// test, because the database and the native module are not there.
 import {
   APPLE_WAIT_BACKGROUND_MS,
   APPLE_WAIT_OPEN_MS,
@@ -44,6 +45,7 @@ import { followUp } from "./newEpisodesRun"
 import { player } from "./playerInstance"
 import { filterDownloaded, playlistDownloads } from "./playlistRules"
 import { runTeachingSync, teachingSyncDone } from "./teachingRun"
+import { unstartedToDelete } from "./unstartedDownloads"
 import { listUpNext } from "./upNextNative"
 
 let running: Promise<void> | null = null
@@ -52,13 +54,17 @@ type Added = Awaited<ReturnType<typeof refreshAllShows>>["added"]
 
 /**
  * Downloads the first few episodes of each playlist that asks for it, on Wi-Fi only. What
- * is already on the phone, on its way or failed is left alone.
+ * is already on the phone, on its way or failed is left alone. Returns every episode the
+ * playlists download, also those already on the phone, so clearing unstarted downloads keeps them.
  */
-async function downloadForPlaylists(now: number, settings: AutomaticSettings) {
+async function downloadForPlaylists(
+  now: number,
+  settings: AutomaticSettings,
+): Promise<Set<string>> {
   const playlists = (await listPlaylists()).filter(
     (p) => p.kind === "smart" && p.autoDownload,
   )
-  if (playlists.length === 0) return
+  if (playlists.length === 0) return new Set()
   const infos = await listDownloads()
   // With "delete played downloads" on, a played episode would be fetched and deleted again.
   const skipPlayed = settings.deletePlayed
@@ -77,6 +83,7 @@ async function downloadForPlaylists(now: number, settings: AutomaticSettings) {
       ),
     )
   }
+  const wanted = playlistDownloads(playlists, matches, new Set(), skipPlayed)
   const languages = new Map((await listShows()).map((s) => [s.id, s.language]))
   for (const episode of withoutHeld(
     playlistDownloads(playlists, matches, known, skipPlayed),
@@ -95,6 +102,7 @@ async function downloadForPlaylists(now: number, settings: AutomaticSettings) {
       console.warn("Couldn't start a playlist download", cause)
     }
   }
+  return new Set(wanted.map((episode) => episode.id))
 }
 
 /**
@@ -186,6 +194,43 @@ async function deletePlayed(now: number, settings: AutomaticSettings) {
 }
 
 /**
+ * Deletes the automatic downloads the listener never started, past each show's newest 2 (the rule
+ * is in unstartedDownloads.ts). Never the loaded episode, one in Up Next or one a playlist
+ * downloads (`playlistIds`).
+ */
+async function deleteUnstarted(playlistIds: ReadonlySet<string>) {
+  const automatic = (await listDownloads()).filter(
+    (info) => info.state === "downloaded" && info.automatic === true,
+  )
+  if (automatic.length === 0) return
+  const episodes = await listEpisodesByIds(
+    automatic.map((info) => info.episodeId),
+  )
+  const queued = (await listUpNext()).map((item) => item.id)
+  const ids = unstartedToDelete(
+    episodes.map((episode) => ({
+      id: episode.id,
+      showId: episode.showId,
+      publishedAt: episode.publishedAt,
+      automatic: true,
+      started:
+        episode.played ||
+        episode.lastPlayedAt !== null ||
+        episode.positionSeconds > 0,
+    })),
+    player.getView().episode?.id ?? null,
+    new Set([...queued, ...playlistIds]),
+  )
+  for (const id of ids) {
+    try {
+      await deleteDownload(id)
+    } catch (cause) {
+      console.warn("Couldn't delete an unstarted download", cause)
+    }
+  }
+}
+
+/**
  * Refreshes the feeds, starts the new downloads, queues new episodes where asked, deletes the
  * played downloads and archives by the shows' rules. A run already going is joined, and then
  * the first caller's `appleWaitMs` stays.
@@ -230,10 +275,18 @@ export function runAutomatic(
         console.warn("Couldn't save the show settings for the player", cause),
       )
       await saveFollowUps(await followUp(todo, settings, waited))
-      await downloadForPlaylists(now, settings).catch((cause) =>
-        console.warn("Couldn't download for the playlists", cause),
+      const playlistIds = await downloadForPlaylists(now, settings).catch(
+        (cause: unknown) => {
+          console.warn("Couldn't download for the playlists", cause)
+          return null
+        },
       )
       await deletePlayed(now, settings)
+      // Only when the playlists' episodes are known, so one of theirs is never deleted.
+      if (playlistIds !== null)
+        await deleteUnstarted(playlistIds).catch((cause: unknown) =>
+          console.warn("Couldn't delete unstarted downloads", cause),
+        )
       await archiveByRules(now)
       await saveLastRun(now)
       // The exchange with the Mac was started without waiting: the background task is not ended
