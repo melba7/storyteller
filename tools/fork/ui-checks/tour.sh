@@ -80,6 +80,32 @@ EPUB="$MADE/lamp.epub"
 (cd "$MADE/epub" && zip -q -X -0 "$EPUB" mimetype && zip -q -X -r "$EPUB" META-INF OEBPS) ||
   stop "The EPUB could not be packed."
 
+# Without its tables the app never got going. What it was doing says why.
+no_start() {
+  xcrun simctl io "$UDID" screenshot --mask=black "$DIR/no-start.png" > /dev/null 2>&1
+  echo "=== THE APP'S PROCESS"
+  xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep "$APP_ID"
+  echo "=== THE APP'S FILES"
+  ls -la "$DATA/Documents" "$DATA/Documents/SQLite" 2>&1
+  echo "=== THE APP'S LAST WORDS"
+  xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+    --predicate 'process == "Storyteller" OR (process == "SpringBoard" AND eventMessage CONTAINS "'"$APP_ID"'")' \
+    2> /dev/null | tail -n 150 | cut -c 1-400
+  crashes
+  stop "The app made no database in 90 seconds."
+}
+
+# The crash reports of this run, with the lines that say what went wrong.
+crashes() {
+  echo "=== CRASHES"
+  find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null |
+    while read -r report; do
+      echo "$report"
+      head -c 6000 "$report"
+      echo
+    done
+}
+
 # The app makes its tables at its first start. Then its data can take the made-up rows.
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null || stop "The app did not start."
 DATA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)"
@@ -89,7 +115,7 @@ waited=0
 while [ "$(ask "SELECT count(*) FROM pragma_table_info('book') WHERE name = 'server_updated_at'")" != "1" ]; do
   sleep 1
   waited=$((waited + 1))
-  [ "$waited" -lt 90 ] || stop "The app made no database in 90 seconds."
+  [ "$waited" -lt 90 ] || no_start
 done
 sleep 3
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
@@ -143,8 +169,7 @@ ask "SELECT 'place', locator FROM position ORDER BY timestamp DESC LIMIT 2"
 ask "SELECT 'bookmark', locator FROM bookmark ORDER BY created_at DESC LIMIT 4"
 echo "=== THE APP'S LOG"
 tail -n 60 "$DATA"/Documents/storyteller-*.log 2> /dev/null
-echo "=== CRASHES"
-find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null
+crashes
 mkdir -p "$DIR/small"
 find "$DIR" -name "*.png" -not -path "$MADE/*" | sort | while read -r png; do
   small="$DIR/small/$(basename "$png" .png).jpg"

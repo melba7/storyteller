@@ -64,7 +64,9 @@ export default function Home() {
   const dispatch = useAppDispatch()
 
   const { isLoading, refetch } = useListAllServerBooks()
-  const { data: liveBooks = EMPTY_BOOKS } = useListLocalBooksQuery()
+  // LOFI-FORK: "You don't have any books" flashed before the books were read
+  const { data: liveBooks = EMPTY_BOOKS, isSuccess: hasReadBooks } =
+    useListLocalBooksQuery()
   const { data: collections = EMPTY_COLLECTIONS } = useListCollectionsQuery()
 
   const staleBooksRef = useRef<BookWithRelations[]>(liveBooks)
@@ -194,7 +196,7 @@ export default function Home() {
           }}
         />
       ))}
-      {books.length === 0 && (
+      {hasReadBooks && books.length === 0 && (
         <View className="bg-secondary mx-5 gap-4 rounded-2xl p-4">
           <Text>You don’t have any books available, yet!</Text>
           <Text>

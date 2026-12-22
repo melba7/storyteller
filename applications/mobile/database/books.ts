@@ -564,6 +564,19 @@ export async function addBookToDownloadQueue(
   format: "ebook" | "audiobook" | "readaloud",
 ) {
   await db.transaction().execute(async (tr) => {
+    // LOFI-FORK: a second tap put the running download back into the queue
+    const current = await tr
+      .selectFrom(format)
+      .select("downloadStatus")
+      .where("bookUuid", "=", bookUuid)
+      .executeTakeFirst()
+    if (
+      current?.downloadStatus === "DOWNLOADING" ||
+      current?.downloadStatus === "QUEUED"
+    ) {
+      return
+    }
+
     const downloading = await tr
       .selectFrom("audiobook")
       .select("uuid")
