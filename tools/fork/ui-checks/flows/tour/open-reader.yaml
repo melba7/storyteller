@@ -7,9 +7,10 @@ appId: ${APP_ID}
 - tapOn:
     text: "Read The Lamp at Gull Point"
     index: 0
+# The simulator once took 35 seconds to start the process that draws a web page.
 - extendedWaitUntil:
     visible: "Wicks"
-    timeout: 30000
+    timeout: 90000
 - waitForAnimationToEnd:
     timeout: 8000
 - runFlow:
