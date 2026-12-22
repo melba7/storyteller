@@ -1,0 +1,14 @@
+# Picture tour, Books: Settings is opened again and again, each time from a fresh start. Once, on a
+# closed iPhone Duo, the app stopped answering for good at this spot. When it does so again, tour.sh
+# writes down what every thread of the app was doing.
+appId: ${APP_ID}
+---
+- repeat:
+    times: 40
+    commands:
+      - runFlow: open-books.yaml
+      - tapOn: "Open home menu"
+      - tapOn: "Settings"
+      - extendedWaitUntil:
+          visible: "Add server"
+          timeout: 15000

@@ -22,7 +22,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile lock-screen settings-again"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -170,6 +170,15 @@ echo "The library has $(ask "SELECT count(*) FROM book") books."
 # Whether the app still runs. A flow whose last step ended the app would pass otherwise.
 runs() { xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep -q "$APP_ID"; }
 
+# What every thread of the app is doing. For an app that runs but does not answer any more, this
+# says who waits for whom.
+threads() {
+  local pid
+  pid="$(xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | awk -v id="$APP_ID" 'index($3, id) { print $1; exit }')"
+  case "$pid" in "" | *[!0-9]*) return ;; esac
+  sample "$pid" 2 -mayDie -file "$DIR/$1-threads.txt" > /dev/null 2>&1 && echo "Wrote $1-threads.txt"
+}
+
 # A shared file, the way Files or Mail opens it: the app imports the book and shows its page.
 share() {
   mkdir -p "$DATA/Documents/Inbox"
@@ -221,6 +230,7 @@ for name in $FLOWS; do
     runs || echo "The app is not running any more."
     grep -v '^$' "$DIR/$name.txt" | tail -n 25
     shot "$name-end"
+    threads "$name"
     FAILED="$FAILED $name"
   fi
 done
