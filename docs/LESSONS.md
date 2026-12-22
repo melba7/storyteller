@@ -498,3 +498,8 @@ One line per lesson.
   the right anywhere is "back", so a row that swipes that way has to say so
   (`OwnSwipeView`). Pictures hid it: a film and a log of the gestures around the
   touch showed it at once.
+- 2026-12-22: in Expo Router 58 `href: null` on a tab does more than hide its
+  button: the router sends the page itself back to the first tab, so
+  "Previously" never opened from its row. A page without a button needs
+  `tabBarItemStyle: { display: "none" }`. Types and tests were fine with it;
+  only the tour's tap showed it.

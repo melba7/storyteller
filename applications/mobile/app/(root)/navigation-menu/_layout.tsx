@@ -42,6 +42,11 @@ export default function NavigationMenuLayout() {
     }
   }, [pathname])
 
+  // "Previously" is one of these pages without a button, so the buttons are counted here.
+  const buttons = params.format === "audiobook" ? 3 : 4
+  const spoken = (title: string, place: number) =>
+    `${title}, tab, ${place} of ${buttons}`
+
   const navigateToTab =
     (name: "toc" | "bookmarks" | "highlights" | "search") =>
     (event: { preventDefault: () => void }) => {
@@ -105,6 +110,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("toc") }}
             options={{
               title: "Contents",
+              tabBarAccessibilityLabel: spoken("Contents", 1),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={ListTree}
@@ -120,6 +126,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("bookmarks") }}
             options={{
               title: "Bookmarks",
+              tabBarAccessibilityLabel: spoken("Bookmarks", 2),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={Bookmark}
@@ -135,6 +142,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("highlights") }}
             options={{
               title: "Highlights",
+              tabBarAccessibilityLabel: spoken("Highlights", 3),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={Highlighter}
@@ -150,6 +158,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("search") }}
             options={{
               title: "Search",
+              tabBarAccessibilityLabel: spoken("Search", 4),
               // An audiobook has no words to search in.
               ...(params.format === "audiobook" ? { href: null } : {}),
               tabBarIcon: ({ color, focused }) => (
@@ -162,7 +171,11 @@ export default function NavigationMenuLayout() {
               ),
             }}
           />
-          <Tabs.Screen name="previously" options={{ href: null }} />
+          {/* With `href: null` the router would send it back to the first tab. */}
+          <Tabs.Screen
+            name="previously"
+            options={{ tabBarItemStyle: { display: "none" } }}
+          />
         </Tabs>
       </View>
     </View>
