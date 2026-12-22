@@ -181,10 +181,10 @@ Nine more, for both sections (Mo's pick, 2026-12-22: "Add all those features"):
   hidden until they ask. Check: a few words from a sentence heard yesterday lead
   to it.
 - When a book is opened after three days or more, the app offers "Previously", a
-  short recap up to the user's place, told on the phone from words before that
-  place only. It is always in the contents sheet too. Check: the recap says
-  nothing that comes later, and with Apple Intelligence off the page says why
-  there is none.
+  short recap of the last quarter of an hour up to the user's place, told on the
+  phone from words before that place only. It is always in the contents sheet
+  too. Check: the recap says nothing that comes later, and with Apple
+  Intelligence off the page says why there is none.
 - A Home Screen widget shows the last book and the last episode, and a tap plays
   on. Check: a tap on each plays it from its place, also when the app was
   closed.

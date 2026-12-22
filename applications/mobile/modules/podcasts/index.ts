@@ -608,10 +608,10 @@ type PodcastsNativeModule = {
   /** Why the phone's own model can't tell a recap now, in plain words, or null when it can. */
   recapUnavailable(): Promise<string | null>
   /**
-   * What happened in a book up to the end of `piece`, going on from what was `told` of the pages
-   * before it. Null when the model will not read the piece.
+   * What happens in each of the `parts` of a book, a numbered sentence to a line. The `words` just
+   * before them say who is meant. Null when the model will not read them.
    */
-  retellBook(piece: string, told: string): Promise<string | null>
+  retellBook(parts: string[], words: string): Promise<string | null>
   /** Keeps what starts to play for the Home Screen widget, and has iOS draw it again. */
   keepForWidget(item: WidgetItem): Promise<void>
   /**

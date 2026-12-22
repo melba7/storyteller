@@ -406,10 +406,10 @@ public final class PodcastsModule: Module {
     AsyncFunction("resetBookStats") { () in BookStatsStore.shared.reset() }
 
     // "Previously" in a book, told by the phone's own model (see AppleBookRecap): why it can't
-    // tell now, or nil, and the telling of one piece, nil when the model would not read it.
+    // tell now, or nil, and the telling of a few parts, nil when the model would not read them.
     AsyncFunction("recapUnavailable") { () -> String? in AppleAds.unavailable()?.reason }
-    AsyncFunction("retellBook") { (piece: String, told: String) async throws -> String? in
-      try await AppleBookRecap.retell(piece, after: told)
+    AsyncFunction("retellBook") { (parts: [String], words: String) async throws -> String? in
+      try await AppleBookRecap.retell(parts, after: words)
     }
 
     // What the Home Screen widget shows (see ContinueCard).

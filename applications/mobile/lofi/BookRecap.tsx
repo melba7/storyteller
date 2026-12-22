@@ -44,11 +44,14 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
     }
   })
   const [recap, setRecap] = useState<Recap | null>(null)
+  const [sofar, setSofar] = useState<string[]>([])
   const [turn, setTurn] = useState(0)
 
   useEffect(() => {
     let gone = false
-    void tellRecap(uuid, format, pages, locator).then((told) => {
+    void tellRecap(uuid, format, pages, locator, (told) => {
+      if (!gone) setSofar(told)
+    }).then((told) => {
       if (!gone) setRecap(told)
     })
     return () => {
@@ -65,24 +68,7 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
       <Text accessibilityRole="header" className="text-[22px] font-bold">
         Previously
       </Text>
-      {recap === null ? (
-        <View className="flex-row items-center gap-3">
-          <ActivityIndicator />
-          <Text className="text-muted-foreground flex-1 text-[15px]">
-            Your iPhone is reading the pages before your place.
-          </Text>
-        </View>
-      ) : "text" in recap ? (
-        <>
-          <Text selectable className="text-[17px] leading-6">
-            {recap.text}
-          </Text>
-          <Text className="text-muted-foreground text-[13px]">
-            Told by your iPhone from the last half hour before your place, and
-            nothing after it. It can get things wrong.
-          </Text>
-        </>
-      ) : (
+      {recap !== null && "why" in recap ? (
         <>
           <Text className="text-muted-foreground text-[17px]">{recap.why}</Text>
           {recap.again && (
@@ -91,11 +77,33 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
               className="self-start"
               onPress={() => {
                 setRecap(null)
+                setSofar([])
                 setTurn(turn + 1)
               }}
             >
               <Text>Try again</Text>
             </Button>
+          )}
+        </>
+      ) : (
+        <>
+          {(recap?.told ?? sofar).map((paragraph, index) => (
+            <Text key={index} selectable className="text-[17px] leading-6">
+              {paragraph}
+            </Text>
+          ))}
+          {recap === null ? (
+            <View className="flex-row items-center gap-3">
+              <ActivityIndicator />
+              <Text className="text-muted-foreground flex-1 text-[15px]">
+                Your iPhone is reading the pages before your place.
+              </Text>
+            </View>
+          ) : (
+            <Text className="text-muted-foreground text-[13px]">
+              Told by your iPhone from the last quarter of an hour before your
+              place, and nothing after it. It can get things wrong.
+            </Text>
           )}
         </>
       )}

@@ -508,3 +508,9 @@ One line per lesson.
   more (`setModalViewControllers` returns early and never says it is done).
   Going from one section's player to the other's waits until the last sheet is
   gone (`OpenSheets.swift`).
+- 2026-12-22: Apple's on-device model does not answer in a simulator, so
+  "Previously" was built without ever being read. Tried on a Mac with a small
+  Swift package that asks it about made-up books, every recap was bad: it copied
+  the pages, went round in circles or answered in English about a German book.
+  What works: small numbered parts, the task after the pages, the language by
+  its name, and a look at the answers before the feature counts as built.

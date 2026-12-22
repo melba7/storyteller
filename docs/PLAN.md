@@ -3013,8 +3013,9 @@ fixes.
       page.
 - [x] **K4 "Previously"**: offered when a book is opened after three days, and
       always in the contents sheet. Apple's model on the phone tells the last
-      half hour before your place, from words before it only. Without the model
-      the page says why. Done when: `recap` tests pass.
+      quarter of an hour before your place, from words before it only. Without
+      the model the page says why. Done when: `recap` tests pass, and the recaps
+      of a few made-up books, told by the Mac's own model, are right.
 - [x] **K5 A Home Screen widget** that plays on the last book or episode with
       one tap, small and medium. Done when: `ContinueSnapshot` and link tests
       pass, and a tap in the simulator plays each.
