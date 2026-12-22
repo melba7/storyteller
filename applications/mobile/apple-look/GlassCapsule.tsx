@@ -6,8 +6,12 @@ import { withUniwind } from "uniwind"
 
 import { cn } from "@/lib/utils"
 
-// GlassView is not a React Native core view, so it needs Uniwind's wrapper to take classes.
-const StyledGlassView = withUniwind(GlassView)
+// GlassView is not a React Native core view, so it needs Uniwind's wrapper to take classes. The
+// mapping is spelled out because Uniwind otherwise takes every prop whose name ends in "Style" for
+// a style and wraps it in a list. `glassEffectStyle` then said nothing, and no glass was drawn.
+const StyledGlassView = withUniwind(GlassView, {
+  style: { fromClassName: "className" },
+})
 
 type Props = {
   children: ReactNode

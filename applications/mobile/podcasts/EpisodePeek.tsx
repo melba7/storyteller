@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Link, useRouter, useSegments } from "expo-router"
 import { type ReactElement } from "react"
-import { View } from "react-native"
+import { type AccessibilityProps, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import { SpokenTile } from "@/apple-look/SpokenTile"
 import { Text } from "@/components/ui/text"
 import {
   type TilePreview,
@@ -93,7 +94,7 @@ export function EpisodePeek({
   show: Show | null
   imageUrl: string | null
   preview: TilePreview
-  children: ReactElement
+  children: ReactElement<AccessibilityProps>
 }) {
   const router = useRouter()
   const segments = useSegments()
@@ -106,21 +107,23 @@ export function EpisodePeek({
     show: () => router.push(showHref(segments, episode.showId)),
   }
   return (
-    <Link href={episodeHref(segments, episode.id)} asChild>
-      <Link.Trigger>{children}</Link.Trigger>
-      <Link.Preview style={peekSize(preview)}>
-        <PeekCard imageUrl={imageUrl} preview={preview} />
-      </Link.Preview>
-      <Link.Menu>
-        {tileActions({ starred: episode.starredAt !== null }).map((item) => (
-          <Link.MenuAction
-            key={item.id}
-            title={item.title}
-            icon={item.icon as SFSymbol}
-            onPress={() => handlers[item.id]?.()}
-          />
-        ))}
-      </Link.Menu>
-    </Link>
+    <SpokenTile tile={children}>
+      <Link href={episodeHref(segments, episode.id)} asChild>
+        <Link.Trigger>{children}</Link.Trigger>
+        <Link.Preview style={peekSize(preview)}>
+          <PeekCard imageUrl={imageUrl} preview={preview} />
+        </Link.Preview>
+        <Link.Menu>
+          {tileActions({ starred: episode.starredAt !== null }).map((item) => (
+            <Link.MenuAction
+              key={item.id}
+              title={item.title}
+              icon={item.icon as SFSymbol}
+              onPress={() => handlers[item.id]?.()}
+            />
+          ))}
+        </Link.Menu>
+      </Link>
+    </SpokenTile>
   )
 }

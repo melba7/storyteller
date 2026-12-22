@@ -13,6 +13,7 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 
 import { playBookmark } from "./BookmarkRow"
+import { LinkedNotes } from "./LinkedNotes"
 import { useSheet } from "./playerSheetContext"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
@@ -73,13 +74,11 @@ export function NotesPage({
         contentContainerClassName="px-1 pb-3"
         showsVerticalScrollIndicator={false}
       >
-        <Text
-          selectable
-          className="text-base leading-6"
-          style={{ color: sheet.ink }}
-        >
-          {notes === "" ? "No notes for this episode." : notes}
-        </Text>
+        <LinkedNotes
+          notes={notes === "" ? "No notes for this episode." : notes}
+          color={sheet.ink}
+          linkColor={sheet.tint}
+        />
       </ScrollView>
     </View>
   )

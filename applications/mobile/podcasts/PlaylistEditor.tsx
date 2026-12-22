@@ -170,6 +170,7 @@ export function PlaylistEditor({ id }: { id: string }) {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 pb-12"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {problem ? (
           <Text className="text-destructive py-2" accessibilityRole="alert">
@@ -245,7 +246,7 @@ export function PlaylistEditor({ id }: { id: string }) {
           onChange={(downloaded) => change({ downloaded })}
         />
         <SwitchRow
-          title="Starred only"
+          title="Saved only"
           checked={rules.starredOnly}
           onChange={(starredOnly) => change({ starredOnly })}
         />

@@ -44,7 +44,7 @@ export function Bookmarks() {
               title="No bookmarks yet"
               body={
                 bookmarks.error ??
-                "Tap the bookmark button in the player to mark a place."
+                "In the player, tap the three dots and choose Bookmarks to mark a place."
               }
             />
           }

@@ -135,9 +135,9 @@ describe("lastDays", () => {
   it("has no bars at all when nothing was heard", () => {
     expect(lastDays({}, today).every((day) => day.height === 0)).toBe(true)
   })
-  it("labels days like 17 Nov, and a few of them are shown", () => {
+  it("labels days like Nov 17, and a few of them are shown", () => {
     const days = lastDays({}, today)
-    expect(day(days, 29).label).toBe("17 Nov")
+    expect(day(days, 29).label).toBe("Nov 17")
     expect(day(days, 29).showLabel).toBe(true)
     expect(day(days, 28).showLabel).toBe(false)
     expect(days.filter((day) => day.showLabel).length).toBeLessThanOrEqual(4)

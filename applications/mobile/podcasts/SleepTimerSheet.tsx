@@ -107,10 +107,12 @@ function SleepSheet({
       />
       <View className="bg-background pb-safe-offset-3 px-safe-or-6 max-h-full rounded-t-3xl pt-5">
         <Text className="pb-2 text-lg font-semibold">Sleep timer</Text>
-        {/* The choices scroll when the window is short (landscape, large text). */}
+        {/* The choices scroll when the window is short (landscape, large text), and above the
+            keyboard while a time is typed: its number pad covered the field and its button. */}
         <ScrollView
           className="shrink"
           contentContainerClassName="gap-1"
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >

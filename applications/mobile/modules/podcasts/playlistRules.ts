@@ -256,7 +256,7 @@ export function filterDownloaded<T extends { id: string }>(
 
 // MARK: Words
 
-/** What the rules ask for in a few words ("Unplayed · Last 2 weeks · Starred"). */
+/** What the rules ask for in a few words ("Unplayed · Last 2 weeks · Saved"). */
 export function describeRules(
   rules: PlaylistRules,
   showCount?: number,
@@ -303,7 +303,7 @@ export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
       rules.downloaded === "downloaded" ? "Downloaded" : "Not downloaded",
     )
   }
-  if (rules.starredOnly) parts.push("Starred")
+  if (rules.starredOnly) parts.push("Saved")
   return parts.length === 0 ? ["Every episode"] : parts
 }
 

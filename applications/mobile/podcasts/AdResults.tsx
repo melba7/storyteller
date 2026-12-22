@@ -68,6 +68,9 @@ export function AdResults() {
           className="bg-background flex-1"
           contentContainerClassName="px-safe-or-4 pb-8"
           contentInsetAdjustmentBehavior="automatic"
+          // The backup's fields are at the very end, under the keyboard without these two.
+          automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
         >
           {results === null ? null : results.empty ? (
             <View className="py-6">

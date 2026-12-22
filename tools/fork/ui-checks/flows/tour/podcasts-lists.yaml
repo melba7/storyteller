@@ -91,6 +91,8 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p92-smart-playlist
+# The editor was scrolled down, so the tab bar is small: the first tap only brings all of it.
+- tapOn: "Library"
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000

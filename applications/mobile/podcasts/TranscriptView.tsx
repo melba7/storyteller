@@ -221,6 +221,9 @@ function Lines({
           )
         }}
         contentContainerStyle={{ paddingBottom: bottomGap + 56 }}
+        // With the search's keyboard up, a tap on a line plays from it and a drag puts it away.
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         ListFooterComponent={
           partial ? (
             <Text

@@ -4,6 +4,7 @@ import { type SFSymbol } from "sf-symbols-typescript"
 
 import { type MenuAction } from "@/components/ui/menu.types"
 
+import { SpokenTile } from "./SpokenTile"
 import { type BookTileLinkProps } from "./bookTileLink.types"
 
 function entry(action: MenuAction) {
@@ -36,9 +37,11 @@ function entry(action: MenuAction) {
  */
 export function BookTileLink({ href, actions, children }: BookTileLinkProps) {
   return (
-    <Link asChild href={href}>
-      <Link.Trigger>{children}</Link.Trigger>
-      <Link.Menu>{actions.map(entry)}</Link.Menu>
-    </Link>
+    <SpokenTile tile={children}>
+      <Link asChild href={href}>
+        <Link.Trigger>{children}</Link.Trigger>
+        <Link.Menu>{actions.map(entry)}</Link.Menu>
+      </Link>
+    </SpokenTile>
   )
 }

@@ -79,7 +79,7 @@ export function PlayerQueue() {
       {queue.length === 0 ? (
         <Text className="px-1 text-base" style={{ color: sheet.tint }}>
           {
-            'Nothing is queued. Choose Play next or Play last in an episode\'s "..." menu.'
+            'Nothing is queued. Choose Play Next or Play Last in an episode\'s "..." menu.'
           }
         </Text>
       ) : (

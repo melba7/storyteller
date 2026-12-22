@@ -31,6 +31,10 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p13-new-bottom
+# iOS makes the tab bar small while a page scrolls down; a swipe back brings all of it.
+- swipe:
+    start: 50%, 30%
+    end: 50%, 70%
 - tapOn: "Home"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -50,6 +54,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p16-home-bottom
+- swipe:
+    start: 50%, 30%
+    end: 50%, 70%
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -63,6 +70,8 @@ appId: ${APP_ID}
 - swipe:
     start: 50%, 25%
     end: 50%, 80%
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "More"
 - extendedWaitUntil:
     visible: "Arrange shows"
