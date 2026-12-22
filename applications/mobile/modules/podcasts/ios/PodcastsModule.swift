@@ -274,12 +274,13 @@ public final class PodcastsModule: Module {
 
     // The book's own sleep timer, which the app keeps itself (lofi/sleepShake.ts): while it is
     // "running", and for a little while after it "ended", a shake is sent as `onShake`. "off" ends
-    // the watch.
+    // the watch, and so does the end of a timer that found the book paused already.
     AsyncFunction("watchBookShakes") { [weak self] (timer: String) async in
       await MainActor.run { [weak self] in
         switch timer {
         case "running": ShakeWatcher.shared.watch(.book) { self?.sendEvent("onShake", [:]) }
-        case "ended": ShakeWatcher.shared.countdownEnded(.book)
+        case "ended" where BookStatsStore.shared.playedJustNow:
+          ShakeWatcher.shared.countdownEnded(.book)
         default: ShakeWatcher.shared.stop(.book)
         }
       }

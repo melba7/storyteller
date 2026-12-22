@@ -177,8 +177,9 @@ extension PodcastPlayer {
     guard let timer = SleepState.shared.timer, timer.isFinished(at: Self.clock) else { return }
     SleepState.shared.alarm?.cancel()
     SleepState.shared.timer = nil
-    // An episode the listener had paused before stays paused, whatever the phone goes through.
-    if wantsToPlay {
+    // An episode that was paused before, by the listener or by a phone call, stays paused, whatever
+    // the phone goes through.
+    if player.timeControlStatus != .paused {
       ShakeWatcher.shared.countdownEnded(.podcast)
     } else {
       ShakeWatcher.shared.stop(.podcast)

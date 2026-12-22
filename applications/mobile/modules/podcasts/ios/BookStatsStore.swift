@@ -25,8 +25,16 @@ final class BookStatsStore: @unchecked Sendable {
   private var dirty = false
   private var lastSave = ProcessInfo.processInfo.systemUptime
   private var watching = false
+  private var lastHeard = Date.distantPast
 
   private init() {}
+
+  /// Whether the book played until a moment ago.
+  var playedJustNow: Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return Date().timeIntervalSince(lastHeard) < 5
+  }
 
   /// Registers with the book's player, once.
   func watchTheBook() {
@@ -48,7 +56,8 @@ final class BookStatsStore: @unchecked Sendable {
     let heard = clock.mark(
       at: now, playing: playing, book: state?.track.bookUuid, rate: state?.rate ?? 1)
     if let heard {
-      listening.add(heard, at: Date())
+      lastHeard = Date()
+      listening.add(heard, at: lastHeard)
       dirty = true
     }
     if dirty, !playing || now - lastSave >= Self.saveEvery { saveLocked() }

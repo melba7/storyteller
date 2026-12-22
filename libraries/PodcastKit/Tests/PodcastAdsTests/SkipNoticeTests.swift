@@ -16,6 +16,7 @@ struct SkipNoticeTests {
     #expect(SkipNotice.title(kind: .ad, seconds: .nan) == "Skipped ad")
     #expect(SkipNotice.title(kind: .ad, seconds: -4) == "Skipped ad")
     #expect(SkipNotice.title(kind: .ad, seconds: 0.2) == "Skipped ad")
+    #expect(SkipNotice.title(kind: .ad, seconds: 0.7) == "Skipped ad")
   }
 
   private let ad = FoundAd(

@@ -30,6 +30,8 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
     center.setNotificationCategories([
       UNNotificationCategory(identifier: Self.skipId, actions: [undo], intentIdentifiers: [])
     ])
+    // One that is left from before the app was closed: its skip can't be taken back any more.
+    removeSkip()
   }
 
   /// "granted", "denied" or "undetermined" (not asked yet).

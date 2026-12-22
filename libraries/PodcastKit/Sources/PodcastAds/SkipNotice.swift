@@ -17,7 +17,7 @@ public enum SkipNotice {
   /// "Skipped ad (1:05)", "Skipped promo (0:21)", "Skipped host plug (0:22)"... `seconds` is the
   /// length of what was skipped; one that is no length is left out.
   public static func title(kind: AdKind, seconds: Double) -> String {
-    guard seconds.isFinite, seconds.rounded() >= 1 else { return words(kind) }
+    guard seconds.isFinite, seconds >= 1 else { return words(kind) }
     return "\(words(kind)) (\(clock(seconds)))"
   }
 

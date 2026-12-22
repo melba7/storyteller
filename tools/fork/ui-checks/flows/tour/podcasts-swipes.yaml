@@ -122,12 +122,16 @@ appId: ${APP_ID}
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+# The first of the round buttons, because this page only goes when it is pulled past the middle.
 - swipe:
-    from: "(Play|Resume), .*"
+    from: "Save Tar"
     direction: RIGHT
     duration: 400
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p149-back-to-show
 - assertVisible: "Filter episodes"
-- assertNotVisible: "Pause"
+- tapOn: "Tar, .*"
+- extendedWaitUntil:
+    visible: "Save Tar"
+    timeout: 15000
