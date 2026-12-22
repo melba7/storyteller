@@ -472,3 +472,9 @@ One line per lesson.
 - 2026-12-22: a web view inside a page (Expo's "use dom") shows up to seconds
   after the rest of the page and does not follow the phone's text size. A few
   lines of HTML are drawn as text (`lofi/DescriptionText.tsx`).
+- 2026-12-22: a colour theme of React's own (`ScopedTheme`) does not reach the
+  bars that iOS draws. With a dark Podcasts theme on a light phone the titles
+  were black on dark. The navigation bar follows expo-router's `ThemeProvider`,
+  the tab bar its `colorScheme`, so a section with a theme of its own sets both.
+- 2026-12-22: Uniwind's `...ColorClassName` props read only `accent-` classes. A
+  `text-` class there compiles and gives no colour, so the icon stays black.

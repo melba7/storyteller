@@ -70,7 +70,7 @@ export function ColorPickerDialog({
           <HueSlider />
           <Swatches />
           <InputWidget
-            iconColorClassName="text-foreground"
+            iconColorClassName="accent-foreground"
             inputClassName="border-secondary text-foreground"
             inputTitleClassName="text-foreground"
           />

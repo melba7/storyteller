@@ -741,8 +741,8 @@ medium, L a big lift. Details and what is left out, with the reasons, are in
   - Status: built and passing `check.sh`: Light, Dark, Extra Dark, Midnight,
     Paper and Forest in Profile > Appearance, as "Like the app", one theme, or
     "Follow iOS" with a light and a dark choice. The section sits in one Uniwind
-    `ScopedTheme`. The iOS 26 tab bar glass and the status bar follow iOS, not
-    the theme.
+    `ScopedTheme`. The status bar follows iOS, not the theme; since 2026-12-22
+    the tab bar, the titles and the menus follow the theme.
 - [ ] **P5m. Share and OPML** (S): share a show, an episode or the place playing
       now (the feed's own links); import and export your shows as an OPML file
       (with the document picker and share sheet the app already has).
@@ -2968,9 +2968,9 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       empty strip on an open Duo, "Page 0" and "0 min left", purple lists,
       fields under the keyboard, cut-off texts, the page that says the library
       could not be opened, a book's description that came late and stayed small
-      with large text, and about 45 smaller ones. The sounds' engine is made
-      when a sound starts, not when Settings or a book opens (the app hung there
-      once).
+      with large text, black titles over a dark Podcasts theme on a light phone,
+      and about 45 smaller ones. The sounds' engine is made when a sound starts,
+      not when Settings or a book opens (the app hung there once).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,
       links in the notes that are written as words, the red Remove button behind
       "Playing Next", the sleep timer's Start, tiles VoiceOver could not read,
