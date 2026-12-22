@@ -73,4 +73,12 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p146-up-next-after-swipe
-- assertVisible: "Tar.*"
+# A slow finger, on a queued row this time: "back" has all the time to start before the row does.
+- swipe:
+    from: "Tar.*"
+    direction: RIGHT
+    duration: 2000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p147-up-next-slow-swipe
+- assertVisible: "Playing Next"
