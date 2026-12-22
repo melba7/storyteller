@@ -107,7 +107,8 @@ public struct FeedEpisode: Sendable, Equatable {
   public var title: String
   public var published: Date?
   public var durationSeconds: Double?
-  /// Plain text: the show notes with their HTML stripped.
+  /// Plain text: the show notes with their HTML stripped, and a link written as words kept as
+  /// `[its words](https://address)`.
   public var notes: String
   public var audioURL: URL
   public var audioType: String

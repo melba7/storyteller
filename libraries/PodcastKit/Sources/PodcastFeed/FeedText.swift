@@ -42,12 +42,19 @@ extension FeedParser {
   /// Show notes as plain text: tags removed, entities decoded, `<br>`, `</p>` and `</li>` turned
   /// into line breaks and runs of blank lines collapsed to one.
   static func plainText(_ html: String) -> String {
+    tidyLines(withoutTags(html))
+  }
+
+  static func withoutTags(_ html: String) -> String {
     var text = replace(breakingTags, in: html, with: "\n")
     text = replace(anyTag, in: text, with: "")
     text = decodeEntities(text)
-    text = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(
+    return text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(
       of: "\r", with: "\n")
+  }
 
+  /// Runs of white space as one space, none at a line's ends, and never two empty lines.
+  static func tidyLines(_ text: String) -> String {
     var lines: [String] = []
     for raw in text.components(separatedBy: "\n") {
       let line = raw.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\u{A0}" })
@@ -74,7 +81,7 @@ extension FeedParser {
   }
 
   /// Decodes common named entities and numeric ones in one pass. Anything it does not know stays as written.
-  private static func decodeEntities(_ text: String) -> String {
+  static func decodeEntities(_ text: String) -> String {
     let whole = NSRange(text.startIndex..., in: text)
     var result = ""
     var last = text.startIndex

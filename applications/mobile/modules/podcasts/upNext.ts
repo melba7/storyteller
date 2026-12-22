@@ -8,6 +8,7 @@ import { moveShow } from "./arrange"
 import type { UpNextItem } from "./index"
 import { type Show, type StoredEpisode, formatDuration } from "./library"
 import { badgeLabel } from "./libraryView"
+import { withoutLinks } from "./notesLinks"
 import { resumeStart } from "./playbackRules"
 
 /** How much of an episode's notes goes into a queue item. */
@@ -26,7 +27,7 @@ export function queueItem(
     chaptersUrl: episode.chaptersUrl,
     title: episode.title,
     language: show?.language ?? null,
-    notes: episode.notes.slice(0, QUEUE_NOTES_LIMIT),
+    notes: withoutLinks(episode.notes).slice(0, QUEUE_NOTES_LIMIT),
     showLink: show?.link ?? null,
     showTitle: show?.title ?? "",
     artworkUrl: episode.imageUrl ?? show?.imageUrl ?? null,

@@ -109,6 +109,12 @@ describe("stripHtml", () => {
     ).toBe("Tom & Jerry say “hi” Next")
   })
 
+  it("reads a link of the notes as its words", () => {
+    expect(
+      stripHtml("Read [the story](https://x.com/a?b=1), or [2] https://x.com"),
+    ).toBe("Read the story, or [2] https://x.com")
+  })
+
   it("keeps names that only Object.prototype knows", () => {
     expect(stripHtml("a &constructor; b &toString; c &__proto__;")).toBe(
       "a &constructor; b &toString; c &__proto__;",

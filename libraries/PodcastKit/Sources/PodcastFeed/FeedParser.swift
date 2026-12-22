@@ -227,7 +227,7 @@ private final class FeedReader: NSObject, XMLParserDelegate {
     defer { item = nil }
     guard let item, let audio = item.audio else { return }
     let notes = [item.content, item.description, item.summary]
-      .map(FeedParser.plainText).first { !$0.isEmpty } ?? ""
+      .map(FeedParser.notesText).first { !$0.isEmpty } ?? ""
     let title = FeedParser.plainLine(item.title)
     episodes.append(
       FeedEpisode(

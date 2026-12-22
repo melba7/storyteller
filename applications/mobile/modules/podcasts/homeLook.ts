@@ -7,6 +7,7 @@ import { cadenceWord } from "./cadence"
 import { topLevelNames } from "./categories"
 import { type ShelfEntry } from "./home"
 import { type Show, formatEpisodeDate } from "./library"
+import { withoutLinks } from "./notesLinks"
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -67,7 +68,7 @@ const ENTITIES: Record<string, string> = {
 
 /** Show notes as one plain line: tags gone, entities read, white space collapsed. */
 export function plainText(html: string): string {
-  return html
+  return withoutLinks(html)
     .replace(/<\s*(br|\/p|\/div|\/li)\b[^>]*>/gi, " ")
     .replace(/<[^>]*>/g, "")
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {

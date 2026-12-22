@@ -361,6 +361,49 @@ final class FeedParserTests: XCTestCase {
       "Café Über El Niño ß ÿ 20° ½ „hi“ →")
   }
 
+  func testNotesKeepTheirLinks() throws {
+    let data = feed(
+      item(
+        """
+        <guid>l</guid>
+        <description><![CDATA[<p>Read <a class="x" href="https://example.com/a?b=1&amp;c=2">the <b>new</b>
+        story</a> or <a href='https://example.com/plain'>https://example.com/plain</a>.</p>
+        <A HREF=http://example.com/up>UP</A>, <a href="https://example.com/x_(y) z">[1] &eacute;</a>,
+        <a href="mailto:a@example.com">write</a>, <a name="here">here</a>,
+        <a href="https://example.com/i"><img src="https://example.com/i.png"/></a>end]]></description>
+        """))
+    let notes = try XCTUnwrap(try FeedParser.parse(data).episodes.first?.notes)
+    XCTAssertEqual(
+      notes,
+      """
+      Read [the new story](https://example.com/a?b=1&c=2) or https://example.com/plain.
+
+      [UP](http://example.com/up), [[1] é](https://example.com/x_%28y%29%20z),
+      write, here,
+      end
+      """)
+  }
+
+  func testAnOddLinkInTheNotesLeavesItsWords() {
+    // Never ended, a bracket without its partner, no address, an address that isn't one.
+    XCTAssertEqual(
+      FeedParser.notesText("a <a href=\"https://x.com\">b\nc<br>d"), "a b\nc\nd")
+    XCTAssertEqual(FeedParser.notesText("<a href=\"https://x.com\">a ] b</a> c"), "a ] b c")
+    XCTAssertEqual(FeedParser.notesText("<a>a</a> <a href=\"https://\">b</a>"), "a b")
+    XCTAssertEqual(FeedParser.notesText("<abbr title=\"x\">a</abbr> <a href=\"#top\">b</a>"), "a b")
+    // One link inside another ends it.
+    XCTAssertEqual(
+      FeedParser.notesText("<a href=\"https://x.com\">a <a href=\"HTTPS://y.com\">b</a> c</a>"),
+      "[a](https://x.com) [b](https://y.com) c")
+  }
+
+  func testALinkOverSeveralLinesKeepsThem() {
+    XCTAssertEqual(
+      FeedParser.notesText(
+        "<a href=\"https://x.com\"><h3>The story</h3>\n<p>All of it</p></a><p>Next</p>"),
+      "[The story](https://x.com)\n[All of it](https://x.com)\nNext")
+  }
+
   func testNotesCollapseBlankLines() {
     XCTAssertEqual(
       FeedParser.plainText("<p>One</p>\n\n\n<p></p><p></p><p>Two</p>"), "One\n\nTwo")

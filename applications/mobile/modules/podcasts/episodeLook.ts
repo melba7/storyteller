@@ -5,6 +5,7 @@
 import { downloadFraction } from "./downloads"
 import type { DownloadInfo } from "./index"
 import { type StoredEpisode, formatEpisodeLength } from "./library"
+import { NOTES_LINK } from "./notesLinks"
 
 type Listened = Pick<
   StoredEpisode,
@@ -125,7 +126,6 @@ export type NotesPart =
   | { type: "text"; text: string }
   | { type: "link"; text: string; url: string }
 
-const URL_PATTERN = /https?:\/\/[^\s<>]+/g
 const TRAILING = /[.,;:!?'"\]]$/
 
 function count(text: string, char: string): number {
@@ -147,15 +147,16 @@ function trimLink(url: string): string {
 export function splitNotes(notes: string): NotesPart[] {
   const parts: NotesPart[] = []
   let last = 0
-  for (const match of notes.matchAll(URL_PATTERN)) {
-    const url = trimLink(match[0])
+  for (const match of notes.matchAll(NOTES_LINK)) {
+    const [whole, words, address] = match
+    const url = address ?? trimLink(whole)
     // A bare "https://" has no address after it, so it stays text.
     if (/^https?:\/\/$/.test(url)) continue
     if (match.index > last) {
       parts.push({ type: "text", text: notes.slice(last, match.index) })
     }
-    parts.push({ type: "link", text: url, url })
-    last = match.index + url.length
+    parts.push({ type: "link", text: words ?? url, url })
+    last = match.index + (address === undefined ? url : whole).length
   }
   if (last < notes.length) parts.push({ type: "text", text: notes.slice(last) })
   return parts

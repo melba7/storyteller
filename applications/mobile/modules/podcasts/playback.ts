@@ -25,6 +25,7 @@ import {
   resumeStart,
   shouldNotifyListen,
 } from "./playbackRules"
+import { withoutLinks } from "./notesLinks"
 import { isPreviewId } from "./preview"
 import { passedOverNotice } from "./upNextNotice"
 
@@ -525,7 +526,7 @@ export function createPlayback(deps: PlaybackDeps) {
         playThroughDownload: throughDownload,
         ...(startChosen ? { startChosen: true } : {}),
         language: show?.language ?? null,
-        notes: episode.notes,
+        notes: withoutLinks(episode.notes),
         showLink: show?.link ?? null,
       })
     try {

@@ -436,6 +436,15 @@ describe("playEpisode", () => {
     expect(playback.getView().isBuffering).toBe(true)
   })
 
+  it("hands over the notes without the addresses behind their links", async () => {
+    const { playback, native } = setup()
+    const notes = "Sponsored by [Better Help](https://betterhelp.com/show)."
+    await playback.playEpisode(episode({ notes }), show)
+    expect(native.load).toHaveBeenCalledWith(
+      expect.objectContaining({ notes: "Sponsored by Better Help." }),
+    )
+  })
+
   it("asks about an episode that starts, not about a resume", async () => {
     const { playback, deps, state } = setup()
     await playback.playEpisode(episode(), show)
