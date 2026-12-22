@@ -2,7 +2,7 @@
 import { Stack } from "expo-router"
 import { History as HistoryIcon } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, Alert, FlatList } from "react-native"
+import { Alert, FlatList } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { clearHistory } from "@/modules/podcasts/dbEpisodes"
@@ -12,6 +12,7 @@ import { readableError } from "@/modules/podcasts/nativeError"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { useShows } from "./hooks"
@@ -68,7 +69,7 @@ export function History() {
     <>
       {history.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : (
         <FlatList<Item>

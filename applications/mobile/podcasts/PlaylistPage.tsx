@@ -1,11 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useState } from "react"
-import { ActivityIndicator } from "react-native"
 
 import { Text } from "@/components/ui/text"
 
 import { ManualPlaylist } from "./ManualPlaylist"
 import { PlaylistScreen } from "./PlaylistScreen"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { usePlaylist } from "./usePlaylists"
@@ -30,7 +30,7 @@ export function PlaylistPage({ id }: { id: string }) {
     <>
       {playlist.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : (
         <BelowBar>

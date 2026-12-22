@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { FlatList, PixelRatio, View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -9,6 +10,8 @@ import {
   shelfTextScale,
   shelfTileSize,
 } from "@/modules/podcasts/homeLook"
+import { badgeLabel } from "@/modules/podcasts/libraryView"
+import { inkFor } from "@/modules/podcasts/playerSheet"
 import { type PodcastHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
@@ -25,9 +28,30 @@ export type ShelfShow = {
   caption: string
   /** A chart position, drawn in bold at the left above the title; none when absent. */
   rank?: number
+  /** Unplayed episodes, on a badge at the artwork's top right; none at 0 or when absent. */
+  unplayed?: number
   /** A followed show's page: the tile zooms into it. A preview has none and uses `onPress`. */
   href?: PodcastHref
   onPress?: () => void
+}
+
+/** The unplayed count over a tile's artwork. */
+function UnplayedBadge({ count }: { count: number }) {
+  const primary = useCSSVariable("--color-primary") as string
+  const text = badgeLabel(count)
+  if (text === "") return null
+  return (
+    <View className="bg-primary border-background absolute top-2 right-2 min-h-6 min-w-6 items-center justify-center rounded-full border-2 px-1.5">
+      <Text
+        className="text-[11px] leading-[14px] font-bold"
+        // Not the theme's text on the accent: in dark, white on the light purple is hard to read.
+        style={{ color: inkFor(primary), fontVariant: ["tabular-nums"] }}
+        maxFontSizeMultiplier={1.2}
+      >
+        {text}
+      </Text>
+    </View>
+  )
 }
 
 /**
@@ -78,6 +102,7 @@ export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
               show.rank === undefined ? "" : `Number ${show.rank}`,
               show.title,
               show.caption,
+              show.unplayed ? `${show.unplayed} unplayed` : "",
             ]
               .filter((part) => part !== "")
               .join(", ")}
@@ -88,6 +113,7 @@ export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
               size={size}
               className="rounded-[10px]"
             />
+            <UnplayedBadge count={show.unplayed ?? 0} />
             <View className="mt-2">
               {show.rank === undefined ? null : (
                 <Text

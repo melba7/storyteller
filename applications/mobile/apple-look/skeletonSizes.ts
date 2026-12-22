@@ -40,3 +40,59 @@ export const EPISODE_ROW = {
   gap: 12,
   barHeight: 14,
 } as const
+
+/** An Up Next card's corner, inner padding, button side and the gap over its buttons. */
+export const UP_NEXT_CARD = {
+  radius: 22,
+  padding: 14,
+  button: 44,
+  gap: 12,
+} as const
+
+/** The room under a card's words that its buttons take. */
+export function upNextControlsRoom() {
+  const { padding, button, gap } = UP_NEXT_CARD
+  return button + padding + gap
+}
+
+const between = (least: number, most: number, value: number) =>
+  Math.max(least, Math.min(most, value))
+
+/** How many loading rows fill a window: a row is its square with 8 pt above and below. */
+export function skeletonRowCount(windowHeight: number) {
+  return between(4, 12, Math.ceil(windowHeight / (EPISODE_ROW.square + 16)))
+}
+
+/** How many loading cells fill a window, in whole rows with 12 pt under each. */
+export function skeletonGridCells(
+  windowHeight: number,
+  cell: number,
+  columns: number,
+) {
+  return between(1, 8, Math.ceil(windowHeight / (cell + 12))) * columns
+}
+
+/**
+ * Where a loading shape stands: on a loading page that already keeps clear of the side insets,
+ * in a list without side padding, or in a container that has the page's padding.
+ */
+export type SkeletonPlace = "belowBar" | "page" | "padded"
+
+/** The side padding that lines a loading shape up with the content that follows it. */
+export function skeletonSides(
+  place: SkeletonPlace,
+  frame: { left: number; right: number },
+  insets: { left: number; right: number },
+) {
+  if (place === "padded") return { paddingLeft: 0, paddingRight: 0 }
+  const taken = place === "belowBar" ? insets : { left: 0, right: 0 }
+  return {
+    paddingLeft: Math.max(0, frame.left - taken.left),
+    paddingRight: Math.max(0, frame.right - taken.right),
+  }
+}
+
+/** A picture's corner at this side, the same as `Artwork`'s (rounded-lg, -xl, -2xl). */
+export function artworkCorner(size: number) {
+  return size <= 56 ? 8 : size <= 140 ? 12 : 16
+}

@@ -3,7 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { Podcast } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
+import { FlatList, RefreshControl, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -24,7 +24,9 @@ import {
 } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
+import { GridSkeleton } from "./GridSkeleton"
 import { GRID_GAP, ShowCell, ShowRow, cellSize } from "./LibraryShows"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
@@ -155,7 +157,11 @@ export function PodcastsHome() {
         </BelowBar>
       ) : shows.loading || view === null ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          {view?.layout === "list" ? (
+            <RowsSkeleton />
+          ) : (
+            <GridSkeleton columns={columns} />
+          )}
         </BelowBar>
       ) : shows.error ? (
         <BelowBar>
