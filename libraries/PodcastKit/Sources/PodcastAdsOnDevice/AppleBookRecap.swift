@@ -36,7 +36,7 @@ public enum AppleBookRecap {
       do {
         let response = try await session.respond(
           to: Self.question(about: parts, after: words),
-          options: GenerationOptions(sampling: .greedy, maximumResponseTokens: 300))
+          options: GenerationOptions(sampling: .greedy, maximumResponseTokens: 400))
         let answer = response.content.trimmingCharacters(in: .whitespacesAndNewlines)
         return answer.isEmpty ? nil : answer
       } catch let error as CancellationError {

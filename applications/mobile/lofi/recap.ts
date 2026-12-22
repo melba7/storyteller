@@ -87,6 +87,8 @@ export function recapPieces(
     end > 0 && pieces.length < PIECES;
     end -= PARTS
   ) {
+    // Asked about one minute alone, the model tells it in ten little sentences.
+    if (end === 1 && pieces.length > 0) break
     const start = Math.max(end - PARTS, 0)
     const last = parts[start - 1]
     pieces.unshift({

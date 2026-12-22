@@ -83,6 +83,18 @@ describe("recapPieces", () => {
     ).toEqual([{ before: "", parts: [text] }])
   })
 
+  it("leaves out a single minute at the front", () => {
+    const minutes = (count: number) => {
+      const book = [chapter("one.xhtml", sentence.repeat(25 * count))]
+      const at = book[0]!.text.length
+      return recapPieces(book, { chapter: 0, at, end: at }).map(
+        ({ parts }) => parts.length,
+      )
+    }
+    expect(minutes(5)).toEqual([4])
+    expect(minutes(9)).toEqual([4, 4])
+  })
+
   it("takes less of a language whose letters weigh more", () => {
     const text =
       "\u706f\u306f\u5341\u4e00\u306e\u51ac\u3092\u7167\u3089\u3057\u305f\u3002".repeat(
