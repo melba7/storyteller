@@ -5,6 +5,7 @@ import { Alert } from "react-native"
 
 import { type BookWithRelations } from "@/database/books"
 import { Podcasts } from "@/modules/podcasts/index"
+import { Storyteller } from "@/modules/readium"
 import { type UUID } from "@/uuid"
 
 import { daysAway } from "./recap"
@@ -53,6 +54,8 @@ export function useRecapOffer(
             {
               text: "Recap",
               onPress: () => {
+                // The Home Screen widget has the book play as soon as it is open.
+                Storyteller.pause().catch(() => {})
                 router.push({
                   pathname: "/navigation-menu/previously",
                   params: { uuid, format, mode },

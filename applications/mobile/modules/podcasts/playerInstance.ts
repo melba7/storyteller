@@ -6,6 +6,7 @@ import { useEffect, useSyncExternalStore } from "react"
 
 import { onLibraryChanged } from "./changes"
 import { connectionReturns, startConnection } from "./connectionStore"
+import { continueEpisode } from "./continueEpisode"
 import {
   getEpisode,
   getShow,
@@ -40,6 +41,12 @@ export const player = createPlayback({
   connectionReturns,
   report: (cause) => console.warn("Couldn't save the place", cause),
 })
+
+// The Home Screen widget shows the episode that played last.
+if (Podcasts) {
+  const tellWidget = continueEpisode(Podcasts)
+  player.subscribe(() => tellWidget(player.getView()))
+}
 
 // A rename of the loaded episode shows in the mini player.
 onLibraryChanged(() => {

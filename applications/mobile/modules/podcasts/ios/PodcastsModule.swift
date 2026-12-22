@@ -411,6 +411,11 @@ public final class PodcastsModule: Module {
       try await AppleBookRecap.retell(piece, after: told)
     }
 
+    // What the Home Screen widget shows (see ContinueCard).
+    AsyncFunction("keepForWidget") { (item: WidgetItemRecord) async in
+      await ContinueCard.shared.keep(item)
+    }
+
     // A copy of the skip log for the share sheet. Nothing is sent from here.
     AsyncFunction("exportSkipLog") { () -> String? in SkipLogFile.copyForSharing()?.absoluteString }
 

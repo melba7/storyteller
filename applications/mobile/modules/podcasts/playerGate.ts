@@ -218,6 +218,11 @@ export function openPlayer(router: PlayerRouter, page?: RequestedPage) {
   send({ type: "open", at: Date.now(), page: page ?? null }, router)
 }
 
+/** Whether the player's sheet is up. */
+export function playerIsUp(): boolean {
+  return gate.state === "open"
+}
+
 /** Closes the player (the close control), once however often it is asked. */
 export function closePlayer(router: PlayerRouter) {
   send({ type: "close", at: Date.now() }, router)

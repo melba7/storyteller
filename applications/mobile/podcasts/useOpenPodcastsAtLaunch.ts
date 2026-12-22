@@ -3,6 +3,7 @@ import * as Linking from "expo-linking"
 import { useRouter } from "expo-router"
 import { useEffect } from "react"
 
+import { useContinue } from "@/lofi/continueListening"
 import {
   LAUNCH_HREF,
   claimLaunch,
@@ -11,10 +12,12 @@ import {
 
 /**
  * Once per launch, opens Podcasts on the New tab when the app was opened plainly. An open with a link, a
- * shared file or a notification stays where it was sent.
+ * shared file or a notification stays where it was sent. A tap on a book in the Home Screen widget
+ * opens that book's player.
  */
 export function useOpenPodcastsAtLaunch(): void {
   const router = useRouter()
+  useContinue("books")
   useEffect(() => {
     if (!claimLaunch()) return
     Linking.getInitialURL()

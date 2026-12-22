@@ -30,6 +30,22 @@ export type PodcastFeedData = {
   mark?: string
 }
 
+/** A book or an episode in the Home Screen widget. */
+export type WidgetItem = {
+  kind: "book" | "episode"
+  title: string
+  /** The book's author or the episode's show. */
+  by: string
+  /** What a tap on it opens (continueLink.ts). */
+  link: string
+  /** The cover's address: a file, or the web. */
+  cover: string | null
+  /** The episode, whose cover may be saved with its download. */
+  episodeId?: string
+  /** It plays now. Otherwise the widget keeps what played last in front. */
+  playing: boolean
+}
+
 /** A `podcast:person` tag. `img` and `href` are http(s) addresses or missing. */
 export type PodcastPerson = {
   name: string
@@ -596,6 +612,8 @@ type PodcastsNativeModule = {
    * before it. Null when the model will not read the piece.
    */
   retellBook(piece: string, told: string): Promise<string | null>
+  /** Keeps what starts to play for the Home Screen widget, and has iOS draw it again. */
+  keepForWidget(item: WidgetItem): Promise<void>
   /**
    * A copy of the skip log (one line of JSON for each ad skip) that the share sheet can read, as
    * a file address, or null when no skip is logged yet. Nothing is sent by this call.

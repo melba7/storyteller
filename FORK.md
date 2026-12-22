@@ -94,7 +94,16 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
-  shared file goes where it was sent. Upstream has no such file.
+  shared file goes where it was sent, and a tap on the Home Screen widget plays
+  on what it shows. Upstream has no such file.
+- The Home Screen widget, which plays on the last book or episode. The app tells
+  what starts to play (`lofi/continueBook.ts` and
+  `modules/podcasts/continueEpisode.ts`), Swift keeps it for the widget with a
+  small cover (`modules/podcasts/ios/ContinueCard.swift`), and the widget draws
+  it (`modules/podcasts/ios-widget/`). A tap opens a link that
+  `lofi/continueListening.ts` goes on from. `plugin/withContinueWidget.ts` adds
+  the widget to the generated Xcode project. The two share a keychain item and
+  no app group, because a group would have to be made by hand on Apple's site.
 - `libraries/PodcastKit/`: the Swift package for the Podcasts section. It holds
   the feed reader (`PodcastFeed`) and the player's rules (`PodcastPlayback`),
   the transcripts and the ad finder (`PodcastAds`, with the Apple-only

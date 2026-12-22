@@ -12,6 +12,8 @@ import { Alert } from "react-native"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
+import { bookDidNotOpen, bookIsOpen } from "./playOnceOpen"
+
 /** What the wrapper needs from the listener's API. */
 type OpenApi = {
   signal: AbortSignal
@@ -37,7 +39,9 @@ function sayItWouldNotOpen(uuid: UUID) {
 }
 
 export function endLoadingOnFailure<
-  Action extends { payload: { bookUuid: UUID } },
+  Action extends {
+    payload: { bookUuid: UUID; format: "readaloud" | "ebook" | "audiobook" }
+  },
   Api extends OpenApi,
 >(
   open: (action: Action, api: Api) => Promise<void>,
@@ -46,6 +50,7 @@ export function endLoadingOnFailure<
     try {
       await open(action, api)
     } catch (error) {
+      if (!api.signal.aborted) bookDidNotOpen()
       // A cancelled open was replaced by a newer one, which ends the loading itself, and a book
       // that is no longer loading is open already.
       if (!api.signal.aborted && api.getState().bookshelf.isAudioLoading) {
@@ -54,5 +59,6 @@ export function endLoadingOnFailure<
       }
       throw error
     }
+    if (!api.signal.aborted) bookIsOpen(action.payload)
   }
 }

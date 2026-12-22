@@ -71,12 +71,13 @@ final class PodcastCovers: @unchecked Sendable {
 
   /// The picture at most 600 px on its longest side (never enlarged), as a JPEG. ImageIO makes
   /// the small picture straight from the data, so a huge one is never decoded whole.
-  static func shrunk(_ data: Data) -> Data? {
+  static func shrunk(_ data: Data, longestSide: Int = CoverSize.longestSide) -> Data? {
     guard let source = CGImageSourceCreateWithData(data as CFData, nil),
       let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
       let width = (properties[kCGImagePropertyPixelWidth] as? NSNumber)?.doubleValue,
       let height = (properties[kCGImagePropertyPixelHeight] as? NSNumber)?.doubleValue,
-      let longest = CoverSize.scaled(width: width, height: height).map({ max($0.width, $0.height) })
+      let longest = CoverSize.scaled(width: width, height: height, longestSide: longestSide)
+        .map({ max($0.width, $0.height) })
     else { return nil }
     let options: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,

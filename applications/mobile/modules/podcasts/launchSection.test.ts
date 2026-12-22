@@ -1,12 +1,21 @@
 // LOFI-FORK: the podcasts section's launch rule tests (see FORK.md).
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+const gone = vi.hoisted(() => [] as unknown[])
+vi.mock("@/lofi/continueListening", () => ({
+  continueListening: (what: unknown) => gone.push(what),
+}))
+
+import { redirectSystemPath } from "@/app/+native-intent"
 
 import {
   LAUNCH_HREF,
   claimLaunch,
   launchPath,
+  launchToContinue,
   opensOnPodcasts,
   resetLaunch,
+  takeContinue,
 } from "./launchSection"
 import { NEW_HREF } from "./routes"
 
@@ -95,5 +104,56 @@ describe("launchPath", () => {
   it("gives the same answer when the router asks twice", () => {
     expect(launchPath("storyteller:///", true)).toBe(NEW_HREF)
     expect(launchPath("storyteller:///", true)).toBe(NEW_HREF)
+  })
+})
+
+describe("a start from the Home Screen widget", () => {
+  beforeEach(resetLaunch)
+
+  it("begins on the page under the player, which then opens it", () => {
+    const book = { book: "a-1", format: "readaloud" } as const
+    expect(launchToContinue(book)).toBe("/")
+    expect(takeContinue("podcasts")).toBeNull()
+    expect(takeContinue("books")).toEqual(book)
+    expect(launchToContinue({ episode: "7" })).toBe(NEW_HREF)
+    expect(takeContinue("books")).toBeNull()
+    expect(takeContinue("podcasts")).toEqual({ episode: "7" })
+  })
+
+  it("is gone on to once, so coming back to the page does not play again", () => {
+    launchToContinue({ episode: "7" })
+    takeContinue("podcasts")
+    expect(takeContinue("podcasts")).toBeNull()
+  })
+
+  it("claims the launch: a book's start is not sent on to Podcasts", () => {
+    launchToContinue({ book: "a-1", format: "audiobook" })
+    expect(claimLaunch()).toBe(false)
+  })
+})
+
+describe("a link from the widget, as the router asks about it", () => {
+  const link = "storyteller://continue?episode=7"
+  beforeEach(() => {
+    resetLaunch()
+    gone.length = 0
+  })
+
+  it("picks the first page of a start", () => {
+    expect(redirectSystemPath({ path: link, initial: true })).toBe(NEW_HREF)
+    expect(takeContinue("podcasts")).toEqual({ episode: "7" })
+  })
+
+  it("is gone on to at once while the app is open, and the router skips it", async () => {
+    expect(redirectSystemPath({ path: link, initial: false })).toBe("")
+    await vi.waitFor(() => {
+      expect(gone).toEqual([{ episode: "7" }])
+    })
+  })
+
+  it("leaves every other link to the rules above", () => {
+    const other = "storyteller:///listen/abc"
+    expect(redirectSystemPath({ path: other, initial: true })).toBe(other)
+    expect(redirectSystemPath({ path: other, initial: false })).toBe(other)
   })
 })
