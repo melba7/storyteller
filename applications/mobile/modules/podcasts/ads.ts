@@ -444,11 +444,11 @@ export function skipNoteBackLabels(seconds: number = SKIP_NOTE_BACK_SECONDS): {
 const SKIPPED_WORDS: Record<AdKind, string> = {
   ad: "Skipped ad",
   promo: "Skipped promo",
-  ownPlug: "Skipped the hosts' plug",
+  ownPlug: "Skipped host plug",
   credits: "Skipped credits",
 }
 
-/** "Skipped ad (1:05)", "Skipped promo (1:05)", "Skipped the hosts' plug (1:05)"... */
+/** "Skipped ad (1:05)", "Skipped promo (1:05)", "Skipped host plug (1:05)"... */
 export function skipNoteText(note: SkipNote): string {
   return `${SKIPPED_WORDS[note.kind]} (${formatClock(note.length)})`
 }

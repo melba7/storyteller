@@ -29,14 +29,18 @@ const mark = (
   confidence,
 })
 
-/** The marks for one sound of four minutes: three to skip, one to ask about. */
+/**
+ * The marks for one sound of four minutes: three to skip, one to ask about. They are the marks of
+ * a copy the Mac prepared: the app shows those as they are, also where it can't look for ads.
+ */
 export function adsFile(sha256) {
   return {
     version: 1,
     sha256,
     detector: DETECTOR,
-    detectorVersion: "tour",
-    osVersion: "tour",
+    detectorVersion: "prepared",
+    prepared: true,
+    osVersion: "",
     duration: 240,
     ads: [
       mark(

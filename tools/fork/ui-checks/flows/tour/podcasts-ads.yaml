@@ -49,7 +49,7 @@ appId: ${APP_ID}
 - takeScreenshot: p114-question-yes
 # The next mark is skipped by itself. Undo takes the player back to its start.
 - extendedWaitUntil:
-    visible: "Skipped the hosts' plug.*"
+    visible: "Skipped host plug.*"
     timeout: 30000
 - takeScreenshot: p115-plug-skipped
 - tapOn: "Undo the ad skip"

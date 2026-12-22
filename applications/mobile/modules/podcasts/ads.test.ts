@@ -589,7 +589,7 @@ describe("what a skip note says", () => {
       skipNoteText(skipNote(kind === undefined ? event : { ...event, kind }, 0))
     expect(text("ad")).toBe("Skipped ad (1:05)")
     expect(text("promo")).toBe("Skipped promo (1:05)")
-    expect(text("ownPlug")).toBe("Skipped the hosts' plug (1:05)")
+    expect(text("ownPlug")).toBe("Skipped host plug (1:05)")
     expect(text("credits")).toBe("Skipped credits (1:05)")
   })
 

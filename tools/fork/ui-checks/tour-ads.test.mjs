@@ -30,7 +30,11 @@ test("each downloaded sound gets its marks, and nothing else does", () => {
     assert.equal(markDownloads(root), 1)
     const made = join(root, "one", `${sha}.ads.apple-on-device.json`)
     assert.ok(existsSync(made))
-    assert.equal(JSON.parse(readFileSync(made, "utf8")).sha256, sha)
+    const marks = JSON.parse(readFileSync(made, "utf8"))
+    assert.equal(marks.sha256, sha)
+    // Any other marks are old to a simulator, which has no speech recognition: it says "not
+    // available" and lists none.
+    assert.equal(marks.prepared, true)
     assert.equal(markDownloads(join(root, "none")), 0)
   } finally {
     rmSync(root, { recursive: true, force: true })

@@ -28,6 +28,8 @@ export function SkippedAdNote() {
         className="flex-1 text-sm font-medium"
         style={{ color: sheet.ink }}
         numberOfLines={1}
+        // The two buttons leave little room: the words get smaller instead of being cut.
+        adjustsFontSizeToFit
       >
         {skipNoteText(note)}
       </Text>
