@@ -16,7 +16,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -135,14 +135,21 @@ echo "The library has $(ask "SELECT count(*) FROM book") books."
 
 shot() { xcrun simctl io "$UDID" screenshot --mask=black "$DIR/$1.png" > /dev/null 2>&1 && echo "Took $1.png"; }
 
+# Whether the app still runs. A flow whose last step ended the app would pass otherwise.
+runs() { xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep -q "$APP_ID"; }
+
 # A shared file, the way Files or Mail opens it: the app imports the book and shows its page.
+share() {
+  mkdir -p "$DATA/Documents/Inbox"
+  cp "$1" "$DATA/Documents/Inbox/"
+  xcrun simctl openurl "$UDID" "file://$DATA/Documents/Inbox/$(basename "$1")" ||
+    echo "The simulator would not open $(basename "$1")."
+}
+
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
 sleep 8
 shot a01-first-screen
-mkdir -p "$DATA/Documents/Inbox"
-cp "$EPUB" "$DATA/Documents/Inbox/"
-xcrun simctl openurl "$UDID" "file://$DATA/Documents/Inbox/$(basename "$EPUB")" ||
-  echo "The simulator would not open the EPUB."
+share "$EPUB"
 waited=0
 while [ "$(ask "SELECT count(*) FROM book WHERE title = '$IMPORTED'")" != "1" ] && [ "$waited" -lt 60 ]; do
   sleep 1
@@ -158,16 +165,28 @@ else
   FAILED=" import"
 fi
 
+# An EPUB only by its name. The app must say so and go on.
+echo "Not a book." > "$MADE/readme.txt"
+(cd "$MADE" && zip -q -X not-a-book.epub readme.txt)
+share "$MADE/not-a-book.epub"
+sleep 8
+shot a03-after-broken-import
+if ! runs; then
+  echo "The app ended on a broken EPUB."
+  FAILED="$FAILED broken-import"
+fi
+
 # --- The flows ------------------------------------------------------------------------------
 export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
 for name in $FLOWS; do
   if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e FEED_ONE="$FEEDS/harbour.xml" \
     -e FEED_TWO="$FEEDS/long.xml" --test-output-dir "$DIR/$name" \
-    --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1; then
+    --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1 && runs; then
     echo "PASSED  $name"
   else
     echo "FAILED  $name"
+    runs || echo "The app is not running any more."
     grep -v '^$' "$DIR/$name.txt" | tail -n 25
     shot "$name-end"
     FAILED="$FAILED $name"

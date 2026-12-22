@@ -2,6 +2,7 @@ import { useLocalSearchParams, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
 
+import { LateBackButton } from "@/apple-look/LateBackButton" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { LoadingView } from "@/components/LoadingView"
 import { useSpansFold } from "@/lib/pose"
@@ -70,7 +71,11 @@ export default function BookScreen() {
         verticalBarBehaviorIOS={spansFold ? "disabled" : "automatic"}
       />
       {!showEpub || !book || !locator ? (
-        <LoadingView />
+        // LOFI-FORK: a book that took long, or would not open, left no way out
+        <>
+          <LoadingView />
+          <LateBackButton />
+        </>
       ) : (
         <Epub key={book.uuid} format={format} book={book} locator={locator} />
       )}

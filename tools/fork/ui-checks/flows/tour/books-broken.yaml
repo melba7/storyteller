@@ -1,0 +1,24 @@
+# Picture tour, Books: a book whose files are gone. Opening it ended the app once. It must say so,
+# and lead to the book's page, where it can be removed.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Search books"
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: "no cover"
+- tapOn: "Read No Cover at All"
+- extendedWaitUntil:
+    visible: "This book would not open"
+    timeout: 20000
+# The spinner behind the message keeps this waiting, so the picture shows the late Back button too.
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: b36-would-not-open
+- tapOn: "Go to its page"
+- extendedWaitUntil:
+    visible: "Remove ebook"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b37-its-page

@@ -447,6 +447,11 @@ class EPUBView: ExpoView {
             initializeNavigator()
         }
 
+        // LOFI-FORK: a book that is not open has no pages, and asking them anything ended the app
+        guard navigator != nil else {
+            return
+        }
+
         layoutBehavior.submitModePreferences(on: self, change: layoutChange)
         let shouldNavigateToLocator = layoutBehavior.shouldNavigateToLocator(on: self, change: layoutChange)
         if shouldNavigateToLocator, let locator = finalProps.locator {

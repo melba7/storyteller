@@ -29,7 +29,7 @@ appId: ${APP_ID}
     timeout: 5000
 - eraseText
 - inputText: "only the"
-# A tap in the middle of its cover would press the headphones button.
+# A tap in the middle of its cover would press the headphones button, and below the Read button.
 - tapOn:
     text: "Open details for Only the Audiobook"
     point: "50%,95%"
@@ -41,7 +41,10 @@ appId: ${APP_ID}
     timeout: 5000
 - eraseText
 - inputText: "no cover"
-- tapOn: "Open details for No Cover at All"
+- tapOn:
+    text: "Open details for No Cover at All"
+    point: "50%,95%"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b35-page-no-cover
+- assertVisible: "Remove ebook"

@@ -13,6 +13,7 @@
     "applications/mobile/lofi/",
     "applications/mobile/modules/lofi-score/",
     "applications/mobile/modules/podcasts/",
+    "applications/mobile/modules/readium/ios/LofiBrokenBook.swift",
     "applications/mobile/modules/readium/ios/LofiNarratorBridge.swift",
     "applications/mobile/modules/readium/ios/LofiRemoteHandoff.swift",
     "applications/mobile/podcasts/",

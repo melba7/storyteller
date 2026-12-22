@@ -1,37 +1,56 @@
-// LOFI-FORK: ends a book's loading when opening it fails (see FORK.md).
+// LOFI-FORK: puts a book away when opening it fails (see FORK.md).
 //
-// bookOpenListener.ts loads a book's audio and ends the loading with playerQueued. An open
-// that threw (a missing file, a publication that would not open) never got there, so the
-// loading flag stayed on: the reader kept the book's page hidden, and every reopen of the
-// same book took the stuck flag for a load still running. This wraps the listener's effect so a
-// failure ends the loading with the tracks the player already has, the way upstream's own
-// "nothing to load" paths do, and then reports the error as before.
-import { type StorytellerTrack } from "@/modules/readium/src/Readium.types"
+// bookOpenListener.ts loads a book and ends the loading with playerQueued. An open that threw (a
+// missing file, a publication that would not open) never got there, so the loading flag stayed on:
+// the reader kept the book's page hidden, and every reopen of the same book took the stuck flag for
+// a load still running. This wraps the listener's effect. A failure closes the book, so that a
+// second try opens it anew, says so, and then reports the error as before. The reader without a
+// book is an empty page that no swipe leaves, so the message leads out of it.
+import { router } from "expo-router"
+import { Alert } from "react-native"
+
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
+import { type UUID } from "@/uuid"
 
 /** What the wrapper needs from the listener's API. */
 type OpenApi = {
   signal: AbortSignal
   dispatch: (
-    action: ReturnType<typeof bookshelfSlice.actions.playerQueued>,
+    action: ReturnType<typeof bookshelfSlice.actions.miniPlayerWidgetSwiped>,
   ) => unknown
-  getState: () => { bookshelf: { tracks: StorytellerTrack[] } }
+  getState: () => { bookshelf: { isAudioLoading: boolean } }
 }
 
-export function endLoadingOnFailure<Action, Api extends OpenApi>(
+function sayItWouldNotOpen(uuid: UUID) {
+  Alert.alert(
+    "This book would not open",
+    "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
+    [
+      {
+        text: "Go to its page",
+        onPress: () => {
+          router.dismissTo({ pathname: "/book/[uuid]", params: { uuid } })
+        },
+      },
+    ],
+  )
+}
+
+export function endLoadingOnFailure<
+  Action extends { payload: { bookUuid: UUID } },
+  Api extends OpenApi,
+>(
   open: (action: Action, api: Api) => Promise<void>,
 ): (action: Action, api: Api) => Promise<void> {
   return async (action, api) => {
     try {
       await open(action, api)
     } catch (error) {
-      // A cancelled open was replaced by a newer one, which ends the loading itself.
-      if (!api.signal.aborted) {
-        api.dispatch(
-          bookshelfSlice.actions.playerQueued({
-            tracks: api.getState().bookshelf.tracks,
-          }),
-        )
+      // A cancelled open was replaced by a newer one, which ends the loading itself, and a book
+      // that is no longer loading is open already.
+      if (!api.signal.aborted && api.getState().bookshelf.isAudioLoading) {
+        api.dispatch(bookshelfSlice.actions.miniPlayerWidgetSwiped())
+        sayItWouldNotOpen(action.payload.bookUuid)
       }
       throw error
     }
