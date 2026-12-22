@@ -37,7 +37,8 @@ export function SectionSwitch({
         inset ? "px-4 plus:px-5" : "px-safe-or-4 plus:px-safe-or-5",
       )}
     >
-      <View className="h-11 flex-row">
+      {/* Capped, or on the open Duo it ran about 840 pt across. */}
+      <View className="h-11 w-full max-w-[400px] flex-row">
         <View
           pointerEvents="none"
           className="bg-secondary absolute top-1 right-0 bottom-1 left-0 rounded-[12px]"
