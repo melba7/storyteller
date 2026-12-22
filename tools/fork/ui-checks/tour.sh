@@ -226,6 +226,23 @@ if ! runs; then
   FAILED="$FAILED broken-import"
 fi
 
+# The library file is held by another program while the app starts. The app must say that it cannot
+# open it, with the whole message and its button on the screen. The next start is fine again.
+locked_library() {
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+  (
+    echo "BEGIN EXCLUSIVE;"
+    sleep 12
+  ) | sqlite3 "$DB" &
+  local holder=$!
+  sleep 1
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
+  sleep 8
+  shot z01-library-locked
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+  wait "$holder"
+}
+
 # --- The flows ------------------------------------------------------------------------------
 export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
@@ -242,6 +259,9 @@ for name in $FLOWS; do
     threads "$name"
     FAILED="$FAILED $name"
   fi
+  [ "$name" != books-broken ] || locked_library
+  [ "$name" != lock-screen ] ||
+    node "$HERE/lock-card.mjs" "$(find "$DIR/$name" -name device-simulator.log | head -n 1)" | tee "$DIR/$name-card.txt"
 done
 
 if [ "$FOLD" = duo-open ] && ! walk_open; then

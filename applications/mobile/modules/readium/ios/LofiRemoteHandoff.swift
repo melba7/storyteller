@@ -71,7 +71,8 @@ extension AudiobookPlayerActor {
 
     /// Writes the book's lock-screen card again. The book writes it only when a track loads, so
     /// after a podcast held the card it has to be put back: a picture that is not this track's
-    /// (the podcast's, or another book's) is dropped, and the clock is set to the book's place.
+    /// (the podcast's, or another book's) makes way for the book's cover, and the clock is set to
+    /// the book's place.
     public func lofiRefreshCard() {
         guard let track = getCurrentTrack() else { return }
         let nowPlayingInfoCenter = MPNowPlayingInfoCenter.default()
@@ -96,6 +97,22 @@ extension AudiobookPlayerActor {
         nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = getPosition()
 
         nowPlayingInfoCenter.nowPlayingInfo = nowPlayingInfo
+        if nowPlayingInfo[MPMediaItemPropertyArtwork] == nil { lofiAddCover(of: track) }
+    }
+
+    /// Reads the book's cover and puts it on the card. The card may be a podcast's again by then,
+    /// or another book's: those are left alone.
+    private func lofiAddCover(of track: Track) {
+        guard let address = track.coverUri?.url else { return }
+        let book = track.bookTitle
+        URLSession.shared.dataTask(with: address) { data, _, _ in
+            let nowPlayingInfoCenter = MPNowPlayingInfoCenter.default()
+            guard let data, let image = UIImage(data: data),
+                  nowPlayingInfoCenter.nowPlayingInfo?[MPMediaItemPropertyAlbumTitle] as? String == book
+            else { return }
+            nowPlayingInfoCenter.nowPlayingInfo?[MPMediaItemPropertyArtwork] =
+                MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+        }.resume()
     }
 
     /// Whether the book is playing right now (a narration hold counts as playing).

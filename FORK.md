@@ -195,15 +195,15 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (2 markers) shows a failure
-  at startup, `components/LoginButton.tsx` (2) answers an incomplete address,
-  `components/FontLoader.tsx` (1) no longer leaves an empty box,
-  `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
-  `components/ui/icon.tsx` (1) fills an icon with its own colour and
-  `store/selectors/bookshelfSelectors.ts` (1) says "under 1 min".
+- Small fixes: `components/StorytellerProvider.tsx` (3 markers) shows a failure
+  at startup in a dialog that fits the screen, `components/LoginButton.tsx` (2)
+  answers an incomplete address, `components/FontLoader.tsx` (1) no longer
+  leaves an empty box, `components/ui/HideableView.tsx` (1) hides the reader's
+  bars from VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own
+  colour and `store/selectors/bookshelfSelectors.ts` (1) says "under 1 min".
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
-- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (25
+- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a
   second (0.8 s by default, switchable in Settings) and then carries on. These
@@ -214,8 +214,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   end of the file for the player's private state, live in the bridge. Eight more
   lines, one at the top of each lock-screen handler, ask
   `LofiRemoteHandoff.swift` first: while a podcast is the active player, the
-  command goes to the podcast player and the book does nothing. The handoff and
-  a small extension that lets the podcast player pause the book live in that
+  command goes to the podcast player and the book does nothing. Four more keep
+  the book from writing on the lock screen's card meanwhile. The handoff and a
+  small extension that lets the podcast player pause the book live in that
   fork-owned file. One more line makes `searchForClip` stop at the last clip, so
   a position after a file's last sentence no longer crashes the app. Seven more
   lines remember whether the listener has the book playing (play sets it; pause,

@@ -1,8 +1,9 @@
 # Picture tour, both sections: the card on the lock screen when a book follows a podcast. The
 # podcast is paused, the book is opened and then played, all without starting the app again,
 # because that is when the two share the card. The card must show the podcast with its own cover
-# until the book plays, and from then on the book with its cover. The first press of Lock turns
-# the screen off, the second one lights the lock screen. Needs podcasts-follow's shows.
+# until the book plays, and from then on the book with its cover. The simulator's lock screen has no
+# card to take a picture of, so tour.sh writes down what it held (lock-card.mjs). Needs
+# podcasts-follow's shows.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
@@ -14,18 +15,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Pause"
-- waitForAnimationToEnd:
-    timeout: 5000
-- pressKey: Lock
-- pressKey: Lock
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: l01-lock-podcast
-- swipe:
-    start: 50%, 99%
-    end: 50%, 30%
-- launchApp:
-    stopApp: false
 - tapOn: "Home"
 - tapOn: "Open the section menu"
 - tapOn: "Books"
@@ -40,28 +29,10 @@ appId: ${APP_ID}
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
-- pressKey: Lock
-- pressKey: Lock
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: l02-lock-book-opened
-- swipe:
-    start: 50%, 99%
-    end: 50%, 30%
-- launchApp:
-    stopApp: false
 - tapOn: "Play"
 - extendedWaitUntil:
     visible: "Pause"
     timeout: 15000
-- pressKey: Lock
-- pressKey: Lock
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: l03-lock-book-plays
-- swipe:
-    start: 50%, 99%
-    end: 50%, 30%
-- launchApp:
-    stopApp: false
 - tapOn: "Pause"

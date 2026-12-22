@@ -84,8 +84,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
-      "markers": 25,
-      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode). After a call the book resumes only if the listener had it playing: play sets that, and pause, the sleep timer, the book's end, a lost Bluetooth or car route that stopped it and unload clear it. searchForClip stops at the last clip, so a position after the last sentence of a file (or a file with no clips) finds no clip instead of crashing."
+      "markers": 29,
+      "purpose": "Lets the atmosphere pause the narration for a moment at a big scene change (the hold in LofiNarratorBridge.swift) without the app, the lock screen or the remote buttons seeing a pause, and ends that hold on pause, play or the sleep timer. Each of the eight lock-screen handlers also asks LofiRemoteHandoff.swift first, so a playing podcast owns the lock screen and headphone buttons, and the book writes nothing on the lock screen's card while a podcast owns it. The book does not resume after a call or Siri while a podcast owns the lock screen (the podcast player resumes its own episode). After a call the book resumes only if the listener had it playing: play sets that, and pause, the sleep timer, the book's end, a lost Bluetooth or car route that stopped it and unload clear it. searchForClip stops at the last clip, so a position after the last sentence of a file (or a file with no clips) finds no clip instead of crashing."
     },
     {
       "file": "applications/mobile/app/(root)/custom-theme/[name].tsx",
@@ -114,8 +114,8 @@
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
-      "markers": 2,
-      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; and shows a failure at startup, which the splash screen covered."
+      "markers": 3,
+      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; and shows a failure at startup, which the splash screen covered, in a dialog that fits the screen."
     },
     {
       "file": "applications/mobile/components/ui/HideableView.tsx",

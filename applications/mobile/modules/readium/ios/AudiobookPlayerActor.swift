@@ -268,6 +268,7 @@ public actor AudiobookPlayerActor {
             relativeUriToIndex[track.relativeUri.string] = index
         }
 
+        if LofiRemoteHandoff.shared.podcastIsActive { return } // LOFI-FORK: the card is the podcast's until the book plays
         let nowPlayingInfoCenter = MPNowPlayingInfoCenter.default()
         var nowPlayingInfo = [String: Any]()
         nowPlayingInfo[MPNowPlayingInfoPropertyDefaultPlaybackRate] = 1.0
@@ -623,7 +624,7 @@ public actor AudiobookPlayerActor {
         nowPlayingInfo[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.audio.rawValue
         nowPlayingInfo[MPNowPlayingInfoPropertyIsLiveStream] = NSNumber(value: false)
 
-        nowPlayingInfoCenter.nowPlayingInfo = nowPlayingInfo
+        if !LofiRemoteHandoff.shared.podcastIsActive { nowPlayingInfoCenter.nowPlayingInfo = nowPlayingInfo } // LOFI-FORK: the card is the podcast's until the book plays
 
         currentImageTask = track.coverUri.flatMap {
             URLSession.shared.dataTask(with: $0.url, completionHandler: { (data, _, error) in
@@ -632,6 +633,7 @@ public actor AudiobookPlayerActor {
                         return image
                     })
                     let nowPlayingInfoCenter = MPNowPlayingInfoCenter.default()
+                    if LofiRemoteHandoff.shared.podcastIsActive { return } // LOFI-FORK: the card is the podcast's until the book plays
                     nowPlayingInfoCenter.nowPlayingInfo?[MPMediaItemPropertyArtwork] = artwork
                 }
             })
@@ -669,6 +671,7 @@ public actor AudiobookPlayerActor {
     }
 
     func updateElapsedTime() {
+        if LofiRemoteHandoff.shared.podcastIsActive { return } // LOFI-FORK: the card is the podcast's until the book plays
         var nowPlayingInfo = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [String:Any]()
         nowPlayingInfo[MPNowPlayingInfoPropertyElapsedPlaybackTime] = NSNumber(value: self.player.currentTime().seconds)
         MPNowPlayingInfoCenter.default().nowPlayingInfo = nowPlayingInfo

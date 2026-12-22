@@ -6,7 +6,6 @@ import { DefaultTheme, SplashScreen, ThemeProvider } from "expo-router"
 import { Migrator, NO_MIGRATIONS } from "kysely"
 import { type ReactNode, useEffect, useState } from "react"
 import { StatusBar, View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
 
 import { db } from "@/database/db"
 import ExpoMigrationProvider from "@/database/migratonProvider"
@@ -167,18 +166,20 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
           {/**<AlertDialogTrigger ref={triggerRef} />**/}
           <AlertDialogContent portalHost="migration-error">
             <AlertDialogHeader>
+              {/* LOFI-FORK: a scroll view inside the text pushed the title and the button off the screen */}
               <AlertDialogTitle>
-                Migration failed ({migrationError?.migrationName})
+                Your library could not be opened
               </AlertDialogTitle>
               <AlertDialogDescription>
-                <ScrollView>
-                  <Text>
-                    Failed to run local database migration. Please report on
-                    GitLab or Discord!
-                  </Text>
-                  <Text>{migrationError?.error}</Text>
-                </ScrollView>
+                Close the app and open it again. If this keeps happening, copy
+                the error so it can be looked into.
               </AlertDialogDescription>
+              <Text
+                className="text-muted-foreground text-[13px]"
+                numberOfLines={8}
+              >
+                {migrationError?.error}
+              </Text>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogAction

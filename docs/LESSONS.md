@@ -451,3 +451,13 @@ One line per lesson.
   (`podcasts/useBarWord.ts`). Its Search page shows an account button twice.
 - 2026-12-22: a tour flow may not lean on another flow, on the keyboard being
   there at once, or on a list being long enough to centre its last row.
+- 2026-12-22: "the app made no database" was the tour's own doing: it asked the
+  library file every second, and an ordinary read locks an app out that is
+  making its tables. Read an app's live file with `immutable=1`.
+- 2026-12-22: the lock screen's card has two writers, the book and the podcast.
+  Only the one that owns it may write, or the card names one and its Play button
+  starts the other. The simulator's lock screen shows no card, but its log says
+  what the card held (`tools/fork/ui-checks/lock-card.mjs`).
+- 2026-12-22: making an `AVAudioEngine` sets up an audio device. The app crashed
+  while doing that in a stress run, and hung once when Settings opened at the
+  same time. Make it when the first sound starts, never when a page opens.
