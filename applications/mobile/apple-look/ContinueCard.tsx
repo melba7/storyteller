@@ -96,7 +96,10 @@ function Card({ picked }: { picked: Picked }) {
                   "text-[11px] font-bold tracking-wider",
                   !palette && "text-muted-foreground",
                 )}
-                style={palette ? { color: palette.label } : undefined}
+                // Not the palette's label colour: at this size it is too faint on a mid-tone card.
+                style={
+                  palette ? { color: palette.text, opacity: 0.8 } : undefined
+                }
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.4}
                 adjustsFontSizeToFit

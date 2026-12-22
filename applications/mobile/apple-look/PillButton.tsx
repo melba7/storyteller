@@ -61,7 +61,8 @@ export function PillButton({
         {icon ? <SFIcon {...icon} size={18} color={color} /> : null}
         <Text
           className="shrink text-base font-bold"
-          style={{ color }}
+          // "Downloading · 45%" counts up: its digits keep one width, so the words stay put.
+          style={{ color, fontVariant: ["tabular-nums"] }}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}
           adjustsFontSizeToFit

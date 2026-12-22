@@ -68,8 +68,11 @@ export default function Home() {
 
   const { isLoading, refetch } = useListAllServerBooks()
   // LOFI-FORK: "You don't have any books" flashed before the books were read
-  const { data: liveBooks = EMPTY_BOOKS, isSuccess: hasReadBooks } =
-    useListLocalBooksQuery()
+  const {
+    data: liveBooks = EMPTY_BOOKS,
+    isSuccess: hasReadBooks,
+    isError: readFailed,
+  } = useListLocalBooksQuery()
   const { data: collections = EMPTY_COLLECTIONS } = useListCollectionsQuery()
 
   const staleBooksRef = useRef<BookWithRelations[]>(liveBooks)
@@ -157,7 +160,8 @@ export default function Home() {
         <SectionSwitch current="books" inset />
         {hasReadBooks ? (
           <ContinueCard books={currentlyReading} />
-        ) : (
+        ) : readFailed ? null : (
+          // A failed read must not leave the loading shapes up for ever.
           <BooksHomeSkeleton />
         )}
       </View>

@@ -57,7 +57,12 @@ export function BookGrid({
   )
 
   const bookCount = (className: string) =>
-    reading ? null : (
+    reading ? (
+      // The line keeps its room, so the grid does not move down when the count comes.
+      <Text className={className} aria-hidden>
+        {"\u00a0"}
+      </Text>
+    ) : (
       <Text className={className}>
         {books.length === 0
           ? emptyText
