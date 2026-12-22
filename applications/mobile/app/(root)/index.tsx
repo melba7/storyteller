@@ -14,6 +14,8 @@ import {
 } from "react-native"
 
 import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
+import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton" // LOFI-FORK: loading shapes (see FORK.md)
+import { ContinueCard } from "@/apple-look/ContinueCard" // LOFI-FORK: the Continue card (see FORK.md)
 import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
@@ -150,8 +152,15 @@ export default function Home() {
         />
       }
     >
-      {/* LOFI-FORK: the Books | Podcasts switch (see FORK.md) */}
-      <SectionSwitch current="books" inset />
+      {/* LOFI-FORK: the Books | Podcasts switch and the Continue card (see FORK.md) */}
+      <View className="gap-4">
+        <SectionSwitch current="books" inset />
+        {hasReadBooks ? (
+          <ContinueCard books={currentlyReading} />
+        ) : (
+          <BooksHomeSkeleton />
+        )}
+      </View>
       <Shelf
         label="On this device"
         books={onDevice}
