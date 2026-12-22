@@ -233,6 +233,7 @@ final class PodcastPlayer {
       showState.outroHandled = false
     }
     dropRunOutSleep()
+    ShakeWatcher.shared.forgetEnded()
     rewindAfterLongPause()
     player.defaultRate = Float(speed.value)
     player.play()

@@ -325,6 +325,8 @@ export type SleepTimerState =
 export type PodcastsEvents = {
   onChaptersChange: (info: ChaptersInfo) => void
   onSleepTimerChange: (state: SleepTimerState) => void
+  /** The phone was shaken while `watchBookShakes` watches it. */
+  onShake: () => void
   onUpNextChange: (change: UpNextChange) => void
   onPlaybackAdvanced: (event: PlaybackAdvanced) => void
   onDownloadChange: (change: DownloadChange) => void
@@ -410,6 +412,11 @@ type PodcastsNativeModule = {
   extendSleepTimer(): Promise<void>
   cancelSleepTimer(): Promise<void>
   getSleepTimer(): Promise<SleepTimerState>
+  /**
+   * Tells the phone how the book's own sleep timer stands, which the podcasts know nothing about.
+   * While it is "running" and for about 25 seconds after it "ended" a shake is sent as `onShake`.
+   */
+  watchBookShakes(timer: "running" | "ended" | "off"): Promise<void>
 
   /** The chapters of the loaded episode. */
   getChapters(): Promise<ChaptersInfo>

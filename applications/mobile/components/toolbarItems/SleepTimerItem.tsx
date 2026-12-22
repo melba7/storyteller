@@ -8,6 +8,8 @@ import { Menu, type MenuAction } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { cn } from "@/lib/utils"
+import { Podcasts } from "@/modules/podcasts/index"
+import { SLEEP_SHAKE_HINT } from "@/modules/podcasts/sleepTimer"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { getSleepTimer } from "@/store/selectors/sleepTimerSelectors"
 import { sleepTimerSlice } from "@/store/slices/sleepTimerSlice"
@@ -71,7 +73,7 @@ export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
     return () => {}
   }, [isNotBackground, sleepTimer])
 
-  const menuActions: MenuAction[] = [
+  const choices: MenuAction[] = [
     {
       id: "off",
       title: "Off",
@@ -105,6 +107,17 @@ export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
         ]
       : []),
   ]
+  // The line above the choices; only the iOS app hears a shake (lofi/sleepShake.ts).
+  const menuActions: MenuAction[] = Podcasts
+    ? [
+        {
+          id: "shake",
+          title: SLEEP_SHAKE_HINT,
+          displayInline: true,
+          subactions: choices,
+        },
+      ]
+    : choices
 
   return (
     <Menu actions={menuActions}>

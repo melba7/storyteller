@@ -41,6 +41,7 @@ extension PodcastPlayer {
 
   func bookStartedPlaying() {
     if wantsToPlay || player.timeControlStatus != .paused { pause() }
+    ShakeWatcher.shared.forgetEnded()
     lockScreen.bookStartedPlaying()
   }
 

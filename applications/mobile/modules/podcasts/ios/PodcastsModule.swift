@@ -62,7 +62,7 @@ public final class PodcastsModule: Module {
     Events("onPlaybackState", "onPlaybackEnded", "onPlaybackError", "onDownloadChange",
       "onUpNextChange", "onPlaybackAdvanced", "onTranscriptChange", "onSleepTimerChange",
       "onAdsChange", "onAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
-      "onBookmarksPending", "onConnectionChange")
+      "onBookmarksPending", "onConnectionChange", "onShake")
 
     OnCreate {
       PodcastDownloader.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
@@ -268,6 +268,19 @@ public final class PodcastsModule: Module {
     }
     AsyncFunction("getSleepTimer") { () async -> [String: Any] in
       await MainActor.run { PodcastPlayer.shared.sleepObject() }
+    }
+
+    // The book's own sleep timer, which the app keeps itself (lofi/sleepShake.ts): while it is
+    // "running", and for a little while after it "ended", a shake is sent as `onShake`. "off" ends
+    // the watch.
+    AsyncFunction("watchBookShakes") { [weak self] (timer: String) async in
+      await MainActor.run {
+        switch timer {
+        case "running": ShakeWatcher.shared.watch(.book) { self?.sendEvent("onShake", [:]) }
+        case "ended": ShakeWatcher.shared.countdownEnded(.book)
+        default: ShakeWatcher.shared.stop(.book)
+        }
+      }
     }
 
     // MARK: Chapters

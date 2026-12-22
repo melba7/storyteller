@@ -3,7 +3,8 @@
 // The sleep timer in Swift, so it also works with the screen locked. The rules (time left,
 // extending, the fade, stopping before the next episode) are PodcastPlayback's SleepTimer.
 // Here it is only wired to the player: the last 10 seconds turn the volume down, then the
-// player pauses and the volume is put back for the next play.
+// player pauses and the volume is put back for the next play. A shake of the phone adds 5 minutes
+// (ShakeWatcher.swift).
 
 import Foundation
 import PodcastPlayback
@@ -60,9 +61,21 @@ extension PodcastPlayer {
     setSleep(timer.extended(at: Self.clock))
   }
 
+  /// The phone was shaken: 5 more minutes, also when the countdown has just ended and the episode
+  /// has stopped.
+  private func sleepShaken() {
+    if SleepState.shared.timer != nil {
+      extendSleep()
+    } else {
+      startSleep(minutes: SleepTimer.extraSeconds / 60)
+      play()
+    }
+  }
+
   func cancelSleep() {
     SleepState.shared.alarm?.cancel()
     SleepState.shared.timer = nil
+    ShakeWatcher.shared.stop(.podcast)
     player.volume = 1
     sink?("onSleepTimerChange", sleepObject())
   }
@@ -141,7 +154,12 @@ extension PodcastPlayer {
     SleepState.shared.timer = timer
     // An extension during the fade brings the volume back.
     player.volume = Float(timer.volume(at: Self.clock))
-    if timer.kind == .countdown { scheduleAlarm(timer) }
+    if timer.kind == .countdown {
+      scheduleAlarm(timer)
+      ShakeWatcher.shared.watch(.podcast) { [weak self] in self?.sleepShaken() }
+    } else {
+      ShakeWatcher.shared.stop(.podcast)
+    }
     sink?("onSleepTimerChange", sleepObject())
   }
 
@@ -159,6 +177,12 @@ extension PodcastPlayer {
     guard let timer = SleepState.shared.timer, timer.isFinished(at: Self.clock) else { return }
     SleepState.shared.alarm?.cancel()
     SleepState.shared.timer = nil
+    // An episode the listener had paused before stays paused, whatever the phone goes through.
+    if wantsToPlay {
+      ShakeWatcher.shared.countdownEnded(.podcast)
+    } else {
+      ShakeWatcher.shared.stop(.podcast)
+    }
     pause()
     player.volume = 1
     sink?("onSleepTimerChange", sleepObject())
