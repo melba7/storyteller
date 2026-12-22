@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest"
 
 import {
   CONTINUE_CARD,
+  EPISODE_LIST_ROW,
   EPISODE_ROW,
   UP_NEXT_CARD,
   artworkCorner,
   bookCoverSize,
   bookPageCoverSize,
   continueCardSize,
+  episodeListRowHeight,
   skeletonGridCells,
   skeletonRowCount,
   skeletonSides,
@@ -51,6 +53,14 @@ describe("EPISODE_ROW", () => {
   })
 })
 
+describe("episodeListRowHeight", () => {
+  it("is as tall as an episode row with its 96 pt artwork and its buttons", () => {
+    // EpisodeRow: py-3, the artwork, gap-2, the 44 pt "..." button and the line under it.
+    expect(EPISODE_LIST_ROW.artwork).toBe(96)
+    expect(episodeListRowHeight()).toBe(12 + 96 + 8 + 44 + 12 + 1)
+  })
+})
+
 describe("UP_NEXT_CARD", () => {
   it("has a 22 pt corner and 44 pt buttons", () => {
     expect(UP_NEXT_CARD.radius).toBe(22)
@@ -65,6 +75,10 @@ describe("UP_NEXT_CARD", () => {
 describe("skeletonRowCount", () => {
   it("fills the window with rows", () => {
     expect(skeletonRowCount(667)).toBe(10)
+  })
+
+  it("takes a row's own height, so taller episode rows are fewer", () => {
+    expect(skeletonRowCount(900, episodeListRowHeight())).toBe(6)
   })
 
   it("is at least 4 and at most 12", () => {

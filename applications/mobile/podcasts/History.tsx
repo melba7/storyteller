@@ -69,7 +69,7 @@ export function History() {
     <>
       {history.loading ? (
         <BelowBar>
-          <RowsSkeleton />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<Item>

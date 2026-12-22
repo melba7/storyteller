@@ -175,7 +175,7 @@ export function PodcastPreview({
         </BelowBar>
       ) : !preview ? (
         <BelowBar>
-          <RowsSkeleton />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>

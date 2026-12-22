@@ -148,7 +148,7 @@ export function PodcastShow({ id }: { id: string }) {
     <>
       {show.loading ? (
         <BelowBar>
-          <RowsSkeleton />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : !current ? (
         <BelowBar>
@@ -189,7 +189,7 @@ export function PodcastShow({ id }: { id: string }) {
           }
           ListEmptyComponent={
             episodes.loading ? (
-              <RowsSkeleton place="page" />
+              <RowsSkeleton place="page" episodes />
             ) : (
               <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
                 {episodes.error ??
