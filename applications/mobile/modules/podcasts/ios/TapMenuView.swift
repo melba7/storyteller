@@ -101,6 +101,15 @@ private final class TapMenuButton: UIButton {
 
   override func contextMenuInteraction(
     _ interaction: UIContextMenuInteraction,
+    configurationForMenuAtLocation location: CGPoint
+  ) -> UIContextMenuConfiguration? {
+    UIApplication.shared.sendAction(
+      #selector(UIResponder.letGoOfKeyboard(_:)), to: nil, from: self, for: nil)
+    return super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+  }
+
+  override func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
     willDisplayMenuFor configuration: UIContextMenuConfiguration,
     animator: (any UIContextMenuInteractionAnimating)?
   ) {
@@ -152,5 +161,14 @@ private final class TapMenuShield: UIView {
 
   override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
     removeFromSuperview()
+  }
+}
+
+extension UIResponder {
+  /// Sent to no one by name, so it reaches whoever holds the keyboard. The reader's page holds it
+  /// for the keys of a real keyboard, and iOS slid its own keyboard up under an open menu for it.
+  /// A text that is being typed in keeps it.
+  @objc fileprivate func letGoOfKeyboard(_ sender: Any?) {
+    if !(self is UITextInput) { resignFirstResponder() }
   }
 }

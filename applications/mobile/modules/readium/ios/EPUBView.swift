@@ -964,7 +964,8 @@ class EPUBView: ExpoView {
         layoutBehavior().findOnPage(on: self, locator: locator)
     }
 
-    fileprivate func findOnPageInScrollLayout(locator: Locator) {
+    // LOFI-FORK: `paged` looks up the bookmarks of a page the same way (see FORK.md).
+    fileprivate func findOnPageInScrollLayout(locator: Locator, paged: Bool = false) {
         guard let epubNav = navigator else {
             return
         }
@@ -1016,10 +1017,16 @@ class EPUBView: ExpoView {
                                 });
 
                                 if (isVisible) return true;
+                                if (\(paged)) return false;
                             }
                         }
 
                         if (typeof bookmark.progression === 'number') {
+                            if (\(paged)) {
+                                const left = bookmark.progression * scroller.scrollWidth + 1;
+                                const pageStart = Math.abs(window.scrollX);
+                                return left >= pageStart && left < pageStart + window.innerWidth;
+                            }
                             return bookmark.progression >= visibleTopProgression &&
                                 bookmark.progression <= visibleBottomProgression;
                         }
@@ -1050,64 +1057,10 @@ class EPUBView: ExpoView {
     }
 
     fileprivate func findOnPageInPagedLayout(locator: Locator) {
-        guard let epubNav = navigator else {
-            return
-        }
-
-        guard let currentProgression = locator.locations.progression else {
-            return
-        }
-
-        let joinedProgressions = props!.bookmarks
-            .filter { $0.href.isEquivalentTo(locator.href) }
-            .compactMap(\.locations.progression)
-            .map { "\($0)" }
-            .joined(separator: ",")
-
-        let jsProgressionsArray = "[\(joinedProgressions)]"
-
-        Task {
-            let result = await epubNav.evaluateJavaScript("""
-            (function() {
-                const maxScreenX = window.orientation === 0 || window.orientation == 180
-                        ? screen.width
-                        : screen.height;
-
-                function snapOffset(offset) {
-                    const value = offset + 1;
-
-                    return value - (value % maxScreenX);
-                }
-
-                const documentWidth = document.scrollingElement.scrollWidth;
-                const currentPageStart = snapOffset(documentWidth * \(currentProgression));
-                const currentPageEnd = currentPageStart + maxScreenX;
-                return \(jsProgressionsArray).filter((progression) =>
-                    progression * documentWidth >= currentPageStart &&
-                    progression * documentWidth < currentPageEnd
-                );
-            })();
-        """)
-            switch result {
-            case .failure(let e):
-                print(e)
-                self.onBookmarksActivate(["activeBookmarks": []])
-            case .success(let anyValue):
-                guard let value = anyValue as? [Double] else {
-                    self.onBookmarksActivate(["activeBookmarks": []])
-                    return
-                }
-
-                let found = self.props!.bookmarks.filter {
-                    guard let progression = $0.locations.progression else {
-                        return false
-                    }
-                    return value.contains(progression)
-                }
-
-                self.onBookmarksActivate(["activeBookmarks": found.map(\.json)])
-            }
-        }
+        // LOFI-FORK: a bookmark is on the page when its sentence is. While a book plays, its
+        // progression is a place in the text and not a page, so that decides only for a bookmark
+        // with no sentence. The page is the one on the screen.
+        findOnPageInScrollLayout(locator: locator, paged: true)
     }
 }
 

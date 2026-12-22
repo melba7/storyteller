@@ -12,6 +12,7 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
+    MenuTapGuard.install()
     PodcastDownloader.shared.start()
     // A background task has to be registered before the launch is over.
     PodcastTranscriber.registerBackgroundTask()

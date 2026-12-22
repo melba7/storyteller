@@ -14,11 +14,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
-import { deepEquals } from "@/deepEquals"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
-import { EPUBView } from "@/modules/readium"
+import { EPUBView, areLocatorsEqual } from "@/modules/readium"
 import {
   type EPUBViewRef,
   type ReadiumLocator,
@@ -293,10 +292,12 @@ export function Epub({ book, format, locator }: Props) {
             const activeLocators = event.nativeEvent.activeBookmarks
             setActiveBookmarks(
               bookmarks?.filter((bookmark) =>
-                activeLocators.some((locator) => {
-                  const { target: _, ...bookmarkLocator } = bookmark.locator
-                  return deepEquals(bookmarkLocator, locator)
-                }),
+                activeLocators.some(
+                  (locator) =>
+                    areLocatorsEqual(bookmark.locator, locator) &&
+                    bookmark.locator.locations?.fragments?.[0] ===
+                      locator.locations?.fragments?.[0],
+                ),
               ) ?? [],
             )
           }}
