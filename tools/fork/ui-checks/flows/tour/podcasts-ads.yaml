@@ -60,9 +60,11 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
 - tapOn: "Account and settings"
+# The account page is long on a closed Duo, and the 20 seconds a scroll has by itself are too short.
 - scrollUntilVisible:
     element: "Ad skipping results"
     direction: DOWN
+    timeout: 60000
     centerElement: true
 - tapOn: "Ad skipping results"
 - waitForAnimationToEnd:

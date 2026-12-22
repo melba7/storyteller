@@ -222,6 +222,7 @@ export function ManualPlaylist({
         />
       )}
       <ScreenBar
+        large
         title={playlist.title}
         right={
           <Stack.Toolbar.Menu
