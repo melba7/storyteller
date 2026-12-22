@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Takes pictures of the app's screens on an ordinary iPhone simulator, with a small made-up
+# library, and opens and closes the menus on the way. A menu's button (or the book it was opened
+# from) must still be there after the menu closes, which is the bug the tour was written for.
+# Used by the "UI checks" workflow; it also runs on a Mac with Xcode and Maestro.
+#
+#   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark] [--simulator NAME]
+#
+# It exits 0 when every flow passed, 1 when one failed and 2 when it could not start. The
+# pictures are in DIR/tour-<appearance> and, small, in the log (GitHub's artifact store is out of
+# reach for some readers of the run).
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+
+ALL_FLOWS="books-home books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-player"
+IMPORTED="The Lamp at Gull Point"
+APP=""
+RESULTS=""
+FLOWS=""
+APPEARANCE="light"
+SIM_NAME=""
+
+stop() { echo "$1" >&2; exit 2; }
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --app) APP="$2"; shift 2 ;;
+    --results) RESULTS="$2"; shift 2 ;;
+    --flows) FLOWS="$2"; shift 2 ;;
+    --appearance) APPEARANCE="$2"; shift 2 ;;
+    --simulator) SIM_NAME="$2"; shift 2 ;;
+    *) stop "Unknown option $1" ;;
+  esac
+done
+[ -n "$APP" ] && [ -f "$APP/Info.plist" ] || stop "Say which built app to look at: --app PATH"
+[ -n "$RESULTS" ] || stop "Say where the pictures go: --results DIR"
+[ -n "$FLOWS" ] || FLOWS="$ALL_FLOWS"
+for name in $FLOWS; do
+  [ -f "$HERE/flows/tour/$name.yaml" ] || stop "There is no tour flow called $name."
+done
+DIR="$RESULTS/tour-$APPEARANCE"
+mkdir -p "$DIR"
+APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")"
+
+# The simulator called $SIM_NAME, or else the newest "iPhone <number> Pro", with iOS 26 or newer.
+UDID="$(xcrun simctl list devices available --json | node -e '
+  const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"))
+  const version = (id) => (/iOS-(\d+)-(\d+)/.exec(id) || [0, 0, 0]).slice(1).map(Number)
+  const all = Object.entries(devices)
+    .filter(([id]) => version(id)[0] >= 26)
+    .sort(([a], [b]) => version(a)[0] - version(b)[0] || version(a)[1] - version(b)[1])
+    .flatMap(([, list]) => list)
+  const want = process.argv[1]
+  const fits = all.filter(({ name }) => (want ? name === want : /^iPhone \d+ Pro$/.test(name)))
+  console.log(fits.length > 0 ? fits[fits.length - 1].udid : "")
+' "$SIM_NAME")"
+[ -n "$UDID" ] || stop "This Mac has no such iPhone simulator with iOS 26 or newer."
+echo "Simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^ *//')"
+
+xcrun simctl boot "$UDID" > /dev/null 2>&1
+xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
+xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1 || true
+xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1 || true
+xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1
+xcrun simctl install "$UDID" "$APP" || stop "The simulator would not take the app."
+
+# --- The made-up library --------------------------------------------------------------------
+MADE="$DIR/library"
+node "$HERE/tour-books.mjs" --out "$MADE" || stop "The books could not be made."
+for wav in "$MADE"/epub/OEBPS/audio/*.wav; do
+  afconvert -f m4af -d aac "$wav" "${wav%.wav}.m4a" && rm -f "$wav"
+done
+EPUB="$MADE/lamp.epub"
+(cd "$MADE/epub" && zip -q -X -0 "$EPUB" mimetype && zip -q -X -r "$EPUB" META-INF OEBPS) ||
+  stop "The EPUB could not be packed."
+
+# The app makes its tables at its first start. Then its data can take the made-up rows.
+xcrun simctl launch "$UDID" "$APP_ID" > /dev/null || stop "The app did not start."
+DATA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)"
+DB="$DATA/Documents/SQLite/storyteller.db"
+ask() { sqlite3 -cmd ".timeout 3000" "$DB" "$1" 2> /dev/null; }
+waited=0
+while [ "$(ask "SELECT count(*) FROM pragma_table_info('book') WHERE name = 'server_updated_at'")" != "1" ]; do
+  sleep 1
+  waited=$((waited + 1))
+  [ "$waited" -lt 90 ] || stop "The app made no database in 90 seconds."
+done
+sleep 3
+xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+cp -R "$MADE/books" "$DATA/Documents/" || stop "The covers could not be copied."
+sqlite3 -bail "$DB" < "$MADE/seed.sql" || stop "The books could not be added."
+echo "The library has $(ask "SELECT count(*) FROM book") books."
+
+shot() { xcrun simctl io "$UDID" screenshot --mask=black "$DIR/$1.png" > /dev/null 2>&1 && echo "Took $1.png"; }
+
+# A shared file, the way Files or Mail opens it: the app imports the book and shows its page.
+xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
+sleep 8
+shot a01-first-screen
+xcrun simctl openurl "$UDID" "file://$EPUB" || echo "The simulator would not open the EPUB."
+waited=0
+while [ "$(ask "SELECT count(*) FROM book WHERE title = '$IMPORTED'")" != "1" ] && [ "$waited" -lt 60 ]; do
+  sleep 1
+  waited=$((waited + 1))
+done
+sleep 3
+shot a02-after-import
+FAILED=""
+if [ "$(ask "SELECT count(*) FROM book WHERE title = '$IMPORTED'")" = "1" ]; then
+  echo "The EPUB was imported after $waited seconds."
+else
+  echo "The EPUB was not imported."
+  FAILED=" import"
+fi
+
+# --- The flows ------------------------------------------------------------------------------
+export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
+export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
+for name in $FLOWS; do
+  if maestro --device "$UDID" test -e APP_ID="$APP_ID" --test-output-dir "$DIR/$name" \
+    --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1; then
+    echo "PASSED  $name"
+  else
+    echo "FAILED  $name"
+    grep -v '^$' "$DIR/$name.txt" | tail -n 25
+    shot "$name-end"
+    FAILED="$FAILED $name"
+  fi
+done
+
+# --- What the run leaves behind ---------------------------------------------------------------
+echo "=== THE APP'S LOG"
+tail -n 60 "$DATA"/Documents/storyteller-*.log 2> /dev/null
+echo "=== CRASHES"
+find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null
+find "$DIR" -name "*.png" -not -path "$MADE/*" | sort | while read -r png; do
+  small="$DIR/small.jpg"
+  sips -Z 1300 -s format jpeg -s formatOptions 50 "$png" --out "$small" > /dev/null 2>&1 || continue
+  echo "=== IMAGE $APPEARANCE-$(basename "$png" .png).jpg BEGIN"
+  base64 -i "$small" | fold -w 1000
+  echo "=== IMAGE END"
+done
+rm -f "$DIR/small.jpg"
+xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1 || true
+xcrun simctl shutdown "$UDID" > /dev/null 2>&1 || true
+[ -z "$FAILED" ] && exit 0
+echo "Not everything passed:$FAILED"
+exit 1

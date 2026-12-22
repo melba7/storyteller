@@ -1,0 +1,44 @@
+# Picture tour, Books: the pages of the awkward books (a very long title, no author, only an
+# audiobook, no cover), reached through Search.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Search books"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b30-search
+- inputText: "the"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b31-search-the
+- tapOn: "Open details for The Lighthouse Keeper's Daughter.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b32-page-long-title
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "nobody"
+- tapOn: "Open details for Nobody Signed This One"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b33-page-no-author
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "only the"
+- tapOn: "Open details for Only the Audiobook"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b34-page-audiobook
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "no cover"
+- tapOn: "Open details for No Cover at All"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b35-page-no-cover

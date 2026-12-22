@@ -1,0 +1,54 @@
+# Picture tour, Books: the imported read-aloud book in the reader, with each sheet and menu of its
+# toolbar opened and closed.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Read The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open reading settings"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: b70-reader
+- tapOn: "Open sleep timer menu"
+- extendedWaitUntil:
+    visible: "15 min"
+    timeout: 10000
+- takeScreenshot: b71-reader-sleep-open
+- tapOn:
+    point: "50%,75%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b72-reader-sleep-closed
+- assertVisible: "Open sleep timer menu"
+- tapOn: "Open reading settings"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b73-reader-settings
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Playback speed, 1x"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b74-reader-speed
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b75-reader-contents
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b76-reader-after-sheets
+- tapOn: "Add bookmark"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b77-reader-bookmarked

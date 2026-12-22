@@ -1,0 +1,55 @@
+# Picture tour, Books: Settings from top to bottom and the pages it opens.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b50-settings-1
+- tapOn: "Add server"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b51-server
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b52-settings-2
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b53-settings-3
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b54-settings-4
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b55-settings-5
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b56-settings-6
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b57-settings-7

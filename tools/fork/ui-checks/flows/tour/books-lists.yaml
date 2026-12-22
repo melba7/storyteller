@@ -1,0 +1,33 @@
+# Picture tour, Books: the lists a book's page leads to (author, series, tag, collection).
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open download options"
+    timeout: 15000
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open series The Tidewater Cycle.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b40-series
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open tag Fantasy"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b41-tag
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open collection Favourites"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b42-collection

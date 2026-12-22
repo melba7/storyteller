@@ -1,0 +1,15 @@
+# Picture tour: starts the app again (its data stays) and goes to the Books home through the side
+# menu. The other flows of the Books part start with this one.
+appId: ${APP_ID}
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Open the section menu"
+    timeout: 90000
+- tapOn: "Open the section menu"
+- tapOn: "Books"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000

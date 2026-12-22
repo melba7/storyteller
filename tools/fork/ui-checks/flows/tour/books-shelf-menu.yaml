@@ -1,0 +1,36 @@
+# Picture tour, Books: the menu of a book in a grid. After the menu is closed the book it was
+# opened from must still be there, and after picking something from it too. On the grid each book
+# is there once, so the check cannot find another copy of it.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "View all On this device books"
+- extendedWaitUntil:
+    visible: "Open details for The Salt Road"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b10-shelf
+- longPressOn: "Open details for The Salt Road"
+- extendedWaitUntil:
+    visible: "Book details"
+    timeout: 10000
+- takeScreenshot: b11-shelf-menu-open
+- tapOn:
+    point: "50%,93%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b12-shelf-menu-closed
+- assertNotVisible: "Book details"
+- assertVisible: "Open details for The Salt Road"
+- longPressOn: "Open details for The Salt Road"
+- tapOn: "Reading status"
+- extendedWaitUntil:
+    visible: 'Move to "Read"'
+    timeout: 10000
+- takeScreenshot: b13-shelf-status-menu-open
+- tapOn: 'Move to "Read"'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b14-shelf-after-status
+- assertVisible: "Open details for The Salt Road"

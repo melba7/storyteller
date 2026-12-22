@@ -1,0 +1,45 @@
+# Picture tour, Books: the home screen from top to bottom, the home menu, and the menu of a book on
+# a shelf (a long press), open and closed again.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- takeScreenshot: b01-home
+- longPressOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: "Book details"
+    timeout: 10000
+- takeScreenshot: b02-home-book-menu-open
+- tapOn:
+    point: "50%,93%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b03-home-book-menu-closed
+- assertNotVisible: "Book details"
+- tapOn: "Open home menu"
+- extendedWaitUntil:
+    visible: "Import book"
+    timeout: 10000
+- takeScreenshot: b04-home-menu-open
+- tapOn:
+    point: "50%,93%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b05-home-menu-closed
+- assertVisible: "Open home menu"
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b06-home-lower
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b07-home-bottom

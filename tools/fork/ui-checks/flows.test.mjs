@@ -32,19 +32,23 @@ const COMMANDS = new Set([
   "assertTrue",
   "assertVisible",
   "copyTextFrom",
+  "eraseText",
   "evalScript",
   "extendedWaitUntil",
   "inputText",
   "launchApp",
+  "longPressOn",
   "pressKey",
   "repeat",
   "runFlow",
   "scroll",
+  "scrollUntilVisible",
   "setOrientation",
   "stopApp",
   "swipe",
   "takeScreenshot",
   "tapOn",
+  "waitForAnimationToEnd",
 ])
 
 /** The test ids the app's Podcasts screens get in milestone S1, and the transcript page's. */
@@ -190,6 +194,55 @@ test("run.sh knows the same flows as the folder", () => {
   const line = /^ALL_FLOWS="([^"]*)"$/m.exec(script)
   assert.ok(line, "run.sh has no ALL_FLOWS line")
   assert.deepEqual(line[1].split(" "), FLOWS)
+})
+
+test("tour.sh runs every flow of the picture tour", () => {
+  const script = readFileSync(join(here, "tour.sh"), "utf8")
+  const line = /^ALL_FLOWS="([^"]*)"$/m.exec(script)
+  assert.ok(line, "tour.sh has no ALL_FLOWS line")
+  // The open- files are the starts the other flows share.
+  const flows = readdirSync(join(flowsDir, "tour"))
+    .filter((name) => !name.startsWith("open-"))
+    .map((name) => name.replace(/\.yaml$/, ""))
+  assert.deepEqual(line[1].split(" ").sort(), flows.sort())
+})
+
+test("the tour's pictures each have their own name", () => {
+  const names = yamlFiles(join(flowsDir, "tour")).flatMap((file) =>
+    codeLines(file).flatMap(
+      (line) => /^\s*-\s+takeScreenshot:\s+(\S+)$/.exec(line)?.[1] ?? [],
+    ),
+  )
+  assert.ok(names.length > 0)
+  assert.equal(new Set(names).size, names.length)
+})
+
+test("the made-up library has every file its rows and its book name", () => {
+  // oxlint-disable-next-line storyteller/no-tmpdir
+  const scratch = process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
+  const root = mkdtempSync(join(scratch, "ui-checks-tour-"))
+  try {
+    const made = spawnSync(
+      process.execPath,
+      [join(here, "tour-books.mjs"), "--out", root],
+      { encoding: "utf8" },
+    )
+    assert.equal(made.status, 0, made.stderr)
+    const seed = readFileSync(join(root, "seed.sql"), "utf8")
+    // Every cover the rows name is a file.
+    const covers = [...seed.matchAll(/'(books\/(?:audio)?covers\/[^']+)'/g)]
+    assert.ok(covers.length > 0)
+    for (const [, path] of covers) assert.ok(existsSync(join(root, path)), path)
+    // Every chapter of the EPUB has its text, its overlay and its sound.
+    for (const chapter of ["ch1", "ch2", "ch3"]) {
+      const book = join(root, "epub/OEBPS")
+      assert.ok(existsSync(join(book, `text/${chapter}.xhtml`)))
+      assert.ok(existsSync(join(book, `smil/${chapter}.smil`)))
+      assert.ok(existsSync(join(book, `audio/${chapter}.wav`)))
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })
 
 /**
