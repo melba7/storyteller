@@ -32,6 +32,9 @@ vi.mock("react-native", () => ({
 vi.mock("expo-router", () => ({
   router: { dismissTo: (page: unknown) => phone.went.push(page) },
 }))
+// Playing a book once it is open (lofi/playOnceOpen.ts) needs the native player. No test here asks
+// for that.
+vi.mock("@/modules/readium", () => ({ Storyteller: {} }))
 vi.mock("@/store/localApi", () => ({
   localApi: {
     endpoints: { deleteBook: { matchFulfilled: () => false } },
