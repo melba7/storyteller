@@ -29,7 +29,9 @@ export function BookTileProgress({
       </View>
       <Text
         className="mt-1 font-semibold"
-        numberOfLines={2}
+        // Capped and given a third line: at the largest sizes two lines held one word.
+        numberOfLines={3}
+        maxFontSizeMultiplier={1.4}
         style={{ fontSize: titleFontSize }}
       >
         {book.title}
@@ -47,7 +49,8 @@ export function BookTileProgress({
       ) : (
         <Text
           className="text-muted-foreground"
-          numberOfLines={1}
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.4}
           style={{ fontSize: lineFontSize }}
         >
           {book.authors[0]?.name}

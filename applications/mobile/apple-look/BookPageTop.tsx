@@ -65,6 +65,8 @@ export function BookPageTop({ book }: { book: BookWithRelations }) {
       <Text
         role="heading"
         className="self-stretch text-center text-2xl font-bold"
+        // Uncapped, a long title took the whole first screen at the largest sizes.
+        maxFontSizeMultiplier={1.5}
       >
         {book.title}
       </Text>

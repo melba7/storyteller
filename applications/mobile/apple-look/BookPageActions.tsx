@@ -167,7 +167,7 @@ export function BookPageActions({
           </View>
         </View>
       ) : null}
-      <View className="flex-row gap-2">
+      <View className="flex-row gap-2.5">
         {square?.menu === false ? (
           <SquareAction
             label={square.label}
