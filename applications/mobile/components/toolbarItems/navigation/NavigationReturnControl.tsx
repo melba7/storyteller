@@ -44,7 +44,10 @@ export function NavigationReturnControl({
           size={16}
           className="text-primary"
         />
-        <Text className="text-[15px] font-semibold text-primary">
+        <Text
+          className="text-[15px] font-semibold text-primary"
+          maxFontSizeMultiplier={1.5}
+        >
           Back to previous position
         </Text>
       </Button>
