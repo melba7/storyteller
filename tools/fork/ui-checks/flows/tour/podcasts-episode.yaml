@@ -55,11 +55,13 @@ appId: ${APP_ID}
     visible: "Play Last"
     timeout: 10000
 - takeScreenshot: p53-episode-menu
+# Beside the menu, which reaches up to the bar.
 - tapOn:
-    point: "30%,12%"
+    point: "6%,45%"
 - waitForAnimationToEnd:
     timeout: 5000
 - assertVisible: "More for The boat that did not come"
+- assertVisible: "Unsave The boat that did not come"
 - swipe:
     start: 50%, 80%
     end: 50%, 20%
@@ -88,16 +90,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p56-show-rows-states
-# With very large text the row went under the bar at the top.
-- swipe:
-    start: 50%, 40%
-    end: 50%, 60%
-    duration: 600
-- waitForAnimationToEnd:
-    timeout: 5000
+# By its place: the middle of the row is under the bar at the top with very large text.
 - tapOn:
-    text: "Bonus: the goat speaks, .*"
-    index: 0
+    point: "30%,72%"
 - extendedWaitUntil:
     visible: "Save Bonus: the goat speaks"
     timeout: 15000

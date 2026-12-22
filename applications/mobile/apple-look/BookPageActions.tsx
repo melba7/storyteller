@@ -205,7 +205,7 @@ export function BookPageActions({
         {collection && !moreCollections.length ? (
           <SquareAction
             label="Collections"
-            icon={{ name: "square.stack", fallback: Library }}
+            icon={{ name: "rectangle.stack", fallback: Library }}
             // Not the words of the collection's button further down.
             accessibilityLabel={`Collections, ${collection.name}`}
             onPress={() => openCollection(collection.uuid)}
@@ -214,7 +214,7 @@ export function BookPageActions({
         {moreCollections.length ? (
           <SquareAction
             label="Collections"
-            icon={{ name: "square.stack", fallback: Library }}
+            icon={{ name: "rectangle.stack", fallback: Library }}
           >
             <MenuOver
               label="Open collections menu"
