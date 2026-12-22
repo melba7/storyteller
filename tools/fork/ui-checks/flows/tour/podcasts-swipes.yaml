@@ -18,14 +18,14 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p140-row-play-next
-- assertVisible: "Tar, .*"
-# A scroll or another row's swipe closes it. Here the row goes back by a pull the other way.
-- swipe:
-    start: 60%, 50%
-    end: 30%, 50%
-    duration: 600
+# The button is out, so a tap there is a tap on it. On a row that stayed shut it would open the
+# episode.
+- tapOn:
+    point: 12%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+- assertVisible: "Filter episodes"
+- assertVisible: "Tar, .*"
 - swipe:
     start: 80%, 50%
     end: 52%, 50%
