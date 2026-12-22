@@ -12,7 +12,10 @@ appId: ${APP_ID}
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: "Tell me on the lock screen"
+# The words come first, the switch beside them second.
+- tapOn:
+    text: "Tell me on the lock screen"
+    index: 1
 - tapOn:
     text: "Allow"
     optional: true
