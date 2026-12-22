@@ -54,10 +54,17 @@ appId: ${APP_ID}
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
+# On the closed iPhone Duo the small player lies over this row until the page scrolls.
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Bookmarks"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p88-bookmarks
+# After scrolling the tab bar is small: the first tap only brings all of it.
+- tapOn: "Library"
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -91,7 +98,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p92-smart-playlist
-# The editor was scrolled down, so the tab bar is small: the first tap only brings all of it.
+# The editor was scrolled down too.
 - tapOn: "Library"
 - tapOn: "Library"
 - waitForAnimationToEnd:

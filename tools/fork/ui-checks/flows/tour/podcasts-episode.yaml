@@ -61,10 +61,16 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+# The last row: a short screen (the closed iPhone Duo) can't scroll it to its middle, so this
+# goes to the end of the list, where the row stands clear of the small player.
 - scrollUntilVisible:
     element: "Bonus: the goat speaks, .*"
     direction: DOWN
-    centerElement: true
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p56-show-rows-states
 - tapOn:
     text: "Bonus: the goat speaks, .*"

@@ -63,6 +63,14 @@ describe("the app's screens", () => {
     )
   })
 
+  it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {
+    // It keeps a button with a word in the bar at the top, which goes away while a page is
+    // scrolled down. `podcasts/useBarWord.ts` gives the button a symbol there.
+    expect(
+      filesWith(/>\s*(?:Save|Done|Cancel)\s*<\/Stack\.Toolbar\.Button>/),
+    ).toEqual([])
+  })
+
   it("take a sheet's sides from the sheet, not from the window", () => {
     // Uniwind's safe-area classes always go by the window. On an open iPhone Duo the account
     // sheet stands clear of the window's strip of buttons, so they left room for it twice.

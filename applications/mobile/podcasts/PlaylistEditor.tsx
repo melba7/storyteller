@@ -40,6 +40,7 @@ import {
 } from "./PlaylistFields"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShows } from "./hooks"
+import { useBarWord } from "./useBarWord"
 import { usePlaylist } from "./usePlaylists"
 
 function toggled<T>(list: readonly T[], item: T): T[] {
@@ -58,6 +59,7 @@ export function PlaylistEditor({ id }: { id: string }) {
   const creating = id === "new"
   const existing = usePlaylist(creating ? "" : id)
   const shows = useShows()
+  const barWord = useBarWord()
   const [draft, setDraft] = useState<Playlist | null>(null)
   const [shorter, setShorter] = useState("")
   const [longer, setLonger] = useState("")
@@ -280,13 +282,12 @@ export function PlaylistEditor({ id }: { id: string }) {
         title={creating ? "New playlist" : "Edit playlist"}
         right={
           <Stack.Toolbar.Button
+            {...barWord("Save", "checkmark")}
             variant="done"
             disabled={saving}
             accessibilityLabel="Save the playlist"
             onPress={save}
-          >
-            Save
-          </Stack.Toolbar.Button>
+          />
         }
       />
     </>
