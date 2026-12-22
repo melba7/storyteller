@@ -1187,6 +1187,15 @@ extension EPUBView: EPUBNavigatorDelegate {
 
             document.addEventListener('click', (event) => {
                 if (event.target.closest('a')) return;
+                // LOFI-FORK: a tap on a highlight opens the highlight's menu. It also turned the page or
+                // hid the bars. Readium counts the same 1 point around a highlight (see FORK.md).
+                const onHighlight = globalThis.readium?.getDecorations('highlights').items.some((item) =>
+                    (item.clickableElements || []).some((element) => {
+                        const rect = element.getBoundingClientRect();
+                        return event.clientX >= rect.left - 1 && event.clientX <= rect.right + 1
+                            && event.clientY >= rect.top - 1 && event.clientY <= rect.bottom + 1;
+                    }));
+                if (onHighlight) return;
                 if (event.clientX <= window.innerWidth * 0.2) {
                     window.webkit.messageHandlers.storytellerNavPrev.postMessage(null);
                 } else if (event.clientX >= window.innerWidth * 0.8) {

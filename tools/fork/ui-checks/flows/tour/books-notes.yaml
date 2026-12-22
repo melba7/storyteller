@@ -10,6 +10,13 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b100-footnote
+# The note is a small web page, which takes a moment to load. Nothing says the words waited for,
+# so this waits four seconds.
+- extendedWaitUntil:
+    visible: "The note is there"
+    timeout: 4000
+    optional: true
+- takeScreenshot: b100b-footnote-loaded
 - tapOn:
     point: "50%,8%"
 - waitForAnimationToEnd:
@@ -64,6 +71,25 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b107-highlight-gone
+# A tap in the middle of the page hides the bars, but not when it lands on a highlight.
+- longPressOn: "Forty-one. The four had faded."
+- extendedWaitUntil:
+    visible: "Highlight color blue"
+    timeout: 10000
+- tapOn: "Highlight color blue"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Forty-one. The four had faded."
+- extendedWaitUntil:
+    visible: "Delete highlight"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Open navigation menu"
+- takeScreenshot: b107b-highlight-menu-middle
+- tapOn: "Delete highlight"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Reader layout: page. Switch to scroll layout"
 - waitForAnimationToEnd:
     timeout: 5000
