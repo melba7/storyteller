@@ -49,7 +49,12 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w01-widget-search
-- tapOn: "Storyteller.*"
+# The app's row has no name that Maestro can see, only the field above it has.
+- tapOn:
+    point: "34%,29%"
+- extendedWaitUntil:
+    visible: ".*Add Widget.*"
+    timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w02-widget-small
@@ -67,7 +72,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w04-home-screen
-- tapOn: ".*Fog signals.*"
+- tapOn: ".*The boat that did not come.*"
 - extendedWaitUntil:
     visible: "Close the player"
     timeout: 60000
