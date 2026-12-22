@@ -6,6 +6,8 @@ import { useEffect, useState } from "react"
 import { Modal, Pressable, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { type ChipColors, soundsLabel } from "@/apple-look/bookPlayerChips"
+import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
@@ -27,6 +29,8 @@ type Props = {
   mode: "audio" | "text"
   /** Colour class for the icon. */
   iconClassName?: string
+  /** Draws a chip of the player's row, in these colours. */
+  chip?: ChipColors
 }
 
 /**
@@ -37,6 +41,7 @@ type Props = {
 export function LofiAtmosphereToolbarItem({
   mode,
   iconClassName = "text-foreground",
+  chip,
 }: Props) {
   const [open, setOpen] = useState(false)
   const atmosphere = useLofiAtmosphere(open ? 1500 : 15000)
@@ -73,27 +78,38 @@ export function LofiAtmosphereToolbarItem({
 
   if (!atmosphere.available) return null
   const enabled = atmosphere.status?.atmosphere.enabled ?? true
+  const label = enabled
+    ? "Atmosphere sounds are on. Adjust them"
+    : "Atmosphere sounds are off. Adjust them"
+  const openPanel = () => {
+    setOpen(true)
+  }
 
   return (
     <>
-      <Button
-        accessibilityLabel={
-          enabled
-            ? "Atmosphere sounds are on. Adjust them"
-            : "Atmosphere sounds are off. Adjust them"
-        }
-        variant="ghost"
-        size="icon"
-        className={cn(
-          "h-10 w-9 rounded-full sm:w-10",
-          !enabled && "opacity-40",
-        )}
-        onPress={() => {
-          setOpen(true)
-        }}
-      >
-        <Icon as={AudioLines} size={24} className={iconClassName} />
-      </Button>
+      {chip ? (
+        <PlayerChip
+          {...chip}
+          icon={{ name: "waveform", fallback: AudioLines }}
+          label={soundsLabel(enabled)}
+          on={enabled}
+          accessibilityLabel={label}
+          onPress={openPanel}
+        />
+      ) : (
+        <Button
+          accessibilityLabel={label}
+          variant="ghost"
+          size="icon"
+          className={cn(
+            "h-10 w-9 rounded-full sm:w-10",
+            !enabled && "opacity-40",
+          )}
+          onPress={openPanel}
+        >
+          <Icon as={AudioLines} size={24} className={iconClassName} />
+        </Button>
+      )}
       <Modal
         visible={open}
         transparent

@@ -1,7 +1,10 @@
 import { intervalToDuration, isFuture, isPast } from "date-fns"
-import { ClockFading } from "lucide-react-native"
+import { ClockFading, Moon } from "lucide-react-native"
 import { useEffect, useState } from "react"
+import { View } from "react-native"
 
+import { type ChipColors } from "@/apple-look/bookPlayerChips"
+import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Menu, type MenuAction } from "@/components/ui/menu"
@@ -31,9 +34,14 @@ const MAX_FONT_SCALE = 1.75
 type Props = {
   /** Colour class for the icon and the countdown. */
   iconClassName?: string
+  /** Draws a chip of the player's row, in these colours. */
+  chip?: ChipColors
 }
 
-export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
+export function SleepTimerItem({
+  iconClassName = "text-foreground",
+  chip,
+}: Props) {
   const dispatch = useAppDispatch()
   const sleepTimer = useAppSelector(getSleepTimer)
   const isNotBackground = useIsNotBackground()
@@ -119,14 +127,33 @@ export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
       ]
     : choices
 
+  const triggerLabel = formattedSleepTimer
+    ? `Sleep timer, ${formattedSleepTimer} remaining`
+    : "Open sleep timer menu"
+  if (chip) {
+    // The menu's own button lies over the chip and takes the touch.
+    return (
+      <View className="flex-1">
+        <Menu actions={menuActions}>
+          <PlayerChip
+            {...chip}
+            className=""
+            {...(formattedSleepTimer
+              ? { big: formattedSleepTimer }
+              : { icon: { name: "moon", fallback: Moon } })}
+            label="Sleep"
+            accessibilityLabel={triggerLabel}
+            onPress={() => {}}
+          />
+        </Menu>
+      </View>
+    )
+  }
+
   return (
     <Menu actions={menuActions}>
       <Button
-        accessibilityLabel={
-          formattedSleepTimer
-            ? `Sleep timer, ${formattedSleepTimer} remaining`
-            : "Open sleep timer menu"
-        }
+        accessibilityLabel={triggerLabel}
         variant="ghost"
         size="icon"
         className="h-10 w-auto min-w-10 rounded-full px-1 sm:min-w-12"
