@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
 import { Stack, ThemeProvider, useTheme } from "expo-router"
-import { type ComponentProps, useMemo } from "react"
-import { ScopedTheme, useCSSVariable } from "uniwind"
+import { type ComponentProps, useLayoutEffect, useMemo, useRef } from "react"
+import { ScopedTheme, Uniwind, useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
 import { playerPresented } from "@/modules/podcasts/playerPresented"
@@ -24,6 +24,7 @@ export default function PodcastsLayout() {
   const { name, dark } = usePodcastsTheme()
   const app = useTheme()
   const bars = useMemo(() => ({ ...app, dark }), [app, dark])
+  useColorsFollow(name)
   return (
     <ThemeProvider value={bars}>
       <ScopedTheme theme={name as ThemeName}>
@@ -31,6 +32,21 @@ export default function PodcastsLayout() {
       </ScopedTheme>
     </ThemeProvider>
   )
+}
+
+/**
+ * Colours that are read as a value (useCSSVariable: the tab bar's icons, the top bars' titles and
+ * buttons) kept those of the theme before, until the app was started again: Uniwind reads them
+ * anew when a variable changes, but not when a ScopedTheme does. So a change of the theme, by the
+ * listener or by the phone at sunset, is told as a change of its variables, of which there is none.
+ */
+function useColorsFollow(theme: string) {
+  const shown = useRef(theme)
+  useLayoutEffect(() => {
+    if (shown.current === theme) return
+    shown.current = theme
+    Uniwind.updateCSSVariables(theme as ThemeName, {})
+  }, [theme])
 }
 
 /**

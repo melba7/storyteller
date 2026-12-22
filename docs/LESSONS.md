@@ -487,3 +487,8 @@ One line per lesson.
   under the strip, where no tap reaches it (a show's follow button). Rows that
   are centred in the window need the strip's width kept free on both sides
   (`showHeaderCovered` in `pageFrame.ts`).
+- 2026-12-22: Uniwind's `useCSSVariable` keeps its value when a `ScopedTheme`
+  changes, so in Podcasts the tab bar's icons and the bars' titles kept the old
+  theme's colours until the app was started again. The section's layout tells
+  Uniwind of the change (`useColorsFollow`). Pictures taken after a restart hide
+  this kind of bug: look at the page the moment after the change too.
