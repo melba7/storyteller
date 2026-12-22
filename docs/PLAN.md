@@ -45,8 +45,9 @@ by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
 2026-12-22): merged (PR #84, TestFlight 65.1) | Nine features (K1 to K10, Mo's
-pick 2026-12-22): built; waiting on the look in the simulator, the merge and the
-TestFlight build
+pick 2026-12-22): built and looked at; waiting on the merge and the TestFlight
+build | Sixth bug review, the features and the new look together (L1 to L5, Mo's
+ask 2026-12-22): starts when the new look has merged
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3033,6 +3034,32 @@ fixes.
 - [ ] **K10 Check and ship**: the pictures of every new screen on an iPhone and
       on an iPhone Duo, the signing with the widget, the full checks, one pull
       request, the merge and one TestFlight build.
+
+## Sixth bug review: the features and the new look together (Mo's ask 2026-12-22)
+
+Mo asked for one more deep check, of looks and of ease of use, once the nine
+features are in, and then: "Since we are changing look, maybe wait for this bug
+check till that is done then do it together?" So it starts when the new look has
+merged, and has its own pull request and TestFlight build.
+
+- [ ] **L1 How the features meet each other and the rest**: the widget with a
+      deleted book, an unfollowed show, a finished episode, an open sheet or
+      dialog, and a book that waited three days (the "Previously" question);
+      swipes in a filtered list, while selecting, on the playing episode and on
+      one that is in Up Next already; the "Skipped ad" notice after several
+      skips, while a book plays and with notifications off; the shake with both
+      timers and while typing; search, the recap and "Back to previous position"
+      after each other, also in books with only text or only audio; the stats
+      over midnight and of a deleted book; time left with short silences.
+- [ ] **L2 Looks**: every screen in light and dark, with the largest text, on an
+      iPhone, on its side, and on an iPhone Duo closed and open. Known already,
+      on its side: the Books player's cover shrinks to a dot and its left edge
+      ignores the notch, and the reader's settings stop before the sheet does.
+- [ ] **L3 Ease of use**: the size of what can be tapped, names for VoiceOver,
+      empty, loading, offline and failed states, the keyboard, less motion.
+- [ ] **L4 The rest of the app**, as in the fifth review.
+- [ ] **L5 Check and ship** (Mo's OK: "When done with everything merge and
+      upload").
 
 ## Later
 
