@@ -10,7 +10,6 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element: "Listening stats.*"
     direction: DOWN
-    centerElement: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b140-settings-listening

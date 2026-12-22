@@ -19,9 +19,9 @@ appId: ${APP_ID}
 - takeScreenshot: b130-contents-recap
 - runFlow:
     when:
-      visible: "A short recap up to your place"
+      visible: ".*A short recap up to your place"
     commands:
-      - tapOn: "A short recap up to your place"
+      - tapOn: ".*A short recap up to your place"
 - runFlow:
     when:
       notVisible: "Previously.*"
