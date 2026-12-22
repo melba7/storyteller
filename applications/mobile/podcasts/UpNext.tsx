@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
+import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { SEARCH_HREF, episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import {
@@ -180,11 +181,13 @@ export function UpNext() {
           renderContent={(id) => {
             const item = byId.get(id)
             return item ? (
-              <QueueRow
-                item={item}
-                speed={speedOf(item)}
-                openable={inLibrary.has(id)}
-              />
+              <OwnSwipeView>
+                <QueueRow
+                  item={item}
+                  speed={speedOf(item)}
+                  openable={inLibrary.has(id)}
+                />
+              </OwnSwipeView>
             ) : null
           }}
         />

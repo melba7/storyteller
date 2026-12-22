@@ -20,6 +20,7 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
+import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
 import {
   type RowSwipeAction,
   SWIPE_BUTTON_WIDTH,
@@ -166,7 +167,10 @@ export function EpisodeRowSwipe({
   const has = (side: SwipeSide) => actions.some((one) => one.name === side)
 
   return (
-    <View onLayout={(event) => rowWidth.set(event.nativeEvent.layout.width)}>
+    <OwnSwipeView
+      swipes={enabled}
+      onLayout={(event) => rowWidth.set(event.nativeEvent.layout.width)}
+    >
       <Swipeable
         ref={swipe}
         enabled={enabled}
@@ -188,6 +192,6 @@ export function EpisodeRowSwipe({
       >
         {children}
       </Swipeable>
-    </View>
+    </OwnSwipeView>
   )
 }

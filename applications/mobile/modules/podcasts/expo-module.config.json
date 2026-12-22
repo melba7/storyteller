@@ -1,7 +1,12 @@
 {
   "platforms": ["ios"],
   "ios": {
-    "modules": ["PodcastsModule", "PodcastsVolumeModule", "TapMenuModule"],
+    "modules": [
+      "PodcastsModule",
+      "PodcastsVolumeModule",
+      "TapMenuModule",
+      "OwnSwipeModule"
+    ],
     "appDelegateSubscribers": ["PodcastsAppDelegateSubscriber"]
   }
 }

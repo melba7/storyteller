@@ -23,7 +23,9 @@ enum MenuTapGuard {
     let before = unsafeBitCast(method_getImplementation(method), to: HitTest.self)
     let guarded: @convention(block) (UIWindow, CGPoint, UIEvent?) -> UIView? = {
       window, point, event in
-      touched(before(window, selector, point, event), in: window)
+      let view = touched(before(window, selector, point, event), in: window)
+      if let view { PageSwipeGuard.watch(around: view) }
+      return view
     }
     let implementation = imp_implementationWithBlock(guarded)
     // Where the window only inherits the method it gets its own, so no other view changes.

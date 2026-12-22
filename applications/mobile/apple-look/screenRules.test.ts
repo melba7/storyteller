@@ -63,6 +63,14 @@ describe("the app's screens", () => {
     )
   })
 
+  it("keep a row's swipe to the right from going back a page", () => {
+    // Since iOS 26 such a swipe goes back from anywhere on a page, and it wins against a row that
+    // React Native moves. `modules/podcasts/ownSwipeView.tsx` around the row makes it the row's.
+    const rows = filesWith(/renderLeftActions=/)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(filesWith(/renderLeftActions=/, /<OwnSwipeView/)).toEqual(rows)
+  })
+
   it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {
     // It keeps a button with a word in the bar at the top, which goes away while a page is
     // scrolled down. `podcasts/useBarWord.ts` gives the button a symbol there.

@@ -82,3 +82,42 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p147-up-next-slow-swipe
 - assertVisible: "Playing Next"
+# A swipe back that starts on a button goes back, and the button takes no notice. First from a page
+# that grew out of its cover, then from one that slid in.
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- swipe:
+    from: "(Latest Episode|Resume), The Harbour Log"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p148-back-to-shows
+- assertVisible: "The Harbour Log.*"
+- assertNotVisible: "Filter episodes"
+- assertNotVisible: "Pause"
+- tapOn:
+    text: "The Harbour Log.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Filter episodes"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Tar, .*"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Tar, .*"
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    from: "(Play|Resume), .*"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p149-back-to-show
+- assertVisible: "Filter episodes"
+- assertNotVisible: "Pause"
