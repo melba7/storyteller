@@ -199,12 +199,12 @@ const MONTHS = [
   "Dec",
 ]
 
-/** "2 Jan 2023", in the phone's time zone. Empty when there is no date. */
+/** "Jan 2, 2023", in the phone's time zone. Empty when there is no date. */
 export function formatEpisodeDate(publishedAt: number | null): string {
   if (publishedAt === null) return ""
   const date = new Date(publishedAt)
   if (Number.isNaN(date.getTime())) return ""
-  return `${date.getDate()} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`
+  return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
 }
 
 /** "42 min", "1 h 5 min", "2 h". Empty when the length is unknown. */

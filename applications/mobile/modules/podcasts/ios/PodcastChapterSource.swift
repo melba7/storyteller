@@ -9,6 +9,7 @@
 import AVFoundation
 import Foundation
 import PodcastChapters
+import PodcastFeed
 
 enum PodcastChapterSource {
   /// A chapters file is a few kilobytes; this stops a wrong address from filling memory.
@@ -24,7 +25,15 @@ enum PodcastChapterSource {
     guard let given = URL(string: address), let scheme = given.scheme?.lowercased(),
       scheme == "http" || scheme == "https", given.host != nil
     else { return [] }
-    var request = URLRequest(url: given.upgradedToHTTPS)
+    for url in given.addressesToTry {
+      let chapters = await read(url)
+      if !chapters.isEmpty { return chapters }
+    }
+    return []
+  }
+
+  private static func read(_ url: URL) async -> [Chapter] {
+    var request = URLRequest(url: url)
     request.timeoutInterval = 20
     request.setValue("StorytellerLofi/1.0 podcast client", forHTTPHeaderField: "User-Agent")
     // Read as it arrives, so a file that says it is too big, or turns out to be, is dropped

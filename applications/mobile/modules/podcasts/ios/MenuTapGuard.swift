@@ -52,8 +52,11 @@ enum MenuTapGuard {
     return screen
   }
 
-  /// iOS puts an open menu straight into the window.
+  /// iOS puts an open menu straight into the window. A menu that closes takes no touches any more,
+  /// but it stays there for another second or two, and a tap in that time means what is under it.
   private static func openMenu(in window: UIWindow) -> UIView? {
-    window.subviews.last { NSStringFromClass(type(of: $0)).contains("ContextMenu") }
+    window.subviews.last {
+      $0.isUserInteractionEnabled && NSStringFromClass(type(of: $0)).contains("ContextMenu")
+    }
   }
 }

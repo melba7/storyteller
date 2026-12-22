@@ -26,6 +26,7 @@
 import AVFoundation
 import Foundation
 import PodcastDownloads
+import PodcastFeed
 import UIKit
 
 final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLSessionDataDelegate,

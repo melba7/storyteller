@@ -124,7 +124,7 @@ describe("updatedLabel", () => {
   })
 
   it("falls back to the date after eight weeks", () => {
-    expect(updatedLabel(new Date(2026, 5, 1).getTime(), now)).toBe("1 Jun 2026")
+    expect(updatedLabel(new Date(2026, 5, 1).getTime(), now)).toBe("Jun 1, 2026")
   })
 
   it("counts a future date as today", () => {

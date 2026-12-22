@@ -23,7 +23,11 @@ appId: ${APP_ID}
     timeout: 10000
 - takeScreenshot: p51-episode-queue-menu
 - tapOn: "Play Last"
+# The menu is still closing. This tap beside it must count.
 - tapOn: "Save The boat that did not come"
+- extendedWaitUntil:
+    visible: "Unsave The boat that did not come"
+    timeout: 5000
 - tapOn:
     text: "Download The boat that did not come"
     optional: true
