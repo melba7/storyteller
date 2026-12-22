@@ -514,3 +514,10 @@ One line per lesson.
   the pages, went round in circles or answered in English about a German book.
   What works: small numbered parts, the task after the pages, the language by
   its name, and a look at the answers before the feature counts as built.
+- 2026-12-22: React Native keeps the flex basis a view had before its row became
+  a column (or the other way round): the podcast player on its side had its
+  controls on top of the artwork since the two-column layout exists, and two
+  earlier fixes only worked around the cause. Where a direction can turn while
+  the page is up, give both parts a size (`width`, or `height: 0` with
+  `flexGrow`) and no `flex-1` or `flexBasis`. Turn the phone in the picture tour
+  for every page that has a layout of its own for it.

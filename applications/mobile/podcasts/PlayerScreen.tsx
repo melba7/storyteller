@@ -21,6 +21,7 @@ import {
   artworkPlan,
   panelNeedsRoom,
   sheetGutters,
+  sheetHalves,
   sideBySide,
   splitWidths,
 } from "@/modules/podcasts/playerFrame"
@@ -119,6 +120,7 @@ export function PlayerScreen() {
   const split = sideBySide(sheet)
   const gutters = sheetGutters({ side: SIDE, insets, sideBySide: split })
   const columns = splitWidths(width)
+  const halves = sheetHalves(split, width)
   // The artwork is as wide as the sheet and square, and is cut off where the controls begin.
   // On a wide sheet with little height it is a centred square instead. Until the area is
   // measured it is as tall as it can be, so it doesn't jump.
@@ -209,28 +211,17 @@ export function PlayerScreen() {
           </Text>
         ) : (
           <>
-            {/* The direction is a style, not a class: the iPhone Duo opening with the player up
-                turned a split sheet into one column with the controls under the artwork. */}
             <View
               className="flex-1"
               style={{ flexDirection: split ? "row" : "column" }}
             >
               <View
-                className="flex-1"
                 style={{
                   paddingLeft: panel === "art" ? 0 : gutters.areaLeft,
                   paddingRight: panel === "art" ? 0 : gutters.areaRight,
                   // Large text gives the controls the whole sheet, and an open panel none of it.
                   minHeight: panel === "art" ? 0 : MIN_PANEL_AREA,
-                  // `flex-1` gives a flex basis of 0, which wins over `width`: say it outright.
-                  ...(split
-                    ? {
-                        width: columns.area,
-                        flexBasis: columns.area,
-                        flexGrow: 0,
-                        flexShrink: 0,
-                      }
-                    : null),
+                  ...halves.area,
                 }}
                 onLayout={(event) =>
                   setAreaHeight(event.nativeEvent.layout.height)
@@ -263,16 +254,7 @@ export function PlayerScreen() {
               </View>
               {/* Everything under the artwork scrolls when large text makes it taller than the room left. */}
               <ScrollView
-                style={
-                  split
-                    ? {
-                        width: columns.controls,
-                        flexBasis: columns.controls,
-                        flexGrow: 0,
-                        flexShrink: 0,
-                      }
-                    : { flexGrow: 0, flexShrink: 1 }
-                }
+                style={halves.controls}
                 bounces={false}
                 showsVerticalScrollIndicator={false}
                 // The sleep timer's sheet opens from in here. Without this its first tap after

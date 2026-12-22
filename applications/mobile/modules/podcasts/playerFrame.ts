@@ -41,16 +41,32 @@ export function panelNeedsRoom(
   return panelOpen && sheetHeight > 0 && sheetHeight < PANEL_SHEET
 }
 
-/**
- * The widths of the two columns of a split sheet. Both are set outright, because left to share
- * the room by `flex`, the iPhone Duo folded in landscape gave the artwork under a quarter of it.
- */
+/** The widths of the two columns of a split sheet. */
 export function splitWidths(sheetWidth: number): {
   area: number
   controls: number
 } {
   const area = Math.floor(sheetWidth / 2)
   return { area, controls: sheetWidth - area }
+}
+
+/**
+ * The room of the artwork (or a panel) and of the controls: beside each other, or one above the
+ * other. Both say their size and never a flex basis, which `flex-1` has too. React Native keeps the
+ * basis a view had before the direction turned, and the sheet is a column until it is measured: on
+ * a phone on its side the controls then lay over the artwork and half of the sheet stayed empty.
+ */
+export function sheetHalves(split: boolean, sheetWidth: number) {
+  const { area, controls } = splitWidths(sheetWidth)
+  return split
+    ? {
+        area: { width: area, flexGrow: 0, flexShrink: 0 },
+        controls: { width: controls, flexGrow: 0, flexShrink: 0 },
+      }
+    : {
+        area: { height: 0, flexGrow: 1, flexShrink: 1 },
+        controls: { flexGrow: 0, flexShrink: 1 },
+      }
 }
 
 export type ArtworkPlan =
