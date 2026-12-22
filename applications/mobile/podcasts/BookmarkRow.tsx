@@ -6,7 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
-import { type Bookmark, bookmarkLabel } from "@/modules/podcasts/bookmarks"
+import {
+  type Bookmark,
+  bookmarkHeadline,
+  bookmarkLabel,
+  bookmarkQuote,
+} from "@/modules/podcasts/bookmarks"
 import { deleteBookmark, renameBookmark } from "@/modules/podcasts/dbBookmarks"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -29,7 +34,8 @@ export function playBookmark(
 }
 
 /**
- * One bookmark: its time and title (and a line about its episode when `context` is given).
+ * One bookmark: its title or the words said there, its time (and a line about its episode when
+ * `context` is given).
  * Tap to play from there; the menu renames or deletes it.
  */
 export function BookmarkRow({
@@ -54,6 +60,7 @@ export function BookmarkRow({
       bookmark.title,
     )
   }
+  const quote = bookmarkQuote(bookmark)
   return (
     <View className="border-border flex-row items-center gap-2 border-b py-2">
       <Pressable
@@ -64,9 +71,14 @@ export function BookmarkRow({
       >
         <Icon as={BookmarkIcon} size={20} className="text-primary" />
         <View className="flex-1">
-          <Text className="font-semibold" numberOfLines={2}>
-            {bookmark.title}
+          <Text className="font-semibold" numberOfLines={3}>
+            {bookmarkHeadline(bookmark)}
           </Text>
+          {quote === "" ? null : (
+            <Text className="text-sm" numberOfLines={3}>
+              {quote}
+            </Text>
+          )}
           <Text className="text-muted-foreground text-sm" numberOfLines={1}>
             {[formatTime(bookmark.positionSeconds), context]
               .filter((part) => part !== undefined && part !== "")

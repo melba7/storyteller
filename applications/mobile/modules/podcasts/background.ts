@@ -29,11 +29,16 @@ TaskManager.defineTask(TASK, async () => {
   }
 })
 
-/** Saves the bookmarks the headphones made while JavaScript wasn't running. */
+/**
+ * Saves the bookmarks the headphones made while JavaScript wasn't running, and finds the words
+ * said at the bookmarks that have none yet.
+ */
 async function importBookmarks() {
   try {
-    const { importPendingBookmarks } = await import("./dbBookmarks")
+    const { importPendingBookmarks, keepBookmarkWords } =
+      await import("./dbBookmarks")
     await importPendingBookmarks()
+    await keepBookmarkWords()
   } catch (cause) {
     console.warn("Couldn't import the headphone bookmarks", cause)
   }
@@ -80,6 +85,10 @@ if (Podcasts !== null) {
   // A bookmark made with the headphones while the app is open is saved at once.
   Podcasts.addListener("onBookmarksPending", () => {
     void importBookmarks()
+  })
+  // The words of a bookmark made before its transcript was there.
+  Podcasts.addListener("onTranscriptChange", ({ state }) => {
+    if (state === "done") void importBookmarks()
   })
 
   // The open screens read again after a library change only while the app is in front.

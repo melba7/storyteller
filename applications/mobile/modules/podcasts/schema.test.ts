@@ -22,8 +22,8 @@ describe("migrationStatements", () => {
     expect(statements.at(-1)).toBe(`PRAGMA user_version = ${SCHEMA_VERSION}`)
   })
 
-  it("is at version 15", () => {
-    expect(SCHEMA_VERSION).toBe(15)
+  it("is at version 16", () => {
+    expect(SCHEMA_VERSION).toBe(16)
   })
 
   it("upgrades a version 1 file in place by only adding columns", () => {
@@ -176,6 +176,12 @@ describe("migrationStatements", () => {
     expect(stepFrom(14)).toEqual([
       "CREATE INDEX episodes_latest ON episodes (published_at DESC, id) WHERE archived = 0 AND published_at IS NOT NULL",
       "CREATE INDEX episodes_show_state ON episodes (show_id, published_at, played, archived)",
+    ])
+  })
+
+  it("version 16 adds the words said at a bookmark", () => {
+    expect(stepFrom(15)).toEqual([
+      "ALTER TABLE bookmarks ADD COLUMN words TEXT",
     ])
   })
 
