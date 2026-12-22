@@ -116,9 +116,11 @@ Files and folders that belong to the fork, which upstream never touches:
   a feed, reads it with `PodcastFeed` and plays episodes) and the JavaScript
   side: the library in its own SQLite file (`podcasts.db`), Apple's directory
   search and the rules for adding and refreshing shows, with their tests. The
-  module also holds the menu button of the whole app (`TapMenuView.swift`) and
-  the guard that keeps the tap that closes a menu away from the page
-  (`MenuTapGuard.swift`).
+  module also holds the menu button of the whole app (`TapMenuView.swift`), the
+  guard that keeps the tap that closes a menu away from the page
+  (`MenuTapGuard.swift`), the view around a row that swipes to the right, which
+  keeps iOS's swipe back off it (`OwnSwipeView.swift`), and the guard that lets
+  go of the button under a finger that swipes back (`PageSwipeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the

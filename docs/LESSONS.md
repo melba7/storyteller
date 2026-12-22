@@ -492,3 +492,9 @@ One line per lesson.
   theme's colours until the app was started again. The section's layout tells
   Uniwind of the change (`useColorsFollow`). Pictures taken after a restart hide
   this kind of bug: look at the page the moment after the change too.
+- 2026-12-22: a page that grew out of its cover (`Link.AppleZoom`) goes back by
+  gestures of its own, which react-native-screens does not know, so the press
+  under the finger lived on and opened what it was on. Since iOS 26 a swipe to
+  the right anywhere is "back", so a row that swipes that way has to say so
+  (`OwnSwipeView`). Pictures hid it: a film and a log of the gestures around the
+  touch showed it at once.

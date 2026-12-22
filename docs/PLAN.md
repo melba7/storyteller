@@ -44,9 +44,9 @@ download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
 by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
-2026-12-22): built and checked; waiting on the merge and the TestFlight build |
-Nine features (K1 to K10, Mo's pick 2026-12-22): built; waiting on the look in
-the simulator, the merge and the TestFlight build
+2026-12-22): merged (PR #84, TestFlight 65.1) | Nine features (K1 to K10, Mo's
+pick 2026-12-22): built; waiting on the look in the simulator, the merge and the
+TestFlight build
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2984,9 +2984,10 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
 - [x] **H7 The Mac's disk** (Mo's ask, same day): 122 GB of old app builds and
       audio the Mac had learned from are gone, and each night after the teaching
       the same is done again (`teach_free.py`, `old_builds.py`).
-- [ ] **H8 Check and ship**: the pictures again after the last fixes, also with
+- [x] **H8 Check and ship**: the pictures again after the last fixes, also with
       large text, the full checks, the pull request, the merge and one
-      TestFlight build (Mo's OK: "merge and upload when ready").
+      TestFlight build (Mo's OK: "merge and upload when ready"). PR #84, build
+      65.1 from Mo's Mac.
 
 ## Nine features (Mo's pick 2026-12-22)
 
@@ -2996,8 +2997,10 @@ fixes.
 
 - [x] **K1 Swipes on episode rows**: right for Play Next, left for Played (or
       Unplayed). A short swipe opens the button, a long one does it. One row is
-      open at a time, and VoiceOver has both as actions. Done when: `rowSwipe`
-      tests pass and the tour shows both sides.
+      open at a time, and VoiceOver has both as actions. A swipe on a row no
+      longer goes back a page, and a swipe back that starts on a button of a
+      show's page no longer presses it as well (an older bug). Done when:
+      `rowSwipe` tests pass and the tour shows both sides.
 - [x] **K2 "Skipped ad" on the lock screen, with Undo**: a quiet notification
       for a minute, and the second line of the lock screen's card for ten
       seconds. It is no Live Activity, because iOS lets no app that plays audio

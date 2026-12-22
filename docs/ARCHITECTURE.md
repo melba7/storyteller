@@ -91,7 +91,16 @@ in `FORK.md`.
   `cache` table (key, value, saved at) that keeps Apple's chart answers for a
   day. Version 6 (P5a) adds the show settings on `shows` (skip intro and outro,
   speed, download, Up Next, notify, ads, plugs) and version 7 (P5b) adds
-  `episodes.archived` and the archive and view columns.
+  `episodes.archived` and the archive and view columns. Version 16 (K7) adds
+  `bookmarks.words`, the words said at a bookmark: null until the phone's
+  transcript was asked, empty where nobody speaks.
+- **What the Home Screen widget shows:** the last book, the last episode and
+  which of them played last, with a small cover each, as one keychain item that
+  the app and the widget share (`ContinueSnapshot.swift`). It never leaves the
+  phone.
+- **Listening stats of the books:** `book-stats.json` next to the podcasts'
+  `stats.json` (`BookListening` in PodcastPlayback): seconds in all, by day and
+  by book, and the seconds a faster speed saved.
 
 ## Decisions log
 
@@ -417,6 +426,12 @@ in `FORK.md`.
 | 2026-12-22 | The atmosphere's `AVAudioEngine` is made by its first start (`AVAmbienceBackend.startEngine`), so opening Settings or a book touches no audio device                                                                                                                                                                                                                                                                                                          |
 | 2026-12-22 | While a podcast owns the lock screen the book writes nothing on its card; when the book plays, `lofiRefreshCard` writes the whole card, cover too                                                                                                                                                                                                                                                                                                             |
 | 2026-12-22 | Podcasts has a navigation theme of its own (`podcasts/_layout.tsx`), so the bars, menus and keyboard over its pages are light or dark with the section's theme and not with the phone                                                                                                                                                                                                                                                                         |
+| 2026-12-22 | A row that swipes to the right sits in a native view that keeps the page's swipe back off it (`OwnSwipeView.swift`), and a swipe back ends the press under the finger (`PageSwipeGuard.swift`)                                                                                                                                                                                                                                                                | Since iOS 26 a swipe right anywhere goes back; on a show's page it also opened the episode under the finger           |
+| 2026-12-22 | "Skipped ad" on the lock screen is a quiet notification with Undo and a line on the lock screen's card (`PodcastSkipNotice.swift`), not a Live Activity                                                                                                                                                                                                                                                                                                       | iOS lets no app that plays audio in the background change a Live Activity                                             |
+| 2026-12-22 | A book's text is read from its own pages each time the listener searches or asks for a recap (`lofi/bookText.ts`), with the id of each sentence; nothing is indexed or stored. Finds after the listener's place stay hidden until asked for                                                                                                                                                                                                                   | The sentence's id leads to its second in the audio; a find further on can give away the story                         |
+| 2026-12-22 | "Previously" is told by Apple's model on the phone (`AppleBookRecap.swift`), from the last half hour before the listener's place, in up to three questions that each carry what was told so far                                                                                                                                                                                                                                                               | No cost, nothing leaves the phone, no spoilers; the model holds about 4,000 tokens                                    |
+| 2026-12-22 | The widget and the app share a keychain item, not an app group, and a tap opens a link that the app plays on from. The TestFlight archive gets its entitlements from `sign-for-export.sh` before the export                                                                                                                                                                                                                                                   | An app group has to be made by hand on Apple's site; an unsigned archive has no entitlements                          |
+| 2026-12-22 | A shake is read from the accelerometer, only while a sleep timer counts down and for 25 seconds after (`ShakeWatcher.swift`)                                                                                                                                                                                                                                                                                                                                  | iOS tells an app of a shake only while it is on the screen                                                            |
 
 ## Known problems
 
