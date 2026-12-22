@@ -447,6 +447,11 @@ class EPUBView: ExpoView {
             initializeNavigator()
         }
 
+        // LOFI-FORK: a book that is not open has no pages, and asking them anything ended the app
+        guard navigator != nil else {
+            return
+        }
+
         layoutBehavior.submitModePreferences(on: self, change: layoutChange)
         let shouldNavigateToLocator = layoutBehavior.shouldNavigateToLocator(on: self, change: layoutChange)
         if shouldNavigateToLocator, let locator = finalProps.locator {
@@ -485,6 +490,11 @@ class EPUBView: ExpoView {
 
         if props!.highlights != oldProps?.highlights {
             decorateHighlights()
+        }
+
+        // LOFI-FORK: the words of a new highlight stayed selected, with the blue over its colour
+        if let oldProps, finalProps.highlights.count > oldProps.highlights.count {
+            navigator?.clearSelection()
         }
 
         if props!.bookmarks != oldProps?.bookmarks, let locator = finalProps.locator {
@@ -584,7 +594,11 @@ class EPUBView: ExpoView {
             guard let rect = event.rect else {
                 return
             }
-            self?.onHighlightTap(["decoration": event.decoration.id, "x": rect.midX, "y": rect.minY])
+            // LOFI-FORK: the menu opens above the tapped line. A highlight that ends a page can
+            // reach to the next one's first line, and its menu then opened at the top of the page.
+            let x = event.point?.x ?? rect.midX
+            let y = max(rect.minY, (event.point?.y ?? rect.minY) - 30)
+            self?.onHighlightTap(["decoration": event.decoration.id, "x": x, "y": y])
         }
         EPUBView.current = self
 
@@ -964,7 +978,8 @@ class EPUBView: ExpoView {
         layoutBehavior().findOnPage(on: self, locator: locator)
     }
 
-    fileprivate func findOnPageInScrollLayout(locator: Locator) {
+    // LOFI-FORK: `paged` looks up the bookmarks of a page the same way (see FORK.md).
+    fileprivate func findOnPageInScrollLayout(locator: Locator, paged: Bool = false) {
         guard let epubNav = navigator else {
             return
         }
@@ -1016,10 +1031,16 @@ class EPUBView: ExpoView {
                                 });
 
                                 if (isVisible) return true;
+                                if (\(paged)) return false;
                             }
                         }
 
                         if (typeof bookmark.progression === 'number') {
+                            if (\(paged)) {
+                                const left = bookmark.progression * scroller.scrollWidth + 1;
+                                const pageStart = Math.abs(window.scrollX);
+                                return left >= pageStart && left < pageStart + window.innerWidth;
+                            }
                             return bookmark.progression >= visibleTopProgression &&
                                 bookmark.progression <= visibleBottomProgression;
                         }
@@ -1050,64 +1071,10 @@ class EPUBView: ExpoView {
     }
 
     fileprivate func findOnPageInPagedLayout(locator: Locator) {
-        guard let epubNav = navigator else {
-            return
-        }
-
-        guard let currentProgression = locator.locations.progression else {
-            return
-        }
-
-        let joinedProgressions = props!.bookmarks
-            .filter { $0.href.isEquivalentTo(locator.href) }
-            .compactMap(\.locations.progression)
-            .map { "\($0)" }
-            .joined(separator: ",")
-
-        let jsProgressionsArray = "[\(joinedProgressions)]"
-
-        Task {
-            let result = await epubNav.evaluateJavaScript("""
-            (function() {
-                const maxScreenX = window.orientation === 0 || window.orientation == 180
-                        ? screen.width
-                        : screen.height;
-
-                function snapOffset(offset) {
-                    const value = offset + 1;
-
-                    return value - (value % maxScreenX);
-                }
-
-                const documentWidth = document.scrollingElement.scrollWidth;
-                const currentPageStart = snapOffset(documentWidth * \(currentProgression));
-                const currentPageEnd = currentPageStart + maxScreenX;
-                return \(jsProgressionsArray).filter((progression) =>
-                    progression * documentWidth >= currentPageStart &&
-                    progression * documentWidth < currentPageEnd
-                );
-            })();
-        """)
-            switch result {
-            case .failure(let e):
-                print(e)
-                self.onBookmarksActivate(["activeBookmarks": []])
-            case .success(let anyValue):
-                guard let value = anyValue as? [Double] else {
-                    self.onBookmarksActivate(["activeBookmarks": []])
-                    return
-                }
-
-                let found = self.props!.bookmarks.filter {
-                    guard let progression = $0.locations.progression else {
-                        return false
-                    }
-                    return value.contains(progression)
-                }
-
-                self.onBookmarksActivate(["activeBookmarks": found.map(\.json)])
-            }
-        }
+        // LOFI-FORK: a bookmark is on the page when its sentence is. While a book plays, its
+        // progression is a place in the text and not a page, so that decides only for a bookmark
+        // with no sentence. The page is the one on the screen.
+        findOnPageInScrollLayout(locator: locator, paged: true)
     }
 }
 
@@ -1224,6 +1191,15 @@ extension EPUBView: EPUBNavigatorDelegate {
 
             document.addEventListener('click', (event) => {
                 if (event.target.closest('a')) return;
+                // LOFI-FORK: a tap on a highlight opens the highlight's menu. It also turned the page or
+                // hid the bars. Readium counts the same 1 point around a highlight (see FORK.md).
+                const onHighlight = globalThis.readium?.getDecorations('highlights').items.some((item) =>
+                    (item.clickableElements || []).some((element) => {
+                        const rect = element.getBoundingClientRect();
+                        return event.clientX >= rect.left - 1 && event.clientX <= rect.right + 1
+                            && event.clientY >= rect.top - 1 && event.clientY <= rect.bottom + 1;
+                    }));
+                if (onHighlight) return;
                 if (event.clientX <= window.innerWidth * 0.2) {
                     window.webkit.messageHandlers.storytellerNavPrev.postMessage(null);
                 } else if (event.clientX >= window.innerWidth * 0.8) {

@@ -8,6 +8,7 @@
 import Foundation
 import MediaPlayer
 import PodcastChapters
+import PodcastFeed
 import PodcastPlayback
 import Readium
 import UIKit
@@ -191,7 +192,14 @@ enum ArtworkLoader {
 
   static func data(_ url: URL) async -> Data? {
     guard url.scheme == "http" || url.scheme == "https" else { return nil }
-    var request = URLRequest(url: url.upgradedToHTTPS)
+    for address in url.addressesToTry {
+      if let data = await fetched(address) { return data }
+    }
+    return nil
+  }
+
+  private static func fetched(_ url: URL) async -> Data? {
+    var request = URLRequest(url: url)
     request.timeoutInterval = 20
     guard let (data, response) = try? await URLSession.shared.data(for: request) else { return nil }
     if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) { return nil }

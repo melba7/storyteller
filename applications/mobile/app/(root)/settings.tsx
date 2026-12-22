@@ -6,7 +6,7 @@ import {
   ExternalLinkIcon,
   PlusIcon,
 } from "lucide-react-native"
-import { View } from "react-native"
+import { Alert, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import {
@@ -51,7 +51,8 @@ export default function Settings() {
     <>
       <ScrollView
         className={cn("flex-1", groupedScreenClass)}
-        contentContainerClassName="px-safe-or-4 pb-40"
+        // LOFI-FORK: 20 pt from the side on a big iPhone, like the title
+        contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-40"
         contentInsetAdjustmentBehavior={
           usesSystemHeader ? "automatic" : "never"
         }
@@ -89,7 +90,21 @@ export default function Settings() {
                     variant="secondary"
                     size="flex"
                     onPress={() => {
-                      deleteServer({ uuid: server.uuid })
+                      // LOFI-FORK: asks first, because books leave the phone
+                      Alert.alert(
+                        `Log out of ${serverUrl.hostname}?`,
+                        "Its books leave this phone, except the ones you have downloaded, bookmarked or highlighted.",
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Log out",
+                            style: "destructive",
+                            onPress: () => {
+                              deleteServer({ uuid: server.uuid })
+                            },
+                          },
+                        ],
+                      )
                     }}
                   >
                     <Text>Log out</Text>

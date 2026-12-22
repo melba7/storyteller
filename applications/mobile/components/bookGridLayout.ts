@@ -1,8 +1,11 @@
 const gap = 12
-const horizontalPadding = 40
 const minThumbnailWidth = 150
 
-export function calculateBookGridLayout(widthOutsideSafeArea: number) {
+export function calculateBookGridLayout(
+  widthOutsideSafeArea: number,
+  pageSide = 20,
+) {
+  const horizontalPadding = pageSide * 2
   const numColumns = Math.max(
     1,
     Math.floor(

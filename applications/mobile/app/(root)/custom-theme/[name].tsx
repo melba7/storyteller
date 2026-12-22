@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router"
 
+import { themesInUse } from "@/apple-look/themesInUse"
 import { CustomThemeEditor } from "@/components/CustomThemeEditor"
 import {
   useGetGlobalPreferencesQuery,
@@ -47,6 +48,17 @@ export default function EditCustomThemeScreen() {
           if (preferences?.darkTheme === oldName) {
             updatePreference({ name: "darkTheme", value: updated.name })
           }
+        }
+
+        // LOFI-FORK: a theme in use that is now of the other kind makes room for another one
+        const { lightTheme, darkTheme } = preferences!
+        if (updated.isDark && lightTheme === oldName) {
+          const next = themesInUse(updatedThemes, { lightTheme, darkTheme })
+          updatePreference({ name: "lightTheme", value: next.lightTheme })
+        }
+        if (!updated.isDark && darkTheme === oldName) {
+          const next = themesInUse(updatedThemes, { lightTheme, darkTheme })
+          updatePreference({ name: "darkTheme", value: next.darkTheme })
         }
 
         router.back()

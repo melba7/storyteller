@@ -1,0 +1,133 @@
+# Picture tour, Podcasts: the pages behind Library's rows, both kinds of playlist and arranging the
+# shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Library"
+- tapOn: "Shows"
+- extendedWaitUntil:
+    visible: "Layout and order"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p80-shows
+- tapOn: "Layout and order"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p81-shows-menu
+- tapOn: "List"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p82-shows-list
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Saved.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p83-saved
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Downloaded.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p84-downloaded
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Latest Episodes"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p85-latest
+- tapOn: "Select episodes"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p86-latest-selecting
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "History"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p87-history
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+# On the closed iPhone Duo the small player lies over this row until the page scrolls.
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Bookmarks"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p88-bookmarks
+# After scrolling the tab bar is small: the first tap only brings all of it.
+- tapOn: "Library"
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "More"
+- tapOn: "Smart playlist, from rules"
+- extendedWaitUntil:
+    visible: "Playlist name"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p89-playlist-editor
+- tapOn: "Playlist name"
+- inputText: "Short ones"
+- pressKey: Enter
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p90-playlist-editor-lower
+- tapOn: "Longer than, in minutes"
+- inputText: "1"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p91-playlist-editor-typing
+- tapOn: "Save the playlist"
+- extendedWaitUntil:
+    visible: "Short ones.*"
+    timeout: 15000
+- tapOn: "Short ones.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p92-smart-playlist
+# The editor was scrolled down too.
+- tapOn: "Library"
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "More"
+- tapOn: "Playlist I fill myself"
+- extendedWaitUntil:
+    visible: "What should it be called?"
+    timeout: 10000
+- inputText: "By hand"
+# The first keyboard can come a second or two after the typing, and it moves the box up. Nothing
+# says the words waited for, so this waits three seconds.
+- extendedWaitUntil:
+    visible: "The keyboard is up"
+    timeout: 3000
+    optional: true
+- takeScreenshot: p93-playlist-name
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Nothing in this playlist yet"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p94-own-playlist
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "More"
+- tapOn: "Arrange shows"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p95-arrange

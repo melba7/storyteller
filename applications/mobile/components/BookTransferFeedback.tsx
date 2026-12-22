@@ -1,6 +1,7 @@
 import { BookOpen, TriangleAlert } from "lucide-react-native"
 import { View, type ViewStyle } from "react-native"
 
+import { plainReason } from "@/lofi/plainReason"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   type BookImportStage,
@@ -78,7 +79,7 @@ export function BookTransferFeedback() {
             className="text-destructive"
           />
           <Text className="flex-1 text-[15px]" numberOfLines={4}>
-            {failure}
+            {plainReason(failure)}
           </Text>
           <Button
             size="sm"

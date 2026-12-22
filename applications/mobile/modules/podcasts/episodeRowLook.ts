@@ -5,6 +5,7 @@
 // description, and the show page's filter.
 import { cadenceWord } from "./cadence"
 import { type StoredEpisode } from "./library"
+import { withoutLinks } from "./notesLinks"
 
 const MONTHS = [
   "Jan",
@@ -127,7 +128,7 @@ const ENTITIES: Record<string, string> = {
 
 /** Plain text from HTML show notes: tags dropped, entities read, white space made single. */
 export function stripHtml(html: string): string {
-  return html
+  return withoutLinks(html)
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6])\s*\/?>/gi, " ")
     .replace(/<[^>]*>/g, "")

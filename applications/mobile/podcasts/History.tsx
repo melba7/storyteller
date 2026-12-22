@@ -75,7 +75,7 @@ export function History() {
           className="bg-background flex-1"
           data={items}
           keyExtractor={(item) => item.key}
-          contentContainerClassName="px-safe-or-4"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
           extraData={selection.selected}
           ListHeaderComponent={selection.on ? <SelectionSpacer /> : undefined}

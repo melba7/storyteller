@@ -26,12 +26,22 @@ export function LoginButton({ serverUrl, serverUuid }: Props) {
       accessibilityLabel="Log in to server"
       size="flex"
       onPress={async () => {
+        // LOFI-FORK: with no address, or half of one, nothing happened at all
+        if (!/^https?:\/\/[^/]/i.test(serverUrl.trim())) {
+          alert(
+            "Enter your server’s full address, starting with http:// or https://.",
+          )
+          return
+        }
         const redirectUrl = Linking.createURL("settings")
         const tokenUrl = new URL("/api/v2/token/app", serverUrl)
         const result = await WebBrowser.openAuthSessionAsync(
           tokenUrl.toString(),
           redirectUrl,
         )
+
+        // LOFI-FORK: closing the sign-in page is not a failure
+        if (result.type === "cancel" || result.type === "dismiss") return
 
         if (result.type !== "success") {
           const errorMessage = `Failed to log in: Auth session result - ${result.type}`

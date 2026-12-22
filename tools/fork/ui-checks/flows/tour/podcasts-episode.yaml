@@ -1,0 +1,128 @@
+# Picture tour, Podcasts: an episode's page, its menus, a download, saving it, and the Up Next page
+# with what was added.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- scrollUntilVisible:
+    element: "The boat that did not come, .*"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: "The boat that did not come, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Save The boat that did not come"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p50-episode
+# With very large text the row of buttons is half under the fold of a closed Duo.
+- scrollUntilVisible:
+    element: "Save The boat that did not come"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Up Next options for .*"
+- extendedWaitUntil:
+    visible: "Play Last"
+    timeout: 10000
+- takeScreenshot: p51-episode-queue-menu
+- tapOn: "Play Last"
+# The menu is still closing. This tap beside it must count.
+- tapOn: "Save The boat that did not come"
+- extendedWaitUntil:
+    visible: "Unsave The boat that did not come"
+    timeout: 5000
+- tapOn:
+    text: "Download The boat that did not come"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 8000
+# An episode in Up Next is also fetched by itself. When that was quicker than the tap, the tap
+# asks to delete the download.
+- runFlow:
+    when:
+      visible: "Delete this download?"
+    commands:
+      - tapOn: "Cancel"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- takeScreenshot: p52-episode-saved
+- tapOn: "More for The boat that did not come"
+- extendedWaitUntil:
+    visible: "Play Last"
+    timeout: 10000
+- takeScreenshot: p53-episode-menu
+- tapOn:
+    point: "30%,12%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "More for The boat that did not come"
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p54-episode-notes
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p55-episode-bottom
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+# The last row: a short screen (the closed iPhone Duo) can't scroll it to its middle, so this
+# goes to the end of the list, where the row stands clear of the small player.
+- scrollUntilVisible:
+    element: "Bonus: the goat speaks, .*"
+    direction: DOWN
+- swipe:
+    start: 50%, 70%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p56-show-rows-states
+- tapOn:
+    text: "Bonus: the goat speaks, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Save Bonus: the goat speaks"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p57-episode-no-notes
+- scrollUntilVisible:
+    element: "Save Bonus: the goat speaks"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Up Next options for .*"
+- tapOn: "Play Next"
+- tapOn: "Library"
+- tapOn:
+    text: "Up Next.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Playing Next"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p58-up-next
+# A row swipes to the right for its two buttons. The page must not go back instead (iOS 26 takes
+# such a swipe anywhere on a page as "back"). The buttons are only in the picture: for VoiceOver
+# the row is one item with them as actions, so Maestro can't see them.
+- swipe:
+    from: "Bonus: the goat speaks.*"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p59-up-next-swiped
+- assertVisible: "Playing Next"

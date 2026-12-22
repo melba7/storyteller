@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { withUniwind } from "uniwind"
 
 import { LargeTitleBar } from "@/apple-look/LargeTitleBar"
+import { pageSide } from "@/apple-look/pageSides"
 import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
@@ -27,11 +28,19 @@ const BookLegendList = withUniwind(LegendList<BookWithRelations>)
 interface Props {
   title: string
   books: BookWithRelations[]
+  /** What the count line says when there are no books; it says nothing when left out. */
+  emptyText?: string | undefined
   header?: ReactNode
   refreshable?: boolean
 }
 
-export function BookGrid({ title, books, header, refreshable = true }: Props) {
+export function BookGrid({
+  title,
+  books,
+  emptyText,
+  header,
+  refreshable = true,
+}: Props) {
   const dimensions = useWindowDimensions()
   const insets = useSafeAreaInsets()
 
@@ -39,23 +48,28 @@ export function BookGrid({ title, books, header, refreshable = true }: Props) {
 
   const { numColumns, thumbnailWidth } = calculateBookGridLayout(
     dimensions.width - insets.left - insets.right,
+    pageSide(dimensions.width),
   )
 
   const bookCount = (className: string) => (
-    <Text className={className}>{books.length} books</Text>
+    <Text className={className}>
+      {books.length === 0
+        ? emptyText
+        : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+    </Text>
   )
 
   const list = (
     <BookLegendList
       key={numColumns}
       className="flex-1"
-      contentContainerClassName="px-safe-or-3.5"
+      contentContainerClassName="px-safe-or-[10px] plus:px-safe-or-[14px]"
       data={books}
       ListHeaderComponent={
         usesSystemHeader ? (
           <>
             {header}
-            {bookCount("text-muted-foreground px-safe-or-1.5 pb-2 text-[13px]")}
+            {bookCount("text-muted-foreground px-1.5 pb-2 text-[13px]")}
           </>
         ) : undefined
       }

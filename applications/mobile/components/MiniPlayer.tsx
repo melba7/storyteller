@@ -83,6 +83,22 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
     )
   }, [positions, locator?.href])
 
+  // Counted from 1. A place after the last one of the list is at the book's end.
+  const placeInBook = useMemo(() => {
+    if (locator?.locations?.position) return locator.locations.position
+    if (!positions?.length) return 1
+    const index = positions.findIndex(
+      (position) =>
+        (position.locations?.totalProgression ?? 0) >=
+        (locator?.locations?.totalProgression ?? 0),
+    )
+    return index === -1 ? positions.length : index + 1
+  }, [
+    positions,
+    locator?.locations?.position,
+    locator?.locations?.totalProgression,
+  ])
+
   const progress = useMemo(() => {
     if (bookPrefs?.detailView?.mode === "audio") {
       if (bookPrefs?.detailView?.scope === "book") {
@@ -90,18 +106,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
       }
       return position
     }
-    if (bookPrefs?.detailView?.scope === "book") {
-      const position =
-        locator?.locations?.position ??
-        positions?.findIndex(
-          (position) =>
-            (position.locations?.totalProgression ?? 0) >=
-            (locator?.locations?.totalProgression ?? 0),
-        ) ??
-        0
-
-      return position === -1 ? (positions?.length ?? 1) : position + 1
-    }
+    if (bookPrefs?.detailView?.scope === "book") return placeInBook
     const chapterPosition =
       chapterPositions.findIndex(
         (position) =>
@@ -113,13 +118,11 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
       ? (chapterPositions.length ?? 1)
       : chapterPosition + 1
   }, [
-    positions,
+    placeInBook,
     bookPrefs?.detailView?.mode,
     bookPrefs?.detailView?.scope,
     chapterPositions,
-    locator?.locations?.position,
     locator?.locations?.progression,
-    locator?.locations?.totalProgression,
     bookPosition,
     position,
   ])
@@ -138,16 +141,12 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
       }
     }
     if (bookPrefs?.detailView?.scope === "book") {
-      const position =
-        locator?.locations?.position ??
-        (positions?.findIndex(
-          (position) =>
-            (position.locations?.totalProgression ?? 0) >=
-            (locator?.locations?.totalProgression ?? 0),
-        ) ?? 0) + 1
       return {
         title: book.title,
-        formattedProgress: `pg. ${positionToPageCount(position) || 1} / ${positionToPageCount(positions?.length ?? 0)}`,
+        // The page numbers come from the phone's own list, a moment after the book opens.
+        formattedProgress: positions?.length
+          ? `pg. ${positionToPageCount(placeInBook)} / ${positionToPageCount(positions.length)}`
+          : "",
       }
     }
     const chapterPosition = chapterPositions.findIndex(
@@ -157,8 +156,10 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
     )
 
     return {
-      title: chapterTitle,
-      formattedProgress: `pg. ${positionToPageCount(chapterPosition === -1 ? chapterPositions.length : chapterPosition + 1) || 1} / ${positionToPageCount(chapterPositions.length)}`,
+      title: chapterTitle ?? book.title,
+      formattedProgress: chapterPositions.length
+        ? `pg. ${positionToPageCount(chapterPosition === -1 ? chapterPositions.length : chapterPosition + 1) || 1} / ${positionToPageCount(chapterPositions.length)}`
+        : "",
     }
   }, [
     bookPrefs?.detailView?.mode,
@@ -172,8 +173,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
     rate,
     book.title,
     bookDuration,
-    locator?.locations?.position,
-    locator?.locations?.totalProgression,
+    placeInBook,
     locator?.locations?.progression,
     positions,
   ])
@@ -270,7 +270,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
               <TouchableOpacity
                 accessibilityLabel={`Open details for ${title}`}
                 accessibilityRole="button"
-                className="flex-1 flex-col items-stretch"
+                className="h-14 flex-1 flex-col items-stretch justify-center"
                 onPress={() => {
                   dispatch(bookDetailPressed({ bookUuid: book.uuid, format }))
                 }}
@@ -282,7 +282,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
                 >
                   {title}
                 </Text>
-                <View className="grow flex-row justify-between gap-2">
+                <View className="flex-row justify-between gap-2">
                   <Text
                     maxFontSizeMultiplier={1.25}
                     numberOfLines={1}

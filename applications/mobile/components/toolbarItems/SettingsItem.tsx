@@ -20,7 +20,7 @@ export function SettingsItem({ iconClassName = "text-foreground" }: Props) {
       accessibilityLabel="Open reading settings"
       variant="ghost"
       size="icon"
-      className="h-10 w-10 rounded-full sm:h-10 sm:w-10 items-center"
+      className="h-10 w-9 items-center rounded-full sm:w-10"
       disabled={!bookUuid}
       onPress={() => {
         if (!bookUuid) return

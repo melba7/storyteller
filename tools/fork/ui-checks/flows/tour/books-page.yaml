@@ -1,0 +1,83 @@
+# Picture tour, Books: a book's page. Its two menus (reading status and downloads) are opened and
+# closed, and each button must still be there afterwards. Then the page is scrolled to its end.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: ".*Theo Grant.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b20-page
+# With very large text the buttons are under the fold of a closed Duo.
+- scrollUntilVisible:
+    element: "Open download options"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open download options"
+- extendedWaitUntil:
+    visible: "Remove readaloud"
+    timeout: 10000
+- takeScreenshot: b21-page-downloads-open
+# Beside the cover, where no iPhone puts the menu.
+- tapOn:
+    point: "8%,45%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b22-page-downloads-closed
+- assertNotVisible: "Remove readaloud"
+- assertVisible: "Open download options"
+- tapOn: "Reading status, .*"
+- extendedWaitUntil:
+    visible: "To read"
+    timeout: 10000
+- takeScreenshot: b23-page-status-open
+- tapOn: "To read"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b24-page-status-picked
+- assertVisible: "Reading status, To read"
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b25-page-lower
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b26-page-bottom
+# The question before the files go, answered with Cancel. The buttons may stand under the bar at the
+# top, where a tap goes to the bar, so the page goes all the way back up first.
+- repeat:
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 85%
+- scrollUntilVisible:
+    element: "Open download options"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open download options"
+- tapOn: "Remove readaloud"
+- extendedWaitUntil:
+    visible: "Cancel"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b27-page-remove-question
+- tapOn: "Cancel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Cancel"
+- assertVisible: "Open download options"

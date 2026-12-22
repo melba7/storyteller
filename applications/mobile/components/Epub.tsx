@@ -12,13 +12,18 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import {
+  type ReaderMenu,
+  menuAfterCleared,
+  menuForHighlight,
+  menuForWords,
+} from "@/apple-look/readerMenu"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
-import { deepEquals } from "@/deepEquals"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
-import { EPUBView } from "@/modules/readium"
+import { EPUBView, areLocatorsEqual } from "@/modules/readium"
 import {
   type EPUBViewRef,
   type ReadiumLocator,
@@ -36,7 +41,6 @@ import { getCustomFontUrl } from "@/store/persistence/fonts"
 import { getIsPlaying } from "@/store/selectors/bookshelfSelectors"
 import { getShouldKeepReaderAwake } from "@/store/selectors/sleepTimerSelectors"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
-import { type UUID } from "@/uuid"
 
 import { BackButton } from "./BackButton"
 import { LoadingView } from "./LoadingView"
@@ -77,7 +81,6 @@ export function Epub({ book, format, locator }: Props) {
   const rail = railEdge !== null && railWidth > 0
   const inlineBar = useSpansFold() && !rail
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
-  const [activeHighlight, setActiveHighlight] = useState<UUID | null>(null)
 
   const {
     data: bookPreferences,
@@ -117,11 +120,7 @@ export function Epub({ book, format, locator }: Props) {
 
   const customFonts = preferences?.customFonts
 
-  const [selection, setSelection] = useState<{
-    x: number
-    y: number
-    locator: ReadiumLocator
-  } | null>(null)
+  const [menu, setMenu] = useState<ReaderMenu | null>(null)
   const [toolbarHeight, setToolbarHeight] = useState(0)
 
   const dispatch = useAppDispatch()
@@ -230,16 +229,15 @@ export function Epub({ book, format, locator }: Props) {
           </Group>
         </HideableView>
       )}
-      {selection && (
+      {menu && (
         <SelectionMenu
           bookUuid={book.uuid}
-          x={selection.x + insets.left}
-          y={selection.y + (floatingToolbar ? insets.top : toolbarHeight)}
-          locator={selection.locator}
-          existingHighlight={activeHighlight}
+          x={menu.x + insets.left}
+          y={menu.y + (floatingToolbar ? insets.top : toolbarHeight)}
+          locator={menu.locator}
+          existingHighlight={menu.highlight}
           onClose={() => {
-            setSelection(null)
-            setActiveHighlight(null)
+            setMenu(null)
           }}
         />
       )}
@@ -282,21 +280,19 @@ export function Epub({ book, format, locator }: Props) {
             uri: getCustomFontUrl(font.filename),
           }))}
           onHighlightTap={(event) => {
-            setSelection({
-              x: event.nativeEvent.x,
-              y: event.nativeEvent.y,
-              locator: locator,
-            })
-            setActiveHighlight(event.nativeEvent.decoration)
+            const { x, y, decoration } = event.nativeEvent
+            setMenu(menuForHighlight({ x, y, id: decoration }, locator))
           }}
           onBookmarksActivate={(event) => {
             const activeLocators = event.nativeEvent.activeBookmarks
             setActiveBookmarks(
               bookmarks?.filter((bookmark) =>
-                activeLocators.some((locator) => {
-                  const { target: _, ...bookmarkLocator } = bookmark.locator
-                  return deepEquals(bookmarkLocator, locator)
-                }),
+                activeLocators.some(
+                  (locator) =>
+                    areLocatorsEqual(bookmark.locator, locator) &&
+                    bookmark.locator.locations?.fragments?.[0] ===
+                      locator.locations?.fragments?.[0],
+                ),
               ) ?? [],
             )
           }}
@@ -330,9 +326,9 @@ export function Epub({ book, format, locator }: Props) {
           }}
           onSelection={(event) => {
             if ("cleared" in event.nativeEvent) {
-              setSelection(null)
+              setMenu(menuAfterCleared)
             } else {
-              setSelection(event.nativeEvent)
+              setMenu(menuForWords(event.nativeEvent))
             }
           }}
           onShowFootnote={(event) => {

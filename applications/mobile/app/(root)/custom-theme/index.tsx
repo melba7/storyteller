@@ -5,6 +5,7 @@ import { ScrollView } from "react-native-gesture-handler"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
 import { GroupedRow, GroupedSection, groupedScreenClass } from "@/apple-look/GroupedList"
+import { canDeleteTheme, themesInUse } from "@/apple-look/themesInUse"
 import { LoadingView } from "@/components/LoadingView"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -57,16 +58,29 @@ export default function CustomThemeListScreen() {
           {colorThemes.map((theme, index) => (
             <Swipeable
               key={theme.name}
+              enabled={canDeleteTheme(colorThemes, theme)}
               renderRightActions={() => (
                 <Button
                   accessibilityLabel={`Delete custom theme ${theme.name}`}
                   className="align-center h-full w-20 justify-center rounded-none"
                   variant="destructive"
                   onPress={() => {
-                    updatePreference({
-                      name: "colorThemes",
-                      value: colorThemes.filter((_, i) => i !== index),
-                    })
+                    const left = colorThemes.filter((_, i) => i !== index)
+                    // Another theme takes over before the one in use goes.
+                    const next = themesInUse(left, preferences)
+                    if (next.lightTheme !== preferences.lightTheme) {
+                      updatePreference({
+                        name: "lightTheme",
+                        value: next.lightTheme,
+                      })
+                    }
+                    if (next.darkTheme !== preferences.darkTheme) {
+                      updatePreference({
+                        name: "darkTheme",
+                        value: next.darkTheme,
+                      })
+                    }
+                    updatePreference({ name: "colorThemes", value: left })
                   }}
                 >
                   <Icon as={Trash2} size={24} className="text-white" />

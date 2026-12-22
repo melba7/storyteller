@@ -1,0 +1,38 @@
+# Picture tour, both sections: the card on the lock screen when a book follows a podcast. The
+# podcast is paused, the book is opened and then played, all without starting the app again,
+# because that is when the two share the card. The card must show the podcast with its own cover
+# until the book plays, and from then on the book with its cover. The simulator's lock screen has no
+# card to take a picture of, so tour.sh writes down what it held (lock-card.mjs). Needs
+# podcasts-follow's shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "(Latest Episode|Resume), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Pause"
+- tapOn: "Home"
+- tapOn: "Open the section menu"
+- tapOn: "Books"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 30000
+- tapOn:
+    text: "Listen to The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Pause"

@@ -22,9 +22,12 @@ export type Exchange = { at: number; came: Came; went: Went }
 
 export const NOTHING_CAME: Came = { files: 0, marks: 0, copies: 0 }
 
-/** What the line says before anything ever moved, and the step that makes it move. */
-export const NEVER_EXCHANGED =
-  "Nothing has moved between your phone and your Mac yet. Link the LofiMusic folder in Settings."
+/** What the line says before anything ever moved. */
+export const NOTHING_MOVED =
+  "Nothing has moved between your phone and your Mac yet."
+
+/** The same away from Settings, with the step that makes it move. */
+export const NEVER_EXCHANGED = `${NOTHING_MOVED} Link the LofiMusic folder in Settings.`
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)

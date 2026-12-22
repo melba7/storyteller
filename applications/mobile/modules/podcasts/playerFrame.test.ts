@@ -4,12 +4,26 @@ import {
   MIN_ART_AREA,
   actionGap,
   artworkPlan,
+  panelNeedsRoom,
   rowHeightFor,
   sheetGutters,
   sideBySide,
   splitWidths,
   transportSizes,
 } from "./playerFrame"
+
+describe("panelNeedsRoom", () => {
+  it("is true for a panel over the folded iPhone Duo's sheet", () => {
+    expect(panelNeedsRoom(670, true)).toBe(true)
+  })
+  it("is false on a normal phone, and while the artwork shows", () => {
+    expect(panelNeedsRoom(812, true)).toBe(false)
+    expect(panelNeedsRoom(670, false)).toBe(false)
+  })
+  it("is false until the sheet is measured", () => {
+    expect(panelNeedsRoom(0, true)).toBe(false)
+  })
+})
 
 describe("sideBySide", () => {
   it("is false until the sheet is measured", () => {

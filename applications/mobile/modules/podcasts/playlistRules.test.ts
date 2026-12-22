@@ -292,7 +292,7 @@ describe("describeRules", () => {
           shorterThan: 30,
         }),
       ),
-    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30 min · Starred")
+    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30 min · Saved")
   })
 })
 
@@ -304,7 +304,7 @@ describe("rulePills", () => {
   it("has one pill for each rule, in the order describeRules reads them", () => {
     expect(
       rulePills(rules({ played: ["unplayed"], starredOnly: true })),
-    ).toEqual(["Unplayed", "Starred"])
+    ).toEqual(["Unplayed", "Saved"])
   })
 })
 

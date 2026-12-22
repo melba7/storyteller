@@ -15,7 +15,7 @@ describe("dayTitle", () => {
   })
 
   it("writes older days out", () => {
-    expect(dayTitle(at(10, 9), now)).toBe("10 Nov 2026")
+    expect(dayTitle(at(10, 9), now)).toBe("Nov 10, 2026")
   })
 })
 
@@ -35,7 +35,7 @@ describe("groupByDay", () => {
     ).toEqual([
       ["Today", ["a", "b"]],
       ["Yesterday", ["c"]],
-      ["2 Nov 2026", ["d"]],
+      ["Nov 2, 2026", ["d"]],
     ])
   })
 

@@ -1,0 +1,124 @@
+# Picture tour, Podcasts: the section's own theme while the rest of the app is the other way round.
+# Midnight and then Paper, so in light and in dark one of the two always is. The top bar's glass,
+# the tab bar, the small player and the menus have to look like the section's theme, right after it
+# was picked and after the app was started again.
+appId: ${APP_ID}
+---
+- runFlow:
+    file: open-own-theme.yaml
+    env:
+      THEME: "Midnight theme"
+- takeScreenshot: p120-midnight-profile
+- tapOn: "Done"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p126-midnight-just-picked
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Filter episodes"
+- extendedWaitUntil:
+    visible: "Archived"
+    timeout: 10000
+- takeScreenshot: p121-midnight-show-menu
+- tapOn:
+    point: "30%,85%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "New"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p122-midnight-new
+- swipe:
+    start: 50%, 75%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p123-midnight-new-lower
+- tapOn:
+    text: "Collapsed"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Search"
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: "harbour"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p124-midnight-search
+- tapOn: "(?i)close|cancel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p125-midnight-player
+- runFlow:
+    file: open-own-theme.yaml
+    env:
+      THEME: "Paper theme"
+- takeScreenshot: p130-paper-profile
+- tapOn: "Done"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p136-paper-just-picked
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Filter episodes"
+- extendedWaitUntil:
+    visible: "Archived"
+    timeout: 10000
+- takeScreenshot: p131-paper-show-menu
+- tapOn:
+    point: "30%,85%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "New"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p132-paper-new
+- swipe:
+    start: 50%, 75%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p133-paper-new-lower
+- tapOn:
+    text: "Collapsed"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Search"
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: "harbour"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p134-paper-search
+- tapOn: "(?i)close|cancel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p135-paper-player

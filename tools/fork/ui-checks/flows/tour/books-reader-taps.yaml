@@ -1,0 +1,20 @@
+# Picture tour, Books: a menu over the page of a book is closed by a tap on the page. That tap must
+# only close the menu. The bars must still be there, and the page must not turn.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+- takeScreenshot: b78-taps-before
+- tapOn: "Open sleep timer menu"
+- extendedWaitUntil:
+    visible: "15 min"
+    timeout: 10000
+# Beside the menu, which ends above it.
+- tapOn:
+    point: "50%,75%"
+- extendedWaitUntil:
+    notVisible: "15 min"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b79-taps-after-middle
+- assertVisible: "Open sleep timer menu"

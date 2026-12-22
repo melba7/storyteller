@@ -1,5 +1,10 @@
 // LOFI-FORK: the podcasts section's page sizes (see FORK.md).
+import { readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
+
+import { PLUS_FROM } from "@/apple-look/pageSides"
 
 import {
   GUTTER,
@@ -8,6 +13,7 @@ import {
   gridCellSize,
   gridColumns,
   pageFrame,
+  showHeaderCovered,
   showHeaderSide,
   upNextCardSize,
 } from "./pageFrame"
@@ -43,6 +49,42 @@ describe("pageFrame", () => {
   it("never returns less than 1 pt of width", () => {
     expect(pageFrame(40, { left: 100, right: 100 }).width).toBe(1)
   })
+
+  it("starts 20 pt from the side where iOS puts the large title there", () => {
+    expect(pageFrame(PLUS_FROM - 1, { left: 0, right: 0 }).left).toBe(16)
+    expect(pageFrame(440, { left: 0, right: 0 })).toEqual({
+      left: 20,
+      right: 20,
+      width: 440 - 20 - 20 + 32,
+    })
+    // The closed Duo, with its strip of bars at the right.
+    expect(pageFrame(466, { left: 0, right: 85 })).toMatchObject({
+      left: 20,
+      right: 85,
+    })
+  })
+})
+
+describe("the classes that follow the same rule", () => {
+  const root = join(__dirname, "../..")
+
+  it("change at the same width", () => {
+    const css = readFileSync(join(root, "podcasts/themes.css"), "utf8")
+    expect(css).toContain(`--breakpoint-plus: ${PLUS_FROM}px;`)
+  })
+
+  it("come in pairs: a page's side is 16 pt, and 20 on a big iPhone", () => {
+    const files = readdirSync(join(root, "podcasts")).filter((name) =>
+      name.endsWith(".tsx"),
+    )
+    const single = files.flatMap((name) =>
+      readFileSync(join(root, "podcasts", name), "utf8")
+        .split("\n")
+        .filter((line) => /\bpx-safe-or-4\b(?! plus:px-safe-or-5\b)/.test(line))
+        .map((line) => `${name}: ${line.trim()}`),
+    )
+    expect(single).toEqual([])
+  })
 })
 
 describe("showHeaderSide", () => {
@@ -67,6 +109,29 @@ describe("showHeaderSide", () => {
 
   it("is never below 1", () => {
     expect(showHeaderSide(0, 0)).toBe(1)
+  })
+})
+
+describe("showHeaderCovered", () => {
+  it("is nothing on a portrait phone, and beside a picture that stands clear", () => {
+    expect(showHeaderCovered(402, 402, { left: 0, right: 0 })).toEqual({
+      left: 0,
+      right: 0,
+    })
+    // An open Duo: the strip is far from the picture in the middle.
+    expect(showHeaderCovered(951, 401, { left: 0, right: 84 })).toEqual({
+      left: 0,
+      right: 0,
+    })
+  })
+
+  it("is the part of the picture under the closed Duo's strip", () => {
+    const side = showHeaderSide(466, 678)
+    expect(side).toBe(407)
+    expect(showHeaderCovered(466, side, { left: 0, right: 84 })).toEqual({
+      left: 0,
+      right: 54.5,
+    })
   })
 })
 

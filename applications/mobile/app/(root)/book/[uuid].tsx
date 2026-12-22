@@ -1,14 +1,11 @@
 import { Link, useLocalSearchParams, useRouter } from "expo-router"
-import {
-  ChevronDown,
-  CircleX,
-} from "lucide-react-native"
+import { ChevronDown, CircleX } from "lucide-react-native"
 import { Fragment, useState } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
+import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
 import { BackButton } from "@/components/BackButton"
-import BookDescription from "@/components/BookDescription"
 import { BookThumbnailImage } from "@/components/BookThumbnail"
 import { LoadingView } from "@/components/LoadingView"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
@@ -36,10 +33,10 @@ import {
 } from "@/components/ui/select"
 import { Text } from "@/components/ui/text"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
-import { useColorTheme } from "@/hooks/useColorTheme"
 import { useDownloadedFormats } from "@/hooks/useDownloadedFormats"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { DescriptionText } from "@/lofi/DescriptionText"
 import {
   useCancelDownloadMutation,
   useDeleteBookMutation,
@@ -54,7 +51,6 @@ import type { UUID } from "@/uuid"
 export default function BookDetailsScreen() {
   const router = useRouter()
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
-  const { foreground } = useColorTheme()
 
   const [downloadBook] = useDownloadBookMutation()
   const [cancelDownload] = useCancelDownloadMutation()
@@ -119,6 +115,9 @@ export default function BookDetailsScreen() {
   const numCollectionsHidden =
     book.collections.length - collectionsToShow.length
 
+  const removal =
+    pendingDeleteFormat && removalQuestion(book, pendingDeleteFormat)
+
   return (
     <View className="flex-1">
       {/* Contributes header options, it does not render a view. */}
@@ -148,8 +147,8 @@ export default function BookDetailsScreen() {
             </View>
           )}
           <Stack className="px-safe-or-5 items-start">
-            <View className="mt-2 self-center rounded-xl shadow-xl shadow-black/20">
-              <BookThumbnailImage book={book} height={352} width={232} />
+            <View className="mt-2 self-center">
+              <BookThumbnailImage book={book} height={352} width={232} onPage />
             </View>
             <Text
               className="mt-6 mb-1 self-stretch text-center text-[28px] font-bold"
@@ -163,31 +162,33 @@ export default function BookDetailsScreen() {
               </Text>
             )}
             <Stack className="mb-5 gap-1 self-stretch pl-0">
-              <Group className="justify-center">
-                <Text className="text-muted-foreground text-center text-[17px]">
-                  by{" "}
-                  {book.authors.map((author, index) => (
-                    <Fragment key={author.uuid}>
-                      <Link
-                        href={{
-                          pathname: "/author/[uuid]",
-                          params: {
-                            uuid: author.uuid,
-                          },
-                        }}
-                        className="active:text-primary active:underline"
-                      >
-                        <Text className="text-primary text-[17px]">
-                          {author.name}
+              {!!book.authors.length && (
+                <Group className="justify-center">
+                  <Text className="text-muted-foreground text-center text-[17px]">
+                    by{" "}
+                    {book.authors.map((author, index) => (
+                      <Fragment key={author.uuid}>
+                        <Link
+                          href={{
+                            pathname: "/author/[uuid]",
+                            params: {
+                              uuid: author.uuid,
+                            },
+                          }}
+                          className="active:text-primary active:underline"
+                        >
+                          <Text className="text-primary text-[17px]">
+                            {author.name}
+                          </Text>
+                        </Link>
+                        <Text className="text-[17px]">
+                          {index < book.authors.length - 1 && ", "}
                         </Text>
-                      </Link>
-                      <Text className="text-[17px]">
-                        {index < book.authors.length - 1 && ", "}
-                      </Text>
-                    </Fragment>
-                  ))}
-                </Text>
-              </Group>
+                      </Fragment>
+                    ))}
+                  </Text>
+                </Group>
+              )}
               {!!book.narrators.length && (
                 <Text className="text-muted-foreground text-center text-[15px]">
                   narrated by{" "}
@@ -232,9 +233,12 @@ export default function BookDetailsScreen() {
                   <SelectTrigger
                     accessibilityLabel={`Reading status, ${book.status.name}`}
                     iconColor="primary"
-                    className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 h-11 rounded-full border-0 px-5 shadow-none active:opacity-70"
+                    className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 min-h-11 rounded-full border-0 px-5 py-2 shadow-none active:opacity-70"
                   >
-                    <SelectValue placeholder="" />
+                    <SelectValue
+                      className="text-primary text-[17px] font-semibold"
+                      placeholder=""
+                    />
                   </SelectTrigger>
                   {statuses?.map((status) => (
                     <SelectItem
@@ -312,7 +316,8 @@ export default function BookDetailsScreen() {
                         <Button
                           variant={
                             book[onlyFormat]?.downloadStatus === "DOWNLOADED" ||
-                            book[onlyFormat]?.downloadStatus === "DOWNLOADING" ||
+                            book[onlyFormat]?.downloadStatus ===
+                              "DOWNLOADING" ||
                             book[onlyFormat]?.downloadStatus === "QUEUED"
                               ? "secondary"
                               : "default"
@@ -393,13 +398,9 @@ export default function BookDetailsScreen() {
                 </Group>
               </Stack>
             </Group>
-            <View className="self-stretch">
-              <BookDescription
-                description={book.description}
-                textColor={foreground}
-                dom={{ matchContents: true }}
-              />
-            </View>
+            {!!book.description && (
+              <DescriptionText description={book.description} />
+            )}
             {!!book.series.length && (
               <>
                 <SectionHeader title="Series" className="mt-6 mb-2" />
@@ -415,16 +416,22 @@ export default function BookDetailsScreen() {
                       className="w-full justify-start"
                     >
                       <Button
-                        accessibilityLabel={`Open series ${series.name}, book ${series.position}`}
+                        accessibilityLabel={
+                          series.position === null
+                            ? `Open series ${series.name}`
+                            : `Open series ${series.name}, book ${series.position}`
+                        }
                         variant="link"
                         className="min-h-11 flex-row items-center justify-start gap-2 self-stretch px-0"
                       >
                         <Text className="text-primary text-[17px] font-normal">
                           {series.name}
                         </Text>
-                        <Text className="text-muted-foreground text-[17px] font-normal">
-                          #{series.position}
-                        </Text>
+                        {series.position !== null && (
+                          <Text className="text-muted-foreground text-[17px] font-normal">
+                            #{series.position}
+                          </Text>
+                        )}
                       </Button>
                     </Link>
                   ))}
@@ -543,13 +550,8 @@ export default function BookDetailsScreen() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Remove {pendingDeleteFormat} from device
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              This will remove the downloaded {pendingDeleteFormat} files from
-              your local device.
-            </AlertDialogDescription>
+            <AlertDialogTitle>{removal?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{removal?.message}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>
@@ -558,23 +560,29 @@ export default function BookDetailsScreen() {
             <AlertDialogAction asChild>
               <Button
                 variant="destructive"
-                accessibilityLabel={`Remove ${pendingDeleteFormat} from device`}
+                accessibilityLabel={removal?.title}
                 onPress={() => {
                   if (!pendingDeleteFormat) return
+                  const takesBook = removalTakesBook(book, pendingDeleteFormat)
+                  // The page of a book that goes closes first. Otherwise it stays.
+                  if (takesBook) {
+                    if (router.canGoBack()) {
+                      router.back()
+                    } else {
+                      router.replace("/")
+                    }
+                  }
                   deleteBook({
                     bookUuid: book.uuid,
                     format: pendingDeleteFormat,
-                    deleteRecord: book.serverUuid === null,
+                    deleteRecord: takesBook,
                   }).then(() => {
-                    // move back to main screen
-                    router.replace("/")
-
                     refetch()
                   })
                   setPendingDeleteFormat(null)
                 }}
               >
-                <Text>Remove</Text>
+                <Text>{removal?.action}</Text>
               </Button>
             </AlertDialogAction>
           </AlertDialogFooter>

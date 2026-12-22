@@ -218,7 +218,7 @@ export function PodcastPreview({
                 onTitleBottom={(bottom) => (titleBottom.current = bottom)}
               />
               <Text
-                className="px-safe-or-4 pt-5 pb-2 text-[26px] font-bold"
+                className="px-safe-or-4 plus:px-safe-or-5 pt-5 pb-2 text-[26px] font-bold"
                 accessibilityRole="header"
               >
                 Episodes
@@ -226,12 +226,12 @@ export function PodcastPreview({
             </>
           }
           ListEmptyComponent={
-            <Text className="text-muted-foreground px-safe-or-4 py-6 text-center text-sm">
+            <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
               This feed has no episodes yet.
             </Text>
           }
           renderItem={({ item, index }) => (
-            <View className="px-safe-or-4">
+            <View className="px-safe-or-4 plus:px-safe-or-5">
               <EpisodeRow
                 artwork
                 episode={item}

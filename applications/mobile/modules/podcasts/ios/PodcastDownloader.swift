@@ -18,6 +18,7 @@
 
 import Foundation
 import PodcastDownloads
+import PodcastFeed
 
 final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
   static let shared = PodcastDownloader()

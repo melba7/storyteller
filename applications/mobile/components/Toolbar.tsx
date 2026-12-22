@@ -65,8 +65,8 @@ export function Toolbar({
       <View
         className={cn(
           "items-center",
-          // No gaps in the reader's capsule, so the bar is narrower than before.
-          mode === "text" ? "gap-0" : "gap-1",
+          // No gaps in the reader's capsule: with the back button it just fits an iPhone.
+          mode === "text" ? "gap-0" : "gap-2",
           vertical ? "flex-col" : "flex-row",
         )}
       >
@@ -103,7 +103,7 @@ export function Toolbar({
                 accessibilityLabel={`Switch to reading ${book.title}`}
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 rounded-full sm:h-10 sm:w-10"
+                className="h-10 w-9 rounded-full sm:w-10"
               >
                 <Icon as={BookOpen} size={24} className={tone} />
               </Button>
@@ -121,7 +121,7 @@ export function Toolbar({
                 accessibilityLabel={`Switch to listening to ${book.title}`}
                 variant="ghost"
                 size="icon"
-                className="h-10 w-10 rounded-full sm:h-10 sm:w-10"
+                className="h-10 w-9 rounded-full sm:w-10"
               >
                 <Icon as={Headphones} size={24} className={tone} />
               </Button>

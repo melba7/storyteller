@@ -22,6 +22,11 @@ export function useAvailableFormats(
     return book
       ? possibleFormats
           .filter((format) => !!format)
+          // LOFI-FORK: nothing can be downloaded for a book that no server has
+          .filter(
+            (format) =>
+              book.serverUuid || format.downloadStatus === "DOWNLOADED",
+          )
           .map((format) => format.format)
       : []
   }, [book])

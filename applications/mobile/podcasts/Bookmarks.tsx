@@ -36,7 +36,7 @@ export function Bookmarks() {
           className="bg-background flex-1"
           data={list}
           keyExtractor={(bookmark) => bookmark.id}
-          contentContainerClassName="px-safe-or-4"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
           ListEmptyComponent={
             <EmptyState
@@ -44,7 +44,7 @@ export function Bookmarks() {
               title="No bookmarks yet"
               body={
                 bookmarks.error ??
-                "Tap the bookmark button in the player to mark a place."
+                "In the player, tap the three dots and choose Bookmarks to mark a place."
               }
             />
           }

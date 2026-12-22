@@ -1,0 +1,53 @@
+# Picture tour, Podcasts: the four tabs before anything is followed, the search page, and following
+# the two made-up shows by their link. The other Podcasts flows need these shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- takeScreenshot: p01-new-empty
+- tapOn: "Home"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p02-home-empty
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p03-library-empty
+- tapOn: "Search"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p04-search
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: ${FEED_ONE}
+- extendedWaitUntil:
+    visible: "Follow this link"
+    timeout: 30000
+- takeScreenshot: p05-search-link
+- tapOn: "Follow this link"
+- extendedWaitUntil:
+    visible:
+      text: "Latest Episode, The Harbour Log"
+      enabled: true
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p06-show-followed
+- runFlow: open-podcasts.yaml
+- tapOn: "Search"
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: ${FEED_TWO}
+- extendedWaitUntil:
+    visible: "Follow this link"
+    timeout: 30000
+- tapOn: "Follow this link"
+- extendedWaitUntil:
+    visible:
+      text: "Latest Episode, Everything You Never Asked.*"
+      enabled: true
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p07-show-long-title

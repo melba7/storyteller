@@ -1,7 +1,6 @@
-import {
-  type MenuAction as ExpoMenuAction,
-  MenuView,
-} from "@expo/ui/community/menu"
+import { type MenuAction as ExpoMenuAction } from "@expo/ui/community/menu"
+
+import { MenuView } from "@/apple-look/MenuView" // LOFI-FORK: with Expo's own, the tap that closes a menu also lands on the page
 
 import { type MenuAction, type MenuProps } from "./menu.types"
 

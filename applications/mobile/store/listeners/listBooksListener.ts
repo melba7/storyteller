@@ -24,6 +24,7 @@ import {
   setLastListBooksResponse,
 } from "@/database/servers"
 import { deepEquals } from "@/deepEquals"
+import { staysWithoutServer } from "@/lofi/keptBooks"
 import { logger } from "@/logger"
 import { localApi } from "@/store/localApi"
 import {
@@ -86,10 +87,18 @@ startAppListening({
           }
         }
 
-        logger.debug(
-          `Deleting ${deletedLocalBooks.length} that have been deleted from server`,
-        )
-        await deleteBooks(deletedLocalBooks)
+        // LOFI-FORK: books on the phone, or with bookmarks, were deleted with the others
+        const gone = new Set(deletedLocalBooks)
+        const kept = gone.size
+          ? (await getBooksWithAnnotations())
+              .filter((book) => gone.has(book.uuid) && staysWithoutServer(book))
+              .map(({ uuid }) => uuid)
+          : []
+        for (const uuid of kept) gone.delete(uuid)
+
+        logger.debug(`Deleting ${gone.size} that have been deleted from server`)
+        await deleteBooks([...gone])
+        await detachBooksFromServer(server, kept)
 
         logger.debug(
           `Inserting ${newServerBooks.length} books newly added to server`,
@@ -104,6 +113,23 @@ startAppListening({
         await trimDeletedServerBooks(serverBooks, serverUuid)
 
         await setLastListBooksResponse(serverUuid, serverBooks)
+
+        // LOFI-FORK: open pages (a book, a series, an author) kept showing the old state
+        if (
+          deletedLocalBooks.length ||
+          newServerBooks.length ||
+          updatedServerBooks.length
+        ) {
+          listenerApi.dispatch(
+            localApi.util.invalidateTags([
+              "Books",
+              "Collections",
+              "Creators",
+              "Series",
+              "Tags",
+            ]),
+          )
+        }
         return
       }
 

@@ -58,6 +58,27 @@ final class FeedParserTests: XCTestCase {
     XCTAssertNil(parsed.author)
   }
 
+  func testTheShowsNamesAreReadLikeAnEpisodesTitle() throws {
+    let data = Data(
+      """
+      <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+           xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>
+        <title><![CDATA[Tom &amp; Jerry&#039;s
+           <b>Show</b>]]></title>
+        <itunes:author><![CDATA[Ada &amp; Ben]]></itunes:author>
+        <podcast:person><![CDATA[Zo&euml; O&rsquo;Neil]]></podcast:person>
+        <podcast:funding url="https://example.com/give"><![CDATA[Give &amp; help]]></podcast:funding>
+        \(item("<title>One\n   two &amp;amp; three</title>"))
+      </channel></rss>
+      """.utf8)
+    let parsed = try FeedParser.parse(data)
+    XCTAssertEqual(parsed.title, "Tom & Jerry's Show")
+    XCTAssertEqual(parsed.author, "Ada & Ben")
+    XCTAssertEqual(parsed.people.map(\.name), ["Zoë O’Neil"])
+    XCTAssertEqual(parsed.funding.map(\.label), ["Give & help"])
+    XCTAssertEqual(parsed.episodes.first?.title, "One two & three")
+  }
+
   // MARK: Categories
 
   /// Sample channel tags as feeds write them: a nested category, several, and none.
@@ -331,6 +352,56 @@ final class FeedParserTests: XCTestCase {
     XCTAssertEqual(
       notes,
       "Hello there & welcome back.\nSecond! A \"q\" <3\nOne\nTwo\nLine\nbreak\nagain")
+  }
+
+  func testNotesReadLettersWithAccents() {
+    XCTAssertEqual(
+      FeedParser.plainText(
+        "Caf&eacute; &Uuml;ber El Ni&ntilde;o &szlig; &yuml; 20&deg; &frac12; &bdquo;hi&ldquo; &rarr;"),
+      "Café Über El Niño ß ÿ 20° ½ „hi“ →")
+  }
+
+  func testNotesKeepTheirLinks() throws {
+    let data = feed(
+      item(
+        """
+        <guid>l</guid>
+        <description><![CDATA[<p>Read <a class="x" href="https://example.com/a?b=1&amp;c=2">the <b>new</b>
+        story</a> or <a href='https://example.com/plain'>https://example.com/plain</a>.</p>
+        <A HREF=http://example.com/up>UP</A>, <a href="https://example.com/x_(y) z">[1] &eacute;</a>,
+        <a href="mailto:a@example.com">write</a>, <a name="here">here</a>,
+        <a href="https://example.com/i"><img src="https://example.com/i.png"/></a>end]]></description>
+        """))
+    let notes = try XCTUnwrap(try FeedParser.parse(data).episodes.first?.notes)
+    XCTAssertEqual(
+      notes,
+      """
+      Read [the new story](https://example.com/a?b=1&c=2) or https://example.com/plain.
+
+      [UP](http://example.com/up), [[1] é](https://example.com/x_%28y%29%20z),
+      write, here,
+      end
+      """)
+  }
+
+  func testAnOddLinkInTheNotesLeavesItsWords() {
+    // Never ended, a bracket without its partner, no address, an address that isn't one.
+    XCTAssertEqual(
+      FeedParser.notesText("a <a href=\"https://x.com\">b\nc<br>d"), "a b\nc\nd")
+    XCTAssertEqual(FeedParser.notesText("<a href=\"https://x.com\">a ] b</a> c"), "a ] b c")
+    XCTAssertEqual(FeedParser.notesText("<a>a</a> <a href=\"https://\">b</a>"), "a b")
+    XCTAssertEqual(FeedParser.notesText("<abbr title=\"x\">a</abbr> <a href=\"#top\">b</a>"), "a b")
+    // One link inside another ends it.
+    XCTAssertEqual(
+      FeedParser.notesText("<a href=\"https://x.com\">a <a href=\"HTTPS://y.com\">b</a> c</a>"),
+      "[a](https://x.com) [b](https://y.com) c")
+  }
+
+  func testALinkOverSeveralLinesKeepsThem() {
+    XCTAssertEqual(
+      FeedParser.notesText(
+        "<a href=\"https://x.com\"><h3>The story</h3>\n<p>All of it</p></a><p>Next</p>"),
+      "[The story](https://x.com)\n[All of it](https://x.com)\nNext")
   }
 
   func testNotesCollapseBlankLines() {

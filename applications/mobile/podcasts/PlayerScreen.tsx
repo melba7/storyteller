@@ -17,7 +17,9 @@ import { chapterArtwork } from "@/modules/podcasts/chapters"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import {
   MIN_ART_AREA,
+  MIN_PANEL_AREA,
   artworkPlan,
+  panelNeedsRoom,
   sheetGutters,
   sideBySide,
   splitWidths,
@@ -196,8 +198,12 @@ export function PlayerScreen() {
 
         {!episode ? (
           <Text
-            className="px-8 py-12 text-center"
-            style={{ color: colors.tint }}
+            className="py-12 text-center"
+            style={{
+              color: colors.tint,
+              paddingLeft: gutters.areaLeft,
+              paddingRight: gutters.areaRight,
+            }}
           >
             Nothing is playing. Pick an episode to start.
           </Text>
@@ -214,6 +220,8 @@ export function PlayerScreen() {
                 style={{
                   paddingLeft: panel === "art" ? 0 : gutters.areaLeft,
                   paddingRight: panel === "art" ? 0 : gutters.areaRight,
+                  // Large text gives the controls the whole sheet, and an open panel none of it.
+                  minHeight: panel === "art" ? 0 : MIN_PANEL_AREA,
                   // `flex-1` gives a flex basis of 0, which wins over `width`: say it outright.
                   ...(split
                     ? {
@@ -267,6 +275,9 @@ export function PlayerScreen() {
                 }
                 bounces={false}
                 showsVerticalScrollIndicator={false}
+                // The sleep timer's sheet opens from in here. Without this its first tap after
+                // typing a time only put the keyboard away, and Start needed a second one.
+                keyboardShouldPersistTaps="handled"
               >
                 <PlayerNowPlaying
                   episode={episode}
@@ -277,8 +288,17 @@ export function PlayerScreen() {
                   left={gutters.controlsLeft}
                   right={gutters.controlsRight}
                   compact={split}
+                  tight={!split && panelNeedsRoom(sheetHeight, panel !== "art")}
                 />
-                <View className="pt-1">
+                {/* Clear of the folded iPhone Duo's strip like the controls above, which keeps
+                    the row centred under them. */}
+                <View
+                  className="pt-1"
+                  style={{
+                    paddingLeft: Math.max(0, gutters.controlsLeft - SIDE),
+                    paddingRight: Math.max(0, gutters.controlsRight - SIDE),
+                  }}
+                >
                   <PlayerToolbar panel={panel} onPanel={setChosen} />
                 </View>
               </ScrollView>

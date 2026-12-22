@@ -42,7 +42,9 @@ download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
 2026-12-11) merged (PR #81) | Subway and lock screen picks (G1 to G7, Mo's pick
 2026-12-11 from the design review): G1 to G6 built by Sonnet, checked and fixed
 by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
-Opus (PR #82); waiting on Fork CI, the merge and the TestFlight build
+Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
+in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
+2026-12-22): built and checked; waiting on the merge and the TestFlight build
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -739,8 +741,8 @@ medium, L a big lift. Details and what is left out, with the reasons, are in
   - Status: built and passing `check.sh`: Light, Dark, Extra Dark, Midnight,
     Paper and Forest in Profile > Appearance, as "Like the app", one theme, or
     "Follow iOS" with a light and a dark choice. The section sits in one Uniwind
-    `ScopedTheme`. The iOS 26 tab bar glass and the status bar follow iOS, not
-    the theme.
+    `ScopedTheme`. The status bar follows iOS, not the theme; since 2026-12-22
+    the tab bar, the titles and the menus follow the theme.
 - [ ] **P5m. Share and OPML** (S): share a show, an episode or the place playing
       now (the feed's own links); import and export your shows as an OPML file
       (with the document picker and share sheet the app already has).
@@ -2936,11 +2938,79 @@ upload when checked.
       with next chapter, the sleep timer and the lock screen, and give way to
       the feed's or file's own chapters. Done when: the cutting rule's Swift
       tests pass and Fork CI builds.
-- [ ] **G7 Check and ship**: the Opus check and fixes, the Fable deep bug check
-      and its fixes, one pull request, Fork CI, the merge, one TestFlight build.
+- [x] **G7 Check and ship**: the Opus check and fixes, the Fable deep bug check
+      and its fixes, one pull request, Fork CI, the merge, one TestFlight build
+      (PR #82, TestFlight 64.1).
+
+## Fifth bug review: every screen looked at (Mo's ask 2026-12-22)
+
+Mo asked for a deep bug check, "even visual bugs", with one example: closing an
+options menu in a book hid the reader's buttons. This time the app ran in a
+simulator on Mo's Mac and on GitHub, with a made-up library and two made-up
+podcasts, and every screen was looked at in light and dark, on an ordinary
+iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
+
+- [x] **H1 A picture tour** (`tools/fork/ui-checks/tour.sh`): it opens and
+      closes each menu and fails when the app is gone at the end of a flow.
+- [x] **H2 Menus**: the tap that closes a menu no longer hides the reader's
+      bars, turns the page or opens what is under it, and a tap right after a
+      choice counts (`TapMenu`, `MenuTapGuard.swift`).
+- [x] **H3 Broken books**: a book whose files are gone, or an EPUB that is none,
+      says so instead of ending the app; a second try works; a slow open has a
+      Back button.
+- [x] **H4 The Books library**, tests first: removing a server or logging out
+      keeps other books, bookmarks and authors; downloads no longer hang after a
+      restart, a failure or a cancel; books that leave the server stay on the
+      phone when they are downloaded or marked; covers stay.
+- [x] **H5 How it looks**: cards that could not be seen in dark, the wrong dark
+      after the phone changed by itself, panels the page showed through, rows
+      that did not line up with their title on wide iPhones, sheets with an
+      empty strip on an open Duo, "Page 0" and "0 min left", purple lists,
+      fields under the keyboard, cut-off texts, the page that says the library
+      could not be opened, a book's description that came late and stayed small
+      with large text, black titles over a dark Podcasts theme on a light phone,
+      Podcasts' bars that kept the old theme's colours until a restart, the
+      colour picker cut off beside the Duo's strip and under the keyboard, a
+      show's follow button under that strip at the largest text, and about 45
+      smaller ones. The sounds' engine is made when a sound starts, not when
+      Settings or a book opens (the app hung there once).
+- [x] **H6 Podcasts**: feeds with a stray character and shows without https,
+      links in the notes that are written as words, the red Remove button behind
+      "Playing Next", the sleep timer's Start, tiles VoiceOver could not read,
+      dates written two ways, a seek that could give the next episode the wrong
+      place, the lock screen after changing from a podcast to a book, and more.
+- [x] **H7 The Mac's disk** (Mo's ask, same day): 122 GB of old app builds and
+      audio the Mac had learned from are gone, and each night after the teaching
+      the same is done again (`teach_free.py`, `old_builds.py`).
+- [ ] **H8 Check and ship**: the pictures again after the last fixes, also with
+      large text, the full checks, the pull request, the merge and one
+      TestFlight build (Mo's OK: "merge and upload when ready").
 
 ## Later
 
+- Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
+  seconds (upstream's design); the first sync of an old server matches books by
+  number; a tag name that is freed and used again within one sync shows the
+  renamed tag until the next; cancelling a format and asking for it again within
+  milliseconds can show a failure that is none; a readaloud that finishes
+  downloading while the standalone audiobook of the same book plays deletes that
+  audiobook's files under the player; the reader of media overlays
+  (`STSMILParser.swift`, upstream's) reads "ms" as seconds and "01.5" as 1.005 s
+  and would end the app on "1h" without a dot; highlights can only be deleted
+  from the text, and the reader remembers that its bars were hidden (both
+  upstream). A contents entry that leads nowhere leaves the sheet open. The
+  Books library keeps its undo journal in memory (`journal_mode = MEMORY`,
+  upstream's choice), so a crash in the middle of a write could damage the file.
+- The same review, Podcasts: a row that is dragged to the edge of a list does
+  not scroll it; a feed's date without a comma after the weekday is not read; a
+  feed text with thousands of unclosed tags takes long; links in a show's own
+  description cannot be tapped (an episode's can); a date in Downloaded names
+  this year.
+- The same review, at the largest text sizes on the closed Duo: iOS draws the
+  Books home's "…" menu partly off the left edge (its own menu, wider than the
+  room it is given), and show names under tiles stop with "…" on one line.
+- Upstream's mobile 2.13.1 waits for a merge by hand (issue #83). Its download
+  queue is already used here, so take upstream's file then.
 - Subway and lock screen picks (2026-12-11), found and left: nothing from this
   round has run on a phone (the fixed note slot at large text, the folded
   landscape player, the lock screen cover and chapter line, the shortcuts from

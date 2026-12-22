@@ -46,7 +46,7 @@ import re
 import sys
 
 import teach_segments as seg
-from teach_store import FOLDER, write_json
+from teach_store import FOLDER
 from teach_truth import LABELS, SNAPPED, covered, overlap, read_truth, save_bytes, truth_path
 
 ADD_SECONDS = 10.0
@@ -153,6 +153,15 @@ def middle(values):
     return ordered[half] if len(ordered) % 2 else (ordered[half - 1] + ordered[half]) / 2
 
 
+def read_bytes(path):
+    """The bytes of a file, or None when it is not there."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        return None
+
+
 def snap_folder(folder, labels, out, say):
     """Writes every label of <folder>/<labels> into <folder>/<out>, snapped when it can be, and
     says what it did. Returns the totals."""
@@ -189,10 +198,12 @@ def snap_folder(folder, labels, out, say):
                 for key in ("added", "short", "unplaced", "long"):
                     total[key] += figures[key]
                 total["moved"] += figures["moved"]
-        if new is None:
-            save_bytes(os.path.join(folder, out, name), raw)
-        else:
-            write_json(os.path.join(folder, out, name), new)
+        # A snapped label that stays the same keeps its file and its time: teach_free.py frees an
+        # episode's audio only when its sound bank is at least as new as the label it was cut from.
+        path = os.path.join(folder, out, name)
+        data = raw if new is None else json.dumps(new, indent=1, ensure_ascii=False).encode("utf-8")
+        if data != read_bytes(path):
+            save_bytes(path, data)
     for name in os.listdir(os.path.join(folder, out)):
         if LABEL_FILE.match(name) and name not in names:
             os.remove(os.path.join(folder, out, name))

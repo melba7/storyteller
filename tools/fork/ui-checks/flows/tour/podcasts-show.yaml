@@ -1,0 +1,116 @@
+# Picture tour, Podcasts: a show's page. Its menus are opened and closed by a tap beside them (the
+# buttons must still be there), then the description, a row's menu, picking episodes and the show's
+# own settings.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- takeScreenshot: p30-show
+- tapOn: "Filter episodes"
+- extendedWaitUntil:
+    visible: "Archived"
+    timeout: 10000
+- takeScreenshot: p31-show-filter-menu
+- tapOn:
+    point: "30%,85%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Filter episodes"
+- tapOn: "Sort and group episodes"
+- extendedWaitUntil:
+    visible: "Newest first"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p32-show-sort-menu
+# With very large text a menu is longer than the closed iPhone Duo is high, and scrolls.
+- scrollUntilVisible:
+    element: "Group by season"
+    direction: DOWN
+- tapOn: "Group by season"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Show more of the description"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p33-show-description
+- swipe:
+    start: 50%, 75%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p34-show-seasons
+- swipe:
+    start: 50%, 75%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p35-show-rows
+# A named row in the middle of the page: the first one Maestro finds can lie under the top bar.
+- scrollUntilVisible:
+    element: "More for A light in the wrong window"
+    direction: DOWN
+    centerElement: true
+- tapOn: "More for A light in the wrong window"
+- extendedWaitUntil:
+    visible: "Play Next"
+    timeout: 10000
+- takeScreenshot: p36-row-menu
+- tapOn:
+    point: "20%,12%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p37-row-menu-closed
+- assertNotVisible: "Play Next"
+- tapOn: "More for this show"
+- extendedWaitUntil:
+    visible: "Select episodes"
+    timeout: 10000
+- takeScreenshot: p38-show-more-menu
+- tapOn: "Select episodes"
+- extendedWaitUntil:
+    visible: "Finish selecting"
+    timeout: 10000
+- tapOn: "Select all episodes"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p39-show-selecting
+- tapOn: "Actions for the selected episodes"
+- extendedWaitUntil:
+    visible: "Mark as Played"
+    timeout: 10000
+- takeScreenshot: p40-show-selecting-menu
+- tapOn:
+    point: "50%,85%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Finish selecting"
+- tapOn: "Finish selecting"
+- tapOn: "More for this show"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Skip intro"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p41-show-settings
+- tapOn: "Speed: .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p42-show-settings-menu
+- scrollUntilVisible:
+    element: "1.2x"
+    direction: DOWN
+- tapOn:
+    point: "20%,90%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "1.2x"
+- swipe:
+    start: 50%, 80%
+    end: 50%, 15%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p43-show-settings-bottom

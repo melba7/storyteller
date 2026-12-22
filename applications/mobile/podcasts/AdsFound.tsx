@@ -29,7 +29,7 @@ export function AdsFound({
   if (rows.length === 0) return null
   return (
     <View className="w-full gap-1 pt-2">
-      <Text className="text-lg font-bold" accessibilityRole="header">
+      <Text className="text-[22px] font-bold" accessibilityRole="header">
         Ads found
       </Text>
       {rows.map((row) => (

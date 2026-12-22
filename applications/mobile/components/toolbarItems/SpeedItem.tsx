@@ -78,18 +78,18 @@ function SpeedControl({
           <Icon as={PlusCircle} size={16} />
         </Button>
       </Group>
-      <Group className="flex-wrap gap-2">
+      <Group className="flex-wrap gap-1.5">
         {speedPresets.map((speed) => (
           <Button
             accessibilityLabel={`Set ${label.toLowerCase()} speed to ${speed}x`}
-            className="h-8 min-w-10 rounded-full px-2"
+            className="h-9 min-h-9 min-w-11 rounded-full px-2"
             variant="secondary"
             key={speed}
             onPress={() => {
               onChange(speed)
             }}
           >
-            <Text maxFontSizeMultiplier={1.5} className="text-[10px]">
+            <Text maxFontSizeMultiplier={1.5} className="text-[13px]">
               {speed}
             </Text>
           </Button>
@@ -121,8 +121,8 @@ export function SpeedMenuContent({
 
   return (
     <Stack className="items-center gap-5 p-5">
-      <Group className="w-full items-center justify-between">
-        <Text>Playback speed</Text>
+      <Group className="w-full items-center justify-between px-1">
+        <Text className="font-semibold">Playback speed</Text>
       </Group>
       <SpeedControl
         label="Listening"
@@ -172,7 +172,7 @@ export function SpeedItem({ iconClassName = "text-foreground" }: Props) {
       accessibilityLabel={`Playback speed, ${currentSpeed}x`}
       variant="ghost"
       size="icon"
-      className="h-10 w-12 rounded-full px-0 sm:h-10 sm:w-12"
+      className="h-10 w-10 rounded-full px-0 sm:w-12"
       onPress={() => {
         router.push({
           pathname: "/speed-menu",

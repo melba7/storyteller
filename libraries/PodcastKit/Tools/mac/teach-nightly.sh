@@ -5,6 +5,11 @@
 # sounds, meaning, joints, score, settings and the copy to the phone's folders. It makes no call to
 # Claude and costs nothing: the marking is done by the other jobs, this only learns from the marks.
 # When the score fails, teach-finish.sh makes no new settings from the old scorecard and says so.
+# Then it frees the disk, as Mo chose on 2026-12-22 ("Clear it now and every night"): teach_free.py
+# deletes the audio of episodes whose transcript, marks and sound bank are saved (never the shelf's,
+# the exam's or the read-ahead's, and only after a checked backup of the marks), and old_builds.py
+# deletes the builds of the app past the newest two. Both decide by themselves what may go, so they
+# also run when a step of the teaching failed.
 # One run at a time is enforced by the tools' lock on the teaching folder, the same one episode
 # preparing holds. Episode preparing starts every 20 minutes and often still works at 3:30, so when
 # another run holds the lock this waits for it: it looks every 60 seconds, 45 times at most. When
@@ -31,22 +36,39 @@ say() { echo "$@" | tee -a "$LOG"; }
 
 SKIPPED="Another teaching run is already working in the teaching folder, so tonight's teaching is skipped. It tries again tomorrow night."
 say "=== $(date '+%Y-%m-%d %H:%M') nightly teaching ==="
-# Another run in the folder: wait for it, and end quietly when it never finishes. (teach-finish.sh
-# takes the lock itself, so a run that starts between this question and its own lock is stopped
-# there with exit 3, and that is waited for too.)
-TRIES=0
-while :; do
-  python3 -u "$TOOLS/teach_store.py" busy "$FOLDER" > /dev/null 2>&1
-  if [ "$?" -ne 3 ]; then
-    /bin/bash "$HERE/teach-finish.sh"
-    CODE="$?"
-    [ "$CODE" -ne 3 ] && exit "$CODE"
-  fi
-  TRIES=$((TRIES + 1))
-  if [ "$TRIES" -ge "$WAIT_TRIES" ]; then
-    say "$SKIPPED"
-    exit 0
-  fi
-  [ "$TRIES" -eq 1 ] && say "Another teaching run is working in the teaching folder. Waiting for it (a look every $WAIT_SECONDS seconds, $WAIT_TRIES at most)."
-  sleep "$WAIT_SECONDS"
-done
+# when_free COMMAND...: runs the command once no other run holds the lock, and gives its exit code,
+# or 3 when the lock never came free. (The command takes the lock itself, so a run that starts
+# between this question and the command's own lock stops it with exit 3, and that is waited for too.)
+when_free() {
+  local tries=0 code
+  while :; do
+    python3 -u "$TOOLS/teach_store.py" busy "$FOLDER" > /dev/null 2>&1
+    if [ "$?" -ne 3 ]; then
+      "$@"
+      code="$?"
+      [ "$code" -ne 3 ] && return "$code"
+    fi
+    tries=$((tries + 1))
+    [ "$tries" -ge "$WAIT_TRIES" ] && return 3
+    [ "$tries" -eq 1 ] && say "Another teaching run is working in the teaching folder. Waiting for it (a look every $WAIT_SECONDS seconds, $WAIT_TRIES at most)."
+    sleep "$WAIT_SECONDS"
+  done
+}
+
+free_audio() {
+  python3 -u "$TOOLS/teach_free.py" --folder "$FOLDER" --delete --without-copies 2>&1 | tee -a "$LOG"
+  return "${PIPESTATUS[0]}"
+}
+
+when_free /bin/bash "$HERE/teach-finish.sh"
+CODE="$?"
+if [ "$CODE" -eq 3 ]; then
+  say "$SKIPPED"
+  CODE=0
+else
+  say "=== $(date '+%Y-%m-%d %H:%M') freeing disk space ==="
+  when_free free_audio
+  [ "$?" -eq 3 ] && say "Another run still has the teaching folder. The audio is freed another night."
+fi
+python3 -u "$TOOLS/old_builds.py" --delete 2>&1 | tee -a "$LOG"
+exit "$CODE"

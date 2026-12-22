@@ -139,7 +139,7 @@ function TableOfContentsLink({
       >
         <Text
           className={cn(
-            "text-[17px] font-normal",
+            "text-foreground text-[17px] font-normal",
             isCurrent && "text-primary font-semibold",
           )}
         >

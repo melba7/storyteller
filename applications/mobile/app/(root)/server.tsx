@@ -31,10 +31,12 @@ export default function ServerPage() {
   const [isScannerOpen, setIsScannerOpen] = useState(false)
   const [isScanning, setIsScanning] = useState(false)
   const [scannerError, setScannerError] = useState<string | null>(null)
-  // LOFI-FORK: set while a scanned code is handled (see FORK.md)
+  // LOFI-FORK: set while a scanned code is handled, and the code that failed (see FORK.md)
   const handlingScan = useRef(false)
+  const failedCode = useRef<string | null>(null)
 
   async function openScanner() {
+    failedCode.current = null // LOFI-FORK
     setScannerError(null)
 
     if (!permissions?.granted) {
@@ -56,7 +58,7 @@ export default function ServerPage() {
       return
     }
     // LOFI-FORK: the camera reports one code in many frames, and state changes too late to stop them
-    if (handlingScan.current) return
+    if (handlingScan.current || result.data === failedCode.current) return
     handlingScan.current = true
 
     try {
@@ -89,9 +91,11 @@ export default function ServerPage() {
       const message = error instanceof Error ? error.message : String(error)
       logger.error(`Failed to scan QR login: ${message}`)
       setScannerError(message)
+      // LOFI-FORK: the camera still sees this code, which would fail again and again
+      failedCode.current = result.data
       Alert.alert("QR sign-in failed", message, [
         {
-          text: "OK", // LOFI-FORK: the same code may be scanned again after this
+          text: "OK", // LOFI-FORK: another code may be scanned after this
           onPress: () => {
             handlingScan.current = false
           },
@@ -110,6 +114,7 @@ export default function ServerPage() {
         !usesSystemHeader && "pt-safe",
       )}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
+      keyboardShouldPersistTaps="handled" // LOFI-FORK: Login takes the first tap after typing
     >
       {/* Contributes header options, it does not render a view. */}
       <ScreenBackButton fallback="/settings" />
@@ -127,6 +132,7 @@ export default function ServerPage() {
               autoCorrect={false}
               returnKeyType="done"
               textContentType="URL"
+              placeholder="https://" // LOFI-FORK: an empty grey bar did not look like a field
               value={url}
               onChangeText={setUrl}
             />
@@ -139,7 +145,7 @@ export default function ServerPage() {
           size="flex"
           onPress={openScanner}
         >
-          <Icon as={CameraIcon} />
+          <Icon as={CameraIcon} size={20} className="text-primary" />
           <Text>Add server with QR</Text>
         </Button>
         {isScannerOpen && (

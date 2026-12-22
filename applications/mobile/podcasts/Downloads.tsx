@@ -85,7 +85,7 @@ export function Downloads() {
         data={list}
         keyExtractor={(info) => info.episodeId}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="px-safe-or-4 grow"
+        contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 grow"
         ListHeaderComponent={
           storage === null ? undefined : (
             <Text

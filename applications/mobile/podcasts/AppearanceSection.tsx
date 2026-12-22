@@ -1,9 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Pressable, View } from "react-native"
 
+import { themeFor } from "@/apple-look/themeColors"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { THEMES, type ThemeMode } from "@/modules/podcasts/theme"
+import { useGetGlobalPreferencesQuery } from "@/store/localApi"
 
 import { ROW, SettingsGroup } from "./SettingsGroup"
 import { usePodcastsTheme } from "./usePodcastsTheme"
@@ -36,8 +38,12 @@ function Swatch({
   selected: boolean
   onPress: () => void
 }) {
+  const { data: preferences } = useGetGlobalPreferencesQuery()
   const theme = THEMES.find((each) => each.id === id)
   if (!theme) return null
+  // Light and Dark are the app's own two, whose colours the listener can change.
+  const own =
+    id === "light" || id === "dark" ? themeFor(id, preferences) : undefined
   return (
     <Pressable
       className="w-20 items-center gap-1"
@@ -51,7 +57,7 @@ function Swatch({
           "h-14 w-14 items-center justify-center rounded-2xl border-2",
           selected ? "border-primary" : "border-foreground/10",
         )}
-        style={{ backgroundColor: theme.swatch.background }}
+        style={{ backgroundColor: own?.background ?? theme.swatch.background }}
       >
         <View
           className="h-5 w-5 rounded-full"

@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { TouchableOpacity, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { coverColor } from "@/apple-look/coverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { LoadingView } from "@/components/LoadingView"
 import { PlayPause } from "@/components/PlayPause"
@@ -24,7 +25,6 @@ import { PortalHost } from "@/components/ui/portal-context"
 import { Text } from "@/components/ui/text"
 import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
-import { Podcasts } from "@/modules/podcasts/index"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
   Storyteller,
@@ -40,6 +40,7 @@ import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   useGetBookBookmarksQuery,
   useGetBookQuery,
+  useGetServerAccessTokenQuery,
   useGetServerQuery,
 } from "@/store/localApi"
 import {
@@ -94,6 +95,9 @@ export default function PlayerScreen() {
   const { data: server } = useGetServerQuery(
     book?.serverUuid ? { uuid: book.serverUuid } : skipToken,
   )
+  const { data: accessToken } = useGetServerAccessTokenQuery(
+    book?.serverUuid ? { serverUuid: book.serverUuid } : skipToken,
+  )
   const coverUrl = book?.audiobookCoverUrl
     ? new URL(book.audiobookCoverUrl, documentDirectory!).toString()
     : server && book
@@ -101,9 +105,9 @@ export default function PlayerScreen() {
       : null
   const [wash, setWash] = useState<string | null>(null)
   useEffect(() => {
-    if (!coverUrl || !Podcasts) return
+    if (!coverUrl) return
     let cancelled = false
-    Podcasts.artworkColor(coverUrl)
+    coverColor(coverUrl, accessToken)
       .then((color) => {
         if (!cancelled) setWash(color)
       })
@@ -111,7 +115,7 @@ export default function PlayerScreen() {
     return () => {
       cancelled = true
     }
-  }, [coverUrl])
+  }, [coverUrl, accessToken])
   const washed = wash !== null
   const iconTone = washed ? "text-white" : "text-foreground"
   const mutedTone = washed ? "text-white/70" : "text-muted-foreground"
@@ -340,7 +344,7 @@ export default function PlayerScreen() {
         <View
           className={cn(
             rail
-              ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end pb-26"
+              ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end gap-3 pb-26"
               : "w-full flex-row items-center justify-between px-4 pt-3 pb-2",
           )}
           pointerEvents="box-none"
@@ -353,6 +357,7 @@ export default function PlayerScreen() {
             accessibilityLabel="Minimize player"
             accessibilityRole="button"
             className="size-8 items-center justify-center"
+            hitSlop={6}
             onPress={() => {
               router.back()
             }}

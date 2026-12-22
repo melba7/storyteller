@@ -17,9 +17,10 @@ export default function SearchScreen() {
     <BookGrid
       title="Search"
       books={results}
+      emptyText={search.trim() ? "No books found" : undefined}
       refreshable={false}
       header={
-        // On iOS the list's own side padding is 14, so 6 more makes the 20 inset.
+        // On iOS the list's own side padding is 10 or 14, so 6 more makes the page's 16 or 20.
         <View
           className={
             usesSystemHeader
@@ -27,11 +28,9 @@ export default function SearchScreen() {
               : "mx-safe-or-5 mb-2 justify-center"
           }
         >
-          <Icon
-            as={Search}
-            size={18}
-            className="text-muted-foreground pointer-events-none absolute left-3 z-10"
-          />
+          <View className="pointer-events-none absolute left-3 z-10">
+            <Icon as={Search} size={18} className="text-muted-foreground" />
+          </View>
           <Input
             className="w-auto pl-10"
             accessibilityLabel="Search books"

@@ -1,11 +1,13 @@
 # The simulator checks (tools/fork/ui-checks) on a GitHub Mac. See tools/fork/ui-checks/README.md.
 # It builds the Release app for the iOS Simulator, starts a simulator and drives the app with
-# Maestro: opens Podcasts, plays an episode, taps the small player and swipes the big one down.
+# Maestro: opens Podcasts, plays an episode, taps the small player and swipes the big one down. The
+# picture tour goes through the screens with a made-up library and opens and closes each menu.
 #
 # It runs only when started by hand (Actions tab, "UI checks", Run workflow), never on a push, so it
 # does not compete with Fork CI for GitHub's few Macs. The first place to run the checks is Mo's Mac
 # ("Run the UI checks.command"), which is online and builds the app in about 4 minutes. This is
-# the second place. A run takes an estimated 40 to 60 minutes, nearly all of it the build.
+# the second place. A run takes an estimated 40 to 60 minutes, nearly all of it the build. When only
+# JavaScript changed since an earlier run, app_run reuses that run's app and skips the build.
 name: UI checks
 
 on:
@@ -36,12 +38,43 @@ on:
         type: choice
         options: [auto, ids, labels]
         default: auto
+      parts:
+        description:
+          "Which parts to run, separated by spaces: flows (the seven flows
+          above), tour (pictures of the screens, each menu opened and closed)
+          and duo (the Podcasts pages on the iPhone Duo)."
+        type: string
+        default: "flows tour duo"
+      tour_flows:
+        description:
+          Which flows of the picture tour to run, for example "books-home
+          books-page". Empty runs all of them.
+        type: string
+        default: ""
+      appearance:
+        description: The appearance the picture tour uses.
+        type: choice
+        options: [light, dark]
+        default: light
+      app_run:
+        description:
+          The id of an earlier run of this workflow (the number in its address).
+          Its app is used again with this commit's JavaScript, which saves the
+          build. Leave it empty when Swift code or a dependency changed.
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  # To fetch the app an earlier run built.
+  actions: read
 
+# A run is replaced only by one with the same commit and the same choices, so a build without a
+# fix and one with it can be looked at side by side.
 concurrency:
-  group: ui-checks-${{ github.ref }}
+  group:
+    ui-checks-${{ github.sha }}-${{ inputs.parts }}-${{ inputs.flows }}-${{
+    inputs.tour_flows }}-${{ inputs.appearance }}
   cancel-in-progress: true
 
 env:
@@ -64,6 +97,8 @@ jobs:
       SENTRY_DISABLE_AUTO_UPLOAD: "true"
       FLOWS: ${{ inputs.flows }}
       SELECTORS: ${{ inputs.selectors || 'auto' }}
+      TOUR_FLOWS: ${{ inputs.tour_flows }}
+      APPEARANCE: ${{ inputs.appearance || 'light' }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -101,25 +136,30 @@ jobs:
       # (io.github.melba7.storytellerlofi). A development build would not
       # carry its own JavaScript.
       - name: Expo prebuild (fork identity)
+        if: inputs.app_run == ''
         working-directory: applications/mobile
         run: yarn expo prebuild --no-install -p ios
       # pod install downloads Sentry's prebuilt framework from GitHub's release
       # downloads once, with no retry, and those sometimes answer 504 for
       # minutes. Keep it cached and fetch it with retries beforehand.
       - name: Cache Sentry's prebuilt framework
+        if: inputs.app_run == ''
         uses: actions/cache@v4
         with:
           path: ~/Library/Caches/sentry-react-native/xcframeworks
           key: sentry-xcframework-${{ hashFiles('yarn.lock') }}
           restore-keys: sentry-xcframework-
       - name: Fetch Sentry's prebuilt framework, with retries
+        if: inputs.app_run == ''
         run: ruby tools/fork/prefetch-sentry-xcframework.rb applications/mobile
       - name: Install pods
+        if: inputs.app_run == ''
         working-directory: applications/mobile/ios
         run: pod install
       # Release builds a copy that carries its own JavaScript, so no Metro server
       # is needed. Built for this runner's own chip only, to save time.
       - name: Build the Release app for the iOS simulator, unsigned
+        if: inputs.app_run == ''
         working-directory: applications/mobile/ios
         run: |
           set -o pipefail
@@ -139,17 +179,53 @@ jobs:
           app=$(ls -d "$RUNNER_TEMP"/derived/Build/Products/Release-iphonesimulator/*.app | head -n 1)
           echo "Built $app"
           echo "APP_PATH=$app" >>"$GITHUB_ENV"
+          # An archive keeps the file permissions, which GitHub's artifact store drops.
+          tar -czf "$RUNNER_TEMP/simulator-app.tgz" -C "$(dirname "$app")" "$(basename "$app")"
+      - name: Keep the app for a later run
+        if: inputs.app_run == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}/simulator-app.tgz
+          retention-days: 7
+      - name: Fetch the app an earlier run built
+        if: inputs.app_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: simulator-app
+          path: ${{ runner.temp }}
+          run-id: ${{ inputs.app_run }}
+          github-token: ${{ github.token }}
+      # The same bundle as Xcode's own step makes (Hermes bytecode, not minified).
+      - name: Put this commit's JavaScript into that app
+        if: inputs.app_run != ''
+        working-directory: applications/mobile
+        run: |
+          mkdir -p "$RUNNER_TEMP/app"
+          tar -xzf "$RUNNER_TEMP/simulator-app.tgz" -C "$RUNNER_TEMP/app"
+          app=$(ls -d "$RUNNER_TEMP"/app/*.app | head -n 1)
+          yarn expo export:embed --platform ios --dev false --minify false --bytecode \
+            --entry-file index.ts --bundle-output "$app/main.jsbundle" --assets-dest "$app"
+          echo "APP_PATH=$app" >>"$GITHUB_ENV"
       # run.sh boots a simulator, installs the app, runs the flows one after the
       # other and records the screen of each. It exits 1 when a flow fails.
       - name: Run the checks
+        if: contains(inputs.parts, 'flows')
         run: |
           tools/fork/ui-checks/run.sh --app "$APP_PATH" \
             --selectors "$SELECTORS" --flows "$FLOWS" \
             --results "$RUNNER_TEMP/ui-check-results"
+      # The app's screens on an ordinary iPhone with a made-up library, each menu opened and closed.
+      # It exits 1 when a flow fails. The pictures are in the results and, small, in the log.
+      - name: Take the picture tour
+        if: always() && env.APP_PATH != '' && contains(inputs.parts, 'tour')
+        run: |
+          tools/fork/ui-checks/tour.sh --app "$APP_PATH" --flows "$TOUR_FLOWS" \
+            --appearance "$APPEARANCE" --results "$RUNNER_TEMP/ui-check-results"
       # A tour of the Podcasts pages on the iPhone Duo simulator, each page closed and open
       # (Xcode 27.1 or newer only). The screenshots are in the results and, small, in the log.
       - name: Look at the app on the iPhone Duo
-        if: always() && env.APP_PATH != ''
+        if: always() && env.APP_PATH != '' && contains(inputs.parts, 'duo')
         run: |
           tools/fork/ui-checks/duo-look.sh --app "$APP_PATH" \
             --selectors "$SELECTORS" --results "$RUNNER_TEMP/ui-check-results"

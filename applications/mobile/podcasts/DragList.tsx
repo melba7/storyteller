@@ -115,7 +115,9 @@ export function DragList({
     <ScrollView
       className={onSheet ? "flex-1" : "bg-background flex-1"}
       scrollEnabled={dragging === null}
-      contentContainerClassName={onSheet ? "" : "px-safe-or-4"}
+      contentContainerClassName={
+        onSheet ? "" : "px-safe-or-4 plus:px-safe-or-5"
+      }
       contentInsetAdjustmentBehavior="automatic"
     >
       {header}

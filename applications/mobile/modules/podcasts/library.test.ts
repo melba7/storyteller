@@ -306,12 +306,12 @@ describe("formatDuration", () => {
 })
 
 describe("formatEpisodeDate", () => {
-  it("writes day, month and year", () => {
+  it("writes the month first, like every other date in the app", () => {
     expect(formatEpisodeDate(new Date(2023, 0, 2, 12).getTime())).toBe(
-      "2 Jan 2023",
+      "Jan 2, 2023",
     )
     expect(formatEpisodeDate(new Date(2026, 10, 16, 12).getTime())).toBe(
-      "16 Nov 2026",
+      "Nov 16, 2026",
     )
   })
 

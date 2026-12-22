@@ -68,10 +68,14 @@ export function MiniPlayerWidget() {
 
   function onPanEnd() {
     dispatch(bookshelfSlice.actions.miniPlayerWidgetSwiped())
-    translateX.set(0)
   }
 
   const translateX = useSharedValue(0)
+
+  // Back to the middle once the player is gone, so it is never seen jumping back.
+  useEffect(() => {
+    translateX.set(0)
+  }, [bookUuid, translateX])
 
   const panGesture = Gesture.Pan()
     .onUpdate((event) => {
@@ -83,19 +87,25 @@ export function MiniPlayerWidget() {
       "worklet"
 
       if (Math.abs(event.translationX) > dimensions.width * 0.25) {
-        translateX.value = withTiming(
-          dimensions.width * (event.translationX < 1 ? -2 : 2),
-          {
-            duration: 1200,
-            easing: Easing.out(Easing.quad),
-          },
+        translateX.set(
+          withTiming(
+            dimensions.width * (event.translationX < 1 ? -1 : 1),
+            {
+              duration: 250,
+              easing: Easing.out(Easing.quad),
+            },
+            (finished) => {
+              if (finished) scheduleOnRN(onPanEnd)
+            },
+          ),
         )
-        scheduleOnRN(onPanEnd)
       } else {
-        translateX.value = withTiming(0, {
-          duration: 150,
-          easing: Easing.out(Easing.quad),
-        })
+        translateX.set(
+          withTiming(0, {
+            duration: 150,
+            easing: Easing.out(Easing.quad),
+          }),
+        )
       }
     })
 

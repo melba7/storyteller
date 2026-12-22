@@ -40,6 +40,7 @@ import {
 } from "./PlaylistFields"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShows } from "./hooks"
+import { useBarWord } from "./useBarWord"
 import { usePlaylist } from "./usePlaylists"
 
 function toggled<T>(list: readonly T[], item: T): T[] {
@@ -58,6 +59,7 @@ export function PlaylistEditor({ id }: { id: string }) {
   const creating = id === "new"
   const existing = usePlaylist(creating ? "" : id)
   const shows = useShows()
+  const barWord = useBarWord()
   const [draft, setDraft] = useState<Playlist | null>(null)
   const [shorter, setShorter] = useState("")
   const [longer, setLonger] = useState("")
@@ -168,8 +170,9 @@ export function PlaylistEditor({ id }: { id: string }) {
       <ScrollView
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="px-safe-or-4 pb-12"
+        contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-12"
         keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
       >
         {problem ? (
           <Text className="text-destructive py-2" accessibilityRole="alert">
@@ -245,7 +248,7 @@ export function PlaylistEditor({ id }: { id: string }) {
           onChange={(downloaded) => change({ downloaded })}
         />
         <SwitchRow
-          title="Starred only"
+          title="Saved only"
           checked={rules.starredOnly}
           onChange={(starredOnly) => change({ starredOnly })}
         />
@@ -279,13 +282,12 @@ export function PlaylistEditor({ id }: { id: string }) {
         title={creating ? "New playlist" : "Edit playlist"}
         right={
           <Stack.Toolbar.Button
+            {...barWord("Save", "checkmark")}
             variant="done"
             disabled={saving}
             accessibilityLabel="Save the playlist"
             onPress={save}
-          >
-            Save
-          </Stack.Toolbar.Button>
+          />
         }
       />
     </>

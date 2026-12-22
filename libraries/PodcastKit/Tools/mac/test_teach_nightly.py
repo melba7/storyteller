@@ -9,14 +9,49 @@ import subprocess
 import test_teach_shell as shell
 
 LABEL = "com.storyteller-lofi.podcast-nightly-teaching"
+# What the night does after the teaching: it frees the disk.
+CLEAN_UP = ["python3 teach_free.py --delete --without-copies", "python3 old_builds.py --delete"]
 
 
 class NightlyScriptTests(shell.Setup):
     def test_it_runs_the_finish_steps_in_order(self):
         done = self.run_script("teach-nightly.sh")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        steps = [c for c in self.short() if not c.startswith("python3 teach_store.py busy")]
-        self.assertEqual(steps, shell.FINISH_ORDER)
+        self.assertEqual(self.steps(), shell.FINISH_ORDER + CLEAN_UP)
+
+    def steps(self):
+        """The calls without the questions about the lock."""
+        return [c for c in self.short() if not c.startswith("python3 teach_store.py busy")]
+
+    def test_it_frees_the_disk_also_when_a_step_of_the_teaching_failed(self):
+        # teach_free.py deletes only what was learned, whatever the teaching said.
+        done = self.run_script("teach-nightly.sh", CODES="teach_publish.py=2")
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual(self.steps()[-2:], CLEAN_UP)
+
+    def test_a_clean_up_that_fails_does_not_change_what_the_teaching_said(self):
+        done = self.run_script("teach-nightly.sh", CODES="teach_free.py=1 old_builds.py=4")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.steps()[-2:], CLEAN_UP)
+        self.assertIn("teach_free.py: ending with 1", self.log())
+
+    def test_the_clean_up_waits_for_a_run_that_took_the_lock_after_the_teaching(self):
+        # Episode preparing starts every 20 minutes, so it may have the lock when the audio is to go.
+        self.program("python3", shell.PYTHON.replace(
+            'for pair in $CODES; do',
+            'if [ "$script" = teach_free.py ] && [ "$(grep -c "teach_free.py" "$CALLS")" -le 2 ]; then exit 3; fi\n'
+            'for pair in $CODES; do', 1))
+        done = self.run_script("teach-nightly.sh", TEACH_NIGHTLY_WAIT_SECONDS="0")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.steps(), shell.FINISH_ORDER + [CLEAN_UP[0]] * 3 + [CLEAN_UP[1]])
+
+    def test_a_clean_up_that_never_gets_the_lock_is_left_for_the_next_night(self):
+        done = self.run_script("teach-nightly.sh", CODES="teach_free.py=3", TEACH_NIGHTLY_WAIT_SECONDS="0",
+                               TEACH_NIGHTLY_WAIT_TRIES="3")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.steps(), shell.FINISH_ORDER + [CLEAN_UP[0]] * 3 + [CLEAN_UP[1]])
+        self.assertIn("The audio is freed another night.", self.log())
+        self.assertNotIn("tonight's teaching is skipped", done.stdout)
 
     def test_it_asks_about_the_lock_first_and_the_finish_run_holds_it_for_its_whole_length(self):
         self.run_script("teach-nightly.sh")
@@ -25,13 +60,14 @@ class NightlyScriptTests(shell.Setup):
         self.assertTrue(calls[1].startswith("python3 teach_store.py hold "), calls[1])
         self.assertTrue(calls[1].endswith("teach-finish.sh"), calls[1])
 
-    def test_when_another_run_holds_the_lock_all_along_it_skips_quietly_and_does_nothing(self):
+    def test_when_another_run_holds_the_lock_all_along_it_skips_the_teaching_quietly(self):
         done = self.run_script("teach-nightly.sh", BUSY="1", TEACH_NIGHTLY_WAIT_SECONDS="0",
                                TEACH_NIGHTLY_WAIT_TRIES="3")
         self.assertEqual(done.returncode, 0)
-        self.assertEqual(len(self.short()), 3)
         self.assertEqual(done.stdout.count("Waiting for it"), 1)
-        self.assertEqual(self.short(), [c for c in self.short() if c.startswith("python3 teach_store.py busy")])
+        self.assertEqual(len([c for c in self.short() if c.startswith("python3 teach_store.py busy")]), 3)
+        # The old builds of the app have nothing to do with the teaching folder, so they still go.
+        self.assertEqual(self.steps(), CLEAN_UP[1:])
         self.assertNotIn("python3 teach_habits.py", " ".join(self.called()))
         self.assertEqual(done.stdout.count("tonight's teaching is skipped"), 1)
         self.assertIn("It tries again tomorrow night.", self.log())
@@ -54,9 +90,10 @@ class NightlyScriptTests(shell.Setup):
             '  [ -n "$BUSY" ] && [ "$(grep -c "teach_store.py busy" "$CALLS")" -le 2 ] && {', 1))
         done = self.run_script("teach-nightly.sh", BUSY="1", TEACH_NIGHTLY_WAIT_SECONDS="0")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        steps = [c for c in self.short() if not c.startswith("python3 teach_store.py busy")]
-        self.assertEqual(steps, shell.FINISH_ORDER)
-        self.assertEqual(len(self.short()) - len(steps), 3)
+        steps = self.steps()
+        self.assertEqual(steps, shell.FINISH_ORDER + CLEAN_UP)
+        # Three looks before the teaching and one before the clean-up.
+        self.assertEqual(len(self.short()) - len(steps), 4)
         self.assertEqual(done.stdout.count("Waiting for it"), 1)
         self.assertNotIn("tonight's teaching is skipped", done.stdout)
 

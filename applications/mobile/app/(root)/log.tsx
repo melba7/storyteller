@@ -27,10 +27,14 @@ export default function LogModal() {
 
   useEffect(() => {
     async function readLogText() {
-      const text = await FileSystem.readAsStringAsync(getTodaysLogUri(), {
-        encoding: "utf8",
-      })
-      setLogText(text.split("\n"))
+      // The day's file is made by its first line, so a quiet day has none.
+      const { exists } = await FileSystem.getInfoAsync(getTodaysLogUri())
+      const text = exists
+        ? await FileSystem.readAsStringAsync(getTodaysLogUri(), {
+            encoding: "utf8",
+          })
+        : ""
+      setLogText(text ? text.split("\n") : [])
     }
 
     const intervalId = setInterval(() => {
@@ -63,6 +67,7 @@ export default function LogModal() {
           className="self-end"
           onPress={() => {
             FileSystem.writeAsStringAsync(getTodaysLogUri(), "")
+            setLogText([])
           }}
         >
           <Text>Clear</Text>
@@ -72,6 +77,7 @@ export default function LogModal() {
         <Button
           accessibilityLabel="Share today's log"
           variant="ghost"
+          disabled={!logText.length}
           onPress={() => {
             Sharing.shareAsync(getTodaysLogUri(), {
               dialogTitle: getTodaysLogFilename(),
@@ -88,6 +94,11 @@ export default function LogModal() {
         className="bg-card mx-4 mb-4 grow rounded-2xl"
         contentContainerClassName="p-4"
         data={logText}
+        ListEmptyComponent={
+          <Text className="text-muted-foreground text-[13px]">
+            Nothing was logged today.
+          </Text>
+        }
         renderItem={(item) => (
           <Text className="text-[13px]">{item.item}</Text>
         )}

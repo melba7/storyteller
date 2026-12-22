@@ -1,8 +1,13 @@
-import { documentDirectory } from "expo-file-system/legacy"
-import { Image } from "expo-image"
 import { type Insertable, type Transaction, type Updateable, sql } from "kysely"
 import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/sqlite"
 
+import { keepCover } from "@/lofi/keptBooks"
+import { endDownloads, releaseLinks } from "@/lofi/keptRows"
+import { rowsByName } from "@/lofi/rowsByName"
+import {
+  getLocalAudioBookCoverUrl,
+  getLocalBookCoverUrl,
+} from "@/store/persistence/files"
 import { getCoverUrl } from "@/store/serverApi"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -87,26 +92,15 @@ export async function createBook(
   }
 
   if (relations?.creators?.length) {
-    await db
-      .insertInto("creator")
-      .values(
-        relations.creators.map((creator) => ({
-          uuid: creator.uuid,
-          name: creator.name,
-          fileAs: creator.fileAs,
-        })),
-      )
-      .execute()
-
-    const creators = await db
-      .selectFrom("creator")
-      .select(["uuid", "name"])
-      .where(
-        "name",
-        "in",
-        relations.creators.map((creator) => creator.name),
-      )
-      .execute()
+    // LOFI-FORK: a name that is already there was added again, and the book showed it twice
+    const creators = await rowsByName(
+      "creator",
+      relations.creators.map((creator) => ({
+        uuid: creator.uuid,
+        name: creator.name,
+        fileAs: creator.fileAs,
+      })),
+    )
 
     await db
       .insertInto("bookToCreator")
@@ -124,25 +118,10 @@ export async function createBook(
   }
 
   if (relations?.series?.length) {
-    await db
-      .insertInto("series")
-      .values(
-        relations.series.map((s) => ({
-          uuid: s.uuid,
-          name: s.name,
-        })),
-      )
-      .execute()
-
-    const series = await db
-      .selectFrom("series")
-      .select(["uuid", "name"])
-      .where(
-        "name",
-        "in",
-        relations.series.map((series) => series.name),
-      )
-      .execute()
+    const series = await rowsByName(
+      "series",
+      relations.series.map((s) => ({ uuid: s.uuid, name: s.name })),
+    )
 
     await db
       .insertInto("bookToSeries")
@@ -160,17 +139,7 @@ export async function createBook(
   }
 
   if (relations?.tags?.length) {
-    await db.insertInto("tag").values(relations.tags).execute()
-
-    const tags = await db
-      .selectFrom("tag")
-      .select(["uuid"])
-      .where(
-        "name",
-        "in",
-        relations.tags.map((tag) => tag.name),
-      )
-      .execute()
+    const tags = await rowsByName("tag", relations.tags)
 
     await db
       .insertInto("bookToTag")
@@ -215,13 +184,23 @@ export function bookQuery(options?: { withManifests?: boolean }) {
       "book.title",
       "book.serverUuid",
       "book.ebookCoverUrl",
-      "book.audiobookCoverUrl",
       "book.textCoverSha256",
       "book.audioCoverSha256",
       "book.serverUpdatedAt",
       "book.uuid",
     ])
     .select((eb) => [
+      // LOFI-FORK: a book that no server has shows its only cover in the player too
+      eb.fn
+        .coalesce(
+          "book.audiobookCoverUrl",
+          eb
+            .case()
+            .when("book.serverUuid", "is", null)
+            .then(eb.ref("book.ebookCoverUrl"))
+            .end(),
+        )
+        .as("audiobookCoverUrl"),
       jsonArrayFrom(
         eb
           .selectFrom("creator")
@@ -481,17 +460,13 @@ export async function detachBooksFromServer(
       const ebookCoverUrl = getCoverUrl(server.baseUrl, shas, "text")
       const audiobookCoverUrl = getCoverUrl(server.baseUrl, shas, "audio")
 
+      // LOFI-FORK: the covers stayed in the image cache, and went missing with it
       return {
-        ebook:
-          (await Image.getCachePathAsync(ebookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
-        audiobook:
-          (await Image.getCachePathAsync(audiobookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
+        ebook: await keepCover(ebookCoverUrl, getLocalBookCoverUrl(uuid)),
+        audiobook: await keepCover(
+          audiobookCoverUrl,
+          getLocalAudioBookCoverUrl(uuid),
+        ),
       }
     }),
   )
@@ -525,6 +500,8 @@ export async function detachBooksFromServer(
     }))
     .whereRef("book.uuid", "=", "dataTable.uuid")
     .execute()
+
+  await endDownloads(db, uuids) // LOFI-FORK: they waited in the download queue
 }
 
 export async function deleteBooksFromServer(
@@ -544,12 +521,27 @@ export async function deleteBooksFromServer(
           eb("audiobook.downloadStatus", "=", "DOWNLOADED"),
           eb("ebook.downloadStatus", "=", "DOWNLOADED"),
           eb("readaloud.downloadStatus", "=", "DOWNLOADED"),
+          // LOFI-FORK: bookmarks and highlights were deleted with books that were not downloaded
+          eb.exists(
+            eb
+              .selectFrom("bookmark")
+              .select("bookmark.uuid")
+              .whereRef("bookmark.bookUuid", "=", "book.uuid"),
+          ),
+          eb.exists(
+            eb
+              .selectFrom("highlight")
+              .select("highlight.uuid")
+              .whereRef("highlight.bookUuid", "=", "book.uuid"),
+          ),
         ]),
       )
       .execute()
 
     await tr
       .deleteFrom("book")
+      // LOFI-FORK: imported books and other servers' books were deleted too
+      .where("serverUuid", "=", serverUuid)
       .where((eb) =>
         eb(
           "uuid",
@@ -569,6 +561,13 @@ export async function deleteBooksFromServer(
       )
       .execute()
 
+    // LOFI-FORK: the kept books lost their authors, and waited in the download queue
+    await releaseLinks(tr, serverUuid)
+    await endDownloads(
+      tr,
+      downloaded.map(({ uuid }) => uuid),
+    )
+
     return downloaded.map(({ uuid }) => uuid)
   }
 
@@ -584,6 +583,19 @@ export async function addBookToDownloadQueue(
   format: "ebook" | "audiobook" | "readaloud",
 ) {
   await db.transaction().execute(async (tr) => {
+    // LOFI-FORK: a second tap put the running download back into the queue
+    const current = await tr
+      .selectFrom(format)
+      .select("downloadStatus")
+      .where("bookUuid", "=", bookUuid)
+      .executeTakeFirst()
+    if (
+      current?.downloadStatus === "DOWNLOADING" ||
+      current?.downloadStatus === "QUEUED"
+    ) {
+      return
+    }
+
     const downloading = await tr
       .selectFrom("audiobook")
       .select("uuid")

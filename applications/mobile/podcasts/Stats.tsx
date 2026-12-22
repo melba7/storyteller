@@ -16,11 +16,13 @@ import {
 import { getStats, resetStats } from "@/modules/podcasts/statsNative"
 
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { usePageFrame } from "./usePageFrame"
 
 const BAR_AREA = 120
 
 /** The Stats screen: time listened, time saved in five ways, and the last 30 days. */
 export function Stats() {
+  const { left, right } = usePageFrame()
   const [stats, setStats] = useState<StatsData>(() => readStats(null))
 
   const load = useCallback(() => {
@@ -62,7 +64,8 @@ export function Stats() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 pb-8"
+          contentContainerClassName="pb-8"
+          contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
         >
           <View className="py-4">
@@ -102,11 +105,15 @@ export function Stats() {
               ))}
             </View>
             <View className="mt-1 flex-row gap-0.5">
-              {days.map((day) => (
-                <View key={day.key} className="flex-1 items-center">
+              {days.map((day, index) => (
+                // Today's bar is the last one: its label ends where the bars end.
+                <View
+                  key={day.key}
+                  className={`flex-1 ${index === days.length - 1 ? "items-end" : "items-center"}`}
+                >
                   {day.showLabel ? (
                     <Text
-                      className="text-muted-foreground w-12 text-center text-xs"
+                      className={`text-muted-foreground w-12 text-xs ${index === days.length - 1 ? "text-right" : "text-center"}`}
                       numberOfLines={1}
                     >
                       {day.label}

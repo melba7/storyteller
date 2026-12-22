@@ -14,7 +14,7 @@ import {
 
 import { Stack } from "./ui/Stack"
 import { Button } from "./ui/button"
-import { Dialog, DialogClose, DialogContent, DialogTrigger } from "./ui/dialog"
+import { Dialog, DialogClose, DialogContent } from "./ui/dialog"
 import { Icon } from "./ui/icon"
 import { Input } from "./ui/input"
 import { Text } from "./ui/text"
@@ -29,8 +29,8 @@ export function FontLoader() {
   const [fontName, setFontName] = useState("")
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    // LOFI-FORK: opens once a font is picked, so leaving the file picker leaves no empty box
+    <Dialog open={showFontName} onOpenChange={setShowFontName}>
         <Button
           accessibilityLabel="Add custom font"
           className="w-full flex-row items-center sm:w-full"
@@ -57,7 +57,6 @@ export function FontLoader() {
           <Icon as={PlusIcon} size={16} />
           <Text> Custom font</Text>
         </Button>
-      </DialogTrigger>
       <DialogContent className="w-screen max-w-[400px]">
         {showFontName && (
           <Stack className="gap-4">

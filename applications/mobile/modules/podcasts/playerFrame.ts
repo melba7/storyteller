@@ -14,6 +14,10 @@ const SHORT_SHEET = 640
 export const MIN_ART_AREA = 100
 /** A sheet this much wider than the room above its controls shows the artwork as a square. */
 const WIDE_RATIO = 0.75
+/** The least room a panel gets: its title and a row and a half. Large text left it none. */
+export const MIN_PANEL_AREA = 140
+/** Under this sheet height the controls make room for an open panel. */
+const PANEL_SHEET = 720
 
 /** Whether the sheet is a short, wide one (phone landscape): artwork or panel beside the controls. */
 export function sideBySide(sheet: { width: number; height: number }): boolean {
@@ -23,6 +27,18 @@ export function sideBySide(sheet: { width: number; height: number }): boolean {
     sheet.width > sheet.height &&
     sheet.height < SHORT_SHEET
   )
+}
+
+/**
+ * Whether the controls give up the lines that matter least while a panel (the queue, the
+ * chapters, the notes or the bookmarks) is open. The folded iPhone Duo's sheet, 670 pt tall,
+ * left a panel about 133 pt: its title and one row.
+ */
+export function panelNeedsRoom(
+  sheetHeight: number,
+  panelOpen: boolean,
+): boolean {
+  return panelOpen && sheetHeight > 0 && sheetHeight < PANEL_SHEET
 }
 
 /**

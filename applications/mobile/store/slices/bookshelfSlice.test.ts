@@ -19,6 +19,19 @@ import { type BookshelfState, bookshelfSlice } from "./bookshelfSlice"
 vi.mock("@/logger", () => ({
   logger: { debug: () => {}, error: () => {}, warn: () => {} },
 }))
+const phone = vi.hoisted(() => ({
+  alerts: [] as { title: string; buttons: { onPress: () => void }[] }[],
+  went: [] as unknown[],
+}))
+vi.mock("react-native", () => ({
+  Alert: {
+    alert: (title: string, _text: string, buttons: { onPress: () => void }[]) =>
+      phone.alerts.push({ title, buttons }),
+  },
+}))
+vi.mock("expo-router", () => ({
+  router: { dismissTo: (page: unknown) => phone.went.push(page) },
+}))
 vi.mock("@/store/localApi", () => ({
   localApi: {
     endpoints: { deleteBook: { matchFulfilled: () => false } },
@@ -99,7 +112,44 @@ test("an open that fails ends the loading, and the error is still reported", asy
   assert.equal(onError.mock.calls[0]?.[0], failure)
 })
 
+test("an open that fails says so, and leads to the book's page", async () => {
+  phone.alerts.length = 0
+  const store = storeOpening(() => Promise.reject(new Error("Gone")), vi.fn())
+  store.dispatch(bookOpened({ bookUuid: book, format: "ebook" }))
+  await vi.waitFor(() => assert.equal(phone.alerts.length, 1))
+  assert.equal(phone.alerts[0]?.title, "This book would not open")
+  phone.alerts[0]?.buttons[0]?.onPress()
+  assert.deepEqual(phone.went, [
+    { pathname: "/book/[uuid]", params: { uuid: book } },
+  ])
+})
+
+test("after an open that failed, a second try opens the book anew", async () => {
+  phone.alerts.length = 0
+  const store = storeOpening(() => Promise.reject(new Error("Gone")), vi.fn())
+  store.dispatch(bookOpened({ bookUuid: book, format: "ebook" }))
+  await vi.waitFor(() => assert.equal(phone.alerts.length, 1))
+  assert.equal(store.getState().bookshelf.currentlyPlayingBookUuid, null)
+  store.dispatch(bookOpened({ bookUuid: book, format: "ebook" }))
+  assert.equal(store.getState().bookshelf.isAudioLoading, true)
+  await vi.waitFor(() => assert.equal(phone.alerts.length, 2))
+})
+
+test("a failure once the book is open leaves it open", async () => {
+  phone.alerts.length = 0
+  const onError = vi.fn()
+  const store = storeOpening((_action, api) => {
+    api.dispatch(playerQueued({ tracks: [] }))
+    return Promise.reject(new Error("No such place"))
+  }, onError)
+  store.dispatch(bookOpened({ bookUuid: book, format: "audiobook" }))
+  await vi.waitFor(() => assert.equal(onError.mock.calls.length, 1))
+  assert.equal(store.getState().bookshelf.currentlyPlayingBookUuid, book)
+  assert.equal(phone.alerts.length, 0)
+})
+
 test("an open cancelled by a second one leaves the loading to the second", async () => {
+  phone.alerts.length = 0
   const resume: (() => void)[] = []
   const store = storeOpening(async (_action, api) => {
     api.cancelActiveListeners()
@@ -116,4 +166,5 @@ test("an open cancelled by a second one leaves the loading to the second", async
   await vi.waitFor(() =>
     assert.equal(store.getState().bookshelf.isAudioLoading, false),
   )
+  assert.equal(phone.alerts.length, 0)
 })

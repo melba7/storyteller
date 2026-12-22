@@ -16,6 +16,7 @@ import type {
   UpNextItem,
 } from "./index"
 import type { Show, StoredEpisode } from "./library"
+import { withoutLinks } from "./notesLinks"
 import {
   SAVE_EVERY_MS,
   clampPosition,
@@ -525,7 +526,7 @@ export function createPlayback(deps: PlaybackDeps) {
         playThroughDownload: throughDownload,
         ...(startChosen ? { startChosen: true } : {}),
         language: show?.language ?? null,
-        notes: episode.notes,
+        notes: withoutLinks(episode.notes),
         showLink: show?.link ?? null,
       })
     try {
@@ -638,21 +639,25 @@ export function createPlayback(deps: PlaybackDeps) {
     clearNotice()
     const target = clampPosition(seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
+    const mine = takeovers
     set({ position: target })
     await run(() => native().seekTo(target))
-    persist(target)
+    // Another episode may have taken over meanwhile: this place is not its place.
+    if (takeovers === mine) persist(target)
   }
 
   async function skip(seconds: number) {
     clearNotice()
     const target = clampPosition(view.position + seconds, view.duration)
     if (!view.loaded) return moveUnloaded(target)
+    const mine = takeovers
     set({ position: target })
     // Swift may have moved somewhere else than the plain skip, such as the end of an ad.
     let landed: unknown
     await run(async () => {
       landed = await native().skipBy(seconds)
     })
+    if (takeovers !== mine) return
     persist(
       typeof landed === "number" && Number.isFinite(landed) ? landed : target,
     )

@@ -108,7 +108,7 @@ export function Search() {
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           typed ? (
-            <View className="px-safe-or-4 gap-3 pt-2 pb-1">
+            <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-2 pb-1">
               <ScopeControl scope={scope} onChange={setScope} />
               {link ? <FollowLinkRow term={term} /> : null}
               {searching ? (
@@ -133,7 +133,7 @@ export function Search() {
         }
         ListEmptyComponent={
           typed && !link && !searching && !failed && scope !== "spoken" ? (
-            <Text className="text-muted-foreground px-8 py-6 text-center text-sm">
+            <Text className="text-muted-foreground px-safe-or-8 py-6 text-center text-sm">
               {scope === "all" ? "No podcasts found." : "No episodes found."}
             </Text>
           ) : undefined
@@ -147,7 +147,7 @@ export function Search() {
               ? showById.get(item.row.episode.showId)
               : undefined
           return (
-            <View className="px-safe-or-4 py-1.5">
+            <View className="px-safe-or-4 plus:px-safe-or-5 py-1.5">
               {item.kind === "show" ? (
                 <ShowResult show={item.show} />
               ) : item.kind === "episode" ? (
@@ -169,9 +169,10 @@ export function Search() {
         }}
       />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
+      {/* No account button here: an open search on an iPhone Duo shows the button twice, and on
+          other iPhones an open search hides the whole bar. */}
       <ScreenBar
         large
-        account
         title="Search"
         left={
           <Stack.Toolbar.View>

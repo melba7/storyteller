@@ -8,11 +8,13 @@ import Foundation
 public enum FeedParser {
   public static func parse(_ data: Data) throws -> PodcastFeed {
     let reader = FeedReader()
-    let parser = XMLParser(data: data)
-    parser.delegate = reader
-    let finished = parser.parse()
-    guard finished, parser.parserError == nil, reader.sawChannel else { throw FeedError.notAFeed }
-    return reader.feed()
+    if reader.reads(data) { return reader.feed() }
+    // Another kind of page has nothing to mend.
+    if !reader.sawAnotherPage, let mended = mended(data) {
+      let again = FeedReader()
+      if again.reads(mended) { return again.feed() }
+    }
+    throw FeedError.notAFeed
   }
 }
 
@@ -35,7 +37,9 @@ private final class FeedReader: NSObject, XMLParserDelegate {
   private let dates = FeedParser.DateParser()
   private var episodes: [FeedEpisode] = []
 
-  private(set) var sawChannel = false
+  private var sawChannel = false
+  /// The page is no RSS at all: an HTML page, an Atom feed or something else.
+  private(set) var sawAnotherPage = false
   private var title = "", author = "", showDescription = "", summary = "", subtitle = ""
   private var newFeedAddress = ""
   private var link = "", language = "", itunesImage = "", plainImage = ""
@@ -45,6 +49,13 @@ private final class FeedReader: NSObject, XMLParserDelegate {
   private var funding: [FeedFunding] = []
   private var personAttributes: [String: String] = [:]
   private var fundingURL: URL?
+
+  /// Reads the whole feed. False when it is not one, or not XML to the end.
+  func reads(_ data: Data) -> Bool {
+    let parser = XMLParser(data: data)
+    parser.delegate = self
+    return parser.parse() && parser.parserError == nil && sawChannel
+  }
 
   func feed() -> PodcastFeed {
     PodcastFeed(
@@ -66,7 +77,8 @@ private final class FeedReader: NSObject, XMLParserDelegate {
   ) {
     let name = elementName.lowercased()
     if path.isEmpty && name != "rss" {
-      parser.abortParsing()  // An HTML page, an Atom feed or something else.
+      sawAnotherPage = true
+      parser.abortParsing()
       return
     }
     path.append(name)
@@ -119,14 +131,14 @@ private final class FeedReader: NSObject, XMLParserDelegate {
     guard !path.isEmpty else { return }
     let value = clean(text)
     switch path.joined(separator: "/") {
-    case "rss/channel/title": if title.isEmpty { title = value }
+    case "rss/channel/title": if title.isEmpty { title = FeedParser.plainLine(value) }
     case "rss/channel/link": if link.isEmpty { link = value }
     case "rss/channel/language": if language.isEmpty { language = value }
     case "rss/channel/description": if showDescription.isEmpty { showDescription = value }
     case "rss/channel/itunes:summary": if summary.isEmpty { summary = value }
     case "rss/channel/itunes:subtitle": if subtitle.isEmpty { subtitle = value }
     case "rss/channel/itunes:new-feed-url": if newFeedAddress.isEmpty { newFeedAddress = value }
-    case "rss/channel/itunes:author": if author.isEmpty { author = value }
+    case "rss/channel/itunes:author": if author.isEmpty { author = FeedParser.plainLine(value) }
     case "rss/channel/image/url": if plainImage.isEmpty { plainImage = value }
     case "rss/channel/item/title": item?.title = value
     case "rss/channel/item/guid": item?.guid = value
@@ -137,12 +149,12 @@ private final class FeedReader: NSObject, XMLParserDelegate {
     case "rss/channel/item/description": item?.description = value
     case "rss/channel/item/itunes:summary": item?.summary = value
     case "rss/channel/item/content:encoded": item?.content = value
-    case "rss/channel/podcast:person": addPerson(value, to: &people)
+    case "rss/channel/podcast:person": addPerson(FeedParser.plainLine(value), to: &people)
     case "rss/channel/item/podcast:person":
-      if item != nil { addPerson(value, to: &item!.people) }
+      if item != nil { addPerson(FeedParser.plainLine(value), to: &item!.people) }
     case "rss/channel/podcast:funding":
       if let url = fundingURL, funding.count < FeedLimits.funding {
-        funding.append(FeedFunding(url: url, label: value))
+        funding.append(FeedFunding(url: url, label: FeedParser.plainLine(value)))
       }
       fundingURL = nil
     case "rss/channel/item": finishItem()
@@ -215,11 +227,12 @@ private final class FeedReader: NSObject, XMLParserDelegate {
     defer { item = nil }
     guard let item, let audio = item.audio else { return }
     let notes = [item.content, item.description, item.summary]
-      .map(FeedParser.plainText).first { !$0.isEmpty } ?? ""
+      .map(FeedParser.notesText).first { !$0.isEmpty } ?? ""
+    let title = FeedParser.plainLine(item.title)
     episodes.append(
       FeedEpisode(
         guid: item.guid.isEmpty ? audio.url.absoluteString : item.guid,
-        title: item.title.isEmpty ? "Untitled episode" : FeedParser.plainText(item.title),
+        title: title.isEmpty ? "Untitled episode" : title,
         published: dates.parse(item.pubDate),
         durationSeconds: FeedParser.parseDuration(item.duration),
         notes: notes,

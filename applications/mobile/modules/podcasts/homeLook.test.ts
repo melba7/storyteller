@@ -38,7 +38,7 @@ describe("agoLabel", () => {
     expect(agoLabel(now + HOUR, now)).toBe("now")
   })
   it("gives the date after thirty days", () => {
-    expect(agoLabel(new Date(2026, 8, 1).getTime(), now)).toBe("1 Sep 2026")
+    expect(agoLabel(new Date(2026, 8, 1).getTime(), now)).toBe("Sep 1, 2026")
   })
 })
 
@@ -92,6 +92,12 @@ describe("timeLeftLabel", () => {
 })
 
 describe("plainText", () => {
+  it("reads a link of the notes as its words", () => {
+    expect(plainText("Read [the story](https://x.com/a), or [2]")).toBe(
+      "Read the story, or [2]",
+    )
+  })
+
   it("strips markup, reads entities and collapses space", () => {
     expect(
       plainText(

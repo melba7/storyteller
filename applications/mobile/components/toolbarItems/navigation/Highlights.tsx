@@ -10,7 +10,8 @@ import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { useColorTheme } from "@/hooks/useColorTheme"
-import { getHrefChapterTitle, positionToPageCount } from "@/links"
+import { getHrefChapterTitle } from "@/links"
+import { chapterPage } from "@/lofi/chapterPage"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -80,15 +81,10 @@ export function Highlights({
         const chapterPositions = positions.filter(
           (position) => position.href === highlight.locator.href,
         )
-        const highlightPosition =
-          (chapterPositions.findIndex(
-            (position) =>
-              (position.locations?.progression ?? 0) >=
-              (highlight.locator.locations?.progression ?? 0),
-          ) ?? 0) + 1
-
-        const highlightPage = positionToPageCount(highlightPosition)
-        return highlightPage
+        return chapterPage(
+          chapterPositions,
+          highlight.locator.locations?.progression ?? 0,
+        )
       }) ?? []
     )
   }, [highlights, positions])
@@ -143,17 +139,17 @@ export function Highlights({
             variant="ghost"
             className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
           >
-            <Text className="text-[17px] font-normal">
+            <Text className="text-foreground text-[17px] font-normal">
               {highlightTitles[index]}
             </Text>
-            {highlight.locator.locations?.position && (
+            {highlightPages[index] && (
               <Text className="text-muted-foreground my-1 text-[15px]">
                 Page {highlightPages[index]}
               </Text>
             )}
             {highlight.locator.text?.highlight && (
               <Text
-                className="text-justify text-[15px] underline decoration-solid"
+                className="text-foreground text-justify text-[15px] underline decoration-solid"
                 style={{
                   fontFamily: preferences?.typography?.fontFamily,
                   textAlign: "left",

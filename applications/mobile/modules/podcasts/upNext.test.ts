@@ -201,6 +201,14 @@ describe("queueItem", () => {
       showLink: null,
     })
   })
+  it("carries the notes without the addresses behind their links", () => {
+    // The ad finder reads the sponsors' names in them.
+    const linked = {
+      ...episode,
+      notes: "Sponsored by [Better Help](https://betterhelp.com/show).",
+    }
+    expect(queueItem(linked, null).notes).toBe("Sponsored by Better Help.")
+  })
   it("carries the notes, cut to 4,000 characters, and the show's link", () => {
     const noted = { ...episode, notes: "x".repeat(5000) }
     const item = queueItem(noted, { ...show, link: "https://show.test" })

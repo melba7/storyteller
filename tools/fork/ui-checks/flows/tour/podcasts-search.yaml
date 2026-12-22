@@ -1,0 +1,29 @@
+# Picture tour, Podcasts: the Search tab with words typed, in each of its three parts. The search's
+# own X goes back to the tab that was open before, and Search starts empty again.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Search"
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: "harbour"
+- waitForAnimationToEnd:
+    timeout: 8000
+- takeScreenshot: p20-search-all
+- tapOn: "Your shows"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p21-search-mine
+- tapOn: "Spoken"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p22-search-spoken
+- tapOn: "(?i)close|cancel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p23-search-closed
+- tapOn: "Search"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p24-search-again

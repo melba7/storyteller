@@ -51,15 +51,15 @@ const ROW_HEIGHT = 76
 const ART = 56
 
 const ACTIONS: RowAction[] = [
-  { name: "playNext", label: "Play next" },
-  { name: "playLast", label: "Play last" },
+  { name: "playNext", label: "Play Next" },
+  { name: "playLast", label: "Play Last" },
   { name: "remove", label: "Remove" },
 ]
 
 /**
  * The Up Next page (Home's "Up Next >" and Library's Up Next row): the episodes that play after the current one, in order. Drag a row by its
- * handle (or use VoiceOver's Move up and Move down) to reorder; swipe right for Play next
- * and Play last, left for Remove. Tapping a row opens the episode.
+ * handle (or use VoiceOver's Move up and Move down) to reorder; swipe right for Play Next
+ * and Play Last, left for Remove. Tapping a row opens the episode.
  */
 export function UpNext() {
   const { fontScale } = useWindowDimensions()
@@ -118,7 +118,7 @@ export function UpNext() {
           <EmptyState
             icon={ListEnd}
             title="Nothing in Up Next"
-            body="Tap the three dots on an episode, or open it, and choose Play next or Play last. The next episode then starts by itself when the current one ends."
+            body="Tap the three dots on an episode, or open it, and choose Play Next or Play Last. The next episode then starts by itself when the current one ends."
             action={{
               label: "Find an episode",
               onPress: () => router.navigate(SEARCH_HREF),
@@ -232,7 +232,7 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
   return (
     <Swipeable
       // The swipe actions are 80 points wide, so they keep a small padding of their own (the
-      // shared Button's is too wide for "Play next") and a solid background behind the row.
+      // shared Button's is too wide for "Play Next") and a solid background behind the row.
       renderLeftActions={(_progress, _translation, methods) => (
         <View className="flex-row">
           <Button
@@ -245,7 +245,7 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
               size={20}
               className="text-primary-foreground"
             />
-            <Text className="text-xs">Play next</Text>
+            <Text className="text-xs">Play Next</Text>
           </Button>
           <Button
             variant="secondary"
@@ -258,7 +258,7 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
               size={20}
               className="text-secondary-foreground"
             />
-            <Text className="text-secondary-foreground text-xs">Play last</Text>
+            <Text className="text-secondary-foreground text-xs">Play Last</Text>
           </Button>
         </View>
       )}

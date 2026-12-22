@@ -1,0 +1,58 @@
+# Picture tour, Podcasts: the account sheet from top to bottom, the theme choices, Stats and the ad
+# skipping results with the keyboard up.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- extendedWaitUntil:
+    visible: "Stats. Listened.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p100-profile
+- swipe:
+    start: 50%, 80%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p101-profile-playback
+- scrollUntilVisible:
+    element: "One theme"
+    direction: DOWN
+    centerElement: true
+- tapOn: "One theme"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p102-profile-themes
+- tapOn: "Like the app"
+- scrollUntilVisible:
+    element: "Send the skip log"
+    direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p103-profile-bottom
+- tapOn: "Ad skipping results"
+- extendedWaitUntil:
+    visible: "What your Mac taught"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p104-ad-results
+- scrollUntilVisible:
+    element: "Backup token"
+    direction: DOWN
+- tapOn: "Backup token"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p105-ad-results-typing
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- tapOn: "Stats. Listened.*"
+- extendedWaitUntil:
+    visible: "Last 30 days"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p106-stats

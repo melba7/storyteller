@@ -8,7 +8,7 @@ function startOfDay(time: number): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
 }
 
-/** "Today", "Yesterday" or "10 Nov 2026" for the day of `time`, in the phone's time zone. */
+/** "Today", "Yesterday" or "Nov 10, 2026" for the day of `time`, in the phone's time zone. */
 export function dayTitle(time: number, now: number): string {
   const today = startOfDay(now)
   const day = startOfDay(time)

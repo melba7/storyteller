@@ -20,19 +20,41 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
     /// muffle (``setMuffle(_:slot:)``).
     static let bands = 4
 
+    /// The engine and everything attached to it.
+    private final class Graph: @unchecked Sendable {
+        let engine = AVAudioEngine()
+        let players: [AVAudioPlayerNode]
+        let filters: [AVAudioUnitEQ]
+        let mixer = AVAudioMixerNode()
+        /// The shape each player is connected in.
+        var formats: [AVAudioFormat?]
+        /// The one-off sounds' voice, on the mixer's bus after the slots.
+        let oncePlayer = AVAudioPlayerNode()
+        let onceFilter = AVAudioUnitEQ(numberOfBands: AVAmbienceBackend.bands)
+        var onceFormat: AVAudioFormat?
+
+        init(slotCount: Int) {
+            players = (0..<slotCount).map { _ in AVAudioPlayerNode() }
+            filters = (0..<slotCount).map { _ in AVAudioUnitEQ(numberOfBands: AVAmbienceBackend.bands) }
+            formats = Array(repeating: nil, count: slotCount)
+        }
+    }
+
+    /// What a slot was given, for a graph that is made later.
+    private struct Slot {
+        var file: AVAudioFile?
+        var filter: AmbienceFilter = .standard
+        var muffle: Float = 0
+    }
+
     private let notifications: NotificationCenter
-    private var engine = AVAudioEngine()
-    private var players: [AVAudioPlayerNode] = []
-    private var filters: [AVAudioUnitEQ] = []
-    private var mixer = AVAudioMixerNode()
-    /// The one-off sounds' voice, on the mixer's bus after the slots.
-    private var oncePlayer = AVAudioPlayerNode()
-    private var onceFilter = AVAudioUnitEQ(numberOfBands: AVAmbienceBackend.bands)
-    private var onceFormat: AVAudioFormat?
+    /// Made by the first ``startEngine()``, never earlier: it makes the system set up an audio
+    /// device, which is slow, and once the whole app hung when Settings slid in meanwhile. A
+    /// book or a page that only opens needs none.
+    private var graph: Graph?
+    private var slots: [Slot]
     /// Bumped by every one-off sound, so an earlier fade-out never stops a later sound.
     private var onceGeneration = 0
-    private var files: [AVAudioFile?]
-    private var connectedFormats: [AVAudioFormat?]
     /// Bumped whenever a slot is stopped or replaced, so its loop stops rescheduling.
     /// Guarded by `lock`, which is never held across AVFoundation calls.
     private var generations: [Int]
@@ -43,41 +65,35 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
 
     /// Set for offline rendering (tools that write a mix to a file).
     private let offline: (format: AVAudioFormat, maximumFrameCount: AVAudioFrameCount)?
-    private var offlineSetupError: Error?
 
     public init(slotCount: Int = AVAmbienceBackend.defaultSlotCount, notificationCenter: NotificationCenter = .default) {
         self.slotCount = slotCount
         notifications = notificationCenter
         offline = nil
-        files = Array(repeating: nil, count: slotCount)
-        connectedFormats = Array(repeating: nil, count: slotCount)
+        slots = Array(repeating: Slot(), count: slotCount)
         generations = Array(repeating: 0, count: slotCount)
-        buildGraph()
         observeSession()
     }
 
     /// A backend that renders on request instead of to the output. Nothing is played and
     /// the audio session is not observed. Pull audio with ``renderOffline(_:into:)``.
-    public init(offlineFormat format: AVAudioFormat, maximumFrameCount: AVAudioFrameCount = 4096, slotCount: Int = AVAmbienceBackend.defaultSlotCount) throws {
+    public init(offlineFormat format: AVAudioFormat, maximumFrameCount: AVAudioFrameCount = 4096, slotCount: Int = AVAmbienceBackend.defaultSlotCount) {
         self.slotCount = slotCount
         notifications = NotificationCenter()
         offline = (format, maximumFrameCount)
-        files = Array(repeating: nil, count: slotCount)
-        connectedFormats = Array(repeating: nil, count: slotCount)
+        slots = Array(repeating: Slot(), count: slotCount)
         generations = Array(repeating: 0, count: slotCount)
-        buildGraph()
-        if let offlineSetupError { throw offlineSetupError }
     }
 
     deinit {
         if let engineObserver { notifications.removeObserver(engineObserver) }
         for observer in sessionObservers { notifications.removeObserver(observer) }
-        engine.stop()
+        graph?.engine.stop()
     }
 
     @discardableResult
     public func renderOffline(_ frames: AVAudioFrameCount, into buffer: AVAudioPCMBuffer) throws -> Bool {
-        guard offline != nil, engine.isRunning else {
+        guard offline != nil, let engine = graph?.engine, engine.isRunning else {
             buffer.frameLength = min(frames, buffer.frameCapacity)
             if let channels = buffer.floatChannelData {
                 for channel in 0..<Int(buffer.format.channelCount) {
@@ -95,7 +111,10 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
 
     // MARK: - AmbienceBackend
 
-    public var isEngineRunning: Bool { engine.isRunning }
+    public var isEngineRunning: Bool { graph?.engine.isRunning ?? false }
+
+    /// Whether the engine has been made, for the tests.
+    var hasEngine: Bool { graph != nil }
 
     public var currentRoute: OutputRoute {
         #if os(iOS) || os(tvOS) || os(visionOS)
@@ -106,58 +125,67 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
     }
 
     public func startEngine() throws {
+        let graph = try self.graph ?? buildGraph()
+        let engine = graph.engine
         guard !engine.isRunning else { return }
         let reconnect = withLock { () -> Bool in
             defer { outputChanged = false }
             return outputChanged
         }
-        if reconnect { connectOutput() }
+        if reconnect { connectOutput(of: graph) }
         engine.prepare()
         try engine.start()
     }
 
     public func stopEngine() {
         for slot in 0..<slotCount { stop(slot: slot) }
-        oncePlayer.stop()
-        engine.stop()
+        graph?.oncePlayer.stop()
+        graph?.engine.stop()
     }
 
     public func rebuild() {
         for slot in 0..<slotCount { bump(slot) }
-        engine.stop()
+        graph?.engine.stop()
         if let engineObserver {
             notifications.removeObserver(engineObserver)
             self.engineObserver = nil
         }
-        engine = AVAudioEngine()
-        files = Array(repeating: nil, count: slotCount)
-        connectedFormats = Array(repeating: nil, count: slotCount)
-        onceFormat = nil
-        buildGraph()
+        // The engine's last level changes may still wait on the main queue, and freeing the
+        // engine before they are done crashes the app. So it lives a moment longer.
+        if let old = graph { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { _ = old } }
+        graph = nil
+        slots = Array(repeating: Slot(), count: slotCount)
     }
 
     public func load(_ url: URL, slot: Int, filter: AmbienceFilter) throws -> TimeInterval {
         let file = try AVAudioFile(forReading: url)
         stop(slot: slot)
-        let format = file.processingFormat
-        if let connected = connectedFormats[slot],
+        slots[slot] = Slot(file: file, filter: filter)
+        if let graph { fit(slot, into: graph) }
+        let sampleRate = file.processingFormat.sampleRate
+        guard sampleRate > 0 else { return 0 }
+        return Double(file.length) / sampleRate
+    }
+
+    /// Connects the slot's player in the shape of its file, and sets its filter.
+    private func fit(_ slot: Int, into graph: Graph) {
+        guard let format = slots[slot].file?.processingFormat else { return }
+        if let connected = graph.formats[slot],
            connected.sampleRate == format.sampleRate, connected.channelCount == format.channelCount {
             // Same shape as before: keep the connection.
         } else {
-            engine.disconnectNodeOutput(players[slot])
-            engine.connect(players[slot], to: filters[slot], format: format)
-            connectedFormats[slot] = format
+            graph.engine.disconnectNodeOutput(graph.players[slot])
+            graph.engine.connect(graph.players[slot], to: graph.filters[slot], format: format)
+            graph.formats[slot] = format
         }
-        Self.configure(filters[slot], for: filter)
-        files[slot] = file
-        guard format.sampleRate > 0 else { return 0 }
-        return Double(file.length) / format.sampleRate
+        Self.configure(graph.filters[slot], for: slots[slot].filter)
+        Self.muffle(graph.filters[slot], by: slots[slot].muffle)
     }
 
     public func play(slot: Int, from offset: TimeInterval) throws {
-        guard engine.isRunning else { throw AmbienceError.engineNotRunning }
-        guard let file = files[slot] else { throw AmbienceError.loadFailed(file: "slot \(slot)", reason: "nothing loaded") }
-        let player = players[slot]
+        guard let graph, graph.engine.isRunning else { throw AmbienceError.engineNotRunning }
+        guard let file = slots[slot].file else { throw AmbienceError.loadFailed(file: "slot \(slot)", reason: "nothing loaded") }
+        let player = graph.players[slot]
         let token = bump(slot)
         player.stop()
         let sampleRate = file.processingFormat.sampleRate
@@ -169,19 +197,20 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
         }
         // Queue the whole file behind it, and keep one more queued each time one is
         // used up: the player plays queued files back to back with no gap.
-        scheduleLoop(slot, file: file, token: token)
-        scheduleLoop(slot, file: file, token: token)
+        scheduleLoop(slot, on: player, file: file, token: token)
+        scheduleLoop(slot, on: player, file: file, token: token)
         player.play()
     }
 
     public func stop(slot: Int) {
         bump(slot)
-        players[slot].stop()
+        graph?.players[slot].stop()
     }
 
     public func setMuffle(_ amount: Float, slot: Int) {
-        guard filters.indices.contains(slot) else { return }
-        Self.muffle(filters[slot], by: amount)
+        guard slots.indices.contains(slot) else { return }
+        slots[slot].muffle = amount
+        if let graph { Self.muffle(graph.filters[slot], by: amount) }
     }
 
     /// The muffle band: a low-pass that comes down from 8 kHz (nothing much) to 500 Hz
@@ -200,27 +229,30 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
     }
 
     public func setGain(_ gain: Float, slot: Int) {
-        players[slot].volume = min(1, max(0, gain))
+        // Nothing to keep before the engine starts: the player sets every gain again then.
+        guard let graph, graph.players.indices.contains(slot) else { return }
+        graph.players[slot].volume = min(1, max(0, gain))
         // A player's volume stops at 1: what is asked above that comes from the slot's
         // filter, as gain in dB (up to 16).
-        guard filters.indices.contains(slot) else { return }
+        let filter = graph.filters[slot]
         let boost: Float = gain > 1 ? min(16, 20 * log10(gain)) : 0
-        if abs(filters[slot].globalGain - boost) > 0.05 { filters[slot].globalGain = boost }
+        if abs(filter.globalGain - boost) > 0.05 { filter.globalGain = boost }
     }
 
     public func playOnce(_ url: URL, gain: Float, filter: AmbienceFilter) throws {
-        guard engine.isRunning else { throw AmbienceError.engineNotRunning }
+        guard let graph, graph.engine.isRunning else { throw AmbienceError.engineNotRunning }
         let file = try AVAudioFile(forReading: url)
         let format = file.processingFormat
+        let oncePlayer = graph.oncePlayer
         oncePlayer.stop()
-        if let connected = onceFormat, connected.sampleRate == format.sampleRate, connected.channelCount == format.channelCount {
+        if let connected = graph.onceFormat, connected.sampleRate == format.sampleRate, connected.channelCount == format.channelCount {
             // Same shape as before: keep the connection.
         } else {
-            engine.disconnectNodeOutput(oncePlayer)
-            engine.connect(oncePlayer, to: onceFilter, format: format)
-            onceFormat = format
+            graph.engine.disconnectNodeOutput(oncePlayer)
+            graph.engine.connect(oncePlayer, to: graph.onceFilter, format: format)
+            graph.onceFormat = format
         }
-        Self.configure(onceFilter, for: filter)
+        Self.configure(graph.onceFilter, for: filter)
         withLock { onceGeneration += 1 }
         oncePlayer.volume = min(1, max(0, gain))
         oncePlayer.scheduleFile(file, at: nil, completionHandler: nil)
@@ -228,7 +260,7 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
     }
 
     public func stopOnce(fade: TimeInterval) {
-        guard oncePlayer.isPlaying else { return }
+        guard let oncePlayer = graph?.oncePlayer, oncePlayer.isPlaying else { return }
         let token: Int = withLock {
             onceGeneration += 1
             return onceGeneration
@@ -253,10 +285,10 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
 
     // MARK: - Looping
 
-    private func scheduleLoop(_ slot: Int, file: AVAudioFile, token: Int) {
-        players[slot].scheduleFile(file, at: nil, completionCallbackType: .dataConsumed) { [weak self] _ in
-            guard let self, self.withLock({ self.generations[slot] == token }) else { return }
-            self.scheduleLoop(slot, file: file, token: token)
+    private func scheduleLoop(_ slot: Int, on player: AVAudioPlayerNode, file: AVAudioFile, token: Int) {
+        player.scheduleFile(file, at: nil, completionCallbackType: .dataConsumed) { [weak self, weak player] _ in
+            guard let self, let player, self.withLock({ self.generations[slot] == token }) else { return }
+            self.scheduleLoop(slot, on: player, file: file, token: token)
         }
     }
 
@@ -270,38 +302,33 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
 
     // MARK: - Graph
 
-    private func buildGraph() {
+    private func buildGraph() throws -> Graph {
+        let graph = Graph(slotCount: slotCount)
+        let engine = graph.engine
         if let offline {
-            do {
-                try engine.enableManualRenderingMode(.offline, format: offline.format, maximumFrameCount: offline.maximumFrameCount)
-            } catch {
-                offlineSetupError = error
-            }
+            try engine.enableManualRenderingMode(.offline, format: offline.format, maximumFrameCount: offline.maximumFrameCount)
         }
-        players = (0..<slotCount).map { _ in AVAudioPlayerNode() }
-        filters = (0..<slotCount).map { _ in AVAudioUnitEQ(numberOfBands: Self.bands) }
-        mixer = AVAudioMixerNode()
-        engine.attach(mixer)
+        engine.attach(graph.mixer)
         let standard = AVAudioFormat(standardFormatWithSampleRate: 44_100, channels: 2)
         for slot in 0..<slotCount {
-            engine.attach(players[slot])
-            engine.attach(filters[slot])
-            players[slot].volume = 0
-            Self.configure(filters[slot], for: .standard)
-            engine.connect(players[slot], to: filters[slot], format: standard)
-            engine.connect(filters[slot], to: mixer, fromBus: 0, toBus: slot, format: standard)
-            connectedFormats[slot] = standard
+            let (player, filter) = (graph.players[slot], graph.filters[slot])
+            engine.attach(player)
+            engine.attach(filter)
+            player.volume = 0
+            Self.configure(filter, for: .standard)
+            engine.connect(player, to: filter, format: standard)
+            engine.connect(filter, to: graph.mixer, fromBus: 0, toBus: slot, format: standard)
+            graph.formats[slot] = standard
+            fit(slot, into: graph)
         }
-        oncePlayer = AVAudioPlayerNode()
-        onceFilter = AVAudioUnitEQ(numberOfBands: Self.bands)
-        engine.attach(oncePlayer)
-        engine.attach(onceFilter)
-        oncePlayer.volume = 0
-        Self.configure(onceFilter, for: .standard)
-        engine.connect(oncePlayer, to: onceFilter, format: standard)
-        engine.connect(onceFilter, to: mixer, fromBus: 0, toBus: slotCount, format: standard)
-        onceFormat = standard
-        connectOutput()
+        engine.attach(graph.oncePlayer)
+        engine.attach(graph.onceFilter)
+        graph.oncePlayer.volume = 0
+        Self.configure(graph.onceFilter, for: .standard)
+        engine.connect(graph.oncePlayer, to: graph.onceFilter, format: standard)
+        engine.connect(graph.onceFilter, to: graph.mixer, fromBus: 0, toBus: slotCount, format: standard)
+        graph.onceFormat = standard
+        connectOutput(of: graph)
         engineObserver = notifications.addObserver(
             forName: .AVAudioEngineConfigurationChange,
             object: engine,
@@ -314,13 +341,16 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
             }
             self.delegate?.ambienceBackend(self, needsRestart: .configurationChange)
         }
+        self.graph = graph
+        return graph
     }
 
-    private func connectOutput() {
+    private func connectOutput(of graph: Graph) {
+        let engine = graph.engine
         let rate = offline != nil ? engine.manualRenderingFormat.sampleRate : engine.outputNode.outputFormat(forBus: 0).sampleRate
         let format = AVAudioFormat(standardFormatWithSampleRate: rate > 0 ? rate : 44_100, channels: 2)
-        engine.disconnectNodeOutput(mixer)
-        engine.connect(mixer, to: engine.mainMixerNode, format: format)
+        engine.disconnectNodeOutput(graph.mixer)
+        engine.connect(graph.mixer, to: engine.mainMixerNode, format: format)
     }
 
     static func configure(_ eq: AVAudioUnitEQ, for filter: AmbienceFilter) {

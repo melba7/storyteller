@@ -79,7 +79,7 @@ export function TranscriptSearchRow({
         >
           <Icon as={Search} size={16} color={sheet.muted} />
           <TextInput
-            className="min-h-11 flex-1 text-base"
+            className="min-h-11 flex-1 text-base leading-5"
             style={{ color: sheet.ink }}
             placeholder="Search the transcript"
             placeholderTextColor={sheet.muted}

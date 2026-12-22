@@ -143,7 +143,7 @@ export function lastDays(
     const key = dayKey(date)
     bars.push({
       key,
-      label: `${date.getDate()} ${MONTHS[date.getMonth()]}`,
+      label: `${MONTHS[date.getMonth()]} ${date.getDate()}`,
       seconds: good(days[key]),
       height: 0,
       showLabel: back % 10 === 0,

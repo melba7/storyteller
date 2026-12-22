@@ -384,3 +384,111 @@ One line per lesson.
 - 2026-12-11: when Docker Hub answers 429 for `swift:6.2`, keep retrying every
   few minutes in the background; it came through within the hour. The daemon
   must be started first (`dockerd &`).
+- 2026-12-22: iOS gives the tap that closes a menu to what is under it as well,
+  for SwiftUI's menus (`@expo/ui`) and, with React Native, for UIKit's. In the
+  reader it hid the bars. Every menu goes through `apple-look/TapMenu.tsx`, and
+  `MenuTapGuard.swift` keeps the closing tap for the menus of the native bars.
+- 2026-12-22: a closing menu stays in the window for a second or two with its
+  touches switched off. Code that asks "is a menu open" must look at that too,
+  or it swallows the first tap after a choice.
+- 2026-12-22: the reader's page is a web view that can hold the keyboard's
+  focus. A menu that opens over it brings the keyboard up unless the page gives
+  the focus back first.
+- 2026-12-22: Uniwind says nothing about a class it cannot read.
+  `px-safe-or-3.5` was no padding at all (safe-area classes take whole numbers
+  or `[14px]`), an `Icon` takes only the colour of its classes, and
+  `withUniwind` turns every prop whose name ends in "Style" into a style, which
+  broke a glass view's `glassEffectStyle`.
+- 2026-12-22: Uniwind's safe-area classes go by the window. A sheet that is
+  narrower than the window (any sheet on an open iPhone Duo) needs a
+  `SafeAreaProvider` of its own and `usePageFrame()`.
+- 2026-12-22: expo-router puts a link with a preview, a menu or a zoom in a view
+  of no size, and iOS leaves what is in such a view out for VoiceOver and for
+  Maestro. `SpokenTile` stands around such links.
+- 2026-12-22: `secondary` and `muted` are 10% of the text's colour, so they are
+  see-through. A panel over other content needs a solid ground under them. A
+  card must not have the page's own colour, and `ghost` buttons tint their text.
+- 2026-12-22: `Uniwind.updateCSSVariables` sets the colours of one look. The app
+  must set them for light and for dark, or it is wrong when the phone turns dark
+  by itself.
+- 2026-12-22: React Native's scroll views take the first tap while a keyboard is
+  up and only close it, also through a `Modal`. A page with a field needs
+  `keyboardShouldPersistTaps="handled"`, and a field in a sheet must be moved
+  above the keyboard.
+- 2026-12-22: `findIndex` answers -1, which `??` lets through: that was "Page
+  0". A swipe action lies behind its row and shows through a row with no
+  background.
+- 2026-12-22: iOS's large title stands 16 pt from the side in windows narrower
+  than 414 pt and 20 pt in wider ones (`apple-look/pageSides.ts`).
+- 2026-12-22: deleting "every row that is not in this list" also deletes what
+  another server or the listener brought. Name the owner in the same `WHERE`,
+  and test it with two servers and an imported book.
+- 2026-12-22: a queue whose listener stops listening after an error hangs for
+  good. A failed, cancelled or interrupted download must each let the next one
+  go on, and each needs its own test.
+- 2026-12-22: `try!` on a file the listener gave ended the app. Whatever opens a
+  book must throw, and a failed open must close the book again, or the second
+  try finds it half open.
+- 2026-12-22: one stray character makes an XML reader refuse a whole feed. Read
+  it strictly first and mend it only when that fails. Fetches that use https
+  need the plain address as a second try, like feeds and episodes.
+- 2026-12-22: Mo's phone is an iPhone Duo. Look at each screen on a closed and
+  an open one: the strip at its side, sheets that are narrower than the window
+  and a 466 pt wide screen showed bugs that no other iPhone has. Maestro cannot
+  tap on the open one, so pages there are opened by links.
+- 2026-12-22: a picture tour must check at the end of each flow that the app
+  still runs. A crash on the last step passed as a success.
+- 2026-12-22: before explaining why a setting does nothing, read the simulator's
+  log at that second. iOS 27 says there that React Native's status bar calls are
+  a no-op, and two theories about page transitions were wrong.
+- 2026-12-22: tapping a highlight in the reader sends two messages, the tap on
+  the highlight and "the selection is gone", and the page's own tap handler ran
+  too. Whoever adds a menu to the page must stop the other two. A highlight that
+  ends its paragraph also counts the next paragraph's first spot, which may be
+  on the next page, so a menu is placed by the finger.
+- 2026-12-22: on the iPhone Duo a bar button that is only a word leaves with the
+  bar when the page scrolls. Give Save, Done and Cancel a symbol there
+  (`podcasts/useBarWord.ts`). Its Search page shows an account button twice.
+- 2026-12-22: a tour flow may not lean on another flow, on the keyboard being
+  there at once, or on a list being long enough to centre its last row.
+- 2026-12-22: "the app made no database" was the tour's own doing: it asked the
+  library file every second, and an ordinary read locks an app out that is
+  making its tables. Read an app's live file with `immutable=1`.
+- 2026-12-22: the lock screen's card has two writers, the book and the podcast.
+  Only the one that owns it may write, or the card names one and its Play button
+  starts the other. The simulator's lock screen shows no card, but its log says
+  what the card held (`tools/fork/ui-checks/lock-card.mjs`).
+- 2026-12-22: making an `AVAudioEngine` sets up an audio device, which takes 50
+  to 100 ms, and the app once hung when Settings opened meanwhile. Make it when
+  the first sound starts, never when a page opens. A stress run showed one more
+  thing: an engine that is freed while its level changes still wait on the main
+  queue crashes the app, so a dropped engine is kept for a second.
+- 2026-12-22: Tailwind's text sizes bring a line height, and iOS draws typed
+  text at the bottom of a line that is taller than the text. A field needs a
+  `leading-` class as well (`apple-look/screenRules.test.ts` looks for it).
+- 2026-12-22: a message in the middle of an empty page needs the page's sides
+  too. On a closed iPhone Duo "Nothing in this playlist yet" ran under the strip
+  of buttons, because only the lists had their safe area.
+- 2026-12-22: a web view inside a page (Expo's "use dom") shows up to seconds
+  after the rest of the page and does not follow the phone's text size. A few
+  lines of HTML are drawn as text (`lofi/DescriptionText.tsx`).
+- 2026-12-22: a colour theme of React's own (`ScopedTheme`) does not reach the
+  bars that iOS draws. With a dark Podcasts theme on a light phone the titles
+  were black on dark. The navigation bar follows expo-router's `ThemeProvider`,
+  the tab bar its `colorScheme`, so a section with a theme of its own sets both.
+- 2026-12-22: Uniwind's `...ColorClassName` props read only `accent-` classes. A
+  `text-` class there compiles and gives no colour, so the icon stays black.
+- 2026-12-22: a dialog with `w-screen` is wider than the room beside the strip
+  on a closed iPhone Duo and lost its left edge. The dialog's frame now gives
+  the width, and a field in a dialog needs room above the keyboard like one on a
+  page.
+- 2026-12-22: at the largest text sizes a row on the closed Duo is wider than
+  the room beside the strip, and centring in the window puts its last button
+  under the strip, where no tap reaches it (a show's follow button). Rows that
+  are centred in the window need the strip's width kept free on both sides
+  (`showHeaderCovered` in `pageFrame.ts`).
+- 2026-12-22: Uniwind's `useCSSVariable` keeps its value when a `ScopedTheme`
+  changes, so in Podcasts the tab bar's icons and the bars' titles kept the old
+  theme's colours until the app was started again. The section's layout tells
+  Uniwind of the change (`useColorsFollow`). Pictures taken after a restart hide
+  this kind of bug: look at the page the moment after the change too.

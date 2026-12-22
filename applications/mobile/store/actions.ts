@@ -6,6 +6,9 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { type UUID } from "@/uuid"
 
+// LOFI-FORK: as in upstream's 2.13, the download queue starts once the tables are up to date
+export const databaseReady = createAction("databaseReady")
+
 export const bookImported = createAction(
   "bookImported",
   (payload: { url: string; from: "home" | "open-with" }) => ({ payload }),

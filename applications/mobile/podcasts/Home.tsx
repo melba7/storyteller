@@ -131,22 +131,24 @@ export function Home() {
         ) : null}
         {section.offlineLine ? (
           <Text
-            className="text-muted-foreground px-safe-or-4 pt-3 text-sm"
+            className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 pt-3 text-sm"
             accessibilityRole="alert"
           >
             {section.offlineLine}
           </Text>
         ) : null}
         {section.emptyState ? (
-          <EmptyState
-            icon={Podcast}
-            title="No podcasts yet"
-            body="Search for a show, or paste its RSS or Apple Podcasts link."
-            action={{
-              label: "Find a podcast",
-              onPress: () => router.navigate(SEARCH_HREF),
-            }}
-          />
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={Podcast}
+              title="No podcasts yet"
+              body="Search for a show, or paste its RSS or Apple Podcasts link."
+              action={{
+                label: "Find a podcast",
+                onPress: () => router.navigate(SEARCH_HREF),
+              }}
+            />
+          </View>
         ) : null}
         {section.upNext ? (
           <>

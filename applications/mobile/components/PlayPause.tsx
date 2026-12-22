@@ -1,5 +1,5 @@
 import { Pause, Play } from "lucide-react-native"
-import { ActivityIndicator } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { cn } from "@/lib/utils"
@@ -38,13 +38,19 @@ export function PlayPause({
   const buttonStyle = size > 40 ? { height: size, width: size } : undefined
 
   if (isLoading) {
+    // As big as the button, so nothing around it moves when the audio is ready.
     return (
-      <ActivityIndicator
-        accessibilityLabel="Loading audio"
-        accessibilityRole="progressbar"
-        size={size}
-        color={spinnerColor}
-      />
+      <View
+        className="h-11 w-11 items-center justify-center"
+        style={buttonStyle}
+      >
+        <ActivityIndicator
+          accessibilityLabel="Loading audio"
+          accessibilityRole="progressbar"
+          size={size}
+          color={spinnerColor}
+        />
+      </View>
     )
   }
 

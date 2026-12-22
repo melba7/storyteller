@@ -123,7 +123,11 @@ final class BookService {
         guard let publication = publications[bookId] else {
             throw BookServiceError.unopenedPublication(bookId)
         }
-        return publication.get(link)!
+        // LOFI-FORK: a file that a book lists but does not have ended the app, here and below
+        guard let resource = publication.get(link) else {
+            throw LofiBrokenBook()
+        }
+        return resource
     }
 
     func getPositions(for bookId: String) async throws -> [Locator] {
@@ -220,7 +224,10 @@ final class BookService {
             return nil
         }
 
-        let resource = publication.get(link)!
+        // LOFI-FORK
+        guard let resource = publication.get(link) else {
+            return nil
+        }
         let htmlContent = try await resource.readAsString().get()
         if #available(iOS 16.0, *) {
             let fragmentRegex = try Regex("id=\"\(fragment)\"")
@@ -304,8 +311,9 @@ final class BookService {
             let mediaOverlays = STMediaOverlays(link: link)
             let node = STMediaOverlayNode()
 
-            let smilResource = publication.get(link)!
-            guard let smilData = try? await smilResource.read().get(),
+            // LOFI-FORK
+            guard let smilResource = publication.get(link),
+                let smilData = try? await smilResource.read().get(),
                 let smilXml = try? XMLDocument(data: smilData) else
             {
                 throw OPFParserError.invalidSmilResource
@@ -319,7 +327,10 @@ final class BookService {
 
             node.role.append("section")
             if let textRef = body.attr("textref") { // Prevent the crash on the japanese book
-                node.text = RelativeURL(epubHREF: link.href)!.resolve( RelativeURL(epubHREF: textRef)!)!.string
+                // LOFI-FORK: an address that can't be read ended the app
+                if let base = RelativeURL(epubHREF: link.href) {
+                    node.text = RelativeURL(epubHREF: textRef).flatMap(base.resolve)?.string
+                }
             }
 
             // get body parameters <par>a
@@ -344,11 +355,13 @@ final class BookService {
             return publication
         }
 
-        let container = try! await DirectoryContainer(directory: url)
+        // LOFI-FORK: missing files, and an import that is no EPUB, ended the app
+        guard let container = try? await DirectoryContainer(directory: url),
+              let asset = await retriever.retrieve(container: container).getOrNil() else {
+            throw LofiBrokenBook()
+        }
 
-        let asset = await retriever.retrieve(container: container).getOrNil()
-
-        let pubResult = await opener.open(asset: asset!, allowUserInteraction: false, onCreatePublication: BookService.onCreatePublication)
+        let pubResult = await opener.open(asset: asset, allowUserInteraction: false, onCreatePublication: BookService.onCreatePublication)
 
         do {
             let pub = try pubResult.get()

@@ -181,7 +181,7 @@ export function ManualPlaylist({
             </Text>
             <Text className="text-muted-foreground text-center text-sm">
               Tap the three dots on any episode, or open it, and choose Add to
-              playlist.
+              Playlist.
             </Text>
           </View>
         </BelowBar>
@@ -222,6 +222,7 @@ export function ManualPlaylist({
         />
       )}
       <ScreenBar
+        large
         title={playlist.title}
         right={
           <Stack.Toolbar.Menu

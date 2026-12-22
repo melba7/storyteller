@@ -64,8 +64,11 @@ export default function CustomFontListScreen() {
                 onPress={() => {
                   if (preferences?.typography.fontFamily === font.name) {
                     updatePreference({
-                      name: "customFonts",
-                      value: "Literata",
+                      name: "typography",
+                      value: {
+                        ...preferences.typography,
+                        fontFamily: "Literata",
+                      },
                     })
                   }
                   updatePreference({
@@ -73,7 +76,8 @@ export default function CustomFontListScreen() {
                     value: customFonts.filter((_, i) => i !== index),
                   })
 
-                  new File(getCustomFontUrl(font.filename)).delete()
+                  const file = new File(getCustomFontUrl(font.filename))
+                  if (file.exists) file.delete()
                 }}
               >
                 <Icon as={Trash2} size={24} className="text-white" />

@@ -61,6 +61,8 @@ export function formatTimeHuman(time: number, rate = 1) {
   if (hours) {
     return `${hours} hr ${minutes} min`
   }
+  // LOFI-FORK: a chapter's last minute is not "0 min left".
+  if (minutes === 0) return "under 1 min"
   return `${minutes} min`
 }
 

@@ -100,6 +100,30 @@ describe("splitNotes", () => {
       text("ftp://x.com and https:// alone"),
     ])
   })
+  it("reads a link with its own words, as the feed reader writes it", () => {
+    expect(
+      splitNotes(
+        "Read [the story](https://x.com/a?b=1&c=2), [x.com](https://x.com).",
+      ),
+    ).toEqual([
+      text("Read "),
+      { type: "link", text: "the story", url: "https://x.com/a?b=1&c=2" },
+      text(", "),
+      { type: "link", text: "x.com", url: "https://x.com" },
+      text("."),
+    ])
+  })
+  it("reads words with brackets of their own", () => {
+    expect(splitNotes("[[1] A story [new]](https://x.com/1) [2]")).toEqual([
+      { type: "link", text: "[1] A story [new]", url: "https://x.com/1" },
+      text(" [2]"),
+    ])
+  })
+  it("leaves brackets that are no link alone", () => {
+    expect(splitNotes("[1] (no) [a](b) [c]")).toEqual([
+      text("[1] (no) [a](b) [c]"),
+    ])
+  })
   it("keeps line breaks in the text parts", () => {
     expect(splitNotes("a\nhttps://x.com\nb")).toEqual([
       text("a\n"),

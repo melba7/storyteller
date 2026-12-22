@@ -1,8 +1,15 @@
-import { useState } from "react"
+import { type ReactNode, useEffect, useRef, useState } from "react"
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  useWindowDimensions,
+} from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
 import {
   ReanimatedLogLevel,
   configureReanimatedLogger,
 } from "react-native-reanimated"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import BaseColorPicker, {
   HueSlider,
   InputWidget as BaseInputWidget,
@@ -25,48 +32,101 @@ configureReanimatedLogger({
   strict: false, // Reanimated runs in strict mode by default
 })
 
+/** The height of the dialog's padding and of its Save button. */
+const DIALOG_FRAME = 108
+
+/**
+ * The colours. In a low window, and while the code is typed, they scroll and Save stays in sight.
+ * A part of its own, because the picker drops the keyboard when it is drawn again.
+ */
+function Colours({ children }: { children: ReactNode }) {
+  const scroll = useRef<ScrollViewInstance>(null)
+  const { height } = useWindowDimensions()
+  const { top, bottom } = useSafeAreaInsets()
+  const keyboard = useKeyboardState((state) =>
+    state.isVisible ? state.height : 0,
+  )
+
+  useEffect(() => {
+    if (keyboard > 0) scroll.current?.scrollToEnd()
+  }, [keyboard])
+
+  return (
+    <ScrollView
+      ref={scroll}
+      style={{
+        maxHeight:
+          height -
+          Math.max(top, 8) -
+          Math.max(bottom, keyboard + 8) -
+          DIALOG_FRAME,
+      }}
+      alwaysBounceVertical={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {children}
+    </ScrollView>
+  )
+}
+
 interface Props {
+  accessibilityLabel: string
   initialValue: string
   onSave: (value: string) => void
 }
 
-export function ColorPickerDialog({ initialValue, onSave }: Props) {
+export function ColorPickerDialog({
+  accessibilityLabel,
+  initialValue,
+  onSave,
+}: Props) {
+  const [open, setOpen] = useState(false)
   const [value, setValue] = useState(initialValue)
+  const { height } = useWindowDimensions()
   return (
-    <Dialog className="self-end">
+    <Dialog
+      className="self-end"
+      open={open}
+      onOpenChange={(next) => {
+        // A colour that was tried but not saved is forgotten.
+        if (next) setValue(initialValue)
+        setOpen(next)
+      }}
+    >
       <DialogTrigger asChild>
         <Button
+          accessibilityLabel={accessibilityLabel}
           className="border-foreground/10 h-8 w-8 rounded-full border"
           variant="ghost"
-          style={{ backgroundColor: value }}
+          style={{ backgroundColor: initialValue }}
           size="icon"
-          onPress={() => {
-            onSave(value)
-          }}
         />
       </DialogTrigger>
       <DialogContent className="w-screen max-w-100">
-        <ColorPicker
-          className="m-auto w-62.5 gap-4"
-          value={value}
-          onChange={(result) => {
-            setValue(result.hex)
-          }}
-        >
-          <Preview />
-          <Panel1 />
-          <HueSlider />
-          <Swatches />
-          <InputWidget
-            iconColorClassName="text-foreground"
-            inputClassName="border-secondary text-foreground"
-            inputTitleClassName="text-foreground"
-          />
-        </ColorPicker>
+        <Colours>
+          <ColorPicker
+            className="m-auto w-62.5 gap-4"
+            value={value}
+            onChange={(result) => {
+              setValue(result.hex)
+            }}
+          >
+            <Preview />
+            <Panel1 style={{ height: height < 760 ? 140 : 200 }} />
+            <HueSlider />
+            <Swatches />
+            <InputWidget
+              iconColorClassName="accent-foreground"
+              inputClassName="border-secondary text-foreground"
+              inputTitleClassName="text-foreground"
+            />
+          </ColorPicker>
+        </Colours>
         <Button
           className="self-end"
           onPress={() => {
             onSave(value.slice(0, 7))
+            setOpen(false)
           }}
         >
           <Text>Save</Text>

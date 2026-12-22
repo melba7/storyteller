@@ -6,15 +6,15 @@ import { DefaultTheme, SplashScreen, ThemeProvider } from "expo-router"
 import { Migrator, NO_MIGRATIONS } from "kysely"
 import { type ReactNode, useEffect, useState } from "react"
 import { StatusBar, View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
 
 import { db } from "@/database/db"
 import ExpoMigrationProvider from "@/database/migratonProvider"
+import { describeError } from "@/describeError"
 import { activeBackgroundColor } from "@/design"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { logger } from "@/logger"
 import { migrations } from "@/migrations/migrations"
-import { bookImported } from "@/store/actions"
+import { bookImported, databaseReady } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
 import {
   useLazyGetGlobalPreferencesQuery,
@@ -39,6 +39,8 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
   const [getPreferences] = useLazyGetGlobalPreferencesQuery()
 
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
+
+  const dispatch = useAppDispatch()
 
   const [migrationError, setMigrationError] = useState<null | {
     migrationName: string | undefined
@@ -81,6 +83,8 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
         return
       }
 
+      dispatch(databaseReady()) // LOFI-FORK: as in upstream's 2.13, for the download queue
+
       const preferences = await getPreferences().unwrap()
 
       let customFonts = preferences.customFonts
@@ -112,27 +116,18 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
       }
 
       setReady(true)
-      SplashScreen.hideAsync()
     }
 
-    try {
-      setup()
-    } catch (e) {
-      logger.error(e)
-      setMigrationError({
-        migrationName: "Startup",
-        error:
-          typeof e === "object" &&
-          e &&
-          "toString" in e &&
-          typeof e.toString === "function"
-            ? e.toString()
-            : "unknown",
+    // LOFI-FORK: a failure here was never shown: the splash screen stayed over the message
+    setup()
+      .catch((e: unknown) => {
+        logger.error(e)
+        setMigrationError({ migrationName: "Startup", error: describeError(e) })
       })
-    }
-  }, [getPreferences, updatePreference])
-
-  const dispatch = useAppDispatch()
+      .finally(() => {
+        SplashScreen.hideAsync()
+      })
+  }, [dispatch, getPreferences, updatePreference])
 
   useEffect(() => {
     Linking.getInitialURL().then((url) => {
@@ -171,18 +166,20 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
           {/**<AlertDialogTrigger ref={triggerRef} />**/}
           <AlertDialogContent portalHost="migration-error">
             <AlertDialogHeader>
+              {/* LOFI-FORK: a scroll view inside the text pushed the title and the button off the screen */}
               <AlertDialogTitle>
-                Migration failed ({migrationError?.migrationName})
+                Your library could not be opened
               </AlertDialogTitle>
               <AlertDialogDescription>
-                <ScrollView>
-                  <Text>
-                    Failed to run local database migration. Please report on
-                    GitLab or Discord!
-                  </Text>
-                  <Text>{migrationError?.error}</Text>
-                </ScrollView>
+                Close the app and open it again. If this keeps happening, copy
+                the error so it can be looked into.
               </AlertDialogDescription>
+              <Text
+                className="text-muted-foreground text-left text-[13px]"
+                numberOfLines={8}
+              >
+                {migrationError?.error}
+              </Text>
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogAction

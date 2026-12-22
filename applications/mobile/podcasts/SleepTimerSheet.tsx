@@ -38,7 +38,7 @@ export function SleepTimerButton() {
   return (
     <>
       <Pressable
-        className="h-11 min-w-11 items-center justify-center rounded-full px-2 active:opacity-60"
+        className="h-11 min-w-11 items-center justify-center rounded-full active:opacity-60"
         accessibilityRole="button"
         accessibilityLabel={sleepButtonLabel(left, state)}
         onPress={() => setOpen(true)}
@@ -51,10 +51,13 @@ export function SleepTimerButton() {
             fallback={Moon}
           />
         ) : (
+          // The row has 44 to 48 points for this: "1:00:00" gets a little smaller to fit.
           <Text
             className="text-sm font-semibold"
             style={{ fontVariant: ["tabular-nums"], color: sheet.tint }}
             numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+            adjustsFontSizeToFit
           >
             {text}
           </Text>
@@ -107,10 +110,12 @@ function SleepSheet({
       />
       <View className="bg-background pb-safe-offset-3 px-safe-or-6 max-h-full rounded-t-3xl pt-5">
         <Text className="pb-2 text-lg font-semibold">Sleep timer</Text>
-        {/* The choices scroll when the window is short (landscape, large text). */}
+        {/* The choices scroll when the window is short (landscape, large text), and above the
+            keyboard while a time is typed: its number pad covered the field and its button. */}
         <ScrollView
           className="shrink"
           contentContainerClassName="gap-1"
+          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >

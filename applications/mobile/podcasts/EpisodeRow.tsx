@@ -2,11 +2,11 @@
 import { useRouter } from "expo-router"
 import {
   ArrowDownToLine,
+  Bookmark,
   Check,
   Circle,
   CircleAlert,
   CircleCheck,
-  Star,
 } from "lucide-react-native"
 import { memo, useMemo } from "react"
 import { Pressable, View } from "react-native"
@@ -156,7 +156,7 @@ function EpisodeRowView({
             <View className="flex-row items-center gap-1">
               {episode.starredAt === null ? null : (
                 <Icon
-                  as={Star}
+                  as={Bookmark}
                   size={12}
                   className="text-primary"
                   fill="currentColor"

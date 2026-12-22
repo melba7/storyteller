@@ -246,3 +246,51 @@ open, closed and open each time. simctl has no command for the fold, so
 angle the way Xcode's Device Hub does. It uses private Simulator calls and may
 need an update with a later Xcode. The UI checks workflow runs the tour after
 the flows and writes small copies of the pictures to its log.
+
+## The picture tour
+
+`tour.sh` takes pictures of nearly every screen of the app, Books and Podcasts,
+on an ordinary iPhone or an iPhone Duo. On the way it opens and closes the
+menus: what a menu was opened from must still be there after it closes, which is
+the bug the tour was written for (2026-12-22). It is for eyes: a flow passes
+when the screens it names were there, and whether they look right is seen in the
+pictures.
+
+```
+tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
+  --flows "books-home books-page" --appearance dark --text-size extra-large
+```
+
+- **Nothing private is in it.** `tour-books.mjs` makes ten books with covers and
+  a short read-aloud EPUB, and `tour-feeds.mjs` makes two podcasts with sound,
+  chapters and a transcript. `tour-server.mjs` serves the podcasts to the
+  simulator. All of it is made at run time and none is committed.
+- **The flows** are in `flows/tour/`. Without `--flows` all of them run, which
+  takes about a minute each. The files whose names begin with `open-` are the
+  starts they share. `podcasts-follow` follows the made-up podcasts, so it goes
+  first when any other `podcasts-` flow is wanted, except `podcasts-empty`,
+  which looks at the lists before there is anything in them. `podcasts-ads`
+  needs the download that `podcasts-episode` makes: `tour-ads.mjs` puts ad marks
+  beside it, because a simulator cannot find ads.
+- **The iPhone Duo**: `duo-closed` in front of the flows
+  (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
+  `duo-open` does the same and then opens the phone. Maestro cannot tap on the
+  open Duo, because it takes the closed screen's size for the window's, so
+  `duo-walk.sh` goes from page to page there by the app's own links and folds
+  and unfolds the phone on the reader and the player.
+- **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
+  the results folder, small copies in its folder `small`. A flow also fails when
+  the app is gone at its end, and the end of the run prints the app's log, its
+  crash reports and the last places it saved.
+- **At sunset** the phone turns dark while the app is open. After each flow the
+  simulator does that once (or turns light), and `<flow>-turned-dark.png` shows
+  the last page then. A black title on a dark page there means that a colour was
+  read once and kept.
+- **On GitHub** the UI checks workflow runs it with `tour` in "parts". When only
+  JavaScript changed, "app_run" takes the app of an earlier run and gives it the
+  new JavaScript, which saves the build.
+
+Three things that cost a round of pictures each: the button the tab bar shrinks
+to while a page scrolls is called "Collapsed", a tap to close a menu must land
+on a place that is free on the closed Duo too, and what one flow leaves behind
+(the reader's bars hidden, a sheet open) is what the next one starts with.

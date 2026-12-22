@@ -102,8 +102,8 @@ export function LofiAtmosphereControls({ atmosphere, title, footer }: Props) {
             void atmosphere.setIntensity(Math.round(value * 20) / 20)
           }
         />
-        <View className="w-full flex-row items-center justify-between">
-          <Text className="text-muted-foreground text-[13px]">
+        <View className="w-full flex-row items-center justify-between gap-3">
+          <Text className="text-muted-foreground shrink text-[13px]">
             Just the main sound
           </Text>
           {!isDefaultIntensity && (
@@ -116,7 +116,7 @@ export function LofiAtmosphereControls({ atmosphere, title, footer }: Props) {
               <Text>Reset</Text>
             </Button>
           )}
-          <Text className="text-muted-foreground text-[13px]">
+          <Text className="text-muted-foreground shrink text-right text-[13px]">
             The whole scene
           </Text>
         </View>

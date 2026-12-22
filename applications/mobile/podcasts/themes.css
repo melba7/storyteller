@@ -1,6 +1,13 @@
 /* LOFI-FORK: the Podcasts section's extra themes (see FORK.md). Pulled in by global.css and
    listed in metro.config.js. Uniwind needs every theme to declare the same variables as light
    and dark in global.css; modules/podcasts/theme.test.ts checks that. */
+
+/* The width from which iOS puts a page's large title 20 pt from the side instead of 16. A page's
+   own sides follow it with "px-safe-or-4 plus:px-safe-or-5" (see apple-look/pageSides.ts). */
+@theme {
+  --breakpoint-plus: 414px;
+}
+
 @layer theme {
   :root {
     /* Extra Dark: true black backgrounds, for OLED screens. */

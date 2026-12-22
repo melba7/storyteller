@@ -12,22 +12,49 @@ extension FeedParser {
   nonisolated(unsafe) private static let entity = try! NSRegularExpression(
     pattern: "&(#[xX][0-9A-Fa-f]+|#[0-9]+|[A-Za-z][A-Za-z0-9]*);")
 
-  private static let namedEntities: [String: String] = [
-    "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'", "nbsp": " ",
-    "ndash": "–", "mdash": "—", "hellip": "…", "lsquo": "‘", "rsquo": "’",
-    "ldquo": "“", "rdquo": "”", "copy": "©", "reg": "®", "trade": "™",
-    "bull": "•", "middot": "·", "euro": "€", "pound": "£", "laquo": "«", "raquo": "»",
-  ]
+  private static let namedEntities: [String: String] = {
+    var names = [
+      "amp": "&", "lt": "<", "gt": ">", "quot": "\"", "apos": "'",
+      "ndash": "–", "mdash": "—", "hellip": "…", "lsquo": "‘", "rsquo": "’", "sbquo": "‚",
+      "ldquo": "“", "rdquo": "”", "bdquo": "„", "lsaquo": "‹", "rsaquo": "›",
+      "trade": "™", "bull": "•", "euro": "€", "minus": "−", "larr": "←", "rarr": "→",
+      "ensp": " ", "emsp": " ", "thinsp": " ", "zwj": "\u{200D}", "zwnj": "\u{200C}",
+      "OElig": "Œ", "oelig": "œ", "Scaron": "Š", "scaron": "š", "Yuml": "Ÿ",
+    ]
+    for (offset, name) in latinNames.split(separator: " ").enumerated() {
+      names[String(name)] = Unicode.Scalar(0xA0 + offset).map { String(Character($0)) }
+    }
+    names["nbsp"] = " "
+    return names
+  }()
+
+  /// HTML's names for the characters 160 to 255, in their order.
+  private static let latinNames = """
+    nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr \
+    deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest \
+    Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc \
+    Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute \
+    THORN szlig agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave \
+    iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc \
+    uuml yacute thorn yuml
+    """
 
   /// Show notes as plain text: tags removed, entities decoded, `<br>`, `</p>` and `</li>` turned
   /// into line breaks and runs of blank lines collapsed to one.
   static func plainText(_ html: String) -> String {
+    tidyLines(withoutTags(html))
+  }
+
+  static func withoutTags(_ html: String) -> String {
     var text = replace(breakingTags, in: html, with: "\n")
     text = replace(anyTag, in: text, with: "")
     text = decodeEntities(text)
-    text = text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(
+    return text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(
       of: "\r", with: "\n")
+  }
 
+  /// Runs of white space as one space, none at a line's ends, and never two empty lines.
+  static func tidyLines(_ text: String) -> String {
     var lines: [String] = []
     for raw in text.components(separatedBy: "\n") {
       let line = raw.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\u{A0}" })
@@ -37,6 +64,11 @@ extension FeedParser {
     }
     while lines.last?.isEmpty == true { lines.removeLast() }
     return lines.joined(separator: "\n")
+  }
+
+  /// A title or a name as one line of plain text.
+  static func plainLine(_ html: String) -> String {
+    plainText(html).split(whereSeparator: \.isWhitespace).joined(separator: " ")
   }
 
   private static func replace(_ regex: NSRegularExpression, in text: String, with template: String)
@@ -49,7 +81,7 @@ extension FeedParser {
   }
 
   /// Decodes common named entities and numeric ones in one pass. Anything it does not know stays as written.
-  private static func decodeEntities(_ text: String) -> String {
+  static func decodeEntities(_ text: String) -> String {
     let whole = NSRange(text.startIndex..., in: text)
     var result = ""
     var last = text.startIndex

@@ -11,7 +11,10 @@ export function getBooksDirectoryUrl() {
 export async function ensureBooksDirectory() {
   const coversDirInfo = await FileSystem.getInfoAsync(getBooksDirectoryUrl())
   if (!coversDirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(getBooksDirectoryUrl(), {})
+    // LOFI-FORK: made for several books at once, the second time failed here and below
+    await FileSystem.makeDirectoryAsync(getBooksDirectoryUrl(), {
+      intermediates: true,
+    })
   }
 }
 
@@ -177,11 +180,23 @@ export async function deleteLocalBookFiles(
       FileSystem.deleteAsync(getOldLocalAudioBookCoverUrl(bookUuid), {
         idempotent: true,
       }),
+      ...getBookCoverFiles(bookUuid).map(({ uri }) =>
+        FileSystem.deleteAsync(uri, { idempotent: true }),
+      ),
     )
   }
 
   await Promise.all(deletions)
-  await deleteEmptyBookDirectories(bookUuid)
+  await deleteEmptyBookDirectories(bookUuid, format)
+}
+
+// LOFI-FORK: a cover's file ends the way its picture does (.jpg, .png), and was never deleted
+function getBookCoverFiles(bookUuid: UUID) {
+  return [getBookCoversDirectoryUrl(), getAudioBookCoversDirectoryUrl()]
+    .map((url) => new Directory(url))
+    .filter((covers) => covers.exists)
+    .flatMap((covers) => covers.list())
+    .filter(({ uri }) => uri.split("/").pop()?.startsWith(`${bookUuid}.`))
 }
 
 /**
@@ -203,11 +218,16 @@ async function deleteDirectoryIfEmpty(directory: Directory) {
  * Prune the directories a book's files lived in, leaving any that still hold
  * data alone.
  */
-async function deleteEmptyBookDirectories(bookUuid: UUID) {
+async function deleteEmptyBookDirectories(
+  bookUuid: UUID,
+  // LOFI-FORK: the empty folder of another format is where its running download goes
+  only?: "ebook" | "readaloud" | "audiobook",
+) {
   const archiveRoot = new File(getLocalBookArchiveUrl(bookUuid, "readaloud"))
     .parentDirectory.parentDirectory
 
   for (const format of ["readaloud", "ebook", "audiobook"] as const) {
+    if (only && only !== format) continue
     await deleteDirectoryIfEmpty(
       new File(getLocalBookArchiveUrl(bookUuid, format)).parentDirectory,
     )
@@ -273,12 +293,16 @@ export async function ensureCoversDirectory() {
     getBookCoversDirectoryUrl(),
   )
   if (!coversDirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(getBookCoversDirectoryUrl(), {})
+    await FileSystem.makeDirectoryAsync(getBookCoversDirectoryUrl(), {
+      intermediates: true,
+    })
   }
   const audioCoversDirInfo = await FileSystem.getInfoAsync(
     getAudioBookCoversDirectoryUrl(),
   )
   if (!audioCoversDirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(getAudioBookCoversDirectoryUrl(), {})
+    await FileSystem.makeDirectoryAsync(getAudioBookCoversDirectoryUrl(), {
+      intermediates: true,
+    })
   }
 }

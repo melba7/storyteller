@@ -31,6 +31,8 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { LinkRow, SettingsGroup, SwitchRow } from "./SettingsGroup"
 import { SkipLogRow } from "./SkipLogRow"
 import { StatsCard } from "./StatsCard"
+import { useBarWord } from "./useBarWord"
+import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import { updateRideMinutes, useRideMinutes } from "./useRide"
 
@@ -41,6 +43,8 @@ import { updateRideMinutes, useRideMinutes } from "./useRide"
 export function Profile() {
   const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
+  const { left, right } = usePageFrame()
+  const barWord = useBarWord()
   const [wifiOnly, setWifi] = useState<boolean | null>(null)
   const rideMinutes = useRideMinutes()
   const [automatic, setAutomatic] = useState<AutomaticSettings | null>(null)
@@ -107,7 +111,8 @@ export function Profile() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 pb-8"
+          contentContainerClassName="pb-8"
+          contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
         >
           <StatsCard />
@@ -176,11 +181,10 @@ export function Profile() {
         title="Profile"
         right={
           <Stack.Toolbar.Button
+            {...barWord("Done", "checkmark")}
             accessibilityLabel="Done"
             onPress={() => router.dismiss()}
-          >
-            Done
-          </Stack.Toolbar.Button>
+          />
         }
       />
     </>

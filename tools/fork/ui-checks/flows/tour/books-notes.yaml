@@ -1,0 +1,100 @@
+# Picture tour, Books: what the reader shows besides the page. A footnote, the sounds panel, the
+# small menu of a selected word, a highlight, and the panels with the bookmarks and highlights.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+# The heading's level is 1 as well, so the note's number is looked for beside its sentence.
+- tapOn:
+    text: "1"
+    rightOf: "Its number was painted on the door."
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b100-footnote
+# The note is a small web page, which takes a moment to load. Nothing says the words waited for,
+# so this waits four seconds.
+- extendedWaitUntil:
+    visible: "The note is there"
+    timeout: 4000
+    optional: true
+- takeScreenshot: b100b-footnote-loaded
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Atmosphere sounds are .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b101-sounds
+- tapOn: "Close the atmosphere panel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- longPressOn: "Wicks"
+- extendedWaitUntil:
+    visible: "Highlight color yellow"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b102-selected
+- tapOn: "Highlight color yellow"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b103-highlighted
+- runFlow:
+    when:
+      visible: "Add bookmark"
+    commands:
+      - tapOn: "Add bookmark"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Bookmarks.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b104-bookmarks
+- tapOn: "Highlights.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b105-highlights
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+# The item with its dot is as wide as its words. "Wicks" alone is as wide as the page.
+- tapOn: "• Wicks"
+- extendedWaitUntil:
+    visible: "Delete highlight"
+    timeout: 10000
+- takeScreenshot: b106-highlight-menu
+- tapOn: "Delete highlight"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b107-highlight-gone
+# A tap in the middle of the page hides the bars, but not when it lands on a highlight.
+- longPressOn: "Its number was painted on the door."
+- extendedWaitUntil:
+    visible: "Highlight color blue"
+    timeout: 10000
+- tapOn: "Highlight color blue"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Its number was painted on the door."
+- extendedWaitUntil:
+    visible: "Delete highlight"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Open navigation menu"
+- takeScreenshot: b107b-highlight-menu-middle
+- tapOn: "Delete highlight"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Reader layout: page. Switch to scroll layout"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b108-scroll-layout
+- tapOn: "Reader layout: scroll. Switch to page layout"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b109-page-layout

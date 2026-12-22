@@ -1,9 +1,12 @@
-import { documentDirectory } from "expo-file-system/legacy"
-import { Image } from "expo-image"
 import * as SecureStore from "expo-secure-store"
 
 import { getBookCoverShas, updateBook } from "@/database/books"
+import { keepCover } from "@/lofi/keptBooks"
 import { localApi } from "@/store/localApi"
+import {
+  getLocalAudioBookCoverUrl,
+  getLocalBookCoverUrl,
+} from "@/store/persistence/files"
 import { getCoverUrl } from "@/store/serverApi"
 
 import { startAppListening } from "./listenerMiddleware"
@@ -25,17 +28,16 @@ startAppListening({
       const ebookCoverUrl = getCoverUrl(server.baseUrl, shas, "text")
       const audiobookCoverUrl = getCoverUrl(server.baseUrl, shas, "audio")
 
+      // LOFI-FORK: the covers stayed in the image cache, and went missing with it
       await updateBook(uuid, {
-        ebookCoverUrl:
-          (await Image.getCachePathAsync(ebookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
-        audiobookCoverUrl:
-          (await Image.getCachePathAsync(audiobookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
+        ebookCoverUrl: await keepCover(
+          ebookCoverUrl,
+          getLocalBookCoverUrl(uuid),
+        ),
+        audiobookCoverUrl: await keepCover(
+          audiobookCoverUrl,
+          getLocalAudioBookCoverUrl(uuid),
+        ),
       })
     }
   },

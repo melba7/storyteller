@@ -1,0 +1,52 @@
+# Picture tour, Books: the pages of the awkward books (a very long title, no author, only an
+# audiobook, no cover), reached through Search.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Search books"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b30-search
+- inputText: "the"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b31-search-the
+- tapOn: "Open details for The Lighthouse Keeper's Daughter.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b32-page-long-title
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "nobody"
+# A tap in the middle of a cover would press its round button, and below that the Read button.
+- tapOn:
+    text: "Open details for Nobody Signed This One"
+    point: "50%,95%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b33-page-no-author
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "only the"
+- tapOn:
+    text: "Open details for Only the Audiobook"
+    point: "50%,95%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b34-page-audiobook
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- eraseText
+- inputText: "no cover"
+- tapOn:
+    text: "Open details for No Cover at All"
+    point: "50%,95%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b35-page-no-cover
+- assertVisible: "Remove ebook"

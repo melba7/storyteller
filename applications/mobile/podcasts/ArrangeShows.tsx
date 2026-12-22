@@ -13,6 +13,7 @@ import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
+import { useBarWord } from "./useBarWord"
 import { useLibraryView } from "./useLibraryView"
 
 const ROW_HEIGHT = 64
@@ -25,6 +26,7 @@ const ROW_HEIGHT = 64
 export function ArrangeShows() {
   const { fontScale } = useWindowDimensions()
   const router = useRouter()
+  const barWord = useBarWord()
   const shows = useShows()
   const activity = useShowActivity()
   const { view, change } = useLibraryView()
@@ -104,21 +106,19 @@ export function ArrangeShows() {
         title="Arrange"
         left={
           <Stack.Toolbar.Button
+            {...barWord("Cancel", "xmark")}
             accessibilityLabel="Cancel"
             onPress={() => router.back()}
-          >
-            Cancel
-          </Stack.Toolbar.Button>
+          />
         }
         right={
           <Stack.Toolbar.Button
+            {...barWord("Done", "checkmark")}
             variant="done"
             disabled={ids === null || saving}
             accessibilityLabel="Done"
             onPress={done}
-          >
-            Done
-          </Stack.Toolbar.Button>
+          />
         }
       />
     </>
