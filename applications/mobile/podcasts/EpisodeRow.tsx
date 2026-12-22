@@ -190,7 +190,7 @@ function EpisodeRowView({
               )}
               <Text
                 className="text-muted-foreground flex-shrink text-[15px] font-semibold"
-                numberOfLines={1}
+                numberOfLines={2}
               >
                 {dateParts.join(" \u00b7 ")}
                 {queued ? (

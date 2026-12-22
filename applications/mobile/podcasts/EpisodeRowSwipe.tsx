@@ -99,7 +99,7 @@ function SwipeButton({
             }
           />
           <Text
-            className={`text-xs font-semibold ${next ? "text-primary-foreground" : "text-secondary-foreground"}`}
+            className={`text-center text-xs font-semibold ${next ? "text-primary-foreground" : "text-secondary-foreground"}`}
             maxFontSizeMultiplier={1.5}
           >
             {action.title}
