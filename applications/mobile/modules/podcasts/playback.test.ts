@@ -814,6 +814,26 @@ describe("keeping the place", () => {
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 95, false, true)
   })
 
+  it("does not save a seek's or a skip's place on the episode that took over meanwhile", async () => {
+    for (const move of ["seekTo", "skip"] as const) {
+      const { playback, native, deps, state } = setup()
+      await playback.playEpisode(episode(), show)
+      state(50, true)
+      let answer = () => {}
+      const pending = new Promise<undefined>((resolve) => {
+        answer = () => resolve(undefined)
+      })
+      native.seekTo.mockReturnValueOnce(pending)
+      native.skipBy.mockReturnValueOnce(pending)
+      const moving = playback[move](200)
+      await playback.playEpisode(episode({ id: "e2" }), show)
+      answer()
+      await moving
+      const saved = deps.savePlayback.mock.calls.map(([id]) => id)
+      expect(saved).not.toContain("e2")
+    }
+  })
+
   it("marks played when it plays to the end", async () => {
     const { playback, deps, handlers } = setup()
     await playback.playEpisode(episode(), show)
