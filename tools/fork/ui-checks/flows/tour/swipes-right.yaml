@@ -1,0 +1,71 @@
+# Picture tour, Books: everything on a page that is dragged to the right. Since iOS 26 such a drag
+# can also mean "back", so after each one the page must still be there.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Listen to The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Minimize player"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    from: "Playback position"
+    direction: RIGHT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s01-player-dragged
+- assertVisible: "Minimize player"
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- tapOn: "Pause"
+- tapOn: "Minimize player"
+- extendedWaitUntil:
+    visible: "Open audio player for The Lamp at Gull Point"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open download options"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    from: "Open audio player for The Lamp at Gull Point"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s02-small-player-swiped
+- assertVisible: "Open download options"
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Sounds volume under the voice"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    from: "Sounds volume under the voice"
+    direction: RIGHT
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s03-settings-dragged
+- assertVisible: "Sounds volume under the voice"

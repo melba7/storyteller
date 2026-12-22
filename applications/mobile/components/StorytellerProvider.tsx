@@ -175,7 +175,7 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
                 the error so it can be looked into.
               </AlertDialogDescription>
               <Text
-                className="text-muted-foreground text-[13px]"
+                className="text-muted-foreground text-left text-[13px]"
                 numberOfLines={8}
               >
                 {migrationError?.error}

@@ -93,3 +93,13 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p58-up-next
+# A row swipes to the right for its two buttons. The page must not go back instead (iOS 26 takes
+# such a swipe anywhere on a page as "back").
+- swipe:
+    from: "Bonus: the goat speaks.*"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p59-up-next-swiped
+- assertVisible: "Play Bonus: the goat speaks next"
