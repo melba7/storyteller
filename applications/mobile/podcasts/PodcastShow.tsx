@@ -3,13 +3,7 @@ import { useRouter, useSegments } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
 import { useCallback, useMemo, useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  RefreshControl,
-  View,
-} from "react-native"
+import { Alert, FlatList, RefreshControl, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -32,6 +26,7 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
@@ -153,7 +148,7 @@ export function PodcastShow({ id }: { id: string }) {
     <>
       {show.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : !current ? (
         <BelowBar>
@@ -194,10 +189,7 @@ export function PodcastShow({ id }: { id: string }) {
           }
           ListEmptyComponent={
             episodes.loading ? (
-              <ActivityIndicator
-                className="mt-8"
-                accessibilityLabel="Loading episodes"
-              />
+              <RowsSkeleton place="page" />
             ) : (
               <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
                 {episodes.error ??

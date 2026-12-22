@@ -20,6 +20,7 @@ import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { withTranscript } from "@/modules/podcasts/transcripts"
 
 import { ProgressRing } from "./PlayButton"
+import { PressableScale } from "./PressableScale"
 import { useAdsInfo } from "./useAds"
 import { pressDownload, useDownload } from "./useDownloads"
 import { useTranscript } from "./useTranscripts"
@@ -34,6 +35,8 @@ interface Props {
   tone?: "default" | "onColor"
   /** With "onColor": the ink to draw in instead of white (a card whose colour is light). */
   ink?: string
+  /** Springs smaller while pressed, with a tap (a button on a card). */
+  springy?: boolean
 }
 
 /**
@@ -83,6 +86,7 @@ export function DownloadButton({
   size = 36,
   tone = "default",
   ink = WHITE,
+  springy = false,
 }: Props) {
   const info = useDownload(episode.id)
   const themePrimary = useCSSVariable("--color-primary") as string
@@ -93,11 +97,18 @@ export function DownloadButton({
   if (Podcasts === null || isLocalEpisodeId(episode.id)) return null
   const look = downloadLook(info, episode.title)
   const inner = Math.round(size / 2)
+  const Press = springy ? PressableScale : Pressable
   return (
     <View className="flex-row items-center gap-2">
-      <Pressable
-        className="items-center justify-center rounded-full active:opacity-60"
-        style={{ width: size, height: size }}
+      <Press
+        {...(springy ? {} : { className: "active:opacity-60" })}
+        style={{
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
         accessibilityRole="button"
         accessibilityLabel={look.label}
         onPress={() => pressDownload(look.action, episode)}
@@ -163,7 +174,7 @@ export function DownloadButton({
             {...(onColor ? { color: ink } : { className: "text-destructive" })}
           />
         ) : null}
-      </Pressable>
+      </Press>
     </View>
   )
 }

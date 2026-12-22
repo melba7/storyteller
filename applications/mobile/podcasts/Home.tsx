@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text"
 import { planChartLists } from "@/modules/podcasts/chartLists"
 import { homeSections } from "@/modules/podcasts/connection"
 import { topShowCaption, updateCadence } from "@/modules/podcasts/homeLook"
+import { badgeCount } from "@/modules/podcasts/libraryView"
 import { onPhoneEntries } from "@/modules/podcasts/onPhone"
 import {
   NEW_HREF,
@@ -27,9 +28,11 @@ import { EmptyState } from "./EmptyState"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
+import { ShelfSkeleton } from "./ShelfSkeleton"
 import { ShowShelf } from "./ShowShelf"
 import { UpNextShelf } from "./UpNextShelf"
-import { useEpisodesByIds, useShows } from "./hooks"
+import { UpNextSkeleton } from "./UpNextSkeleton"
+import { useEpisodesByIds, useShowActivity, useShows } from "./hooks"
 import { useChartLists } from "./useChartLists"
 import { useOffline } from "./useConnection"
 import { useFinishedDownloads } from "./useDownloads"
@@ -57,7 +60,8 @@ export function Home() {
   const refresh = useRefreshShows()
   const shows = useShows()
   const showById = new Map((shows.data ?? []).map((show) => [show.id, show]))
-  const shelfData = useUpNextShelf().data
+  const shelfQuery = useUpNextShelf()
+  const shelfData = shelfQuery.data
   const shelf = shelfData ?? []
   const top = useTopShows()
   const dates = useShowDates()
@@ -67,6 +71,11 @@ export function Home() {
     () => planChartLists(shows.data ?? [], "home"),
     [shows.data],
   )
+  const activity = useShowActivity().data
+  const noShows = !shows.loading && (shows.data ?? []).length === 0
+  // A failed read must not leave the loading shapes up for ever.
+  const upNextLoading =
+    !noShows && (shows.loading || (!shelfData && !shelfQuery.error))
   const offline = useOffline()
   const charts = useChartLists(
     lists.map((list) => list.id),
@@ -93,7 +102,7 @@ export function Home() {
   )
   const section = homeSections({
     offline,
-    empty: !shows.loading && (shows.data ?? []).length === 0,
+    empty: noShows,
     shelf: shelf.length,
     onPhone: onPhone.length,
     topShows: top.length,
@@ -151,14 +160,18 @@ export function Home() {
             />
           </View>
         ) : null}
-        {section.upNext ? (
+        {upNextLoading || section.upNext ? (
           <>
             <SectionHeader
               title="Up Next"
               onPress={() => pushOnce(router, upNextHref(segments))}
             />
             <ReadyBar inset />
-            <UpNextShelf entries={shelf} showById={showById} />
+            {upNextLoading ? (
+              <UpNextSkeleton />
+            ) : (
+              <UpNextShelf entries={shelf} showById={showById} />
+            )}
           </>
         ) : null}
         {section.onPhone ? (
@@ -167,7 +180,12 @@ export function Home() {
             <UpNextShelf entries={onPhone} showById={showById} />
           </>
         ) : null}
-        {section.topShows ? (
+        {shows.loading ? (
+          <>
+            <SectionHeader title="Your Top Shows" />
+            <ShelfSkeleton />
+          </>
+        ) : section.topShows ? (
           <>
             <SectionHeader
               title="Your Top Shows"
@@ -180,6 +198,7 @@ export function Home() {
                 title: topShowCaption(show),
                 caption: updateCadence(dates?.get(show.id) ?? [], Date.now()),
                 href: showHref(segments, show.id),
+                unplayed: badgeCount(activity?.[show.id], show.addedAt),
               }))}
             />
           </>
