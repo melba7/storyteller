@@ -7,7 +7,8 @@ import { useCSSVariable } from "uniwind"
  * native iOS 26 header (transparent, no shadow, a back button without its label), which
  * `ScreenBar` fills in with the title and buttons. The status bar text is set by each tab
  * root's `<StatusBar>`, not here: the native `statusBarStyle` option needs a setting that
- * Expo turns off. Every screen, an episode's page too, is a plain push in this stack.
+ * Expo turns off. (On iOS 27 iOS picks the colour itself, see docs/ARCHITECTURE.md.) Every
+ * screen, an episode's page too, is a plain push in this stack.
  */
 export function TabStack() {
   const tint = useCSSVariable("--color-foreground") as string

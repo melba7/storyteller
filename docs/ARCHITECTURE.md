@@ -431,6 +431,12 @@ in `FORK.md`.
 - Scoring through the Claude plan shares Mo's 5-hour usage allowance with the
   project's threads, so a daytime run can stall for an hour or more and leave
   scenes to the retry runs.
+- On iOS 27 an app cannot set the colour of the clock and the battery through
+  React Native: every `<StatusBar style>` does nothing, and the simulator's log
+  says so ("a no-op on 27.0 and later"). iOS picks black or white from what lies
+  under the clock, which came out black on one dark cover with a light line. The
+  entries stay for iOS 26 and for the update that brings the setting back
+  (react-native pull request 58926, expo issue 52723).
 
 ## Glossary
 

@@ -438,3 +438,14 @@ One line per lesson.
   tap on the open one, so pages there are opened by links.
 - 2026-12-22: a picture tour must check at the end of each flow that the app
   still runs. A crash on the last step passed as a success.
+- 2026-12-22: before explaining why a setting does nothing, read the simulator's
+  log at that second. iOS 27 says there that React Native's status bar calls are
+  a no-op, and two theories about page transitions were wrong.
+- 2026-12-22: tapping a highlight in the reader sends two messages, the tap on
+  the highlight and "the selection is gone", and the page's own tap handler ran
+  too. Whoever adds a menu to the page must stop the other two.
+- 2026-12-22: on the iPhone Duo a bar button that is only a word leaves with the
+  bar when the page scrolls. Give Save, Done and Cancel a symbol there
+  (`podcasts/useBarWord.ts`). Its Search page shows an account button twice.
+- 2026-12-22: a tour flow may not lean on another flow, on the keyboard being
+  there at once, or on a list being long enough to centre its last row.

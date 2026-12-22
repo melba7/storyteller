@@ -286,7 +286,15 @@ export function PlayerScreen() {
                   compact={split}
                   tight={!split && panelNeedsRoom(sheetHeight, panel !== "art")}
                 />
-                <View className="pt-1">
+                {/* Clear of the folded iPhone Duo's strip like the controls above, which keeps
+                    the row centred under them. */}
+                <View
+                  className="pt-1"
+                  style={{
+                    paddingLeft: Math.max(0, gutters.controlsLeft - SIDE),
+                    paddingRight: Math.max(0, gutters.controlsRight - SIDE),
+                  }}
+                >
                   <PlayerToolbar panel={panel} onPanel={setChosen} />
                 </View>
               </ScrollView>
