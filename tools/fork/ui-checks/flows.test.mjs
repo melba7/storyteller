@@ -166,12 +166,15 @@ test("a step that uses an id also has the same step for the labels", () => {
   }
 })
 
-test("the only conditions are the two selector modes", () => {
+test("the only conditions are the two selector modes and the phone on its side", () => {
   for (const file of yamlFiles(flowsDir)) {
     for (const line of codeLines(file)) {
       const match = /^\s*true:\s+(.*)$/.exec(line)
       if (!match) continue
-      assert.match(match[1], /^\$\{SELECTORS (==|!=) 'ids'\}$/)
+      assert.match(
+        match[1],
+        /^\$\{(SELECTORS (==|!=) 'ids'|TURNED == 'sideways')\}$/,
+      )
     }
   }
 })

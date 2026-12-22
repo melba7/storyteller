@@ -11,6 +11,7 @@
 # With "duo-closed" in front of the flows the tour is taken on a closed iPhone Duo (Xcode 27.1 or
 # newer). With "duo-open" the same, and then the phone is opened and the main pages are looked at
 # there. With --simulator NAME that is "NAME Duo", which is made when it is not there.
+# With "sideways" in front of the flows (after the Duo's word) the phone lies on its side.
 #
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
@@ -32,6 +33,7 @@ TEXT_SIZE=""
 SIM_NAME=""
 SIM_KIND='^iPhone \d+ Pro$'
 FOLD=""
+TURNED="upright"
 
 stop() { echo "$1" >&2; exit 2; }
 
@@ -55,6 +57,13 @@ case "$FLOWS " in
     FLOWS="${FLOWS# }"
     SIM_KIND='^iPhone Duo$'
     [ -z "$SIM_NAME" ] || SIM_NAME="$SIM_NAME Duo"
+    ;;
+esac
+case "$FLOWS " in
+  "sideways "*)
+    TURNED="sideways"
+    FLOWS="${FLOWS#sideways}"
+    FLOWS="${FLOWS# }"
     ;;
 esac
 [ -n "$FLOWS" ] || FLOWS="$ALL_FLOWS"
@@ -263,7 +272,7 @@ allow_links
 LAMP="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
 for name in $FLOWS; do
   if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
-    -e FEED_TWO="$FEEDS/long.xml" --test-output-dir "$DIR/$name" \
+    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" --test-output-dir "$DIR/$name" \
     --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1 && runs; then
     echo "PASSED  $name"
     dusk "$name"

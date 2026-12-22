@@ -282,6 +282,8 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   open Duo, because it takes the closed screen's size for the window's, so
   `duo-walk.sh` goes from page to page there by the app's own links and folds
   and unfolds the phone on the reader and the player.
+- **On its side**: `sideways` in front of the flows (after `duo-closed`, if that
+  is there too) turns the phone at the start of every flow.
 - **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its
