@@ -3,6 +3,8 @@ import { Image } from "expo-image"
 import { type Insertable, type Transaction, type Updateable, sql } from "kysely"
 import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/sqlite"
 
+import { releaseLinks } from "@/lofi/releaseLinks"
+import { rowsByName } from "@/lofi/rowsByName"
 import { getCoverUrl } from "@/store/serverApi"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -87,26 +89,15 @@ export async function createBook(
   }
 
   if (relations?.creators?.length) {
-    await db
-      .insertInto("creator")
-      .values(
-        relations.creators.map((creator) => ({
-          uuid: creator.uuid,
-          name: creator.name,
-          fileAs: creator.fileAs,
-        })),
-      )
-      .execute()
-
-    const creators = await db
-      .selectFrom("creator")
-      .select(["uuid", "name"])
-      .where(
-        "name",
-        "in",
-        relations.creators.map((creator) => creator.name),
-      )
-      .execute()
+    // LOFI-FORK: a name that is already there was added again, and the book showed it twice
+    const creators = await rowsByName(
+      "creator",
+      relations.creators.map((creator) => ({
+        uuid: creator.uuid,
+        name: creator.name,
+        fileAs: creator.fileAs,
+      })),
+    )
 
     await db
       .insertInto("bookToCreator")
@@ -124,25 +115,10 @@ export async function createBook(
   }
 
   if (relations?.series?.length) {
-    await db
-      .insertInto("series")
-      .values(
-        relations.series.map((s) => ({
-          uuid: s.uuid,
-          name: s.name,
-        })),
-      )
-      .execute()
-
-    const series = await db
-      .selectFrom("series")
-      .select(["uuid", "name"])
-      .where(
-        "name",
-        "in",
-        relations.series.map((series) => series.name),
-      )
-      .execute()
+    const series = await rowsByName(
+      "series",
+      relations.series.map((s) => ({ uuid: s.uuid, name: s.name })),
+    )
 
     await db
       .insertInto("bookToSeries")
@@ -160,17 +136,7 @@ export async function createBook(
   }
 
   if (relations?.tags?.length) {
-    await db.insertInto("tag").values(relations.tags).execute()
-
-    const tags = await db
-      .selectFrom("tag")
-      .select(["uuid"])
-      .where(
-        "name",
-        "in",
-        relations.tags.map((tag) => tag.name),
-      )
-      .execute()
+    const tags = await rowsByName("tag", relations.tags)
 
     await db
       .insertInto("bookToTag")
@@ -560,6 +526,8 @@ export async function deleteBooksFromServer(
 
     await tr
       .deleteFrom("book")
+      // LOFI-FORK: imported books and other servers' books were deleted too
+      .where("serverUuid", "=", serverUuid)
       .where((eb) =>
         eb(
           "uuid",
@@ -578,6 +546,8 @@ export async function deleteBooksFromServer(
         downloaded.map(({ uuid }) => uuid),
       )
       .execute()
+
+    await releaseLinks(tr, serverUuid) // LOFI-FORK: the kept books lost their authors
 
     return downloaded.map(({ uuid }) => uuid)
   }

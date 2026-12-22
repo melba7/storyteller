@@ -497,6 +497,27 @@ export async function upsertServerBooks(
       }
     }
 
+    // LOFI-FORK: as in upstream's 2.13, what the server took off a book goes here too
+    const bookUuidChunks = partitionByLength(
+      serverBooks.map((b) => b.uuid),
+      50,
+    )
+    for (const chunk of bookUuidChunks) {
+      await tr
+        .deleteFrom("bookToCreator")
+        .where("bookUuid", "in", chunk)
+        .execute()
+      await tr
+        .deleteFrom("bookToSeries")
+        .where("bookUuid", "in", chunk)
+        .execute()
+      await tr
+        .deleteFrom("bookToCollection")
+        .where("bookUuid", "in", chunk)
+        .execute()
+      await tr.deleteFrom("bookToTag").where("bookUuid", "in", chunk).execute()
+    }
+
     if (bookToCreatorRecords.length > 0) {
       const chunks = partitionByLength(bookToCreatorRecords, 50)
       for (const chunk of chunks) {
@@ -909,21 +930,34 @@ export async function trimDeletedServerBooks(
       .deleteFrom("creator")
       .where("uuid", "not in", allCreatorUuids)
       .where("serverUuid", "=", serverUuid)
+      // LOFI-FORK: a book can be linked by name to a row whose id the server no longer lists
+      .where("uuid", "not in", (eb) =>
+        eb.selectFrom("bookToCreator").select("creatorUuid"),
+      )
       .execute()
     await tr
       .deleteFrom("series")
       .where("uuid", "not in", allSeriesUuids)
       .where("serverUuid", "=", serverUuid)
+      .where("uuid", "not in", (eb) =>
+        eb.selectFrom("bookToSeries").select("seriesUuid"),
+      )
       .execute()
     await tr
       .deleteFrom("collection")
       .where("uuid", "not in", allCollectionUuids)
       .where("serverUuid", "=", serverUuid)
+      .where("uuid", "not in", (eb) =>
+        eb.selectFrom("bookToCollection").select("collectionUuid"),
+      )
       .execute()
     await tr
       .deleteFrom("tag")
       .where("uuid", "not in", allTagUuids)
       .where("serverUuid", "=", serverUuid)
+      .where("uuid", "not in", (eb) =>
+        eb.selectFrom("bookToTag").select("tagUuid"),
+      )
       .execute()
   })
 }
