@@ -24,14 +24,15 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b121-search-empty
+# The word stands in the first chapter, which is the listener's page, and once in a later one.
 - inputText: "boat"
 - extendedWaitUntil:
-    visible: "Show 2 from later in the book"
+    visible: "Show 1 from later in the book"
     timeout: 20000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b122-search-later-hidden
-- tapOn: "Show 2 from later in the book"
+- tapOn: "Show 1 from later in the book"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b123-search-later
