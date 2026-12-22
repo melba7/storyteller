@@ -139,21 +139,19 @@ no_start() {
   stop "The app made no database in 90 seconds."
 }
 
-# The crash reports of this run, with the lines that say what went wrong. The Mac takes a while to
-# write one, so after a crash it is waited for.
-reports() { find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null; }
+# The app's crash reports of the last three hours, copied beside the pictures. The Mac takes a while
+# to write one, so after a crash it is waited for.
+reports() { find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" "$@" 2> /dev/null; }
 crashes() {
   local tries=0
   echo "=== CRASHES"
-  while [ -n "${ENDED:-}" ] && [ -z "$(reports)" ] && [ "$tries" -lt 30 ]; do
+  while [ -n "${ENDED:-}" ] && [ -z "$(reports -newer "$MADE/seed.sql")" ] && [ "$tries" -lt 30 ]; do
     tries=$((tries + 1))
     sleep 2
   done
-  reports |
+  reports -mmin -180 |
     while read -r report; do
-      echo "$report"
-      head -c 6000 "$report"
-      echo
+      mkdir -p "$DIR/crashes" && cp "$report" "$DIR/crashes/" && echo "$(basename "$report")"
     done
 }
 
