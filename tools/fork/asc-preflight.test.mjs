@@ -44,6 +44,7 @@ const registered = {
     data: [
       { attributes: { identifier: `${appId}.dev`, seedId: "A1B2C3D4E5" } },
       { attributes: { identifier: appId, seedId: "A1B2C3D4E5" } },
+      { attributes: { identifier: `${appId}.widget`, seedId: "A1B2C3D4E5" } },
     ],
   },
 }
@@ -123,7 +124,7 @@ test("swapped or mistyped secrets are named", () => {
   })
 })
 
-test("passes when the App ID and the app exist, and changes nothing", async () => {
+test("passes when the App IDs and the app exist, and changes nothing", async () => {
   const { fetchImpl, requests } = fakeApi({
     "GET /v1/bundleIds": registered,
     "GET /v1/apps": withApp,
@@ -153,7 +154,7 @@ test("passes when the App ID and the app exist, and changes nothing", async () =
   assert.ok(notes.some((note) => note.includes("is registered")))
 })
 
-test("registers a missing App ID, then asks for the App Store Connect app", async () => {
+test("registers the missing App IDs, then asks for the App Store Connect app", async () => {
   const { fetchImpl, requests } = fakeApi({
     // Only the .dev variant matches the prefix filter.
     "GET /v1/bundleIds": { body: { data: [registered.body.data[0]] } },
@@ -178,19 +179,44 @@ test("registers a missing App ID, then asks for the App Store Connect app", asyn
       error.message.includes(appId) &&
       error.message.includes("Registered the App ID"),
   )
-  const post = requests.find(
-    (request) => request.route === "POST /v1/bundleIds",
-  )
-  assert.deepEqual(JSON.parse(post.init.body), {
-    data: {
-      type: "bundleIds",
-      attributes: {
-        identifier: appId,
-        name: "Storyteller Lofi",
-        platform: "IOS",
+  const posts = requests
+    .filter((request) => request.route === "POST /v1/bundleIds")
+    .map((request) => JSON.parse(request.init.body))
+  assert.deepEqual(posts, [
+    {
+      data: {
+        type: "bundleIds",
+        attributes: {
+          identifier: appId,
+          name: "Storyteller Lofi",
+          platform: "IOS",
+        },
       },
     },
+    {
+      data: {
+        type: "bundleIds",
+        attributes: {
+          identifier: `${appId}.widget`,
+          name: "Storyteller Lofi widget",
+          platform: "IOS",
+        },
+      },
+    },
+  ])
+})
+
+test("registers only the widget's App ID when the app has its own", async () => {
+  const { fetchImpl, requests } = fakeApi({
+    "GET /v1/bundleIds": { body: { data: registered.body.data.slice(0, 2) } },
+    "POST /v1/bundleIds": { status: 201, body: { data: {} } },
+    "GET /v1/apps": withApp,
   })
+  const notes = await preflight({ env, appId, appName: "x", fetchImpl })
+  const posts = requests.filter(({ route }) => route.startsWith("POST"))
+  assert.equal(posts.length, 1)
+  assert.match(posts[0].init.body, /storytellerlofi\.widget/)
+  assert.ok(notes.includes(`Registered the App ID ${appId}.widget.`))
 })
 
 test("a refused key and a missing role get their own fixes", async () => {

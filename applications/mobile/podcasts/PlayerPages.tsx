@@ -6,7 +6,12 @@ import { Alert, Pressable, ScrollView, View } from "react-native"
 import { Icon } from "@/components/ui/icon"
 import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
-import { type Bookmark, bookmarkLabel } from "@/modules/podcasts/bookmarks"
+import {
+  type Bookmark,
+  bookmarkHeadline,
+  bookmarkLabel,
+  bookmarkQuote,
+} from "@/modules/podcasts/bookmarks"
 import { deleteBookmark, renameBookmark } from "@/modules/podcasts/dbBookmarks"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -141,10 +146,19 @@ export function BookmarksPage({
                 <Text
                   className="font-semibold"
                   style={{ color: sheet.ink }}
-                  numberOfLines={2}
+                  numberOfLines={3}
                 >
-                  {bookmark.title}
+                  {bookmarkHeadline(bookmark)}
                 </Text>
+                {bookmarkQuote(bookmark) === "" ? null : (
+                  <Text
+                    className="text-sm"
+                    style={{ color: sheet.tint }}
+                    numberOfLines={3}
+                  >
+                    {bookmarkQuote(bookmark)}
+                  </Text>
+                )}
                 <Text className="text-sm" style={{ color: sheet.muted }}>
                   {formatTime(bookmark.positionSeconds)}
                 </Text>

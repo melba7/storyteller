@@ -7,11 +7,15 @@ import {
   DELETE_BOOKMARK_SQL,
   EPISODE_BOOKMARKS_SQL,
   RENAME_BOOKMARK_SQL,
+  SET_BOOKMARK_WORDS_SQL,
+  WORDLESS_BOOKMARKS_SQL,
 } from "./bookmarkSql"
 import {
   type Bookmark,
   bookmarkFromRow,
+  bookmarkHeadline,
   bookmarkLabel,
+  bookmarkQuote,
   bookmarkTitle,
   defaultBookmarkTitle,
   parsePending,
@@ -32,15 +36,41 @@ describe("titles", () => {
     expect(bookmarkTitle(undefined, 60)).toBe("Bookmark at 1:00")
   })
 
+  const mark: Bookmark = {
+    id: "b",
+    episodeId: "e",
+    positionSeconds: 125,
+    title: "Funny bit",
+    createdAt: 0,
+    words: null,
+  }
+
   it("reads title and place for VoiceOver", () => {
-    const mark: Bookmark = {
-      id: "b",
-      episodeId: "e",
-      positionSeconds: 125,
-      title: "Funny bit",
-      createdAt: 0,
-    }
     expect(bookmarkLabel(mark)).toBe("Funny bit, at 2:05")
+  })
+
+  it("shows the words said there in place of a title nobody chose", () => {
+    const unnamed = {
+      ...mark,
+      title: "Bookmark at 2:05",
+      words: "I counted the tins.",
+    }
+    expect(bookmarkHeadline(unnamed)).toBe("“I counted the tins.”")
+    expect(bookmarkQuote(unnamed)).toBe("")
+    expect(bookmarkLabel(unnamed)).toBe("“I counted the tins.”, at 2:05")
+    expect(bookmarkHeadline({ ...unnamed, words: "" })).toBe("Bookmark at 2:05")
+    expect(bookmarkHeadline({ ...unnamed, words: null })).toBe(
+      "Bookmark at 2:05",
+    )
+  })
+
+  it("shows the words under a title the listener chose", () => {
+    const named = { ...mark, words: "I counted the tins." }
+    expect(bookmarkHeadline(named)).toBe("Funny bit")
+    expect(bookmarkQuote(named)).toBe("“I counted the tins.”")
+    expect(bookmarkLabel(named)).toBe(
+      "Funny bit, “I counted the tins.”, at 2:05",
+    )
   })
 })
 
@@ -90,6 +120,7 @@ describe("pendingToBookmarks", () => {
         positionSeconds: 754,
         createdAt: 1,
         title: "Bookmark at 12:34",
+        words: null,
       },
     ])
   })
@@ -133,6 +164,20 @@ describe("bookmarks in the database", () => {
     add(db, "b", "e2", 10, 300)
     add(db, "c", "e1", 50, 200)
     expect(ids(db.prepare(ALL_BOOKMARKS_SQL).all())).toEqual(["b", "c", "a"])
+  })
+
+  it("keeps the words said at a bookmark, once", () => {
+    const db = setup()
+    add(db, "a", "e1", 30, 100)
+    add(db, "b", "e2", 10, 300)
+    expect(ids(db.prepare(WORDLESS_BOOKMARKS_SQL).all())).toEqual(["a", "b"])
+    db.prepare(SET_BOOKMARK_WORDS_SQL).run("I counted the tins.", "a")
+    db.prepare(SET_BOOKMARK_WORDS_SQL).run("Something else", "a")
+    expect(ids(db.prepare(WORDLESS_BOOKMARKS_SQL).all())).toEqual(["b"])
+    const [row] = db.prepare(EPISODE_BOOKMARKS_SQL).all("e1")
+    expect(bookmarkFromRow(row as Record<string, unknown>).words).toBe(
+      "I counted the tins.",
+    )
   })
 
   it("saves a bookmark with an id it has once", () => {

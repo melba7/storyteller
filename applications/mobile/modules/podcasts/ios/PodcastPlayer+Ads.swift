@@ -62,6 +62,7 @@ final class PodcastAdSkipping {
   /// that holds it is played, as after a seek.
   func begin(_ id: String, startingAt position: Double, chosen: Bool = false) {
     removeMarkers()
+    PodcastSkipNotice.shared.clear()
     episodeId = id
     lastNoted = NotedSkip()
     skipper = AdSkipper(file: nil, settings: settings)
@@ -163,9 +164,12 @@ final class PodcastAdSkipping {
     return AdsStore(folder: folder, sha256: sha)
   }
 
-  /// The listener tapped Undo on the note. False when there is nothing to undo any more.
-  func undo() -> Bool {
-    guard let skip = skipper.undoSkip(now: now), let episodeId else { return false }
+  /// The listener tapped Undo, on the note or outside the app, where it is offered for longer
+  /// (`seconds`). False when there is nothing to undo any more.
+  func undo(within seconds: Double = AdSkipper.undoSeconds) -> Bool {
+    guard let skip = skipper.undoSkip(now: now, within: seconds), let episodeId else { return false }
+    owner.lockScreen.say(nil)
+    PodcastSkipNotice.shared.clear()
     // The ads that were skipped with it (an ad and then the hosts' plug) are undone too. When the
     // skip holds stretches of the opening lines or the filled holes next to other ads, only those
     // are taken back (`AdSkip.takenBack`): the playhead goes to the first of them and the other
@@ -255,6 +259,7 @@ final class PodcastAdSkipping {
         by: PreparedAds.noteName(forSource: skip.ad.source))
       lastNoted.counted(seconds: jumped)
     }
+    PodcastSkipNotice.shared.skipped(skip)
     owner.movePlayhead(to: skip.target)
     owner.publish(positionOverride: skip.target)
     owner.sink?(

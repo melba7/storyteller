@@ -30,6 +30,7 @@ import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useEpisode, usePageShow } from "./hooks"
 import { useChapters } from "./useChapters"
+import { useEpisodeSpeed } from "./useListenSpeed"
 import { useArtworkColor } from "./useWash"
 
 const ARTWORK = 200
@@ -93,6 +94,7 @@ export function PodcastEpisode({ id }: { id: string }) {
   const show = usePageShow(episode.data?.showId ?? "")
   const current = episode.data
   const status = useEpisodeStatus(id)
+  const speed = useEpisodeSpeed({ id }, show.data ?? null)
   const { background, tint } = headerColors(useArtworkColor(show.data ?? null))
 
   if (episode.loading) {
@@ -119,7 +121,7 @@ export function PodcastEpisode({ id }: { id: string }) {
   }
 
   const playing = status === "playing"
-  const look = capsuleLook(current)
+  const look = capsuleLook(current, speed)
   const started = !current.played && current.positionSeconds > 0
   const label = playing ? "Pause" : started ? "Resume" : "Play"
   const dateLine = [

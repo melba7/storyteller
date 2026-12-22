@@ -30,6 +30,22 @@ export type PodcastFeedData = {
   mark?: string
 }
 
+/** A book or an episode in the Home Screen widget. */
+export type WidgetItem = {
+  kind: "book" | "episode"
+  title: string
+  /** The book's author or the episode's show. */
+  by: string
+  /** What a tap on it opens (continueLink.ts). */
+  link: string
+  /** The cover's address: a file, or the web. */
+  cover: string | null
+  /** The episode, whose cover may be saved with its download. */
+  episodeId?: string
+  /** It plays now. Otherwise the widget keeps what played last in front. */
+  playing: boolean
+}
+
 /** A `podcast:person` tag. `img` and `href` are http(s) addresses or missing. */
 export type PodcastPerson = {
   name: string
@@ -77,6 +93,8 @@ export type PlaybackState = {
   isBuffering: boolean
   /** 0.5 to 3.0 in tenths. */
   rate: number
+  /** The listener's own speed; `rate` differs when the show that plays has one of its own. */
+  listenerSpeed?: number
   /** The player plays the episode's plain address, so no ad is skipped. */
   streamsPlain?: boolean
   /**
@@ -323,6 +341,8 @@ export type SleepTimerState =
 export type PodcastsEvents = {
   onChaptersChange: (info: ChaptersInfo) => void
   onSleepTimerChange: (state: SleepTimerState) => void
+  /** The phone was shaken while `watchBookShakes` watches it. */
+  onShake: () => void
   onUpNextChange: (change: UpNextChange) => void
   onPlaybackAdvanced: (event: PlaybackAdvanced) => void
   onDownloadChange: (change: DownloadChange) => void
@@ -408,6 +428,11 @@ type PodcastsNativeModule = {
   extendSleepTimer(): Promise<void>
   cancelSleepTimer(): Promise<void>
   getSleepTimer(): Promise<SleepTimerState>
+  /**
+   * Tells the phone how the book's own sleep timer stands, which the podcasts know nothing about.
+   * While it is "running" and for about 25 seconds after it "ended" a shake is sent as `onShake`.
+   */
+  watchBookShakes(timer: "running" | "ended" | "off"): Promise<void>
 
   /** The chapters of the loaded episode. */
   getChapters(): Promise<ChaptersInfo>
@@ -549,6 +574,9 @@ type PodcastsNativeModule = {
   installEpisodeMap(episodeId: string, text: string): Promise<boolean>
   /** What is installed from the Mac, as JSON text (see teaching.ts). */
   getTeachingState(): Promise<string>
+  /** Whether a skip on the locked phone is told by a quiet notification with Undo. */
+  getSkipNotice(): Promise<boolean>
+  setSkipNotice(on: boolean): Promise<void>
   /**
    * Takes back the skip that was just made: back to the ad's start, playing, and the skip is
    * recorded as wrong. False when it is too late.
@@ -573,6 +601,24 @@ type PodcastsNativeModule = {
   getStats(): Promise<Record<string, unknown>>
   /** Clears the listening stats. */
   resetStats(): Promise<void>
+  /** The books' listening stats (`BookListening` in PodcastPlayback) as a plain object. */
+  getBookStats(): Promise<Record<string, unknown>>
+  /** Clears the books' listening stats. */
+  resetBookStats(): Promise<void>
+  /** Why the phone's own model can't tell a recap now, in plain words, or null when it can. */
+  recapUnavailable(): Promise<string | null>
+  /**
+   * What happens in each of the `parts` of a book, a numbered sentence to a line. The `words` just
+   * before them say who is meant. Null when the model will not read them.
+   */
+  retellBook(parts: string[], words: string): Promise<string | null>
+  /** Keeps what starts to play for the Home Screen widget, and has iOS draw it again. */
+  keepForWidget(item: WidgetItem): Promise<void>
+  /**
+   * Comes back once no sheet is up or slides away any more. A sheet that opens too early over the
+   * last one of another section is lost.
+   */
+  sheetsGone(): Promise<void>
   /**
    * A copy of the skip log (one line of JSON for each ad skip) that the share sheet can read, as
    * a file address, or null when no skip is logged yet. Nothing is sent by this call.

@@ -2,9 +2,11 @@
 //
 // Local notifications for new episodes, through UNUserNotificationCenter. JavaScript decides
 // what to say (newEpisodeNotice.ts); this only asks for permission and posts. expo-notifications
-// is not part of the app, and a local notification needs no push entitlement.
+// is not part of the app, and a local notification needs no push entitlement. The quiet notice
+// about a skipped ad goes through here too (PodcastSkipNotice.swift says when).
 
 import Foundation
+import PodcastAds
 import UserNotifications
 
 final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
@@ -13,12 +15,23 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
   /// Every notification of ours has an id that starts with this.
   static let idPrefix = "podcasts.new-episodes."
 
+  /// The notice about a skipped ad. There is one at a time: the next takes its place.
+  private static let skipId = "podcasts.ad-skipped"
+  private static let undoAction = "podcasts.undo-skip"
+
   private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
 
-  /// Lets our notifications show as a banner also while the app is open. Called while the app
-  /// launches, also when iOS starts it in the background. Another delegate is left alone.
+  /// Lets our notifications show as a banner also while the app is open, and gives the notice
+  /// about a skipped ad its Undo button. Called while the app launches, also when iOS starts it
+  /// in the background. Another delegate is left alone.
   func install() {
     if center.delegate == nil { center.delegate = self }
+    let undo = UNNotificationAction(identifier: Self.undoAction, title: SkipNotice.undo)
+    center.setNotificationCategories([
+      UNNotificationCategory(identifier: Self.skipId, actions: [undo], intentIdentifiers: [])
+    ])
+    // One that is left from before the app was closed: its skip can't be taken back any more.
+    removeSkip()
   }
 
   /// "granted", "denied" or "undetermined" (not asked yet).
@@ -52,9 +65,43 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
       UNNotificationRequest(identifier: Self.idPrefix + id, content: content, trigger: nil))
   }
 
+  // MARK: A skipped ad
+
+  /// Puts the notice in the lock screen's list. It lights no screen and makes no sound.
+  func postSkip(title: String) async {
+    guard await permission() == "granted" else { return }
+    let content = UNMutableNotificationContent()
+    content.title = title
+    content.body = SkipNotice.hint
+    content.categoryIdentifier = Self.skipId
+    content.interruptionLevel = .passive
+    try? await center.add(
+      UNNotificationRequest(identifier: Self.skipId, content: content, trigger: nil))
+  }
+
+  func removeSkip() {
+    center.removePendingNotificationRequests(withIdentifiers: [Self.skipId])
+    center.removeDeliveredNotifications(withIdentifiers: [Self.skipId])
+  }
+
+  // MARK: What iOS asks and tells
+
   func userNotificationCenter(
     _ center: UNUserNotificationCenter, willPresent notification: UNNotification
   ) async -> UNNotificationPresentationOptions {
     notification.request.identifier.hasPrefix(Self.idPrefix) ? [.banner, .list, .sound] : []
+  }
+
+  /// Undo on the notice, also on the locked phone. The other notifications only open the app. The
+  /// answer is given on the main thread, because UIKit stops the app when it comes on another.
+  func userNotificationCenter(
+    _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+    withCompletionHandler completionHandler: @escaping () -> Void
+  ) {
+    let undo = response.actionIdentifier == Self.undoAction
+    Task { @MainActor in
+      if undo { PodcastSkipNotice.shared.undoTapped() }
+      completionHandler()
+    }
   }
 }

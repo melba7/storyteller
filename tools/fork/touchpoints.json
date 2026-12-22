@@ -7,6 +7,9 @@
     "CLAUDE.md",
     "FORK.md",
     "applications/mobile/app/(root)/podcasts/",
+    "applications/mobile/app/(root)/listening-stats.tsx",
+    "applications/mobile/app/(root)/navigation-menu/previously.tsx",
+    "applications/mobile/app/(root)/navigation-menu/search.tsx",
     "applications/mobile/app/+native-intent.tsx",
     "applications/mobile/apple-look/",
     "applications/mobile/fork.config.ts",
@@ -54,8 +57,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
-      "markers": 4,
-      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone."
+      "markers": 6,
+      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone."
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
@@ -99,8 +102,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 2,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out."
+      "markers": 4,
+      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts)."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -221,6 +224,7 @@
     "applications/mobile/app/(root)/listen/[uuid].tsx",
     "applications/mobile/app/(root)/log.tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
+    "applications/mobile/app/(root)/navigation-menu/toc.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",
@@ -255,6 +259,7 @@
     "applications/mobile/components/toolbarItems/navigation/NavigationReturnControl.tsx",
     "applications/mobile/components/toolbarItems/navigation/TableOfContents.tsx",
     "applications/mobile/components/toolbarItems/navigation/TrackList.tsx",
+    "applications/mobile/components/toolbarItems/navigation/navigationMenuSessionState.ts",
     "applications/mobile/components/ui/ButtonGroup.tsx",
     "applications/mobile/components/ui/accordion.tsx",
     "applications/mobile/components/ui/alert-dialog.tsx",

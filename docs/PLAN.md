@@ -44,7 +44,10 @@ download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
 by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
-2026-12-22): built and checked; waiting on the merge and the TestFlight build
+2026-12-22): merged (PR #84, TestFlight 65.1) | Nine features (K1 to K10, Mo's
+pick 2026-12-22): done (PR #85), the TestFlight build follows the merge | Sixth
+bug review, the features and the new look together (L1 to L5, Mo's ask
+2026-12-22): starts when the new look has merged
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2982,9 +2985,89 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
 - [x] **H7 The Mac's disk** (Mo's ask, same day): 122 GB of old app builds and
       audio the Mac had learned from are gone, and each night after the teaching
       the same is done again (`teach_free.py`, `old_builds.py`).
-- [ ] **H8 Check and ship**: the pictures again after the last fixes, also with
+- [x] **H8 Check and ship**: the pictures again after the last fixes, also with
       large text, the full checks, the pull request, the merge and one
-      TestFlight build (Mo's OK: "merge and upload when ready").
+      TestFlight build (Mo's OK: "merge and upload when ready"). PR #84, build
+      65.1 from Mo's Mac.
+
+## Nine features (Mo's pick 2026-12-22)
+
+During the fifth bug review Mo asked what features would help, got a list of
+nine, and said "Add all those features". One pull request, right after the bug
+fixes.
+
+- [x] **K1 Swipes on episode rows**: right for Play Next, left for Played (or
+      Unplayed). A short swipe opens the button, a long one does it. One row is
+      open at a time, and VoiceOver has both as actions. A swipe on a row no
+      longer goes back a page, and a swipe back that starts on a button of a
+      show's page no longer presses it as well (an older bug). Done when:
+      `rowSwipe` tests pass and the tour shows both sides.
+- [x] **K2 "Skipped ad" on the lock screen, with Undo**: a quiet notification
+      for a minute, and the second line of the lock screen's card for ten
+      seconds. It is no Live Activity, because iOS lets no app that plays audio
+      in the background change one. A switch turns it off. Done when: the
+      `SkipNotice` tests pass and the tour's log shows the card's line.
+- [x] **K3 Search in a book**: a Search tab in the contents sheet. It finds the
+      words as they stand, or places where they are near each other, and shows
+      what comes after your place only when asked. A tap goes there, in the text
+      and in the audio. Done when: `bookSearch` tests pass and a find opens its
+      page.
+- [x] **K4 "Previously"**: offered when a book is opened after three days, and
+      always in the contents sheet. Apple's model on the phone tells the last
+      quarter of an hour before your place, from words before it only. Without
+      the model the page says why. Done when: `recap` tests pass, and the recaps
+      of a few made-up books, told by the Mac's own model, are right.
+- [x] **K5 A Home Screen widget** that plays on the last book or episode with
+      one tap, small and medium. Done when: `ContinueSnapshot` and link tests
+      pass, and a tap in the simulator plays each.
+- [x] **K6 Podcast time left at your speed**, in the lists, the player and the
+      ready line. Done when: `listenSpeed` tests pass.
+- [x] **K7 Bookmarks keep the words said there** (podcasts), from the phone's
+      own transcript, also after the download is gone. The library gets one new
+      column. Done when: `bookmarkWords` and the migration's tests pass.
+- [x] **K8 A shake adds five minutes to the sleep timer**, for books and
+      podcasts, also in the 25 seconds after it ran out. Done when: the
+      `ShakeDetector` tests pass; only a phone can show the shake itself.
+- [x] **K9 Listening stats for books**: in all, by day and by book, saved time
+      at a faster speed, counted with the screen locked. Done when: the
+      `BookListening` tests pass.
+- [x] **K10 Check and ship**: the pictures of every new screen on an iPhone,
+      also on its side, and on an iPhone Duo, the signing with the widget, the
+      full checks, one pull request (PR #85), the merge and one TestFlight
+      build. Found on the way and fixed: the podcast player on its side had its
+      controls on top of the artwork, since the two-column layout exists, and
+      its sleep timer sheet filled the whole screen there, with no way out.
+
+## Sixth bug review: the features and the new look together (Mo's ask 2026-12-22)
+
+Mo asked for one more deep check, of looks and of ease of use, once the nine
+features are in, and then: "Since we are changing look, maybe wait for this bug
+check till that is done then do it together?" So it starts when the new look has
+merged, and has its own pull request and TestFlight build.
+
+- [ ] **L1 How the features meet each other and the rest**: the widget with a
+      deleted book, an unfollowed show, a finished episode, an open sheet or
+      dialog, and a book that waited three days (the "Previously" question);
+      swipes in a filtered list, while selecting, on the playing episode and on
+      one that is in Up Next already; the "Skipped ad" notice after several
+      skips, while a book plays and with notifications off; the shake with both
+      timers and while typing; search, the recap and "Back to previous position"
+      after each other, also in books with only text or only audio; the stats
+      over midnight and of a deleted book; time left with short silences.
+- [ ] **L2 Looks**: every screen in light and dark, with the largest text, on an
+      iPhone, on its side, and on an iPhone Duo closed and open. Known already,
+      on its side: the Books player's cover shrinks to a dot and its left edge
+      ignores the notch, the reader's settings stop before the sheet does, and
+      the podcast player closes only with a tap on its grey bar, not with a pull
+      down (iOS makes the sheet a full screen there). On a closed iPhone Duo the
+      clock covers the small cross beside "Back to previous position" while the
+      keyboard is up. A row that was swiped open stays open while its list
+      scrolls.
+- [ ] **L3 Ease of use**: the size of what can be tapped, names for VoiceOver,
+      empty, loading, offline and failed states, the keyboard, less motion.
+- [ ] **L4 The rest of the app**, as in the fifth review.
+- [ ] **L5 Check and ship** (Mo's OK: "When done with everything merge and
+      upload").
 
 ## Later
 
@@ -3023,10 +3106,7 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
   be cut into one with under 4 minutes of talk. A chapter title that really
   begins "Sorry" is replaced by the chapter's first words. Not built from the
   review: a morning "3 episodes ready" notice, the shrunken playing card on
-  Home, the Library clean-up (D6), swipe actions (D7), time left at the playing
-  speed (D8), simpler download switches (D9), a Live Activity for skipped ads
-  (F5), "Previously" for books (F6), bookmarks that keep the words (F7), shake
-  to extend the sleep timer (F8).
+  Home, the Library clean-up (D6), simpler download switches (D9).
 
 - Download ahead (2026-12-10), found and left: an Up Next download that is half
   done when its episode starts is cancelled and fetched again from the start

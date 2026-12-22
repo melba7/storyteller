@@ -33,7 +33,8 @@ export function NavigationItem({
       onPress={() => {
         if (!bookUuid) return
 
-        const tab = getLastNavigationMenuTab()
+        const last = getLastNavigationMenuTab()
+        const tab = last === "search" && format === "audiobook" ? "toc" : last
 
         router.push({
           pathname: `/navigation-menu/${tab}`,

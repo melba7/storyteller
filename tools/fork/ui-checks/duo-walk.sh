@@ -44,6 +44,8 @@ walk_open() {
   visit o04-search "search"
   fresh
   visit o05-settings "settings"
+  visit o16-listening-stats "listening-stats"
+  fresh
   visit o11-themes "custom-theme"
   fresh
   visit o12-new-theme "custom-theme/new"
@@ -55,6 +57,10 @@ walk_open() {
   visit o06-reader "read/$lamp?format=readaloud"
   turn o07-reader
   visit o08-contents "navigation-menu/toc?uuid=$lamp&format=readaloud&mode=text"
+  fresh
+  visit o17-search-in-book "navigation-menu/search?uuid=$lamp&format=readaloud&mode=text"
+  fresh
+  visit o18-previously "navigation-menu/previously?uuid=$lamp&format=readaloud"
   fresh
   visit o15-reading-settings "reading-settings"
   fresh

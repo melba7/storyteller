@@ -11,7 +11,10 @@ import {
   DELETE_BOOKMARK_SQL,
   EPISODE_BOOKMARKS_SQL,
   RENAME_BOOKMARK_SQL,
+  SET_BOOKMARK_WORDS_SQL,
+  WORDLESS_BOOKMARKS_SQL,
 } from "./bookmarkSql"
+import { type DeviceTranscript, fillWords } from "./bookmarkWords"
 import {
   type Bookmark,
   bookmarkFromRow,
@@ -22,6 +25,8 @@ import {
 import { notifyLibraryChanged } from "./changes"
 import { database, listEpisodesByIds, rows } from "./db"
 import { Podcasts } from "./index"
+import { deviceLines } from "./transcriptLines"
+import { getPartialTranscript, getTranscript } from "./transcriptsNative"
 
 /** Saves a bookmark at this place in a library episode. `title` empty or missing: the time. */
 export async function addBookmark(
@@ -35,6 +40,7 @@ export async function addBookmark(
     positionSeconds: Math.max(0, positionSeconds),
     title: bookmarkTitle(title, positionSeconds),
     createdAt: Date.now(),
+    words: null,
   }
   const db = await database()
   await db.execute(ADD_BOOKMARK_SQL, [
@@ -45,6 +51,9 @@ export async function addBookmark(
     bookmark.createdAt,
   ])
   notifyLibraryChanged()
+  keepBookmarkWords().catch((cause: unknown) =>
+    console.warn("Couldn't keep a bookmark's words", cause),
+  )
   return bookmark
 }
 
@@ -76,6 +85,39 @@ export async function listEpisodeBookmarks(
 /** Every bookmark, the newest first. */
 export async function listAllBookmarks(): Promise<Bookmark[]> {
   return (await rows(ALL_BOOKMARKS_SQL)).map(bookmarkFromRow)
+}
+
+async function deviceTranscript(
+  episodeId: string,
+): Promise<DeviceTranscript | null> {
+  const whole = await getTranscript(episodeId)
+  const lines = deviceLines(whole ?? "")
+  if (whole !== null) return { lines: lines ?? [], finished: true }
+  const partial = deviceLines((await getPartialTranscript(episodeId)) ?? "")
+  return partial && { lines: partial, finished: false }
+}
+
+let filling: Promise<void> = Promise.resolve()
+
+/**
+ * Finds the words said at the bookmarks that have none yet. Called when a bookmark is made,
+ * when a transcript is ready and at the start; one run at a time, in the order asked.
+ */
+export function keepBookmarkWords(): Promise<void> {
+  const run = async () => {
+    const db = await database()
+    const filled = await fillWords({
+      wordless: async () =>
+        (await rows(WORDLESS_BOOKMARKS_SQL, [])).map(bookmarkFromRow),
+      transcript: deviceTranscript,
+      save: async (id, words) => {
+        await db.execute(SET_BOOKMARK_WORDS_SQL, [words, id])
+      },
+    })
+    if (filled > 0) notifyLibraryChanged()
+  }
+  filling = filling.then(run, run)
+  return filling
 }
 
 let importing: Promise<number> | null = null

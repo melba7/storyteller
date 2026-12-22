@@ -1,6 +1,7 @@
 // LOFI-FORK: lets the atmosphere sounds follow the pages while you read a
 // readaloud book on screen with the narration stopped (see FORK.md).
-// store/store.ts imports this file once, for its listeners.
+// store/store.ts imports this file once, for its listeners and for those of sleepShake.ts and
+// continueBook.ts.
 import { AppState } from "react-native"
 
 import { logger } from "@/logger"
@@ -15,6 +16,9 @@ import {
   getCurrentlyPlayingFormat,
   getIsPlaying,
 } from "@/store/selectors/bookshelfSelectors"
+
+import "./continueBook"
+import "./sleepShake"
 
 const session = new ReaderSession(() => {
   void LofiScore?.readerStopped()

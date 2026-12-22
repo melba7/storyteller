@@ -87,6 +87,16 @@ describe("the capsule", () => {
     ).toEqual({ label: "25m", progress: 0.25, spoken: "25m left" })
   })
 
+  it("says the time left at the speed, and the length as it is", () => {
+    const episode = { durationSeconds: 3600, played: false }
+    expect(capsuleLook({ ...episode, positionSeconds: 1200 }, 2)).toEqual({
+      label: "20m",
+      progress: 1 / 3,
+      spoken: "20m left",
+    })
+    expect(capsuleLook({ ...episode, positionSeconds: 0 }, 2).label).toBe("1h")
+  })
+
   it("says Played for a played one", () => {
     expect(
       capsuleLook({ durationSeconds: 2000, positionSeconds: 500, played: true })

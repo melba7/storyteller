@@ -1,15 +1,16 @@
 # Picture tour: opens the imported read-aloud book in the reader, with the reader's bars on the
 # screen. The app remembers bars that were hidden, so a flow that hid them hid them from the next
-# flow too. The flows that need the reader start with this one.
+# flow too. The flows that need the reader start with this one, in the book's first chapter.
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
 - tapOn:
     text: "Read The Lamp at Gull Point"
     index: 0
-# The simulator once took 35 seconds to start the process that draws a web page.
+# The simulator once took 35 seconds to start the process that draws a web page. The book opens in
+# the chapter where the flow before this one left it: each of the three has a word here.
 - extendedWaitUntil:
-    visible: "Wicks"
+    visible: "Wicks|Ice|The Letter"
     timeout: 90000
 - waitForAnimationToEnd:
     timeout: 8000
@@ -21,6 +22,22 @@ appId: ${APP_ID}
           point: "45%,35%"
       - extendedWaitUntil:
           visible: "Open reading settings"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 5000
+- runFlow:
+    when:
+      notVisible: "Wicks"
+    commands:
+      - tapOn: "Open navigation menu"
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - tapOn: "Contents.*"
+      - tapOn:
+          text: "The Light"
+          below: "Contents.*"
+      - extendedWaitUntil:
+          visible: "Wicks"
           timeout: 10000
       - waitForAnimationToEnd:
           timeout: 5000

@@ -1,0 +1,140 @@
+# Picture tour, Podcasts: the swipes on an episode's row. A short one shows the button, a long one
+# does it at once, and none of them goes back a page (iOS takes a swipe to the right anywhere on a
+# page as "back"). Needs podcasts-follow's shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- scrollUntilVisible:
+    element: "Tar, .*"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 20%, 50%
+    end: 48%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p140-row-play-next
+# The button is out, so a tap there is a tap on it. On a row that stayed shut it would open the
+# episode.
+- tapOn:
+    point: 12%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Filter episodes"
+- assertVisible: "Tar, .*"
+- swipe:
+    start: 80%, 50%
+    end: 52%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p141-row-played
+- swipe:
+    start: 40%, 50%
+    end: 70%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p142-row-closed
+# Past the middle of the row, letting go does it. On a closed iPhone Duo the row ends at 82%. On an
+# ordinary iPhone the row in the middle is the one above "Tar".
+- swipe:
+    start: 78%, 50%
+    end: 6%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p143-row-marked-played
+- assertVisible: "(Tar|Forty-one steps), .*Played.*"
+- swipe:
+    start: 78%, 50%
+    end: 6%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p144-row-marked-unplayed
+- assertNotVisible: "(Tar|Forty-one steps), .*Played.*"
+- swipe:
+    start: 10%, 50%
+    end: 92%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p145-row-queued
+- assertVisible: "(Tar|Forty-one steps), .*Up Next.*"
+# From the very edge of the screen a swipe is the page's, beside a row too.
+- swipe:
+    start: 1%, 50%
+    end: 80%, 50%
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p139-back-from-the-edge
+- assertNotVisible: "Filter episodes"
+- assertVisible: "The Harbour Log.*"
+- tapOn: "Library"
+- tapOn:
+    text: "Up Next.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Playing Next"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p146-up-next-after-swipe
+# A slow finger, on a queued row this time: "back" has all the time to start before the row does.
+- swipe:
+    from: "(Tar|Forty-one steps).*"
+    direction: RIGHT
+    duration: 2000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p147-up-next-slow-swipe
+- assertVisible: "Playing Next"
+# A swipe back that starts on a button goes back, and the button takes no notice. First from a page
+# that grew out of its cover, then from one that slid in.
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- swipe:
+    from: "(Latest Episode|Resume), The Harbour Log"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p148-back-to-shows
+- assertVisible: "The Harbour Log.*"
+- assertNotVisible: "Filter episodes"
+- assertNotVisible: "Pause"
+- tapOn:
+    text: "The Harbour Log.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Filter episodes"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Tar, .*"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Tar, .*"
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+# The first of the round buttons, because this page only goes when it is pulled past the middle.
+- swipe:
+    from: "Save Tar"
+    direction: RIGHT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p149-back-to-show
+- assertVisible: "Filter episodes"
+- tapOn: "Tar, .*"
+- extendedWaitUntil:
+    visible: "Save Tar"
+    timeout: 15000

@@ -9,6 +9,7 @@ import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import {
   SLEEP_EXTRA_MINUTES,
   SLEEP_PRESET_MINUTES,
+  SLEEP_SHAKE_HINT,
   minutesLabel,
   parseCustomMinutes,
   sleepButtonLabel,
@@ -108,8 +109,13 @@ function SleepSheet({
         accessibilityLabel="Close the sleep timer"
         onPress={onClose}
       />
-      <View className="bg-background pb-safe-offset-3 px-safe-or-6 max-h-full rounded-t-3xl pt-5">
-        <Text className="pb-2 text-lg font-semibold">Sleep timer</Text>
+      {/* Never the whole height: on its side, or with large text, nothing was left above the sheet to
+          tap, and the only way out was to start a timer. */}
+      <View className="bg-background pb-safe-offset-3 px-safe-or-6 max-h-[85%] rounded-t-3xl pt-5">
+        <Text className="text-lg font-semibold">Sleep timer</Text>
+        <Text className="text-muted-foreground pt-0.5 pb-2 text-sm">
+          {`${SLEEP_SHAKE_HINT} while it counts down.`}
+        </Text>
         {/* The choices scroll when the window is short (landscape, large text), and above the
             keyboard while a time is typed: its number pad covered the field and its button. */}
         <ScrollView

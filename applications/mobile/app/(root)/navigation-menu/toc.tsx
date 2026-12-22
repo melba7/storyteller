@@ -3,6 +3,7 @@ import { View } from "react-native"
 
 import { TableOfContents } from "@/components/toolbarItems/navigation/TableOfContents"
 import { TrackLisk } from "@/components/toolbarItems/navigation/TrackList"
+import { RecapRow } from "@/lofi/RecapRow"
 import { type UUID } from "@/uuid"
 
 type NavigationMenuParams = {
@@ -16,6 +17,7 @@ export default function ContentsScreen() {
 
   return (
     <View className="bg-background flex-1">
+      <RecapRow bookUuid={uuid} format={format} mode={mode} />
       {mode === "audio" ? (
         <TrackLisk
           bookUuid={uuid}

@@ -10,7 +10,7 @@ export type ReadyEntry = {
   id: string
   /** On the phone, on its way (queued or downloading), or neither (failed counts as neither). */
   state: "finished" | "downloading" | "none"
-  /** Duration minus position in seconds; null when the length is not known. */
+  /** The listener's own seconds left, at the speed; null when the length is not known. */
   secondsLeft: number | null
   /** False for an episode the phone can't download (a preview or an added file). Default true. */
   downloadable?: boolean

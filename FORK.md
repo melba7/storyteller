@@ -78,10 +78,32 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/store/slices/bookshelfSlice.test.ts`: the fork's tests of
   opening a book twice and of an open that fails. It is a new file in upstream's
   store folder, next to what it tests.
+- `applications/mobile/app/(root)/listening-stats.tsx`: the page with the time
+  listened to books, in all, by day and by book. Swift counts it
+  (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules),
+  and `lofi/ListeningStatsPage.tsx` draws it.
+- `applications/mobile/app/(root)/navigation-menu/search.tsx`: the Search tab of
+  the contents sheet. `lofi/SearchInBook.tsx` draws it, with the rules in
+  `lofi/bookSearch.ts` and `lofi/bookText.ts`.
+- `applications/mobile/app/(root)/navigation-menu/previously.tsx`: "Previously",
+  the short recap up to your place, in the same sheet. `lofi/BookRecap.tsx`
+  draws it, with the rules in `lofi/recap.ts` and `lofi/tellRecap.ts`. The
+  iPhone's own model tells it (`AppleBookRecap` in PodcastKit).
+  `lofi/RecapRow.tsx` leads to it from the contents, and `lofi/useRecapOffer.ts`
+  offers it when a book is opened after some days away.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
-  shared file goes where it was sent. Upstream has no such file.
+  shared file goes where it was sent, and a tap on the Home Screen widget plays
+  on what it shows. Upstream has no such file.
+- The Home Screen widget, which plays on the last book or episode. The app tells
+  what starts to play (`lofi/continueBook.ts` and
+  `modules/podcasts/continueEpisode.ts`), Swift keeps it for the widget with a
+  small cover (`modules/podcasts/ios/ContinueCard.swift`), and the widget draws
+  it (`modules/podcasts/ios-widget/`). A tap opens a link that
+  `lofi/continueListening.ts` goes on from. `plugin/withContinueWidget.ts` adds
+  the widget to the generated Xcode project. The two share a keychain item and
+  no app group, because a group would have to be made by hand on Apple's site.
 - `libraries/PodcastKit/`: the Swift package for the Podcasts section. It holds
   the feed reader (`PodcastFeed`) and the player's rules (`PodcastPlayback`),
   the transcripts and the ad finder (`PodcastAds`, with the Apple-only
@@ -94,9 +116,11 @@ Files and folders that belong to the fork, which upstream never touches:
   a feed, reads it with `PodcastFeed` and plays episodes) and the JavaScript
   side: the library in its own SQLite file (`podcasts.db`), Apple's directory
   search and the rules for adding and refreshing shows, with their tests. The
-  module also holds the menu button of the whole app (`TapMenuView.swift`) and
-  the guard that keeps the tap that closes a menu away from the page
-  (`MenuTapGuard.swift`).
+  module also holds the menu button of the whole app (`TapMenuView.swift`), the
+  guard that keeps the tap that closes a menu away from the page
+  (`MenuTapGuard.swift`), the view around a row that swipes to the right, which
+  keeps iOS's swipe back off it (`OwnSwipeView.swift`), and the guard that lets
+  go of the button under a finger that swipes back (`PageSwipeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -146,9 +170,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   top left of the Books screen. It opens the side menu with Books and Podcasts
   (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
   for an empty library waits until the books were read.
-- `applications/mobile/app/(root)/settings.tsx` (4 markers): the atmosphere's
-  section in Settings, which also imports a sounds folder. "Log out" asks first,
-  and the rows stand as far from the side as the large title.
+- `applications/mobile/app/(root)/settings.tsx` (6 markers): the atmosphere's
+  section in Settings, which also imports a sounds folder, and the row that
+  opens the listening stats. "Log out" asks first, and the rows stand as far
+  from the side as the large title.
 - `applications/mobile/app/(root)/server.tsx` (9 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not
@@ -178,8 +203,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
   selected, and a tap on a highlight opens its menu above that line, without
-  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers)
-  shows a Back button when a book takes long to open.
+  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (4 markers)
+  shows a Back button when a book takes long to open, and offers the recap.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
@@ -428,7 +453,12 @@ TestFlight. Install the TestFlight app on the iPhone once; each new build then
 arrives like an app update and keeps working for 90 days. It needs no Developer
 Mode, no registered device and no certificates: the archive is built unsigned,
 and Xcode signs it during the upload with a distribution certificate that Apple
-keeps (cloud signing), using an App Store Connect API key.
+keeps (cloud signing), using an App Store Connect API key. In between,
+`tools/fork/sign-for-export.sh` puts the entitlements into the archive, because
+an unsigned one has none and the app and its Home Screen widget share a keychain
+item. To try a change of the signing, run the workflow by hand on the branch
+with "Upload" off: it signs the build the same way, prints what the app and the
+widget are signed for, and throws it away.
 
 `.github/workflows/testflight-refresh.yml` keeps the app from expiring when the
 code sits still. Once a week it checks when the TestFlight workflow last
@@ -464,7 +494,8 @@ One-time setup, with a paid Apple Developer Program membership:
 5. On the Actions tab, run the TestFlight workflow. Its first job checks the
    setup in about a minute and names the fix if a step was missed
    (`tools/fork/asc-preflight.mjs`; it registers the App ID itself if step 1 was
-   skipped). The build and upload then take about an hour.
+   skipped, and the one of the widget, which is the same with `.widget` at its
+   end). The build and upload then take about an hour.
 6. In App Store Connect → your app → TestFlight, add an internal testing group
    with yourself in it. Install TestFlight on the iPhone, signed in with your
    Apple Account, and accept the invitation. New builds then show up there by
@@ -487,11 +518,9 @@ If the upload step fails:
   the App Store Connect app is missing, or `APPLE_TEAM_ID` names another team.
 - An agreement error: accept the pending agreement on developer.apple.com or in
   App Store Connect, then run the workflow again.
-- "The app now needs entitlements": something added an entitlement, such as
-  iCloud or push notifications. An unsigned archive can't carry it, so the
-  archive has to be signed. That needs a development certificate kept in the
-  secrets, because letting Xcode create one per run soon hits Apple's limit on
-  certificates.
+- An entitlement that the profile does not have, such as iCloud or push
+  notifications: it has to be ticked for the App ID on developer.apple.com
+  first. Sharing a keychain item needs no tick.
 
 ### iOS Simulator
 

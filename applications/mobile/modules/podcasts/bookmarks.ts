@@ -12,6 +12,8 @@ export type Bookmark = {
   title: string
   /** Milliseconds since 1970. */
   createdAt: number
+  /** What was said there (`bookmarkWords.ts`): "" when nobody spoke, null when not known yet. */
+  words: string | null
 }
 
 /** A bookmark the headphones made, waiting to be saved. */
@@ -36,9 +38,31 @@ export function bookmarkTitle(
   return title === "" ? defaultBookmarkTitle(positionSeconds) : title
 }
 
-/** What VoiceOver reads for a bookmark: its title and where it is. */
+/** A bookmark nobody named only repeats its time, so its words take the title's place. */
+const isNamed = (bookmark: Bookmark) =>
+  bookmark.title !== defaultBookmarkTitle(bookmark.positionSeconds)
+
+/** A bookmark's first line: the title the listener gave it, else the words said there. */
+export function bookmarkHeadline(bookmark: Bookmark): string {
+  return bookmark.words && !isNamed(bookmark)
+    ? `“${bookmark.words}”`
+    : bookmark.title
+}
+
+/** The words under a title the listener chose; empty when there are none to add. */
+export function bookmarkQuote(bookmark: Bookmark): string {
+  return bookmark.words && isNamed(bookmark) ? `“${bookmark.words}”` : ""
+}
+
+/** What VoiceOver reads for a bookmark: its title, its words and where it is. */
 export function bookmarkLabel(bookmark: Bookmark): string {
-  return `${bookmark.title}, at ${formatTime(bookmark.positionSeconds)}`
+  return [
+    bookmarkHeadline(bookmark),
+    bookmarkQuote(bookmark),
+    `at ${formatTime(bookmark.positionSeconds)}`,
+  ]
+    .filter((part) => part !== "")
+    .join(", ")
 }
 
 /**
@@ -96,6 +120,7 @@ export function pendingToBookmarks(
     .map((mark) => ({
       ...mark,
       title: defaultBookmarkTitle(mark.positionSeconds),
+      words: null,
     }))
 }
 
@@ -108,5 +133,6 @@ export function bookmarkFromRow(row: Row): Bookmark {
     positionSeconds: Math.max(0, Number(row["position_seconds"] ?? 0)),
     title: String(row["title"] ?? ""),
     createdAt: Number(row["created_at"] ?? 0),
+    words: row["words"] == null ? null : String(row["words"]),
   }
 }

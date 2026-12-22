@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
-import { skipNoteText } from "@/modules/podcasts/ads"
+import { skipNoteWords } from "@/modules/podcasts/ads"
 import {
   miniPlayerLabel,
   showsMiniPlayer,
@@ -58,7 +58,12 @@ export function MiniPlayerContent() {
   const title = usePlayerValue((view) => view.episode?.title ?? null)
   const label = usePlayerValue((view) =>
     view.episode
-      ? miniPlayerLabel(view.episode.title, view.position, view.duration)
+      ? miniPlayerLabel(
+          view.episode.title,
+          view.position,
+          view.duration,
+          view.rate,
+        )
       : null,
   )
   const artwork = usePlayerValue(
@@ -109,7 +114,8 @@ export function MiniPlayerContent() {
               numberOfLines={1}
               maxFontSizeMultiplier={1.15}
             >
-              {error ?? (note ? skipNoteText(note) : miniSubtitle(publishedAt))}
+              {error ??
+                (note ? skipNoteWords(note) : miniSubtitle(publishedAt))}
             </Text>
           </View>
         </Pressable>

@@ -17,10 +17,11 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
-import { formatDuration } from "@/modules/podcasts/library"
+import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { SEARCH_HREF, episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import {
+  itemTimeLeft,
   moveBetween,
   outsideQueue,
   progressFraction,
@@ -37,6 +38,7 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { pick } from "./haptics"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useUpNextShelf } from "./useHome"
+import { useQueueSpeed } from "./useListenSpeed"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import {
   confirmClear,
@@ -66,6 +68,7 @@ export function UpNext() {
   const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
   const queue = useUpNext()
+  const speedOf = useQueueSpeed()
   const loaded = useUpNextLoaded()
   const byId = useMemo(
     () => new Map(queue.map((item) => [item.id, item])),
@@ -135,12 +138,12 @@ export function UpNext() {
               <Text
                 className="text-muted-foreground text-sm"
                 accessibilityLabel={
-                  queue.length === 0 ? undefined : upNextSummary(queue)
+                  queue.length === 0 ? undefined : upNextSummary(queue, speedOf)
                 }
               >
                 {queue.length === 0
                   ? "Nothing queued. Choose Play Next or Play Last from an episode's menu."
-                  : upNextSummary(queue)}
+                  : upNextSummary(queue, speedOf)}
               </Text>
               <ReadyBar />
             </View>
@@ -171,14 +174,20 @@ export function UpNext() {
           onDrop={pick}
           label={(id, index, count) => {
             const item = byId.get(id)
-            return item ? rowLabel(item, index, count) : ""
+            return item ? rowLabel(item, index, count, speedOf(item)) : ""
           }}
           actions={ACTIONS}
           onAction={act}
           renderContent={(id) => {
             const item = byId.get(id)
             return item ? (
-              <QueueRow item={item} openable={inLibrary.has(id)} />
+              <OwnSwipeView>
+                <QueueRow
+                  item={item}
+                  speed={speedOf(item)}
+                  openable={inLibrary.has(id)}
+                />
+              </OwnSwipeView>
             ) : null
           }}
         />
@@ -201,15 +210,19 @@ export function UpNext() {
   )
 }
 
-function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
+function QueueRow({
+  item,
+  speed,
+  openable,
+}: {
+  item: UpNextItem
+  speed: number
+  openable: boolean
+}) {
   const router = useRouter()
   const segments = useSegments()
-  const left =
-    item.duration && item.duration > item.position
-      ? formatDuration(item.duration - item.position)
-      : ""
   const progress = progressFraction(item.position, item.duration)
-  const details = [item.showTitle, left === "" ? "" : `${left} left`]
+  const details = [item.showTitle, itemTimeLeft(item, speed)]
     .filter((part) => part !== "")
     .join(" · ")
 
@@ -245,7 +258,9 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
               size={20}
               className="text-primary-foreground"
             />
-            <Text className="text-xs">Play Next</Text>
+            <Text className="text-center text-xs" maxFontSizeMultiplier={1.5}>
+              Play Next
+            </Text>
           </Button>
           <Button
             variant="secondary"
@@ -258,7 +273,12 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
               size={20}
               className="text-secondary-foreground"
             />
-            <Text className="text-secondary-foreground text-xs">Play Last</Text>
+            <Text
+              className="text-secondary-foreground text-center text-xs"
+              maxFontSizeMultiplier={1.5}
+            >
+              Play Last
+            </Text>
           </Button>
         </View>
       )}
@@ -270,7 +290,9 @@ function QueueRow({ item, openable }: { item: UpNextItem; openable: boolean }) {
           onPress={() => remove(methods)}
         >
           <Icon as={Trash2} size={20} className="text-white" />
-          <Text className="text-xs">Remove</Text>
+          <Text className="text-center text-xs" maxFontSizeMultiplier={1.5}>
+            Remove
+          </Text>
         </Button>
       )}
     >

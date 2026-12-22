@@ -19,6 +19,13 @@ on:
         type: choice
         options: [xcode-27, macos-26, macos-15-intel]
         default: xcode-27
+      upload:
+        description:
+          Upload the build to TestFlight. Without it the build is signed the
+          same way and thrown away, to try a change of the signing from a
+          branch.
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths:
@@ -29,6 +36,7 @@ on:
       - "yarn.lock"
       - ".github/workflows/testflight.yml"
       - "tools/fork/asc-preflight.mjs"
+      - "tools/fork/sign-for-export.sh"
 
 permissions:
   contents: read
@@ -151,21 +159,6 @@ jobs:
       - name: Install pods
         working-directory: applications/mobile/ios
         run: pod install
-      # The archive below is built unsigned, and the export signs it. An
-      # unsigned archive carries no entitlements, so stop here if the app has
-      # started to need any (iCloud, push notifications, CarPlay, ...).
-      - name: Check the app needs no entitlements
-        working-directory: applications/mobile/ios
-        run: |
-          status=0
-          while IFS= read -r file; do
-            content=$(plutil -convert json -o - "$file")
-            if [ "$content" != "{}" ]; then
-              echo "::error title=The app now needs entitlements::$file asks for $content. The TestFlight workflow archives without signing, which drops entitlements. Sign the archive instead (see FORK.md, TestFlight)."
-              status=1
-            fi
-          done < <(find . -name '*.entitlements' -not -path './Pods/*' -not -path './build/*')
-          exit $status
       # Built without signing, so the runner needs no certificate or
       # registered device. Xcode signs it during the export, with Apple's
       # cloud-managed distribution certificate (see "Upload to TestFlight").
@@ -188,6 +181,14 @@ jobs:
             fi
           version=$(/usr/libexec/PlistBuddy -c "Print :ApplicationProperties:CFBundleShortVersionString" "$RUNNER_TEMP/app.xcarchive/Info.plist")
           echo "Built the App Store archive of Storyteller Lofi $version (build ${{ github.run_number }})." | tee -a "$GITHUB_STEP_SUMMARY"
+      # An unsigned archive carries no entitlements, and the export would leave
+      # them out. The app and its Home Screen widget need theirs to share what
+      # the widget shows.
+      - name: Put the entitlements into the archive
+        if: env.READY == 'true'
+        run:
+          tools/fork/sign-for-export.sh "$RUNNER_TEMP/app.xcarchive"
+          applications/mobile/ios
       - name: Write the App Store Connect API key
         if: env.READY == 'true'
         env:
@@ -202,6 +203,11 @@ jobs:
       # Nothing secret beyond the API key is stored, and no certificate piles up.
       - name: Sign and upload to TestFlight
         if: env.READY == 'true'
+        env:
+          # A push has no inputs (and an empty one equals false), and it uploads.
+          DESTINATION:
+            ${{ github.event_name == 'workflow_dispatch' && !inputs.upload &&
+            'export' || 'upload' }}
         run: |
           cat >"$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
@@ -209,7 +215,7 @@ jobs:
           <plist version="1.0">
           <dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>$DESTINATION</string>
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
@@ -224,6 +230,16 @@ jobs:
             -authenticationKeyPath "$ASC_KEY_PATH" \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          if [ "$DESTINATION" = export ]; then
+            unzip -q "$RUNNER_TEMP"/export/*.ipa -d "$RUNNER_TEMP/ipa"
+            for code in "$RUNNER_TEMP"/ipa/Payload/*.app "$RUNNER_TEMP"/ipa/Payload/*.app/PlugIns/*.appex; do
+              echo "$(basename "$code") is signed for:"
+              codesign -d --entitlements - --xml "$code" 2>/dev/null | plutil -convert json -o - - | sed "s/$APPLE_TEAM_ID/<team>/g"
+              echo
+            done
+            echo "Signed build ${{ github.run_number }} and did not upload it." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           echo "Uploaded build ${{ github.run_number }} to App Store Connect. It shows up in TestFlight once Apple has processed it, usually within 30 minutes." | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Remove the API key
         if: always()

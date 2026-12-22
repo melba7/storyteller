@@ -10,6 +10,8 @@ export const SLEEP_PRESET_MINUTES = [5, 10, 15, 30, 45, 60] as const
 export const SLEEP_LONGEST_MINUTES = 720
 /** The same five minutes as Swift's "Add 5 minutes". */
 export const SLEEP_EXTRA_MINUTES = 5
+/** What the podcast player's timer and the book's say about the shake (ShakeWatcher.swift). */
+export const SLEEP_SHAKE_HINT = `Shake the phone to add ${SLEEP_EXTRA_MINUTES} minutes`
 
 export const NO_SLEEP_TIMER: SleepTimerState = { kind: "none" }
 

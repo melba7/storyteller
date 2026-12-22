@@ -7,6 +7,7 @@
 import ExpoModulesCore
 import Foundation
 import PodcastAds
+import PodcastAdsOnDevice
 import PodcastDownloads
 import PodcastFeed
 import PodcastPlayback
@@ -62,7 +63,7 @@ public final class PodcastsModule: Module {
     Events("onPlaybackState", "onPlaybackEnded", "onPlaybackError", "onDownloadChange",
       "onUpNextChange", "onPlaybackAdvanced", "onTranscriptChange", "onSleepTimerChange",
       "onAdsChange", "onAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
-      "onBookmarksPending", "onConnectionChange")
+      "onBookmarksPending", "onConnectionChange", "onShake")
 
     OnCreate {
       PodcastDownloader.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
@@ -71,6 +72,7 @@ public final class PodcastsModule: Module {
       PodcastTranscriber.shared.start()
       PodcastAdFinder.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
       PodcastAdFinder.shared.start()
+      BookStatsStore.shared.watchTheBook()
       PodcastNetwork.shared.setConnectionSink { [weak self] connected in
         self?.sendEvent("onConnectionChange", ["connected": connected])
       }
@@ -270,6 +272,20 @@ public final class PodcastsModule: Module {
       await MainActor.run { PodcastPlayer.shared.sleepObject() }
     }
 
+    // The book's own sleep timer, which the app keeps itself (lofi/sleepShake.ts): while it is
+    // "running", and for a little while after it "ended", a shake is sent as `onShake`. "off" ends
+    // the watch, and so does the end of a timer that found the book paused already.
+    AsyncFunction("watchBookShakes") { [weak self] (timer: String) async in
+      await MainActor.run { [weak self] in
+        switch timer {
+        case "running": ShakeWatcher.shared.watch(.book) { self?.sendEvent("onShake", [:]) }
+        case "ended" where BookStatsStore.shared.playedJustNow:
+          ShakeWatcher.shared.countdownEnded(.book)
+        default: ShakeWatcher.shared.stop(.book)
+        }
+      }
+    }
+
     // MARK: Chapters
 
     // The loaded episode's chapters (they are also sent with `onChaptersChange`), the previous
@@ -385,6 +401,23 @@ public final class PodcastsModule: Module {
     // The listening stats, counted here so they count with the screen locked.
     AsyncFunction("getStats") { () -> [String: Any] in StatsStore.shared.object() }
     AsyncFunction("resetStats") { () in StatsStore.shared.reset() }
+    // The same for books: the time in all, by day and by book.
+    AsyncFunction("getBookStats") { () -> [String: Any] in BookStatsStore.shared.object() }
+    AsyncFunction("resetBookStats") { () in BookStatsStore.shared.reset() }
+
+    // "Previously" in a book, told by the phone's own model (see AppleBookRecap): why it can't
+    // tell now, or nil, and the telling of a few parts, nil when the model would not read them.
+    AsyncFunction("recapUnavailable") { () -> String? in AppleAds.unavailable()?.reason }
+    AsyncFunction("retellBook") { (parts: [String], words: String) async throws -> String? in
+      try await AppleBookRecap.retell(parts, after: words)
+    }
+
+    // What the Home Screen widget shows (see ContinueCard).
+    AsyncFunction("keepForWidget") { (item: WidgetItemRecord) async in
+      await ContinueCard.shared.keep(item)
+    }
+    // Comes back once no sheet is up any more (see OpenSheets).
+    AsyncFunction("sheetsGone") { () async in await OpenSheets.gone() }
 
     // A copy of the skip log for the share sheet. Nothing is sent from here.
     AsyncFunction("exportSkipLog") { () -> String? in SkipLogFile.copyForSharing()?.absoluteString }
@@ -486,6 +519,9 @@ public final class PodcastsModule: Module {
         skipCredits: skipCredits)
       await MainActor.run { PodcastPlayer.shared.adSkipping.refresh() }
     }
+    // Whether a skip on the locked phone is told by a quiet notification with Undo.
+    AsyncFunction("getSkipNotice") { () -> Bool in PodcastSkipNotice.isOn }
+    AsyncFunction("setSkipNotice") { (on: Bool) in PodcastSkipNotice.isOn = on }
     // The Skip ad button: moves the playhead past the ad it is in, or 30 seconds ahead. Returns
     // where it went and whether an ad was known there, or null when nothing is loaded.
     AsyncFunction("skipAdNow") { () async -> [String: Any]? in

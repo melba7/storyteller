@@ -3,6 +3,7 @@
 // The pure rules of playing and how times read, with the same numbers as PodcastKit's
 // PodcastPlayback. Nothing here touches the native player or the database.
 import { type StoredEpisode, formatDuration } from "./library"
+import { ownTime } from "./listenSpeed"
 
 export const SKIP_BACK_SECONDS = 10
 export const SKIP_AHEAD_SECONDS = 45
@@ -22,12 +23,19 @@ export function formatTime(seconds: number): string {
     : `${minutes}:${rest}`
 }
 
-/** "-12:34", the time left as Pocket Casts shows it. "--:--" when the length is unknown. */
-export function timeLeft(position: number, duration: number | null): string {
+/**
+ * "-12:34", the time left at the speed, as Pocket Casts shows it. "--:--" when the length is
+ * unknown.
+ */
+export function timeLeft(
+  position: number,
+  duration: number | null,
+  speed = 1,
+): string {
   if (duration === null || !Number.isFinite(duration) || duration <= 0) {
     return "--:--"
   }
-  return `-${formatTime(Math.max(0, duration - position))}`
+  return `-${formatTime(ownTime(Math.max(0, duration - position), speed))}`
 }
 
 /** "1.0x", "1.5x". */
@@ -40,9 +48,12 @@ export function miniPlayerLabel(
   title: string,
   position: number,
   duration: number | null,
+  speed = 1,
 ): string {
   const left =
-    duration === null ? "" : formatDuration(Math.max(0, duration - position))
+    duration === null
+      ? ""
+      : formatDuration(ownTime(Math.max(0, duration - position), speed))
   return left === ""
     ? `Open the player, ${title}`
     : `Open the player, ${title}, ${left} left`

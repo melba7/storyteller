@@ -25,6 +25,7 @@ import { PortalHost } from "@/components/ui/portal-context"
 import { Text } from "@/components/ui/text"
 import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
+import { useRecapOffer } from "@/lofi/useRecapOffer"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
   Storyteller,
@@ -175,6 +176,7 @@ export default function PlayerScreen() {
 
   const tracks = useAppSelector(getTracks)
   const currentTrackIndex = useAppSelector(getCurrentTrackIndex)
+  useRecapOffer(book, format, "audio", !isLoading && tracks.length > 0)
 
   const trackStartPositions = useMemo(() => {
     return getTrackStartPositions(tracks)

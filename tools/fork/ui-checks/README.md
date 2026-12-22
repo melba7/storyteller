@@ -261,23 +261,31 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   --flows "books-home books-page" --appearance dark --text-size extra-large
 ```
 
-- **Nothing private is in it.** `tour-books.mjs` makes ten books with covers and
-  a short read-aloud EPUB, and `tour-feeds.mjs` makes two podcasts with sound,
-  chapters and a transcript. `tour-server.mjs` serves the podcasts to the
-  simulator. All of it is made at run time and none is committed.
+- **Nothing private is in it.** `tour-books.mjs` makes ten books with covers,
+  the time listened to them and a short read-aloud EPUB, and `tour-feeds.mjs`
+  makes two podcasts with sound, chapters and a transcript. `tour-server.mjs`
+  serves the podcasts to the simulator. All of it is made at run time and none
+  is committed.
 - **The flows** are in `flows/tour/`. Without `--flows` all of them run, which
   takes about a minute each. The files whose names begin with `open-` are the
   starts they share. `podcasts-follow` follows the made-up podcasts, so it goes
   first when any other `podcasts-` flow is wanted, except `podcasts-empty`,
-  which looks at the lists before there is anything in them. `podcasts-ads`
-  needs the download that `podcasts-episode` makes: `tour-ads.mjs` puts ad marks
-  beside it, because a simulator cannot find ads.
+  which looks at the lists before there is anything in them. `podcasts-ads` and
+  `podcasts-notice` need the download that `podcasts-episode` makes:
+  `tour-ads.mjs` puts ad marks beside it, because a simulator cannot find ads.
+  `books-recap` ends on "The recap did not work", because Apple's model does not
+  answer in a simulator. `home-widget` leaves the widget on the simulator's Home
+  Screen.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the
   open Duo, because it takes the closed screen's size for the window's, so
   `duo-walk.sh` goes from page to page there by the app's own links and folds
-  and unfolds the phone on the reader and the player.
+  and unfolds the phone on the reader and the player. Its lock key does nothing
+  on the Duo either, so `lock-screen` and `podcasts-notice` need an ordinary
+  iPhone.
+- **On its side**: `sideways` in front of the flows (after `duo-closed`, if that
+  is there too) turns the phone at the start of every flow.
 - **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its

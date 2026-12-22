@@ -11,6 +11,7 @@
 # With "duo-closed" in front of the flows the tour is taken on a closed iPhone Duo (Xcode 27.1 or
 # newer). With "duo-open" the same, and then the phone is opened and the main pages are looked at
 # there. With --simulator NAME that is "NAME Duo", which is made when it is not there.
+# With "sideways" in front of the flows (after the Duo's word) the phone lies on its side.
 #
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
@@ -22,7 +23,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-ads podcasts-player podcasts-lists podcasts-profile podcasts-themes lock-screen settings-again"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-swipes podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget settings-again"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -32,6 +33,7 @@ TEXT_SIZE=""
 SIM_NAME=""
 SIM_KIND='^iPhone \d+ Pro$'
 FOLD=""
+TURNED="upright"
 
 stop() { echo "$1" >&2; exit 2; }
 
@@ -55,6 +57,13 @@ case "$FLOWS " in
     FLOWS="${FLOWS# }"
     SIM_KIND='^iPhone Duo$'
     [ -z "$SIM_NAME" ] || SIM_NAME="$SIM_NAME Duo"
+    ;;
+esac
+case "$FLOWS " in
+  "sideways "*)
+    TURNED="sideways"
+    FLOWS="${FLOWS#sideways}"
+    FLOWS="${FLOWS# }"
     ;;
 esac
 [ -n "$FLOWS" ] || FLOWS="$ALL_FLOWS"
@@ -172,6 +181,9 @@ sleep 3
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 cp -R "$MADE/books" "$DATA/Documents/" || stop "The covers could not be copied."
 sqlite3 -bail "$DB" < "$MADE/seed.sql" || stop "The books could not be added."
+mkdir -p "$DATA/Library/Application Support/Podcasts"
+cp "$MADE/book-stats.json" "$DATA/Library/Application Support/Podcasts/" ||
+  stop "The time listened could not be copied."
 echo "The library has $(ask "SELECT count(*) FROM book") books."
 
 # Whether the app still runs. A flow whose last step ended the app would pass otherwise.
@@ -256,9 +268,11 @@ locked_library() {
 # --- The flows ------------------------------------------------------------------------------
 export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
+allow_links
+LAMP="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
 for name in $FLOWS; do
-  if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e FEED_ONE="$FEEDS/harbour.xml" \
-    -e FEED_TWO="$FEEDS/long.xml" --test-output-dir "$DIR/$name" \
+  if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
+    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" --test-output-dir "$DIR/$name" \
     --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1 && runs; then
     echo "PASSED  $name"
     dusk "$name"

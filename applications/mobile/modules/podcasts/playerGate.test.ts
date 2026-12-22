@@ -8,6 +8,11 @@ import {
   type GateEvent,
   SETTLE_TIMEOUT_MS,
   STALE_AFTER_MS,
+  openPlayer,
+  playerGone,
+  playerIsUp,
+  playerLeaving,
+  playerShown,
   step,
 } from "./playerGate"
 import { type RequestedPage } from "./playerPageRequest"
@@ -346,5 +351,24 @@ describe("the player gate: one step at a time", () => {
       }
     }
     walk(CLOSED_GATE, 5, 1)
+  })
+})
+
+describe("playerIsUp", () => {
+  it("is true from when the player shows until it leaves", () => {
+    const router = {
+      push: () => {},
+      back: () => {},
+      canGoBack: () => true,
+      replace: () => {},
+    }
+    expect(playerIsUp()).toBe(false)
+    openPlayer(router)
+    expect(playerIsUp()).toBe(false)
+    playerShown()
+    expect(playerIsUp()).toBe(true)
+    playerLeaving()
+    expect(playerIsUp()).toBe(false)
+    playerGone()
   })
 })

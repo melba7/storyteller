@@ -448,9 +448,14 @@ const SKIPPED_WORDS: Record<AdKind, string> = {
   credits: "Skipped credits",
 }
 
+/** "Skipped ad", "Skipped promo"... for the small player, where the length would be cut off. */
+export function skipNoteWords(note: SkipNote): string {
+  return SKIPPED_WORDS[note.kind]
+}
+
 /** "Skipped ad (1:05)", "Skipped promo (1:05)", "Skipped host plug (1:05)"... */
 export function skipNoteText(note: SkipNote): string {
-  return `${SKIPPED_WORDS[note.kind]} (${formatClock(note.length)})`
+  return `${skipNoteWords(note)} (${formatClock(note.length)})`
 }
 
 /** Whether the note is still to be shown at `now`. */

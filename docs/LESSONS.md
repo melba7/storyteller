@@ -492,3 +492,43 @@ One line per lesson.
   theme's colours until the app was started again. The section's layout tells
   Uniwind of the change (`useColorsFollow`). Pictures taken after a restart hide
   this kind of bug: look at the page the moment after the change too.
+- 2026-12-22: a page that grew out of its cover (`Link.AppleZoom`) goes back by
+  gestures of its own, which react-native-screens does not know, so the press
+  under the finger lived on and opened what it was on. Since iOS 26 a swipe to
+  the right anywhere is "back", so a row that swipes that way has to say so
+  (`OwnSwipeView`). Pictures hid it: a film and a log of the gestures around the
+  touch showed it at once.
+- 2026-12-22: in Expo Router 58 `href: null` on a tab does more than hide its
+  button: the router sends the page itself back to the first tab, so
+  "Previously" never opened from its row. A page without a button needs
+  `tabBarItemStyle: { display: "none" }`. Types and tests were fine with it;
+  only the tour's tap showed it.
+- 2026-12-22: react-native-screens drops a sheet that opens while a sheet of
+  another stack slides away, and the stack it belongs to then opens no sheet any
+  more (`setModalViewControllers` returns early and never says it is done).
+  Going from one section's player to the other's waits until the last sheet is
+  gone (`OpenSheets.swift`).
+- 2026-12-22: Apple's on-device model does not answer in a simulator, so
+  "Previously" was built without ever being read. Tried on a Mac with a small
+  Swift package that asks it about made-up books, every recap was bad: it copied
+  the pages, went round in circles or answered in English about a German book.
+  What works: small numbered parts, the task after the pages, the language by
+  its name, and a look at the answers before the feature counts as built.
+- 2026-12-22: React Native keeps the flex basis a view had before its row became
+  a column (or the other way round): the podcast player on its side had its
+  controls on top of the artwork since the two-column layout exists, and two
+  earlier fixes only worked around the cause. Where a direction can turn while
+  the page is up, give both parts a size (`width`, or `height: 0` with
+  `flexGrow`) and no `flex-1` or `flexBasis`. Turn the phone in the picture tour
+  for every page that has a layout of its own for it.
+- 2026-12-22: a sheet drawn by hand (`Modal` with a dark cover behind it) closes
+  with a tap on the cover, so it may never fill the screen: the podcasts' sleep
+  timer did on a phone on its side, and the only way out was to start a timer.
+  `max-h-[85%]`, as in the Books sheet for the sounds.
+- 2026-12-22: the translation of a pan gesture leaves out the first ten points,
+  so in `gestureRecognizerShouldBegin` it can be exactly nothing. The guard
+  around a row (`OwnSwipeView`) then said "not sideways" and the page went back,
+  at some speeds of the finger only: every round on the iPhone passed by luck,
+  the Duo showed it. Decide by where the finger came down. The tour had taken a
+  picture of the closed row and passed, so a step that shows something should
+  also tap it.

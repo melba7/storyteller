@@ -10,7 +10,8 @@
  * environment and the bundle ID from applications/mobile/fork.config.ts. It:
  * - checks the four values look right (the usual copy and paste slips),
  * - signs in to the App Store Connect API with the key,
- * - registers the App ID if it isn't registered yet,
+ * - registers the App IDs of the app and of its Home Screen widget if they
+ *   aren't registered yet,
  * - checks that an App Store Connect app exists for the bundle ID, which only
  *   a person can create.
  *
@@ -169,32 +170,38 @@ export async function preflight({ env, appId, appName, fetchImpl = fetch }) {
     return json
   }
 
-  // filter[identifier] also matches longer IDs, such as the .dev variant.
+  // filter[identifier] also matches longer IDs, such as the .dev variant and
+  // the widget's.
   const query = new URLSearchParams({
     "filter[identifier]": appId,
     limit: "200",
   })
   const bundleIds = await call("GET", `/v1/bundleIds?${query}`)
-  let bundleId = bundleIds.data?.find(
-    (entry) => entry.attributes?.identifier === appId,
-  )
-  if (bundleId) {
-    notes.push(`App ID ${appId} is registered.`)
-  } else {
+  const registered = async (identifier, name) => {
+    const found = bundleIds.data?.find(
+      (entry) => entry.attributes?.identifier === identifier,
+    )
+    if (found) {
+      notes.push(`App ID ${identifier} is registered.`)
+      return found
+    }
     const created = await call("POST", "/v1/bundleIds", {
       data: {
         type: "bundleIds",
         attributes: {
-          identifier: appId,
+          identifier,
           // App ID names allow only letters, digits and spaces.
-          name: appName.replace(/[^A-Za-z0-9 ]+/g, " ").trim(),
+          name: name.replace(/[^A-Za-z0-9]+/g, " ").trim(),
           platform: "IOS",
         },
       },
     })
-    bundleId = created.data
-    notes.push(`Registered the App ID ${appId}.`)
+    notes.push(`Registered the App ID ${identifier}.`)
+    return created.data
   }
+  const bundleId = await registered(appId, appName)
+  // The Home Screen widget (modules/podcasts/plugin/withContinueWidget.ts).
+  await registered(`${appId}.widget`, `${appName} widget`)
   const seedId = bundleId?.attributes?.seedId
   if (seedId && seedId !== teamId) {
     notes.push(

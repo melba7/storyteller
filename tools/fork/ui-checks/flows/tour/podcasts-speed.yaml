@@ -1,0 +1,56 @@
+# Picture tour, Podcasts: the time left at the listener's speed. At 2x the rows, the queue and the
+# player show half the time. The speed goes back to 1x at the end. Needs podcasts-follow's shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- takeScreenshot: p150-rows-at-one
+- tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 60000
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- tapOn: "Playback speed .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Speed 2.0x"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p151-speed-two
+- tapOn: "Close the speed choices"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p152-player-at-two
+- swipe:
+    start: 50%, 13%
+    end: 50%, 85%
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p153-rows-at-two
+- tapOn: "Library"
+- tapOn:
+    text: "Up Next.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Playing Next"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p154-up-next-at-two
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- tapOn: "Playback speed .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Speed 1.0x"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p155-speed-one

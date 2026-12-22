@@ -51,6 +51,12 @@ describe("queueTimeLeft", () => {
     expect(queueTimeLeft([])).toBe("")
     expect(queueTimeLeft([item("a", null)])).toBe("")
   })
+  it("counts each episode at the speed it plays at", () => {
+    const queue = [item("a", 3600, 0), item("b", 3600, 1800)]
+    expect(queueTimeLeft(queue, ({ id }) => (id === "a" ? 2 : 1))).toBe(
+      "1 h left",
+    )
+  })
   it("never counts a place past the end as negative time", () => {
     expect(queueTimeLeft([item("a", 600, 900), item("b", 600)])).toBe(
       "10 min left",
@@ -77,6 +83,9 @@ describe("upNextSummary", () => {
     )
     expect(upNextSummary([item("a", null)])).toBe("1 episode")
     expect(upNextSummary([])).toBe("")
+  })
+  it("says the time left at the speed", () => {
+    expect(upNextSummary([item("a")], () => 2)).toBe("1 episode · 5 min left")
   })
 })
 
@@ -126,6 +135,9 @@ describe("queued episodes", () => {
   it("labels a row for VoiceOver", () => {
     expect(rowLabel(item("a", 3600, 600), 0, 2)).toBe(
       "Episode a, The Show, 50 min left, place 1 of 2",
+    )
+    expect(rowLabel(item("a", 3600, 600), 0, 2, 2)).toBe(
+      "Episode a, The Show, 25 min left, place 1 of 2",
     )
   })
 })

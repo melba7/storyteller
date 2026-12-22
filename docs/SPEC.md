@@ -166,6 +166,39 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   four actions; an episode without chapters shows "Made by your phone" chapters
   after its ads are found.
 
+Nine more, for both sections (Mo's pick, 2026-12-22: "Add all those features"):
+
+- The user can swipe an episode's row to the right for Play Next and to the left
+  for Played (or Unplayed). Check: a short swipe shows the button, a long one
+  does it.
+- After an ad was skipped with the phone locked, a quiet notification says
+  "Skipped ad" with its length and has an Undo button, and the lock screen's
+  card says it for ten seconds. A switch in the ad settings turns the
+  notification off. Check: play an episode with a found ad, lock the phone, and
+  Undo takes it back to the ad's start.
+- The user can search a book for words they remember, from the contents sheet,
+  and jump there in the text and the audio. What comes after their place is
+  hidden until they ask. Check: a few words from a sentence heard yesterday lead
+  to it.
+- When a book is opened after three days or more, the app offers "Previously", a
+  short recap of the last quarter of an hour up to the user's place, told on the
+  phone from words before that place only. It is always in the contents sheet
+  too. Check: the recap says nothing that comes later, and with Apple
+  Intelligence off the page says why there is none.
+- A Home Screen widget shows the last book and the last episode, and a tap plays
+  on. Check: a tap on each plays it from its place, also when the app was
+  closed.
+- "Time left" of an episode is the time it takes at the user's speed. Check: at
+  1.5x an episode with 30 minutes to go says 20 minutes.
+- A podcast bookmark keeps the words that were said there. Check: the words show
+  under a bookmark, and still do after the download is deleted.
+- A shake of the phone adds five minutes to the sleep timer, also just after it
+  ran out. Check: on the phone, with the screen locked, a shake buzzes and the
+  timer is five minutes longer.
+- Settings shows the time listened to books, in all, by day and by book, and
+  what a faster speed saved. Check: half an hour with the screen locked adds
+  half an hour.
+
 ## Out of scope (v1)
 
 - Changing upstream code beyond the registered touch points (6 today; the

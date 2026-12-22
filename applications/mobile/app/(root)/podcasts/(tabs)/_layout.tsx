@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs"
 import { useEffect } from "react"
 import { useCSSVariable } from "uniwind"
 
+import { useContinue } from "@/lofi/continueListening"
 import { rememberTabFrom } from "@/modules/podcasts/lastTab"
 import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
 
@@ -15,6 +16,7 @@ import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
  */
 export default function PodcastTabsLayout() {
   const hasMiniPlayer = useHasMiniPlayer()
+  useContinue("podcasts")
   const tint = useCSSVariable("--color-primary") as string
   const label = useCSSVariable("--color-foreground") as string
   const { dark } = useTheme()

@@ -6,6 +6,13 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Open the section menu"
     timeout: 90000
+- runFlow:
+    when:
+      true: ${TURNED == 'sideways'}
+    commands:
+      - setOrientation: LANDSCAPE_LEFT
+      - waitForAnimationToEnd:
+          timeout: 5000
 - tapOn: "Open the section menu"
 - tapOn: "Podcasts"
 - extendedWaitUntil:

@@ -284,9 +284,10 @@ public struct AdSkipper: Sendable {
 
   /// Like `undo`, but gives back the whole skip, so the ads that were skipped with the first
   /// one (an ad and then the hosts' plug) can be saved as undone as well. What is undone is
-  /// `AdSkip.takenBack`.
-  public mutating func undoSkip(now: Double) -> AdSkip? {
-    guard let last, now - last.at <= Self.undoSeconds + Self.undoGrace else { return nil }
+  /// `AdSkip.takenBack`. `seconds` is how long the button that was tapped is offered: 6 seconds
+  /// for the app's note, longer for the locked phone's (SkipNotice.swift).
+  public mutating func undoSkip(now: Double, within seconds: Double = Self.undoSeconds) -> AdSkip? {
+    guard let last, now - last.at <= seconds + Self.undoGrace else { return nil }
     for undid in last.skip.takenBack { undone.append((undid.start, undid.end)) }
     self.last = nil
     return last.skip

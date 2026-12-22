@@ -24,6 +24,7 @@ import { EpisodeMenu } from "./EpisodeMenu"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
 import { useDownload } from "./useDownloads"
+import { useEpisodeSpeed } from "./useListenSpeed"
 import { useArtworkColor } from "./useWash"
 
 /** Room kept under the words for the buttons row: its 40 pt, the 14 pt margin and a 12 pt gap. */
@@ -66,7 +67,12 @@ export function UpNextCard({
     look.icon !== "done"
   const fraction = ringFraction(episode)
   const started = fraction !== null && fraction > 0
-  const left = timeLeftLabel(episode.durationSeconds, episode.positionSeconds)
+  const speed = useEpisodeSpeed(episode, show)
+  const left = timeLeftLabel(
+    episode.durationSeconds,
+    episode.positionSeconds,
+    speed,
+  )
   const line = cardLine(entry, now)
   const playing = status === "playing"
 

@@ -183,6 +183,8 @@ export function applyForkIdentity(config: ExpoConfig): ExpoConfig {
       ...withLofiScorePods(config.plugins ?? []),
       // The podcast App Shortcuts, compiled into the app target (see the plugin).
       "./modules/podcasts/plugin/withPodcastShortcuts.ts",
+      // The Home Screen widget, a target of its own (see the plugin).
+      "./modules/podcasts/plugin/withContinueWidget.ts",
     ],
   }
 

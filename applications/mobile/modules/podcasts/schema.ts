@@ -7,7 +7,7 @@
 import { starterStatements } from "./playlists"
 
 /** The version a finished `podcasts.db` has (SQLite's `PRAGMA user_version`). */
-export const SCHEMA_VERSION = 15
+export const SCHEMA_VERSION = 16
 
 const VERSION_1 = [
   `CREATE TABLE shows (
@@ -200,6 +200,9 @@ const VERSION_15 = [
   "CREATE INDEX episodes_show_state ON episodes (show_id, published_at, played, archived)",
 ]
 
+/** Version 16: the words said at a bookmark. NULL until they are looked for. */
+const VERSION_16 = ["ALTER TABLE bookmarks ADD COLUMN words TEXT"]
+
 /** The steps in order: the one at index 0 takes a file from version 0 to 1. */
 const STEPS = [
   VERSION_1,
@@ -217,6 +220,7 @@ const STEPS = [
   VERSION_13,
   VERSION_14,
   VERSION_15,
+  VERSION_16,
 ]
 
 /**

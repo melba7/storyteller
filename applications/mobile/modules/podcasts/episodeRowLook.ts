@@ -5,6 +5,7 @@
 // description, and the show page's filter.
 import { cadenceWord } from "./cadence"
 import { type StoredEpisode } from "./library"
+import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
 
 const MONTHS = [
@@ -81,14 +82,15 @@ export function shortLength(seconds: number | null): string {
 }
 
 /**
- * What the capsule on a row says: the length, the time left for an episode that was started
- * (with its progress, 0 to 1) or "Played".
+ * What the capsule on a row says: the length, the time left at the speed for an episode that
+ * was started (with its progress, 0 to 1) or "Played".
  */
 export function capsuleLook(
   episode: Pick<
     StoredEpisode,
     "durationSeconds" | "positionSeconds" | "played"
   >,
+  speed = 1,
 ): { label: string; progress: number | null; spoken: string } {
   if (episode.played)
     return { label: "Played", progress: null, spoken: "Played" }
@@ -99,7 +101,7 @@ export function capsuleLook(
     position > 0 &&
     position < duration
   ) {
-    const label = shortLength(duration - position)
+    const label = shortLength(ownTime(duration - position, speed))
     return {
       label,
       progress: Math.min(1, position / duration),

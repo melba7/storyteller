@@ -7,6 +7,7 @@ import { cadenceWord } from "./cadence"
 import { topLevelNames } from "./categories"
 import { type ShelfEntry } from "./home"
 import { type Show, formatEpisodeDate } from "./library"
+import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
 
 const MINUTE = 60_000
@@ -40,16 +41,19 @@ export function cardLine(entry: ShelfEntry, now: number): string {
 }
 
 /**
- * The time on a card's capsule: what is left of an episode in progress, else its length, as
- * "19m", "1h 2m", "2h". Empty when the length is not known.
+ * The time on a card's capsule: what is left at the speed of an episode in progress, else its
+ * length, as "19m", "1h 2m", "2h". Empty when the length is not known.
  */
 export function timeLeftLabel(
   durationSeconds: number | null,
   positionSeconds: number,
+  speed = 1,
 ): string {
   if (durationSeconds === null || !(durationSeconds > 0)) return ""
   const started = positionSeconds > 0 && positionSeconds < durationSeconds
-  const seconds = started ? durationSeconds - positionSeconds : durationSeconds
+  const seconds = started
+    ? ownTime(durationSeconds - positionSeconds, speed)
+    : durationSeconds
   const minutes = Math.max(1, Math.round(seconds / 60))
   const hours = Math.floor(minutes / 60)
   const rest = minutes % 60

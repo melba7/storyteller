@@ -9,6 +9,7 @@
 
 import AVFoundation
 import Foundation
+import PodcastAds
 import PodcastPlayback
 import Readium
 
@@ -28,9 +29,11 @@ public enum PodcastShortcutActions {
     return ShortcutWords.skipAd(result.known ? .leftAd : .wentAhead)
   }
 
-  /// Undo on the skip note: back to the start of the ad that was just skipped.
+  /// Undo on the skip note: back to the start of the ad that was just skipped. It counts for a
+  /// minute, because the shortcut is for the phone that has to be taken out first.
   @MainActor public static func undoAdSkip() -> String {
-    ShortcutWords.undo(undone: podcastIsOn && PodcastPlayer.shared.adSkipping.undo())
+    ShortcutWords.undo(
+      undone: podcastIsOn && PodcastPlayer.shared.adSkipping.undo(within: SkipNotice.seconds))
   }
 
   /// The headphones' bookmark action: notes the place playing now in the file the app imports

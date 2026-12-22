@@ -1,5 +1,5 @@
 import { Tabs, router, useGlobalSearchParams, usePathname } from "expo-router"
-import { Bookmark, Highlighter, ListTree } from "lucide-react-native"
+import { Bookmark, Highlighter, ListTree, Search } from "lucide-react-native"
 import { useEffect } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
@@ -42,8 +42,13 @@ export default function NavigationMenuLayout() {
     }
   }, [pathname])
 
+  // "Previously" is one of these pages without a button, so the buttons are counted here.
+  const buttons = params.format === "audiobook" ? 3 : 4
+  const spoken = (title: string, place: number) =>
+    `${title}, tab, ${place} of ${buttons}`
+
   const navigateToTab =
-    (name: "toc" | "bookmarks" | "highlights") =>
+    (name: "toc" | "bookmarks" | "highlights" | "search") =>
     (event: { preventDefault: () => void }) => {
       event.preventDefault()
       router.navigate({ pathname: `/navigation-menu/${name}`, params })
@@ -71,6 +76,9 @@ export default function NavigationMenuLayout() {
             headerShown: false,
             tabBarPosition: "top",
             tabBarShowLabel: true,
+            // On a closed iPhone Duo the sheet is wider than high. Beside the icons the four
+            // names were cut off there.
+            tabBarLabelPosition: "below-icon",
             tabBarActiveTintColor: primary,
             tabBarInactiveTintColor: mutedForeground,
             tabBarStyle: {
@@ -97,6 +105,8 @@ export default function NavigationMenuLayout() {
               fontSize: 12,
               fontWeight: "600",
               lineHeight: 14,
+              // Into the button's own padding, which "Bookmarks" needs on a closed iPhone Duo.
+              marginHorizontal: -5,
             },
           }}
         >
@@ -105,6 +115,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("toc") }}
             options={{
               title: "Contents",
+              tabBarAccessibilityLabel: spoken("Contents", 1),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={ListTree}
@@ -120,6 +131,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("bookmarks") }}
             options={{
               title: "Bookmarks",
+              tabBarAccessibilityLabel: spoken("Bookmarks", 2),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={Bookmark}
@@ -135,6 +147,7 @@ export default function NavigationMenuLayout() {
             listeners={{ tabPress: navigateToTab("highlights") }}
             options={{
               title: "Highlights",
+              tabBarAccessibilityLabel: spoken("Highlights", 3),
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={Highlighter}
@@ -144,6 +157,29 @@ export default function NavigationMenuLayout() {
                 />
               ),
             }}
+          />
+          <Tabs.Screen
+            name="search"
+            listeners={{ tabPress: navigateToTab("search") }}
+            options={{
+              title: "Search",
+              tabBarAccessibilityLabel: spoken("Search", 4),
+              // An audiobook has no words to search in.
+              ...(params.format === "audiobook" ? { href: null } : {}),
+              tabBarIcon: ({ color, focused }) => (
+                <Icon
+                  as={Search}
+                  color={color}
+                  size={focused ? 20 : 19}
+                  strokeWidth={focused ? 2.5 : 2}
+                />
+              ),
+            }}
+          />
+          {/* With `href: null` the router would send it back to the first tab. */}
+          <Tabs.Screen
+            name="previously"
+            options={{ tabBarItemStyle: { display: "none" } }}
           />
         </Tabs>
       </View>

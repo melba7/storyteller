@@ -24,7 +24,7 @@ import { AdSkipSwitches } from "./AdSkipSwitches"
 import { AddAudioFilesRow } from "./AddAudioFilesRow"
 import { AppearanceSection } from "./AppearanceSection"
 import { AppleSyncStatus } from "./AppleSyncStatus"
-import { NotifyRow } from "./NotifyRow"
+import { NotifyRow, SkipNoticeRow } from "./NotifyRow"
 import { OpmlSection } from "./OpmlSection"
 import { Choices, PlaybackSection } from "./PlaybackSection"
 import { BelowBar, ScreenBar } from "./ScreenBar"
@@ -164,6 +164,7 @@ export function Profile() {
           </SettingsGroup>
           <SettingsGroup title="Ad skipping">
             <AdSkipSwitches />
+            <SkipNoticeRow />
             <LinkRow
               icon={ChartBar}
               title="Ad skipping results"

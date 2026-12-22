@@ -35,6 +35,12 @@ describe("timeLeft", () => {
     expect(timeLeft(800, 754)).toBe("-0:00")
   })
 
+  it("is the time it takes at the speed", () => {
+    expect(timeLeft(0, 1800, 1.5)).toBe("-20:00")
+    expect(timeLeft(600, 1800, 2)).toBe("-10:00")
+    expect(timeLeft(1800, 1800, 2)).toBe("-0:00")
+  })
+
   it("shows dashes while the length is unknown", () => {
     expect(timeLeft(10, null)).toBe("--:--")
     expect(timeLeft(10, 0)).toBe("--:--")
@@ -135,6 +141,9 @@ describe("miniPlayerLabel", () => {
     )
     expect(miniPlayerLabel("Episode 4", 0, 3900)).toBe(
       "Open the player, Episode 4, 1 h 5 min left",
+    )
+    expect(miniPlayerLabel("Episode 4", 600, 3600, 2)).toBe(
+      "Open the player, Episode 4, 25 min left",
     )
   })
 

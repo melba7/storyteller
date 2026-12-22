@@ -12,6 +12,7 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { Text } from "@/components/ui/text"
 import { type AdMark } from "@/modules/podcasts/ads"
+import { ownTime } from "@/modules/podcasts/listenSpeed"
 import {
   clampPosition,
   formatTime,
@@ -29,6 +30,8 @@ import { useSheet } from "./playerSheetContext"
 interface Props {
   position: number
   duration: number | null
+  /** The time left is said at this speed. */
+  speed: number
   /** Called once, where the listener lets go or taps. */
   onSeek: (seconds: number) => void
   /** Where the ads are, as shares of the bar. */
@@ -42,13 +45,14 @@ const TRACK_TOUCHED = 16
 const GROW_MS = 150
 
 /**
- * The seek bar, a thick rounded bar: time played on the left, time left on the right (and the
+ * The seek bar, a thick rounded bar: the place on the left, time left on the right (and the
  * chapter between them). Drag it or tap anywhere on it. While a finger is down the bar shows
  * the finger's place and grows; the player only moves when it lifts.
  */
 export function SeekBar({
   position,
   duration,
+  speed,
   onSeek,
   marks = [],
   center,
@@ -120,7 +124,7 @@ export function SeekBar({
           accessibilityLabel="Seek bar"
           accessibilityValue={{
             text: known
-              ? `${formatTime(shown)} played, ${formatTime(duration - shown)} left`
+              ? `${formatTime(shown)} played, ${formatTime(ownTime(duration - shown, speed))} left`
               : `${formatTime(shown)} played, unknown length`,
           }}
           accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
@@ -175,7 +179,7 @@ export function SeekBar({
           className="text-sm font-semibold"
           style={{ fontVariant: ["tabular-nums"], color: sheet.muted }}
         >
-          {timeLeft(shown, duration).replace("-", "\u2212")}
+          {timeLeft(shown, duration, speed).replace("-", "\u2212")}
         </Text>
       </View>
     </View>

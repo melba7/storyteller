@@ -7,7 +7,7 @@ import {
   type ReactNode,
   isValidElement,
 } from "react"
-import { Platform, Pressable, View } from "react-native"
+import { Platform, Pressable, View, useWindowDimensions } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -176,6 +176,19 @@ export function GroupedRow({
   const showChevron = onPress && !trailing && !hideChevron
   const hasHeader =
     title != null || subtitle != null || value != null || trailing != null
+  // As iOS does it: at its accessibility sizes a title has no room for its words beside a value.
+  const valueBelow = useWindowDimensions().fontScale > 1.5
+  const valueText =
+    value != null ? (
+      <Text
+        className={cn(
+          "text-muted-foreground text-[17px] leading-[22px]",
+          !valueBelow && "max-w-[55%] shrink-0 text-right",
+        )}
+      >
+        {value}
+      </Text>
+    ) : null
 
   const content = (
     <>
@@ -201,13 +214,9 @@ export function GroupedRow({
                 {subtitle}
               </Text>
             ) : null}
+            {valueBelow ? valueText : null}
           </View>
-          {value != null ? (
-            // At large text a long value leaves the title room for its words.
-            <Text className="text-muted-foreground max-w-[55%] shrink-0 text-right text-[17px] leading-[22px]">
-              {value}
-            </Text>
-          ) : null}
+          {valueBelow ? null : valueText}
           {trailing}
           {showChevron ? (
             <Icon
