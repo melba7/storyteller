@@ -469,3 +469,6 @@ One line per lesson.
 - 2026-12-22: a message in the middle of an empty page needs the page's sides
   too. On a closed iPhone Duo "Nothing in this playlist yet" ran under the strip
   of buttons, because only the lists had their safe area.
+- 2026-12-22: a web view inside a page (Expo's "use dom") shows up to seconds
+  after the rest of the page and does not follow the phone's text size. A few
+  lines of HTML are drawn as text (`lofi/DescriptionText.tsx`).

@@ -112,18 +112,20 @@ export function LofiAtmosphereToolbarItem({
               setOpen(false)
             }}
           />
-          <View
-            className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t px-4"
-            style={{ paddingBottom: insets.bottom + 16 }}
-          >
+          <View className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t px-4">
             {/* The grey under the cards is see-through, so it lies on the page's own colour. */}
             <View className="bg-secondary absolute inset-0 dark:bg-transparent" />
             <View className="h-6 items-center justify-center">
               <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
             </View>
-            {/* A sound check question makes the panel tall, so it scrolls
-                rather than covering the space that closes it. */}
-            <ScrollView className="shrink" showsVerticalScrollIndicator={false}>
+            {/* A sound check question or large text makes the panel tall, so it
+                scrolls rather than covering the space that closes it. The cards
+                run to the screen's edge meanwhile. */}
+            <ScrollView
+              className="shrink"
+              contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+              showsVerticalScrollIndicator={false}
+            >
               <LofiAtmosphereControls atmosphere={atmosphere} />
               <LofiSoundCheck atmosphere={atmosphere} />
             </ScrollView>

@@ -1,15 +1,11 @@
 import { Link, useLocalSearchParams, useRouter } from "expo-router"
-import {
-  ChevronDown,
-  CircleX,
-} from "lucide-react-native"
-import { Fragment, useEffect, useState } from "react"
+import { ChevronDown, CircleX } from "lucide-react-native"
+import { Fragment, useState } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
 import { BackButton } from "@/components/BackButton"
-import BookDescription from "@/components/BookDescription"
 import { BookThumbnailImage } from "@/components/BookThumbnail"
 import { LoadingView } from "@/components/LoadingView"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
@@ -37,10 +33,10 @@ import {
 } from "@/components/ui/select"
 import { Text } from "@/components/ui/text"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
-import { useColorTheme } from "@/hooks/useColorTheme"
 import { useDownloadedFormats } from "@/hooks/useDownloadedFormats"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { DescriptionText } from "@/lofi/DescriptionText"
 import {
   useCancelDownloadMutation,
   useDeleteBookMutation,
@@ -55,7 +51,6 @@ import type { UUID } from "@/uuid"
 export default function BookDetailsScreen() {
   const router = useRouter()
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
-  const { foreground } = useColorTheme()
 
   const [downloadBook] = useDownloadBookMutation()
   const [cancelDownload] = useCancelDownloadMutation()
@@ -68,18 +63,6 @@ export default function BookDetailsScreen() {
 
   const [getServerBook, { isLoading: isServerLoading }] =
     useLazyGetServerBookQuery()
-
-  // The description is a small web page, which has no height until a moment after this page
-  // shows. What stands under it waits for that (three seconds at most), or it would jump down.
-  const [describedYet, setDescribedYet] = useState(false)
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDescribedYet(true)
-    }, 3000)
-    return () => {
-      clearTimeout(timer)
-    }
-  }, [])
 
   const [showTagsMore, setShowTagsMore] = useState(false)
   const [showCollectionsMore, setShowCollectionsMore] = useState(false)
@@ -131,8 +114,6 @@ export default function BookDetailsScreen() {
     : book.collections.slice(0, numberOfCollectionsToShow)
   const numCollectionsHidden =
     book.collections.length - collectionsToShow.length
-
-  const showsLists = describedYet || !book.description
 
   const removal =
     pendingDeleteFormat && removalQuestion(book, pendingDeleteFormat)
@@ -335,7 +316,8 @@ export default function BookDetailsScreen() {
                         <Button
                           variant={
                             book[onlyFormat]?.downloadStatus === "DOWNLOADED" ||
-                            book[onlyFormat]?.downloadStatus === "DOWNLOADING" ||
+                            book[onlyFormat]?.downloadStatus ===
+                              "DOWNLOADING" ||
                             book[onlyFormat]?.downloadStatus === "QUEUED"
                               ? "secondary"
                               : "default"
@@ -416,19 +398,10 @@ export default function BookDetailsScreen() {
                 </Group>
               </Stack>
             </Group>
-            <View
-              className="self-stretch"
-              onLayout={({ nativeEvent }) => {
-                if (nativeEvent.layout.height > 0) setDescribedYet(true)
-              }}
-            >
-              <BookDescription
-                description={book.description}
-                textColor={foreground}
-                dom={{ matchContents: true }}
-              />
-            </View>
-            {showsLists && !!book.series.length && (
+            {!!book.description && (
+              <DescriptionText description={book.description} />
+            )}
+            {!!book.series.length && (
               <>
                 <SectionHeader title="Series" className="mt-6 mb-2" />
                 <Stack className="mb-2 self-stretch">
@@ -465,7 +438,7 @@ export default function BookDetailsScreen() {
                 </Stack>
               </>
             )}
-            {showsLists && !!book.tags.length && (
+            {!!book.tags.length && (
               <>
                 <SectionHeader title="Tags" className="mt-6 mb-3" />
                 <Group className="mb-2 flex-wrap gap-2">
@@ -514,7 +487,7 @@ export default function BookDetailsScreen() {
                 </Group>
               </>
             )}
-            {showsLists && !!book.collections.length && (
+            {!!book.collections.length && (
               <>
                 <SectionHeader title="Collections" className="mt-6 mb-3" />
                 <Group className="mb-2 flex-wrap gap-2">

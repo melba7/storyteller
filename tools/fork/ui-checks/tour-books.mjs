@@ -46,7 +46,7 @@ function sql(value) {
 }
 
 const DESCRIPTION =
-  "<p>The harbour freezes in the first week of November, and nobody in <i>Gull Point</i> can say when the supply boat will come again.</p><p>Ada has kept the light for eleven winters. This is the one that will ask her to leave it.</p>"
+  "<p>The harbour freezes in the first week of November, and nobody in <i>Gull Point</i> can say when the supply boat will come again.</p><p>Ada has kept the light for eleven winters. This is the one that will ask her to leave it.</p><p><b>With:</b></p><ul><li>a map of the point</li><li>the first chapter of <a href='https://example.com/next'>the next book</a></li></ul>"
 
 /**
  * The seeded books, oldest first. `formats` holds each format's download state, `covers` which

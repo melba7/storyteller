@@ -50,7 +50,7 @@ appId: ${APP_ID}
 # The question before the files go, answered with Cancel. The buttons may stand under the bar at the
 # top, where a tap goes to the bar, so the page goes all the way back up first.
 - repeat:
-    times: 2
+    times: 3
     commands:
       - swipe:
           start: 50%, 30%

@@ -2967,7 +2967,8 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       that did not line up with their title on wide iPhones, sheets with an
       empty strip on an open Duo, "Page 0" and "0 min left", purple lists,
       fields under the keyboard, cut-off texts, the page that says the library
-      could not be opened, and about 45 smaller ones. The sounds' engine is made
+      could not be opened, a book's description that came late and stayed small
+      with large text, and about 45 smaller ones. The sounds' engine is made
       when a sound starts, not when Settings or a book opens (the app hung there
       once).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,
