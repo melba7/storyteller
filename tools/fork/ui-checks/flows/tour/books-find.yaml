@@ -1,0 +1,57 @@
+# Picture tour, Books: searching inside the open book. The contents sheet's Search tab, what stays
+# hidden because it comes later than the listener's place, and the jump to a place that was found.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+# From the start of the book, whatever ran before.
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Contents.*"
+- tapOn:
+    text: "The Light"
+    below: "Contents.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b120-contents
+- tapOn: "Search.*"
+- extendedWaitUntil:
+    visible: "Search in this book"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b121-search-empty
+- inputText: "boat"
+- extendedWaitUntil:
+    visible: "Show 2 from later in the book"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b122-search-later-hidden
+- tapOn: "Show 2 from later in the book"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b123-search-later
+- tapOn: ".*supply boat.*"
+- extendedWaitUntil:
+    visible: "Open navigation menu"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b124-search-jumped
+- assertVisible: ".*supply boat.*"
+# The last search is still there, and its keyboard goes when another tab opens.
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b125-search-again
+- tapOn: "Search in this book"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Bookmarks.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b126-after-search

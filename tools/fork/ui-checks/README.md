@@ -261,17 +261,21 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   --flows "books-home books-page" --appearance dark --text-size extra-large
 ```
 
-- **Nothing private is in it.** `tour-books.mjs` makes ten books with covers and
-  a short read-aloud EPUB, and `tour-feeds.mjs` makes two podcasts with sound,
-  chapters and a transcript. `tour-server.mjs` serves the podcasts to the
-  simulator. All of it is made at run time and none is committed.
+- **Nothing private is in it.** `tour-books.mjs` makes ten books with covers,
+  the time listened to them and a short read-aloud EPUB, and `tour-feeds.mjs`
+  makes two podcasts with sound, chapters and a transcript. `tour-server.mjs`
+  serves the podcasts to the simulator. All of it is made at run time and none
+  is committed.
 - **The flows** are in `flows/tour/`. Without `--flows` all of them run, which
   takes about a minute each. The files whose names begin with `open-` are the
   starts they share. `podcasts-follow` follows the made-up podcasts, so it goes
   first when any other `podcasts-` flow is wanted, except `podcasts-empty`,
-  which looks at the lists before there is anything in them. `podcasts-ads`
-  needs the download that `podcasts-episode` makes: `tour-ads.mjs` puts ad marks
-  beside it, because a simulator cannot find ads.
+  which looks at the lists before there is anything in them. `podcasts-ads` and
+  `podcasts-notice` need the download that `podcasts-episode` makes:
+  `tour-ads.mjs` puts ad marks beside it, because a simulator cannot find ads.
+  `books-recap` shows a recap only when the Mac has Apple's model (Apple
+  Intelligence); without it the page says why there is none. `home-widget`
+  leaves the widget on the simulator's Home Screen.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the

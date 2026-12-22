@@ -1,0 +1,76 @@
+# Picture tour, Podcasts: the quiet notice about an ad that was skipped while the app was not on
+# the screen, and its Undo. Needs podcasts-episode's download, which has made-up ad marks by now.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- scrollUntilVisible:
+    element: "Tell me on the lock screen"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Tell me on the lock screen"
+- tapOn:
+    text: "Allow"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p160-notice-switch
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- scrollUntilVisible:
+    element: "The boat that did not come, .*"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: "The boat that did not come, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Ads found"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+# The ad is played on purpose here. The next one is skipped by itself, a minute later at the most,
+# while the Home Screen is up.
+- tapOn: "Play from 0:12.*"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 30000
+- pressKey: Home
+- extendedWaitUntil:
+    visible: "Nothing says this, the flow only waits"
+    timeout: 70000
+    optional: true
+- swipe:
+    start: 20%, 0%
+    end: 20%, 80%
+    duration: 500
+- extendedWaitUntil:
+    visible: ".*Skipped .*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p161-notice
+- longPressOn: ".*Skipped .*"
+- extendedWaitUntil:
+    visible: "Undo"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p162-notice-undo
+- tapOn: "Undo"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p163-notice-gone
+- launchApp:
+    stopApp: false
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p164-after-undo

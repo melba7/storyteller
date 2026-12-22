@@ -1,0 +1,76 @@
+# Picture tour, Podcasts: the swipes on an episode's row. A short one shows the button, a long one
+# does it at once, and none of them goes back a page (iOS takes a swipe to the right anywhere on a
+# page as "back"). Needs podcasts-follow's shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- scrollUntilVisible:
+    element: "Tar, .*"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 20%, 50%
+    end: 48%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p140-row-play-next
+- assertVisible: "Tar, .*"
+# A scroll or another row's swipe closes it. Here the row goes back by a pull the other way.
+- swipe:
+    start: 60%, 50%
+    end: 30%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 80%, 50%
+    end: 52%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p141-row-played
+- swipe:
+    start: 40%, 50%
+    end: 70%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p142-row-closed
+# Past the middle of the row, letting go does it.
+- swipe:
+    start: 92%, 50%
+    end: 10%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p143-row-marked-played
+- swipe:
+    start: 92%, 50%
+    end: 10%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p144-row-marked-unplayed
+- swipe:
+    start: 10%, 50%
+    end: 92%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p145-row-queued
+- assertVisible: "Tar, .*"
+- tapOn: "Library"
+- tapOn:
+    text: "Up Next.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Playing Next"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p146-up-next-after-swipe
+- assertVisible: "Tar.*"

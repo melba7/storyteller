@@ -39,6 +39,7 @@ const COMMANDS = new Set([
   "inputText",
   "launchApp",
   "longPressOn",
+  "openLink",
   "pressKey",
   "repeat",
   "runFlow",

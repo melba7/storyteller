@@ -7,6 +7,7 @@
 // DIR gets:
 //   seed.sql     the rows, for the app's own database (after its first start has made the tables)
 //   books/       the covers, to copy into the app's Documents folder
+//   book-stats.json  the time listened to some of the books in the last month, where Swift keeps it
 //   epub/        an unpacked EPUB with media overlays. tour.sh turns its WAV files into M4A and
 //                packs the folder
 import { mkdirSync, writeFileSync } from "node:fs"
@@ -203,8 +204,12 @@ function collection(name) {
   return uuid
 }
 
+/** The ids of the seeded books, by title. */
+const uuids = new Map()
+
 books.forEach((book, index) => {
   const uuid = id()
+  uuids.set(book.title, uuid)
   const colour = COLOURS[index % COLOURS.length]
   const covers = { e: null, a: null }
   if (book.covers.includes("e")) {
@@ -278,6 +283,33 @@ books.forEach((book, index) => {
 })
 lines.push("COMMIT;")
 write("seed.sql", `${lines.join("\n")}\n`)
+
+// The time listened, as BookListening.swift saves it: by the phone's local days and by book. One
+// book is not in the library any more.
+const days = {}
+for (let ago = 0; ago < 40; ago += 1) {
+  const minutes = (ago * 37) % 64
+  if (ago % 5 === 3) continue
+  const day = new Date()
+  day.setDate(day.getDate() - ago)
+  const parts = [day.getFullYear(), day.getMonth() + 1, day.getDate()]
+  days[parts.map((part) => String(part).padStart(2, "0")).join("-")] =
+    minutes * 60
+}
+const listened = Object.values(days).reduce((sum, seconds) => sum + seconds, 0)
+const shares = { "The Salt Road": 0.55, "Only the Audiobook": 0.3, Gone: 0.15 }
+write(
+  "book-stats.json",
+  JSON.stringify({
+    stats: { listened, savedBySpeed: listened * 0.2, days },
+    books: Object.fromEntries(
+      Object.entries(shares).map(([title, share]) => [
+        uuids.get(title) ?? "gone",
+        listened * share,
+      ]),
+    ),
+  }),
+)
 
 // --- A read-aloud book to import ----------------------------------------------------------
 

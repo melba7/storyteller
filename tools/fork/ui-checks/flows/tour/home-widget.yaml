@@ -1,0 +1,90 @@
+# Picture tour, both sections: the Home Screen widget that plays on the last book or episode. The
+# flow plays one of each, puts the widget on the Home Screen and taps it. Needs podcasts-follow's
+# shows.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "(Latest Episode|Resume), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Pause"
+- tapOn: "Home"
+- tapOn: "Open the section menu"
+- tapOn: "Books"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 30000
+- tapOn:
+    text: "Listen to The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Play"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- tapOn: "Pause"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+# An empty place on the Home Screen's second page.
+- swipe:
+    direction: LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- longPressOn:
+    point: "50%,70%"
+- tapOn: "Edit"
+- tapOn: "Add Widget"
+- extendedWaitUntil:
+    visible: "Search Widgets"
+    timeout: 15000
+- tapOn: "Search Widgets"
+- inputText: "Storyteller"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w01-widget-search
+- tapOn: "Storyteller.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w02-widget-small
+- swipe:
+    direction: LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w03-widget-medium
+- tapOn: ".*Add Widget.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "Done"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w04-home-screen
+- tapOn: ".*Fog signals.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w05-episode-plays-on
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The Lamp at Gull Point.*"
+- extendedWaitUntil:
+    visible: "Minimize player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w06-book-plays-on

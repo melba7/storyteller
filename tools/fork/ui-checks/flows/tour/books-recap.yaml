@@ -1,0 +1,39 @@
+# Picture tour, Books: "Previously", the recap of a book up to the listener's place. A simulator has
+# Apple's model only when its Mac has it. Without one the contents sheet shows no row for it, and
+# the page, opened by its link here, says why there is no recap.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Contents.*"
+- tapOn:
+    text: "The Letter"
+    below: "Contents.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b130-contents-recap
+- runFlow:
+    when:
+      visible: "A short recap up to your place"
+    commands:
+      - tapOn: "A short recap up to your place"
+- runFlow:
+    when:
+      notVisible: "Previously.*"
+    commands:
+      - openLink: "storyteller://navigation-menu/previously?uuid=${LAMP}&format=readaloud"
+- extendedWaitUntil:
+    visible: "Previously"
+    timeout: 10000
+- takeScreenshot: b131-recap-start
+- extendedWaitUntil:
+    notVisible: "Your iPhone is reading the pages before your place."
+    timeout: 120000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b132-recap
