@@ -49,7 +49,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p143-row-marked-played
-- assertVisible: "(Tar|Forty-one steps|What the ice said|A light in the wrong window), .*Played.*"
+- assertVisible:
+    "(Tar|Forty-one steps|What the ice said|A light in the wrong window),
+    .*Played.*"
 - swipe:
     start: 78%, 50%
     end: 6%, 50%
@@ -57,7 +59,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p144-row-marked-unplayed
-- assertNotVisible: "(Tar|Forty-one steps|What the ice said|A light in the wrong window), .*Played.*"
+- assertNotVisible:
+    "(Tar|Forty-one steps|What the ice said|A light in the wrong window),
+    .*Played.*"
 - swipe:
     start: 10%, 50%
     end: 92%, 50%
@@ -65,7 +69,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p145-row-queued
-- assertVisible: "(Tar|Forty-one steps|What the ice said|A light in the wrong window), .*Up Next.*"
+- assertVisible:
+    "(Tar|Forty-one steps|What the ice said|A light in the wrong window), .*Up
+    Next.*"
 # From the very edge of the screen a swipe is the page's, beside a row too.
 - swipe:
     start: 1%, 50%
@@ -88,7 +94,8 @@ appId: ${APP_ID}
 - takeScreenshot: p146-up-next-after-swipe
 # A slow finger, on a queued row this time: "back" has all the time to start before the row does.
 - swipe:
-    from: "(Tar|Forty-one steps|What the ice said|A light in the wrong window).*"
+    from:
+      "(Tar|Forty-one steps|What the ice said|A light in the wrong window).*"
     direction: RIGHT
     duration: 2000
 - waitForAnimationToEnd:
