@@ -451,7 +451,12 @@ TestFlight. Install the TestFlight app on the iPhone once; each new build then
 arrives like an app update and keeps working for 90 days. It needs no Developer
 Mode, no registered device and no certificates: the archive is built unsigned,
 and Xcode signs it during the upload with a distribution certificate that Apple
-keeps (cloud signing), using an App Store Connect API key.
+keeps (cloud signing), using an App Store Connect API key. In between,
+`tools/fork/sign-for-export.sh` puts the entitlements into the archive, because
+an unsigned one has none and the app and its Home Screen widget share a keychain
+item. To try a change of the signing, run the workflow by hand on the branch
+with "Upload" off: it signs the build the same way, prints what the app and the
+widget are signed for, and throws it away.
 
 `.github/workflows/testflight-refresh.yml` keeps the app from expiring when the
 code sits still. Once a week it checks when the TestFlight workflow last
@@ -487,7 +492,8 @@ One-time setup, with a paid Apple Developer Program membership:
 5. On the Actions tab, run the TestFlight workflow. Its first job checks the
    setup in about a minute and names the fix if a step was missed
    (`tools/fork/asc-preflight.mjs`; it registers the App ID itself if step 1 was
-   skipped). The build and upload then take about an hour.
+   skipped, and the one of the widget, which is the same with `.widget` at its
+   end). The build and upload then take about an hour.
 6. In App Store Connect → your app → TestFlight, add an internal testing group
    with yourself in it. Install TestFlight on the iPhone, signed in with your
    Apple Account, and accept the invitation. New builds then show up there by
@@ -510,11 +516,9 @@ If the upload step fails:
   the App Store Connect app is missing, or `APPLE_TEAM_ID` names another team.
 - An agreement error: accept the pending agreement on developer.apple.com or in
   App Store Connect, then run the workflow again.
-- "The app now needs entitlements": something added an entitlement, such as
-  iCloud or push notifications. An unsigned archive can't carry it, so the
-  archive has to be signed. That needs a development certificate kept in the
-  secrets, because letting Xcode create one per run soon hits Apple's limit on
-  certificates.
+- An entitlement that the profile does not have, such as iCloud or push
+  notifications: it has to be ticked for the App ID on developer.apple.com
+  first. Sharing a keychain item needs no tick.
 
 ### iOS Simulator
 
