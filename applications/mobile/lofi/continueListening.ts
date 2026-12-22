@@ -30,7 +30,12 @@ import { bookIsOpen, playOnceOpen } from "./playOnceOpen"
 /** Whether Podcasts is open, so its player has the tabs to open over. */
 let podcastsAreOpen = false
 
-function playBook(bookUuid: UUID, format: "readaloud" | "audiobook") {
+/** A player is lost when it opens while a sheet of the other section still slides away. */
+async function afterTheLastSheet() {
+  await Podcasts?.sheetsGone()
+}
+
+async function playBook(bookUuid: UUID, format: "readaloud" | "audiobook") {
   const state = store.getState()
   const isOpen =
     getCurrentlyPlayingBookUuid(state) === bookUuid &&
@@ -41,7 +46,9 @@ function playBook(bookUuid: UUID, format: "readaloud" | "audiobook") {
   if (!isOpen || !getIsPlaying(state)) playOnceOpen({ bookUuid, format })
   // Its player opens over its own reader, or else over Books home: not over another book's reader,
   // and not behind a sheet that is open in Podcasts.
-  if (podcastsAreOpen || !isOpen) router.dismissTo("/")
+  const leavesPodcasts = podcastsAreOpen
+  if (leavesPodcasts || !isOpen) router.dismissTo("/")
+  if (leavesPodcasts) await afterTheLastSheet()
   router.navigate({
     pathname: "/listen/[uuid]",
     params: { uuid: bookUuid, format },
@@ -60,7 +67,7 @@ async function playEpisode(id: string) {
 
 export function continueListening(what: Continue) {
   if ("book" in what) {
-    playBook(what.book as UUID, what.format)
+    void playBook(what.book as UUID, what.format)
     return
   }
   if (!podcastsAreOpen) {
@@ -75,18 +82,16 @@ export function continueListening(what: Continue) {
   })
 }
 
-async function afterTheLastSheet(what: Continue) {
-  // The player of Podcasts is lost when it opens while a sheet of Books still slides away.
-  await Podcasts?.sheetsGone()
-  continueListening(what)
-}
-
 /** What the widget asked for is gone on to by the page that opens for it: Books home or Podcasts. */
 export function useContinue(page: "books" | "podcasts") {
   useEffect(() => {
     if (page === "podcasts") podcastsAreOpen = true
     const what = takeContinue(page)
-    if (what) void afterTheLastSheet(what)
+    if (what) {
+      void afterTheLastSheet().then(() => {
+        continueListening(what)
+      })
+    }
     return () => {
       if (page === "podcasts") podcastsAreOpen = false
     }

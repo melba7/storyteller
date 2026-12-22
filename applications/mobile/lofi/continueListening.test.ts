@@ -133,15 +133,24 @@ describe("a book from the widget", () => {
     expect(phone.did.at(-1)).toBe("play the book")
   })
 
-  it("leaves Podcasts first, whose sheets would lie over it", () => {
+  it("leaves Podcasts and its last sheet first, or its player never opens", async () => {
+    let gone = () => {}
+    phone.sheetsGone = new Promise<void>((resolve) => {
+      gone = resolve
+    })
     phone.shelf = open
     useContinue("podcasts")
     continueListening(lamp)
-    expect(phone.did).toEqual([
-      "back to /",
-      "show lamp readaloud",
-      "play the book",
-    ])
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(phone.did).toEqual(["back to /"])
+    gone()
+    await vi.waitFor(() => {
+      expect(phone.did).toEqual([
+        "back to /",
+        "show lamp readaloud",
+        "play the book",
+      ])
+    })
   })
 })
 
