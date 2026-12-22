@@ -68,7 +68,7 @@ case "$FLOWS " in
 esac
 [ -n "$FLOWS" ] || FLOWS="$ALL_FLOWS"
 for name in $FLOWS; do
-  [ -f "$HERE/flows/tour/$name.yaml" ] || stop "There is no tour flow called $name."
+  [ "$FLOWS" = unstick ] || [ -f "$HERE/flows/tour/$name.yaml" ] || stop "There is no tour flow called $name."
 done
 DIR="$RESULTS/tour-$APPEARANCE"
 mkdir -p "$DIR"
@@ -92,6 +92,16 @@ UDID="$(xcrun simctl list devices available --json | node -e '
 ' "$SIM_NAME" "$SIM_KIND")"
 [ -n "$UDID" ] || stop "This Mac has no such iPhone simulator with iOS 26 or newer."
 echo "Simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^ *//')"
+
+# "unstick" is no flow: it ends a Maestro that a tour on this simulator still waits for, though it
+# has stopped (see run_flow), and that tour goes on.
+if [ "$FLOWS" = unstick ]; then
+  for pid in $(pgrep -f "maestro.*$UDID"); do
+    echo "Ending $(ps -o pid=,command= -p "$pid" | cut -c 1-120)"
+    kill -9 "$pid"
+  done
+  exit 0
+fi
 
 xcrun simctl boot "$UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
@@ -270,10 +280,26 @@ export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
 allow_links
 LAMP="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
+
+# Maestro can stop with an error of its own (the Mac slept in the middle of a tap) and still never
+# end. Then its process is ended here.
+run_flow() {
+  maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
+    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" --test-output-dir "$DIR/$1" \
+    --debug-output "$DIR/$1-debug" "$HERE/flows/tour/$1.yaml" > "$DIR/$1.txt" 2>&1 &
+  local maestro=$!
+  while kill -0 "$maestro" 2> /dev/null; do
+    sleep 2
+    grep -q 'Exception in thread "main"' "$DIR/$1.txt" || continue
+    sleep 10
+    kill -9 "$maestro" 2> /dev/null
+    break
+  done
+  wait "$maestro"
+}
+
 for name in $FLOWS; do
-  if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
-    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" --test-output-dir "$DIR/$name" \
-    --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1 && runs; then
+  if run_flow "$name" && runs; then
     echo "PASSED  $name"
     dusk "$name"
   else

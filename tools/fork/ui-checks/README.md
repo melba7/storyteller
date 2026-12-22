@@ -290,6 +290,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its
   crash reports and the last places it saved.
+- **When the Mac slept** in the middle of a tap, Maestro stops with an error of
+  its own and never ends. The tour ends it then and goes on with the next flow.
+  For a tour that still waits, `--flows unstick` with the same simulator does
+  only that.
 - **At sunset** the phone turns dark while the app is open. After each flow the
   simulator does that once (or turns light), and `<flow>-turned-dark.png` shows
   the last page then. A black title on a dark page there means that a colour was
