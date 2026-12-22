@@ -90,6 +90,7 @@ export default function Settings() {
                     variant="secondary"
                     size="flex"
                     onPress={() => {
+                      // LOFI-FORK: asks first, because books leave the phone
                       Alert.alert(
                         `Log out of ${serverUrl.hostname}?`,
                         "Its books leave this phone, except the ones you have downloaded, bookmarked or highlighted.",

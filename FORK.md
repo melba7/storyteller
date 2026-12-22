@@ -64,11 +64,20 @@ Files and folders that belong to the fork, which upstream never touches:
   atmosphere swells at a big scene change (see the touch point below). It also
   looks up the clip at the top of the page, so the sounds can follow the pages
   while you read with the narration stopped.
-- `applications/mobile/lofi/`: the React Native UI, and `bookOpenFailure.ts`,
-  which ends a book's loading when opening it fails (see the touch point below).
+- `applications/mobile/modules/readium/ios/LofiBrokenBook.swift`: the error a
+  book with missing or broken files throws, in words for the listener. It is in
+  upstream's Readium module, because `BookService.swift` throws it (see the
+  touch points below).
+- `applications/mobile/lofi/`: the React Native UI of the sounds, and the code
+  behind the fixes on the Books side that the touch points below call:
+  `bookOpenFailure.ts` ends a book's loading when opening it fails,
+  `keptBooks.ts` and `keptRows.ts` say which books stay on the phone without
+  their server, `rowsByName.ts` matches authors, tags and series by name, and
+  `chapterPage.ts` finds the page of a bookmark. Their tests run the app's real
+  database code (`testing/booksDatabase.ts`).
 - `applications/mobile/store/slices/bookshelfSlice.test.ts`: the fork's tests of
   opening a book twice and of an open that fails. It is a new file in upstream's
-  store folder, because the app's tests run only there and in `modules/`.
+  store folder, next to what it tests.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
@@ -84,7 +93,10 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/modules/podcasts/`: its Expo module (iOS only, it fetches
   a feed, reads it with `PodcastFeed` and plays episodes) and the JavaScript
   side: the library in its own SQLite file (`podcasts.db`), Apple's directory
-  search and the rules for adding and refreshing shows, with their tests.
+  search and the rules for adding and refreshing shows, with their tests. The
+  module also holds the menu button of the whole app (`TapMenuView.swift`) and
+  the guard that keeps the tap that closes a menu away from the page
+  (`MenuTapGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -92,7 +104,11 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/apple-look/`: the shared pieces of the Apple Podcasts
   look on the Books side (the large-title bar, section headings, capsule
   buttons, grouped lists, the glass capsule), used by the restyled screens below
-  (`docs/BOOKS-APPLE-DESIGN.md`).
+  (`docs/BOOKS-APPLE-DESIGN.md`). It also holds what both halves of the app
+  share: the menus (`MenuView.tsx`), the frame that lets VoiceOver read a tile
+  (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
+  light and the dark look (`themeColors.ts`, `cardColor.ts`) and the Back button
+  of a book that takes long to open (`LateBackButton.tsx`).
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
   that keeps a book's score (its atmosphere track, and a mood track when the
   shelved music has one) inside the read-aloud EPUB, `GET` for the app and `PUT`
@@ -124,27 +140,63 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in `extraThemes`, so Uniwind builds their colours. The section wraps itself in
   one `ScopedTheme` (`app/(root)/podcasts/_layout.tsx`) with the listener's
   choice.
-- `applications/mobile/app/(root)/index.tsx` (2 markers): the menu button at the
+- `applications/mobile/app/(root)/index.tsx` (6 markers): the menu button at the
   top left of the Books screen. It opens the side menu with Books and Podcasts
-  (`podcasts/SectionMenu.tsx`).
-- `applications/mobile/app/(root)/settings.tsx` (2 markers): the atmosphere's
-  section in Settings, which also imports a sounds folder.
-- `applications/mobile/app/(root)/server.tsx` (5 markers): a scanned QR code is
+  (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
+  for an empty library waits until the books were read.
+- `applications/mobile/app/(root)/settings.tsx` (4 markers): the atmosphere's
+  section in Settings, which also imports a sounds folder. "Log out" asks first,
+  and the rows stand as far from the side as the large title.
+- `applications/mobile/app/(root)/server.tsx` (8 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not
-  one for every camera frame.
-- `applications/mobile/store/store.ts` (1 marker): imports
+  one for every camera frame. The code that failed is not read again either.
+- `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
   audio in step with the page, and hands it to the atmosphere, which plays the
-  scene from there and never from further down the page.
-- `applications/mobile/store/listeners/bookOpenListener.ts` (4 markers) and
+  scene from there and never from further down the page. It also imports the
+  podcasts background task, which iOS may start the app for.
+- `applications/mobile/store/listeners/bookOpenListener.ts` (6 markers) and
   `applications/mobile/store/slices/bookshelfSlice.ts` (1 marker): a book opened
   again while its first open still loads (two quick taps, or a screen that
   mounts twice) gets the full load, and keeps its loading flag until then,
   instead of an empty track list. The listener's effect is wrapped in
   `endLoadingOnFailure` (`lofi/bookOpenFailure.ts`), so an open that throws ends
-  the loading instead of leaving the book's page hidden.
+  the loading instead of leaving the book's page hidden. The first place of a
+  book that was never opened has the time 0, so it can't overwrite the place
+  that another device sends.
+- Menus: `components/ui/menu.tsx` (1 marker) takes its button from
+  `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
+  also landed on the page under it.
+- Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
+  `modules/readium/ios/EPUBView.swift` (3 markers). Missing files, an import
+  that is no EPUB and a reader with no open book ended the app; now they throw
+  `LofiBrokenBook` or are skipped. The bookmark button also looks for the
+  bookmark's sentence on the page. `app/(root)/read/[uuid].tsx` (2 markers)
+  shows a Back button when a book takes long to open.
+- The Books library's data: `database/books.ts` (8 markers),
+  `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
+  (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
+  `hooks/useAvailableFormats.ts` (1) and in `store/listeners/`
+  `downloadListener.ts` (1), `listBooksListener.ts` (2), `playerListeners.ts`
+  (1) and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
+  authors are matched by name, covers are kept outside the image cache, a
+  stopped download ends instead of hanging, and a sync no longer stops at one
+  odd book. The download queue is upstream's from 2.13 with this version's
+  downloader, so take upstream's file when 2.13 is merged.
+- Light and dark: `store/listeners/themeListener.ts` (4 markers) gives cards a
+  colour that can be seen on the page and gives both looks the colours of their
+  chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
+  theme out of the light look.
+- Small fixes: `components/StorytellerProvider.tsx` (2 markers) shows a failure
+  at startup, `components/LoginButton.tsx` (2) answers an incomplete address,
+  `components/FontLoader.tsx` (1) no longer leaves an empty box,
+  `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
+  `components/ui/icon.tsx` (1) fills an icon with its own colour and
+  `store/selectors/bookshelfSelectors.ts` (1) says "under 1 min".
+- `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
+  `apple-look/` and `lofi/` too.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (25
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a
