@@ -1,5 +1,5 @@
-# Picture tour, Podcasts: the Search tab with words typed, in each of its three parts, and after the
-# search is closed again.
+# Picture tour, Podcasts: the Search tab with words typed, in each of its three parts. The search's
+# own X goes back to the tab that was open before, and Search starts empty again.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
@@ -23,7 +23,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p23-search-closed
-- tapOn: "Shows, episodes and words said"
+- tapOn: "Search"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p24-search-again

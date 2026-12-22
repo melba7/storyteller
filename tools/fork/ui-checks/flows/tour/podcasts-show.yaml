@@ -42,9 +42,12 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p35-show-rows
-- tapOn:
-    text: "More for (?!this show).*"
-    index: 0
+# A named row in the middle of the page: the first one Maestro finds can lie under the top bar.
+- scrollUntilVisible:
+    element: "More for A light in the wrong window"
+    direction: DOWN
+    centerElement: true
+- tapOn: "More for A light in the wrong window"
 - extendedWaitUntil:
     visible: "Play Next"
     timeout: 10000

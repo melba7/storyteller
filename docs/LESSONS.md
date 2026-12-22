@@ -384,3 +384,57 @@ One line per lesson.
 - 2026-12-11: when Docker Hub answers 429 for `swift:6.2`, keep retrying every
   few minutes in the background; it came through within the hour. The daemon
   must be started first (`dockerd &`).
+- 2026-12-22: iOS gives the tap that closes a menu to what is under it as well,
+  for SwiftUI's menus (`@expo/ui`) and, with React Native, for UIKit's. In the
+  reader it hid the bars. Every menu goes through `apple-look/TapMenu.tsx`, and
+  `MenuTapGuard.swift` keeps the closing tap for the menus of the native bars.
+- 2026-12-22: a closing menu stays in the window for a second or two with its
+  touches switched off. Code that asks "is a menu open" must look at that too,
+  or it swallows the first tap after a choice.
+- 2026-12-22: the reader's page is a web view that can hold the keyboard's
+  focus. A menu that opens over it brings the keyboard up unless the page gives
+  the focus back first.
+- 2026-12-22: Uniwind says nothing about a class it cannot read.
+  `px-safe-or-3.5` was no padding at all (safe-area classes take whole numbers
+  or `[14px]`), an `Icon` takes only the colour of its classes, and
+  `withUniwind` turns every prop whose name ends in "Style" into a style, which
+  broke a glass view's `glassEffectStyle`.
+- 2026-12-22: Uniwind's safe-area classes go by the window. A sheet that is
+  narrower than the window (any sheet on an open iPhone Duo) needs a
+  `SafeAreaProvider` of its own and `usePageFrame()`.
+- 2026-12-22: expo-router puts a link with a preview, a menu or a zoom in a view
+  of no size, and iOS leaves what is in such a view out for VoiceOver and for
+  Maestro. `SpokenTile` stands around such links.
+- 2026-12-22: `secondary` and `muted` are 10% of the text's colour, so they are
+  see-through. A panel over other content needs a solid ground under them. A
+  card must not have the page's own colour, and `ghost` buttons tint their text.
+- 2026-12-22: `Uniwind.updateCSSVariables` sets the colours of one look. The app
+  must set them for light and for dark, or it is wrong when the phone turns dark
+  by itself.
+- 2026-12-22: React Native's scroll views take the first tap while a keyboard is
+  up and only close it, also through a `Modal`. A page with a field needs
+  `keyboardShouldPersistTaps="handled"`, and a field in a sheet must be moved
+  above the keyboard.
+- 2026-12-22: `findIndex` answers -1, which `??` lets through: that was "Page
+  0". A swipe action lies behind its row and shows through a row with no
+  background.
+- 2026-12-22: iOS's large title stands 16 pt from the side in windows narrower
+  than 414 pt and 20 pt in wider ones (`apple-look/pageSides.ts`).
+- 2026-12-22: deleting "every row that is not in this list" also deletes what
+  another server or the listener brought. Name the owner in the same `WHERE`,
+  and test it with two servers and an imported book.
+- 2026-12-22: a queue whose listener stops listening after an error hangs for
+  good. A failed, cancelled or interrupted download must each let the next one
+  go on, and each needs its own test.
+- 2026-12-22: `try!` on a file the listener gave ended the app. Whatever opens a
+  book must throw, and a failed open must close the book again, or the second
+  try finds it half open.
+- 2026-12-22: one stray character makes an XML reader refuse a whole feed. Read
+  it strictly first and mend it only when that fails. Fetches that use https
+  need the plain address as a second try, like feeds and episodes.
+- 2026-12-22: Mo's phone is an iPhone Duo. Look at each screen on a closed and
+  an open one: the strip at its side, sheets that are narrower than the window
+  and a 466 pt wide screen showed bugs that no other iPhone has. Maestro cannot
+  tap on the open one, so pages there are opened by links.
+- 2026-12-22: a picture tour must check at the end of each flow that the app
+  still runs. A crash on the last step passed as a success.

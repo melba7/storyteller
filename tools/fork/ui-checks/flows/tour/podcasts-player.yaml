@@ -5,6 +5,26 @@ appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
 - runFlow: open-harbour.yaml
+# Two episodes wait in the queue, so "Playing Next" has rows whatever ran before.
+- scrollUntilVisible:
+    element: "More for Tar"
+    direction: DOWN
+    centerElement: true
+- tapOn: "More for Tar"
+- tapOn: "Play Next"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "More for What the ice said"
+    direction: DOWN
+    centerElement: true
+- tapOn: "More for What the ice said"
+- tapOn: "Play Next"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "(Latest Episode|Resume|Pause), The Harbour Log"
+    direction: UP
 - tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
 - extendedWaitUntil:
     visible: "Open the player.*"

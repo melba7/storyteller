@@ -109,6 +109,8 @@ Files and folders that belong to the fork, which upstream never touches:
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
   light and the dark look (`themeColors.ts`, `cardColor.ts`) and the Back button
   of a book that takes long to open (`LateBackButton.tsx`).
+  `screenRules.test.ts` reads every screen's code and fails when one goes back
+  to what caused a bug before, such as a menu of SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
   that keeps a book's score (its atmosphere track, and a mood track when the
   shelved music has one) inside the read-aloud EPUB, `GET` for the app and `PUT`
