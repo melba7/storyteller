@@ -27,6 +27,7 @@ import { Text } from "@/components/ui/text"
 import { DiscordIcon } from "@/icons/DiscordIcon"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { cn } from "@/lib/utils"
+import { ListeningStatsSection } from "@/lofi/ListeningStatsSection" // LOFI-FORK
 import { LofiAtmosphereSettings } from "@/lofi/LofiAtmosphereSettings" // LOFI-FORK
 import {
   useDeleteServerMutation,
@@ -204,6 +205,7 @@ export default function Settings() {
         <ReadingSettings />
         {/* LOFI-FORK: the atmosphere's settings, see FORK.md */}
         <LofiAtmosphereSettings />
+        <ListeningStatsSection /> {/* LOFI-FORK: books listened to */}
         <GroupedSection title="Logging">
           <GroupedRow
             accessibilityLabel={

@@ -582,6 +582,10 @@ type PodcastsNativeModule = {
   getStats(): Promise<Record<string, unknown>>
   /** Clears the listening stats. */
   resetStats(): Promise<void>
+  /** The books' listening stats (`BookListening` in PodcastPlayback) as a plain object. */
+  getBookStats(): Promise<Record<string, unknown>>
+  /** Clears the books' listening stats. */
+  resetBookStats(): Promise<void>
   /**
    * A copy of the skip log (one line of JSON for each ad skip) that the share sheet can read, as
    * a file address, or null when no skip is logged yet. Nothing is sent by this call.

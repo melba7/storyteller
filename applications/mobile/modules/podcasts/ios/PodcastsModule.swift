@@ -71,6 +71,7 @@ public final class PodcastsModule: Module {
       PodcastTranscriber.shared.start()
       PodcastAdFinder.shared.setSink { [weak self] name, body in self?.sendEvent(name, body) }
       PodcastAdFinder.shared.start()
+      BookStatsStore.shared.watchTheBook()
       PodcastNetwork.shared.setConnectionSink { [weak self] connected in
         self?.sendEvent("onConnectionChange", ["connected": connected])
       }
@@ -398,6 +399,9 @@ public final class PodcastsModule: Module {
     // The listening stats, counted here so they count with the screen locked.
     AsyncFunction("getStats") { () -> [String: Any] in StatsStore.shared.object() }
     AsyncFunction("resetStats") { () in StatsStore.shared.reset() }
+    // The same for books: the time in all, by day and by book.
+    AsyncFunction("getBookStats") { () async -> [String: Any] in await BookStatsStore.shared.object() }
+    AsyncFunction("resetBookStats") { () in BookStatsStore.shared.reset() }
 
     // A copy of the skip log for the share sheet. Nothing is sent from here.
     AsyncFunction("exportSkipLog") { () -> String? in SkipLogFile.copyForSharing()?.absoluteString }

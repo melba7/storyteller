@@ -8,17 +8,15 @@ import { Podcasts } from "@/modules/podcasts/index"
 import {
   type Stats as StatsData,
   formatDuration,
-  lastDays,
   readStats,
   savedRows,
   totalSaved,
 } from "@/modules/podcasts/stats"
 import { getStats, resetStats } from "@/modules/podcasts/statsNative"
 
+import { DayBars } from "./DayBars"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { usePageFrame } from "./usePageFrame"
-
-const BAR_AREA = 120
 
 /** The Stats screen: time listened, time saved in five ways, and the last 30 days. */
 export function Stats() {
@@ -52,7 +50,6 @@ export function Stats() {
     )
   }
 
-  const days = lastDays(stats.days, new Date())
   return (
     <>
       {Podcasts === null ? (
@@ -90,38 +87,7 @@ export function Stats() {
           </View>
           <View className="pt-6 pb-4">
             <Text className="font-semibold">Last 30 days</Text>
-            <View
-              className="mt-3 flex-row items-end gap-0.5"
-              style={{ height: BAR_AREA }}
-              accessibilityLabel="Listening by day for the last 30 days"
-            >
-              {days.map((day) => (
-                <View
-                  key={day.key}
-                  className="bg-primary flex-1 rounded-t-md"
-                  style={{ height: Math.max(day.height * BAR_AREA, 1) }}
-                  accessibilityLabel={`${day.label}, ${formatDuration(day.seconds)}`}
-                />
-              ))}
-            </View>
-            <View className="mt-1 flex-row gap-0.5">
-              {days.map((day, index) => (
-                // Today's bar is the last one: its label ends where the bars end.
-                <View
-                  key={day.key}
-                  className={`flex-1 ${index === days.length - 1 ? "items-end" : "items-center"}`}
-                >
-                  {day.showLabel ? (
-                    <Text
-                      className={`text-muted-foreground w-12 text-xs ${index === days.length - 1 ? "text-right" : "text-center"}`}
-                      numberOfLines={1}
-                    >
-                      {day.label}
-                    </Text>
-                  ) : null}
-                </View>
-              ))}
-            </View>
+            <DayBars days={stats.days} />
           </View>
           <Button variant="outline" onPress={confirmReset}>
             <Text>Reset stats</Text>

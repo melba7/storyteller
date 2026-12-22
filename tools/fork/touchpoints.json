@@ -7,6 +7,7 @@
     "CLAUDE.md",
     "FORK.md",
     "applications/mobile/app/(root)/podcasts/",
+    "applications/mobile/app/(root)/listening-stats.tsx",
     "applications/mobile/app/+native-intent.tsx",
     "applications/mobile/apple-look/",
     "applications/mobile/fork.config.ts",
@@ -54,8 +55,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
-      "markers": 4,
-      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone."
+      "markers": 6,
+      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone."
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",

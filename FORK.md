@@ -78,6 +78,10 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/store/slices/bookshelfSlice.test.ts`: the fork's tests of
   opening a book twice and of an open that fails. It is a new file in upstream's
   store folder, next to what it tests.
+- `applications/mobile/app/(root)/listening-stats.tsx`: the page with the time
+  listened to books, in all, by day and by book. Swift counts it
+  (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules),
+  and `lofi/ListeningStatsPage.tsx` draws it.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
@@ -146,9 +150,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   top left of the Books screen. It opens the side menu with Books and Podcasts
   (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
   for an empty library waits until the books were read.
-- `applications/mobile/app/(root)/settings.tsx` (4 markers): the atmosphere's
-  section in Settings, which also imports a sounds folder. "Log out" asks first,
-  and the rows stand as far from the side as the large title.
+- `applications/mobile/app/(root)/settings.tsx` (6 markers): the atmosphere's
+  section in Settings, which also imports a sounds folder, and the row that
+  opens the listening stats. "Log out" asks first, and the rows stand as far
+  from the side as the large title.
 - `applications/mobile/app/(root)/server.tsx` (9 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not

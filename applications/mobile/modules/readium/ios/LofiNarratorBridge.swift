@@ -47,6 +47,8 @@ public struct LofiNarratorTrack: Sendable {
 public struct LofiNarratorState: Sendable {
     public let track: LofiNarratorTrack
     public let isPlaying: Bool
+    /// The speed the listener chose, 1 for normal. It says nothing about a pause.
+    public let rate: Double
     public let clip: LofiNarratorClip?
 }
 
@@ -79,8 +81,21 @@ extension AudiobookPlayerActor {
         return LofiNarratorState(
             track: LofiNarratorTrack(bookUuid: track.bookUuid, fileURL: track.uri.url),
             isPlaying: getIsPlaying(),
+            rate: lofiPlaybackRate,
             clip: getCurrentClip().map { LofiNarratorClip($0, playbackPosition: getPosition()) }
         )
+    }
+
+    /// Registers the listening stats: at each play, pause and change of file they get the state as
+    /// it is at that moment, in order.
+    public func lofiObserveState(_ changed: @escaping @Sendable (LofiNarratorState?) -> Void) {
+        observeTrackChanged { _, _, _ in changed(self.lofiState()) }
+        observeIsPlayingChanged { _ in changed(self.lofiState()) }
+    }
+
+    /// The state now, in order with what `lofiObserveState` reports.
+    public func lofiReportState(to changed: @Sendable (LofiNarratorState?) -> Void) {
+        changed(lofiState())
     }
 }
 
