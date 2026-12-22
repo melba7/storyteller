@@ -178,8 +178,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
   selected, and a tap on a highlight opens its menu above that line, without
-  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers) shows a Back button
-  when a book takes long to open.
+  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers)
+  shows a Back button when a book takes long to open.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
