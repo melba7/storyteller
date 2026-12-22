@@ -1,0 +1,65 @@
+# Picture tour, Books: the same menus opened and closed several times in a row, once also while a
+# book plays (the screen then draws itself again and again under the open menu). What a menu was
+# opened from must be in every picture.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- evalScript: ${output.n = 0}
+- repeat:
+    times: 4
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - longPressOn:
+          text: "Open details for The Salt Road"
+          index: 0
+      - extendedWaitUntil:
+          visible: "Book details"
+          timeout: 10000
+      - tapOn:
+          point: "50%,93%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: b90-book-${output.n}
+- tapOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open download options"
+    timeout: 15000
+- repeat:
+    times: 3
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - tapOn: "Open download options"
+      - extendedWaitUntil:
+          visible: "Remove readaloud"
+          timeout: 10000
+      - tapOn:
+          point: "50%,93%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: b91-downloads-${output.n}
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 15000
+- tapOn:
+    text: "Listen to The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Play"
+    timeout: 30000
+- tapOn: "Play"
+- repeat:
+    times: 3
+    commands:
+      - evalScript: ${output.n = output.n + 1}
+      - tapOn: "Open sleep timer menu"
+      - extendedWaitUntil:
+          visible: "15 min"
+          timeout: 10000
+      - tapOn:
+          point: "50%,8%"
+      - waitForAnimationToEnd:
+          timeout: 3000
+      - takeScreenshot: b92-playing-${output.n}

@@ -15,7 +15,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-player"
+ALL_FLOWS="books-home books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-player books-menus-again"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""

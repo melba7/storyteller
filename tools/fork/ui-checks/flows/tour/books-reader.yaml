@@ -18,7 +18,7 @@ appId: ${APP_ID}
     timeout: 10000
 - takeScreenshot: b71-reader-sleep-open
 - tapOn:
-    point: "50%,75%"
+    point: "15%,45%"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b72-reader-sleep-closed

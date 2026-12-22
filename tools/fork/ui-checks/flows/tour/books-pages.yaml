@@ -29,7 +29,9 @@ appId: ${APP_ID}
     timeout: 5000
 - eraseText
 - inputText: "only the"
-- tapOn: "Open details for Only the Audiobook"
+# A tap in the middle of its cover would press the play button.
+- longPressOn: "Open details for Only the Audiobook"
+- tapOn: "Book details"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b34-page-audiobook
