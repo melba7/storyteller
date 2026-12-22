@@ -91,7 +91,7 @@ export default function Settings() {
                     onPress={() => {
                       Alert.alert(
                         `Log out of ${serverUrl.hostname}?`,
-                        "Its books leave this phone, except the ones you have downloaded.",
+                        "Its books leave this phone, except the ones you have downloaded, bookmarked or highlighted.",
                         [
                           { text: "Cancel", style: "cancel" },
                           {

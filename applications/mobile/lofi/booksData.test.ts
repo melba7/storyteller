@@ -80,7 +80,15 @@ type Named = { uuid: string; name: string }
 
 function serverBook(
   title: string,
-  over: { authors?: Named[]; tags?: Named[]; series?: Named[] } = {},
+  {
+    audiobook = false,
+    ...over
+  }: {
+    audiobook?: boolean
+    authors?: Named[]
+    tags?: Named[]
+    series?: Named[]
+  } = {},
 ) {
   return {
     uuid: title,
@@ -89,7 +97,7 @@ function serverBook(
     status: null,
     position: null,
     ebook: { uuid: `${title}-ebook`, cover: null },
-    audiobook: null,
+    audiobook: audiobook ? { uuid: `${title}-audio`, cover: null } : null,
     readaloud: null,
     authors: [],
     narrators: [],
@@ -130,6 +138,17 @@ const downloaded = (title: string) =>
     .where("bookUuid", "=", title as UUID)
     .execute()
 
+const marked = (table: "bookmark" | "highlight", title: string) =>
+  db
+    .insertInto(table)
+    .values({
+      uuid: crypto.randomUUID(),
+      bookUuid: title,
+      locator: "{}",
+      ...(table === "highlight" && { color: "yellow" }),
+    } as never)
+    .execute()
+
 describe("removing a server", () => {
   it("leaves imported books and other servers' books alone", async () => {
     await upsertServerBooks([serverBook("Here"), serverBook("Gone")], HOME)
@@ -147,6 +166,49 @@ describe("removing a server", () => {
 
     expect(await books.deleteBooksFromServer(HOME)).toEqual([])
     expect(await titles()).toEqual(["Imported"])
+  })
+
+  it("leaves the books that have a bookmark or a highlight", async () => {
+    await upsertServerBooks(
+      [serverBook("Marked"), serverBook("Coloured"), serverBook("Gone")],
+      HOME,
+    )
+    await marked("bookmark", "Marked")
+    await marked("highlight", "Coloured")
+
+    expect((await books.deleteBooksFromServer(HOME)).sort()).toEqual([
+      "Coloured",
+      "Marked",
+    ])
+    expect((await titles()).sort()).toEqual(["Coloured", "Marked"])
+  })
+
+  it("downloads nothing more for the books that stay", async () => {
+    await upsertServerBooks(
+      [serverBook("Here", { audiobook: true }), serverBook("Marked")],
+      HOME,
+    )
+    await downloaded("Here")
+    await marked("bookmark", "Marked")
+    await db
+      .updateTable("audiobook")
+      .set({ downloadStatus: "QUEUED" })
+      .where("bookUuid", "=", "Here" as UUID)
+      .execute()
+    await db
+      .updateTable("ebook")
+      .set({ downloadStatus: "DOWNLOADING", downloadProgress: 40 })
+      .where("bookUuid", "=", "Marked" as UUID)
+      .execute()
+    await books.deleteBooksFromServer(HOME)
+
+    const here = await books.getBook("Here" as UUID)
+    expect(here?.ebook?.downloadStatus).toBe("DOWNLOADED")
+    expect(here?.audiobook?.downloadStatus).toBe("NONE")
+    expect((await books.getBook("Marked" as UUID))?.ebook).toMatchObject({
+      downloadStatus: "NONE",
+      downloadProgress: 0,
+    })
   })
 
   it("leaves a book that is on the phone its author, series and tags", async () => {
@@ -205,6 +267,32 @@ describe("a sync", () => {
 
     const book = await books.getBook("Second" as UUID)
     expect(book?.authors.map(({ name }) => name)).toEqual(["Ann"])
+  })
+})
+
+describe("a tag of the server", () => {
+  const sea = { uuid: "t1", name: "Sea" }
+  const tagsOf = async (title: string) =>
+    (await books.getBook(title as UUID))?.tags.map(({ name }) => name)
+
+  it("is taken again after a log out, which left it to a kept book", async () => {
+    const here = serverBook("Here", { tags: [sea] })
+    await upsertServerBooks([here], HOME)
+    await downloaded("Here")
+    await deleteServer(HOME)
+
+    await upsertServerBooks([here, serverBook("New", { tags: [sea] })], OTHER)
+    expect(await tagsOf("Here")).toEqual(["Sea"])
+    expect(await tagsOf("New")).toEqual(["Sea"])
+  })
+
+  it("can be renamed there", async () => {
+    await upsertServerBooks([serverBook("Here", { tags: [sea] })], HOME)
+    await upsertServerBooks(
+      [serverBook("Here", { tags: [{ ...sea, name: "Ocean" }] })],
+      HOME,
+    )
+    expect(await tagsOf("Here")).toEqual(["Ocean"])
   })
 })
 

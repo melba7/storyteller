@@ -2,6 +2,7 @@ import { type Insertable, sql } from "kysely"
 
 import { type BookWithRelations as ServerBook } from "@storyteller-platform/web/src/database/books"
 
+import { freeFormatIds } from "@/lofi/keptRows"
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -393,7 +394,16 @@ export async function upsertServerBooks(
     if (tagsToInsert.length > 0) {
       const chunks = partitionByLength(tagsToInsert, 50)
       for (const chunk of chunks) {
-        await tr.insertInto("tag").values(chunk).execute()
+        await tr
+          .insertInto("tag")
+          .values(chunk)
+          // LOFI-FORK: a tag that a kept book has, or that got a new name, stopped every sync
+          .onConflict((oc) =>
+            oc.column("uuid").doUpdateSet((eb) => ({
+              name: eb.ref("excluded.name"),
+            })),
+          )
+          .execute()
       }
     }
 
@@ -459,6 +469,11 @@ export async function upsertServerBooks(
           .execute()
       }
     }
+
+    // LOFI-FORK: a kept book held the ids of the book it was merged into, and stopped every sync
+    await freeFormatIds(tr, "ebook", ebooksToInsert)
+    await freeFormatIds(tr, "audiobook", audiobooksToInsert)
+    await freeFormatIds(tr, "readaloud", readaloudsToInsert)
 
     if (ebooksToInsert.length > 0) {
       const chunks = partitionByLength(ebooksToInsert, 50)

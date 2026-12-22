@@ -113,7 +113,8 @@ startAppListening({
                 totalProgression: 0,
               },
             }) as unknown as ReadiumLocator,
-            timestamp: Date.now(),
+            // LOFI-FORK: with the time of now it overwrote the place on another device
+            timestamp: 0,
           })
           .execute()
       }
@@ -175,7 +176,7 @@ startAppListening({
             locator: JSON.stringify(
               positions![0]!,
             ) as unknown as ReadiumLocator,
-            timestamp: Date.now(),
+            timestamp: 0, // LOFI-FORK: as above
           })
           .execute()
       }

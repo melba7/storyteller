@@ -5,6 +5,7 @@ import {
   type ForkedTask,
   type ForkedTaskAPI,
   TaskAbortError,
+  isAnyOf,
 } from "@reduxjs/toolkit"
 import { Directory, File } from "expo-file-system"
 import * as FileSystem from "expo-file-system/legacy"
@@ -125,7 +126,7 @@ async function claimNextDownload(): Promise<Download | null> {
 
 const queue = {
   /** The download running now. */
-  current: null as { key: string; task: ForkedTask<void> } | null,
+  current: null as { download: Download; task: ForkedTask<void> } | null,
   /**
    * How the last download ended could not be saved, so the book is still marked
    * as downloading. Starting it again at once could go on for ever.
@@ -136,10 +137,35 @@ const queue = {
 startAppListening({
   matcher: localApi.endpoints.cancelDownload.matchPending,
   effect: (action) => {
+    const { current } = queue
     const key = getDownloadKey(action.meta.arg.originalArgs)
-    if (queue.current?.key !== key) return
+    if (!current || getDownloadKey(current.download) !== key) return
     logger.debug(`Cancelling download for ${key}`)
-    queue.current.task.cancel()
+    current.task.cancel()
+  },
+})
+
+// A book that is removed, by itself, with its server or in a sync (which only says that the library
+// changed), takes its download along. A server that no longer answers would have kept the queue
+// waiting.
+startAppListening({
+  matcher: isAnyOf(
+    localApi.endpoints.deleteBook.matchFulfilled,
+    localApi.endpoints.deleteServer.matchFulfilled,
+    localApi.util.invalidateTags.match,
+  ),
+  effect: async () => {
+    const { current } = queue
+    if (!current) return
+    const { bookUuid, format } = current.download
+    const row = await db
+      .selectFrom(format)
+      .select("downloadStatus")
+      .where("bookUuid", "=", bookUuid)
+      .executeTakeFirst()
+    if (row && row.downloadStatus !== "NONE") return
+    logger.debug(`Cancelling download for ${getDownloadKey(current.download)}`)
+    current.task.cancel()
   },
 })
 
@@ -180,7 +206,7 @@ startAppListening({
       const downloadTask = listenerApi.fork((forkApi) =>
         runDownload(download, forkApi, listenerApi.dispatch),
       )
-      queue.current = { key: getDownloadKey(download), task: downloadTask }
+      queue.current = { download, task: downloadTask }
 
       // Settles once the download has finished cleaning up, cancelled or not.
       await downloadTask.result
@@ -392,8 +418,12 @@ async function runDownload(
             uuid: randomUUID(),
             bookUuid,
             locator: JSON.stringify(positions[0]) as unknown as ReadiumLocator,
-            timestamp: Date.now(),
+            // The later of two places wins, and nobody read to this one: with the time of now
+            // the phone overwrote the place on another device that it had not heard of yet.
+            timestamp: 0,
           })
+          // A sync can have brought the place on another phone in the meantime.
+          .onConflict((oc) => oc.column("bookUuid").doNothing())
           .execute()
       }
     }
@@ -455,12 +485,14 @@ async function runDownload(
     logger.error(describeError(e))
 
     try {
-      await db
+      const { numUpdatedRows } = await db
         .updateTable(format)
         .set({ downloadStatus: "ERROR" })
         .where("bookUuid", "=", bookUuid)
         .where("downloadStatus", "=", "DOWNLOADING")
-        .execute()
+        .executeTakeFirst()
+      // It failed because its book was removed, so there is nothing to say.
+      if (!numUpdatedRows) return
       await rawDb.flushPendingReactiveQueries()
     } catch (e) {
       queue.stuck = true

@@ -255,6 +255,27 @@ describe("a book that left the server", () => {
   })
 })
 
+describe("a book that the server merged into another", () => {
+  it("stays on the phone beside the other, which has its text now", async () => {
+    await sync(listed("One"), listed("Two", { ebook: null }))
+    await downloaded("One")
+    const merged = listed("Two", { ebook: listed("One").ebook })
+    await sync(merged)
+    expect(await shelf()).toEqual([
+      { title: "One", serverUuid: null },
+      { title: "Two", serverUuid: HOME },
+    ])
+    expect((await books.getBook(uuid("One")))?.ebook?.downloadStatus).toBe(
+      "DOWNLOADED",
+    )
+    expect((await books.getBook(uuid("Two")))?.ebook?.downloadStatus).toBe(
+      "NONE",
+    )
+    await sync(merged, listed("Three"))
+    expect(await shelf()).toHaveLength(3)
+  })
+})
+
 describe("the open pages of the library", () => {
   it("are read again when a sync changed something", async () => {
     await sync(listed("One"))

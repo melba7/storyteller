@@ -134,10 +134,14 @@ vi.mock("@/logger", () => ({
   logger: { debug() {}, error() {}, info() {}, trace() {} },
 }))
 vi.mock("@/modules/readium", () => ({
+  Storyteller: { getOverlayClips: () => Promise.resolve([]) },
+  buildAudiobookManifest: () => Promise.resolve({ readingOrder: [] }),
   extractArchive: async (_archive: string, directory: string) => {
     await phone.unpacking?.()
     phone.files.add(directory)
   },
+  getPositions: () => Promise.resolve([{ href: "the beginning" }]),
+  openPublication: () => Promise.resolve({}),
 }))
 vi.mock("@/store/persistence/fonts", () => ({
   listCustomFontUrls: () => Promise.resolve([]),
@@ -188,13 +192,18 @@ async function openApp() {
         immutableCheck: false,
       }).concat([listenerMiddleware.middleware, localApi.middleware]),
   })
-  const { cancelDownload, downloadBook } = localApi.endpoints
+  const { cancelDownload, deleteServer, downloadBook } = localApi.endpoints
   store.dispatch(databaseReady())
   return {
-    download: (title: string) =>
-      store.dispatch(
-        downloadBook.initiate({ bookUuid: uuid(title), format: "audiobook" }),
-      ),
+    download: (title: string, format: "audiobook" | "ebook" = "audiobook") =>
+      store.dispatch(downloadBook.initiate({ bookUuid: uuid(title), format })),
+    logOut: (server: UUID) =>
+      store.dispatch(deleteServer.initiate({ uuid: server })),
+    /** What a sync does to a book that left its server. */
+    syncAway: async (title: string) => {
+      await db.deleteFrom("book").where("uuid", "=", uuid(title)).execute()
+      store.dispatch(localApi.util.invalidateTags(["Books"]))
+    },
     cancel: (title: string) =>
       store.dispatch(
         cancelDownload.initiate({ bookUuid: uuid(title), format: "audiobook" }),
@@ -202,6 +211,12 @@ async function openApp() {
     failure: () => store.getState().transferFeedback.failure,
   }
 }
+
+const addEbook = (title: string) =>
+  db
+    .insertInto("ebook")
+    .values({ uuid: uuid(`${title}-text`), bookUuid: uuid(title) })
+    .execute()
 
 const row = (title: string) =>
   db
@@ -354,6 +369,118 @@ describe("the download queue", () => {
     await app.download("Two")
     ;(await transferOf("One")).end(200)
     await transferOf("Two")
+  })
+
+  it("goes on with another server's book when the server of one is removed", async () => {
+    await db
+      .insertInto("server")
+      .values({ uuid: uuid("other"), baseUrl: "https://other" })
+      .execute()
+    await db
+      .updateTable("book")
+      .set({ serverUuid: uuid("other") })
+      .where("uuid", "=", uuid("Two"))
+      .execute()
+    app = await openApp()
+    await app.download("One")
+    const transfer = await transferOf("One")
+    await app.download("Two")
+    // A server that no longer answers: this transfer would never tell how far it is.
+    await app.logOut(HOME)
+    ;(await transferOf("Two")).end(200)
+    await settled("Two", "DOWNLOADED")
+    expect(transfer.stopped).toBe(true)
+    expect(app.failure()).toBeNull()
+  })
+
+  it("leaves the running download alone when another server is removed", async () => {
+    await db
+      .insertInto("server")
+      .values({ uuid: uuid("other"), baseUrl: "https://other" })
+      .execute()
+    app = await openApp()
+    await app.download("One")
+    const transfer = await transferOf("One")
+    await app.logOut(uuid("other"))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(transfer.stopped).toBe(false)
+    transfer.end(200)
+    await settled("One", "DOWNLOADED")
+  })
+
+  it("goes on with the next book when a sync takes one away", async () => {
+    app = await openApp()
+    await app.download("One")
+    const transfer = await transferOf("One")
+    await app.download("Two")
+    await app.syncAway("One")
+    await transferOf("Two")
+    expect(transfer.stopped).toBe(true)
+  })
+
+  it("says nothing about a book that a sync took away while it was unpacked", async () => {
+    await addEbook("One")
+    phone.unpacking = async () => {
+      await db.deleteFrom("book").where("uuid", "=", uuid("One")).execute()
+    }
+    app = await openApp()
+    await app.download("One", "ebook")
+    ;(await transferOf("One")).end(200)
+    await vi.waitFor(() => {
+      expect(phone.awake.size).toBe(0)
+    })
+    expect(app.failure()).toBeNull()
+    expect([...phone.files].filter((file) => file.includes("One"))).toEqual([])
+  })
+
+  it("starts a book at its beginning, but never over a place on another device", async () => {
+    await addEbook("One")
+    app = await openApp()
+    await app.download("One", "ebook")
+    ;(await transferOf("One")).end(200)
+    await vi.waitFor(() => {
+      expect(phone.awake.size).toBe(0)
+    })
+    const place = await db
+      .selectFrom("position")
+      .select(["locator", "timestamp"])
+      .where("bookUuid", "=", uuid("One"))
+      .executeTakeFirstOrThrow()
+    // The server keeps the later of two places, and this one was never read to.
+    expect(place).toEqual({ locator: { href: "the beginning" }, timestamp: 0 })
+  })
+
+  it("keeps the place that a book got while it was unpacked", async () => {
+    await addEbook("One")
+    const place = JSON.stringify({ href: "chapter 3" })
+    phone.unpacking = async () => {
+      await db
+        .insertInto("position")
+        .values({
+          uuid: uuid("place"),
+          bookUuid: uuid("One"),
+          locator: place as never,
+          timestamp: 5,
+        })
+        .execute()
+    }
+    app = await openApp()
+    await app.download("One", "ebook")
+    ;(await transferOf("One")).end(200)
+    await vi.waitFor(() => {
+      expect(phone.awake.size).toBe(0)
+    })
+    expect(app.failure()).toBeNull()
+    const book = await db
+      .selectFrom("ebook")
+      .innerJoin("position", "position.bookUuid", "ebook.bookUuid")
+      .select(["ebook.downloadStatus", "position.locator"])
+      .where("ebook.bookUuid", "=", uuid("One"))
+      .executeTakeFirstOrThrow()
+    expect(book).toEqual({
+      downloadStatus: "DOWNLOADED",
+      locator: { href: "chapter 3" },
+    })
   })
 
   it("stops the transfer of a book that is gone", async () => {

@@ -2,7 +2,7 @@ import { type Insertable, type Transaction, type Updateable, sql } from "kysely"
 import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/sqlite"
 
 import { keepCover } from "@/lofi/keptBooks"
-import { releaseLinks } from "@/lofi/releaseLinks"
+import { endDownloads, releaseLinks } from "@/lofi/keptRows"
 import { rowsByName } from "@/lofi/rowsByName"
 import {
   getLocalAudioBookCoverUrl,
@@ -500,6 +500,8 @@ export async function detachBooksFromServer(
     }))
     .whereRef("book.uuid", "=", "dataTable.uuid")
     .execute()
+
+  await endDownloads(db, uuids) // LOFI-FORK: they waited in the download queue
 }
 
 export async function deleteBooksFromServer(
@@ -519,6 +521,19 @@ export async function deleteBooksFromServer(
           eb("audiobook.downloadStatus", "=", "DOWNLOADED"),
           eb("ebook.downloadStatus", "=", "DOWNLOADED"),
           eb("readaloud.downloadStatus", "=", "DOWNLOADED"),
+          // LOFI-FORK: bookmarks and highlights were deleted with books that were not downloaded
+          eb.exists(
+            eb
+              .selectFrom("bookmark")
+              .select("bookmark.uuid")
+              .whereRef("bookmark.bookUuid", "=", "book.uuid"),
+          ),
+          eb.exists(
+            eb
+              .selectFrom("highlight")
+              .select("highlight.uuid")
+              .whereRef("highlight.bookUuid", "=", "book.uuid"),
+          ),
         ]),
       )
       .execute()
@@ -546,7 +561,12 @@ export async function deleteBooksFromServer(
       )
       .execute()
 
-    await releaseLinks(tr, serverUuid) // LOFI-FORK: the kept books lost their authors
+    // LOFI-FORK: the kept books lost their authors, and waited in the download queue
+    await releaseLinks(tr, serverUuid)
+    await endDownloads(
+      tr,
+      downloaded.map(({ uuid }) => uuid),
+    )
 
     return downloaded.map(({ uuid }) => uuid)
   }

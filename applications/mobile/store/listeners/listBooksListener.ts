@@ -94,13 +94,11 @@ startAppListening({
               .filter((book) => gone.has(book.uuid) && staysWithoutServer(book))
               .map(({ uuid }) => uuid)
           : []
-        await detachBooksFromServer(server, kept)
         for (const uuid of kept) gone.delete(uuid)
 
-        logger.debug(
-          `Deleting ${gone.size} that have been deleted from server`,
-        )
+        logger.debug(`Deleting ${gone.size} that have been deleted from server`)
         await deleteBooks([...gone])
+        await detachBooksFromServer(server, kept)
 
         logger.debug(
           `Inserting ${newServerBooks.length} books newly added to server`,
