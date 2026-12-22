@@ -33,12 +33,15 @@ export function PlayerNoteSlot({
   show,
   notice = null,
   compact = false,
+  quietLine = true,
 }: {
   episode: Pick<StoredEpisode, "id">
   show: Show | null
   notice?: string | null
-  /** The side-by-side layout: the slot takes room only while a note shows. */
+  /** Short of height: the slot takes room only while a note shows. */
   compact?: boolean
+  /** Whether the quiet ad status line shows too. */
+  quietLine?: boolean
 }) {
   const { fontScale } = useWindowDimensions()
   const sheet = useSheet()
@@ -46,7 +49,13 @@ export function PlayerNoteSlot({
   const skipped = useSkipNote() !== null
   const missed = useMissedNote() !== null
   const status = useAdFindingLine(episode, show)
-  const choice = noteToShow({ ask, skipped, missed, notice, status })
+  const choice = noteToShow({
+    ask,
+    skipped,
+    missed,
+    notice,
+    status: quietLine ? status : "",
+  })
   // VoiceOver does not read a live region, so the notice is announced when it appears.
   useEffect(() => {
     if (notice) AccessibilityInfo.announceForAccessibility(notice)

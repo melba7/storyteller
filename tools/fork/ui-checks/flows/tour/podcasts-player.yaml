@@ -109,8 +109,12 @@ appId: ${APP_ID}
 - takeScreenshot: p70-player-sleep
 - tapOn: "Your own time in minutes, 1 to 720"
 - inputText: "25"
-- waitForAnimationToEnd:
-    timeout: 5000
+# The first keyboard after a fresh start slides up a second or two after the typing, and moves
+# the Start button. Nothing says the words waited for, so this waits three seconds.
+- extendedWaitUntil:
+    visible: "The keyboard is up"
+    timeout: 3000
+    optional: true
 - takeScreenshot: p71-player-sleep-typing
 - tapOn: "Start with your own time"
 - waitForAnimationToEnd:

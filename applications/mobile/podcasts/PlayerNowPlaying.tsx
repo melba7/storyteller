@@ -37,6 +37,7 @@ export function PlayerNowPlaying({
   left,
   right,
   compact = false,
+  tight = false,
 }: {
   episode: StoredEpisode
   show: Show | null
@@ -49,6 +50,8 @@ export function PlayerNowPlaying({
   right: number
   /** The side-by-side layout, short of height: a one-line title, and a slot that can collapse. */
   compact?: boolean
+  /** A panel over a short sheet: as `compact`, and without the date and the quiet ad line. */
+  tight?: boolean
 }) {
   const sheet = useSheet()
   const duration = usePlayerValue((v) => v.duration)
@@ -78,7 +81,7 @@ export function PlayerNowPlaying({
       style={{ paddingLeft: left, paddingRight: right }}
     >
       <View>
-        {date === "" ? null : (
+        {date === "" || tight ? null : (
           <Text
             className="text-base font-medium"
             style={{ color: sheet.tint }}
@@ -92,7 +95,7 @@ export function PlayerNowPlaying({
             <Text
               className="text-xl font-bold"
               style={{ color: sheet.ink }}
-              numberOfLines={compact ? 1 : 2}
+              numberOfLines={compact || tight ? 1 : 2}
               accessibilityRole="header"
             >
               {episode.title}
@@ -136,7 +139,8 @@ export function PlayerNowPlaying({
         episode={episode}
         show={show}
         notice={notice}
-        compact={compact}
+        compact={compact || tight}
+        quietLine={!tight}
       />
 
       <Transport />

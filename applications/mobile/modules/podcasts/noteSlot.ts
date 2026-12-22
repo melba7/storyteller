@@ -49,7 +49,8 @@ export function noteSlotHeight(fontScale: number): number {
 /**
  * Whether the slot keeps its height while it is empty. The upright player does, so nothing moves
  * when a note comes or goes. The side-by-side layout has no height to spare for the controls
- * column, so there the slot takes room only while a note shows.
+ * column, and a panel over a short sheet needs it, so there the slot takes room only while a
+ * note shows.
  */
 export function slotKeepsHeight(compact: boolean): boolean {
   return !compact

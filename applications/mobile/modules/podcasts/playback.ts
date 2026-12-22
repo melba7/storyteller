@@ -16,6 +16,7 @@ import type {
   UpNextItem,
 } from "./index"
 import type { Show, StoredEpisode } from "./library"
+import { withoutLinks } from "./notesLinks"
 import {
   SAVE_EVERY_MS,
   clampPosition,
@@ -25,7 +26,6 @@ import {
   resumeStart,
   shouldNotifyListen,
 } from "./playbackRules"
-import { withoutLinks } from "./notesLinks"
 import { isPreviewId } from "./preview"
 import { passedOverNotice } from "./upNextNotice"
 
