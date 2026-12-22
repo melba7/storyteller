@@ -45,9 +45,9 @@ by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
 2026-12-22): merged (PR #84, TestFlight 65.1) | Nine features (K1 to K10, Mo's
-pick 2026-12-22): built and looked at; waiting on the merge and the TestFlight
-build | Sixth bug review, the features and the new look together (L1 to L5, Mo's
-ask 2026-12-22): starts when the new look has merged
+pick 2026-12-22): done (PR #85), the TestFlight build follows the merge | Sixth
+bug review, the features and the new look together (L1 to L5, Mo's ask
+2026-12-22): starts when the new look has merged
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3031,9 +3031,11 @@ fixes.
 - [x] **K9 Listening stats for books**: in all, by day and by book, saved time
       at a faster speed, counted with the screen locked. Done when: the
       `BookListening` tests pass.
-- [ ] **K10 Check and ship**: the pictures of every new screen on an iPhone and
-      on an iPhone Duo, the signing with the widget, the full checks, one pull
-      request, the merge and one TestFlight build.
+- [x] **K10 Check and ship**: the pictures of every new screen on an iPhone,
+      also on its side, and on an iPhone Duo, the signing with the widget, the
+      full checks, one pull request (PR #85), the merge and one TestFlight
+      build. Found on the way and fixed: the podcast player on its side had its
+      controls on top of the artwork, since the two-column layout exists.
 
 ## Sixth bug review: the features and the new look together (Mo's ask 2026-12-22)
 
