@@ -8,7 +8,8 @@ import { cardColor } from "./cardColor"
 type Look = "light" | "dark"
 type Chosen = Pick<Preferences, "colorThemes" | "lightTheme" | "darkTheme">
 
-const themeFor = (look: Look, chosen: Chosen | undefined) =>
+/** The theme the listener chose for light or for dark. */
+export const themeFor = (look: Look, chosen: Chosen | undefined) =>
   chosen?.colorThemes.find(
     ({ name }) =>
       name === (look === "dark" ? chosen.darkTheme : chosen.lightTheme),

@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
-import { Stack } from "expo-router"
-import type { ComponentProps } from "react"
+import { Stack, ThemeProvider, useTheme } from "expo-router"
+import { type ComponentProps, useMemo } from "react"
 import { ScopedTheme, useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
@@ -16,14 +16,20 @@ type ThemeName = ComponentProps<typeof ScopedTheme>["theme"]
  * The tabs, the account sheet (Profile) and the player as sheets that slides up over them and swipes down,
  * and the transcript as a page over the whole display. Everything in the section, the sheets and
  * the mini player too, takes its colours from the listener's chosen theme (Profile > Appearance)
- * because the whole section sits inside one ScopedTheme.
+ * because the whole section sits inside one ScopedTheme. iOS draws the top bars itself, light or
+ * dark by what the navigation theme says, so the section has one of its own: with the app's,
+ * a dark theme in a light app got black titles on its dark pages.
  */
 export default function PodcastsLayout() {
-  const { name } = usePodcastsTheme()
+  const { name, dark } = usePodcastsTheme()
+  const app = useTheme()
+  const bars = useMemo(() => ({ ...app, dark }), [app, dark])
   return (
-    <ScopedTheme theme={name as ThemeName}>
-      <ThemedStack />
-    </ScopedTheme>
+    <ThemeProvider value={bars}>
+      <ScopedTheme theme={name as ThemeName}>
+        <ThemedStack />
+      </ScopedTheme>
+    </ThemeProvider>
   )
 }
 
