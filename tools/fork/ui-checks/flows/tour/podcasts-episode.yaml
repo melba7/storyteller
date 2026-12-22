@@ -52,11 +52,11 @@ appId: ${APP_ID}
 - takeScreenshot: p52-episode-saved
 - tapOn: "More for The boat that did not come"
 - extendedWaitUntil:
-    visible: "Go to Show"
+    visible: "Play Last"
     timeout: 10000
 - takeScreenshot: p53-episode-menu
 - tapOn:
-    point: "50%,92%"
+    point: "30%,12%"
 - waitForAnimationToEnd:
     timeout: 5000
 - assertVisible: "More for The boat that did not come"

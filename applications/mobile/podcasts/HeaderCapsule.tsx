@@ -9,7 +9,8 @@ import { PressableScale } from "./PressableScale"
 /**
  * The white capsule on a show's or an episode's coloured header: a play (or pause) glyph and
  * a bold label, both in the header's own colour. It is at least 48 pt high and grows with
- * large text, up to where "Latest Episode" and the round button beside it still fit the page.
+ * large text, up to where "Latest Episode" and the round button beside it still fit the page. On
+ * the closed iPhone Duo, whose strip takes some of that width, the label then gets a little smaller.
  * `status` is what the episode behind it is doing.
  */
 export function HeaderCapsule({
@@ -62,6 +63,7 @@ export function HeaderCapsule({
       <Text
         style={{ color, fontSize: 19, fontWeight: "700", flexShrink: 1 }}
         numberOfLines={1}
+        adjustsFontSizeToFit
         maxFontSizeMultiplier={1.5}
       >
         {label}

@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pressable, View } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { skipNoteBackLabels, skipNoteText } from "@/modules/podcasts/ads"
@@ -15,6 +15,7 @@ import { pressBack, pressUndo, useSkipNote } from "./useSkipNote"
 export function SkippedAdNote() {
   const note = useSkipNote()
   const sheet = useSheet()
+  const { fontScale } = useWindowDimensions()
   if (note === null) return null
   const back = skipNoteBackLabels()
   return (
@@ -27,8 +28,9 @@ export function SkippedAdNote() {
         maxFontSizeMultiplier={NOTE_MAX_SCALE}
         className="flex-1 text-sm font-medium"
         style={{ color: sheet.ink }}
-        numberOfLines={1}
-        // The two buttons leave little room: the words get smaller instead of being cut.
+        // The two buttons leave little room: the words get smaller instead of being cut, and with
+        // larger text they take a second line, or they would end up smaller than ever.
+        numberOfLines={fontScale > 1 ? 2 : 1}
         adjustsFontSizeToFit
       >
         {skipNoteText(note)}

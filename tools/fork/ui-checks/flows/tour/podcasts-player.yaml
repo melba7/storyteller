@@ -57,11 +57,22 @@ appId: ${APP_ID}
 - assertVisible: "More: save, share, .*"
 - assertNotVisible: "Add to Playlist"
 - tapOn: "More: save, share, .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+# With very large text the menu is longer than the closed iPhone Duo is high, and scrolls.
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
 - tapOn: "Bookmarks"
 - tapOn: "Add Bookmark"
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "More: save, share, .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
 - tapOn: "Bookmarks"
 - extendedWaitUntil:
     visible: "All Bookmarks"
@@ -73,6 +84,11 @@ appId: ${APP_ID}
 - takeScreenshot: p65-player-bookmarks
 - tapOn: "Close Bookmarks and show the artwork"
 - tapOn: "More: save, share, .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Notes"
+    direction: DOWN
 - tapOn: "Notes"
 - waitForAnimationToEnd:
     timeout: 5000

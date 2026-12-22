@@ -233,7 +233,7 @@ export default function BookDetailsScreen() {
                   <SelectTrigger
                     accessibilityLabel={`Reading status, ${book.status.name}`}
                     iconColor="primary"
-                    className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 h-11 rounded-full border-0 px-5 shadow-none active:opacity-70"
+                    className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 min-h-11 rounded-full border-0 px-5 py-2 shadow-none active:opacity-70"
                   >
                     <SelectValue
                       className="text-primary text-[17px] font-semibold"

@@ -18,9 +18,15 @@ appId: ${APP_ID}
 - assertVisible: "Filter episodes"
 - tapOn: "Sort and group episodes"
 - extendedWaitUntil:
-    visible: "Group by season"
+    visible: "Newest first"
     timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p32-show-sort-menu
+# With very large text a menu is longer than the closed iPhone Duo is high, and scrolls.
+- scrollUntilVisible:
+    element: "Group by season"
+    direction: DOWN
 - tapOn: "Group by season"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -91,10 +97,12 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p41-show-settings
 - tapOn: "Speed: .*"
-- extendedWaitUntil:
-    visible: "1.2x"
-    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p42-show-settings-menu
+- scrollUntilVisible:
+    element: "1.2x"
+    direction: DOWN
 - tapOn:
     point: "20%,90%"
 - waitForAnimationToEnd:

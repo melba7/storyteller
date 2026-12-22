@@ -55,12 +55,21 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 # The row's words have the same name as its round button. Maestro counts from the top, and the
-# button starts a little higher.
+# button starts a little higher, except beside very large words.
 - tapOn:
     text: "Highlight color"
     index: 0
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow:
+    when:
+      notVisible: "#ffff00"
+    commands:
+      - tapOn:
+          text: "Highlight color"
+          index: 1
+      - waitForAnimationToEnd:
+          timeout: 5000
 - takeScreenshot: b110-colour-picker
 # The code stands three times: twice at the top, then in the field, which the keyboard must not
 # cover.
