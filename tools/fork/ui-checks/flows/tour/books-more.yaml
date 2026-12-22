@@ -1,7 +1,15 @@
-# Picture tour, Books: the side menu, and the pages behind Settings that no other flow opens.
+# Picture tour, Books: the switch to Podcasts, the side menu there, and the pages behind Settings
+# that no other flow opens.
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- tapOn: "Podcasts"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 30000
+- tapOn: "Library"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Open the section menu"
 - waitForAnimationToEnd:
     timeout: 5000

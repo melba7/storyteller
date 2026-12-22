@@ -1,10 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Stack, useRouter, useSegments } from "expo-router"
+import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { Podcast } from "lucide-react-native"
 import { useMemo } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Text } from "@/components/ui/text"
 import { planChartLists } from "@/modules/podcasts/chartLists"
 import { homeSections } from "@/modules/podcasts/connection"
@@ -26,7 +27,6 @@ import { EmptyState } from "./EmptyState"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
-import { SectionMenuButton } from "./SectionMenu"
 import { ShowShelf } from "./ShowShelf"
 import { UpNextShelf } from "./UpNextShelf"
 import { useEpisodesByIds, useShows } from "./hooks"
@@ -116,6 +116,7 @@ export function Home() {
           />
         }
       >
+        <SectionSwitch current="podcasts" />
         {refresh.problem ? (
           <View
             className="bg-destructive/10 mt-2 rounded-xl p-3"
@@ -209,16 +210,7 @@ export function Home() {
         ) : null}
       </ScrollView>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
-      <ScreenBar
-        large
-        account
-        title="Home"
-        left={
-          <Stack.Toolbar.View>
-            <SectionMenuButton current="podcasts" />
-          </Stack.Toolbar.View>
-        }
-      />
+      <ScreenBar large account title="Home" />
     </>
   )
 }

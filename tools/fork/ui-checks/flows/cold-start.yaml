@@ -36,7 +36,7 @@ name: Cold start
 - takeScreenshot: cold-start-3-mini-player-back
 # The player still opens and closes after a restart.
 - runFlow: lib/open-and-close.yaml
-# The side menu still leads to Books and back.
+# The side menu (still on New) leads to Books, and the switch on Books home leads back.
 - tapOn: "New"
 - tapOn: "Open the section menu"
 - tapOn: "Books"
@@ -44,7 +44,6 @@ name: Cold start
     notVisible: "Latest Episodes"
     timeout: 15000
 - takeScreenshot: cold-start-4-books
-- tapOn: "Open the section menu"
 - tapOn: "Podcasts"
 - extendedWaitUntil:
     visible: "Library"

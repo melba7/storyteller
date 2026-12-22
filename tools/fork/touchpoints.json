@@ -47,8 +47,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
-      "markers": 6,
-      "purpose": "Puts the menu button at the top left of the Books screen. It opens the side menu with Books and Podcasts. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with the side menu, Search and the home menu. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title."
+      "markers": 8,
+      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title."
     },
     {
       "file": "applications/mobile/metro.config.js",

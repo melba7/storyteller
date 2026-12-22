@@ -14,6 +14,7 @@ import {
 } from "react-native"
 
 import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
+import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
 import { Group } from "@/components/ui/Group"
@@ -149,6 +150,8 @@ export default function Home() {
         />
       }
     >
+      {/* LOFI-FORK: the Books | Podcasts switch (see FORK.md) */}
+      <SectionSwitch current="books" inset />
       <Shelf
         label="On this device"
         books={onDevice}

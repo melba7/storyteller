@@ -2,8 +2,6 @@
 import { Stack, useRouter } from "expo-router"
 import { Image, TouchableOpacity } from "react-native"
 
-import { SectionMenuButton } from "@/podcasts/SectionMenu"
-
 import { LargeTitleBar } from "./LargeTitleBar"
 
 interface Props {
@@ -16,9 +14,9 @@ interface Props {
 }
 
 /**
- * The Books home screen's native bar on iOS: the large title "Books", the side menu with
- * Books and Podcasts and the logo (which scrolls to the top) at the left, and Search and the
- * home menu (Import book, Settings) as round buttons at the right. Android keeps the home
+ * The Books home screen's native bar on iOS: the large title "Home", the logo (which scrolls to
+ * the top) at the left, and Search and the home menu (Import book, Settings) as round buttons at
+ * the right. The way to Podcasts is the switch at the top of the page. Android keeps the home
  * screen's own row of controls.
  */
 export function BooksHomeBar({
@@ -30,27 +28,22 @@ export function BooksHomeBar({
   return (
     <LargeTitleBar
       large
-      title="Books"
+      title="Home"
       left={
-        <>
-          <Stack.Toolbar.View>
-            <SectionMenuButton current="books" />
-          </Stack.Toolbar.View>
-          <Stack.Toolbar.View>
-            <TouchableOpacity
-              accessibilityLabel="Scroll to top"
-              accessibilityRole="button"
-              className="h-9 w-9 items-center justify-center"
-              onPress={onScrollToTop}
-            >
-              <Image
-                // eslint-disable-next-line @typescript-eslint/no-require-imports
-                source={require("../assets/Storyteller_Logo.png")}
-                className="h-8 w-8"
-              />
-            </TouchableOpacity>
-          </Stack.Toolbar.View>
-        </>
+        <Stack.Toolbar.View>
+          <TouchableOpacity
+            accessibilityLabel="Scroll to top"
+            accessibilityRole="button"
+            className="h-9 w-9 items-center justify-center"
+            onPress={onScrollToTop}
+          >
+            <Image
+              // eslint-disable-next-line @typescript-eslint/no-require-imports
+              source={require("../assets/Storyteller_Logo.png")}
+              className="h-8 w-8"
+            />
+          </TouchableOpacity>
+        </Stack.Toolbar.View>
       }
       right={
         <>
