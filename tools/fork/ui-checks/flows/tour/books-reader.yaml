@@ -48,3 +48,20 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b77-reader-bookmarked
+- tapOn: "Open reading settings"
+- scrollUntilVisible:
+    element: "Highlight color"
+    direction: DOWN
+- waitForAnimationToEnd:
+    timeout: 5000
+# The row's words come first, then the button with the colour.
+- tapOn:
+    text: "Highlight color"
+    index: 1
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b110-colour-picker
+- tapOn: "Save"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Save"

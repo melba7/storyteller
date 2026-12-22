@@ -268,7 +268,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
 - **The flows** are in `flows/tour/`. Without `--flows` all of them run, which
   takes about a minute each. The files whose names begin with `open-` are the
   starts they share. `podcasts-follow` follows the made-up podcasts, so it goes
-  first when any other `podcasts-` flow is wanted.
+  first when any other `podcasts-` flow is wanted, except `podcasts-empty`,
+  which looks at the lists before there is anything in them. `podcasts-ads`
+  needs the download that `podcasts-episode` makes: `tour-ads.mjs` puts ad marks
+  beside it, because a simulator cannot find ads.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the

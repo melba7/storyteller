@@ -1,0 +1,83 @@
+# Picture tour, Podcasts: every list in Library before there is anything in it. It has to run before
+# podcasts-follow.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible: "Bookmarks"
+    timeout: 15000
+- tapOn: "Shows"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e01-shows
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Saved"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e02-saved
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Downloaded.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e03-downloaded
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Latest Episodes"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e04-latest
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Up Next.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e05-up-next
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "History"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e06-history
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Bookmarks"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e07-bookmarks
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- tapOn: "Stats.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e08-stats
+- runFlow: open-podcasts.yaml
+- tapOn: "Search"
+- tapOn:
+    text: "Shows, episodes and words said"
+    optional: true
+- inputText: "zzxqj vwpk"
+- waitForAnimationToEnd:
+    timeout: 10000
+- takeScreenshot: e09-search-nothing

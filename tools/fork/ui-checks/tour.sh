@@ -22,7 +22,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile lock-screen settings-again"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-ads podcasts-player podcasts-lists podcasts-profile lock-screen settings-again"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -258,6 +258,7 @@ for name in $FLOWS; do
     FAILED="$FAILED $name"
   fi
   [ "$name" != books-broken ] || locked_library
+  [ "$name" != podcasts-episode ] || node "$HERE/tour-ads.mjs" "$DATA/Library/Application Support/Podcasts"
   [ "$name" != lock-screen ] ||
     node "$HERE/lock-card.mjs" "$(find "$DIR/$name" -name device-simulator.log | head -n 1)" | tee "$DIR/$name-card.txt"
 done

@@ -1,0 +1,70 @@
+# Picture tour, Podcasts: a downloaded episode with made-up ad marks (tour-ads.mjs writes them after
+# podcasts-episode, which downloads it). The skipped ad with its Undo, the question about a stretch
+# the phone is not sure of, the button for an ad nobody marked, the list of ads and the results.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- scrollUntilVisible:
+    element: "The boat that did not come, .*"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    text: "The boat that did not come, .*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Ads found"
+    direction: DOWN
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p110-ads-found
+- tapOn: "Play from 0:12.*"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 30000
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p111-ad-playing
+- tapOn: "Skip ad. Jumps past the ad that is playing."
+- extendedWaitUntil:
+    visible: "Undo the ad skip"
+    timeout: 5000
+- takeScreenshot: p112-ad-skipped
+- extendedWaitUntil:
+    visible: "Not an ad, play it and do not ask again"
+    timeout: 30000
+- takeScreenshot: p113-ad-question
+- tapOn: "Skip it, it is an ad"
+- extendedWaitUntil:
+    visible: "Undo the ad skip"
+    timeout: 5000
+- takeScreenshot: p114-question-yes
+# The next mark is skipped by itself. Undo takes the player back to its start.
+- extendedWaitUntil:
+    visible: "Skipped the hosts' plug.*"
+    timeout: 30000
+- takeScreenshot: p115-plug-skipped
+- tapOn: "Undo the ad skip"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: p116-plug-undone
+- assertNotVisible: "Undo the ad skip"
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- scrollUntilVisible:
+    element: "Ad skipping results"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Ad skipping results"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p117-ad-results-filled

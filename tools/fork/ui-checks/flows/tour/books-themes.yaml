@@ -25,3 +25,24 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b62-after-swipe-down
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element: "Manage custom themes"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Manage custom themes"
+- tapOn: "Edit custom theme Sepia"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b67-theme-edit
+- swipe:
+    start: 50%, 85%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 85%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b68-theme-edit-lower
