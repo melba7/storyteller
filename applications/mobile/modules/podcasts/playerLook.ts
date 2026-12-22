@@ -4,6 +4,10 @@
 // show's artwork, and the seek bar's positions. Pure, so they are tested without a screen.
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import type { SleepTimerState } from "./index"
+import { speedLabel } from "./playbackRules"
+import { sleepButtonLabel } from "./sleepTimer"
+
 /** The player's background when a show has no artwork colour: the app's dark theme colour. */
 export const PLAYER_FALLBACK_BACKGROUND = "#0a0a0a"
 
@@ -76,4 +80,56 @@ export function skipSymbol(
   return (
     NUMBERED_SKIPS.includes(seconds) ? `${base}.${seconds}` : base
   ) as SFSymbol
+}
+
+/** The Speed chip: the speed big ("1.2×") over its word. */
+export function speedChip(rate: number) {
+  return {
+    big: speedLabel(rate).replace("x", "×").replace(".0", ""),
+    label: "Speed",
+    accessibilityLabel: `Playback speed ${speedLabel(rate)}`,
+  }
+}
+
+/**
+ * The Sleep chip. `left` is the seconds left on the timer (sleepTimer.ts). While one is set,
+ * the whole minutes left stand where the moon was, or "End" while they are not known.
+ */
+export function sleepChip(
+  left: number | null,
+  state: SleepTimerState,
+): { label: string; accessibilityLabel: string; big?: string } {
+  const words = {
+    label: "Sleep",
+    accessibilityLabel: sleepButtonLabel(left, state),
+  }
+  if (state.kind === "none") return words
+  return {
+    ...words,
+    big: left === null ? "End" : `${Math.max(1, Math.ceil(left / 60))}m`,
+  }
+}
+
+export const transcriptChip = {
+  label: "Transcript",
+  accessibilityLabel: "Transcript",
+}
+
+/**
+ * The background of a chip that is off, for the sheet's ink. It is see-through, because the
+ * chips sit at the foot of the sheet's gradient, where a solid colour mixed from its top can be
+ * the very colour behind it. White in both cases: it lightens a light sheet under black text.
+ */
+export function chipRest(ink: "#ffffff" | "#000000"): string {
+  return ink === "#ffffff" ? "#ffffff24" : "#ffffff4d"
+}
+
+/**
+ * The space left and right inside the chip row, so it lines up with the controls above it: 32
+ * points, but 16 at the left when the controls are a column beside the artwork (the row is
+ * then much narrower than the window). `rowWidth` is null until the row is measured.
+ */
+export function chipRowSides(rowWidth: number | null, windowWidth: number) {
+  const column = rowWidth !== null && rowWidth < windowWidth * 0.6
+  return { left: column ? 16 : 32, right: 32 }
 }

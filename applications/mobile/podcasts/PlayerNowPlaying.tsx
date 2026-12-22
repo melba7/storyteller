@@ -143,7 +143,7 @@ export function PlayerNowPlaying({
         quietLine={!tight}
       />
 
-      <Transport />
+      <Transport onPanel={onPanel} />
 
       {VolumeView === null ? null : (
         <View className="flex-row items-center gap-3">
@@ -204,15 +204,14 @@ function PlaybackBar({
   )
 }
 
-/** The transport row, drawn again only when the speed, play or buffering changes. */
-function Transport() {
-  const rate = usePlayerValue((v) => v.rate)
+/** The transport row, drawn again only when play or buffering changes. */
+function Transport({ onPanel }: { onPanel: (panel: PlayerPanel) => void }) {
   const isPlaying = usePlayerValue((v) => v.isPlaying)
   const isBuffering = usePlayerValue((v) => v.isBuffering)
-  // The row reads these three; the rest of the state is taken as it is now.
+  // The row reads these two; the rest of the state is taken as it is now.
   const view = useMemo(
-    () => ({ ...player.getView(), rate, isPlaying, isBuffering }),
-    [rate, isPlaying, isBuffering],
+    () => ({ ...player.getView(), isPlaying, isBuffering }),
+    [isPlaying, isBuffering],
   )
-  return <PlayerTransport view={view} />
+  return <PlayerTransport view={view} onPanel={onPanel} />
 }
