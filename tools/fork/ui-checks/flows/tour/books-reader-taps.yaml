@@ -16,8 +16,9 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "15 min"
     timeout: 10000
+# Beside the menu, which ends above it.
 - tapOn:
-    point: "28%,45%"
+    point: "50%,75%"
 - extendedWaitUntil:
     notVisible: "15 min"
     timeout: 10000

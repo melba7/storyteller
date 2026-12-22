@@ -138,9 +138,10 @@ const books = [
     narrators: ["Theo Grant"],
     status: "Reading",
     progress: 0.27,
+    // Two formats on the phone, so that its page has the menu of downloads.
     formats: {
       readaloud: "DOWNLOADED",
-      ebook: "NONE",
+      ebook: "DOWNLOADED",
       audiobook: "NONE",
     },
     covers: "ea",

@@ -3,8 +3,7 @@
 // A clear button that lies over whatever a menu opens from and opens iOS's own menu, on the Books
 // side too (apple-look/TapMenu.tsx).
 //
-// SwiftUI's menu lets the tap that closes it through to what is under the finger. In the reader
-// that tap hid the bars or turned the page. Here a clear shield under the menu takes it.
+// The tap that closes a menu goes no further than the menu (MenuTapGuard.swift).
 
 import ExpoModulesCore
 import UIKit
@@ -95,10 +94,8 @@ final class TapMenuView: ExpoView {
   }
 }
 
-/// The button itself. It raises the shield when its menu opens and lowers it when it has closed.
+/// The button itself.
 private final class TapMenuButton: UIButton {
-  private weak var shield: TapMenuShield?
-
   override func contextMenuInteraction(
     _ interaction: UIContextMenuInteraction,
     configurationForMenuAtLocation location: CGPoint
@@ -106,61 +103,6 @@ private final class TapMenuButton: UIButton {
     UIApplication.shared.sendAction(
       #selector(UIResponder.letGoOfKeyboard(_:)), to: nil, from: self, for: nil)
     return super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
-  }
-
-  override func contextMenuInteraction(
-    _ interaction: UIContextMenuInteraction,
-    willDisplayMenuFor configuration: UIContextMenuConfiguration,
-    animator: (any UIContextMenuInteractionAnimating)?
-  ) {
-    super.contextMenuInteraction(interaction, willDisplayMenuFor: configuration, animator: animator)
-    raiseShield()
-  }
-
-  override func contextMenuInteraction(
-    _ interaction: UIContextMenuInteraction,
-    willEndFor configuration: UIContextMenuConfiguration,
-    animator: (any UIContextMenuInteractionAnimating)?
-  ) {
-    super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
-    // iOS may tell this while it still looks for what the finger is on, so the shield stays
-    // until the menu is gone.
-    let closed = shield
-    DispatchQueue.main.asyncAfter(deadline: .now() + TapMenuShield.closing) {
-      closed?.removeFromSuperview()
-    }
-  }
-
-  override func didMoveToWindow() {
-    super.didMoveToWindow()
-    if window == nil { shield?.removeFromSuperview() }
-  }
-
-  /// Over everything on the screen the button is on, and under the menu, which iOS puts straight
-  /// into the window.
-  private func raiseShield() {
-    guard shield == nil, let window else { return }
-    var screen: UIView = self
-    while let parent = screen.superview, parent !== window { screen = parent }
-    let cover = TapMenuShield(frame: screen.bounds)
-    cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    screen.addSubview(cover)
-    shield = cover
-  }
-}
-
-/// Clear, and takes every touch. One finished touch also takes the shield away, so it can never
-/// stay behind.
-private final class TapMenuShield: UIView {
-  /// How long a menu takes to close, in seconds.
-  static let closing = 0.35
-
-  override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-    removeFromSuperview()
-  }
-
-  override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-    removeFromSuperview()
   }
 }
 
