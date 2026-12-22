@@ -1,0 +1,42 @@
+# Picture tour, Podcasts: the clock and the battery at the top. They are white while a coloured page
+# is under them and dark on the white pages, also when a page opened by growing out of its tile.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- takeScreenshot: p110-clock-on-show
+- swipe:
+    start: 50%, 75%
+    end: 50%, 20%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p111-clock-scrolled
+- repeat:
+    times: 2
+    commands:
+      - swipe:
+          start: 50%, 30%
+          end: 50%, 85%
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p112-clock-top-again
+- tapOn: "Back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p113-clock-on-shows
+- tapOn: "New"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    text: "The boat that did not come, The Harbour Log.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Notes"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p114-clock-on-episode
+- tapOn: "Back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p115-clock-on-new
