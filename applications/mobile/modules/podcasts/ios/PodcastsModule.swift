@@ -276,7 +276,7 @@ public final class PodcastsModule: Module {
     // "running", and for a little while after it "ended", a shake is sent as `onShake`. "off" ends
     // the watch.
     AsyncFunction("watchBookShakes") { [weak self] (timer: String) async in
-      await MainActor.run {
+      await MainActor.run { [weak self] in
         switch timer {
         case "running": ShakeWatcher.shared.watch(.book) { self?.sendEvent("onShake", [:]) }
         case "ended": ShakeWatcher.shared.countdownEnded(.book)
