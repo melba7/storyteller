@@ -147,10 +147,11 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - `applications/mobile/app/(root)/settings.tsx` (4 markers): the atmosphere's
   section in Settings, which also imports a sounds folder. "Log out" asks first,
   and the rows stand as far from the side as the large title.
-- `applications/mobile/app/(root)/server.tsx` (8 markers): a scanned QR code is
+- `applications/mobile/app/(root)/server.tsx` (9 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not
   one for every camera frame. The code that failed is not read again either.
+  Login takes the first tap after typing.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
@@ -170,11 +171,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
 - Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (3 markers). Missing files, an import
+  `modules/readium/ios/EPUBView.swift` (4 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
-  bookmark's sentence on the page. `app/(root)/read/[uuid].tsx` (2 markers)
-  shows a Back button when a book takes long to open.
+  bookmark's sentence on the page, and a new highlight's words are no longer
+  selected. `app/(root)/read/[uuid].tsx` (2 markers) shows a Back button when a
+  book takes long to open.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
@@ -188,7 +190,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - Light and dark: `store/listeners/themeListener.ts` (4 markers) gives cards a
   colour that can be seen on the page and gives both looks the colours of their
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
-  theme out of the light look.
+  theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
+  starts a new theme as the look on the screen.
 - Small fixes: `components/StorytellerProvider.tsx` (2 markers) shows a failure
   at startup, `components/LoginButton.tsx` (2) answers an incomplete address,
   `components/FontLoader.tsx` (1) no longer leaves an empty box,

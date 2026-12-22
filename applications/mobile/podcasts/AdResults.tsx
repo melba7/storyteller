@@ -21,6 +21,7 @@ import { parseTeachingState } from "@/modules/podcasts/teaching"
 import { GitHubBackupSetup } from "./GitHubBackupSetup"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ROW } from "./SettingsGroup"
+import { usePageFrame } from "./usePageFrame"
 
 /**
  * The "Ad skipping results" page: the totals (ads skipped, time saved, skips taken back, ads
@@ -28,6 +29,7 @@ import { ROW } from "./SettingsGroup"
  * the Mac taught the phone.
  */
 export function AdResults() {
+  const { left, right } = usePageFrame()
   const [results, setResults] = useState<Results | null>(null)
   const exchange = useExchange()
   const [mac, setMac] = useState<MacSection>(() =>
@@ -66,7 +68,8 @@ export function AdResults() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-8"
+          contentContainerClassName="pb-8"
+          contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
           // The backup's fields are at the very end, under the keyboard without these two.
           automaticallyAdjustKeyboardInsets

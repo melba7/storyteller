@@ -114,6 +114,7 @@ export default function ServerPage() {
         !usesSystemHeader && "pt-safe",
       )}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
+      keyboardShouldPersistTaps="handled" // LOFI-FORK: Login takes the first tap after typing
     >
       {/* Contributes header options, it does not render a view. */}
       <ScreenBackButton fallback="/settings" />

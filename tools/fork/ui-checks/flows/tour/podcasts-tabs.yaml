@@ -1,5 +1,4 @@
-# Picture tour, Podcasts: New, Home and Library from top to bottom with two shows followed, and the
-# search page with words typed.
+# Picture tour, Podcasts: New, Home and Library from top to bottom with two shows followed.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
@@ -87,19 +86,3 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - assertNotVisible: "Arrange shows"
-- tapOn: "Search"
-- tapOn:
-    text: "Shows, episodes and words said"
-    optional: true
-- inputText: "harbour"
-- waitForAnimationToEnd:
-    timeout: 8000
-- takeScreenshot: p20-search-all
-- tapOn: "Your shows"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p21-search-mine
-- tapOn: "Spoken"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p22-search-spoken

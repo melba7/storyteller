@@ -144,7 +144,7 @@ function Sublist({
           >
             <Text
               className={cn(
-                "text-[17px] font-normal",
+                "text-foreground text-[17px] font-normal",
                 link === currentTocItem && "text-primary font-semibold",
               )}
             >

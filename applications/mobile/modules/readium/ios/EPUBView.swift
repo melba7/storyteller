@@ -492,6 +492,11 @@ class EPUBView: ExpoView {
             decorateHighlights()
         }
 
+        // LOFI-FORK: the words of a new highlight stayed selected, with the blue over its colour
+        if let oldProps, finalProps.highlights.count > oldProps.highlights.count {
+            navigator?.clearSelection()
+        }
+
         if props!.bookmarks != oldProps?.bookmarks, let locator = finalProps.locator {
             findOnPage(locator: locator)
         }

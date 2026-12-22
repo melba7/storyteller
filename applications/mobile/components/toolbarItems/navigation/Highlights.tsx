@@ -139,7 +139,7 @@ export function Highlights({
             variant="ghost"
             className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
           >
-            <Text className="text-[17px] font-normal">
+            <Text className="text-foreground text-[17px] font-normal">
               {highlightTitles[index]}
             </Text>
             {highlightPages[index] && (
@@ -149,7 +149,7 @@ export function Highlights({
             )}
             {highlight.locator.text?.highlight && (
               <Text
-                className="text-justify text-[15px] underline decoration-solid"
+                className="text-foreground text-justify text-[15px] underline decoration-solid"
                 style={{
                   fontFamily: preferences?.typography?.fontFamily,
                   textAlign: "left",

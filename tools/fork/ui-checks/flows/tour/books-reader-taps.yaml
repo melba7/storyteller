@@ -2,15 +2,7 @@
 # only close the menu. The bars must still be there, and the page must not turn.
 appId: ${APP_ID}
 ---
-- runFlow: open-books.yaml
-- tapOn:
-    text: "Read The Lamp at Gull Point"
-    index: 0
-- extendedWaitUntil:
-    visible: "Open reading settings"
-    timeout: 30000
-- waitForAnimationToEnd:
-    timeout: 8000
+- runFlow: open-reader.yaml
 - takeScreenshot: b78-taps-before
 - tapOn: "Open sleep timer menu"
 - extendedWaitUntil:

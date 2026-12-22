@@ -5,6 +5,10 @@ import { Alert, Pressable, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -27,6 +31,7 @@ import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 const ROW_HEIGHT = 64
 const ART = 48
+const REMOVE_WIDTH = 80
 
 function details(item: UpNextItem): string {
   const left =
@@ -142,16 +147,14 @@ function QueueRow({ item }: { item: UpNextItem }) {
   const line = details(item)
   return (
     <Swipeable
-      renderRightActions={(_progress, _translation, methods) => (
-        <Button
-          variant="destructive"
-          className="h-full w-20 flex-col gap-1 rounded-none px-1"
-          accessibilityLabel={`Remove ${item.title} from Up Next`}
+      // Further than the button there is nothing to pull out beside it.
+      overshootRight={false}
+      renderRightActions={(_progress, translation, methods) => (
+        <RemoveAction
+          title={item.title}
+          translation={translation}
           onPress={() => remove(methods)}
-        >
-          <Icon as={Trash2} size={20} className="text-white" />
-          <Text className="text-xs">Remove</Text>
-        </Button>
+        />
       )}
     >
       <Pressable
@@ -190,5 +193,36 @@ function QueueRow({ item }: { item: UpNextItem }) {
         </View>
       </Pressable>
     </Swipeable>
+  )
+}
+
+/**
+ * Remove, just right of the row, and moving with it. A row has no background here (the sheet's
+ * own colours show), so an action that lies still under the row would show through it.
+ */
+function RemoveAction({
+  title,
+  translation,
+  onPress,
+}: {
+  title: string
+  translation: SharedValue<number>
+  onPress: () => void
+}) {
+  const beside = useAnimatedStyle(() => ({
+    transform: [{ translateX: REMOVE_WIDTH + translation.get() }],
+  }))
+  return (
+    <Animated.View style={[{ width: REMOVE_WIDTH }, beside]}>
+      <Button
+        variant="destructive"
+        className="h-full w-full flex-col gap-1 rounded-none px-1"
+        accessibilityLabel={`Remove ${title} from Up Next`}
+        onPress={onPress}
+      >
+        <Icon as={Trash2} size={20} className="text-white" />
+        <Text className="text-xs">Remove</Text>
+      </Button>
+    </Animated.View>
   )
 }

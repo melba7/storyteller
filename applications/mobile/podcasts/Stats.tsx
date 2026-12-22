@@ -16,11 +16,13 @@ import {
 import { getStats, resetStats } from "@/modules/podcasts/statsNative"
 
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { usePageFrame } from "./usePageFrame"
 
 const BAR_AREA = 120
 
 /** The Stats screen: time listened, time saved in five ways, and the last 30 days. */
 export function Stats() {
+  const { left, right } = usePageFrame()
   const [stats, setStats] = useState<StatsData>(() => readStats(null))
 
   const load = useCallback(() => {
@@ -62,7 +64,8 @@ export function Stats() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-8"
+          contentContainerClassName="pb-8"
+          contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
         >
           <View className="py-4">

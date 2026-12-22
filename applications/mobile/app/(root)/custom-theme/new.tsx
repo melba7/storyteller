@@ -8,7 +8,8 @@ import {
 } from "@/store/localApi"
 
 export default function NewCustomThemeScreen() {
-  const { foreground, background } = useColorTheme()
+  // LOFI-FORK: it starts with the colours on the screen, so also as their kind, light or dark
+  const { foreground, background, dark } = useColorTheme()
 
   const router = useRouter()
 
@@ -17,7 +18,7 @@ export default function NewCustomThemeScreen() {
 
   return (
     <CustomThemeEditor
-      initialTheme={{ name: "", foreground, background, isDark: false }}
+      initialTheme={{ name: "", foreground, background, isDark: dark }}
       existingNames={(preferences?.colorThemes ?? []).map(
         (theme) => theme.name,
       )}

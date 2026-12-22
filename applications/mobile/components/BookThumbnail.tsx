@@ -471,12 +471,15 @@ function EbookCoverImage({
   return (
     <Stack
       className={cn(
-        "bg-secondary border-foreground/10 items-center justify-center overflow-hidden border-[0.5px]",
+        "bg-background border-foreground/10 items-center justify-center overflow-hidden border-[0.5px]",
         width > BIG_COVER_WIDTH ? "rounded-xl" : "rounded-lg",
         className,
       )}
       style={{ height, width, ...style }}
     >
+      {/* The grey of a cover that is missing or on its way is see-through, and the audiobook's
+          cover can lie right behind it. */}
+      <View className="bg-secondary absolute inset-0" />
       <EbookCover book={book} />
     </Stack>
   )

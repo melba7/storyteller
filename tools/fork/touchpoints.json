@@ -59,8 +59,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
-      "markers": 8,
-      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it."
+      "markers": 9,
+      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing."
     },
     {
       "file": "applications/mobile/components/Toolbar.tsx",
@@ -91,6 +91,11 @@
       "file": "applications/mobile/app/(root)/custom-theme/[name].tsx",
       "markers": 1,
       "purpose": "A custom theme in use that is changed from light to dark (or back) makes room for another one of its old kind (apple-look/themesInUse.ts), so the app is not left with a dark theme as its light one."
+    },
+    {
+      "file": "applications/mobile/app/(root)/custom-theme/new.tsx",
+      "markers": 1,
+      "purpose": "A new theme starts with the colours on the screen, so also as their kind: in the dark look it began as a light theme with dark colours."
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
@@ -204,8 +209,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/EPUBView.swift",
-      "markers": 3,
-      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page."
+      "markers": 4,
+      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows."
     }
   ],
   "allowedChanges": [

@@ -44,10 +44,19 @@ walk_open() {
   visit o04-search "search"
   fresh
   visit o05-settings "settings"
+  visit o11-themes "custom-theme"
+  fresh
+  visit o12-new-theme "custom-theme/new"
+  fresh
+  visit o13-fonts "custom-fonts"
+  fresh
+  visit o14-log "log"
   fresh
   visit o06-reader "read/$lamp?format=readaloud"
   turn o07-reader
   visit o08-contents "navigation-menu/toc?uuid=$lamp&format=readaloud&mode=text"
+  fresh
+  visit o15-reading-settings "reading-settings"
   fresh
   visit o09-player "listen/$lamp?format=readaloud"
   turn o10-player
@@ -66,6 +75,10 @@ walk_open() {
   visit o24-episode "podcasts/(tabs)/(library)/episode/$(encoded "$episode")"
   visit o25-search "podcasts/(tabs)/(search)"
   visit o26-profile "podcasts/account"
+  # With the flow podcasts-player in the same run there is an episode in it.
+  fresh
+  visit o27-player "podcasts/player"
+  turn o28-player
 }
 
 encoded() { node -p 'encodeURIComponent(process.argv[1])' "$1"; }

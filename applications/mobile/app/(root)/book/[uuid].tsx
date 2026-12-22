@@ -70,12 +70,12 @@ export default function BookDetailsScreen() {
     useLazyGetServerBookQuery()
 
   // The description is a small web page, which has no height until a moment after this page
-  // shows. What stands under it waits for that (a second at most), or it would jump down.
+  // shows. What stands under it waits for that (three seconds at most), or it would jump down.
   const [describedYet, setDescribedYet] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDescribedYet(true)
-    }, 1000)
+    }, 3000)
     return () => {
       clearTimeout(timer)
     }

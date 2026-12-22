@@ -113,9 +113,11 @@ export function LofiAtmosphereToolbarItem({
             }}
           />
           <View
-            className="bg-secondary dark:bg-background border-border max-h-[85%] rounded-t-[26px] border-t px-4"
+            className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t px-4"
             style={{ paddingBottom: insets.bottom + 16 }}
           >
+            {/* The grey under the cards is see-through, so it lies on the page's own colour. */}
+            <View className="bg-secondary absolute inset-0 dark:bg-transparent" />
             <View className="h-6 items-center justify-center">
               <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
             </View>

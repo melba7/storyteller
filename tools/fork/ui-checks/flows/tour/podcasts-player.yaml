@@ -62,6 +62,19 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p68-player-queue
+- swipe:
+    from:
+      text: ".* 1 of [0-9]+"
+    direction: LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p76-player-queue-swiped
+- swipe:
+    from:
+      text: ".* 1 of [0-9]+"
+    direction: RIGHT
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Playing Next"
 - tapOn: "Playback speed .*"
 - waitForAnimationToEnd:

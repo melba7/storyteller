@@ -72,6 +72,8 @@ export function CustomThemeEditor({
         className="flex-1"
         style={{ backgroundColor: background }}
         contentContainerClassName="gap-4 pb-safe px-6"
+        // Save and the colours take the first tap after a name was typed.
+        keyboardShouldPersistTaps="handled"
       >
         <Text
           variant="h2"

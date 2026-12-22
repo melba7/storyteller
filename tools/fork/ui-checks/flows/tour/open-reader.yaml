@@ -1,0 +1,25 @@
+# Picture tour: opens the imported read-aloud book in the reader, with the reader's bars on the
+# screen. The app remembers bars that were hidden, so a flow that hid them hid them from the next
+# flow too. The flows that need the reader start with this one.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Read The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Wicks"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- runFlow:
+    when:
+      notVisible: "Open reading settings"
+    commands:
+      - tapOn:
+          point: "45%,35%"
+      - extendedWaitUntil:
+          visible: "Open reading settings"
+          timeout: 10000
+      - waitForAnimationToEnd:
+          timeout: 5000

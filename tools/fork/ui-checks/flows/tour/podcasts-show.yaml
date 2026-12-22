@@ -43,8 +43,8 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p35-show-rows
 - tapOn:
-    text: "More for .*"
-    index: 1
+    text: "More for (?!this show).*"
+    index: 0
 - extendedWaitUntil:
     visible: "Play Next"
     timeout: 10000

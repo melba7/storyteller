@@ -167,7 +167,7 @@ export function Bookmarks({
             >
               {format === "audiobook" ? (
                 <>
-                  <Text className="text-[17px] font-normal">
+                  <Text className="text-foreground text-[17px] font-normal">
                     {audiobookBookmarkDetails[index]?.title}
                   </Text>
                   <Text className="text-muted-foreground mt-0.5 text-[15px]">
@@ -176,7 +176,7 @@ export function Bookmarks({
                 </>
               ) : (
                 <>
-                  <Text className="text-[17px] font-normal">
+                  <Text className="text-foreground text-[17px] font-normal">
                     {bookmarkTitles[index]}
                   </Text>
                   {bookmarkPages[index] && (

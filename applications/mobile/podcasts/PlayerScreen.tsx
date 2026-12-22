@@ -267,6 +267,9 @@ export function PlayerScreen() {
                 }
                 bounces={false}
                 showsVerticalScrollIndicator={false}
+                // The sleep timer's sheet opens from in here. Without this its first tap after
+                // typing a time only put the keyboard away, and Start needed a second one.
+                keyboardShouldPersistTaps="handled"
               >
                 <PlayerNowPlaying
                   episode={episode}
