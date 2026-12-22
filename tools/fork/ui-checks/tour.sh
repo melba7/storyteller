@@ -186,6 +186,18 @@ threads() {
   sample "$pid" 2 -mayDie -file "$DIR/$1-threads.txt" > /dev/null 2>&1 && echo "Wrote $1-threads.txt"
 }
 
+# The phone turns dark, or light, by itself while the app is open, as at sunset. Everything on the
+# page the flow ended on has to follow.
+dusk() {
+  local other=dark
+  [ "$APPEARANCE" = light ] || other=light
+  xcrun simctl ui "$UDID" appearance "$other" > /dev/null 2>&1 || return
+  sleep 3
+  shot "$1-turned-$other"
+  xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1
+  sleep 1
+}
+
 # A shared file, the way Files or Mail opens it: the app imports the book and shows its page.
 share() {
   mkdir -p "$DATA/Documents/Inbox"
@@ -249,6 +261,7 @@ for name in $FLOWS; do
     -e FEED_TWO="$FEEDS/long.xml" --test-output-dir "$DIR/$name" \
     --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1 && runs; then
     echo "PASSED  $name"
+    dusk "$name"
   else
     echo "FAILED  $name"
     runs || { echo "The app is not running any more." && ENDED=1; }

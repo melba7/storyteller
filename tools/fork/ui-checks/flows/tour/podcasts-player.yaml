@@ -22,9 +22,14 @@ appId: ${APP_ID}
 - tapOn: "Play Next"
 - waitForAnimationToEnd:
     timeout: 5000
+# To the top of the page: a button that is only just in sight lies under the bar, which takes the
+# tap.
 - scrollUntilVisible:
     element: "(Latest Episode|Resume|Pause), The Harbour Log"
     direction: UP
+    centerElement: true
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
 - extendedWaitUntil:
     visible: "Open the player.*"

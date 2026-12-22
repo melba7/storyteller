@@ -203,7 +203,8 @@ export function GroupedRow({
             ) : null}
           </View>
           {value != null ? (
-            <Text className="text-muted-foreground shrink-0 text-[17px] leading-[22px]">
+            // At large text a long value leaves the title room for its words.
+            <Text className="text-muted-foreground max-w-[55%] shrink-0 text-right text-[17px] leading-[22px]">
               {value}
             </Text>
           ) : null}

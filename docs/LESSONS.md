@@ -482,3 +482,8 @@ One line per lesson.
   on a closed iPhone Duo and lost its left edge. The dialog's frame now gives
   the width, and a field in a dialog needs room above the keyboard like one on a
   page.
+- 2026-12-22: at the largest text sizes a row on the closed Duo is wider than
+  the room beside the strip, and centring in the window puts its last button
+  under the strip, where no tap reaches it (a show's follow button). Rows that
+  are centred in the window need the strip's width kept free on both sides
+  (`showHeaderCovered` in `pageFrame.ts`).

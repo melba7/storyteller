@@ -13,7 +13,7 @@ appId: ${APP_ID}
     text: "The boat that did not come, .*"
     index: 0
 - extendedWaitUntil:
-    visible: "Notes"
+    visible: "(Save|Unsave) The boat that did not come"
     timeout: 15000
 - scrollUntilVisible:
     element: "Ads found"

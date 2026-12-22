@@ -13,6 +13,7 @@ import {
   gridCellSize,
   gridColumns,
   pageFrame,
+  showHeaderCovered,
   showHeaderSide,
   upNextCardSize,
 } from "./pageFrame"
@@ -108,6 +109,29 @@ describe("showHeaderSide", () => {
 
   it("is never below 1", () => {
     expect(showHeaderSide(0, 0)).toBe(1)
+  })
+})
+
+describe("showHeaderCovered", () => {
+  it("is nothing on a portrait phone, and beside a picture that stands clear", () => {
+    expect(showHeaderCovered(402, 402, { left: 0, right: 0 })).toEqual({
+      left: 0,
+      right: 0,
+    })
+    // An open Duo: the strip is far from the picture in the middle.
+    expect(showHeaderCovered(951, 401, { left: 0, right: 84 })).toEqual({
+      left: 0,
+      right: 0,
+    })
+  })
+
+  it("is the part of the picture under the closed Duo's strip", () => {
+    const side = showHeaderSide(466, 678)
+    expect(side).toBe(407)
+    expect(showHeaderCovered(466, side, { left: 0, right: 84 })).toEqual({
+      left: 0,
+      right: 54.5,
+    })
   })
 })
 

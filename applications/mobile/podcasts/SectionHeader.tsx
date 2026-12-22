@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { ChevronRight } from "lucide-react-native"
-import { Pressable, View } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -16,10 +16,17 @@ export function SectionHeader({
   title: string
   onPress?: () => void
 }) {
+  const { fontScale } = useWindowDimensions()
   // One line: a long title ("Top in Religion & Spirituality") shrinks its box and ends in
-  // "...", so the chevron stays beside it.
+  // "...", so the chevron stays beside it. It is large already, so at larger text it grows less
+  // than the text under it and takes a second line: on a closed Duo even "Latest Episodes" was
+  // cut off.
   const label = (
-    <Text className="shrink text-[28px] leading-8 font-bold" numberOfLines={1}>
+    <Text
+      className="shrink text-[28px] leading-8 font-bold"
+      numberOfLines={fontScale > 1 ? 2 : 1}
+      maxFontSizeMultiplier={1.5}
+    >
       {title}
     </Text>
   )

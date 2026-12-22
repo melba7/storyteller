@@ -282,6 +282,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its
   crash reports and the last places it saved.
+- **At sunset** the phone turns dark while the app is open. After each flow the
+  simulator does that once (or turns light), and `<flow>-turned-dark.png` shows
+  the last page then. A black title on a dark page there means that a colour was
+  read once and kept.
 - **On GitHub** the UI checks workflow runs it with `tour` in "parts". When only
   JavaScript changed, "app_run" takes the app of an earlier run and gives it the
   new JavaScript, which saves the build.

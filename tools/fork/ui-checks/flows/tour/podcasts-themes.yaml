@@ -1,6 +1,7 @@
 # Picture tour, Podcasts: the section's own theme while the rest of the app is the other way round.
 # Midnight and then Paper, so in light and in dark one of the two always is. The top bar's glass,
-# the tab bar, the small player and the menus have to look like the section's theme.
+# the tab bar, the small player and the menus have to look like the section's theme, right after it
+# was picked and after the app was started again.
 appId: ${APP_ID}
 ---
 - runFlow:
@@ -8,6 +9,10 @@ appId: ${APP_ID}
     env:
       THEME: "Midnight theme"
 - takeScreenshot: p120-midnight-profile
+- tapOn: "Done"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p126-midnight-just-picked
 - runFlow: open-podcasts.yaml
 - runFlow: open-harbour.yaml
 - tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
@@ -63,6 +68,10 @@ appId: ${APP_ID}
     env:
       THEME: "Paper theme"
 - takeScreenshot: p130-paper-profile
+- tapOn: "Done"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p136-paper-just-picked
 - runFlow: open-podcasts.yaml
 - runFlow: open-harbour.yaml
 - tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"

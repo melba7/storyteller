@@ -51,6 +51,22 @@ export function showHeaderSide(windowWidth: number, windowHeight: number) {
   )
 }
 
+/**
+ * How much of a show page's header picture lies under something at the window's sides (the closed
+ * Duo's strip), so the buttons on the picture are centred in the part beside it.
+ */
+export function showHeaderCovered(
+  windowWidth: number,
+  side: number,
+  insets: { left: number; right: number },
+): { left: number; right: number } {
+  const beside = (windowWidth - side) / 2
+  return {
+    left: Math.max(0, insets.left - beside),
+    right: Math.max(0, insets.right - beside),
+  }
+}
+
 /** The most an Up Next card measures across. */
 export const UP_NEXT_MAX = 300
 

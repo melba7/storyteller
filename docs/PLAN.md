@@ -2969,9 +2969,10 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       fields under the keyboard, cut-off texts, the page that says the library
       could not be opened, a book's description that came late and stayed small
       with large text, black titles over a dark Podcasts theme on a light phone,
-      the colour picker cut off beside the Duo's strip and under the keyboard,
-      and about 45 smaller ones. The sounds' engine is made when a sound starts,
-      not when Settings or a book opens (the app hung there once).
+      the colour picker cut off beside the Duo's strip and under the keyboard, a
+      show's follow button under that strip at the largest text, and about 45
+      smaller ones. The sounds' engine is made when a sound starts, not when
+      Settings or a book opens (the app hung there once).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,
       links in the notes that are written as words, the red Remove button behind
       "Playing Next", the sleep timer's Start, tiles VoiceOver could not read,
@@ -3004,6 +3005,9 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
   feed text with thousands of unclosed tags takes long; links in a show's own
   description cannot be tapped (an episode's can); a date in Downloaded names
   this year.
+- The same review, at the largest text sizes on the closed Duo: iOS draws the
+  Books home's "…" menu partly off the left edge (its own menu, wider than the
+  room it is given), and show names under tiles stop with "…" on one line.
 - Upstream's mobile 2.13.1 waits for a merge by hand (issue #83). Its download
   queue is already used here, so take upstream's file then.
 - Subway and lock screen picks (2026-12-11), found and left: nothing from this

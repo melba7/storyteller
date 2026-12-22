@@ -9,6 +9,7 @@ import {
   View,
   useWindowDimensions,
 } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -21,7 +22,7 @@ import {
   updateFrequency,
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { showHeaderSide } from "@/modules/podcasts/pageFrame"
+import { showHeaderCovered, showHeaderSide } from "@/modules/podcasts/pageFrame"
 
 import { Artwork } from "./Artwork"
 import { HeaderCapsule } from "./HeaderCapsule"
@@ -126,6 +127,7 @@ export function ShowHeader({
   // The picture is a square as wide as the window on a phone in portrait; on a wide or low
   // window it is capped, so the episodes stay in reach. The colour fills the rest of the width.
   const side = showHeaderSide(width, height)
+  const covered = showHeaderCovered(width, side, useSafeAreaInsets())
   const headerHeight = useHeaderHeight()
   const [expanded, setExpanded] = useState(false)
   const description = useMemo(
@@ -192,13 +194,18 @@ export function ShowHeader({
               backgroundImage: `linear-gradient(180deg, transparent, ${background})`,
             }}
           />
-          <View className="absolute right-0 bottom-3 left-0 flex-row items-center justify-center gap-3">
-            <PlayCapsuleWhite
-              show={show}
-              episodes={list}
-              preview={preview}
-              color={background}
-            />
+          <View
+            className="absolute right-0 bottom-3 left-0 flex-row items-center justify-center gap-3"
+            style={{ paddingLeft: covered.left, paddingRight: covered.right }}
+          >
+            <View className="shrink">
+              <PlayCapsuleWhite
+                show={show}
+                episodes={list}
+                preview={preview}
+                color={background}
+              />
+            </View>
             {onFollow ? (
               <GlassCircle
                 label={`Follow ${show.title}`}
