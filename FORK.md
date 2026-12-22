@@ -82,6 +82,9 @@ Files and folders that belong to the fork, which upstream never touches:
   listened to books, in all, by day and by book. Swift counts it
   (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules),
   and `lofi/ListeningStatsPage.tsx` draws it.
+- `applications/mobile/app/(root)/navigation-menu/search.tsx`: the Search tab of
+  the contents sheet. `lofi/BookSearch.tsx` draws it, with the rules in
+  `lofi/bookSearch.ts` and `lofi/bookText.ts`.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a

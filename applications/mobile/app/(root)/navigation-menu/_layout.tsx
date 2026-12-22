@@ -1,5 +1,5 @@
 import { Tabs, router, useGlobalSearchParams, usePathname } from "expo-router"
-import { Bookmark, Highlighter, ListTree } from "lucide-react-native"
+import { Bookmark, Highlighter, ListTree, Search } from "lucide-react-native"
 import { useEffect } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
@@ -43,7 +43,7 @@ export default function NavigationMenuLayout() {
   }, [pathname])
 
   const navigateToTab =
-    (name: "toc" | "bookmarks" | "highlights") =>
+    (name: "toc" | "bookmarks" | "highlights" | "search") =>
     (event: { preventDefault: () => void }) => {
       event.preventDefault()
       router.navigate({ pathname: `/navigation-menu/${name}`, params })
@@ -138,6 +138,23 @@ export default function NavigationMenuLayout() {
               tabBarIcon: ({ color, focused }) => (
                 <Icon
                   as={Highlighter}
+                  color={color}
+                  size={focused ? 20 : 19}
+                  strokeWidth={focused ? 2.5 : 2}
+                />
+              ),
+            }}
+          />
+          <Tabs.Screen
+            name="search"
+            listeners={{ tabPress: navigateToTab("search") }}
+            options={{
+              title: "Search",
+              // An audiobook has no words to search in.
+              ...(params.format === "audiobook" ? { href: null } : {}),
+              tabBarIcon: ({ color, focused }) => (
+                <Icon
+                  as={Search}
                   color={color}
                   size={focused ? 20 : 19}
                   strokeWidth={focused ? 2.5 : 2}
