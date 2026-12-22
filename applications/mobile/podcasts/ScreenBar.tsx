@@ -27,13 +27,6 @@ interface Props {
 }
 
 /**
- * The name iOS knows the account button by, so that it takes a button made anew for the same one.
- * Without it, an open search on an iPhone Duo showed the button twice. The router hands it on to
- * the native bar, but its types leave it out.
- */
-const ACCOUNT_ITEM = { identifier: "account" }
-
-/**
  * The elements of `node` with fragments opened up. A toolbar finds its buttons and menus
  * by their type among its direct children, so a fragment around them would hide them.
  */
@@ -68,7 +61,6 @@ export function ScreenBar({
       ? [
           <Stack.Toolbar.Button
             key="account"
-            {...ACCOUNT_ITEM}
             icon="person.crop.circle"
             separateBackground
             accessibilityLabel="Account and settings"

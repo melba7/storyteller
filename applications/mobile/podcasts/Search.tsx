@@ -169,9 +169,10 @@ export function Search() {
         }}
       />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
+      {/* No account button here: an open search on an iPhone Duo shows the button twice, and on
+          other iPhones an open search hides the whole bar. */}
       <ScreenBar
         large
-        account
         title="Search"
         left={
           <Stack.Toolbar.View>
