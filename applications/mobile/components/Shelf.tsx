@@ -34,6 +34,7 @@ export function Shelf({ label, href, books }: Props) {
       <FlatList
         horizontal
         data={books.slice(0, 25)}
+        keyExtractor={(book) => book.uuid}
         contentContainerClassName="gap-3 px-5"
         renderItem={({ item: book }) => <BookThumbnail book={book} />}
       />

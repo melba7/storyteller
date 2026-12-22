@@ -8,7 +8,9 @@ type IconProps = LucideProps & {
 }
 
 function BaseIconImpl({ as: IconComponent, ...props }: IconProps) {
-  return <IconComponent {...props} />
+  // LOFI-FORK: "currentColor" is always black here, so a filled icon gets the icon's own colour
+  const fill = props.fill === "currentColor" ? props.color : props.fill
+  return <IconComponent {...props} {...(fill ? { fill } : {})} />
 }
 
 const IconImpl = withUniwind(BaseIconImpl, {

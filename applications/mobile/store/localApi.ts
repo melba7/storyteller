@@ -289,6 +289,8 @@ export const localApi = createApi({
         const preferences = await getPreferences()
         return { data: preferences }
       },
+      // LOFI-FORK: "Set as defaults" shows at once, not at the next start of the app
+      providesTags: ["Preferences"],
     }),
     updateGlobalPreference: build.mutation<
       null,

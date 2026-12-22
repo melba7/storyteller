@@ -4,7 +4,11 @@ import { useState } from "react"
 import { Alert, Modal, ScrollView, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
+import {
+  GroupedRow,
+  GroupedSection,
+  footerTextClass,
+} from "@/apple-look/GroupedList"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Switch } from "@/components/ui/switch"
@@ -16,7 +20,7 @@ import {
   linkedFolderLabel,
   plainCredits,
 } from "@/modules/lofi-score/status"
-import { exchangeLine } from "@/modules/podcasts/macExchange"
+import { NOTHING_MOVED, exchangeLine } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 
@@ -105,8 +109,6 @@ export function LofiAtmosphereSettings() {
     }
   }
 
-  const mutedNote = "text-muted-foreground text-[13px]"
-
   return (
     <View className="w-full">
       <LofiAtmosphereControls
@@ -167,7 +169,7 @@ export function LofiAtmosphereSettings() {
           title="Sounds folder"
           footer={
             <View className="gap-2">
-              <Text className={mutedNote}>
+              <Text className={footerTextClass}>
                 The sounds come from an Atmosphere folder inside the folder you
                 pick, with one subfolder per sound (Rain, Fireplace, Crowd, …),
                 and play for books with an atmosphere track.
@@ -175,26 +177,28 @@ export function LofiAtmosphereSettings() {
                   " This build may also play recordings that are for personal use only; a published build leaves them out."}
               </Text>
               {status.folder.linkedFolder ? (
-                <Text className={mutedNote}>
+                <Text className={footerTextClass}>
                   {linkedFolderLabel(status.folder.linkedFolder)} New book
                   scores, sounds and tracks put into the folder are copied by
                   themselves when the app opens, comes back, or opens a book
                   that has no score yet.
                 </Text>
               ) : (
-                <Text className={mutedNote}>
+                <Text className={footerTextClass}>
                   Pick the folder the Mac scores into, for example from iCloud
                   Drive. The sounds and scores are copied into the app, and the
                   folder is kept linked so new scores, sounds and tracks arrive
                   by themselves.
                 </Text>
               )}
-              <Text className={mutedNote}>
-                {exchangeLine(exchange, Date.now())}
+              <Text className={footerTextClass}>
+                {exchange === null
+                  ? NOTHING_MOVED
+                  : exchangeLine(exchange, Date.now())}
               </Text>
-              {message && <Text className={mutedNote}>{message}</Text>}
+              {message && <Text className={footerTextClass}>{message}</Text>}
               {status.lastError && (
-                <Text className={mutedNote}>
+                <Text className={footerTextClass}>
                   Last problem: {status.lastError}
                 </Text>
               )}
@@ -213,7 +217,7 @@ export function LofiAtmosphereSettings() {
               disabled={busy}
               onPress={() => void importFolder()}
             >
-              <Icon as={FolderInput} />
+              <Icon as={FolderInput} size={20} className="text-primary" />
               <Text>
                 {importing
                   ? (copying ?? "Importing…")
@@ -231,7 +235,7 @@ export function LofiAtmosphereSettings() {
                 disabled={busy}
                 onPress={() => void syncFolder()}
               >
-                <Icon as={FolderSync} />
+                <Icon as={FolderSync} size={20} className="text-primary" />
                 <Text>
                   {syncing || (!importing && copying)
                     ? (copying ?? "Checking…")

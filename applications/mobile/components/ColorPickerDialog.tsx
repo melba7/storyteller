@@ -26,23 +26,35 @@ configureReanimatedLogger({
 })
 
 interface Props {
+  accessibilityLabel: string
   initialValue: string
   onSave: (value: string) => void
 }
 
-export function ColorPickerDialog({ initialValue, onSave }: Props) {
+export function ColorPickerDialog({
+  accessibilityLabel,
+  initialValue,
+  onSave,
+}: Props) {
+  const [open, setOpen] = useState(false)
   const [value, setValue] = useState(initialValue)
   return (
-    <Dialog className="self-end">
+    <Dialog
+      className="self-end"
+      open={open}
+      onOpenChange={(next) => {
+        // A colour that was tried but not saved is forgotten.
+        if (next) setValue(initialValue)
+        setOpen(next)
+      }}
+    >
       <DialogTrigger asChild>
         <Button
+          accessibilityLabel={accessibilityLabel}
           className="border-foreground/10 h-8 w-8 rounded-full border"
           variant="ghost"
-          style={{ backgroundColor: value }}
+          style={{ backgroundColor: initialValue }}
           size="icon"
-          onPress={() => {
-            onSave(value)
-          }}
         />
       </DialogTrigger>
       <DialogContent className="w-screen max-w-100">
@@ -67,6 +79,7 @@ export function ColorPickerDialog({ initialValue, onSave }: Props) {
           className="self-end"
           onPress={() => {
             onSave(value.slice(0, 7))
+            setOpen(false)
           }}
         >
           <Text>Save</Text>

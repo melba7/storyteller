@@ -1,12 +1,15 @@
 import { Link, useRouter } from "expo-router"
 import { BookOpen, Headphones } from "lucide-react-native"
-import { Pressable, View, type ViewStyle } from "react-native"
+import { Alert, Pressable, View, type ViewStyle } from "react-native"
 
+import { BookTileLink } from "@/apple-look/BookTileLink"
+import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
 import { type BookWithRelations } from "@/database/books"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
 import { useDownloadedFormats } from "@/hooks/useDownloadedFormats"
 import { cn } from "@/lib/utils"
 import {
+  useCancelDownloadMutation,
   useDeleteBookMutation,
   useDownloadBookMutation,
   useListStatusesQuery,
@@ -20,7 +23,7 @@ import { Stack } from "./ui/Stack"
 import { Button } from "./ui/button"
 import { Icon } from "./ui/icon"
 import { ReadaloudIcon } from "./ui/icon-readaloud"
-import { Menu, type MenuAction } from "./ui/menu"
+import { type MenuAction } from "./ui/menu"
 import { Text } from "./ui/text"
 
 const DEFAULT_THUMBNAIL_WIDTH = 116
@@ -50,11 +53,31 @@ export function BookThumbnail({
     !downloadedFormats.includes("readaloud")
 
   const [downloadBook] = useDownloadBookMutation()
+  const [cancelDownload] = useCancelDownloadMutation()
   const [deleteBook] = useDeleteBookMutation()
 
   const { data: statuses } = useListStatusesQuery()
 
   const [updateStatus] = useUpdateStatusMutation()
+
+  function askToRemove(format: "ebook" | "audiobook" | "readaloud") {
+    const { title, message, action } = removalQuestion(book, format)
+    Alert.alert(title, message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: action,
+        style: "destructive",
+        onPress: () => {
+          deleteBook({
+            bookUuid: book.uuid,
+            format,
+            deleteRecord: removalTakesBook(book, format),
+          })
+        },
+      },
+    ])
+  }
+
   function openBookDetails() {
     router.push({
       pathname: "/book/[uuid]",
@@ -118,6 +141,9 @@ export function BookThumbnail({
             id: "downloads",
             title: "Downloads",
             subactions: availableFormats.map((format) => {
+              const status = book[format]?.downloadStatus
+              const isActiveDownload =
+                status === "DOWNLOADING" || status === "QUEUED"
               const isDownloaded = downloadedFormats.includes(format)
               const unavailable =
                 format !== "readaloud" &&
@@ -127,7 +153,9 @@ export function BookThumbnail({
                 id: `download-${format}`,
                 title: isDownloaded
                   ? `Remove ${format}`
-                  : `${format[0]?.toUpperCase()}${format.slice(1)}`,
+                  : isActiveDownload
+                    ? `Cancel ${format} download`
+                    : `${format[0]?.toUpperCase()}${format.slice(1)}`,
                 ...(isDownloaded
                   ? { attributes: { destructive: true } }
                   : unavailable
@@ -136,12 +164,13 @@ export function BookThumbnail({
                 onPress: () => {
                   if (unavailable) return
 
+                  if (isActiveDownload) {
+                    cancelDownload({ bookUuid: book.uuid, format })
+                    return
+                  }
+
                   if (isDownloaded) {
-                    deleteBook({
-                      bookUuid: book.uuid,
-                      format,
-                      deleteRecord: book.serverUuid === null,
-                    })
+                    askToRemove(format)
                     return
                   }
                   downloadBook({
@@ -195,20 +224,18 @@ export function BookThumbnail({
 
   return (
     <View className="overflow-visible" style={{ width }}>
-      <Menu actions={menuActions} shouldOpenOnLongPress>
-        {/* asChild + Pressable instead of Link alone for Boox device compat */}
-        <Link asChild href={`/book/${book.uuid}`}>
-          <Pressable
-            accessibilityLabel={`Open details for ${book.title}`}
-            accessibilityRole="link"
-            className="overflow-visible"
-            style={{ width }}
-          >
-            {cover}
-            {renderMetadata(width)}
-          </Pressable>
-        </Link>
-      </Menu>
+      {/* A Pressable in the link instead of Link alone for Boox device compat */}
+      <BookTileLink href={`/book/${book.uuid}`} actions={menuActions}>
+        <Pressable
+          accessibilityLabel={`Open details for ${book.title}`}
+          accessibilityRole="link"
+          className="overflow-visible"
+          style={{ width }}
+        >
+          {cover}
+          {renderMetadata(width)}
+        </Pressable>
+      </BookTileLink>
       <BookThumbnailActionButtons book={book} height={height} width={width} />
     </View>
   )
@@ -218,12 +245,18 @@ export function BookThumbnailImage({
   className,
   book,
   height,
+  onPage = false,
   showActions = true,
   width,
 }: {
   className?: string | undefined
   book: BookWithRelations
   height: number
+  /**
+   * On the book's page, where a lone cover stands in the middle and the covers have a shadow. In
+   * a shelf a lone cover lines up with the text under it.
+   */
+  onPage?: boolean
   showActions?: boolean
   width: number
 }) {
@@ -234,6 +267,7 @@ export function BookThumbnailImage({
   const downloadedFormats = useDownloadedFormats(book)
 
   const hasBothCovers = book.readaloud || (book.ebook && book.audiobook)
+  const shadow = onPage && "shadow-xl shadow-black/20"
 
   return (
     <View
@@ -273,7 +307,12 @@ export function BookThumbnailImage({
         </>
       )}
       {showActions && (
-        <BookThumbnailActionButtons book={book} height={height} width={width} />
+        <BookThumbnailActionButtons
+          book={book}
+          height={height}
+          onPage={onPage}
+          width={width}
+        />
       )}
       {hasBothCovers ? (
         <>
@@ -281,7 +320,7 @@ export function BookThumbnailImage({
             book={book}
             height={width}
             width={width}
-            className="absolute z-10 translate-x-[10%] scale-[0.8]"
+            className={cn("absolute z-10 translate-x-[10%] scale-[0.8]", shadow)}
             style={{
               top: (height - width) / 2,
             }}
@@ -290,7 +329,7 @@ export function BookThumbnailImage({
             book={book}
             height={height}
             width={width}
-            className="absolute z-20 -translate-x-[10%] scale-[0.8]"
+            className={cn("absolute z-20 -translate-x-[10%] scale-[0.8]", shadow)}
           />
         </>
       ) : book.ebook ? (
@@ -298,14 +337,14 @@ export function BookThumbnailImage({
           book={book}
           height={height}
           width={width}
-          className="-translate-x-[10%] scale-[0.8]"
+          className={cn("scale-[0.8]", !onPage && "-translate-x-[10%]", shadow)}
         />
       ) : (
         <AudiobookCoverImage
           book={book}
           height={width}
           width={width}
-          className="relative"
+          className={cn("relative", shadow)}
           style={{
             top: (height - width) / 2,
           }}
@@ -318,14 +357,18 @@ export function BookThumbnailImage({
 function BookThumbnailActionButtons({
   book,
   height,
+  onPage = false,
   width,
 }: {
   book: BookWithRelations
   height: number
+  onPage?: boolean
   width: number
 }) {
   const downloadedFormats = useDownloadedFormats(book)
   const hasBothCovers = book.readaloud || (book.ebook && book.audiobook)
+  // Round, and never smaller than a finger needs.
+  const buttonSize = Math.max(44, Math.round(height / 5))
 
   return (
     <View
@@ -342,7 +385,12 @@ function BookThumbnailActionButtons({
       <Stack
         className={cn(
           "absolute top-0 bottom-0 z-50 justify-center gap-4",
-          hasBothCovers ? "right-2" : "right-1/2 translate-x-1/2",
+          hasBothCovers
+            ? "right-2"
+            : book.ebook && !onPage
+              ? // The middle of a lone cover in a shelf, see BookThumbnailImage.
+                "right-[60%] translate-x-1/2"
+              : "right-1/2 translate-x-1/2",
         )}
         pointerEvents="box-none"
       >
@@ -363,10 +411,8 @@ function BookThumbnailActionButtons({
             <Button
               accessibilityLabel={`Read ${book.title}`}
               className="bg-background rounded-full"
-              style={{
-                height: height / 5,
-                width: height / 5,
-              }}
+              size="icon"
+              style={{ height: buttonSize, width: buttonSize }}
             >
               <Icon
                 className="text-foreground"
@@ -393,10 +439,8 @@ function BookThumbnailActionButtons({
             <Button
               accessibilityLabel={`Listen to ${book.title}`}
               className="bg-background rounded-full"
-              style={{
-                height: height / 5,
-                width: height / 5,
-              }}
+              size="icon"
+              style={{ height: buttonSize, width: buttonSize }}
             >
               <Icon
                 as={Headphones}

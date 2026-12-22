@@ -8,8 +8,15 @@ import UIKit
 
 /// The average colour of the picture at `url` as "#rrggbb", or nil when it can't be
 /// downloaded or read. Works on a small thumbnail, so a large picture costs little.
+/// A book's cover is a file on the phone; a show's artwork is on the internet.
 func artworkColor(_ url: URL) async -> String? {
-  guard let data = await ArtworkLoader.data(url), let image = UIImage(data: data),
+  let picture: Data?
+  if url.isFileURL {
+    picture = try? Data(contentsOf: url)
+  } else {
+    picture = await ArtworkLoader.data(url)
+  }
+  guard let data = picture, let image = UIImage(data: data),
     let source = CIImage(image: image)
   else { return nil }
   let extent = source.extent

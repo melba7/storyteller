@@ -180,7 +180,11 @@ export function getCoverUrl(
   },
   kind: "text" | "audio",
 ): string {
-  const sha256 = kind === "text" ? book.textCoverSha256 : book.audioCoverSha256
+  // LOFI-FORK: a book without an audio cover shows its other one, not an empty square
+  const sha256 =
+    kind === "text"
+      ? book.textCoverSha256
+      : (book.audioCoverSha256 ?? book.textCoverSha256)
 
   if (sha256 === null) {
     return getLegacyCoverUrl(baseUrl, book.uuid, {

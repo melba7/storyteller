@@ -6,7 +6,7 @@ import {
   ExternalLinkIcon,
   PlusIcon,
 } from "lucide-react-native"
-import { View } from "react-native"
+import { Alert, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import {
@@ -89,7 +89,20 @@ export default function Settings() {
                     variant="secondary"
                     size="flex"
                     onPress={() => {
-                      deleteServer({ uuid: server.uuid })
+                      Alert.alert(
+                        `Log out of ${serverUrl.hostname}?`,
+                        "Its books leave this phone, except the ones you have downloaded.",
+                        [
+                          { text: "Cancel", style: "cancel" },
+                          {
+                            text: "Log out",
+                            style: "destructive",
+                            onPress: () => {
+                              deleteServer({ uuid: server.uuid })
+                            },
+                          },
+                        ],
+                      )
                     }}
                   >
                     <Text>Log out</Text>

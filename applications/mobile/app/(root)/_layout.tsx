@@ -27,12 +27,15 @@ export default function ModalLayout() {
   const modalPresentation = Platform.OS === "android" ? "formSheet" : "modal"
   const reduceMotion = useReducedMotion()
   const primary = useCSSVariable("--color-primary") as string
+  const foreground = useCSSVariable("--color-foreground") as string
 
   return (
     <Stack
       screenOptions={{
         headerShown: false,
         headerTintColor: primary,
+        headerTitleStyle: { color: foreground },
+        headerLargeTitleStyle: { color: foreground },
         ...(reduceMotion ? { animation: "none" } : {}),
       }}
     >

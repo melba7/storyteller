@@ -84,16 +84,15 @@ export function LofiAtmosphereToolbarItem({
         }
         variant="ghost"
         size="icon"
-        className="h-10 w-10 rounded-full sm:h-10 sm:w-10"
+        className={cn(
+          "h-10 w-9 rounded-full sm:w-10",
+          !enabled && "opacity-40",
+        )}
         onPress={() => {
           setOpen(true)
         }}
       >
-        <Icon
-          as={AudioLines}
-          size={24}
-          className={cn(iconClassName, !enabled && "opacity-40")}
-        />
+        <Icon as={AudioLines} size={24} className={iconClassName} />
       </Button>
       <Modal
         visible={open}

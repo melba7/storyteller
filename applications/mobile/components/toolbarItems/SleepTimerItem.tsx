@@ -116,7 +116,7 @@ export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
         }
         variant="ghost"
         size="icon"
-        className="h-10 w-12 rounded-full px-0 sm:h-10 sm:w-12"
+        className="h-10 w-auto min-w-10 rounded-full px-1 sm:min-w-12"
       >
         {formattedSleepTimer ? (
           <Text

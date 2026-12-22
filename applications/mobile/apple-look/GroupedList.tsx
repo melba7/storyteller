@@ -26,6 +26,14 @@ const isIOS26 =
 const ICON_INSET = 52
 const TEXT_INSET = 16
 
+/**
+ * The muted text under a card. Its lines have a whole height (as every text here does), because
+ * React Native can leave out the last line of a text far down a long page when heights are not
+ * whole.
+ */
+export const footerTextClass =
+  "text-muted-foreground text-[13px] leading-[18px]"
+
 type SectionProps = {
   /** A muted heading above the card, in sentence case. */
   title?: string | undefined
@@ -55,7 +63,7 @@ export function GroupedSection({
       {title ? (
         <Text
           accessibilityRole="header"
-          className="text-muted-foreground mb-2 px-4 text-[13px]"
+          className={cn(footerTextClass, "mb-2 px-4")}
         >
           {title}
         </Text>
@@ -80,9 +88,7 @@ export function GroupedSection({
       </View>
       {footer ? (
         typeof footer === "string" ? (
-          <Text className="text-muted-foreground mt-2 px-4 text-[13px]">
-            {footer}
-          </Text>
+          <Text className={cn(footerTextClass, "mt-2 px-4")}>{footer}</Text>
         ) : (
           <View className="mt-2 px-4">{footer}</View>
         )
@@ -181,7 +187,7 @@ export function GroupedRow({
             {title != null ? (
               <Text
                 className={cn(
-                  "text-[17px]",
+                  "text-[17px] leading-[22px]",
                   destructive && "text-destructive",
                   tinted && "text-primary",
                   disabled && "opacity-50",
@@ -191,13 +197,13 @@ export function GroupedRow({
               </Text>
             ) : null}
             {subtitle != null ? (
-              <Text className="text-muted-foreground text-[15px]">
+              <Text className="text-muted-foreground text-[15px] leading-5">
                 {subtitle}
               </Text>
             ) : null}
           </View>
           {value != null ? (
-            <Text className="text-muted-foreground shrink-0 text-[17px]">
+            <Text className="text-muted-foreground shrink-0 text-[17px] leading-[22px]">
               {value}
             </Text>
           ) : null}

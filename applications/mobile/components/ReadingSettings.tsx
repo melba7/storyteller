@@ -68,9 +68,13 @@ export function ReadingSettings({ bookUuid }: Props) {
     [globalPreferences, preferences],
   )
 
+  // A book goes back to the listener's own defaults, the defaults to the app's.
+  const typographyDefaults = bookUuid
+    ? globalPreferences?.typography
+    : defaultPreferences.typography
   const typographyPreferencesAreDefaults = useMemo(
-    () => dequal(preferences?.typography, defaultPreferences.typography),
-    [preferences?.typography],
+    () => dequal(preferences?.typography, typographyDefaults),
+    [preferences?.typography, typographyDefaults],
   )
 
   if (!preferences) return <LoadingView />
@@ -231,7 +235,7 @@ export function ReadingSettings({ bookUuid }: Props) {
             title="Highlight color"
             trailing={
               <ColorPickerDialog
-                key={preferences.readaloudColor}
+                accessibilityLabel="Highlight color"
                 initialValue={preferences.readaloudColor}
                 onSave={(value) => {
                   if (bookUuid) {

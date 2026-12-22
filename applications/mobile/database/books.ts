@@ -215,13 +215,23 @@ export function bookQuery(options?: { withManifests?: boolean }) {
       "book.title",
       "book.serverUuid",
       "book.ebookCoverUrl",
-      "book.audiobookCoverUrl",
       "book.textCoverSha256",
       "book.audioCoverSha256",
       "book.serverUpdatedAt",
       "book.uuid",
     ])
     .select((eb) => [
+      // LOFI-FORK: a book that no server has shows its only cover in the player too
+      eb.fn
+        .coalesce(
+          "book.audiobookCoverUrl",
+          eb
+            .case()
+            .when("book.serverUuid", "is", null)
+            .then(eb.ref("book.ebookCoverUrl"))
+            .end(),
+        )
+        .as("audiobookCoverUrl"),
       jsonArrayFrom(
         eb
           .selectFrom("creator")

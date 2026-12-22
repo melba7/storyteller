@@ -197,6 +197,7 @@ export function EpisodeMenu({
   return (
     <EpisodeMenuSurface
       layout={layout}
+      label={`More for ${episode.title}`}
       tint={tint}
       onSelect={(id) => handlers[id]?.()}
     >

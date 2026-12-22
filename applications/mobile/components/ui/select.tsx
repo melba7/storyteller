@@ -133,10 +133,7 @@ export function SelectTrigger({
 
   return (
     <TextClassContext.Provider value="text-foreground text-[15px]">
-      <Menu
-        actions={actions}
-        {...(accessibilityLabel ? { title: accessibilityLabel } : {})}
-      >
+      <Menu actions={actions}>
         <Pressable
           ref={ref}
           accessibilityLabel={accessibilityLabel}

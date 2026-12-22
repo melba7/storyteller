@@ -147,7 +147,10 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
         ) ?? 0) + 1
       return {
         title: book.title,
-        formattedProgress: `pg. ${positionToPageCount(position) || 1} / ${positionToPageCount(positions?.length ?? 0)}`,
+        // The page numbers come from the phone's own list, a moment after the book opens.
+        formattedProgress: positions?.length
+          ? `pg. ${positionToPageCount(position) || 1} / ${positionToPageCount(positions.length)}`
+          : "",
       }
     }
     const chapterPosition = chapterPositions.findIndex(
@@ -157,8 +160,10 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
     )
 
     return {
-      title: chapterTitle,
-      formattedProgress: `pg. ${positionToPageCount(chapterPosition === -1 ? chapterPositions.length : chapterPosition + 1) || 1} / ${positionToPageCount(chapterPositions.length)}`,
+      title: chapterTitle ?? book.title,
+      formattedProgress: chapterPositions.length
+        ? `pg. ${positionToPageCount(chapterPosition === -1 ? chapterPositions.length : chapterPosition + 1) || 1} / ${positionToPageCount(chapterPositions.length)}`
+        : "",
     }
   }, [
     bookPrefs?.detailView?.mode,
@@ -270,7 +275,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
               <TouchableOpacity
                 accessibilityLabel={`Open details for ${title}`}
                 accessibilityRole="button"
-                className="flex-1 flex-col items-stretch"
+                className="h-14 flex-1 flex-col items-stretch justify-center"
                 onPress={() => {
                   dispatch(bookDetailPressed({ bookUuid: book.uuid, format }))
                 }}
@@ -282,7 +287,7 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
                 >
                   {title}
                 </Text>
-                <View className="grow flex-row justify-between gap-2">
+                <View className="flex-row justify-between gap-2">
                   <Text
                     maxFontSizeMultiplier={1.25}
                     numberOfLines={1}

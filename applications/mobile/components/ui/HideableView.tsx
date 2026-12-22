@@ -14,7 +14,7 @@ export const HideableView = memo(
     return (
       <View
         {...props}
-        aria-hiden={hidden}
+        aria-hidden={hidden} // LOFI-FORK: it was misspelled, so VoiceOver still read hidden bars
         pointerEvents={hidden ? "none" : "auto"}
         importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
         style={useMemo(

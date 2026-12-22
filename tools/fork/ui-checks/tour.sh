@@ -138,6 +138,9 @@ for name in $FLOWS; do
 done
 
 # --- What the run leaves behind ---------------------------------------------------------------
+echo "=== THE LAST PLACES AND BOOKMARKS"
+ask "SELECT 'place', locator FROM position ORDER BY timestamp DESC LIMIT 2"
+ask "SELECT 'bookmark', locator FROM bookmark ORDER BY created_at DESC LIMIT 4"
 echo "=== THE APP'S LOG"
 tail -n 60 "$DATA"/Documents/storyteller-*.log 2> /dev/null
 echo "=== CRASHES"
