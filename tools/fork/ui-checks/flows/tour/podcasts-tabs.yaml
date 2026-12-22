@@ -32,7 +32,10 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p13-new-bottom
 # iOS makes the tab bar small while a page scrolls down; a tap on what is left brings all of it.
-- tapOn: "New"
+# Its button is found by its state, because the page's title is called New too.
+- tapOn:
+    text: "Collapsed"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Home"
@@ -54,7 +57,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p16-home-bottom
-- tapOn: "Home"
+- tapOn:
+    text: "Collapsed"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Library"
