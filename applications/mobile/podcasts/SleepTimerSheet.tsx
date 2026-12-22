@@ -38,7 +38,7 @@ export function SleepTimerButton() {
   return (
     <>
       <Pressable
-        className="h-11 min-w-11 items-center justify-center rounded-full px-2 active:opacity-60"
+        className="h-11 min-w-11 items-center justify-center rounded-full active:opacity-60"
         accessibilityRole="button"
         accessibilityLabel={sleepButtonLabel(left, state)}
         onPress={() => setOpen(true)}
@@ -51,10 +51,13 @@ export function SleepTimerButton() {
             fallback={Moon}
           />
         ) : (
+          // The row has 44 to 48 points for this: "1:00:00" gets a little smaller to fit.
           <Text
             className="text-sm font-semibold"
             style={{ fontVariant: ["tabular-nums"], color: sheet.tint }}
             numberOfLines={1}
+            maxFontSizeMultiplier={1.3}
+            adjustsFontSizeToFit
           >
             {text}
           </Text>

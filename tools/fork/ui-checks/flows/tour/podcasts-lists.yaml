@@ -109,6 +109,12 @@ appId: ${APP_ID}
     visible: "What should it be called?"
     timeout: 10000
 - inputText: "By hand"
+# The first keyboard can come a second or two after the typing, and it moves the box up. Nothing
+# says the words waited for, so this waits three seconds.
+- extendedWaitUntil:
+    visible: "The keyboard is up"
+    timeout: 3000
+    optional: true
 - takeScreenshot: p93-playlist-name
 - tapOn: "Create"
 - extendedWaitUntil:

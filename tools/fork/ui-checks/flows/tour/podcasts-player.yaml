@@ -136,10 +136,11 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Close the player"
     timeout: 15000
+# On the folded iPhone Duo the grabber is so near the top that a pull from it opens iOS's own
+# notifications. This pulls from the title row of the panel under it.
 - swipe:
-    from:
-      text: "Close the player"
-    direction: DOWN
+    start: 50%, 13%
+    end: 50%, 85%
 - extendedWaitUntil:
     visible: "Open the player.*"
     timeout: 15000
