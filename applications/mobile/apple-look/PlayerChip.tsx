@@ -1,4 +1,5 @@
 // LOFI-FORK: the players' row of chips, such as Speed and Sleep (see FORK.md).
+import { type ComponentProps } from "react"
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
@@ -22,6 +23,7 @@ export function PlayerChip({
   accessibilityLabel,
   testID,
   className = "flex-1",
+  ref,
 }: {
   label: string
   icon?: Pick<SFIconProps, "name" | "fallback" | "filled">
@@ -40,10 +42,13 @@ export function PlayerChip({
   testID?: string
   /** "" for a chip that is a menu's trigger: the box around the menu takes the width. */
   className?: string
+  /** A menu's trigger measures the chip through it (Android's menu opens only then). */
+  ref?: ComponentProps<typeof PressableScale>["ref"]
 }) {
   const color = on ? sheet : ink
   return (
     <PressableScale
+      ref={ref}
       className={className}
       {...(testID ? { testID } : {})}
       accessibilityRole="button"
