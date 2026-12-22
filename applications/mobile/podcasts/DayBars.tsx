@@ -34,8 +34,9 @@ export function DayBars({ days }: { days: Record<string, number> }) {
           >
             {day.showLabel ? (
               <Text
-                className={`text-muted-foreground w-12 text-xs ${index === bars.length - 1 ? "text-right" : "text-center"}`}
+                className={`text-muted-foreground w-16 text-xs ${index === bars.length - 1 ? "text-right" : "text-center"}`}
                 numberOfLines={1}
+                maxFontSizeMultiplier={1.6}
               >
                 {day.label}
               </Text>

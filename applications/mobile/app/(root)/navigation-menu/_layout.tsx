@@ -76,6 +76,9 @@ export default function NavigationMenuLayout() {
             headerShown: false,
             tabBarPosition: "top",
             tabBarShowLabel: true,
+            // On a closed iPhone Duo the sheet is wider than high. Beside the icons the four
+            // names were cut off there.
+            tabBarLabelPosition: "below-icon",
             tabBarActiveTintColor: primary,
             tabBarInactiveTintColor: mutedForeground,
             tabBarStyle: {
@@ -102,6 +105,8 @@ export default function NavigationMenuLayout() {
               fontSize: 12,
               fontWeight: "600",
               lineHeight: 14,
+              // Into the button's own padding, which "Bookmarks" needs on a closed iPhone Duo.
+              marginHorizontal: -5,
             },
           }}
         >

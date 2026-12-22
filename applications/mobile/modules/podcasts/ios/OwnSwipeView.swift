@@ -13,6 +13,9 @@ final class OwnSwipeView: ExpoView, UIGestureRecognizerDelegate {
   /// Only watches: going back has to wait until this one says that the drag is not sideways.
   private let sideways = UIPanGestureRecognizer()
 
+  /// Where the finger came down, in the window.
+  private var start = CGPoint.zero
+
   /// Off while the row does not swipe.
   var swipes = true {
     didSet { sideways.isEnabled = swipes }
@@ -28,8 +31,18 @@ final class OwnSwipeView: ExpoView, UIGestureRecognizerDelegate {
 
   override func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
     guard recognizer === sideways else { return super.gestureRecognizerShouldBegin(recognizer) }
-    let moved = sideways.translation(in: self)
-    return abs(moved.x) > abs(moved.y)
+    // Not by the recognizer's own translation. That leaves out the first ten points, so it can
+    // still be nothing here, and then the page went back.
+    let now = sideways.location(in: nil)
+    return abs(now.x - start.x) > abs(now.y - start.y)
+  }
+
+  func gestureRecognizer(
+    _ recognizer: UIGestureRecognizer,
+    shouldReceive touch: UITouch
+  ) -> Bool {
+    if recognizer.numberOfTouches == 0 { start = touch.location(in: nil) }
+    return true
   }
 
   func gestureRecognizer(

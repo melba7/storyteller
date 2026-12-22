@@ -521,3 +521,14 @@ One line per lesson.
   the page is up, give both parts a size (`width`, or `height: 0` with
   `flexGrow`) and no `flex-1` or `flexBasis`. Turn the phone in the picture tour
   for every page that has a layout of its own for it.
+- 2026-12-22: a sheet drawn by hand (`Modal` with a dark cover behind it) closes
+  with a tap on the cover, so it may never fill the screen: the podcasts' sleep
+  timer did on a phone on its side, and the only way out was to start a timer.
+  `max-h-[85%]`, as in the Books sheet for the sounds.
+- 2026-12-22: the translation of a pan gesture leaves out the first ten points,
+  so in `gestureRecognizerShouldBegin` it can be exactly nothing. The guard
+  around a row (`OwnSwipeView`) then said "not sideways" and the page went back,
+  at some speeds of the finger only: every round on the iPhone passed by luck,
+  the Duo showed it. Decide by where the finger came down. The tour had taken a
+  picture of the closed row and passed, so a step that shows something should
+  also tap it.

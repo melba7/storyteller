@@ -258,7 +258,9 @@ function QueueRow({
               size={20}
               className="text-primary-foreground"
             />
-            <Text className="text-xs">Play Next</Text>
+            <Text className="text-center text-xs" maxFontSizeMultiplier={1.5}>
+              Play Next
+            </Text>
           </Button>
           <Button
             variant="secondary"
@@ -271,7 +273,12 @@ function QueueRow({
               size={20}
               className="text-secondary-foreground"
             />
-            <Text className="text-secondary-foreground text-xs">Play Last</Text>
+            <Text
+              className="text-secondary-foreground text-center text-xs"
+              maxFontSizeMultiplier={1.5}
+            >
+              Play Last
+            </Text>
           </Button>
         </View>
       )}
@@ -283,7 +290,9 @@ function QueueRow({
           onPress={() => remove(methods)}
         >
           <Icon as={Trash2} size={20} className="text-white" />
-          <Text className="text-xs">Remove</Text>
+          <Text className="text-center text-xs" maxFontSizeMultiplier={1.5}>
+            Remove
+          </Text>
         </Button>
       )}
     >

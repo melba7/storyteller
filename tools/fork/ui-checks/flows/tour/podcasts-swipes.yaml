@@ -18,14 +18,14 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p140-row-play-next
-- assertVisible: "Tar, .*"
-# A scroll or another row's swipe closes it. Here the row goes back by a pull the other way.
-- swipe:
-    start: 60%, 50%
-    end: 30%, 50%
-    duration: 600
+# The button is out, so a tap there is a tap on it. On a row that stayed shut it would open the
+# episode.
+- tapOn:
+    point: 12%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+- assertVisible: "Filter episodes"
+- assertVisible: "Tar, .*"
 - swipe:
     start: 80%, 50%
     end: 52%, 50%
@@ -40,21 +40,24 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p142-row-closed
-# Past the middle of the row, letting go does it.
+# Past the middle of the row, letting go does it. On a closed iPhone Duo the row ends at 82%. On an
+# ordinary iPhone the row in the middle is the one above "Tar".
 - swipe:
-    start: 92%, 50%
-    end: 10%, 50%
+    start: 78%, 50%
+    end: 6%, 50%
     duration: 600
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p143-row-marked-played
+- assertVisible: "(Tar|Forty-one steps), .*Played.*"
 - swipe:
-    start: 92%, 50%
-    end: 10%, 50%
+    start: 78%, 50%
+    end: 6%, 50%
     duration: 600
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p144-row-marked-unplayed
+- assertNotVisible: "(Tar|Forty-one steps), .*Played.*"
 - swipe:
     start: 10%, 50%
     end: 92%, 50%
@@ -62,7 +65,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p145-row-queued
-- assertVisible: "Tar, .*"
+- assertVisible: "(Tar|Forty-one steps), .*Up Next.*"
 # From the very edge of the screen a swipe is the page's, beside a row too.
 - swipe:
     start: 1%, 50%
