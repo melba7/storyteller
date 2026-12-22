@@ -4,11 +4,13 @@
 # from) must still be there after the menu closes, which is the bug the tour was written for.
 # Used by the "UI checks" workflow; it also runs on a Mac with Xcode and Maestro.
 #
-#   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark] [--simulator NAME]
+#   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark]
+#           [--text-size NAME] [--simulator NAME]
 #
-# It exits 0 when every flow passed, 1 when one failed and 2 when it could not start. The
-# pictures are in DIR/tour-<appearance> and, small, in the log (GitHub's artifact store is out of
-# reach for some readers of the run).
+# A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
+# when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
+# DIR/tour-<appearance>, small ones in its folder "small", and on GitHub those are in the log too
+# (its artifact store is out of reach for some readers of the run).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
@@ -19,6 +21,7 @@ APP=""
 RESULTS=""
 FLOWS=""
 APPEARANCE="light"
+TEXT_SIZE=""
 SIM_NAME=""
 
 stop() { echo "$1" >&2; exit 2; }
@@ -29,6 +32,7 @@ while [ $# -gt 0 ]; do
     --results) RESULTS="$2"; shift 2 ;;
     --flows) FLOWS="$2"; shift 2 ;;
     --appearance) APPEARANCE="$2"; shift 2 ;;
+    --text-size) TEXT_SIZE="$2"; shift 2 ;;
     --simulator) SIM_NAME="$2"; shift 2 ;;
     *) stop "Unknown option $1" ;;
   esac
@@ -61,6 +65,7 @@ echo "Simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^
 xcrun simctl boot "$UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
 xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1 || true
+xcrun simctl ui "$UDID" content_size "${TEXT_SIZE:-large}" > /dev/null 2>&1 || true
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1 || true
 xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1
 xcrun simctl install "$UDID" "$APP" || stop "The simulator would not take the app."
@@ -98,7 +103,10 @@ shot() { xcrun simctl io "$UDID" screenshot --mask=black "$DIR/$1.png" > /dev/nu
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
 sleep 8
 shot a01-first-screen
-xcrun simctl openurl "$UDID" "file://$EPUB" || echo "The simulator would not open the EPUB."
+mkdir -p "$DATA/Documents/Inbox"
+cp "$EPUB" "$DATA/Documents/Inbox/"
+xcrun simctl openurl "$UDID" "file://$DATA/Documents/Inbox/$(basename "$EPUB")" ||
+  echo "The simulator would not open the EPUB."
 waited=0
 while [ "$(ask "SELECT count(*) FROM book WHERE title = '$IMPORTED'")" != "1" ] && [ "$waited" -lt 60 ]; do
   sleep 1
@@ -134,14 +142,15 @@ echo "=== THE APP'S LOG"
 tail -n 60 "$DATA"/Documents/storyteller-*.log 2> /dev/null
 echo "=== CRASHES"
 find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null
+mkdir -p "$DIR/small"
 find "$DIR" -name "*.png" -not -path "$MADE/*" | sort | while read -r png; do
-  small="$DIR/small.jpg"
+  small="$DIR/small/$(basename "$png" .png).jpg"
   sips -Z 1300 -s format jpeg -s formatOptions 50 "$png" --out "$small" > /dev/null 2>&1 || continue
-  echo "=== IMAGE $APPEARANCE-$(basename "$png" .png).jpg BEGIN"
+  [ -n "${CI:-}" ] || continue
+  echo "=== IMAGE $APPEARANCE-$(basename "$small") BEGIN"
   base64 -i "$small" | fold -w 1000
   echo "=== IMAGE END"
 done
-rm -f "$DIR/small.jpg"
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1 || true
 xcrun simctl shutdown "$UDID" > /dev/null 2>&1 || true
 [ -z "$FAILED" ] && exit 0
