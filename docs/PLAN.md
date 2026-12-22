@@ -44,7 +44,9 @@ download-ahead work, merged (TestFlight 62.1); its two leftovers (R8, Mo's ask
 by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
-2026-12-22): built and checked; waiting on the merge and the TestFlight build
+2026-12-22): built and checked; waiting on the merge and the TestFlight build |
+Nine features (K1 to K10, Mo's pick 2026-12-22): built; waiting on the look in
+the simulator, the merge and the TestFlight build
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2986,6 +2988,48 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       large text, the full checks, the pull request, the merge and one
       TestFlight build (Mo's OK: "merge and upload when ready").
 
+## Nine features (Mo's pick 2026-12-22)
+
+During the fifth bug review Mo asked what features would help, got a list of
+nine, and said "Add all those features". One pull request, right after the bug
+fixes.
+
+- [x] **K1 Swipes on episode rows**: right for Play Next, left for Played (or
+      Unplayed). A short swipe opens the button, a long one does it. One row is
+      open at a time, and VoiceOver has both as actions. Done when: `rowSwipe`
+      tests pass and the tour shows both sides.
+- [x] **K2 "Skipped ad" on the lock screen, with Undo**: a quiet notification
+      for a minute, and the second line of the lock screen's card for ten
+      seconds. It is no Live Activity, because iOS lets no app that plays audio
+      in the background change one. A switch turns it off. Done when: the
+      `SkipNotice` tests pass and the tour's log shows the card's line.
+- [x] **K3 Search in a book**: a Search tab in the contents sheet. It finds the
+      words as they stand, or places where they are near each other, and shows
+      what comes after your place only when asked. A tap goes there, in the text
+      and in the audio. Done when: `bookSearch` tests pass and a find opens its
+      page.
+- [x] **K4 "Previously"**: offered when a book is opened after three days, and
+      always in the contents sheet. Apple's model on the phone tells the last
+      half hour before your place, from words before it only. Without the model
+      the page says why. Done when: `recap` tests pass.
+- [x] **K5 A Home Screen widget** that plays on the last book or episode with
+      one tap, small and medium. Done when: `ContinueSnapshot` and link tests
+      pass, and a tap in the simulator plays each.
+- [x] **K6 Podcast time left at your speed**, in the lists, the player and the
+      ready line. Done when: `listenSpeed` tests pass.
+- [x] **K7 Bookmarks keep the words said there** (podcasts), from the phone's
+      own transcript, also after the download is gone. The library gets one new
+      column. Done when: `bookmarkWords` and the migration's tests pass.
+- [x] **K8 A shake adds five minutes to the sleep timer**, for books and
+      podcasts, also in the 25 seconds after it ran out. Done when: the
+      `ShakeDetector` tests pass; only a phone can show the shake itself.
+- [x] **K9 Listening stats for books**: in all, by day and by book, saved time
+      at a faster speed, counted with the screen locked. Done when: the
+      `BookListening` tests pass.
+- [ ] **K10 Check and ship**: the pictures of every new screen on an iPhone and
+      on an iPhone Duo, the signing with the widget, the full checks, one pull
+      request, the merge and one TestFlight build.
+
 ## Later
 
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
@@ -3023,10 +3067,7 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
   be cut into one with under 4 minutes of talk. A chapter title that really
   begins "Sorry" is replaced by the chapter's first words. Not built from the
   review: a morning "3 episodes ready" notice, the shrunken playing card on
-  Home, the Library clean-up (D6), swipe actions (D7), time left at the playing
-  speed (D8), simpler download switches (D9), a Live Activity for skipped ads
-  (F5), "Previously" for books (F6), bookmarks that keep the words (F7), shake
-  to extend the sleep timer (F8).
+  Home, the Library clean-up (D6), simpler download switches (D9).
 
 - Download ahead (2026-12-10), found and left: an Up Next download that is half
   done when its episode starts is cancelled and fetched again from the start
