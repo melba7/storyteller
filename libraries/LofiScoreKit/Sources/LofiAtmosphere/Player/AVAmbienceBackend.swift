@@ -21,7 +21,7 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
     static let bands = 4
 
     /// The engine and everything attached to it.
-    private final class Graph {
+    private final class Graph: @unchecked Sendable {
         let engine = AVAudioEngine()
         let players: [AVAudioPlayerNode]
         let filters: [AVAudioUnitEQ]
@@ -150,6 +150,9 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
             notifications.removeObserver(engineObserver)
             self.engineObserver = nil
         }
+        // The engine's last level changes may still wait on the main queue, and freeing the
+        // engine before they are done crashes the app. So it lives a moment longer.
+        if let old = graph { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { _ = old } }
         graph = nil
         slots = Array(repeating: Slot(), count: slotCount)
     }

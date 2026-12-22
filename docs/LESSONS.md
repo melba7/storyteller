@@ -458,6 +458,8 @@ One line per lesson.
   Only the one that owns it may write, or the card names one and its Play button
   starts the other. The simulator's lock screen shows no card, but its log says
   what the card held (`tools/fork/ui-checks/lock-card.mjs`).
-- 2026-12-22: making an `AVAudioEngine` sets up an audio device. The app crashed
-  while doing that in a stress run, and hung once when Settings opened at the
-  same time. Make it when the first sound starts, never when a page opens.
+- 2026-12-22: making an `AVAudioEngine` sets up an audio device, which takes 50
+  to 100 ms, and the app once hung when Settings opened meanwhile. Make it when
+  the first sound starts, never when a page opens. A stress run showed one more
+  thing: an engine that is freed while its level changes still wait on the main
+  queue crashes the app, so a dropped engine is kept for a second.
