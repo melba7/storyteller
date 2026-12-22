@@ -24,6 +24,7 @@ import {
   skipNoteBackLabels,
   skipNoteShown,
   skipNoteText,
+  skipNoteWords,
   withAds,
 } from "./ads"
 import type { AdsInfo } from "./index"
@@ -591,6 +592,12 @@ describe("what a skip note says", () => {
     expect(text("promo")).toBe("Skipped promo (1:05)")
     expect(text("ownPlug")).toBe("Skipped host plug (1:05)")
     expect(text("credits")).toBe("Skipped credits (1:05)")
+  })
+
+  it("leaves the length out in the small player, which has no room for it", () => {
+    expect(skipNoteWords(skipNote({ ...event, kind: "ownPlug" }, 0))).toBe(
+      "Skipped host plug",
+    )
   })
 
   it("says ad when the sort is missing or not known", () => {
