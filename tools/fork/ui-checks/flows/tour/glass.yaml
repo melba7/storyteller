@@ -6,6 +6,9 @@ appId: ${APP_ID}
     visible: "Open the section menu"
     timeout: 90000
 - openLink: "storyteller://podcasts/glass"
+- tapOn:
+    text: "Open"
+    optional: true
 - waitForAnimationToEnd:
     timeout: 8000
 - takeScreenshot: g01-glass

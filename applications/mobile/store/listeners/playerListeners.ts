@@ -218,3 +218,15 @@ startAppListening({
     await Storyteller.unload()
   },
 })
+
+// LOFI-FORK: a removed book played on, with no player left to stop it
+startAppListening({
+  matcher: localApi.endpoints.deleteBook.matchPending,
+  effect: async (action, listenerApi) => {
+    const { bookUuid } = action.meta.arg.originalArgs
+    if (bookUuid !== getCurrentlyPlayingBookUuid(listenerApi.getState())) return
+    logger.debug(`Removing the current book, unloading audio player`)
+    await Storyteller.pause()
+    await Storyteller.unload()
+  },
+})

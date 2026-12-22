@@ -1,10 +1,13 @@
-import { documentDirectory } from "expo-file-system/legacy"
-import { Image } from "expo-image"
 import { type Insertable, type Transaction, type Updateable, sql } from "kysely"
 import { jsonArrayFrom, jsonObjectFrom } from "kysely/helpers/sqlite"
 
+import { keepCover } from "@/lofi/keptBooks"
 import { releaseLinks } from "@/lofi/releaseLinks"
 import { rowsByName } from "@/lofi/rowsByName"
+import {
+  getLocalAudioBookCoverUrl,
+  getLocalBookCoverUrl,
+} from "@/store/persistence/files"
 import { getCoverUrl } from "@/store/serverApi"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -457,17 +460,13 @@ export async function detachBooksFromServer(
       const ebookCoverUrl = getCoverUrl(server.baseUrl, shas, "text")
       const audiobookCoverUrl = getCoverUrl(server.baseUrl, shas, "audio")
 
+      // LOFI-FORK: the covers stayed in the image cache, and went missing with it
       return {
-        ebook:
-          (await Image.getCachePathAsync(ebookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
-        audiobook:
-          (await Image.getCachePathAsync(audiobookCoverUrl))?.replace(
-            documentDirectory!,
-            "",
-          ) ?? null,
+        ebook: await keepCover(ebookCoverUrl, getLocalBookCoverUrl(uuid)),
+        audiobook: await keepCover(
+          audiobookCoverUrl,
+          getLocalAudioBookCoverUrl(uuid),
+        ),
       }
     }),
   )

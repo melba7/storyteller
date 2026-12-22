@@ -235,7 +235,8 @@ export const localApi = createApi({
           await removeBookDownloads(bookUuid, format)
         }
 
-        await deleteLocalBookFiles(bookUuid, format)
+        // LOFI-FORK: with a book go all its files; its cover stayed on the phone
+        await deleteLocalBookFiles(bookUuid, deleteRecord ? undefined : format)
 
         return { data: null }
       },

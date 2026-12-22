@@ -177,11 +177,23 @@ export async function deleteLocalBookFiles(
       FileSystem.deleteAsync(getOldLocalAudioBookCoverUrl(bookUuid), {
         idempotent: true,
       }),
+      ...getBookCoverFiles(bookUuid).map(({ uri }) =>
+        FileSystem.deleteAsync(uri, { idempotent: true }),
+      ),
     )
   }
 
   await Promise.all(deletions)
   await deleteEmptyBookDirectories(bookUuid)
+}
+
+// LOFI-FORK: a cover's file ends the way its picture does (.jpg, .png), and was never deleted
+function getBookCoverFiles(bookUuid: UUID) {
+  return [getBookCoversDirectoryUrl(), getAudioBookCoversDirectoryUrl()]
+    .map((url) => new Directory(url))
+    .filter((covers) => covers.exists)
+    .flatMap((covers) => covers.list())
+    .filter(({ uri }) => uri.split("/").pop()?.startsWith(`${bookUuid}.`))
 }
 
 /**
