@@ -133,7 +133,7 @@ export function Search() {
         }
         ListEmptyComponent={
           typed && !link && !searching && !failed && scope !== "spoken" ? (
-            <Text className="text-muted-foreground px-8 py-6 text-center text-sm">
+            <Text className="text-muted-foreground px-safe-or-8 py-6 text-center text-sm">
               {scope === "all" ? "No podcasts found." : "No episodes found."}
             </Text>
           ) : undefined

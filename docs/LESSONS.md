@@ -463,3 +463,9 @@ One line per lesson.
   the first sound starts, never when a page opens. A stress run showed one more
   thing: an engine that is freed while its level changes still wait on the main
   queue crashes the app, so a dropped engine is kept for a second.
+- 2026-12-22: Tailwind's text sizes bring a line height, and iOS draws typed
+  text at the bottom of a line that is taller than the text. A field needs a
+  `leading-` class as well (`apple-look/screenRules.test.ts` looks for it).
+- 2026-12-22: a message in the middle of an empty page needs the page's sides
+  too. On a closed iPhone Duo "Nothing in this playlist yet" ran under the strip
+  of buttons, because only the lists had their safe area.

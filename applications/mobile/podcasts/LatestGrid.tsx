@@ -185,15 +185,17 @@ export function LatestGrid({
         latest.loading ? (
           <View />
         ) : (
-          <EmptyState
-            icon={Clock}
-            title="No episodes yet"
-            body="Follow a show and its newest episodes appear here."
-            action={{
-              label: "Find a show",
-              onPress: () => router.navigate(SEARCH_HREF),
-            }}
-          />
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={Clock}
+              title="No episodes yet"
+              body="Follow a show and its newest episodes appear here."
+              action={{
+                label: "Find a show",
+                onPress: () => router.navigate(SEARCH_HREF),
+              }}
+            />
+          </View>
         )
       }
       ListFooterComponent={

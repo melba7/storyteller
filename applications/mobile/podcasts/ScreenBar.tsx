@@ -2,6 +2,7 @@
 import { Stack, useRouter } from "expo-router"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
 import { ScrollView } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
@@ -96,14 +97,20 @@ export function ScreenBar({
 
 /**
  * Wraps a screen's loading or message state, which has no list of its own, so the content
- * starts below the transparent header, not under it.
+ * starts below the transparent header, not under it, and stays clear of what iOS keeps at the
+ * sides (the folded Duo's strip of buttons).
  */
 export function BelowBar({ children }: { children: ReactNode }) {
+  const insets = useSafeAreaInsets()
   return (
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingLeft: insets.left,
+        paddingRight: insets.right,
+      }}
     >
       {children}
     </ScrollView>

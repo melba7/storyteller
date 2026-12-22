@@ -138,15 +138,17 @@ export function Home() {
           </Text>
         ) : null}
         {section.emptyState ? (
-          <EmptyState
-            icon={Podcast}
-            title="No podcasts yet"
-            body="Search for a show, or paste its RSS or Apple Podcasts link."
-            action={{
-              label: "Find a podcast",
-              onPress: () => router.navigate(SEARCH_HREF),
-            }}
-          />
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={Podcast}
+              title="No podcasts yet"
+              body="Search for a show, or paste its RSS or Apple Podcasts link."
+              action={{
+                label: "Find a podcast",
+                onPress: () => router.navigate(SEARCH_HREF),
+              }}
+            />
+          </View>
         ) : null}
         {section.upNext ? (
           <>

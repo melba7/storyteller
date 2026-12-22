@@ -2966,12 +2966,15 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       after the phone changed by itself, panels the page showed through, rows
       that did not line up with their title on wide iPhones, sheets with an
       empty strip on an open Duo, "Page 0" and "0 min left", purple lists,
-      fields under the keyboard, cut-off texts and about 45 smaller ones.
+      fields under the keyboard, cut-off texts, the page that says the library
+      could not be opened, and about 45 smaller ones. The sounds' engine is made
+      when a sound starts, not when Settings or a book opens (the app hung there
+      once).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,
       links in the notes that are written as words, the red Remove button behind
       "Playing Next", the sleep timer's Start, tiles VoiceOver could not read,
       dates written two ways, a seek that could give the next episode the wrong
-      place, and more.
+      place, the lock screen after changing from a podcast to a book, and more.
 - [x] **H7 The Mac's disk** (Mo's ask, same day): 122 GB of old app builds and
       audio the Mac had learned from are gone, and each night after the teaching
       the same is done again (`teach_free.py`, `old_builds.py`).
@@ -2991,7 +2994,9 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
   (`STSMILParser.swift`, upstream's) reads "ms" as seconds and "01.5" as 1.005 s
   and would end the app on "1h" without a dot; highlights can only be deleted
   from the text, and the reader remembers that its bars were hidden (both
-  upstream). A contents entry that leads nowhere leaves the sheet open.
+  upstream). A contents entry that leads nowhere leaves the sheet open. The
+  Books library keeps its undo journal in memory (`journal_mode = MEMORY`,
+  upstream's choice), so a crash in the middle of a write could damage the file.
 - The same review, Podcasts: a row that is dragged to the edge of a list does
   not scroll it; a feed's date without a comma after the weekday is not read; a
   feed text with thousands of unclosed tags takes long; links in a show's own

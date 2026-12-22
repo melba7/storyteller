@@ -198,8 +198,12 @@ export function PlayerScreen() {
 
         {!episode ? (
           <Text
-            className="px-8 py-12 text-center"
-            style={{ color: colors.tint }}
+            className="py-12 text-center"
+            style={{
+              color: colors.tint,
+              paddingLeft: gutters.areaLeft,
+              paddingRight: gutters.areaRight,
+            }}
           >
             Nothing is playing. Pick an episode to start.
           </Text>

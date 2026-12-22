@@ -71,6 +71,29 @@ describe("the app's screens", () => {
     ).toEqual([])
   })
 
+  it("keep typed text in the middle of its field", () => {
+    // Tailwind's text sizes bring a line height of their own. iOS draws typed text at the bottom
+    // of a line that is taller than the text, so such a field needs a `leading-` class as well.
+    const fields = [...SCREENS].flatMap(([path, code]) =>
+      [...code.matchAll(/<(?:Text)?Input\b([\s\S]*?)\/>/g)].map(
+        ([, props = ""]) => ({
+          path,
+          typed: !props.includes("editable={false}"),
+          names: /className="([^"]*)"/.exec(props)?.[1]?.split(" ") ?? [],
+        }),
+      ),
+    )
+    expect(fields.length).toBeGreaterThan(0)
+    expect(
+      fields.filter(
+        ({ typed, names }) =>
+          typed &&
+          names.some((name) => /^text-(?:xs|sm|base|lg|\d?xl)$/.test(name)) &&
+          !names.some((name) => name.startsWith("leading-")),
+      ),
+    ).toEqual([])
+  })
+
   it("take a sheet's sides from the sheet, not from the window", () => {
     // Uniwind's safe-area classes always go by the window. On an open iPhone Duo the account
     // sheet stands clear of the window's strip of buttons, so they left room for it twice.
