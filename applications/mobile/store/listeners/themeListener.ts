@@ -1,5 +1,7 @@
 import { Uniwind } from "uniwind"
 
+import { cardColor } from "@/apple-look/cardColor"
+import { colorLightAndDark } from "@/apple-look/themeColors"
 import { getPreferences } from "@/database/preferences"
 import { localApi } from "@/store/localApi"
 
@@ -17,6 +19,9 @@ startAppListening({
       localApi.endpoints.getGlobalPreferences.select()(listenerApi.getState())
 
     if (!preferences) return
+
+    // LOFI-FORK: the look that is not on screen has the colours of its theme too
+    colorLightAndDark(preferences, originalPreferences)
 
     if (originalPreferences?.darkMode !== preferences.darkMode) {
       Uniwind.setTheme(
@@ -53,7 +58,8 @@ startAppListening({
     Uniwind.updateCSSVariables(Uniwind.currentTheme, {
       "--color-background": background,
       "--color-foreground": foreground,
-      "--color-card": background,
+      // LOFI-FORK: a card with the page's own colour could not be seen in dark themes
+      "--color-card": cardColor(theme, Uniwind.currentTheme === "dark"),
       "--color-card-foreground": foreground,
       "--color-secondary-foreground": foreground,
       "--color-secondary": `${foreground}19`,
@@ -70,6 +76,9 @@ startAppListening({
     const preferences = await getPreferences()
 
     if (!preferences) return
+
+    // LOFI-FORK: the look that is not on screen has the colours of its theme too
+    colorLightAndDark(preferences)
 
     Uniwind.setTheme(
       preferences.darkMode === true
@@ -92,7 +101,8 @@ startAppListening({
     Uniwind.updateCSSVariables(Uniwind.currentTheme, {
       "--color-background": background,
       "--color-foreground": foreground,
-      "--color-card": background,
+      // LOFI-FORK: a card with the page's own colour could not be seen in dark themes
+      "--color-card": cardColor(theme, Uniwind.currentTheme === "dark"),
       "--color-card-foreground": foreground,
       "--color-secondary-foreground": foreground,
       "--color-secondary": `${foreground}19`,

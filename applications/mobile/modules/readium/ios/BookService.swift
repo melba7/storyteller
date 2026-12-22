@@ -327,7 +327,10 @@ final class BookService {
 
             node.role.append("section")
             if let textRef = body.attr("textref") { // Prevent the crash on the japanese book
-                node.text = RelativeURL(epubHREF: link.href)!.resolve( RelativeURL(epubHREF: textRef)!)!.string
+                // LOFI-FORK: an address that can't be read ended the app
+                if let base = RelativeURL(epubHREF: link.href) {
+                    node.text = RelativeURL(epubHREF: textRef).flatMap(base.resolve)?.string
+                }
             }
 
             // get body parameters <par>a

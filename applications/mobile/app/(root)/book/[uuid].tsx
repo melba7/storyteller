@@ -3,7 +3,7 @@ import {
   ChevronDown,
   CircleX,
 } from "lucide-react-native"
-import { Fragment, useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
@@ -69,6 +69,18 @@ export default function BookDetailsScreen() {
   const [getServerBook, { isLoading: isServerLoading }] =
     useLazyGetServerBookQuery()
 
+  // The description is a small web page, which has no height until a moment after this page
+  // shows. What stands under it waits for that (a second at most), or it would jump down.
+  const [describedYet, setDescribedYet] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDescribedYet(true)
+    }, 1000)
+    return () => {
+      clearTimeout(timer)
+    }
+  }, [])
+
   const [showTagsMore, setShowTagsMore] = useState(false)
   const [showCollectionsMore, setShowCollectionsMore] = useState(false)
   const [pendingDeleteFormat, setPendingDeleteFormat] = useState<
@@ -119,6 +131,8 @@ export default function BookDetailsScreen() {
     : book.collections.slice(0, numberOfCollectionsToShow)
   const numCollectionsHidden =
     book.collections.length - collectionsToShow.length
+
+  const showsLists = describedYet || !book.description
 
   const removal =
     pendingDeleteFormat && removalQuestion(book, pendingDeleteFormat)
@@ -399,14 +413,19 @@ export default function BookDetailsScreen() {
                 </Group>
               </Stack>
             </Group>
-            <View className="self-stretch">
+            <View
+              className="self-stretch"
+              onLayout={({ nativeEvent }) => {
+                if (nativeEvent.layout.height > 0) setDescribedYet(true)
+              }}
+            >
               <BookDescription
                 description={book.description}
                 textColor={foreground}
                 dom={{ matchContents: true }}
               />
             </View>
-            {!!book.series.length && (
+            {showsLists && !!book.series.length && (
               <>
                 <SectionHeader title="Series" className="mt-6 mb-2" />
                 <Stack className="mb-2 self-stretch">
@@ -443,7 +462,7 @@ export default function BookDetailsScreen() {
                 </Stack>
               </>
             )}
-            {!!book.tags.length && (
+            {showsLists && !!book.tags.length && (
               <>
                 <SectionHeader title="Tags" className="mt-6 mb-3" />
                 <Group className="mb-2 flex-wrap gap-2">
@@ -492,7 +511,7 @@ export default function BookDetailsScreen() {
                 </Group>
               </>
             )}
-            {!!book.collections.length && (
+            {showsLists && !!book.collections.length && (
               <>
                 <SectionHeader title="Collections" className="mt-6 mb-3" />
                 <Group className="mb-2 flex-wrap gap-2">

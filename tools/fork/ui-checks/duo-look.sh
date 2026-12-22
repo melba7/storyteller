@@ -11,6 +11,7 @@
 # or the app would not start. A step that fails later is written down and the tour goes on.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/duo.sh"
 
 APP=""
 RESULTS=""
@@ -39,9 +40,7 @@ UDID="$(xcrun simctl list devices available | grep "iPhone Duo (" | tail -n 1 | 
 [ -n "$UDID" ] || { echo "This Mac has no iPhone Duo simulator (it needs Xcode 27.1 or newer)."; exit 1; }
 echo "iPhone Duo simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^ *//')"
 
-HINGE="$DIR/duo-hinge"
-clang -fobjc-arc -framework Foundation -o "$HINGE" "$HERE/duo-hinge.m" || { echo "duo-hinge would not build."; exit 1; }
-export DEVELOPER_DIR="${DEVELOPER_DIR:-$(xcode-select -p)}"
+build_hinge "$DIR" || exit 1
 
 xcrun simctl boot "$UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || { echo "The iPhone Duo simulator would not start."; exit 1; }
@@ -50,14 +49,8 @@ xcrun simctl install "$UDID" "$APP" || { echo "The simulator would not take the 
 "$HINGE" -d "$UDID" closed || { echo "The simulator would not close."; exit 1; }
 sleep 5
 
-# The id of the screen with this pixel size, from simctl's list of the Duo's screens.
-screen_id() {
-  xcrun simctl io "$UDID" enumerate 2> /dev/null | awk -v size="$1" '
-    /Screen ID:/ { id = $3 }
-    /Pixel Size:/ { if (index($0, size) > 0 && id != "") { print id; exit } }'
-}
-OUTER="$(screen_id "{1398, 2034}")"
-INNER="$(screen_id "{2007, 2853}")"
+OUTER="$(screen_id "$UDID" "{1398, 2034}")"
+INNER="$(screen_id "$UDID" "{2007, 2853}")"
 echo "Outer screen: ${OUTER:-not found}, inner screen: ${INNER:-not found}"
 [ -n "$OUTER" ] && [ -n "$INNER" ] || { echo "Could not tell the Duo's two screens apart."; exit 1; }
 

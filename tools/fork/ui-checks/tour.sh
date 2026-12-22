@@ -8,12 +8,17 @@
 #   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark]
 #           [--text-size NAME] [--simulator NAME]
 #
+# With "duo-closed" or "duo-open" in front of the flows the tour is taken on an iPhone Duo (Xcode
+# 27.1 or newer), closed or open. With --simulator NAME that is "NAME Duo", which is made when it
+# is not there.
+#
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
 # DIR/tour-<appearance>, small ones in its folder "small", and on GitHub those are in the log too
 # (its artifact store is out of reach for some readers of the run).
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/duo.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
@@ -24,6 +29,8 @@ FLOWS=""
 APPEARANCE="light"
 TEXT_SIZE=""
 SIM_NAME=""
+SIM_KIND='^iPhone \d+ Pro$'
+FOLD=""
 
 stop() { echo "$1" >&2; exit 2; }
 
@@ -40,6 +47,15 @@ while [ $# -gt 0 ]; do
 done
 [ -n "$APP" ] && [ -f "$APP/Info.plist" ] || stop "Say which built app to look at: --app PATH"
 [ -n "$RESULTS" ] || stop "Say where the pictures go: --results DIR"
+case "$FLOWS " in
+  "duo-closed "* | "duo-open "*)
+    FOLD="${FLOWS%% *}"
+    FLOWS="${FLOWS#"$FOLD"}"
+    FLOWS="${FLOWS# }"
+    SIM_KIND='^iPhone Duo$'
+    [ -z "$SIM_NAME" ] || SIM_NAME="$SIM_NAME Duo"
+    ;;
+esac
 [ -n "$FLOWS" ] || FLOWS="$ALL_FLOWS"
 for name in $FLOWS; do
   [ -f "$HERE/flows/tour/$name.yaml" ] || stop "There is no tour flow called $name."
@@ -48,7 +64,11 @@ DIR="$RESULTS/tour-$APPEARANCE"
 mkdir -p "$DIR"
 APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")"
 
-# The simulator called $SIM_NAME, or else the newest "iPhone <number> Pro", with iOS 26 or newer.
+if [ -n "$FOLD" ] && [ -n "$SIM_NAME" ] && ! xcrun simctl list devices available | grep -q "^ *$SIM_NAME ("; then
+  xcrun simctl create "$SIM_NAME" "iPhone Duo" || stop "This Mac cannot make an iPhone Duo simulator (it needs Xcode 27.1 or newer)."
+fi
+
+# The simulator called $SIM_NAME, or else the newest of its kind, with iOS 26 or newer.
 UDID="$(xcrun simctl list devices available --json | node -e '
   const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"))
   const version = (id) => (/iOS-(\d+)-(\d+)/.exec(id) || [0, 0, 0]).slice(1).map(Number)
@@ -56,10 +76,10 @@ UDID="$(xcrun simctl list devices available --json | node -e '
     .filter(([id]) => version(id)[0] >= 26)
     .sort(([a], [b]) => version(a)[0] - version(b)[0] || version(a)[1] - version(b)[1])
     .flatMap(([, list]) => list)
-  const want = process.argv[1]
-  const fits = all.filter(({ name }) => (want ? name === want : /^iPhone \d+ Pro$/.test(name)))
+  const [want, kind] = process.argv.slice(1)
+  const fits = all.filter(({ name }) => (want ? name === want : new RegExp(kind).test(name)))
   console.log(fits.length > 0 ? fits[fits.length - 1].udid : "")
-' "$SIM_NAME")"
+' "$SIM_NAME" "$SIM_KIND")"
 [ -n "$UDID" ] || stop "This Mac has no such iPhone simulator with iOS 26 or newer."
 echo "Simulator: $(xcrun simctl list devices available | grep "$UDID" | sed 's/^ *//')"
 
@@ -70,6 +90,24 @@ xcrun simctl ui "$UDID" content_size "${TEXT_SIZE:-large}" > /dev/null 2>&1 || t
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1 || true
 xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1
 xcrun simctl install "$UDID" "$APP" || stop "The simulator would not take the app."
+
+# The Duo has two screens, and simctl wants to know which one to take a picture of.
+SCREEN=""
+if [ -n "$FOLD" ]; then
+  build_hinge "$DIR" || stop "The Duo cannot be folded."
+  ANGLE=closed
+  SIZE="{1398, 2034}"
+  [ "$FOLD" = duo-closed ] || { ANGLE=flat; SIZE="{2007, 2853}"; }
+  "$HINGE" -d "$UDID" "$ANGLE" || stop "The Duo would not fold or unfold."
+  sleep 10
+  SCREEN="$(screen_id "$UDID" "$SIZE")"
+  [ -n "$SCREEN" ] || stop "Could not tell the Duo's two screens apart."
+fi
+
+shot() {
+  xcrun simctl io "$UDID" screenshot ${SCREEN:+--display="$SCREEN"} --mask=black "$DIR/$1.png" > /dev/null 2>&1 &&
+    echo "Took $1.png"
+}
 
 # --- The made-up library --------------------------------------------------------------------
 MADE="$DIR/library"
@@ -92,7 +130,7 @@ trap 'kill "$SERVER" 2> /dev/null' EXIT
 
 # Without its tables the app never got going. What it was doing says why.
 no_start() {
-  xcrun simctl io "$UDID" screenshot --mask=black "$DIR/no-start.png" > /dev/null 2>&1
+  shot no-start
   echo "=== THE APP'S PROCESS"
   xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep "$APP_ID"
   echo "=== THE APP'S FILES"
@@ -132,8 +170,6 @@ xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 cp -R "$MADE/books" "$DATA/Documents/" || stop "The covers could not be copied."
 sqlite3 -bail "$DB" < "$MADE/seed.sql" || stop "The books could not be added."
 echo "The library has $(ask "SELECT count(*) FROM book") books."
-
-shot() { xcrun simctl io "$UDID" screenshot --mask=black "$DIR/$1.png" > /dev/null 2>&1 && echo "Took $1.png"; }
 
 # Whether the app still runs. A flow whose last step ended the app would pass otherwise.
 runs() { xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep -q "$APP_ID"; }
