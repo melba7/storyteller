@@ -3035,7 +3035,8 @@ fixes.
       also on its side, and on an iPhone Duo, the signing with the widget, the
       full checks, one pull request (PR #85), the merge and one TestFlight
       build. Found on the way and fixed: the podcast player on its side had its
-      controls on top of the artwork, since the two-column layout exists.
+      controls on top of the artwork, since the two-column layout exists, and
+      its sleep timer sheet filled the whole screen there, with no way out.
 
 ## Sixth bug review: the features and the new look together (Mo's ask 2026-12-22)
 
@@ -3056,7 +3057,9 @@ merged, and has its own pull request and TestFlight build.
 - [ ] **L2 Looks**: every screen in light and dark, with the largest text, on an
       iPhone, on its side, and on an iPhone Duo closed and open. Known already,
       on its side: the Books player's cover shrinks to a dot and its left edge
-      ignores the notch, and the reader's settings stop before the sheet does.
+      ignores the notch, the reader's settings stop before the sheet does, and
+      the podcast player closes only with a tap on its grey bar, not with a pull
+      down (iOS makes the sheet a full screen there).
 - [ ] **L3 Ease of use**: the size of what can be tapped, names for VoiceOver,
       empty, loading, offline and failed states, the keyboard, less motion.
 - [ ] **L4 The rest of the app**, as in the fifth review.
