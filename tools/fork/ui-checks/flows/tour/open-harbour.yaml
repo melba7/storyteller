@@ -1,0 +1,20 @@
+# Picture tour: from the Podcasts tabs to the page of the made-up show "The Harbour Log", through
+# Library and Shows.
+appId: ${APP_ID}
+---
+- tapOn: "Library"
+- extendedWaitUntil:
+    visible: "Shows"
+    timeout: 15000
+- tapOn: "Shows"
+- extendedWaitUntil:
+    visible: "The Harbour Log.*"
+    timeout: 15000
+- tapOn:
+    text: "The Harbour Log.*"
+    index: 0
+- extendedWaitUntil:
+    visible: "Filter episodes"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000

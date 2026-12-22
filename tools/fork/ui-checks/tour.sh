@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Takes pictures of the app's screens on an ordinary iPhone simulator, with a small made-up
-# library, and opens and closes the menus on the way. A menu's button (or the book it was opened
-# from) must still be there after the menu closes, which is the bug the tour was written for.
+# library and two made-up podcasts, and opens and closes the menus on the way. A menu's button (or
+# the book it was opened from) must still be there after the menu closes, which is the bug the
+# tour was written for.
 # Used by the "UI checks" workflow; it also runs on a Mac with Xcode and Maestro.
 #
 #   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark]
@@ -15,7 +16,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-player books-menus-again"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -79,6 +80,15 @@ done
 EPUB="$MADE/lamp.epub"
 (cd "$MADE/epub" && zip -q -X -0 "$EPUB" mimetype && zip -q -X -r "$EPUB" META-INF OEBPS) ||
   stop "The EPUB could not be packed."
+
+# --- The made-up podcasts --------------------------------------------------------------------
+# podcasts-follow follows them, so it has to run before the other podcasts- flows.
+FEEDS="http://127.0.0.1:8479"
+node "$HERE/tour-feeds.mjs" --out "$DIR/feeds" --base "$FEEDS" || stop "The podcasts could not be made."
+afconvert -f m4af -d aac "$DIR/feeds/tone.wav" "$DIR/feeds/tone.m4a" && rm -f "$DIR/feeds/tone.wav"
+node "$HERE/tour-server.mjs" "$DIR/feeds" "${FEEDS##*:}" > "$DIR/feeds.log" 2>&1 &
+SERVER=$!
+trap 'kill "$SERVER" 2> /dev/null' EXIT
 
 # Without its tables the app never got going. What it was doing says why.
 no_start() {
@@ -152,7 +162,8 @@ fi
 export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
 for name in $FLOWS; do
-  if maestro --device "$UDID" test -e APP_ID="$APP_ID" --test-output-dir "$DIR/$name" \
+  if maestro --device "$UDID" test -e APP_ID="$APP_ID" -e FEED_ONE="$FEEDS/harbour.xml" \
+    -e FEED_TWO="$FEEDS/long.xml" --test-output-dir "$DIR/$name" \
     --debug-output "$DIR/$name-debug" "$HERE/flows/tour/$name.yaml" > "$DIR/$name.txt" 2>&1; then
     echo "PASSED  $name"
   else
@@ -171,7 +182,7 @@ echo "=== THE APP'S LOG"
 tail -n 60 "$DATA"/Documents/storyteller-*.log 2> /dev/null
 crashes
 mkdir -p "$DIR/small"
-find "$DIR" -name "*.png" -not -path "$MADE/*" | sort | while read -r png; do
+find "$DIR" -name "*.png" -not -path "$MADE/*" -not -path "$DIR/feeds/*" | sort | while read -r png; do
   small="$DIR/small/$(basename "$png" .png).jpg"
   sips -Z 1300 -s format jpeg -s formatOptions 50 "$png" --out "$small" > /dev/null 2>&1 || continue
   [ -n "${CI:-}" ] || continue
