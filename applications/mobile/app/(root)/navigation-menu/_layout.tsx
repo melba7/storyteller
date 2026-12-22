@@ -76,6 +76,9 @@ export default function NavigationMenuLayout() {
             headerShown: false,
             tabBarPosition: "top",
             tabBarShowLabel: true,
+            // On a closed iPhone Duo the sheet is wider than high. Beside the icons the four
+            // names were cut off there.
+            tabBarLabelPosition: "below-icon",
             tabBarActiveTintColor: primary,
             tabBarInactiveTintColor: mutedForeground,
             tabBarStyle: {

@@ -32,6 +32,10 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b122-search-later-hidden
+# The keyboard covers that button on a closed iPhone Duo. Its Search key puts it away.
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Show 1 from later in the book"
 - waitForAnimationToEnd:
     timeout: 5000
