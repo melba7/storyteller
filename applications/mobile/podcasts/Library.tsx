@@ -179,7 +179,7 @@ export function Library() {
       />
       {grid.length > 0 ? (
         <Text
-          className="px-safe-or-4 pt-8 pb-3 text-3xl font-bold"
+          className="px-safe-or-4 plus:px-safe-or-5 pt-8 pb-3 text-3xl font-bold"
           accessibilityRole="header"
         >
           Recently Updated

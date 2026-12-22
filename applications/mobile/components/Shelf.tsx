@@ -22,7 +22,7 @@ export function Shelf({ label, href, books }: Props) {
     <Stack className="gap-2">
       <SectionHeader
         title={label}
-        className="px-5"
+        className="px-4 plus:px-5"
         {...(href
           ? {
               accessibilityLabel: `View all ${label} books`,
@@ -35,7 +35,7 @@ export function Shelf({ label, href, books }: Props) {
         horizontal
         data={books.slice(0, 25)}
         keyExtractor={(book) => book.uuid}
-        contentContainerClassName="gap-3 px-5"
+        contentContainerClassName="gap-3 px-4 plus:px-5"
         renderItem={({ item: book }) => <BookThumbnail book={book} />}
       />
     </Stack>

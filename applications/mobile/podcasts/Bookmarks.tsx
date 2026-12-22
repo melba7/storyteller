@@ -36,7 +36,7 @@ export function Bookmarks() {
           className="bg-background flex-1"
           data={list}
           keyExtractor={(bookmark) => bookmark.id}
-          contentContainerClassName="px-safe-or-4"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
           ListEmptyComponent={
             <EmptyState

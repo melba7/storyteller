@@ -66,7 +66,7 @@ export function AdResults() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 pb-8"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-8"
           contentInsetAdjustmentBehavior="automatic"
           // The backup's fields are at the very end, under the keyboard without these two.
           automaticallyAdjustKeyboardInsets

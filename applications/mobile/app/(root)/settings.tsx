@@ -51,7 +51,8 @@ export default function Settings() {
     <>
       <ScrollView
         className={cn("flex-1", groupedScreenClass)}
-        contentContainerClassName="px-safe-or-4 pb-40"
+        // LOFI-FORK: 20 pt from the side on a big iPhone, like the title
+        contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-40"
         contentInsetAdjustmentBehavior={
           usesSystemHeader ? "automatic" : "never"
         }

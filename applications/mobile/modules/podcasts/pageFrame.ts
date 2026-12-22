@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's page sizes (see FORK.md).
+import { pageSide } from "@/apple-look/pageSides"
 
 /** The least space kept at each side of a page, which lines shelves up with the page's text. */
 export const GUTTER = 16
@@ -9,23 +10,25 @@ export type PageFrame = {
   right: number
   /**
    * The width the sizing helpers expect: the window's, less what the insets take beyond the
-   * 16 pt gutters (the helpers subtract those 32 pt themselves). On a window with no side insets
-   * it is the window's own width.
+   * 16 pt gutters (the helpers subtract those 32 pt themselves). On a small iPhone it is the
+   * window's own width.
    */
   width: number
 }
 
 /**
  * The page frame for a window width and its side safe-area insets. Each side is at least the
- * 16 pt gutter, or its inset when that is larger (a phone in landscape, or the folded Duo's
- * strip on the trailing edge). It follows the measured window, so it follows a fold or unfold.
+ * gutter (16 pt, or 20 on a big iPhone), or its inset when that is larger (a phone in landscape,
+ * or the folded Duo's strip on the trailing edge). It follows the measured window, so it follows
+ * a fold or unfold.
  */
 export function pageFrame(
   windowWidth: number,
   insets: { left: number; right: number },
 ): PageFrame {
-  const left = Math.max(GUTTER, insets.left)
-  const right = Math.max(GUTTER, insets.right)
+  const side = pageSide(windowWidth)
+  const left = Math.max(side, insets.left)
+  const right = Math.max(side, insets.right)
   return {
     left,
     right,

@@ -131,7 +131,7 @@ export function Home() {
         ) : null}
         {section.offlineLine ? (
           <Text
-            className="text-muted-foreground px-safe-or-4 pt-3 text-sm"
+            className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 pt-3 text-sm"
             accessibilityRole="alert"
           >
             {section.offlineLine}

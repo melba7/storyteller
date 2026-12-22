@@ -19,3 +19,14 @@ screen_id() {
     /Screen ID:/ { id = $3 }
     /Pixel Size:/ { if (index($0, size) > 0 && id != "") { print id; exit } }'
 }
+
+# fold closed|open: folds or unfolds the simulator $UDID, waits until the app has laid itself out
+# again, and puts the id of the screen that is on now in SCREEN.
+fold() {
+  local angle=closed size="{1398, 2034}"
+  [ "$1" = closed ] || { angle=flat; size="{2007, 2853}"; }
+  "$HINGE" -d "$UDID" "$angle" > /dev/null || return 1
+  sleep 8
+  SCREEN="$(screen_id "$UDID" "$size")"
+  [ -n "$SCREEN" ]
+}

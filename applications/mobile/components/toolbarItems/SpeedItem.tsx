@@ -121,8 +121,8 @@ export function SpeedMenuContent({
 
   return (
     <Stack className="items-center gap-5 p-5">
-      <Group className="w-full items-center justify-between">
-        <Text>Playback speed</Text>
+      <Group className="w-full items-center justify-between px-1">
+        <Text className="font-semibold">Playback speed</Text>
       </Group>
       <SpeedControl
         label="Listening"

@@ -344,7 +344,7 @@ export default function PlayerScreen() {
         <View
           className={cn(
             rail
-              ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end pb-26"
+              ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end gap-3 pb-26"
               : "w-full flex-row items-center justify-between px-4 pt-3 pb-2",
           )}
           pointerEvents="box-none"
@@ -357,6 +357,7 @@ export default function PlayerScreen() {
             accessibilityLabel="Minimize player"
             accessibilityRole="button"
             className="size-8 items-center justify-center"
+            hitSlop={6}
             onPress={() => {
               router.back()
             }}

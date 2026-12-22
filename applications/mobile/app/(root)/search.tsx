@@ -20,7 +20,7 @@ export default function SearchScreen() {
       emptyText={search.trim() ? "No books found" : undefined}
       refreshable={false}
       header={
-        // On iOS the list's own side padding is 14, so 6 more makes the 20 inset.
+        // On iOS the list's own side padding is 10 or 14, so 6 more makes the page's 16 or 20.
         <View
           className={
             usesSystemHeader

@@ -14,7 +14,9 @@ export function ReadyBar({ inset }: { inset?: boolean }) {
   const { line, plan, fill } = useReady()
   if (line === "") return null
   return (
-    <View className={`items-start gap-2 pb-3 ${inset ? "px-safe-or-4" : ""}`}>
+    <View
+      className={`items-start gap-2 pb-3 ${inset ? "px-safe-or-4 plus:px-safe-or-5" : ""}`}
+    >
       <Text
         className="text-muted-foreground text-sm"
         numberOfLines={2}

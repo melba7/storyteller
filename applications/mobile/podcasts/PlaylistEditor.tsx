@@ -168,7 +168,7 @@ export function PlaylistEditor({ id }: { id: string }) {
       <ScrollView
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="px-safe-or-4 pb-12"
+        contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-12"
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets
       >

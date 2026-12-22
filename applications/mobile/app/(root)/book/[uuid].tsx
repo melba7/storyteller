@@ -254,7 +254,10 @@ export default function BookDetailsScreen() {
                     iconColor="primary"
                     className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 h-11 rounded-full border-0 px-5 shadow-none active:opacity-70"
                   >
-                    <SelectValue placeholder="" />
+                    <SelectValue
+                      className="text-primary text-[17px] font-semibold"
+                      placeholder=""
+                    />
                   </SelectTrigger>
                   {statuses?.map((status) => (
                     <SelectItem

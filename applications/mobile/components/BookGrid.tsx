@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { withUniwind } from "uniwind"
 
 import { LargeTitleBar } from "@/apple-look/LargeTitleBar"
+import { pageSide } from "@/apple-look/pageSides"
 import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
@@ -47,6 +48,7 @@ export function BookGrid({
 
   const { numColumns, thumbnailWidth } = calculateBookGridLayout(
     dimensions.width - insets.left - insets.right,
+    pageSide(dimensions.width),
   )
 
   const bookCount = (className: string) => (
@@ -61,7 +63,7 @@ export function BookGrid({
     <BookLegendList
       key={numColumns}
       className="flex-1"
-      contentContainerClassName="px-safe-or-[14px]"
+      contentContainerClassName="px-safe-or-[10px] plus:px-safe-or-[14px]"
       data={books}
       ListHeaderComponent={
         usesSystemHeader ? (

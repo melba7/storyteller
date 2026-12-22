@@ -108,7 +108,7 @@ export function Search() {
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
           typed ? (
-            <View className="px-safe-or-4 gap-3 pt-2 pb-1">
+            <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-2 pb-1">
               <ScopeControl scope={scope} onChange={setScope} />
               {link ? <FollowLinkRow term={term} /> : null}
               {searching ? (
@@ -147,7 +147,7 @@ export function Search() {
               ? showById.get(item.row.episode.showId)
               : undefined
           return (
-            <View className="px-safe-or-4 py-1.5">
+            <View className="px-safe-or-4 plus:px-safe-or-5 py-1.5">
               {item.kind === "show" ? (
                 <ShowResult show={item.show} />
               ) : item.kind === "episode" ? (

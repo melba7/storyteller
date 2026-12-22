@@ -10,7 +10,8 @@ import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { useColorTheme } from "@/hooks/useColorTheme"
-import { getHrefChapterTitle, positionToPageCount } from "@/links"
+import { getHrefChapterTitle } from "@/links"
+import { chapterPage } from "@/lofi/chapterPage"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -80,15 +81,10 @@ export function Highlights({
         const chapterPositions = positions.filter(
           (position) => position.href === highlight.locator.href,
         )
-        const highlightPosition =
-          (chapterPositions.findIndex(
-            (position) =>
-              (position.locations?.progression ?? 0) >=
-              (highlight.locator.locations?.progression ?? 0),
-          ) ?? 0) + 1
-
-        const highlightPage = positionToPageCount(highlightPosition)
-        return highlightPage
+        return chapterPage(
+          chapterPositions,
+          highlight.locator.locations?.progression ?? 0,
+        )
       }) ?? []
     )
   }, [highlights, positions])
@@ -146,7 +142,7 @@ export function Highlights({
             <Text className="text-[17px] font-normal">
               {highlightTitles[index]}
             </Text>
-            {highlight.locator.locations?.position && (
+            {highlightPages[index] && (
               <Text className="text-muted-foreground my-1 text-[15px]">
                 Page {highlightPages[index]}
               </Text>

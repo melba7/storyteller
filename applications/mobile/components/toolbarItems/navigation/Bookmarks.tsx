@@ -10,7 +10,8 @@ import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
-import { getHrefChapterTitle, positionToPageCount } from "@/links"
+import { getHrefChapterTitle } from "@/links"
+import { chapterPage } from "@/lofi/chapterPage"
 import { getAudiobookLocatorDetails } from "@/modules/readium"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
@@ -86,15 +87,10 @@ export function Bookmarks({
       const chapterPositions = positions.filter(
         (position) => position.href === bookmark.locator.href,
       )
-      const bookmarkPosition =
-        (chapterPositions.findIndex(
-          (position) =>
-            (position.locations?.progression ?? 0) >=
-            (bookmark.locator.locations?.progression ?? 0),
-        ) ?? 0) + 1
-
-      const bookmarkPage = positionToPageCount(bookmarkPosition)
-      return bookmarkPage
+      return chapterPage(
+        chapterPositions,
+        bookmark.locator.locations?.progression ?? 0,
+      )
     })
   }, [positions, sortedBookmarks])
 
@@ -183,9 +179,11 @@ export function Bookmarks({
                   <Text className="text-[17px] font-normal">
                     {bookmarkTitles[index]}
                   </Text>
-                  <Text className="text-muted-foreground mt-0.5 text-[15px]">
-                    Page {bookmarkPages[index]}
-                  </Text>
+                  {bookmarkPages[index] && (
+                    <Text className="text-muted-foreground mt-0.5 text-[15px]">
+                      Page {bookmarkPages[index]}
+                    </Text>
+                  )}
                 </>
               )}
             </Button>

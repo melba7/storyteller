@@ -1,0 +1,78 @@
+# Picture tour, Books: what the reader shows besides the page. A footnote, the sounds panel, the
+# small menu of a selected word, a highlight, and the panels with the bookmarks and highlights.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn:
+    text: "Read The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Wicks"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 8000
+- tapOn: "1"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b100-footnote
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Atmosphere sounds are .*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b101-sounds
+- tapOn: "Close the atmosphere panel"
+- waitForAnimationToEnd:
+    timeout: 5000
+- longPressOn: "Wicks"
+- extendedWaitUntil:
+    visible: "Highlight color yellow"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b102-selected
+- tapOn: "Highlight color yellow"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b103-highlighted
+- runFlow:
+    when:
+      visible: "Add bookmark"
+    commands:
+      - tapOn: "Add bookmark"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Bookmarks.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b104-bookmarks
+- tapOn: "Highlights.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b105-highlights
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Wicks"
+- extendedWaitUntil:
+    visible: "Delete highlight"
+    timeout: 10000
+- takeScreenshot: b106-highlight-menu
+- tapOn: "Delete highlight"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b107-highlight-gone
+- tapOn: "Reader layout: page. Switch to scroll layout"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b108-scroll-layout
+- tapOn: "Reader layout: scroll. Switch to page layout"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b109-page-layout

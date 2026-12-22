@@ -137,7 +137,7 @@ export function PodcastEpisode({ id }: { id: string }) {
         contentInsetAdjustmentBehavior="automatic"
       >
         <View
-          className="px-safe-or-4 items-center gap-3 pb-6"
+          className="px-safe-or-4 plus:px-safe-or-5 items-center gap-3 pb-6"
           style={{
             backgroundColor: background,
             marginTop: -headerHeight,
@@ -210,7 +210,7 @@ export function PodcastEpisode({ id }: { id: string }) {
           />
           <EpisodeActions episode={current} show={show.data ?? null} />
         </View>
-        <View className="px-safe-or-4 gap-4 pt-5 pb-8">
+        <View className="px-safe-or-4 plus:px-safe-or-5 gap-4 pt-5 pb-8">
           <DownloadStatusLine episode={current} />
           <View className="w-full gap-2">
             <Text className="text-[22px] font-bold" accessibilityRole="header">

@@ -62,7 +62,7 @@ export function DiscoverBrowse() {
           accessibilityLabel="Loading the top chart"
         />
       ) : top.error ? (
-        <Text className="text-destructive px-safe-or-4 pt-4 text-sm">
+        <Text className="text-destructive px-safe-or-4 plus:px-safe-or-5 pt-4 text-sm">
           {top.error}
         </Text>
       ) : null}
@@ -100,7 +100,7 @@ export function DiscoverBrowse() {
               pushOnce(router, categoryHref(suggestion.category.id, segments))
             }
           />
-          <Text className="text-muted-foreground px-safe-or-4 -mt-2 mb-3 text-base">
+          <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 -mt-2 mb-3 text-base">
             {index === 0 ? `${suggestion.category.name}. ` : ""}Because you
             follow {suggestion.because}
           </Text>

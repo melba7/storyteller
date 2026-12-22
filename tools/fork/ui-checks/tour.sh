@@ -8,9 +8,9 @@
 #   tour.sh --app PATH --results DIR [--flows "a b"] [--appearance light|dark]
 #           [--text-size NAME] [--simulator NAME]
 #
-# With "duo-closed" or "duo-open" in front of the flows the tour is taken on an iPhone Duo (Xcode
-# 27.1 or newer), closed or open. With --simulator NAME that is "NAME Duo", which is made when it
-# is not there.
+# With "duo-closed" in front of the flows the tour is taken on a closed iPhone Duo (Xcode 27.1 or
+# newer). With "duo-open" the same, and then the phone is opened and the main pages are looked at
+# there. With --simulator NAME that is "NAME Duo", which is made when it is not there.
 #
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
@@ -19,9 +19,10 @@
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/duo.sh"
+source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-reader books-reader-taps books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-broken books-player books-menus-again podcasts-follow podcasts-tabs podcasts-show podcasts-episode podcasts-player podcasts-lists podcasts-profile"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -91,17 +92,12 @@ xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --ba
 xcrun simctl uninstall "$UDID" "$APP_ID" > /dev/null 2>&1
 xcrun simctl install "$UDID" "$APP" || stop "The simulator would not take the app."
 
-# The Duo has two screens, and simctl wants to know which one to take a picture of.
+# The Duo has two screens, and simctl wants to know which one to take a picture of. The flows run
+# on the closed one, because Maestro cannot tap on the open one (see duo-walk.sh).
 SCREEN=""
 if [ -n "$FOLD" ]; then
   build_hinge "$DIR" || stop "The Duo cannot be folded."
-  ANGLE=closed
-  SIZE="{1398, 2034}"
-  [ "$FOLD" = duo-closed ] || { ANGLE=flat; SIZE="{2007, 2853}"; }
-  "$HINGE" -d "$UDID" "$ANGLE" || stop "The Duo would not fold or unfold."
-  sleep 10
-  SCREEN="$(screen_id "$UDID" "$SIZE")"
-  [ -n "$SCREEN" ] || stop "Could not tell the Duo's two screens apart."
+  fold closed || stop "The Duo would not fold."
 fi
 
 shot() {
@@ -228,6 +224,11 @@ for name in $FLOWS; do
     FAILED="$FAILED $name"
   fi
 done
+
+if [ "$FOLD" = duo-open ] && ! walk_open; then
+  echo "The Duo would not unfold."
+  FAILED="$FAILED duo-open"
+fi
 
 # --- What the run leaves behind ---------------------------------------------------------------
 echo "=== THE LAST PLACES AND BOOKMARKS"

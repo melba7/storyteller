@@ -218,7 +218,7 @@ export function ShowHeader({
           </View>
         </View>
       </View>
-      <View className="px-safe-or-4 gap-3 pt-4 pb-5">
+      <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-4 pb-5">
         {description ? (
           <View className="gap-1">
             <View className="flex-row items-end gap-2">

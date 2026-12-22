@@ -197,7 +197,8 @@ export default function Home() {
         />
       ))}
       {hasReadBooks && books.length === 0 && (
-        <View className="bg-secondary mx-5 gap-4 rounded-2xl p-4">
+        // LOFI-FORK: 16 pt from the side on a small iPhone, like the title
+        <View className="bg-secondary mx-4 plus:mx-5 gap-4 rounded-2xl p-4">
           <Text>You don’t have any books available, yet!</Text>
           <Text>
             You can{" "}

@@ -87,11 +87,11 @@ export function PodcastShow({ id }: { id: string }) {
   const renderItem = useCallback(
     ({ item }: { item: EpisodeListItem }) =>
       item.kind === "header" ? (
-        <Text variant="h4" className="px-safe-or-4 pt-4 pb-1">
+        <Text variant="h4" className="px-safe-or-4 plus:px-safe-or-5 pt-4 pb-1">
           {item.title}
         </Text>
       ) : show.data ? (
-        <View className="px-safe-or-4">
+        <View className="px-safe-or-4 plus:px-safe-or-5">
           <EpisodeRow
             episode={item.episode}
             show={show.data}
@@ -199,7 +199,7 @@ export function PodcastShow({ id }: { id: string }) {
                 accessibilityLabel="Loading episodes"
               />
             ) : (
-              <Text className="text-muted-foreground px-safe-or-4 py-6 text-center text-sm">
+              <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
                 {episodes.error ??
                   (filter !== "all"
                     ? "No episodes match this filter."

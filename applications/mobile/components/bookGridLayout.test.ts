@@ -40,3 +40,10 @@ test("always returns whole columns that fit the width left by the safe area", ()
     )
   }
 })
+
+test("fills the row on a small iPhone, whose pages start 16pt from the side", () => {
+  const { numColumns, thumbnailWidth } = calculateBookGridLayout(402, 16)
+
+  assert.equal(numColumns, 2)
+  assert.equal(16 + thumbnailWidth * 2 + 12 + 16, 402)
+})

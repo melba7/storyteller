@@ -1,0 +1,39 @@
+# Picture tour, Books: the side menu, and the pages behind Settings that no other flow opens.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Open the section menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b63-side-menu
+- tapOn: "Books"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Manage custom fonts"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Manage custom fonts"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b64-fonts
+- tapOn: "Close custom fonts"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "View logs"
+    direction: DOWN
+    centerElement: true
+- tapOn: "View logs"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b65-log
+- tapOn: "Close logs"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b66-settings-after-log

@@ -17,8 +17,9 @@ appId: ${APP_ID}
     visible: "Remove readaloud"
     timeout: 10000
 - takeScreenshot: b21-page-downloads-open
+# Beside the cover, where no iPhone puts the menu.
 - tapOn:
-    point: "50%,93%"
+    point: "8%,45%"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b22-page-downloads-closed

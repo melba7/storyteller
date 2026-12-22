@@ -173,7 +173,7 @@ export function LatestGrid({
           />
           {refresh.problem ? (
             <Text
-              className="text-destructive px-safe-or-4 pb-2 text-sm"
+              className="text-destructive px-safe-or-4 plus:px-safe-or-5 pb-2 text-sm"
               accessibilityRole="alert"
             >
               {refresh.problem}

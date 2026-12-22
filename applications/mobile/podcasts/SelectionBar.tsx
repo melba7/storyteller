@@ -76,7 +76,7 @@ export function SelectionBar({
   }
   return (
     <View
-      className="bg-background px-safe-or-4 border-border absolute inset-x-0 flex-row items-center gap-1 border-b"
+      className="bg-background px-safe-or-4 plus:px-safe-or-5 border-border absolute inset-x-0 flex-row items-center gap-1 border-b"
       style={{ top: headerHeight, height: BAR_HEIGHT }}
     >
       <Text className="flex-1 font-semibold" numberOfLines={1}>

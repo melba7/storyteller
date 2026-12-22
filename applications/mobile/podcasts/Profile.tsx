@@ -107,7 +107,7 @@ export function Profile() {
       ) : (
         <ScrollView
           className="bg-background flex-1"
-          contentContainerClassName="px-safe-or-4 pb-8"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-8"
           contentInsetAdjustmentBehavior="automatic"
         >
           <StatsCard />

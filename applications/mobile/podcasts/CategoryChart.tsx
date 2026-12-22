@@ -44,7 +44,7 @@ export function CategoryChart({ id }: { id: string }) {
           className="bg-background flex-1"
           data={chart.data ?? []}
           keyExtractor={(show) => show.appleId}
-          contentContainerClassName="px-safe-or-4 gap-3"
+          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 gap-3"
           contentInsetAdjustmentBehavior="automatic"
           ListEmptyComponent={
             <Text className="text-muted-foreground py-6 text-center text-sm">
