@@ -3059,7 +3059,10 @@ merged, and has its own pull request and TestFlight build.
       on its side: the Books player's cover shrinks to a dot and its left edge
       ignores the notch, the reader's settings stop before the sheet does, and
       the podcast player closes only with a tap on its grey bar, not with a pull
-      down (iOS makes the sheet a full screen there).
+      down (iOS makes the sheet a full screen there). On a closed iPhone Duo the
+      clock covers the small cross beside "Back to previous position" while the
+      keyboard is up. A row that was swiped open stays open while its list
+      scrolls.
 - [ ] **L3 Ease of use**: the size of what can be tapped, names for VoiceOver,
       empty, loading, offline and failed states, the keyboard, less motion.
 - [ ] **L4 The rest of the app**, as in the fifth review.

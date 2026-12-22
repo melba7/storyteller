@@ -105,6 +105,8 @@ export default function NavigationMenuLayout() {
               fontSize: 12,
               fontWeight: "600",
               lineHeight: 14,
+              // Into the button's own padding, which "Bookmarks" needs on a closed iPhone Duo.
+              marginHorizontal: -5,
             },
           }}
         >
