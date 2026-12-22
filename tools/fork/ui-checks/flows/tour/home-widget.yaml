@@ -36,11 +36,7 @@ appId: ${APP_ID}
 - pressKey: Home
 - waitForAnimationToEnd:
     timeout: 5000
-# An empty place on the Home Screen's second page.
-- swipe:
-    direction: LEFT
-- waitForAnimationToEnd:
-    timeout: 5000
+# The Home Screen shows the page that has the app, which is its last one: there is an empty place.
 - longPressOn:
     point: "50%,70%"
 - tapOn: "Edit"
