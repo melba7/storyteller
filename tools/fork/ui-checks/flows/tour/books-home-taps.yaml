@@ -1,0 +1,39 @@
+# Picture tour, Books: a menu is closed by a tap on something that can be pressed. That tap must
+# only close the menu, so the page behind it must still be the one on screen.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- extendedWaitUntil:
+    visible: "Import book"
+    timeout: 10000
+- tapOn:
+    point: "10%,46%"
+- extendedWaitUntil:
+    notVisible: "Import book"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b10-home-tap-on-tile
+- assertVisible: "Search books"
+- tapOn:
+    text: "Open details for The Salt Road"
+    index: 0
+- extendedWaitUntil:
+    visible: "Open download options"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open download options"
+- extendedWaitUntil:
+    visible: "Remove readaloud"
+    timeout: 10000
+- tapOn:
+    point: "50%,69%"
+- extendedWaitUntil:
+    notVisible: "Remove readaloud"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b11-page-tap-on-author
+- assertVisible: "Open download options"
