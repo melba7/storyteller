@@ -58,6 +58,27 @@ final class FeedParserTests: XCTestCase {
     XCTAssertNil(parsed.author)
   }
 
+  func testTheShowsNamesAreReadLikeAnEpisodesTitle() throws {
+    let data = Data(
+      """
+      <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+           xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>
+        <title><![CDATA[Tom &amp; Jerry&#039;s
+           <b>Show</b>]]></title>
+        <itunes:author><![CDATA[Ada &amp; Ben]]></itunes:author>
+        <podcast:person><![CDATA[Zo&euml; O&rsquo;Neil]]></podcast:person>
+        <podcast:funding url="https://example.com/give"><![CDATA[Give &amp; help]]></podcast:funding>
+        \(item("<title>One\n   two &amp;amp; three</title>"))
+      </channel></rss>
+      """.utf8)
+    let parsed = try FeedParser.parse(data)
+    XCTAssertEqual(parsed.title, "Tom & Jerry's Show")
+    XCTAssertEqual(parsed.author, "Ada & Ben")
+    XCTAssertEqual(parsed.people.map(\.name), ["Zoë O’Neil"])
+    XCTAssertEqual(parsed.funding.map(\.label), ["Give & help"])
+    XCTAssertEqual(parsed.episodes.first?.title, "One two & three")
+  }
+
   // MARK: Categories
 
   /// Sample channel tags as feeds write them: a nested category, several, and none.
@@ -331,6 +352,13 @@ final class FeedParserTests: XCTestCase {
     XCTAssertEqual(
       notes,
       "Hello there & welcome back.\nSecond! A \"q\" <3\nOne\nTwo\nLine\nbreak\nagain")
+  }
+
+  func testNotesReadLettersWithAccents() {
+    XCTAssertEqual(
+      FeedParser.plainText(
+        "Caf&eacute; &Uuml;ber El Ni&ntilde;o &szlig; &yuml; 20&deg; &frac12; &bdquo;hi&ldquo; &rarr;"),
+      "Café Über El Niño ß ÿ 20° ½ „hi“ →")
   }
 
   func testNotesCollapseBlankLines() {
