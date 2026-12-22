@@ -7,6 +7,7 @@ import {
   panelNeedsRoom,
   rowHeightFor,
   sheetGutters,
+  sheetHalves,
   sideBySide,
   splitWidths,
   transportSizes,
@@ -46,6 +47,27 @@ describe("splitWidths", () => {
   it("gives both halves a whole width that adds up to the sheet", () => {
     expect(splitWidths(650)).toEqual({ area: 325, controls: 325 })
     expect(splitWidths(653)).toEqual({ area: 326, controls: 327 })
+  })
+})
+
+describe("sheetHalves", () => {
+  it("puts two set widths beside each other on a phone on its side", () => {
+    const { area, controls } = sheetHalves(true, 874)
+    expect(area).toMatchObject({ width: 437, flexGrow: 0, flexShrink: 0 })
+    expect(controls).toMatchObject({ width: 437, flexGrow: 0, flexShrink: 0 })
+  })
+  it("gives the artwork what the controls leave when it stands above them", () => {
+    const { area, controls } = sheetHalves(false, 402)
+    expect(area).toEqual({ height: 0, flexGrow: 1, flexShrink: 1 })
+    expect(controls).toEqual({ flexGrow: 0, flexShrink: 1 })
+  })
+  it("never uses a flex basis, which React Native keeps when the direction turns", () => {
+    for (const split of [true, false]) {
+      for (const half of Object.values(sheetHalves(split, 874))) {
+        expect(half).not.toHaveProperty("flex")
+        expect(half).not.toHaveProperty("flexBasis")
+      }
+    }
   })
 })
 

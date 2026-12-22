@@ -28,45 +28,60 @@ beforeEach(() => {
     searchChapter("one.xhtml", `<body><p>${text}</p></body>`),
   ])
   recapUnavailable.mockResolvedValue(null)
-  retellBook.mockResolvedValue("The lamp burned.")
+  retellBook.mockResolvedValue("1. The lamp burned.")
 })
+const tell = (locator: ReturnType<typeof at>, onTold = vi.fn()) =>
+  tellRecap(bookUuid, "ebook", [], locator, onTold)
 
 describe("tellRecap", () => {
   it("asks with the words before the place, once for each place", async () => {
-    const told = await tellRecap(bookUuid, "ebook", [], at(0.5))
-    expect(told).toEqual({ text: "The lamp burned." })
+    const told = await tell(at(0.5))
+    expect(told).toEqual({ told: ["The lamp burned."] })
+    const words = text.slice(0, 2000).trim()
     expect(retellBook).toHaveBeenCalledExactlyOnceWith(
-      text.slice(0, 2000).trim(),
+      [words.slice(0, 999), words.slice(1000)],
       "",
     )
-    await tellRecap(bookUuid, "ebook", [], at(0.5))
+    await tell(at(0.5))
     expect(retellBook).toHaveBeenCalledTimes(1)
-    await tellRecap(bookUuid, "ebook", [], at(0.75))
+    await tell(at(0.75))
     expect(retellBook).toHaveBeenCalledTimes(2)
   })
 
   it("says why when there is nothing to tell or no one to tell it", async () => {
-    expect(await tellRecap(bookUuid, "ebook", [], at(0.1))).toEqual({
+    expect(await tell(at(0.1))).toEqual({
       why: "You are only at the start of this book.",
     })
     recapUnavailable.mockResolvedValue("Apple Intelligence is off")
-    expect(await tellRecap(bookUuid, "ebook", [], at(0.6))).toEqual({
+    expect(await tell(at(0.6))).toEqual({
       why: "Apple Intelligence is off",
     })
     readBookText.mockResolvedValue([])
-    expect(await tellRecap(bookUuid, "ebook", [], at(0.6))).toEqual({
+    expect(await tell(at(0.6))).toEqual({
       why: "The words of this book can't be read.",
     })
   })
 
+  it("shows what is told while it goes on", async () => {
+    const long = text.repeat(5)
+    readBookText.mockResolvedValue([
+      searchChapter("one.xhtml", `<body><p>${long}</p></body>`),
+    ])
+    const onTold = vi.fn()
+    retellBook.mockResolvedValueOnce("1. First.")
+    await tell(at(0.3), onTold)
+    expect(onTold).toHaveBeenNthCalledWith(1, ["First."])
+    expect(onTold).toHaveBeenLastCalledWith(["First.", "The lamp burned."])
+  })
+
   it("can be asked again after a failure", async () => {
     retellBook.mockRejectedValueOnce(new Error("busy"))
-    expect(await tellRecap(bookUuid, "ebook", [], at(0.8))).toEqual({
+    expect(await tell(at(0.8))).toEqual({
       why: "The recap did not work. Try again in a moment.",
       again: true,
     })
     retellBook.mockResolvedValueOnce(null)
-    expect(await tellRecap(bookUuid, "ebook", [], at(0.8))).toEqual({
+    expect(await tell(at(0.8))).toEqual({
       why: "The iPhone's model would not retell these pages.",
     })
   })

@@ -1,8 +1,8 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // react-native-screens drops a sheet that opens while a sheet of another stack of pages slides
-// away, and that other stack then opens no sheet any more. So the way from the player of Books to
-// the one of Podcasts (lofi/continueListening.ts) waits here until the first one is gone.
+// away, and its own stack then opens no sheet any more. So the way from the player of Books to the
+// one of Podcasts, or back (lofi/continueListening.ts), waits here until the first one is gone.
 
 import UIKit
 
