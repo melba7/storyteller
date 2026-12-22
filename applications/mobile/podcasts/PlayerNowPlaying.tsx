@@ -185,10 +185,12 @@ function PlaybackBar({
   onPanel: (panel: PlayerPanel) => void
 }) {
   const position = usePlayerValue((v) => v.position)
+  const speed = usePlayerValue((v) => v.rate)
   return (
     <SeekBar
       position={position}
       duration={duration}
+      speed={speed}
       onSeek={(seconds) => void player.seekTo(seconds)}
       marks={marks}
       center={

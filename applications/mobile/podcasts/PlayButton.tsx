@@ -11,6 +11,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { PressableScale } from "./PressableScale"
+import { useEpisodeSpeed } from "./useListenSpeed"
 
 /** What an episode's play button shows. */
 type Status = "idle" | "playing" | "buffering"
@@ -174,7 +175,7 @@ export function PlayCapsule({
   show: Show | null
 }) {
   const status = useEpisodeStatus(episode.id)
-  const look = capsuleLook(episode)
+  const look = capsuleLook(episode, useEpisodeSpeed(episode, show))
   const primary = useCSSVariable("--color-primary") as string
   const secondary = useCSSVariable("--color-secondary") as string
   const playing = status === "playing"

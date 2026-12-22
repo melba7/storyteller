@@ -44,6 +44,8 @@ export type PlayerView = {
   isPlaying: boolean
   isBuffering: boolean
   rate: number
+  /** The listener's own speed: every episode's, unless its show has one of its own. */
+  listenerSpeed: number
   /** The native player plays the plain address, so no ad is skipped. */
   streamsPlain: boolean
   /** Play waits a moment for the first look at the start of a stream. */
@@ -69,6 +71,7 @@ export const EMPTY_VIEW: PlayerView = {
   isPlaying: false,
   isBuffering: false,
   rate: 1,
+  listenerSpeed: 1,
   streamsPlain: false,
   checkingStart: false,
   macMarks: false,
@@ -257,6 +260,7 @@ export function createPlayback(deps: PlaybackDeps) {
       isPlaying: state.isPlaying,
       isBuffering: state.isBuffering,
       rate: state.rate,
+      listenerSpeed: state.listenerSpeed ?? view.listenerSpeed,
       streamsPlain: state.streamsPlain === true,
       checkingStart: state.checkingStart === true,
       macMarks: state.macMarks === true,
@@ -411,9 +415,16 @@ export function createPlayback(deps: PlaybackDeps) {
     }
   }
 
-  /** After the app starts: remember the last episode, so the mini player can show it. */
+  /**
+   * After the app starts: remember the last episode, so the mini player can show it. The speed
+   * is read also when nothing was played yet, because the lists say what is left at it.
+   */
   async function restoreLast() {
     if (view.episode) return
+    await Promise.all([showLast(), showRealRate()])
+  }
+
+  async function showLast() {
     const episode = await deps.lastPlayedEpisode()
     if (!episode || view.episode) return
     const show = await deps.getShow(episode.showId)
@@ -428,14 +439,18 @@ export function createPlayback(deps: PlaybackDeps) {
       ),
       duration: episode.durationSeconds,
     })
-    await showRealRate()
   }
 
   /** Shows the speed the player really has (it keeps its saved one), if it can tell. */
   async function showRealRate() {
     try {
       const state = await deps.native?.getPlaybackState?.()
-      if (state && !view.loaded) set({ rate: state.rate })
+      if (state && !view.loaded) {
+        set({
+          rate: state.rate,
+          listenerSpeed: state.listenerSpeed ?? view.listenerSpeed,
+        })
+      }
     } catch {
       // The speed button stays at its default; the restore itself went through.
     }

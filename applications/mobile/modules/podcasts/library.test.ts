@@ -423,6 +423,13 @@ describe("formatEpisodeLength", () => {
     )
   })
 
+  it("says the time left at the speed, and the full length as it is", () => {
+    expect(formatEpisodeLength({ ...base, positionSeconds: 600 }, 2)).toBe(
+      "20 min left",
+    )
+    expect(formatEpisodeLength(base, 2)).toBe("50 min")
+  })
+
   it("says played for a played one", () => {
     expect(formatEpisodeLength({ ...base, played: true })).toBe("Played")
   })

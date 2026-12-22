@@ -23,17 +23,21 @@ import {
   formatEpisodeLength,
 } from "@/modules/podcasts/library"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
+import { Podcasts } from "@/modules/podcasts/index"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
 import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
+import { type SwipeSide, rowActions } from "@/modules/podcasts/rowSwipe"
 import { sameRowProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
-import { EpisodeMenu } from "./EpisodeMenu"
+import { EpisodeMenu, playedAction } from "./EpisodeMenu"
+import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { PlayCapsule, ProgressRing } from "./PlayButton"
 import { useDownload } from "./useDownloads"
+import { useEpisodeSpeed } from "./useListenSpeed"
 import { type Selection } from "./useSelection"
-import { useQueued } from "./useUpNext"
+import { addToUpNext, useQueued } from "./useUpNext"
 
 /** The small glyph at the start of the meta line: a download's state, or the played check. */
 function MetaGlyph({ meta }: { meta: RowMeta }) {
@@ -66,10 +70,10 @@ const ARTWORK = 96
  * One episode on a list, Apple's way: a grey date line (with the season and episode, "Played"
  * and "Up Next" when they apply), the title in bold, a grey description, the artwork at the
  * right, and a bottom row with the play capsule, a download symbol and the "..." menu. A
- * played episode's title is muted. Swipe actions come from the list; a long press starts
- * multi-select. It is memoized: it draws again only when its props hold other data (see
- * `sameRowProps`) or something it reads for itself changes (its download, its place in Up
- * Next, whether it plays).
+ * played episode's title is muted. A swipe to the right plays it next, one to the left marks it
+ * played or unplayed; a long press starts multi-select. It is memoized: it draws again only when
+ * its props hold other data (see `sameRowProps`) or something it reads for itself changes (its
+ * download, its place in Up Next, whether it plays).
  */
 function EpisodeRowView({
   episode,
@@ -95,7 +99,7 @@ function EpisodeRowView({
 }) {
   const router = useRouter()
   const state = rowState(episode)
-  const length = formatEpisodeLength(episode)
+  const length = formatEpisodeLength(episode, useEpisodeSpeed(episode, show))
   const queued = useQueued(episode.id)
   // An added file's download is its only copy, and a preview episode has none.
   const downloadInfo = useDownload(episode.id)
@@ -110,7 +114,18 @@ function EpisodeRowView({
   const dateParts = dateLineParts(episode, Date.now())
   const description = useMemo(() => stripHtml(episode.notes), [episode.notes])
   const spokenDate = dateParts.join(", ")
-  return (
+  // Nothing plays without the native player, so nothing is queued or played either.
+  const actions =
+    Podcasts === null
+      ? []
+      : rowActions({ played: episode.played, preview: isPreviewId(episode.id) })
+
+  function act(side: SwipeSide) {
+    if (side === "next") addToUpNext(episode, show, "next")
+    else playedAction(episode).onPress()
+  }
+
+  const row = (
     <View
       className={`border-foreground/10 flex-row gap-3 border-b py-3 ${highlighted ? "bg-secondary rounded-md px-2" : ""}`}
     >
@@ -136,6 +151,17 @@ function EpisodeRowView({
           ]
             .filter((part) => part !== "")
             .join(", ")}
+          accessibilityActions={
+            picking
+              ? []
+              : actions.map(({ name, spoken }) => ({ name, label: spoken }))
+          }
+          onAccessibilityAction={(event) => {
+            const { actionName } = event.nativeEvent
+            if (actionName === "next" || actionName === "played") {
+              act(actionName)
+            }
+          }}
           disabled={!openable && !picking}
           onPress={() => {
             if (picking) {
@@ -213,6 +239,12 @@ function EpisodeRowView({
         )}
       </View>
     </View>
+  )
+  if (actions.length === 0) return row
+  return (
+    <EpisodeRowSwipe actions={actions} enabled={!picking} onAction={act}>
+      <View className="bg-background">{row}</View>
+    </EpisodeRowSwipe>
   )
 }
 

@@ -15,30 +15,26 @@ import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { type UpNextItem } from "@/modules/podcasts/index"
-import { formatDuration } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { player } from "@/modules/podcasts/playerInstance"
-import { moveBetween } from "@/modules/podcasts/upNext"
+import { itemTimeLeft, moveBetween } from "@/modules/podcasts/upNext"
 
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
 import { PanelTitle } from "./PlayerPages"
 import { pick } from "./haptics"
 import { useSheet } from "./playerSheetContext"
+import { useQueueSpeed } from "./useListenSpeed"
 import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 const ROW_HEIGHT = 64
 const ART = 48
 const REMOVE_WIDTH = 80
 
-function details(item: UpNextItem): string {
-  const left =
-    item.duration && item.duration > item.position
-      ? formatDuration(item.duration - item.position)
-      : ""
-  return [item.showTitle, left === "" ? "" : `${left} left`]
+function details(item: UpNextItem, speed: number): string {
+  return [item.showTitle, itemTimeLeft(item, speed)]
     .filter((part) => part !== "")
     .join(" · ")
 }
@@ -51,6 +47,7 @@ export function PlayerQueue() {
   const { fontScale } = useWindowDimensions()
   const sheet = useSheet()
   const queue = useUpNext()
+  const speedOf = useQueueSpeed()
   const byId = useMemo(
     () => new Map(queue.map((item) => [item.id, item])),
     [queue],
@@ -99,7 +96,7 @@ export function PlayerQueue() {
             label={(id, index, count) => {
               const item = byId.get(id)
               return item
-                ? `${item.title}. ${details(item)}. ${index + 1} of ${count}`
+                ? `${item.title}. ${details(item, speedOf(item))}. ${index + 1} of ${count}`
                 : ""
             }}
             actions={[
@@ -115,7 +112,9 @@ export function PlayerQueue() {
             }}
             renderContent={(id) => {
               const item = byId.get(id)
-              return item ? <QueueRow item={item} /> : null
+              return item ? (
+                <QueueRow item={item} speed={speedOf(item)} />
+              ) : null
             }}
           />
         </View>
@@ -137,14 +136,14 @@ async function playQueued(item: UpNextItem) {
   }
 }
 
-function QueueRow({ item }: { item: UpNextItem }) {
+function QueueRow({ item, speed }: { item: UpNextItem; speed: number }) {
   const sheet = useSheet()
   function remove(methods: SwipeableMethods) {
     pick()
     methods.close()
     removeQueued(item.id)
   }
-  const line = details(item)
+  const line = details(item, speed)
   return (
     <Swipeable
       // Further than the button there is nothing to pull out beside it.

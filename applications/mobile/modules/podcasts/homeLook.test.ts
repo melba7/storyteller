@@ -84,6 +84,10 @@ describe("timeLeftLabel", () => {
     expect(timeLeftLabel(3600, 3000)).toBe("10m")
     expect(timeLeftLabel(3600, 60)).toBe("59m")
   })
+  it("says the time left at the speed, and the whole length as it is", () => {
+    expect(timeLeftLabel(3600, 1200, 2)).toBe("20m")
+    expect(timeLeftLabel(3600, 0, 2)).toBe("1h")
+  })
   it("is at least a minute, and empty when the length is unknown", () => {
     expect(timeLeftLabel(10, 0)).toBe("1m")
     expect(timeLeftLabel(null, 5)).toBe("")

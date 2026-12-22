@@ -1125,6 +1125,26 @@ describe("restoreLast", () => {
     expect(playback.getView().rate).toBe(1.5)
   })
 
+  it("knows the listener's speed, also when nothing was played", async () => {
+    const { playback, native } = setup(null)
+    Object.assign(native, {
+      getPlaybackState: vi.fn(() =>
+        Promise.resolve({
+          position: 0,
+          isPlaying: false,
+          isBuffering: false,
+          rate: 1.5,
+          listenerSpeed: 1.5,
+        }),
+      ),
+    })
+    await playback.restoreLast()
+    expect(playback.getView()).toMatchObject({
+      episode: null,
+      listenerSpeed: 1.5,
+    })
+  })
+
   it("restores the episode when the player cannot tell its speed", async () => {
     const last = episode({ positionSeconds: 200, lastPlayedAt: 5 })
     const { playback, native } = setup(last)

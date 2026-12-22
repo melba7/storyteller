@@ -8,6 +8,7 @@ import { moveShow } from "./arrange"
 import type { UpNextItem } from "./index"
 import { type Show, type StoredEpisode, formatDuration } from "./library"
 import { badgeLabel } from "./libraryView"
+import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
 import { resumeStart } from "./playbackRules"
 
@@ -56,16 +57,31 @@ export function withSavedPlace(
   }
 }
 
-/** Seconds left in one item; 0 when its length is not known. */
-function timeLeft(item: UpNextItem): number {
+/** Says the speed an item of the queue plays at (see `listenSpeed.ts`). */
+export type ItemSpeed = (item: UpNextItem) => number
+
+/** Seconds left in one item at a speed; 0 when its length is not known. */
+function timeLeft(item: UpNextItem, speed: number): number {
   const { duration, position } = item
   if (duration === null || duration === undefined || !(duration > 0)) return 0
-  return Math.max(0, duration - Math.max(0, position))
+  return ownTime(Math.max(0, duration - Math.max(0, position)), speed)
+}
+
+/** "45 min left" of one item at a speed; empty when nothing is left or it is not known. */
+export function itemTimeLeft(item: UpNextItem, speed = 1): string {
+  const text = formatDuration(timeLeft(item, speed))
+  return text === "" ? "" : `${text} left`
 }
 
 /** The time left over the whole queue, as the header reads it: "3 h 20 min left". */
-export function queueTimeLeft(items: readonly UpNextItem[]): string {
-  const total = items.reduce((sum, item) => sum + timeLeft(item), 0)
+export function queueTimeLeft(
+  items: readonly UpNextItem[],
+  speedOf: ItemSpeed = () => 1,
+): string {
+  const total = items.reduce(
+    (sum, item) => sum + timeLeft(item, speedOf(item)),
+    0,
+  )
   const text = formatDuration(total)
   return text === "" ? "" : `${text} left`
 }
@@ -76,10 +92,13 @@ export function upNextBadge(items: readonly UpNextItem[]): string {
 }
 
 /** The header over the list: "3 episodes · 3 h 20 min left". */
-export function upNextSummary(items: readonly UpNextItem[]): string {
+export function upNextSummary(
+  items: readonly UpNextItem[],
+  speedOf?: ItemSpeed,
+): string {
   if (items.length === 0) return ""
   const noun = items.length === 1 ? "episode" : "episodes"
-  return [`${items.length} ${noun}`, queueTimeLeft(items)]
+  return [`${items.length} ${noun}`, queueTimeLeft(items, speedOf)]
     .filter((part) => part !== "")
     .join(" · ")
 }
@@ -123,12 +142,12 @@ export function rowLabel(
   item: UpNextItem,
   index: number,
   count: number,
+  speed = 1,
 ): string {
-  const left = formatDuration(timeLeft(item))
   return [
     item.title,
     item.showTitle,
-    left === "" ? "" : `${left} left`,
+    itemTimeLeft(item, speed),
     `place ${index + 1} of ${count}`,
   ]
     .filter((part) => part !== "")

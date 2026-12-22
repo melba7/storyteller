@@ -6,6 +6,7 @@ import { getShow } from "@/modules/podcasts/db"
 import type { DownloadMap } from "@/modules/podcasts/downloads"
 import { getWifiOnly, startDownload } from "@/modules/podcasts/downloadsNative"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
+import { ownTime } from "@/modules/podcasts/listenSpeed"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
@@ -16,6 +17,7 @@ import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 import { done } from "./haptics"
 import { useOffline } from "./useConnection"
 import { useDownloadMap, useDownloadsLoaded } from "./useDownloads"
+import { useQueueSpeed } from "./useListenSpeed"
 import { useRideMinutes } from "./useRide"
 import { useUpNext } from "./useUpNext"
 
@@ -25,10 +27,14 @@ function stateOf(map: DownloadMap, id: string): ReadyEntry["state"] {
   return state === "queued" || state === "downloading" ? "downloading" : "none"
 }
 
-function itemEntry(item: UpNextItem, map: DownloadMap): ReadyEntry {
+function itemEntry(
+  item: UpNextItem,
+  map: DownloadMap,
+  speed: number,
+): ReadyEntry {
   const left =
     item.duration && item.duration > 0
-      ? Math.max(0, item.duration - Math.max(0, item.position))
+      ? ownTime(Math.max(0, item.duration - Math.max(0, item.position)), speed)
       : null
   return {
     id: item.id,
@@ -56,6 +62,7 @@ async function waitingForWiFi(): Promise<boolean> {
  */
 export function useReady() {
   const queue = useUpNext()
+  const speedOf = useQueueSpeed()
   const map = useDownloadMap()
   // Until the downloads are read, nothing is known to be saved, so the line waits.
   const downloadsLoaded = useDownloadsLoaded()
@@ -65,10 +72,13 @@ export function useReady() {
     player.subscribe,
     () => player.getView().episode,
   )
-  // Whole minutes left, so the line does not draw again at every tick of the clock; -1: unknown.
+  // Whole minutes left at the speed (a ride is in real minutes), so the line does not draw
+  // again at every tick of the clock; -1: unknown.
   const left = usePlayerValue((view) =>
     view.duration !== null && view.duration > 0
-      ? Math.round(Math.max(0, view.duration - view.position) / 60) * 60
+      ? Math.round(
+          ownTime(Math.max(0, view.duration - view.position), view.rate) / 60,
+        ) * 60
       : -1,
   )
   const loaded = usePlayerValue((view) => view.loaded)
@@ -87,8 +97,8 @@ export function useReady() {
     [episode, loaded, map, left],
   )
   const entries = useMemo(
-    () => queue.map((item) => itemEntry(item, map)),
-    [queue, map],
+    () => queue.map((item) => itemEntry(item, map, speedOf(item))),
+    [queue, map, speedOf],
   )
   const line = downloadsLoaded
     ? readyLine(playing, entries, { offline, rideSeconds: minutes * 60 })

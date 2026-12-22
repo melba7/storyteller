@@ -58,7 +58,12 @@ export function MiniPlayerContent() {
   const title = usePlayerValue((view) => view.episode?.title ?? null)
   const label = usePlayerValue((view) =>
     view.episode
-      ? miniPlayerLabel(view.episode.title, view.position, view.duration)
+      ? miniPlayerLabel(
+          view.episode.title,
+          view.position,
+          view.duration,
+          view.rate,
+        )
       : null,
   )
   const artwork = usePlayerValue(

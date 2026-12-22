@@ -357,6 +357,7 @@ final class PodcastPlayer {
       "isBuffering": startHold != nil
         || (wantsToPlay && player.timeControlStatus == .waitingToPlayAtSpecifiedRate),
       "rate": speed.value,
+      "listenerSpeed": showState.listenerSpeed.value,
       "streamsPlain": playsPlainAddress,
     ]
     if let episodeId { object["episodeId"] = episodeId }

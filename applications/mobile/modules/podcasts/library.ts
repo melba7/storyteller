@@ -4,6 +4,7 @@
 // refreshed feed into the stored episodes, sorting, and how dates and lengths read.
 // Nothing here touches the database (db.ts does) or the screen.
 import type { PodcastFeedEpisode, PodcastFunding, PodcastPerson } from "./index"
+import { ownTime } from "./listenSpeed"
 import { fundingFromJson, peopleFromJson, samePeople, toJson } from "./people"
 import { type ShowSettings, showSettingsFromRow } from "./showSettings"
 import { chooseTranscript } from "./transcriptChoice"
@@ -218,19 +219,20 @@ export function formatDuration(seconds: number | null): string {
 }
 
 /**
- * What an episode row says about its length: "Played", the time left for one in progress
- * ("12 min left"), or the full length.
+ * What an episode row says about its length: "Played", the time left at the speed for one in
+ * progress ("12 min left"), or the full length.
  */
 export function formatEpisodeLength(
   episode: Pick<
     StoredEpisode,
     "durationSeconds" | "positionSeconds" | "played"
   >,
+  speed = 1,
 ): string {
   if (episode.played) return "Played"
   const { durationSeconds: duration, positionSeconds: position } = episode
   if (duration !== null && position > 0 && position < duration) {
-    const left = formatDuration(duration - position)
+    const left = formatDuration(ownTime(duration - position, speed))
     return left === "" ? "" : `${left} left`
   }
   return formatDuration(duration)

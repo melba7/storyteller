@@ -77,6 +77,8 @@ export type PlaybackState = {
   isBuffering: boolean
   /** 0.5 to 3.0 in tenths. */
   rate: number
+  /** The listener's own speed; `rate` differs when the show that plays has one of its own. */
+  listenerSpeed?: number
   /** The player plays the episode's plain address, so no ad is skipped. */
   streamsPlain?: boolean
   /**
