@@ -72,14 +72,14 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: b107-highlight-gone
 # A tap in the middle of the page hides the bars, but not when it lands on a highlight.
-- longPressOn: "Forty-one. The four had faded."
+- longPressOn: "Its number was painted on the door."
 - extendedWaitUntil:
     visible: "Highlight color blue"
     timeout: 10000
 - tapOn: "Highlight color blue"
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: "Forty-one. The four had faded."
+- tapOn: "Its number was painted on the door."
 - extendedWaitUntil:
     visible: "Delete highlight"
     timeout: 10000

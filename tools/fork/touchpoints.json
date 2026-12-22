@@ -209,8 +209,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/EPUBView.swift",
-      "markers": 5,
-      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu."
+      "markers": 6,
+      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped."
     }
   ],
   "allowedChanges": [

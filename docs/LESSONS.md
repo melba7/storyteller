@@ -444,6 +444,8 @@ One line per lesson.
 - 2026-12-22: tapping a highlight in the reader sends two messages, the tap on
   the highlight and "the selection is gone", and the page's own tap handler ran
   too. Whoever adds a menu to the page must stop the other two.
+  A highlight that ends its paragraph also counts the next paragraph's first
+  spot, which may be on the next page, so a menu is placed by the finger.
 - 2026-12-22: on the iPhone Duo a bar button that is only a word leaves with the
   bar when the page scrolls. Give Save, Done and Cancel a symbol there
   (`podcasts/useBarWord.ts`). Its Search page shows an account button twice.

@@ -173,12 +173,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
 - Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (5 markers). Missing files, an import
+  `modules/readium/ios/EPUBView.swift` (6 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
-  selected, and a tap on a highlight opens its menu without turning the page or
-  hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers) shows a Back button
+  selected, and a tap on a highlight opens its menu above that line, without
+  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers) shows a Back button
   when a book takes long to open.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`

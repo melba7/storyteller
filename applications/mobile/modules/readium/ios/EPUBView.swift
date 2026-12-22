@@ -594,7 +594,11 @@ class EPUBView: ExpoView {
             guard let rect = event.rect else {
                 return
             }
-            self?.onHighlightTap(["decoration": event.decoration.id, "x": rect.midX, "y": rect.minY])
+            // LOFI-FORK: the menu opens above the tapped line. A highlight that ends a page can
+            // reach to the next one's first line, and its menu then opened at the top of the page.
+            let x = event.point?.x ?? rect.midX
+            let y = max(rect.minY, (event.point?.y ?? rect.minY) - 30)
+            self?.onHighlightTap(["decoration": event.decoration.id, "x": x, "y": y])
         }
         EPUBView.current = self
 
