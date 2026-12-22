@@ -4,11 +4,17 @@ import { describe, expect, it } from "vitest"
 import {
   PLAYER_FALLBACK_BACKGROUND,
   barFraction,
+  chipRest,
+  chipRowSides,
   playerBackground,
   positionAt,
   progressFraction,
   skipSymbol,
+  sleepChip,
+  speedChip,
+  transcriptChip,
 } from "./playerLook"
+import { SKIP_AD_ACCESSIBILITY, SKIP_AD_LABEL } from "./skipAdLook"
 
 describe("playerBackground", () => {
   it("falls back to the dark theme colour without a usable colour", () => {
@@ -69,5 +75,60 @@ describe("skipSymbol", () => {
   it("is the plain arrow for any other length", () => {
     expect(skipSymbol("back", 20)).toBe("gobackward")
     expect(skipSymbol("ahead", 0)).toBe("goforward")
+  })
+})
+
+describe("the player's chips", () => {
+  it("say the speed big, and in full to a screen reader", () => {
+    expect(speedChip(1.2)).toEqual({
+      big: "1.2×",
+      label: "Speed",
+      accessibilityLabel: "Playback speed 1.2x",
+    })
+    expect(speedChip(1).big).toBe("1×")
+    expect(speedChip(2).big).toBe("2×")
+  })
+
+  it("show the moon while no sleep timer is set", () => {
+    expect(sleepChip(null, { kind: "none" })).toEqual({
+      label: "Sleep",
+      accessibilityLabel: "Sleep timer, off",
+    })
+  })
+
+  it("show the whole minutes left while a sleep timer is set", () => {
+    const countdown = { kind: "countdown", endsAt: 0 } as const
+    expect(sleepChip(30 * 60, countdown).big).toBe("30m")
+    expect(sleepChip(61, countdown).big).toBe("2m")
+    expect(sleepChip(0, countdown).big).toBe("1m")
+    expect(sleepChip(720 * 60, countdown).big).toBe("720m")
+    expect(sleepChip(754, countdown).accessibilityLabel).toBe(
+      "Sleep timer, 12:34 left",
+    )
+    expect(sleepChip(null, { kind: "endOfEpisode" }).big).toBe("End")
+  })
+
+  it("have the words Skip ad and Transcript", () => {
+    expect(SKIP_AD_LABEL).toBe("Skip ad")
+    expect(SKIP_AD_ACCESSIBILITY).toMatch(/^Skip ad\./)
+    expect(transcriptChip).toEqual({
+      label: "Transcript",
+      accessibilityLabel: "Transcript",
+    })
+  })
+
+  it("rest on a see-through white, so they show on the gradient's foot", () => {
+    expect(chipRest("#ffffff")).toBe("#ffffff24")
+    expect(chipRest("#000000")).toBe("#ffffff4d")
+  })
+
+  it("line up with the controls above them", () => {
+    // Upright, and before the row is measured: the controls' 32 points each side.
+    expect(chipRowSides(null, 375)).toEqual({ left: 32, right: 32 })
+    expect(chipRowSides(375, 375)).toEqual({ left: 32, right: 32 })
+    // The folded Duo, whose strip takes room at the right.
+    expect(chipRowSides(414, 466)).toEqual({ left: 32, right: 32 })
+    // A column beside the artwork, whose left side is half as wide.
+    expect(chipRowSides(327, 653)).toEqual({ left: 16, right: 32 })
   })
 })

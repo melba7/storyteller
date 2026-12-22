@@ -3,28 +3,33 @@ import { Moon } from "lucide-react-native"
 import { useState } from "react"
 import { Modal, Pressable, ScrollView, TextInput, View } from "react-native"
 
+import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Text } from "@/components/ui/text"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
+import { sleepChip } from "@/modules/podcasts/playerLook"
 import {
   SLEEP_EXTRA_MINUTES,
   SLEEP_PRESET_MINUTES,
   SLEEP_SHAKE_HINT,
   minutesLabel,
   parseCustomMinutes,
-  sleepButtonLabel,
-  sleepButtonText,
   sleepSecondsLeft,
 } from "@/modules/podcasts/sleepTimer"
 
-import { SFIcon } from "./SFIcon"
-import { useSheet } from "./playerSheetContext"
 import { useChapters } from "./useChapters"
 import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
 
-/** The moon in the player's transport row: opens the sleep timer choices and shows the time left in its place. */
-export function SleepTimerButton() {
-  const sheet = useSheet()
+/** The player's Sleep chip: opens the sleep timer choices and shows the minutes left. */
+export function SleepTimerChip({
+  ink,
+  rest,
+  sheet,
+}: {
+  ink: string
+  rest: string
+  sheet: string
+}) {
   const state = useSleepTimer()
   const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
   const chapters = useChapters(episodeId)
@@ -34,36 +39,17 @@ export function SleepTimerButton() {
   const left = usePlayerValue((v) =>
     sleepSecondsLeft(state, now, v.position, v.duration, v.rate),
   )
-  const text = sleepButtonText(left, state)
 
   return (
     <>
-      <Pressable
-        className="h-11 min-w-11 items-center justify-center rounded-full active:opacity-60"
-        accessibilityRole="button"
-        accessibilityLabel={sleepButtonLabel(left, state)}
+      <PlayerChip
+        {...sleepChip(left, state)}
+        icon={{ name: "moon.zzz.fill", fallback: Moon }}
+        ink={ink}
+        rest={rest}
+        sheet={sheet}
         onPress={() => setOpen(true)}
-      >
-        {text === "" ? (
-          <SFIcon
-            name="moon.zzz.fill"
-            size={24}
-            color={sheet.tint}
-            fallback={Moon}
-          />
-        ) : (
-          // The row has 44 to 48 points for this: "1:00:00" gets a little smaller to fit.
-          <Text
-            className="text-sm font-semibold"
-            style={{ fontVariant: ["tabular-nums"], color: sheet.tint }}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.3}
-            adjustsFontSizeToFit
-          >
-            {text}
-          </Text>
-        )}
-      </Pressable>
+      />
       <Modal
         visible={open}
         transparent
