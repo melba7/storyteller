@@ -56,7 +56,10 @@ export function CustomThemeEditor({
 
   return (
     <>
-      <View className="bg-background android:pt-safe w-full flex-row items-center px-4 pb-4">
+      <View
+        className="android:pt-safe w-full flex-row items-center px-4 pb-4"
+        style={{ backgroundColor: background }}
+      >
         <Button
           accessibilityLabel="Close custom theme editor"
           variant="ghost"
@@ -65,7 +68,7 @@ export function CustomThemeEditor({
             router.back()
           }}
         >
-          <Icon as={ChevronDown} size={24} />
+          <Icon as={ChevronDown} size={24} color={foreground} />
         </Button>
       </View>
       <ScrollView
@@ -112,7 +115,7 @@ export function CustomThemeEditor({
           Foreground color
         </Text>
         <ColorPicker
-          className="mx-auto mb-4 w-62.5 gap-2"
+          className="mx-auto mb-4 w-62.5 gap-4"
           value={foreground}
           onChange={(result) => {
             setForeground(result.hex)
@@ -134,7 +137,7 @@ export function CustomThemeEditor({
           Background color
         </Text>
         <ColorPicker
-          className="m-auto w-62.5 gap-2"
+          className="m-auto w-62.5 gap-4"
           value={background}
           onChange={(result) => {
             setBackground(result.hex)

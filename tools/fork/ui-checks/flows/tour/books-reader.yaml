@@ -54,10 +54,10 @@ appId: ${APP_ID}
     direction: DOWN
 - waitForAnimationToEnd:
     timeout: 5000
-# The row's words come first, then the button with the colour.
+# The row's words come first, twice (the text and the view around it), then the button.
 - tapOn:
     text: "Highlight color"
-    index: 1
+    index: 2
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b110-colour-picker
