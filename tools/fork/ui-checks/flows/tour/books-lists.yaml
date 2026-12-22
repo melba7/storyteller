@@ -8,11 +8,10 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Open download options"
     timeout: 15000
-- swipe:
-    start: 50%, 80%
-    end: 50%, 25%
-- waitForAnimationToEnd:
-    timeout: 5000
+- scrollUntilVisible:
+    element: "Open series The Tidewater Cycle.*"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Open series The Tidewater Cycle.*"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -20,6 +19,10 @@ appId: ${APP_ID}
 - tapOn: "Go back"
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element: "Open tag Fantasy"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Open tag Fantasy"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -27,6 +30,10 @@ appId: ${APP_ID}
 - tapOn: "Go back"
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element: "Open collection Favourites"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Open collection Favourites"
 - waitForAnimationToEnd:
     timeout: 5000
