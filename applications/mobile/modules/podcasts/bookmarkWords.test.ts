@@ -104,4 +104,12 @@ describe("filling in the words", () => {
       ["c", "I counted the tins. And then I counted them again."],
     ])
   })
+
+  it("keeps waiting when the whole transcript has no line: it may be made again", async () => {
+    const { run, save } = setup([mark("a", "e1", 47)], {
+      e1: { lines: [], finished: true },
+    })
+    expect(await run()).toBe(0)
+    expect(save).not.toHaveBeenCalled()
+  })
 })

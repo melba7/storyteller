@@ -86,16 +86,13 @@ extension AudiobookPlayerActor {
         )
     }
 
-    /// Registers the listening stats: at each play, pause and change of file they get the state as
-    /// it is at that moment, in order.
+    /// Registers the listening stats: at each play, pause and change of file, and each second while
+    /// the book plays, they get the state as it is at that moment, in order. Without the seconds a
+    /// start right after a change of file would be missed, because the player doesn't report it.
     public func lofiObserveState(_ changed: @escaping @Sendable (LofiNarratorState?) -> Void) {
         observeTrackChanged { _, _, _ in changed(self.lofiState()) }
         observeIsPlayingChanged { _ in changed(self.lofiState()) }
-    }
-
-    /// The state now, in order with what `lofiObserveState` reports.
-    public func lofiReportState(to changed: @Sendable (LofiNarratorState?) -> Void) {
-        changed(lofiState())
+        observePositionChanged { _ in changed(self.lofiState()) }
     }
 }
 

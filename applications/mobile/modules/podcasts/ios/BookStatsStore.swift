@@ -1,10 +1,10 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // The listening stats of the Books section, counted in Swift so they count with the screen locked
-// and no JavaScript. The book's player says when it plays and when it stops, and while it plays
-// the time so far is counted every 15 seconds, which is also how another speed is noticed. The
-// values and rules are PodcastPlayback's BookListening and BookListenClock. They are saved as
-// `Podcasts/book-stats.json`: at most every 30 seconds while a book plays, and when it stops.
+// and no JavaScript. The book's player says when it plays and when it stops, and each second while
+// it plays, which is also how another speed is noticed. The values and rules are PodcastPlayback's
+// BookListening and BookListenClock. They are saved as `Podcasts/book-stats.json`: at most every
+// 30 seconds while a book plays, and when it stops.
 
 import Foundation
 import PodcastPlayback
@@ -13,7 +13,6 @@ import Readium
 final class BookStatsStore: @unchecked Sendable {
   static let shared = BookStatsStore()
 
-  private static let countEvery: UInt64 = 15_000_000_000
   private static let saveEvery = 30.0
 
   private static var url: URL {
@@ -26,8 +25,6 @@ final class BookStatsStore: @unchecked Sendable {
   private var dirty = false
   private var lastSave = ProcessInfo.processInfo.systemUptime
   private var watching = false
-  /// Counts now and then while a book plays.
-  private var counter: Task<Void, Never>?
 
   private init() {}
 
@@ -55,22 +52,6 @@ final class BookStatsStore: @unchecked Sendable {
       dirty = true
     }
     if dirty, !playing || now - lastSave >= Self.saveEvery { saveLocked() }
-    if !playing {
-      counter?.cancel()
-      counter = nil
-    } else if counter == nil {
-      counter = Task {
-        while !Task.isCancelled {
-          try? await Task.sleep(nanoseconds: Self.countEvery)
-          if Task.isCancelled { return }
-          await Self.countNow()
-        }
-      }
-    }
-  }
-
-  private static func countNow() async {
-    await AudiobookPlayerActor.shared.lofiReportState { BookStatsStore.shared.count($0) }
   }
 
   private func saveLocked() {
@@ -89,16 +70,13 @@ final class BookStatsStore: @unchecked Sendable {
     lock.lock()
     defer { lock.unlock() }
     listening = BookListening()
+    // A second that began before the reset doesn't count after it.
+    clock = BookListenClock()
     saveLocked()
   }
 
-  /// The stats up to this moment, as a plain object.
-  func object() async -> [String: Any] {
-    await Self.countNow()
-    return kept()
-  }
-
-  private func kept() -> [String: Any] {
+  /// The stats as a plain object.
+  func object() -> [String: Any] {
     lock.lock()
     defer { lock.unlock() }
     return [

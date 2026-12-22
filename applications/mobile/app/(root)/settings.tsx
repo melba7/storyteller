@@ -205,7 +205,8 @@ export default function Settings() {
         <ReadingSettings />
         {/* LOFI-FORK: the atmosphere's settings, see FORK.md */}
         <LofiAtmosphereSettings />
-        <ListeningStatsSection /> {/* LOFI-FORK: books listened to */}
+        {/* LOFI-FORK: books listened to */}
+        <ListeningStatsSection />
         <GroupedSection title="Logging">
           <GroupedRow
             accessibilityLabel={

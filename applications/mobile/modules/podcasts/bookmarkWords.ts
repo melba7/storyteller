@@ -34,7 +34,7 @@ export type DeviceTranscript = {
 
 /**
  * Finds the words of the bookmarks that have none yet. A bookmark whose transcript is not
- * there, or not that far, keeps waiting. Returns how many were filled in.
+ * there, holds no line, or is not that far yet keeps waiting. Returns how many were filled in.
  */
 export async function fillWords(deps: {
   wordless(): Promise<
@@ -51,10 +51,10 @@ export async function fillWords(deps: {
       transcript = await deps.transcript(mark.episodeId)
       transcripts.set(mark.episodeId, transcript)
     }
-    if (!transcript) continue
+    const last = transcript?.lines.at(-1)
+    if (!transcript || !last) continue
     const { lines, finished } = transcript
-    const reached = (lines[lines.length - 1]?.end ?? 0) > mark.positionSeconds
-    if (!finished && !reached) continue
+    if (!finished && last.end <= mark.positionSeconds) continue
     await deps.save(mark.id, wordsAt(lines, mark.positionSeconds))
     filled += 1
   }

@@ -57,8 +57,8 @@ public enum BookListeningFile {
 }
 
 /// Turns what the book's player says (playing, paused, another book, another speed) into time
-/// listened. It is told at each change, and now and then while a book plays, so a stretch that
-/// is cut off by the app's end is nearly all counted.
+/// listened. It is told at each change and each second while a book plays, so a stretch that is
+/// cut off by the app's end is counted up to its last second.
 public struct BookListenClock: Sendable, Equatable {
   public struct Heard: Sendable, Equatable {
     public let book: String
@@ -80,6 +80,9 @@ public struct BookListenClock: Sendable, Equatable {
 
   /// The fastest speed the player has, so a wild rate can't count more than that.
   private static let fastest = 4.0
+  /// The most one piece counts. Pieces are a second long; a much longer one means that the player
+  /// stopped without a word, such as when its book is taken away while it plays.
+  private static let longestPiece = 30.0
 
   private var stretch: Stretch?
 
@@ -95,7 +98,7 @@ public struct BookListenClock: Sendable, Equatable {
       stretch = nil
     }
     guard let ended, now.isFinite, now > ended.since else { return nil }
-    let elapsed = now - ended.since
+    let elapsed = min(now - ended.since, Self.longestPiece)
     let faster = ended.rate.isFinite ? max(0, min(ended.rate, Self.fastest) - 1) : 0
     return Heard(book: ended.book, listened: elapsed, bySpeed: elapsed * faster)
   }

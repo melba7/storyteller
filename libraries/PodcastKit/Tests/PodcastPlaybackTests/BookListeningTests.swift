@@ -71,6 +71,14 @@ struct BookListeningTests {
     #expect(clock.mark(at: 70, playing: true, book: "lamp", rate: 1)?.bySpeed == 0)
   }
 
+  @Test func aPauseThatWasNeverToldCountsHalfAMinuteAtMost() {
+    var clock = BookListenClock()
+    _ = clock.mark(at: 0, playing: true, book: "lamp", rate: 2)
+    let heard = clock.mark(at: 7200, playing: true, book: "lamp", rate: 2)
+    #expect(heard == BookListenClock.Heard(book: "lamp", listened: 30, bySpeed: 30))
+    #expect(clock.mark(at: 7201, playing: true, book: "lamp", rate: 1)?.listened == 1)
+  }
+
   @Test func playingWithNoBookCountsNothing() {
     var clock = BookListenClock()
     _ = clock.mark(at: 0, playing: true, book: nil, rate: 1)

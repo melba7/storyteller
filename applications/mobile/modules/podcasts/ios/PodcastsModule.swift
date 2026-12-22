@@ -401,7 +401,7 @@ public final class PodcastsModule: Module {
     AsyncFunction("getStats") { () -> [String: Any] in StatsStore.shared.object() }
     AsyncFunction("resetStats") { () in StatsStore.shared.reset() }
     // The same for books: the time in all, by day and by book.
-    AsyncFunction("getBookStats") { () async -> [String: Any] in await BookStatsStore.shared.object() }
+    AsyncFunction("getBookStats") { () -> [String: Any] in BookStatsStore.shared.object() }
     AsyncFunction("resetBookStats") { () in BookStatsStore.shared.reset() }
 
     // "Previously" in a book, told by the phone's own model (see AppleBookRecap): why it can't
