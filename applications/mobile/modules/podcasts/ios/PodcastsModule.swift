@@ -416,6 +416,8 @@ public final class PodcastsModule: Module {
     AsyncFunction("keepForWidget") { (item: WidgetItemRecord) async in
       await ContinueCard.shared.keep(item)
     }
+    // Comes back once no sheet is up any more (see OpenSheets).
+    AsyncFunction("sheetsGone") { () async in await OpenSheets.gone() }
 
     // A copy of the skip log for the share sheet. Nothing is sent from here.
     AsyncFunction("exportSkipLog") { () -> String? in SkipLogFile.copyForSharing()?.absoluteString }

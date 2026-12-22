@@ -8,6 +8,7 @@ import { useEffect } from "react"
 import { logger } from "@/logger"
 import { type Continue } from "@/modules/podcasts/continueLink"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
+import { Podcasts } from "@/modules/podcasts/index"
 import {
   launchToContinue,
   takeContinue,
@@ -74,12 +75,18 @@ export function continueListening(what: Continue) {
   })
 }
 
+async function afterTheLastSheet(what: Continue) {
+  // The player of Podcasts is lost when it opens while a sheet of Books still slides away.
+  await Podcasts?.sheetsGone()
+  continueListening(what)
+}
+
 /** What the widget asked for is gone on to by the page that opens for it: Books home or Podcasts. */
 export function useContinue(page: "books" | "podcasts") {
   useEffect(() => {
     if (page === "podcasts") podcastsAreOpen = true
     const what = takeContinue(page)
-    if (what) continueListening(what)
+    if (what) void afterTheLastSheet(what)
     return () => {
       if (page === "podcasts") podcastsAreOpen = false
     }

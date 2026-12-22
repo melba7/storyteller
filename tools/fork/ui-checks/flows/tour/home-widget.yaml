@@ -72,6 +72,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w04-home-screen
+# The player of Books is still up under the Home Screen. It has to leave before the other can come.
 - tapOn: ".*The boat that did not come.*"
 - extendedWaitUntil:
     visible: "Close the player"
@@ -79,6 +80,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w05-episode-plays-on
+# The other way round.
 - pressKey: Home
 - waitForAnimationToEnd:
     timeout: 5000
@@ -86,6 +88,55 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Minimize player"
     timeout: 60000
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w06-book-plays-on
+- tapOn: "Minimize player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w07-books-home
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The boat that did not come.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+# Podcasts still opens its sheets afterwards.
+- tapOn: "Close the player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w08-podcasts-behind
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+# The app was closed: it starts right on the player.
+- stopApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The Lamp at Gull Point.*"
+- extendedWaitUntil:
+    visible: "Minimize player"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w09-book-after-a-start
+- stopApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The boat that did not come.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w10-episode-after-a-start

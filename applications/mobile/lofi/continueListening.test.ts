@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const phone = vi.hoisted(() => ({
   did: [] as string[],
   closePage: () => {},
+  sheetsGone: Promise.resolve(),
   playerIsUp: false,
   shelf: {
     isPlaying: false,
@@ -53,6 +54,9 @@ vi.mock("@/modules/podcasts/db", () => ({
     Promise.resolve(id === "gone" ? null : { id, showId: "s" }),
   getShow: (id: string) => Promise.resolve({ id }),
 }))
+vi.mock("@/modules/podcasts/index", () => ({
+  Podcasts: { sheetsGone: () => phone.sheetsGone },
+}))
 vi.mock("@/modules/podcasts/playerGate", () => ({
   playerIsUp: () => phone.playerIsUp,
   openPlayer: () => phone.did.push("open the player"),
@@ -88,6 +92,7 @@ beforeEach(() => {
   phone.closePage()
   phone.closePage = () => {}
   phone.did = []
+  phone.sheetsGone = Promise.resolve()
   phone.playerIsUp = false
   phone.shelf = { ...open, book: null, format: null, tracks: [] }
 })
@@ -156,6 +161,22 @@ describe("an episode from the widget", () => {
     useContinue("books")
     phone.did = []
     useContinue("podcasts")
+    await vi.waitFor(() => {
+      expect(phone.did).toEqual(["open the player", "play episode 7 of s"])
+    })
+  })
+
+  it("waits until the last sheet of Books is gone, or its player never opens", async () => {
+    let gone = () => {}
+    phone.sheetsGone = new Promise<void>((resolve) => {
+      gone = resolve
+    })
+    continueListening({ episode: "7" })
+    phone.did = []
+    useContinue("podcasts")
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(phone.did).toEqual([])
+    gone()
     await vi.waitFor(() => {
       expect(phone.did).toEqual(["open the player", "play episode 7 of s"])
     })

@@ -615,6 +615,11 @@ type PodcastsNativeModule = {
   /** Keeps what starts to play for the Home Screen widget, and has iOS draw it again. */
   keepForWidget(item: WidgetItem): Promise<void>
   /**
+   * Comes back once no sheet is up or slides away any more. A sheet that opens too early over the
+   * last one of another section is lost.
+   */
+  sheetsGone(): Promise<void>
+  /**
    * A copy of the skip log (one line of JSON for each ad skip) that the share sheet can read, as
    * a file address, or null when no skip is logged yet. Nothing is sent by this call.
    */

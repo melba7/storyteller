@@ -503,3 +503,8 @@ One line per lesson.
   "Previously" never opened from its row. A page without a button needs
   `tabBarItemStyle: { display: "none" }`. Types and tests were fine with it;
   only the tour's tap showed it.
+- 2026-12-22: react-native-screens drops a sheet that opens while a sheet of
+  another stack slides away, and the stack it belongs to then opens no sheet any
+  more (`setModalViewControllers` returns early and never says it is done).
+  Going from one section's player to the other's waits until the last sheet is
+  gone (`OpenSheets.swift`).
