@@ -2969,6 +2969,7 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       fields under the keyboard, cut-off texts, the page that says the library
       could not be opened, a book's description that came late and stayed small
       with large text, black titles over a dark Podcasts theme on a light phone,
+      the colour picker cut off beside the Duo's strip and under the keyboard,
       and about 45 smaller ones. The sounds' engine is made when a sound starts,
       not when Settings or a book opens (the app hung there once).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,

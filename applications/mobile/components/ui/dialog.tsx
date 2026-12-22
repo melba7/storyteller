@@ -2,6 +2,7 @@ import * as DialogPrimitive from "@rn-primitives/dialog"
 import { X } from "lucide-react-native"
 import * as React from "react"
 import { Platform, Text, View, type ViewProps } from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
 import { FadeIn, FadeOut } from "react-native-reanimated"
 import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens"
 
@@ -30,9 +31,14 @@ function DialogOverlay({
   React.RefAttributes<DialogPrimitive.OverlayRef> & {
     children?: React.ReactNode
   }) {
+  const keyboard = useKeyboardState((state) =>
+    state.isVisible ? state.height : 0,
+  )
   return (
     <FullWindowOverlay>
       <DialogPrimitive.Overlay
+        // A field in the dialog and the buttons under it stay above the keyboard.
+        style={keyboard > 0 ? { paddingBottom: keyboard + 8 } : undefined}
         className={cn(
           "absolute top-0 right-0 bottom-0 left-0 z-50 flex items-center justify-center bg-black/50 p-safe-or-2",
           Platform.select({
@@ -48,6 +54,8 @@ function DialogOverlay({
           exiting={FadeOut.duration(150)}
         >
           <NativeOnlyAnimatedView
+            // A row as wide as the room, so a dialog that wants more (`w-screen`) gets narrower.
+            style={{ flexDirection: "row", width: "100%" }}
             entering={FadeIn.delay(50)}
             exiting={FadeOut.duration(150)}
           >
@@ -72,7 +80,7 @@ function DialogContent({
         <DialogOverlay>
           <DialogPrimitive.Content
             className={cn(
-              "bg-popover z-50 mx-auto flex w-full max-w-full flex-col gap-4 rounded-[20px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
+              "bg-popover z-50 mx-auto flex w-full max-w-full shrink flex-col gap-4 rounded-[20px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
               Platform.select({
                 web: "animate-in fade-in-0 zoom-in-95 duration-200",
               }),

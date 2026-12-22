@@ -478,3 +478,7 @@ One line per lesson.
   the tab bar its `colorScheme`, so a section with a theme of its own sets both.
 - 2026-12-22: Uniwind's `...ColorClassName` props read only `accent-` classes. A
   `text-` class there compiles and gives no colour, so the icon stays black.
+- 2026-12-22: a dialog with `w-screen` is wider than the room beside the strip
+  on a closed iPhone Duo and lost its left edge. The dialog's frame now gives
+  the width, and a field in a dialog needs room above the keyboard like one on a
+  page.
