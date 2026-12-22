@@ -42,6 +42,7 @@ import { useShow } from "./hooks"
 
 const SPEEDS = [0.8, 1, 1.2, 1.5, 1.7, 2, 2.5, 3]
 
+/** The text under the title has the row's whole width: "Follow the main setting" is a wide button. */
 function Row({
   title,
   body,
@@ -52,14 +53,14 @@ function Row({
   children: ReactNode
 }) {
   return (
-    <View className="border-border flex-row items-center gap-3 border-b py-3">
-      <View className="flex-1">
-        <Text className="font-semibold">{title}</Text>
-        {body ? (
-          <Text className="text-muted-foreground text-sm">{body}</Text>
-        ) : null}
+    <View className="border-border border-b py-3">
+      <View className="flex-row items-center gap-3">
+        <Text className="flex-1 font-semibold">{title}</Text>
+        {children}
       </View>
-      {children}
+      {body ? (
+        <Text className="text-muted-foreground mt-1 text-sm">{body}</Text>
+      ) : null}
     </View>
   )
 }

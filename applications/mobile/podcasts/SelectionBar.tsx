@@ -79,7 +79,11 @@ export function SelectionBar({
       className="bg-background px-safe-or-4 plus:px-safe-or-5 border-border absolute inset-x-0 flex-row items-center gap-1 border-b"
       style={{ top: headerHeight, height: BAR_HEIGHT }}
     >
-      <Text className="flex-1 font-semibold" numberOfLines={1}>
+      <Text
+        className="flex-1 font-semibold"
+        numberOfLines={1}
+        adjustsFontSizeToFit
+      >
         {/* Only the rows still shown count: a filter or Clear can hide picked ones. */}
         {selectionLabel(picked.length)}
       </Text>

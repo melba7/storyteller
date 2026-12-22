@@ -111,19 +111,19 @@ export function ReadingSettings({ bookUuid }: Props) {
                 accessibilityLabel="Use light mode"
                 value={false}
               >
-                <Text maxFontSizeMultiplier={1}>Light</Text>
+                <Text maxFontSizeMultiplier={1.25}>Light</Text>
               </ButtonGroupButton>
               <ButtonGroupButton
                 accessibilityLabel="Use device dark mode setting"
                 value="auto"
               >
-                <Text maxFontSizeMultiplier={1}>Device</Text>
+                <Text maxFontSizeMultiplier={1.25}>Device</Text>
               </ButtonGroupButton>
               <ButtonGroupButton
                 accessibilityLabel="Use dark mode"
                 value={true}
               >
-                <Text maxFontSizeMultiplier={1}>Dark</Text>
+                <Text maxFontSizeMultiplier={1.25}>Dark</Text>
               </ButtonGroupButton>
             </ButtonGroup>
           }
@@ -326,13 +326,13 @@ export function ReadingSettings({ bookUuid }: Props) {
                 accessibilityLabel="Use page layout"
                 value="page"
               >
-                <Text maxFontSizeMultiplier={1}>Page</Text>
+                <Text maxFontSizeMultiplier={1.5}>Page</Text>
               </ButtonGroupButton>
               <ButtonGroupButton
                 accessibilityLabel="Use scroll layout"
                 value="scroll"
               >
-                <Text maxFontSizeMultiplier={1}>Scroll</Text>
+                <Text maxFontSizeMultiplier={1.5}>Scroll</Text>
               </ButtonGroupButton>
             </ButtonGroup>
           }
@@ -442,13 +442,13 @@ export function ReadingSettings({ bookUuid }: Props) {
                 accessibilityLabel="Justify text alignment"
                 value="justify"
               >
-                <Text maxFontSizeMultiplier={1}>Justify</Text>
+                <Text maxFontSizeMultiplier={1.5}>Justify</Text>
               </ButtonGroupButton>
               <ButtonGroupButton
                 accessibilityLabel="Use left text alignment"
                 value="left"
               >
-                <Text maxFontSizeMultiplier={1}>Left</Text>
+                <Text maxFontSizeMultiplier={1.5}>Left</Text>
               </ButtonGroupButton>
             </ButtonGroup>
           }
