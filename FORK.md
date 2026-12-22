@@ -83,8 +83,14 @@ Files and folders that belong to the fork, which upstream never touches:
   (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules),
   and `lofi/ListeningStatsPage.tsx` draws it.
 - `applications/mobile/app/(root)/navigation-menu/search.tsx`: the Search tab of
-  the contents sheet. `lofi/BookSearch.tsx` draws it, with the rules in
+  the contents sheet. `lofi/SearchInBook.tsx` draws it, with the rules in
   `lofi/bookSearch.ts` and `lofi/bookText.ts`.
+- `applications/mobile/app/(root)/navigation-menu/previously.tsx`: "Previously",
+  the short recap up to your place, in the same sheet. `lofi/BookRecap.tsx`
+  draws it, with the rules in `lofi/recap.ts` and `lofi/tellRecap.ts`. The
+  iPhone's own model tells it (`AppleBookRecap` in PodcastKit).
+  `lofi/RecapRow.tsx` leads to it from the contents, and `lofi/useRecapOffer.ts`
+  offers it when a book is opened after some days away.
 - `applications/mobile/app/+native-intent.tsx`: Expo Router asks this file for
   the first screen before it draws anything. A plain open starts on Podcasts'
   New tab (`launchPath` in `modules/podcasts/launchSection.ts`); a link or a
@@ -186,8 +192,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
   selected, and a tap on a highlight opens its menu above that line, without
-  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (2 markers)
-  shows a Back button when a book takes long to open.
+  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (4 markers)
+  shows a Back button when a book takes long to open, and offers the recap.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),

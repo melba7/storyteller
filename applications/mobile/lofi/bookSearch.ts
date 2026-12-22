@@ -30,7 +30,8 @@ export type Found = {
   marks: [start: number, end: number][]
 }
 
-export type Place = { chapter: number; at: number }
+/** The sentence that is read now, or the page when no sentence is known. */
+export type Place = { chapter: number; at: number; end: number }
 
 /** How many letters may lie between the first and the last of the words. */
 const NEAR = 160
@@ -194,12 +195,12 @@ export function foundParts(
   return parts
 }
 
-/** How far the listener is: to the end of the sentence that is read now. Null when not known. */
+/** Where the listener is. Null for a page that is not one of the book's. */
 export function placeInBook(
   chapters: readonly SearchChapter[],
   locator: ReadiumLocator | undefined,
 ): Place | null {
-  if (!locator) return { chapter: 0, at: 0 }
+  if (!locator) return { chapter: 0, at: 0, end: 0 }
   const page = normalizeResourceHref(locator.href)
   const index = chapters.findIndex(
     ({ href }) => normalizeResourceHref(href) === page,
@@ -210,16 +211,16 @@ export function placeInBook(
   const now = ids.find(({ id }) => id === locator.locations?.fragments?.[0])
   if (now) {
     const next = ids.find(({ at }) => at > now.at)
-    return { chapter: index, at: next?.at ?? text.length }
+    return { chapter: index, at: now.at, end: next?.at ?? text.length }
   }
-  const part = locator.locations?.progression ?? 0
-  return { chapter: index, at: Math.round(part * text.length) + PAGE }
+  const at = Math.round((locator.locations?.progression ?? 0) * text.length)
+  return { chapter: index, at, end: at + PAGE }
 }
 
 export function isLater(found: Found, place: Place | null): boolean {
   if (place === null) return false
   if (found.chapter !== place.chapter) return found.chapter > place.chapter
-  return found.at >= place.at
+  return found.at >= place.end
 }
 
 /**

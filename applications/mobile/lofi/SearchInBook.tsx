@@ -42,7 +42,7 @@ let last: { bookUuid: UUID | undefined; query: string; later: boolean } = {
   later: false,
 }
 
-export function BookSearch({
+export function SearchInBook({
   bookUuid,
   format,
   onClose,

@@ -95,13 +95,13 @@ describe("foundParts", () => {
 describe("the listener's place", () => {
   const [first, second] = findInBook(book, "boat") as [never, never]
 
-  it("is the end of the sentence that is read now", () => {
+  it("is the sentence that is read now", () => {
     const place = placeInBook(book, {
       href: "one.xhtml",
       type: "application/xhtml+xml",
       locations: { fragments: ["one.xhtml-s2"], progression: 0 },
     })
-    expect(place).toEqual({ chapter: 0, at: 95 })
+    expect(place).toEqual({ chapter: 0, at: 75, end: 95 })
     expect(isLater(first, place)).toBe(false)
     expect(isLater(second, place)).toBe(true)
   })
@@ -118,7 +118,7 @@ describe("the listener's place", () => {
   })
 
   it("is the start for a book that was never opened, and unknown for a strange one", () => {
-    expect(placeInBook(book, undefined)).toEqual({ chapter: 0, at: 0 })
+    expect(placeInBook(book, undefined)).toEqual({ chapter: 0, at: 0, end: 0 })
     expect(
       placeInBook(book, { href: "other.xhtml", type: "text/html" }),
     ).toBeNull()

@@ -589,6 +589,13 @@ type PodcastsNativeModule = {
   getBookStats(): Promise<Record<string, unknown>>
   /** Clears the books' listening stats. */
   resetBookStats(): Promise<void>
+  /** Why the phone's own model can't tell a recap now, in plain words, or null when it can. */
+  recapUnavailable(): Promise<string | null>
+  /**
+   * What happened in a book up to the end of `piece`, going on from what was `told` of the pages
+   * before it. Null when the model will not read the piece.
+   */
+  retellBook(piece: string, told: string): Promise<string | null>
   /**
    * A copy of the skip log (one line of JSON for each ad skip) that the share sheet can read, as
    * a file address, or null when no skip is logged yet. Nothing is sent by this call.

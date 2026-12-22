@@ -162,6 +162,7 @@ export default function NavigationMenuLayout() {
               ),
             }}
           />
+          <Tabs.Screen name="previously" options={{ href: null }} />
         </Tabs>
       </View>
     </View>

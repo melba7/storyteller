@@ -7,6 +7,7 @@
 import ExpoModulesCore
 import Foundation
 import PodcastAds
+import PodcastAdsOnDevice
 import PodcastDownloads
 import PodcastFeed
 import PodcastPlayback
@@ -402,6 +403,13 @@ public final class PodcastsModule: Module {
     // The same for books: the time in all, by day and by book.
     AsyncFunction("getBookStats") { () async -> [String: Any] in await BookStatsStore.shared.object() }
     AsyncFunction("resetBookStats") { () in BookStatsStore.shared.reset() }
+
+    // "Previously" in a book, told by the phone's own model (see AppleBookRecap): why it can't
+    // tell now, or nil, and the telling of one piece, nil when the model would not read it.
+    AsyncFunction("recapUnavailable") { () -> String? in AppleAds.unavailable()?.reason }
+    AsyncFunction("retellBook") { (piece: String, told: String) async throws -> String? in
+      try await AppleBookRecap.retell(piece, after: told)
+    }
 
     // A copy of the skip log for the share sheet. Nothing is sent from here.
     AsyncFunction("exportSkipLog") { () -> String? in SkipLogFile.copyForSharing()?.absoluteString }

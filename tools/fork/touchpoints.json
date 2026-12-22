@@ -8,6 +8,7 @@
     "FORK.md",
     "applications/mobile/app/(root)/podcasts/",
     "applications/mobile/app/(root)/listening-stats.tsx",
+    "applications/mobile/app/(root)/navigation-menu/previously.tsx",
     "applications/mobile/app/(root)/navigation-menu/search.tsx",
     "applications/mobile/app/+native-intent.tsx",
     "applications/mobile/apple-look/",
@@ -101,8 +102,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 2,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out."
+      "markers": 4,
+      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts)."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -223,6 +224,7 @@
     "applications/mobile/app/(root)/listen/[uuid].tsx",
     "applications/mobile/app/(root)/log.tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
+    "applications/mobile/app/(root)/navigation-menu/toc.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",

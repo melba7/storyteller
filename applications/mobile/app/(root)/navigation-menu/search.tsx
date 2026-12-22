@@ -2,7 +2,7 @@
 import { router, useGlobalSearchParams } from "expo-router"
 import { View } from "react-native"
 
-import { BookSearch } from "@/lofi/BookSearch"
+import { SearchInBook } from "@/lofi/SearchInBook"
 import { type UUID } from "@/uuid"
 
 type NavigationMenuParams = {
@@ -16,7 +16,7 @@ export default function SearchInBookScreen() {
 
   return (
     <View className="bg-background flex-1">
-      <BookSearch
+      <SearchInBook
         bookUuid={uuid}
         format={format}
         onClose={() => {

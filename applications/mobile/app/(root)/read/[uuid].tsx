@@ -8,6 +8,7 @@ import { LoadingView } from "@/components/LoadingView"
 import { useSpansFold } from "@/lib/pose"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
+import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
@@ -42,6 +43,7 @@ export default function BookScreen() {
     (isFocused || isReaderSheetOpen) &&
     isNotBackground &&
     !isAudioLoading
+  useRecapOffer(book, format, "text", showEpub) // LOFI-FORK
 
   useEffect(() => {
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
