@@ -41,6 +41,27 @@ export const EPISODE_ROW = {
   barHeight: 14,
 } as const
 
+/**
+ * A loading row in a list of episodes, laid out as `EpisodeRow`: 12 pt above and below, the
+ * words beside the 96 pt artwork, then 8 pt and the row of the play capsule and the 44 pt "..."
+ * button, and a 1 pt line under it.
+ */
+export const EPISODE_LIST_ROW = {
+  padding: 12,
+  artwork: 96,
+  radius: 8,
+  gap: 8,
+  buttons: 44,
+  capsule: { width: 88, height: 32 },
+  line: 1,
+} as const
+
+/** The height of a loading episode row, as a real one with a short title has it. */
+export function episodeListRowHeight() {
+  const { padding, artwork, gap, buttons, line } = EPISODE_LIST_ROW
+  return padding * 2 + artwork + gap + buttons + line
+}
+
 /** An Up Next card's corner, inner padding, button side and the gap over its buttons. */
 export const UP_NEXT_CARD = {
   radius: 22,
@@ -58,9 +79,15 @@ export function upNextControlsRoom() {
 const between = (least: number, most: number, value: number) =>
   Math.max(least, Math.min(most, value))
 
-/** How many loading rows fill a window: a row is its square with 8 pt above and below. */
-export function skeletonRowCount(windowHeight: number) {
-  return between(4, 12, Math.ceil(windowHeight / (EPISODE_ROW.square + 16)))
+/**
+ * How many loading rows fill a window. A row is its square with 8 pt above and below, unless
+ * its height is given.
+ */
+export function skeletonRowCount(
+  windowHeight: number,
+  rowHeight: number = EPISODE_ROW.square + 16,
+) {
+  return between(4, 12, Math.ceil(windowHeight / rowHeight))
 }
 
 /** How many loading cells fill a window, in whole rows with 12 pt under each. */

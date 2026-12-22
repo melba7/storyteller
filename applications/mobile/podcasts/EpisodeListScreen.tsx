@@ -58,7 +58,7 @@ export function EpisodeListScreen({
     <>
       {episodes.loading ? (
         <BelowBar>
-          <RowsSkeleton />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>

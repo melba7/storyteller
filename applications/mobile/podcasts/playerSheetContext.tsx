@@ -1,5 +1,11 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { type ReactNode, createContext, useContext, useState } from "react"
+import {
+  type ReactNode,
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+} from "react"
 
 import { type SheetColors, sheetColors } from "@/modules/podcasts/playerSheet"
 
@@ -25,11 +31,11 @@ export function SheetProvider({
   children: ReactNode
 }) {
   const [shown, setShown] = useState<PlayerPanel>("art")
+  // The same object until the panel changes, so the sheet drawing again redraws no button.
+  const panel = useMemo(() => ({ shown, setShown }), [shown])
   return (
     <SheetContext.Provider value={value}>
-      <PanelContext.Provider value={{ shown, setShown }}>
-        {children}
-      </PanelContext.Provider>
+      <PanelContext.Provider value={panel}>{children}</PanelContext.Provider>
     </SheetContext.Provider>
   )
 }

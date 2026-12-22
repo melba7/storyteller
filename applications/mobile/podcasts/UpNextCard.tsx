@@ -31,6 +31,12 @@ import { useArtworkColor } from "./useWash"
 /** Room kept under the words for the buttons row: its 44 pt, the 14 pt margin and a 12 pt gap. */
 const CONTROLS_ROOM = upNextControlsRoom()
 
+/**
+ * The largest text size the words grow to. The card's height is fixed and the words stand on
+ * its buttons, so at the largest sizes three lines of title pushed the top line out of the card.
+ */
+const WORDS_MAX_SCALE = 1.5
+
 /** What a card shows when its show's colour is not known yet. */
 const NEUTRAL = "#48484a"
 
@@ -126,6 +132,7 @@ export function UpNextCard({
             className="text-sm font-semibold"
             style={{ color: palette.label }}
             numberOfLines={1}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {line}
           </Text>
@@ -133,6 +140,7 @@ export function UpNextCard({
             className="mt-0.5 text-xl leading-6 font-bold"
             style={{ color: palette.text }}
             numberOfLines={3}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {episode.title}
           </Text>
@@ -140,6 +148,7 @@ export function UpNextCard({
             className="mt-0.5 text-base"
             style={{ color: palette.text, opacity: 0.85 }}
             numberOfLines={1}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {plainText(episode.notes)}
           </Text>

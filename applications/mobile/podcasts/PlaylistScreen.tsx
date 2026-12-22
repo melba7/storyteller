@@ -65,7 +65,7 @@ export function PlaylistScreen({ id }: { id: string }) {
     <>
       {playlist.loading ? (
         <BelowBar>
-          <RowsSkeleton />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : !current ? (
         <BelowBar>
