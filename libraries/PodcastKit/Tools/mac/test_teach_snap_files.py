@@ -108,6 +108,24 @@ class FolderTests(Base):
         self.run_main()
         self.assertEqual(self.raw("labels-snapped", self.id + ".json"), first)
 
+    def test_a_snapped_label_that_stays_the_same_is_not_written_again(self):
+        # The sound bank must be at least as new as the label it was cut from (teach_free.py).
+        other = "b" * len(self.id)
+        self.label([segment(7, 12, 30.0, 60.0)])
+        self.write("labels/%s.json" % other, json.dumps({"segments": [], "length": 600}))
+        self.truth(("0:33.480", "1:02.120"))
+        self.run_main()
+        self.assertNotEqual(self.raw("labels-snapped", self.id + ".json"), self.raw("labels", self.id + ".json"))
+        paths = [self.folder.path("labels-snapped", name + ".json") for name in (self.id, other)]
+        for path in paths:
+            os.utime(path, (1000, 1000))
+        self.assertEqual(self.run_main(), 0)
+        self.assertEqual([os.path.getmtime(path) for path in paths], [1000, 1000])
+        self.write("labels/%s.json" % other, json.dumps({"segments": [], "length": 700}))
+        self.run_main()
+        self.assertEqual(os.path.getmtime(paths[0]), 1000)
+        self.assertGreater(os.path.getmtime(paths[1]), 1000)
+
     def test_no_temporary_file_is_left_behind(self):
         self.label([segment(7, 12, 30.0, 60.0)])
         self.truth(("0:33.480", "1:02.120"))

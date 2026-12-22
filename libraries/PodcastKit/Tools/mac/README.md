@@ -704,6 +704,17 @@ free and `--delete` frees it. Copy `teach_free.py` and the launcher into the
 tools folder (keep the launcher executable) and make a wrapper for it in
 `Podcast teaching/` like the others.
 
+Since 2026-12-22 the nightly teaching (`teach-nightly.sh`, 3:30) does this by
+itself after it has learned: `teach_free.py --delete --without-copies`, then
+`old_builds.py --delete`, which deletes the app's old builds in
+`~/Storyteller Lofi/testflight-build` (the archives `Storyteller-N.M.xcarchive`
+and the folders `.tmp/N.M`) past the newest two of each. Mo chose it ("Clear it
+now and every night") when 77 GB of learned audio and 45 GB of old builds had
+left the Mac with 12 GB. An episode that still waited for its second download
+gives that comparison up. What it did is in `podcast-teaching.log`. Without
+`--delete` both tools only say what would go. Copy `teach-nightly.sh`,
+`old_builds.py` and `teach_snap.py` into the tools folder together.
+
 ### Free the disk, then run again
 
 `Free space and start the next run.command` is one double-click for the two
