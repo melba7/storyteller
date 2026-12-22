@@ -1,5 +1,4 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { documentDirectory } from "expo-file-system/legacy"
 import { router, useLocalSearchParams } from "expo-router"
 import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
 import {
@@ -13,7 +12,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { TouchableOpacity, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { coverColor } from "@/apple-look/coverColor"
+import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { LoadingView } from "@/components/LoadingView"
 import { PlayPause } from "@/components/PlayPause"
@@ -38,12 +37,7 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { playerPositionSeeked } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
-import {
-  useGetBookBookmarksQuery,
-  useGetBookQuery,
-  useGetServerAccessTokenQuery,
-  useGetServerQuery,
-} from "@/store/localApi"
+import { useGetBookBookmarksQuery, useGetBookQuery } from "@/store/localApi"
 import {
   formatTime,
   getCurrentTrackDuration,
@@ -54,7 +48,6 @@ import {
   getPosition,
   getTracks,
 } from "@/store/selectors/bookshelfSelectors"
-import { getCoverUrl } from "@/store/serverApi"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
@@ -91,32 +84,8 @@ export default function PlayerScreen() {
   )
   const locator = book?.position?.locator
 
-  // The wash behind the player: the cover's colour, read once per book. It
-  // stays null on Android and where the native module is missing.
-  const { data: server } = useGetServerQuery(
-    book?.serverUuid ? { uuid: book.serverUuid } : skipToken,
-  )
-  const { data: accessToken } = useGetServerAccessTokenQuery(
-    book?.serverUuid ? { serverUuid: book.serverUuid } : skipToken,
-  )
-  const coverUrl = book?.audiobookCoverUrl
-    ? new URL(book.audiobookCoverUrl, documentDirectory!).toString()
-    : server && book
-      ? getCoverUrl(server.baseUrl, book, "audio")
-      : null
-  const [wash, setWash] = useState<string | null>(null)
-  useEffect(() => {
-    if (!coverUrl) return
-    let cancelled = false
-    coverColor(coverUrl, accessToken)
-      .then((color) => {
-        if (!cancelled) setWash(color)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [coverUrl, accessToken])
+  // The wash behind the player: the cover's colour.
+  const wash = useBookCoverColor(book)
   const washed = wash !== null
   const iconTone = washed ? "text-white" : "text-foreground"
   const mutedTone = washed ? "text-white/70" : "text-muted-foreground"

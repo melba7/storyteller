@@ -1,0 +1,43 @@
+// LOFI-FORK: how far into a book one is, in words (see FORK.md).
+import { type BookWithRelations } from "@/database/books"
+import { formatTimeHuman } from "@/store/selectors/bookshelfSelectors"
+
+type Book = Pick<BookWithRelations, "position" | "audiobook" | "readaloud">
+
+type ReadingOrder = readonly { duration?: number | undefined }[] | undefined
+
+/** The seconds in all the files, or null when one of them does not say its length. */
+function lengthOf(files: ReadingOrder): number | null {
+  if (!files?.length) return null
+  let total = 0
+  for (const { duration } of files) {
+    if (!duration || !(duration > 0)) return null
+    total += duration
+  }
+  return total
+}
+
+/**
+ * The share of the book behind the listener (0 to 1, null when not known) and the line that
+ * says it: "35%", with " · 6 hr 2 min left" when the phone has the audio's length. It never
+ * guesses, so the line is empty for a book with no place.
+ */
+export function bookProgress(book: Book): {
+  fraction: number | null
+  line: string
+} {
+  const total = book.position?.locator?.locations?.totalProgression
+  if (total === undefined || !Number.isFinite(total)) {
+    return { fraction: null, line: "" }
+  }
+  const fraction = Math.min(1, Math.max(0, total))
+  const length =
+    lengthOf(book.audiobook?.manifest?.readingOrder) ??
+    lengthOf(book.readaloud?.audioManifest?.readingOrder)
+  const left = length === null ? 0 : length * (1 - fraction)
+  const percent = `${Math.round(fraction * 100)}%`
+  return {
+    fraction,
+    line: left >= 60 ? `${percent} · ${formatTimeHuman(left)} left` : percent,
+  }
+}

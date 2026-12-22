@@ -3035,10 +3035,11 @@ fixes.
 
 ## Modern look for Books and Podcasts (Mo's OK 2026-12-22)
 
-Mo approved the mockups and asked to build them, with extra care for visual bugs (fonts off,
-things covering each other, text that cannot be read fully). Plan, pieces and milestones M1 to
-M9: `docs/MODERN-LOOK-DESIGN.md`. Built on top of the nine features; one pull request, then
-Mo's standing OK to merge and upload. The deep bug check of the features waits for this.
+Mo approved the mockups and asked to build them, with extra care for visual bugs
+(fonts off, things covering each other, text that cannot be read fully). Plan,
+pieces and milestones M1 to M9: `docs/MODERN-LOOK-DESIGN.md`. Built on top of
+the nine features; one pull request, then Mo's standing OK to merge and upload.
+The deep bug check of the features waits for this.
 
 ## Later
 
