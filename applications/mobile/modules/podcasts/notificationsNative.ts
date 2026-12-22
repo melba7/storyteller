@@ -1,8 +1,8 @@
-// LOFI-FORK: the podcasts section's new-episode notifications (see FORK.md).
+// LOFI-FORK: the podcasts section's notifications (see FORK.md).
 //
-// The setting, kept in AsyncStorage so the background task can read it, and thin wrappers over
-// the native module's notification functions. Not imported by any test, because the native
-// module is not there; the rule is in newEpisodeNotice.ts.
+// The setting for new episodes, kept in AsyncStorage so the background task can read it, and thin
+// wrappers over the native module's notification functions. Not imported by any test, because the
+// native module is not there; the rule is in newEpisodeNotice.ts.
 import AsyncStorage from "@react-native-async-storage/async-storage"
 
 import { Podcasts } from "./index"
@@ -20,6 +20,15 @@ export async function loadNotifyNew(): Promise<boolean> {
 
 export async function saveNotifyNew(on: boolean): Promise<void> {
   await AsyncStorage.setItem(KEY, on ? "1" : "0")
+}
+
+/** Whether the locked phone tells about a skipped ad, with Undo. Swift keeps it. */
+export async function loadSkipNotice(): Promise<boolean> {
+  return (await Podcasts?.getSkipNotice()) ?? false
+}
+
+export async function saveSkipNotice(on: boolean): Promise<void> {
+  await Podcasts?.setSkipNotice(on)
 }
 
 export type NotificationPermission = "granted" | "denied" | "undetermined"

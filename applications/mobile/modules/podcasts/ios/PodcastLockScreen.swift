@@ -41,6 +41,9 @@ final class PodcastLockScreen {
   private var artworkTask: Task<Void, Never>?
   /// The second line as last written, so `bookStartedPlaying` can tell the card is still ours.
   private var artistLine = ""
+  /// What the second line says for a moment in place of the chapter and the show.
+  private var notice: String?
+  private var noticeTask: Task<Void, Never>?
   /// The chapter whose picture is on the card (or being fetched), and that picture. The episode's
   /// cover returns when the chapter has none or ends. The whole chapter is kept, not its key, so
   /// chapters that arrive later with the same start and another picture are followed too.
@@ -57,6 +60,7 @@ final class PodcastLockScreen {
     artwork = nil
     artworkTask?.cancel()
     chapterTask?.cancel()
+    say(nil)
     followed = nil
     chapterArtwork = nil
     PodcastCovers.shared.remember(artworkUrl, for: episodeId)
@@ -117,6 +121,21 @@ final class PodcastLockScreen {
     savedBookInfo = nil
   }
 
+  /// The second line says `text` for `seconds` ("Skipped ad (0:25)"), from the card's next write
+  /// on. Nil ends it early.
+  func say(_ text: String?, for seconds: Double = 0) {
+    noticeTask?.cancel()
+    noticeTask = nil
+    notice = text
+    guard text != nil else { return }
+    noticeTask = Task { [weak self] in
+      try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+      guard !Task.isCancelled, let self else { return }
+      self.notice = nil
+      if self.owner.current == .podcast { self.onNeedsPublish?() }
+    }
+  }
+
   /// Writes the card while the podcast owns it: elapsed time and rate follow play, pause,
   /// seeks and speed changes. The second line names the chapter that plays (with the show), and
   /// the chapter's own picture takes the place of the cover while it plays.
@@ -125,7 +144,7 @@ final class PodcastLockScreen {
   ) {
     guard owner.current == .podcast else { return }
     followChapter(chapter)
-    artistLine = LockScreenLine.artist(chapter: chapter?.title, show: showTitle)
+    artistLine = notice ?? LockScreenLine.artist(chapter: chapter?.title, show: showTitle)
     var info: [String: Any] = [
       MPMediaItemPropertyTitle: title,
       MPMediaItemPropertyArtist: artistLine,

@@ -558,6 +558,9 @@ type PodcastsNativeModule = {
   installEpisodeMap(episodeId: string, text: string): Promise<boolean>
   /** What is installed from the Mac, as JSON text (see teaching.ts). */
   getTeachingState(): Promise<string>
+  /** Whether a skip on the locked phone is told by a quiet notification with Undo. */
+  getSkipNotice(): Promise<boolean>
+  setSkipNotice(on: boolean): Promise<void>
   /**
    * Takes back the skip that was just made: back to the ad's start, playing, and the skip is
    * recorded as wrong. False when it is too late.

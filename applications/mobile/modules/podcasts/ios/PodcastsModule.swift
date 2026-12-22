@@ -503,6 +503,9 @@ public final class PodcastsModule: Module {
         skipCredits: skipCredits)
       await MainActor.run { PodcastPlayer.shared.adSkipping.refresh() }
     }
+    // Whether a skip on the locked phone is told by a quiet notification with Undo.
+    AsyncFunction("getSkipNotice") { () -> Bool in PodcastSkipNotice.isOn }
+    AsyncFunction("setSkipNotice") { (on: Bool) in PodcastSkipNotice.isOn = on }
     // The Skip ad button: moves the playhead past the ad it is in, or 30 seconds ahead. Returns
     // where it went and whether an ad was known there, or null when nothing is loaded.
     AsyncFunction("skipAdNow") { () async -> [String: Any]? in
