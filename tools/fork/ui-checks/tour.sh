@@ -139,10 +139,17 @@ no_start() {
   stop "The app made no database in 90 seconds."
 }
 
-# The crash reports of this run, with the lines that say what went wrong.
+# The crash reports of this run, with the lines that say what went wrong. The Mac takes a while to
+# write one, so after a crash it is waited for.
+reports() { find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null; }
 crashes() {
+  local tries=0
   echo "=== CRASHES"
-  find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" -newer "$MADE/seed.sql" 2> /dev/null |
+  while [ -n "${ENDED:-}" ] && [ -z "$(reports)" ] && [ "$tries" -lt 30 ]; do
+    tries=$((tries + 1))
+    sleep 2
+  done
+  reports |
     while read -r report; do
       echo "$report"
       head -c 6000 "$report"
@@ -154,7 +161,9 @@ crashes() {
 xcrun simctl launch "$UDID" "$APP_ID" > /dev/null || stop "The app did not start."
 DATA="$(xcrun simctl get_app_container "$UDID" "$APP_ID" data)"
 DB="$DATA/Documents/SQLite/storyteller.db"
-ask() { sqlite3 -cmd ".timeout 3000" "$DB" "$1" 2> /dev/null; }
+# "immutable" reads without a lock. An ordinary read while the app makes its tables could lock it
+# out of its own file, and then its first start failed ("database is locked").
+ask() { sqlite3 "file:$DB?immutable=1" "$1" 2> /dev/null; }
 waited=0
 while [ "$(ask "SELECT count(*) FROM pragma_table_info('book') WHERE name = 'server_updated_at'")" != "1" ]; do
   sleep 1
@@ -227,7 +236,7 @@ for name in $FLOWS; do
     echo "PASSED  $name"
   else
     echo "FAILED  $name"
-    runs || echo "The app is not running any more."
+    runs || { echo "The app is not running any more." && ENDED=1; }
     grep -v '^$' "$DIR/$name.txt" | tail -n 25
     shot "$name-end"
     threads "$name"
