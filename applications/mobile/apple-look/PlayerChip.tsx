@@ -21,6 +21,7 @@ export function PlayerChip({
   onPress,
   accessibilityLabel,
   testID,
+  className = "flex-1",
 }: {
   label: string
   icon?: Pick<SFIconProps, "name" | "fallback" | "filled">
@@ -37,11 +38,13 @@ export function PlayerChip({
   /** The full words. */
   accessibilityLabel: string
   testID?: string
+  /** "" for a chip that is a menu's trigger: the box around the menu takes the width. */
+  className?: string
 }) {
   const color = on ? sheet : ink
   return (
     <PressableScale
-      className="flex-1"
+      className={className}
       {...(testID ? { testID } : {})}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
