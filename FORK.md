@@ -168,10 +168,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in `extraThemes`, so Uniwind builds their colours. The section wraps itself in
   one `ScopedTheme` (`app/(root)/podcasts/_layout.tsx`) with the listener's
   choice.
-- `applications/mobile/app/(root)/index.tsx` (6 markers): the menu button at the
-  top left of the Books screen. It opens the side menu with Books and Podcasts
+- `applications/mobile/app/(root)/index.tsx` (10 markers): the Books | Podcasts
+  switch at the top of the Books screen, the Continue card under it and its
+  loading shapes. On Android the menu button opens the side menu
   (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
-  for an empty library waits until the books were read.
+  for an empty library waits until the books were read. The screen's bar stands
+  in an iPhone Duo's strip.
 - `applications/mobile/app/(root)/settings.tsx` (6 markers): the atmosphere's
   section in Settings, which also imports a sounds folder, and the row that
   opens the listening stats. "Log out" asks first, and the rows stand as far

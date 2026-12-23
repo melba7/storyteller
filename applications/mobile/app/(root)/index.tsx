@@ -246,7 +246,7 @@ export default function Home() {
     return (
       <>
         {shelves}
-        <StatusBar verticalBarBehaviorIOS="disabled" />
+        <StatusBar verticalBarBehaviorIOS="automatic" />
         <BooksHomeBar
           onImportBook={importBook}
           onOpenSettings={openSettings}

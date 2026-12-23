@@ -35,7 +35,7 @@ export default function CustomFontListScreen() {
 
   return (
     <View className={`android:pt-safe w-full flex-1 ${groupedScreenClass}`}>
-      <View className="mb-2 w-full flex-row items-center px-4 pt-3">
+      <View className="mb-2 w-full flex-row items-center px-safe-or-4 pt-3">
         <Button
           accessibilityLabel="Close custom fonts"
           variant="ghost"
@@ -47,10 +47,10 @@ export default function CustomFontListScreen() {
           <Icon as={ChevronDown} size={24} />
         </Button>
       </View>
-      <Text variant="h2" className="mx-4 mb-2 border-b-0 text-[28px] font-bold">
+      <Text variant="h2" className="mx-safe-or-4 mb-2 border-b-0 text-[28px] font-bold">
         Custom fonts
       </Text>
-      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-8">
+      <ScrollView className="flex-1" contentContainerClassName="px-safe-or-4 pb-8">
         <FontLoader />
         <GroupedSection separatorInset={16}>
         {customFonts.map((font, index) => (

@@ -2,8 +2,14 @@
 // opens (see FORK.md).
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { AudioLines } from "lucide-react-native"
-import { useEffect, useState } from "react"
-import { Modal, Pressable, ScrollView, View } from "react-native"
+import { useEffect, useRef, useState } from "react"
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  View,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { PlayerChip } from "@/apple-look/PlayerChip"
@@ -44,6 +50,7 @@ export function LofiAtmosphereToolbarItem({
   chip,
 }: Props) {
   const [open, setOpen] = useState(false)
+  const controls = useRef<ScrollViewInstance>(null)
   const atmosphere = useLofiAtmosphere(open ? 1500 : 15000)
   const insets = useSafeAreaInsets()
 
@@ -116,6 +123,10 @@ export function LofiAtmosphereToolbarItem({
         // Without it React Native's Modal is portrait only, and the reader turns sideways.
         supportedOrientations={ALL_ORIENTATIONS}
         animationType="slide"
+        // On a phone on its side the panel was cut under its first card, as if it ended there.
+        onShow={() => {
+          controls.current?.flashScrollIndicators()
+        }}
         onRequestClose={() => {
           setOpen(false)
         }}
@@ -128,7 +139,11 @@ export function LofiAtmosphereToolbarItem({
               setOpen(false)
             }}
           />
-          <View className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t px-4">
+          <View
+            className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t"
+            // Clear of the camera of a phone on its side, with as much room on the other side.
+            style={{ paddingHorizontal: Math.max(insets.left, 16) }}
+          >
             {/* The grey under the cards is see-through, so it lies on the page's own colour. */}
             <View className="bg-secondary absolute inset-0 dark:bg-transparent" />
             <View className="h-6 items-center justify-center">
@@ -138,9 +153,9 @@ export function LofiAtmosphereToolbarItem({
                 scrolls rather than covering the space that closes it. The cards
                 run to the screen's edge meanwhile. */}
             <ScrollView
+              ref={controls}
               className="shrink"
               contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
-              showsVerticalScrollIndicator={false}
             >
               <LofiAtmosphereControls atmosphere={atmosphere} />
               <LofiSoundCheck atmosphere={atmosphere} />

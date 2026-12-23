@@ -50,7 +50,7 @@ export default function LogModal() {
 
   return (
     <View className={`android:pt-safe h-full ${groupedScreenClass}`}>
-      <View className="w-full flex-row items-center justify-between px-4 pt-3">
+      <View className="w-full flex-row items-center justify-between px-safe-or-4 pt-3">
         <Button
           accessibilityLabel="Close logs"
           variant="ghost"
@@ -91,7 +91,7 @@ export default function LogModal() {
         </Button>
       </View>
       <FlatList
-        className="bg-card mx-4 mb-4 grow rounded-2xl"
+        className="bg-card mx-safe-or-4 mb-4 grow rounded-2xl"
         contentContainerClassName="p-4"
         data={logText}
         ListEmptyComponent={

@@ -1,7 +1,9 @@
 import { Tabs, router, useGlobalSearchParams, usePathname } from "expo-router"
 import { Bookmark, Highlighter, ListTree, Search } from "lucide-react-native"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { View } from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
+import { SafeAreaListener } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
 import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
@@ -29,6 +31,9 @@ export default function NavigationMenuLayout() {
   const pathname = usePathname()
   const { height, sides } = useSheetFrame(useReaderFormSheetHeight())
   const bottomInset = useReaderFormSheetBottomInset()
+  // The keyboard pushes the sheet up, under the clock of a closed iPhone Duo.
+  const pushedUp = useKeyboardState((state) => state.isVisible)
+  const [strip, setStrip] = useState(0)
   const background = useCSSVariable("--color-background") as string
   const border = useCSSVariable("--color-border") as string
   const primary = useCSSVariable("--color-primary") as string
@@ -62,9 +67,14 @@ export default function NavigationMenuLayout() {
       <SheetTop />
       <NavigationReturnControl
         bookUuid={params.uuid}
+        strip={pushedUp ? strip : 0}
         onReturn={() => router.dismiss()}
       />
-      <View className="flex-1">
+      <SafeAreaListener
+        onChange={({ insets }) => {
+          setStrip(insets.right)
+        }}
+      >
         <Tabs
           safeAreaInsets={{ bottom: 0 }}
           screenOptions={{
@@ -177,7 +187,7 @@ export default function NavigationMenuLayout() {
             options={{ tabBarItemStyle: { display: "none" } }}
           />
         </Tabs>
-      </View>
+      </SafeAreaListener>
     </View>
   )
 }
