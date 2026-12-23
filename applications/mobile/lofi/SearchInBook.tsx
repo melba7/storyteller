@@ -232,15 +232,22 @@ export function SearchInBook({
       ListFooterComponent={
         <View className="items-center gap-2 px-8 py-6">
           {chapters === null ? (
-            <SkeletonGroup className="w-full gap-2.5">
-              {["90%", "100%", "70%", "95%", "60%"].map((width) => (
-                <Skeleton
-                  key={width}
-                  width={width as `${number}%`}
-                  height={14}
-                />
-              ))}
-            </SkeletonGroup>
+            // The spinner it replaced told VoiceOver the book was being read.
+            <View
+              accessible
+              accessibilityLabel="Reading the book"
+              className="w-full"
+            >
+              <SkeletonGroup className="w-full gap-2.5">
+                {["90%", "100%", "70%", "95%", "60%"].map((width) => (
+                  <Skeleton
+                    key={width}
+                    width={width as `${number}%`}
+                    height={14}
+                  />
+                ))}
+              </SkeletonGroup>
+            </View>
           ) : (
             <Text className="text-muted-foreground text-center text-[15px]">
               {note({

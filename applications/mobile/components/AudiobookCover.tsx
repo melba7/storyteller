@@ -38,6 +38,9 @@ export function AudiobookCover({ book, style }: Props) {
   if (!audiobookCoverUrl)
     return book?.serverUuid ? null : <NoCover icon={Headphones} />
 
+  // A server's cover needs the token: asked for before it is read, it fails once.
+  if (!book.audiobookCoverUrl && accessToken === undefined) return null
+
   return (
     <CoverImage
       icon={Headphones}

@@ -62,8 +62,9 @@ export function BookGrid({
     pageSide(dimensions.width),
   )
 
-  // Books that could not be read are not the same as no books.
-  const nothing = isError ? (
+  // Books that could not be read are not the same as no books. While the server's books are
+  // first fetched it says nothing, or "No books here" flashes under the refresh spinner.
+  const nothing = isLoading ? null : isError ? (
     <EmptyState
       icon={TriangleAlert}
       title="Couldn’t read your books"

@@ -51,7 +51,8 @@ export function Shelf({ label, href, books }: Props) {
           windowSize={3}
           getItemLayout={(_, index) => ({
             length: TILE_STEP,
-            offset: TILE_STEP * index,
+            // The cells begin after the list's own side room.
+            offset: inside.paddingLeft + TILE_STEP * index,
             index,
           })}
           renderItem={({ item: book }) => <BookThumbnail book={book} />}

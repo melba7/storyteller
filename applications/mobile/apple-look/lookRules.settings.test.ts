@@ -21,6 +21,8 @@ describe("the pages behind Settings", () => {
     const reader = [
       join("app", "(root)", "read", "[uuid].tsx"),
       join("components", "Epub.tsx"),
+      // Drawn inside a sheet or the Settings page, not as a page of its own.
+      join("components", "ReadingSettings.tsx"),
     ]
     expect(filesWith(/<LoadingView spinner \/>/).sort()).toEqual(reader.sort())
   })
