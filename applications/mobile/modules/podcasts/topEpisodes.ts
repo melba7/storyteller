@@ -10,6 +10,7 @@ import {
   type ChartDeps,
   getJson,
   lookupUrl,
+  sameEntries,
 } from "./charts"
 
 /** The chart's key in the cache table and in a page's list of lists. */
@@ -255,7 +256,11 @@ export function applyEpisodesEvent(
   event: EpisodesUpdate,
 ): EpisodesState {
   if (event.episodes && event.episodes.length > 0) {
-    return { status: "ready", episodes: event.episodes }
+    // The same episodes give the same object, so nothing draws again.
+    return state.status === "ready" &&
+      sameEntries(state.episodes, event.episodes)
+      ? state
+      : { status: "ready", episodes: event.episodes }
   }
-  return state.status === "ready" ? state : { status: "missing" }
+  return state.status === "loading" ? { status: "missing" } : state
 }

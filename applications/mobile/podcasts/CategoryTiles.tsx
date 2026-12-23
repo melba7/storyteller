@@ -96,7 +96,7 @@ export function CategoryTiles() {
             }
           >
             <View
-              className="justify-end overflow-hidden rounded-xl p-3"
+              className="justify-end overflow-hidden rounded-2xl p-3"
               style={{
                 height: Math.round(tile * TILE_RATIO),
                 backgroundImage: `linear-gradient(135deg, ${from}, ${to})`,

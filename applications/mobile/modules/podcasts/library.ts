@@ -73,6 +73,11 @@ export type StoredEpisode = FetchedEpisode & {
   archived: boolean
   /** Milliseconds since 1970 when it was starred, or null when it is not. */
   starredAt: number | null
+  /**
+   * Set on a list's row (`listEpisodeFromRow`): its notes are only the start and its people are
+   * not read. Whatever shows or keeps those reads the whole row first.
+   */
+  partial?: true
 }
 
 // MARK: Refreshing
@@ -313,6 +318,37 @@ export function showFromRow(row: Row): Show {
     people: peopleFromJson(row["people"]),
     settings: showSettingsFromRow(row),
   }
+}
+
+/**
+ * What a cut can leave unfinished at the end of notes: a style or script, a tag, an entity or a
+ * link. `stripHtml` would show any of them as words.
+ */
+const UNFINISHED = [
+  /<(script|style)\b(?![\s\S]*<\/\1>)[\s\S]*$/i,
+  /<[a-z/!][^<>]*$/i,
+  /&#?[a-z0-9]*$/i,
+  /\[[^\]\n]*(\]\([^)\s]*)?$/,
+]
+
+/** An episode from a list's read (`SHOW_EPISODES_SQL`): `partial`, see `StoredEpisode`. */
+export function listEpisodeFromRow(row: Row): StoredEpisode {
+  const episode = episodeFromRow(row)
+  if (row["notes_cut"] === 1) {
+    for (const end of UNFINISHED) {
+      episode.notes = episode.notes.replace(end, "")
+    }
+  }
+  return { ...episode, partial: true }
+}
+
+/** A list's row with the full notes and people of the whole row. */
+export function withFullText(
+  row: StoredEpisode,
+  full: StoredEpisode,
+): StoredEpisode {
+  const { partial: _partial, ...episode } = row
+  return { ...episode, notes: full.notes, people: full.people }
 }
 
 export function episodeFromRow(row: Row): StoredEpisode {

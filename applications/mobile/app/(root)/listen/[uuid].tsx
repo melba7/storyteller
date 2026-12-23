@@ -2,12 +2,13 @@ import { skipToken } from "@reduxjs/toolkit/query"
 import { router, useLocalSearchParams } from "expo-router"
 import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
 import { ChevronDown } from "lucide-react-native"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { View, useWindowDimensions } from "react-native"
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from "react-native-safe-area-context"
+import { shallowEqual, useStore } from "react-redux"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -20,10 +21,8 @@ import {
   chapterCount,
   playerShade,
 } from "@/apple-look/bookPlayerChips"
-import {
-  BookPlayerScrubber,
-  BookPlayerTitle,
-} from "@/apple-look/BookPlayerDetails"
+import { BookPlayerTitle } from "@/apple-look/BookPlayerDetails"
+import { BookPlayerPosition } from "@/apple-look/BookPlayerPosition"
 import { BookTransport } from "@/apple-look/BookTransport"
 import { PlayerSkeleton } from "@/apple-look/PlayerSkeleton"
 import { clearSides, coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
@@ -49,18 +48,17 @@ import {
   type ReadiumLink,
   type StorytellerTrack,
 } from "@/modules/readium/src/Readium.types"
-import { playerPositionSeeked } from "@/store/actions"
-import { useAppDispatch, useAppSelector } from "@/store/appState"
+import {
+  type RootState,
+  useAppDispatch,
+  useAppSelector,
+} from "@/store/appState"
 import { useGetBookBookmarksQuery, useGetBookQuery } from "@/store/localApi"
 import {
-  formatTime,
-  getCurrentTrackDuration,
   getCurrentTrackIndex,
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
-  getHumanFormattedRemainingTime,
   getIsAudioLoading,
-  getPlaybackRate,
   getPosition,
   getTracks,
 } from "@/store/selectors/bookshelfSelectors"
@@ -131,12 +129,8 @@ function PlayerScreen() {
   const playingUuid = useAppSelector(getCurrentlyPlayingBookUuid)
   const playingFormat = useAppSelector(getCurrentlyPlayingFormat)
   const ready = !isLoading && playingUuid === uuid && playingFormat === format
-  const duration = useAppSelector(getCurrentTrackDuration)
-  const position = useAppSelector(getPosition)
-  const remainingTime = useAppSelector(getHumanFormattedRemainingTime)
-  const rate = useAppSelector(getPlaybackRate)
-  const panning = useRef(false)
-  const [eagerProgress, setEagerProgress] = useState(position)
+  // The position is not selected here, or the whole screen would draw twice a second.
+  const appStore = useStore<RootState>()
 
   const insets = useSafeAreaInsets()
   const railEdge = useVerticalBarEdgeIOS()
@@ -159,19 +153,6 @@ function PlayerScreen() {
     Math.min(coverRegion.height, coverRegion.width) - coverMargin * 2,
   )
 
-  useLayoutEffect(() => {
-    if (!panning.current) {
-      setEagerProgress(position)
-    }
-  }, [position, locator])
-
-  const progressTime = useMemo(() => {
-    return formatTime(eagerProgress, rate)
-  }, [eagerProgress, rate])
-
-  const remainingProgressTime = useMemo(() => {
-    return "-" + formatTime(duration - eagerProgress, rate)
-  }, [eagerProgress, rate, duration])
 
   useEffect(() => {
     dispatch(
@@ -211,7 +192,8 @@ function PlayerScreen() {
     })
   }, [bookmarks, format, trackStartPositions])
 
-  const activeBookmarks = useMemo(() => {
+  // Drawn again only when the bookmarks at this place change.
+  const activeBookmarks = useAppSelector((state) => {
     if (!bookmarks) return []
 
     if (format === "audiobook") {
@@ -221,7 +203,7 @@ function PlayerScreen() {
       const currentTrackStart = trackStartPositions[currentTrack.relativeUri]
       if (currentTrackStart === undefined) return []
 
-      const currentAudioPosition = currentTrackStart + position
+      const currentAudioPosition = currentTrackStart + getPosition(state)
       const minPosition =
         currentAudioPosition - ACTIVE_AUDIO_BOOKMARK_WINDOW_SECONDS
       const maxPosition =
@@ -245,16 +227,7 @@ function PlayerScreen() {
           areLocatorsEqual(bookmark.locator, locator),
         )
       : []
-  }, [
-    bookmarks,
-    audioBookmarkPositions,
-    currentTrackIndex,
-    format,
-    locator,
-    position,
-    trackStartPositions,
-    tracks,
-  ])
+  }, shallowEqual)
 
   const fromTracks = tracks.map((track) => ({
     href: track.relativeUri + "#t=0",
@@ -281,16 +254,18 @@ function PlayerScreen() {
     ...("children" in item ? (item.children ?? []) : []),
   ])
 
-  const currentChapterIndex = chapters.findLastIndex((link) => {
-    const [hrefWithoutFragment, fragment] = link.href.split("#t=")
-    const readingOrderIndex = hrefToReadingOrderIndex?.[hrefWithoutFragment!]
-    if (readingOrderIndex === undefined) return false
-    return (
-      readingOrderIndex <= currentTrackIndex &&
-      parseFloat(fragment ?? "0.0") <=
-        position + AUDIOBOOK_TOC_LOOKAHEAD_SECONDS
-    )
-  })
+  const currentChapterIndex = useAppSelector((state) =>
+    chapters.findLastIndex((link) => {
+      const [hrefWithoutFragment, fragment] = link.href.split("#t=")
+      const readingOrderIndex = hrefToReadingOrderIndex?.[hrefWithoutFragment!]
+      if (readingOrderIndex === undefined) return false
+      return (
+        readingOrderIndex <= currentTrackIndex &&
+        parseFloat(fragment ?? "0.0") <=
+          getPosition(state) + AUDIOBOOK_TOC_LOOKAHEAD_SECONDS
+      )
+    }),
+  )
 
   const chapterTitle =
     currentChapterIndex >= 0 ? chapters[currentChapterIndex]?.title : undefined
@@ -300,7 +275,6 @@ function PlayerScreen() {
   const seekToChapter = (chapter: ReadiumLink) => {
     const [relativeUri, fragment] = chapter.href.split("#t=")
     const target = parseFloat(fragment ?? "0")
-    setEagerProgress(target)
     dispatch(bookshelfSlice.actions.audioPositionChanged({ position: target }))
     Storyteller.seekTo(relativeUri!, target)
   }
@@ -333,7 +307,7 @@ function PlayerScreen() {
     if (singleTrack && currentChapterIndex >= 0) {
       const current = chapters[currentChapterIndex]!
       const startPos = parseFloat(current.href.split("#t=")[1] ?? "0")
-      if (position - startPos > 3) {
+      if (getPosition(appStore.getState()) - startPos > 3) {
         seekToChapter(current)
       } else if (currentChapterIndex > 0) {
         seekToChapter(chapters[currentChapterIndex - 1]!)
@@ -492,24 +466,10 @@ function PlayerScreen() {
               compact={compact}
               washed={washed}
             />
-            <BookPlayerScrubber
+            <BookPlayerPosition
               washed={washed}
               ready={ready}
-              duration={duration}
-              progress={eagerProgress}
-              gone={progressTime}
-              left={remainingTime}
-              rest={remainingProgressTime}
-              onSeek={(newProgress) => {
-                setEagerProgress(newProgress)
-                dispatch(playerPositionSeeked({ progress: newProgress }))
-              }}
-              onPanStart={() => {
-                panning.current = true
-              }}
-              onPanStop={() => {
-                panning.current = false
-              }}
+              locator={locator}
             />
             <BookTransport
               wash={shade}

@@ -1,11 +1,10 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { ChartBar } from "lucide-react-native"
+import { ChartBar, Smartphone } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { ScrollView } from "react-native"
 
-import { Text } from "@/components/ui/text"
 import {
   type AutomaticSettings,
   DEFAULT_SETTINGS,
@@ -24,6 +23,7 @@ import { AdSkipSwitches } from "./AdSkipSwitches"
 import { AddAudioFilesRow } from "./AddAudioFilesRow"
 import { AppearanceSection } from "./AppearanceSection"
 import { AppleSyncStatus } from "./AppleSyncStatus"
+import { EmptyState } from "./EmptyState"
 import { NotifyRow, SkipNoticeRow } from "./NotifyRow"
 import { OpmlSection } from "./OpmlSection"
 import { Choices, PlaybackSection } from "./PlaybackSection"
@@ -104,9 +104,7 @@ export function Profile() {
     <>
       {Podcasts === null ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            Downloads need the iOS app.
-          </Text>
+          <EmptyState icon={Smartphone} title="Downloads need the iOS app" />
         </BelowBar>
       ) : (
         <ScrollView

@@ -128,7 +128,7 @@ function Sublist({
         >
           <Button
             variant="ghost"
-            className="min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto"
+            className="active:bg-secondary min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto"
             onPress={async () => {
               if (currentTocItem === link) return
               const [relativeUri, startPositionString] = link.href.split("#t=")

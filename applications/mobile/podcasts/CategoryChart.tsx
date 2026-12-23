@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { CloudOff } from "lucide-react-native"
-import { FlatList, Pressable, View } from "react-native"
+import { CloudOff, ListX, SearchX } from "lucide-react-native"
+import { FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -12,6 +12,7 @@ import {
 import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
 import { EmptyState } from "./EmptyState"
+import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useChart } from "./discoverHooks"
@@ -28,9 +29,11 @@ export function CategoryChart({ id }: { id: string }) {
     <>
       {!category ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            This category isn&apos;t in the list.
-          </Text>
+          <EmptyState
+            icon={SearchX}
+            title="No such category"
+            body="This category isn't in the list."
+          />
         </BelowBar>
       ) : chart.loading ? (
         <BelowBar>
@@ -40,6 +43,7 @@ export function CategoryChart({ id }: { id: string }) {
         <BelowBar>
           <EmptyState
             icon={CloudOff}
+            tone="error"
             title="No chart right now"
             body={chart.error}
             action={{ label: "Try Again", onPress: chart.retry }}
@@ -53,38 +57,43 @@ export function CategoryChart({ id }: { id: string }) {
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 gap-3"
           contentInsetAdjustmentBehavior="automatic"
           ListEmptyComponent={
-            <Text className="text-muted-foreground py-6 text-center text-sm">
-              Nothing is on this chart right now.
-            </Text>
+            <EmptyState
+              icon={ListX}
+              title="Nothing here yet"
+              body="Nothing is on this chart right now."
+            />
           }
           renderItem={({ item, index }) => (
-            <Pressable
-              className="active:bg-secondary flex-row items-center gap-3 rounded-md py-1"
+            <PressableScale
+              size="row"
+              className="active:bg-secondary rounded-xl"
               accessibilityRole="button"
               accessibilityLabel={`${item.title}, number ${index + 1}`}
               onPress={() => open(item.feedUrl)}
             >
-              <Text
-                className="text-muted-foreground min-w-10 text-right text-2xl font-bold"
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {index + 1}
-              </Text>
-              <Artwork uri={item.imageUrl} size={60} />
-              <View className="flex-1">
-                <Text className="text-base font-bold" numberOfLines={2}>
-                  {item.title}
+              <View className="flex-row items-center gap-3 py-1">
+                <Text
+                  className="text-muted-foreground min-w-10 text-right text-2xl font-bold"
+                  style={{ fontVariant: ["tabular-nums"] }}
+                >
+                  {index + 1}
                 </Text>
-                {item.author ? (
-                  <Text
-                    className="text-muted-foreground text-sm"
-                    numberOfLines={1}
-                  >
-                    {item.author}
+                <Artwork uri={item.imageUrl} size={60} />
+                <View className="flex-1">
+                  <Text className="text-base font-bold" numberOfLines={2}>
+                    {item.title}
                   </Text>
-                ) : null}
+                  {item.author ? (
+                    <Text
+                      className="text-muted-foreground text-sm"
+                      numberOfLines={1}
+                    >
+                      {item.author}
+                    </Text>
+                  ) : null}
+                </View>
               </View>
-            </Pressable>
+            </PressableScale>
           )}
         />
       )}

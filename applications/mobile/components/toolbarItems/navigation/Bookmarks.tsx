@@ -1,18 +1,18 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { Trash2 } from "lucide-react-native"
+import { Bookmark, Trash2 } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { getHrefChapterTitle } from "@/links"
 import { chapterPage } from "@/lofi/chapterPage"
 import { getAudiobookLocatorDetails } from "@/modules/readium"
+import { EmptyState } from "@/podcasts/EmptyState"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -116,12 +116,13 @@ export function Bookmarks({
 
   if (!bookmarks.length) {
     return (
-      <Stack className="flex-1 items-center justify-center px-8 py-12">
-        <Text className="text-muted-foreground text-center">
-          No bookmarks yet! Try adding some by pressing the bookmark icon in the
-          toolbar.
-        </Text>
-      </Stack>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
+        <EmptyState
+          icon={Bookmark}
+          title="No bookmarks yet"
+          body="Press the bookmark icon in the toolbar to add one."
+        />
+      </ScrollView>
     )
   }
 

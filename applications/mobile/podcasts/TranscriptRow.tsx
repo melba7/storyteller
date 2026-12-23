@@ -1,12 +1,14 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 import { memo } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type TranscriptLine } from "@/modules/podcasts/transcriptFormats"
 import { lineTimeLabel } from "@/modules/podcasts/transcriptLines"
 
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
+import { rowPress } from "./rowPress"
 
 /**
  * One line of the transcript, with its speaker's name above it where the speaker changes. The
@@ -39,23 +41,28 @@ export const TranscriptRow = memo(function TranscriptRow({
           {line.speaker}
         </Text>
       ) : null}
-      <Pressable
-        className={`rounded-lg px-2 py-2 active:opacity-70 ${
-          focused ? "bg-yellow-300/30" : matched ? "bg-yellow-300/15" : ""
-        }`}
+      <PressableScale
+        size="row"
+        className={rowPress(sheet.ink)}
         accessibilityRole="button"
         accessibilityLabel={`${lineTimeLabel(line.start)}. ${line.text}`}
         accessibilityHint="Plays from here"
         accessibilityState={{ selected: active }}
         onPress={() => void onPress(line)}
       >
-        <Text
-          className={`text-lg leading-7 ${active ? "font-semibold" : ""}`}
-          style={{ color: active || matched ? sheet.ink : sheet.muted }}
+        <View
+          className={`rounded-xl px-2 py-2 ${
+            focused ? "bg-yellow-300/30" : matched ? "bg-yellow-300/15" : ""
+          }`}
         >
-          {line.text}
-        </Text>
-      </Pressable>
+          <Text
+            className={`text-lg leading-7 ${active ? "font-semibold" : ""}`}
+            style={{ color: active || matched ? sheet.ink : sheet.muted }}
+          >
+            {line.text}
+          </Text>
+        </View>
+      </PressableScale>
     </View>
   )
 })

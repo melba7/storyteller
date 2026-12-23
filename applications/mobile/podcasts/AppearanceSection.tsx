@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { themeFor } from "@/apple-look/themeColors"
 import { Text } from "@/components/ui/text"
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils"
 import { THEMES, type ThemeMode } from "@/modules/podcasts/theme"
 import { useGetGlobalPreferencesQuery } from "@/store/localApi"
 
+import { PressableScale } from "./PressableScale"
 import { ROW, SettingsGroup } from "./SettingsGroup"
 import { usePodcastsTheme } from "./usePodcastsTheme"
 
@@ -45,36 +46,41 @@ function Swatch({
   const own =
     id === "light" || id === "dark" ? themeFor(id, preferences) : undefined
   return (
-    <Pressable
-      className="w-20 items-center gap-1"
+    <PressableScale
+      haptic="pick"
+      className="w-20"
       accessibilityRole="button"
       accessibilityLabel={`${theme.name} theme`}
       accessibilityState={{ selected }}
       onPress={onPress}
     >
-      <View
-        className={cn(
-          "h-14 w-14 items-center justify-center rounded-2xl border-2",
-          selected ? "border-primary" : "border-foreground/10",
-        )}
-        style={{ backgroundColor: own?.background ?? theme.swatch.background }}
-      >
+      <View className="items-center gap-1">
         <View
-          className="h-5 w-5 rounded-full"
-          style={{ backgroundColor: theme.swatch.accent }}
-        />
+          className={cn(
+            "h-14 w-14 items-center justify-center rounded-2xl border-2",
+            selected ? "border-primary" : "border-foreground/10",
+          )}
+          style={{
+            backgroundColor: own?.background ?? theme.swatch.background,
+          }}
+        >
+          <View
+            className="h-5 w-5 rounded-full"
+            style={{ backgroundColor: theme.swatch.accent }}
+          />
+        </View>
+        <Text
+          className={cn(
+            "text-center text-xs",
+            selected ? "font-semibold" : "text-muted-foreground",
+          )}
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.4}
+        >
+          {theme.name}
+        </Text>
       </View>
-      <Text
-        className={cn(
-          "text-center text-xs",
-          selected ? "font-semibold" : "text-muted-foreground",
-        )}
-        numberOfLines={2}
-        maxFontSizeMultiplier={1.4}
-      >
-        {theme.name}
-      </Text>
-    </Pressable>
+    </PressableScale>
   )
 }
 
@@ -113,19 +119,24 @@ export function AppearanceSection() {
       <View className={`${ROW} gap-3 py-4`}>
         <View className="bg-foreground/10 flex-row rounded-lg p-1">
           {MODES.map(({ mode, label }) => (
-            <Pressable
+            <PressableScale
               key={mode}
-              className={cn(
-                "flex-1 items-center rounded-md py-2",
-                choice.mode === mode && "bg-background",
-              )}
+              haptic="pick"
+              className="flex-1"
               accessibilityRole="button"
               accessibilityLabel={label}
               accessibilityState={{ selected: choice.mode === mode }}
               onPress={() => setChoice({ mode })}
             >
-              <Text className="text-center text-sm font-medium">{label}</Text>
-            </Pressable>
+              <View
+                className={cn(
+                  "items-center rounded-md py-2",
+                  choice.mode === mode && "bg-background",
+                )}
+              >
+                <Text className="text-center text-sm font-medium">{label}</Text>
+              </View>
+            </PressableScale>
           ))}
         </View>
         <Text className="text-muted-foreground text-sm">{current.note}</Text>

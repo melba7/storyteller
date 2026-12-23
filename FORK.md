@@ -233,8 +233,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   of a wide phone were missing there. It leaves the margins to React Native's
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
   the script). `app/(root)/read/[uuid].tsx` (5 markers) shows a Back button when
-  a book takes long to open, offers the recap, and keeps the page when one of
-  its sheets closes.
+  a book takes long to open, offers the recap, keeps the page when one of its
+  sheets closes, and asks the loading view for its spinner.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),

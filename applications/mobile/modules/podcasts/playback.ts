@@ -15,7 +15,7 @@ import type {
   UpNextChange,
   UpNextItem,
 } from "./index"
-import type { Show, StoredEpisode } from "./library"
+import { type Show, type StoredEpisode, withFullText } from "./library"
 import { withoutLinks } from "./notesLinks"
 import {
   SAVE_EVERY_MS,
@@ -480,10 +480,12 @@ export function createPlayback(deps: PlaybackDeps) {
     const turn = ++playTurn
     // A row read a while ago (a search result, a list not read again) can hold an old place:
     // the library's saved place wins, unless the listener chose where to start.
-    if (!startChosen && !isPreviewId(episode.id)) {
+    // A list's row also holds only the start of its notes (see `StoredEpisode.partial`).
+    if ((!startChosen || episode.partial) && !isPreviewId(episode.id)) {
       try {
         const saved = await deps.getEpisode(episode.id)
-        if (saved) {
+        if (saved && episode.partial) episode = withFullText(episode, saved)
+        if (saved && !startChosen) {
           episode = {
             ...episode,
             positionSeconds: saved.positionSeconds,

@@ -9,6 +9,7 @@ import { clearHistory } from "@/modules/podcasts/dbEpisodes"
 import { groupByDay } from "@/modules/podcasts/history"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -54,9 +55,11 @@ export function History() {
     [shows.data],
   )
   const episodes = history.data ?? []
+  // To the minute, so "Today" turns into "Yesterday" though the same rows are read again.
+  const now = minuteNow()
   const items = useMemo<Item[]>(
     () =>
-      groupByDay(episodes, Date.now()).flatMap((group) => [
+      groupByDay(episodes, now).flatMap((group) => [
         { kind: "day" as const, key: `day:${group.title}`, title: group.title },
         ...group.episodes.map((episode) => ({
           kind: "episode" as const,
@@ -65,7 +68,7 @@ export function History() {
         })),
       ]),
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [history.data],
+    [history.data, now],
   )
   return (
     <>
@@ -78,6 +81,9 @@ export function History() {
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={items}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={(item) => item.key}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
@@ -87,10 +93,16 @@ export function History() {
           ListEmptyComponent={
             <EmptyState
               icon={HistoryIcon}
-              title="No history yet"
-              body={
-                history.error ?? "Episodes you listen to show up here, by day."
-              }
+              {...(history.error
+                ? {
+                    tone: "error" as const,
+                    title: "Couldn't load your history",
+                    body: history.error,
+                  }
+                : {
+                    title: "No history yet",
+                    body: "Episodes you listen to show up here, by day.",
+                  })}
             />
           }
           renderItem={({ item }) => {

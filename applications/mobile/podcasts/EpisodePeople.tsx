@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Linking, Pressable, View } from "react-native"
+import { Linking, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import type { PodcastFunding, PodcastPerson } from "@/modules/podcasts"
 import { webUrl } from "@/modules/podcasts/people"
 
 import { Artwork } from "./Artwork"
+import { PressableScale } from "./PressableScale"
 
 function open(url: string) {
   // Only web addresses open; a link the phone can't open is ignored.
@@ -13,7 +14,7 @@ function open(url: string) {
   Linking.openURL(url).catch(() => {})
 }
 
-/** "Support the show" links and the hosts and guests, under an episode's notes. */
+/** "Support the show" links and the hosts and guests, under the notes in their card. */
 export function EpisodePeople({
   people,
   funding,
@@ -30,17 +31,18 @@ export function EpisodePeople({
             Support the show
           </Text>
           {funding.map((link) => (
-            <Pressable
+            <PressableScale
+              size="row"
               key={link.url}
               accessibilityRole="link"
               accessibilityLabel={link.label || "Support the show"}
               onPress={() => open(link.url)}
-              className="min-h-11 justify-center"
+              className="active:bg-foreground/10 min-h-11 justify-center rounded-xl"
             >
               <Text className="text-primary text-base underline">
                 {link.label || "Support the show"}
               </Text>
-            </Pressable>
+            </PressableScale>
           ))}
         </View>
       ) : null}
@@ -82,13 +84,15 @@ function Person({ person }: { person: PodcastPerson }) {
     )
   }
   return (
-    <Pressable
+    <PressableScale
+      size="row"
+      className="active:bg-foreground/10 rounded-xl"
       accessibilityRole="link"
       accessibilityLabel={label}
       accessibilityHint="Opens their page"
       onPress={() => open(href)}
     >
       {body}
-    </Pressable>
+    </PressableScale>
   )
 }

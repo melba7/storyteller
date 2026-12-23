@@ -5,11 +5,14 @@
 // database. "Your files" (the show of added audio files) is not a followed show, so neither
 // list counts it. Saved is `STAR_ORDER_SQL` in episodeSql.ts.
 
+import { listColumns } from "./episodeSql"
+
 /** How many episodes "Latest Episodes" shows. */
 export const LATEST_LIMIT = 100
 
-/** The newest dated episodes of the followed shows that are not archived, newest first. */
-export const LATEST_SQL = `SELECT e.* FROM episodes e
+/** The newest dated episodes of the followed shows that are not archived, newest first, with only the start of
+ * their notes (read the rows with `listEpisodeFromRow`). */
+export const LATEST_SQL = `SELECT ${listColumns("e.")} FROM episodes e
   WHERE e.show_id != 'local-files' AND e.archived = 0 AND e.published_at IS NOT NULL
   ORDER BY e.published_at DESC, e.id
   LIMIT ${LATEST_LIMIT}`

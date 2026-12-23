@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { CaptionsOff, SearchX } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Alert, Pressable, View } from "react-native"
+import { Alert, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -10,6 +11,8 @@ import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 import { listTranscripts } from "@/modules/podcasts/transcriptsNative"
 
 import { Artwork } from "./Artwork"
+import { EmptyState } from "./EmptyState"
+import { PressableScale } from "./PressableScale"
 
 /** True once at least one episode on the phone has a finished transcript (null: not known yet). */
 function useAnyTranscribed(): boolean | null {
@@ -52,13 +55,17 @@ export function SpokenNotes({
 }) {
   const anyTranscribed = useAnyTranscribed()
   return anyTranscribed === false ? (
-    <Text className="text-muted-foreground px-8 py-6 text-center text-sm">
-      {SPOKEN_EMPTY_NOTE}
-    </Text>
+    <EmptyState
+      icon={CaptionsOff}
+      title="No transcripts yet"
+      body={SPOKEN_EMPTY_NOTE}
+    />
   ) : typed && !waiting && results.length === 0 ? (
-    <Text className="text-muted-foreground px-8 py-6 text-center text-sm">
-      Nothing said like that in the episodes on this phone.
-    </Text>
+    <EmptyState
+      icon={SearchX}
+      title="Nothing said like that"
+      body="Only the episodes on this phone are searched here."
+    />
   ) : null
 }
 
@@ -83,22 +90,25 @@ export function SpokenGroup({ item }: { item: SpokenResult }) {
         </View>
       </View>
       {item.hits.map((hit) => (
-        <Pressable
+        <PressableScale
           key={hit.seconds}
-          className="active:bg-secondary rounded-md px-1 py-1"
+          size="row"
+          className="active:bg-secondary rounded-xl"
           accessibilityRole="button"
           accessibilityLabel={`Play ${item.episode.title} from ${spokenTime(hit.seconds)}`}
           onPress={() => playFrom(item, hit.seconds)}
         >
-          <Text className="text-muted-foreground text-xs">
-            {spokenTime(hit.seconds)}
-          </Text>
-          <Text className="text-sm" numberOfLines={3}>
-            {[hit.before, hit.text, hit.after]
-              .filter((line) => line !== "")
-              .join(" ")}
-          </Text>
-        </Pressable>
+          <View className="px-1 py-1">
+            <Text className="text-muted-foreground text-xs">
+              {spokenTime(hit.seconds)}
+            </Text>
+            <Text className="text-sm" numberOfLines={3}>
+              {[hit.before, hit.text, hit.after]
+                .filter((line) => line !== "")
+                .join(" ")}
+            </Text>
+          </View>
+        </PressableScale>
       ))}
     </View>
   )

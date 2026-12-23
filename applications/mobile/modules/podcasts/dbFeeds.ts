@@ -328,7 +328,7 @@ async function readFeedAgain(
 const FEEDS_AT_ONCE = 4
 
 /**
- * Refreshes every show, four at a time. A show that fails does not stop the rest. The
+ * Refreshes every show, four at a time (or `feedsAtOnce`). A show that fails does not stop the rest. The
  * screens are told once when the run is over, whatever the shows said on their own, so a
  * change that `feedChanged` missed still reaches them. `added` is every episode the refresh
  * added, in the shows' order. `onAdded` is called with each show's new episodes as soon as
@@ -346,6 +346,7 @@ export async function refreshAllShows(
     /** How long to wait for the Apple Podcasts list, in milliseconds (30 s by default). */
     appleWaitMs?: number
     force?: boolean
+    feedsAtOnce?: number
     onAdded?: (added: NewEpisode[]) => Promise<void>
   } = {},
 ): Promise<{
@@ -363,10 +364,11 @@ export async function refreshAllShows(
   let saving: Promise<void> = Promise.resolve()
   // On a connection that carries no data, every read waits out its 30 seconds: once a whole
   // batch is hung, the rest are not tried and are named as failed.
-  const watch = connectionWatch(FEEDS_AT_ONCE)
+  const atOnce = options.feedsAtOnce ?? FEEDS_AT_ONCE
+  const watch = connectionWatch(atOnce)
   const results = await inParallel(
     shows,
-    FEEDS_AT_ONCE,
+    atOnce,
     async (show, at) => {
       watch.start(at, Date.now())
       let batch: NewEpisode[]

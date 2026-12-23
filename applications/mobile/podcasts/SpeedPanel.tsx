@@ -7,6 +7,9 @@ import { Text } from "@/components/ui/text"
 import { speedLabel, stepSpeed } from "@/modules/podcasts/playbackRules"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 
+import { ChoiceChip } from "./ChoiceChip"
+import { PressableScale } from "./PressableScale"
+
 const PRESETS = [1, 1.2, 1.5, 2]
 
 interface Props {
@@ -52,14 +55,16 @@ export function SpeedPanel({ rate, onChange }: Props) {
   return (
     <View className="gap-4">
       <View className="flex-row items-center justify-between">
-        <Pressable
-          className="bg-secondary size-11 items-center justify-center rounded-full active:opacity-60"
+        <PressableScale
+          haptic="pick"
           accessibilityRole="button"
           accessibilityLabel="Slower"
           onPress={() => onChange(stepSpeed(rate, -1))}
         >
-          <Icon as={Minus} size={20} className="text-foreground" />
-        </Pressable>
+          <View className="bg-secondary size-11 items-center justify-center rounded-full">
+            <Icon as={Minus} size={20} className="text-foreground" />
+          </View>
+        </PressableScale>
         <Text
           className="text-3xl font-semibold"
           style={{ fontVariant: ["tabular-nums"] }}
@@ -67,36 +72,27 @@ export function SpeedPanel({ rate, onChange }: Props) {
         >
           {speedLabel(rate)}
         </Text>
-        <Pressable
-          className="bg-secondary size-11 items-center justify-center rounded-full active:opacity-60"
+        <PressableScale
+          haptic="pick"
           accessibilityRole="button"
           accessibilityLabel="Faster"
           onPress={() => onChange(stepSpeed(rate, 1))}
         >
-          <Icon as={Plus} size={20} className="text-foreground" />
-        </Pressable>
+          <View className="bg-secondary size-11 items-center justify-center rounded-full">
+            <Icon as={Plus} size={20} className="text-foreground" />
+          </View>
+        </PressableScale>
       </View>
       <View className="flex-row justify-between gap-2">
         {PRESETS.map((preset) => (
-          <Pressable
+          <ChoiceChip
             key={preset}
-            className={`min-h-11 flex-1 items-center justify-center rounded-full py-2 ${
-              rate === preset ? "bg-primary" : "bg-secondary active:opacity-60"
-            }`}
-            accessibilityRole="button"
+            className="flex-1"
+            label={speedLabel(preset)}
             accessibilityLabel={`Speed ${speedLabel(preset)}`}
-            accessibilityState={{ selected: rate === preset }}
+            chosen={rate === preset}
             onPress={() => onChange(preset)}
-          >
-            <Text
-              className={
-                rate === preset ? "text-primary-foreground font-semibold" : ""
-              }
-              numberOfLines={1}
-            >
-              {speedLabel(preset)}
-            </Text>
-          </Pressable>
+          />
         ))}
       </View>
     </View>

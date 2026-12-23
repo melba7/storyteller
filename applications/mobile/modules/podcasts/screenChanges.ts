@@ -55,3 +55,38 @@ export function subscribe(listener: Listener): () => void {
 export function getSnapshot(): number {
   return shown
 }
+
+type Source = {
+  subscribe: (listener: Listener) => () => void
+  getSnapshot: () => number
+}
+
+type Screen = {
+  isFocused: () => boolean
+  /** Returns the function that stops. */
+  onFocus: (listener: Listener) => () => void
+}
+
+/**
+ * `source` for one screen: while the screen is not focused the version holds still, so it
+ * reads nothing, and on focus it is told to look again. With no screen it is `source`.
+ */
+export function gateOnFocus(
+  source: Source,
+  screen: Screen | undefined,
+): Source {
+  let held = source.getSnapshot()
+  return {
+    subscribe(listener) {
+      const stops = [source.subscribe(listener)]
+      if (screen) stops.push(screen.onFocus(listener))
+      return () => {
+        for (const stop of stops) stop()
+      }
+    },
+    getSnapshot() {
+      if (!screen || screen.isFocused()) held = source.getSnapshot()
+      return held
+    },
+  }
+}

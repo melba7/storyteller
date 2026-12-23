@@ -18,14 +18,17 @@ import {
   LAST_LISTENED_SQL,
   RECORD_LISTEN_SQL,
   SHOW_ACTIVITY_SQL,
+  SHOW_EPISODES_SQL,
 } from "./episodeSql"
 import { rankEpisodes } from "./fuzzySearch"
 import {
   type Show,
   type StoredEpisode,
   episodeFromRow,
+  listEpisodeFromRow,
   showFromRow,
   sortEpisodes,
+  withFullText,
 } from "./library"
 import { type ActivityByShow } from "./libraryView"
 import { relatedWordsFor } from "./relatedWordsNative"
@@ -124,6 +127,23 @@ export async function getShow(id: string): Promise<Show | null> {
 export async function listEpisodes(showId: string): Promise<StoredEpisode[]> {
   const found = await rows("SELECT * FROM episodes WHERE show_id = ?", [showId])
   return sortEpisodes(found.map(episodeFromRow))
+}
+
+/** A show's episodes for its page: see `SHOW_EPISODES_SQL`. */
+export async function listShowEpisodes(
+  showId: string,
+): Promise<StoredEpisode[]> {
+  const found = await rows(SHOW_EPISODES_SQL, [showId])
+  return found.map(listEpisodeFromRow)
+}
+
+/** The episode with its full notes and people, for a row that came from a list's read. */
+export async function fullEpisode(
+  episode: StoredEpisode,
+): Promise<StoredEpisode> {
+  if (!episode.partial) return episode
+  const full = await getEpisode(episode.id)
+  return full ? withFullText(episode, full) : episode
 }
 
 /** The episodes with these ids that are in the library. Ids the library lacks are left out. */

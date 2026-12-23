@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's Library rooms (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { listEpisodeFromRow } from "./library"
 import { recentShowsFromRows, updatedLabel } from "./rooms"
 import { LATEST_SQL, RECENT_SHOWS_SQL } from "./roomsSql"
 import {
@@ -34,6 +35,17 @@ describe("Latest Episodes", () => {
     addShow(db)
     addEpisode(db, { id: "a", published_at: 1000, played: 1 })
     expect(ids(db.prepare(LATEST_SQL).all())).toEqual(["a"])
+  })
+
+  it("reads only the start of long notes, and says so", () => {
+    const db = openTestDatabase()
+    addShow(db)
+    addEpisode(db, { id: "a", published_at: 1000, notes: "n".repeat(5000) })
+    const [row] = db.prepare(LATEST_SQL).all() as Record<string, unknown>[]
+    const episode = listEpisodeFromRow(row!)
+    expect(episode.notes).toHaveLength(1000)
+    expect(episode.partial).toBe(true)
+    expect(row!["notes_cut"]).toBe(1)
   })
 
   it("walks an index instead of reading and sorting every episode", () => {

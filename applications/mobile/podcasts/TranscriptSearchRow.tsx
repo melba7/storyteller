@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 import { ChevronDown, ChevronUp, Search, X } from "lucide-react-native"
 import type { ReactNode } from "react"
-import { Pressable, TextInput, View } from "react-native"
+import { TextInput, View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 
 /**
@@ -48,24 +49,28 @@ export function TranscriptSearchRow({
             ? "None"
             : `${Math.max(0, matches.indexOf(current ?? -1)) + 1} of ${matches.length}`}
         </Text>
-        <Pressable
-          className="size-10 items-center justify-center active:opacity-60"
+        <PressableScale
+          haptic="pick"
           accessibilityRole="button"
           accessibilityLabel="Previous match"
           disabled={matches.length === 0}
           onPress={() => onStep(-1)}
         >
-          <Icon as={ChevronUp} size={24} color={sheet.ink} />
-        </Pressable>
-        <Pressable
-          className="size-10 items-center justify-center active:opacity-60"
+          <View className="size-10 items-center justify-center">
+            <Icon as={ChevronUp} size={24} color={sheet.ink} />
+          </View>
+        </PressableScale>
+        <PressableScale
+          haptic="pick"
           accessibilityRole="button"
           accessibilityLabel="Next match"
           disabled={matches.length === 0}
           onPress={() => onStep(1)}
         >
-          <Icon as={ChevronDown} size={24} color={sheet.ink} />
-        </Pressable>
+          <View className="size-10 items-center justify-center">
+            <Icon as={ChevronDown} size={24} color={sheet.ink} />
+          </View>
+        </PressableScale>
       </>
     ) : null
   return (
@@ -93,14 +98,14 @@ export function TranscriptSearchRow({
             accessibilityLabel="Search the transcript"
           />
           {query !== "" ? (
-            <Pressable
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Clear the search"
               onPress={() => onQuery("")}
               hitSlop={8}
             >
               <Icon as={X} size={16} color={sheet.quiet} />
-            </Pressable>
+            </PressableScale>
           ) : null}
         </View>
         {twoLines ? null : controls}

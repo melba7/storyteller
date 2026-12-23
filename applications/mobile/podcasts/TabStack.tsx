@@ -17,6 +17,9 @@ export function TabStack() {
     <Stack
       screenOptions={{
         headerShown: true,
+        // A tab not drawn yet (podcasts/useTabDrawn.ts) has no title of its own, and the bar would
+        // show the route's name, "index", until it is.
+        title: "",
         headerTransparent: true,
         headerShadowVisible: false,
         headerBackButtonDisplayMode: "minimal",

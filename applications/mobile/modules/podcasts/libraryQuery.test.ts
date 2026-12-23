@@ -5,6 +5,7 @@ import type { StoredEpisode } from "./library"
 import {
   LIBRARY_KEYS,
   afterFailedRead,
+  afterRead,
   firstState,
   forgetReads,
   handOverEpisode,
@@ -193,5 +194,58 @@ describe("a read that failed", () => {
       loading: false,
       error: "offline",
     })
+  })
+
+  it("keeps the error when the kept row is only a list's partial one", () => {
+    const row = { id: "e", notes: "Start", partial: true }
+    const shown = { key: "episode:e", data: row, loading: false, error: null }
+    expect(afterFailedRead(shown, "episode:e", "broken")).toEqual({
+      key: "episode:e",
+      data: row,
+      loading: false,
+      error: "broken",
+    })
+  })
+})
+
+describe("afterRead", () => {
+  const state = {
+    key: "latest",
+    data: [{ id: "a", position: 1 }],
+    loading: false,
+    error: null,
+  }
+
+  it("keeps the same state when the read found the same rows", () => {
+    expect(afterRead(state, "latest", [{ id: "a", position: 1 }])).toBe(state)
+  })
+
+  it("keeps the same state for equal maps", () => {
+    const counts = {
+      key: "plays",
+      data: new Map([["s1", [1, 2]]]),
+      loading: false,
+      error: null,
+    }
+    expect(afterRead(counts, "plays", new Map([["s1", [1, 2]]]))).toBe(counts)
+    expect(
+      afterRead(counts, "plays", new Map([["s1", [1, 3]]])).data?.get("s1"),
+    ).toEqual([1, 3])
+    expect(afterRead(counts, "plays", new Map([["s2", [1, 2]]]))).not.toBe(
+      counts,
+    )
+  })
+
+  it("takes the new rows when something changed", () => {
+    const data = [{ id: "a", position: 2 }]
+    expect(afterRead(state, "latest", data).data).toBe(data)
+  })
+
+  it("takes a read for another key, or one that ends loading or an error", () => {
+    expect(afterRead(state, "other", state.data).key).toBe("other")
+    const failed = { ...state, error: "No" }
+    expect(afterRead(failed, "latest", state.data).error).toBeNull()
+    const loading = { ...state, data: undefined, loading: true }
+    expect(afterRead(loading, "latest", undefined).loading).toBe(false)
   })
 })

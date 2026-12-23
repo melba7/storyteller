@@ -1,7 +1,11 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Bookmark as BookmarkIcon, Ellipsis } from "lucide-react-native"
+import {
+  Bookmark as BookmarkIcon,
+  Ellipsis,
+  NotepadText,
+} from "lucide-react-native"
 import type { ReactNode } from "react"
-import { Alert, Pressable, ScrollView, View } from "react-native"
+import { Alert, ScrollView, View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Menu } from "@/components/ui/menu"
@@ -18,8 +22,11 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 
 import { playBookmark } from "./BookmarkRow"
+import { EmptyState } from "./EmptyState"
 import { LinkedNotes } from "./LinkedNotes"
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
+import { rowPress } from "./rowPress"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
 /** What takes the artwork's place in the player. */
@@ -52,20 +59,21 @@ export function PanelTitle({
       </Text>
       {right}
       {onDone ? (
-        <Pressable
-          className="min-h-11 justify-center px-2 active:opacity-60"
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={`Close ${title} and show the artwork`}
           onPress={onDone}
         >
-          <Text
-            className="font-semibold"
-            style={{ color: sheet.tint }}
-            maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
-          >
-            Done
-          </Text>
-        </Pressable>
+          <View className="min-h-11 justify-center px-2">
+            <Text
+              className="font-semibold"
+              style={{ color: sheet.tint }}
+              maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
+            >
+              Done
+            </Text>
+          </View>
+        </PressableScale>
       ) : null}
     </View>
   )
@@ -87,11 +95,16 @@ export function NotesPage({
         contentContainerClassName="px-1 pb-6"
         showsVerticalScrollIndicator={false}
       >
-        <LinkedNotes
-          notes={notes === "" ? "No notes for this episode." : notes}
-          color={sheet.ink}
-          linkColor={sheet.tint}
-        />
+        {notes === "" ? (
+          <EmptyState
+            icon={NotepadText}
+            title="No notes"
+            body="No notes for this episode."
+            colors={sheet}
+          />
+        ) : (
+          <LinkedNotes notes={notes} color={sheet.ink} linkColor={sheet.tint} />
+        )}
       </ScrollView>
     </View>
   )
@@ -135,42 +148,47 @@ export function BookmarksPage({
         showsVerticalScrollIndicator={false}
       >
         {bookmarks.length === 0 ? (
-          <Text className="text-base" style={{ color: sheet.tint }}>
-            No bookmarks yet. Tap the three dots, then Bookmarks, to keep a
-            place.
-          </Text>
+          <EmptyState
+            icon={BookmarkIcon}
+            title="No bookmarks yet"
+            body="Tap the three dots, then Bookmarks, to keep a place."
+            colors={sheet}
+          />
         ) : null}
         {bookmarks.map((bookmark) => (
           <View key={bookmark.id} className="flex-row items-center gap-2 py-1">
-            <Pressable
-              className="min-h-11 flex-1 flex-row items-center gap-3 active:opacity-60"
+            <PressableScale
+              size="row"
+              className={`flex-1 ${rowPress(sheet.ink)}`}
               accessibilityRole="button"
               accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
               onPress={() => playBookmark(bookmark, episode, show)}
             >
-              <Icon as={BookmarkIcon} size={20} color={sheet.tint} />
-              <View className="flex-1">
-                <Text
-                  className="font-semibold"
-                  style={{ color: sheet.ink }}
-                  numberOfLines={3}
-                >
-                  {bookmarkHeadline(bookmark)}
-                </Text>
-                {bookmarkQuote(bookmark) === "" ? null : (
+              <View className="min-h-11 flex-row items-center gap-3 px-1">
+                <Icon as={BookmarkIcon} size={20} color={sheet.tint} />
+                <View className="flex-1">
                   <Text
-                    className="text-sm"
-                    style={{ color: sheet.tint }}
+                    className="font-semibold"
+                    style={{ color: sheet.ink }}
                     numberOfLines={3}
                   >
-                    {bookmarkQuote(bookmark)}
+                    {bookmarkHeadline(bookmark)}
                   </Text>
-                )}
-                <Text className="text-sm" style={{ color: sheet.muted }}>
-                  {formatTime(bookmark.positionSeconds)}
-                </Text>
+                  {bookmarkQuote(bookmark) === "" ? null : (
+                    <Text
+                      className="text-sm"
+                      style={{ color: sheet.tint }}
+                      numberOfLines={3}
+                    >
+                      {bookmarkQuote(bookmark)}
+                    </Text>
+                  )}
+                  <Text className="text-sm" style={{ color: sheet.muted }}>
+                    {formatTime(bookmark.positionSeconds)}
+                  </Text>
+                </View>
               </View>
-            </Pressable>
+            </PressableScale>
             <Menu
               actions={[
                 {

@@ -16,6 +16,7 @@ import { playlistEditHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { PlaylistMissing } from "./PlaylistMissing"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
@@ -73,15 +74,16 @@ export function PlaylistScreen({ id }: { id: string }) {
         </BelowBar>
       ) : !current ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            {playlist.error ?? "This playlist isn't there."}
-          </Text>
+          <PlaylistMissing error={playlist.error} />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={episodes.data ?? []}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={episodeKey}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
@@ -110,8 +112,16 @@ export function PlaylistScreen({ id }: { id: string }) {
             episodes.loading ? undefined : (
               <EmptyState
                 icon={ListMusic}
-                title={episodes.error ?? "No episodes match"}
-                body="The pencil at the top changes what this playlist takes."
+                {...(episodes.error
+                  ? {
+                      tone: "error" as const,
+                      title: "Couldn't load the episodes",
+                      body: episodes.error,
+                    }
+                  : {
+                      title: "No episodes match",
+                      body: "The pencil at the top changes what this playlist takes.",
+                    })}
               />
             )
           }

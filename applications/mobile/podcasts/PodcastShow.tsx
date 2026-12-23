@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
+import { CloudOff, ListFilter, Podcast, SearchX } from "lucide-react-native"
 import { useCallback, useMemo, useState } from "react"
 import { Alert, FlatList, RefreshControl, View } from "react-native"
 
@@ -24,6 +25,7 @@ import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 
+import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
@@ -127,9 +129,7 @@ export function PodcastShow({ id }: { id: string }) {
             setLeaving(true)
             unsubscribe(id).then(
               () => {
-                // Back within this tab's stack, not into the other tab.
-                if (router.canGoBack()) router.back()
-                else router.navigate(tabBase(segments))
+                goBack()
               },
               (cause: unknown) => {
                 setLeaving(false)
@@ -142,6 +142,12 @@ export function PodcastShow({ id }: { id: string }) {
     )
   }
 
+  /** Back within this tab's stack, not into the other tab. */
+  function goBack() {
+    if (router.canGoBack()) router.back()
+    else router.navigate(tabBase(segments))
+  }
+
   const current = show.data
   return (
     <>
@@ -151,15 +157,22 @@ export function PodcastShow({ id }: { id: string }) {
         </BelowBar>
       ) : !current ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            {show.error ?? "This show isn't in your library."}
-          </Text>
+          <EmptyState
+            icon={show.error ? CloudOff : SearchX}
+            {...(show.error ? { tone: "error" as const } : {})}
+            title={show.error ? "This show didn't open" : "Show not found"}
+            body={show.error ?? "This show isn't in your library."}
+            action={{ label: "Back", onPress: goBack }}
+          />
         </BelowBar>
       ) : (
         <FlatList<EpisodeListItem>
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={items}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={itemKey}
           contentInsetAdjustmentBehavior="automatic"
           scrollEventThrottle={32}
@@ -184,15 +197,29 @@ export function PodcastShow({ id }: { id: string }) {
           ListEmptyComponent={
             episodes.loading ? (
               <RowsSkeleton place="page" episodes />
+            ) : episodes.error ? (
+              <EmptyState
+                icon={CloudOff}
+                tone="error"
+                title="Couldn't read the episodes"
+                body={episodes.error}
+                action={{ label: "Try again", onPress: () => void refresh() }}
+              />
+            ) : filter !== "all" ? (
+              <EmptyState
+                icon={ListFilter}
+                title="No episodes match this filter"
+              />
             ) : (
-              <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
-                {episodes.error ??
-                  (filter !== "all"
-                    ? "No episodes match this filter."
-                    : isLocalFeedUrl(current.feedUrl)
-                      ? "Files you add appear here."
-                      : "This feed has no episodes yet.")}
-              </Text>
+              <EmptyState
+                icon={Podcast}
+                title="No episodes yet"
+                body={
+                  isLocalFeedUrl(current.feedUrl)
+                    ? "Files you add appear here."
+                    : "This feed has no episodes yet."
+                }
+              />
             )
           }
           renderItem={renderItem}

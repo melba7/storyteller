@@ -103,7 +103,7 @@
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
       "markers": 5,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets."
+      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets. The loading view is asked for its spinner, not the settings pages' card shapes."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -208,7 +208,7 @@
     {
       "file": "applications/mobile/vitest.config.mts",
       "markers": 1,
-      "purpose": "Runs the tests in apple-look/ and lofi/ too."
+      "purpose": "Runs the tests in apple-look/, lofi/ and podcasts/ too."
     },
     {
       "file": "applications/mobile/modules/readium/ios/BookService.swift",

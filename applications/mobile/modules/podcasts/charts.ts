@@ -277,6 +277,21 @@ export function forgetCharts(): void {
   keptCharts.clear()
 }
 
+/** Whether two lists hold the same entries (flat objects) in the same order. */
+export function sameEntries<T extends object>(a: T[], b: T[]): boolean {
+  return (
+    a.length === b.length &&
+    a.every((one, i) => {
+      const other = b[i] as T
+      const keys = Object.keys(one) as (keyof T)[]
+      return (
+        keys.length === Object.keys(other).length &&
+        keys.every((key) => one[key] === other[key])
+      )
+    })
+  )
+}
+
 export interface ChartDeps {
   fetchFn?: FetchFn
   cacheGet(key: string): Promise<{ value: string; savedAt: number } | null>

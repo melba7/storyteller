@@ -9,6 +9,7 @@ import {
   type LofiSyncSummary,
   LofiScore,
 } from "@/modules/lofi-score"
+import { sameData } from "@/modules/podcasts/sameProps"
 
 export type LofiAtmosphere = ReturnType<typeof useLofiAtmosphere>
 
@@ -23,7 +24,9 @@ export function useLofiAtmosphere(pollInterval: number | null) {
   const refresh = useCallback(async () => {
     if (!LofiScore) return
     try {
-      setStatus(await LofiScore.getStatus())
+      const next = await LofiScore.getStatus()
+      // The poll mostly finds nothing new: keeping the old object saves a draw.
+      setStatus((current) => (sameData(current, next) ? current : next))
     } catch (error) {
       logger.error(`Lofi atmosphere status: ${String(error)}`)
     }

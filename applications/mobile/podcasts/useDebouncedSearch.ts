@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import { readableError } from "@/modules/podcasts/nativeError"
+import { searchPending } from "@/modules/podcasts/searchPending"
 
 export type SearchState<T> = {
   results: T[]
@@ -18,10 +19,12 @@ export function useDebouncedSearch<T>(
   search: (term: string) => Promise<T[]>,
   delayMs: number,
 ): SearchState<T> {
-  const [state, setState] = useState<SearchState<T>>({
+  // `ran` is the words the last finished search was for.
+  const [state, setState] = useState<SearchState<T> & { ran: string }>({
     results: [],
     searching: false,
     error: null,
+    ran: "",
   })
   const latest = useRef(0)
   const searchRef = useRef(search)
@@ -31,7 +34,7 @@ export function useDebouncedSearch<T>(
     const trimmed = term.trim()
     const run = ++latest.current
     if (trimmed === "") {
-      setState({ results: [], searching: false, error: null })
+      setState({ results: [], searching: false, error: null, ran: "" })
       return
     }
     setState((old) => ({ ...old, searching: true }))
@@ -39,7 +42,7 @@ export function useDebouncedSearch<T>(
       searchRef.current(trimmed).then(
         (results) => {
           if (run === latest.current) {
-            setState({ results, searching: false, error: null })
+            setState({ results, searching: false, error: null, ran: trimmed })
           }
         },
         (cause: unknown) => {
@@ -48,6 +51,7 @@ export function useDebouncedSearch<T>(
               results: [],
               searching: false,
               error: readableError(cause),
+              ran: trimmed,
             })
           }
         },
@@ -56,5 +60,9 @@ export function useDebouncedSearch<T>(
     return () => clearTimeout(timer)
   }, [term, delayMs])
 
-  return state
+  return {
+    results: state.results,
+    searching: state.searching || searchPending(term, state.ran),
+    error: state.error,
+  }
 }

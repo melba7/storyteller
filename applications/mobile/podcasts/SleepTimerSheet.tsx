@@ -9,9 +9,11 @@ import {
   TextInput,
   View,
 } from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
 
 import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Text } from "@/components/ui/text"
+import type { SleepTimerState } from "@/modules/podcasts/index"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { sleepChip } from "@/modules/podcasts/playerLook"
@@ -24,8 +26,19 @@ import {
   sleepSecondsLeft,
 } from "@/modules/podcasts/sleepTimer"
 
+import { ChoiceChip } from "./ChoiceChip"
+import { PressableScale } from "./PressableScale"
 import { useChapters } from "./useChapters"
 import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
+
+// The minutes last chosen here and when they end. Swift only says when the countdown ends, so a
+// chip is lit while that still matches: not after "Add 5 minutes" or a timer started elsewhere.
+let asked: { minutes: number; endsAt: number } | null = null
+
+function start(minutes: number) {
+  asked = { minutes, endsAt: Date.now() + minutes * 60_000 }
+  sleepTimer.startMinutes(minutes)
+}
 
 /** The player's Sleep chip: opens the sleep timer choices and shows the minutes left. */
 export function SleepTimerChip({
@@ -68,9 +81,8 @@ export function SleepTimerChip({
         onRequestClose={() => setOpen(false)}
       >
         <SleepSheet
+          state={state}
           choices={choices}
-          running={state.kind !== "none"}
-          counting={state.kind === "countdown"}
           hasChapters={chapters.length > 0}
           onClose={() => setOpen(false)}
         />
@@ -80,20 +92,28 @@ export function SleepTimerChip({
 }
 
 function SleepSheet({
+  state,
   choices,
-  running,
-  counting,
   hasChapters,
   onClose,
 }: {
+  state: SleepTimerState
   choices: RefObject<ScrollViewInstance | null>
-  running: boolean
-  counting: boolean
   hasChapters: boolean
   onClose: () => void
 }) {
   const [typed, setTyped] = useState("")
+  // The sheet itself goes up with the number pad: it is short enough to lie wholly behind it, and
+  // scrolling inside it never brought the field into sight.
+  const keyboard = useKeyboardState((s) => (s.isVisible ? s.height : 0))
   const custom = parseCustomMinutes(typed)
+
+  const chosenMinutes =
+    state.kind === "countdown" &&
+    asked !== null &&
+    Math.abs(state.endsAt - asked.endsAt) < 5000
+      ? asked.minutes
+      : null
 
   function choose(action: () => void) {
     action()
@@ -101,7 +121,7 @@ function SleepSheet({
   }
 
   return (
-    <View className="flex-1 justify-end">
+    <View className="flex-1 justify-end" style={{ paddingBottom: keyboard }}>
       <Pressable
         className="absolute inset-0 bg-black/50"
         accessibilityRole="button"
@@ -110,60 +130,88 @@ function SleepSheet({
       />
       {/* Never the whole height: on its side, or with large text, nothing was left above the sheet to
           tap, and the only way out was to start a timer. */}
-      <View className="bg-background pb-safe-offset-3 px-safe-or-6 max-h-[85%] rounded-t-3xl pt-5">
+      <View
+        className={`bg-background px-safe-or-6 max-h-[85%] rounded-t-3xl pt-5 ${
+          keyboard > 0 ? "pb-3" : "pb-safe-offset-3"
+        }`}
+      >
         <Text className="text-lg font-semibold">Sleep timer</Text>
         <Text className="text-muted-foreground pt-0.5 pb-2 text-sm">
           {`${SLEEP_SHAKE_HINT} while it counts down.`}
         </Text>
-        {/* The choices scroll when the window is short (landscape, large text), and above the
-            keyboard while a time is typed: its number pad covered the field and its button. */}
+        {/* The choices scroll when the window is short (landscape, large text). The field for one's
+            own time stays under them, outside the scroll, so it is always in sight. */}
         <ScrollView
           ref={choices}
           className="shrink"
-          contentContainerClassName="gap-1"
-          automaticallyAdjustKeyboardInsets
+          contentContainerClassName="flex-row flex-wrap gap-2"
           keyboardShouldPersistTaps="handled"
         >
           {SLEEP_PRESET_MINUTES.map((minutes) => (
-            <Choice
+            <ChoiceChip
               key={minutes}
+              className="grow basis-[30%]"
               label={minutesLabel(minutes)}
-              onPress={() => choose(() => sleepTimer.startMinutes(minutes))}
+              chosen={chosenMinutes === minutes}
+              onPress={() => choose(() => start(minutes))}
             />
           ))}
           {hasChapters ? (
-            <Choice
+            <ChoiceChip
+              className="grow basis-[45%]"
               label="End of chapter"
+              chosen={state.kind === "endOfChapter"}
               onPress={() => choose(sleepTimer.endOfChapter)}
             />
           ) : null}
-          <Choice
+          <ChoiceChip
+            className="grow basis-[45%]"
             label="End of episode"
+            chosen={state.kind === "endOfEpisode"}
             onPress={() => choose(sleepTimer.endOfEpisode)}
           />
-          <View className="flex-row items-center gap-3 py-2">
-            <TextInput
-              className="border-border text-foreground h-11 flex-1 rounded-xl border px-3"
-              placeholder="Your own time, in minutes"
-              keyboardType="number-pad"
-              value={typed}
-              onChangeText={setTyped}
-              maxLength={4}
-              accessibilityLabel="Your own time in minutes, 1 to 720"
+          {state.kind === "countdown" ? (
+            <ChoiceChip
+              className="w-full"
+              label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
+              onPress={() => choose(sleepTimer.addFiveMinutes)}
             />
-            <Pressable
-              className={`h-11 justify-center rounded-xl px-5 ${
+          ) : null}
+          {state.kind !== "none" ? (
+            <ChoiceChip
+              className="w-full"
+              label="Turn off the timer"
+              destructive
+              onPress={() => choose(sleepTimer.cancel)}
+            />
+          ) : null}
+        </ScrollView>
+        <View className="flex-row items-center gap-3 pt-3">
+          <TextInput
+            className="border-border text-foreground min-h-11 flex-1 rounded-xl border px-3 py-2"
+            maxFontSizeMultiplier={1.5}
+            placeholder="Your own time, in minutes"
+            keyboardType="number-pad"
+            value={typed}
+            onChangeText={setTyped}
+            maxLength={4}
+            accessibilityLabel="Your own time in minutes, 1 to 720"
+          />
+          <PressableScale
+            haptic="pick"
+            accessibilityRole="button"
+            accessibilityLabel="Start with your own time"
+            accessibilityState={{ disabled: custom === null }}
+            disabled={custom === null}
+            onPress={() => custom !== null && choose(() => start(custom))}
+          >
+            <View
+              className={`min-h-11 justify-center rounded-xl px-5 ${
                 custom === null ? "bg-secondary" : "bg-primary"
               }`}
-              accessibilityRole="button"
-              accessibilityLabel="Start with your own time"
-              accessibilityState={{ disabled: custom === null }}
-              disabled={custom === null}
-              onPress={() =>
-                custom !== null && choose(() => sleepTimer.startMinutes(custom))
-              }
             >
               <Text
+                maxFontSizeMultiplier={1.5}
                 className={
                   custom === null
                     ? "text-muted-foreground"
@@ -172,44 +220,10 @@ function SleepSheet({
               >
                 Start
               </Text>
-            </Pressable>
-          </View>
-          {counting ? (
-            <Choice
-              label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
-              onPress={() => choose(sleepTimer.addFiveMinutes)}
-            />
-          ) : null}
-          {running ? (
-            <Choice
-              label="Turn off the timer"
-              destructive
-              onPress={() => choose(sleepTimer.cancel)}
-            />
-          ) : null}
-        </ScrollView>
+            </View>
+          </PressableScale>
+        </View>
       </View>
     </View>
-  )
-}
-
-function Choice({
-  label,
-  onPress,
-  destructive = false,
-}: {
-  label: string
-  onPress: () => void
-  destructive?: boolean
-}) {
-  return (
-    <Pressable
-      className="border-border active:bg-secondary min-h-11 justify-center border-b"
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-    >
-      <Text className={destructive ? "text-destructive" : ""}>{label}</Text>
-    </Pressable>
   )
 }
