@@ -25,6 +25,7 @@ import { showHeaderButtons, showHeaderSide } from "@/modules/podcasts/pageFrame"
 
 import { Artwork } from "./Artwork"
 import { HeaderCapsule } from "./HeaderCapsule"
+import { PressableScale } from "./PressableScale"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { useArtworkColor } from "./useWash"
 
@@ -61,15 +62,16 @@ function GlassCircle({
   children: React.ReactElement
 }) {
   return (
-    <Pressable
-      className="size-12 items-center justify-center rounded-full bg-white/25 active:opacity-70"
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
       disabled={busy}
       onPress={onPress}
     >
-      {busy ? <ActivityIndicator color="#ffffff" /> : children}
-    </Pressable>
+      <View className="size-12 items-center justify-center rounded-full bg-white/25">
+        {busy ? <ActivityIndicator color="#ffffff" /> : children}
+      </View>
+    </PressableScale>
   )
 }
 
@@ -112,8 +114,8 @@ function PlayCapsuleWhite({
 /**
  * The top of a show's page, as in Apple's app: the artwork across the whole top edge, under
  * the status bar and the transparent bar, a white play capsule and a round "+" (a check when
- * followed) at its bottom edge, then the artwork's colour carrying on with the description
- * (two lines and a bold MORE) and a tinted line of category, how often and author.
+ * followed) at its bottom edge, then the artwork's colour carrying on with the show's name,
+ * the description (two lines and a bold MORE) and a tinted line of category, how often and author.
  */
 export function ShowHeader({
   show,
@@ -170,20 +172,13 @@ export function ShowHeader({
       />
       <View style={{ width, height: side, alignItems: "center" }}>
         <View style={{ width: side, height: side }}>
-          {/* Only the picture is the header for VoiceOver: the buttons below stay reachable. */}
-          <View
-            accessible
-            accessibilityRole="header"
-            accessibilityLabel={show.title}
-          >
-            <Link.AppleZoomTarget>
-              <Artwork
-                uri={show.imageUrl}
-                size={side}
-                className="rounded-none border-0"
-              />
-            </Link.AppleZoomTarget>
-          </View>
+          <Link.AppleZoomTarget>
+            <Artwork
+              uri={show.imageUrl}
+              size={side}
+              className="rounded-none border-0"
+            />
+          </Link.AppleZoomTarget>
           <View
             pointerEvents="none"
             style={{
@@ -228,6 +223,14 @@ export function ShowHeader({
       </View>
       {/* The words stay a column that can be read on a wide window (an open iPhone Duo). */}
       <View className="px-safe-or-4 plus:px-safe-or-5 w-full max-w-[720px] gap-3 self-center pt-4 pb-5">
+        <Text
+          className="text-[26px] font-bold"
+          style={{ color: "#ffffff" }}
+          numberOfLines={3}
+          accessibilityRole="header"
+        >
+          {show.title}
+        </Text>
         {description ? (
           <View className="gap-1">
             <View className="flex-row items-end gap-2">

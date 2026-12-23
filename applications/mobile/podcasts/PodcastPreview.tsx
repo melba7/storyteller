@@ -28,6 +28,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { SectionHeader } from "./SectionHeader"
 import { shareContent } from "./ShareButton"
 import { ShowHeader } from "./ShowHeader"
 import { useShows } from "./hooks"
@@ -221,12 +222,7 @@ export function PodcastPreview({
                 barHeight={barHeight}
                 onTitleBottom={onTitleBottom}
               />
-              <Text
-                className="px-safe-or-4 plus:px-safe-or-5 pt-5 pb-2 text-[26px] font-bold"
-                accessibilityRole="header"
-              >
-                Episodes
-              </Text>
+              <SectionHeader title="Episodes" />
             </>
           }
           ListEmptyComponent={
