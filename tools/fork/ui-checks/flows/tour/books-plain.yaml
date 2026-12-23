@@ -85,8 +85,9 @@ appId: ${APP_ID}
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
+# A fifth of the page, not of the screen: a closed Duo's strip lies beside the page.
 - tapOn:
-    point: "19%,50%"
+    point: "12%,50%"
 - extendedWaitUntil:
     visible: ".*By morning the ice.*"
     timeout: 10000
