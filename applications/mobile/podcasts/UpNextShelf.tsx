@@ -1,5 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { ScrollView, useWindowDimensions } from "react-native"
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  useWindowDimensions,
+} from "react-native"
 
 import { type ShelfEntry } from "@/modules/podcasts/home"
 import { type Show } from "@/modules/podcasts/library"
@@ -8,6 +12,7 @@ import { upNextCardSize } from "@/modules/podcasts/pageFrame"
 import { ShelfRoom } from "./ShelfRoom"
 import { UpNextCard } from "./UpNextCard"
 import { useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 
 const GAP = 12
 
@@ -25,14 +30,15 @@ export function UpNextShelf({
   const { width: room, inside } = useShelfFrame()
   const window = useWindowDimensions()
   const { width, height } = upNextCardSize(room, window.height)
+  const row = useRestingCard<ScrollViewInstance>(width + GAP)
   const now = Date.now()
   return (
     <ShelfRoom>
       <ScrollView
+        {...row}
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={width + GAP}
         snapToAlignment="start"
         contentContainerStyle={{ ...inside, gap: GAP }}
       >

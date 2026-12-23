@@ -81,7 +81,8 @@ export function Epub({ book, format, locator }: Props) {
         ? insets.right
         : 0
   const rail = railEdge !== null && railWidth > 0
-  const railPlace = stripColumn(useWindowDimensions(), railEdge)
+  const { width, height } = useWindowDimensions()
+  const railPlace = stripColumn({ width, height }, railEdge)
   const inlineBar = useSpansFold() && !rail
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
 
@@ -125,6 +126,12 @@ export function Epub({ book, format, locator }: Props) {
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
   const [toolbarHeight, setToolbarHeight] = useState(0)
+
+  // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
+  // closes, as iOS's own menu does; the words stay selected.
+  useEffect(() => {
+    setMenu(null)
+  }, [width, height])
 
   const dispatch = useAppDispatch()
 
@@ -238,7 +245,7 @@ export function Epub({ book, format, locator }: Props) {
         <SelectionMenu
           bookUuid={book.uuid}
           x={menu.x + insets.left}
-          y={menu.y + (floatingToolbar ? insets.top : toolbarHeight)}
+          y={menu.y + (floatingToolbar ? insets.top : rail ? 0 : toolbarHeight)}
           locator={menu.locator}
           existingHighlight={menu.highlight}
           onClose={() => {

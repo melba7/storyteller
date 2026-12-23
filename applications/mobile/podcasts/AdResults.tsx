@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useEffect, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -68,14 +69,15 @@ export function AdResults() {
           </Text>
         </BelowBar>
       ) : (
-        <ScrollView
+        // The backup's fields are at the very end, where the keyboard would cover them.
+        <KeyboardAwareScrollView
           className="bg-background flex-1"
           contentContainerClassName="pb-8"
           contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
-          // The backup's fields are at the very end, under the keyboard without these two.
-          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
+          mode="layout"
+          disableScrollOnKeyboardHide
         >
           {results === null ? null : results.empty ? (
             <View className="py-6">
@@ -163,7 +165,7 @@ export function AdResults() {
             GitHub backup
           </Text>
           <GitHubBackupSetup />
-        </ScrollView>
+        </KeyboardAwareScrollView>
       )}
       <ScreenBar title="Ad skipping results" />
     </>

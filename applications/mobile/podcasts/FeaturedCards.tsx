@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { ScrollView, View } from "react-native"
+import { ScrollView, type ScrollViewInstance, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { HEADER_FALLBACK } from "@/modules/podcasts/artworkTint"
@@ -14,6 +14,7 @@ import { useOpenPreview } from "./ChartRow"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 import { useArtworkColor } from "./useWash"
 
 const GAP = 12
@@ -98,13 +99,14 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
 export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
   const { width: room, inside } = useShelfFrame()
   const width = featuredCardSize(room)
+  const row = useRestingCard<ScrollViewInstance>(width + GAP)
   return (
     <ShelfRoom>
       <ScrollView
+        {...row}
         horizontal
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={width + GAP}
         snapToAlignment="start"
         contentContainerStyle={{ ...inside, gap: GAP }}
       >

@@ -78,6 +78,8 @@ export function CustomThemeEditor({
         contentContainerClassName="gap-4 pb-safe px-6"
         // Save and the colours take the first tap after a name was typed.
         keyboardShouldPersistTaps="handled"
+        // The lower colour's field is near the end, where the keyboard would cover it.
+        automaticallyAdjustKeyboardInsets
       >
         <Text
           variant="h2"

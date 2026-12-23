@@ -626,3 +626,20 @@ One line per lesson.
   book after a start waited up to ten seconds for iOS's web view in the
   simulator, and a second one opened at once. Take the picture again after 3, 5,
   8 and 12 seconds before looking for a cause.
+- 2026-12-23: React Native counts a scroll view's own inset, not the room that
+  iOS keeps for a bar (`contentInsetAdjustmentBehavior="automatic"`). Each
+  scroll command at the top of a page therefore puts the page under its title.
+  `automaticallyAdjustKeyboardInsets` and KeyboardAwareScrollView send one when
+  the keyboard goes away; `mode="layout"` with `disableScrollOnKeyboardHide`
+  sends none. The pictures of the Books search had shown it for a day. Ask of
+  every picture what should be there and is not.
+- 2026-12-23: a phone that folds is folded in the middle of something. The tour
+  only ever opened a Duo on a page at rest. Twenty tries with words typed, rows
+  picked, a list scrolled, a sheet open or a word selected brought four finds.
+- 2026-12-23: a list whose number of columns changes took three tries, because
+  the first two were believed before their pictures were in. With its columns as
+  its `key` it is a new list at its top. Without, LegendList forgets the height
+  of its rows, and its first row in sight (`getState().start`) lags behind. It
+  has to work out the book in the middle from where it is scrolled to, and go
+  back to it a frame later (`useGridPlace.ts`). Not the book at the top: iOS
+  opens the large title over every scrolled page when a phone folds.

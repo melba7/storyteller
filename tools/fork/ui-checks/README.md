@@ -278,7 +278,9 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   Screen, and `widget-meets` needs it there. `settings-again` provokes the
   freeze that `TextNoticeGuard.swift` prevents: `tour.sh` starts the app with a
   small library in it (`freeze.m`), and without the guard the app stands still
-  for good when Settings opens.
+  for good when Settings opens. `text-fields` types on every page with a field:
+  the keyboard must not cover the field, and the page must stay below its title
+  when the keyboard goes away.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the

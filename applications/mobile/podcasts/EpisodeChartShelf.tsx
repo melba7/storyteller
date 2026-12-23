@@ -19,6 +19,7 @@ import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { usePageFrame, useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 
 type Ranked = { episode: ChartEpisode; rank: number }
 
@@ -44,18 +45,19 @@ export function EpisodeChartShelf({
   const segments = useSegments()
   const { width: room, inside } = useShelfFrame()
   const width = episodeColumnWidth(room)
+  const row = useRestingCard<FlatList<Ranked[]>>(width + SHELF_GAP)
   const pages = pagesOfRows(
     episodes.map((episode, index): Ranked => ({ episode, rank: index + 1 })),
   )
   return (
     <ShelfRoom>
       <FlatList
+        {...row}
         horizontal
         data={pages}
         keyExtractor={(page) => page[0]!.episode.episodeId}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={width + SHELF_GAP}
         snapToAlignment="start"
         contentContainerStyle={inside}
         ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}

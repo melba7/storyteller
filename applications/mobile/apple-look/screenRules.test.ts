@@ -134,6 +134,42 @@ describe("the app's screens", () => {
     ).toEqual([])
   })
 
+  it("keep a list's place when an iPhone Duo opens or a phone turns", () => {
+    // LegendList forgets the height of every row when its columns change, and with it its place.
+    // A list with another `key` is a new one: it starts at its top, and a field above it is new
+    // too. `extraData` has the list draw its rows in their new width.
+    const lists = filesWith(/\bnumColumns=/)
+    expect(lists.length).toBeGreaterThan(0)
+    expect(
+      filesWith(/\bnumColumns=/, /\buseGridPlace\(/, /\bextraData=/),
+    ).toEqual(lists)
+    expect(filesWith(/\bkey=\{\s*(?:numColumns|columns|width)\b/)).toEqual([])
+  })
+
+  it("rest a sideways row on a whole card when an iPhone Duo opens or a phone turns", () => {
+    // iOS keeps the points a row was moved by. The cards get another width, so these points end
+    // in the middle of one. `useRestingCard` gives a row its steps and moves it.
+    const rows = filesWith(/\{\.\.\.\w+\}[^]*\bsnapToAlignment="start"/)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(filesWith(/\buseRestingCard</)).toEqual(rows)
+    expect(filesWith(/\bsnapToInterval=/)).toEqual([])
+  })
+
+  it("stay below their bar when the keyboard goes away", () => {
+    // React Native does not count the room that iOS keeps for a bar, so each of its scroll
+    // commands at the top of a page puts the page under the title. Its own way to make room for
+    // the keyboard sends one each time the keyboard comes or goes, and KeyboardAwareScrollView
+    // sends one as the keyboard leaves, unless it is told these two things.
+    const bar = /contentInsetAdjustmentBehavior=/
+    const form = /<KeyboardAwareScrollView\b/
+    expect(filesWith(bar, /\bautomaticallyAdjustKeyboardInsets\b/)).toEqual([])
+    const forms = filesWith(bar, form)
+    expect(forms.length).toBeGreaterThan(0)
+    expect(
+      filesWith(bar, form, /mode="layout"/, /\bdisableScrollOnKeyboardHide\b/),
+    ).toEqual(forms)
+  })
+
   it("take a sheet's sides from the sheet, not from the window", () => {
     // Uniwind's safe-area classes always go by the window. On an open iPhone Duo the account
     // sheet stands clear of the window's strip of buttons, so they left room for it twice.
