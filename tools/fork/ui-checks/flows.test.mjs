@@ -174,7 +174,7 @@ test("the only conditions are the two selector modes, the phone on its side and 
       if (!match) continue
       assert.match(
         match[1],
-        /^\$\{(SELECTORS (==|!=) 'ids'|TURNED (==|!=) 'sideways'|TEXT\.indexOf\('accessibility'\) == 0)\}$/,
+        /^\$\{(SELECTORS (==|!=) 'ids'|TURNED (==|!=) 'sideways'|TEXT\.indexOf\('accessibility'\) (==|!=) 0)\}$/,
       )
     }
   }

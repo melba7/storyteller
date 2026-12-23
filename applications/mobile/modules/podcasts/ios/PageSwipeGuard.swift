@@ -13,13 +13,8 @@ final class PageSwipeGuard: NSObject {
 
   /// Called for every touch, with the view under the finger.
   static func watch(around view: UIView) {
-    endPress(with: swipes(around: view))
-  }
-
-  /// Ends the press under each of these gestures as soon as the gesture begins.
-  static func endPress(with gestures: [UIGestureRecognizer]) {
     // iOS takes no notice of a target that a gesture already has.
-    for gesture in gestures { gesture.addTarget(shared, action: #selector(changed)) }
+    for swipe in swipes(around: view) { swipe.addTarget(shared, action: #selector(changed)) }
   }
 
   /// The gestures that move one of the pages around a view. iOS keeps them on the page itself, or
@@ -36,6 +31,11 @@ final class PageSwipeGuard: NSObject {
     return found
   }
 
+  /// Ends the press under a gesture that is over as soon as it is there.
+  static func endPress(with gesture: UIGestureRecognizer) {
+    gesture.addTarget(shared, action: #selector(came))
+  }
+
   /// Ends the press that React Native holds in a view.
   static func endPress(under view: UIView?) {
     var place = view
@@ -50,8 +50,12 @@ final class PageSwipeGuard: NSObject {
     }
   }
 
-  @objc private func changed(_ gesture: UIGestureRecognizer) {
-    guard gesture.state == .began else { return }
+  @objc private func changed(_ swipe: UIGestureRecognizer) {
+    guard swipe.state == .began else { return }
+    Self.endPress(under: swipe.view)
+  }
+
+  @objc private func came(_ gesture: UIGestureRecognizer) {
     Self.endPress(under: gesture.view)
   }
 }

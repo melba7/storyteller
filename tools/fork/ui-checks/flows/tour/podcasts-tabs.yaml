@@ -6,9 +6,10 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p10-new
-# A tap that takes its time opens the episode too, long before its menu comes. A finger that goes
-# right when the menu comes opens the menu, and the episode stays away. (A swipe that ends where it
-# began lasts its time and a tenth of a second.) On its side a phone has no cover there.
+# A tap that takes its time opens the episode too, once, long before its menu comes. A finger that
+# goes right when the menu comes opens the menu and not the episode behind it. (A swipe that ends
+# where it began lasts its time and a tenth of a second.) On its side a phone has no cover there,
+# and with very large text the menu fills the page, so no place is left to close it.
 - runFlow:
     when:
       true: ${TURNED != 'sideways'}
@@ -18,27 +19,40 @@ appId: ${APP_ID}
           end: "20%,45%"
           duration: 150
       - extendedWaitUntil:
-          visible: "Save Fog signals, part one"
+          notVisible: "Open the section menu"
           timeout: 10000
-      - runFlow: open-podcasts.yaml
-      - tapOn: "New"
       - waitForAnimationToEnd:
           timeout: 5000
       - swipe:
-          start: "20%,45%"
-          end: "20%,45%"
-          duration: 450
+          start: 0%, 50%
+          end: 90%, 50%
       - extendedWaitUntil:
-          visible: "Go to Episode"
+          visible: "Open the section menu"
           timeout: 10000
       - waitForAnimationToEnd:
           timeout: 5000
-      - assertNotVisible: "Save Fog signals, part one"
-      - takeScreenshot: p10b-new-menu
-      - runFlow: open-podcasts.yaml
-      - tapOn: "New"
-      - waitForAnimationToEnd:
-          timeout: 5000
+      - runFlow:
+          when:
+            true: ${TEXT.indexOf('accessibility') != 0}
+          commands:
+            - swipe:
+                start: "20%,45%"
+                end: "20%,45%"
+                duration: 450
+            - extendedWaitUntil:
+                visible: "Go to Episode"
+                timeout: 10000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - takeScreenshot: p10b-new-menu
+            - tapOn:
+                point: "90%,75%"
+            - extendedWaitUntil:
+                notVisible: "Go to Episode"
+                timeout: 10000
+            - waitForAnimationToEnd:
+                timeout: 5000
+            - assertVisible: "Open the section menu"
 - swipe:
     start: 50%, 75%
     end: 50%, 20%

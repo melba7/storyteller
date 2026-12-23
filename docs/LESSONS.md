@@ -684,3 +684,6 @@ One line per lesson.
   up to 0.6 seconds after iOS has decided on the menu, and a finger lifted in
   between opened the menu and the page together. A line in a package that looks
   wrong has a reason: read its comment, and try the lengths around the border.
+  iOS's own gestures can come as "ended" without a "began": write their states
+  down before relying on one. And Maestro does not see a page behind an open
+  menu: close the menu before asking what is there.
