@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { SLIDE_IN_MS, backgroundDrawDelay, drawnNow } from "./tabWarm"
+import {
+  SLIDE_IN_MS,
+  SHOWN_AFTER_SLIDE_MS,
+  backgroundDrawDelay,
+  drawnNow,
+  shownWaits,
+} from "./tabWarm"
 
 describe("backgroundDrawDelay", () => {
   it("waits until the section has slid in", () => {
@@ -29,5 +35,24 @@ describe("drawnNow", () => {
 
   it("never takes a drawn tab back when another one is chosen", () => {
     expect(drawnNow(true, false)).toBe(true)
+  })
+})
+
+describe("shownWaits", () => {
+  it("lets the tab one sees wait while the section slides in from Books", () => {
+    expect(shownWaits(10_000, 9_900)).toBe(true)
+  })
+
+  it("draws it at once when the app opens on it", () => {
+    expect(shownWaits(10_000, null)).toBe(false)
+  })
+
+  it("draws it at once long after a switch", () => {
+    expect(shownWaits(10_000, 5_000)).toBe(false)
+  })
+
+  it("waits about as long as the slide", () => {
+    expect(SHOWN_AFTER_SLIDE_MS).toBeLessThan(SLIDE_IN_MS)
+    expect(SHOWN_AFTER_SLIDE_MS).toBeGreaterThanOrEqual(300)
   })
 })
