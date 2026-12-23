@@ -170,6 +170,9 @@ export function PodcastShow({ id }: { id: string }) {
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={items}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={itemKey}
           contentInsetAdjustmentBehavior="automatic"
           scrollEventThrottle={32}

@@ -23,6 +23,7 @@ import {
   LIBRARY_KEYS,
   type Query,
   afterFailedRead,
+  afterRead,
   firstState,
   queryForKey,
   rememberRead,
@@ -73,7 +74,7 @@ export function useLibraryQuery<T>(
         // Only the newest read is kept: an older one finishing late must not replace it.
         if (!current) return
         rememberRead(key, data)
-        setState({ key, data, loading: false, error: null })
+        setState((was) => afterRead(was, key, data))
       },
       (cause: unknown) => {
         // A screen already showing this key's rows keeps them rather than blank to an error.

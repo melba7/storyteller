@@ -9,12 +9,12 @@ import {
   SHOW_PLAYS_SQL,
   UP_NEXT_CANDIDATES_SQL,
 } from "./homeSql"
-import { episodeFromRow } from "./library"
+import { listEpisodeFromRow } from "./library"
 
 /** Home's Up Next shelf, in order. */
 export async function listUpNextShelf(): Promise<ShelfEntry[]> {
   const found = await rows(UP_NEXT_CANDIDATES_SQL)
-  return orderUpNextShelf(found.map(episodeFromRow))
+  return orderUpNextShelf(found.map(listEpisodeFromRow))
 }
 
 /** When each show was last listened to (show id to milliseconds), from the history. */

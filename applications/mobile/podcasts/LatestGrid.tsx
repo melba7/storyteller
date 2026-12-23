@@ -37,7 +37,11 @@ const PLAY_INSET = 6
 /** One grid tile. The peek's Link opens the episode on a tap, so the tile has no onPress of its own. */
 function Tile({ tile, size }: { tile: LatestTile; size: number }) {
   const { episode, show, played } = tile
-  const preview = tilePreview(episode, show, Date.now())
+  // Stripping the notes' HTML is slow, so it is done once per episode, not on every draw.
+  const preview = useMemo(
+    () => tilePreview(episode, show, Date.now()),
+    [episode, show],
+  )
   return (
     <View style={{ width: size }}>
       <EpisodePeek

@@ -67,6 +67,9 @@ export function EpisodeListScreen({
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={list}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={episodeKey}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"

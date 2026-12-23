@@ -85,6 +85,9 @@ export function Downloads() {
       <FlatList<DownloadInfo>
         className="bg-background flex-1"
         data={list}
+        initialNumToRender={6}
+        maxToRenderPerBatch={4}
+        windowSize={7}
         keyExtractor={(info) => info.episodeId}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 grow"

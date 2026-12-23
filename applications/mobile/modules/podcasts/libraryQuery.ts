@@ -2,6 +2,7 @@
 import type { StoredEpisode } from "./library"
 import { serializeRules } from "./playlistRules"
 import type { Playlist } from "./playlists"
+import { sameData } from "./sameProps"
 
 export type Query<T> = {
   data: T | undefined
@@ -128,6 +129,32 @@ export function queryForKey<T>(state: KeyedQuery<T>, key: string): Query<T> {
     return { data, loading, error }
   }
   return { data: state.data, loading: state.loading, error: state.error }
+}
+
+/** `sameData`, which also looks into a map (some reads answer with one). */
+function sameRead(a: unknown, b: unknown): boolean {
+  if (!(a instanceof Map) || !(b instanceof Map)) return sameData(a, b)
+  return (
+    a.size === b.size &&
+    [...a].every(([id, value]) => b.has(id) && sameData(value, b.get(id)))
+  )
+}
+
+/**
+ * The state after a read of `key` ended. A read that found what the screen already shows
+ * keeps the very same state, so the screen does not draw again.
+ */
+export function afterRead<T>(
+  state: KeyedQuery<T>,
+  key: string,
+  data: T,
+): KeyedQuery<T> {
+  const unchanged =
+    state.key === key &&
+    !state.loading &&
+    state.error === null &&
+    sameRead(state.data, data)
+  return unchanged ? state : { key, data, loading: false, error: null }
 }
 
 /**

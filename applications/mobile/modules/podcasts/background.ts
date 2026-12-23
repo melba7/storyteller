@@ -19,6 +19,8 @@ const MINIMUM_INTERVAL = 60
 const BOOKMARKS_DELAY_MS = 1500
 /** Later, because reading feeds keeps the screens busy while the person starts to scroll. */
 const REFRESH_DELAY_MS = 8000
+/** After the first screen is up, before the person reaches for Books. */
+const BOOKS_DELAY_MS = 3000
 /** Fewer than a refresh the person asked for, for the same reason. */
 const FEEDS_AT_ONCE_ON_OPEN = 2
 
@@ -45,6 +47,26 @@ async function importBookmarks() {
     await keepBookmarkWords()
   } catch (cause) {
     console.warn("Couldn't import the headphone bookmarks", cause)
+  }
+}
+
+let booksRead = false
+
+/**
+ * Reads Books' list before Books is opened, so it is there at the first tap. The request is
+ * never let go of, so the list stays in the store. The store is loaded here and not at the
+ * top, because the store imports this file.
+ */
+async function readBooksAhead() {
+  if (booksRead) return
+  booksRead = true
+  try {
+    const { store } = await import("@/store/store")
+    const { localApi } = await import("@/store/localApi")
+    void store.dispatch(localApi.endpoints.listBooks.initiate())
+  } catch (cause) {
+    booksRead = false
+    console.warn("Couldn't read the books ahead", cause)
   }
 }
 
@@ -102,6 +124,7 @@ if (Podcasts !== null) {
     waiting.forEach(clearTimeout)
     waiting = [
       setTimeout(importBookmarks, BOOKMARKS_DELAY_MS),
+      setTimeout(readBooksAhead, BOOKS_DELAY_MS),
       setTimeout(refreshInForeground, REFRESH_DELAY_MS),
     ]
   }

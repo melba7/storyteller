@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
 import { getShow } from "@/modules/podcasts/db"
@@ -87,6 +87,26 @@ export function useDownloadsLoaded(): boolean {
 /** Every download, by episode id. */
 export function useDownloadMap(): DownloadMap {
   return useSyncExternalStore(subscribe, () => current)
+}
+
+/**
+ * The states of these episodes' downloads, in the same order; undefined for one with none.
+ * Draws again only when one of these states changes, not at a progress step.
+ */
+export function useDownloadStates(
+  ids: readonly string[],
+): readonly (DownloadInfo["state"] | undefined)[] {
+  // As text, so that the same states compare equal.
+  const states = useSyncExternalStore(subscribe, () =>
+    ids.map((id) => current[id]?.state ?? "").join(","),
+  )
+  return useMemo(
+    () =>
+      states
+        .split(",")
+        .map((state) => (state || undefined) as DownloadInfo["state"]),
+    [states],
+  )
 }
 
 // The ids of the finished downloads as a set. It keeps its identity through every progress step.

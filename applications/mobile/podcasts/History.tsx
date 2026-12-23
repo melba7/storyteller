@@ -78,6 +78,9 @@ export function History() {
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={items}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={(item) => item.key}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"

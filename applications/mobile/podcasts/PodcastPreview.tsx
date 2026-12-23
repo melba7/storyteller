@@ -207,6 +207,9 @@ export function PodcastPreview({
             )
           }}
           data={preview.episodes}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={(episode) => episode.id}
           contentInsetAdjustmentBehavior="automatic"
           scrollEventThrottle={32}

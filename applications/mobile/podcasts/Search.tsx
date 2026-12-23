@@ -107,6 +107,9 @@ export function Search() {
         className="bg-background flex-1"
         onScrollBeginDrag={closeOpenRow}
         data={typed ? items : []}
+        initialNumToRender={6}
+        maxToRenderPerBatch={4}
+        windowSize={7}
         keyExtractor={(item) => item.key}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="pb-6"
