@@ -696,3 +696,17 @@ One line per lesson.
   only the one shown, and a pushed page slides only once it is drawn. A slow
   push into tabs is four screens' work: let the hidden tabs wait
   (`podcasts/useTabDrawn.ts`).
+- 2026-12-23: iOS ends an app that has not drawn itself for the iPhone Duo's
+  other screen within 5 seconds, very likely what ended the app on Mo's phone.
+  In a simulator it lives on: only SpringBoard's log says "provision violated".
+  Every fold looked at before was a picture of one page, some seconds later.
+  Fold many times in a row on the page with the most covers, and count that line
+  (`folds` in `tools/fork/ui-checks/duo-walk.sh`).
+- 2026-12-23: most of the time a phone needs to open goes into what nobody sees:
+  covers scaled from 3000 pixels, the other three tabs, the charts far down.
+  Draw what is in front first, and once. The window's size, the app's safe area
+  and each tab's own come one after the other within half a second, and a page
+  that reads them itself is laid out for each of them.
+- 2026-12-23: the first films of a fix were all good, and the same code filmed
+  once more was not. Film twice before calling a slow thing fixed, also right
+  after a start, when no cover has been drawn yet.
