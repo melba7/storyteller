@@ -1,7 +1,13 @@
 // LOFI-FORK: tests for the frame of the reader's sheets (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { coverBeside, fillsScreen, sheetFrame } from "./sheetFrame"
+import {
+  clearAround,
+  clearSides,
+  coverBeside,
+  fillsScreen,
+  sheetFrame,
+} from "./sheetFrame"
 
 const upright = { width: 402, height: 874 }
 const onItsSide = { width: 874, height: 402 }
@@ -38,6 +44,36 @@ describe("coverBeside", () => {
     expect(coverBeside({ width: 466, height: 678 })).toBe(false)
     expect(coverBeside({ width: 669, height: 951 })).toBe(false)
     expect(coverBeside({ width: 1180, height: 820 })).toBe(false)
+  })
+})
+
+const strip = { left: 0, right: 84 }
+
+describe("clearSides", () => {
+  it("is as wide as the camera or a closed Duo's strip", () => {
+    expect(clearSides(notch)).toEqual({ paddingLeft: 62, paddingRight: 62 })
+    expect(clearSides(strip)).toEqual({ paddingLeft: 0, paddingRight: 84 })
+  })
+
+  it("keeps the least margin where nothing is in the way", () => {
+    expect(clearSides(strip, 16)).toEqual({ paddingLeft: 16, paddingRight: 84 })
+  })
+})
+
+describe("clearAround", () => {
+  it("adds nothing to the sheet of an open iPhone Duo", () => {
+    expect(clearAround({ left: 0, right: 0 }, 16)).toEqual({
+      paddingLeft: 0,
+      paddingRight: 0,
+    })
+  })
+
+  it("adds what the rows' own margin leaves open", () => {
+    expect(clearAround(strip, 16)).toEqual({ paddingLeft: 0, paddingRight: 68 })
+    expect(clearAround(notch, 16)).toEqual({
+      paddingLeft: 46,
+      paddingRight: 46,
+    })
   })
 })
 

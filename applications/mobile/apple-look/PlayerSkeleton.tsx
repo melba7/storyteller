@@ -1,8 +1,10 @@
 // LOFI-FORK: the Books player's shape while its book is read (see FORK.md).
 import { useState } from "react"
 import { View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
+import { clearSides } from "./sheetFrame"
 
 /** As the player has it around its cover. */
 const COVER_MARGIN = 16
@@ -21,6 +23,7 @@ export function PlayerSkeleton({
   beside: boolean
   compact: boolean
 }) {
+  const insets = useSafeAreaInsets()
   const [region, setRegion] = useState({ height: 0, width: 0 })
   const cover = Math.max(
     0,
@@ -30,7 +33,10 @@ export function PlayerSkeleton({
     <View className="bg-background android:pt-safe flex-1">
       <SkeletonGroup className="flex-1">
         {rail ? null : (
-          <View className="px-safe-or-4 w-full flex-row items-center justify-between pt-3 pb-2">
+          <View
+            className="w-full flex-row items-center justify-between pt-3 pb-2"
+            style={clearSides(insets, 16)}
+          >
             <View className="w-24">
               <Skeleton width={44} height={44} radius={22} />
             </View>
@@ -42,7 +48,8 @@ export function PlayerSkeleton({
           </View>
         )}
         <View
-          className={`px-safe mb-4 flex-1 ${beside ? "flex-row" : "items-center"}`}
+          className={`mb-4 flex-1 ${beside ? "flex-row" : "items-center"}`}
+          style={clearSides(insets)}
         >
           <View
             className={`min-h-0 items-center justify-center pt-2 ${beside ? "w-[44%]" : "w-full grow"}`}

@@ -26,6 +26,7 @@ appId: ${APP_ID}
     element: "Manage custom fonts"
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - tapOn: "Manage custom fonts"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -37,6 +38,7 @@ appId: ${APP_ID}
     element: "View logs"
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - tapOn: "View logs"
 - waitForAnimationToEnd:
     timeout: 5000

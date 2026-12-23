@@ -604,3 +604,8 @@ One line per lesson.
   that has one.
 - 2026-12-22: a new tour step proves nothing until it has run once. "Resume" was
   tried with a made-up book that has no audio, and could never pass.
+- 2026-12-23: the `px-safe` classes keep clear of the window's bars, also in a
+  sheet. On an open iPhone Duo a sheet stands in the middle, away from the
+  strip, and got an empty stripe on its right. A sheet's page has its own safe
+  area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
+  looked at on the open Duo as well.

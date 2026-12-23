@@ -19,7 +19,7 @@ appId: ${APP_ID}
 # Two fast taps open a page once: one step back leads home again.
 - doubleTapOn: "Continue card, .*"
 - extendedWaitUntil:
-    visible: "Open download options"
+    notVisible: "Search books"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000

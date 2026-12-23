@@ -155,7 +155,7 @@ export function LofiAtmosphereToolbarItem({
             <ScrollView
               ref={controls}
               className="shrink"
-              contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
+              contentContainerClassName="pb-safe-offset-4"
             >
               <LofiAtmosphereControls atmosphere={atmosphere} />
               <LofiSoundCheck atmosphere={atmosphere} />

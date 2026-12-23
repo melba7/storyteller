@@ -47,7 +47,8 @@ appId: ${APP_ID}
 - tapOn: "Close the atmosphere panel"
 - waitForAnimationToEnd:
     timeout: 5000
-- longPressOn: "Wicks"
+# On a closed iPhone Duo this is the last word of the first page.
+- longPressOn: "Oil"
 - extendedWaitUntil:
     visible: "Highlight color yellow"
     timeout: 10000
@@ -80,8 +81,8 @@ appId: ${APP_ID}
     point: "50%,8%"
 - waitForAnimationToEnd:
     timeout: 5000
-# The item with its dot is as wide as its words. "Wicks" alone is as wide as the page.
-- tapOn: "• Wicks"
+# The item with its dot is as wide as its words. "Oil" alone is as wide as the page.
+- tapOn: "• Oil"
 - extendedWaitUntil:
     visible: "Delete highlight"
     timeout: 10000

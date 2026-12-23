@@ -5,6 +5,7 @@ import { ScrollView } from "react-native-gesture-handler"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
 import { GroupedRow, GroupedSection, groupedScreenClass } from "@/apple-look/GroupedList"
+import { SheetPage } from "@/apple-look/SheetPage"
 import { canDeleteTheme, themesInUse } from "@/apple-look/themesInUse"
 import { LoadingView } from "@/components/LoadingView"
 import { Button } from "@/components/ui/button"
@@ -28,8 +29,8 @@ export default function CustomThemeListScreen() {
   const { colorThemes } = preferences
 
   return (
-    <View className={`android:pt-safe w-full flex-1 ${groupedScreenClass}`}>
-      <View className="mb-2 w-full flex-row items-center px-safe-or-4 pt-3">
+    <SheetPage className={`android:pt-safe w-full flex-1 ${groupedScreenClass}`}>
+      <View className="mb-2 w-full flex-row items-center px-4 pt-3">
         <Button
           accessibilityLabel="Close custom themes"
           variant="ghost"
@@ -41,10 +42,10 @@ export default function CustomThemeListScreen() {
           <Icon as={ChevronDown} size={24} />
         </Button>
       </View>
-      <Text variant="h2" className="mx-safe-or-4 mb-2 border-b-0 text-[28px] font-bold">
+      <Text variant="h2" className="mx-4 mb-2 border-b-0 text-[28px] font-bold">
         Custom themes
       </Text>
-      <ScrollView className="flex-1" contentContainerClassName="px-safe-or-4 pb-8">
+      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-8">
         <GroupedSection separatorInset={52}>
           <Link key="new" href="/custom-theme/new" asChild>
             <GroupedRow
@@ -119,6 +120,6 @@ export default function CustomThemeListScreen() {
           ))}
         </GroupedSection>
       </ScrollView>
-    </View>
+    </SheetPage>
   )
 }

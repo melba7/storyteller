@@ -15,6 +15,7 @@ import BaseColorPicker, {
 } from "reanimated-color-picker"
 import { withUniwind } from "uniwind"
 
+import { SheetPage } from "@/apple-look/SheetPage"
 import { type ColorTheme } from "@/database/preferencesTypes"
 
 import { ButtonGroup, ButtonGroupButton } from "./ui/ButtonGroup"
@@ -55,9 +56,9 @@ export function CustomThemeEditor({
   const isDuplicateName = existingNames.some((n) => n === trimmedName)
 
   return (
-    <>
+    <SheetPage className="flex-1" style={{ backgroundColor: background }}>
       <View
-        className="android:pt-safe w-full flex-row items-center px-safe-or-4 pb-4"
+        className="android:pt-safe w-full flex-row items-center px-4 pb-4"
         style={{ backgroundColor: background }}
       >
         <Button
@@ -74,7 +75,7 @@ export function CustomThemeEditor({
       <ScrollView
         className="flex-1"
         style={{ backgroundColor: background }}
-        contentContainerClassName="gap-4 pb-safe px-safe-or-6"
+        contentContainerClassName="gap-4 pb-safe px-6"
         // Save and the colours take the first tap after a name was typed.
         keyboardShouldPersistTaps="handled"
       >
@@ -173,6 +174,6 @@ export function CustomThemeEditor({
           </Button>
         </Group>
       </ScrollView>
-    </>
+    </SheetPage>
   )
 }
