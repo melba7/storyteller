@@ -116,6 +116,14 @@ if [ "$FLOWS" = unstick ]; then
   exit 0
 fi
 
+# iOS draws its wallpapers again at every start and keeps the old ones, about 300 MB a tour. The
+# simulator that --simulator names is the tour's own, so it starts over when it has grown.
+HOLDS="$(du -sm "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data" 2> /dev/null | cut -f 1)"
+if [ -n "$SIM_NAME" ] && [ "${HOLDS:-0}" -gt 8000 ]; then
+  echo "The simulator holds $((HOLDS / 1000)) GB by now, so it starts over."
+  xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+  xcrun simctl erase "$UDID" || echo "The simulator could not be emptied."
+fi
 xcrun simctl boot "$UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
 xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1 || true
@@ -365,6 +373,8 @@ for name in $FLOWS; do
   [ "$name" != podcasts-episode ] || node "$HERE/tour-ads.mjs" "$DATA/Library/Application Support/Podcasts"
   [ "$name" != lock-screen ] ||
     node "$HERE/lock-card.mjs" "$(find "$DIR/$name" -name device-simulator.log | head -n 1)" | tee "$DIR/$name-card.txt"
+  # The simulator's log of one flow is 30 to 85 MB, packed a tenth of that.
+  find "$DIR/$name" -name device-simulator.log -exec gzip -f {} +
 done
 
 if { [ "$FOLD" = duo-open ] || [ -n "$LYING" ]; } && ! walk_duo; then
