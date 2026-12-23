@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { ScrollView, Switch, View } from "react-native"
+import { useRef } from "react"
+import { ScrollView, type ScrollViewInstance, Switch, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -38,6 +39,9 @@ export function ChapterList({
   )
   const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
+  // The chapter playing is in sight when the list opens: on a short sheet it was cut in half below.
+  const list = useRef<ScrollViewInstance>(null)
+  const placed = useRef(false)
 
   function play(chapter: PodcastChapter) {
     pick()
@@ -63,11 +67,21 @@ export function ChapterList({
           Skip
         </Text>
       </View>
-      <ScrollView contentContainerClassName="px-1 pb-6 gap-1">
+      <ScrollView ref={list} contentContainerClassName="px-1 pb-6 gap-1">
         {chapters.map((chapter, index) => (
           <View
             key={`${chapter.start}-${index}`}
             className="flex-row items-center gap-3 rounded-xl px-2 py-2"
+            onLayout={
+              index === playing
+                ? (event) => {
+                    if (placed.current) return
+                    placed.current = true
+                    const y = Math.max(0, event.nativeEvent.layout.y - 8)
+                    if (y > 0) list.current?.scrollTo({ y, animated: false })
+                  }
+                : undefined
+            }
             style={
               index === playing ? { backgroundColor: sheet.rest } : undefined
             }
