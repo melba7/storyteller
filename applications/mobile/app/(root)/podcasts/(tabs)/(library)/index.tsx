@@ -8,6 +8,6 @@ export default function LibraryScreen() {
   return useTabDrawn("(library)") ? (
     <Library />
   ) : (
-    <TabWaiting title="Library" menu />
+    <TabWaiting title="Library" menu shape="rows" />
   )
 }
