@@ -32,6 +32,9 @@ export function Artwork({ uri, size, className }: Props) {
   const [failure, setFailure] = useState({ uri, index: 0 })
   const index = failure.uri === uri ? failure.index : 0
   const source = sources[index]
+  // The size it was first drawn in, or null once it has had another one.
+  const [first, setFirst] = useState<number | null>(size)
+  if (first !== null && first !== size) setFirst(null)
   return (
     <View
       className={cn(
@@ -47,8 +50,12 @@ export function Artwork({ uri, size, className }: Props) {
       ) : source ? (
         <SizedImage
           source={{ uri: source }}
-          // A cover that is already there appears without the fade.
-          transition={{ duration: 150, skipOnCacheHit: "all" }}
+          recyclingKey={uri}
+          // A cover that is already there appears without the fade, and so does one in a new size:
+          // the small one would lie beside the large one meanwhile.
+          transition={
+            first === null ? null : { duration: 150, skipOnCacheHit: "all" }
+          }
           onError={() => setFailure({ uri, index: nextSource(sources, index) })}
           style={{ width: "100%", height: "100%" }}
           contentFit="cover"

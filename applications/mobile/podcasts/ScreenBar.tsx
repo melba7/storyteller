@@ -8,6 +8,7 @@ import { useCSSVariable } from "uniwind"
 
 import { largeTitleSize } from "@/apple-look/largeTitle"
 import { fillsScreen } from "@/apple-look/sheetFrame"
+import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { foldBarItems } from "./foldBarItems"
@@ -60,8 +61,9 @@ export function ScreenBar({
 }: Props) {
   const router = useRouter()
   const foreground = useCSSVariable("--color-foreground") as string
-  const window = useWindowDimensions()
-  const lowStrip = useVerticalBarEdgeIOS() !== null && fillsScreen(window)
+  const window = useWhenSeen(useWindowDimensions())
+  const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
   const ownItems = toolbarItems(right)
   const rightItems = [
@@ -114,7 +116,7 @@ export function ScreenBar({
  * sides (the folded Duo's strip of buttons).
  */
 export function BelowBar({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets()
+  const insets = useWhenSeen(useSafeAreaInsets())
   return (
     <ScrollView
       className="bg-background flex-1"

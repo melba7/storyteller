@@ -3,6 +3,7 @@ import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import {
   type PageFrame,
   pageFrame,
@@ -16,12 +17,12 @@ import {
  * nothing remounted.
  */
 export function usePageFrame(): PageFrame {
-  const { width } = useWindowDimensions()
-  const insets = useSafeAreaInsets()
+  const { width } = useWhenSeen(useWindowDimensions())
+  const insets = useWhenSeen(useSafeAreaInsets())
   return pageFrame(width, insets)
 }
 
 /** The same for a row that scrolls sideways. Draw it in a `ShelfRoom`. */
 export function useShelfFrame() {
-  return shelfFrame(usePageFrame(), useVerticalBarEdgeIOS())
+  return shelfFrame(usePageFrame(), useWhenSeen(useVerticalBarEdgeIOS()))
 }

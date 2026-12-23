@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS, filesWith, imported } from "./lookRules"
+import { HOOKS, SCREENS, filesWith, imported } from "./lookRules"
 
 const ACCOUNT_PAGES = join("app", "(root)", "podcasts", "account")
 
@@ -20,9 +20,47 @@ describe("the app's screens", () => {
     expect(pictures.map(([path]) => path)).toEqual([
       join("apple-look", "SizedImage.tsx"),
     ])
-    expect(filesWith(/\benforceEarlyResizing=\{/)).toEqual([
-      join("apple-look", "SizedImage.tsx"),
-    ])
+    expect(
+      filesWith(
+        /\benforceEarlyResizing=\{/,
+        // The copies stay in memory, which expo-image does not limit by itself.
+        /\bconfigureCache\(\{ maxMemoryCost: /,
+      ),
+    ).toEqual([join("apple-look", "SizedImage.tsx")])
+  })
+
+  it("lay out the page one sees first when an iPhone Duo opens", () => {
+    // iOS keeps every tab and every page under the top one, and each of them was laid out for the
+    // other screen before iOS got the one in front. `apple-look/useWhenSeen.ts` keeps the
+    // window's new size, its safe area and its strip of buttons from the pages behind until then.
+    // What is listed here stands in front of everything, or has next to nothing to lay out.
+    const reads =
+      /(?<!useWhenSeen\()\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(\)/
+    const textSize =
+      /\{ fontScale \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/g
+    expect(
+      [...SCREENS, ...HOOKS]
+        .filter(
+          ([path, code]) =>
+            path.startsWith("podcasts") &&
+            reads.test(code.replace(textSize, "")),
+        )
+        .map(([path]) => path),
+    ).toEqual(
+      [
+        "EmptyState.tsx",
+        "GridSkeleton.tsx",
+        "PlayerClose.tsx",
+        "PlayerScreen.tsx",
+        "PlayerToolbar.tsx",
+        "RowsSkeleton.tsx",
+        "SectionMenu.tsx",
+        "ShowHeader.tsx",
+        "TranscriptScreen.tsx",
+        "useBarOverPicture.ts",
+        "useBarWord.ts",
+      ].map((name) => join("podcasts", name)),
+    )
   })
 
   it("open no menu of SwiftUI's", () => {

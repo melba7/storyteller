@@ -6,14 +6,21 @@ import { join, resolve } from "node:path"
 const ROOT = resolve(__dirname, "..")
 const FOLDERS = ["app", "apple-look", "components", "lofi", "podcasts"]
 
+/** The code of the files with such a name, by its path in the app's folder. */
+const codeOf = (named: RegExp) =>
+  new Map(
+    FOLDERS.flatMap((folder) =>
+      readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
+        .filter((name) => named.test(name))
+        .map((name) => join(folder, name)),
+    ).map((path) => [path, readFileSync(join(ROOT, path), "utf8")]),
+  )
+
 /** The screens' code by its path in the app's folder. */
-export const SCREENS = new Map(
-  FOLDERS.flatMap((folder) =>
-    readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
-      .filter((name) => name.endsWith(".tsx"))
-      .map((name) => join(folder, name)),
-  ).map((path) => [path, readFileSync(join(ROOT, path), "utf8")]),
-)
+export const SCREENS = codeOf(/\.tsx$/)
+
+/** The same for what stands beside them in files of its own: their hooks and plain functions. */
+export const HOOKS = codeOf(/(?<!\.test)\.ts$/)
 
 /** The files whose code matches every one of `patterns`. */
 export function filesWith(...patterns: RegExp[]): string[] {
