@@ -1,8 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { View, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import {
   artworkCorner,
   skeletonGridCells,
@@ -18,20 +18,19 @@ import { usePageFrame } from "./usePageFrame"
  */
 export function GridSkeleton({ columns }: { columns: number }) {
   const frame = usePageFrame()
-  const insets = useSafeAreaInsets()
-  const { height } = useWindowDimensions()
+  const window = useWindowFrame()
   const size = cellSize(frame.width, columns)
   return (
     <SkeletonGroup>
       <View
         className="flex-row flex-wrap pt-1"
         style={{
-          ...skeletonSides("belowBar", frame, insets),
+          ...skeletonSides("belowBar", frame, window),
           gap: GRID_GAP,
         }}
       >
         {Array.from(
-          { length: skeletonGridCells(height, size, columns) },
+          { length: skeletonGridCells(window.height, size, columns) },
           (_, index) => (
             <Skeleton
               key={index}

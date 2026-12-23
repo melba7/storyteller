@@ -29,11 +29,13 @@ describe("the app's screens", () => {
     ).toEqual([join("apple-look", "SizedImage.tsx")])
   })
 
-  it("lay out the page one sees first when an iPhone Duo opens", () => {
-    // iOS keeps every tab and every page under the top one, and each of them was laid out for the
-    // other screen before iOS got the one in front. `apple-look/useWhenSeen.ts` keeps the
-    // window's new size, its safe area and its strip of buttons from the pages behind until then.
-    // What is listed here stands in front of everything, or has next to nothing to lay out.
+  it("lay out a page in one step when an iPhone Duo opens, and the one in front first", () => {
+    // React Native has the window's new size up to half a second before what iOS keeps free at its
+    // sides, so a page that reads both itself is laid out twice, the first time under the strip of
+    // buttons. And iOS keeps every tab and every page under the top one: each of them was laid out
+    // before iOS got the one in front. `apple-look/WindowFrame.tsx` tells both in one step, the
+    // pages behind later. What is listed here stands in front of everything, or has next to
+    // nothing to lay out.
     const reads =
       /(?<!useWhenSeen\()\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(\)/
     const textSize =
@@ -43,24 +45,29 @@ describe("the app's screens", () => {
         .filter(
           ([path, code]) =>
             path.startsWith("podcasts") &&
-            reads.test(code.replace(textSize, "")),
+            (reads.test(code.replace(textSize, "")) ||
+              /useWhenSeen\(use(?:WindowDimensions|SafeAreaInsets)\(\)\)/.test(
+                code,
+              )),
         )
         .map(([path]) => path),
     ).toEqual(
       [
         "EmptyState.tsx",
-        "GridSkeleton.tsx",
         "PlayerClose.tsx",
         "PlayerScreen.tsx",
         "PlayerToolbar.tsx",
-        "RowsSkeleton.tsx",
         "SectionMenu.tsx",
-        "ShowHeader.tsx",
         "TranscriptScreen.tsx",
-        "useBarOverPicture.ts",
         "useBarWord.ts",
       ].map((name) => join("podcasts", name)),
     )
+    expect(
+      filesWith(
+        /<WindowFrame>\s*<NativeTabs\b/,
+        /<\/NativeTabs>\s*<\/WindowFrame>/,
+      ),
+    ).toEqual(filesWith(/<NativeTabs\b/))
   })
 
   it("open no menu of SwiftUI's", () => {

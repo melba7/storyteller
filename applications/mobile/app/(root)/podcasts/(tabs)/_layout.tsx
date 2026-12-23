@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs"
 import { useEffect } from "react"
 import { useCSSVariable } from "uniwind"
 
+import { WindowFrame } from "@/apple-look/WindowFrame"
 import { useContinue } from "@/lofi/continueListening"
 import { rememberTabFrom } from "@/modules/podcasts/lastTab"
 import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
@@ -24,40 +25,42 @@ export default function PodcastTabsLayout() {
   const segments = useSegments()
   useEffect(() => rememberTabFrom(segments), [segments])
   return (
-    <NativeTabs
-      tintColor={tint}
-      minimizeBehavior="onScrollDown"
-      iconColor={{ default: label, selected: tint }}
-      labelStyle={{ default: { color: label }, selected: { color: tint } }}
-      unstable_nativeProps={{ colorScheme: dark ? "dark" : "light" }}
-    >
-      <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="house.fill" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(new)">
-        <NativeTabs.Trigger.Label>New</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(library)">
-        <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="square.stack.fill" />
-      </NativeTabs.Trigger>
-      {/* A tap on it opens the page, not the keyboard: with both, iOS puts the tab in a circle of
-          its own, which can cover half the screen when an iPhone Duo is opened. */}
-      <NativeTabs.Trigger
-        name="(search)"
-        role="search"
-        disableAutomaticSearchActivation
+    <WindowFrame>
+      <NativeTabs
+        tintColor={tint}
+        minimizeBehavior="onScrollDown"
+        iconColor={{ default: label, selected: tint }}
+        labelStyle={{ default: { color: label }, selected: { color: tint } }}
+        unstable_nativeProps={{ colorScheme: dark ? "dark" : "light" }}
       >
-        <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf="magnifyingglass" />
-      </NativeTabs.Trigger>
-      {hasMiniPlayer ? (
-        <NativeTabs.BottomAccessory>
-          <MiniPlayerContent />
-        </NativeTabs.BottomAccessory>
-      ) : null}
-    </NativeTabs>
+        <NativeTabs.Trigger name="(home)">
+          <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="house.fill" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="(new)">
+          <NativeTabs.Trigger.Label>New</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="(library)">
+          <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="square.stack.fill" />
+        </NativeTabs.Trigger>
+        {/* A tap on it opens the page, not the keyboard: with both, iOS puts the tab in a circle of
+            its own, which can cover half the screen when an iPhone Duo is opened. */}
+        <NativeTabs.Trigger
+          name="(search)"
+          role="search"
+          disableAutomaticSearchActivation
+        >
+          <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf="magnifyingglass" />
+        </NativeTabs.Trigger>
+        {hasMiniPlayer ? (
+          <NativeTabs.BottomAccessory>
+            <MiniPlayerContent />
+          </NativeTabs.BottomAccessory>
+        ) : null}
+      </NativeTabs>
+    </WindowFrame>
   )
 }

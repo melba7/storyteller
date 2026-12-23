@@ -1,12 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useCallback, useRef, useState } from "react"
-import {
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  useWindowDimensions,
-} from "react-native"
+import { type NativeScrollEvent, type NativeSyntheticEvent } from "react-native"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { restingBar } from "@/modules/podcasts/pageFrame"
 
 /**
@@ -15,7 +12,7 @@ import { restingBar } from "@/modules/podcasts/pageFrame"
  */
 export function useBarOverPicture() {
   const height = useHeaderHeight()
-  const { width } = useWindowDimensions()
+  const { width } = useWindowFrame()
   const [away, setAway] = useState(false)
   const [kept, setKept] = useState({ height, width })
   const bar = restingBar(kept, { height, width }, away)

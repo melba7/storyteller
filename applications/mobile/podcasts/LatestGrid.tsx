@@ -5,6 +5,7 @@ import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { SHELF_GAP, SHELF_MAX_TEXT_SCALE } from "@/modules/podcasts/homeLook"
@@ -249,7 +250,7 @@ export function LatestGrid({
               }}
             />
           ) : null}
-          {footer}
+          <BelowFirstScreen value={tiles.length > 0}>{footer}</BelowFirstScreen>
         </View>
       }
       renderItem={({ item: row }) => (
