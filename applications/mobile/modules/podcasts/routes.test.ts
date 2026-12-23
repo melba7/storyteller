@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's routes (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import {
   ACCOUNT_AD_RESULTS_HREF,
@@ -176,43 +176,77 @@ describe("the transcript page", () => {
 describe("pushOnce", () => {
   const router = () => ({ push: vi.fn() })
 
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.runAllTimers()
+    vi.useRealTimers()
+  })
+
   it("drops the same page pushed again within 600 ms", () => {
     const r = router()
     const href = showHref([], "once-a")
-    pushOnce(r, href, 10_000)
-    pushOnce(r, showHref([], "once-a"), 10_300)
-    pushOnce(r, href, 10_599)
+    pushOnce(r, href)
+    vi.advanceTimersByTime(300)
+    pushOnce(r, showHref([], "once-a"))
+    vi.advanceTimersByTime(299)
+    pushOnce(r, href)
+    expect(r.push).toHaveBeenCalledTimes(1)
+  })
+
+  it("drops the second tap also when a slow page kept it waiting for longer", () => {
+    const r = router()
+    pushOnce(r, showHref([], "once-slow"))
+    // The clock goes on while the page is drawn, but no timer rings.
+    vi.setSystemTime(Date.now() + 900)
+    pushOnce(r, showHref([], "once-slow"))
     expect(r.push).toHaveBeenCalledTimes(1)
   })
 
   it("opens it again after 600 ms", () => {
     const r = router()
-    pushOnce(r, showHref([], "once-b"), 20_000)
-    pushOnce(r, showHref([], "once-b"), 20_600)
+    pushOnce(r, showHref([], "once-b"))
+    vi.advanceTimersByTime(600)
+    pushOnce(r, showHref([], "once-b"))
     expect(r.push).toHaveBeenCalledTimes(2)
   })
 
   it("opens a different page at once", () => {
     const r = router()
-    pushOnce(r, showHref([], "once-c"), 30_000)
-    pushOnce(r, showHref([], "once-d"), 30_001)
-    pushOnce(r, "/podcasts/account", 30_002)
+    pushOnce(r, showHref([], "once-c"))
+    pushOnce(r, showHref([], "once-d"))
+    pushOnce(r, "/podcasts/account")
     expect(r.push).toHaveBeenCalledTimes(3)
+  })
+
+  it("counts from the last push when pages follow each other", () => {
+    const r = router()
+    pushOnce(r, showHref([], "once-e"))
+    vi.advanceTimersByTime(500)
+    pushOnce(r, showHref([], "once-f"))
+    // The first page's 600 ms are over, the second page's are not.
+    vi.advanceTimersByTime(200)
+    pushOnce(r, showHref([], "once-f"))
+    expect(r.push).toHaveBeenCalledTimes(2)
   })
 
   it("takes the same parameters in another order for the same page", () => {
     const r = router()
     const one = { pathname: "/p", params: { a: "1", b: "2" } }
     const two = { pathname: "/p", params: { b: "2", a: "1" } }
-    pushOnce(r, one, 40_000)
-    pushOnce(r, two, 40_100)
+    pushOnce(r, one)
+    vi.advanceTimersByTime(100)
+    pushOnce(r, two)
     expect(r.push).toHaveBeenCalledTimes(1)
   })
 
   it("compares a page by its parameters, not only its path", () => {
     const r = router()
-    pushOnce(r, previewHref([], "https://a.example/rss"), 50_000)
-    pushOnce(r, previewHref([], "https://b.example/rss"), 50_100)
+    pushOnce(r, previewHref([], "https://a.example/rss"))
+    vi.advanceTimersByTime(100)
+    pushOnce(r, previewHref([], "https://b.example/rss"))
     expect(r.push).toHaveBeenCalledTimes(2)
   })
 })

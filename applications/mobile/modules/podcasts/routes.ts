@@ -161,21 +161,24 @@ function hrefKey(href: PushTarget): string {
   return `${href.pathname}?${JSON.stringify(params)}`
 }
 
-let lastPush: { key: string; at: number } | null = null
+let lastPush: { key: string; wait: ReturnType<typeof setTimeout> } | null = null
 
 /**
  * Opens a page like `router.push`, but drops a push of the same page that comes within 600 ms
- * of the last one, so a fast double tap on a row opens it once. `now` is the clock (for tests).
+ * of the last one, so a fast double tap on a row opens it once. It waits with a timer and does
+ * not read the clock: a page that is slow to draw keeps the second tap waiting, and the timer
+ * rings only after that.
  */
 export function pushOnce<H extends PushTarget>(
   router: { push: (href: H) => void },
   href: H,
-  now: number = Date.now(),
 ): void {
   const key = hrefKey(href)
-  if (lastPush && lastPush.key === key && now - lastPush.at < DOUBLE_TAP_MS) {
-    return
-  }
-  lastPush = { key, at: now }
+  if (lastPush?.key === key) return
+  if (lastPush) clearTimeout(lastPush.wait)
+  const wait = setTimeout(() => {
+    lastPush = null
+  }, DOUBLE_TAP_MS)
+  lastPush = { key, wait }
   router.push(href)
 }

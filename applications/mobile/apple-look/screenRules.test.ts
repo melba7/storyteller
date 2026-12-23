@@ -89,12 +89,18 @@ describe("the app's screens", () => {
 
   it("open a page once, however fast a finger taps twice", () => {
     // `router.push` puts the same page on the stack twice, and since iOS 26 a page can be tapped
-    // while it slides away. `pushOnce` (modules/podcasts/routes.ts) drops the second.
-    expect(
-      filesWith(/router\.push\(/).filter(
-        (path) => path.startsWith("apple-look") || path.endsWith("Shelf.tsx"),
-      ),
-    ).toEqual([])
+    // while it slides away. `pushOnce` (modules/podcasts/routes.ts) drops the second. Here it is
+    // the action of a menu, which is gone after the first tap. Search opens the show of a link
+    // it has followed, and its row waits meanwhile.
+    expect(filesWith(/router\.push\(/)).toEqual([
+      join("app", "(root)", "index.tsx"),
+      join("components", "BookThumbnail.tsx"),
+      join("podcasts", "EpisodeMenu.tsx"),
+      join("podcasts", "EpisodePeek.tsx"),
+      join("podcasts", "PlayerMenu.tsx"),
+      join("podcasts", "PodcastsHome.tsx"),
+      join("podcasts", "SearchShows.tsx"),
+    ])
   })
 
   it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {

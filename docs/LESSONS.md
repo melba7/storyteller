@@ -609,3 +609,7 @@ One line per lesson.
   strip, and got an empty stripe on its right. A sheet's page has its own safe
   area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
   looked at on the open Duo as well.
+- 2026-12-23: after a double tap on a heading Back had to be tapped twice, which
+  looked like a page opened twice. A picture after each step showed that iOS had
+  given the second tap to a book on the page that had just come. Take the
+  pictures of a trial before naming the cause.
