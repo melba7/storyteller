@@ -103,7 +103,7 @@
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
       "markers": 4,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts)."
+      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The loading view is asked for its spinner, not the settings pages' card shapes."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",

@@ -53,6 +53,9 @@ export function CustomThemeEditor({
 
   const trimmedName = name.trim()
   const isDuplicateName = existingNames.some((n) => n === trimmedName)
+  const cannotSave = !trimmedName || isDuplicateName
+  // A pale fill of the edited theme's text colour: the app's own colours can't be read on it.
+  const faint = { backgroundColor: `${foreground.slice(0, 7)}19` }
 
   return (
     <>
@@ -100,7 +103,7 @@ export function CustomThemeEditor({
           accessibilityLabel="Theme name"
           value={name}
           onChangeText={setName}
-          style={{ color: foreground }}
+          style={[{ color: foreground }, faint]}
         />
         {isDuplicateName && (
           <Text className="text-[13px]" style={{ color: foreground }}>
@@ -126,9 +129,7 @@ export function CustomThemeEditor({
           <HueSlider />
           <InputWidget
             iconColor={foreground}
-            inputStyle={{
-              color: foreground,
-            }}
+            inputStyle={{ color: foreground, ...faint }}
             inputClassName="border-secondary"
             inputTitleStyle={{ color: foreground }}
           />
@@ -148,9 +149,7 @@ export function CustomThemeEditor({
           <HueSlider />
           <InputWidget
             iconColor={foreground}
-            inputStyle={{
-              color: foreground,
-            }}
+            inputStyle={{ color: foreground, ...faint }}
             inputClassName="border-secondary"
             inputTitleStyle={{ color: foreground }}
           />
@@ -159,7 +158,8 @@ export function CustomThemeEditor({
           <Button
             accessibilityLabel="Save custom theme"
             className="mb-6 w-full"
-            disabled={!trimmedName || isDuplicateName}
+            disabled={cannotSave}
+            style={cannotSave ? faint : undefined}
             onPress={() => {
               onSave({
                 name: trimmedName,
@@ -169,7 +169,9 @@ export function CustomThemeEditor({
               })
             }}
           >
-            <Text>Save</Text>
+            <Text style={cannotSave ? { color: foreground } : undefined}>
+              Save
+            </Text>
           </Button>
         </Group>
       </ScrollView>

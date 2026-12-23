@@ -1,15 +1,15 @@
 import * as FileSystem from "expo-file-system/legacy"
 import { useRouter } from "expo-router"
 import * as Sharing from "expo-sharing"
-import { ChevronDownIcon, ShareIcon } from "lucide-react-native"
+import { ChevronDownIcon, ScrollTextIcon, ShareIcon } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
-import { groupedScreenClass } from "@/apple-look/GroupedList"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
+import { EmptyState } from "@/podcasts/EmptyState"
 
 function getTodaysLogFilename() {
   const today = new Date()
@@ -21,7 +21,7 @@ function getTodaysLogUri() {
 }
 
 export default function LogModal() {
-  const [logText, setLogText] = useState<string[]>([])
+  const [logText, setLogText] = useState<string[] | null>(null)
 
   const router = useRouter()
 
@@ -49,7 +49,7 @@ export default function LogModal() {
   }, [])
 
   return (
-    <View className={`android:pt-safe h-full ${groupedScreenClass}`}>
+    <View className="android:pt-safe bg-background h-full">
       <View className="w-full flex-row items-center justify-between px-4 pt-3">
         <Button
           accessibilityLabel="Close logs"
@@ -77,7 +77,7 @@ export default function LogModal() {
         <Button
           accessibilityLabel="Share today's log"
           variant="ghost"
-          disabled={!logText.length}
+          disabled={!logText?.length}
           onPress={() => {
             Sharing.shareAsync(getTodaysLogUri(), {
               dialogTitle: getTodaysLogFilename(),
@@ -91,17 +91,19 @@ export default function LogModal() {
         </Button>
       </View>
       <FlatList
-        className="bg-card mx-4 mb-4 grow rounded-2xl"
+        className="bg-secondary mx-4 mb-4 grow rounded-3xl"
         contentContainerClassName="p-4"
-        data={logText}
+        data={logText ?? []}
         ListEmptyComponent={
-          <Text className="text-muted-foreground text-[13px]">
-            Nothing was logged today.
-          </Text>
+          logText ? (
+            <EmptyState
+              icon={ScrollTextIcon}
+              title="Nothing was logged today"
+              body="What the app notes down shows up here."
+            />
+          ) : undefined
         }
-        renderItem={(item) => (
-          <Text className="text-[13px]">{item.item}</Text>
-        )}
+        renderItem={(item) => <Text className="text-[13px]">{item.item}</Text>}
       />
     </View>
   )

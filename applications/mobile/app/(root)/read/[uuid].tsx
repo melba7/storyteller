@@ -75,7 +75,7 @@ export default function BookScreen() {
       {!showEpub || !book || !locator ? (
         // LOFI-FORK: a book that took long, or would not open, left no way out
         <>
-          <LoadingView />
+          <LoadingView spinner />
           <LateBackButton />
         </>
       ) : (
