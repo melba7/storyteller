@@ -252,13 +252,14 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (3 markers) shows a failure
-  at startup in a dialog that fits the screen, `components/LoginButton.tsx` (2)
-  answers an incomplete address, `components/FontLoader.tsx` (1) no longer
-  leaves an empty box, `components/ui/HideableView.tsx` (1) hides the reader's
-  bars from VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own
-  colour and `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and
-  never counts below zero.
+- Small fixes: `components/StorytellerProvider.tsx` (4 markers) keeps the splash
+  screen until the first page is drawn and shows a failure at startup in a
+  dialog that fits the screen, `components/LoginButton.tsx` (2) answers an
+  incomplete address, `components/FontLoader.tsx` (1) no longer leaves an empty
+  box, `components/ui/HideableView.tsx` (1) hides the reader's bars from
+  VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own colour and
+  `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and never
+  counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29
