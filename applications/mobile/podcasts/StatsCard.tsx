@@ -2,7 +2,7 @@
 import { useRouter } from "expo-router"
 import { ChevronRight } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -14,6 +14,8 @@ import {
   totalSaved,
 } from "@/modules/podcasts/stats"
 import { getStats } from "@/modules/podcasts/statsNative"
+
+import { PressableScale } from "./PressableScale"
 
 /** The card on top of Profile: time listened and time saved. Tapping it opens Stats. */
 export function StatsCard() {
@@ -34,16 +36,17 @@ export function StatsCard() {
   const listened = formatDuration(stats.listened)
   const saved = formatDuration(totalSaved(stats))
   return (
-    <Pressable
-      className="bg-secondary active:bg-foreground/10 flex-row items-center gap-3 rounded-3xl p-4"
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={`Stats. Listened ${listened}. Saved ${saved}.`}
       onPress={() => pushOnce(router, ACCOUNT_STATS_HREF)}
     >
-      <Figure value={listened} label="Listened" />
-      <Figure value={saved} label="Saved" />
-      <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
-    </Pressable>
+      <View className="bg-secondary flex-row items-center gap-3 rounded-3xl p-4">
+        <Figure value={listened} label="Listened" />
+        <Figure value={saved} label="Saved" />
+        <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
+      </View>
+    </PressableScale>
   )
 }
 

@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Minus, Plus } from "lucide-react-native"
+import { useRouter } from "expo-router"
+import { CircleAlert, Minus, Podcast, Plus } from "lucide-react-native"
 import { type ReactNode, useEffect, useRef } from "react"
-import { ActivityIndicator, Alert, ScrollView, View } from "react-native"
+import { Alert, ScrollView, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -37,7 +38,10 @@ import {
   trimLabel,
 } from "@/modules/podcasts/sound"
 
+import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { ROW, SettingsGroup } from "./SettingsGroup"
 import { useShow } from "./hooks"
 import { useBigWords } from "./useBigWords"
 
@@ -57,7 +61,7 @@ function Row({
   children: ReactNode
 }) {
   return (
-    <View className="border-border border-b py-3">
+    <View className={`${ROW} py-3`}>
       <View className="flex-row items-center gap-3">
         <View className="flex-1 items-start gap-2">
           <Text className="font-semibold">{title}</Text>
@@ -69,14 +73,6 @@ function Row({
         <Text className="text-muted-foreground mt-1 text-sm">{body}</Text>
       ) : null}
     </View>
-  )
-}
-
-function Heading({ children }: { children: string }) {
-  return (
-    <Text className="text-muted-foreground pt-6 pb-1 text-sm font-semibold">
-      {children}
-    </Text>
   )
 }
 
@@ -133,6 +129,8 @@ function ChoiceRow<T extends string | number | boolean | null>({
         <Button
           variant="outline"
           size="sm"
+          // The theme's border colour can be the card's own.
+          className="border-foreground/10"
           accessibilityLabel={`${title}: ${label(value)}`}
         >
           <Text className="shrink">{label(value)}</Text>
@@ -158,6 +156,7 @@ function SkipRow({
       <Button
         variant="outline"
         size="icon"
+        className="border-foreground/10"
         accessibilityLabel={`Less ${title}`}
         disabled={seconds <= 0}
         onPress={() => onStep(-1)}
@@ -170,6 +169,7 @@ function SkipRow({
       <Button
         variant="outline"
         size="icon"
+        className="border-foreground/10"
         accessibilityLabel={`More ${title}`}
         disabled={seconds >= SKIP_MAX}
         onPress={() => onStep(1)}
@@ -198,6 +198,7 @@ const SPEED_CHOICES: readonly (number | null)[] = [null, ...SPEEDS]
 
 /** One show's own settings: playback, new episodes, ads and archiving. */
 export function ShowSettingsScreen({ id }: { id: string }) {
+  const router = useRouter()
   const show = useShow(id)
   const current = show.data
   // The settings as last asked for, until the library has read them back: a second change
@@ -216,7 +217,7 @@ export function ShowSettingsScreen({ id }: { id: string }) {
     return (
       <>
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton place="card" />
         </BelowBar>
         <ScreenBar title="Show settings" />
       </>
@@ -226,9 +227,15 @@ export function ShowSettingsScreen({ id }: { id: string }) {
     return (
       <>
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            {show.error ?? "This show isn't in your library."}
-          </Text>
+          <EmptyState
+            icon={show.error ? CircleAlert : Podcast}
+            {...(show.error ? { tone: "error" as const } : {})}
+            title={
+              show.error ? "Couldn't load the show" : "This show isn't here"
+            }
+            body={show.error ?? "This show isn't in your library."}
+            action={{ label: "Go back", onPress: () => router.back() }}
+          />
         </BelowBar>
         <ScreenBar title="Show settings" />
       </>
@@ -252,109 +259,115 @@ export function ShowSettingsScreen({ id }: { id: string }) {
         contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-12"
         contentInsetAdjustmentBehavior="automatic"
       >
-        <Heading>Playback</Heading>
-        <SkipRow
-          title="Skip intro"
-          seconds={settings.skipIntro}
-          // A quick second tap steps on from the first one, not from the value shown.
-          onStep={(direction) =>
-            change({
-              skipIntro: stepSkip(latest().skipIntro, direction),
-            })
-          }
-        />
-        <SkipRow
-          title="Skip outro"
-          seconds={settings.skipOutro}
-          onStep={(direction) =>
-            change({
-              skipOutro: stepSkip(latest().skipOutro, direction),
-            })
-          }
-        />
-        <ChoiceRow
-          title="Speed"
-          body="This show's own speed, or the player's."
-          value={settings.speed}
-          options={SPEED_CHOICES}
-          label={(v) => (v === null ? "Follow the player" : speedLabel(v))}
-          onChange={(speed) => change({ speed })}
-        />
-        <ChoiceRow
-          title="Volume boost"
-          body={BOOST_BODY}
-          value={settings.voiceBoost}
-          options={BOOST_OPTIONS}
-          label={(v) =>
-            v === null ? "Follow the main setting" : boostLabel(v)
-          }
-          onChange={(voiceBoost) => change({ voiceBoost })}
-        />
-        <ChoiceRow
-          title="Trim silence"
-          body={TRIM_BODY}
-          value={settings.trimSilence}
-          options={TRIM_OPTIONS}
-          label={(v) => (v === null ? "Follow the main setting" : trimLabel(v))}
-          onChange={(trimSilence) => change({ trimSilence })}
-        />
-        <Heading>New episodes</Heading>
-        <SwitchRow
-          title="Download new episodes"
-          body="Only when the main setting in Profile is on too."
-          checked={settings.autoDownload}
-          onChange={(autoDownload) => change({ autoDownload })}
-        />
-        <ChoiceRow
-          title="Add to Up Next"
-          value={settings.autoUpNext}
-          options={UP_NEXT}
-          label={upNextLabel}
-          onChange={(autoUpNext) => change({ autoUpNext })}
-        />
-        <SwitchRow
-          title="Notify about new episodes"
-          checked={settings.notify}
-          onChange={(notify) => change({ notify })}
-        />
-        <Heading>Ads</Heading>
-        <ChoiceRow
-          title="Skip ads"
-          value={settings.skipAds}
-          options={FOLLOW}
-          label={followLabel}
-          onChange={(skipAds) => change({ skipAds })}
-        />
-        <ChoiceRow
-          title="Skip the hosts' own plugs"
-          value={settings.skipPlugs}
-          options={FOLLOW}
-          label={followLabel}
-          onChange={(skipPlugs) => change({ skipPlugs })}
-        />
-        <Heading>Archive</Heading>
-        <ChoiceRow
-          title="After playing"
-          body="Archiving removes the download. The episode being played or in Up Next stays."
-          value={settings.archiveAfterPlayed}
-          options={AFTER_PLAYED}
-          label={afterPlayedLabel}
-          onChange={(archiveAfterPlayed) => change({ archiveAfterPlayed })}
-        />
-        <ChoiceRow
-          title="After days unplayed"
-          value={settings.archiveAfterDays}
-          options={DAYS}
-          label={afterDaysLabel}
-          onChange={(archiveAfterDays) => change({ archiveAfterDays })}
-        />
-        <ChoiceRow
-          title="Keep only"
-          value={settings.keepNewest}
-          options={KEEP}
-          label={keepNewestLabel}
-          onChange={(keepNewest) => change({ keepNewest })}
-        />
+        <SettingsGroup title="Playback">
+          <SkipRow
+            title="Skip intro"
+            seconds={settings.skipIntro}
+            // A quick second tap steps on from the first one, not from the value shown.
+            onStep={(direction) =>
+              change({
+                skipIntro: stepSkip(latest().skipIntro, direction),
+              })
+            }
+          />
+          <SkipRow
+            title="Skip outro"
+            seconds={settings.skipOutro}
+            onStep={(direction) =>
+              change({
+                skipOutro: stepSkip(latest().skipOutro, direction),
+              })
+            }
+          />
+          <ChoiceRow
+            title="Speed"
+            body="This show's own speed, or the player's."
+            value={settings.speed}
+            options={SPEED_CHOICES}
+            label={(v) => (v === null ? "Follow the player" : speedLabel(v))}
+            onChange={(speed) => change({ speed })}
+          />
+          <ChoiceRow
+            title="Volume boost"
+            body={BOOST_BODY}
+            value={settings.voiceBoost}
+            options={BOOST_OPTIONS}
+            label={(v) =>
+              v === null ? "Follow the main setting" : boostLabel(v)
+            }
+            onChange={(voiceBoost) => change({ voiceBoost })}
+          />
+          <ChoiceRow
+            title="Trim silence"
+            body={TRIM_BODY}
+            value={settings.trimSilence}
+            options={TRIM_OPTIONS}
+            label={(v) =>
+              v === null ? "Follow the main setting" : trimLabel(v)
+            }
+            onChange={(trimSilence) => change({ trimSilence })}
+          />
+        </SettingsGroup>
+        <SettingsGroup title="New episodes">
+          <SwitchRow
+            title="Download new episodes"
+            body="Only when the main setting in Profile is on too."
+            checked={settings.autoDownload}
+            onChange={(autoDownload) => change({ autoDownload })}
+          />
+          <ChoiceRow
+            title="Add to Up Next"
+            value={settings.autoUpNext}
+            options={UP_NEXT}
+            label={upNextLabel}
+            onChange={(autoUpNext) => change({ autoUpNext })}
+          />
+          <SwitchRow
+            title="Notify about new episodes"
+            checked={settings.notify}
+            onChange={(notify) => change({ notify })}
+          />
+        </SettingsGroup>
+        <SettingsGroup title="Ads">
+          <ChoiceRow
+            title="Skip ads"
+            value={settings.skipAds}
+            options={FOLLOW}
+            label={followLabel}
+            onChange={(skipAds) => change({ skipAds })}
+          />
+          <ChoiceRow
+            title="Skip the hosts' own plugs"
+            value={settings.skipPlugs}
+            options={FOLLOW}
+            label={followLabel}
+            onChange={(skipPlugs) => change({ skipPlugs })}
+          />
+        </SettingsGroup>
+        <SettingsGroup title="Archive">
+          <ChoiceRow
+            title="After playing"
+            body="Archiving removes the download. The episode being played or in Up Next stays."
+            value={settings.archiveAfterPlayed}
+            options={AFTER_PLAYED}
+            label={afterPlayedLabel}
+            onChange={(archiveAfterPlayed) => change({ archiveAfterPlayed })}
+          />
+          <ChoiceRow
+            title="After days unplayed"
+            value={settings.archiveAfterDays}
+            options={DAYS}
+            label={afterDaysLabel}
+            onChange={(archiveAfterDays) => change({ archiveAfterDays })}
+          />
+          <ChoiceRow
+            title="Keep only"
+            value={settings.keepNewest}
+            options={KEEP}
+            label={keepNewestLabel}
+            onChange={(keepNewest) => change({ keepNewest })}
+          />
+        </SettingsGroup>
       </ScrollView>
       <ScreenBar title={current.title} />
     </>
