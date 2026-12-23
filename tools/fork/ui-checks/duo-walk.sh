@@ -32,6 +32,26 @@ turn() {
   fold open && shot "$1-unfolded"
 }
 
+# folds NAME: the page that is open, closed and opened twelve times, faster than anybody would. iOS
+# ends an app that has not drawn itself for the other screen after five seconds. A simulator lets
+# it live, but SpringBoard writes the same line.
+folds() {
+  local start late
+  start="$(date "+%Y-%m-%d %H:%M:%S")"
+  for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    "$HINGE" -d "$UDID" closed > /dev/null
+    sleep 1.5
+    "$HINGE" -d "$UDID" flat > /dev/null
+    sleep 1.5
+  done
+  sleep 6
+  late="$(xcrun simctl spawn "$UDID" log show --start "$start" --predicate \
+    'process == "SpringBoard" AND eventMessage CONTAINS "provision violated"' | grep -c "$APP_ID")"
+  echo "$1: closed and opened 12 times, $late times too slow for iOS."
+  [ "$late" = 0 ] || FAILED="$FAILED $1"
+  shot "$1"
+}
+
 fresh() {
   xcrun simctl launch --terminate-running-process "$UDID" "$APP_ID" > /dev/null
   sleep 6
@@ -99,6 +119,10 @@ walk_duo() {
   visit o27-player "podcasts/player"
   turn o28-player
   visit o30-transcript "podcasts/transcript"
+  [ -z "$LYING" ] || return 0
+  fresh
+  visit o32-new-again "podcasts/(tabs)/(new)"
+  folds o33-folds
 }
 
 encoded() { node -p 'encodeURIComponent(process.argv[1])' "$1"; }
