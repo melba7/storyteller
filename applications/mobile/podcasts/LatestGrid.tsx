@@ -19,6 +19,7 @@ import {
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 import { SEARCH_HREF, latestHref, pushOnce } from "@/modules/podcasts/routes"
+import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
@@ -38,9 +39,11 @@ const PLAY_INSET = 6
 function Tile({ tile, size }: { tile: LatestTile; size: number }) {
   const { episode, show, played } = tile
   // Stripping the notes' HTML is slow, so it is done once per episode, not on every draw.
+  // To the minute, so the date words still count on when the same rows are read again.
+  const now = minuteNow()
   const preview = useMemo(
-    () => tilePreview(episode, show, Date.now()),
-    [episode, show],
+    () => tilePreview(episode, show, now),
+    [episode, show, now],
   )
   return (
     <View style={{ width: size }}>
@@ -132,9 +135,10 @@ export function LatestGrid({
   const refresh = useRefreshShows()
   const columns = gridColumns(frame.width)
   const size = gridTileSize(frame.width, columns)
+  const now = minuteNow()
   const tiles = useMemo(
-    () => latestShelfTiles(latest.data ?? [], shows, Date.now()),
-    [latest.data, shows],
+    () => latestShelfTiles(latest.data ?? [], shows, now),
+    [latest.data, shows, now],
   )
   // The rows are laid out here, as one-column list items, so a fold or unfold changes the
   // columns without remounting the list (nothing is keyed on the width).

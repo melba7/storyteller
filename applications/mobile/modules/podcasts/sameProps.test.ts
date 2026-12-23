@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest"
 
 import { dateWords } from "./episodeRowLook"
 import type { Show, StoredEpisode } from "./library"
-import { sameData, sameProps, sameRowProps, saysTimeAgo } from "./sameProps"
+import {
+  minuteNow,
+  sameData,
+  sameProps,
+  sameRowProps,
+  saysTimeAgo,
+} from "./sameProps"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
 
 function episode(overrides: Partial<StoredEpisode> = {}): StoredEpisode {
@@ -299,5 +305,14 @@ describe("the row says how long ago an episode came out", () => {
       episode: episode({ publishedAt: 1_000, played: true }),
     }
     expect(sameRowProps(old, played, NOW)).toBe(false)
+  })
+})
+
+describe("minuteNow", () => {
+  it("stays the same within a minute and moves on with the next one", () => {
+    expect(minuteNow(60_000)).toBe(60_000)
+    expect(minuteNow(60_001)).toBe(120_000)
+    expect(minuteNow(119_999)).toBe(120_000)
+    expect(minuteNow(120_001)).toBe(180_000)
   })
 })

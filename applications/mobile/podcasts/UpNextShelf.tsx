@@ -5,14 +5,13 @@ import { FlatList, View, useWindowDimensions } from "react-native"
 import { type ShelfEntry } from "@/modules/podcasts/home"
 import { type Show } from "@/modules/podcasts/library"
 import { upNextCardSize } from "@/modules/podcasts/pageFrame"
-import { sameProps } from "@/modules/podcasts/sameProps"
+import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 
 import { ShelfRoom } from "./ShelfRoom"
 import { UpNextCard } from "./UpNextCard"
 import { useShelfFrame } from "./usePageFrame"
 
 const GAP = 12
-const MINUTE_MS = 60_000
 
 /** A card draws again only when what it shows changes. */
 const Card = memo(UpNextCard, sameProps)
@@ -33,7 +32,7 @@ export function UpNextShelf({
   const window = useWindowDimensions()
   const { width, height } = upNextCardSize(room, window.height)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
-  const now = Math.ceil(Date.now() / MINUTE_MS) * MINUTE_MS
+  const now = minuteNow()
   const cards = useMemo(
     () => entries.filter((entry) => showById.has(entry.episode.showId)),
     [entries, showById],
