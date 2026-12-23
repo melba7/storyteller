@@ -96,13 +96,22 @@ if (Podcasts !== null) {
 
   // The open screens read again after a library change only while the app is in front.
   setActive(screensActive(AppState.currentState))
+  // Quick trips out of the app cancel the waiting runs, so they never pile up.
+  let waiting: ReturnType<typeof setTimeout>[] = []
   const later = () => {
-    setTimeout(importBookmarks, BOOKMARKS_DELAY_MS)
-    setTimeout(refreshInForeground, REFRESH_DELAY_MS)
+    waiting.forEach(clearTimeout)
+    waiting = [
+      setTimeout(importBookmarks, BOOKMARKS_DELAY_MS),
+      setTimeout(refreshInForeground, REFRESH_DELAY_MS),
+    ]
   }
   if (AppState.currentState === "active") later()
   AppState.addEventListener("change", (state) => {
     setActive(screensActive(state))
     if (state === "active") later()
+    else {
+      waiting.forEach(clearTimeout)
+      waiting = []
+    }
   })
 }
