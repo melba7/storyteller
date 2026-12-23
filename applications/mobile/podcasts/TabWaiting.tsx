@@ -82,8 +82,8 @@ export function TabWaiting({
   )
 }
 
-/** The three lines of words under a grid tile, with their gaps (podcasts/LatestGridSkeleton.tsx). */
-const WORDS_UNDER_TILE = 52
+/** The words under a grid tile with their gaps: 46 pt and 20 per title line, mostly two. */
+const WORDS_UNDER_TILE = 86
 
 /** A heading and two rows of covers, as many and as wide as the grid's. */
 function Covers({ heading }: { heading: string | undefined }) {
@@ -127,7 +127,8 @@ function RowsCard() {
   return (
     <View className="px-safe-or-4 plus:px-safe-or-5 pt-3">
       <View className="bg-secondary rounded-3xl px-4">
-        {[0, 1, 2, 3, 4].map((row) => (
+        {/* As many rows as the real card has, Shows to Bookmarks. */}
+        {Array.from({ length: 10 }, (_, row) => (
           <View key={row} className="h-14 flex-row items-center gap-3">
             <View className="bg-background size-[26px] rounded-md" />
             <View className="bg-background h-4 w-32 rounded-md" />
