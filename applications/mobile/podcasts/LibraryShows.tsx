@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
@@ -79,24 +79,27 @@ export function ShowCell({
 /** One show in the list: a row with the count at the right end. */
 export function ShowRow({ show, count, onPress }: Props) {
   return (
-    <Pressable
-      className="active:bg-secondary flex-row items-center gap-3 rounded-md py-2"
+    <PressableScale
+      size="row"
+      className="active:bg-secondary rounded-xl"
       accessibilityRole="button"
       accessibilityLabel={label(show, count)}
       onPress={onPress}
     >
-      <Artwork uri={show.imageUrl} size={56} />
-      <View className="flex-1">
-        <Text className="font-semibold" numberOfLines={2}>
-          {show.title}
-        </Text>
-        {show.author ? (
-          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-            {show.author}
+      <View className="flex-row items-center gap-3 py-2">
+        <Artwork uri={show.imageUrl} size={56} />
+        <View className="flex-1">
+          <Text className="font-semibold" numberOfLines={2}>
+            {show.title}
           </Text>
-        ) : null}
+          {show.author ? (
+            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+              {show.author}
+            </Text>
+          ) : null}
+        </View>
+        <Badge count={count} />
       </View>
-      <Badge count={count} />
-    </Pressable>
+    </PressableScale>
   )
 }

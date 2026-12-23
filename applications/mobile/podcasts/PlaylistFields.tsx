@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Check, Circle } from "lucide-react-native"
+import { Circle, CircleCheck } from "lucide-react-native"
 import { type ReactNode } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch"
 import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
 
+import { PressableScale } from "./PressableScale"
 import { useBigWords } from "./useBigWords"
 
 export function Row({
@@ -114,22 +115,26 @@ export function PickRows({
       {options.map((option) => {
         const on = picked.includes(option.id)
         return (
-          <Pressable
+          <PressableScale
+            size="row"
+            haptic="pick"
             key={option.id}
-            className="border-border active:bg-secondary min-h-11 flex-row items-center gap-3 border-b py-2"
+            className="active:bg-secondary rounded-xl"
             accessibilityRole="checkbox"
             accessibilityState={{ checked: on }}
             accessibilityLabel={option.title}
             onPress={() => onToggle(option.id)}
           >
-            <Text className="flex-1">{option.title}</Text>
-            {/* The empty circle shows that a row can be ticked, as when episodes are picked. */}
-            <Icon
-              as={on ? Check : Circle}
-              size={20}
-              className={on ? "text-primary" : "text-muted-foreground"}
-            />
-          </Pressable>
+            <View className="border-border min-h-11 flex-row items-center gap-3 border-b py-2">
+              <Text className="flex-1">{option.title}</Text>
+              {/* The empty circle shows that a row can be ticked, as when episodes are picked. */}
+              <Icon
+                as={on ? CircleCheck : Circle}
+                size={22}
+                className={on ? "text-primary" : "text-muted-foreground"}
+              />
+            </View>
+          </PressableScale>
         )
       })}
     </View>

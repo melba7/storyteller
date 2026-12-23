@@ -1,9 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useState } from "react"
 
-import { Text } from "@/components/ui/text"
-
 import { ManualPlaylist } from "./ManualPlaylist"
+import { PlaylistMissing } from "./PlaylistMissing"
 import { PlaylistScreen } from "./PlaylistScreen"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
@@ -34,9 +33,7 @@ export function PlaylistPage({ id }: { id: string }) {
         </BelowBar>
       ) : (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            {playlist.error ?? "This playlist isn't there."}
-          </Text>
+          <PlaylistMissing error={playlist.error} />
         </BelowBar>
       )}
       <ScreenBar title="Playlist" />

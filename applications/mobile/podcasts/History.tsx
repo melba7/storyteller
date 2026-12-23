@@ -87,10 +87,16 @@ export function History() {
           ListEmptyComponent={
             <EmptyState
               icon={HistoryIcon}
-              title="No history yet"
-              body={
-                history.error ?? "Episodes you listen to show up here, by day."
-              }
+              {...(history.error
+                ? {
+                    tone: "error" as const,
+                    title: "Couldn't load your history",
+                    body: history.error,
+                  }
+                : {
+                    title: "No history yet",
+                    body: "Episodes you listen to show up here, by day.",
+                  })}
             />
           }
           renderItem={({ item }) => {

@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter } from "expo-router"
+import { Layers } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { ActivityIndicator, View, useWindowDimensions } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
@@ -11,6 +12,8 @@ import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
+import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
@@ -63,13 +66,17 @@ export function ArrangeShows() {
     <>
       {shows.error && ids === null ? (
         <BelowBar>
-          <Text className="text-destructive px-8 py-12 text-center">
-            {shows.error}
-          </Text>
+          <EmptyState
+            icon={Layers}
+            tone="error"
+            title="Couldn't load your shows"
+            body={shows.error}
+            action={{ label: "Go back", onPress: () => router.back() }}
+          />
         </BelowBar>
       ) : ids === null ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : (
         <DragList
