@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
+import { CloudOff } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
 
@@ -13,7 +14,8 @@ import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 import { CategoryTiles } from "./CategoryTiles"
 import { useOpenPreview } from "./ChartRow"
 import { ChartShelves } from "./ChartShelves"
-import { FeaturedCards } from "./FeaturedCards"
+import { EmptyState } from "./EmptyState"
+import { FeaturedCards, FeaturedSkeleton } from "./FeaturedCards"
 import { LatestGrid } from "./LatestGrid"
 import { SectionHeader } from "./SectionHeader"
 import { ShelfSkeleton } from "./ShelfSkeleton"
@@ -57,20 +59,37 @@ export function DiscoverBrowse() {
   )
   const sections = (
     <View>
+      {/* The cards' place comes first, loading or not, so "Top Shows" stays where it is. */}
+      {cards.length > 0 ? (
+        <View className="pt-7">
+          <FeaturedCards cards={cards} />
+        </View>
+      ) : top.loading ? (
+        <View className="pt-7">
+          <FeaturedSkeleton />
+        </View>
+      ) : null}
+
       {top.loading ? (
         <>
           <SectionHeader title="Top Shows" />
           <ShelfSkeleton ranked />
         </>
       ) : top.error ? (
-        <Text className="text-destructive px-safe-or-4 plus:px-safe-or-5 pt-4 text-sm">
-          {top.error}
-        </Text>
-      ) : null}
-
-      {cards.length > 0 ? (
-        <View className="pt-7">
-          <FeaturedCards cards={cards} />
+        <View className="px-safe-or-4 plus:px-safe-or-5">
+          <EmptyState
+            icon={CloudOff}
+            tone="error"
+            title="Couldn't load the charts"
+            body={top.error}
+            action={{
+              label: "Try again",
+              onPress: () => {
+                charts.retry()
+                top.retry()
+              },
+            }}
+          />
         </View>
       ) : null}
 

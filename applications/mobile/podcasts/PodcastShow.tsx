@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { CloudOff, SearchX } from "lucide-react-native"
+import { CloudOff, ListFilter, Podcast, SearchX } from "lucide-react-native"
 import { useCallback, useMemo, useState } from "react"
 import { Alert, FlatList, RefreshControl, View } from "react-native"
 
@@ -194,15 +194,29 @@ export function PodcastShow({ id }: { id: string }) {
           ListEmptyComponent={
             episodes.loading ? (
               <RowsSkeleton place="page" episodes />
+            ) : episodes.error ? (
+              <EmptyState
+                icon={CloudOff}
+                tone="error"
+                title="Couldn't read the episodes"
+                body={episodes.error}
+                action={{ label: "Try again", onPress: () => void refresh() }}
+              />
+            ) : filter !== "all" ? (
+              <EmptyState
+                icon={ListFilter}
+                title="No episodes match this filter"
+              />
             ) : (
-              <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
-                {episodes.error ??
-                  (filter !== "all"
-                    ? "No episodes match this filter."
-                    : isLocalFeedUrl(current.feedUrl)
-                      ? "Files you add appear here."
-                      : "This feed has no episodes yet.")}
-              </Text>
+              <EmptyState
+                icon={Podcast}
+                title="No episodes yet"
+                body={
+                  isLocalFeedUrl(current.feedUrl)
+                    ? "Files you add appear here."
+                    : "This feed has no episodes yet."
+                }
+              />
             )
           }
           renderItem={renderItem}

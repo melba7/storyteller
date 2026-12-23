@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { Podcast } from "lucide-react-native"
+import { CloudOff, Podcast } from "lucide-react-native"
 import { useMemo } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
@@ -72,7 +72,9 @@ export function Home() {
     [shows.data],
   )
   const activity = useShowActivity().data
-  const noShows = !shows.loading && (shows.data ?? []).length === 0
+  // A library that could not be read is not an empty one.
+  const noShows =
+    !shows.loading && !shows.error && (shows.data ?? []).length === 0
   // A failed read must not leave the loading shapes up for ever.
   const upNextLoading =
     !noShows && (shows.loading || (!shelfData && !shelfQuery.error))
@@ -146,6 +148,23 @@ export function Home() {
           >
             {section.offlineLine}
           </Text>
+        ) : null}
+        {shows.error ? (
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Couldn't read your shows"
+              body={shows.error}
+              action={{
+                label: "Try again",
+                onPress: () => {
+                  charts.retry()
+                  void refresh.refresh()
+                },
+              }}
+            />
+          </View>
         ) : null}
         {section.emptyState ? (
           <View className="px-safe-or-4 plus:px-safe-or-5">

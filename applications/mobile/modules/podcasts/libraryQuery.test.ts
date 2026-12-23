@@ -194,4 +194,15 @@ describe("a read that failed", () => {
       error: "offline",
     })
   })
+
+  it("keeps the error when the kept row is only a list's partial one", () => {
+    const row = { id: "e", notes: "Start", partial: true }
+    const shown = { key: "episode:e", data: row, loading: false, error: null }
+    expect(afterFailedRead(shown, "episode:e", "broken")).toEqual({
+      key: "episode:e",
+      data: row,
+      loading: false,
+      error: "broken",
+    })
+  })
 })

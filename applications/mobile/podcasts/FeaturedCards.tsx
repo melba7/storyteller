@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { ScrollView, View } from "react-native"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { Text } from "@/components/ui/text"
 import { HEADER_FALLBACK } from "@/modules/podcasts/artworkTint"
 import {
@@ -17,6 +18,7 @@ import { useShelfFrame } from "./usePageFrame"
 import { useArtworkColor } from "./useWash"
 
 const GAP = 12
+const RADIUS = 16
 
 function Card({ card, size }: { card: FeaturedCard; size: number }) {
   const open = useOpenPreview()
@@ -37,7 +39,7 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
         style={{
           width: size,
           height: size,
-          borderRadius: 16,
+          borderRadius: RADIUS,
           overflow: "hidden",
           backgroundColor: palette.background,
         }}
@@ -113,5 +115,30 @@ export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
         ))}
       </ScrollView>
     </ShelfRoom>
+  )
+}
+
+/** The featured cards' shape while the chart loads, so what is under them does not jump. */
+export function FeaturedSkeleton() {
+  const { width: room, inside } = useShelfFrame()
+  const size = featuredCardSize(room)
+  return (
+    <SkeletonGroup>
+      <ShelfRoom>
+        <View
+          style={{
+            height: size,
+            flexDirection: "row",
+            overflow: "hidden",
+            ...inside,
+            gap: GAP,
+          }}
+        >
+          {[0, 1].map((index) => (
+            <Skeleton key={index} width={size} height={size} radius={RADIUS} />
+          ))}
+        </View>
+      </ShelfRoom>
+    </SkeletonGroup>
   )
 }

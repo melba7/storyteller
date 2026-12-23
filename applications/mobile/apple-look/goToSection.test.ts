@@ -1,16 +1,33 @@
 // LOFI-FORK: the moves between Books and Podcasts (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+
+import { rememberTabFrom, resetLastTab } from "@/modules/podcasts/lastTab"
 
 import { goToSection } from "./goToSection"
 
 const router = () => ({ push: vi.fn(), dismissTo: vi.fn() })
 
+const HOME = "/podcasts/(tabs)/(home)"
+
 describe("goToSection", () => {
+  beforeEach(() => resetLastTab())
+
+  it("goes back to the Podcasts tab one was in", () => {
+    const moves = router()
+    const clock = vi.spyOn(Date, "now").mockReturnValue(9_000_000)
+    rememberTabFrom(["podcasts", "(tabs)", "(library)"])
+    goToSection(moves, "books", "podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(
+      "/podcasts/(tabs)/(library)",
+    )
+    clock.mockRestore()
+  })
+
   it("opens Podcasts over Books", () => {
     const moves = router()
     const clock = vi.spyOn(Date, "now").mockReturnValue(1_000_000)
     goToSection(moves, "books", "podcasts")
-    expect(moves.push).toHaveBeenCalledExactlyOnceWith("/podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(HOME)
     expect(moves.dismissTo).not.toHaveBeenCalled()
     clock.mockRestore()
   })
@@ -22,7 +39,7 @@ describe("goToSection", () => {
     goToSection(moves, "books", "podcasts")
     clock.mockReturnValue(5_000_200)
     goToSection(moves, "books", "podcasts")
-    expect(moves.push).toHaveBeenCalledExactlyOnceWith("/podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(HOME)
     // A later press opens it again.
     clock.mockReturnValue(5_002_000)
     goToSection(moves, "books", "podcasts")

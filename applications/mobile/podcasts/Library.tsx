@@ -133,7 +133,7 @@ export function Library() {
   const header = (
     <View>
       {/* The same switch as on Home, so Library looks like the rest of the app. */}
-      <View className="pt-2 pb-3">
+      <View className="pb-3">
         <SectionSwitch current="podcasts" />
       </View>
       {/* The rooms in one card, as Settings groups its rows. */}
