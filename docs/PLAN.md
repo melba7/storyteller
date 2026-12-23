@@ -3097,8 +3097,8 @@ found, about 125 fixed.
       did not load, larger buttons, names for VoiceOver ("Loading", a tile's
       author and progress, what the chapters' switches do), one page for a fast
       double tap, the speed in use marked, how to swipe into Up Next. A tap on a
-      cover counts until its menu shows; one of 0.2 seconds or more did nothing
-      (`SlowTapGuard.swift`).
+      cover counts until its menu is sure to come; one of 0.2 seconds or more
+      did nothing (`SlowTapGuard.swift`).
 - [x] **L4 The rest of the app**: the rare freeze of Settings has its cause and
       a guard (`TextNoticeGuard.swift`, proven by the tour's `settings-again`),
       and the app no longer waits for iOS's notification service at its start.

@@ -13,8 +13,13 @@ final class PageSwipeGuard: NSObject {
 
   /// Called for every touch, with the view under the finger.
   static func watch(around view: UIView) {
+    endPress(with: swipes(around: view))
+  }
+
+  /// Ends the press under each of these gestures as soon as the gesture begins.
+  static func endPress(with gestures: [UIGestureRecognizer]) {
     // iOS takes no notice of a target that a gesture already has.
-    for swipe in swipes(around: view) { swipe.addTarget(shared, action: #selector(changed)) }
+    for gesture in gestures { gesture.addTarget(shared, action: #selector(changed)) }
   }
 
   /// The gestures that move one of the pages around a view. iOS keeps them on the page itself, or
@@ -45,8 +50,8 @@ final class PageSwipeGuard: NSObject {
     }
   }
 
-  @objc private func changed(_ swipe: UIGestureRecognizer) {
-    guard swipe.state == .began else { return }
-    Self.endPress(under: swipe.view)
+  @objc private func changed(_ gesture: UIGestureRecognizer) {
+    guard gesture.state == .began else { return }
+    Self.endPress(under: gesture.view)
   }
 }

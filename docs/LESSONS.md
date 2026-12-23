@@ -680,3 +680,7 @@ One line per lesson.
   shows (`SlowTapGuard.swift`). It came out when a measuring round held the app
   up for a moment and one tap failed. A single failed tap is worth its log: the
   finger's down and up stand in it. Also try slow taps on what has a menu.
+- 2026-12-23: the first fix of it ended the press when the menu shows. That is
+  up to 0.6 seconds after iOS has decided on the menu, and a finger lifted in
+  between opened the menu and the page together. A line in a package that looks
+  wrong has a reason: read its comment, and try the lengths around the border.

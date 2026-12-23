@@ -24,12 +24,19 @@ describe("a slow tap on a cover with a menu", () => {
     )
   })
 
-  it("meets the link's view and methods where the guard looks for them", () => {
+  it("meets the link's view and method where the guard looks for them", () => {
     expect(link).toContain("class NativeLinkPreviewView:")
-    expect(method("willDisplayMenuFor")).not.toBe("")
     expect(guard).toContain('"ExpoRouter.NativeLinkPreviewView"')
     expect(guard).toContain("configurationForMenuAtLocation:)")
-    expect(guard).toContain("willDisplayMenuFor:animator:)")
+  })
+
+  it("is taken from the first touches above the link, which is the stand-in", () => {
+    const taken = link.slice(link.indexOf("func cancelReactNativeTouches()"))
+    expect(taken).toContain('NSClassFromString("RCTSurfaceTouchHandler")')
+    expect(taken).toContain("var view: UIView? = self")
+    expect(taken).toContain("gestureRecognizers?.first(")
+    expect(guard).toContain('NSClassFromString("RCTSurfaceTouchHandler")')
+    expect(guard).toContain("view.addGestureRecognizer(standIn)")
   })
 
   it("is guarded from the app's start", () => {
