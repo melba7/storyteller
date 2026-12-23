@@ -239,10 +239,10 @@ export function SearchInBook({
               className="w-full"
             >
               <SkeletonGroup className="w-full gap-2.5">
-                {["90%", "100%", "70%", "95%", "60%"].map((width) => (
+                {["90%", "100%", "70%", "95%", "60%"].map((line) => (
                   <Skeleton
-                    key={width}
-                    width={width as `${number}%`}
+                    key={line}
+                    width={line as `${number}%`}
                     height={14}
                   />
                 ))}

@@ -80,10 +80,10 @@ export function TranscriptView({
       {leading ? <View className="pb-2">{leading}</View> : null}
       {state.status === "loading" ? (
         <SkeletonGroup className="gap-5 px-2 pt-3">
-          {LINE_WIDTHS.map((width) => (
+          {LINE_WIDTHS.map((line) => (
             <Skeleton
-              key={width}
-              width={width}
+              key={line}
+              width={line}
               height={20}
               // A tint of the sheet's ink: the theme's block can't be seen on every cover colour.
               className={
