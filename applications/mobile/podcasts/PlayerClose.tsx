@@ -1,10 +1,11 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { ChevronDown } from "lucide-react-native"
-import { Pressable, View, useWindowDimensions } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { Icon } from "@/components/ui/icon"
 
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 
 /**
@@ -25,21 +26,22 @@ export function PlayerClose({ onClose }: { onClose: () => void }) {
     return (
       <>
         <View className="h-6" />
-        <Pressable
-          {...button}
-          className="absolute top-1.5 left-1.5 z-10 size-11 items-center justify-center active:opacity-60"
-        >
-          <Icon as={ChevronDown} size={26} color={sheet.ink} />
-        </Pressable>
+        <PressableScale {...button} className="absolute top-1.5 left-1.5 z-10">
+          <View className="size-11 items-center justify-center">
+            <Icon as={ChevronDown} size={26} color={sheet.ink} />
+          </View>
+        </PressableScale>
       </>
     )
   }
   return (
-    <Pressable {...button} className="h-6 items-center justify-center">
-      <View
-        className="h-1.5 w-10 rounded-full"
-        style={{ backgroundColor: sheet.rest }}
-      />
-    </Pressable>
+    <PressableScale {...button}>
+      <View className="h-6 items-center justify-center">
+        <View
+          className="h-1.5 w-10 rounded-full"
+          style={{ backgroundColor: sheet.rest }}
+        />
+      </View>
+    </PressableScale>
   )
 }

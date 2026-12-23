@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
+import { MessageSquareOff } from "lucide-react-native"
 import {
   type ReactNode,
   useCallback,
@@ -7,8 +8,9 @@ import {
   useRef,
   useState,
 } from "react"
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
+import { FlatList, ScrollView, View } from "react-native"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
@@ -21,6 +23,8 @@ import {
   stepMatch,
 } from "@/modules/podcasts/transcriptLines"
 
+import { EmptyState } from "./EmptyState"
+import { PressableScale } from "./PressableScale"
 import { SheetFade } from "./SheetFade"
 import { TranscriptRow } from "./TranscriptRow"
 import { TranscriptSearchRow } from "./TranscriptSearchRow"
@@ -29,6 +33,8 @@ import { useTranscriptLines } from "./useTranscriptLines"
 
 /** Where the playing line sits when the list follows along: about a third from the top. */
 const FOLLOW_POSITION = 0.33
+/** The lines drawn while the transcript loads. */
+const LINE_WIDTHS = ["92%", "78%", "85%", "64%", "88%", "52%"] as const
 
 interface Props {
   episode: StoredEpisode
@@ -72,37 +78,34 @@ export function TranscriptView({
   return (
     <View className="flex-1">
       {leading ? <View className="pb-2">{leading}</View> : null}
-      <View className="flex-1 items-center justify-center px-8">
-        {state.status === "loading" ? (
-          <ActivityIndicator
-            color={sheet.ink}
-            accessibilityLabel="Loading the transcript"
+      {state.status === "loading" ? (
+        <SkeletonGroup className="gap-5 px-2 pt-3">
+          {LINE_WIDTHS.map((width) => (
+            <Skeleton
+              key={width}
+              width={width}
+              height={20}
+              // A tint of the sheet's ink: the theme's block can't be seen on every cover colour.
+              className={
+                sheet.ink === "#ffffff" ? "bg-white/15" : "bg-black/10"
+              }
+            />
+          ))}
+        </SkeletonGroup>
+      ) : (
+        <ScrollView contentContainerClassName="grow justify-center">
+          <EmptyState
+            icon={MessageSquareOff}
+            title="No transcript"
+            {...(state.lines === null ? { body: state.reason } : {})}
+            // Only the feed's file can be asked for again: the phone's own comes by itself.
+            {...(episode.transcriptUrl
+              ? { action: { label: "Try Again", onPress: state.retry } }
+              : {})}
+            colors={sheet}
           />
-        ) : (
-          <>
-            <Text
-              className="text-center text-base"
-              style={{ color: sheet.tint }}
-              accessibilityRole="alert"
-            >
-              {state.lines === null ? state.reason : null}
-            </Text>
-            {/* Only the feed's file can be asked for again: the phone's own comes by itself. */}
-            {episode.transcriptUrl ? (
-              <Pressable
-                className="mt-4 min-h-11 justify-center rounded-full px-6 active:opacity-60"
-                style={{ backgroundColor: sheet.rest }}
-                accessibilityRole="button"
-                onPress={state.retry}
-              >
-                <Text className="font-semibold" style={{ color: sheet.ink }}>
-                  Try Again
-                </Text>
-              </Pressable>
-            ) : null}
-          </>
-        )}
-      </View>
+        </ScrollView>
+      )}
     </View>
   )
 }
@@ -278,17 +281,20 @@ function Lines({
         style={{ paddingBottom: bottomGap }}
       >
         {!following && playingHere ? (
-          <Pressable
-            className="rounded-full px-4 py-2 active:opacity-80"
-            style={{ backgroundColor: sheet.ink }}
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel="Follow along"
             onPress={followAlong}
           >
-            <Text className="font-semibold" style={{ color: sheet.top }}>
-              Follow along
-            </Text>
-          </Pressable>
+            <View
+              className="rounded-full px-4 py-2"
+              style={{ backgroundColor: sheet.ink }}
+            >
+              <Text className="font-semibold" style={{ color: sheet.top }}>
+                Follow along
+              </Text>
+            </View>
+          </PressableScale>
         ) : (
           <View />
         )}
