@@ -3142,12 +3142,14 @@ The deep bug check of the features waits for this.
   closed Duo's strip; the contents mark the first of several chapters that share
   one file, and an entry of a third level gives the player no chapter name; a
   page turned by hand to a chapter that is not read aloud leaves a paused voice
-  on the page before. Some helpers are only used by tests now and can go in a
-  cleanup: `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`,
-  `sleepButtonText`, `savedLabel`, `leftWords`, `showMeta`, `playLabel`,
-  `downloadMenuTitle`, `downloadsSummary`, `playlistLine`, `describeRules`,
-  `upNextBadge`, `chapterEndOf`, `playerGradient`, `resetScoreRequests`,
-  `downloadsAvailable`, `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
+  on the page before; once in about 20 starts the Books home stood with its
+  large title folded up after the change from Podcasts. Some helpers are only
+  used by tests now and can go in a cleanup: `skipNoteShown`,
+  `missedAdNoteShown`, `SKIP_AD_BUTTON`, `sleepButtonText`, `savedLabel`,
+  `leftWords`, `showMeta`, `playLabel`, `downloadMenuTitle`, `downloadsSummary`,
+  `playlistLine`, `describeRules`, `upNextBadge`, `chapterEndOf`,
+  `playerGradient`, `resetScoreRequests`, `downloadsAvailable`,
+  `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
   seconds (upstream's design); the first sync of an old server matches books by
   number; a tag name that is freed and used again within one sync shows the
