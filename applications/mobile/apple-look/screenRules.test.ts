@@ -9,6 +9,22 @@ import { SCREENS, filesWith, imported } from "./lookRules"
 const ACCOUNT_PAGES = join("app", "(root)", "podcasts", "account")
 
 describe("the app's screens", () => {
+  it("draw every cover from a copy in its own size", () => {
+    // expo-image by itself keeps the whole picture and scales it on the main thread, whenever a
+    // cover is drawn or its place changes. With a few dozen covers an iPhone Duo stood still for
+    // seconds each time it was opened, and iOS ended the app. `apple-look/SizedImage.tsx` asks
+    // for the copy.
+    const pictures = [...SCREENS].filter(([, code]) =>
+      imported(code, "expo-image").includes("Image"),
+    )
+    expect(pictures.map(([path]) => path)).toEqual([
+      join("apple-look", "SizedImage.tsx"),
+    ])
+    expect(filesWith(/\benforceEarlyResizing=\{/)).toEqual([
+      join("apple-look", "SizedImage.tsx"),
+    ])
+  })
+
   it("open no menu of SwiftUI's", () => {
     // The tap that closes such a menu also lands on what is under the finger: in the reader it
     // hid the bars or turned the page. `apple-look/TapMenu.tsx` is the button to use.

@@ -1,0 +1,40 @@
+// LOFI-FORK: a cover's picture, kept in the size it is drawn in (see FORK.md).
+import { Image, type ImageProps, type ImageSource } from "expo-image"
+import { useRef, useState } from "react"
+
+import { copyFills } from "./coverCopy"
+
+interface Props extends Omit<ImageProps, "source"> {
+  source: ImageSource
+}
+
+/**
+ * A cover drawn from a copy in its own size, which iOS makes beside the main thread and keeps.
+ * expo-image by itself keeps the whole picture, up to 3000 pixels wide, and scales it on the main
+ * thread whenever a cover is drawn or its place changes. With a few dozen covers an iPhone Duo
+ * stood still for seconds each time it was opened, and iOS ends an app that does.
+ */
+export function SizedImage({ source, onLayout, onLoad, ...image }: Props) {
+  const { uri } = source
+  const place = useRef({ width: 0, height: 0 })
+  // The address of the picture whose copy would be too small for its place: it is drawn whole.
+  const [whole, setWhole] = useState<string>()
+  return (
+    <Image
+      {...image}
+      source={source}
+      recyclingKey={uri ?? null}
+      // Kept in memory too, so a cover that was drawn before is there at once.
+      cachePolicy="memory-disk"
+      enforceEarlyResizing={uri !== whole}
+      onLayout={(event) => {
+        place.current = event.nativeEvent.layout
+        onLayout?.(event)
+      }}
+      onLoad={(event) => {
+        if (!copyFills(event.source, place.current)) setWhole(uri)
+        onLoad?.(event)
+      }}
+    />
+  )
+}

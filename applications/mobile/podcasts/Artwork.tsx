@@ -1,9 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Image } from "expo-image"
 import { FileAudio, Podcast } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { PixelRatio, View } from "react-native"
 
+import { SizedImage } from "@/apple-look/SizedImage"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 import { artworkSources, nextSource } from "@/modules/podcasts/artworkSource"
@@ -45,11 +45,9 @@ export function Artwork({ uri, size, className }: Props) {
         // The "Your files" show has no picture to load: this tile is drawn here.
         <Icon as={FileAudio} size={size / 2.5} className="text-primary" />
       ) : source ? (
-        <Image
+        <SizedImage
           source={{ uri: source }}
-          recyclingKey={source}
-          // Kept in memory too, and a cover that is already there appears without the fade.
-          cachePolicy="memory-disk"
+          // A cover that is already there appears without the fade.
           transition={{ duration: 150, skipOnCacheHit: "all" }}
           onError={() => setFailure({ uri, index: nextSource(sources, index) })}
           style={{ width: "100%", height: "100%" }}
