@@ -7,8 +7,11 @@ import {
   type ListState,
   applyListEvent,
   initialListStates,
+  listsToRead,
   loadChartGroups,
+  noteSaves,
   startListStates,
+  withList,
 } from "@/modules/podcasts/chartBatch"
 import { cacheGet, cachePut } from "@/modules/podcasts/dbFeeds"
 import {
@@ -19,8 +22,7 @@ import {
   loadTopEpisodes,
 } from "@/modules/podcasts/topEpisodes"
 
-const store = { cacheGet, cachePut }
-const LOADING: ListState = { status: "loading" }
+const store = noteSaves({ cacheGet, cachePut })
 
 /** A show list's state, or the episode list's (it holds `episodes` where the others hold `shows`). */
 export type ChartListStates = Record<string, ListState | EpisodesState>
@@ -31,7 +33,7 @@ export type ChartListStates = Record<string, ListState | EpisodesState>
  * pages asking for the same list together fetch it once: `loadChartGroups` shares one
  * in-flight promise per list. The episode list (`EPISODES_CHART`) has its own loader and
  * its state sits among the others. `retry()` asks again (also whenever the tab regains focus); lists that are fresh cost no request.
- * Coming back to the page retries without skeletons.
+ * Coming back to the page retries without skeletons, and reads only the lists that need it.
  */
 export function useChartLists(ids: string[], enabled: boolean) {
   const key = ids.join(",")
@@ -41,6 +43,11 @@ export function useChartLists(ids: string[], enabled: boolean) {
   )
   // `skeletons` is false for a retry on focus: missing lists then stay missing meanwhile.
   const [round, setRound] = useState({ n: 0, skeletons: true })
+  // The states as last drawn, for a round to see which lists it needs.
+  const drawn = useRef(states)
+  useEffect(() => {
+    drawn.current = states
+  }, [states])
 
   useEffect(() => {
     if (!enabled || key === "") return
@@ -52,21 +59,19 @@ export function useChartLists(ids: string[], enabled: boolean) {
     )
     const onList = (id: string, update: ChartListUpdate) => {
       if (!current) return
-      setStates((before) => ({
-        ...before,
-        [id]: applyListEvent((before[id] ?? LOADING) as ListState, update),
-      }))
+      setStates((before) =>
+        withList(before, id, (old) => applyListEvent(old as ListState, update)),
+      )
     }
-    const all = key.split(",")
+    const ids = key.split(",")
+    const all = round.skeletons ? ids : listsToRead(drawn.current, ids)
     const onEpisodes = (update: EpisodesUpdate) => {
       if (!current) return
-      setStates((before) => ({
-        ...before,
-        [EPISODES_CHART]: applyEpisodesEvent(
-          (before[EPISODES_CHART] ?? LOADING) as EpisodesState,
-          update,
+      setStates((before) =>
+        withList(before, EPISODES_CHART, (old) =>
+          applyEpisodesEvent(old as EpisodesState, update),
         ),
-      }))
+      )
     }
     if (all.includes(EPISODES_CHART)) {
       loadTopEpisodes(store, onEpisodes).catch(() => {})

@@ -7,6 +7,9 @@ import {
   initialListStates,
   startListStates,
   loadChartGroups,
+  listsToRead,
+  noteSaves,
+  withList,
   keptChart,
   type ChartListUpdate,
   type ListState,
@@ -17,6 +20,7 @@ import {
   type ChartShow,
   forgetCharts,
   loadChart,
+  rememberChart,
 } from "./charts"
 import { EPISODES_CHART, forgetEpisodes, rememberEpisodes } from "./topEpisodes"
 
@@ -434,5 +438,60 @@ describe("startChartLoad", () => {
       loading: true,
       error: null,
     })
+  })
+})
+
+describe("a quiet retry", () => {
+  const read = async (deps: ChartDeps, ids: string[]) => {
+    let states: Record<string, ListState> = {}
+    await loadChartGroups(ids, noteSaves(deps), (id, update) => {
+      states = withList(states, id, (old) => applyListEvent(old, update))
+    })
+    return states
+  }
+
+  it("gives the same state object for the same shows", async () => {
+    const store = new Map()
+    keep(store, "1", 1000)
+    const { deps } = setup(store)
+    const states = await read(deps, ["1"])
+    const again = structuredClone(states["1"] as { shows: ChartShow[] }).shows
+    const event = { status: "kept", shows: again, fresh: true } as const
+    expect(withList(states, "1", (old) => applyListEvent(old, event))).toBe(
+      states,
+    )
+    expect(startListStates(states, ["1"], false)).toBe(states)
+  })
+
+  it("leaves a missing list's state alone when it fails again", () => {
+    const states: Record<string, ListState> = { "1": { status: "missing" } }
+    const event = { status: "failed", shows: null } as const
+    expect(withList(states, "1", (old) => applyListEvent(old, event))).toBe(
+      states,
+    )
+  })
+
+  it("does not read a ready, fresh list again", async () => {
+    const { deps } = setup()
+    const states = await read(deps, ["1", "2"])
+    expect(listsToRead(states, ["1", "2"], NOW)).toEqual([])
+    expect(listsToRead(states, ["1", "2"], NOW + CACHE_MS)).toEqual(["1", "2"])
+  })
+
+  it("still reads a failed, a stale and a new list", async () => {
+    const store = new Map()
+    keep(store, "2", CACHE_MS + 1)
+    const { deps } = setup(store, (url) => !url.includes("/lookup"))
+    const states = await read(deps, ["1", "2"])
+    expect(listsToRead(states, ["1", "2", "3"], NOW)).toEqual(["1", "2", "3"])
+  })
+
+  it("reads a list again when another page got newer shows for it", async () => {
+    const store = new Map()
+    keep(store, "1", 1000)
+    const { deps } = setup(store)
+    const states = await read(deps, ["1"])
+    rememberChart("1", [{ appleId: "new" } as ChartShow])
+    expect(listsToRead(states, ["1"], NOW)).toEqual(["1"])
   })
 })

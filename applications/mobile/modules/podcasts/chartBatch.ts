@@ -20,12 +20,14 @@ import {
   parseSavedChart,
   parseTopChart,
   rememberChart,
+  sameEntries,
   topUrl,
 } from "./charts"
 import {
   EPISODES_CHART,
   type EpisodesState,
   heldEpisodesState,
+  keptEpisodesNow,
 } from "./topEpisodes"
 
 /** How many lists are fetched together. 3 lists of 50 make 150 ids, under Apple's 200. */
@@ -208,8 +210,65 @@ export function applyListEvent(
   event: ChartListUpdate,
 ): ListState {
   const shows = event.shows
-  if (shows && shows.length > 0) return { status: "ready", shows }
-  return state.status === "ready" ? state : { status: "missing" }
+  if (shows && shows.length > 0) {
+    // The same shows give the same object, so nothing draws again.
+    return state.status === "ready" && sameEntries(state.shows, shows)
+      ? state
+      : { status: "ready", shows }
+  }
+  return state.status === "loading" ? { status: "missing" } : state
+}
+
+/** `before` with one list's state changed by `apply`; `before` itself when it stays the same. */
+export function withList<T>(
+  before: Record<string, T>,
+  id: string,
+  apply: (old: T | { status: "loading" }) => T,
+): Record<string, T> {
+  const next = apply(before[id] ?? { status: "loading" })
+  return next === before[id] ? before : { ...before, [id]: next }
+}
+
+// When each list's kept copy was saved, as far as this run has read or written it.
+const savedAt = new Map<string, number>()
+
+/** `deps` that also notes when each kept copy was saved, for `listsToRead`. */
+export function noteSaves(deps: ChartDeps): ChartDeps {
+  return {
+    ...deps,
+    cacheGet: async (key) => {
+      const kept = await deps.cacheGet(key)
+      if (kept) savedAt.set(key, kept.savedAt)
+      return kept
+    },
+    cachePut: async (key, value) => {
+      await deps.cachePut(key, value)
+      savedAt.set(key, (deps.now ?? Date.now)())
+    },
+  }
+}
+
+/**
+ * The lists a quiet retry has to read: all but those that are ready, under a day old, and
+ * showing what this run holds now (another page may have got newer shows).
+ */
+export function listsToRead(
+  states: Record<string, ListState | EpisodesState>,
+  ids: readonly string[],
+  now: number = Date.now(),
+): string[] {
+  return ids.filter((id) => {
+    const state = states[id]
+    if (state?.status !== "ready") return true
+    const saved = savedAt.get(`chart:${id}`)
+    if (saved === undefined || now - saved >= CACHE_MS) return true
+    if ("episodes" in state) {
+      const held = keptEpisodesNow()
+      return !held || !sameEntries(state.episodes, held)
+    }
+    const held = keptNow(id)
+    return !held || !sameEntries(state.shows, held)
+  })
 }
 
 /** A list's state from the shows this run already holds for it, or null when it holds none. */
@@ -252,7 +311,10 @@ export function startListStates<T extends { status: string }>(
         ? (heldListState(id) ?? { status: "loading" })
         : old
   }
-  return next
+  const unchanged =
+    Object.keys(before).length === Object.keys(next).length &&
+    Object.keys(next).every((id) => next[id] === before[id])
+  return unchanged ? before : next
 }
 
 /** What `useChart` holds for one chart. */
