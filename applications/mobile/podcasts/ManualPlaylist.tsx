@@ -2,7 +2,7 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic, Play } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import { Alert, Pressable, View, useWindowDimensions } from "react-native"
+import { Alert, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
@@ -37,6 +37,7 @@ import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { PlayButton } from "./PlayButton"
+import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
@@ -172,11 +173,20 @@ export function ManualPlaylist({
         </BelowBar>
       ) : list.length === 0 ? (
         <BelowBar>
-          <EmptyState
-            icon={ListMusic}
-            title={entries.error ?? "Nothing in this playlist yet"}
-            body="Tap the three dots on an episode and choose Add to Playlist."
-          />
+          {entries.error ? (
+            <EmptyState
+              icon={ListMusic}
+              tone="error"
+              title="Couldn't load this playlist"
+              body={entries.error}
+            />
+          ) : (
+            <EmptyState
+              icon={ListMusic}
+              title="Nothing in this playlist yet"
+              body="Tap the three dots on an episode and choose Add to Playlist."
+            />
+          )}
         </BelowBar>
       ) : (
         <DragList
@@ -295,33 +305,40 @@ function EntryRow({
       )}
     >
       <View className="bg-background h-full flex-row items-center gap-3">
-        <Pressable
-          className="active:bg-secondary h-full flex-1 flex-row items-center gap-3"
+        <PressableScale
+          size="row"
+          className="active:bg-secondary h-full flex-1 rounded-xl"
+          style={{ flex: 1 }}
           accessibilityRole="button"
           accessibilityLabel={`${episode.title}. ${details}`}
           disabled={!entry.inLibrary && !show}
           onPress={open}
         >
-          <Artwork uri={episode.imageUrl ?? show?.imageUrl ?? null} size={52} />
-          <View className="flex-1 gap-1">
-            <Text
-              className="font-semibold"
-              numberOfLines={2}
-              maxFontSizeMultiplier={1.5}
-            >
-              {episode.title}
-            </Text>
-            {details ? (
+          <View className="flex-1 flex-row items-center gap-3">
+            <Artwork
+              uri={episode.imageUrl ?? show?.imageUrl ?? null}
+              size={52}
+            />
+            <View className="flex-1 gap-1">
               <Text
-                className="text-muted-foreground text-sm"
-                numberOfLines={1}
+                className="font-semibold"
+                numberOfLines={2}
                 maxFontSizeMultiplier={1.5}
               >
-                {details}
+                {episode.title}
               </Text>
-            ) : null}
+              {details ? (
+                <Text
+                  className="text-muted-foreground text-sm"
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.5}
+                >
+                  {details}
+                </Text>
+              ) : null}
+            </View>
           </View>
-        </Pressable>
+        </PressableScale>
         <PlayButton episode={episode} show={show} size={36} />
       </View>
     </Swipeable>

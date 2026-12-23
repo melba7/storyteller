@@ -2,7 +2,7 @@
 import { useRouter, useSegments } from "expo-router"
 import { Download, Ellipsis } from "lucide-react-native"
 import { memo, useCallback, useMemo } from "react"
-import { FlatList, Pressable, View } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -26,6 +26,7 @@ import { withTranscript } from "@/modules/podcasts/transcripts"
 import { Artwork } from "./Artwork"
 import { DownloadButton } from "./DownloadButton"
 import { EmptyState } from "./EmptyState"
+import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
@@ -152,23 +153,26 @@ const DownloadRow = memo(function DownloadRow({
   const removable = { id: info.episodeId, title }
   return (
     <View className="border-border flex-row items-center gap-3 border-b py-3">
-      <Pressable
-        className="active:bg-secondary flex-1 flex-row items-center gap-3 rounded-md"
+      <PressableScale
+        size="row"
+        className="active:bg-secondary flex-1 rounded-xl"
         accessibilityRole="button"
         accessibilityLabel={`${title}. ${details}`}
         disabled={!episode}
         onPress={() => pushOnce(router, episodeHref(segments, info.episodeId))}
       >
-        <Artwork uri={artwork} size={56} />
-        <View className="flex-1 gap-1">
-          <Text className="font-semibold" numberOfLines={2}>
-            {title}
-          </Text>
-          <Text className="text-muted-foreground text-sm" numberOfLines={2}>
-            {details}
-          </Text>
+        <View className="flex-row items-center gap-3">
+          <Artwork uri={artwork} size={56} />
+          <View className="flex-1 gap-1">
+            <Text className="font-semibold" numberOfLines={2}>
+              {title}
+            </Text>
+            <Text className="text-muted-foreground text-sm" numberOfLines={2}>
+              {details}
+            </Text>
+          </View>
         </View>
-      </Pressable>
+      </PressableScale>
       {episode ? <DownloadButton episode={episode} /> : null}
       {isLocalEpisodeId(info.episodeId) ? null : (
         <Menu

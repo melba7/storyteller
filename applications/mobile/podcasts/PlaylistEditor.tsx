@@ -38,6 +38,7 @@ import {
   SwitchRow,
   showOptions,
 } from "./PlaylistFields"
+import { PlaylistMissing } from "./PlaylistMissing"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShows } from "./hooks"
@@ -97,12 +98,10 @@ export function PlaylistEditor({ id }: { id: string }) {
           </BelowBar>
         ) : (
           <BelowBar>
-            <Text className="text-muted-foreground px-8 py-12 text-center">
-              {problem ??
-                existing.error ??
-                shows.error ??
-                "This playlist isn't there."}
-            </Text>
+            <PlaylistMissing
+              error={problem ?? existing.error ?? shows.error}
+              {...(creating ? { title: "Couldn't make the playlist" } : {})}
+            />
           </BelowBar>
         )}
         <ScreenBar title={creating ? "New playlist" : "Playlist"} />

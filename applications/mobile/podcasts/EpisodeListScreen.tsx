@@ -76,8 +76,13 @@ export function EpisodeListScreen({
           ListEmptyComponent={
             <EmptyState
               icon={icon}
-              title={emptyTitle}
-              body={episodes.error ?? emptyBody}
+              {...(episodes.error
+                ? {
+                    tone: "error" as const,
+                    title: "Couldn't load the episodes",
+                    body: episodes.error,
+                  }
+                : { title: emptyTitle, body: emptyBody })}
             />
           }
           renderItem={renderItem}

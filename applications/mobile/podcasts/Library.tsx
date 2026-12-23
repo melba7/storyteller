@@ -136,52 +136,62 @@ export function Library() {
       <View className="pt-2 pb-3">
         <SectionSwitch current="podcasts" />
       </View>
-      <LibraryRow
-        icon={Layers}
-        title="Shows"
-        onPress={() => pushOnce(router, showsHref(segments))}
-      />
-      <LibraryRow
-        icon={Bookmark}
-        title="Saved"
-        count={saved.data?.length || null}
-        onPress={() => pushOnce(router, savedHref(segments))}
-      />
-      <LibraryRow
-        icon={CircleArrowDown}
-        title="Downloaded"
-        count={downloadCount || null}
-        onPress={() => pushOnce(router, downloadsHref(segments))}
-      />
-      <LibraryRow
-        icon={Clock}
-        title="Latest Episodes"
-        onPress={() => pushOnce(router, latestHref(segments))}
-      />
-      <LibraryRow
-        icon={ListEnd}
-        title="Up Next"
-        count={queue.length || null}
-        onPress={() => pushOnce(router, upNextHref(segments))}
-      />
-      {(playlists.data ?? []).map((playlist) => (
-        <PlaylistRow
-          key={playlist.id}
-          playlist={playlist}
-          itemCount={itemCounts?.get(playlist.id) ?? 0}
-          onPress={() => pushOnce(router, playlistHref(segments, playlist.id))}
-        />
-      ))}
-      <LibraryRow
-        icon={History}
-        title="History"
-        onPress={() => pushOnce(router, historyHref(segments))}
-      />
-      <LibraryRow
-        icon={Flag}
-        title="Bookmarks"
-        onPress={() => pushOnce(router, bookmarksHref(segments))}
-      />
+      {/* The rooms in one card, as Settings groups its rows. */}
+      <View className="px-safe-or-4 plus:px-safe-or-5">
+        <View className="bg-secondary overflow-hidden rounded-3xl px-4">
+          {/* Pushes the last row's line out of the card, where it is clipped. */}
+          <View className="-mb-px">
+            <LibraryRow
+              icon={Layers}
+              title="Shows"
+              onPress={() => pushOnce(router, showsHref(segments))}
+            />
+            <LibraryRow
+              icon={Bookmark}
+              title="Saved"
+              count={saved.data?.length || null}
+              onPress={() => pushOnce(router, savedHref(segments))}
+            />
+            <LibraryRow
+              icon={CircleArrowDown}
+              title="Downloaded"
+              count={downloadCount || null}
+              onPress={() => pushOnce(router, downloadsHref(segments))}
+            />
+            <LibraryRow
+              icon={Clock}
+              title="Latest Episodes"
+              onPress={() => pushOnce(router, latestHref(segments))}
+            />
+            <LibraryRow
+              icon={ListEnd}
+              title="Up Next"
+              count={queue.length || null}
+              onPress={() => pushOnce(router, upNextHref(segments))}
+            />
+            {(playlists.data ?? []).map((playlist) => (
+              <PlaylistRow
+                key={playlist.id}
+                playlist={playlist}
+                itemCount={itemCounts?.get(playlist.id) ?? 0}
+                onPress={() =>
+                  pushOnce(router, playlistHref(segments, playlist.id))
+                }
+              />
+            ))}
+            <LibraryRow
+              icon={History}
+              title="History"
+              onPress={() => pushOnce(router, historyHref(segments))}
+            />
+            <LibraryRow
+              icon={Flag}
+              title="Bookmarks"
+              onPress={() => pushOnce(router, bookmarksHref(segments))}
+            />
+          </View>
+        </View>
+      </View>
       {grid.length > 0 ? <SectionHeader title="Recently Updated" /> : null}
     </View>
   )

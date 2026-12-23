@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Bookmark as BookmarkIcon, Ellipsis } from "lucide-react-native"
-import { Alert, Pressable, View } from "react-native"
+import { Alert, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -17,6 +17,8 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player } from "@/modules/podcasts/playerInstance"
+
+import { PressableScale } from "./PressableScale"
 
 function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
@@ -63,29 +65,32 @@ export function BookmarkRow({
   const quote = bookmarkQuote(bookmark)
   return (
     <View className="border-border flex-row items-center gap-2 border-b py-2">
-      <Pressable
-        className="active:bg-secondary min-h-11 flex-1 flex-row items-center gap-3 rounded-md"
+      <PressableScale
+        size="row"
+        className="active:bg-secondary flex-1 rounded-xl"
         accessibilityRole="button"
         accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
         onPress={onPlay}
       >
-        <Icon as={BookmarkIcon} size={20} className="text-primary" />
-        <View className="flex-1">
-          <Text className="font-semibold" numberOfLines={3}>
-            {bookmarkHeadline(bookmark)}
-          </Text>
-          {quote === "" ? null : (
-            <Text className="text-sm" numberOfLines={3}>
-              {quote}
+        <View className="min-h-11 flex-row items-center gap-3">
+          <Icon as={BookmarkIcon} size={20} className="text-primary" />
+          <View className="flex-1">
+            <Text className="font-semibold" numberOfLines={3}>
+              {bookmarkHeadline(bookmark)}
             </Text>
-          )}
-          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-            {[formatTime(bookmark.positionSeconds), context]
-              .filter((part) => part !== undefined && part !== "")
-              .join(" · ")}
-          </Text>
+            {quote === "" ? null : (
+              <Text className="text-sm" numberOfLines={3}>
+                {quote}
+              </Text>
+            )}
+            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+              {[formatTime(bookmark.positionSeconds), context]
+                .filter((part) => part !== undefined && part !== "")
+                .join(" · ")}
+            </Text>
+          </View>
         </View>
-      </Pressable>
+      </PressableScale>
       <Menu
         actions={[
           { id: "rename", title: "Rename", onPress: rename },
