@@ -240,7 +240,8 @@ export function PodcastEpisode({ id }: { id: string }) {
               >
                 Notes
               </Text>
-              {current.notes === "" ? (
+              {/* A list's row has only the start: wait for the page's own read. */}
+              {current.partial ? null : current.notes === "" ? (
                 <Text className="text-muted-foreground">
                   No notes for this episode.
                 </Text>
@@ -248,10 +249,12 @@ export function PodcastEpisode({ id }: { id: string }) {
                 <LinkedNotes notes={current.notes} />
               )}
             </View>
-            <EpisodePeople
-              people={peopleForEpisode(current, show.data)}
-              funding={show.data?.funding ?? []}
-            />
+            {current.partial ? null : (
+              <EpisodePeople
+                people={peopleForEpisode(current, show.data)}
+                funding={show.data?.funding ?? []}
+              />
+            )}
           </View>
           <EpisodeChapters episodeId={current.id} />
           <EpisodeBookmarks episode={current} show={show.data ?? null} />

@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Alert } from "react-native"
 
-import { getShow } from "@/modules/podcasts/db"
+import { fullEpisode, getShow } from "@/modules/podcasts/db"
 import { setStarred } from "@/modules/podcasts/dbEpisodes"
 import {
   archiveEpisodes,
@@ -79,7 +79,7 @@ export async function runBulk(
           const episode = byId.get(step.id)
           if (episode) {
             await queueEpisode(
-              episode,
+              await fullEpisode(episode),
               shows.get(episode.showId) ?? null,
               step.place,
             )
