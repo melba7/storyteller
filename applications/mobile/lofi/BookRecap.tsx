@@ -1,9 +1,10 @@
 // LOFI-FORK: "Previously", what happened in a book up to the listener's place (see FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
 import { useEffect, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
@@ -93,9 +94,13 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
             </Text>
           ))}
           {recap === null ? (
-            <View className="flex-row items-center gap-3">
-              <ActivityIndicator />
-              <Text className="text-muted-foreground flex-1 text-[15px]">
+            <View className="gap-3">
+              <SkeletonGroup className="gap-2.5">
+                <Skeleton width="100%" height={17} />
+                <Skeleton width="92%" height={17} />
+                <Skeleton width="65%" height={17} />
+              </SkeletonGroup>
+              <Text className="text-muted-foreground text-[15px]">
                 Your iPhone is reading the pages before your place.
               </Text>
             </View>

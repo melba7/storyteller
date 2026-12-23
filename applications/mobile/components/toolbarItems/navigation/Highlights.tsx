@@ -1,17 +1,18 @@
 import { skipToken } from "@reduxjs/toolkit/query"
 import deepmerge from "deepmerge"
+import { Highlighter } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { highlightTints, highlightUnderlines } from "@/colors"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { getHrefChapterTitle } from "@/links"
 import { chapterPage } from "@/lofi/chapterPage"
+import { EmptyState } from "@/podcasts/EmptyState"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -107,12 +108,13 @@ export function Highlights({
 
   if (!highlights.length) {
     return (
-      <Stack className="flex-1 items-center justify-center px-8 py-12">
-        <Text className="text-muted-foreground text-center">
-          No highlights yet! Try adding some by long pressing on the text to
-          make a selection.
-        </Text>
-      </Stack>
+      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
+        <EmptyState
+          icon={Highlighter}
+          title="No highlights yet"
+          body="Press and hold the text to select it, then pick a colour."
+        />
+      </ScrollView>
     )
   }
 
