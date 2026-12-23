@@ -1,24 +1,21 @@
 // LOFI-FORK: a page's size and what iOS keeps free at its sides, told together (see FORK.md).
-import {
-  type ReactNode,
-  createContext,
-  use,
-  useDeferredValue,
-  useEffect,
-} from "react"
-import { useWindowDimensions } from "react-native"
+import { type ReactNode, createContext, use } from "react"
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from "react-native-safe-area-context"
 
-import { type Frame, frameNow, sizeOf } from "./frameNow"
 import { useWhenSeen } from "./useWhenSeen"
 
-const Window = createContext<Frame | null>(null)
+/** The page's size, and how much of it iOS keeps for itself at the left and at the right. */
+interface Frame {
+  width: number
+  height: number
+  left: number
+  right: number
+}
 
-/** The window's frame at each size it has had. */
-const seen = new Map<string, Frame>()
+const Window = createContext<Frame | null>(null)
 
 function useOwnFrame(): Frame {
   const { width, height } = useSafeAreaFrame()
@@ -31,19 +28,12 @@ function useOwnFrame(): Frame {
  * than the app's does.
  */
 export function WindowFrame({ children }: { children: ReactNode }) {
-  const size = useWindowDimensions()
-  // A moment later, because an iPhone Duo that opens first tells that nothing is kept free.
-  const told = useDeferredValue(useOwnFrame())
-  useEffect(() => {
-    seen.set(sizeOf(told), told)
-  }, [told])
-  const { width, height, left, right } = frameNow(size, told, seen)
-  return <Window value={{ width, height, left, right }}>{children}</Window>
+  return <Window value={useOwnFrame()}>{children}</Window>
 }
 
 /**
  * What a page is laid out with: the window's frame, or its sheet's. Size and sides come in one
- * step. React Native's `useWindowDimensions` has the size up to 0.4 seconds before the sides are
+ * step. React Native's `useWindowDimensions` has the size up to half a second before the sides are
  * known, and an iPhone Duo that was opened showed the page under its strip of buttons first.
  */
 export function useWindowFrame(): Frame {

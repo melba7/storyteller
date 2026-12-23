@@ -3147,10 +3147,11 @@ search bar circle thing".
       what stands far down on it, take a new size a moment later
       (`apple-look/useWhenSeen.ts`). A page takes its size and what iOS keeps
       free at its sides in one step (`apple-look/WindowFrame.tsx`); before, New
-      was drawn a first time under the strip of buttons. The window remembers
-      the sides of each size, because iOS tells them 0.3 to 0.4 seconds later
-      (`apple-look/frameNow.ts`). Done when: every opening on film is right as
-      the screen lights up.
+      was drawn a first time under the strip of buttons. Tried and left out: a
+      page that is laid out before iOS has told the sides, by what the window
+      had at that size before. The screen then lights up 0.1 to 0.2 seconds
+      later, because iOS waits for the page. Done when: every opening on film is
+      right as the screen lights up.
 - [x] **J4 Search is an ordinary tab**: the big circle is very likely iOS
       27.2.1's own fault with a tab that stands apart, which others see as well
       (<https://developer.apple.com/forums/thread/858766>). Search is one of the
