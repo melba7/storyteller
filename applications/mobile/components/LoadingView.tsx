@@ -11,9 +11,16 @@ const CARD_ROWS = [3, 2, 4]
 
 /**
  * A settings page on its way: three cards of rows. `spinner` is for the reader, where a page of
- * a book arrives and not cards.
+ * a book arrives and not cards. `underBar` is for a page that already starts under a system
+ * header while it loads.
  */
-export function LoadingView({ spinner = false }: { spinner?: boolean }) {
+export function LoadingView({
+  spinner = false,
+  underBar = false,
+}: {
+  spinner?: boolean
+  underBar?: boolean
+}) {
   const { background } = useColorTheme()
   const primary = useCSSVariable("--color-primary") as string
   const insets = useSafeAreaInsets()
@@ -27,7 +34,7 @@ export function LoadingView({ spinner = false }: { spinner?: boolean }) {
         <View
           className={`flex-1 px-4 ${groupedScreenClass}`}
           // Under where the page's close button stands.
-          style={{ paddingTop: insets.top + 56 }}
+          style={{ paddingTop: underBar ? 0 : insets.top + 56 }}
         >
           <SkeletonGroup>
             {CARD_ROWS.map((rows, card) => (

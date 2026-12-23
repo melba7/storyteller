@@ -5,6 +5,7 @@ import { StatusBar } from "expo-status-bar"
 import { CloudOff, SearchX } from "lucide-react-native"
 import { Pressable, ScrollView, View } from "react-native"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { headerColors } from "@/modules/podcasts/artworkTint"
@@ -241,7 +242,26 @@ export function PodcastEpisode({ id }: { id: string }) {
                 Notes
               </Text>
               {/* A list's row has only the start: wait for the page's own read. */}
-              {current.partial ? null : current.notes === "" ? (
+              {current.partial ? (
+                episode.error ? (
+                  <Text className="text-muted-foreground">
+                    Couldn&apos;t load the notes.
+                  </Text>
+                ) : (
+                  <SkeletonGroup className="gap-2 py-1">
+                    <Skeleton
+                      width="90%"
+                      height={14}
+                      className="bg-foreground/10"
+                    />
+                    <Skeleton
+                      width="65%"
+                      height={14}
+                      className="bg-foreground/10"
+                    />
+                  </SkeletonGroup>
+                )
+              ) : current.notes === "" ? (
                 <Text className="text-muted-foreground">
                   No notes for this episode.
                 </Text>

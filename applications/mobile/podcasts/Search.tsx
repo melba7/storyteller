@@ -141,9 +141,7 @@ export function Search() {
             </View>
           ) : (
             <View>
-              <View className="pt-2">
-                <SectionSwitch current="podcasts" />
-              </View>
+              <SectionSwitch current="podcasts" />
               {/* The tiles pad themselves to the page frame: more padding here would not fit
                   them. */}
               <View className="pt-4">

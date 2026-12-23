@@ -165,7 +165,8 @@ function SleepSheet({
           />
           <View className="w-full flex-row items-center gap-3">
             <TextInput
-              className="border-border text-foreground h-11 flex-1 rounded-xl border px-3"
+              className="border-border text-foreground min-h-11 flex-1 rounded-xl border px-3 py-2"
+              maxFontSizeMultiplier={1.5}
               placeholder="Your own time, in minutes"
               keyboardType="number-pad"
               value={typed}
@@ -182,11 +183,12 @@ function SleepSheet({
               onPress={() => custom !== null && choose(() => start(custom))}
             >
               <View
-                className={`h-11 justify-center rounded-xl px-5 ${
+                className={`min-h-11 justify-center rounded-xl px-5 ${
                   custom === null ? "bg-secondary" : "bg-primary"
                 }`}
               >
                 <Text
+                  maxFontSizeMultiplier={1.5}
                   className={
                     custom === null
                       ? "text-muted-foreground"

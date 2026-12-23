@@ -160,6 +160,8 @@ export function afterRead<T>(
 /**
  * The state after a read of `key` failed. A screen already showing this key's rows keeps them
  * (the next change reads again), and only a screen with nothing to show gets the error text.
+ * A list's partial row (see `StoredEpisode.partial`) is not the whole answer: it stays up with
+ * the error, so the page can say what is missing.
  */
 export function afterFailedRead<T>(
   state: KeyedQuery<T>,
@@ -167,7 +169,13 @@ export function afterFailedRead<T>(
   error: string,
 ): KeyedQuery<T> {
   if (state.key === key && state.data !== undefined) {
-    return { key, data: state.data, loading: false, error: null }
+    const partial = (state.data as { partial?: unknown } | null)?.partial
+    return {
+      key,
+      data: state.data,
+      loading: false,
+      error: partial ? error : null,
+    }
   }
   return { key, data: undefined, loading: false, error }
 }

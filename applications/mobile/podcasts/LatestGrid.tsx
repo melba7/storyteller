@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { Clock } from "lucide-react-native"
+import { Clock, CloudOff } from "lucide-react-native"
 import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
@@ -172,7 +172,7 @@ export function LatestGrid({
         />
       }
       ListHeaderComponent={
-        <View className="pt-2">
+        <View>
           {/* The same switch as on Home, so New looks like the rest of the app. */}
           <SectionSwitch current="podcasts" />
           <SectionHeader
@@ -180,12 +180,17 @@ export function LatestGrid({
             onPress={() => pushOnce(router, latestHref(segments))}
           />
           {refresh.problem ? (
-            <Text
-              className="text-destructive px-safe-or-4 plus:px-safe-or-5 pb-2 text-sm"
-              accessibilityRole="alert"
+            <View
+              className="bg-destructive/10 mb-3 rounded-xl p-3"
+              style={{ marginLeft: frame.left, marginRight: frame.right }}
             >
-              {refresh.problem}
-            </Text>
+              <Text
+                className="text-destructive text-sm"
+                accessibilityRole="alert"
+              >
+                {refresh.problem}
+              </Text>
+            </View>
           ) : null}
         </View>
       }
@@ -197,6 +202,22 @@ export function LatestGrid({
             left={frame.left}
             right={frame.right}
           />
+        ) : latest.error ? (
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Couldn't read the new episodes"
+              body={latest.error}
+              action={{
+                label: "Try again",
+                onPress: () => {
+                  void refresh.refresh()
+                  onRefresh()
+                },
+              }}
+            />
+          </View>
         ) : (
           <View className="px-safe-or-4 plus:px-safe-or-5">
             <EmptyState

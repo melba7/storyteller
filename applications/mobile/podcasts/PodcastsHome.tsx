@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { Podcast } from "lucide-react-native"
+import { CloudOff, Podcast } from "lucide-react-native"
 import { useMemo } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
@@ -152,7 +152,8 @@ export function PodcastsHome() {
     <>
       {Podcasts === null ? (
         <BelowBar>
-          <Message
+          <EmptyState
+            icon={Podcast}
             title="Podcasts need the iOS app"
             body="This version of the app can't read podcast feeds."
           />
@@ -167,7 +168,13 @@ export function PodcastsHome() {
         </BelowBar>
       ) : shows.error ? (
         <BelowBar>
-          <Message title="The library couldn't be read" body={shows.error} />
+          <EmptyState
+            icon={CloudOff}
+            tone="error"
+            title="The library couldn't be read"
+            body={shows.error}
+            action={{ label: "Try again", onPress: () => void refresh() }}
+          />
         </BelowBar>
       ) : (
         <FlatList<Show[]>
@@ -242,14 +249,5 @@ export function PodcastsHome() {
         }
       />
     </>
-  )
-}
-
-function Message({ title, body }: { title: string; body: string }) {
-  return (
-    <View className="items-center gap-2 px-8 py-12">
-      <Text className="text-center font-semibold">{title}</Text>
-      <Text className="text-muted-foreground text-center text-sm">{body}</Text>
-    </View>
   )
 }

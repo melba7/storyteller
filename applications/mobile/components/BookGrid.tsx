@@ -63,8 +63,9 @@ export function BookGrid({
   )
 
   // Books that could not be read are not the same as no books. While the server's books are
-  // first fetched it says nothing, or "No books here" flashes under the refresh spinner.
-  const nothing = isLoading ? null : isError ? (
+  // first fetched it says nothing, or "No books here" flashes under the refresh spinner. A page
+  // without pull to refresh has no spinner, so it says its own line instead of staying blank.
+  const nothing = refreshable && isLoading ? null : isError ? (
     <EmptyState
       icon={TriangleAlert}
       title="Couldn’t read your books"

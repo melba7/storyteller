@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { Download, Ellipsis } from "lucide-react-native"
+import { CloudOff, Download, Ellipsis } from "lucide-react-native"
 import { memo, useCallback, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
@@ -84,7 +84,8 @@ export function Downloads() {
     <>
       <FlatList<DownloadInfo>
         className="bg-background flex-1"
-        data={list}
+        // Without the episodes every row would read as one that left the library.
+        data={episodes.error ? [] : list}
         initialNumToRender={6}
         maxToRenderPerBatch={4}
         windowSize={7}
@@ -105,6 +106,13 @@ export function Downloads() {
         ListEmptyComponent={
           !loaded ? undefined : episodes.loading && ids.length > 0 ? (
             <RowsSkeleton place="padded" />
+          ) : episodes.error ? (
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Couldn't read your downloads"
+              body={episodes.error}
+            />
           ) : (
             <EmptyState
               icon={Download}
