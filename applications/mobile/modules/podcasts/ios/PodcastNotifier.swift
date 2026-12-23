@@ -21,15 +21,21 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
 
   private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
 
+  /// For the calls that wait until iOS answers. When iOS was busy, right after it had started, the
+  /// answer took minutes: on the main thread the app stood on its start picture all that time.
+  private static let waiting = DispatchQueue(label: "podcasts.notifier")
+
   /// Lets our notifications show as a banner also while the app is open, and gives the notice
   /// about a skipped ad its Undo button. Called while the app launches, also when iOS starts it
   /// in the background. Another delegate is left alone.
   func install() {
     if center.delegate == nil { center.delegate = self }
-    let undo = UNNotificationAction(identifier: Self.undoAction, title: SkipNotice.undo)
-    center.setNotificationCategories([
-      UNNotificationCategory(identifier: Self.skipId, actions: [undo], intentIdentifiers: [])
-    ])
+    Self.waiting.async {
+      let undo = UNNotificationAction(identifier: Self.undoAction, title: SkipNotice.undo)
+      UNUserNotificationCenter.current().setNotificationCategories([
+        UNNotificationCategory(identifier: Self.skipId, actions: [undo], intentIdentifiers: [])
+      ])
+    }
     // One that is left from before the app was closed: its skip can't be taken back any more.
     removeSkip()
   }
@@ -75,13 +81,18 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
     content.body = SkipNotice.hint
     content.categoryIdentifier = Self.skipId
     content.interruptionLevel = .passive
+    // The removal of an earlier one may still wait. It must not take this one.
+    await withCheckedContinuation { done in Self.waiting.async { done.resume() } }
     try? await center.add(
       UNNotificationRequest(identifier: Self.skipId, content: content, trigger: nil))
   }
 
   func removeSkip() {
-    center.removePendingNotificationRequests(withIdentifiers: [Self.skipId])
-    center.removeDeliveredNotifications(withIdentifiers: [Self.skipId])
+    Self.waiting.async {
+      let center = UNUserNotificationCenter.current()
+      center.removePendingNotificationRequests(withIdentifiers: [Self.skipId])
+      center.removeDeliveredNotifications(withIdentifiers: [Self.skipId])
+    }
   }
 
   // MARK: What iOS asks and tells

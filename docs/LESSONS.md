@@ -459,10 +459,10 @@ One line per lesson.
   starts the other. The simulator's lock screen shows no card, but its log says
   what the card held (`tools/fork/ui-checks/lock-card.mjs`).
 - 2026-12-22: making an `AVAudioEngine` sets up an audio device, which takes 50
-  to 100 ms, and the app once hung when Settings opened meanwhile. Make it when
-  the first sound starts, never when a page opens. A stress run showed one more
-  thing: an engine that is freed while its level changes still wait on the main
-  queue crashes the app, so a dropped engine is kept for a second.
+  to 100 ms on the main thread. Make it when the first sound starts, never when
+  a page opens. A stress run showed one more thing: an engine that is freed
+  while its level changes still wait on the main queue crashes the app, so a
+  dropped engine is kept for a second.
 - 2026-12-22: Tailwind's text sizes bring a line height, and iOS draws typed
   text at the bottom of a line that is taller than the text. A field needs a
   `leading-` class as well (`apple-look/screenRules.test.ts` looks for it).
@@ -532,3 +532,69 @@ One line per lesson.
   the Duo showed it. Decide by where the finger came down. The tour had taken a
   picture of the closed row and passed, so a step that shows something should
   also tap it.
+- 2026-12-22: a control that replaces a menu entry (the Books/Podcasts switch)
+  needs the same double-tap guard that the menu gave for free, because the menu
+  closed itself first.
+- 2026-12-22: a new block at the top of a page (the Continue card) moves every
+  "tap index 0" or tap-by-place target in the tour's flows; run the whole tour,
+  not only the restyled flows, and in every text size.
+- 2026-12-22: a text cap that looks right at the default size can leave a tile
+  title one word wide at accessibility sizes; look at the largest size before
+  calling a restyle done.
+- 2026-12-22: the rare freeze (seen once in some 200 openings of Settings) comes
+  from iOS 27's search field. Its text field listens on the main queue to the
+  notices of its text storage, also when both are gone. React Native measures
+  each text on the JavaScript thread with a new storage and holds a lock
+  meanwhile. A storage at the old address wakes that listener, so the JavaScript
+  thread waits for the main thread, and the main thread, laying out a page,
+  waits for the lock. `TextNoticeGuard.swift` keeps those notices off the other
+  threads. Chance hardly ever showed it. A small library loaded into the app in
+  the simulator said who listens to what, and one that makes the bad case happen
+  every time (`tools/fork/ui-checks/freeze.m`) showed the cause at the first
+  opening and proves the guard.
+- 2026-12-22: iOS's notification service answers when it can, right after the
+  phone started only after minutes. The app asked it on the main thread while it
+  launched (to take an old "Skipped ad" notice away) and stood on its start
+  picture meanwhile. What asks another process at launch goes on a queue of its
+  own (`PodcastNotifier.swift`).
+- 2026-12-22: iOS draws a large page title at a fixed 34 pt as soon as it has a
+  colour of ours. With very large text the headings under it were larger than
+  the title of the page. `apple-look/largeTitle.ts` gives the size.
+- 2026-12-22: `tabular-nums` makes the 1 as wide as the other digits. In words
+  ("under 1 min left") that looks like a second space. It is for times that
+  tick, not for sentences.
+- 2026-12-22: on the closed iPhone Duo iOS slides a page's bar away while the
+  page scrolls, and the bar has another height then. A layout made from it jumps
+  under the finger. Follow the bar only while the list rests at its top
+  (`restingBar` in `modules/podcasts/pageFrame.ts`).
+- 2026-12-22: when the Mac sleeps in the middle of a tap, Maestro stops with an
+  error of its own but never ends, and the tour waited for it for good. The tour
+  ends such a Maestro by itself now, and `--flows unstick` does it for a tour
+  that hangs.
+- 2026-12-22: a standalone audiobook's place was saved only at a pause, so
+  opening another book, swiping the small player away, closing the app or an
+  empty battery lost it. While a book loads, the player still holds the book
+  before: what is read from it then belongs to that one (`lofi/keepPlace.ts`).
+- 2026-12-22: "how far has the listener read" is not the furthest place they
+  were at. A look ahead from the contents and back again would have shown every
+  later find in the search. Only where they were before they tried a find
+  counts, and only while they try it.
+- 2026-12-22: a new layout rule for one player is a question for the other one.
+  The Books player got its cover beside the buttons on the open Duo, and the
+  podcast player kept a tiny one above them, since its rule asked for a height
+  that depends on the bar of the page behind. Both ask `coverBeside` now.
+- 2026-12-22: a tour step at a place on the screen ("50%, 50%") hits something
+  else as soon as a heading or a row changes its height. Tap by name; where only
+  a place will do, run the step while nothing but rows is on the page.
+- 2026-12-22: `router.navigate` to a page that already lies under another one
+  puts a second copy on top. `router.dismissTo` goes back to it, but replaces
+  the page on top when the page is not there. So the widget asks first whether a
+  book's player is open (`lofi/bookPlayerPage.ts`).
+- 2026-12-22: saving one book's place while the next one opens is a matter of
+  order, not of speed. Reading the place, unloading and saving run one after the
+  other in one queue now (`leaveBook` in `lofi/keepPlace.ts`), and a test goes
+  through every timing.
+- 2026-12-22: in the picture tour a menu row below the menu's edge counts as
+  visible, and a tap there closes the menu. Scroll the menu first. After
+  `stopApp` the Home Screen shows the page it was left on; Home once more goes
+  to its first page.

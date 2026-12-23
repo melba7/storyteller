@@ -33,6 +33,7 @@ const COMMANDS = new Set([
   "assertTrue",
   "assertVisible",
   "copyTextFrom",
+  "doubleTapOn",
   "eraseText",
   "evalScript",
   "extendedWaitUntil",

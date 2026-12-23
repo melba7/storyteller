@@ -21,6 +21,7 @@ import { parseTeachingState } from "@/modules/podcasts/teaching"
 import { GitHubBackupSetup } from "./GitHubBackupSetup"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ROW } from "./SettingsGroup"
+import { useBigWords } from "./useBigWords"
 import { usePageFrame } from "./usePageFrame"
 
 /**
@@ -30,6 +31,7 @@ import { usePageFrame } from "./usePageFrame"
  */
 export function AdResults() {
   const { left, right } = usePageFrame()
+  const bigWords = useBigWords()
   const [results, setResults] = useState<Results | null>(null)
   const exchange = useExchange()
   const [mac, setMac] = useState<MacSection>(() =>
@@ -88,9 +90,15 @@ export function AdResults() {
                 {results.totals.map((total) => (
                   <View
                     key={total.key}
-                    className="flex-row items-center justify-between gap-3 py-1.5"
+                    className={
+                      bigWords
+                        ? "py-1.5"
+                        : "flex-row items-center justify-between gap-3 py-1.5"
+                    }
                   >
-                    <Text className="flex-1">{total.label}</Text>
+                    <Text className={bigWords ? "" : "flex-1"}>
+                      {total.label}
+                    </Text>
                     <Text className="text-lg font-bold tabular-nums">
                       {total.value}
                     </Text>

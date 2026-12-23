@@ -119,8 +119,10 @@ Files and folders that belong to the fork, which upstream never touches:
   module also holds the menu button of the whole app (`TapMenuView.swift`), the
   guard that keeps the tap that closes a menu away from the page
   (`MenuTapGuard.swift`), the view around a row that swipes to the right, which
-  keeps iOS's swipe back off it (`OwnSwipeView.swift`), and the guard that lets
-  go of the button under a finger that swipes back (`PageSwipeGuard.swift`).
+  keeps iOS's swipe back off it (`OwnSwipeView.swift`), the guard that lets go
+  of the button under a finger that swipes back (`PageSwipeGuard.swift`), and
+  the guard against iOS 27's search field, which could make the app stand still
+  for good (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -185,8 +187,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   audio in step with the page, and hands it to the atmosphere, which plays the
   scene from there and never from further down the page. It also imports the
   podcasts background task, which iOS may start the app for.
-- `applications/mobile/store/listeners/bookOpenListener.ts` (6 markers) and
-  `applications/mobile/store/slices/bookshelfSlice.ts` (1 marker): a book opened
+- `applications/mobile/store/listeners/bookOpenListener.ts` (9 markers) and
+  `applications/mobile/store/slices/bookshelfSlice.ts` (3 markers): a book opened
   again while its first open still loads (two quick taps, or a screen that
   mounts twice) gets the full load, and keeps its loading flag until then,
   instead of an empty track list. The listener's effect is wrapped in
@@ -194,6 +196,14 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   the loading instead of leaving the book's page hidden. The first place of a
   book that was never opened has the time 0, so it can't overwrite the place
   that another device sends.
+- The place of a playing book (`lofi/keepPlace.ts`): `bookOpenListener.ts`
+  saves it before another book takes the player, and
+  `store/listeners/playerListeners.ts` (4 markers) when the small player is
+  swiped away or the book is removed. `store/listeners/syncListeners.ts` (3
+  markers) no longer saves the place of the book before as that of a book that
+  still loads, and in `bookshelfSlice.ts` nothing plays any more as soon as
+  another book is opened or the book that plays is removed, so a pause that is
+  told late is no place either.
 - Menus: `components/ui/menu.tsx` (1 marker) takes its button from
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
@@ -210,7 +220,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
   `hooks/useAvailableFormats.ts` (1) and in `store/listeners/`
   `downloadListener.ts` (1), `listBooksListener.ts` (2), `playerListeners.ts`
-  (1) and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
+  and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
   authors are matched by name, covers are kept outside the image cache, a
   stopped download ends instead of hanging, and a sync no longer stops at one
   odd book. The download queue is upstream's from 2.13 with this version's
@@ -225,7 +235,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   answers an incomplete address, `components/FontLoader.tsx` (1) no longer
   leaves an empty box, `components/ui/HideableView.tsx` (1) hides the reader's
   bars from VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own
-  colour and `store/selectors/bookshelfSelectors.ts` (1) says "under 1 min".
+  colour and `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and
+  never counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29
@@ -270,6 +281,12 @@ live in `applications/mobile/apple-look/`. The look adds one dependency,
 the mini player and the reader's bar, so `package.json` and `yarn.lock` are
 listed too. When a sync conflicts in one of these files, take upstream's change
 to the logic and keep the fork's styling.
+
+On 2026-12-22 Mo chose one modern look for both Books and Podcasts
+(`docs/MODERN-LOOK-DESIGN.md`): the Books/Podcasts switch, the Continue card,
+the book page's pills and squares, chips in both players and loading shapes. It
+touches the same restyled upstream files and follows the same rule; the new
+pieces are in `apple-look/` and `podcasts/`.
 
 `node tools/fork/check-fork.mjs` enforces all of this. It fails when a marker
 disappears, when an unregistered file carries a marker, when the fork commits an

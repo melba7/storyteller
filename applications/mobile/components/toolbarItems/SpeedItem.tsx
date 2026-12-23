@@ -2,6 +2,8 @@ import { skipToken } from "@reduxjs/toolkit/query"
 import { router } from "expo-router"
 import { Gauge, MinusCircle, PlusCircle } from "lucide-react-native"
 
+import { type ChipColors, speedText } from "@/apple-look/bookPlayerChips"
+import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Group } from "@/components/ui/Group"
 import { Stack } from "@/components/ui/Stack"
 import { Button } from "@/components/ui/button"
@@ -9,6 +11,7 @@ import { Icon } from "@/components/ui/icon"
 import { Slider } from "@/components/ui/slider"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { useAppSelector } from "@/store/appState"
 import {
   useGetBookPreferencesQuery,
@@ -41,7 +44,7 @@ function SpeedControl({
     <Stack className="w-full gap-3 px-1">
       <Group className="items-center justify-between">
         <Text>{label}</Text>
-        <Text>{value}x</Text>
+        <Text>{speedText(value)}</Text>
       </Group>
       <Group className="items-center gap-4">
         <Button
@@ -82,8 +85,9 @@ function SpeedControl({
         {speedPresets.map((speed) => (
           <Button
             accessibilityLabel={`Set ${label.toLowerCase()} speed to ${speed}x`}
+            accessibilityState={{ selected: speed === value }}
             className="h-9 min-h-9 min-w-11 rounded-full px-2"
-            variant="secondary"
+            variant={speed === value ? "default" : "secondary"}
             key={speed}
             onPress={() => {
               onChange(speed)
@@ -159,13 +163,33 @@ export function SpeedMenuContent({
 type Props = {
   /** Colour class for the icon and the speed label. */
   iconClassName?: string
+  /** Draws a chip of the player's row, in these colours. */
+  chip?: ChipColors
 }
 
-export function SpeedItem({ iconClassName = "text-foreground" }: Props) {
+export function SpeedItem({ iconClassName = "text-foreground", chip }: Props) {
   const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
   const currentSpeed = useAppSelector(getPlaybackRate)
 
   if (!bookUuid) return null
+
+  const openSpeedMenu = () => {
+    pushOnce(router, {
+      pathname: "/speed-menu",
+      params: { uuid: bookUuid },
+    })
+  }
+  if (chip) {
+    return (
+      <PlayerChip
+        {...chip}
+        big={speedText(currentSpeed)}
+        label="Speed"
+        accessibilityLabel={`Playback speed, ${currentSpeed}x`}
+        onPress={openSpeedMenu}
+      />
+    )
+  }
 
   return (
     <Button
@@ -173,12 +197,7 @@ export function SpeedItem({ iconClassName = "text-foreground" }: Props) {
       variant="ghost"
       size="icon"
       className="h-10 w-10 rounded-full px-0 sm:w-12"
-      onPress={() => {
-        router.push({
-          pathname: "/speed-menu",
-          params: { uuid: bookUuid },
-        })
-      }}
+      onPress={openSpeedMenu}
     >
       {currentSpeed === 1 ? (
         <Icon as={Gauge} size={24} className={iconClassName} />

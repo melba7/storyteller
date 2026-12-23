@@ -4,6 +4,11 @@ appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
 - takeScreenshot: b01-home
+# On a phone on its side the shelves are under the fold.
+- scrollUntilVisible:
+    element: "Open details for The Salt Road"
+    direction: DOWN
+    visibilityPercentage: 60
 - longPressOn:
     text: "Open details for The Salt Road"
     index: 0
@@ -43,3 +48,17 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b07-home-bottom
+# The logo leads back to the very top, to the large title. On a closed iPhone Duo the bar has slid
+# away by now, and a short pull down brings it back.
+- swipe:
+    start: 20%, 40%
+    end: 20%, 50%
+    duration: 700
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Scroll to top"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b08-home-by-logo
+# The switch between the two parts is the first thing under that title.
+- assertVisible: "Podcasts"

@@ -69,5 +69,9 @@ export function createOpenRow() {
     closed(close: () => void) {
       if (closeOpen === close) closeOpen = null
     },
+    /** Closes the open row, if there is one. */
+    close() {
+      closeOpen?.()
+    },
   }
 }

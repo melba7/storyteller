@@ -2,11 +2,11 @@ import { useGlobalSearchParams } from "expo-router"
 import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
-import { groupedScreenClass } from "@/apple-look/GroupedList"
+import { GroupedGround } from "@/apple-look/GroupedList"
+import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
 import { ReadingSettings } from "@/components/ReadingSettings"
 import {
   readerFormSheetBottomPadding,
-  readerFormSheetGrabberHeight,
   useReaderFormSheetBottomInset,
   useReaderFormSheetHeight,
 } from "@/components/toolbarItems/readerFormSheetLayout"
@@ -18,25 +18,17 @@ type ReadingSettingsParams = {
 
 export default function ReadingSettingsScreen() {
   const { uuid } = useGlobalSearchParams<ReadingSettingsParams>()
-  const height = useReaderFormSheetHeight()
+  const { height, top, sides } = useSheetFrame(useReaderFormSheetHeight())
   const bottomInset = useReaderFormSheetBottomInset()
-  const scrollHeight =
-    height -
-    readerFormSheetGrabberHeight -
-    readerFormSheetBottomPadding -
-    bottomInset
+  const scrollHeight = height - top - readerFormSheetBottomPadding - bottomInset
 
   return (
     <View
-      className={`${groupedScreenClass} overflow-hidden`}
-      style={{ height, marginBottom: -bottomInset }}
+      className="bg-background overflow-hidden"
+      style={{ height, marginBottom: -bottomInset, ...sides }}
     >
-      <View
-        className="items-center justify-center"
-        style={{ height: readerFormSheetGrabberHeight }}
-      >
-        <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
-      </View>
+      <GroupedGround />
+      <SheetTop />
       <ScrollView
         style={{ height: scrollHeight }}
         contentContainerClassName="px-4 pb-20"

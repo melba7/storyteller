@@ -3,6 +3,7 @@ import { File } from "expo-file-system"
 import { db } from "@/database/db"
 import { describeError } from "@/describeError"
 import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
+import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   type ReadiumManifest,
@@ -44,6 +45,7 @@ startAppListening({
       tracks: currentTracks,
       isAudioLoading: wasAudioLoading, // LOFI-FORK
     } = listenerApi.getOriginalState().bookshelf
+    const { bookshelf: before } = listenerApi.getOriginalState() // LOFI-FORK
 
     if (
       previouslyPlayingBookUuid === bookUuid &&
@@ -63,7 +65,8 @@ startAppListening({
     // swipe-away unload may still be in-flight
     logger.debug(`Unloading audio player before loading new book`)
     await Storyteller.pause()
-    await Storyteller.unload()
+    // LOFI-FORK: what was heard of the book before since its last pause was lost
+    await leaveBook(before, listenerApi.dispatch)
 
     listenerApi.throwIfCancelled()
 

@@ -1,0 +1,67 @@
+# Picture tour: the phone on its side. iOS shows no sheets there: the reader's sheets and the
+# podcast player fill the screen and no pull closes them, so each has a button for it. This flow
+# turns the phone by itself, and back. Needs podcasts-follow's shows.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+- setOrientation: LANDSCAPE_LEFT
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s01-reader
+- tapOn: "Open reading settings"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s02-reading-settings
+- tapOn: "Close"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Close"
+- tapOn: "Playback speed, 1x"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s03-reader-speed
+- tapOn: "Close"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Close"
+- tapOn: "Open navigation menu"
+- extendedWaitUntil:
+    visible: "Close"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s04-reader-contents
+- tapOn: "Close"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s05-reader-after-sheets
+- assertVisible: "Open navigation menu"
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "(Latest Episode|Resume|Pause), The Harbour Log"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s06-podcast-player
+- tapOn: "Close the player"
+- extendedWaitUntil:
+    visible: "Open the player.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s07-after-player
+- setOrientation: PORTRAIT

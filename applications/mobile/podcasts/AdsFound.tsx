@@ -12,7 +12,7 @@ import { useEffectiveAdSettings } from "./useAdSettings"
 import { useAdsFile } from "./useAds"
 
 /**
- * The "Ads found" list on the episode card: when each ad is, how long, what kind, who and its
+ * The "Ads found" list on the episode card: from when to when each ad is, what kind, who and its
  * first words, with a button that plays from the ad's start so the listener can check it.
  * Nothing when no ads were found.
  */
@@ -39,7 +39,7 @@ export function AdsFound({
         >
           <View className="flex-1 gap-0.5">
             <Text className="text-sm font-medium">
-              {[`${row.time} · ${row.length}`, row.kind, row.advertiser]
+              {[`${row.time} to ${row.until}`, row.kind, row.advertiser]
                 .filter((part) => part !== "")
                 .join(" · ")}
             </Text>

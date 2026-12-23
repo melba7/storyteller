@@ -8,6 +8,7 @@ import {
   type BookPreferences,
   type Preferences,
 } from "@/database/preferencesTypes"
+import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   Storyteller,
@@ -212,10 +213,12 @@ startAppListening({
 
 startAppListening({
   actionCreator: bookshelfSlice.actions.miniPlayerWidgetSwiped,
-  effect: async () => {
+  effect: async (_, listenerApi) => {
+    const { bookshelf: before } = listenerApi.getOriginalState() // LOFI-FORK
     logger.debug(`Mini player closed, unloading audio player`)
     await Storyteller.pause()
-    await Storyteller.unload()
+    // LOFI-FORK: what was heard since the last pause was lost
+    await leaveBook(before, listenerApi.dispatch)
   },
 })
 
@@ -224,9 +227,10 @@ startAppListening({
   matcher: localApi.endpoints.deleteBook.matchPending,
   effect: async (action, listenerApi) => {
     const { bookUuid } = action.meta.arg.originalArgs
-    if (bookUuid !== getCurrentlyPlayingBookUuid(listenerApi.getState())) return
+    const { bookshelf: before } = listenerApi.getOriginalState()
+    if (bookUuid !== before.currentlyPlayingBookUuid) return
     logger.debug(`Removing the current book, unloading audio player`)
     await Storyteller.pause()
-    await Storyteller.unload()
+    await leaveBook(before, listenerApi.dispatch)
   },
 })

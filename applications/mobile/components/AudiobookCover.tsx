@@ -1,8 +1,10 @@
 import { skipToken } from "@reduxjs/toolkit/query"
 import { documentDirectory } from "expo-file-system/legacy"
-import { Image, type ImageStyle } from "expo-image"
+import { type ImageStyle } from "expo-image"
+import { Headphones } from "lucide-react-native"
 import { type StyleProp } from "react-native"
 
+import { CoverImage, NoCover } from "@/apple-look/CoverImage"
 import { type BookWithRelations } from "@/database/books"
 import {
   useGetServerAccessTokenQuery,
@@ -33,10 +35,12 @@ export function AudiobookCover({ book, style }: Props) {
       ? getCoverUrl(server.baseUrl, book, "audio")
       : null
 
-  if (!audiobookCoverUrl) return null
+  if (!audiobookCoverUrl)
+    return book?.serverUuid ? null : <NoCover icon={Headphones} />
 
   return (
-    <Image
+    <CoverImage
+      icon={Headphones}
       style={[
         {
           flex: 1,

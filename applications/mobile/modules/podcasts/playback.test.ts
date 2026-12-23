@@ -95,6 +95,7 @@ function setup(last: StoredEpisode | null = null) {
     playedWithin: vi.fn(() => 0),
     playThroughDownload: vi.fn((): Promise<boolean> | boolean => false),
     connectionReturns: vi.fn(() => 0),
+    leaveUpNext: vi.fn(() => Promise.resolve()),
   } satisfies PlaybackDeps
   const playback = createPlayback(deps)
   const state = (
@@ -1193,6 +1194,57 @@ describe("marking the loaded episode", () => {
     expect(native.seekTo).not.toHaveBeenCalled()
     state(11, false)
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 11, false, true)
+  })
+})
+
+// Swift puts the episode that was playing back on top of Up Next when another one is started.
+describe("starting another episode while one plays", () => {
+  const other = episode({ id: "e2", guid: "g2" })
+
+  it("leaves one marked as played out of Up Next", async () => {
+    const { playback, native, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(30, true)
+    await playback.episodesMarked(["e1"], true)
+    await playback.playEpisode(other, show)
+    expect(deps.leaveUpNext).toHaveBeenCalledExactlyOnceWith("e1")
+    expect(deps.leaveUpNext).toHaveBeenCalledAfter(native.load)
+  })
+
+  it("leaves one with only its last seconds left out of it too", async () => {
+    const { playback, deps, state } = setup()
+    deps.playedWithin.mockReturnValue(30)
+    await playback.playEpisode(episode(), show)
+    state(580, true)
+    await playback.playEpisode(other, show)
+    expect(deps.leaveUpNext).toHaveBeenCalledExactlyOnceWith("e1")
+  })
+
+  it("keeps one that is not heard to its end there", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(30, true)
+    await playback.playEpisode(other, show)
+    expect(deps.leaveUpNext).not.toHaveBeenCalled()
+  })
+
+  it("leaves a heard one there that had stopped: it was put there to be heard again", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(599, true)
+    state(599, false)
+    await playback.playEpisode(other, show)
+    expect(deps.leaveUpNext).not.toHaveBeenCalled()
+  })
+
+  it("goes on when Up Next can't be changed", async () => {
+    const { playback, deps, state } = setup()
+    deps.leaveUpNext.mockRejectedValue(new Error("no queue"))
+    await playback.playEpisode(episode(), show)
+    state(30, true)
+    await playback.episodesMarked(["e1"], true)
+    await playback.playEpisode(other, show)
+    expect(playback.getView()).toMatchObject({ episode: other, error: null })
   })
 })
 

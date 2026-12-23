@@ -11,13 +11,12 @@ import {
 } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 
+import { type Section, goToSection } from "@/apple-look/goToSection"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
-
-export type Section = "books" | "podcasts"
 
 const SECTIONS: { id: Section; label: string; icon: typeof BookOpen }[] = [
   { id: "books", label: "Books", icon: BookOpen },
@@ -82,25 +81,21 @@ export function SectionMenuButton({ current }: Props) {
   }
 
   function choose(section: Section) {
-    if (section === current) {
-      close()
-    } else if (section === "podcasts") {
-      close(() => router.push("/podcasts"))
-    } else {
-      // Back to the Books home that is already at the bottom, without stacking another.
-      close(() => router.dismissTo("/"))
-    }
+    close(() => goToSection(router, current, section))
   }
 
   return (
     <>
+      {/* 36 pt, like the logo on the Books side: any wider and the glass around it is an oval
+          beside the bar's round buttons. */}
       <Button
         variant="ghost"
         size="icon"
+        className="h-9 w-9"
         accessibilityLabel="Open the section menu"
         onPress={open}
       >
-        <Icon as={MenuIcon} size={24} className="text-primary" />
+        <Icon as={MenuIcon} size={24} />
       </Button>
       <Modal
         visible={mounted}

@@ -275,7 +275,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `tour-ads.mjs` puts ad marks beside it, because a simulator cannot find ads.
   `books-recap` ends on "The recap did not work", because Apple's model does not
   answer in a simulator. `home-widget` leaves the widget on the simulator's Home
-  Screen.
+  Screen, and `widget-meets` needs it there. `settings-again` provokes the
+  freeze that `TextNoticeGuard.swift` prevents: `tour.sh` starts the app with a
+  small library in it (`freeze.m`), and without the guard the app stands still
+  for good when Settings opens.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the
@@ -285,7 +288,16 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   on the Duo either, so `lock-screen` and `podcasts-notice` need an ordinary
   iPhone.
 - **On its side**: `sideways` in front of the flows (after `duo-closed`, if that
-  is there too) turns the phone at the start of every flow.
+  is there too) turns the phone at the start of every flow. `on-its-side` turns
+  it by itself and closes everything that is no sheet there. It goes last,
+  because a flow that fails leaves the phone as it is.
+- **Measured**: `measured` in front of the flows (after those words) asks
+  Maestro's runner every other second what is on the screen, and the end of the
+  run prints which buttons are smaller than 44 points, have no name for
+  VoiceOver, lie half on each other or reach past the edge (`page-measure.mjs`;
+  the pages are in the folder `measured`). It is for eyes too: a link in a line
+  of text may be small, and a `hitSlop` in the code does not show in the
+  numbers.
 - **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its

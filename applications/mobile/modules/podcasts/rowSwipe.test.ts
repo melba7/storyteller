@@ -62,6 +62,18 @@ describe("the open row", () => {
     expect(second).not.toHaveBeenCalled()
   })
 
+  it("closes when its list scrolls", () => {
+    const rows = createOpenRow()
+    rows.close()
+    const first = vi.fn()
+    rows.opened(first)
+    rows.close()
+    expect(first).toHaveBeenCalledTimes(1)
+    rows.closed(first)
+    rows.close()
+    expect(first).toHaveBeenCalledTimes(1)
+  })
+
   it("is forgotten once it closed by itself, and only then", () => {
     const rows = createOpenRow()
     const first = vi.fn()

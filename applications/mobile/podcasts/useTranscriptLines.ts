@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { player } from "@/modules/podcasts/playerInstance"
@@ -15,16 +15,17 @@ export type TranscriptState =
   | ({ status: "done" } & TranscriptResult)
 
 /**
-
- * The transcript of an episode (the phone's own when it has one, else the feed's), loaded when the screen using it opens and again when the
- * phone's own transcript changes state or percent (it may have grown or just finished). Mount it once per
- * episode (give the screen the episode's id as its key).
+ * The transcript of an episode (the phone's own when it has one, else the feed's), loaded when
+ * the screen using it opens and again when the phone's own transcript changes state or percent
+ * (it may have grown or just finished). `retry` loads it once more. Mount it once per episode
+ * (give the screen the episode's id as its key).
  */
 export function useTranscriptLines(
   episode: Pick<StoredEpisode, "id" | "transcriptUrl" | "transcriptType">,
-): TranscriptState {
+): TranscriptState & { retry: () => void } {
   const device = useTranscript(episode.id)
   const [state, setState] = useState<TranscriptState>({ status: "loading" })
+  const [attempt, setAttempt] = useState(0)
   const deviceState = device?.state ?? null
   // While it is transcribing, the percent changes once per saved piece: read the lines again.
   const percent =
@@ -64,6 +65,11 @@ export function useTranscriptLines(
     episode.transcriptType,
     deviceState,
     percent,
+    attempt,
   ])
-  return state
+  const retry = useCallback(() => {
+    setState({ status: "loading" })
+    setAttempt((n) => n + 1)
+  }, [])
+  return { ...state, retry }
 }

@@ -45,9 +45,10 @@ by Opus, bug-checked by Fable (three reviews, 21 fixes) and checked again by
 Opus (PR #82 merged, TestFlight 64.1) | Fifth bug review, every screen looked at
 in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
 2026-12-22): merged (PR #84, TestFlight 65.1) | Nine features (K1 to K10, Mo's
-pick 2026-12-22): done (PR #85), the TestFlight build follows the merge | Sixth
+pick 2026-12-22): merged (PR #85, TestFlight 68.1) | Modern look for Books and
+Podcasts (M1 to M9, Mo's OK 2026-12-22): merged (PR #86, TestFlight 69) | Sixth
 bug review, the features and the new look together (L1 to L5, Mo's ask
-2026-12-22): starts when the new look has merged
+2026-12-22): done (PR #87)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -2976,7 +2977,7 @@ iPhone and on an iPhone Duo (Mo's phone) closed and open. One pull request.
       colour picker cut off beside the Duo's strip and under the keyboard, a
       show's follow button under that strip at the largest text, and about 45
       smaller ones. The sounds' engine is made when a sound starts, not when
-      Settings or a book opens (the app hung there once).
+      Settings or a book opens (the app hung there once; the cause is in L4).
 - [x] **H6 Podcasts**: feeds with a stray character and shows without https,
       links in the notes that are written as words, the red Remove button behind
       "Playing Next", the sleep timer's Start, tiles VoiceOver could not read,
@@ -3042,35 +3043,76 @@ fixes.
 
 Mo asked for one more deep check, of looks and of ease of use, once the nine
 features are in, and then: "Since we are changing look, maybe wait for this bug
-check till that is done then do it together?" So it starts when the new look has
-merged, and has its own pull request and TestFlight build.
+check till that is done then do it together?" So it came after the new look (PR
+#86), with a pull request and a TestFlight build of its own. About 120 things
+found, about 105 fixed.
 
-- [ ] **L1 How the features meet each other and the rest**: the widget with a
-      deleted book, an unfollowed show, a finished episode, an open sheet or
-      dialog, and a book that waited three days (the "Previously" question);
-      swipes in a filtered list, while selecting, on the playing episode and on
-      one that is in Up Next already; the "Skipped ad" notice after several
-      skips, while a book plays and with notifications off; the shake with both
-      timers and while typing; search, the recap and "Back to previous position"
-      after each other, also in books with only text or only audio; the stats
-      over midnight and of a deleted book; time left with short silences.
-- [ ] **L2 Looks**: every screen in light and dark, with the largest text, on an
-      iPhone, on its side, and on an iPhone Duo closed and open. Known already,
-      on its side: the Books player's cover shrinks to a dot and its left edge
-      ignores the notch, the reader's settings stop before the sheet does, and
-      the podcast player closes only with a tap on its grey bar, not with a pull
-      down (iOS makes the sheet a full screen there). On a closed iPhone Duo the
-      clock covers the small cross beside "Back to previous position" while the
-      keyboard is up. A row that was swiped open stays open while its list
-      scrolls.
-- [ ] **L3 Ease of use**: the size of what can be tapped, names for VoiceOver,
-      empty, loading, offline and failed states, the keyboard, less motion.
-- [ ] **L4 The rest of the app**, as in the fifth review.
-- [ ] **L5 Check and ship** (Mo's OK: "When done with everything merge and
+- [x] **L1 How the features meet each other and the rest**: a playing audiobook
+      keeps its place when another book opens, the small player goes or the app
+      is closed; the widget lets go of a book or an episode that is gone, keeps
+      one that is there in another format, and the Books home keeps its books
+      when the widget starts the app with the player; the Continue card follows
+      the place, "Resume" plays, does not set a playing book back and counts the
+      time left at the book's speed, also for a book from Files; a finished book
+      no longer says "-1 hr 59 min left"; the way back stays while one find
+      after the other is tried, and a look ahead gives no later finds away; an
+      episode that is heard or marked as played leaves Up Next and stays out; a
+      row that was swiped open closes when its list scrolls; the found ads say
+      from when to when; the widget goes back to a book's player under its speed
+      sheet, without a second player on top of the first.
+- [x] **L2 Looks**: with the picture tour on an iPhone, on its side, and on a
+      Duo closed and open, light and dark, with the largest text. Books and
+      Podcasts share one heading, the same gaps, one play button and one small
+      player. Fixed: a show's page that jumped when iOS slides the Duo's bar
+      away, shelves under the Duo's strip, the search in a book under the clock,
+      descriptions 860 pt wide and both players' tiny covers on the open Duo,
+      pages on their side without a way out, reader sheets that let the page
+      show through, page titles smaller than their headings with very large
+      text, books without a cover as empty boxes, black words on the light
+      purple, a white page while a book's audio loads.
+- [x] **L3 Ease of use**: "Try Again" where a podcast, a chart or a transcript
+      did not load, larger buttons, names for VoiceOver ("Loading", a tile's
+      author and progress, what the chapters' switches do), one page for a fast
+      double tap, the speed in use marked, how to swipe into Up Next.
+- [x] **L4 The rest of the app**: the rare freeze of Settings has its cause and
+      a guard (`TextNoticeGuard.swift`, proven by the tour's `settings-again`),
+      and the app no longer waits for iOS's notification service at its start.
+- [x] **L5 Check and ship**: the pictures again after the last fixes, on an
+      iPhone and an iPhone Duo, light and dark, on their side and with the
+      largest text, the full checks, one pull request (PR #87), the merge and
+      one TestFlight build (Mo's OK: "When done with everything merge and
       upload").
+
+## Modern look for Books and Podcasts (Mo's OK 2026-12-22)
+
+Mo approved the mockups and asked to build them, with extra care for visual bugs
+(fonts off, things covering each other, text that cannot be read fully). Plan,
+pieces and milestones M1 to M9: `docs/MODERN-LOOK-DESIGN.md`. Built on top of
+the nine features; one pull request, then Mo's standing OK to merge and upload.
+The deep bug check of the features waits for this.
+
+- [x] M1 to M9 built and checked: two code reviews (Opus, Fable), six picture
+      rounds on the Mac (light, closed Duo dark, accessibility-large, open Duo,
+      sideways, Paper/Midnight/Extra Dark), each looked at by Opus and Fable.
+      Older findings from the pictures went to the deep check
+      (`/mnt/project-files/modern-look/tour/round1-opus-review.md`).
 
 ## Later
 
+- Sixth bug review (2026-12-22), found and left: a place that is moved in a
+  paused audiobook is saved only once it plays (upstream's); a list that fails
+  to load says "No … yet" above the error; the Books home shows only its switch
+  when the library can't be read; folding the Duo while searching Books empties
+  the field; all smart playlists share one symbol; a finished book that is
+  started again is not on the Continue card until the server calls it "Reading";
+  in light Podcasts pages iOS 27 keeps the clock black over a dark cover; an
+  episode that is heard to its end during a phone call can come back into Up
+  Next. Some helpers are only used by tests now and can go in a cleanup:
+  `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`, `sleepButtonText`,
+  `savedLabel`, `leftWords`, `showMeta`, `playLabel`, `downloadMenuTitle`,
+  `downloadsSummary`, `playlistLine`, `describeRules`, `upNextBadge`,
+  `chapterEndOf`, `playerGradient`, `resetScoreRequests`, `downloadsAvailable`,
+  `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
   seconds (upstream's design); the first sync of an old server matches books by
   number; a tag name that is freed and used again within one sync shows the

@@ -2,7 +2,7 @@
 import { useRouter, useSegments } from "expo-router"
 import { Download, Ellipsis } from "lucide-react-native"
 import { memo, useCallback, useMemo } from "react"
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -26,6 +26,7 @@ import { withTranscript } from "@/modules/podcasts/transcripts"
 import { Artwork } from "./Artwork"
 import { DownloadButton } from "./DownloadButton"
 import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAdsInfo } from "./useAds"
@@ -87,7 +88,8 @@ export function Downloads() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 grow"
         ListHeaderComponent={
-          storage === null ? undefined : (
+          // With nothing saved there is nothing to say about it.
+          storage === null || storage === 0 ? undefined : (
             <Text
               className="text-muted-foreground py-2 text-sm"
               accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
@@ -98,12 +100,12 @@ export function Downloads() {
         }
         ListEmptyComponent={
           !loaded ? undefined : episodes.loading && ids.length > 0 ? (
-            <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+            <RowsSkeleton place="padded" />
           ) : (
             <EmptyState
               icon={Download}
               title="No downloads yet"
-              body="Tap the “…” menu on an episode and choose Download to keep it on your phone."
+              body="Tap the three dots on an episode and choose Download to keep it on your phone."
             />
           )
         }

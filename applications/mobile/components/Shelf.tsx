@@ -3,6 +3,9 @@ import { FlatList } from "react-native-gesture-handler"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { type BookWithRelations } from "@/database/books"
+import { pushOnce } from "@/modules/podcasts/routes"
+import { ShelfRoom } from "@/podcasts/ShelfRoom"
+import { useShelfFrame } from "@/podcasts/usePageFrame"
 
 import { BookThumbnail } from "./BookThumbnail"
 import { Stack } from "./ui/Stack"
@@ -15,29 +18,34 @@ interface Props {
 
 export function Shelf({ label, href, books }: Props) {
   const router = useRouter()
+  const { inside } = useShelfFrame()
 
   if (!books.length) return null
 
   return (
-    <Stack className="gap-2">
+    <Stack>
       <SectionHeader
         title={label}
-        className="px-4 plus:px-5"
+        // As far over the tiles as in the podcasts part, and 44 pt high for the finger.
+        className="px-safe-or-4 plus:px-safe-or-5 -mt-1 pt-1 pb-3"
         {...(href
           ? {
               accessibilityLabel: `View all ${label} books`,
-              onPress: () => router.push(href),
+              onPress: () => pushOnce(router, href),
             }
           : {})}
       />
 
-      <FlatList
-        horizontal
-        data={books.slice(0, 25)}
-        keyExtractor={(book) => book.uuid}
-        contentContainerClassName="gap-3 px-4 plus:px-5"
-        renderItem={({ item: book }) => <BookThumbnail book={book} />}
-      />
+      <ShelfRoom>
+        <FlatList
+          horizontal
+          data={books.slice(0, 25)}
+          keyExtractor={(book) => book.uuid}
+          contentContainerClassName="gap-3"
+          contentContainerStyle={inside}
+          renderItem={({ item: book }) => <BookThumbnail book={book} />}
+        />
+      </ShelfRoom>
     </Stack>
   )
 }

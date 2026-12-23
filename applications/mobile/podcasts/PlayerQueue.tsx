@@ -19,25 +19,20 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { player } from "@/modules/podcasts/playerInstance"
-import { itemTimeLeft, moveBetween } from "@/modules/podcasts/upNext"
+import { itemDetails, moveBetween } from "@/modules/podcasts/upNext"
 
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
-import { PanelTitle } from "./PlayerPages"
+import { PANEL_TITLE_MAX_SCALE, PanelTitle } from "./PlayerPages"
 import { pick } from "./haptics"
 import { useSheet } from "./playerSheetContext"
 import { useQueueSpeed } from "./useListenSpeed"
+import { useSwipeRow } from "./useSwipeRow"
 import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 const ROW_HEIGHT = 64
 const ART = 48
 const REMOVE_WIDTH = 80
-
-function details(item: UpNextItem, speed: number): string {
-  return [item.showTitle, itemTimeLeft(item, speed)]
-    .filter((part) => part !== "")
-    .join(" · ")
-}
 
 /**
  * "Playing Next", in place of the artwork: the Up Next queue with its rows dragged by their
@@ -71,7 +66,11 @@ export function PlayerQueue() {
               accessibilityLabel="Clear Up Next"
               onPress={() => confirmClear(queue.length)}
             >
-              <Text className="font-semibold" style={{ color: sheet.tint }}>
+              <Text
+                className="font-semibold"
+                style={{ color: sheet.tint }}
+                maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
+              >
                 Clear
               </Text>
             </Pressable>
@@ -80,9 +79,8 @@ export function PlayerQueue() {
       />
       {queue.length === 0 ? (
         <Text className="px-1 text-base" style={{ color: sheet.tint }}>
-          {
-            'Nothing is queued. Choose Play Next or Play Last in an episode\'s "..." menu.'
-          }
+          Nothing is queued. Swipe an episode in a list to the right, or tap its
+          three dots, to play it next.
         </Text>
       ) : (
         // The rows are drawn on the sheet itself, in the sheet's colours, like the transcript.
@@ -96,7 +94,7 @@ export function PlayerQueue() {
             label={(id, index, count) => {
               const item = byId.get(id)
               return item
-                ? `${item.title}. ${details(item, speedOf(item))}. ${index + 1} of ${count}`
+                ? `${item.title}. ${itemDetails(item, speedOf(item))}. ${index + 1} of ${count}`
                 : ""
             }}
             actions={[
@@ -138,14 +136,18 @@ async function playQueued(item: UpNextItem) {
 
 function QueueRow({ item, speed }: { item: UpNextItem; speed: number }) {
   const sheet = useSheet()
+  const { ref, opened, closed } = useSwipeRow()
   function remove(methods: SwipeableMethods) {
     pick()
     methods.close()
     removeQueued(item.id)
   }
-  const line = details(item, speed)
+  const line = itemDetails(item, speed)
   return (
     <Swipeable
+      ref={ref}
+      onSwipeableWillOpen={opened}
+      onSwipeableWillClose={closed}
       // Further than the button there is nothing to pull out beside it.
       overshootRight={false}
       renderRightActions={(_progress, translation, methods) => (
@@ -220,7 +222,9 @@ function RemoveAction({
         onPress={onPress}
       >
         <Icon as={Trash2} size={20} className="text-white" />
-        <Text className="text-xs">Remove</Text>
+        <Text className="text-xs" maxFontSizeMultiplier={1.5}>
+          Remove
+        </Text>
       </Button>
     </Animated.View>
   )

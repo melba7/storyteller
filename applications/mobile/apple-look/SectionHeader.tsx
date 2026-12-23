@@ -1,10 +1,12 @@
 // LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
 import { ChevronRight } from "lucide-react-native"
-import { Pressable, View } from "react-native"
+import { type AccessibilityRole, Pressable, View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+
+import { useWordsWidth } from "./useWordsWidth"
 
 interface Props {
   title: string
@@ -12,22 +14,25 @@ interface Props {
   onPress?: () => void
   /** What VoiceOver reads for the pressable heading. */
   accessibilityLabel?: string
+  accessibilityRole?: AccessibilityRole
   className?: string
 }
 
 /**
- * Apple's section heading: the title in 22 bold. With `onPress` a muted chevron follows it
- * and the whole heading is a button.
+ * Apple's section heading, the same in both parts: the title in 22 bold. With `onPress` a muted
+ * chevron follows it and the whole heading is a button.
  */
 export function SectionHeader({
   title,
   onPress,
   accessibilityLabel,
+  accessibilityRole = "button",
   className,
 }: Props) {
+  const words = useWordsWidth(title)
   const content = (
     <>
-      <Text variant="h2" className="shrink">
+      <Text variant="h2" className="shrink leading-7" {...words}>
         {title}
       </Text>
       {onPress ? (
@@ -52,7 +57,7 @@ export function SectionHeader({
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       onPress={onPress}
       className={cn("flex-row items-center gap-1 active:opacity-70", className)}
     >

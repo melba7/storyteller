@@ -47,3 +47,9 @@ test("fills the row on a small iPhone, whose pages start 16pt from the side", ()
   assert.equal(numColumns, 2)
   assert.equal(16 + thumbnailWidth * 2 + 12 + 16, 402)
 })
+
+test("gives the open Duo five columns and the closed one two", () => {
+  assert.equal(calculateBookGridLayout(951).numColumns, 5)
+  // 466 wide, less the closed Duo's 84 pt strip.
+  assert.equal(calculateBookGridLayout(382).numColumns, 2)
+})

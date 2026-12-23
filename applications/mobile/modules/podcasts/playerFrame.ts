@@ -1,52 +1,56 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 //
-// The player's sizes that depend on the room it gets: which layout the sheet uses, how the
-// artwork is drawn, the gutters, the drag rows' height under large text and the two rows
-// that are too wide on a 320 pt screen. Pure, and based only on measured sizes, so it holds
-// on any phone, in landscape and on the iPhone Duo folded or open.
+// The player's sizes that depend on the room it gets: how the artwork is drawn, the gutters, the
+// drag rows' height under large text and the two rows that are too wide on a 320 pt screen. Pure,
+// and based only on measured sizes, so it holds on any phone, in landscape and on the iPhone Duo
+// folded or open. Whether the artwork stands beside the controls is the Books player's rule too:
+// `coverBeside` in apple-look/sheetFrame.ts.
 
-/**
- * Under this sheet height a wide sheet is laid out in two columns. It is 640 so that the open
- * iPhone Duo's sheet (about 653 by 587 pt) is split too.
- */
-const SHORT_SHEET = 640
 /** Under this much room above the controls (large text, a folded Duo) the artwork is left out. */
 export const MIN_ART_AREA = 100
 /** A sheet this much wider than the room above its controls shows the artwork as a square. */
 const WIDE_RATIO = 0.75
 /** The least room a panel gets: its title and a row and a half. Large text left it none. */
-export const MIN_PANEL_AREA = 140
+const MIN_PANEL_AREA = 140
 /** Under this sheet height the controls make room for an open panel. */
 const PANEL_SHEET = 720
 
-/** Whether the sheet is a short, wide one (phone landscape): artwork or panel beside the controls. */
-export function sideBySide(sheet: { width: number; height: number }): boolean {
-  return (
-    sheet.width > 0 &&
-    sheet.height > 0 &&
-    sheet.width > sheet.height &&
-    sheet.height < SHORT_SHEET
-  )
+/** How much the title, the show, the times and the chapter grow with the text, as in the Books player. */
+export const PLAYER_WORDS_MAX_SCALE = 1.4
+
+/** How much the panels' rows and the lines around them grow with the text: up to 1.5 times. */
+function wordScale(fontScale: number): number {
+  return Math.min(1.5, Math.max(1, fontScale))
+}
+
+/** The least room a panel gets for the text size. */
+export function minPanelArea(fontScale: number): number {
+  return Math.ceil(MIN_PANEL_AREA * wordScale(fontScale))
 }
 
 /**
  * Whether the controls give up the lines that matter least while a panel (the queue, the
  * chapters, the notes or the bookmarks) is open. The folded iPhone Duo's sheet, 670 pt tall,
- * left a panel about 133 pt: its title and one row.
+ * left a panel about 133 pt: its title and one row. With very large text a normal phone's did too.
  */
 export function panelNeedsRoom(
   sheetHeight: number,
   panelOpen: boolean,
+  fontScale: number,
 ): boolean {
-  return panelOpen && sheetHeight > 0 && sheetHeight < PANEL_SHEET
+  return (
+    panelOpen &&
+    sheetHeight > 0 &&
+    sheetHeight < PANEL_SHEET * wordScale(fontScale)
+  )
 }
 
-/** The widths of the two columns of a split sheet. */
+/** The widths of the two columns of a split sheet, shared as in the Books player. */
 export function splitWidths(sheetWidth: number): {
   area: number
   controls: number
 } {
-  const area = Math.floor(sheetWidth / 2)
+  const area = Math.floor(sheetWidth * 0.44)
   return { area, controls: sheetWidth - area }
 }
 
@@ -125,21 +129,40 @@ export function sheetGutters(input: {
       }
 }
 
-/** A drag row's height for the text size: it grows with large text, up to 1.5 times. */
-export function rowHeightFor(base: number, fontScale: number): number {
-  return Math.ceil(base * Math.min(1.5, Math.max(1, fontScale)))
+/**
+ * The room a centred artwork leaves at its left and right: over the controls theirs, so it stands
+ * in the middle above them beside a closed Duo's strip too; beside the controls what iOS keeps
+ * there (the notch), or as much as the controls leave at their left.
+ */
+export function artworkSides(input: {
+  insets: { left: number; right: number }
+  gutters: { controlsLeft: number; controlsRight: number }
+  sideBySide: boolean
+}): { left: number; right: number } {
+  return input.sideBySide
+    ? {
+        left: Math.max(input.gutters.controlsLeft, input.insets.left),
+        right: 0,
+      }
+    : { left: input.gutters.controlsLeft, right: input.gutters.controlsRight }
 }
 
-const TRANSPORT = { play: 80, skip: 56, side: 48 }
+/** A drag row's height for the text size: it grows with large text, up to 1.5 times. */
+export function rowHeightFor(base: number, fontScale: number): number {
+  return Math.ceil(base * wordScale(fontScale))
+}
+
+/** The play button and the skip buttons are as big as the Books player's. */
+const TRANSPORT = { play: 72, skip: 56, side: 48 }
 const TRANSPORT_MIN = { play: 64, skip: 48, side: 44 }
 
 /**
- * The transport row's box sizes for the width it has. Today's sizes (288 pt in all) when they
+ * The transport row's box sizes for the width it has. The full sizes (280 pt in all) when they
  * fit; on a narrower row the play box shrinks first, then the skip boxes, then the two outer
- * ones, so the row is never wider than the screen.
+ * ones, so the row is never wider than the screen. A `low` row has the smaller play button.
  */
-export function transportSizes(available: number | null) {
-  const sizes = { ...TRANSPORT }
+export function transportSizes(available: number | null, low = false) {
+  const sizes = { ...TRANSPORT, ...(low ? { play: TRANSPORT_MIN.play } : {}) }
   if (available === null) return sizes
   const total = () => sizes.play + sizes.skip * 2 + sizes.side * 2
   for (const key of ["play", "skip", "side"] as const) {

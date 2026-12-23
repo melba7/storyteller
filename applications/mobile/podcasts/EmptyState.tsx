@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import type { LucideIcon } from "lucide-react-native"
-import { Pressable, View } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
 
+import { fillsScreen } from "@/apple-look/sheetFrame"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 
@@ -20,8 +21,10 @@ export function EmptyState({
   body?: string
   action?: { label: string; onPress: () => void }
 }) {
+  // On a phone on its side the button would lie below the screen's edge.
+  const low = fillsScreen(useWindowDimensions())
   return (
-    <View className="items-center gap-3 px-8 py-12">
+    <View className={`items-center gap-3 px-8 ${low ? "py-4" : "py-12"}`}>
       <View className="bg-primary/15 size-16 items-center justify-center rounded-full">
         <Icon as={icon} size={30} className="text-primary" />
       </View>

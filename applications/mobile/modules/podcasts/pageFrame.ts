@@ -36,6 +36,32 @@ export function pageFrame(
   }
 }
 
+/** The side of the window where a closed iPhone Duo has its strip of buttons, or null. */
+export type StripSide = "leading" | "trailing" | null
+
+/**
+ * The frame of a row that scrolls sideways: what it leaves free `outside` and what it pads its
+ * tiles with `inside`. It runs from one side of the window to the other, but ends where a closed
+ * iPhone Duo's strip of buttons begins: the tiles slid under the clock and the tabs there.
+ */
+export function shelfFrame(
+  { left, right, width }: PageFrame,
+  strip: StripSide,
+) {
+  const outside = {
+    marginLeft: strip === "leading" ? left : 0,
+    marginRight: strip === "trailing" ? right : 0,
+  }
+  return {
+    width,
+    outside,
+    inside: {
+      paddingLeft: left - outside.marginLeft,
+      paddingRight: right - outside.marginRight,
+    },
+  }
+}
+
 /** The most a show page's header picture measures. */
 export const SHOW_HEADER_MAX = 430
 
@@ -52,19 +78,37 @@ export function showHeaderSide(windowWidth: number, windowHeight: number) {
 }
 
 /**
- * How much of a show page's header picture lies under something at the window's sides (the closed
- * Duo's strip), so the buttons on the picture are centred in the part beside it.
+ * What the buttons on a show page's header picture leave free at the window's sides. They stand in
+ * the middle of the part of the picture that nothing covers (the closed Duo's strip does), but may
+ * be wider than the picture: on a phone on its side "Latest Episode" was squeezed into it.
  */
-export function showHeaderCovered(
+export function showHeaderButtons(
   windowWidth: number,
   side: number,
   insets: { left: number; right: number },
 ): { left: number; right: number } {
   const beside = (windowWidth - side) / 2
-  return {
-    left: Math.max(0, insets.left - beside),
-    right: Math.max(0, insets.right - beside),
-  }
+  const covered = (inset: number) => Math.max(0, inset - beside)
+  const shift = covered(insets.left) - covered(insets.right)
+  const right = Math.max(insets.right, insets.left - shift)
+  return { left: right + shift, right }
+}
+
+/** The height of the bar at the top, and the width of the window it was seen in. */
+export type BarHeight = { height: number; width: number }
+
+/**
+ * The bar's height that a page under the bar is laid out with. A closed iPhone Duo slides the bar
+ * away while a list is scrolled, and a page that followed it would move under the finger. So it
+ * follows only while the list rests at its top, or when the window changes (a turn, a fold).
+ */
+export function restingBar(
+  kept: BarHeight,
+  now: BarHeight,
+  scrolledAway: boolean,
+): BarHeight {
+  if (scrolledAway && now.width === kept.width) return kept
+  return now.height === kept.height && now.width === kept.width ? kept : now
 }
 
 /** The most an Up Next card measures across. */

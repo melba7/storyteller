@@ -7,8 +7,8 @@ import { Artwork } from "./Artwork"
  * The player's artwork, edge to edge: a square as wide as the sheet with square corners, cut
  * off at `height` when the room is shorter than that, its lower part fading into the sheet's
  * colour (`fadeTo`) as the Home card's artwork does. With `contained` (a wide or short sheet),
- * it is a rounded square instead, centred in the box `width` by `height` that starts at `top`,
- * with no fade.
+ * it is a rounded square instead, centred between the `sides` of the box `width` by `height` that
+ * starts at `top`, with no fade.
  */
 export function PlayerArtwork({
   uri,
@@ -17,6 +17,7 @@ export function PlayerArtwork({
   fadeTo,
   contained = false,
   top = 0,
+  sides = { left: 0, right: 0 },
 }: {
   uri: string | null
   width: number
@@ -26,9 +27,12 @@ export function PlayerArtwork({
   contained?: boolean
   /** Where the box starts, for `contained`. */
   top?: number
+  /** The room kept free in the box, for `contained` (see `artworkSides`). */
+  sides?: { left: number; right: number }
 }) {
   if (contained) {
-    const side = Math.floor(Math.min(width, height) - 16)
+    const room = width - sides.left - sides.right
+    const side = Math.floor(Math.min(room, height) - 16)
     if (side <= 0) return null
     return (
       <View
@@ -39,6 +43,8 @@ export function PlayerArtwork({
           left: 0,
           width,
           height,
+          paddingLeft: sides.left,
+          paddingRight: sides.right,
           alignItems: "center",
           justifyContent: "center",
         }}

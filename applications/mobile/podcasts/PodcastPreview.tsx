@@ -1,9 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
+import { CloudOff } from "lucide-react-native"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ActivityIndicator, FlatList, View } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -24,11 +24,15 @@ import {
 import { episodeHref, showHref } from "@/modules/podcasts/routes"
 import { showShare } from "@/modules/podcasts/share"
 
+import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { shareContent } from "./ShareButton"
 import { ShowHeader } from "./ShowHeader"
 import { useShows } from "./hooks"
+import { useBarOverPicture } from "./useBarOverPicture"
+import { closeOpenRow } from "./useSwipeRow"
 
 /**
  * A show read from its feed without saving it: the header with Follow, and the episodes
@@ -47,14 +51,12 @@ export function PodcastPreview({
   const segments = useSegments()
   const shows = useShows()
   // The list scrolls under the transparent header: a row scrolled to must land below it.
-  const headerHeight = useHeaderHeight()
+  const { barHeight, titleInBar, onTitleBottom, onScroll } = useBarOverPicture()
   const [preview, setPreview] = useState<Preview | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
   const [following, setFollowing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
-  // The bar's title appears once the picture at the top has scrolled under the bar.
-  const titleBottom = useRef<number | null>(null)
-  const [titleInBar, setTitleInBar] = useState(false)
   const left = useRef(false)
   // Following only moves on to the show's page while this page is still the one on screen.
   const isFocused = useIsFocused()
@@ -97,7 +99,7 @@ export function PodcastPreview({
     return () => {
       current = false
     }
-  }, [feedUrl])
+  }, [feedUrl, attempt])
 
   const followed = useMemo(
     // The same key following uses, so an http or www spelling still finds the followed show.
@@ -115,11 +117,11 @@ export function PodcastPreview({
       list.current?.scrollToIndex({
         index: target,
         animated: true,
-        viewOffset: headerHeight,
+        viewOffset: barHeight,
       })
     }, 100)
     return () => clearTimeout(timer)
-  }, [target, headerHeight])
+  }, [target, barHeight])
 
   // Replaces this page with the show's own, once, when the show is in the library. An episode
   // this page was opened for (a Top Episodes row) goes to the library's page for that episode,
@@ -168,18 +170,25 @@ export function PodcastPreview({
     <>
       {error ? (
         <BelowBar>
-          <Text className="text-destructive px-8 py-12 text-center">
-            {error}
-          </Text>
+          <EmptyState
+            icon={CloudOff}
+            title="This show didn't open"
+            body={error}
+            action={{
+              label: "Try Again",
+              onPress: () => setAttempt((n) => n + 1),
+            }}
+          />
         </BelowBar>
       ) : !preview ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>
           ref={list}
           className="bg-background flex-1"
+          onScrollBeginDrag={closeOpenRow}
           onScrollToIndexFailed={({ averageItemLength, index }) => {
             // The row isn't drawn yet: go roughly there, then to the row itself.
             list.current?.scrollToOffset({
@@ -191,7 +200,7 @@ export function PodcastPreview({
                 list.current?.scrollToIndex({
                   index,
                   animated: true,
-                  viewOffset: headerHeight,
+                  viewOffset: barHeight,
                 }),
               150,
             )
@@ -200,13 +209,7 @@ export function PodcastPreview({
           keyExtractor={(episode) => episode.id}
           contentInsetAdjustmentBehavior="automatic"
           scrollEventThrottle={32}
-          onScroll={(event) => {
-            if (titleBottom.current === null) return
-            setTitleInBar(
-              event.nativeEvent.contentOffset.y + headerHeight >=
-                titleBottom.current,
-            )
-          }}
+          onScroll={onScroll}
           ListHeaderComponent={
             <>
               <ShowHeader
@@ -215,7 +218,8 @@ export function PodcastPreview({
                 onFollow={follow}
                 busy={following}
                 episodes={preview.episodes}
-                onTitleBottom={(bottom) => (titleBottom.current = bottom)}
+                barHeight={barHeight}
+                onTitleBottom={onTitleBottom}
               />
               <Text
                 className="px-safe-or-4 plus:px-safe-or-5 pt-5 pb-2 text-[26px] font-bold"

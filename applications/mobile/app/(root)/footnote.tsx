@@ -1,13 +1,13 @@
 import { useNavigation } from "expo-router"
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { Platform, View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
 import Footnote from "@/components/Footnote"
 import {
-  readerFormSheetBottomPadding,
-  readerFormSheetGrabberHeight,
   useReaderFormSheetBottomInset,
+  useReaderFormSheetHeight,
 } from "@/components/toolbarItems/readerFormSheetLayout"
 import { PortalHost } from "@/components/ui/portal-context"
 import { useColorTheme } from "@/hooks/useColorTheme"
@@ -19,15 +19,11 @@ export default function FootnoteScreen() {
   const footnoteContent = useAppSelector(
     (state) => state.bookshelf.footnoteContent,
   )
-  const [height, setHeight] = useState(0)
+  const { height, top, sides } = useSheetFrame(undefined)
+  const tallest = useReaderFormSheetHeight()
   const bottomInset = useReaderFormSheetBottomInset()
   const dispatch = useAppDispatch()
   const navigation = useNavigation()
-  const scrollHeight =
-    height -
-    readerFormSheetGrabberHeight -
-    readerFormSheetBottomPadding -
-    bottomInset
 
   useEffect(() => {
     const unsubscribe = navigation.addListener("removed", () => {
@@ -42,20 +38,13 @@ export default function FootnoteScreen() {
   return (
     <View
       className="bg-background overflow-hidden"
-      style={{ marginBottom: -bottomInset }}
-      onLayout={(event) => {
-        setHeight((prev) => prev ?? event.nativeEvent.layout.height)
-      }}
+      style={{ height, marginBottom: -bottomInset, ...sides }}
     >
-      <View
-        className="items-center justify-center"
-        style={{ height: readerFormSheetGrabberHeight }}
-      >
-        <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
-      </View>
+      <SheetTop />
       <PortalHost>
         <ScrollView
-          style={{ height: scrollHeight }}
+          // Without this a long note was as high as its words, so its end was below the screen.
+          style={{ maxHeight: (height ?? tallest) - top }}
           contentContainerClassName="px-6 pb-20"
         >
           <View>
@@ -66,7 +55,8 @@ export default function FootnoteScreen() {
                   : footnoteContent
               }
               textColor={foreground}
-              dom={{ matchContents: true }}
+              // The page around it scrolls: a web view that can keeps the finger for itself.
+              dom={{ matchContents: true, scrollEnabled: false }}
             />
           </View>
         </ScrollView>

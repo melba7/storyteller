@@ -4,6 +4,7 @@ import { CaseSensitive } from "lucide-react-native"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { useAppSelector } from "@/store/appState"
 import { getCurrentlyPlayingBookUuid } from "@/store/selectors/bookshelfSelectors"
 
@@ -25,7 +26,7 @@ export function SettingsItem({ iconClassName = "text-foreground" }: Props) {
       onPress={() => {
         if (!bookUuid) return
 
-        router.push({
+        pushOnce(router, {
           pathname: "/reading-settings",
           params: { uuid: bookUuid },
         })

@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
+import { SearchX } from "lucide-react-native"
 import { useState } from "react"
 import { ActivityIndicator, FlatList, View } from "react-native"
 
@@ -10,6 +11,7 @@ import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
+import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ScreenBar } from "./ScreenBar"
 import {
@@ -25,6 +27,7 @@ import { SectionMenuButton } from "./SectionMenu"
 import { SpokenGroup, SpokenNotes } from "./SpokenResults"
 import { useShows } from "./hooks"
 import { useStatusBarStyle } from "./usePodcastsTheme"
+import { closeOpenRow } from "./useSwipeRow"
 
 type Item =
   | { kind: "header"; key: string; title: string }
@@ -100,6 +103,7 @@ export function Search() {
     <>
       <FlatList<Item>
         className="bg-background flex-1"
+        onScrollBeginDrag={closeOpenRow}
         data={typed ? items : []}
         keyExtractor={(item) => item.key}
         contentInsetAdjustmentBehavior="automatic"
@@ -133,9 +137,17 @@ export function Search() {
         }
         ListEmptyComponent={
           typed && !link && !searching && !failed && scope !== "spoken" ? (
-            <Text className="text-muted-foreground px-safe-or-8 py-6 text-center text-sm">
-              {scope === "all" ? "No podcasts found." : "No episodes found."}
-            </Text>
+            <EmptyState
+              icon={SearchX}
+              title={
+                scope === "all" ? "No podcasts found" : "No episodes found"
+              }
+              body={
+                scope === "all"
+                  ? "Try fewer words, or paste the show's link."
+                  : "Only the shows you follow are searched here."
+              }
+            />
           ) : undefined
         }
         renderItem={({ item }) => {

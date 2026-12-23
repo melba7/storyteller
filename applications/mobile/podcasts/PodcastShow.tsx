@@ -1,15 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
-import { useCallback, useMemo, useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  RefreshControl,
-  View,
-} from "react-native"
+import { useCallback, useMemo, useState } from "react"
+import { Alert, FlatList, RefreshControl, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -32,14 +25,17 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowHeader } from "./ShowHeader"
 import { useEpisodes, useHeldWhileLeaving, usePageShow } from "./hooks"
+import { useBarOverPicture } from "./useBarOverPicture"
 import { useDownloadedIds } from "./useDownloads"
 import { useSelection } from "./useSelection"
+import { closeOpenRow } from "./useSwipeRow"
 
 /** Every row on this page has the same one, so a row sees no new `here` at a draw. */
 const HERE_SHOW = { show: true }
@@ -61,10 +57,8 @@ export function PodcastShow({ id }: { id: string }) {
   const [filter, setFilter] = useState<EpisodeFilter>("all")
   const downloaded = useDownloadedIds()
   const selection = useSelection()
-  // The bar's title appears once the header's own title has scrolled under the bar.
-  const headerHeight = useHeaderHeight()
-  const titleBottom = useRef<number | null>(null)
-  const [titleInBar, setTitleInBar] = useState(false)
+  const { begin } = selection
+  const { barHeight, titleInBar, onTitleBottom, onScroll } = useBarOverPicture()
   const focused = useIsFocused()
   const items = useMemo(() => {
     if (!show.data) return []
@@ -153,7 +147,7 @@ export function PodcastShow({ id }: { id: string }) {
     <>
       {show.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : !current ? (
         <BelowBar>
@@ -164,19 +158,13 @@ export function PodcastShow({ id }: { id: string }) {
       ) : (
         <FlatList<EpisodeListItem>
           className="bg-background flex-1"
+          onScrollBeginDrag={closeOpenRow}
           data={items}
           keyExtractor={itemKey}
           contentInsetAdjustmentBehavior="automatic"
           scrollEventThrottle={32}
-          onScroll={(event) => {
-            // The list starts under the bar (its automatic inset is the header's height), so
-            // the page's top edge below the bar is at the offset plus that height.
-            if (titleBottom.current === null) return
-            setTitleInBar(
-              event.nativeEvent.contentOffset.y + headerHeight >=
-                titleBottom.current,
-            )
-          }}
+          onScroll={onScroll}
+          scrollsToTop={!selection.on}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={refresh} />
           }
@@ -187,17 +175,15 @@ export function PodcastShow({ id }: { id: string }) {
                 problem={problem}
                 onUnfollow={() => confirmUnsubscribe(current.title)}
                 episodes={episodes.data}
-                onTitleBottom={(bottom) => (titleBottom.current = bottom)}
+                barHeight={barHeight}
+                onTitleBottom={onTitleBottom}
               />
               <SectionHeader title="Episodes" />
             </>
           }
           ListEmptyComponent={
             episodes.loading ? (
-              <ActivityIndicator
-                className="mt-8"
-                accessibilityLabel="Loading episodes"
-              />
+              <RowsSkeleton place="page" episodes />
             ) : (
               <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 py-6 text-center text-sm">
                 {episodes.error ??
@@ -232,7 +218,7 @@ export function PodcastShow({ id }: { id: string }) {
                 archivedCount: archivedCount(episodes.data ?? []),
                 filter,
                 onFilter: setFilter,
-                onSelect: () => selection.begin(),
+                onSelect: () => begin(),
                 onSettings: () =>
                   pushOnce(router, settingsHref(segments, current.id)),
                 onUnfollow: () => confirmUnsubscribe(current.title),

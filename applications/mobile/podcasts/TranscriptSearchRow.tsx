@@ -77,12 +77,12 @@ export function TranscriptSearchRow({
           className="min-w-40 flex-1 flex-row items-center gap-2 rounded-full px-3"
           style={{ backgroundColor: sheet.rest }}
         >
-          <Icon as={Search} size={16} color={sheet.muted} />
+          <Icon as={Search} size={16} color={sheet.quiet} />
           <TextInput
             className="min-h-11 flex-1 text-base leading-5"
             style={{ color: sheet.ink }}
             placeholder="Search the transcript"
-            placeholderTextColor={sheet.muted}
+            placeholderTextColor={sheet.quiet}
             value={query}
             onChangeText={onQuery}
             returnKeyType="search"
@@ -97,7 +97,7 @@ export function TranscriptSearchRow({
               onPress={() => onQuery("")}
               hitSlop={8}
             >
-              <Icon as={X} size={16} color={sheet.muted} />
+              <Icon as={X} size={16} color={sheet.quiet} />
             </Pressable>
           ) : null}
         </View>

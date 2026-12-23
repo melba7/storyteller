@@ -5,8 +5,9 @@ import { type ShelfEntry } from "@/modules/podcasts/home"
 import { type Show } from "@/modules/podcasts/library"
 import { upNextCardSize } from "@/modules/podcasts/pageFrame"
 
+import { ShelfRoom } from "./ShelfRoom"
 import { UpNextCard } from "./UpNextCard"
-import { usePageFrame } from "./usePageFrame"
+import { useShelfFrame } from "./usePageFrame"
 
 const GAP = 12
 
@@ -21,36 +22,34 @@ export function UpNextShelf({
   entries: readonly ShelfEntry[]
   showById: ReadonlyMap<string, Show>
 }) {
-  const frame = usePageFrame()
+  const { width: room, inside } = useShelfFrame()
   const window = useWindowDimensions()
-  const { width, height } = upNextCardSize(frame.width, window.height)
+  const { width, height } = upNextCardSize(room, window.height)
   const now = Date.now()
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={width + GAP}
-      snapToAlignment="start"
-      contentContainerStyle={{
-        paddingLeft: frame.left,
-        paddingRight: frame.right,
-        gap: GAP,
-      }}
-    >
-      {entries.map((entry) => {
-        const show = showById.get(entry.episode.showId)
-        return show ? (
-          <UpNextCard
-            key={entry.episode.id}
-            entry={entry}
-            show={show}
-            width={width}
-            height={height}
-            now={now}
-          />
-        ) : null
-      })}
-    </ScrollView>
+    <ShelfRoom>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToInterval={width + GAP}
+        snapToAlignment="start"
+        contentContainerStyle={{ ...inside, gap: GAP }}
+      >
+        {entries.map((entry) => {
+          const show = showById.get(entry.episode.showId)
+          return show ? (
+            <UpNextCard
+              key={entry.episode.id}
+              entry={entry}
+              show={show}
+              width={width}
+              height={height}
+              now={now}
+            />
+          ) : null
+        })}
+      </ScrollView>
+    </ShelfRoom>
   )
 }

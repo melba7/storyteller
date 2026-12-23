@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { FlatList, PixelRatio, View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -9,12 +10,15 @@ import {
   shelfTextScale,
   shelfTileSize,
 } from "@/modules/podcasts/homeLook"
+import { badgeLabel } from "@/modules/podcasts/libraryView"
+import { inkFor } from "@/modules/podcasts/playerSheet"
 import { type PodcastHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
+import { ShelfRoom } from "./ShelfRoom"
 import { ZoomLink } from "./ZoomLink"
-import { usePageFrame } from "./usePageFrame"
+import { useShelfFrame } from "./usePageFrame"
 
 export type ShelfShow = {
   key: string
@@ -25,9 +29,30 @@ export type ShelfShow = {
   caption: string
   /** A chart position, drawn in bold at the left above the title; none when absent. */
   rank?: number
+  /** Unplayed episodes, on a badge at the artwork's top right; none at 0 or when absent. */
+  unplayed?: number
   /** A followed show's page: the tile zooms into it. A preview has none and uses `onPress`. */
   href?: PodcastHref
   onPress?: () => void
+}
+
+/** The unplayed count over a tile's artwork. */
+function UnplayedBadge({ count }: { count: number }) {
+  const primary = useCSSVariable("--color-primary") as string
+  const text = badgeLabel(count)
+  if (text === "") return null
+  return (
+    <View className="bg-primary border-background absolute top-2 right-2 min-h-6 min-w-6 items-center justify-center rounded-full border-2 px-1.5">
+      <Text
+        className="text-[11px] leading-[14px] font-bold"
+        // Not the theme's text on the accent: in dark, white on the light purple is hard to read.
+        style={{ color: inkFor(primary), fontVariant: ["tabular-nums"] }}
+        maxFontSizeMultiplier={1.2}
+      >
+        {text}
+      </Text>
+    </View>
+  )
 }
 
 /**
@@ -36,8 +61,8 @@ export type ShelfShow = {
  * length keeps the snapping exact.
  */
 export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
-  const frame = usePageFrame()
-  const size = shelfTileSize(frame.width)
+  const { width, inside } = useShelfFrame()
+  const size = shelfTileSize(width)
   // The texts grow with the system text size, up to 1.2 times; the height follows, and is the
   // loading shelf's height, so the page does not jump when the shows arrive.
   const ranked = shows.some((show) => show.rank !== undefined)
@@ -47,78 +72,79 @@ export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
     shelfTextScale(PixelRatio.getFontScale()),
   )
   return (
-    <FlatList
-      style={{ height, flexGrow: 0 }}
-      horizontal
-      data={shows}
-      keyExtractor={(show) => show.key}
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={size + SHELF_GAP}
-      snapToAlignment="start"
-      contentContainerStyle={{
-        paddingLeft: frame.left,
-        paddingRight: frame.right,
-      }}
-      ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}
-      getItemLayout={(_, index) => ({
-        length: size,
-        offset: frame.left + index * (size + SHELF_GAP),
-        index,
-      })}
-      initialNumToRender={3}
-      maxToRenderPerBatch={3}
-      windowSize={5}
-      renderItem={({ item: show }) => {
-        const tile = (
-          <PressableScale
-            style={{ width: size }}
-            accessibilityRole="button"
-            accessibilityLabel={[
-              show.rank === undefined ? "" : `Number ${show.rank}`,
-              show.title,
-              show.caption,
-            ]
-              .filter((part) => part !== "")
-              .join(", ")}
-            {...(show.href ? {} : { onPress: show.onPress })}
-          >
-            <Artwork
-              uri={show.imageUrl}
-              size={size}
-              className="rounded-[10px]"
-            />
-            <View className="mt-2">
-              {show.rank === undefined ? null : (
+    <ShelfRoom>
+      <FlatList
+        style={{ height, flexGrow: 0 }}
+        horizontal
+        data={shows}
+        keyExtractor={(show) => show.key}
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToInterval={size + SHELF_GAP}
+        snapToAlignment="start"
+        contentContainerStyle={inside}
+        ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}
+        getItemLayout={(_, index) => ({
+          length: size,
+          offset: inside.paddingLeft + index * (size + SHELF_GAP),
+          index,
+        })}
+        initialNumToRender={3}
+        maxToRenderPerBatch={3}
+        windowSize={5}
+        renderItem={({ item: show }) => {
+          const tile = (
+            <PressableScale
+              style={{ width: size }}
+              accessibilityRole="button"
+              accessibilityLabel={[
+                show.rank === undefined ? "" : `Number ${show.rank}`,
+                show.title,
+                show.caption,
+                show.unplayed ? `${show.unplayed} unplayed` : "",
+              ]
+                .filter((part) => part !== "")
+                .join(", ")}
+              {...(show.href ? {} : { onPress: show.onPress })}
+            >
+              <Artwork
+                uri={show.imageUrl}
+                size={size}
+                className="rounded-[10px]"
+              />
+              <UnplayedBadge count={show.unplayed ?? 0} />
+              <View className="mt-2">
+                {show.rank === undefined ? null : (
+                  <Text
+                    maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
+                    className="text-lg font-bold"
+                    style={{ fontVariant: ["tabular-nums"] }}
+                  >
+                    {show.rank}
+                  </Text>
+                )}
                 <Text
                   maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-                  className="text-lg font-bold"
-                  style={{ fontVariant: ["tabular-nums"] }}
-                >
-                  {show.rank}
-                </Text>
-              )}
-              <Text
-                maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-                className={`text-lg ${show.rank === undefined ? "font-bold" : ""}`}
-                numberOfLines={1}
-              >
-                {show.title}
-              </Text>
-              {show.caption ? (
-                <Text
-                  maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
-                  className="text-muted-foreground text-lg"
+                  className={`text-lg ${show.rank === undefined ? "font-bold" : ""}`}
                   numberOfLines={1}
                 >
-                  {show.caption}
+                  {show.title}
                 </Text>
-              ) : null}
-            </View>
-          </PressableScale>
-        )
-        return show.href ? <ZoomLink href={show.href}>{tile}</ZoomLink> : tile
-      }}
-    />
+                {show.caption ? (
+                  <Text
+                    maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
+                    className="text-muted-foreground text-lg"
+                    numberOfLines={1}
+                  >
+                    {show.caption}
+                  </Text>
+                ) : null}
+              </View>
+            </PressableScale>
+          )
+          return show.href ? <ZoomLink href={show.href}>{tile}</ZoomLink> : tile
+        }}
+      />
+    </ShelfRoom>
   )
 }

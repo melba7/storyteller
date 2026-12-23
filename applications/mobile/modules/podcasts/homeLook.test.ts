@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { contrastBetween } from "./artworkTint"
+import { blendOver, contrastBetween } from "./artworkTint"
 import { type ShelfEntry } from "./home"
 import {
   agoLabel,
@@ -20,6 +20,7 @@ import {
   timeLeftLabel,
   topShowCaption,
   updateCadence,
+  wordsFade,
 } from "./homeLook"
 import { SHOW_DATES_SQL } from "./homeSql"
 import { type StoredEpisode } from "./library"
@@ -135,6 +136,24 @@ describe("cardPalette", () => {
     ]) {
       const p = cardPalette(color)
       expect(contrastBetween(p.text, p.background)).toBeGreaterThan(4.5)
+    }
+  })
+  it("keeps the words readable over any artwork, however long they are", () => {
+    const [, share] = /([0-9a-f]{2}) \d+px/.exec(wordsFade("#123456")) ?? []
+    const fade = parseInt(share ?? "0", 16) / 255
+    for (const color of [
+      "#a03c30",
+      "#2a5b84",
+      "#f2d64b",
+      "#7aa36b",
+      "#888888",
+    ]) {
+      const p = cardPalette(color)
+      for (const artwork of ["#ffffff", "#000000"]) {
+        const under = blendOver(p.background, artwork, fade)
+        expect(contrastBetween(p.text, under)).toBeGreaterThan(4.5)
+        expect(contrastBetween(p.label, under)).toBeGreaterThan(3)
+      }
     }
   })
   it("tints the label towards the text colour", () => {

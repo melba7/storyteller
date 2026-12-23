@@ -3,6 +3,7 @@ import { useRouter, useSegments } from "expo-router"
 import { Ellipsis, Pause, Play } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 
+import { UP_NEXT_CARD, upNextControlsRoom } from "@/apple-look/skeletonSizes"
 import { Text } from "@/components/ui/text"
 import { downloadLook } from "@/modules/podcasts/downloads"
 import { ringFraction } from "@/modules/podcasts/episodeLook"
@@ -12,6 +13,8 @@ import {
   cardPalette,
   plainText,
   timeLeftLabel,
+  WORDS_FADE,
+  wordsFade,
 } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
@@ -27,8 +30,14 @@ import { useDownload } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { useArtworkColor } from "./useWash"
 
-/** Room kept under the words for the buttons row: its 40 pt, the 14 pt margin and a 12 pt gap. */
-const CONTROLS_ROOM = 66
+/** Room kept under the words for the buttons row: its 44 pt, the 14 pt margin and a 12 pt gap. */
+const CONTROLS_ROOM = upNextControlsRoom()
+
+/**
+ * The largest text size the words grow to. The card's height is fixed and the words stand on
+ * its buttons, so at the largest sizes three lines of title pushed the top line out of the card.
+ */
+const WORDS_MAX_SCALE = 1.5
 
 /** What a card shows when its show's colour is not known yet. */
 const NEUTRAL = "#48484a"
@@ -81,7 +90,7 @@ export function UpNextCard({
       style={{
         width,
         height,
-        borderRadius: 16,
+        borderRadius: UP_NEXT_CARD.radius,
         overflow: "hidden",
         backgroundColor: palette.background,
       }}
@@ -99,18 +108,7 @@ export function UpNextCard({
           size={width}
           className="rounded-none border-0"
         />
-        {/* The artwork's lower part fades into the card's colour. */}
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: width * 0.4,
-            left: 0,
-            right: 0,
-            height: width * 0.6 + 1,
-            backgroundImage: `linear-gradient(180deg, ${palette.background}00, ${palette.background})`,
-          }}
-        />
+        {/* The artwork fades into the card's colour above the words. */}
         <View
           style={{
             position: "absolute",
@@ -118,13 +116,16 @@ export function UpNextCard({
             right: 0,
             bottom: 0,
             paddingHorizontal: 14,
+            paddingTop: WORDS_FADE,
             paddingBottom: CONTROLS_ROOM,
+            backgroundImage: wordsFade(palette.background),
           }}
         >
           <Text
             className="text-sm font-semibold"
             style={{ color: palette.label }}
             numberOfLines={1}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {line}
           </Text>
@@ -132,6 +133,7 @@ export function UpNextCard({
             className="mt-0.5 text-xl leading-6 font-bold"
             style={{ color: palette.text }}
             numberOfLines={3}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {episode.title}
           </Text>
@@ -139,6 +141,7 @@ export function UpNextCard({
             className="mt-0.5 text-base"
             style={{ color: palette.text, opacity: 0.85 }}
             numberOfLines={1}
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
           >
             {plainText(episode.notes)}
           </Text>
@@ -155,9 +158,18 @@ export function UpNextCard({
         }}
       >
         <View className="flex-row items-center gap-2">
-          <Pressable
-            className="min-h-10 flex-row items-center gap-2 rounded-full px-3.5"
-            style={{ backgroundColor: palette.capsule }}
+          {/* On a narrow card the capsule gives way (its bar first), not the buttons. */}
+          <PressableScale
+            className="shrink"
+            style={{
+              minHeight: UP_NEXT_CARD.button,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+              paddingHorizontal: 12,
+              borderRadius: UP_NEXT_CARD.button / 2,
+              backgroundColor: palette.capsule,
+            }}
             accessibilityRole="button"
             accessibilityLabel={`${playing ? "Pause" : "Play"} ${episode.title}${left ? `, ${left}` : ""}`}
             onPress={() => pressEpisode(episode, show, status)}
@@ -171,6 +183,7 @@ export function UpNextCard({
               <View
                 style={{
                   width: 32,
+                  flexShrink: 100,
                   height: 4,
                   borderRadius: 2,
                   overflow: "hidden",
@@ -188,30 +201,38 @@ export function UpNextCard({
             ) : null}
             {left ? (
               <Text
-                className="text-base font-bold"
-                style={{ color: palette.text }}
+                className="shrink text-base font-bold"
+                style={{ color: palette.text, fontVariant: ["tabular-nums"] }}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
               >
                 {left}
               </Text>
             ) : null}
-          </Pressable>
-          <View className="flex-1" />
-          {canDownload ? (
-            <DownloadButton
-              episode={episode}
-              size={40}
-              tone="onColor"
-              ink={palette.text}
-            />
-          ) : null}
-          <EpisodeMenu episode={episode} show={show}>
-            <Pressable
-              className="size-10 items-center justify-center"
-              accessibilityLabel={`More for ${episode.title}`}
-            >
-              <Ellipsis size={24} color={palette.text} />
-            </Pressable>
-          </EpisodeMenu>
+          </PressableScale>
+          {/* The two round buttons stand together, at the right edge. */}
+          <View className="-mr-1.5 ml-auto flex-row items-center">
+            {canDownload ? (
+              <DownloadButton
+                episode={episode}
+                size={UP_NEXT_CARD.button}
+                tone="onColor"
+                ink={palette.text}
+                springy
+              />
+            ) : null}
+            {/* The menu's own button lies over this one, so it has no press look of ours. */}
+            <EpisodeMenu episode={episode} show={show}>
+              <Pressable
+                className="size-11 items-center justify-center"
+                accessibilityLabel={`More for ${episode.title}`}
+              >
+                <Ellipsis size={24} color={palette.text} />
+              </Pressable>
+            </EpisodeMenu>
+          </View>
         </View>
       </View>
     </View>

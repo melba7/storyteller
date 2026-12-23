@@ -116,16 +116,27 @@ export function cardPalette(color: string): CardPalette {
     return {
       background,
       text: "#ffffff",
-      label: blendOver("#ffffff", background, 0.6),
+      label: blendOver("#ffffff", background, 0.75),
       capsule: "rgba(255,255,255,0.25)",
     }
   }
   return {
     background,
     text: NEAR_BLACK,
-    label: blendOver("#000000", background, 0.55),
+    label: blendOver("#000000", background, 0.7),
     capsule: "rgba(0,0,0,0.12)",
   }
+}
+
+/** The room over a card's words in which its artwork fades into its colour. */
+export const WORDS_FADE = 64
+
+/**
+ * What lies behind a card's words, from `WORDS_FADE` above the first line down: the card's colour,
+ * so that the words never stand on the artwork, however many lines they take.
+ */
+export function wordsFade(background: string): string {
+  return `linear-gradient(180deg, ${background}00, ${background}f5 ${WORDS_FADE}px, ${background})`
 }
 
 /** "Updated Daily", "Weekly", "Biweekly" or "Monthly"; empty when the rhythm is unknown. */

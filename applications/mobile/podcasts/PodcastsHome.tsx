@@ -3,7 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { Podcast } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native"
+import { FlatList, RefreshControl, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -24,7 +24,9 @@ import {
 } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
+import { GridSkeleton } from "./GridSkeleton"
 import { GRID_GAP, ShowCell, ShowRow, cellSize } from "./LibraryShows"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
@@ -46,7 +48,7 @@ const ORDERS: { id: LibraryOrder; title: string }[] = [
   { id: "own", title: "Your order" },
 ]
 
-/** The "…" menu's native items: Layout, Sort by, Add audio files and Arrange. */
+/** The "…" menu's native items: Layout, Sort by, Add audio files and Arrange shows. */
 function menuItems(
   view: LibraryView,
   change: (patch: Partial<LibraryView>) => void,
@@ -88,11 +90,13 @@ function menuItems(
     >
       Add audio files
     </Stack.Toolbar.MenuAction>,
-    <Stack.Toolbar.Menu key="arrange" inline title="Arrange">
-      <Stack.Toolbar.MenuAction onPress={arrange}>
-        Arrange shows
-      </Stack.Toolbar.MenuAction>
-    </Stack.Toolbar.Menu>,
+    <Stack.Toolbar.MenuAction
+      key="arrange"
+      icon="arrow.up.arrow.down"
+      onPress={arrange}
+    >
+      Arrange shows
+    </Stack.Toolbar.MenuAction>,
   ]
 }
 
@@ -155,7 +159,11 @@ export function PodcastsHome() {
         </BelowBar>
       ) : shows.loading || view === null ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          {view?.layout === "list" ? (
+            <RowsSkeleton />
+          ) : (
+            <GridSkeleton columns={columns} />
+          )}
         </BelowBar>
       ) : shows.error ? (
         <BelowBar>

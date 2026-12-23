@@ -4,6 +4,7 @@ import { Pressable } from "react-native"
 import { Text } from "@/components/ui/text"
 import { currentChapterIndex } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
+import { PLAYER_WORDS_MAX_SCALE } from "@/modules/podcasts/playerFrame"
 
 import { useSheet } from "./playerSheetContext"
 
@@ -35,6 +36,7 @@ export function ChapterTitle({
         className="text-center text-sm font-semibold"
         style={{ color: sheet.tint }}
         numberOfLines={1}
+        maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
       >
         {title}
       </Text>

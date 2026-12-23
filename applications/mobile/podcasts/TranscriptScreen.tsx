@@ -91,6 +91,7 @@ export function TranscriptScreen() {
               episode={episode}
               leading={<CloseButton onPress={close} />}
               searchOnTwoLines={frame.searchOnTwoLines}
+              endsAt={1 - (frame.barHeight + frame.padBottom) / height}
             />
           ) : (
             // Nothing is loaded: the page is about to leave, and the button is there if it does not.

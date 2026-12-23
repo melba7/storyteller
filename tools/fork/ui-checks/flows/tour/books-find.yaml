@@ -36,6 +36,11 @@ appId: ${APP_ID}
 - pressKey: Enter
 - waitForAnimationToEnd:
     timeout: 5000
+# With the largest text it stands below the screen's edge.
+- scrollUntilVisible:
+    element: "Show 1 from later in the book"
+    direction: DOWN
+    visibilityPercentage: 100
 - tapOn: "Show 1 from later in the book"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -60,3 +65,50 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b126-after-search
+# From the last chapter nothing comes later. A find opened right after another one still leads back
+# to where the listener was before the first.
+- tapOn: "Contents.*"
+- tapOn:
+    text: "The Letter"
+    below: "Contents.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Search.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Search in this book"
+- eraseText: 1
+- inputText: "t"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b127-search-all-read
+- assertVisible: ".*boats.*sat in it.*"
+- assertVisible: ".*supply.*boat.*"
+- assertNotVisible: "Show .* from later in the book"
+- tapOn: ".*boats.*sat in it.*"
+- extendedWaitUntil:
+    visible: "Open navigation menu"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*supply.*boat.*"
+- extendedWaitUntil:
+    visible: "Open navigation menu"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b128-second-find
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Back to previous position"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b129-back-where-i-was
+- assertVisible: ".*The letter came on foot.*"

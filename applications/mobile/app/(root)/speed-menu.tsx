@@ -1,11 +1,12 @@
 import { useGlobalSearchParams } from "expo-router"
 import { View } from "react-native"
+import { ScrollView } from "react-native-gesture-handler"
 
-import { groupedScreenClass } from "@/apple-look/GroupedList"
+import { GroupedGround } from "@/apple-look/GroupedList"
+import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
 import { SpeedMenuContent } from "@/components/toolbarItems/SpeedItem"
 import {
   readerFormSheetBottomPadding,
-  readerFormSheetGrabberHeight,
   useReaderFormSheetBottomInset,
 } from "@/components/toolbarItems/readerFormSheetLayout"
 import { type UUID } from "@/uuid"
@@ -17,20 +18,33 @@ type SpeedMenuParams = {
 export default function SpeedMenuScreen() {
   const { uuid } = useGlobalSearchParams<SpeedMenuParams>()
   const bottomInset = useReaderFormSheetBottomInset()
+  const { full, height, sides } = useSheetFrame(undefined)
+  const content = (
+    <>
+      <SpeedMenuContent bookUuid={uuid} />
+      <View style={{ height: readerFormSheetBottomPadding }} />
+    </>
+  )
 
   return (
     <View
-      className={`${groupedScreenClass} overflow-hidden`}
-      style={{ marginBottom: -bottomInset, paddingBottom: bottomInset }}
+      className="bg-background overflow-hidden"
+      style={{
+        height,
+        marginBottom: -bottomInset,
+        paddingBottom: full ? 0 : bottomInset,
+        ...sides,
+      }}
     >
-      <View
-        className="items-center justify-center"
-        style={{ height: readerFormSheetGrabberHeight }}
-      >
-        <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
-      </View>
-      <SpeedMenuContent bookUuid={uuid} />
-      <View style={{ height: readerFormSheetBottomPadding }} />
+      <GroupedGround />
+      <SheetTop />
+      {full ? (
+        <ScrollView contentContainerStyle={{ paddingBottom: bottomInset }}>
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
     </View>
   )
 }

@@ -66,10 +66,11 @@ function Swatch({
       </View>
       <Text
         className={cn(
-          "text-xs",
+          "text-center text-xs",
           selected ? "font-semibold" : "text-muted-foreground",
         )}
-        numberOfLines={1}
+        numberOfLines={2}
+        maxFontSizeMultiplier={1.4}
       >
         {theme.name}
       </Text>
@@ -123,7 +124,7 @@ export function AppearanceSection() {
               accessibilityState={{ selected: choice.mode === mode }}
               onPress={() => setChoice({ mode })}
             >
-              <Text className="text-sm font-medium">{label}</Text>
+              <Text className="text-center text-sm font-medium">{label}</Text>
             </Pressable>
           ))}
         </View>

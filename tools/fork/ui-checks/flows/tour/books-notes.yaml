@@ -21,6 +21,25 @@ appId: ${APP_ID}
     point: "50%,8%"
 - waitForAnimationToEnd:
     timeout: 5000
+# A note that is longer than the screen scrolls to its last line.
+- tapOn:
+    text: "2"
+    rightOf: ".*So was its rule.*"
+- extendedWaitUntil:
+    visible: "Rule 1: .*"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b100c-long-note
+- scrollUntilVisible:
+    element: "This is the last line of the note."
+    direction: DOWN
+    speed: 60
+- takeScreenshot: b100d-long-note-end
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Atmosphere sounds are .*"
 - waitForAnimationToEnd:
     timeout: 5000

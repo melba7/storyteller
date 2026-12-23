@@ -73,6 +73,13 @@ export function itemTimeLeft(item: UpNextItem, speed = 1): string {
   return text === "" ? "" : `${text} left`
 }
 
+/** A queue row's second line: the time left first, so a show's long name is what gets cut. */
+export function itemDetails(item: UpNextItem, speed = 1): string {
+  return [itemTimeLeft(item, speed), item.showTitle]
+    .filter((part) => part !== "")
+    .join(" · ")
+}
+
 /** The time left over the whole queue, as the header reads it: "3 h 20 min left". */
 export function queueTimeLeft(
   items: readonly UpNextItem[],

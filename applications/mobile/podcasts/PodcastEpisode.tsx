@@ -2,7 +2,7 @@
 import { Link, useRouter, useSegments } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -27,6 +27,7 @@ import { EpisodePeople } from "./EpisodePeople"
 import { HeaderCapsule } from "./HeaderCapsule"
 import { LinkedNotes } from "./LinkedNotes"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useEpisode, usePageShow } from "./hooks"
 import { useChapters } from "./useChapters"
@@ -101,7 +102,7 @@ export function PodcastEpisode({ id }: { id: string }) {
     return (
       <>
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
         <ScreenBar title="Episode" titleHidden />
       </>
@@ -184,6 +185,7 @@ export function PodcastEpisode({ id }: { id: string }) {
           </Text>
           {show.data ? (
             <Pressable
+              hitSlop={10}
               accessibilityRole="link"
               accessibilityLabel={`Open the show ${show.data.title}`}
               onPress={() =>
@@ -212,7 +214,8 @@ export function PodcastEpisode({ id }: { id: string }) {
           />
           <EpisodeActions episode={current} show={show.data ?? null} />
         </View>
-        <View className="px-safe-or-4 plus:px-safe-or-5 gap-4 pt-5 pb-8">
+        {/* The words stay a column that can be read on a wide window (an open iPhone Duo). */}
+        <View className="px-safe-or-4 plus:px-safe-or-5 w-full max-w-[720px] gap-4 self-center pt-5 pb-8">
           <DownloadStatusLine episode={current} />
           <View className="w-full gap-2">
             <Text className="text-[22px] font-bold" accessibilityRole="header">

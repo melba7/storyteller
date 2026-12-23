@@ -3,7 +3,7 @@ import { Pressable, View, useWindowDimensions } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { skipNoteBackLabels, skipNoteText } from "@/modules/podcasts/ads"
-import { NOTE_MAX_SCALE } from "@/modules/podcasts/noteSlot"
+import { NOTE_MAX_SCALE, NOTE_SLOP } from "@/modules/podcasts/noteSlot"
 
 import { useSheet } from "./playerSheetContext"
 import { pressBack, pressUndo, useSkipNote } from "./useSkipNote"
@@ -38,6 +38,7 @@ export function SkippedAdNote() {
       <View className="flex-row items-center gap-1">
         <Pressable
           className="rounded-full px-3 py-2 active:opacity-80"
+          hitSlop={NOTE_SLOP}
           accessibilityRole="button"
           accessibilityLabel={back.accessibility}
           onPress={pressBack}
@@ -53,6 +54,7 @@ export function SkippedAdNote() {
         <Pressable
           className="rounded-full px-4 py-2 active:opacity-80"
           style={{ backgroundColor: sheet.ink }}
+          hitSlop={NOTE_SLOP}
           accessibilityRole="button"
           accessibilityLabel="Undo the ad skip"
           onPress={pressUndo}

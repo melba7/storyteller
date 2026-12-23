@@ -1,6 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Link } from "expo-router"
-import { useHeaderHeight } from "expo-router/react-navigation"
 import { Check, Plus } from "lucide-react-native"
 import { useEffect, useMemo, useState } from "react"
 import {
@@ -22,7 +21,7 @@ import {
   updateFrequency,
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { showHeaderCovered, showHeaderSide } from "@/modules/podcasts/pageFrame"
+import { showHeaderButtons, showHeaderSide } from "@/modules/podcasts/pageFrame"
 
 import { Artwork } from "./Artwork"
 import { HeaderCapsule } from "./HeaderCapsule"
@@ -40,6 +39,8 @@ interface Props {
   busy?: boolean
   /** The show's episodes, for the capsule and "Weekly". */
   episodes?: readonly StoredEpisode[] | null | undefined
+  /** The height of the bar that the picture lies under. */
+  barHeight: number
   /**
    * Called with how far down the list (counted from where the bar ends) the picture ends, once
    * it is known. The screen shows the bar's title once the list has scrolled that far.
@@ -121,14 +122,14 @@ export function ShowHeader({
   onFollow,
   busy = false,
   episodes = null,
+  barHeight,
   onTitleBottom,
 }: Props) {
   const { width, height } = useWindowDimensions()
   // The picture is a square as wide as the window on a phone in portrait; on a wide or low
   // window it is capped, so the episodes stay in reach. The colour fills the rest of the width.
   const side = showHeaderSide(width, height)
-  const covered = showHeaderCovered(width, side, useSafeAreaInsets())
-  const headerHeight = useHeaderHeight()
+  const free = showHeaderButtons(width, side, useSafeAreaInsets())
   const [expanded, setExpanded] = useState(false)
   const description = useMemo(
     () => stripHtml(show.description),
@@ -149,12 +150,12 @@ export function ShowHeader({
   )
 
   useEffect(() => {
-    onTitleBottom?.(side - headerHeight)
-  }, [onTitleBottom, side, headerHeight])
+    onTitleBottom?.(side - barHeight)
+  }, [onTitleBottom, side, barHeight])
 
   return (
     // The list's automatic inset puts the first row below the bar: pull the picture up under it.
-    <View style={{ backgroundColor: background, marginTop: -headerHeight }}>
+    <View style={{ backgroundColor: background, marginTop: -barHeight }}>
       {/* Pulling the list down past its top shows the colour, not the page. */}
       <View
         pointerEvents="none"
@@ -194,38 +195,39 @@ export function ShowHeader({
               backgroundImage: `linear-gradient(180deg, transparent, ${background})`,
             }}
           />
-          <View
-            className="absolute right-0 bottom-3 left-0 flex-row items-center justify-center gap-3"
-            style={{ paddingLeft: covered.left, paddingRight: covered.right }}
-          >
-            <View className="shrink">
-              <PlayCapsuleWhite
-                show={show}
-                episodes={list}
-                preview={preview}
-                color={background}
-              />
-            </View>
-            {onFollow ? (
-              <GlassCircle
-                label={`Follow ${show.title}`}
-                busy={busy}
-                onPress={onFollow}
-              >
-                <Icon as={Plus} size={26} className="text-white" />
-              </GlassCircle>
-            ) : (
-              <GlassCircle
-                label={`Following ${show.title}. Tap to unfollow`}
-                onPress={onUnfollow}
-              >
-                <Icon as={Check} size={26} className="text-white" />
-              </GlassCircle>
-            )}
+        </View>
+        <View
+          className="absolute right-0 bottom-3 left-0 flex-row items-center justify-center gap-3"
+          style={{ paddingLeft: free.left, paddingRight: free.right }}
+        >
+          <View className="shrink">
+            <PlayCapsuleWhite
+              show={show}
+              episodes={list}
+              preview={preview}
+              color={background}
+            />
           </View>
+          {onFollow ? (
+            <GlassCircle
+              label={`Follow ${show.title}`}
+              busy={busy}
+              onPress={onFollow}
+            >
+              <Icon as={Plus} size={26} className="text-white" />
+            </GlassCircle>
+          ) : (
+            <GlassCircle
+              label={`Following ${show.title}. Tap to unfollow`}
+              onPress={onUnfollow}
+            >
+              <Icon as={Check} size={26} className="text-white" />
+            </GlassCircle>
+          )}
         </View>
       </View>
-      <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-4 pb-5">
+      {/* The words stay a column that can be read on a wide window (an open iPhone Duo). */}
+      <View className="px-safe-or-4 plus:px-safe-or-5 w-full max-w-[720px] gap-3 self-center pt-4 pb-5">
         {description ? (
           <View className="gap-1">
             <View className="flex-row items-end gap-2">
@@ -238,6 +240,7 @@ export function ShowHeader({
               </Text>
               {long && !expanded ? (
                 <Pressable
+                  hitSlop={12}
                   accessibilityRole="button"
                   accessibilityLabel="Show more of the description"
                   onPress={() => setExpanded(true)}
@@ -254,6 +257,7 @@ export function ShowHeader({
             {long && expanded ? (
               <Pressable
                 className="self-end"
+                hitSlop={12}
                 accessibilityRole="button"
                 accessibilityLabel="Show less of the description"
                 onPress={() => setExpanded(false)}
@@ -272,7 +276,7 @@ export function ShowHeader({
           <Text
             className="text-[19px] font-semibold"
             style={{ color: tint }}
-            numberOfLines={2}
+            numberOfLines={4}
           >
             {caption}
           </Text>

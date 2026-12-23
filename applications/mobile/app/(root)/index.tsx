@@ -14,6 +14,10 @@ import {
 } from "react-native"
 
 import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
+import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton" // LOFI-FORK: loading shapes (see FORK.md)
+import { ContinueCard } from "@/apple-look/ContinueCard" // LOFI-FORK: the Continue card (see FORK.md)
+import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
+import { useLargeBarHeight } from "@/apple-look/useLargeBarHeight"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
 import { Group } from "@/components/ui/Group"
@@ -65,17 +69,25 @@ export default function Home() {
 
   const { isLoading, refetch } = useListAllServerBooks()
   // LOFI-FORK: "You don't have any books" flashed before the books were read
-  const { data: liveBooks = EMPTY_BOOKS, isSuccess: hasReadBooks } =
-    useListLocalBooksQuery()
+  const {
+    data: liveBooks = EMPTY_BOOKS,
+    isSuccess: hasReadBooks,
+    isError: readFailed,
+  } = useListLocalBooksQuery()
   const { data: collections = EMPTY_COLLECTIONS } = useListCollectionsQuery()
 
   const staleBooksRef = useRef<BookWithRelations[]>(liveBooks)
 
   const isFocused = useIsFocused()
-  const books = isFocused ? liveBooks : staleBooksRef.current
+  // A page that opens before the books are read (the widget starts the app with the player) leaves
+  // no list to keep. Without the live one this page said that there are no books.
+  const books =
+    isFocused || !staleBooksRef.current.length
+      ? liveBooks
+      : staleBooksRef.current
 
   useEffect(() => {
-    if (isFocused) {
+    if (isFocused || !staleBooksRef.current.length) {
       staleBooksRef.current = liveBooks
     }
   }, [isFocused, liveBooks])
@@ -124,6 +136,7 @@ export default function Home() {
   )
 
   const scrollViewRef = useRef<ScrollViewInstance>(null)
+  const barHeight = useLargeBarHeight()
 
   async function importBook() {
     const uri = await pickBookFile()
@@ -136,9 +149,11 @@ export default function Home() {
 
   const shelves = (
     <ScrollView
-      className="pl-safe pr-safe w-full"
+      className="w-full"
       contentContainerClassName="gap-7"
       contentInsetAdjustmentBehavior="automatic"
+      // The page's top is above the first shelf, where iOS lets no code scroll without this.
+      scrollToOverflowEnabled
       ref={scrollViewRef}
       refreshControl={
         <RefreshControl
@@ -149,6 +164,16 @@ export default function Home() {
         />
       }
     >
+      {/* LOFI-FORK: the Books | Podcasts switch and the Continue card (see FORK.md) */}
+      <View className="gap-4">
+        <SectionSwitch current="books" />
+        {hasReadBooks ? (
+          <ContinueCard books={books} />
+        ) : readFailed ? null : (
+          // A failed read must not leave the loading shapes up for ever.
+          <BooksHomeSkeleton />
+        )}
+      </View>
       <Shelf
         label="On this device"
         books={onDevice}
@@ -198,7 +223,7 @@ export default function Home() {
       ))}
       {hasReadBooks && books.length === 0 && (
         // LOFI-FORK: 16 pt from the side on a small iPhone, like the title
-        <View className="bg-secondary mx-4 plus:mx-5 gap-4 rounded-2xl p-4">
+        <View className="bg-secondary mx-safe-or-4 plus:mx-safe-or-5 gap-4 rounded-2xl p-4">
           <Text>You don’t have any books available, yet!</Text>
           <Text>
             You can{" "}
@@ -226,7 +251,7 @@ export default function Home() {
           onImportBook={importBook}
           onOpenSettings={openSettings}
           onScrollToTop={() => {
-            scrollViewRef.current?.scrollTo({ y: 0, animated: true })
+            scrollViewRef.current?.scrollTo({ y: -barHeight, animated: true })
           }}
         />
         <MiniPlayerWidget />

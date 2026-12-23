@@ -153,24 +153,24 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   2026-12-11, from the design review). With no signal, Up Next plays the next
   episode that is on the phone and keeps the others queued; if a dead signal
   lets an episode start that cannot play, it goes back to the top and the next
-  one on the phone plays. Home and Up Next say what is saved ("3 episodes ready
-  · 1 h 52 min"), "Fill for My Ride" saves Up Next up to the ride length chosen
-  in Profile, and with no connection Home shows what is on the phone. A small
-  cover is kept with each download for the lock screen. The player's ad notes
-  share one fixed slot and the title takes two lines. "Skip ad", "Undo ad skip",
-  "Bookmark this spot" and "Play or pause" are App Shortcuts that run without
-  opening the app. The lock screen names the chapter, and an episode with no
-  chapters gets chapters made by the phone from its transcript, marked as such.
-  Check: in airplane mode the episode after the playing one is one that is
-  downloaded and the lock screen shows its cover; the Shortcuts app lists the
-  four actions; an episode without chapters shows "Made by your phone" chapters
-  after its ads are found.
+  one on the phone plays. Home and Up Next say what is saved ("3 episodes ready,
+  one in the player · 1 h 52 min"), "Fill for My Ride" saves Up Next up to the
+  ride length chosen in Profile, and with no connection Home shows what is on
+  the phone. A small cover is kept with each download for the lock screen. The
+  player's ad notes share one fixed slot and the title takes two lines. "Skip
+  ad", "Undo ad skip", "Bookmark this spot" and "Play or pause" are App
+  Shortcuts that run without opening the app. The lock screen names the chapter,
+  and an episode with no chapters gets chapters made by the phone from its
+  transcript, marked as such. Check: in airplane mode the episode after the
+  playing one is one that is downloaded and the lock screen shows its cover; the
+  Shortcuts app lists the four actions; an episode without chapters shows "Made
+  by your phone" chapters after its ads are found.
 
 Nine more, for both sections (Mo's pick, 2026-12-22: "Add all those features"):
 
 - The user can swipe an episode's row to the right for Play Next and to the left
-  for Played (or Unplayed). Check: a short swipe shows the button, a long one
-  does it.
+  for Played (or Unplayed). An episode marked as played leaves Up Next. Check: a
+  short swipe shows the button, a long one does it.
 - After an ad was skipped with the phone locked, a quiet notification says
   "Skipped ad" with its length and has an Undo button, and the lock screen's
   card says it for ten seconds. A switch in the ad settings turns the
@@ -186,8 +186,9 @@ Nine more, for both sections (Mo's pick, 2026-12-22: "Add all those features"):
   too. Check: the recap says nothing that comes later, and with Apple
   Intelligence off the page says why there is none.
 - A Home Screen widget shows the last book and the last episode, and a tap plays
-  on. Check: a tap on each plays it from its place, also when the app was
-  closed.
+  on. What cannot be played on (a removed book, an unfollowed show, an episode
+  heard to its end) leaves it. Check: a tap on each plays it from its place,
+  also when the app was closed.
 - "Time left" of an episode is the time it takes at the user's speed. Check: at
   1.5x an episode with 30 minutes to go says 20 minutes.
 - A podcast bookmark keeps the words that were said there. Check: the words show

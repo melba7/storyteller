@@ -12,6 +12,8 @@
 # newer). With "duo-open" the same, and then the phone is opened and the main pages are looked at
 # there. With --simulator NAME that is "NAME Duo", which is made when it is not there.
 # With "sideways" in front of the flows (after the Duo's word) the phone lies on its side.
+# With "measured" in front of them (after those) the run also says which buttons are too small to
+# hit or have no name for VoiceOver (page-measure.mjs).
 #
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
@@ -23,7 +25,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-show podcasts-episode podcasts-swipes podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget settings-again"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again on-its-side"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -34,6 +36,7 @@ SIM_NAME=""
 SIM_KIND='^iPhone \d+ Pro$'
 FOLD=""
 TURNED="upright"
+MEASURED=""
 
 stop() { echo "$1" >&2; exit 2; }
 
@@ -63,6 +66,13 @@ case "$FLOWS " in
   "sideways "*)
     TURNED="sideways"
     FLOWS="${FLOWS#sideways}"
+    FLOWS="${FLOWS# }"
+    ;;
+esac
+case "$FLOWS " in
+  "measured "*)
+    MEASURED=1
+    FLOWS="${FLOWS#measured}"
     FLOWS="${FLOWS# }"
     ;;
 esac
@@ -143,9 +153,19 @@ node "$HERE/tour-server.mjs" "$DIR/feeds" "${FEEDS##*:}" > "$DIR/feeds.log" 2>&1
 SERVER=$!
 trap 'kill "$SERVER" 2> /dev/null' EXIT
 
+# What every thread of the app is doing. For an app that runs but does not answer any more, this
+# says who waits for whom.
+threads() {
+  local pid
+  pid="$(xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | awk -v id="$APP_ID" 'index($3, id) { print $1; exit }')"
+  case "$pid" in "" | *[!0-9]*) return ;; esac
+  sample "$pid" 2 -mayDie -file "$DIR/$1-threads.txt" > /dev/null 2>&1 && echo "Wrote $1-threads.txt"
+}
+
 # Without its tables the app never got going. What it was doing says why.
 no_start() {
   shot no-start
+  threads no-start
   echo "=== THE APP'S PROCESS"
   xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep "$APP_ID"
   echo "=== THE APP'S FILES"
@@ -188,6 +208,8 @@ while [ "$(ask "SELECT count(*) FROM pragma_table_info('book') WHERE name = 'ser
   [ "$waited" -lt 90 ] || no_start
 done
 sleep 3
+allow_links
+visit a00-no-books "/"
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 cp -R "$MADE/books" "$DATA/Documents/" || stop "The covers could not be copied."
 sqlite3 -bail "$DB" < "$MADE/seed.sql" || stop "The books could not be added."
@@ -198,15 +220,6 @@ echo "The library has $(ask "SELECT count(*) FROM book") books."
 
 # Whether the app still runs. A flow whose last step ended the app would pass otherwise.
 runs() { xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | grep -q "$APP_ID"; }
-
-# What every thread of the app is doing. For an app that runs but does not answer any more, this
-# says who waits for whom.
-threads() {
-  local pid
-  pid="$(xcrun simctl spawn "$UDID" launchctl list 2> /dev/null | awk -v id="$APP_ID" 'index($3, id) { print $1; exit }')"
-  case "$pid" in "" | *[!0-9]*) return ;; esac
-  sample "$pid" 2 -mayDie -file "$DIR/$1-threads.txt" > /dev/null 2>&1 && echo "Wrote $1-threads.txt"
-}
 
 # The phone turns dark, or light, by itself while the app is open, as at sunset. Everything on the
 # page the flow ended on has to follow.
@@ -278,8 +291,12 @@ locked_library() {
 # --- The flows ------------------------------------------------------------------------------
 export MAESTRO_CLI_NO_ANALYTICS=true MAESTRO_CLI_ANALYSIS_NOTIFICATION_DISABLED=true
 export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_DRIVER_STARTUP_TIMEOUT=120000
-allow_links
 LAMP="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
+if [ -n "$MEASURED" ]; then
+  node "$HERE/page-measure.mjs" record "$DIR" "$APP_ID" > /dev/null 2>&1 &
+  MEASURER=$!
+  trap 'kill "$SERVER" "$MEASURER" 2> /dev/null' EXIT
+fi
 
 # Maestro can stop with an error of its own (the Mac slept in the middle of a tap) and still never
 # end. Then its process is ended here.
@@ -298,8 +315,22 @@ run_flow() {
   wait "$maestro"
 }
 
+# The app from a fresh start with freeze.m in it, for the one flow that does not start it by itself.
+provoke() {
+  local library="$DIR/freeze.dylib" pid
+  xcrun -sdk iphonesimulator clang -arch "$(uname -m)" -mios-simulator-version-min=17.0 -dynamiclib \
+    -fobjc-arc -framework Foundation -framework UIKit "$HERE/freeze.m" -o "$library" &&
+    codesign -f -s - "$library" || return 1
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+  pid="$(SIMCTL_CHILD_DYLD_INSERT_LIBRARIES="$library" xcrun simctl launch "$UDID" "$APP_ID")"
+  sleep 3
+  lsof -p "${pid##* }" 2> /dev/null | grep -q freeze.dylib && return 0
+  echo "The app did not start with freeze.m in it."
+  return 1
+}
+
 for name in $FLOWS; do
-  if run_flow "$name" && runs; then
+  if { [ "$name" != settings-again ] || provoke; } && run_flow "$name" && runs; then
     echo "PASSED  $name"
     dusk "$name"
   else
@@ -322,6 +353,7 @@ if [ "$FOLD" = duo-open ] && ! walk_open; then
 fi
 
 # --- What the run leaves behind ---------------------------------------------------------------
+[ -z "$MEASURED" ] || { echo "=== MEASURED" && node "$HERE/page-measure.mjs" report "$DIR"; }
 echo "=== THE LAST PLACES AND BOOKMARKS"
 ask "SELECT 'place', locator FROM position ORDER BY timestamp DESC LIMIT 2"
 ask "SELECT 'bookmark', locator FROM bookmark ORDER BY created_at DESC LIMIT 4"

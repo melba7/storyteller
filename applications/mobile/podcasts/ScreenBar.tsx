@@ -1,10 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter } from "expo-router"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
-import { ScrollView } from "react-native"
+import { ScrollView, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
+import { largeTitleSize } from "@/apple-look/largeTitle"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 interface Props {
@@ -55,6 +56,7 @@ export function ScreenBar({
 }: Props) {
   const router = useRouter()
   const foreground = useCSSVariable("--color-foreground") as string
+  const { fontScale } = useWindowDimensions()
   const leftItems = toolbarItems(left)
   const rightItems = [
     ...toolbarItems(right),
@@ -81,7 +83,11 @@ export function ScreenBar({
           fontWeight: "700",
           color: titleHidden ? "transparent" : foreground,
         }}
-        largeStyle={{ fontWeight: "700", color: foreground }}
+        largeStyle={{
+          fontWeight: "700",
+          fontSize: largeTitleSize(fontScale),
+          color: foreground,
+        }}
       >
         {title}
       </Stack.Title>

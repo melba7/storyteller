@@ -139,21 +139,22 @@ export function MiniPlayerWidget() {
                   className="flex-1 flex-row items-center gap-3 pl-2"
                 >
                   <View
-                    className="border-foreground/10 h-10 w-10 overflow-hidden border"
-                    style={{ borderRadius: 6 }}
+                    className="border-foreground/10 h-10 w-10 overflow-hidden rounded-lg border"
                   >
                     <AudiobookCover book={book} />
                   </View>
                   <View className="flex-1">
                     <Text
                       numberOfLines={1}
-                      className="text-[15px] font-semibold"
+                      maxFontSizeMultiplier={1.15}
+                      className="leading-5 font-bold"
                     >
                       {book.title}
                     </Text>
                     <Text
                       numberOfLines={1}
-                      className="text-muted-foreground text-[13px]"
+                      maxFontSizeMultiplier={1.15}
+                      className="text-sm leading-[18px]"
                     >
                       {formattedProgress}
                     </Text>

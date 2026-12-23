@@ -15,7 +15,6 @@ import {
 import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
-import { Text } from "@/components/ui/text"
 import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
 import { episodeCount } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
@@ -37,6 +36,7 @@ import {
 import { LibraryRow } from "./LibraryRow"
 import { RecentCell, recentCellSize } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
+import { SectionHeader } from "./SectionHeader"
 import { SectionMenuButton } from "./SectionMenu"
 import { addAudioFiles } from "./addAudioFiles"
 import { askNewPlaylist } from "./addToPlaylist"
@@ -177,14 +177,7 @@ export function Library() {
         title="Bookmarks"
         onPress={() => pushOnce(router, bookmarksHref(segments))}
       />
-      {grid.length > 0 ? (
-        <Text
-          className="px-safe-or-4 plus:px-safe-or-5 pt-8 pb-3 text-3xl font-bold"
-          accessibilityRole="header"
-        >
-          Recently Updated
-        </Text>
-      ) : null}
+      {grid.length > 0 ? <SectionHeader title="Recently Updated" /> : null}
     </View>
   )
 

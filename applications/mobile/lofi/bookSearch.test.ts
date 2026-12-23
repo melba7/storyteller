@@ -9,8 +9,10 @@ import {
   foundParts,
   isLater,
   placeInBook,
+  readSoFar,
   searchChapter,
   spokenIds,
+  stillAt,
 } from "./bookSearch"
 
 const chapter = (href: string, ...sentences: string[]): SearchChapter =>
@@ -123,6 +125,68 @@ describe("the listener's place", () => {
       placeInBook(book, { href: "other.xhtml", type: "text/html" }),
     ).toBeNull()
     expect(isLater(second, null)).toBe(false)
+  })
+})
+
+describe("a listener who looks something up", () => {
+  const early = { chapter: 0, at: 10, end: 40 }
+  const late = { chapter: 1, at: 5000, end: 5040 }
+  const find = { chapter: 1, at: 5000, end: 5004, marks: [] }
+
+  it("has read as far as they were before the first find while they try one after the other", () => {
+    expect(readSoFar(find, late, early)).toBe(early)
+    // A look back at the start of the book does not make the rest of it unread.
+    expect(readSoFar({ ...find, chapter: 0, at: 10 }, early, late)).toBe(late)
+  })
+
+  it("has read as far as they are when they read on, or came there in another way", () => {
+    const onward = { ...late, at: 9000, end: 9040 }
+    expect(readSoFar(find, onward, early)).toBe(onward)
+    // A look at a later chapter from the contents and back again gives nothing away.
+    expect(readSoFar(null, early, late)).toBe(early)
+    expect(readSoFar(find, late, null)).toBe(late)
+  })
+
+  it("is still at a find until they read on from it", () => {
+    const at = (place: number, chapter = 1) => ({
+      chapter,
+      at: place,
+      end: place + 40,
+    })
+    expect(stillAt(find, at(4980))).toBe(true)
+    // The page that shows it may begin well before it.
+    expect(stillAt(find, at(3000))).toBe(true)
+    expect(stillAt(find, at(9000))).toBe(false)
+    expect(stillAt(find, at(5000, 0))).toBe(false)
+    expect(stillAt(find, null)).toBe(false)
+    expect(stillAt(null, at(5000))).toBe(false)
+  })
+
+  it("is still at a find in a long chapter without a voice, whose pictures move its pages", () => {
+    const long = [chapter("long.xhtml", "The sea was calm. ".repeat(3400))]
+    const read = (progression: number) =>
+      placeInBook(long, {
+        href: "long.xhtml",
+        type: "application/xhtml+xml",
+        locations: { progression },
+      })
+    // Five of the chapter's fifty-five pages are pictures at its front.
+    const shown = { ...find, chapter: 0, at: 12_000 }
+    expect(stillAt(shown, read(15 / 55))).toBe(true)
+    expect(stillAt(shown, read(22 / 55))).toBe(false)
+  })
+
+  it("has read on from a find after some pages, even in a book that is one long chapter", () => {
+    const long = [chapter("long.xhtml", "The sea was calm. ".repeat(34_000))]
+    const shown = { ...find, chapter: 0, at: 200_000 }
+    const read = (at: number) =>
+      placeInBook(long, {
+        href: "long.xhtml",
+        type: "application/xhtml+xml",
+        locations: { progression: at / 612_000 },
+      })
+    expect(stillAt(shown, read(208_000))).toBe(true)
+    expect(stillAt(shown, read(215_000))).toBe(false)
   })
 })
 

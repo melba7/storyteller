@@ -33,7 +33,11 @@ function Badge({ count, className }: { count: number; className?: string }) {
     <View
       className={`bg-primary border-background min-h-5 min-w-5 items-center justify-center rounded-full border-2 px-1.5 ${className ?? ""}`}
     >
-      <Text className="text-primary-foreground text-xs font-semibold">
+      {/* With larger words the pill would stand upright round a single figure. */}
+      <Text
+        className="text-primary-foreground text-xs font-semibold"
+        maxFontSizeMultiplier={1.3}
+      >
         {text}
       </Text>
     </View>

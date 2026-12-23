@@ -216,7 +216,8 @@ export function Epub({ book, format, locator }: Props) {
             style={{
               paddingTop: inlineBar
                 ? Math.max(0, insets.top - barRowHeight)
-                : insets.top,
+                : // On its side a phone has no inset here, and the capsules touched the edge.
+                  Math.max(8, insets.top),
             }}
             onLayout={(event) => {
               setToolbarHeight(event.nativeEvent.layout.height)

@@ -25,6 +25,9 @@ import { useEpisodeBookmarks } from "./useBookmarks"
 /** What takes the artwork's place in the player. */
 export type PlayerPanel = "art" | "queue" | "chapters" | "notes" | "bookmarks"
 
+/** How far a panel's title and its button grow: beyond it they no longer fit beside each other. */
+export const PANEL_TITLE_MAX_SCALE = 1.7
+
 /** A panel's bold title, with an optional button at its right. */
 export function PanelTitle({
   title,
@@ -42,6 +45,7 @@ export function PanelTitle({
       <Text
         className="text-xl font-bold"
         style={{ color: sheet.ink }}
+        maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
         accessibilityRole="header"
       >
         {title}
@@ -54,7 +58,11 @@ export function PanelTitle({
           accessibilityLabel={`Close ${title} and show the artwork`}
           onPress={onDone}
         >
-          <Text className="font-semibold" style={{ color: sheet.tint }}>
+          <Text
+            className="font-semibold"
+            style={{ color: sheet.tint }}
+            maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
+          >
             Done
           </Text>
         </Pressable>
@@ -76,7 +84,7 @@ export function NotesPage({
     <View className="flex-1">
       <PanelTitle title="Notes" onDone={onDone} />
       <ScrollView
-        contentContainerClassName="px-1 pb-3"
+        contentContainerClassName="px-1 pb-6"
         showsVerticalScrollIndicator={false}
       >
         <LinkedNotes
@@ -123,14 +131,13 @@ export function BookmarksPage({
     <View className="flex-1">
       <PanelTitle title="Bookmarks" onDone={onDone} />
       <ScrollView
-        contentContainerClassName="px-1 pb-3"
+        contentContainerClassName="px-1 pb-6"
         showsVerticalScrollIndicator={false}
       >
         {bookmarks.length === 0 ? (
           <Text className="text-base" style={{ color: sheet.tint }}>
-            {
-              'No bookmarks yet. Choose Add Bookmark in the "..." menu to keep a place.'
-            }
+            No bookmarks yet. Tap the three dots, then Bookmarks, to keep a
+            place.
           </Text>
         ) : null}
         {bookmarks.map((bookmark) => (

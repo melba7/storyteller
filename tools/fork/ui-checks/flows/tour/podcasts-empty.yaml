@@ -5,7 +5,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Library"
 - extendedWaitUntil:
-    visible: "Bookmarks"
+    visible: "Shows"
     timeout: 15000
 - tapOn: "Shows"
 - waitForAnimationToEnd:
@@ -52,6 +52,11 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+# With very large text the last rows are below the screen's end.
+- scrollUntilVisible:
+    element: "History"
+    direction: DOWN
+    centerElement: true
 - tapOn: "History"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -61,10 +66,29 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Bookmarks"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: e07-bookmarks
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "In Progress.*"
+    direction: UP
+- tapOn: "In Progress.*"
+- extendedWaitUntil:
+    visible: "No episodes match"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e10-smart-playlist
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
 - tapOn: "Account and settings"

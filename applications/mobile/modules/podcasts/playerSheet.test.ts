@@ -9,6 +9,7 @@ import {
   isLightSheet,
   leftWords,
   miniSubtitle,
+  noteTakesRow,
   sheetColors,
 } from "./playerSheet"
 
@@ -61,6 +62,15 @@ describe("sheetColors", () => {
     }
   })
 
+  it("keeps quiet words on a lit row as readable as those on the sheet", () => {
+    for (const color of ["#000080", "#335a70", "#e07030", "#f5e663", null]) {
+      const colors = sheetColors(color)
+      expect(contrastBetween(colors.quiet, colors.rest)).toBeGreaterThan(
+        contrastBetween(colors.muted, colors.top),
+      )
+    }
+  })
+
   it("says whether the sheet is light", () => {
     expect(isLightSheet("#ffffff")).toBe(true)
     expect(isLightSheet("#000080")).toBe(false)
@@ -97,6 +107,24 @@ describe("leftWords", () => {
     expect(leftWords(100, 100)).toBe("")
     expect(leftWords(0, null)).toBe("")
     expect(leftWords(0, 0)).toBe("")
+  })
+})
+
+describe("noteTakesRow", () => {
+  it("leaves the note under the title where it fits", () => {
+    expect(noteTakesRow("Skipped ad", 360, false)).toBe(false)
+  })
+
+  it("gives it the whole row where Undo leaves too little beside the artwork", () => {
+    // A closed iPhone Duo's small player.
+    expect(noteTakesRow("Skipped ad", 290, false)).toBe(true)
+    expect(noteTakesRow("Skipped host plug", 360, false)).toBe(true)
+    // The compact row, between the two round buttons of a minimized tab bar.
+    expect(noteTakesRow("Skipped ad", 250, true)).toBe(true)
+  })
+
+  it("waits for the row's width", () => {
+    expect(noteTakesRow("Skipped host plug", 0, false)).toBe(false)
   })
 })
 

@@ -1,14 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { Play } from "lucide-react-native"
+import { ListMusic, Play } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  View,
-  useWindowDimensions,
-} from "react-native"
+import { Alert, Pressable, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
@@ -41,11 +35,14 @@ import { moveBetween } from "@/modules/podcasts/upNext"
 
 import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
+import { EmptyState } from "./EmptyState"
 import { PlayButton } from "./PlayButton"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
+import { useSwipeRow } from "./useSwipeRow"
 
 const ROW_HEIGHT = 76
 const ACTIONS: RowAction[] = [{ name: "remove", label: "Remove" }]
@@ -171,19 +168,15 @@ export function ManualPlaylist({
     <>
       {entries.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : list.length === 0 ? (
         <BelowBar>
-          <View className="items-center gap-2 px-8 py-12">
-            <Text className="text-center font-semibold">
-              {entries.error ?? "Nothing in this playlist yet"}
-            </Text>
-            <Text className="text-muted-foreground text-center text-sm">
-              Tap the three dots on any episode, or open it, and choose Add to
-              Playlist.
-            </Text>
-          </View>
+          <EmptyState
+            icon={ListMusic}
+            title={entries.error ?? "Nothing in this playlist yet"}
+            body="Tap the three dots on an episode and choose Add to Playlist."
+          />
         </BelowBar>
       ) : (
         <DragList
@@ -261,6 +254,7 @@ function EntryRow({
 }) {
   const router = useRouter()
   const segments = useSegments()
+  const { ref, opened, closed } = useSwipeRow()
   const { episode, show } = entry
   const details = entryDetails(entry)
 
@@ -279,6 +273,9 @@ function EntryRow({
 
   return (
     <Swipeable
+      ref={ref}
+      onSwipeableWillOpen={opened}
+      onSwipeableWillClose={closed}
       renderRightActions={(
         _progress,
         _translation,

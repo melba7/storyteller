@@ -1,23 +1,31 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { documentDirectory } from "expo-file-system/legacy"
 import { router, useLocalSearchParams } from "expo-router"
 import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
-import {
-  ChevronDown,
-  RotateCcw,
-  RotateCw,
-  SkipBack,
-  SkipForward,
-} from "lucide-react-native"
+import { ChevronDown } from "lucide-react-native"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { TouchableOpacity, View } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useCSSVariable } from "uniwind"
 
-import { coverColor } from "@/apple-look/coverColor"
+import {
+  BookPlayerChips,
+  BookPlayerTopButtons,
+} from "@/apple-look/BookPlayerChips"
+import {
+  type ChipColors,
+  bookByline,
+  chapterCount,
+  playerShade,
+} from "@/apple-look/bookPlayerChips"
+import {
+  BookPlayerScrubber,
+  BookPlayerTitle,
+} from "@/apple-look/BookPlayerDetails"
+import { BookTransport } from "@/apple-look/BookTransport"
+import { PlayerSkeleton } from "@/apple-look/PlayerSkeleton"
+import { coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
+import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
-import { LoadingView } from "@/components/LoadingView"
-import { PlayPause } from "@/components/PlayPause"
-import { ProgressBar } from "@/components/ProgressBar"
 import { Toolbar } from "@/components/Toolbar"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -25,7 +33,9 @@ import { PortalHost } from "@/components/ui/portal-context"
 import { Text } from "@/components/ui/text"
 import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
+import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
+import { inkFor } from "@/modules/podcasts/playerSheet"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
   Storyteller,
@@ -38,24 +48,21 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { playerPositionSeeked } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
-import {
-  useGetBookBookmarksQuery,
-  useGetBookQuery,
-  useGetServerAccessTokenQuery,
-  useGetServerQuery,
-} from "@/store/localApi"
+import { useGetBookBookmarksQuery, useGetBookQuery } from "@/store/localApi"
 import {
   formatTime,
   getCurrentTrackDuration,
   getCurrentTrackIndex,
+  getCurrentlyPlayingBookUuid,
+  getCurrentlyPlayingFormat,
   getHumanFormattedRemainingTime,
   getIsAudioLoading,
   getPlaybackRate,
   getPosition,
   getTracks,
 } from "@/store/selectors/bookshelfSelectors"
-import { getCoverUrl } from "@/store/serverApi"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
+import { PressableScale } from "@/podcasts/PressableScale"
 import { type UUID } from "@/uuid"
 
 const ACTIVE_AUDIO_BOOKMARK_WINDOW_SECONDS = 2
@@ -91,38 +98,24 @@ export default function PlayerScreen() {
   )
   const locator = book?.position?.locator
 
-  // The wash behind the player: the cover's colour, read once per book. It
-  // stays null on Android and where the native module is missing.
-  const { data: server } = useGetServerQuery(
-    book?.serverUuid ? { uuid: book.serverUuid } : skipToken,
-  )
-  const { data: accessToken } = useGetServerAccessTokenQuery(
-    book?.serverUuid ? { serverUuid: book.serverUuid } : skipToken,
-  )
-  const coverUrl = book?.audiobookCoverUrl
-    ? new URL(book.audiobookCoverUrl, documentDirectory!).toString()
-    : server && book
-      ? getCoverUrl(server.baseUrl, book, "audio")
-      : null
-  const [wash, setWash] = useState<string | null>(null)
-  useEffect(() => {
-    if (!coverUrl) return
-    let cancelled = false
-    coverColor(coverUrl, accessToken)
-      .then((color) => {
-        if (!cancelled) setWash(color)
-      })
-      .catch(() => {})
-    return () => {
-      cancelled = true
-    }
-  }, [coverUrl, accessToken])
-  const washed = wash !== null
+  // The wash behind the player: the cover's colour, dark enough for white words.
+  const wash = useBookCoverColor(book)
+  const shade = wash === null ? null : playerShade(wash)
+  const washed = shade !== null
   const iconTone = washed ? "text-white" : "text-foreground"
-  const mutedTone = washed ? "text-white/70" : "text-muted-foreground"
+  const mutedTone = washed ? "text-white/75" : "text-muted-foreground"
+  const foreground = useCSSVariable("--color-foreground") as string
+  const secondary = useCSSVariable("--color-secondary") as string
+  const background = useCSSVariable("--color-background") as string
+  const colors: ChipColors = shade
+    ? { ink: inkFor(shade), rest: "rgba(255,255,255,0.14)", sheet: shade }
+    : { ink: foreground, rest: secondary, sheet: background }
 
   const dispatch = useAppDispatch()
   const isLoading = useAppSelector(getIsAudioLoading)
+  const playingUuid = useAppSelector(getCurrentlyPlayingBookUuid)
+  const playingFormat = useAppSelector(getCurrentlyPlayingFormat)
+  const ready = !isLoading && playingUuid === uuid && playingFormat === format
   const duration = useAppSelector(getCurrentTrackDuration)
   const position = useAppSelector(getPosition)
   const remainingTime = useAppSelector(getHumanFormattedRemainingTime)
@@ -139,6 +132,11 @@ export default function PlayerScreen() {
         ? insets.right
         : 0
   const rail = railEdge !== null && railWidth > 0
+  // On a phone on its side the controls left the cover a few points, and on an open Duo 150: there
+  // it stands beside them.
+  const windowSize = useWindowDimensions()
+  const beside = coverBeside(windowSize)
+  const compact = fillsScreen(windowSize)
 
   const [coverRegion, setCoverRegion] = useState({ height: 0, width: 0 })
   const coverSize = Math.max(
@@ -177,6 +175,7 @@ export default function PlayerScreen() {
   const tracks = useAppSelector(getTracks)
   const currentTrackIndex = useAppSelector(getCurrentTrackIndex)
   useRecapOffer(book, format, "audio", !isLoading && tracks.length > 0)
+  useBookPlayerPage()
 
   const trackStartPositions = useMemo(() => {
     return getTrackStartPositions(tracks)
@@ -293,7 +292,9 @@ export default function PlayerScreen() {
     Storyteller.seekTo(relativeUri!, target)
   }
 
-  if (isBookLoading || isBookUninitialized) return <LoadingView />
+  if (isBookLoading || isBookUninitialized) {
+    return <PlayerSkeleton rail={rail} beside={beside} compact={compact} />
+  }
 
   if (!book) {
     return (
@@ -315,6 +316,54 @@ export default function PlayerScreen() {
     )
   }
 
+  const previous = () => {
+    if (singleTrack && currentChapterIndex >= 0) {
+      const current = chapters[currentChapterIndex]!
+      const startPos = parseFloat(current.href.split("#t=")[1] ?? "0")
+      if (position - startPos > 3) {
+        seekToChapter(current)
+      } else if (currentChapterIndex > 0) {
+        seekToChapter(chapters[currentChapterIndex - 1]!)
+      } else {
+        seekToChapter(current)
+      }
+    } else {
+      Storyteller.prev()
+    }
+  }
+
+  const next = () => {
+    if (
+      singleTrack &&
+      currentChapterIndex >= 0 &&
+      currentChapterIndex < chapters.length - 1
+    ) {
+      seekToChapter(chapters[currentChapterIndex + 1]!)
+    } else {
+      Storyteller.next()
+    }
+  }
+
+  // Until this book's audio is there, the store has the place of the one before, or none.
+  const count = ready
+    ? chapterCount(currentChapterIndex, chapters.length)
+    : undefined
+  const countWords = count && (
+    <Text
+      accessibilityLabel={count.toLowerCase()}
+      className={cn("text-center text-xs font-bold tracking-wider", mutedTone)}
+      numberOfLines={1}
+      maxFontSizeMultiplier={1.2}
+      adjustsFontSizeToFit
+      minimumFontScale={0.8}
+    >
+      {count}
+    </Text>
+  )
+  // In the Duo's strip there is no top row to hold the chapter's number.
+  const countBelowStrip = rail && countWords && (
+    <View className="px-6 pt-3">{countWords}</View>
+  )
   const toolbar = (
     <Toolbar
       mode="audio"
@@ -330,14 +379,8 @@ export default function PlayerScreen() {
         "android:pt-safe relative h-full flex-1",
         !washed && "bg-background",
       )}
-      style={washed ? { backgroundColor: wash } : undefined}
+      style={shade ? { backgroundColor: shade } : undefined}
     >
-      {washed && (
-        <View
-          pointerEvents="none"
-          className="absolute top-0 right-0 bottom-0 left-0 bg-black/50"
-        />
-      )}
       <StatusBar
         style={washed ? "light" : "auto"}
         verticalBarBehaviorIOS={spansFold ? "disabled" : "automatic"}
@@ -347,7 +390,7 @@ export default function PlayerScreen() {
           className={cn(
             rail
               ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end gap-3 pb-26"
-              : "w-full flex-row items-center justify-between px-4 pt-3 pb-2",
+              : "px-safe-or-4 w-full flex-row items-center justify-between pt-3 pb-2",
           )}
           pointerEvents="box-none"
           style={{
@@ -355,24 +398,49 @@ export default function PlayerScreen() {
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
           }}
         >
-          <TouchableOpacity
-            accessibilityLabel="Minimize player"
-            accessibilityRole="button"
-            className="size-8 items-center justify-center"
-            hitSlop={6}
-            onPress={() => {
-              router.back()
-            }}
-          >
-            <Icon as={ChevronDown} size={24} className={iconTone} />
-          </TouchableOpacity>
-          {rail && toolbar}
+          <View className={rail ? "" : "w-24 flex-row"}>
+            <PressableScale
+              accessibilityLabel="Minimize player"
+              accessibilityRole="button"
+              onPress={() => {
+                router.back()
+              }}
+            >
+              <View
+                className={cn(
+                  "size-11 items-center justify-center rounded-full",
+                  washed ? "bg-white/15" : "bg-secondary",
+                )}
+              >
+                <Icon as={ChevronDown} size={24} className={iconTone} />
+              </View>
+            </PressableScale>
+          </View>
+          {rail ? (
+            toolbar
+          ) : (
+            <>
+              <View className="flex-1 px-1">{countWords}</View>
+              <BookPlayerTopButtons
+                activeBookmarks={activeBookmarks}
+                washed={washed}
+              />
+            </>
+          )}
         </View>
 
-        <View className="pr-safe mb-4 flex-1 items-center">
-          {isLoading && <LoadingView />}
+        <View
+          className={cn(
+            "px-safe mb-4 flex-1",
+            beside ? "flex-row" : "items-center",
+          )}
+        >
+          {!beside && countBelowStrip}
           <View
-            className="min-h-0 w-full grow items-center justify-center pt-2"
+            className={cn(
+              "min-h-0 items-center justify-center pt-2",
+              beside ? "w-[44%]" : "w-full grow",
+            )}
             onLayout={({
               nativeEvent: {
                 layout: { height, width },
@@ -394,34 +462,31 @@ export default function PlayerScreen() {
               </View>
             </View>
           </View>
-          <View className="w-full px-6 pt-6">
-            <Text
-              numberOfLines={2}
-              className={cn("text-[22px] font-bold", washed && "text-white")}
-            >
-              {book.title}
-            </Text>
-            <Text numberOfLines={1} className={cn("text-[17px]", mutedTone)}>
-              {book.authors.map((author) => author.name).join(", ")}
-            </Text>
-            <Text
-              numberOfLines={1}
-              className={cn("mb-4 text-[15px]", mutedTone)}
-            >
-              {chapterTitle}
-            </Text>
-          </View>
-          <View className="my-4 w-full px-6">
-            <ProgressBar
-              slim
-              className="h-6"
-              trackClassName={washed ? "bg-white/30" : undefined}
-              fillClassName={washed ? "bg-white" : undefined}
-              accessibilityLabel="Playback position"
-              start={0}
-              stop={duration}
+          <View
+            className={cn(
+              "items-center",
+              beside ? "w-[56%] justify-center" : "w-full",
+            )}
+            // The buttons still act on the book before until this one's audio is there.
+            pointerEvents={isLoading ? "none" : "auto"}
+          >
+            {beside && countBelowStrip}
+            <BookPlayerTitle
+              title={book.title}
+              byline={bookByline(book.authors, book.narrators)}
+              chapter={ready ? chapterTitle : undefined}
+              compact={compact}
+              washed={washed}
+            />
+            <BookPlayerScrubber
+              washed={washed}
+              ready={ready}
+              duration={duration}
               progress={eagerProgress}
-              onProgressChange={(newProgress) => {
+              gone={progressTime}
+              left={remainingTime}
+              rest={remainingProgressTime}
+              onSeek={(newProgress) => {
                 setEagerProgress(newProgress)
                 dispatch(playerPositionSeeked({ progress: newProgress }))
               }}
@@ -432,93 +497,14 @@ export default function PlayerScreen() {
                 panning.current = false
               }}
             />
+            <BookTransport
+              wash={shade}
+              className={rail ? "mt-3 pb-6" : compact ? "pb-2" : "mt-3 pb-3"}
+              onPrevious={previous}
+              onNext={next}
+            />
+            {!rail && <BookPlayerChips colors={colors} compact={compact} />}
           </View>
-          <View className="w-full flex-row items-center justify-between px-6 py-1">
-            <Text className={cn("w-16 text-[13px] font-semibold", mutedTone)}>
-              {progressTime}
-            </Text>
-            <Text className={cn("text-[13px]", mutedTone)}>
-              {remainingTime} left
-            </Text>
-            <Text
-              className={cn(
-                "w-16 text-right text-[13px] font-semibold",
-                mutedTone,
-              )}
-            >
-              {remainingProgressTime}
-            </Text>
-          </View>
-          <View className="mt-6 flex-row items-center gap-3 pb-4">
-            <Button
-              accessibilityLabel="Previous track"
-              variant="ghost"
-              size="icon"
-              className="h-12 w-12"
-              onPress={() => {
-                if (singleTrack && currentChapterIndex >= 0) {
-                  const current = chapters[currentChapterIndex]!
-                  const startPos = parseFloat(
-                    current.href.split("#t=")[1] ?? "0",
-                  )
-                  if (position - startPos > 3) {
-                    seekToChapter(current)
-                  } else if (currentChapterIndex > 0) {
-                    seekToChapter(chapters[currentChapterIndex - 1]!)
-                  } else {
-                    seekToChapter(current)
-                  }
-                } else {
-                  Storyteller.prev()
-                }
-              }}
-            >
-              <Icon as={SkipBack} size={40} className={iconTone} />
-            </Button>
-            <Button
-              accessibilityLabel="Rewind 15 seconds"
-              variant="ghost"
-              size="icon"
-              className="h-12 w-12"
-              onPress={() => {
-                Storyteller.seekBy(-15)
-              }}
-            >
-              <Icon as={RotateCcw} size={40} className={iconTone} />
-            </Button>
-            <PlayPause size={72} iconClassName={iconTone} />
-            <Button
-              accessibilityLabel="Forward 30 seconds"
-              variant="ghost"
-              size="icon"
-              className="h-12 w-12"
-              onPress={() => {
-                Storyteller.seekBy(30)
-              }}
-            >
-              <Icon as={RotateCw} size={40} className={iconTone} />
-            </Button>
-            <Button
-              accessibilityLabel="Next track"
-              variant="ghost"
-              size="icon"
-              className="h-12 w-12"
-              onPress={() => {
-                if (
-                  singleTrack &&
-                  currentChapterIndex >= 0 &&
-                  currentChapterIndex < chapters.length - 1
-                ) {
-                  seekToChapter(chapters[currentChapterIndex + 1]!)
-                } else {
-                  Storyteller.next()
-                }
-              }}
-            >
-              <Icon as={SkipForward} size={40} className={iconTone} />
-            </Button>
-          </View>
-          {!rail && <View className="pb-6">{toolbar}</View>}
         </View>
       </PortalHost>
     </View>

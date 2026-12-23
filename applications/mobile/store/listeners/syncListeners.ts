@@ -29,6 +29,7 @@ import { localApi } from "@/store/localApi"
 import {
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
+  getIsAudioLoading, // LOFI-FORK
   getIsPlaying,
   getReturnToPosition,
 } from "@/store/selectors/bookshelfSelectors"
@@ -223,6 +224,8 @@ startAppListening({
         listenerApi.getState(),
       )
       if (!currentBookUuid) return
+      // LOFI-FORK: while a book loads, the track is the one of the book before it
+      if (getIsAudioLoading(listenerApi.getState())) return
 
       const format = getCurrentlyPlayingFormat(listenerApi.getState())
       if (!format) return
@@ -263,6 +266,7 @@ startAppListening({
         listenerApi.getState(),
       )
       if (!currentBookUuid) return
+      if (getIsAudioLoading(listenerApi.getState())) return // LOFI-FORK: as above
 
       const locator = clip.locator
 

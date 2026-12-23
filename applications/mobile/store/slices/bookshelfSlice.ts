@@ -71,6 +71,8 @@ export const bookshelfSlice = createSlice({
       state.currentlyPlayingFormat = format
 
       if (!openingSameBookFormat) {
+        // LOFI-FORK: told late, the pause of the book before counted for this one, at 0
+        state.isPlaying = false
         state.tracks = []
         state.position = 0
         state.currentTrack = null
@@ -186,6 +188,14 @@ export const bookshelfSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
+    // LOFI-FORK: the pause of a book that is removed was saved as its place, at 0
+    builder.addMatcher(
+      localApi.endpoints.deleteBook.matchPending,
+      (state, action) => {
+        const { bookUuid } = action.meta.arg.originalArgs
+        if (state.currentlyPlayingBookUuid === bookUuid) state.isPlaying = false
+      },
+    )
     builder.addMatcher(
       localApi.endpoints.deleteBook.matchFulfilled,
       (state, action) => {

@@ -1,58 +1,48 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Pause, Play, RotateCcw, RotateCw } from "lucide-react-native"
+import { List, Pause, Play, RotateCcw, RotateCw } from "lucide-react-native"
 import { useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
-import { Text } from "@/components/ui/text"
-import { speedLabel } from "@/modules/podcasts/playbackRules"
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { transportSizes } from "@/modules/podcasts/playerFrame"
 import { player, type usePlayer } from "@/modules/podcasts/playerInstance"
 import { skipSymbol } from "@/modules/podcasts/playerLook"
 
+import { AirPlayButton } from "./AirPlayButton"
+import { type PlayerPanel } from "./PlayerPages"
+import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
-import { SleepTimerButton } from "./SleepTimerSheet"
-import { SpeedSheet } from "./SpeedPanel"
-import { tap } from "./haptics"
-import { useSheet } from "./playerSheetContext"
+import { pick } from "./haptics"
+import { useSheet, useShownPanel } from "./playerSheetContext"
 import { usePlaybackSettings } from "./usePlaybackSettings"
 
 /**
- * The transport row: speed ("1×", opens the speed sheet), skip back, a big play or pause,
- * skip forward and the sleep timer.
+ * The transport row: AirPlay, skip back, a big play or pause, skip forward and Playing Next.
  */
 export function PlayerTransport({
   view,
+  onPanel,
+  low = false,
 }: {
   view: ReturnType<typeof usePlayer>
+  onPanel: (panel: PlayerPanel) => void
+  /** Short of height: a smaller play button. */
+  low?: boolean
 }) {
-  const sheet = useSheet()
-  const [showSpeed, setShowSpeed] = useState(false)
   // The row's own width, so a 320 pt screen gets smaller boxes instead of an overflowing row.
   const [rowWidth, setRowWidth] = useState<number | null>(null)
-  const sizes = transportSizes(rowWidth)
+  const sizes = transportSizes(rowWidth, low)
   return (
     <View
       className="w-full flex-row items-center justify-between"
       onLayout={(event) => setRowWidth(event.nativeEvent.layout.width)}
     >
       <View className="items-start" style={{ width: sizes.side }}>
-        <Pressable
-          className="h-11 min-w-11 justify-center active:opacity-60"
-          accessibilityRole="button"
-          accessibilityLabel={`Playback speed ${speedLabel(view.rate)}`}
-          onPress={() => setShowSpeed(true)}
-        >
-          <Text
-            className="text-lg font-semibold"
-            style={{ fontVariant: ["tabular-nums"], color: sheet.tint }}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.3}
-          >
-            {speedLabel(view.rate).replace("x", "×").replace(".0", "")}
-          </Text>
-        </Pressable>
+        {/* A box as wide as the queue button's, so the two icons sit alike. */}
+        <View className="w-11">
+          <AirPlayButton />
+        </View>
       </View>
       <SkipBackButton box={sizes.skip} />
       <PlayPauseButton
@@ -62,15 +52,35 @@ export function PlayerTransport({
       />
       <SkipForwardButton box={sizes.skip} />
       <View className="items-end" style={{ width: sizes.side }}>
-        <SleepTimerButton />
+        <QueueButton onPanel={onPanel} />
       </View>
-      <SpeedSheet
-        visible={showSpeed}
-        onClose={() => setShowSpeed(false)}
-        rate={view.rate}
-        onChange={(rate) => void player.setRate(rate)}
-      />
     </View>
+  )
+}
+
+/** Shows the queue in place of the artwork, or puts the artwork back; lit while it shows. */
+function QueueButton({ onPanel }: { onPanel: (panel: PlayerPanel) => void }) {
+  const sheet = useSheet()
+  const on = useShownPanel().shown === "queue"
+  return (
+    <Pressable
+      className="size-11 items-center justify-center rounded-full active:opacity-60"
+      style={on ? { backgroundColor: sheet.rest } : undefined}
+      accessibilityRole="button"
+      accessibilityLabel="Playing Next"
+      accessibilityState={{ selected: on }}
+      onPress={() => {
+        pick()
+        onPanel(on ? "art" : "queue")
+      }}
+    >
+      <SFIcon
+        name="list.bullet"
+        size={24}
+        color={on ? sheet.ink : sheet.tint}
+        fallback={List}
+      />
+    </Pressable>
   )
 }
 
@@ -84,10 +94,7 @@ export function SkipBackButton({ box }: { box: number }) {
       seconds={skipBack}
       box={box}
       icon={RotateCcw}
-      onPress={() => {
-        tap()
-        void player.skip(-skipBack)
-      }}
+      onPress={() => void player.skip(-skipBack)}
     />
   )
 }
@@ -102,53 +109,60 @@ export function SkipForwardButton({ box }: { box: number }) {
       seconds={skipForward}
       box={box}
       icon={RotateCw}
-      onPress={() => {
-        tap()
-        void player.skip(skipForward)
-      }}
+      onPress={() => void player.skip(skipForward)}
     />
   )
 }
 
+/** The symbol's share of the disc it stands on, as in the Books player. */
+const SYMBOL = 0.42
+
 /**
- * The big play or pause button, or a spinner while the audio buffers. `box` is the side of the
- * touch box, and the icon is `icon` points (56 unless the caller needs a smaller one).
+ * The big play or pause button: a disc in the sheet's ink with the symbol in the sheet's colour, as
+ * in the Books player. A spinner stands on it while the audio buffers. `box` is the side of the
+ * touch box, and the disc fills it unless the caller needs a smaller one.
  */
 export function PlayPauseButton({
   isPlaying,
   isBuffering,
   box,
-  icon = 56,
+  disc = box,
 }: {
   isPlaying: boolean
   isBuffering: boolean
   box: number
-  icon?: number
+  disc?: number
 }) {
   const sheet = useSheet()
   return (
-    <Pressable
-      className="items-center justify-center active:opacity-60"
-      style={{ width: box, height: box }}
+    <PressableScale
+      style={{
+        width: box,
+        height: box,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       accessibilityRole="button"
       accessibilityLabel={isPlaying ? "Pause" : "Play"}
-      onPress={() => {
-        tap()
-        void player.togglePlayPause()
-      }}
+      onPress={() => void player.togglePlayPause()}
     >
-      {isBuffering ? (
-        <ActivityIndicator color={sheet.ink} accessibilityLabel="Buffering" />
-      ) : (
-        <SFIcon
-          name={isPlaying ? "pause.fill" : "play.fill"}
-          size={icon}
-          color={sheet.ink}
-          fallback={isPlaying ? Pause : Play}
-          filled
-        />
-      )}
-    </Pressable>
+      <View
+        className="items-center justify-center rounded-full"
+        style={{ width: disc, height: disc, backgroundColor: sheet.ink }}
+      >
+        {isBuffering ? (
+          <ActivityIndicator color={sheet.top} accessibilityLabel="Buffering" />
+        ) : (
+          <SFIcon
+            name={isPlaying ? "pause.fill" : "play.fill"}
+            size={Math.round(disc * SYMBOL)}
+            color={sheet.top}
+            fallback={isPlaying ? Pause : Play}
+            filled
+          />
+        )}
+      </View>
+    </PressableScale>
   )
 }
 
@@ -170,9 +184,13 @@ function SkipButton({
 }) {
   const sheet = useSheet()
   return (
-    <Pressable
-      className="items-center justify-center active:opacity-60"
-      style={{ width: box, height: box }}
+    <PressableScale
+      style={{
+        width: box,
+        height: box,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
@@ -184,6 +202,6 @@ function SkipButton({
         fallback={icon}
         badge={seconds}
       />
-    </Pressable>
+    </PressableScale>
   )
 }

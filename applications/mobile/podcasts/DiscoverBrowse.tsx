@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { useMemo } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { forYouOmit } from "@/modules/podcasts/categories"
@@ -16,6 +16,7 @@ import { ChartShelves } from "./ChartShelves"
 import { FeaturedCards } from "./FeaturedCards"
 import { LatestGrid } from "./LatestGrid"
 import { SectionHeader } from "./SectionHeader"
+import { ShelfSkeleton } from "./ShelfSkeleton"
 import { ShowShelf } from "./ShowShelf"
 import { useChart, useForYouState } from "./discoverHooks"
 import { useShows } from "./hooks"
@@ -57,10 +58,10 @@ export function DiscoverBrowse() {
   const sections = (
     <View>
       {top.loading ? (
-        <ActivityIndicator
-          className="mt-8"
-          accessibilityLabel="Loading the top chart"
-        />
+        <>
+          <SectionHeader title="Top Shows" />
+          <ShelfSkeleton ranked />
+        </>
       ) : top.error ? (
         <Text className="text-destructive px-safe-or-4 plus:px-safe-or-5 pt-4 text-sm">
           {top.error}
@@ -100,7 +101,11 @@ export function DiscoverBrowse() {
               pushOnce(router, categoryHref(suggestion.category.id, segments))
             }
           />
-          <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 -mt-2 mb-3 text-base">
+          <Text
+            className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 -mt-2 mb-3 text-base"
+            numberOfLines={3}
+            maxFontSizeMultiplier={1.5}
+          >
             {index === 0 ? `${suggestion.category.name}. ` : ""}Because you
             follow {suggestion.because}
           </Text>

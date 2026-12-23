@@ -37,7 +37,9 @@ vi.mock("expo-router", () => ({
 vi.mock("@/modules/readium", () => ({ Storyteller: {} }))
 vi.mock("@/store/localApi", () => ({
   localApi: {
-    endpoints: { deleteBook: { matchFulfilled: () => false } },
+    endpoints: {
+      deleteBook: { matchPending: () => false, matchFulfilled: () => false },
+    },
   },
 }))
 

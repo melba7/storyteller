@@ -1,13 +1,17 @@
 import { Link, useRouter } from "expo-router"
 import { BookOpen, Headphones } from "lucide-react-native"
-import { Alert, Pressable, View, type ViewStyle } from "react-native"
+import { Alert, View, type ViewStyle } from "react-native"
 
 import { BookTileLink } from "@/apple-look/BookTileLink"
+import { BookTileProgress } from "@/apple-look/BookTileProgress"
 import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
+import { bookTileCover } from "@/apple-look/skeletonSizes"
+import { useShownProgress } from "@/apple-look/useShownProgress"
 import { type BookWithRelations } from "@/database/books"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
 import { useDownloadedFormats } from "@/hooks/useDownloadedFormats"
 import { cn } from "@/lib/utils"
+import { PressableScale } from "@/podcasts/PressableScale"
 import {
   useCancelDownloadMutation,
   useDeleteBookMutation,
@@ -24,7 +28,6 @@ import { Button } from "./ui/button"
 import { Icon } from "./ui/icon"
 import { ReadaloudIcon } from "./ui/icon-readaloud"
 import { type MenuAction } from "./ui/menu"
-import { Text } from "./ui/text"
 
 const DEFAULT_THUMBNAIL_WIDTH = 116
 const THUMBNAIL_HEIGHT_RATIO = 176 / 116
@@ -42,8 +45,7 @@ export function BookThumbnail({
 }: Props) {
   const router = useRouter()
   const height = Math.round(width * THUMBNAIL_HEIGHT_RATIO)
-  const titleFontSize = Math.max(12, Math.min(15, Math.round(width * 0.13)))
-  const authorFontSize = Math.max(11, Math.min(13, Math.round(width * 0.112)))
+  const { room } = bookTileCover(width)
 
   const downloadedFormats = useDownloadedFormats(book)
   const availableFormats = useAvailableFormats(book)
@@ -185,11 +187,14 @@ export function BookThumbnail({
       : []),
   ]
 
+  // VoiceOver reads the tile as one: what stands under its title comes after the label.
+  const spoken = useShownProgress(book)?.line ?? book.authors[0]?.name
+
   const cover = (
     <Stack
-      // should be a more elegant way to get the text a little closer
-      className="relative -mb-3 flex-col justify-center"
-      style={{ height, width }}
+      // Without the blank room around the cover: a shelf's or a grid's rows stood far apart.
+      className="relative flex-col justify-center"
+      style={{ height, width, marginTop: -room, marginBottom: 4 - room }}
     >
       <View style={{ height, width }}>
         <BookThumbnailImage
@@ -202,41 +207,27 @@ export function BookThumbnail({
     </Stack>
   )
 
-  const renderMetadata = (maxWidth: number) => (
-    <>
-      <Text
-        className="mt-1 font-semibold"
-        numberOfLines={2}
-        style={{ maxWidth, fontSize: titleFontSize }}
-      >
-        {book.title}
-      </Text>
-
-      <Text
-        className="text-muted-foreground"
-        numberOfLines={1}
-        style={{ maxWidth, fontSize: authorFontSize }}
-      >
-        {book.authors[0]?.name}
-      </Text>
-    </>
-  )
-
   return (
     <View className="overflow-visible" style={{ width }}>
       {/* A Pressable in the link instead of Link alone for Boox device compat */}
       <BookTileLink href={`/book/${book.uuid}`} actions={menuActions}>
-        <Pressable
+        <PressableScale
           accessibilityLabel={`Open details for ${book.title}`}
+          {...(spoken ? { accessibilityValue: { text: spoken } } : {})}
           accessibilityRole="link"
           className="overflow-visible"
           style={{ width }}
         >
           {cover}
-          {renderMetadata(width)}
-        </Pressable>
+          <BookTileProgress book={book} width={width} />
+        </PressableScale>
       </BookTileLink>
-      <BookThumbnailActionButtons book={book} height={height} width={width} />
+      <BookThumbnailActionButtons
+        book={book}
+        height={height}
+        top={-room}
+        width={width}
+      />
     </View>
   )
 }
@@ -288,7 +279,8 @@ export function BookThumbnailImage({
           size={Math.ceil(height / 10)}
           style={{
             left: 0.98 * width - Math.ceil(height / 10),
-            bottom: hasBothCovers ? 0.1 * height : 0.02 * height,
+            // In a tile beside the cover's foot: lower, it lay over the line and the title.
+            bottom: hasBothCovers || !onPage ? 0.1 * height : 0.02 * height,
           }}
         />
       )}
@@ -358,11 +350,14 @@ function BookThumbnailActionButtons({
   book,
   height,
   onPage = false,
+  top = 0,
   width,
 }: {
   book: BookWithRelations
   height: number
   onPage?: boolean
+  /** Where the cover's box begins. */
+  top?: number
   width: number
 }) {
   const downloadedFormats = useDownloadedFormats(book)
@@ -377,7 +372,7 @@ function BookThumbnailActionButtons({
         height,
         width,
         position: "absolute",
-        top: 0,
+        top,
         left: 0,
         zIndex: 50,
       }}

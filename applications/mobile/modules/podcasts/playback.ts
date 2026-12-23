@@ -141,6 +141,8 @@ export interface PlaybackDeps {
    * shown twice for the same count unless this went up in between.
    */
   connectionReturns?(): number
+  /** Takes an episode out of Up Next, if it is in it. */
+  leaveUpNext?(episodeId: string): Promise<void>
   /** Reports a failure that has no screen to show it (saving the place). */
   report?(cause: unknown): void
 }
@@ -217,11 +219,12 @@ export function createPlayback(deps: PlaybackDeps) {
 
   /**
    * Keeps the place. A failure to save must not stop the playing. A `timed` save (the 15
-   * second clock) tells the lists only when what they show could have changed.
+   * second clock) tells the lists only when what they show could have changed. Answers whether
+   * the episode was saved as played.
    */
   function persist(position: number, reachedEnd = false, timed = false) {
     const episode = view.episode
-    if (!episode) return
+    if (!episode) return false
     const played =
       markedPlayed ||
       isPlayed(position, view.duration, reachedEnd, deps.playedWithin?.() ?? 0)
@@ -234,6 +237,7 @@ export function createPlayback(deps: PlaybackDeps) {
       .catch((cause: unknown) => {
         deps.report?.(cause)
       })
+    return played
   }
 
   function syncTimer() {
@@ -500,7 +504,9 @@ export function createPlayback(deps: PlaybackDeps) {
     // A newer play pressed while this one was deciding wins.
     if (turn !== playTurn) return
     const wasLoaded = view.loaded
-    if (view.episode && view.loaded) persist(view.position)
+    const before = nativeId ?? view.episode?.id
+    const wasPlaying = view.isPlaying || view.isBuffering
+    const wasHeard = view.loaded && persist(view.position)
     markedEarly = false
     markedPlayed = false
     takeovers++
@@ -558,6 +564,13 @@ export function createPlayback(deps: PlaybackDeps) {
       syncTimer()
       // The old episode is still sounding in the native player, with no controls for it now.
       if (wasLoaded) await run(() => native().pause())
+    }
+    // Swift puts the episode that was playing back on top of Up Next. One that is heard, or that
+    // the listener marked as played, would come back from there.
+    if (before && wasPlaying && wasHeard) {
+      await deps.leaveUpNext?.(before).catch((cause: unknown) => {
+        deps.report?.(cause)
+      })
     }
     if (show) tintFor(show).catch(() => {})
   }

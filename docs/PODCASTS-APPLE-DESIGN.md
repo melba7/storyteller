@@ -43,7 +43,7 @@ with a card's "…" menu open, 05 a show's episode list scrolled, 06 a show page
   account photo). Library also has a "…" glass button (Edit rows, New playlist,
   Add audio files, Import or Export OPML).
 - **Home** (09, 10):
-  - **"Up Next >"**: a section header (bold, about 28 pt, a grey chevron) over a
+  - **"Up Next >"**: a section header (bold, 22 pt, a grey chevron) over a
     horizontal shelf of cards, about two thirds of the screen wide and a third
     taller than wide, rounded about 16 pt, the next card peeking. A card is the
     artwork filling its top as a square, fading into a background of the

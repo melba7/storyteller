@@ -19,6 +19,15 @@ import { cn } from "@/lib/utils"
  */
 export const groupedScreenClass = "bg-secondary dark:bg-background"
 
+/**
+ * The same ground for a sheet, as the first thing in it. The sheet itself is `bg-background`: the
+ * light grey is mostly see-through, and without a ground of its own iOS's glass showed the page
+ * behind the words.
+ */
+export function GroupedGround() {
+  return <View className={cn("absolute inset-0", groupedScreenClass)} />
+}
+
 /** Whether the system is iOS 26 or newer, which rounds cards more. */
 const isIOS26 =
   Platform.OS === "ios" && parseInt(String(Platform.Version), 10) >= 26
@@ -63,7 +72,8 @@ export function GroupedSection({
       {title ? (
         <Text
           accessibilityRole="header"
-          className={cn(footerTextClass, "mb-2 px-4")}
+          // As in the podcasts part. It looked like the footer of the card above it.
+          className="text-muted-foreground mb-2 px-4 text-sm font-semibold"
         >
           {title}
         </Text>

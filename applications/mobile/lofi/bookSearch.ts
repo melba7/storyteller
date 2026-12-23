@@ -31,7 +31,13 @@ export type Found = {
 }
 
 /** The sentence that is read now, or the page when no sentence is known. */
-export type Place = { chapter: number; at: number; end: number }
+export type Place = {
+  chapter: number
+  at: number
+  end: number
+  /** How far off `at` may be. Pictures take pages too, so a part of the pages is not that of the text. */
+  off?: number
+}
 
 /** How many letters may lie between the first and the last of the words. */
 const NEAR = 160
@@ -214,13 +220,32 @@ export function placeInBook(
     return { chapter: index, at: now.at, end: next?.at ?? text.length }
   }
   const at = Math.round((locator.locations?.progression ?? 0) * text.length)
-  return { chapter: index, at, end: at + PAGE }
+  const off = Math.min(text.length / 10, 6 * PAGE)
+  return { chapter: index, at, end: at + PAGE, off }
 }
 
 export function isLater(found: Found, place: Place | null): boolean {
   if (place === null) return false
   if (found.chapter !== place.chapter) return found.chapter > place.chapter
   return found.at >= place.end
+}
+
+/** Whether the listener is still where a find led them, and has not read on from there. */
+export function stillAt(find: Found | null, place: Place | null): boolean {
+  if (!find || find.chapter !== place?.chapter) return false
+  return Math.abs(place.at - find.at) < Math.max(2 * PAGE, place.off ?? 0)
+}
+
+/**
+ * How far the listener has read. While they try one find after the other, that is where they were
+ * `before` the first: a look back or ahead makes nothing unread or read.
+ */
+export function readSoFar(
+  find: Found | null,
+  place: Place | null,
+  before: Place | null,
+): Place | null {
+  return before && stillAt(find, place) ? before : place
 }
 
 /**

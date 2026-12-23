@@ -339,13 +339,13 @@ describe("effectiveAdSettings", () => {
 })
 
 describe("adRows", () => {
-  it("lists time, length, kind, advertiser and first words", () => {
+  it("lists from when to when, kind, advertiser and first words", () => {
     const file = parseAdsFile(JSON.stringify({ ads: [ad(723, 788)] }))
     const [row] = adRows(file!, DEFAULT_AD_SKIP_SETTINGS)
     expect(row).toMatchObject({
       start: 723,
       time: "12:03",
-      length: "1:05",
+      until: "13:08",
       kind: "Ad",
       advertiser: "Acme",
       firstWords: "this episode is brought to you by",

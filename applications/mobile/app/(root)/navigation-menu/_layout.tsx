@@ -4,13 +4,13 @@ import { useEffect } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
 import { NavigationReturnControl } from "@/components/toolbarItems/navigation/NavigationReturnControl"
 import {
   getNavigationMenuTabFromPathname,
   setLastNavigationMenuTab,
 } from "@/components/toolbarItems/navigation/navigationMenuSessionState"
 import {
-  readerFormSheetGrabberHeight,
   readerFormSheetTabBarHeight,
   useReaderFormSheetBottomInset,
   useReaderFormSheetHeight,
@@ -27,7 +27,7 @@ type NavigationMenuParams = {
 export default function NavigationMenuLayout() {
   const params = useGlobalSearchParams<NavigationMenuParams>()
   const pathname = usePathname()
-  const height = useReaderFormSheetHeight()
+  const { height, sides } = useSheetFrame(useReaderFormSheetHeight())
   const bottomInset = useReaderFormSheetBottomInset()
   const background = useCSSVariable("--color-background") as string
   const border = useCSSVariable("--color-border") as string
@@ -57,14 +57,9 @@ export default function NavigationMenuLayout() {
   return (
     <View
       className="bg-background overflow-hidden"
-      style={{ height, marginBottom: -bottomInset }}
+      style={{ height, marginBottom: -bottomInset, ...sides }}
     >
-      <View
-        className="items-center justify-center"
-        style={{ height: readerFormSheetGrabberHeight }}
-      >
-        <View className="bg-muted-foreground/40 h-1 w-12 rounded-full" />
-      </View>
+      <SheetTop />
       <NavigationReturnControl
         bookUuid={params.uuid}
         onReturn={() => router.dismiss()}

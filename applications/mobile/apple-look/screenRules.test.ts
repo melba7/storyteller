@@ -71,6 +71,32 @@ describe("the app's screens", () => {
     expect(filesWith(/renderLeftActions=/, /<OwnSwipeView/)).toEqual(rows)
   })
 
+  it("put a swiped row's button away when another row opens or the list scrolls", () => {
+    // As iOS's own lists do. `podcasts/useSwipeRow.ts` knows the row that is open.
+    const rows = filesWith(/<Swipeable\b/, /@\/modules\/podcasts\//)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(
+      filesWith(/<Swipeable\b/, /@\/modules\/podcasts\//, /= useSwipeRow\(\)/),
+    ).toEqual(rows)
+    const row = /<(?:EpisodeRow|DragRow)\b/
+    const list = /<(?:FlatList|ScrollView)\b/
+    const lists = filesWith(row, list)
+    expect(lists.length).toBeGreaterThan(0)
+    expect(filesWith(row, list, /onScrollBeginDrag=\{closeOpenRow\}/)).toEqual(
+      lists,
+    )
+  })
+
+  it("open a page once, however fast a finger taps twice", () => {
+    // `router.push` puts the same page on the stack twice, and since iOS 26 a page can be tapped
+    // while it slides away. `pushOnce` (modules/podcasts/routes.ts) drops the second.
+    expect(
+      filesWith(/router\.push\(/).filter(
+        (path) => path.startsWith("apple-look") || path.endsWith("Shelf.tsx"),
+      ),
+    ).toEqual([])
+  })
+
   it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {
     // It keeps a button with a word in the bar at the top, which goes away while a page is
     // scrolled down. `podcasts/useBarWord.ts` gives the button a symbol there.

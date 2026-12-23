@@ -20,6 +20,15 @@ appId: ${APP_ID}
     point: "50%,93%"
 - waitForAnimationToEnd:
     timeout: 5000
+# With very large text the menu reaches down there, and that tap opened its "Downloads".
+- runFlow:
+    when:
+      visible: "Remove ebook"
+    commands:
+      - tapOn:
+          point: "50%,22%"
+      - waitForAnimationToEnd:
+          timeout: 5000
 - takeScreenshot: b12-shelf-menu-closed
 - assertNotVisible: "Book details"
 - assertVisible: "Open details for The Salt Road"

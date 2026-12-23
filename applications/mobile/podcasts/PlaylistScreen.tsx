@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
+import { ListMusic } from "lucide-react-native"
 import { useCallback, useMemo } from "react"
-import { ActivityIndicator, FlatList, View } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
@@ -13,12 +14,15 @@ import {
 } from "@/modules/podcasts/playlistRules"
 import { playlistEditHref } from "@/modules/podcasts/routes"
 
+import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { useShows } from "./hooks"
 import { usePlaylist, useSmartEpisodes } from "./usePlaylists"
 import { useSelection } from "./useSelection"
+import { closeOpenRow } from "./useSwipeRow"
 
 /** The key function closes over nothing, so the list always gets the same one. */
 function episodeKey(episode: StoredEpisode) {
@@ -33,6 +37,7 @@ export function PlaylistScreen({ id }: { id: string }) {
   const episodes = useSmartEpisodes(playlist.data)
   const shows = useShows()
   const selection = useSelection()
+  const { begin } = selection
   const showById = useMemo(
     () => new Map((shows.data ?? []).map((show) => [show.id, show])),
     [shows.data],
@@ -64,7 +69,7 @@ export function PlaylistScreen({ id }: { id: string }) {
     <>
       {playlist.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : !current ? (
         <BelowBar>
@@ -75,10 +80,12 @@ export function PlaylistScreen({ id }: { id: string }) {
       ) : (
         <FlatList<StoredEpisode>
           className="bg-background flex-1"
+          onScrollBeginDrag={closeOpenRow}
           data={episodes.data ?? []}
           keyExtractor={episodeKey}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
+          scrollsToTop={!selection.on}
           extraData={selection.selected}
           ListHeaderComponent={
             <>
@@ -101,9 +108,11 @@ export function PlaylistScreen({ id }: { id: string }) {
           }
           ListEmptyComponent={
             episodes.loading ? undefined : (
-              <Text className="text-muted-foreground py-6 text-center text-sm">
-                {episodes.error ?? "No episodes match this playlist's rules."}
-              </Text>
+              <EmptyState
+                icon={ListMusic}
+                title={episodes.error ?? "No episodes match"}
+                body="The pencil at the top changes what this playlist takes."
+              />
             )
           }
           // The page reads only the first episodes, so Select All and its actions reach only these.
@@ -127,7 +136,7 @@ export function PlaylistScreen({ id }: { id: string }) {
               icon="checklist"
               hidden={!current}
               accessibilityLabel="Select episodes"
-              onPress={() => selection.begin()}
+              onPress={() => begin()}
             />
             <Stack.Toolbar.Button
               icon="pencil"

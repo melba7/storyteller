@@ -1,8 +1,9 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // Keeps what the Home Screen widget shows: the book and the episode that played last. The app calls
-// it when one starts to play (modules/podcasts/continueEpisode.ts, lofi/continueBook.ts). The
-// widget itself is ios-widget/ContinueWidget.swift.
+// it when one starts to play (modules/podcasts/continueEpisode.ts, lofi/continueBook.ts), and when
+// one can't be played on any more (lofi/tidyWidget.ts). The widget itself is
+// ios-widget/ContinueWidget.swift.
 
 import ExpoModulesCore
 import Foundation
@@ -53,6 +54,24 @@ actor ContinueCard {
     after[kind] = item
     after.last = last ?? after.last ?? kind
     guard after != before, ContinueStore.save(after) else { return }
+    WidgetCenter.shared.reloadTimelines(ofKind: ContinueSnapshot.widgetKind)
+  }
+
+  /// The links of what the widget shows.
+  func links() -> [String] {
+    let shown = ContinueStore.load() ?? ContinueSnapshot()
+    return shown.kinds.compactMap { shown[$0]?.link.absoluteString }
+  }
+
+  /// Takes what has this link out of the widget: it cannot be played on any more.
+  func forget(_ link: String) {
+    guard let link = URL(string: link), var shown = ContinueStore.load(),
+      let kind = shown.kinds.first(where: { shown[$0]?.link == link })
+    else { return }
+    // One whose cover is still on its way does not come back.
+    if waiting[kind] == link { waiting[kind] = nil }
+    shown[kind] = nil
+    guard ContinueStore.save(shown) else { return }
     WidgetCenter.shared.reloadTimelines(ofKind: ContinueSnapshot.widgetKind)
   }
 

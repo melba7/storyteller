@@ -370,6 +370,16 @@ write(
 )
 write("epub/OEBPS/images/cover.png", cover(400, 600, [46, 92, 138]))
 
+// Longer than any screen: its end can only be read when the note scrolls. It is hidden in the
+// chapter, which would have a lot more pages with it.
+const LONG_NOTE = [
+  ...Array.from(
+    { length: 40 },
+    (_, n) => `Rule ${n + 1}: the lamp is lit before dark and nobody sleeps.`,
+  ),
+  "This is the last line of the note.",
+].join("</p><p>")
+
 const manifest = []
 const spine = []
 chapters.forEach(([title, sentences], index) => {
@@ -378,12 +388,14 @@ chapters.forEach(([title, sentences], index) => {
   const spans = sentences
     .map((text, n) => `<span id="${name}-s${n + 1}">${text}</span>`)
     .join(" ")
-  // The first chapter also has a footnote and a list, which the reader treats on their own.
+  // The first chapter also has a footnote, a long one, and a list, which the reader treats on
+  // their own.
   const extra =
     index === 0
-      ? `<p>Its number was painted on the door.<a epub:type="noteref" href="#fn1">1</a></p>
+      ? `<p>Its number was painted on the door.<a epub:type="noteref" href="#fn1">1</a> So was its rule.<a epub:type="noteref" href="#fn2">2</a></p>
 <ul><li>Oil</li><li>Wicks</li><li>One spare mantle</li></ul>
-<aside epub:type="footnote" id="fn1"><p>Forty-one. The four had faded.</p></aside>`
+<aside epub:type="footnote" id="fn1"><p>Forty-one. The four had faded.</p></aside>
+<div hidden="hidden"><aside epub:type="footnote" id="fn2"><p>${LONG_NOTE}</p></aside></div>`
       : ""
   write(
     `epub/OEBPS/text/${name}.xhtml`,

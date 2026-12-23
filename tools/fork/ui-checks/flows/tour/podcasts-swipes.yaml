@@ -1,6 +1,7 @@
 # Picture tour, Podcasts: the swipes on an episode's row. A short one shows the button, a long one
 # does it at once, and none of them goes back a page (iOS takes a swipe to the right anywhere on a
-# page as "back"). Needs podcasts-follow's shows.
+# page as "back"). Needs podcasts-follow's shows, and comes before podcasts-show, which puts the
+# seasons' headings between the rows: a swipe in the middle of the screen could start on one.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
@@ -41,7 +42,7 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p142-row-closed
 # Past the middle of the row, letting go does it. On a closed iPhone Duo the row ends at 82%. On an
-# ordinary iPhone the row in the middle is the one above "Tar".
+# ordinary iPhone the row in the middle depends on how tall the rows are.
 - swipe:
     start: 78%, 50%
     end: 6%, 50%
@@ -49,7 +50,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p143-row-marked-played
-- assertVisible: "(Tar|Forty-one steps), .*Played.*"
+- assertVisible:
+    "(Tar|Forty-one steps|What the ice said|Bonus: the goat speaks|A light in
+    the wrong window), .*Played.*"
 - swipe:
     start: 78%, 50%
     end: 6%, 50%
@@ -57,7 +60,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p144-row-marked-unplayed
-- assertNotVisible: "(Tar|Forty-one steps), .*Played.*"
+- assertNotVisible:
+    "(Tar|Forty-one steps|What the ice said|Bonus: the goat speaks|A light in
+    the wrong window), .*Played.*"
 - swipe:
     start: 10%, 50%
     end: 92%, 50%
@@ -65,7 +70,34 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p145-row-queued
-- assertVisible: "(Tar|Forty-one steps), .*Up Next.*"
+- assertVisible:
+    "(Tar|Forty-one steps|What the ice said|Bonus: the goat speaks|A light in
+    the wrong window), .*Up Next.*"
+# Marked as played it leaves Up Next, where it would play all the same. Then both again.
+- swipe:
+    start: 78%, 50%
+    end: 6%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p145-queued-row-played
+- assertVisible:
+    "(Tar|Forty-one steps|What the ice said|Bonus: the goat speaks|A light in
+    the wrong window), .*Played.*"
+- assertNotVisible: ".*Played.*Up Next.*"
+- assertNotVisible: ".*Up Next.*Played.*"
+- swipe:
+    start: 78%, 50%
+    end: 6%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 10%, 50%
+    end: 92%, 50%
+    duration: 600
+- waitForAnimationToEnd:
+    timeout: 5000
 # From the very edge of the screen a swipe is the page's, beside a row too.
 - swipe:
     start: 1%, 50%
@@ -88,7 +120,9 @@ appId: ${APP_ID}
 - takeScreenshot: p146-up-next-after-swipe
 # A slow finger, on a queued row this time: "back" has all the time to start before the row does.
 - swipe:
-    from: "(Tar|Forty-one steps).*"
+    from:
+      "(Tar|Forty-one steps|What the ice said|Bonus: the goat speaks|A light in
+      the wrong window).*"
     direction: RIGHT
     duration: 2000
 - waitForAnimationToEnd:

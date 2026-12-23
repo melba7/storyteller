@@ -5,6 +5,7 @@
 import { router } from "expo-router"
 import { useEffect } from "react"
 
+import { getBook } from "@/database/books"
 import { logger } from "@/logger"
 import { type Continue } from "@/modules/podcasts/continueLink"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
@@ -25,7 +26,10 @@ import {
 import { store } from "@/store/store"
 import { type UUID } from "@/uuid"
 
+import { bookPlayerIsUp } from "./bookPlayerPage"
+import { formatOnPhone } from "./formatOnPhone"
 import { bookIsOpen, playOnceOpen } from "./playOnceOpen"
+import "./tidyWidget"
 
 /** Whether Podcasts is open, so its player has the tabs to open over. */
 let podcastsAreOpen = false
@@ -35,24 +39,32 @@ async function afterTheLastSheet() {
   await Podcasts?.sheetsGone()
 }
 
-async function playBook(bookUuid: UUID, format: "readaloud" | "audiobook") {
+async function playBook(bookUuid: UUID, asked: "readaloud" | "audiobook") {
   const state = store.getState()
   const isOpen =
     getCurrentlyPlayingBookUuid(state) === bookUuid &&
-    getCurrentlyPlayingFormat(state) === format &&
+    getCurrentlyPlayingFormat(state) === asked &&
     !getIsAudioLoading(state) &&
     getTracks(state).length > 0
+  // The files may have changed since the widget was told. A library that can't be read is told
+  // about on the player's page.
+  const book = isOpen ? null : await getBook(bookUuid).catch(() => null)
+  const format = formatOnPhone(book, asked) ?? asked
   // The player's page opens the book when it is not open yet.
   if (!isOpen || !getIsPlaying(state)) playOnceOpen({ bookUuid, format })
   // Its player opens over its own reader, or else over Books home: not over another book's reader,
   // and not behind a sheet that is open in Podcasts.
   const leavesPodcasts = podcastsAreOpen
-  if (leavesPodcasts || !isOpen) router.dismissTo("/")
+  const goesHome = leavesPodcasts || !isOpen
+  if (goesHome) router.dismissTo("/")
   if (leavesPodcasts) await afterTheLastSheet()
-  router.navigate({
+  const page = {
     pathname: "/listen/[uuid]",
     params: { uuid: bookUuid, format },
-  })
+  } as const
+  // Under its speed sheet or its chapters the player got a second one on top.
+  if (!goesHome && bookPlayerIsUp()) router.dismissTo(page)
+  else router.navigate(page)
   if (isOpen) bookIsOpen({ bookUuid, format })
 }
 

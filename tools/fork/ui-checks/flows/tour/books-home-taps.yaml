@@ -16,6 +16,38 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: b10-home-tap-on-tile
 - assertVisible: "Search books"
+# The wide button of the Continue card plays the book, it does not only open the player.
+- tapOn: "Resume Only the Audiobook"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- takeScreenshot: b12-card-resumed
+- tapOn: "Pause"
+- tapOn: "Minimize player"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 10000
+# Two fast taps open a page once: one step back leads home again.
+- doubleTapOn: "Continue card, .*"
+- extendedWaitUntil:
+    visible: "Open download options"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 10000
+- doubleTapOn: "View all On this device books"
+- extendedWaitUntil:
+    notVisible: "Search books"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 10000
 - tapOn:
     text: "Open details for The Salt Road"
     index: 0
@@ -29,11 +61,11 @@ appId: ${APP_ID}
     visible: "Remove readaloud"
     timeout: 10000
 - tapOn:
-    point: "68%,41%"
+    point: "85%,64%"
 - extendedWaitUntil:
     notVisible: "Remove readaloud"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: b11-page-tap-on-listen
+- takeScreenshot: b11-page-tap-on-read
 - assertVisible: "Open download options"

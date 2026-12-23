@@ -2,7 +2,7 @@
 import { randomUUID } from "expo-crypto"
 import { Stack, useRouter, useSegments } from "expo-router"
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, Alert, ScrollView } from "react-native"
+import { Alert, ScrollView } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,6 +38,7 @@ import {
   SwitchRow,
   showOptions,
 } from "./PlaylistFields"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
@@ -92,7 +93,7 @@ export function PlaylistEditor({ id }: { id: string }) {
       <>
         {(existing.loading || shows.loading) && !creating ? (
           <BelowBar>
-            <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+            <RowsSkeleton />
           </BelowBar>
         ) : (
           <BelowBar>

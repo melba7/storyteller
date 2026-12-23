@@ -13,7 +13,9 @@ import {
   gridCellSize,
   gridColumns,
   pageFrame,
-  showHeaderCovered,
+  restingBar,
+  shelfFrame,
+  showHeaderButtons,
   showHeaderSide,
   upNextCardSize,
 } from "./pageFrame"
@@ -65,6 +67,31 @@ describe("pageFrame", () => {
   })
 })
 
+describe("shelfFrame", () => {
+  it("runs from one side of the window to the other, and its tiles start at the page's text", () => {
+    const frame = pageFrame(402, { left: 0, right: 0 })
+    expect(shelfFrame(frame, null)).toEqual({
+      width: frame.width,
+      outside: { marginLeft: 0, marginRight: 0 },
+      inside: { paddingLeft: 16, paddingRight: 16 },
+    })
+    // Under the notch of a phone on its side, too.
+    expect(
+      shelfFrame(pageFrame(874, { left: 62, right: 62 }), null).outside,
+    ).toEqual({ marginLeft: 0, marginRight: 0 })
+  })
+
+  it("ends at a closed Duo's strip of buttons, on either side", () => {
+    const right = shelfFrame(pageFrame(466, { left: 0, right: 85 }), "trailing")
+    expect(right.outside).toEqual({ marginLeft: 0, marginRight: 85 })
+    expect(right.inside).toEqual({ paddingLeft: 20, paddingRight: 0 })
+    // On its side with the camera at the left.
+    const left = shelfFrame(pageFrame(678, { left: 85, right: 0 }), "leading")
+    expect(left.outside).toEqual({ marginLeft: 85, marginRight: 0 })
+    expect(left.inside).toEqual({ paddingLeft: 0, paddingRight: 20 })
+  })
+})
+
 describe("the classes that follow the same rule", () => {
   const root = join(__dirname, "../..")
 
@@ -112,26 +139,59 @@ describe("showHeaderSide", () => {
   })
 })
 
-describe("showHeaderCovered", () => {
-  it("is nothing on a portrait phone, and beside a picture that stands clear", () => {
-    expect(showHeaderCovered(402, 402, { left: 0, right: 0 })).toEqual({
-      left: 0,
-      right: 0,
-    })
-    // An open Duo: the strip is far from the picture in the middle.
-    expect(showHeaderCovered(951, 401, { left: 0, right: 84 })).toEqual({
+describe("showHeaderButtons", () => {
+  it("leaves nothing free on a portrait phone, whose picture is as wide as the window", () => {
+    expect(showHeaderButtons(402, 402, { left: 0, right: 0 })).toEqual({
       left: 0,
       right: 0,
     })
   })
 
-  it("is the part of the picture under the closed Duo's strip", () => {
+  it("stays in the middle of the part beside the closed Duo's strip, and clear of the strip", () => {
     const side = showHeaderSide(466, 678)
     expect(side).toBe(407)
-    expect(showHeaderCovered(466, side, { left: 0, right: 84 })).toEqual({
-      left: 0,
-      right: 54.5,
+    // The picture runs from 29.5 to 436.5, the strip begins at 382.
+    expect(showHeaderButtons(466, side, { left: 0, right: 84 })).toEqual({
+      left: 29.5,
+      right: 84,
     })
+  })
+
+  it("may be wider than a small picture, in the middle over it", () => {
+    // A phone on its side.
+    const side = showHeaderSide(874, 402)
+    expect(side).toBe(241)
+    expect(showHeaderButtons(874, side, { left: 62, right: 62 })).toEqual({
+      left: 62,
+      right: 62,
+    })
+    // An open Duo: the strip is far from the picture in the middle.
+    expect(showHeaderButtons(951, 401, { left: 0, right: 84 })).toEqual({
+      left: 84,
+      right: 84,
+    })
+  })
+})
+
+describe("restingBar", () => {
+  const whole = { height: 82, width: 466 }
+
+  it("stays the same object while nothing changes", () => {
+    expect(restingBar(whole, { height: 82, width: 466 }, false)).toBe(whole)
+  })
+
+  it("follows the bar while the page rests at its top", () => {
+    const first = { height: 44, width: 466 }
+    expect(restingBar(first, whole, false)).toEqual(whole)
+  })
+
+  it("does not follow a bar that slides away while the list is scrolled", () => {
+    expect(restingBar(whole, { height: 24, width: 466 }, true)).toBe(whole)
+  })
+
+  it("takes the new height when the phone is turned or folded", () => {
+    const open = { height: 106, width: 669 }
+    expect(restingBar(whole, open, true)).toEqual(open)
   })
 })
 
