@@ -50,7 +50,7 @@ Podcasts (M1 to M9, Mo's OK 2026-12-22): merged (PR #86, TestFlight 69) | Sixth
 bug review, the features and the new look together (L1 to L5, Mo's ask
 2026-12-22): done (PR #87, TestFlight 70.1) | Modern look, part 2: every page,
 the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): merged (PR
-#88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J8, Mo's
+#88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J7, Mo's
 report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
 TestFlight 72.1)
 
@@ -3169,14 +3169,7 @@ search bar circle thing".
       one. The view gets its size first now (`TabBarGuard.swift`), as in
       react-native-screens 4.31. Done when: the bar is there after every start
       on the open phone.
-- [x] **J7 From the start picture to the first page**: on film every start
-      showed an empty page for 0.7 seconds after the campfire, because the
-      splash screen went when the database was ready and not when the page was
-      drawn. On the closed phone the switch then stood under the strip of
-      buttons for its first frames, because the styles heard of iOS's sides only
-      after that (`components/StorytellerProvider.tsx`). Done when: on film the
-      page follows the campfire at once, in its place.
-- [x] **J8 Check and ship**: the full checks, one pull request (PR #90) together
+- [x] **J7 Check and ship**: the full checks, one pull request (PR #90) together
       with PR #89 (Books over the whole open screen, no three lines at the top
       left), the merge and one TestFlight build (Mo's OK: "When done with
       everything merge and upload").

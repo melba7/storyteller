@@ -6,8 +6,6 @@ import { DefaultTheme, SplashScreen, ThemeProvider } from "expo-router"
 import { Migrator, NO_MIGRATIONS } from "kysely"
 import { type ReactNode, useEffect, useState } from "react"
 import { StatusBar, View } from "react-native"
-import { initialWindowMetrics } from "react-native-safe-area-context"
-import { Uniwind } from "uniwind"
 
 import { db } from "@/database/db"
 import ExpoMigrationProvider from "@/database/migratonProvider"
@@ -117,23 +115,19 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
         }
       }
 
-      // LOFI-FORK: before the first page, which stood under an iPhone Duo's strip of buttons
-      if (initialWindowMetrics)
-        Uniwind.updateInsets(initialWindowMetrics.insets)
       setReady(true)
     }
 
-    setup().catch((e: unknown) => {
-      logger.error(e)
-      setMigrationError({ migrationName: "Startup", error: describeError(e) })
-    })
+    // LOFI-FORK: a failure here was never shown: the splash screen stayed over the message
+    setup()
+      .catch((e: unknown) => {
+        logger.error(e)
+        setMigrationError({ migrationName: "Startup", error: describeError(e) })
+      })
+      .finally(() => {
+        SplashScreen.hideAsync()
+      })
   }, [dispatch, getPreferences, updatePreference])
-
-  // LOFI-FORK: once the page, or the failure, is drawn. The splash screen went before the page
-  // came, so every start showed an empty one; and it stayed over a failure, which was never seen
-  useEffect(() => {
-    if (ready || migrationError) SplashScreen.hideAsync()
-  }, [ready, migrationError])
 
   useEffect(() => {
     Linking.getInitialURL().then((url) => {

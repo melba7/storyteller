@@ -717,7 +717,3 @@ One line per lesson.
   each picture ask too whether everything is there that the closed phone has.
   The newest version of a library is worth a look before a fix of one's own:
   4.31 had it as one line.
-- 2026-12-23: a picture taken some seconds after a start does not show the
-  start. One film did: an empty page between the splash screen and the first
-  page, and a switch that jumped. Film the first seconds too
-  (`xcrun simctl io UDID recordVideo` around a launch).
