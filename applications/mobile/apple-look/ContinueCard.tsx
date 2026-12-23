@@ -67,7 +67,6 @@ function Card({ picked }: { picked: Picked }) {
         className={cn("w-full", !palette && "bg-secondary")}
         style={[
           {
-            maxWidth: CONTINUE_CARD.maxWidth,
             borderRadius: CONTINUE_CARD.radius,
             padding: CONTINUE_CARD.padding,
             gap: CONTINUE_CARD.gap,

@@ -1,10 +1,10 @@
-# Picture tour: starts the app again (its data stays) and goes to the Podcasts section through the
-# side menu. The other flows of the Podcasts part start with this one.
+# Picture tour: starts the app again (its data stays) and stays in the Podcasts section it opens
+# on. The other flows of the Podcasts part start with this one.
 appId: ${APP_ID}
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Open the section menu"
+    visible: "Library"
     timeout: 90000
 - runFlow:
     when:
@@ -13,8 +13,6 @@ appId: ${APP_ID}
       - setOrientation: LANDSCAPE_LEFT
       - waitForAnimationToEnd:
           timeout: 5000
-- tapOn: "Open the section menu"
-- tapOn: "Podcasts"
 - extendedWaitUntil:
     visible: "Library"
     timeout: 30000

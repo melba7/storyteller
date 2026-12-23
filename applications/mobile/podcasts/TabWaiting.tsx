@@ -13,7 +13,6 @@ import {
 
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
-import { SectionMenuButton } from "./SectionMenu"
 import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
@@ -24,14 +23,11 @@ import { useStatusBarStyle } from "./usePodcastsTheme"
  */
 export function TabWaiting({
   title,
-  menu = false,
   shape = "shelves",
   heading,
   more = false,
 }: {
   title: string
-  /** The side menu's button at the top left, as on New and Library. */
-  menu?: boolean
   /** The shape of what is coming: shelves of covers (Home, New) or rows in a card (Library). */
   shape?: "shelves" | "rows"
   /** The page's first heading when it is always the same (New); otherwise a grey bar. */
@@ -61,13 +57,6 @@ export function TabWaiting({
         large
         account
         title={title}
-        left={
-          menu ? (
-            <Stack.Toolbar.View>
-              <SectionMenuButton current="podcasts" />
-            </Stack.Toolbar.View>
-          ) : undefined
-        }
         right={
           more ? (
             <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">

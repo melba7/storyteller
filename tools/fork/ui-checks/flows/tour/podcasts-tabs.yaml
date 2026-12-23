@@ -19,7 +19,7 @@ appId: ${APP_ID}
           end: "20%,45%"
           duration: 150
       - extendedWaitUntil:
-          notVisible: "Open the section menu"
+          notVisible: "Latest Episodes"
           timeout: 10000
       - waitForAnimationToEnd:
           timeout: 5000
@@ -27,7 +27,7 @@ appId: ${APP_ID}
           start: 0%, 50%
           end: 90%, 50%
       - extendedWaitUntil:
-          visible: "Open the section menu"
+          visible: "Latest Episodes"
           timeout: 10000
       - waitForAnimationToEnd:
           timeout: 5000
@@ -52,7 +52,7 @@ appId: ${APP_ID}
                 timeout: 10000
             - waitForAnimationToEnd:
                 timeout: 5000
-            - assertVisible: "Open the section menu"
+            - assertVisible: "Latest Episodes"
 - swipe:
     start: 50%, 75%
     end: 50%, 20%

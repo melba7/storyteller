@@ -25,7 +25,6 @@ import {
 } from "./SearchEpisodes"
 import { FollowLinkRow, ShowResult, useShowSearch } from "./SearchShows"
 import { SectionHeader } from "./SectionHeader"
-import { SectionMenuButton } from "./SectionMenu"
 import { SpokenGroup, SpokenNotes } from "./SpokenResults"
 import { useShows } from "./hooks"
 import { useStatusBarStyle } from "./usePodcastsTheme"
@@ -207,15 +206,7 @@ export function Search() {
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       {/* No account button here: an open search on an iPhone Duo shows the button twice, and on
           other iPhones an open search hides the whole bar. */}
-      <ScreenBar
-        large
-        title="Search"
-        left={
-          <Stack.Toolbar.View>
-            <SectionMenuButton current="podcasts" />
-          </Stack.Toolbar.View>
-        }
-      />
+      <ScreenBar large title="Search" />
       <Stack.SearchBar
         placeholder="Shows, episodes and words said"
         autoCapitalize="none"

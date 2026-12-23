@@ -23,8 +23,8 @@ export function SectionSwitch({ current }: { current: Section }) {
   const router = useRouter()
   return (
     <View className="px-safe-or-4 plus:px-safe-or-5 w-full">
-      {/* Capped, or on the open Duo it ran about 840 pt across. */}
-      <View className="h-11 w-full max-w-[400px] flex-row">
+      {/* As wide as the page, also on the open Duo: Mo wants each page to fill the screen. */}
+      <View className="h-11 w-full flex-row">
         <View
           pointerEvents="none"
           className="bg-secondary absolute top-1 right-0 bottom-1 left-0 rounded-[12px]"
