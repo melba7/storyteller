@@ -274,8 +274,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `podcasts-notice` need the download that `podcasts-episode` makes:
   `tour-ads.mjs` puts ad marks beside it, because a simulator cannot find ads.
   `books-recap` ends on "The recap did not work", because Apple's model does not
-  answer in a simulator. `home-widget` leaves the widget on the simulator's Home
-  Screen, and `widget-meets` needs it there. `settings-again` provokes the
+  answer in a simulator. `podcasts-tabs` also touches a cover for a quarter of a
+  second: a slow tap must open it as well as a quick one does
+  (`SlowTapGuard.swift`). `home-widget` leaves the widget on the simulator's
+  Home Screen, and `widget-meets` needs it there. `settings-again` provokes the
   freeze that `TextNoticeGuard.swift` prevents: `tour.sh` starts the app with a
   small library in it (`freeze.m`), and without the guard the app stands still
   for good when Settings opens. `text-fields` types on every page with a field:

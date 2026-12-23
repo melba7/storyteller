@@ -674,3 +674,9 @@ One line per lesson.
   fine: also turn to the next chapter.
 - 2026-12-23: a prop of a native view named like a style (`marginLeft`) is one:
   React Native lays the view out with it as well, whatever Swift does with it.
+- 2026-12-23: a tour's taps last a tenth of a second, all of them. A tap of 0.2
+  seconds on a cover did nothing, because expo-router's `Link.Menu` ends React
+  Native's press as soon as iOS gets ready for the menu and not when the menu
+  shows (`SlowTapGuard.swift`). It came out when a measuring round held the app
+  up for a moment and one tap failed. A single failed tap is worth its log: the
+  finger's down and up stand in it. Also try slow taps on what has a menu.
