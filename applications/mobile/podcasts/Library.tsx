@@ -15,6 +15,7 @@ import {
 import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
 import { episodeCount } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
@@ -131,6 +132,10 @@ export function Library() {
 
   const header = (
     <View>
+      {/* The same switch as on Home, so Library looks like the rest of the app. */}
+      <View className="pt-2 pb-3">
+        <SectionSwitch current="podcasts" />
+      </View>
       <LibraryRow
         icon={Layers}
         title="Shows"

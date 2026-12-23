@@ -4,6 +4,7 @@ import { Clock } from "lucide-react-native"
 import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { SHELF_GAP, SHELF_MAX_TEXT_SCALE } from "@/modules/podcasts/homeLook"
@@ -22,6 +23,7 @@ import { SEARCH_HREF, latestHref, pushOnce } from "@/modules/podcasts/routes"
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
 import { EpisodePeek } from "./EpisodePeek"
+import { LatestGridSkeleton } from "./LatestGridSkeleton"
 import { PlayButton } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
 import { SectionHeader } from "./SectionHeader"
@@ -167,6 +169,8 @@ export function LatestGrid({
       }
       ListHeaderComponent={
         <View className="pt-2">
+          {/* The same switch as on Home, so New looks like the rest of the app. */}
+          <SectionSwitch current="podcasts" />
           <SectionHeader
             title="Latest Episodes"
             onPress={() => pushOnce(router, latestHref(segments))}
@@ -183,7 +187,12 @@ export function LatestGrid({
       }
       ListEmptyComponent={
         latest.loading ? (
-          <View />
+          <LatestGridSkeleton
+            columns={columns}
+            size={size}
+            left={frame.left}
+            right={frame.right}
+          />
         ) : (
           <View className="px-safe-or-4 plus:px-safe-or-5">
             <EmptyState
