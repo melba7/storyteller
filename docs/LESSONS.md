@@ -717,3 +717,15 @@ One line per lesson.
   each picture ask too whether everything is there that the closed phone has.
   The newest version of a library is worth a look before a fix of one's own:
   4.31 had it as one line.
+- 2026-12-23: an effect runs before iOS has the page. React Native hands the
+  views over when the JavaScript task ends, after the effects, and iOS lays them
+  out some frames later. What has to wait for a page on the screen (the start
+  picture) counts frames of the main thread (`apple-look/startPicture.ts`). It
+  stood on no picture of a tour, because those are taken seconds later: film the
+  start too.
+- 2026-12-23: a cause that others describe word for word is still a guess. The
+  mark in the tab bar slid at every start, and Apple's forum has the same for a
+  bar that shrinks. On a normal iPhone that was it, on the closed iPhone Duo it
+  was not: there the mark slid with the shrinking switched off too. That one
+  start, with the suspect taken out, belongs into the first film, and on both
+  phones.

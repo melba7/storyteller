@@ -123,8 +123,9 @@ Files and folders that belong to the fork, which upstream never touches:
   of the button under a finger that swipes back (`PageSwipeGuard.swift`), the
   guard that lets a slow tap on a cover with a menu open it
   (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
-  iPhone Duo its tab bar (`TabBarGuard.swift`), and the guard against iOS 27's
-  search field, which could make the app stand still for good
+  iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
+  the tab bar from sliding at a start (`TabMarkGuard.swift`), and the guard
+  against iOS 27's search field, which could make the app stand still for good
   (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
@@ -252,13 +253,14 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (3 markers) shows a failure
-  at startup in a dialog that fits the screen, `components/LoginButton.tsx` (2)
-  answers an incomplete address, `components/FontLoader.tsx` (1) no longer
-  leaves an empty box, `components/ui/HideableView.tsx` (1) hides the reader's
-  bars from VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own
-  colour and `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and
-  never counts below zero.
+- Small fixes: `components/StorytellerProvider.tsx` (5 markers) keeps the splash
+  screen until the first page is on the screen and shows a failure at startup in
+  a dialog that fits the screen, `components/LoginButton.tsx` (2) answers an
+  incomplete address, `components/FontLoader.tsx` (1) no longer leaves an empty
+  box, `components/ui/HideableView.tsx` (1) hides the reader's bars from
+  VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own colour and
+  `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and never
+  counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29

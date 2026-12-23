@@ -117,8 +117,8 @@
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
-      "markers": 3,
-      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; and shows a failure at startup, which the splash screen covered, in a dialog that fits the screen."
+      "markers": 5,
+      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; keeps the splash screen until the first page is on the screen (apple-look/startPicture.ts), in its place beside an iPhone Duo's strip of buttons; and shows a failure at startup, which the splash screen covered, in a dialog that fits the screen."
     },
     {
       "file": "applications/mobile/components/ui/HideableView.tsx",

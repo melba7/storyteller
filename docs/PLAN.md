@@ -3174,6 +3174,33 @@ search bar circle thing".
       left), the merge and one TestFlight build (Mo's OK: "When done with
       everything merge and upload").
 
+## The start of the app (found after 72.1, 2026-12-23)
+
+Seen on the films of the foldings, part of the same check (Mo: "double and
+triple check for bugs especially visual bugs").
+
+- [x] **O1 The page follows the campfire at once**: every start showed an empty
+      page for 0.65 seconds in between. React Native hands a page to iOS only
+      after its effects, so a start picture that goes in the effect goes too
+      early. It goes with the third frame of the main thread now
+      (`apple-look/startPicture.ts`), and the page knows what iOS keeps free at
+      the sides before it is drawn. Done when: no start on film shows an empty
+      page, closed and open, with a mini player and without, and on a normal
+      iPhone (50 of 50).
+- [x] **O2 The mark in the tab bar stands still**: at every start it stood on
+      Home and slid to New, because iOS also animates a choice that it was given
+      before the bar is on the screen. Until then the tab is chosen without an
+      animation (`TabMarkGuard.swift`). Tried first: a bar that shrinks only
+      later, as others do (<https://developer.apple.com/forums/thread/839224>).
+      That helps on a normal iPhone and not on a closed iPhone Duo. Done when:
+      on film the mark stands on New from the first frame on both.
+- [ ] **O3 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
+      dark, the largest text, and both phones on their side. Done when: every
+      page has been looked at and what was found is fixed.
+- [ ] **O4 Check and ship**: the full checks, one pull request, the merge and
+      one TestFlight build (Mo's OK: "When done with everything merge and
+      upload").
+
 ## Later
 
 - Sixth bug review (2026-12-22), found and left: a place that is moved in a
