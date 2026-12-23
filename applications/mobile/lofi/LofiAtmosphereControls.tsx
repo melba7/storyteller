@@ -3,6 +3,7 @@
 import { View } from "react-native"
 
 import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
@@ -28,9 +29,14 @@ export function LofiAtmosphereControls({ atmosphere, title, footer }: Props) {
   const { status } = atmosphere
   if (!status) {
     return (
-      <Text variant="muted" className="py-4 text-[15px]">
-        Loading…
-      </Text>
+      <SkeletonGroup className="py-4">
+        {/* The card's colour: the panel's own ground is the usual block's. */}
+        <Skeleton
+          height={264}
+          radius={24}
+          className="bg-card dark:bg-secondary"
+        />
+      </SkeletonGroup>
     )
   }
   const sounds = status.atmosphere

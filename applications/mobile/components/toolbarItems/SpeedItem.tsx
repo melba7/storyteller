@@ -86,14 +86,23 @@ function SpeedControl({
           <Button
             accessibilityLabel={`Set ${label.toLowerCase()} speed to ${speed}x`}
             accessibilityState={{ selected: speed === value }}
-            className="h-9 min-h-9 min-w-11 rounded-full px-2"
+            className={cn(
+              "h-11 min-h-11 min-w-11 rounded-full px-2 sm:h-11",
+              speed !== value && "bg-background dark:bg-secondary",
+            )}
             variant={speed === value ? "default" : "secondary"}
             key={speed}
             onPress={() => {
               onChange(speed)
             }}
           >
-            <Text maxFontSizeMultiplier={1.5} className="text-[13px]">
+            <Text
+              maxFontSizeMultiplier={1.5}
+              className={cn(
+                "text-[13px]",
+                speed !== value && "text-foreground",
+              )}
+            >
               {speed}
             </Text>
           </Button>

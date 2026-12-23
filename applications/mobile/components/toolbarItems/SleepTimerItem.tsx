@@ -5,6 +5,7 @@ import { View } from "react-native"
 
 import { type ChipColors } from "@/apple-look/bookPlayerChips"
 import { PlayerChip } from "@/apple-look/PlayerChip"
+import { bookSleepChoices } from "@/apple-look/sleepChoices"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Menu, type MenuAction } from "@/components/ui/menu"
@@ -81,40 +82,16 @@ export function SleepTimerItem({
     return () => {}
   }, [isNotBackground, sleepTimer])
 
-  const choices: MenuAction[] = [
-    {
-      id: "off",
-      title: "Off",
+  const choices: MenuAction[] = bookSleepChoices(__DEV__).map(
+    ({ id, title, ms }) => ({
+      id,
+      title,
       onPress: () => {
-        dispatch(sleepTimerSlice.actions.cancelled())
+        if (ms === undefined) dispatch(sleepTimerSlice.actions.cancelled())
+        else startSleepTimer(ms)
       },
-    },
-    ...[5, 10, 15, 30, 45, 60, 90, 120].map((minutes) => ({
-      id: `${minutes}-min`,
-      title: `${minutes} min`,
-      onPress: () => {
-        startSleepTimer(minutes * 60 * 1000)
-      },
-    })),
-    ...(__DEV__
-      ? [
-          {
-            id: "5-sec",
-            title: "5 sec",
-            onPress: () => {
-              startSleepTimer(5 * 1000)
-            },
-          },
-          {
-            id: "30-sec",
-            title: "30 sec",
-            onPress: () => {
-              startSleepTimer(30 * 1000)
-            },
-          },
-        ]
-      : []),
-  ]
+    }),
+  )
   // The line above the choices; only the iOS app hears a shake (lofi/sleepShake.ts).
   const menuActions: MenuAction[] = Podcasts
     ? [

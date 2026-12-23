@@ -2,10 +2,11 @@
 import { skipToken } from "@reduxjs/toolkit/query"
 import { Search } from "lucide-react-native"
 import { useDeferredValue, useEffect, useRef, useState } from "react"
-import { ActivityIndicator, View } from "react-native"
+import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 import { useKeyboardState } from "react-native-keyboard-controller"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -231,7 +232,15 @@ export function SearchInBook({
       ListFooterComponent={
         <View className="items-center gap-2 px-8 py-6">
           {chapters === null ? (
-            <ActivityIndicator accessibilityLabel="Reading the book" />
+            <SkeletonGroup className="w-full gap-2.5">
+              {["90%", "100%", "70%", "95%", "60%"].map((width) => (
+                <Skeleton
+                  key={width}
+                  width={width as `${number}%`}
+                  height={14}
+                />
+              ))}
+            </SkeletonGroup>
           ) : (
             <Text className="text-muted-foreground text-center text-[15px]">
               {note({
