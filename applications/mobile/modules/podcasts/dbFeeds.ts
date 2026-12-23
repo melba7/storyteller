@@ -364,10 +364,11 @@ export async function refreshAllShows(
   let saving: Promise<void> = Promise.resolve()
   // On a connection that carries no data, every read waits out its 30 seconds: once a whole
   // batch is hung, the rest are not tried and are named as failed.
-  const watch = connectionWatch(FEEDS_AT_ONCE)
+  const atOnce = options.feedsAtOnce ?? FEEDS_AT_ONCE
+  const watch = connectionWatch(atOnce)
   const results = await inParallel(
     shows,
-    options.feedsAtOnce ?? FEEDS_AT_ONCE,
+    atOnce,
     async (show, at) => {
       watch.start(at, Date.now())
       let batch: NewEpisode[]
