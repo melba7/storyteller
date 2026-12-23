@@ -3,7 +3,7 @@ import { Stack, useRouter, useSegments } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { ActivityIndicator, FlatList, View } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -25,6 +25,7 @@ import { episodeHref, showHref } from "@/modules/podcasts/routes"
 import { showShare } from "@/modules/podcasts/share"
 
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { shareContent } from "./ShareButton"
 import { ShowHeader } from "./ShowHeader"
@@ -174,7 +175,7 @@ export function PodcastPreview({
         </BelowBar>
       ) : !preview ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>

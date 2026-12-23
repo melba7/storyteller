@@ -2,7 +2,7 @@
 import { Link, useRouter, useSegments } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { StatusBar } from "expo-status-bar"
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -27,6 +27,7 @@ import { EpisodePeople } from "./EpisodePeople"
 import { HeaderCapsule } from "./HeaderCapsule"
 import { LinkedNotes } from "./LinkedNotes"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useEpisode, usePageShow } from "./hooks"
 import { useChapters } from "./useChapters"
@@ -101,7 +102,7 @@ export function PodcastEpisode({ id }: { id: string }) {
     return (
       <>
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
         <ScreenBar title="Episode" titleHidden />
       </>

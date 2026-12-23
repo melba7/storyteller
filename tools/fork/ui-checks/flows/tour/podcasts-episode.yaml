@@ -55,11 +55,14 @@ appId: ${APP_ID}
     visible: "Play Last"
     timeout: 10000
 - takeScreenshot: p53-episode-menu
+# Below the menu, which fills the page's width with very large text and reaches up to the bar
+# without.
 - tapOn:
-    point: "30%,12%"
+    point: "6%,84%"
 - waitForAnimationToEnd:
     timeout: 5000
 - assertVisible: "More for The boat that did not come"
+- assertVisible: "Unsave The boat that did not come"
 - swipe:
     start: 50%, 80%
     end: 50%, 20%
@@ -77,27 +80,36 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
-# The last row: a short screen (the closed iPhone Duo) can't scroll it to its middle, so this
-# goes to the end of the list, where the row stands clear of the small player.
 - scrollUntilVisible:
     element: "Bonus: the goat speaks, .*"
     direction: DOWN
-- swipe:
-    start: 50%, 70%
-    end: 50%, 20%
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p56-show-rows-states
-# With very large text the row went under the bar at the top.
-- swipe:
-    start: 50%, 40%
-    end: 50%, 60%
-    duration: 600
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn:
-    text: "Bonus: the goat speaks, .*"
-    index: 0
+# Without the seasons two more rows follow it. That is so with very large text, where the tour
+# before can't reach "Group by season" in the menu.
+- runFlow:
+    when:
+      notVisible: "Other episodes"
+    commands:
+      - swipe:
+          start: 50%, 60%
+          end: 50%, 45%
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: p56-rows-without-seasons
+      - tapOn: "Bonus: the goat speaks, .*"
+# With them it is the last row. A short screen (the closed iPhone Duo) can't scroll it to its
+# middle, so this goes to the end of the list, where the row stands clear of the small player.
+- runFlow:
+    when:
+      visible: "Other episodes"
+    commands:
+      - swipe:
+          start: 50%, 70%
+          end: 50%, 20%
+      - waitForAnimationToEnd:
+          timeout: 5000
+      - takeScreenshot: p56-show-rows-states
+      - tapOn:
+          point: "30%,72%"
 - extendedWaitUntil:
     visible: "Save Bonus: the goat speaks"
     timeout: 15000

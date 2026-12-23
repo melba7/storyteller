@@ -2,12 +2,13 @@
 import { Stack } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
 import { useCallback, useMemo } from "react"
-import { ActivityIndicator, FlatList } from "react-native"
+import { FlatList } from "react-native"
 
 import { type StoredEpisode } from "@/modules/podcasts/library"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useShows } from "./hooks"
@@ -57,7 +58,7 @@ export function EpisodeListScreen({
     <>
       {episodes.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : (
         <FlatList<StoredEpisode>

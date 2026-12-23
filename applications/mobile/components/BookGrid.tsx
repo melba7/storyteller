@@ -9,11 +9,13 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { withUniwind } from "uniwind"
 
+import { GridSkeleton } from "@/apple-look/GridSkeleton"
 import { LargeTitleBar } from "@/apple-look/LargeTitleBar"
 import { pageSide } from "@/apple-look/pageSides"
 import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { useListBooksQuery } from "@/store/localApi"
 
 import { BackButton } from "./BackButton"
 import { BookThumbnail } from "./BookThumbnail"
@@ -45,19 +47,28 @@ export function BookGrid({
   const insets = useSafeAreaInsets()
 
   const { isLoading, refetch } = useListAllServerBooks()
+  // The books on the phone are not read yet, so an empty list says nothing about them.
+  const { isSuccess, isError } = useListBooksQuery()
+  const reading = !isSuccess && !isError
 
   const { numColumns, thumbnailWidth } = calculateBookGridLayout(
     dimensions.width - insets.left - insets.right,
     pageSide(dimensions.width),
   )
 
-  const bookCount = (className: string) => (
-    <Text className={className}>
-      {books.length === 0
-        ? emptyText
-        : `${books.length} ${books.length === 1 ? "book" : "books"}`}
-    </Text>
-  )
+  const bookCount = (className: string) =>
+    reading ? (
+      // The line keeps its room, so the grid does not move down when the count comes.
+      <Text className={className} aria-hidden>
+        {"\u00a0"}
+      </Text>
+    ) : (
+      <Text className={className}>
+        {books.length === 0
+          ? emptyText
+          : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+      </Text>
+    )
 
   const list = (
     <BookLegendList
@@ -102,7 +113,14 @@ export function BookGrid({
           <BookThumbnail book={book} width={thumbnailWidth} />
         </View>
       )}
-      ListFooterComponent={<View className="h-40 w-full" />}
+      ListFooterComponent={
+        <>
+          {reading ? (
+            <GridSkeleton columns={numColumns} width={thumbnailWidth} />
+          ) : null}
+          <View className="h-40 w-full" />
+        </>
+      }
     />
   )
 

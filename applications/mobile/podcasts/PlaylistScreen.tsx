@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { useCallback, useMemo } from "react"
-import { ActivityIndicator, FlatList, View } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
@@ -14,6 +14,7 @@ import {
 import { playlistEditHref } from "@/modules/podcasts/routes"
 
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { useShows } from "./hooks"
@@ -64,7 +65,7 @@ export function PlaylistScreen({ id }: { id: string }) {
     <>
       {playlist.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton episodes />
         </BelowBar>
       ) : !current ? (
         <BelowBar>

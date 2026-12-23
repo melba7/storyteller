@@ -1,13 +1,13 @@
 import { Link, useLocalSearchParams, useRouter } from "expo-router"
-import { ChevronDown, CircleX } from "lucide-react-native"
-import { Fragment, useState } from "react"
+import { useState } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
+import { BookPageActions } from "@/apple-look/BookPageActions"
+import { BookPageSkeleton } from "@/apple-look/BookPageSkeleton"
+import { BookPageTop } from "@/apple-look/BookPageTop"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
 import { BackButton } from "@/components/BackButton"
-import { BookThumbnailImage } from "@/components/BookThumbnail"
-import { LoadingView } from "@/components/LoadingView"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { ScreenBackButton } from "@/components/ScreenBackButton"
 import { Group } from "@/components/ui/Group"
@@ -23,17 +23,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Menu } from "@/components/ui/menu"
-import {
-  Select,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
 import { Text } from "@/components/ui/text"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
-import { useDownloadedFormats } from "@/hooks/useDownloadedFormats"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { DescriptionText } from "@/lofi/DescriptionText"
@@ -70,14 +61,11 @@ export default function BookDetailsScreen() {
     "readaloud" | "ebook" | "audiobook" | null
   >(null)
 
-  const downloadedFormats = useDownloadedFormats(book)
-
   const availableFormats = useAvailableFormats(book)
-  const onlyFormat = availableFormats[0]
 
   const { refetch } = useListAllServerBooks()
 
-  if (isLoading || isUninitialized) return <LoadingView />
+  if (isLoading || isUninitialized) return <BookPageSkeleton />
 
   if (!book) {
     return (
@@ -147,257 +135,24 @@ export default function BookDetailsScreen() {
             </View>
           )}
           <Stack className="px-safe-or-5 items-start">
-            <View className="mt-2 self-center">
-              <BookThumbnailImage book={book} height={352} width={232} onPage />
+            <BookPageTop book={book} />
+            <View className="mt-4 mb-6 self-stretch">
+              <BookPageActions
+                book={book}
+                availableFormats={availableFormats}
+                statuses={statuses}
+                onDownload={(format) => {
+                  downloadBook({ bookUuid: book.uuid, format })
+                }}
+                onCancel={(format) => {
+                  cancelDownload({ bookUuid: book.uuid, format })
+                }}
+                onRemove={setPendingDeleteFormat}
+                onStatus={(statusUuid) => {
+                  updateStatus({ bookUuid: book.uuid, statusUuid })
+                }}
+              />
             </View>
-            <Text
-              className="mt-6 mb-1 self-stretch text-center text-[28px] font-bold"
-              variant="h1"
-            >
-              {book.title}
-            </Text>
-            {book.subtitle && (
-              <Text className="text-muted-foreground mb-2 self-stretch text-center text-[17px]">
-                {book.subtitle}
-              </Text>
-            )}
-            <Stack className="mb-5 gap-1 self-stretch pl-0">
-              {!!book.authors.length && (
-                <Group className="justify-center">
-                  <Text className="text-muted-foreground text-center text-[17px]">
-                    by{" "}
-                    {book.authors.map((author, index) => (
-                      <Fragment key={author.uuid}>
-                        <Link
-                          href={{
-                            pathname: "/author/[uuid]",
-                            params: {
-                              uuid: author.uuid,
-                            },
-                          }}
-                          className="active:text-primary active:underline"
-                        >
-                          <Text className="text-primary text-[17px]">
-                            {author.name}
-                          </Text>
-                        </Link>
-                        <Text className="text-[17px]">
-                          {index < book.authors.length - 1 && ", "}
-                        </Text>
-                      </Fragment>
-                    ))}
-                  </Text>
-                </Group>
-              )}
-              {!!book.narrators.length && (
-                <Text className="text-muted-foreground text-center text-[15px]">
-                  narrated by{" "}
-                  {book.narrators.map((narrator, index) => (
-                    <Fragment key={narrator.uuid}>
-                      <Link
-                        href={{
-                          pathname: "/narrator/[uuid]",
-                          params: {
-                            uuid: narrator.uuid,
-                          },
-                        }}
-                        className="active:text-primary active:underline"
-                      >
-                        <Text className="text-primary text-[15px]">
-                          {narrator.name}
-                        </Text>
-                      </Link>
-                      <Text className="text-[15px]">
-                        {index < book.narrators.length - 1 && ", "}
-                      </Text>
-                    </Fragment>
-                  ))}
-                </Text>
-              )}
-            </Stack>
-            <Group className="mb-6 flex-row flex-wrap items-center justify-center gap-3 self-stretch">
-              {book.status && (
-                <Select
-                  value={{
-                    value: book.status.uuid,
-                    label: book.status.name,
-                  }}
-                  onValueChange={(option) => {
-                    if (!option) return
-                    updateStatus({
-                      bookUuid: book.uuid,
-                      statusUuid: option.value as UUID,
-                    })
-                  }}
-                >
-                  <SelectTrigger
-                    accessibilityLabel={`Reading status, ${book.status.name}`}
-                    iconColor="primary"
-                    className="bg-primary/15 dark:bg-primary/15 dark:active:bg-primary/15 min-h-11 rounded-full border-0 px-5 py-2 shadow-none active:opacity-70"
-                  >
-                    <SelectValue
-                      className="text-primary text-[17px] font-semibold"
-                      placeholder=""
-                    />
-                  </SelectTrigger>
-                  {statuses?.map((status) => (
-                    <SelectItem
-                      key={status.uuid}
-                      label={status.name}
-                      value={status.uuid}
-                    />
-                  ))}
-                </Select>
-              )}
-              <Stack className="gap-1">
-                <Group>
-                  {availableFormats.length > 1 ? (
-                    <Menu
-                      actions={availableFormats.map((format) => {
-                        const status = book[format]?.downloadStatus
-                        const isActiveDownload =
-                          status === "DOWNLOADING" || status === "QUEUED"
-                        const isDownloaded = downloadedFormats.includes(format)
-                        const unavailable =
-                          format !== "readaloud" &&
-                          downloadedFormats.includes("readaloud")
-                        const label = isDownloaded
-                          ? `Remove ${format}`
-                          : isActiveDownload
-                            ? `Cancel ${format} download`
-                            : `Download ${format}`
-
-                        return {
-                          id: `download-${format}`,
-                          title: label,
-                          ...(isDownloaded
-                            ? { attributes: { destructive: true } }
-                            : unavailable
-                              ? { attributes: { disabled: true } }
-                              : {}),
-                          onPress: () => {
-                            if (unavailable) return
-
-                            if (isActiveDownload) {
-                              cancelDownload({
-                                bookUuid: book.uuid,
-                                format,
-                              })
-                              return
-                            }
-
-                            if (isDownloaded) {
-                              setPendingDeleteFormat(format)
-                              return
-                            }
-                            downloadBook({
-                              bookUuid: book.uuid,
-                              format,
-                            })
-                          },
-                        }
-                      })}
-                    >
-                      <Button
-                        variant="secondary"
-                        accessibilityLabel="Open download options"
-                      >
-                        <Text>Downloads</Text>
-                        <Icon
-                          as={ChevronDown}
-                          size={16}
-                          className="text-primary"
-                        />
-                      </Button>
-                    </Menu>
-                  ) : (
-                    onlyFormat && (
-                      <>
-                        <Button
-                          variant={
-                            book[onlyFormat]?.downloadStatus === "DOWNLOADED" ||
-                            book[onlyFormat]?.downloadStatus ===
-                              "DOWNLOADING" ||
-                            book[onlyFormat]?.downloadStatus === "QUEUED"
-                              ? "secondary"
-                              : "default"
-                          }
-                          accessibilityLabel={
-                            book[onlyFormat]?.downloadStatus === "DOWNLOADED"
-                              ? `Remove ${onlyFormat}`
-                              : book[onlyFormat]?.downloadStatus ===
-                                    "DOWNLOADING" ||
-                                  book[onlyFormat]?.downloadStatus === "QUEUED"
-                                ? `Cancel ${onlyFormat} download`
-                                : `Download ${onlyFormat}`
-                          }
-                          className={
-                            book[onlyFormat]?.downloadStatus === "DOWNLOADED" ||
-                            book[onlyFormat]?.downloadStatus ===
-                              "DOWNLOADING" ||
-                            book[onlyFormat]?.downloadStatus === "QUEUED"
-                              ? "bg-destructive/15"
-                              : ""
-                          }
-                          onPress={() => {
-                            const status = book[onlyFormat]?.downloadStatus
-                            if (
-                              status === "DOWNLOADING" ||
-                              status === "QUEUED"
-                            ) {
-                              cancelDownload({
-                                bookUuid: book.uuid,
-                                format: onlyFormat,
-                              })
-                              return
-                            }
-
-                            if (status === "DOWNLOADED") {
-                              setPendingDeleteFormat(onlyFormat)
-                              return
-                            }
-
-                            downloadBook({
-                              bookUuid: book.uuid,
-                              format: onlyFormat,
-                            })
-                          }}
-                        >
-                          <Text
-                            className={
-                              book[onlyFormat]?.downloadStatus ===
-                                "DOWNLOADED" ||
-                              book[onlyFormat]?.downloadStatus ===
-                                "DOWNLOADING" ||
-                              book[onlyFormat]?.downloadStatus === "QUEUED"
-                                ? "text-destructive"
-                                : "text-primary-foreground"
-                            }
-                          >
-                            {book[onlyFormat]?.downloadStatus === "DOWNLOADED"
-                              ? `Remove ${onlyFormat}`
-                              : book[onlyFormat]?.downloadStatus ===
-                                    "DOWNLOADING" ||
-                                  book[onlyFormat]?.downloadStatus === "QUEUED"
-                                ? "Cancel download"
-                                : `Download ${onlyFormat}`}
-                          </Text>
-                          {(book[onlyFormat]?.downloadStatus ===
-                            "DOWNLOADING" ||
-                            book[onlyFormat]?.downloadStatus === "QUEUED") && (
-                            <Icon
-                              as={CircleX}
-                              size={16}
-                              className="text-destructive"
-                            />
-                          )}
-                        </Button>
-                      </>
-                    )
-                  )}
-                </Group>
-              </Stack>
-            </Group>
             {!!book.description && (
               <DescriptionText description={book.description} />
             )}

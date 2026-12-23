@@ -2,13 +2,7 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { Play } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  View,
-  useWindowDimensions,
-} from "react-native"
+import { Alert, Pressable, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
@@ -42,6 +36,7 @@ import { moveBetween } from "@/modules/podcasts/upNext"
 import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { PlayButton } from "./PlayButton"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
@@ -171,7 +166,7 @@ export function ManualPlaylist({
     <>
       {entries.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : list.length === 0 ? (
         <BelowBar>

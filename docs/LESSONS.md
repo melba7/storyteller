@@ -532,3 +532,12 @@ One line per lesson.
   the Duo showed it. Decide by where the finger came down. The tour had taken a
   picture of the closed row and passed, so a step that shows something should
   also tap it.
+- 2026-12-22: a control that replaces a menu entry (the Books/Podcasts switch)
+  needs the same double-tap guard that the menu gave for free, because the menu
+  closed itself first.
+- 2026-12-22: a new block at the top of a page (the Continue card) moves every
+  "tap index 0" or tap-by-place target in the tour's flows; run the whole tour,
+  not only the restyled flows, and in every text size.
+- 2026-12-22: a text cap that looks right at the default size can leave a tile
+  title one word wide at accessibility sizes; look at the largest size before
+  calling a restyle done.

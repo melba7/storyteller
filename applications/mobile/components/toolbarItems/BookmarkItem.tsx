@@ -11,6 +11,7 @@ import Animated, {
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { type Bookmark } from "@/database/bookmarks"
+import { cn } from "@/lib/utils"
 import { buildAudiobookLocator } from "@/modules/readium"
 import { useAppSelector } from "@/store/appState"
 import {
@@ -54,11 +55,14 @@ interface Props {
   activeBookmarks: Bookmark[]
   /** Colour class for the icon. */
   iconClassName?: string
+  /** More classes for the button, such as a bigger box. */
+  className?: string
 }
 
 export function BookmarkItem({
   activeBookmarks,
   iconClassName = "text-foreground",
+  className,
 }: Props) {
   const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
   const format = useAppSelector(getCurrentlyPlayingFormat)
@@ -99,7 +103,7 @@ export function BookmarkItem({
     <Animated.View style={buttonAnimatedStyle}>
       <Button
         accessibilityLabel={showActive ? "Remove bookmark" : "Add bookmark"}
-        className="h-10 w-9 items-center rounded-full sm:w-10"
+        className={cn("h-10 w-9 items-center rounded-full sm:w-10", className)}
         size="icon"
         variant="ghost"
         onPress={() => {

@@ -2,7 +2,7 @@
 import { useRouter, useSegments } from "expo-router"
 import { Download, Ellipsis } from "lucide-react-native"
 import { memo, useCallback, useMemo } from "react"
-import { ActivityIndicator, FlatList, Pressable, View } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -26,6 +26,7 @@ import { withTranscript } from "@/modules/podcasts/transcripts"
 import { Artwork } from "./Artwork"
 import { DownloadButton } from "./DownloadButton"
 import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAdsInfo } from "./useAds"
@@ -98,7 +99,7 @@ export function Downloads() {
         }
         ListEmptyComponent={
           !loaded ? undefined : episodes.loading && ids.length > 0 ? (
-            <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+            <RowsSkeleton place="padded" />
           ) : (
             <EmptyState
               icon={Download}

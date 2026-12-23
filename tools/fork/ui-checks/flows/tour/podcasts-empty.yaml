@@ -5,7 +5,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Library"
 - extendedWaitUntil:
-    visible: "Bookmarks"
+    visible: "Shows"
     timeout: 15000
 - tapOn: "Shows"
 - waitForAnimationToEnd:
@@ -52,6 +52,11 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+# With very large text the last rows are below the screen's end.
+- scrollUntilVisible:
+    element: "History"
+    direction: DOWN
+    centerElement: true
 - tapOn: "History"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -61,6 +66,10 @@ appId: ${APP_ID}
     end: 90%, 50%
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element: "Bookmarks"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Bookmarks"
 - waitForAnimationToEnd:
     timeout: 5000

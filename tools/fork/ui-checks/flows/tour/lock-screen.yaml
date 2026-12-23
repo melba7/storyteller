@@ -16,7 +16,7 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn: "Pause"
 - tapOn: "Home"
-- tapOn: "Open the section menu"
+# The switch at the top of Home.
 - tapOn: "Books"
 - extendedWaitUntil:
     visible: "Search books"

@@ -1,12 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Bookmark as BookmarkIcon } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, FlatList } from "react-native"
+import { FlatList } from "react-native"
 
 import { type Bookmark } from "@/modules/podcasts/bookmarks"
 
 import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
@@ -29,7 +30,7 @@ export function Bookmarks() {
     <>
       {bookmarks.loading ? (
         <BelowBar>
-          <ActivityIndicator className="mt-8" accessibilityLabel="Loading" />
+          <RowsSkeleton />
         </BelowBar>
       ) : (
         <FlatList<Bookmark>
