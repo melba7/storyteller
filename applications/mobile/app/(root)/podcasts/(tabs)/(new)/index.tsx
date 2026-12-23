@@ -8,6 +8,6 @@ export default function DiscoverScreen() {
   return useTabDrawn("(new)") ? (
     <Discover />
   ) : (
-    <TabWaiting title="New" menu heading="Latest Episodes" />
+    <TabWaiting title="New" heading="Latest Episodes" />
   )
 }

@@ -5,9 +5,8 @@
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
-    visible: "Open the section menu"
+    visible: "Library"
     timeout: 90000
-- tapOn: "Open the section menu"
 - tapOn: "Books"
 - extendedWaitUntil:
     visible: "Search books"

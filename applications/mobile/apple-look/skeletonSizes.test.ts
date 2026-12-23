@@ -55,9 +55,9 @@ describe("continueCardSize", () => {
     )
   })
 
-  it("is as wide as the room, at most 430", () => {
+  it("is as wide as the room, also on the open Duo", () => {
     expect(continueCardSize(350).width).toBe(350)
-    expect(continueCardSize(900).width).toBe(430)
+    expect(continueCardSize(900).width).toBe(900)
     expect(continueCardSize(-10).width).toBe(0)
   })
 })

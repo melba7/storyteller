@@ -1,4 +1,4 @@
-# Picture tour, Books: the switch to Podcasts, the side menu there, and the pages behind Settings
+# Picture tour, Books: the switch to Podcasts and back, and the pages behind Settings
 # that no other flow opens.
 appId: ${APP_ID}
 ---
@@ -10,10 +10,6 @@ appId: ${APP_ID}
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
-- tapOn: "Open the section menu"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: b63-side-menu
 - tapOn: "Books"
 - waitForAnimationToEnd:
     timeout: 5000

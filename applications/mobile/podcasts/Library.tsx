@@ -38,7 +38,6 @@ import { LibraryRow } from "./LibraryRow"
 import { RecentCell, recentCellSize } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
-import { SectionMenuButton } from "./SectionMenu"
 import { addAudioFiles } from "./addAudioFiles"
 import { askNewPlaylist } from "./addToPlaylist"
 import { useShows } from "./hooks"
@@ -233,11 +232,6 @@ export function Library() {
         large
         account
         title="Library"
-        left={
-          <Stack.Toolbar.View>
-            <SectionMenuButton current="podcasts" />
-          </Stack.Toolbar.View>
-        }
         right={
           <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">
             <Stack.Toolbar.Menu inline title="New playlist">
