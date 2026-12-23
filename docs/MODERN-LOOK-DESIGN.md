@@ -244,12 +244,12 @@ Rules for these pieces:
 
 ### 2.8 What the deep check added (docs/PLAN.md, L1 to L5)
 
-- **Both parts match.** One section heading (`apple-look/SectionHeader.tsx`,
-  22 pt; the podcasts' was 28) with the same gap to its tiles. A book tile
-  begins where its cover begins. On a phone on its side both homes start at the
-  same edge and their shelves run to the screen's. The podcast player's play
-  button stands on a disc, and the small Books player has the words of the
-  podcasts' one.
+- **Both parts match.** One section heading (`apple-look/SectionHeader.tsx`, 22
+  pt; the podcasts' was 28) with the same gap to its tiles. A book tile begins
+  where its cover begins. On a phone on its side both homes start at the same
+  edge and their shelves run to the screen's. The podcast player's play button
+  stands on a disc, and the small Books player has the words of the podcasts'
+  one.
 - **The podcast player with little height** (a phone on its side) leaves out the
   date and puts the volume under the chips, so "Skip ad" is in sight. On an open
   iPhone Duo its cover stands beside the controls, as the Books player's does.

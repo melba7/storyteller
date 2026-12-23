@@ -168,10 +168,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in `extraThemes`, so Uniwind builds their colours. The section wraps itself in
   one `ScopedTheme` (`app/(root)/podcasts/_layout.tsx`) with the listener's
   choice.
-- `applications/mobile/app/(root)/index.tsx` (6 markers): the menu button at the
-  top left of the Books screen. It opens the side menu with Books and Podcasts
+- `applications/mobile/app/(root)/index.tsx` (10 markers): the Books | Podcasts
+  switch at the top of the Books screen, the Continue card under it and its
+  loading shapes. On Android the menu button opens the side menu
   (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
-  for an empty library waits until the books were read.
+  for an empty library waits until the books were read. The screen's bar stands
+  in an iPhone Duo's strip.
 - `applications/mobile/app/(root)/settings.tsx` (6 markers): the atmosphere's
   section in Settings, which also imports a sounds folder, and the row that
   opens the listening stats. "Log out" asks first, and the rows stand as far
@@ -188,16 +190,16 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   scene from there and never from further down the page. It also imports the
   podcasts background task, which iOS may start the app for.
 - `applications/mobile/store/listeners/bookOpenListener.ts` (9 markers) and
-  `applications/mobile/store/slices/bookshelfSlice.ts` (3 markers): a book opened
-  again while its first open still loads (two quick taps, or a screen that
-  mounts twice) gets the full load, and keeps its loading flag until then,
+  `applications/mobile/store/slices/bookshelfSlice.ts` (3 markers): a book
+  opened again while its first open still loads (two quick taps, or a screen
+  that mounts twice) gets the full load, and keeps its loading flag until then,
   instead of an empty track list. The listener's effect is wrapped in
   `endLoadingOnFailure` (`lofi/bookOpenFailure.ts`), so an open that throws ends
   the loading instead of leaving the book's page hidden. The first place of a
   book that was never opened has the time 0, so it can't overwrite the place
   that another device sends.
-- The place of a playing book (`lofi/keepPlace.ts`): `bookOpenListener.ts`
-  saves it before another book takes the player, and
+- The place of a playing book (`lofi/keepPlace.ts`): `bookOpenListener.ts` saves
+  it before another book takes the player, and
   `store/listeners/playerListeners.ts` (4 markers) when the small player is
   swiped away or the book is removed. `store/listeners/syncListeners.ts` (3
   markers) no longer saves the place of the book before as that of a book that

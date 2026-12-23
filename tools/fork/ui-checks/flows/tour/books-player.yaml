@@ -50,3 +50,20 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b85-home-small-player
+# The wide button of the Continue card plays the book, it does not only open the player.
+- scrollUntilVisible:
+    element: "Resume The Lamp at Gull Point"
+    direction: UP
+- tapOn: "Resume The Lamp at Gull Point"
+- extendedWaitUntil:
+    visible: "Minimize player"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 15000
+- takeScreenshot: b86-card-resumed
+- tapOn: "Pause"
+- tapOn: "Minimize player"
+- extendedWaitUntil:
+    visible: "Open audio player for The Lamp at Gull Point"
+    timeout: 15000

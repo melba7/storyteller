@@ -598,3 +598,9 @@ One line per lesson.
   visible, and a tap there closes the menu. Scroll the menu first. After
   `stopApp` the Home Screen shows the page it was left on; Home once more goes
   to its first page.
+- 2026-12-22: Mo's approved mockup showed the Books home with its buttons in the
+  closed Duo's strip; the app kept them on top, through six picture rounds,
+  since nobody laid the mockup beside the picture. Do that once for every screen
+  that has one.
+- 2026-12-22: a new tour step proves nothing until it has run once. "Resume" was
+  tried with a made-up book that has no audio, and could never pass.

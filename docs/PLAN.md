@@ -3066,10 +3066,12 @@ found, about 105 fixed.
       player. Fixed: a show's page that jumped when iOS slides the Duo's bar
       away, shelves under the Duo's strip, the search in a book under the clock,
       descriptions 860 pt wide and both players' tiny covers on the open Duo,
-      pages on their side without a way out, reader sheets that let the page
-      show through, page titles smaller than their headings with very large
+      pages on their side without a way out, rows under the camera there (the
+      sounds panel, the log, the fonts, the themes), reader sheets that let the
+      page show through, page titles smaller than their headings with very large
       text, books without a cover as empty boxes, black words on the light
-      purple, a white page while a book's audio loads.
+      purple, a white page while a book's audio loads. Books' pages have their
+      bar in the Duo's strip now, as Podcasts' do and as in the mockup.
 - [x] **L3 Ease of use**: "Try Again" where a podcast, a chart or a transcript
       did not load, larger buttons, names for VoiceOver ("Loading", a tile's
       author and progress, what the chapters' switches do), one page for a fast

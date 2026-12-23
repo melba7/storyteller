@@ -306,8 +306,12 @@ export function LofiAtmosphereSettings() {
         }}
       >
         <View
-          className="bg-secondary dark:bg-background flex-1 px-6 pt-6"
-          style={{ paddingBottom: insets.bottom + 16 }}
+          className="bg-secondary dark:bg-background flex-1 pt-6"
+          style={{
+            paddingBottom: insets.bottom + 16,
+            // Clear of the camera: on a phone on its side this sheet fills the screen.
+            paddingHorizontal: Math.max(insets.left, 24),
+          }}
         >
           <ScrollView className="flex-1">
             <Text selectable className="text-sm">

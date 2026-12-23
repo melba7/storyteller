@@ -1,7 +1,14 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { Moon } from "lucide-react-native"
-import { useState } from "react"
-import { Modal, Pressable, ScrollView, TextInput, View } from "react-native"
+import { type RefObject, useRef, useState } from "react"
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  type ScrollViewInstance,
+  TextInput,
+  View,
+} from "react-native"
 
 import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Text } from "@/components/ui/text"
@@ -46,6 +53,7 @@ export function SleepTimerChip({
   const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
   const chapters = useChapters(episodeId)
   const [open, setOpen] = useState(false)
+  const choices = useRef<ScrollViewInstance>(null)
   const now = useNow(state.kind === "countdown")
   // The time left is read from the player, so a timer that is not running draws nothing on a tick.
   const left = usePlayerValue((v) =>
@@ -67,10 +75,13 @@ export function SleepTimerChip({
         transparent
         animationType="slide"
         supportedOrientations={ALL_ORIENTATIONS}
+        // On a phone on its side the list was cut between two rows, as if it ended there.
+        onShow={() => choices.current?.flashScrollIndicators()}
         onRequestClose={() => setOpen(false)}
       >
         <SleepSheet
           state={state}
+          choices={choices}
           hasChapters={chapters.length > 0}
           onClose={() => setOpen(false)}
         />
@@ -81,10 +92,12 @@ export function SleepTimerChip({
 
 function SleepSheet({
   state,
+  choices,
   hasChapters,
   onClose,
 }: {
   state: SleepTimerState
+  choices: RefObject<ScrollViewInstance | null>
   hasChapters: boolean
   onClose: () => void
 }) {
@@ -121,11 +134,11 @@ function SleepSheet({
         {/* The choices scroll when the window is short (landscape, large text), and above the
             keyboard while a time is typed: its number pad covered the field and its button. */}
         <ScrollView
+          ref={choices}
           className="shrink"
           contentContainerClassName="flex-row flex-wrap gap-2"
           automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
         >
           {SLEEP_PRESET_MINUTES.map((minutes) => (
             <ChoiceChip
