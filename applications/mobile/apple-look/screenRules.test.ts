@@ -1,38 +1,12 @@
 // LOFI-FORK: rules for the app's screens that only a picture or a finger found before (see
 // FORK.md).
-import { readFileSync, readdirSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-const ROOT = resolve(__dirname, "..")
-const FOLDERS = ["app", "apple-look", "components", "lofi", "podcasts"]
+import { SCREENS, filesWith, imported } from "./lookRules"
+
 const ACCOUNT_PAGES = join("app", "(root)", "podcasts", "account")
-
-/** The screens' code by its path in the app's folder. */
-const SCREENS = new Map(
-  FOLDERS.flatMap((folder) =>
-    readdirSync(join(ROOT, folder), { recursive: true, encoding: "utf8" })
-      .filter((name) => name.endsWith(".tsx"))
-      .map((name) => join(folder, name)),
-  ).map((path) => [path, readFileSync(join(ROOT, path), "utf8")]),
-)
-
-/** The files whose code matches every one of `patterns`. */
-function filesWith(...patterns: RegExp[]): string[] {
-  return [...SCREENS]
-    .filter(([, code]) => patterns.every((pattern) => pattern.test(code)))
-    .map(([path]) => path)
-}
-
-/** What a file imports from `source` to use, without the types. */
-function imported(code: string, source: string): string[] {
-  return [...code.matchAll(/import (?!type )([^;]*?) from "([^"]+)"/g)]
-    .filter(([, , from]) => from === source)
-    .flatMap(([, names = ""]) => names.replace(/[{}]/g, "").split(","))
-    .map((name) => name.trim())
-    .filter((name) => name !== "" && !name.startsWith("type "))
-}
 
 describe("the app's screens", () => {
   it("open no menu of SwiftUI's", () => {

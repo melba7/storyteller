@@ -208,7 +208,7 @@
     {
       "file": "applications/mobile/vitest.config.mts",
       "markers": 1,
-      "purpose": "Runs the tests in apple-look/ and lofi/ too."
+      "purpose": "Runs the tests in apple-look/, lofi/ and podcasts/ too."
     },
     {
       "file": "applications/mobile/modules/readium/ios/BookService.swift",
