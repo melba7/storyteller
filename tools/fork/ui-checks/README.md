@@ -194,10 +194,10 @@ kept for 14 days, and the summary is on the run's page.
   copy. Look at `screen-hierarchy/` of the failed step. If the id is missing,
   run once with `--selectors labels`. If the label is missing too, the accessory
   cannot be driven by Maestro: keep `smoke` and `scroll` and say so.
-- **The search field does not take the address.** On iOS 26 the system search
-  tab is expected to open with its field active. If it does not, the flow taps
-  the field by its hint "Shows, episodes and words said". If neither works, the
-  first fix is a longer wait or a tap on the field's own label in
+- **The search field does not take the address.** A tap on the Search tab opens
+  its page without the keyboard, so the flow then taps the field by its hint
+  "Shows, episodes and words said". If that does not work, the first fix is a
+  longer wait or a tap on the field's own label in
   `flows/lib/follow-and-play.yaml`.
 - **The app does not start on a simulator, or stops with a keychain error.** The
   simulator build is unsigned (`CODE_SIGNING_ALLOWED=NO`), like Fork CI's. If
