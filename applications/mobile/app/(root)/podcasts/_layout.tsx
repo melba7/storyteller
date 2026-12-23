@@ -1,10 +1,17 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
-import { Stack, ThemeProvider, useTheme } from "expo-router"
-import { type ComponentProps, useLayoutEffect, useMemo, useRef } from "react"
+import { Stack, ThemeProvider, useNavigation, useTheme } from "expo-router"
+import {
+  type ComponentProps,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react"
 import { ScopedTheme, Uniwind, useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
 import { playerPresented } from "@/modules/podcasts/playerPresented"
+import { slideStarted } from "@/modules/podcasts/tabWarm"
 import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 
@@ -25,12 +32,31 @@ export default function PodcastsLayout() {
   const app = useTheme()
   const bars = useMemo(() => ({ ...app, dark }), [app, dark])
   useColorsFollow(name)
+  useSlideTold()
   return (
     <ThemeProvider value={bars}>
       <ScopedTheme theme={name as ThemeName}>
         <ThemedStack />
       </ScopedTheme>
     </ThemeProvider>
+  )
+}
+
+/**
+ * Tells the tabs when the section starts to slide in over Books, so the tab one sees draws its
+ * page after the slide has begun (modules/podcasts/tabWarm.ts).
+ */
+function useSlideTold() {
+  const navigation = useNavigation()
+  useEffect(
+    () =>
+      navigation.addListener(
+        "transitionStart" as never,
+        (event: { data?: { closing?: boolean } }) => {
+          if (!event.data?.closing) slideStarted()
+        },
+      ),
+    [navigation],
   )
 }
 
