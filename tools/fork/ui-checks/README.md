@@ -194,10 +194,10 @@ kept for 14 days, and the summary is on the run's page.
   copy. Look at `screen-hierarchy/` of the failed step. If the id is missing,
   run once with `--selectors labels`. If the label is missing too, the accessory
   cannot be driven by Maestro: keep `smoke` and `scroll` and say so.
-- **The search field does not take the address.** On iOS 26 the system search
-  tab is expected to open with its field active. If it does not, the flow taps
-  the field by its hint "Shows, episodes and words said". If neither works, the
-  first fix is a longer wait or a tap on the field's own label in
+- **The search field does not take the address.** A tap on the Search tab opens
+  its page without the keyboard, so the flow then taps the field by its hint
+  "Shows, episodes and words said". If that does not work, the first fix is a
+  longer wait or a tap on the field's own label in
   `flows/lib/follow-and-play.yaml`.
 - **The app does not start on a simulator, or stops with a keychain error.** The
   simulator build is unsigned (`CODE_SIGNING_ALLOWED=NO`), like Fork CI's. If
@@ -294,7 +294,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `duo-walk.sh` goes from page to page there by the app's own links and folds
   and unfolds the phone on the reader and the player. Its lock key does nothing
   on the Duo either, so `lock-screen` and `podcasts-notice` need an ordinary
-  iPhone.
+  iPhone. Last it closes and opens the phone twelve times on New, faster than
+  anybody would. iOS ends an app that has not drawn itself for the other screen
+  after five seconds. A simulator lets the app live, but SpringBoard writes the
+  same line to the log, and `duo-walk.sh` counts those (`folds`).
 - **On its side**: `sideways` in front of the flows turns the phone at the start
   of every flow. `on-its-side` turns it by itself and closes everything that is
   no sheet there. It goes last, because a flow that fails leaves the phone as it

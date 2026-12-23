@@ -33,16 +33,15 @@ export const CONTINUE_CARD = {
   radius: 22,
   padding: 16,
   gap: 14,
-  maxWidth: 430,
   cover: { width: 76, height: 114 },
   buttonsHeight: 48,
 } as const
 
-/** The card in a room this wide, at the normal text size. */
+/** The card in a room this wide, at the normal text size. It fills the page, as Mo asked. */
 export function continueCardSize(roomWidth: number) {
-  const { padding, cover, gap, buttonsHeight, maxWidth } = CONTINUE_CARD
+  const { padding, cover, gap, buttonsHeight } = CONTINUE_CARD
   return {
-    width: Math.max(0, Math.min(maxWidth, roomWidth)),
+    width: Math.max(0, roomWidth),
     height: padding * 2 + cover.height + gap + buttonsHeight,
   }
 }

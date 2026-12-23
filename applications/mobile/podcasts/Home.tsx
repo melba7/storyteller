@@ -6,6 +6,7 @@ import { useMemo } from "react"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
 import { planChartLists } from "@/modules/podcasts/chartLists"
 import { homeSections } from "@/modules/podcasts/connection"
@@ -240,11 +241,11 @@ export function Home() {
           </>
         ) : null}
         {section.charts ? (
-          <>
+          <BelowFirstScreen value={section.upNext || section.topShows}>
             <ChartShelves lists={lists} states={charts.states} />
             <SectionHeader title="Browse Categories" />
             <CategoryTiles />
-          </>
+          </BelowFirstScreen>
         ) : null}
       </ScrollView>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />

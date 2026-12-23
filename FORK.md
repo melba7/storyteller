@@ -122,8 +122,10 @@ Files and folders that belong to the fork, which upstream never touches:
   keeps iOS's swipe back off it (`OwnSwipeView.swift`), the guard that lets go
   of the button under a finger that swipes back (`PageSwipeGuard.swift`), the
   guard that lets a slow tap on a cover with a menu open it
-  (`SlowTapGuard.swift`), and the guard against iOS 27's search field, which
-  could make the app stand still for good (`TextNoticeGuard.swift`).
+  (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
+  iPhone Duo its tab bar (`TabBarGuard.swift`), and the guard against iOS 27's
+  search field, which could make the app stand still for good
+  (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the

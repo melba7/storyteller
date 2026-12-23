@@ -3,11 +3,12 @@ import { Stack, useRouter } from "expo-router"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
 import { ScrollView, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
 import { fillsScreen } from "@/apple-look/sheetFrame"
+import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { foldBarItems } from "./foldBarItems"
@@ -60,8 +61,10 @@ export function ScreenBar({
 }: Props) {
   const router = useRouter()
   const foreground = useCSSVariable("--color-foreground") as string
-  const window = useWindowDimensions()
-  const lowStrip = useVerticalBarEdgeIOS() !== null && fillsScreen(window)
+  const { fontScale } = useWindowDimensions()
+  const window = useWindowFrame()
+  const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
   const ownItems = toolbarItems(right)
   const rightItems = [
@@ -92,7 +95,7 @@ export function ScreenBar({
         }}
         largeStyle={{
           fontWeight: "700",
-          fontSize: largeTitleSize(window.fontScale),
+          fontSize: largeTitleSize(fontScale),
           color: foreground,
         }}
       >
@@ -114,15 +117,15 @@ export function ScreenBar({
  * sides (the folded Duo's strip of buttons).
  */
 export function BelowBar({ children }: { children: ReactNode }) {
-  const insets = useSafeAreaInsets()
+  const { left, right } = useWindowFrame()
   return (
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{
         flexGrow: 1,
-        paddingLeft: insets.left,
-        paddingRight: insets.right,
+        paddingLeft: left,
+        paddingRight: right,
       }}
     >
       {children}

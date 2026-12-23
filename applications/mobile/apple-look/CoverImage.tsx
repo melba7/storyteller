@@ -1,10 +1,11 @@
 // LOFI-FORK: a book's cover, or a symbol where there is none (see FORK.md).
-import { Image, type ImageProps } from "expo-image"
 import { type LucideIcon } from "lucide-react-native"
-import { useState } from "react"
+import { type ComponentProps, useState } from "react"
 import { View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
+
+import { SizedImage } from "./SizedImage"
 
 /** The symbol in the middle of a cover's empty place, as a show without a picture has one. */
 export function NoCover({ icon }: { icon: LucideIcon }) {
@@ -25,7 +26,7 @@ export function NoCover({ icon }: { icon: LucideIcon }) {
   )
 }
 
-interface Props extends ImageProps {
+interface Props extends ComponentProps<typeof SizedImage> {
   icon: LucideIcon
 }
 
@@ -35,14 +36,11 @@ interface Props extends ImageProps {
  */
 export function CoverImage({ icon, ...image }: Props) {
   const [failed, setFailed] = useState(false)
-  const uri = (image.source as { uri?: string } | undefined)?.uri
   return (
     <>
       {failed ? <NoCover icon={icon} /> : null}
-      <Image
+      <SizedImage
         {...image}
-        cachePolicy="memory-disk"
-        recyclingKey={uri ?? null}
         onLoad={() => {
           setFailed(false)
         }}

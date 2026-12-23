@@ -9,8 +9,8 @@ const TILES = [0, 1, 2]
 
 /** The Continue card and the first shelf, as grey shapes of their sizes. */
 export function BooksHomeSkeleton() {
-  const { cover, padding, radius, gap, buttonsHeight, maxWidth } = CONTINUE_CARD
-  const { height } = continueCardSize(maxWidth)
+  const { cover, padding, radius, gap, buttonsHeight } = CONTINUE_CARD
+  const { height } = continueCardSize(0)
   const tile = bookCoverSize().width
   return (
     <SkeletonGroup className="w-full gap-7">
@@ -19,7 +19,6 @@ export function BooksHomeSkeleton() {
           className="border-border w-full border"
           // The border is part of the card's height, so the padding gives its width up.
           style={{
-            maxWidth,
             height,
             borderRadius: radius,
             padding: padding - 1,

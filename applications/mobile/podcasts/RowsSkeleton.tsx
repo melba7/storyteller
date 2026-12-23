@@ -1,8 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { View, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import {
   EPISODE_LIST_ROW,
   EPISODE_ROW,
@@ -29,11 +29,10 @@ export function RowsSkeleton({
   episodes?: boolean
 }) {
   const frame = usePageFrame()
-  const insets = useSafeAreaInsets()
-  const { height } = useWindowDimensions()
+  const window = useWindowFrame()
   const count = episodes
-    ? skeletonRowCount(height, episodeListRowHeight())
-    : skeletonRowCount(height)
+    ? skeletonRowCount(window.height, episodeListRowHeight())
+    : skeletonRowCount(window.height)
   const card = place === "card"
   // A block has the card's own colour, so on a card it takes a tint of the text's.
   const tint = card ? "bg-foreground/10" : ""
@@ -69,7 +68,7 @@ export function RowsSkeleton({
   )
   return (
     <SkeletonGroup>
-      <View style={skeletonSides(card ? "belowBar" : place, frame, insets)}>
+      <View style={skeletonSides(card ? "belowBar" : place, frame, window)}>
         {card ? (
           // The card of `SettingsGroup`, under its gap from what is above.
           <View className="pt-6">

@@ -2,14 +2,9 @@
 import { Link } from "expo-router"
 import { Check, Plus } from "lucide-react-native"
 import { useEffect, useMemo, useState } from "react"
-import {
-  ActivityIndicator,
-  Pressable,
-  View,
-  useWindowDimensions,
-} from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { ActivityIndicator, Pressable, View } from "react-native"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { headerColors } from "@/modules/podcasts/artworkTint"
@@ -127,11 +122,12 @@ export function ShowHeader({
   barHeight,
   onTitleBottom,
 }: Props) {
-  const { width, height } = useWindowDimensions()
+  const window = useWindowFrame()
+  const { width, height } = window
   // The picture is a square as wide as the window on a phone in portrait; on a wide or low
   // window it is capped, so the episodes stay in reach. The colour fills the rest of the width.
   const side = showHeaderSide(width, height)
-  const free = showHeaderButtons(width, side, useSafeAreaInsets())
+  const free = showHeaderButtons(width, side, window)
   const [expanded, setExpanded] = useState(false)
   const description = useMemo(
     () => stripHtml(show.description),

@@ -1,10 +1,10 @@
-# Picture tour: starts the app again (its data stays) and goes to the Books home through the side
-# menu. The other flows of the Books part start with this one.
+# Picture tour: starts the app again (its data stays) and goes to the Books home through the switch
+# on New. The other flows of the Books part start with this one.
 appId: ${APP_ID}
 ---
 - launchApp
 - extendedWaitUntil:
-    visible: "Open the section menu"
+    visible: "Library"
     timeout: 90000
 - runFlow:
     when:
@@ -13,7 +13,7 @@ appId: ${APP_ID}
       - setOrientation: LANDSCAPE_LEFT
       - waitForAnimationToEnd:
           timeout: 5000
-- tapOn: "Open the section menu"
+- tapOn: "New"
 - tapOn: "Books"
 - extendedWaitUntil:
     visible: "Search books"

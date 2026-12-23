@@ -49,8 +49,10 @@ pick 2026-12-22): merged (PR #85, TestFlight 68.1) | Modern look for Books and
 Podcasts (M1 to M9, Mo's OK 2026-12-22): merged (PR #86, TestFlight 69) | Sixth
 bug review, the features and the new look together (L1 to L5, Mo's ask
 2026-12-22): done (PR #87, TestFlight 70.1) | Modern look, part 2: every page,
-the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): built, PR
-#88, pictures on the Mac next
+the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): merged (PR
+#88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J7, Mo's
+report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
+TestFlight 72.1)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3123,6 +3125,54 @@ The deep bug check of the features waits for this.
       sideways, Paper/Midnight/Extra Dark), each looked at by Opus and Fable.
       Older findings from the pictures went to the deep check
       (`/mnt/project-files/modern-look/tour/round1-opus-review.md`).
+
+## Opening and closing the iPhone Duo (Mo's report 2026-12-23)
+
+Mo on TestFlight 71.1: "Opening phone while app running has slow transition from
+closed to open. Also doing it multiple times crashed app. One open had a big
+search bar circle thing".
+
+- [x] **J1 Why**: a simulated Duo folded about 90 times, on film. At each
+      opening and closing the app scaled every cover again from its full size,
+      also on the pages one does not see, on the thread that has to answer iOS.
+      The page stood right 2.4 to 2.9 seconds after the light. After 5 seconds
+      iOS ends an app that has not drawn itself for the other screen, and that
+      limit was passed 20 times.
+- [x] **J2 Covers in their own size**: a cover is drawn from a copy in the size
+      it has on the page, made beside the main thread
+      (`apple-look/SizedImage.tsx`), and the copies in memory have a limit. Done
+      when: 86 rounds, also with a library of 60 shows, do not pass iOS's limit
+      once.
+- [x] **J3 The page one sees first, and only once**: the pages behind it, and
+      what stands far down on it, take a new size a moment later
+      (`apple-look/useWhenSeen.ts`). A page takes its size and what iOS keeps
+      free at its sides in one step (`apple-look/WindowFrame.tsx`); before, New
+      was drawn a first time under the strip of buttons. Tried and left out: a
+      page that is laid out before iOS has told the sides, by what the window
+      had at that size before. The screen then lights up 0.1 to 0.2 seconds
+      later, because iOS waits for the page. Done when: every opening on film is
+      right as the screen lights up.
+- [x] **J4 Search is an ordinary tab**: the big circle is very likely iOS
+      27.2.1's own fault with a tab that stands apart, which others see as well
+      (<https://developer.apple.com/forums/thread/858766>). Search is one of the
+      four tabs in the bar now. A tap on it opens its page, and a tap on the
+      field the keyboard.
+- [x] **J5 The folding test**: at the end of its walk over the open Duo the
+      picture tour closes and opens the phone twelve times on New and counts how
+      often iOS's limit is passed (`folds` in `duo-walk.sh`). A simulator lets
+      the app live, so the pictures alone never showed it. With the code of 71.1
+      it fails (3 of 12), with this one it passes.
+- [x] **J6 The tab bar of an app that starts on the open phone**: it was missing
+      until the phone was closed and opened again, found in the pictures of the
+      last round. iOS makes the bar for the size the tabs' view has when it is
+      put on the screen, and react-native-screens 4.30 put it there in another
+      one. The view gets its size first now (`TabBarGuard.swift`), as in
+      react-native-screens 4.31. Done when: the bar is there after every start
+      on the open phone.
+- [x] **J7 Check and ship**: the full checks, one pull request (PR #90) together
+      with PR #89 (Books over the whole open screen, no three lines at the top
+      left), the merge and one TestFlight build (Mo's OK: "When done with
+      everything merge and upload").
 
 ## Later
 

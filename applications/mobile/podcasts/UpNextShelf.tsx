@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { memo, useMemo } from "react"
-import { FlatList, View, useWindowDimensions } from "react-native"
+import { FlatList, View } from "react-native"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { type ShelfEntry } from "@/modules/podcasts/home"
 import { type Show } from "@/modules/podcasts/library"
 import { upNextCardSize } from "@/modules/podcasts/pageFrame"
@@ -30,7 +31,7 @@ export function UpNextShelf({
   showById: ReadonlyMap<string, Show>
 }) {
   const { width: room, inside } = useShelfFrame()
-  const window = useWindowDimensions()
+  const window = useWindowFrame()
   const { width, height } = upNextCardSize(room, window.height)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
   const row = useRestingCard<FlatList<ShelfEntry>>(width + GAP)

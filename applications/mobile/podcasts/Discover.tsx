@@ -1,10 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 
 import { DiscoverBrowse } from "./DiscoverBrowse"
 import { ScreenBar } from "./ScreenBar"
-import { SectionMenuButton } from "./SectionMenu"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 /**
@@ -17,16 +15,7 @@ export function Discover() {
     <>
       <DiscoverBrowse />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
-      <ScreenBar
-        large
-        account
-        title="New"
-        left={
-          <Stack.Toolbar.View>
-            <SectionMenuButton current="podcasts" />
-          </Stack.Toolbar.View>
-        }
-      />
+      <ScreenBar large account title="New" />
     </>
   )
 }

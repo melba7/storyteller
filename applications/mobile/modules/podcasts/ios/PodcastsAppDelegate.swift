@@ -14,6 +14,7 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
   ) -> Bool {
     MenuTapGuard.install()
     SlowTapGuard.install()
+    TabBarGuard.install()
     TextNoticeGuard.install()
     PodcastDownloader.shared.start()
     // A background task has to be registered before the launch is over.

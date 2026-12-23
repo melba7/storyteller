@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { UP_NEXT_CARD } from "@/apple-look/skeletonSizes"
 import { upNextCardSize } from "@/modules/podcasts/pageFrame"
 
@@ -14,7 +15,7 @@ import { useShelfFrame } from "./usePageFrame"
  */
 export function UpNextSkeleton() {
   const { width: room, inside } = useShelfFrame()
-  const window = useWindowDimensions()
+  const window = useWindowFrame()
   const { width, height } = upNextCardSize(room, window.height)
   const { radius, padding, button, gap } = UP_NEXT_CARD
   return (

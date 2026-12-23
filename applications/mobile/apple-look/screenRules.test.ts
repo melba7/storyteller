@@ -4,11 +4,72 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS, filesWith, imported } from "./lookRules"
+import { HOOKS, SCREENS, filesWith, imported } from "./lookRules"
 
 const ACCOUNT_PAGES = join("app", "(root)", "podcasts", "account")
 
 describe("the app's screens", () => {
+  it("draw every cover from a copy in its own size", () => {
+    // expo-image by itself keeps the whole picture and scales it on the main thread, whenever a
+    // cover is drawn or its place changes. With a few dozen covers an iPhone Duo stood still for
+    // seconds each time it was opened, and iOS ended the app. `apple-look/SizedImage.tsx` asks
+    // for the copy.
+    const pictures = [...SCREENS].filter(([, code]) =>
+      imported(code, "expo-image").includes("Image"),
+    )
+    expect(pictures.map(([path]) => path)).toEqual([
+      join("apple-look", "SizedImage.tsx"),
+    ])
+    expect(
+      filesWith(
+        /\benforceEarlyResizing=\{/,
+        // The copies stay in memory, which expo-image does not limit by itself.
+        /\bconfigureCache\(\{ maxMemoryCost: /,
+      ),
+    ).toEqual([join("apple-look", "SizedImage.tsx")])
+  })
+
+  it("lay out a page in one step when an iPhone Duo opens, and the one in front first", () => {
+    // React Native has the window's new size up to half a second before what iOS keeps free at its
+    // sides, so a page that reads both itself is laid out twice, the first time under the strip of
+    // buttons. And iOS keeps every tab and every page under the top one: each of them was laid out
+    // before iOS got the one in front. `apple-look/WindowFrame.tsx` tells both in one step, the
+    // pages behind later. What is listed here stands in front of everything, or has next to
+    // nothing to lay out.
+    const reads =
+      /(?<!useWhenSeen\()\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(\)/
+    const textSize =
+      /\{ fontScale \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/g
+    expect(
+      [...SCREENS, ...HOOKS]
+        .filter(
+          ([path, code]) =>
+            path.startsWith("podcasts") &&
+            (reads.test(code.replace(textSize, "")) ||
+              /useWhenSeen\(use(?:WindowDimensions|SafeAreaInsets)\(\)\)/.test(
+                code,
+              )),
+        )
+        .map(([path]) => path),
+    ).toEqual(
+      [
+        "EmptyState.tsx",
+        "PlayerClose.tsx",
+        "PlayerScreen.tsx",
+        "PlayerToolbar.tsx",
+        "SectionMenu.tsx",
+        "TranscriptScreen.tsx",
+        "useBarWord.ts",
+      ].map((name) => join("podcasts", name)),
+    )
+    expect(
+      filesWith(
+        /<WindowFrame>\s*<NativeTabs\b/,
+        /<\/NativeTabs>\s*<\/WindowFrame>/,
+      ),
+    ).toEqual(filesWith(/<NativeTabs\b/))
+  })
+
   it("open no menu of SwiftUI's", () => {
     // The tap that closes such a menu also lands on what is under the finger: in the reader it
     // hid the bars or turned the page. `apple-look/TapMenu.tsx` is the button to use.
@@ -75,6 +136,20 @@ describe("the app's screens", () => {
       join("podcasts", "PodcastsHome.tsx"),
       join("podcasts", "SearchShows.tsx"),
     ])
+  })
+
+  it("keep Search in one row with the other tabs", () => {
+    // iOS 27 gives a search tab a circle of its own when a tap on it also opens the keyboard.
+    // Since iOS 27.2.1 such a circle can cover half the screen when an iPhone Duo is opened
+    // (https://developer.apple.com/forums/thread/858766).
+    const search = filesWith(/<NativeTabs\.Trigger\b[^>]*\brole="search"/)
+    expect(search.length).toBeGreaterThan(0)
+    expect(
+      filesWith(
+        /<NativeTabs\.Trigger\b[^>]*\brole="search"[^>]*\bdisableAutomaticSearchActivation\b/,
+      ),
+    ).toEqual(search)
+    expect(filesWith(/<NativeTabs\.Trigger\b[^>]*\bprominent\b/)).toEqual([])
   })
 
   it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {
