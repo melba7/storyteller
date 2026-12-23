@@ -9,8 +9,11 @@ import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { cn } from "@/lib/utils"
 import { isSameChapter } from "@/links"
-import { locateLink } from "@/modules/readium"
-import { type ReadiumLink } from "@/modules/readium/src/Readium.types"
+import { contentsPlace } from "@/lofi/bookPlace"
+import {
+  type ReadiumLink,
+  type ReadiumLocator,
+} from "@/modules/readium/src/Readium.types"
 import { navItemPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -43,6 +46,7 @@ export function TableOfContents({
 }: Props) {
   const ref = useRef<null | ScrollViewInstance>(null)
   const currentItemRef = useRef<null | ViewInstance>(null)
+  const openingRef = useRef(false)
 
   const selectedFormat = useAppSelector(getCurrentlyPlayingFormat)
   const bookUuid = bookUuidProp
@@ -63,7 +67,21 @@ export function TableOfContents({
     locator && searchToc(toc, (link) => isSameChapter(link.href, locator.href))
 
   const paddingBottom = useReaderFormSheetScrollPaddingBottom()
-  if (!toc || !book) return
+  if (!toc || !book || !format) return
+
+  // This can take a moment, and a second tap would close the book with the sheet.
+  const findPlace = async (link: ReadiumLink) => {
+    if (openingRef.current) return null
+    openingRef.current = true
+    let place: ReadiumLocator | null = null
+    try {
+      place = await contentsPlace(book, format, link)
+    } finally {
+      // With a place the sheet closes.
+      if (!place) openingRef.current = false
+    }
+    return place
+  }
 
   return (
     <ScrollView
@@ -85,6 +103,7 @@ export function TableOfContents({
         <TableOfContentsLink
           key={link.href}
           book={book}
+          findPlace={findPlace}
           link={link}
           currentTocLink={currentTocLink}
           ref={currentItemRef}
@@ -97,12 +116,14 @@ export function TableOfContents({
 
 function TableOfContentsLink({
   book,
+  findPlace,
   link,
   currentTocLink,
   ref,
   onPress,
 }: {
   book: BookWithRelations
+  findPlace: (link: ReadiumLink) => Promise<ReadiumLocator | null>
   link: ReadiumLink
   currentTocLink: { href: string; title?: string } | null | undefined
   ref?: Ref<ViewInstance> | undefined
@@ -120,7 +141,8 @@ function TableOfContentsLink({
       <Button
         variant="ghost"
         onPress={async () => {
-          const locator = await locateLink(book.uuid, link)
+          const locator = await findPlace(link)
+          if (!locator) return
 
           dispatch(
             navItemPressed({
@@ -151,6 +173,7 @@ function TableOfContentsLink({
         <View key={child.href} className="pl-4">
           <TableOfContentsLink
             book={book}
+            findPlace={findPlace}
             link={child}
             currentTocLink={currentTocLink}
             ref={ref}

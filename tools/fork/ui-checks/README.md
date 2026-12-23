@@ -274,13 +274,19 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `podcasts-notice` need the download that `podcasts-episode` makes:
   `tour-ads.mjs` puts ad marks beside it, because a simulator cannot find ads.
   `books-recap` ends on "The recap did not work", because Apple's model does not
-  answer in a simulator. `home-widget` leaves the widget on the simulator's Home
-  Screen, and `widget-meets` needs it there. `settings-again` provokes the
-  freeze that `TextNoticeGuard.swift` prevents: `tour.sh` starts the app with a
-  small library in it (`freeze.m`), and without the guard the app stands still
-  for good when Settings opens. `text-fields` types on every page with a field:
-  the keyboard must not cover the field, and the page must stay below its title
-  when the keyboard goes away.
+  answer in a simulator. `podcasts-tabs` also touches a cover for a quarter of a
+  second, which must open the episode as a quick tap does, and for half a
+  second, which must open its menu and nothing else (`SlowTapGuard.swift`).
+  `home-widget` leaves the widget on the simulator's Home Screen, and
+  `widget-meets` needs it there. `settings-again` provokes the freeze that
+  `TextNoticeGuard.swift` prevents: `tour.sh` starts the app with a small
+  library in it (`freeze.m`), and without the guard the app stands still for
+  good when Settings opens. `text-fields` types on every page with a field: the
+  keyboard must not cover the field, and the page must stay below its title when
+  the keyboard goes away. `books-plain` reads the made-up book once without its
+  voice and once as a book of pictures, and both must open again where they were
+  left; the pictures must also answer to taps. `tour.sh` imports the two just
+  before it, so it comes last.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the
@@ -306,7 +312,11 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
 - **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its
-  crash reports and the last places it saved.
+  crash reports and the last places it saved. The simulator's own log of each
+  flow is packed (`device-simulator.log.gz`, about 6 MB). A simulator that
+  `--simulator` names counts as the tour's own: it is erased before a run once
+  it holds more than 8 GB, because iOS draws its wallpapers again at every start
+  and keeps the old ones.
 - **When the Mac slept** in the middle of a tap, Maestro stops with an error of
   its own and never ends. The tour ends it then and goes on with the next flow.
   For a tour that still waits, `--flows unstick` with the same simulator does

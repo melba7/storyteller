@@ -11,7 +11,7 @@ import {
   placeInBook,
   readSoFar,
   searchChapter,
-  spokenIds,
+  spokenClips,
   stillAt,
 } from "./bookSearch"
 
@@ -106,6 +106,39 @@ describe("the listener's place", () => {
     expect(place).toEqual({ chapter: 0, at: 75, end: 95 })
     expect(isLater(first, place)).toBe(false)
     expect(isLater(second, place)).toBe(true)
+  })
+
+  it("is all of the page on the screen when the reader tells its first sentence", () => {
+    const [wick] = findInBook(book, "wick")
+    const at = (locations: object) =>
+      placeInBook(book, {
+        href: "one.xhtml",
+        type: "application/xhtml+xml",
+        locations: {
+          fragments: ["one.xhtml-s0"],
+          progression: 0,
+          ...locations,
+        },
+      })
+    // The number of the position comes with the reader's places. The voice's have none.
+    expect(isLater(wick!, at({ position: 2 }))).toBe(false)
+    expect(isLater(second, at({ position: 2 }))).toBe(true)
+    expect(isLater(wick!, at({}))).toBe(true)
+  })
+
+  it("has less room with large letters, which make a page of few words", () => {
+    const room = (locations: object, scale?: number) => {
+      const place = placeInBook(
+        book,
+        { href: "one.xhtml", type: "application/xhtml+xml", locations },
+        scale,
+      )!
+      return place.end - place.at
+    }
+    const told = { fragments: ["one.xhtml-s0"], position: 1 }
+    expect(room(told)).toBe(1500)
+    expect(room(told, 2)).toBe(375)
+    expect(room({ progression: 0 }, 2)).toBe(375)
   })
 
   it("is a part of the chapter when no sentence is known, with a page of room", () => {
@@ -232,7 +265,7 @@ describe("foundLocator", () => {
   })
 })
 
-describe("spokenIds", () => {
+describe("spokenClips", () => {
   const clip = (textResource: string, fragmentId: string) => ({
     relativeUrl: "audio/1.mp3",
     fragmentId,
@@ -249,8 +282,10 @@ describe("spokenIds", () => {
       clip("/Text/Part%20One.xhtml", "Text/Part%20One.xhtml#s2"),
       clip("Text/Part Two.xhtml", "s3"),
     ]
-    expect([...spokenIds(clips, "Text/Part%20One.xhtml")]).toEqual(["s1", "s2"])
-    expect(spokenIds(null, "Text/Part%20One.xhtml").size).toBe(0)
+    const spoken = spokenClips(clips, "Text/Part%20One.xhtml")
+    expect([...spoken.keys()]).toEqual(["s1", "s2"])
+    expect(spoken.get("s2")).toBe(clips[1])
+    expect(spokenClips(null, "Text/Part%20One.xhtml").size).toBe(0)
   })
 })
 

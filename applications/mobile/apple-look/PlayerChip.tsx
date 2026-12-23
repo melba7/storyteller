@@ -66,7 +66,9 @@ export function PlayerChip({
             icon && <SFIcon {...icon} size={20} color={color} />
           ) : (
             <Text
-              className="text-base leading-5 font-extrabold"
+              // Not 20: grown to 1.2 times, that is a hair more than the box's 24 pt. A text that
+              // does not fit shrinks, but its line height does not, so it ended at 4 pt.
+              className="text-base leading-[19px] font-extrabold"
               style={{ color, fontVariant: ["tabular-nums"] }}
               numberOfLines={1}
               maxFontSizeMultiplier={1.2}

@@ -643,3 +643,47 @@ One line per lesson.
   has to work out the book in the middle from where it is scrolled to, and go
   back to it a frame later (`useGridPlace.ts`). Not the book at the top: iOS
   opens the large title over every scrolled page when a phone folds.
+- 2026-12-23: React Native's text that shrinks to fit does not shrink its line
+  height. In a box of a fixed height equal to that line the text never "fits"
+  and ends at 4 pt. The players' speed and sleep time were that small as soon as
+  the text was larger than normal. Give the box room, or no height.
+- 2026-12-23: two sources for one question answer at different moments. The
+  reader asked our own `useIsFocused` whether it is in front and the router's
+  `useSegments` whether a sheet lies over it. When a sheet closed, both said no
+  for one render, and the book's page was thrown away and loaded again. Ask one
+  source. A log of what the page does ("new navigator", "go", "tell the place")
+  showed it in one run, after two wrong guesses from pictures.
+- 2026-12-23: a place in a book can lack its sentence, its percent, or be no
+  place at all: Readium answers `null` for a heading like "Part One", and that
+  was stored. Follow each kind through storing, showing and listening
+  (`lofi/bookPlace.ts`).
+- 2026-12-23: a slider sends 60 places a second. A listener that was quick got
+  slow work to do for a chapter from the contents, and the slider shares it.
+  Look at everyone who sends an action before its listener gets more to do.
+- 2026-12-23: a gate that waits for a message needs every way in to send it. The
+  reader keeps its first place back until a script of the page says "arrived",
+  but Readium runs no script for the start of a page that scrolls, nor in a book
+  of pictures. The gate stayed shut, and no place of that reading was kept. The
+  tour's book has a voice, whose sentences run the script, so it looked fine:
+  also try the plainest book (`books-plain`).
+- 2026-12-23: what a page gets when it is loaded is not what the next one gets.
+  The reader loads the chapters around the open one ahead, and its script looked
+  there for the sentences of the open one, failed on the first and stopped. Two
+  columns on a wide phone, and the page turn in the middle of a sentence, only
+  worked in the chapter that was opened first. Pictures of a first page look
+  fine: also turn to the next chapter.
+- 2026-12-23: a prop of a native view named like a style (`marginLeft`) is one:
+  React Native lays the view out with it as well, whatever Swift does with it.
+- 2026-12-23: a tour's taps last a tenth of a second, all of them. A tap of 0.2
+  seconds on a cover did nothing, because expo-router's `Link.Menu` ends React
+  Native's press as soon as iOS gets ready for the menu and not when the menu
+  shows (`SlowTapGuard.swift`). It came out when a measuring round held the app
+  up for a moment and one tap failed. A single failed tap is worth its log: the
+  finger's down and up stand in it. Also try slow taps on what has a menu.
+- 2026-12-23: the first fix of it ended the press when the menu shows. That is
+  up to 0.6 seconds after iOS has decided on the menu, and a finger lifted in
+  between opened the menu and the page together. A line in a package that looks
+  wrong has a reason: read its comment, and try the lengths around the border.
+  iOS's own gestures can come as "ended" without a "began": write their states
+  down before relying on one. And Maestro does not see a page behind an open
+  menu: close the menu before asking what is there.

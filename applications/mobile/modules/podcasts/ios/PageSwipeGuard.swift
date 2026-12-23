@@ -31,9 +31,14 @@ final class PageSwipeGuard: NSObject {
     return found
   }
 
-  @objc private func changed(_ swipe: UIGestureRecognizer) {
-    guard swipe.state == .began else { return }
-    var place = swipe.view
+  /// Ends the press under a gesture that is over as soon as it is there.
+  static func endPress(with gesture: UIGestureRecognizer) {
+    gesture.addTarget(shared, action: #selector(came))
+  }
+
+  /// Ends the press that React Native holds in a view.
+  static func endPress(under view: UIView?) {
+    var place = view
     while let view = place {
       for touches in view.gestureRecognizers ?? []
       where NSStringFromClass(type(of: touches)) == "RCTSurfaceTouchHandler" {
@@ -43,5 +48,14 @@ final class PageSwipeGuard: NSObject {
       }
       place = view.superview
     }
+  }
+
+  @objc private func changed(_ swipe: UIGestureRecognizer) {
+    guard swipe.state == .began else { return }
+    Self.endPress(under: swipe.view)
+  }
+
+  @objc private func came(_ gesture: UIGestureRecognizer) {
+    Self.endPress(under: gesture.view)
   }
 }

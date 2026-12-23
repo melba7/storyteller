@@ -26,7 +26,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side books-plain"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -116,6 +116,14 @@ if [ "$FLOWS" = unstick ]; then
   exit 0
 fi
 
+# iOS draws its wallpapers again at every start and keeps the old ones, about 300 MB a tour. The
+# simulator that --simulator names is the tour's own, so it starts over when it has grown.
+HOLDS="$(du -sm "$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data" 2> /dev/null | cut -f 1)"
+if [ -n "$SIM_NAME" ] && [ "${HOLDS:-0}" -gt 8000 ]; then
+  echo "The simulator holds $((HOLDS / 1000)) GB by now, so it starts over."
+  xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+  xcrun simctl erase "$UDID" || echo "The simulator could not be emptied."
+fi
 xcrun simctl boot "$UDID" > /dev/null 2>&1
 xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
 xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1 || true
@@ -144,8 +152,8 @@ for wav in "$MADE"/epub/OEBPS/audio/*.wav; do
   afconvert -f m4af -d aac "$wav" "${wav%.wav}.m4a" && rm -f "$wav"
 done
 EPUB="$MADE/lamp.epub"
-(cd "$MADE/epub" && zip -q -X -0 "$EPUB" mimetype && zip -q -X -r "$EPUB" META-INF OEBPS) ||
-  stop "The EPUB could not be packed."
+pack() { (cd "$MADE/$1" && zip -q -X -0 "$2" mimetype && zip -q -X -r "$2" META-INF OEBPS); }
+pack epub "$EPUB" || stop "The EPUB could not be packed."
 
 # --- The made-up podcasts --------------------------------------------------------------------
 # podcasts-follow follows them, so it has to run before the other podcasts- flows.
@@ -305,7 +313,8 @@ fi
 # end. Then its process is ended here.
 run_flow() {
   maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
-    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" --test-output-dir "$DIR/$1" \
+    -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" -e TEXT="${TEXT_SIZE:-large}" \
+    --test-output-dir "$DIR/$1" \
     --debug-output "$DIR/$1-debug" "$HERE/flows/tour/$1.yaml" > "$DIR/$1.txt" 2>&1 &
   local maestro=$!
   while kill -0 "$maestro" 2> /dev/null; do
@@ -332,8 +341,24 @@ provoke() {
   return 1
 }
 
+# The two books without a voice, for the one flow that reads them. The other flows' pictures of the
+# library stay as they are.
+voiceless() {
+  local folder
+  for folder in plain pictures; do
+    pack "$folder" "$MADE/$folder.epub" || return 1
+    share "$MADE/$folder.epub"
+    sleep 8
+  done
+}
+
 for name in $FLOWS; do
-  if { [ "$name" != settings-again ] || provoke; } && run_flow "$name" && runs; then
+  ready=1
+  case "$name" in
+    settings-again) provoke || ready="" ;;
+    books-plain) voiceless || ready="" ;;
+  esac
+  if [ -n "$ready" ] && run_flow "$name" && runs; then
     echo "PASSED  $name"
     dusk "$name"
   else
@@ -348,6 +373,8 @@ for name in $FLOWS; do
   [ "$name" != podcasts-episode ] || node "$HERE/tour-ads.mjs" "$DATA/Library/Application Support/Podcasts"
   [ "$name" != lock-screen ] ||
     node "$HERE/lock-card.mjs" "$(find "$DIR/$name" -name device-simulator.log | head -n 1)" | tee "$DIR/$name-card.txt"
+  # The simulator's log of one flow is 30 to 85 MB, packed a tenth of that.
+  find "$DIR/$name" -name device-simulator.log -exec gzip -f {} +
 done
 
 if { [ "$FOLD" = duo-open ] || [ -n "$LYING" ]; } && ! walk_duo; then

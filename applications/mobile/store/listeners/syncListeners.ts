@@ -1,5 +1,6 @@
 import { isAnyOf } from "@reduxjs/toolkit"
 
+import { bringVoice } from "@/lofi/voiceFollows" // LOFI-FORK
 import {
   Storyteller,
   buildAudiobookLocator,
@@ -51,6 +52,15 @@ const matchReaderLocatorUpdate = isAnyOf(
 startAppListening({
   matcher: matchReaderLocatorUpdate,
   effect: async (action, listenerApi) => {
+    // LOFI-FORK: the voice goes to the last place that was picked, not to all that a slider passes
+    if (
+      !bookLocatorChanged.match(action) &&
+      action.payload.bookUuid ===
+        getCurrentlyPlayingBookUuid(listenerApi.getState())
+    ) {
+      listenerApi.cancelActiveListeners()
+    }
+
     let bookUuid: UUID
     let locator: ReadiumLocator
     let timestamp: number
@@ -114,6 +124,11 @@ startAppListening({
     }
 
     const clip = await getClip(book, format, locator, positions)
+
+    // LOFI-FORK: a chapter from the contents and the slider name no sentence, and the voice stayed
+    if (!clip && format === "readaloud") {
+      return await bringVoice(action, book, locator, listenerApi)
+    }
 
     if (!clip) return
 
