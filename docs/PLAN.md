@@ -3077,6 +3077,12 @@ pieces and milestones M1 to M9: `docs/MODERN-LOOK-DESIGN.md`. Built on top of
 the nine features; one pull request, then Mo's standing OK to merge and upload.
 The deep bug check of the features waits for this.
 
+- [x] M1 to M9 built and checked: two code reviews (Opus, Fable), six picture
+      rounds on the Mac (light, closed Duo dark, accessibility-large, open Duo,
+      sideways, Paper/Midnight/Extra Dark), each looked at by Opus and Fable.
+      Older findings from the pictures went to the deep check
+      (`/mnt/project-files/modern-look/tour/round1-opus-review.md`).
+
 ## Later
 
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3

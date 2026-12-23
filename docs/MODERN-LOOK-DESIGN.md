@@ -250,20 +250,20 @@ unless it was already longer and got shorter.
 - [x] **M1. Shared pieces.** Section 1 (plus the PressableScale callers checked
       for double haptics). Tests: `skeletonSizes`, `bookProgress`,
       `goToSection`.
-- [ ] **M2. The switch.** Section 2.1 including the tour flows. Done when both
+- [x] **M2. The switch.** Section 2.1 including the tour flows. Done when both
       Home screens show the switch first, the Home bars have no menu button,
       New, Library and Search still do, and `flows.test.mjs` passes.
-- [ ] **M3. Books home.** Section 2.2. Test: `continueCard`. After M2.
-- [ ] **M4. Book page.** Section 2.4. Test: `bookPageActions`. Done when the
+- [x] **M3. Books home.** Section 2.2. Test: `continueCard`. After M2.
+- [x] **M4. Book page.** Section 2.4. Test: `bookPageActions`. Done when the
       page fits a readaloud, an audiobook only, an ebook only and a book not
       downloaded, and `book/[uuid].tsx` is shorter than today.
-- [ ] **M5. Books grid.** Section 2.5. After M3.
-- [ ] **M6. Podcasts home and lists.** Section 2.3. Done when only the "stay"
+- [x] **M5. Books grid.** Section 2.5. After M3.
+- [x] **M6. Podcasts home and lists.** Section 2.3. Done when only the "stay"
       spinners are left.
-- [ ] **M7. Books player.** Section 2.6. Test: `bookPlayerChips`.
-- [ ] **M8. Podcasts player.** Section 2.7. Keep `playerFrame.test.ts`
+- [x] **M7. Books player.** Section 2.6. Test: `bookPlayerChips`.
+- [x] **M8. Podcasts player.** Section 2.7. Keep `playerFrame.test.ts`
       unchanged; add chip labels to `playerLook.test.ts`.
-- [ ] **M9. Whole-look pass.** Tour in light, dark, `accessibility-large`,
+- [x] **M9. Whole-look pass.** Tour in light, dark, `accessibility-large`,
       `duo-closed`, `duo-open`; fix what the pictures show; update `FORK.md` and
       `docs/ARCHITECTURE.md`.
 

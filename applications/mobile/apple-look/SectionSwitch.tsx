@@ -58,7 +58,9 @@ export function SectionSwitch({
               <View
                 className={cn(
                   "h-[30px] items-center justify-center rounded-[9px] px-2",
-                  selected && "bg-background",
+                  // The edge tells the halves apart where the theme's two greys are close
+                  // (Extra Dark, Midnight, Paper).
+                  selected && "bg-background border-foreground/15 border",
                 )}
                 style={
                   selected

@@ -271,6 +271,12 @@ the mini player and the reader's bar, so `package.json` and `yarn.lock` are
 listed too. When a sync conflicts in one of these files, take upstream's change
 to the logic and keep the fork's styling.
 
+On 2026-12-22 Mo chose one modern look for both Books and Podcasts
+(`docs/MODERN-LOOK-DESIGN.md`): the Books/Podcasts switch, the Continue card,
+the book page's pills and squares, chips in both players and loading shapes. It
+touches the same restyled upstream files and follows the same rule; the new
+pieces are in `apple-look/` and `podcasts/`.
+
 `node tools/fork/check-fork.mjs` enforces all of this. It fails when a marker
 disappears, when an unregistered file carries a marker, when the fork commits an
 audio file, and when the fork changes an upstream file that isn't a registered
