@@ -692,3 +692,7 @@ One line per lesson.
   them ("3h ago") stop counting. Give such memos `minuteNow()` as an input.
 - iOS can fail to unzip a feed ("cannot decode raw data") that reads fine from
   elsewhere. Ask once more with `Accept-Encoding: identity` before giving up.
+- 2026-12-23: expo-router 58's native tabs draw every tab when they open, not
+  only the one shown, and a pushed page slides only once it is drawn. A slow
+  push into tabs is four screens' work: let the hidden tabs wait
+  (`podcasts/useTabDrawn.ts`).
