@@ -242,7 +242,13 @@ export function MiniPlayer({ book, format, hidden, floatingToolbar }: Props) {
             />
           </View>
           <GlassCapsule className="h-14">
-            <View className="h-14 flex-row items-center gap-2 pr-2 pl-2">
+            <View
+              className={cn(
+                "h-14 flex-row items-center gap-2 pr-2 pl-2",
+                // Without buttons the percent stands last, and it lay in the round corner.
+                format === "ebook" && "pr-5",
+              )}
+            >
               <TouchableOpacity
                 accessibilityLabel={`Open details for ${title}`}
                 accessibilityRole="button"
