@@ -6,6 +6,7 @@ import { useEffect, useState } from "react"
 import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
+import { groupedScreenClass } from "@/apple-look/GroupedList"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -91,7 +92,7 @@ export default function LogModal() {
         </Button>
       </View>
       <FlatList
-        className="bg-card mx-safe-or-4 mb-4 grow rounded-3xl"
+        className="bg-secondary mx-safe-or-4 mb-4 grow rounded-3xl"
         contentContainerClassName="p-4"
         data={logText ?? []}
         ListEmptyComponent={
