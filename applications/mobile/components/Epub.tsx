@@ -166,7 +166,7 @@ export function Epub({ book, format, locator }: Props) {
     return (
       <View className="bg-background flex-1">
         {shouldKeepAwake && <EpubKeepAwake />}
-        <LoadingView />
+        <LoadingView spinner />
       </View>
     )
   }
