@@ -1,0 +1,55 @@
+# Picture tour, Books: places picked from the contents of a read-aloud book. The voice goes along,
+# also while it plays, a heading without a page of its own leads to its first chapter, and an entry
+# can lead into the middle of a page. The page behind a sheet stays when the sheet closes.
+appId: ${APP_ID}
+---
+- runFlow: open-reader.yaml
+- tapOn: "Play"
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Contents.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b150-contents-playing
+- tapOn:
+    text: "The Letter"
+    below: "Contents.*"
+# A voice that stayed behind led the page back at its next sentence, and each lasts three seconds.
+- extendedWaitUntil:
+    visible: ".*Wicks.*"
+    timeout: 7000
+    optional: true
+- takeScreenshot: b151-letter-playing
+- assertVisible: ".*The letter came on foot.*"
+- tapOn: "Pause"
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "The Keepers"
+- extendedWaitUntil:
+    visible: ".*Wicks.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b152-heading-picked
+- tapOn: "Open navigation menu"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "The Signature"
+- extendedWaitUntil:
+    visible: ".*signed by someone.*"
+    timeout: 20000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b153-spot-picked
+- tapOn: "Play"
+- tapOn: "Pause"
+- takeScreenshot: b154-played-from-the-spot
+- tapOn: "Open reading settings"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn:
+    point: "50%,8%"
+- takeScreenshot: b155-settings-closed
+- assertVisible: ".*signed by someone.*"

@@ -244,7 +244,7 @@ export function Epub({ book, format, locator }: Props) {
       {menu && (
         <SelectionMenu
           bookUuid={book.uuid}
-          x={menu.x + insets.left}
+          x={menu.x + insets.left + (preferences?.layout.marginLeft ?? 0)}
           y={menu.y + (floatingToolbar ? insets.top : rail ? 0 : toolbarHeight)}
           locator={menu.locator}
           existingHighlight={menu.highlight}

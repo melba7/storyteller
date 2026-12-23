@@ -184,4 +184,11 @@ describe("the app's screens", () => {
     for (const page of pages)
       expect(SCREENS.get(page), page).not.toMatch(/\bp[xlr]-safe/)
   })
+
+  it("keep the book's page when a sheet over it closes", () => {
+    // Our own hook tells a moment later than `useSegments`. In between neither the page nor its
+    // sheet seemed to be open, so the page was thrown away and loaded again.
+    const reader = SCREENS.get(join("app", "(root)", "read", "[uuid].tsx"))!
+    expect(imported(reader, "expo-router")).toContain("useIsFocused")
+  })
 })

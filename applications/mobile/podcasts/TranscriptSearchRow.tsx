@@ -83,6 +83,8 @@ export function TranscriptSearchRow({
             style={{ color: sheet.ink }}
             placeholder="Search the transcript"
             placeholderTextColor={sheet.quiet}
+            // Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge.
+            maxFontSizeMultiplier={1.5}
             value={query}
             onChangeText={onQuery}
             returnKeyType="search"

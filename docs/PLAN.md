@@ -3044,8 +3044,8 @@ fixes.
 Mo asked for one more deep check, of looks and of ease of use, once the nine
 features are in, and then: "Since we are changing look, maybe wait for this bug
 check till that is done then do it together?" So it came after the new look (PR
-#86), with a pull request and a TestFlight build of its own. About 130 things
-found, about 115 fixed.
+#86), with a pull request and a TestFlight build of its own. About 140 things
+found, about 125 fixed.
 
 - [x] **L1 How the features meet each other and the rest**: a playing audiobook
       keeps its place when another book opens, the small player goes or the app
@@ -3062,7 +3062,18 @@ found, about 115 fixed.
       sheet, without a second player on top of the first. An iPhone Duo that is
       opened or closed in the middle of something: a scrolled list of books
       keeps its place, a row that was moved sideways rests on a whole card, and
-      the reader's colour menu closes with the words gone from under it.
+      the reader's colour menu closes with the words gone from under it. The
+      reader's page stays when one of its sheets closes (it was thrown away and
+      loaded again each time); a chapter picked from the contents shows its
+      percent and takes the voice along, as the slider now does while a book
+      plays; and a heading without a page of its own ("Part One") no longer
+      wipes the book's place. A book without a voice that is opened at the start
+      of a chapter in the scrolling layout keeps its place now, as does a book
+      of pictures; before, both opened where that reading had begun. A book of
+      pictures answers to taps now; before, hidden buttons never came back
+      there, and there was no way out of the book. In a book with a voice, the
+      page turns in the middle of a long sentence in every chapter, not only in
+      the one that was opened first.
 - [x] **L2 Looks**: with the picture tour on an iPhone, on its side, and on a
       Duo closed and open, light and dark, with the largest text. Books and
       Podcasts share one heading, the same gaps, one play button and one small
@@ -3079,6 +3090,9 @@ found, about 115 fixed.
       closed Duo on its side, seen for the first time: the reader's back button
       was cut off, both players' close buttons lay under the camera, a page's
       second button under the tabs, and the first cover of a row was half faded.
+      In a book with a voice only the chapter that was opened first had two
+      columns on an open Duo or a phone on its side, and with margins set its
+      heading moved in twice.
 - [x] **L3 Ease of use**: "Try Again" where a podcast, a chart or a transcript
       did not load, larger buttons, names for VoiceOver ("Loading", a tile's
       author and progress, what the chapters' switches do), one page for a fast
@@ -3123,7 +3137,10 @@ The deep bug check of the features waits for this.
   audiobook whose files are gone opens a player that does nothing; a podcast
   timer that counts on while a book plays answers a shake with a buzz; the Back
   button of a book that opens slowly stands in the page's corner, not in the
-  closed Duo's strip. Some helpers are only used by tests now and can go in a
+  closed Duo's strip; the contents mark the first of several chapters that share
+  one file, and an entry of a third level gives the player no chapter name; a
+  page turned by hand to a chapter that is not read aloud leaves a paused voice
+  on the page before. Some helpers are only used by tests now and can go in a
   cleanup: `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`,
   `sleepButtonText`, `savedLabel`, `leftWords`, `showMeta`, `playLabel`,
   `downloadMenuTitle`, `downloadsSummary`, `playlistLine`, `describeRules`,

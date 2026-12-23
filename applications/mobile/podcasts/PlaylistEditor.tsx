@@ -230,6 +230,8 @@ export function PlaylistEditor({ id }: { id: string }) {
             value={shorter}
             onChangeText={setShorter}
             keyboardType="number-pad"
+            // Larger, "Any" no longer fits: iOS shrinks it and it sinks to the field's lower edge.
+            maxFontSizeMultiplier={2}
             placeholder="Any"
             accessibilityLabel="Shorter than, in minutes"
           />
@@ -240,6 +242,7 @@ export function PlaylistEditor({ id }: { id: string }) {
             value={longer}
             onChangeText={setLonger}
             keyboardType="number-pad"
+            maxFontSizeMultiplier={2}
             placeholder="Any"
             accessibilityLabel="Longer than, in minutes"
           />

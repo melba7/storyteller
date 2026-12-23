@@ -3,6 +3,7 @@ import { File } from "expo-file-system"
 import { db } from "@/database/db"
 import { describeError } from "@/describeError"
 import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
+import { sentenceFrom } from "@/lofi/bookPlace" // LOFI-FORK
 import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
 import { logger } from "@/logger"
 import {
@@ -18,7 +19,6 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { localApi } from "@/store/localApi"
 import {
-  firstClipInResource,
   isStandaloneAudiobookLocator,
   positionForProgression,
 } from "@/store/locatorFormat"
@@ -270,7 +270,8 @@ startAppListening({
 
         // A remapped position names a resource but not a fragment within it, so
         // resume at the first sentence of wherever the reader was left.
-        clip = clip ?? firstClipInResource(clips, book.position.locator.href)
+        // LOFI-FORK: that was the first sentence of the whole chapter
+        clip = clip ?? (await sentenceFrom(book, book.position.locator, clips))
       }
 
       listenerApi.throwIfCancelled()

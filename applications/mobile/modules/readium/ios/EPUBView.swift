@@ -356,6 +356,22 @@ class EPUBView: ExpoView {
         return locator.locations.fragments.first != nil || locator.locations.progression != nil
     }
 
+    // LOFI-FORK: Readium goes to the start or the end of a page that scrolls without the page's
+    // script, and a book of pictures never runs it. So nothing said that the reader has arrived,
+    // and no place of the whole reading was told or kept.
+    private var arrivesWithoutScript: Bool {
+        if navigator?.publication.metadata.layout == .fixed {
+            return true
+        }
+        guard props?.scrollMode == true, let wanted = props?.locator?.locations, wanted.fragments.isEmpty else {
+            return false
+        }
+
+        // On the way to the end, Readium first tells the start of the page.
+        return wanted.progression == 0 ||
+            (wanted.progression == 1 && navigator?.currentLocation?.locations.progression != 0)
+    }
+
     private func emitInitialCurrentLocatorIfReady() async {
         guard initialLocatorEmissionInProgress else {
             return
@@ -1200,9 +1216,14 @@ extension EPUBView: EPUBNavigatorDelegate {
                             && event.clientY >= rect.top - 1 && event.clientY <= rect.bottom + 1;
                     }));
                 if (onHighlight) return;
-                if (event.clientX <= window.innerWidth * 0.2) {
+                // LOFI-FORK: a page of a book of pictures is a frame, alone or beside another one, and
+                // the edges that turn the page are those of the screen.
+                const frame = window.frameElement?.getBoundingClientRect();
+                const x = event.clientX + (frame ? frame.left : 0);
+                const width = frame ? window.top.document.documentElement.clientWidth : window.innerWidth;
+                if (x <= width * 0.2) {
                     window.webkit.messageHandlers.storytellerNavPrev.postMessage(null);
-                } else if (event.clientX >= window.innerWidth * 0.8) {
+                } else if (x >= width * 0.8) {
                     window.webkit.messageHandlers.storytellerNavNext.postMessage(null);
                 } else {
                     window.webkit.messageHandlers.storytellerMiddleTouch.postMessage(null);
@@ -1347,7 +1368,9 @@ extension EPUBView: EPUBNavigatorDelegate {
             }
 
             storyteller.fragmentIds = \(jsFragmentsArray);
-            storyteller.fragmentIds.map((id) => document.getElementById(id)).forEach((element) => {
+            // LOFI-FORK: the next chapter is loaded ahead with the sentences of this one, which it does
+            // not have. That ended the script, and the chapter had no two columns on a wide phone.
+            storyteller.fragmentIds.map((id) => document.getElementById(id)).filter(Boolean).forEach((element) => {
                 storyteller.observer.observe(element)
             })
 
@@ -1385,8 +1408,8 @@ extension EPUBView: EPUBNavigatorDelegate {
                 return { crossesPage: overflowsRight, proportionOnCurrentPage: proportion };
             }
 
-            document.body.firstElementChild.style.paddingLeft = "var(--st-padding-left)";
-            document.body.firstElementChild.style.paddingRight = "var(--st-padding-right)";
+            // LOFI-FORK: marginLeft and marginRight are also names of React Native's own layout, which
+            // moves the whole page in. The first element got them here once more, in one chapter.
         """
 
         if traitCollection.userInterfaceIdiom == .phone {
@@ -1399,7 +1422,10 @@ extension EPUBView: EPUBNavigatorDelegate {
                 """
         }
 
-        userContentController.addUserScript(WKUserScript(source: scriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+        // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and
+        // a tap there did nothing: with the bars hidden there was no way out of the book.
+        let hasFrames = navigator.publication.metadata.layout == .fixed
+        userContentController.addUserScript(WKUserScript(source: scriptSource, injectionTime: .atDocumentEnd, forMainFrameOnly: !hasFrames))
         userContentController.add(self, name: "storytellerDoubleClick")
         userContentController.add(self, name: "storytellerNavPrev")
         userContentController.add(self, name: "storytellerNavNext")
@@ -1441,6 +1467,10 @@ extension EPUBView: EPUBNavigatorDelegate {
             }
 
             guard !shouldSkipLocatorEmission else {
+                // LOFI-FORK: nothing else tells that the reader is there (see above).
+                if arrivesWithoutScript {
+                    await emitInitialCurrentLocatorIfReady()
+                }
                 return
             }
 

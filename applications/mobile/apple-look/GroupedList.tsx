@@ -9,6 +9,7 @@ import {
 } from "react"
 import { Platform, Pressable, View, useWindowDimensions } from "react-native"
 
+import { ButtonGroup } from "@/components/ui/ButtonGroup"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
@@ -186,8 +187,11 @@ export function GroupedRow({
   const showChevron = onPress && !trailing && !hideChevron
   const hasHeader =
     title != null || subtitle != null || value != null || trailing != null
-  // As iOS does it: at its accessibility sizes a title has no room for its words beside a value.
+  // As iOS does it: at its accessibility sizes a title has no room for its words beside a value or
+  // a row of choices.
   const valueBelow = useWindowDimensions().fontScale > 1.5
+  const choicesBelow =
+    valueBelow && isValidElement(trailing) && trailing.type === ButtonGroup
   const valueText =
     value != null ? (
       <Text
@@ -225,9 +229,10 @@ export function GroupedRow({
               </Text>
             ) : null}
             {valueBelow ? valueText : null}
+            {choicesBelow ? <View className="pt-1">{trailing}</View> : null}
           </View>
           {valueBelow ? null : valueText}
-          {trailing}
+          {choicesBelow ? null : trailing}
           {showChevron ? (
             <Icon
               as={ChevronRightIcon}

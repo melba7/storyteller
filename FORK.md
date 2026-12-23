@@ -190,7 +190,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   audio in step with the page, and hands it to the atmosphere, which plays the
   scene from there and never from further down the page. It also imports the
   podcasts background task, which iOS may start the app for.
-- `applications/mobile/store/listeners/bookOpenListener.ts` (9 markers) and
+- `applications/mobile/store/listeners/bookOpenListener.ts` (11 markers) and
   `applications/mobile/store/slices/bookshelfSlice.ts` (3 markers): a book
   opened again while its first open still loads (two quick taps, or a screen
   that mounts twice) gets the full load, and keeps its loading flag until then,
@@ -202,22 +202,38 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - The place of a playing book (`lofi/keepPlace.ts`): `bookOpenListener.ts` saves
   it before another book takes the player, and
   `store/listeners/playerListeners.ts` (4 markers) when the small player is
-  swiped away or the book is removed. `store/listeners/syncListeners.ts` (3
+  swiped away or the book is removed. `store/listeners/syncListeners.ts` (6
   markers) no longer saves the place of the book before as that of a book that
   still loads, and in `bookshelfSlice.ts` nothing plays any more as soon as
   another book is opened or the book that plays is removed, so a pause that is
   told late is no place either.
+- Places without a sentence (`lofi/bookPlace.ts`): a chapter of the contents,
+  the slider's or an audiobook's place. `syncListeners.ts` takes the voice along
+  to them (`lofi/voiceFollows.ts`), once the slider rests, and
+  `bookOpenListener.ts` starts it there. A page that is not read aloud leads to
+  the next one that is. An entry of the contents knows its part of the whole
+  book, and a heading without a page of its own no longer wipes the book's
+  place.
 - Menus: `components/ui/menu.tsx` (1 marker) takes its button from
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
 - Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (6 markers). Missing files, an import
+  `modules/readium/ios/EPUBView.swift` (12 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
   selected, and a tap on a highlight opens its menu above that line, without
-  turning the page or hiding the bars. `app/(root)/read/[uuid].tsx` (4 markers)
-  shows a Back button when a book takes long to open, and offers the recap.
+  turning the page or hiding the bars. The reader tells its first place only
+  when a script of the page says that it has arrived; Readium runs none for the
+  start of a page that scrolls and none in a book of pictures, so there the
+  reader no longer waits for it. The script that each page gets now also runs in
+  the frames of a book of pictures, so taps work there, and it runs to its end
+  in a chapter that is loaded ahead, whose sentences are others: the two columns
+  of a wide phone were missing there. It leaves the margins to React Native's
+  layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
+  the script). `app/(root)/read/[uuid].tsx` (5 markers) shows a Back button when
+  a book takes long to open, offers the recap, and keeps the page when one of
+  its sheets closes.
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),

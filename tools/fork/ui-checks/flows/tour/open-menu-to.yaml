@@ -24,3 +24,13 @@ appId: ${APP_ID}
           end: 75%, 45%
       - waitForAnimationToEnd:
           timeout: 3000
+# With very large text only three rows fit, and the same is true of the row below the menu's edge.
+- runFlow:
+    when:
+      true: ${TEXT.indexOf('accessibility') == 0}
+    commands:
+      - swipe:
+          start: 75%, 70%
+          end: 75%, 45%
+      - waitForAnimationToEnd:
+          timeout: 3000

@@ -17,7 +17,9 @@ import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   localApi,
   useGetBookPositionsQuery,
+  useGetBookPreferencesQuery,
   useGetBookQuery,
+  useGetGlobalPreferencesQuery,
 } from "@/store/localApi"
 import { getReturnToPosition } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
@@ -32,7 +34,7 @@ import {
   isLater,
   placeInBook,
   readSoFar,
-  spokenIds,
+  spokenClips,
   stillAt,
 } from "./bookSearch"
 import { readBookText } from "./readBookText"
@@ -71,6 +73,11 @@ export function SearchInBook({
   const { data: positions } = useGetBookPositionsQuery(
     bookUuid ? { bookUuid, format } : skipToken,
   )
+  const { data: all } = useGetGlobalPreferencesQuery()
+  const { data: own } = useGetBookPreferencesQuery(
+    bookUuid ? { uuid: bookUuid } : skipToken,
+  )
+  const scale = own?.typography?.scale ?? all?.typography.scale
   const manifest =
     format === "readaloud"
       ? book?.readaloud?.epubManifest
@@ -109,11 +116,11 @@ export function SearchInBook({
   if (!bookUuid || !book) return null
 
   const found = chapters ? findInBook(chapters, typed, LIMIT) : []
-  const place = placeInBook(chapters ?? [], book.position?.locator)
+  const place = placeInBook(chapters ?? [], book.position?.locator, scale)
   const read = readSoFar(
     find,
     place,
-    returnTo && placeInBook(chapters ?? [], returnTo.locator),
+    returnTo && placeInBook(chapters ?? [], returnTo.locator, scale),
   )
   const before = found.filter((each) => !isLater(each, read))
   const hidden = later ? 0 : found.length - before.length
@@ -147,7 +154,7 @@ export function SearchInBook({
           chapter,
           each,
           positions ?? [],
-          spokenIds(clips?.data, chapter.href),
+          spokenClips(clips?.data, chapter.href),
         ),
         timestamp: Date.now(),
         currentLocator: from,

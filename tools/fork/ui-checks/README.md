@@ -280,7 +280,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   small library in it (`freeze.m`), and without the guard the app stands still
   for good when Settings opens. `text-fields` types on every page with a field:
   the keyboard must not cover the field, and the page must stay below its title
-  when the keyboard goes away.
+  when the keyboard goes away. `books-plain` reads the made-up book once without
+  its voice and once as a book of pictures, and both must open again where they
+  were left; the pictures must also answer to taps. `tour.sh` imports the two
+  just before it, so it comes last.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the
