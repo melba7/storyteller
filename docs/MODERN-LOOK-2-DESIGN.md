@@ -23,31 +23,36 @@ Fable; speed findings are in `docs/SPEED-AUDIT.md`.
 
 ## Milestones
 
-- [ ] N1. Shared pieces: `PressableScale` `size` prop with `pressScale.ts`
+- [x] N1. Shared pieces: `PressableScale` `size` prop with `pressScale.ts`
       (+test); `EmptyState` button springs, `tone="error"`; `RowsSkeleton`
       `place="card"`; `apple-look/lookRules.ts` (helpers for source-rule tests).
-- [ ] N2. Podcasts Search: switch first while nothing is typed, skeleton while
+- [x] N2. Podcasts Search: switch first while nothing is typed, skeleton while
       searching, rows `size="row"` `rounded-xl`, tiles `rounded-2xl`, errors
       EmptyState.
-- [ ] N3. Show, preview and episode pages: EmptyState for missing, springs on
+- [x] N3. Show, preview and episode pages: EmptyState for missing, springs on
       round buttons and EpisodeRow body, notes and people in one card.
-- [ ] N4. Library and lists: rooms in one card, rows spring, EmptyState errors,
+- [x] N4. Library and lists: rooms in one card, rows spring, EmptyState errors,
       "By hand" icon, one wording for the three dots.
-- [ ] N5. Profile, Stats, Ad results, Show settings: card skeletons, EmptyState,
+- [x] N5. Profile, Stats, Ad results, Show settings: card skeletons, EmptyState,
       group titles, springs.
-- [ ] N6. Podcast player sheets: speed and sleep choices as chips, rows spring,
+- [x] N6. Podcast player sheets: speed and sleep choices as chips, rows spring,
       transcript skeleton, EmptyState.
-- [ ] N7. Books lists: BookGrid empty state, Search hint before typing.
-- [ ] N8. Reader and Books player sheets: 44 pt speed presets with a filled
+- [x] N7. Books lists: BookGrid empty state, Search hint before typing.
+- [x] N8. Reader and Books player sheets: 44 pt speed presets with a filled
       choice, one sleep-time order everywhere (shortest first, Off last),
       EmptyState, skeletons.
-- [ ] N9. Books Settings: `LoadingView` as card skeletons, log page in a card.
-- [ ] S1. Speed, small and safe (audit 1, 4, 5, 6): charts kept when unchanged,
+- [x] N9. Books Settings: `LoadingView` as card skeletons, log page in a card.
+- [x] S1. Speed, small and safe (audit 1, 4, 5, 6): charts kept when unchanged,
       first refresh later and two at a time, shelves draw few tiles first,
       covers cached in memory.
-- [ ] S2. Speed: a big show's page reads only what its rows show (audit 3).
-- [ ] S3. Speed: Home and New draw shelves lazily (audit 2), Books player time
+- [x] S2. Speed: a big show's page reads only what its rows show (audit 3).
+- [x] S3. Speed: Home and New draw shelves lazily (audit 2), Books player time
       in a child (audit 7).
+- [x] S4. Speed and glitches, second pass (Mo's ask 2026-12-23): Fable found 12
+      slow spots and 15 glitches; windowed lists, a re-read that finds nothing
+      new keeps the old state, Up Next as a windowed list, notes cut in list
+      reads, the Books list read ahead, error states, the switch's height, the
+      last Podcasts tab kept.
 - [ ] N10. Pictures on the Mac (light, dark, accessibility-large, closed Duo,
       side), two reviews, fixes.
 

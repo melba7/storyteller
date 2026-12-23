@@ -687,3 +687,8 @@ One line per lesson.
   iOS's own gestures can come as "ended" without a "began": write their states
   down before relying on one. And Maestro does not see a page behind an open
   menu: close the menu before asking what is there.
+- A screen that keeps its old state when a re-read finds equal rows also keeps
+  every memo keyed on those rows, so words worked out from `Date.now()` inside
+  them ("3h ago") stop counting. Give such memos `minuteNow()` as an input.
+- iOS can fail to unzip a feed ("cannot decode raw data") that reads fine from
+  elsewhere. Ask once more with `Accept-Encoding: identity` before giving up.

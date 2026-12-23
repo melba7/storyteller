@@ -48,7 +48,9 @@ in the simulator, on an iPhone and on an iPhone Duo (H1 to H8, Mo's ask
 pick 2026-12-22): merged (PR #85, TestFlight 68.1) | Modern look for Books and
 Podcasts (M1 to M9, Mo's OK 2026-12-22): merged (PR #86, TestFlight 69) | Sixth
 bug review, the features and the new look together (L1 to L5, Mo's ask
-2026-12-22): done (PR #87)
+2026-12-22): done (PR #87, TestFlight 70.1) | Modern look, part 2: every page,
+the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): built, PR
+#88, pictures on the Mac next
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
