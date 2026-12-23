@@ -32,6 +32,21 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("lifts a sheet with a text field above the keyboard", () => {
+    // A short sheet lies wholly behind the number pad: scrolling inside it never shows the field.
+    const sheets = [...SCREENS].filter(
+      ([path, text]) =>
+        path.startsWith("podcasts") &&
+        /<Modal\b/.test(text) &&
+        /<TextInput\b/.test(text),
+    )
+    expect(sheets.length).toBeGreaterThan(0)
+    for (const [path, text] of sheets) {
+      expect(text, path).toMatch(/useKeyboardState\(/)
+      expect(text, path).not.toMatch(/automaticallyAdjustKeyboardInsets/)
+    }
+  })
+
   it("fills the chosen chip, keeps the others in full ink, and ticks", () => {
     const chip = code("ChoiceChip")
     expect(chip).toMatch(/haptic="pick"/)
