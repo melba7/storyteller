@@ -131,6 +131,20 @@ describe("the app's screens", () => {
     ])
   })
 
+  it("keep Search in one row with the other tabs", () => {
+    // iOS 27 gives a search tab a circle of its own when a tap on it also opens the keyboard.
+    // Since iOS 27.2.1 such a circle can cover half the screen when an iPhone Duo is opened
+    // (https://developer.apple.com/forums/thread/858766).
+    const search = filesWith(/<NativeTabs\.Trigger\b[^>]*\brole="search"/)
+    expect(search.length).toBeGreaterThan(0)
+    expect(
+      filesWith(
+        /<NativeTabs\.Trigger\b[^>]*\brole="search"[^>]*\bdisableAutomaticSearchActivation\b/,
+      ),
+    ).toEqual(search)
+    expect(filesWith(/<NativeTabs\.Trigger\b[^>]*\bprominent\b/)).toEqual([])
+  })
+
   it("keep Save, Done and Cancel in reach on an iPhone Duo", () => {
     // It keeps a button with a word in the bar at the top, which goes away while a page is
     // scrolled down. `podcasts/useBarWord.ts` gives the button a symbol there.

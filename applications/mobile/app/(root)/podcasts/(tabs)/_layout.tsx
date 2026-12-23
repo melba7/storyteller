@@ -43,7 +43,13 @@ export default function PodcastTabsLayout() {
         <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="square.stack.fill" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="(search)" role="search">
+      {/* A tap on it opens the page, not the keyboard: with both, iOS puts the tab in a circle of
+          its own, which can cover half the screen when an iPhone Duo is opened. */}
+      <NativeTabs.Trigger
+        name="(search)"
+        role="search"
+        disableAutomaticSearchActivation
+      >
         <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" />
       </NativeTabs.Trigger>
