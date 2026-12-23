@@ -5,8 +5,8 @@ import { Modal, Pressable, ScrollView, TextInput, View } from "react-native"
 
 import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Text } from "@/components/ui/text"
-import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import type { SleepTimerState } from "@/modules/podcasts/index"
+import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { sleepChip } from "@/modules/podcasts/playerLook"
 import {

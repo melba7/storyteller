@@ -25,8 +25,8 @@ import { showHeaderButtons, showHeaderSide } from "@/modules/podcasts/pageFrame"
 
 import { Artwork } from "./Artwork"
 import { HeaderCapsule } from "./HeaderCapsule"
-import { PressableScale } from "./PressableScale"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { PressableScale } from "./PressableScale"
 import { useArtworkColor } from "./useWash"
 
 interface Props {
