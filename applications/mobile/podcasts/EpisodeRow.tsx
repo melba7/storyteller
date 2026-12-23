@@ -9,7 +9,7 @@ import {
   CircleCheck,
 } from "lucide-react-native"
 import { memo, useMemo } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { Icon } from "@/components/ui/icon"
@@ -34,6 +34,7 @@ import { Artwork } from "./Artwork"
 import { EpisodeMenu, playedAction } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { PlayCapsule, ProgressRing } from "./PlayButton"
+import { PressableScale } from "./PressableScale"
 import { useDownload } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { type Selection } from "./useSelection"
@@ -127,7 +128,7 @@ function EpisodeRowView({
 
   const row = (
     <View
-      className={`border-foreground/10 flex-row gap-3 border-b py-3 ${highlighted ? "bg-secondary rounded-md px-2" : ""}`}
+      className={`border-foreground/10 flex-row gap-3 border-b py-3 ${highlighted ? "bg-secondary rounded-xl px-2" : ""}`}
     >
       {picking ? (
         <View className="pt-1">
@@ -139,8 +140,10 @@ function EpisodeRowView({
         </View>
       ) : null}
       <View className="flex-1 gap-2">
-        <Pressable
-          className="active:bg-secondary flex-row gap-3 rounded-md"
+        <PressableScale
+          size="row"
+          haptic={picking ? "pick" : "tap"}
+          className="active:bg-secondary rounded-xl"
           accessibilityRole={picking ? "checkbox" : "button"}
           accessibilityState={picking ? { checked: picked } : {}}
           accessibilityLabel={[
@@ -178,53 +181,55 @@ function EpisodeRowView({
               : undefined
           }
         >
-          <View className="flex-1 gap-1">
-            <View className="flex-row items-center gap-1">
-              {episode.starredAt === null ? null : (
-                <Icon
-                  as={Bookmark}
-                  size={12}
-                  className="text-primary"
-                  fill="currentColor"
-                />
-              )}
+          <View className="flex-row gap-3">
+            <View className="flex-1 gap-1">
+              <View className="flex-row items-center gap-1">
+                {episode.starredAt === null ? null : (
+                  <Icon
+                    as={Bookmark}
+                    size={12}
+                    className="text-primary"
+                    fill="currentColor"
+                  />
+                )}
+                <Text
+                  className="text-muted-foreground flex-shrink text-[15px] font-semibold"
+                  numberOfLines={2}
+                >
+                  {dateParts.join(" \u00b7 ")}
+                  {queued ? (
+                    <Text className="text-primary text-[15px] font-semibold">
+                      {dateParts.length > 0 ? " \u00b7 " : ""}Up Next
+                    </Text>
+                  ) : null}
+                </Text>
+              </View>
               <Text
-                className="text-muted-foreground flex-shrink text-[15px] font-semibold"
-                numberOfLines={2}
+                className={`text-[17px] leading-[22px] font-bold ${played ? "text-muted-foreground" : ""}`}
+                numberOfLines={4}
               >
-                {dateParts.join(" \u00b7 ")}
-                {queued ? (
-                  <Text className="text-primary text-[15px] font-semibold">
-                    {dateParts.length > 0 ? " \u00b7 " : ""}Up Next
-                  </Text>
-                ) : null}
+                {episode.title}
               </Text>
+              {description ? (
+                <Text
+                  className="text-muted-foreground text-[15px] leading-5"
+                  numberOfLines={2}
+                >
+                  {description}
+                </Text>
+              ) : null}
             </View>
-            <Text
-              className={`text-[17px] leading-[22px] font-bold ${played ? "text-muted-foreground" : ""}`}
-              numberOfLines={4}
-            >
-              {episode.title}
-            </Text>
-            {description ? (
-              <Text
-                className="text-muted-foreground text-[15px] leading-5"
-                numberOfLines={2}
-              >
-                {description}
-              </Text>
+            {artwork ? (
+              <View style={{ opacity: played ? 0.6 : 1 }}>
+                <Artwork
+                  uri={episode.imageUrl ?? show.imageUrl}
+                  size={ARTWORK}
+                  className="rounded-lg"
+                />
+              </View>
             ) : null}
           </View>
-          {artwork ? (
-            <View style={{ opacity: played ? 0.6 : 1 }}>
-              <Artwork
-                uri={episode.imageUrl ?? show.imageUrl}
-                size={ARTWORK}
-                className="rounded-lg"
-              />
-            </View>
-          ) : null}
-        </Pressable>
+        </PressableScale>
         {picking ? null : (
           <View className="flex-row items-center gap-3">
             <PlayCapsule episode={episode} show={show} />
