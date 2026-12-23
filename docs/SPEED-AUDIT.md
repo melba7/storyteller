@@ -1,0 +1,153 @@
+# Speed audit (after build 69)
+
+This is a read of the code, not a measurement. Nothing was timed or changed.
+Each item says how to measure it before and after. Paths are under
+`applications/mobile/`. "Fork" means a fork-owned path. "Allowed" means an
+upstream file listed under `allowedChanges` in `tools/fork/touchpoints.json`.
+"Upstream" means it may change only at a registered touch point.
+
+React Compiler is on (`app.config.ts:20`), so plain "inline closure" problems
+are mostly handled already. The items below are the ones it cannot fix.
+
+## Ranked by what Mo feels
+
+### 1. Coming back to Home or New redraws every chart shelf (fork)
+
+- Evidence: `podcasts/useChartLists.ts:95-97` retries on every focus, also after
+  closing a show page. The retry runs `loadChartGroups`, and
+  `modules/podcasts/chartBatch.ts:49-51` reads SQLite and runs `JSON.parse` for
+  every list (about 20 on New, 10 on Home). `applyListEvent`
+  (`chartBatch.ts:211`) always returns a new object, so
+  `useChartLists.ts:50,55,63` set new state. `podcasts/ChartShelves.tsx:72` then
+  builds a new `shows` array for every shelf, and every shelf's tiles draw
+  again.
+- Fix: on a quiet retry, skip lists that are ready and fresh in memory. In the
+  setter, return `before` when the list's shows are the same.
+- Risk: low. A failed list must still be retried.
+- Measure: a vitest in `chartBatch.test.ts` (same shows give the same state
+  object). On the simulator, count commits in the React profiler when going
+  Library to New. It should be zero.
+
+### 2. Home and New mount every shelf at once (fork)
+
+- Evidence: New puts all discovery sections in one `ListFooterComponent`
+  (`podcasts/LatestGrid.tsx:210`, built in `podcasts/DiscoverBrowse.tsx`, charts
+  at line 124). Home is a plain `ScrollView` (`podcasts/Home.tsx:114`). That is
+  12 to 25 horizontal lists, each with artwork and a `PressableScale` (one
+  shared value and animated style per tile, `PressableScale.tsx:44`). This cost
+  is paid at launch and at every Books to Podcasts switch.
+- Fix: make each section a row of the page's `FlatList`, so shelves below the
+  fold mount as they scroll in. A smaller first step is to draw only the first
+  three chart shelves until the first scroll.
+- Risk: medium. `maintainVisibleContentPosition` and the skeleton heights need a
+  check on the picture tour.
+- Measure: time from launch to the New tab being interactive, and the JS frame
+  rate in the performance monitor on first scroll.
+
+### 3. A big show's page reads everything, again and again (fork)
+
+- Evidence: `modules/podcasts/db.ts:125` runs `SELECT *` for the whole show with
+  no limit, including full `notes`, then `JSON.parse` per row (`library.ts:336`)
+  and a sort in JavaScript. For Joe Rogan that is about 2,800 rows and several
+  megabytes of text, to show two lines per row (`podcasts/EpisodeRow.tsx:115`).
+  `podcasts/hooks.ts:47,72` reads again on every library change, such as marking
+  played or a saved artwork colour (`db.ts:215`). Hidden tabs do the same: Home,
+  New and Library each re-read 2 to 6 queries on every change, because the gate
+  is the app state, not focus.
+- Fix: add a list read that selects `substr(notes, 1, 500)`, orders in SQL and
+  leaves `people` unparsed. Keep `listEpisodes` for the feed merge
+  (`dbFeeds.ts:231`). In `useLibraryQuery`, hold the re-read while the screen is
+  not focused and read once on focus.
+- Risk: medium. The episode page takes a row by hand-over and then reads again,
+  so it must not keep the short notes. Check that `stripHtml` copes with a cut
+  tag.
+- Measure: a vitest with `testDatabase.ts` for the new SQL. On a device, log the
+  time around `listEpisodes` and the time from tap to the first row.
+
+### 4. The refresh 1.5 s after opening blocks the JS thread (fork)
+
+- Evidence: `modules/podcasts/background.ts:19,96` starts the refresh 1.5 s
+  after the app is active, four feeds at once (`dbFeeds.ts:328`). The parse is
+  native and off the main thread, but a changed feed comes back as one
+  dictionary (`ios/PodcastsModule.swift:98`), converted on the JS thread: 5.5 MB
+  for Joe Rogan. Then `dbFeeds.ts:231` reads all stored episodes for the merge.
+  `PodcastsModule.swift:88` says a new build reads every feed in full once, so
+  the first minute after each TestFlight update is the worst case. That matches
+  "sluggish after build 69".
+- Fix, smallest first: wait about 8 s and run two at a time. Then return the
+  feed as a JSON string and `JSON.parse` it, which is much cheaper than the
+  dictionary bridge. Best: pass the known guids to Swift and return only new or
+  changed episodes.
+- Risk: low for the delay, medium for the others (the merge rules in
+  `library.ts:115`).
+- Measure: log the time from `fetchFeed` resolving to the save ending, per show.
+  Scroll New during the first 20 s after a cold start.
+
+### 5. The Books | Podcasts switch rebuilds a whole section
+
+- Evidence: `apple-look/goToSection.ts:16,18` pushes `/podcasts` or dismisses to
+  `/`, so the section left is unmounted. Books home then mounts 5 or more
+  shelves. `components/Shelf.tsx:42-46` (allowed) sets no `initialNumToRender`,
+  so each draws 10 tiles where about 3 show. Each tile
+  (`components/BookThumbnail.tsx:57-63`, allowed) has four mutation hooks, three
+  queries, a native link menu and two cover images. The books list is first read
+  when Books home mounts.
+- Fix: in `Shelf.tsx` set `initialNumToRender={4}`, `windowSize={3}` and
+  `getItemLayout`. Read the books list ahead a few seconds after launch.
+- Risk: low.
+- Measure: time from tapping "Books" to the shelves being drawn.
+
+### 6. Book covers load twice and are not kept in memory
+
+- Evidence: `apple-look/CoverImage.tsx:41` (fork) passes no `cachePolicy` or
+  `recyclingKey`, and `BookGrid` recycles cells. `components/EbookCover.tsx:56`
+  (allowed) sends `Bearer undefined` until the token is read, so a server cover
+  fails once and loads again.
+- Fix: `cachePolicy="memory-disk"`, `recyclingKey={uri}`, and no image until the
+  token is known.
+- Risk: low.
+- Measure: scroll a shelf page and watch for grey flashes; count cover requests
+  in the server log.
+
+### 7. The book player redraws whole twice a second (allowed)
+
+- Evidence: `app/(root)/listen/[uuid].tsx:120` selects the position in the
+  512-line screen, and line 151 sets state again in a layout effect.
+- Fix: move the time labels and the bar into a small child that selects the
+  position itself.
+- Risk: low to medium (the pan logic).
+- Measure: React profiler commits per second while a book plays.
+
+### 8. The first screen waits for three things (touch point, upstream code)
+
+- Evidence: `components/StorytellerProvider.tsx:57,95,163` runs the migration
+  check, reads the preferences and loads custom fonts one by one before any
+  screen draws.
+- Fix: render once the migration check is done and load the fonts after.
+- Risk: medium (a reader opened at once could show the wrong font briefly).
+- Measure: time from process start to the splash hiding.
+
+## Looked at and found fine
+
+- `apple-look/Skeleton.tsx:41`: one shared clock per group, on the UI thread.
+- Shadows: only three `boxShadow` uses in the new look.
+- Cover colour: read in Swift off the main thread and cached. The Books cache is
+  in memory only (`useBookCoverColor.ts:16`), so the Continue card is grey for a
+  moment after each launch.
+- The podcast player: screens use `usePlayerValue`, so the clock redraws only
+  the labels.
+- Native start: the heavy scans are already on background queues
+  (`ios/PodcastsAppDelegate.swift:17` and the `start()` functions).
+- Launch: the router opens New directly and `warmUp.ts` reads ahead.
+- Small: `podcasts/UpNextShelf.tsx:28,48` passes `Date.now()` to up to 20 cards,
+  so they all redraw with Home.
+
+## Upstream, leave alone
+
+- `store/listeners/positionSyncListener.ts:127` runs on every action.
+- `store/localApi.ts:124` re-reads all books on any change to eight tables.
+
+## Suggested order
+
+Items 1, 4 (the delay only), 5 and 6 are small and safe: one PR. Then 3, then 2.
+Measure 7 and 8 before deciding.
