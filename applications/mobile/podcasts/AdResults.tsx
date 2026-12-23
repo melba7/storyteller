@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useEffect, useState } from "react"
+import { CircleAlert, FastForward, Smartphone } from "lucide-react-native"
+import { useCallback, useEffect, useState } from "react"
 import { View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
@@ -8,7 +9,6 @@ import {
   type AdResults as Results,
   type MacSection,
   macSection,
-  resultsFor,
 } from "@/modules/podcasts/adResults"
 import {
   getAdResults,
@@ -19,10 +19,11 @@ import { exchangeLine } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
 import { parseTeachingState } from "@/modules/podcasts/teaching"
 
+import { EmptyState } from "./EmptyState"
 import { GitHubBackupSetup } from "./GitHubBackupSetup"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
-import { ROW } from "./SettingsGroup"
-import { useBigWords } from "./useBigWords"
+import { ROW, SettingsGroup } from "./SettingsGroup"
 import { usePageFrame } from "./usePageFrame"
 
 /**
@@ -32,23 +33,24 @@ import { usePageFrame } from "./usePageFrame"
  */
 export function AdResults() {
   const { left, right } = usePageFrame()
-  const bigWords = useBigWords()
-  const [results, setResults] = useState<Results | null>(null)
+  // Null until the first read ends.
+  const [results, setResults] = useState<Results | "failed" | null>(null)
   const exchange = useExchange()
   const [mac, setMac] = useState<MacSection>(() =>
     macSection(parseTeachingState(null), Date.now()),
   )
 
+  const load = useCallback(() => {
+    setResults(null)
+    getAdResults().then(setResults, () => setResults("failed"))
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
   useEffect(() => {
     let live = true
-    getAdResults().then(
-      (value) => {
-        if (live) setResults(value)
-      },
-      () => {
-        if (live) setResults(resultsFor({}, []))
-      },
-    )
     getTeachingState().then(
       (state) => {
         if (live) setMac(macSection(state, Date.now()))
@@ -64,9 +66,14 @@ export function AdResults() {
     <>
       {Podcasts === null ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            Ad skipping results need the iOS app.
-          </Text>
+          <EmptyState
+            icon={Smartphone}
+            title="Ad skipping results need the iOS app"
+          />
+        </BelowBar>
+      ) : results === null ? (
+        <BelowBar>
+          <RowsSkeleton place="card" />
         </BelowBar>
       ) : (
         // The backup's fields are at the very end, where the keyboard would cover them.
@@ -79,55 +86,50 @@ export function AdResults() {
           mode="layout"
           disableScrollOnKeyboardHide
         >
-          {results === null ? null : results.empty ? (
-            <View className="py-6">
-              <Text className="text-xl font-semibold">No ads skipped yet</Text>
-              <Text className="text-muted-foreground pt-1">
-                When your phone skips an ad, it is counted here.
-              </Text>
-            </View>
+          {results === "failed" ? (
+            <EmptyState
+              icon={CircleAlert}
+              tone="error"
+              title="Couldn't load the results"
+              body="Try again in a moment."
+              action={{ label: "Try again", onPress: load }}
+            />
+          ) : results.empty ? (
+            <EmptyState
+              icon={FastForward}
+              title="No ads skipped yet"
+              body="When your phone skips an ad, it is counted here."
+            />
           ) : (
             <>
-              <View className="bg-secondary mt-4 rounded-3xl p-4">
-                {results.totals.map((total) => (
-                  <View
-                    key={total.key}
-                    className={
-                      bigWords
-                        ? "py-1.5"
-                        : "flex-row items-center justify-between gap-3 py-1.5"
-                    }
-                  >
-                    <Text className={bigWords ? "" : "flex-1"}>
-                      {total.label}
-                    </Text>
-                    <Text className="text-lg font-bold tabular-nums">
-                      {total.value}
-                    </Text>
-                  </View>
-                ))}
-              </View>
+              <SettingsGroup title="Totals">
+                <View className="py-2.5">
+                  {results.totals.map((total) => (
+                    // The value goes under its label when both don't fit on one line.
+                    <View
+                      key={total.key}
+                      className="flex-row flex-wrap items-center justify-between gap-x-3 py-1.5"
+                    >
+                      <Text className="shrink">{total.label}</Text>
+                      <Text className="text-lg font-bold tabular-nums">
+                        {total.value}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </SettingsGroup>
               {results.totals[0]?.key === "passed" ? (
                 <Text className="text-muted-foreground px-4 pt-2 text-sm">
                   {results.passNote}
                 </Text>
               ) : null}
-              <Text
-                className="text-muted-foreground px-4 pt-6 pb-2 text-sm font-semibold"
-                accessibilityRole="header"
-              >
-                Show by show
-              </Text>
-              <View className="bg-secondary rounded-3xl px-4">
-                {results.rows.map((row, index) => (
-                  <View
-                    key={row.key}
-                    className={`py-3 ${index < results.rows.length - 1 ? ROW : ""}`}
-                  >
+              <SettingsGroup title="Show by show">
+                {results.rows.map((row) => (
+                  <View key={row.key} className={`${ROW} py-3`}>
                     <Text>{row.text}</Text>
                   </View>
                 ))}
-              </View>
+              </SettingsGroup>
             </>
           )}
           <Text

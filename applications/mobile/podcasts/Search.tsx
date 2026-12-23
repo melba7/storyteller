@@ -1,10 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { SearchX } from "lucide-react-native"
+import { CloudOff, SearchX } from "lucide-react-native"
 import { useState } from "react"
 import { ActivityIndicator, FlatList, View } from "react-native"
 
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Text } from "@/components/ui/text"
 import { type DirectoryShow } from "@/modules/podcasts/directory"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
@@ -13,6 +14,7 @@ import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 import { CategoryTiles } from "./CategoryTiles"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { ScreenBar } from "./ScreenBar"
 import {
   type EpisodeRowData,
@@ -36,8 +38,8 @@ type Item =
   | { kind: "spoken"; key: string; group: SpokenResult }
 
 /**
- * The Search tab (the system search tab, with the native search bar): the categories while
- * nothing is typed, then, under a scope control, shows and episodes from Apple's directory
+ * The Search tab (the system search tab, with the native search bar): the Books and Podcasts
+ * switch and the categories while nothing is typed, then, under a scope control, shows and episodes from Apple's directory
  * ("All podcasts"), episodes of the shows you follow ("Your shows") or the words said in
  * downloaded episodes ("Spoken"). A pasted feed or Apple Podcasts link is followed.
  */
@@ -105,6 +107,9 @@ export function Search() {
         className="bg-background flex-1"
         onScrollBeginDrag={closeOpenRow}
         data={typed ? items : []}
+        initialNumToRender={6}
+        maxToRenderPerBatch={4}
+        windowSize={7}
         keyExtractor={(item) => item.key}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="pb-6"
@@ -115,10 +120,16 @@ export function Search() {
             <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-2 pb-1">
               <ScopeControl scope={scope} onChange={setScope} />
               {link ? <FollowLinkRow term={term} /> : null}
-              {searching ? (
+              {/* With nothing found yet, the list below says how it stands. */}
+              {items.length === 0 ? null : searching ? (
                 <ActivityIndicator accessibilityLabel="Searching" />
               ) : failed ? (
-                <Text className="text-destructive text-sm">{failed}</Text>
+                <Text
+                  className="text-destructive text-sm"
+                  accessibilityRole="alert"
+                >
+                  {failed}
+                </Text>
               ) : null}
               {scope === "spoken" ? (
                 <SpokenNotes
@@ -129,14 +140,27 @@ export function Search() {
               ) : null}
             </View>
           ) : (
-            // The tiles pad themselves to the page frame: more padding here would not fit them.
-            <View className="pt-4">
-              <CategoryTiles />
+            <View>
+              <SectionSwitch current="podcasts" />
+              {/* The tiles pad themselves to the page frame: more padding here would not fit
+                  them. */}
+              <View className="pt-4">
+                <CategoryTiles />
+              </View>
             </View>
           )
         }
         ListEmptyComponent={
-          typed && !link && !searching && !failed && scope !== "spoken" ? (
+          !typed ? undefined : searching ? (
+            <RowsSkeleton place="page" />
+          ) : failed ? (
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Search didn't work"
+              body={failed}
+            />
+          ) : !link && scope !== "spoken" ? (
             <EmptyState
               icon={SearchX}
               title={

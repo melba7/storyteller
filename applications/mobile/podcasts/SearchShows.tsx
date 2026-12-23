@@ -2,7 +2,7 @@
 import { useRouter, useSegments } from "expo-router"
 import { Link } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -22,6 +22,7 @@ import {
 } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
+import { PressableScale } from "./PressableScale"
 import { useDebouncedSearch } from "./useDebouncedSearch"
 
 /** Searches Apple's directory for shows while `active` and the words are not a link. */
@@ -38,24 +39,27 @@ export function ShowResult({ show }: { show: DirectoryShow }) {
   const router = useRouter()
   const segments = useSegments()
   return (
-    <Pressable
-      className="active:bg-secondary flex-row items-center gap-3 rounded-xl py-1"
+    <PressableScale
+      size="row"
+      className="active:bg-secondary rounded-xl"
       accessibilityRole="button"
       accessibilityLabel={`Preview ${show.title}`}
       onPress={() => pushOnce(router, previewHref(segments, show.feedUrl))}
     >
-      <Artwork uri={show.imageUrl} size={60} />
-      <View className="flex-1">
-        <Text className="text-base font-bold" numberOfLines={2}>
-          {show.title}
-        </Text>
-        {show.author ? (
-          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-            {show.author}
+      <View className="flex-row items-center gap-3 py-1">
+        <Artwork uri={show.imageUrl} size={60} />
+        <View className="flex-1">
+          <Text className="text-base font-bold" numberOfLines={2}>
+            {show.title}
           </Text>
-        ) : null}
+          {show.author ? (
+            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+              {show.author}
+            </Text>
+          ) : null}
+        </View>
       </View>
-    </Pressable>
+    </PressableScale>
   )
 }
 
@@ -116,23 +120,25 @@ export function FollowLinkRow({ term }: { term: string }) {
           {error}
         </Text>
       ) : null}
-      <Pressable
-        className="bg-secondary min-h-14 flex-row items-center gap-3 rounded-2xl px-4 py-3 active:opacity-70"
+      <PressableScale
+        size="row"
         accessibilityRole="button"
         accessibilityLabel="Follow this link"
         accessibilityState={{ disabled: !canAdd }}
         disabled={!canAdd}
         onPress={() => void add()}
       >
-        <Icon as={Link} size={22} className="text-primary" />
-        <View className="flex-1">
-          <Text className="font-semibold">Follow this link</Text>
-          <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-            {term.trim()}
-          </Text>
+        <View className="bg-secondary min-h-14 flex-row items-center gap-3 rounded-2xl px-4 py-3">
+          <Icon as={Link} size={22} className="text-primary" />
+          <View className="flex-1">
+            <Text className="font-semibold">Follow this link</Text>
+            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
+              {term.trim()}
+            </Text>
+          </View>
+          {adding ? <ActivityIndicator /> : null}
         </View>
-        {adding ? <ActivityIndicator /> : null}
-      </Pressable>
+      </PressableScale>
     </View>
   )
 }

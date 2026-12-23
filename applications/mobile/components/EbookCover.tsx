@@ -38,6 +38,9 @@ export function EbookCover({ book, style }: Props) {
   if (!ebookCoverUrl)
     return book?.serverUuid ? null : <NoCover icon={BookOpen} />
 
+  // A server's cover needs the token: asked for before it is read, it fails once.
+  if (!book.ebookCoverUrl && accessToken === undefined) return null
+
   return (
     <CoverImage
       icon={BookOpen}

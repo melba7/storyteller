@@ -5,6 +5,8 @@
 // "Your files" (the show of added audio files) is not a followed show: its episodes can be in
 // progress, but are never "new".
 
+import { listColumns } from "./episodeSql"
+
 /** How many episodes the Up Next shelf holds. */
 export const UP_NEXT_LIMIT = 20
 
@@ -13,11 +15,13 @@ export const UP_NEXT_LIMIT = 20
  * archived), and the newest unplayed, unarchived, dated episode of each followed show. The
  * order and the cap are `orderUpNextShelf`'s. The second half starts from the shows, so each
  * show's newest episode is found through its index instead of by reading every episode.
+ * Only the start of the notes is read (read the rows with `listEpisodeFromRow`): playing and
+ * queueing read the whole episode again.
  */
-export const UP_NEXT_CANDIDATES_SQL = `SELECT * FROM episodes
+export const UP_NEXT_CANDIDATES_SQL = `SELECT ${listColumns()} FROM episodes
   WHERE position_seconds > 0 AND played = 0 AND archived = 0
 UNION
-SELECT e.* FROM shows s JOIN episodes e
+SELECT ${listColumns("e.")} FROM shows s JOIN episodes e
   ON e.id = (SELECT n.id FROM episodes n
       WHERE n.show_id = s.id AND n.played = 0 AND n.archived = 0
         AND n.published_at IS NOT NULL

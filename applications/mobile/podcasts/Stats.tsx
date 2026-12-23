@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { CircleAlert, Smartphone } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react"
 import { Alert, ScrollView, View } from "react-native"
 
@@ -8,23 +9,28 @@ import { Podcasts } from "@/modules/podcasts/index"
 import {
   type Stats as StatsData,
   formatDuration,
-  readStats,
   savedRows,
   totalSaved,
 } from "@/modules/podcasts/stats"
 import { getStats, resetStats } from "@/modules/podcasts/statsNative"
 
 import { DayBars } from "./DayBars"
+import { EmptyState } from "./EmptyState"
+import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { SettingsGroup } from "./SettingsGroup"
 import { usePageFrame } from "./usePageFrame"
 
 /** The Stats screen: time listened, time saved in five ways, and the last 30 days. */
 export function Stats() {
   const { left, right } = usePageFrame()
-  const [stats, setStats] = useState<StatsData>(() => readStats(null))
+  // Null until the first read ends.
+  const [stats, setStats] = useState<StatsData | null>(null)
+  const [failed, setFailed] = useState(false)
 
   const load = useCallback(() => {
-    getStats().then(setStats, () => {})
+    setFailed(false)
+    getStats().then(setStats, () => setFailed(true))
   }, [])
 
   useEffect(() => {
@@ -54,9 +60,21 @@ export function Stats() {
     <>
       {Podcasts === null ? (
         <BelowBar>
-          <Text className="text-muted-foreground px-8 py-12 text-center">
-            Stats need the iOS app.
-          </Text>
+          <EmptyState icon={Smartphone} title="Stats need the iOS app" />
+        </BelowBar>
+      ) : failed ? (
+        <BelowBar>
+          <EmptyState
+            icon={CircleAlert}
+            tone="error"
+            title="Couldn't load your stats"
+            body="Try again in a moment."
+            action={{ label: "Try again", onPress: load }}
+          />
+        </BelowBar>
+      ) : stats === null ? (
+        <BelowBar>
+          <RowsSkeleton place="card" />
         </BelowBar>
       ) : (
         <ScrollView
@@ -65,31 +83,39 @@ export function Stats() {
           contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
         >
-          <View className="py-4">
-            <Text className="text-muted-foreground text-sm">Time listened</Text>
-            <Text className="text-4xl font-bold tabular-nums">
-              {formatDuration(stats.listened)}
-            </Text>
-          </View>
-          <View className="bg-secondary rounded-3xl p-4">
-            <Text className="text-muted-foreground text-sm">Time saved</Text>
-            <Text className="text-2xl font-bold tabular-nums">
-              {formatDuration(totalSaved(stats))}
-            </Text>
-            {savedRows(stats).map((row) => (
-              <View key={row.key} className="flex-row justify-between pt-2">
-                <Text>{row.label}</Text>
-                <Text className="text-muted-foreground">
-                  {formatDuration(row.seconds)}
-                </Text>
-              </View>
-            ))}
-          </View>
-          <View className="pt-6 pb-4">
-            <Text className="font-semibold">Last 30 days</Text>
-            <DayBars days={stats.days} />
-          </View>
-          <Button variant="outline" onPress={confirmReset}>
+          <SettingsGroup title="Totals">
+            <View className="py-4">
+              <Text className="text-muted-foreground text-sm">
+                Time listened
+              </Text>
+              <Text className="text-4xl font-bold tabular-nums">
+                {formatDuration(stats.listened)}
+              </Text>
+              <Text className="text-muted-foreground pt-4 text-sm">
+                Time saved
+              </Text>
+              <Text className="text-2xl font-bold tabular-nums">
+                {formatDuration(totalSaved(stats))}
+              </Text>
+              {savedRows(stats).map((row) => (
+                <View
+                  key={row.key}
+                  className="flex-row flex-wrap justify-between gap-x-3 pt-2"
+                >
+                  <Text className="shrink">{row.label}</Text>
+                  <Text className="text-muted-foreground">
+                    {formatDuration(row.seconds)}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </SettingsGroup>
+          <SettingsGroup title="Last 30 days">
+            <View className="pb-4">
+              <DayBars days={stats.days} />
+            </View>
+          </SettingsGroup>
+          <Button variant="outline" className="mt-6" onPress={confirmReset}>
             <Text>Reset stats</Text>
           </Button>
         </ScrollView>

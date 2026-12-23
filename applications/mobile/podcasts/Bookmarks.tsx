@@ -42,11 +42,16 @@ export function Bookmarks() {
           ListEmptyComponent={
             <EmptyState
               icon={BookmarkIcon}
-              title="No bookmarks yet"
-              body={
-                bookmarks.error ??
-                "In the player, tap the three dots and choose Bookmarks to mark a place."
-              }
+              {...(bookmarks.error
+                ? {
+                    tone: "error" as const,
+                    title: "Couldn't load your bookmarks",
+                    body: bookmarks.error,
+                  }
+                : {
+                    title: "No bookmarks yet",
+                    body: "In the player, tap the three dots and choose Bookmarks to mark a place.",
+                  })}
             />
           }
           renderItem={({ item }) => {

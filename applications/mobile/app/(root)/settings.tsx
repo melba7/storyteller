@@ -42,7 +42,7 @@ export default function Settings() {
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
   const { data: preferences } = useGetGlobalPreferencesQuery()
 
-  if (!preferences) return <LoadingView />
+  if (!preferences) return <LoadingView underBar={usesSystemHeader} />
 
   const externalIcon = (
     <Icon as={ExternalLinkIcon} size={14} className="text-muted-foreground" />

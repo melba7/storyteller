@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Trash2 } from "lucide-react-native"
+import { ListMusic, Trash2 } from "lucide-react-native"
 import { useMemo } from "react"
-import { Alert, Pressable, View, useWindowDimensions } from "react-native"
+import { Alert, ScrollView, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
@@ -23,9 +23,12 @@ import { itemDetails, moveBetween } from "@/modules/podcasts/upNext"
 
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
+import { EmptyState } from "./EmptyState"
 import { PANEL_TITLE_MAX_SCALE, PanelTitle } from "./PlayerPages"
+import { PressableScale } from "./PressableScale"
 import { pick } from "./haptics"
 import { useSheet } from "./playerSheetContext"
+import { rowPress } from "./rowPress"
 import { useQueueSpeed } from "./useListenSpeed"
 import { useSwipeRow } from "./useSwipeRow"
 import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
@@ -60,28 +63,33 @@ export function PlayerQueue() {
         title="Playing Next"
         right={
           queue.length === 0 ? undefined : (
-            <Pressable
-              className="min-h-11 justify-center px-2 active:opacity-60"
+            <PressableScale
               accessibilityRole="button"
               accessibilityLabel="Clear Up Next"
               onPress={() => confirmClear(queue.length)}
             >
-              <Text
-                className="font-semibold"
-                style={{ color: sheet.tint }}
-                maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
-              >
-                Clear
-              </Text>
-            </Pressable>
+              <View className="min-h-11 justify-center px-2">
+                <Text
+                  className="font-semibold"
+                  style={{ color: sheet.tint }}
+                  maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
+                >
+                  Clear
+                </Text>
+              </View>
+            </PressableScale>
           )
         }
       />
       {queue.length === 0 ? (
-        <Text className="px-1 text-base" style={{ color: sheet.tint }}>
-          Nothing is queued. Swipe an episode in a list to the right, or tap its
-          three dots, to play it next.
-        </Text>
+        <ScrollView showsVerticalScrollIndicator={false}>
+          <EmptyState
+            icon={ListMusic}
+            title="Nothing is queued"
+            body="Swipe an episode in a list to the right, or tap its three dots, to play it next."
+            colors={sheet}
+          />
+        </ScrollView>
       ) : (
         // The rows are drawn on the sheet itself, in the sheet's colours, like the transcript.
         <View className="flex-1">
@@ -158,8 +166,12 @@ function QueueRow({ item, speed }: { item: UpNextItem; speed: number }) {
         />
       )}
     >
-      <Pressable
-        className="h-full flex-row items-center gap-3 active:opacity-60"
+      <PressableScale
+        size="row"
+        // The press ticks itself.
+        haptic={false}
+        className={`h-full ${rowPress(sheet.ink)}`}
+        style={{ flex: 1 }}
         accessibilityRole="button"
         accessibilityLabel={`Play ${item.title} now`}
         onPress={() => {
@@ -167,32 +179,34 @@ function QueueRow({ item, speed }: { item: UpNextItem; speed: number }) {
           void playQueued(item)
         }}
       >
-        <Artwork
-          uri={item.artworkUrl ?? null}
-          size={ART}
-          className="rounded-lg"
-        />
-        <View className="flex-1">
-          <Text
-            className="font-semibold"
-            style={{ color: sheet.ink }}
-            numberOfLines={2}
-            maxFontSizeMultiplier={1.5}
-          >
-            {item.title}
-          </Text>
-          {line === "" ? null : (
+        <View className="flex-1 flex-row items-center gap-3">
+          <Artwork
+            uri={item.artworkUrl ?? null}
+            size={ART}
+            className="rounded-lg"
+          />
+          <View className="flex-1">
             <Text
-              className="text-sm"
-              style={{ color: sheet.muted }}
-              numberOfLines={1}
+              className="font-semibold"
+              style={{ color: sheet.ink }}
+              numberOfLines={2}
               maxFontSizeMultiplier={1.5}
             >
-              {line}
+              {item.title}
             </Text>
-          )}
+            {line === "" ? null : (
+              <Text
+                className="text-sm"
+                style={{ color: sheet.muted }}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.5}
+              >
+                {line}
+              </Text>
+            )}
+          </View>
         </View>
-      </Pressable>
+      </PressableScale>
     </Swipeable>
   )
 }

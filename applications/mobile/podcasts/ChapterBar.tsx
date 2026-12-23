@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Pressable } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { currentChapterIndex } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import { PLAYER_WORDS_MAX_SCALE } from "@/modules/podcasts/playerFrame"
 
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 
 /**
@@ -26,20 +27,22 @@ export function ChapterTitle({
   const index = currentChapterIndex(chapters, position)
   const title = index === null ? "Chapters" : (chapters[index]?.title ?? "")
   return (
-    <Pressable
-      className="min-h-11 flex-1 justify-center active:opacity-60"
+    <PressableScale
+      className="flex-1"
       accessibilityRole="button"
       accessibilityLabel={`Chapter ${title}. Show all chapters`}
       onPress={onOpen}
     >
-      <Text
-        className="text-center text-sm font-semibold"
-        style={{ color: sheet.tint }}
-        numberOfLines={1}
-        maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
-      >
-        {title}
-      </Text>
-    </Pressable>
+      <View className="min-h-11 justify-center">
+        <Text
+          className="text-center text-sm font-semibold"
+          style={{ color: sheet.tint }}
+          numberOfLines={1}
+          maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
+        >
+          {title}
+        </Text>
+      </View>
+    </PressableScale>
   )
 }

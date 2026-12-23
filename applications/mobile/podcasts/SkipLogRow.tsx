@@ -39,7 +39,7 @@ export function SkipLogRow() {
       </Text>
       <Button
         variant="outline"
-        className="rounded-full"
+        className="border-foreground/10 rounded-full"
         disabled={busy}
         accessibilityLabel="Send the skip log"
         onPress={() => void send()}

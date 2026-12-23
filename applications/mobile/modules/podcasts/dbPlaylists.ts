@@ -3,7 +3,7 @@
 // Reading and saving playlists, and the episodes a smart playlist's rules take. Not imported
 // by any test, because op-sqlite is native; the SQL is in playlistSql.ts and playlistRules.ts.
 import { notifyLibraryChanged } from "./changes"
-import { database, listEpisodesByIds, listShows, rows } from "./db"
+import { database, fullEpisode, listEpisodesByIds, listShows, rows } from "./db"
 import { type Show, type StoredEpisode, episodeFromRow } from "./library"
 import { type PlaylistEntry, resolveItems, snapshotOf } from "./manualPlaylist"
 import {
@@ -101,7 +101,7 @@ export async function addToPlaylist(
     playlistId,
     episode.id,
     playlistId,
-    snapshotOf(episode, show),
+    snapshotOf(await fullEpisode(episode), show),
     Date.now(),
   ])
   notifyLibraryChanged()

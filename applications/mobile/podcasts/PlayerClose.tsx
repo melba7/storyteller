@@ -1,13 +1,14 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { ChevronDown } from "lucide-react-native"
-import { Pressable, View, useWindowDimensions } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { stripButton } from "@/apple-look/stripColumn"
 import { Icon } from "@/components/ui/icon"
 
+import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 
 /**
@@ -31,22 +32,27 @@ export function PlayerClose({ onClose }: { onClose: () => void }) {
     return (
       <>
         <View className="h-6" />
-        <Pressable
-          {...button}
-          className="absolute z-10 size-11 items-center justify-center active:opacity-60"
+        <View
+          className="absolute z-10"
           style={stripButton(window, strip, insets) ?? { top: 6, left: 6 }}
         >
-          <Icon as={ChevronDown} size={26} color={sheet.ink} />
-        </Pressable>
+          <PressableScale {...button}>
+            <View className="size-11 items-center justify-center">
+              <Icon as={ChevronDown} size={26} color={sheet.ink} />
+            </View>
+          </PressableScale>
+        </View>
       </>
     )
   }
   return (
-    <Pressable {...button} className="h-6 items-center justify-center">
-      <View
-        className="h-1.5 w-10 rounded-full"
-        style={{ backgroundColor: sheet.rest }}
-      />
-    </Pressable>
+    <PressableScale {...button}>
+      <View className="h-6 items-center justify-center">
+        <View
+          className="h-1.5 w-10 rounded-full"
+          style={{ backgroundColor: sheet.rest }}
+        />
+      </View>
+    </PressableScale>
   )
 }

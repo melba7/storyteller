@@ -40,14 +40,54 @@ enum PodcastFeedFetcher {
     // original address is the second try, for a feed that has no https at all.
     if scheme == "http", var secure = URLComponents(url: url, resolvingAgainstBaseURL: false) {
       secure.scheme = "https"
-      if let secureURL = secure.url, let result = try? await load(secureURL, known: known) {
+      if let secureURL = secure.url, let result = try? await loadAnyEncoding(secureURL, known: known)
+      {
         return result
       }
     }
-    return try await load(url, known: known)
+    do {
+      return try await loadAnyEncoding(url, known: known)
+    } catch let error as URLError {
+      throw PodcastFetchError(message: plainMessage(error))
+    }
   }
 
-  private static func load(_ url: URL, known: FeedMark?) async throws -> FeedDownload {
+  /// Some servers say a feed is compressed and then send it plain or broken, and iOS gives up
+  /// with "cannot decode raw data" (a big show's feed did, 2026-12-22). Asked again for the feed
+  /// uncompressed, they send it whole.
+  private static func loadAnyEncoding(_ url: URL, known: FeedMark?) async throws -> FeedDownload {
+    do {
+      return try await load(url, known: known, compressed: true)
+    } catch let error as URLError
+      where error.code == .cannotDecodeRawData || error.code == .cannotDecodeContentData
+    {
+      return try await load(url, known: known, compressed: false)
+    }
+  }
+
+  /// Words for the listener instead of iOS's own ("cannot decode raw data").
+  static func plainMessage(_ error: URLError) -> String {
+    switch error.code {
+    case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed:
+      return "No internet connection. Try again when you're online."
+    case .timedOut:
+      return "The podcast's server took too long to answer. Try again later."
+    case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:
+      return "The podcast's server can't be reached right now."
+    case .secureConnectionFailed, .serverCertificateUntrusted, .serverCertificateHasBadDate,
+      .serverCertificateNotYetValid, .serverCertificateHasUnknownRoot:
+      return "The podcast's server has a security problem, so iOS won't open it."
+    case .cannotDecodeRawData, .cannotDecodeContentData, .cannotParseResponse,
+      .badServerResponse:
+      return "The podcast's server sent a feed that can't be read. Try again later."
+    default:
+      return "The feed couldn't be loaded. Try again later."
+    }
+  }
+
+  private static func load(_ url: URL, known: FeedMark?, compressed: Bool) async throws
+    -> FeedDownload
+  {
     var request = URLRequest(url: url)
     request.timeoutInterval = 30
     // A refresh must see an episode published a minute ago, whatever the server's cache headers.
@@ -59,6 +99,7 @@ enum PodcastFeedFetcher {
     for (name, value) in known?.requestHeaders ?? [:] {
       request.setValue(value, forHTTPHeaderField: name)
     }
+    if !compressed { request.setValue("identity", forHTTPHeaderField: "Accept-Encoding") }
 
     let bytes: URLSession.AsyncBytes
     let response: URLResponse

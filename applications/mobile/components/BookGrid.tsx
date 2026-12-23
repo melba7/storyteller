@@ -1,6 +1,7 @@
 import { LegendList } from "@legendapp/list/react-native"
 import { Stack as RouterStack } from "expo-router"
-import { type ReactNode } from "react"
+import { LibraryBig, TriangleAlert } from "lucide-react-native"
+import { type ComponentProps, type ReactNode } from "react"
 import { RefreshControl, View, useWindowDimensions } from "react-native"
 import {
   KeyboardAwareScrollView,
@@ -16,6 +17,7 @@ import { useGridPlace } from "@/apple-look/useGridPlace"
 import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { EmptyState } from "@/podcasts/EmptyState"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { BackButton } from "./BackButton"
@@ -31,8 +33,8 @@ const BookLegendList = withUniwind(LegendList<BookWithRelations>)
 interface Props {
   title: string
   books: BookWithRelations[]
-  /** What the count line says when there are no books; it says nothing when left out. */
-  emptyText?: string | undefined
+  /** What the page shows when there are no books. */
+  empty?: ComponentProps<typeof EmptyState>
   header?: ReactNode
   refreshable?: boolean
 }
@@ -40,7 +42,11 @@ interface Props {
 export function BookGrid({
   title,
   books,
-  emptyText,
+  empty = {
+    icon: LibraryBig,
+    title: "No books here",
+    body: "Books show here once your library has them.",
+  },
   header,
   refreshable = true,
 }: Props) {
@@ -59,6 +65,19 @@ export function BookGrid({
 
   // Not a new list for the new columns: that one starts at its top, under a new search field.
   const gridPlace = useGridPlace(numColumns)
+  // Books that could not be read are not the same as no books. While the server's books are
+  // first fetched it says nothing, or "No books here" flashes under the refresh spinner. A page
+  // without pull to refresh has no spinner, so it says its own line instead of staying blank.
+  const nothing = refreshable && isLoading ? null : isError ? (
+    <EmptyState
+      icon={TriangleAlert}
+      title="Couldn’t read your books"
+      body="Close the app and open it again."
+      tone="error"
+    />
+  ) : (
+    <EmptyState {...empty} />
+  )
 
   const bookCount = (className: string) =>
     reading ? (
@@ -66,13 +85,11 @@ export function BookGrid({
       <Text className={className} aria-hidden>
         {"\u00a0"}
       </Text>
-    ) : (
+    ) : books.length ? (
       <Text className={className}>
-        {books.length === 0
-          ? emptyText
-          : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+        {`${books.length} ${books.length === 1 ? "book" : "books"}`}
       </Text>
-    )
+    ) : null
 
   const list = (
     <BookLegendList
@@ -128,6 +145,8 @@ export function BookGrid({
         <>
           {reading ? (
             <GridSkeleton columns={numColumns} width={thumbnailWidth} />
+          ) : books.length === 0 ? (
+            nothing
           ) : null}
           <View className="h-40 w-full" />
         </>

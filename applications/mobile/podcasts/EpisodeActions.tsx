@@ -22,6 +22,7 @@ import { isQueued, queuedLabel } from "@/modules/podcasts/upNext"
 
 import { DownloadButton } from "./DownloadButton"
 import { EpisodeMenu, starAction } from "./EpisodeMenu"
+import { PressableScale } from "./PressableScale"
 import { shareContent } from "./ShareButton"
 import { addToUpNext, removeQueued, useUpNext } from "./useUpNext"
 
@@ -41,19 +42,20 @@ function Face({
   onPress?: () => void
 }) {
   return (
-    <Pressable
-      className={`${FACE} active:opacity-60`}
+    <PressableScale
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      {...(onPress ? { onPress } : {})}
     >
-      <Icon
-        as={icon}
-        size={22}
-        className="text-white"
-        fill={on ? "#ffffff" : "none"}
-      />
-    </Pressable>
+      <View className={FACE}>
+        <Icon
+          as={icon}
+          size={22}
+          className="text-white"
+          fill={on ? "#ffffff" : "none"}
+        />
+      </View>
+    </PressableScale>
   )
 }
 
@@ -94,7 +96,7 @@ export function EpisodeActions({
       ) : null}
       {hasDownload ? (
         <View className={FACE}>
-          <DownloadButton episode={episode} size={48} tone="onColor" />
+          <DownloadButton episode={episode} size={48} tone="onColor" springy />
         </View>
       ) : null}
       {Podcasts === null ? null : (

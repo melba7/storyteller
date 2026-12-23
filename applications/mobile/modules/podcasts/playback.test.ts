@@ -393,6 +393,24 @@ describe("playing a row read a while ago", () => {
   })
 })
 
+describe("playing a list's row, with only the start of its notes", () => {
+  it.each([false, true])(
+    "loads the full notes (a chosen start: %s)",
+    async (chosen) => {
+      const { playback, deps, native } = setup()
+      deps.getEpisode.mockResolvedValue(episode({ notes: "Start and rest" }))
+      const row = episode({ notes: "Start", partial: true })
+      await (chosen
+        ? playback.playFrom(row, show, 42)
+        : playback.playEpisode(row, show))
+      expect(native.load).toHaveBeenCalledWith(
+        expect.objectContaining({ notes: "Start and rest" }),
+      )
+      expect(playback.getView().episode).not.toHaveProperty("partial")
+    },
+  )
+})
+
 describe("an episode built from its Up Next item", () => {
   it("has no date rather than January 1970", async () => {
     const { episodeFromQueueItem } = await import("./playback")

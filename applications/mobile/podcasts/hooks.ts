@@ -1,5 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { NavigationContext } from "expo-router/react-navigation"
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -10,9 +12,9 @@ import {
 import {
   getEpisode,
   getShow,
-  listEpisodes,
   listEpisodesByIds,
   listShowActivity,
+  listShowEpisodes,
   listShows,
 } from "@/modules/podcasts/db"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
@@ -21,13 +23,18 @@ import {
   LIBRARY_KEYS,
   type Query,
   afterFailedRead,
+  afterRead,
   firstState,
   queryForKey,
   rememberRead,
 } from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { getSnapshot, subscribe } from "@/modules/podcasts/screenChanges"
+import {
+  gateOnFocus,
+  getSnapshot,
+  subscribe,
+} from "@/modules/podcasts/screenChanges"
 
 export type { Query }
 
@@ -35,7 +42,8 @@ export type { Query }
  * Reads from the library and reads again whenever the library changes (a show added,
  * refreshed or removed) or `key` changes. Right after `key` changes it is loading, unless
  * `keepPrevious` says the last key's rows may stay up until the new read ends (a list
- * whose ids just changed by one row).
+ * whose ids just changed by one row). A screen that is not focused holds its re-read for the
+ * library's changes until it is focused again.
  */
 export function useLibraryQuery<T>(
   load: () => Promise<T>,
@@ -44,7 +52,18 @@ export function useLibraryQuery<T>(
 ): Query<T> {
   // Told of changes only while the app is in front (see screenChanges.ts). The first read is
   // the effect's, whatever the version, so a screen opened meanwhile still reads.
-  const version = useSyncExternalStore(subscribe, getSnapshot)
+  // Nor while this screen is not the focused one. Outside a screen there is no navigation.
+  const navigation = useContext(NavigationContext)
+  const [changes] = useState(() =>
+    gateOnFocus(
+      { subscribe, getSnapshot },
+      navigation && {
+        isFocused: () => navigation.isFocused(),
+        onFocus: (listener) => navigation.addListener("focus", listener),
+      },
+    ),
+  )
+  const version = useSyncExternalStore(changes.subscribe, changes.getSnapshot)
   // A read kept from before (another screen, or the warm-up at launch) shows at once.
   const [state, setState] = useState<KeyedQuery<T>>(() => firstState<T>(key))
 
@@ -55,7 +74,7 @@ export function useLibraryQuery<T>(
         // Only the newest read is kept: an older one finishing late must not replace it.
         if (!current) return
         rememberRead(key, data)
-        setState({ key, data, loading: false, error: null })
+        setState((was) => afterRead(was, key, data))
       },
       (cause: unknown) => {
         // A screen already showing this key's rows keeps them rather than blank to an error.
@@ -124,7 +143,7 @@ export function usePageShow(id: string): Query<Show | null> {
 
 /** The show's episodes, newest first. */
 export function useEpisodes(showId: string): Query<StoredEpisode[]> {
-  return useLibraryQuery(() => listEpisodes(showId), `episodes:${showId}`)
+  return useLibraryQuery(() => listShowEpisodes(showId), `episodes:${showId}`)
 }
 
 export function useEpisode(id: string): Query<StoredEpisode | null> {

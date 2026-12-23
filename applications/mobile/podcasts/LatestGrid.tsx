@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { Clock } from "lucide-react-native"
+import { Clock, CloudOff } from "lucide-react-native"
 import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, StyleSheet, View } from "react-native"
 
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { SHELF_GAP, SHELF_MAX_TEXT_SCALE } from "@/modules/podcasts/homeLook"
@@ -18,10 +19,12 @@ import {
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 import { SEARCH_HREF, latestHref, pushOnce } from "@/modules/podcasts/routes"
+import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
 import { EpisodePeek } from "./EpisodePeek"
+import { LatestGridSkeleton } from "./LatestGridSkeleton"
 import { PlayButton } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
 import { SectionHeader } from "./SectionHeader"
@@ -35,7 +38,13 @@ const PLAY_INSET = 6
 /** One grid tile. The peek's Link opens the episode on a tap, so the tile has no onPress of its own. */
 function Tile({ tile, size }: { tile: LatestTile; size: number }) {
   const { episode, show, played } = tile
-  const preview = tilePreview(episode, show, Date.now())
+  // Stripping the notes' HTML is slow, so it is done once per episode, not on every draw.
+  // To the minute, so the date words still count on when the same rows are read again.
+  const now = minuteNow()
+  const preview = useMemo(
+    () => tilePreview(episode, show, now),
+    [episode, show, now],
+  )
   return (
     <View style={{ width: size }}>
       <EpisodePeek
@@ -126,9 +135,10 @@ export function LatestGrid({
   const refresh = useRefreshShows()
   const columns = gridColumns(frame.width)
   const size = gridTileSize(frame.width, columns)
+  const now = minuteNow()
   const tiles = useMemo(
-    () => latestShelfTiles(latest.data ?? [], shows, Date.now()),
-    [latest.data, shows],
+    () => latestShelfTiles(latest.data ?? [], shows, now),
+    [latest.data, shows, now],
   )
   // The rows are laid out here, as one-column list items, so a fold or unfold changes the
   // columns without remounting the list (nothing is keyed on the width).
@@ -166,24 +176,52 @@ export function LatestGrid({
         />
       }
       ListHeaderComponent={
-        <View className="pt-2">
+        <View>
+          {/* The same switch as on Home, so New looks like the rest of the app. */}
+          <SectionSwitch current="podcasts" />
           <SectionHeader
             title="Latest Episodes"
             onPress={() => pushOnce(router, latestHref(segments))}
           />
           {refresh.problem ? (
-            <Text
-              className="text-destructive px-safe-or-4 plus:px-safe-or-5 pb-2 text-sm"
-              accessibilityRole="alert"
+            <View
+              className="bg-destructive/10 mb-3 rounded-xl p-3"
+              style={{ marginLeft: frame.left, marginRight: frame.right }}
             >
-              {refresh.problem}
-            </Text>
+              <Text
+                className="text-destructive text-sm"
+                accessibilityRole="alert"
+              >
+                {refresh.problem}
+              </Text>
+            </View>
           ) : null}
         </View>
       }
       ListEmptyComponent={
         latest.loading ? (
-          <View />
+          <LatestGridSkeleton
+            columns={columns}
+            size={size}
+            left={frame.left}
+            right={frame.right}
+          />
+        ) : latest.error ? (
+          <View className="px-safe-or-4 plus:px-safe-or-5">
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Couldn't read the new episodes"
+              body={latest.error}
+              action={{
+                label: "Try again",
+                onPress: () => {
+                  void refresh.refresh()
+                  onRefresh()
+                },
+              }}
+            />
+          </View>
         ) : (
           <View className="px-safe-or-4 plus:px-safe-or-5">
             <EmptyState

@@ -67,6 +67,9 @@ export function EpisodeListScreen({
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           data={list}
+          initialNumToRender={6}
+          maxToRenderPerBatch={4}
+          windowSize={7}
           keyExtractor={episodeKey}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
@@ -76,8 +79,13 @@ export function EpisodeListScreen({
           ListEmptyComponent={
             <EmptyState
               icon={icon}
-              title={emptyTitle}
-              body={episodes.error ?? emptyBody}
+              {...(episodes.error
+                ? {
+                    tone: "error" as const,
+                    title: "Couldn't load the episodes",
+                    body: episodes.error,
+                  }
+                : { title: emptyTitle, body: emptyBody })}
             />
           }
           renderItem={renderItem}

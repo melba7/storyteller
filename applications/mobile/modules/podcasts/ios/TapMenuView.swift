@@ -35,6 +35,8 @@ final class TapMenuView: ExpoView {
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     button.showsMenuAsPrimaryAction = true
+    // As written, also for a menu that opens upwards: iOS would turn it round.
+    button.preferredMenuElementOrder = .fixed
     addSubview(button)
   }
 

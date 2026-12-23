@@ -77,7 +77,8 @@ export function ReadingSettings({ bookUuid }: Props) {
     [preferences?.typography, typographyDefaults],
   )
 
-  if (!preferences) return <LoadingView />
+  // Inside a sheet or the Settings page: the page-sized card shapes would not fit.
+  if (!preferences) return <LoadingView spinner />
 
   const readaloudDecoratorStyle =
     preferences.readaloudDecoratorStyle ??

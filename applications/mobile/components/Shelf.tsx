@@ -2,6 +2,7 @@ import { type HrefObject, useRouter } from "expo-router"
 import { FlatList } from "react-native-gesture-handler"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
+import { bookCoverSize } from "@/apple-look/skeletonSizes"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
@@ -9,6 +10,9 @@ import { useShelfFrame } from "@/podcasts/usePageFrame"
 
 import { BookThumbnail } from "./BookThumbnail"
 import { Stack } from "./ui/Stack"
+
+// A tile and the gap-3 after it.
+const TILE_STEP = bookCoverSize().width + 12
 
 interface Props {
   label: string
@@ -43,6 +47,14 @@ export function Shelf({ label, href, books }: Props) {
           keyExtractor={(book) => book.uuid}
           contentContainerClassName="gap-3"
           contentContainerStyle={inside}
+          initialNumToRender={4}
+          windowSize={3}
+          getItemLayout={(_, index) => ({
+            length: TILE_STEP,
+            // The cells begin after the list's own side room.
+            offset: inside.paddingLeft + TILE_STEP * index,
+            index,
+          })}
           renderItem={({ item: book }) => <BookThumbnail book={book} />}
         />
       </ShelfRoom>

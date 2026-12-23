@@ -2,6 +2,7 @@
 import type { StoredEpisode } from "./library"
 import { serializeRules } from "./playlistRules"
 import type { Playlist } from "./playlists"
+import { sameData } from "./sameProps"
 
 export type Query<T> = {
   data: T | undefined
@@ -130,9 +131,37 @@ export function queryForKey<T>(state: KeyedQuery<T>, key: string): Query<T> {
   return { data: state.data, loading: state.loading, error: state.error }
 }
 
+/** `sameData`, which also looks into a map (some reads answer with one). */
+function sameRead(a: unknown, b: unknown): boolean {
+  if (!(a instanceof Map) || !(b instanceof Map)) return sameData(a, b)
+  return (
+    a.size === b.size &&
+    [...a].every(([id, value]) => b.has(id) && sameData(value, b.get(id)))
+  )
+}
+
+/**
+ * The state after a read of `key` ended. A read that found what the screen already shows
+ * keeps the very same state, so the screen does not draw again.
+ */
+export function afterRead<T>(
+  state: KeyedQuery<T>,
+  key: string,
+  data: T,
+): KeyedQuery<T> {
+  const unchanged =
+    state.key === key &&
+    !state.loading &&
+    state.error === null &&
+    sameRead(state.data, data)
+  return unchanged ? state : { key, data, loading: false, error: null }
+}
+
 /**
  * The state after a read of `key` failed. A screen already showing this key's rows keeps them
  * (the next change reads again), and only a screen with nothing to show gets the error text.
+ * A list's partial row (see `StoredEpisode.partial`) is not the whole answer: it stays up with
+ * the error, so the page can say what is missing.
  */
 export function afterFailedRead<T>(
   state: KeyedQuery<T>,
@@ -140,7 +169,13 @@ export function afterFailedRead<T>(
   error: string,
 ): KeyedQuery<T> {
   if (state.key === key && state.data !== undefined) {
-    return { key, data: state.data, loading: false, error: null }
+    const partial = (state.data as { partial?: unknown } | null)?.partial
+    return {
+      key,
+      data: state.data,
+      loading: false,
+      error: partial ? error : null,
+    }
   }
   return { key, data: undefined, loading: false, error }
 }

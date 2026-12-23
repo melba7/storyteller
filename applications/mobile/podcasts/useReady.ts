@@ -3,9 +3,12 @@ import { useMemo, useRef, useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
 import { getShow } from "@/modules/podcasts/db"
-import type { DownloadMap } from "@/modules/podcasts/downloads"
 import { getWifiOnly, startDownload } from "@/modules/podcasts/downloadsNative"
-import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
+import {
+  type DownloadInfo,
+  Podcasts,
+  type UpNextItem,
+} from "@/modules/podcasts/index"
 import { ownTime } from "@/modules/podcasts/listenSpeed"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -16,20 +19,21 @@ import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 
 import { done } from "./haptics"
 import { useOffline } from "./useConnection"
-import { useDownloadMap, useDownloadsLoaded } from "./useDownloads"
+import { useDownloadStates, useDownloadsLoaded } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
 import { useRideMinutes } from "./useRide"
 import { useUpNext } from "./useUpNext"
 
-function stateOf(map: DownloadMap, id: string): ReadyEntry["state"] {
-  const state = map[id]?.state
+function stateOf(
+  state: DownloadInfo["state"] | undefined,
+): ReadyEntry["state"] {
   if (state === "downloaded") return "finished"
   return state === "queued" || state === "downloading" ? "downloading" : "none"
 }
 
 function itemEntry(
   item: UpNextItem,
-  map: DownloadMap,
+  download: DownloadInfo["state"] | undefined,
   speed: number,
 ): ReadyEntry {
   const left =
@@ -38,7 +42,7 @@ function itemEntry(
       : null
   return {
     id: item.id,
-    state: stateOf(map, item.id),
+    state: stateOf(download),
     secondsLeft: left,
     downloadable:
       !isPreviewId(item.id) &&
@@ -63,7 +67,6 @@ async function waitingForWiFi(): Promise<boolean> {
 export function useReady() {
   const queue = useUpNext()
   const speedOf = useQueueSpeed()
-  const map = useDownloadMap()
   // Until the downloads are read, nothing is known to be saved, so the line waits.
   const downloadsLoaded = useDownloadsLoaded()
   const minutes = useRideMinutes()
@@ -82,23 +85,35 @@ export function useReady() {
       : -1,
   )
   const loaded = usePlayerValue((view) => view.loaded)
+  // The playing episode's download first, then the queue's. Only their states: a progress
+  // step must not draw the line again.
+  const ids = useMemo(
+    () => [episode?.id ?? "", ...queue.map((item) => item.id)],
+    [episode, queue],
+  )
+  const [playingState, ...queueStates] = useDownloadStates(ids)
+  // A new array at every draw otherwise: the states themselves say when they changed.
+  const queueKey = queueStates.join(",")
   // An episode remembered after a restart that was already played is not what plays next.
   const playing = useMemo<ReadyEntry | null>(
     () =>
       episode && (loaded || !episode.played)
         ? {
             id: episode.id,
-            state: stateOf(map, episode.id),
+            state: stateOf(playingState),
             secondsLeft: left < 0 ? null : left,
             downloadable:
               !isPreviewId(episode.id) && !isLocalEpisodeId(episode.id),
           }
         : null,
-    [episode, loaded, map, left],
+    [episode, loaded, playingState, left],
   )
   const entries = useMemo(
-    () => queue.map((item) => itemEntry(item, map, speedOf(item))),
-    [queue, map, speedOf],
+    () =>
+      queue.map((item, at) => itemEntry(item, queueStates[at], speedOf(item))),
+    // `queueKey` stands for `queueStates`.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [queue, queueKey, speedOf],
   )
   const line = downloadsLoaded
     ? readyLine(playing, entries, { offline, rideSeconds: minutes * 60 })

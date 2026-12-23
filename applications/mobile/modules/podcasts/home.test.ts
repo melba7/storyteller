@@ -122,6 +122,29 @@ describe("the shelf's SQL", () => {
     expect(shelfIds(db)).toEqual(["resume:b0", "new:a2", "new:b1"])
   })
 
+  it("reads only the start of long notes, for both kinds of episode", () => {
+    const db = setup()
+    const notes = "n".repeat(5000)
+    addEpisode(db, { id: "a1", show_id: "s1", published_at: 100, notes })
+    addEpisode(db, {
+      id: "b0",
+      show_id: "s2",
+      published_at: 50,
+      position_seconds: 30,
+      notes,
+    })
+    const found = db.prepare(UP_NEXT_CANDIDATES_SQL).all()
+    expect(
+      (found as Record<string, unknown>[]).map((row) => [
+        String(row["notes"]).length,
+        row["notes_cut"],
+      ]),
+    ).toEqual([
+      [1000, 1],
+      [1000, 1],
+    ])
+  })
+
   it("skips a played newest episode and takes the next unplayed one", () => {
     const db = setup()
     addEpisode(db, { id: "a1", show_id: "s1", published_at: 100 })

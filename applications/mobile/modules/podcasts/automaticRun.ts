@@ -239,7 +239,7 @@ async function deleteUnstarted(playlistIds: ReadonlySet<string>) {
  * the first caller's `appleWaitMs` stays.
  */
 export function runAutomatic(
-  options: { appleWaitMs?: number } = {},
+  options: { appleWaitMs?: number; feedsAtOnce?: number } = {},
 ): Promise<void> {
   running ??= (async () => {
     try {
@@ -269,6 +269,7 @@ export function runAutomatic(
       let todo = saved.filter((e) => e.waitingSince === undefined)
       await refreshAllShows({
         appleSync: false,
+        ...(options.feedsAtOnce ? { feedsAtOnce: options.feedsAtOnce } : {}),
         onAdded: async (batch) => {
           todo = mergeFollowUps(todo, batch)
           await saveFollowUps([...waited, ...todo])
@@ -306,7 +307,9 @@ export function runAutomatic(
  * The same, when the last run was 30 or more minutes ago. Otherwise only the Apple Podcasts
  * follow list is read, which is cheap, so a show followed on the Mac shows up on every open.
  */
-export async function runIfDue(): Promise<void> {
+export async function runIfDue(
+  options: { feedsAtOnce?: number } = {},
+): Promise<void> {
   if (!refreshDue(await loadLastRun(), Date.now())) {
     await lookAheadInUpNext()
     await syncApplePodcastsBriefly(APPLE_WAIT_OPEN_MS)
@@ -317,5 +320,5 @@ export async function runIfDue(): Promise<void> {
     )
     return
   }
-  await runAutomatic({ appleWaitMs: APPLE_WAIT_OPEN_MS })
+  await runAutomatic({ ...options, appleWaitMs: APPLE_WAIT_OPEN_MS })
 }

@@ -1,9 +1,15 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { View } from "react-native"
+import { PixelRatio, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type ChartListPlan } from "@/modules/podcasts/chartLists"
+import {
+  EPISODE_SHELF_HEIGHT,
+  shelfHeight,
+  shelfTextScale,
+  shelfTileSize,
+} from "@/modules/podcasts/homeLook"
 import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { useOpenPreview } from "./ChartRow"
@@ -12,13 +18,16 @@ import { SectionHeader } from "./SectionHeader"
 import { ShelfSkeleton } from "./ShelfSkeleton"
 import { ShowShelf } from "./ShowShelf"
 import { type ChartListStates } from "./useChartLists"
+import { useShelfFrame } from "./usePageFrame"
+import { useShelfSteps } from "./useShelfSteps"
 
 /**
  * The chart lists of a page, one after the other: its heading (the chevron opens the ranked
  * page), then a skeleton of the shelf's exact height while it loads, or the ranked first
  * shows. "Top Episodes" has its own compact shelf and no chevron, as it has no ranked page.
  * A missing list draws nothing, heading included. When every list is missing the page
- * shows one quiet line.
+ * shows one quiet line. The first shelves are drawn at once; the others follow in steps, and
+ * until then hold their exact height under their heading.
  */
 export function ChartShelves({
   lists,
@@ -30,6 +39,13 @@ export function ChartShelves({
   const router = useRouter()
   const segments = useSegments()
   const open = useOpenPreview()
+  const drawn = useShelfSteps(lists.length)
+  const { width } = useShelfFrame()
+  const rankedHeight = shelfHeight(
+    shelfTileSize(width),
+    true,
+    shelfTextScale(PixelRatio.getFontScale()),
+  )
   const stateOf = (id: string) => states[id]?.status ?? "loading"
 
   if (
@@ -44,14 +60,16 @@ export function ChartShelves({
   }
   return (
     <>
-      {lists.map((list) => {
+      {lists.map((list, position) => {
         const state = states[list.id]
         if (state?.status === "missing") return null
         if (list.kind === "episodes") {
           return (
             <View key={list.id}>
               <SectionHeader title={list.title} />
-              {state?.status === "ready" && "episodes" in state ? (
+              {position >= drawn ? (
+                <View style={{ height: EPISODE_SHELF_HEIGHT }} />
+              ) : state?.status === "ready" && "episodes" in state ? (
                 <EpisodeChartShelf
                   episodes={state.episodes.slice(0, list.shelf)}
                 />
@@ -67,7 +85,9 @@ export function ChartShelves({
               title={list.title}
               onPress={() => pushOnce(router, categoryHref(list.id, segments))}
             />
-            {state?.status === "ready" && "shows" in state ? (
+            {position >= drawn ? (
+              <View style={{ height: rankedHeight }} />
+            ) : state?.status === "ready" && "shows" in state ? (
               <ShowShelf
                 shows={state.shows.slice(0, list.shelf).map((show, index) => ({
                   key: show.appleId,

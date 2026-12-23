@@ -15,8 +15,14 @@ import { screensActive, setActive } from "./screenChanges"
 const TASK = "podcasts-background-refresh"
 /** Minutes. iOS treats this as a hint. */
 const MINIMUM_INTERVAL = 60
-/** A moment after the app opens, so the screens settle first. The refresh itself is light. */
-const FOREGROUND_DELAY_MS = 1500
+/** A moment after the app opens, so the screens settle first. */
+const BOOKMARKS_DELAY_MS = 1500
+/** Later, because reading feeds keeps the screens busy while the person starts to scroll. */
+const REFRESH_DELAY_MS = 8000
+/** After the first screen is up, before the person reaches for Books. */
+const BOOKS_DELAY_MS = 3000
+/** Fewer than a refresh the person asked for, for the same reason. */
+const FEEDS_AT_ONCE_ON_OPEN = 2
 
 TaskManager.defineTask(TASK, async () => {
   try {
@@ -44,11 +50,30 @@ async function importBookmarks() {
   }
 }
 
+let booksRead = false
+
+/**
+ * Reads Books' list before Books is opened, so it is there at the first tap. The request is
+ * never let go of, so the list stays in the store. The store is loaded here and not at the
+ * top, because the store imports this file.
+ */
+async function readBooksAhead() {
+  if (booksRead) return
+  booksRead = true
+  try {
+    const { store } = await import("@/store/store")
+    const { localApi } = await import("@/store/localApi")
+    void store.dispatch(localApi.endpoints.listBooks.initiate())
+  } catch (cause) {
+    booksRead = false
+    console.warn("Couldn't read the books ahead", cause)
+  }
+}
+
 async function refreshInForeground() {
-  await importBookmarks()
   try {
     const { runIfDue } = await import("./automaticRun")
-    await runIfDue()
+    await runIfDue({ feedsAtOnce: FEEDS_AT_ONCE_ON_OPEN })
   } catch (cause) {
     console.warn("The podcasts refresh failed", cause)
   }
@@ -93,10 +118,23 @@ if (Podcasts !== null) {
 
   // The open screens read again after a library change only while the app is in front.
   setActive(screensActive(AppState.currentState))
-  const later = () => setTimeout(refreshInForeground, FOREGROUND_DELAY_MS)
+  // Quick trips out of the app cancel the waiting runs, so they never pile up.
+  let waiting: ReturnType<typeof setTimeout>[] = []
+  const later = () => {
+    waiting.forEach(clearTimeout)
+    waiting = [
+      setTimeout(importBookmarks, BOOKMARKS_DELAY_MS),
+      setTimeout(readBooksAhead, BOOKS_DELAY_MS),
+      setTimeout(refreshInForeground, REFRESH_DELAY_MS),
+    ]
+  }
   if (AppState.currentState === "active") later()
   AppState.addEventListener("change", (state) => {
     setActive(screensActive(state))
     if (state === "active") later()
+    else {
+      waiting.forEach(clearTimeout)
+      waiting = []
+    }
   })
 }

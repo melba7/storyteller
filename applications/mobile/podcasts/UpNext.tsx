@@ -8,7 +8,7 @@ import {
   Trash2,
 } from "lucide-react-native"
 import { useMemo } from "react"
-import { Pressable, View, useWindowDimensions } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
@@ -33,6 +33,7 @@ import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { PressableScale } from "./PressableScale"
 import { ReadyBar } from "./ReadyBar"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { pick } from "./haptics"
@@ -299,45 +300,52 @@ function QueueRow({
         </Button>
       )}
     >
-      <Pressable
-        className="bg-background active:bg-secondary h-full flex-row items-center gap-3"
-        accessibilityRole="button"
-        accessibilityLabel={`${item.title}. ${details}`}
-        disabled={!openable}
-        onPress={() => pushOnce(router, episodeHref(segments, item.id))}
-      >
-        <Artwork
-          uri={item.artworkUrl ?? null}
-          size={ART}
-          className="rounded-lg"
-        />
-        <View className="flex-1 gap-1">
-          <Text
-            className="font-semibold"
-            numberOfLines={2}
-            maxFontSizeMultiplier={1.5}
-          >
-            {item.title}
-          </Text>
-          {details ? (
-            <Text
-              className="text-muted-foreground text-sm"
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.5}
-            >
-              {details}
-            </Text>
-          ) : null}
-          {progress === null ? null : (
-            <View className="bg-foreground/10 h-0.5 overflow-hidden rounded-full">
-              <View
-                className="bg-primary h-0.5"
-                style={{ width: `${Math.round(progress * 100)}%` }}
-              />
+      {/* Solid, so the swipe buttons don't show through the row as it gives way. */}
+      <View className="bg-background h-full">
+        <PressableScale
+          size="row"
+          className="active:bg-secondary h-full rounded-xl"
+          style={{ flex: 1 }}
+          accessibilityRole="button"
+          accessibilityLabel={`${item.title}. ${details}`}
+          disabled={!openable}
+          onPress={() => pushOnce(router, episodeHref(segments, item.id))}
+        >
+          <View className="flex-1 flex-row items-center gap-3">
+            <Artwork
+              uri={item.artworkUrl ?? null}
+              size={ART}
+              className="rounded-lg"
+            />
+            <View className="flex-1 gap-1">
+              <Text
+                className="font-semibold"
+                numberOfLines={2}
+                maxFontSizeMultiplier={1.5}
+              >
+                {item.title}
+              </Text>
+              {details ? (
+                <Text
+                  className="text-muted-foreground text-sm"
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.5}
+                >
+                  {details}
+                </Text>
+              ) : null}
+              {progress === null ? null : (
+                <View className="bg-foreground/10 h-0.5 overflow-hidden rounded-full">
+                  <View
+                    className="bg-primary h-0.5"
+                    style={{ width: `${Math.round(progress * 100)}%` }}
+                  />
+                </View>
+              )}
             </View>
-          )}
-        </View>
-      </Pressable>
+          </View>
+        </PressableScale>
+      </View>
     </Swipeable>
   )
 }

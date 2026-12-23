@@ -35,11 +35,14 @@ interface Props extends ImageProps {
  */
 export function CoverImage({ icon, ...image }: Props) {
   const [failed, setFailed] = useState(false)
+  const uri = (image.source as { uri?: string } | undefined)?.uri
   return (
     <>
       {failed ? <NoCover icon={icon} /> : null}
       <Image
         {...image}
+        cachePolicy="memory-disk"
+        recyclingKey={uri ?? null}
         onLoad={() => {
           setFailed(false)
         }}

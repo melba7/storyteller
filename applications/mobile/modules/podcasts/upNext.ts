@@ -6,7 +6,12 @@
 // what Swift last said.
 import { moveShow } from "./arrange"
 import type { UpNextItem } from "./index"
-import { type Show, type StoredEpisode, formatDuration } from "./library"
+import {
+  type Show,
+  type StoredEpisode,
+  formatDuration,
+  withFullText,
+} from "./library"
 import { badgeLabel } from "./libraryView"
 import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
@@ -51,7 +56,7 @@ export function withSavedPlace(
 ): StoredEpisode {
   if (!saved) return row
   return {
-    ...row,
+    ...(row.partial ? withFullText(row, saved) : row),
     positionSeconds: saved.positionSeconds,
     played: saved.played,
   }

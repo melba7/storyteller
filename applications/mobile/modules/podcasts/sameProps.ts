@@ -91,3 +91,15 @@ export function sameRowProps<
     sameProps(before, after)
   )
 }
+
+const MINUTE_MS = 60 * 1000
+
+/**
+ * The time rounded up to the minute, for words like "5m ago" that a memo keeps. A read that
+ * found the same rows keeps the very same objects, so a memo on the rows alone would keep its
+ * words for ever; with this among its inputs the words are worked out again once a minute
+ * has passed, at the next draw.
+ */
+export function minuteNow(now: number = Date.now()): number {
+  return Math.ceil(now / MINUTE_MS) * MINUTE_MS
+}

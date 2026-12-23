@@ -87,3 +87,27 @@ export const SHOW_ACTIVITY_SQL = `SELECT s.id AS show_id,
          WHERE u.show_id = s.id AND u.published_at >= s.added_at
            AND u.played = 0 AND u.archived = 0) AS unplayed_since
      FROM shows s`
+
+/** How much of an episode's notes a list's row reads: it shows two lines of them. */
+export const LIST_NOTES_LIMIT = 1000
+
+/**
+ * The columns of a list's read, with only the start of the notes and no people. `from` is the
+ * table's name in the query, with its dot ("e."), where a join needs it. Read the rows with
+ * `listEpisodeFromRow`.
+ */
+export function listColumns(from = ""): string {
+  const columns = (names: string[]) =>
+    names.map((name) => `${from}${name}`).join(", ")
+  return `${columns(["id", "show_id", "guid", "title", "published_at", "duration_seconds"])},
+  substr(${from}notes, 1, ${LIST_NOTES_LIMIT}) AS notes, length(${from}notes) > ${LIST_NOTES_LIMIT} AS notes_cut,
+  ${columns(["audio_url", "audio_type", "audio_bytes", "image_url", "season", "number", "transcript_url"])},
+  ${columns(["transcript_type", "chapters_url", "position_seconds", "played", "last_played_at", "archived", "starred_at"])}`
+}
+
+/**
+ * A show's episodes for its page, newest first: a big show has thousands. Ties keep the order
+ * `listEpisodes` gives them. Params: the show id. Read the rows with `listEpisodeFromRow`.
+ */
+export const SHOW_EPISODES_SQL = `SELECT ${listColumns()}
+  FROM episodes WHERE show_id = ? ORDER BY published_at DESC, played, archived, rowid`

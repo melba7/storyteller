@@ -1,12 +1,17 @@
 // LOFI-FORK: the moves between Books and Podcasts (see FORK.md).
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { rememberTabFrom, resetLastTab } from "@/modules/podcasts/lastTab"
+
 import { goToSection } from "./goToSection"
 
 const router = () => ({ push: vi.fn(), dismissTo: vi.fn() })
 
+const HOME = "/podcasts/(tabs)/(home)"
+
 describe("goToSection", () => {
   beforeEach(() => {
+    resetLastTab()
     vi.useFakeTimers()
   })
 
@@ -15,10 +20,19 @@ describe("goToSection", () => {
     vi.useRealTimers()
   })
 
+  it("goes back to the Podcasts tab one was in", () => {
+    const moves = router()
+    rememberTabFrom(["podcasts", "(tabs)", "(library)"])
+    goToSection(moves, "books", "podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(
+      "/podcasts/(tabs)/(library)",
+    )
+  })
+
   it("opens Podcasts over Books", () => {
     const moves = router()
     goToSection(moves, "books", "podcasts")
-    expect(moves.push).toHaveBeenCalledExactlyOnceWith("/podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(HOME)
     expect(moves.dismissTo).not.toHaveBeenCalled()
   })
 
@@ -27,7 +41,7 @@ describe("goToSection", () => {
     goToSection(moves, "books", "podcasts")
     vi.advanceTimersByTime(200)
     goToSection(moves, "books", "podcasts")
-    expect(moves.push).toHaveBeenCalledExactlyOnceWith("/podcasts")
+    expect(moves.push).toHaveBeenCalledExactlyOnceWith(HOME)
     // A later press opens it again.
     vi.advanceTimersByTime(2_000)
     goToSection(moves, "books", "podcasts")
