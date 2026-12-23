@@ -19,7 +19,7 @@ appId: ${APP_ID}
 # Two fast taps open a page once: one step back leads home again.
 - doubleTapOn: "Continue card, .*"
 - extendedWaitUntil:
-    visible: "Open download options"
+    notVisible: "Search books"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -27,12 +27,21 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 10000
+# iOS gives the second tap to the page that has just come: here to a book in the list.
 - doubleTapOn: "View all On this device books"
 - extendedWaitUntil:
     notVisible: "Search books"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+- runFlow:
+    when:
+      notVisible: "[0-9]+ books"
+    commands:
+      - tapOn: "Go back"
+      - waitForAnimationToEnd:
+          timeout: 5000
+- assertVisible: "[0-9]+ books"
 - tapOn: "Go back"
 - extendedWaitUntil:
     visible: "Search books"

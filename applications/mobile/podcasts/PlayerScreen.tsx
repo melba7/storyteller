@@ -36,7 +36,7 @@ import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
 import { whenPlayerPresented } from "@/modules/podcasts/playerPresented"
 import { sheetColors } from "@/modules/podcasts/playerSheet"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { previewHref, showHref } from "@/modules/podcasts/routes"
+import { previewHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
 import { PlayerArtwork } from "./PlayerArtwork"
@@ -152,7 +152,8 @@ export function PlayerScreen() {
   function goToShow() {
     if (!show || !episode) return
     close()
-    router.push(
+    pushOnce(
+      router,
       isPreviewId(episode.id)
         ? previewHref(segments, show.feedUrl)
         : showHref(segments, show.id),

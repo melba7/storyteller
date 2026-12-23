@@ -4,7 +4,10 @@ import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
 import { ChevronDown } from "lucide-react-native"
 import { useEffect, useMemo, useState } from "react"
 import { View, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context"
 import { shallowEqual, useStore } from "react-redux"
 import { useCSSVariable } from "uniwind"
 
@@ -22,7 +25,8 @@ import { BookPlayerTitle } from "@/apple-look/BookPlayerDetails"
 import { BookPlayerPosition } from "@/apple-look/BookPlayerPosition"
 import { BookTransport } from "@/apple-look/BookTransport"
 import { PlayerSkeleton } from "@/apple-look/PlayerSkeleton"
-import { coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
+import { clearSides, coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
+import { stripColumn } from "@/apple-look/stripColumn"
 import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { Toolbar } from "@/components/Toolbar"
@@ -30,7 +34,6 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { PortalHost } from "@/components/ui/portal-context"
 import { Text } from "@/components/ui/text"
-import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
 import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
@@ -80,7 +83,19 @@ function getTrackStartPositions(tracks: StorytellerTrack[]) {
   return positions
 }
 
-export default function PlayerScreen() {
+/**
+ * The sheet has its own safe-area provider, as the podcast player's has (podcasts/player.tsx): on
+ * an open iPhone Duo the window's strip of buttons is not beside the sheet's controls.
+ */
+export default function PlayerSheet() {
+  return (
+    <SafeAreaProvider>
+      <PlayerScreen />
+    </SafeAreaProvider>
+  )
+}
+
+function PlayerScreen() {
   const { uuid, format = "readaloud" } = useLocalSearchParams() as {
     uuid: UUID
     format?: "readaloud" | "ebook" | "audiobook"
@@ -138,7 +153,6 @@ export default function PlayerScreen() {
     Math.min(coverRegion.height, coverRegion.width) - coverMargin * 2,
   )
 
-  const spansFold = useSpansFold()
 
   useEffect(() => {
     dispatch(
@@ -356,19 +370,22 @@ export default function PlayerScreen() {
     >
       <StatusBar
         style={washed ? "light" : "auto"}
-        verticalBarBehaviorIOS={spansFold ? "disabled" : "automatic"}
+        verticalBarBehaviorIOS="automatic"
       />
       <PortalHost>
         <View
           className={cn(
             rail
               ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end gap-3 pb-26"
-              : "px-safe-or-4 w-full flex-row items-center justify-between pt-3 pb-2",
+              : "w-full flex-row items-center justify-between pt-3 pb-2",
           )}
           pointerEvents="box-none"
           style={{
             width: rail ? railWidth : undefined,
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
+            ...(rail
+              ? stripColumn(windowSize, railEdge)
+              : clearSides(insets, 16)),
           }}
         >
           <View className={rail ? "" : "w-24 flex-row"}>
@@ -403,10 +420,8 @@ export default function PlayerScreen() {
         </View>
 
         <View
-          className={cn(
-            "px-safe mb-4 flex-1",
-            beside ? "flex-row" : "items-center",
-          )}
+          className={cn("mb-4 flex-1", beside ? "flex-row" : "items-center")}
+          style={clearSides(insets)}
         >
           {!beside && countBelowStrip}
           <View

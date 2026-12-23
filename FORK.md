@@ -178,11 +178,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   section in Settings, which also imports a sounds folder, and the row that
   opens the listening stats. "Log out" asks first, and the rows stand as far
   from the side as the large title.
-- `applications/mobile/app/(root)/server.tsx` (9 markers): a scanned QR code is
+- `applications/mobile/app/(root)/server.tsx` (10 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not
   one for every camera frame. The code that failed is not read again either.
-  Login takes the first tap after typing.
+  Login takes the first tap after typing, and the page stays below its title
+  when the keyboard goes away.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the

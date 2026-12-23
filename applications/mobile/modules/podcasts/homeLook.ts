@@ -167,6 +167,14 @@ export function shelfTileSize(windowWidth: number): number {
   return Math.min(SHELF_TILE_MAX, Math.round(windowWidth * 0.45))
 }
 
+/**
+ * Where a row rests that was moved by `x` points, now that its cards with their gaps are `step`
+ * points wide and no longer `old`: at the same card.
+ */
+export function restingAt(x: number, old: number, step: number): number {
+  return old === step ? x : Math.round(x / old) * step
+}
+
 /** How far the shelf's text may grow with the system text size (its `maxFontSizeMultiplier`). */
 export const SHELF_MAX_TEXT_SCALE = 1.2
 

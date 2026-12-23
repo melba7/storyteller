@@ -19,6 +19,7 @@ import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { ZoomLink } from "./ZoomLink"
 import { useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 
 export type ShelfShow = {
   key: string
@@ -63,6 +64,7 @@ function UnplayedBadge({ count }: { count: number }) {
 export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
   const { width, inside } = useShelfFrame()
   const size = shelfTileSize(width)
+  const row = useRestingCard<FlatList<ShelfShow>>(size + SHELF_GAP)
   // The texts grow with the system text size, up to 1.2 times; the height follows, and is the
   // loading shelf's height, so the page does not jump when the shows arrive.
   const ranked = shows.some((show) => show.rank !== undefined)
@@ -74,13 +76,13 @@ export function ShowShelf({ shows }: { shows: readonly ShelfShow[] }) {
   return (
     <ShelfRoom>
       <FlatList
+        {...row}
         style={{ height, flexGrow: 0 }}
         horizontal
         data={shows}
         keyExtractor={(show) => show.key}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={size + SHELF_GAP}
         snapToAlignment="start"
         contentContainerStyle={inside}
         ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}

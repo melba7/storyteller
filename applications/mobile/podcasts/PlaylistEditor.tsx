@@ -2,7 +2,8 @@
 import { randomUUID } from "expo-crypto"
 import { Stack, useRouter, useSegments } from "expo-router"
 import { useEffect, useRef, useState } from "react"
-import { Alert, ScrollView } from "react-native"
+import { Alert } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -167,12 +168,13 @@ export function PlaylistEditor({ id }: { id: string }) {
 
   return (
     <>
-      <ScrollView
+      <KeyboardAwareScrollView
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 pb-12"
         keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets
+        mode="layout"
+        disableScrollOnKeyboardHide
       >
         {problem ? (
           <Text className="text-destructive py-2" accessibilityRole="alert">
@@ -277,7 +279,7 @@ export function PlaylistEditor({ id }: { id: string }) {
             <Text className="text-destructive">Delete playlist</Text>
           </Button>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
       <ScreenBar
         title={creating ? "New playlist" : "Edit playlist"}
         right={

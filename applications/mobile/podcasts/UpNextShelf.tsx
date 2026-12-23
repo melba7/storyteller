@@ -10,6 +10,7 @@ import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 import { ShelfRoom } from "./ShelfRoom"
 import { UpNextCard } from "./UpNextCard"
 import { useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 
 const GAP = 12
 
@@ -32,6 +33,7 @@ export function UpNextShelf({
   const window = useWindowDimensions()
   const { width, height } = upNextCardSize(room, window.height)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
+  const row = useRestingCard<FlatList<ShelfEntry>>(width + GAP)
   const now = minuteNow()
   const cards = useMemo(
     () => entries.filter((entry) => showById.has(entry.episode.showId)),
@@ -40,13 +42,13 @@ export function UpNextShelf({
   return (
     <ShelfRoom>
       <FlatList
+        {...row}
         style={{ height, flexGrow: 0 }}
         horizontal
         data={cards}
         keyExtractor={(entry) => entry.episode.id}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
-        snapToInterval={width + GAP}
         snapToAlignment="start"
         contentContainerStyle={inside}
         ItemSeparatorComponent={() => <View style={{ width: GAP }} />}

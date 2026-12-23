@@ -12,7 +12,7 @@ import {
   pageCapped,
   rulePills,
 } from "@/modules/podcasts/playlistRules"
-import { playlistEditHref } from "@/modules/podcasts/routes"
+import { playlistEditHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -154,7 +154,7 @@ export function PlaylistScreen({ id }: { id: string }) {
               accessibilityLabel="Edit the playlist"
               onPress={() =>
                 current
-                  ? router.push(playlistEditHref(segments, current.id))
+                  ? pushOnce(router, playlistEditHref(segments, current.id))
                   : undefined
               }
             />

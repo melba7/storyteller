@@ -3044,8 +3044,8 @@ fixes.
 Mo asked for one more deep check, of looks and of ease of use, once the nine
 features are in, and then: "Since we are changing look, maybe wait for this bug
 check till that is done then do it together?" So it came after the new look (PR
-#86), with a pull request and a TestFlight build of its own. About 120 things
-found, about 105 fixed.
+#86), with a pull request and a TestFlight build of its own. About 130 things
+found, about 115 fixed.
 
 - [x] **L1 How the features meet each other and the rest**: a playing audiobook
       keeps its place when another book opens, the small player goes or the app
@@ -3059,7 +3059,10 @@ found, about 105 fixed.
       episode that is heard or marked as played leaves Up Next and stays out; a
       row that was swiped open closes when its list scrolls; the found ads say
       from when to when; the widget goes back to a book's player under its speed
-      sheet, without a second player on top of the first.
+      sheet, without a second player on top of the first. An iPhone Duo that is
+      opened or closed in the middle of something: a scrolled list of books
+      keeps its place, a row that was moved sideways rests on a whole card, and
+      the reader's colour menu closes with the words gone from under it.
 - [x] **L2 Looks**: with the picture tour on an iPhone, on its side, and on a
       Duo closed and open, light and dark, with the largest text. Books and
       Podcasts share one heading, the same gaps, one play button and one small
@@ -3070,8 +3073,12 @@ found, about 105 fixed.
       sounds panel, the log, the fonts, the themes), reader sheets that let the
       page show through, page titles smaller than their headings with very large
       text, books without a cover as empty boxes, black words on the light
-      purple, a white page while a book's audio loads. Books' pages have their
-      bar in the Duo's strip now, as Podcasts' do and as in the mockup.
+      purple, a white page while a book's audio loads, pages with a text field
+      that slid under their title as the keyboard went away. Books' pages have
+      their bar in the Duo's strip now, as Podcasts' do and as in the mockup. A
+      closed Duo on its side, seen for the first time: the reader's back button
+      was cut off, both players' close buttons lay under the camera, a page's
+      second button under the tabs, and the first cover of a row was half faded.
 - [x] **L3 Ease of use**: "Try Again" where a podcast, a chart or a transcript
       did not load, larger buttons, names for VoiceOver ("Loading", a tile's
       author and progress, what the chapters' switches do), one page for a fast
@@ -3104,17 +3111,24 @@ The deep bug check of the features waits for this.
 - Sixth bug review (2026-12-22), found and left: a place that is moved in a
   paused audiobook is saved only once it plays (upstream's); a list that fails
   to load says "No … yet" above the error; the Books home shows only its switch
-  when the library can't be read; folding the Duo while searching Books empties
-  the field; all smart playlists share one symbol; a finished book that is
-  started again is not on the Continue card until the server calls it "Reading";
-  in light Podcasts pages iOS 27 keeps the clock black over a dark cover; an
-  episode that is heard to its end during a phone call can come back into Up
-  Next. Some helpers are only used by tests now and can go in a cleanup:
-  `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`, `sleepButtonText`,
-  `savedLabel`, `leftWords`, `showMeta`, `playLabel`, `downloadMenuTitle`,
-  `downloadsSummary`, `playlistLine`, `describeRules`, `upNextBadge`,
-  `chapterEndOf`, `playerGradient`, `resetScoreRequests`, `downloadsAvailable`,
-  `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
+  when the library can't be read; all smart playlists share one symbol; a
+  finished book that is started again is not on the Continue card until the
+  server calls it "Reading"; in light Podcasts pages iOS 27 keeps the clock
+  black over a dark cover; an episode that is heard to its end during a phone
+  call can come back into Up Next; on an open Duo held upright the reader sets a
+  book in two narrow columns (upstream's rule for wide phones); the contents of
+  a book go back to the playing chapter when the phone unfolds; the grids of
+  shows keep their points and not their show then, which is felt from about 40
+  shows; a finished book stays in the widget and still offers "Previously"; an
+  audiobook whose files are gone opens a player that does nothing; a podcast
+  timer that counts on while a book plays answers a shake with a buzz; the Back
+  button of a book that opens slowly stands in the page's corner, not in the
+  closed Duo's strip. Some helpers are only used by tests now and can go in a
+  cleanup: `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`,
+  `sleepButtonText`, `savedLabel`, `leftWords`, `showMeta`, `playLabel`,
+  `downloadMenuTitle`, `downloadsSummary`, `playlistLine`, `describeRules`,
+  `upNextBadge`, `chapterEndOf`, `playerGradient`, `resetScoreRequests`,
+  `downloadsAvailable`, `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
   seconds (upstream's design); the first sync of an old server matches books by
   number; a tag name that is freed and used again within one sync shows the

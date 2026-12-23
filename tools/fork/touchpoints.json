@@ -62,8 +62,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
-      "markers": 9,
-      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing."
+      "markers": 10,
+      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
     },
     {
       "file": "applications/mobile/components/Toolbar.tsx",

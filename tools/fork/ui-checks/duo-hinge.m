@@ -1,6 +1,7 @@
 // Vendored from https://github.com/tosbaha/duo-fold-control (tools/duo-hinge.m at commit
-// 6207cc897648959c3c2213ac3a2dcf38f6f9eb41), unchanged below this notice. The UI checks use it to
-// open and close the iPhone Duo simulator, because simctl has no command for the fold.
+// 6207cc897648959c3c2213ac3a2dcf38f6f9eb41). The UI checks use it to open and close the iPhone Duo
+// simulator, because simctl has no command for the fold. Added here: it also turns the phone
+// (orientationPayload), because Maestro, XCTest and devicectl do not turn a Duo's screen.
 //
 // MIT License. Copyright (c) 2026 Mustafa Dur. Permission is hereby granted, free of charge, to
 // any person obtaining a copy of this software and associated documentation files (the
@@ -23,7 +24,7 @@
 //   --> VendorDefined HID event (usagePage 0xFF61, usage 91) on the "avpCustom" service
 //   --> locationd/CoreMotion hinge angle --> SpringBoard/UIKit fold state.
 //
-// Usage: duo-hinge [-d <udid>|booted] <closed|half|flat|0-180>
+// Usage: duo-hinge [-d <udid>|booted] <closed|half|flat|0-180|portrait|landscape-left|landscape-right>
 //   closed = 0°, half = 130° (DeviceHub's half-open preset), flat = 180°
 //
 // Build: clang -fobjc-arc -framework Foundation -o duo-hinge duo-hinge.m
@@ -76,6 +77,18 @@ static NSData *hingePayload(double degrees) {
     return d;
 }
 
+// What Device Hub's orientation menu sends (the names are from the npm package serve-sim).
+static NSData *orientationPayload(NSString *name) {
+    NSMutableData *d = [NSMutableData data];
+    put32(d, 0x000000d3);
+    put32(d, kDict | kEnd | 4);
+    putKey(d, "type");     putString(d, "enum", NO);
+    putKey(d, "value");    putString(d, name.UTF8String, NO);
+    putKey(d, "source");   putString(d, "orientation-picker-control", NO);
+    putKey(d, "provider"); putString(d, "com.apple.Virtualization.VirtualMachines", YES);
+    return d;
+}
+
 static double parseAngle(NSString *a) {
     NSDictionary *named = @{ @"closed": @0, @"folded": @0, @"half": @130, @"halfopen": @130,
                              @"flat": @180, @"open": @180, @"unfolded": @180 };
@@ -116,8 +129,9 @@ int main(int argc, const char **argv) {
             if ((!strcmp(argv[i], "-d") || !strcmp(argv[i], "--device")) && i + 1 < argc) udid = @(argv[++i]);
             else angleArg = @(argv[i]);
         }
-        if (!angleArg) { fprintf(stderr, "usage: duo-hinge [-d <udid>|booted] <closed|half|flat|0-180>\n"); return 2; }
-        double angle = parseAngle(angleArg);
+        if (!angleArg) { fprintf(stderr, "usage: duo-hinge [-d <udid>|booted] <closed|half|flat|0-180|portrait|landscape-left|landscape-right>\n"); return 2; }
+        BOOL turn = [@[ @"portrait", @"landscape-left", @"landscape-right" ] containsObject:angleArg];
+        double angle = turn ? 0 : parseAngle(angleArg);
         id device = findDevice(udid);
 
         NSError *err = nil;
@@ -133,7 +147,7 @@ int main(int argc, const char **argv) {
         });
         xpc_connection_resume(conn);
 
-        NSData *data = hingePayload(angle);
+        NSData *data = turn ? orientationPayload(angleArg) : hingePayload(angle);
         xpc_object_t payload = xpc_dictionary_create(NULL, NULL, 0);
         xpc_dictionary_set_uint64(payload, "usagePage", 0xFF61);
         xpc_dictionary_set_uint64(payload, "usage", 91);
@@ -157,7 +171,8 @@ int main(int argc, const char **argv) {
         // dtuhidd removes this connection's HID services when we disconnect; give
         // locationd a moment to open the service and pick up the queued event first.
         usleep(1000 * 1000);
-        printf("hinge set to %g°\n", angle);
+        if (turn) printf("turned to %s\n", angleArg.UTF8String);
+        else printf("hinge set to %g°\n", angle);
     }
     return 0;
 }

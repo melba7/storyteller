@@ -604,3 +604,42 @@ One line per lesson.
   that has one.
 - 2026-12-22: a new tour step proves nothing until it has run once. "Resume" was
   tried with a made-up book that has no audio, and could never pass.
+- 2026-12-23: the `px-safe` classes keep clear of the window's bars, also in a
+  sheet. On an open iPhone Duo a sheet stands in the middle, away from the
+  strip, and got an empty stripe on its right. A sheet's page has its own safe
+  area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
+  looked at on the open Duo as well.
+- 2026-12-23: after a double tap on a heading Back had to be tapped twice, which
+  looked like a page opened twice. A picture after each step showed that iOS had
+  given the second tap to a book on the page that had just come. Take the
+  pictures of a trial before naming the cause.
+- 2026-12-23: no round had ever shown an iPhone Duo on its side. Maestro's
+  `setOrientation` does nothing there and says nothing, so the pictures were
+  named "sideways" and stood upright. Six finds waited behind that. Look once
+  whether a picture shows what its name says. `duo-hinge.m` turns a Duo now.
+- 2026-12-23: in the closed Duo's strip the camera, the page's buttons and the
+  tabs share 466 pt when the phone lies on its side, and iOS does not fold
+  anything away. Own buttons take their place from `apple-look/stripColumn.ts`,
+  and a page with several buttons in its bar gets one menu
+  (`podcasts/foldBarItems.tsx`).
+- 2026-12-23: a picture with a turning wheel is not a page that hangs. The first
+  book after a start waited up to ten seconds for iOS's web view in the
+  simulator, and a second one opened at once. Take the picture again after 3, 5,
+  8 and 12 seconds before looking for a cause.
+- 2026-12-23: React Native counts a scroll view's own inset, not the room that
+  iOS keeps for a bar (`contentInsetAdjustmentBehavior="automatic"`). Each
+  scroll command at the top of a page therefore puts the page under its title.
+  `automaticallyAdjustKeyboardInsets` and KeyboardAwareScrollView send one when
+  the keyboard goes away; `mode="layout"` with `disableScrollOnKeyboardHide`
+  sends none. The pictures of the Books search had shown it for a day. Ask of
+  every picture what should be there and is not.
+- 2026-12-23: a phone that folds is folded in the middle of something. The tour
+  only ever opened a Duo on a page at rest. Twenty tries with words typed, rows
+  picked, a list scrolled, a sheet open or a word selected brought four finds.
+- 2026-12-23: a list whose number of columns changes took three tries, because
+  the first two were believed before their pictures were in. With its columns as
+  its `key` it is a new list at its top. Without, LegendList forgets the height
+  of its rows, and its first row in sight (`getState().start`) lags behind. It
+  has to work out the book in the middle from where it is scrolled to, and go
+  back to it a frame later (`useGridPlace.ts`). Not the book at the top: iOS
+  opens the large title over every scrolled page when a phone folds.

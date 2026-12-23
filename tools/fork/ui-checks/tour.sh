@@ -11,7 +11,8 @@
 # With "duo-closed" in front of the flows the tour is taken on a closed iPhone Duo (Xcode 27.1 or
 # newer). With "duo-open" the same, and then the phone is opened and the main pages are looked at
 # there. With --simulator NAME that is "NAME Duo", which is made when it is not there.
-# With "sideways" in front of the flows (after the Duo's word) the phone lies on its side.
+# With "sideways" in front of the flows (after the Duo's word) the phone lies on its side. A Duo is
+# laid down only after the flows, for the walk through the main pages.
 # With "measured" in front of them (after those) the run also says which buttons are too small to
 # hit or have no name for VoiceOver (page-measure.mjs).
 #
@@ -25,7 +26,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again on-its-side"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -36,6 +37,7 @@ SIM_NAME=""
 SIM_KIND='^iPhone \d+ Pro$'
 FOLD=""
 TURNED="upright"
+LYING=""
 MEASURED=""
 
 stop() { echo "$1" >&2; exit 2; }
@@ -64,7 +66,8 @@ case "$FLOWS " in
 esac
 case "$FLOWS " in
   "sideways "*)
-    TURNED="sideways"
+    # Maestro cannot turn a Duo (see duo-walk.sh).
+    if [ -n "$FOLD" ]; then LYING=1; else TURNED="sideways"; fi
     FLOWS="${FLOWS#sideways}"
     FLOWS="${FLOWS# }"
     ;;
@@ -347,10 +350,11 @@ for name in $FLOWS; do
     node "$HERE/lock-card.mjs" "$(find "$DIR/$name" -name device-simulator.log | head -n 1)" | tee "$DIR/$name-card.txt"
 done
 
-if [ "$FOLD" = duo-open ] && ! walk_open; then
-  echo "The Duo would not unfold."
-  FAILED="$FAILED duo-open"
+if { [ "$FOLD" = duo-open ] || [ -n "$LYING" ]; } && ! walk_duo; then
+  echo "The Duo would not unfold or turn."
+  FAILED="$FAILED duo-walk"
 fi
+[ -z "$LYING" ] || turn_phone portrait
 
 # --- What the run leaves behind ---------------------------------------------------------------
 [ -z "$MEASURED" ] || { echo "=== MEASURED" && node "$HERE/page-measure.mjs" report "$DIR"; }

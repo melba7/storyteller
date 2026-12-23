@@ -37,6 +37,22 @@ export function coverBeside(window: {
   return window.width > window.height && window.height < SHORT_WINDOW
 }
 
+/** Clear of the camera of a phone on its side and of a closed iPhone Duo's strip. */
+export function clearSides(insets: { left: number; right: number }, least = 0) {
+  return {
+    paddingLeft: Math.max(insets.left, least),
+    paddingRight: Math.max(insets.right, least),
+  }
+}
+
+/** The same around rows that keep `own` at their sides by themselves. */
+export function clearAround(
+  insets: { left: number; right: number },
+  own: number,
+) {
+  return clearSides({ left: insets.left - own, right: insets.right - own })
+}
+
 /** `height` is the sheet's own, or undefined for one that is as high as what is in it. */
 export function sheetFrame<Height extends number | undefined>({
   window,
@@ -53,7 +69,7 @@ export function sheetFrame<Height extends number | undefined>({
         height: window.height,
         /** The row at the top, for what is below it. */
         top: BUTTON_ROW,
-        sides: { paddingLeft: insets.left, paddingRight: insets.right },
+        sides: clearSides(insets),
       }
     : { full: false, height, top: BAR_ROW, sides: null }
 }

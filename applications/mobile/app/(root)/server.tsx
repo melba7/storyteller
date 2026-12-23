@@ -115,6 +115,8 @@ export default function ServerPage() {
       )}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
       keyboardShouldPersistTaps="handled" // LOFI-FORK: Login takes the first tap after typing
+      mode="layout" // LOFI-FORK: with these two the page stays below its title without a keyboard
+      disableScrollOnKeyboardHide
     >
       {/* Contributes header options, it does not render a view. */}
       <ScreenBackButton fallback="/settings" />

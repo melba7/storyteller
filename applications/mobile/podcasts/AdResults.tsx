@@ -1,7 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { CircleAlert, FastForward, Smartphone } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -75,14 +76,15 @@ export function AdResults() {
           <RowsSkeleton place="card" />
         </BelowBar>
       ) : (
-        <ScrollView
+        // The backup's fields are at the very end, where the keyboard would cover them.
+        <KeyboardAwareScrollView
           className="bg-background flex-1"
           contentContainerClassName="pb-8"
           contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
-          // The backup's fields are at the very end, under the keyboard without these two.
-          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
+          mode="layout"
+          disableScrollOnKeyboardHide
         >
           {results === "failed" ? (
             <EmptyState
@@ -165,7 +167,7 @@ export function AdResults() {
             GitHub backup
           </Text>
           <GitHubBackupSetup />
-        </ScrollView>
+        </KeyboardAwareScrollView>
       )}
       <ScreenBar title="Ad skipping results" />
     </>
