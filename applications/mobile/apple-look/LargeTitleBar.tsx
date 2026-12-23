@@ -1,7 +1,10 @@
 // LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
 import { Stack } from "expo-router"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
+import { useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
+
+import { largeTitleSize } from "./largeTitle"
 
 interface Props {
   title: string
@@ -35,14 +38,19 @@ function toolbarItems(node: ReactNode): ReactNode[] {
  */
 export function LargeTitleBar({ title, left, right, large = false }: Props) {
   const foreground = useCSSVariable("--color-foreground") as string
+  const { fontScale } = useWindowDimensions()
   const leftItems = toolbarItems(left)
   const rightItems = toolbarItems(right)
   return (
     <>
       <Stack.Title
         large={large}
-        style={{ color: foreground }}
-        largeStyle={{ color: foreground }}
+        // As bold as in Podcasts: without a weight of its own iOS draws it a little lighter.
+        style={{ fontWeight: "700", color: foreground }}
+        largeStyle={{
+          color: foreground,
+          fontSize: largeTitleSize(fontScale),
+        }}
       >
         {title}
       </Stack.Title>

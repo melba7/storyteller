@@ -18,6 +18,7 @@ import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { useShows } from "./hooks"
 import { useHistory } from "./useEpisodeLists"
 import { useSelection } from "./useSelection"
+import { closeOpenRow } from "./useSwipeRow"
 
 type Item =
   | { kind: "day"; key: string; title: string }
@@ -47,6 +48,7 @@ export function History() {
   const history = useHistory()
   const shows = useShows()
   const selection = useSelection()
+  const { begin } = selection
   const showById = useMemo(
     () => new Map((shows.data ?? []).map((show) => [show.id, show])),
     [shows.data],
@@ -74,10 +76,12 @@ export function History() {
       ) : (
         <FlatList<Item>
           className="bg-background flex-1"
+          onScrollBeginDrag={closeOpenRow}
           data={items}
           keyExtractor={(item) => item.key}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
+          scrollsToTop={!selection.on}
           extraData={selection.selected}
           ListHeaderComponent={selection.on ? <SelectionSpacer /> : undefined}
           ListEmptyComponent={
@@ -118,7 +122,7 @@ export function History() {
               icon="checklist"
               hidden={episodes.length === 0}
               accessibilityLabel="Select episodes"
-              onPress={() => selection.begin()}
+              onPress={() => begin()}
             />
             <Stack.Toolbar.Button
               hidden={episodes.length === 0}

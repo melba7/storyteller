@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Check } from "lucide-react-native"
+import { Check, Circle } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
@@ -10,24 +10,30 @@ import { Switch } from "@/components/ui/switch"
 import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
 
+import { useBigWords } from "./useBigWords"
+
 export function Row({
   title,
   body,
+  below,
   children,
 }: {
   title: string
   body?: string
+  /** The control stands under the title, for large words. */
+  below?: boolean
   children: ReactNode
 }) {
   return (
     <View className="border-border flex-row items-center gap-3 border-b py-3">
-      <View className="flex-1">
+      <View className="flex-1 items-start">
         <Text className="font-semibold">{title}</Text>
         {body ? (
           <Text className="text-muted-foreground text-sm">{body}</Text>
         ) : null}
+        {below ? <View className="pt-2">{children}</View> : null}
       </View>
-      {children}
+      {below ? null : children}
     </View>
   )
 }
@@ -70,8 +76,9 @@ export function ChoiceRow<T extends string>({
   onChange: (value: T) => void
 }) {
   const current = choices.find((choice) => choice.id === value)?.title ?? ""
+  const below = useBigWords()
   return (
-    <Row title={title}>
+    <Row title={title} below={below}>
       <Menu
         actions={choices.map((choice) => ({
           id: choice.id,
@@ -85,7 +92,7 @@ export function ChoiceRow<T extends string>({
           size="sm"
           accessibilityLabel={`${title}: ${current}`}
         >
-          <Text>{current}</Text>
+          <Text className="shrink">{current}</Text>
         </Button>
       </Menu>
     </Row>
@@ -116,7 +123,12 @@ export function PickRows({
             onPress={() => onToggle(option.id)}
           >
             <Text className="flex-1">{option.title}</Text>
-            {on ? <Icon as={Check} size={20} className="text-primary" /> : null}
+            {/* The empty circle shows that a row can be ticked, as when episodes are picked. */}
+            <Icon
+              as={on ? Check : Circle}
+              size={20}
+              className={on ? "text-primary" : "text-muted-foreground"}
+            />
           </Pressable>
         )
       })}

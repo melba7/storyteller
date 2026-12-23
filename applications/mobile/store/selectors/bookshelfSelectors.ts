@@ -41,7 +41,8 @@ export function getCurrentTrackIndex(state: RootState) {
 }
 
 export function formatTime(time: number, rate = 1) {
-  time = time / rate
+  // LOFI-FORK: a player can stand a little past a file's end, and less than nothing is never left.
+  time = Math.max(0, time) / rate
   const hours = Math.floor(time / 3600)
   const minutes = Math.floor(time / 60 - hours * 60)
   const seconds = Math.floor(time - hours * 3600 - minutes * 60)
@@ -54,7 +55,7 @@ export function formatTime(time: number, rate = 1) {
 }
 
 export function formatTimeHuman(time: number, rate = 1) {
-  time = time / rate
+  time = Math.max(0, time) / rate
   const hours = Math.floor(time / 3600)
   const minutes = Math.floor(time / 60 - hours * 60)
 

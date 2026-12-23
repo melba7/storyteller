@@ -13,6 +13,7 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useShows } from "./hooks"
 import { useSelection } from "./useSelection"
+import { closeOpenRow } from "./useSwipeRow"
 
 /** The key function closes over nothing, so the list always gets the same one. */
 function episodeKey(episode: StoredEpisode) {
@@ -38,6 +39,7 @@ export function EpisodeListScreen({
 }) {
   const shows = useShows()
   const selection = useSelection()
+  const { begin } = selection
   const showById = useMemo(
     () => new Map((shows.data ?? []).map((show) => [show.id, show])),
     [shows.data],
@@ -63,10 +65,12 @@ export function EpisodeListScreen({
       ) : (
         <FlatList<StoredEpisode>
           className="bg-background flex-1"
+          onScrollBeginDrag={closeOpenRow}
           data={list}
           keyExtractor={episodeKey}
           contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
           contentInsetAdjustmentBehavior="automatic"
+          scrollsToTop={!selection.on}
           extraData={selection.selected}
           ListHeaderComponent={selection.on ? <SelectionSpacer /> : undefined}
           ListEmptyComponent={
@@ -88,7 +92,7 @@ export function EpisodeListScreen({
             icon="checklist"
             hidden={list.length === 0}
             accessibilityLabel="Select episodes"
-            onPress={() => selection.begin()}
+            onPress={() => begin()}
           />
         }
       />

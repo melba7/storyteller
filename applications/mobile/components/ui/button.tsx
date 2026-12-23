@@ -45,7 +45,7 @@ const buttonVariants = cva(
           Platform.select({ web: "has-[>svg]:px-4" }),
         ),
         sm: cn(
-          "h-[34px] gap-1.5 px-4",
+          "min-h-[34px] gap-1.5 px-4 py-1",
           Platform.select({ web: "has-[>svg]:px-3" }),
         ),
         lg: cn("h-[50px] px-6", Platform.select({ web: "has-[>svg]:px-5" })),

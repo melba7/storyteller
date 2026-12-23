@@ -3,9 +3,11 @@ import { useRouter } from "expo-router"
 import {
   ArrowDown,
   BookOpen,
+  Bookmark,
   CircleArrowDown,
   CircleCheck,
   Clock,
+  Flag,
   Headphones,
   Library,
   Square,
@@ -16,6 +18,7 @@ import { Pressable, View } from "react-native"
 import { Menu, type MenuAction } from "@/components/ui/menu"
 import { type BookWithRelations } from "@/database/books"
 import { type Status } from "@/database/statuses"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { type UUID } from "@/uuid"
 
 import { PillButton } from "./PillButton"
@@ -27,8 +30,15 @@ import {
   downloadSquare,
   listenPill,
   readPill,
+  statusSymbol,
 } from "./bookPageActions"
 import { bookProgress } from "./bookProgress"
+
+const STATUS_ICONS = {
+  later: { name: "bookmark", fallback: Bookmark },
+  reading: { name: "clock", fallback: Clock },
+  finished: { name: "flag.checkered", fallback: Flag },
+} as const
 
 /** A clear button over a face that only draws, so that the menu opens from the face. */
 function MenuOver({
@@ -68,8 +78,9 @@ export function BookPageActions({
   onStatus: (statusUuid: UUID) => void
 }) {
   const router = useRouter()
-  const listen = listenPill(book, bookProgress(book).fraction)
-  const read = readPill(book)
+  const { fraction } = bookProgress(book)
+  const listen = listenPill(book, fraction)
+  const read = readPill(book, fraction)
   const pill = downloadPill(book, availableFormats)
   const square = downloadSquare(book, availableFormats)
   const { status, collections } = book
@@ -92,11 +103,11 @@ export function BookPageActions({
   )
 
   function open(pathname: "/listen/[uuid]" | "/read/[uuid]", format: Format) {
-    router.push({ pathname, params: { uuid: book.uuid, format } })
+    pushOnce(router, { pathname, params: { uuid: book.uuid, format } })
   }
 
   function openCollection(uuid: UUID) {
-    router.push({ pathname: "/collection/[uuid]", params: { uuid } })
+    pushOnce(router, { pathname: "/collection/[uuid]", params: { uuid } })
   }
 
   const downloadIcon =
@@ -126,8 +137,8 @@ export function BookPageActions({
           {read ? (
             <PillButton
               className="flex-1"
-              tone="tinted"
-              label="Read"
+              tone={listen ? "tinted" : "filled"}
+              label={read.label}
               icon={{ name: "book", fallback: BookOpen }}
               accessibilityLabel={`Read ${book.title}`}
               onPress={() => open("/read/[uuid]", read.format)}
@@ -189,7 +200,7 @@ export function BookPageActions({
         {status ? (
           <SquareAction
             label={status.name}
-            icon={{ name: "clock", fallback: Clock }}
+            icon={STATUS_ICONS[statusSymbol(status.name)]}
           >
             <MenuOver
               label={`Reading status, ${status.name}`}

@@ -6,6 +6,7 @@ import { ScrollView } from "react-native-gesture-handler"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
 import { GroupedSection, groupedScreenClass } from "@/apple-look/GroupedList"
+import { SheetPage } from "@/apple-look/SheetPage"
 import { FontLoader } from "@/components/FontLoader"
 import { LoadingView } from "@/components/LoadingView"
 import {
@@ -34,7 +35,7 @@ export default function CustomFontListScreen() {
   const customFonts = preferences?.customFonts ?? []
 
   return (
-    <View className={`android:pt-safe w-full flex-1 ${groupedScreenClass}`}>
+    <SheetPage className={`android:pt-safe w-full flex-1 ${groupedScreenClass}`}>
       <View className="mb-2 w-full flex-row items-center px-4 pt-3">
         <Button
           accessibilityLabel="Close custom fonts"
@@ -108,6 +109,6 @@ export default function CustomFontListScreen() {
         ))}
         </GroupedSection>
       </ScrollView>
-    </View>
+    </SheetPage>
   )
 }

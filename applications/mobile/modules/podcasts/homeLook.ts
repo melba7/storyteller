@@ -116,16 +116,27 @@ export function cardPalette(color: string): CardPalette {
     return {
       background,
       text: "#ffffff",
-      label: blendOver("#ffffff", background, 0.6),
+      label: blendOver("#ffffff", background, 0.75),
       capsule: "rgba(255,255,255,0.25)",
     }
   }
   return {
     background,
     text: NEAR_BLACK,
-    label: blendOver("#000000", background, 0.55),
+    label: blendOver("#000000", background, 0.7),
     capsule: "rgba(0,0,0,0.12)",
   }
+}
+
+/** The room over a card's words in which its artwork fades into its colour. */
+export const WORDS_FADE = 64
+
+/**
+ * What lies behind a card's words, from `WORDS_FADE` above the first line down: the card's colour,
+ * so that the words never stand on the artwork, however many lines they take.
+ */
+export function wordsFade(background: string): string {
+  return `linear-gradient(180deg, ${background}00, ${background}f5 ${WORDS_FADE}px, ${background})`
 }
 
 /** "Updated Daily", "Weekly", "Biweekly" or "Monthly"; empty when the rhythm is unknown. */
@@ -154,6 +165,14 @@ export const SHELF_TILE_MAX = 220
 /** The side of a shelf tile's square artwork: 45% of the window's width, rounded, up to 220. */
 export function shelfTileSize(windowWidth: number): number {
   return Math.min(SHELF_TILE_MAX, Math.round(windowWidth * 0.45))
+}
+
+/**
+ * Where a row rests that was moved by `x` points, now that its cards with their gaps are `step`
+ * points wide and no longer `old`: at the same card.
+ */
+export function restingAt(x: number, old: number, step: number): number {
+  return old === step ? x : Math.round(x / old) * step
 }
 
 /** How far the shelf's text may grow with the system text size (its `maxFontSizeMultiplier`). */

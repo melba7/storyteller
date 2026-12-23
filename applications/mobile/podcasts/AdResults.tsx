@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useEffect, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -21,6 +22,7 @@ import { parseTeachingState } from "@/modules/podcasts/teaching"
 import { GitHubBackupSetup } from "./GitHubBackupSetup"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ROW } from "./SettingsGroup"
+import { useBigWords } from "./useBigWords"
 import { usePageFrame } from "./usePageFrame"
 
 /**
@@ -30,6 +32,7 @@ import { usePageFrame } from "./usePageFrame"
  */
 export function AdResults() {
   const { left, right } = usePageFrame()
+  const bigWords = useBigWords()
   const [results, setResults] = useState<Results | null>(null)
   const exchange = useExchange()
   const [mac, setMac] = useState<MacSection>(() =>
@@ -66,14 +69,15 @@ export function AdResults() {
           </Text>
         </BelowBar>
       ) : (
-        <ScrollView
+        // The backup's fields are at the very end, where the keyboard would cover them.
+        <KeyboardAwareScrollView
           className="bg-background flex-1"
           contentContainerClassName="pb-8"
           contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
           contentInsetAdjustmentBehavior="automatic"
-          // The backup's fields are at the very end, under the keyboard without these two.
-          automaticallyAdjustKeyboardInsets
           keyboardShouldPersistTaps="handled"
+          mode="layout"
+          disableScrollOnKeyboardHide
         >
           {results === null ? null : results.empty ? (
             <View className="py-6">
@@ -88,9 +92,15 @@ export function AdResults() {
                 {results.totals.map((total) => (
                   <View
                     key={total.key}
-                    className="flex-row items-center justify-between gap-3 py-1.5"
+                    className={
+                      bigWords
+                        ? "py-1.5"
+                        : "flex-row items-center justify-between gap-3 py-1.5"
+                    }
                   >
-                    <Text className="flex-1">{total.label}</Text>
+                    <Text className={bigWords ? "" : "flex-1"}>
+                      {total.label}
+                    </Text>
                     <Text className="text-lg font-bold tabular-nums">
                       {total.value}
                     </Text>
@@ -155,7 +165,7 @@ export function AdResults() {
             GitHub backup
           </Text>
           <GitHubBackupSetup />
-        </ScrollView>
+        </KeyboardAwareScrollView>
       )}
       <ScreenBar title="Ad skipping results" />
     </>

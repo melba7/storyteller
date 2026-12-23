@@ -6,7 +6,7 @@ import { Text } from "@/components/ui/text"
 import { useReady } from "./useReady"
 
 /**
- * What of the playing episode and Up Next is on the phone ("3 episodes ready · 1 h 52 min"),
+ * What of the playing episode and Up Next is on the phone ("2 episodes ready · 1 h 52 min"),
  * with a "Fill for My Ride" button while there is a connection and something left to save.
  * Nothing when there is nothing playing and nothing queued.
  */

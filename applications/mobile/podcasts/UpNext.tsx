@@ -21,7 +21,7 @@ import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { SEARCH_HREF, episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import {
-  itemTimeLeft,
+  itemDetails,
   moveBetween,
   outsideQueue,
   progressFraction,
@@ -40,6 +40,7 @@ import { useEpisodesByIds, useShows } from "./hooks"
 import { useUpNextShelf } from "./useHome"
 import { useQueueSpeed } from "./useListenSpeed"
 import { useStatusBarStyle } from "./usePodcastsTheme"
+import { useSwipeRow } from "./useSwipeRow"
 import {
   confirmClear,
   moveQueued,
@@ -121,7 +122,7 @@ export function UpNext() {
           <EmptyState
             icon={ListEnd}
             title="Nothing in Up Next"
-            body="Tap the three dots on an episode, or open it, and choose Play Next or Play Last. The next episode then starts by itself when the current one ends."
+            body="Swipe an episode to the right to play it next, or tap its three dots for more. The next episode then starts by itself when the current one ends."
             action={{
               label: "Find an episode",
               onPress: () => router.navigate(SEARCH_HREF),
@@ -142,7 +143,7 @@ export function UpNext() {
                 }
               >
                 {queue.length === 0
-                  ? "Nothing queued. Choose Play Next or Play Last from an episode's menu."
+                  ? "Nothing queued. Swipe an episode to the right to play it next, or tap its three dots."
                   : upNextSummary(queue, speedOf)}
               </Text>
               <ReadyBar />
@@ -221,10 +222,9 @@ function QueueRow({
 }) {
   const router = useRouter()
   const segments = useSegments()
+  const { ref, opened, closed } = useSwipeRow()
   const progress = progressFraction(item.position, item.duration)
-  const details = [item.showTitle, itemTimeLeft(item, speed)]
-    .filter((part) => part !== "")
-    .join(" · ")
+  const details = itemDetails(item, speed)
 
   function playNext(methods: SwipeableMethods) {
     pick()
@@ -244,6 +244,9 @@ function QueueRow({
 
   return (
     <Swipeable
+      ref={ref}
+      onSwipeableWillOpen={opened}
+      onSwipeableWillClose={closed}
       // The swipe actions are 80 points wide, so they keep a small padding of their own (the
       // shared Button's is too wide for "Play Next") and a solid background behind the row.
       renderLeftActions={(_progress, _translation, methods) => (

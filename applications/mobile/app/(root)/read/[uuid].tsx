@@ -1,4 +1,5 @@
-import { useLocalSearchParams, useSegments } from "expo-router"
+// LOFI-FORK: our own useIsFocused tells late, and the page was made anew after each of its sheets
+import { useIsFocused, useLocalSearchParams, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { useEffect } from "react"
 
@@ -6,7 +7,6 @@ import { LateBackButton } from "@/apple-look/LateBackButton" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { LoadingView } from "@/components/LoadingView"
 import { useSpansFold } from "@/lib/pose"
-import { useIsFocused } from "@/hooks/useIsFocused"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"

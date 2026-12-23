@@ -138,6 +138,7 @@ export function Bookmarks({
             <Button
               className="align-center h-full w-20 justify-center rounded-none sm:h-full sm:w-20"
               variant="destructive"
+              accessibilityLabel="Delete bookmark"
               onPress={() => {
                 deleteBookmarks({
                   bookUuid: bookmark.bookUuid,

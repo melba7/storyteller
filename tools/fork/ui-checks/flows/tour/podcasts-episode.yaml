@@ -14,10 +14,12 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Save The boat that did not come"
     timeout: 15000
+    optional: true
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p50-episode
-# With very large text the row of buttons is half under the fold of a closed Duo.
+# With very large text the row of buttons is half under the fold of a closed Duo, and on a phone
+# on its side it is below it.
 - scrollUntilVisible:
     element: "Save The boat that did not come"
     direction: DOWN
@@ -95,7 +97,6 @@ appId: ${APP_ID}
       - waitForAnimationToEnd:
           timeout: 5000
       - takeScreenshot: p56-rows-without-seasons
-      - tapOn: "Bonus: the goat speaks, .*"
 # With them it is the last row. A short screen (the closed iPhone Duo) can't scroll it to its
 # middle, so this goes to the end of the list, where the row stands clear of the small player.
 - runFlow:
@@ -108,8 +109,7 @@ appId: ${APP_ID}
       - waitForAnimationToEnd:
           timeout: 5000
       - takeScreenshot: p56-show-rows-states
-      - tapOn:
-          point: "30%,72%"
+- tapOn: "Bonus: the goat speaks, .*"
 - extendedWaitUntil:
     visible: "Save Bonus: the goat speaks"
     timeout: 15000

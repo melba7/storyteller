@@ -60,8 +60,7 @@ Rules for these pieces:
   (Reanimated, 1.3 s, linear, repeating; the band is a `backgroundImage` linear
   gradient as `UpNextCard` uses, in the text colour at 6 % so it works in every
   theme). `SkeletonGroup` owns one shared clock so all blocks move together, and
-  hides the group from VoiceOver (`accessibilityElementsHidden`,
-  `importantForAccessibility="no-hide-descendants"`). With Reduce Motion the
+  says "Loading" to VoiceOver, as the spinners did. With Reduce Motion the
   blocks are still. A skeleton shows on the same condition as the spinner it
   replaces, with no added delay.
 - **SectionSwitch.** Plain React Native views (it must take the Podcasts
@@ -120,17 +119,18 @@ Rules for these pieces:
 ### 2.2 Books home
 
 - New `apple-look/ContinueCard.tsx` with a pure picker
-  `apple-look/continueCard.ts` (+ test). The book is the first of
-  `filterCurrentlyReading(books)` that has a downloaded format; with none there
-  is no card. Card: radius 22, padding 16, at most 430 pt wide, background
-  `cardPalette(color).background`, text from the palette. Top row: cover 76 x
-  114, then "CONTINUE · AUDIOBOOK" (or READALOUD, EBOOK) one line, the title
-  (two lines), the `bookProgress` line (one line), a `ThinBar`. Bottom row on
-  its own: a wide `PillButton` "Resume" that opens `/listen/[uuid]` with the
-  same params as today's headphone button, and a round 44 pt read button that
-  opens `/read/[uuid]` (only when the ebook or readaloud is on the phone). A
-  text-only book gets a wide "Read" pill and no round button. Tapping the top
-  row opens the book's page.
+  `apple-look/continueCard.ts` (+ test). The book is the one used last of those
+  that are "Reading", or begun and not "Read", and that have a downloaded
+  format; with none there is no card. (Only the server marks a book as
+  "Reading", so one from Files never was.) Card: radius 22, padding 16, at most
+  430 pt wide, background `cardPalette(color).background`, text from the
+  palette. Top row: cover 76 x 114, then "CONTINUE · AUDIOBOOK" (or READALOUD,
+  EBOOK) one line, the title (two lines), the `bookProgress` line (one line), a
+  `ThinBar`. Bottom row on its own: a wide `PillButton` "Resume" that opens
+  `/listen/[uuid]` with the same params as today's headphone button, and a round
+  44 pt read button that opens `/read/[uuid]` (only when the ebook or readaloud
+  is on the phone). A text-only book gets a wide "Read" pill and no round
+  button. Tapping the top row opens the book's page.
 - `components/BookThumbnail.tsx` (upstream, allowed; keep its growth small, put
   new lines in `apple-look/BookTileProgress.tsx`): a 3 pt `ThinBar` under the
   cover when the book has a `fraction`; title two lines; last line is the
@@ -231,7 +231,8 @@ Rules for these pieces:
 
 ### 2.7 Podcasts player
 
-- Keep `PlayerScreen.tsx` and `modules/podcasts/playerFrame.ts` untouched.
+- Keep `PlayerScreen.tsx` and `modules/podcasts/playerFrame.ts` untouched (the
+  deep check changed both later, see 2.8).
 - `podcasts/PlayerTransport.tsx`: side slots hold AirPlay (left) and Playing
   Next (right) instead of Speed and Sleep.
 - `podcasts/PlayerToolbar.tsx`: four `PlayerChip`s: Speed (big "1.2×", opens
@@ -240,6 +241,44 @@ Rules for these pieces:
   action stays on the screen.
 - The chip row is 56 pt; the measured artwork gives up the room. Look at it on a
   small iPhone and the closed Duo.
+
+### 2.8 What the deep check added (docs/PLAN.md, L1 to L5)
+
+- **Both parts match.** One section heading (`apple-look/SectionHeader.tsx`, 22
+  pt; the podcasts' was 28) with the same gap to its tiles. A book tile begins
+  where its cover begins. On a phone on its side both homes start at the same
+  edge and their shelves run to the screen's. The podcast player's play button
+  stands on a disc, and the small Books player has the words of the podcasts'
+  one.
+- **The podcast player with little height** (a phone on its side) leaves out the
+  date and puts the volume under the chips, so "Skip ad" is in sight. On an open
+  iPhone Duo its cover stands beside the controls, as the Books player's does.
+- **Books player.** Until a book's audio is there, its chapter, times and bar
+  stay empty and the buttons wait: they were those of the book before. On a
+  phone on its side and on an open iPhone Duo the cover of both players stands
+  beside the controls (`coverBeside` in `apple-look/sheetFrame.ts`).
+- **The reader's sheets** (contents, settings, speed, a footnote) fill a phone
+  on its side and have a button that closes them there
+  (`apple-look/SheetTop.tsx`), and so has the podcast player
+  (`podcasts/PlayerClose.tsx`): iOS closes nothing with a pull there. Their
+  ground is opaque (`GroupedGround`).
+- **Continue card.** "Resume" does what a tap on the widget does, so a book that
+  plays already does not jump back.
+- **Book page.** The Read pill says "Read · 35%" when no Listen pill beside it
+  does. The status square shows a bookmark (To read), a clock (Reading) or a
+  flag (Read).
+- **Time left** on tiles, on the card and in Up Next counts at the speed the
+  book or show is listened to.
+- **Covers.** A symbol stands where a cover is missing or does not load
+  (`apple-look/CoverImage.tsx`).
+- **Very large text.** A page's large title grows too (`largeTitleSize`), a
+  heading keeps its chevron beside its words (`useWordsWidth`), and a wide
+  button stands under its row's title (`podcasts/useBigWords.ts`).
+- **Wide windows.** The words of a page are a column of at most 720 pt.
+- **A closed iPhone Duo.** Rows that scroll sideways end beside the strip and
+  fade out there (`podcasts/ShelfRoom.tsx`).
+- **What could not be loaded** (a show, a chart, a transcript) says so and has a
+  "Try Again" button.
 
 ## 3. Milestones
 
@@ -308,8 +347,8 @@ turned. 20. Shadows are not cut by a parent with `overflow: hidden`.
 Behaviour that must be unchanged 21. Long-press menu on a book tile still opens
 over the tile. 22. A swipe back does not also press what is under the
 finger. 23. One haptic per press, never two; none while scrolling. 24. Reduce
-Motion: no shimmer, no spring; presses dim instead. 25. VoiceOver: skeletons
-silent; the switch says "Books, selected"; chips say full words.
+Motion: no shimmer, no spring; presses dim instead. 25. VoiceOver: skeletons say
+"Loading"; the switch says "Books, selected"; chips say full words.
 
 Tour screens (`tools/fork/ui-checks/tour.sh`, on Mo's Mac; port 8479 is shared
 with the other thread's tours, so ask before running): M2 `open-books`,
@@ -334,4 +373,5 @@ and Duo mode.
   covers (today's one-tap way in); a Books tab bar and the open-Duo side list
   (new navigation); new colours; the mockup's "built later" motion list;
   changing `components/LoadingView.tsx` (the reader needs it); restyling the two
-  mini players; the mockup's refresh button (pull to refresh stays).
+  mini players (2.8 only gave them the same words); the mockup's refresh button
+  (pull to refresh stays).

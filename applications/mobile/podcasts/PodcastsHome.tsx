@@ -48,7 +48,7 @@ const ORDERS: { id: LibraryOrder; title: string }[] = [
   { id: "own", title: "Your order" },
 ]
 
-/** The "…" menu's native items: Layout, Sort by, Add audio files and Arrange. */
+/** The "…" menu's native items: Layout, Sort by, Add audio files and Arrange shows. */
 function menuItems(
   view: LibraryView,
   change: (patch: Partial<LibraryView>) => void,
@@ -90,11 +90,13 @@ function menuItems(
     >
       Add audio files
     </Stack.Toolbar.MenuAction>,
-    <Stack.Toolbar.Menu key="arrange" inline title="Arrange">
-      <Stack.Toolbar.MenuAction onPress={arrange}>
-        Arrange shows
-      </Stack.Toolbar.MenuAction>
-    </Stack.Toolbar.Menu>,
+    <Stack.Toolbar.MenuAction
+      key="arrange"
+      icon="arrow.up.arrow.down"
+      onPress={arrange}
+    >
+      Arrange shows
+    </Stack.Toolbar.MenuAction>,
   ]
 }
 

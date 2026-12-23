@@ -33,11 +33,18 @@ function usePlayingBook() {
 }
 
 /** Speed, Sleep, Sounds (readaloud books only) and Chapters. */
-export function BookPlayerChips({ colors }: { colors: ChipColors }) {
+export function BookPlayerChips({
+  colors,
+  compact = false,
+}: {
+  colors: ChipColors
+  /** Beside the cover, where the height is short. */
+  compact?: boolean
+}) {
   const { book, format } = usePlayingBook()
   return (
     // As high as a chip also before the book is read, so the cover does not jump.
-    <View className="w-full max-w-[430px] px-6 pb-6">
+    <View className={cn("w-full max-w-[430px] px-6", !compact && "pb-6")}>
       <View className="min-h-14 flex-row gap-2">
         {book ? (
           <>

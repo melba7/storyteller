@@ -57,6 +57,16 @@ describe("bookProgress", () => {
     )
   })
 
+  it("counts the time left at the speed the book plays at, as its player does", () => {
+    const halfway = book({ at: 0.5, audiobook: [3600, 7200] })
+    expect(bookProgress(halfway, 1.5).line).toBe("50% · 1 hr 0 min left")
+    expect(bookProgress(halfway, 0.5).line).toBe("50% · 3 hr 0 min left")
+    // Less than a minute at that speed.
+    expect(bookProgress(book({ at: 0.98, audiobook: [3600] }), 2).line).toBe(
+      "98%",
+    )
+  })
+
   it("does not guess when a file has no length", () => {
     expect(
       bookProgress(book({ at: 0.5, audiobook: [3600, undefined] })).line,

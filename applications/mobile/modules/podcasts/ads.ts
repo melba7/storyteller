@@ -339,8 +339,8 @@ export type AdRow = {
   end: number
   /** The ad's start in the episode, "12:03". */
   time: string
-  /** How long it is, "1:05". */
-  length: string
+  /** Its end, "13:08". Beside the start, a length such as "1:05" reads like an end. */
+  until: string
   kind: string
   advertiser: string
   firstWords: string
@@ -381,7 +381,7 @@ export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
         start: ad.start,
         end: ad.end,
         time,
-        length,
+        until: formatClock(ad.end),
         kind,
         advertiser: ad.advertiser,
         firstWords: ad.firstWords,

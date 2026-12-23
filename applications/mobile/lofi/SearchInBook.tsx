@@ -1,22 +1,27 @@
 // LOFI-FORK: finding words in a book from its contents sheet (see FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
 import { Search } from "lucide-react-native"
-import { useDeferredValue, useEffect, useState } from "react"
+import { useDeferredValue, useEffect, useRef, useState } from "react"
 import { ActivityIndicator, View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
+import { useKeyboardState } from "react-native-keyboard-controller"
 
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
+import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { bookmarkPressed } from "@/store/actions"
-import { useAppDispatch } from "@/store/appState"
+import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   localApi,
   useGetBookPositionsQuery,
+  useGetBookPreferencesQuery,
   useGetBookQuery,
+  useGetGlobalPreferencesQuery,
 } from "@/store/localApi"
+import { getReturnToPosition } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
 import {
@@ -28,7 +33,9 @@ import {
   foundParts,
   isLater,
   placeInBook,
-  spokenIds,
+  readSoFar,
+  spokenClips,
+  stillAt,
 } from "./bookSearch"
 import { readBookText } from "./readBookText"
 
@@ -41,17 +48,24 @@ let last: { bookUuid: UUID | undefined; query: string; later: boolean } = {
   query: "",
   later: false,
 }
+/** The find that was opened last, and the place that the way back leads to from there. */
+let opened: { found: Found; from: ReadiumLocator | undefined } | null = null
 
 export function SearchInBook({
   bookUuid,
   format,
+  strip,
   onClose,
 }: {
   bookUuid: UUID | undefined
   format: "readaloud" | "ebook"
+  /** How much of the page's right side is a closed iPhone Duo's strip, where the clock stands. */
+  strip: number
   onClose: () => void
 }) {
   const dispatch = useAppDispatch()
+  // The keyboard pushes the sheet up, and the field is beside the clock then.
+  const pushedUp = useKeyboardState((state) => state.isVisible)
   const paddingBottom = useReaderFormSheetScrollPaddingBottom()
   const { data: book } = useGetBookQuery(
     bookUuid ? { uuid: bookUuid } : skipToken,
@@ -59,6 +73,11 @@ export function SearchInBook({
   const { data: positions } = useGetBookPositionsQuery(
     bookUuid ? { bookUuid, format } : skipToken,
   )
+  const { data: all } = useGetGlobalPreferencesQuery()
+  const { data: own } = useGetBookPreferencesQuery(
+    bookUuid ? { uuid: bookUuid } : skipToken,
+  )
+  const scale = own?.typography?.scale ?? all?.typography.scale
   const manifest =
     format === "readaloud"
       ? book?.readaloud?.epubManifest
@@ -71,6 +90,13 @@ export function SearchInBook({
   )
   const [later, setLater] = useState(last.bookUuid === bookUuid && last.later)
   const typed = useDeferredValue(query)
+  const returnTo = useAppSelector((state) =>
+    bookUuid ? getReturnToPosition(state, bookUuid) : null,
+  )
+  const opening = useRef(false)
+  // Contents or a bookmark may have led somewhere else since, with another way back.
+  const [tried] = useState(opened)
+  const find = returnTo && returnTo.locator === tried?.from ? tried.found : null
 
   useEffect(() => {
     if (!bookUuid || !pages) return
@@ -90,14 +116,27 @@ export function SearchInBook({
   if (!bookUuid || !book) return null
 
   const found = chapters ? findInBook(chapters, typed, LIMIT) : []
-  const place = placeInBook(chapters ?? [], book.position?.locator)
-  const before = found.filter((each) => !isLater(each, place))
+  const place = placeInBook(chapters ?? [], book.position?.locator, scale)
+  const read = readSoFar(
+    find,
+    place,
+    returnTo && placeInBook(chapters ?? [], returnTo.locator, scale),
+  )
+  const before = found.filter((each) => !isLater(each, read))
   const hidden = later ? 0 : found.length - before.length
   const shown = later ? found : before
   const titles = chapterTitles(chapters ?? [], manifest?.toc ?? [])
 
   async function open(each: Found) {
+    // The clips below can take a moment, and a second tap would close the book with the sheet.
+    if (opening.current) return
+    opening.current = true
     const chapter = chapters![each.chapter]!
+    // From one find to the next, "Back to previous position" still leads to where the listener
+    // was before the first.
+    const from =
+      (stillAt(find, place) && returnTo?.locator) || book?.position?.locator
+    opened = { found: each, from }
     // A long book has thousands of sentences, so they are read only for the place that is opened.
     const clips =
       format === "readaloud"
@@ -115,10 +154,10 @@ export function SearchInBook({
           chapter,
           each,
           positions ?? [],
-          spokenIds(clips?.data, chapter.href),
+          spokenClips(clips?.data, chapter.href),
         ),
         timestamp: Date.now(),
-        currentLocator: book?.position?.locator,
+        currentLocator: from,
       }),
     )
     onClose()
@@ -134,7 +173,10 @@ export function SearchInBook({
       data={shown}
       keyExtractor={(each) => `${each.chapter} ${each.at}`}
       ListHeaderComponent={
-        <View className="mx-4 my-3 justify-center">
+        <View
+          className="mx-4 my-3 justify-center"
+          style={pushedUp && strip > 0 ? { marginRight: strip } : undefined}
+        >
           <View className="pointer-events-none absolute left-3 z-10">
             <Icon as={Search} size={18} className="text-muted-foreground" />
           </View>

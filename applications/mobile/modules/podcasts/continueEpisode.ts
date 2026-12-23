@@ -9,8 +9,9 @@ export type WidgetKeeper = { keepForWidget(item: WidgetItem): Promise<void> }
 
 /**
  * Watches the player for the widget. An episode is told when it starts to play, and once when the
- * app only remembers it after a start, so a new widget is not empty. An episode of a show that is
- * not followed is left out: it could not be found again after a restart.
+ * app only remembers it after a start, so a new widget is not empty. One that is heard is not
+ * brought back by that, and one of a show that is not followed is left out: it could not be found
+ * again after a restart.
  */
 export function continueEpisode(
   keeper: WidgetKeeper,
@@ -23,6 +24,7 @@ export function continueEpisode(
     const starts = isPlaying && !played
     played = isPlaying
     if (what === told && !starts) return
+    if (episode.played && !isPlaying) return
     told = what
     keeper
       .keepForWidget({

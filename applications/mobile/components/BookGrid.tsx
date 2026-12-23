@@ -12,6 +12,7 @@ import { withUniwind } from "uniwind"
 import { GridSkeleton } from "@/apple-look/GridSkeleton"
 import { LargeTitleBar } from "@/apple-look/LargeTitleBar"
 import { pageSide } from "@/apple-look/pageSides"
+import { useGridPlace } from "@/apple-look/useGridPlace"
 import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
@@ -56,6 +57,9 @@ export function BookGrid({
     pageSide(dimensions.width),
   )
 
+  // Not a new list for the new columns: that one starts at its top, under a new search field.
+  const gridPlace = useGridPlace(numColumns)
+
   const bookCount = (className: string) =>
     reading ? (
       // The line keeps its room, so the grid does not move down when the count comes.
@@ -72,7 +76,7 @@ export function BookGrid({
 
   const list = (
     <BookLegendList
-      key={numColumns}
+      {...gridPlace}
       className="flex-1"
       contentContainerClassName="px-safe-or-[10px] plus:px-safe-or-[14px]"
       data={books}
@@ -85,6 +89,10 @@ export function BookGrid({
         ) : undefined
       }
       numColumns={numColumns}
+      // About a cover with its title: how far the list reaches until it has measured its rows.
+      estimatedItemSize={Math.round(thumbnailWidth * 1.7)}
+      // The list draws a book anew only when the book or this changes.
+      extraData={thumbnailWidth}
       keyExtractor={(book) => book.uuid}
       recycleItems
       drawDistance={dimensions.height}
@@ -96,6 +104,9 @@ export function BookGrid({
           contentInsetAdjustmentBehavior={
             usesSystemHeader ? "automatic" : "never"
           }
+          // Without these two the page slides under its title as the keyboard goes away.
+          mode="layout"
+          disableScrollOnKeyboardHide
         />
       )}
       refreshControl={
@@ -109,7 +120,7 @@ export function BookGrid({
         ) : undefined
       }
       renderItem={({ item: book }) => (
-        <View className="mx-1.5 my-2" style={{ width: thumbnailWidth }}>
+        <View className="mx-1.5 my-3" style={{ width: thumbnailWidth }}>
           <BookThumbnail book={book} width={thumbnailWidth} />
         </View>
       )}

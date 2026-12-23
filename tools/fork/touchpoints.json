@@ -48,7 +48,7 @@
     {
       "file": "applications/mobile/app/(root)/index.tsx",
       "markers": 10,
-      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title."
+      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title."
     },
     {
       "file": "applications/mobile/metro.config.js",
@@ -62,8 +62,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
-      "markers": 9,
-      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing."
+      "markers": 10,
+      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
     },
     {
       "file": "applications/mobile/components/Toolbar.tsx",
@@ -77,13 +77,13 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
-      "markers": 6,
-      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends."
+      "markers": 11,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts)."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",
-      "markers": 1,
-      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost."
+      "markers": 3,
+      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost. Nothing plays any more as soon as another book is opened or the book that plays is removed, so a pause that is told late is not saved as a place."
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
@@ -102,8 +102,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 4,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts)."
+      "markers": 5,
+      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -177,13 +177,18 @@
     },
     {
       "file": "applications/mobile/store/listeners/playerListeners.ts",
-      "markers": 1,
-      "purpose": "Removing the book that plays stops it first. It played on with no player left to stop it."
+      "markers": 4,
+      "purpose": "Removing the book that plays stops it first. It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/serverListeners.ts",
       "markers": 1,
       "purpose": "Covers are moved out of the image cache (keepCover), where iOS could delete them."
+    },
+    {
+      "file": "applications/mobile/store/listeners/syncListeners.ts",
+      "markers": 6,
+      "purpose": "While a book loads, the player still holds the book before it. Its place is not saved as the new book's any more. A place that the listener picks without a sentence (a chapter of the contents, the slider) takes the voice along, to the last one when there are many (lofi/voiceFollows.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/themeListener.ts",
@@ -197,8 +202,8 @@
     },
     {
       "file": "applications/mobile/store/selectors/bookshelfSelectors.ts",
-      "markers": 1,
-      "purpose": "The last minute of a chapter reads \"under 1 min\" instead of \"0 min\"."
+      "markers": 2,
+      "purpose": "The last minute of a chapter reads \"under 1 min\" instead of \"0 min\", and the time left at a book's very end is never below zero (\"-1 hr 59 min left\")."
     },
     {
       "file": "applications/mobile/vitest.config.mts",
@@ -212,8 +217,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/EPUBView.swift",
-      "markers": 6,
-      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped."
+      "markers": 12,
+      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped. The place is told, and so kept, also when no script says that the reader has arrived: at the start of a page that scrolls, and in a book of pictures. The script of a page also runs in the frames of a book of pictures, so taps work there, runs to its end in a chapter that is loaded ahead, and leaves the margins to React Native's layout."
     }
   ],
   "allowedChanges": [
@@ -221,6 +226,7 @@
     "applications/mobile/app/(root)/book/[uuid].tsx",
     "applications/mobile/app/(root)/custom-fonts.tsx",
     "applications/mobile/app/(root)/custom-theme/index.tsx",
+    "applications/mobile/app/(root)/footnote.tsx",
     "applications/mobile/app/(root)/listen/[uuid].tsx",
     "applications/mobile/app/(root)/log.tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
@@ -228,6 +234,7 @@
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",
+    "applications/mobile/components/AudiobookCover.tsx",
     "applications/mobile/components/BookDescription.tsx",
     "applications/mobile/components/BookGrid.tsx",
     "applications/mobile/components/BookThumbnail.tsx",
@@ -235,6 +242,7 @@
     "applications/mobile/components/ColorPickerDialog.tsx",
     "applications/mobile/components/CustomThemeEditor.tsx",
     "applications/mobile/components/DownloadingIndicator.tsx",
+    "applications/mobile/components/EbookCover.tsx",
     "applications/mobile/components/Epub.tsx",
     "applications/mobile/components/Footnote.tsx",
     "applications/mobile/components/HighlightColorPicker.tsx",

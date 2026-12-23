@@ -11,9 +11,12 @@ import { type UUID } from "@/uuid"
 
 export function NavigationReturnControl({
   bookUuid,
+  strip = 0,
   onReturn,
 }: {
   bookUuid?: UUID | undefined
+  /** How far the clock of a closed iPhone Duo reaches over the row. */
+  strip?: number
   onReturn?: (() => void) | undefined
 }) {
   const dispatch = useAppDispatch()
@@ -24,7 +27,10 @@ export function NavigationReturnControl({
   if (!bookUuid || !returnPosition) return null
 
   return (
-    <View className="border-border bg-background min-h-11 flex-row items-center gap-1 border-b px-2">
+    <View
+      className="border-border bg-background min-h-11 flex-row items-center gap-1 border-b px-2"
+      style={{ paddingRight: Math.max(strip, 8) }}
+    >
       <Button
         accessibilityLabel="Back to previous position"
         className="h-9 flex-1 justify-start px-2"

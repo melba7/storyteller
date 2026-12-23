@@ -11,6 +11,7 @@ import { Icon } from "@/components/ui/icon"
 import { Slider } from "@/components/ui/slider"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { useAppSelector } from "@/store/appState"
 import {
   useGetBookPreferencesQuery,
@@ -43,7 +44,7 @@ function SpeedControl({
     <Stack className="w-full gap-3 px-1">
       <Group className="items-center justify-between">
         <Text>{label}</Text>
-        <Text>{value}x</Text>
+        <Text>{speedText(value)}</Text>
       </Group>
       <Group className="items-center gap-4">
         <Button
@@ -84,8 +85,9 @@ function SpeedControl({
         {speedPresets.map((speed) => (
           <Button
             accessibilityLabel={`Set ${label.toLowerCase()} speed to ${speed}x`}
+            accessibilityState={{ selected: speed === value }}
             className="h-9 min-h-9 min-w-11 rounded-full px-2"
-            variant="secondary"
+            variant={speed === value ? "default" : "secondary"}
             key={speed}
             onPress={() => {
               onChange(speed)
@@ -172,7 +174,7 @@ export function SpeedItem({ iconClassName = "text-foreground", chip }: Props) {
   if (!bookUuid) return null
 
   const openSpeedMenu = () => {
-    router.push({
+    pushOnce(router, {
       pathname: "/speed-menu",
       params: { uuid: bookUuid },
     })

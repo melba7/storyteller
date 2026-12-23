@@ -18,25 +18,11 @@ const SECTIONS: { id: Section; label: string }[] = [
  *
  * The track looks 36 pt high, but the halves are 44 pt high around it: a `hitSlop` can't reach
  * past the view that holds it.
- *
- * Pass `inset` where the scroll view around it already keeps clear of the sides' safe area (the
- * Books home), or that room is taken twice on the closed Duo.
  */
-export function SectionSwitch({
-  current,
-  inset = false,
-}: {
-  current: Section
-  inset?: boolean
-}) {
+export function SectionSwitch({ current }: { current: Section }) {
   const router = useRouter()
   return (
-    <View
-      className={cn(
-        "w-full",
-        inset ? "px-4 plus:px-5" : "px-safe-or-4 plus:px-safe-or-5",
-      )}
-    >
+    <View className="px-safe-or-4 plus:px-safe-or-5 w-full">
       {/* Capped, or on the open Duo it ran about 840 pt across. */}
       <View className="h-11 w-full max-w-[400px] flex-row">
         <View

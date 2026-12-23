@@ -1,0 +1,100 @@
+# Picture tour: the pages with a text field. While the keyboard is open the field has to be in
+# sight. When the keyboard goes away (the pictures that end on -done) the page has to be where it
+# was, below its title. A first tap on a field takes the picture before anything is typed, because
+# a closed iPhone Duo puts its keyboard away for a moment when Maestro types.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Search books"
+- waitForAnimationToEnd:
+    timeout: 5000
+- inputText: "the"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t01-search-done
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- tapOn: "Add server"
+# The field by its empty text, because the words above it are its name too.
+- tapOn: "https://"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t02-server
+- inputText: "https://books.example.com"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t03-server-done
+- tapOn: "Go back"
+- scrollUntilVisible:
+    element: "Manage custom themes"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Manage custom themes"
+- tapOn: "Edit custom theme Sepia"
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 50%, 85%
+    end: 50%, 25%
+- swipe:
+    start: 50%, 85%
+    end: 50%, 25%
+- waitForAnimationToEnd:
+    timeout: 5000
+# The colour stands above its square twice, and then in its field.
+- tapOn:
+    text: "#fff9db"
+    index: 2
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t04-theme-colour
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t05-theme-colour-done
+- runFlow: open-podcasts.yaml
+- tapOn: "Library"
+- tapOn: "More"
+- tapOn: "Smart playlist, from rules"
+- extendedWaitUntil:
+    visible: "Playlist name"
+    timeout: 15000
+- tapOn: "Playlist name"
+- inputText: "Short ones"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t06-playlist-done
+- scrollUntilVisible:
+    element: "Longer than, in minutes"
+    direction: DOWN
+- tapOn: "Longer than, in minutes"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t07-playlist-minutes
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- scrollUntilVisible:
+    element: "Ad skipping results"
+    direction: DOWN
+    timeout: 150000
+    centerElement: true
+- tapOn: "Ad skipping results"
+- scrollUntilVisible:
+    element: "Connect"
+    direction: DOWN
+- tapOn: "Backup token"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t08-backup
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: t09-backup-done

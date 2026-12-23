@@ -17,7 +17,8 @@ const known = new Map<string, string>()
 
 /**
  * The main colour of the book's cover, or null while it is not known. It stays null on Android
- * and where the native module is missing.
+ * and where the native module is missing. `kind` is the cover that is shown: a book can have one
+ * for its audio and another for its text.
  */
 export function useBookCoverColor(
   book:
@@ -26,12 +27,14 @@ export function useBookCoverColor(
         | "uuid"
         | "serverUuid"
         | "audiobookCoverUrl"
+        | "ebookCoverUrl"
         | "textCoverSha256"
         | "audioCoverSha256"
         | "serverUpdatedAt"
       >
     | null
     | undefined,
+  kind: "audio" | "text" = "audio",
 ): string | null {
   const { data: server } = useGetServerQuery(
     book?.serverUuid ? { uuid: book.serverUuid } : skipToken,
@@ -39,10 +42,11 @@ export function useBookCoverColor(
   const { data: accessToken } = useGetServerAccessTokenQuery(
     book?.serverUuid ? { serverUuid: book.serverUuid } : skipToken,
   )
-  const coverUrl = book?.audiobookCoverUrl
-    ? new URL(book.audiobookCoverUrl, documentDirectory!).toString()
+  const saved = kind === "text" ? book?.ebookCoverUrl : book?.audiobookCoverUrl
+  const coverUrl = saved
+    ? new URL(saved, documentDirectory!).toString()
     : server && book
-      ? getCoverUrl(server.baseUrl, book, "audio")
+      ? getCoverUrl(server.baseUrl, book, kind)
       : null
   const [read, setRead] = useState<{ url: string; color: string } | null>(null)
   useEffect(() => {

@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { contrastBetween } from "./artworkTint"
+import { blendOver, contrastBetween } from "./artworkTint"
 import { type ShelfEntry } from "./home"
 import {
   agoLabel,
@@ -12,6 +12,7 @@ import {
   episodeColumnWidth,
   pagesOfRows,
   plainText,
+  restingAt,
   SHELF_LINE_HEIGHT,
   SHELF_TEXT_GAP,
   shelfHeight,
@@ -20,6 +21,7 @@ import {
   timeLeftLabel,
   topShowCaption,
   updateCadence,
+  wordsFade,
 } from "./homeLook"
 import { SHOW_DATES_SQL } from "./homeSql"
 import { type StoredEpisode } from "./library"
@@ -137,6 +139,24 @@ describe("cardPalette", () => {
       expect(contrastBetween(p.text, p.background)).toBeGreaterThan(4.5)
     }
   })
+  it("keeps the words readable over any artwork, however long they are", () => {
+    const [, share] = /([0-9a-f]{2}) \d+px/.exec(wordsFade("#123456")) ?? []
+    const fade = parseInt(share ?? "0", 16) / 255
+    for (const color of [
+      "#a03c30",
+      "#2a5b84",
+      "#f2d64b",
+      "#7aa36b",
+      "#888888",
+    ]) {
+      const p = cardPalette(color)
+      for (const artwork of ["#ffffff", "#000000"]) {
+        const under = blendOver(p.background, artwork, fade)
+        expect(contrastBetween(p.text, under)).toBeGreaterThan(4.5)
+        expect(contrastBetween(p.label, under)).toBeGreaterThan(3)
+      }
+    }
+  })
   it("tints the label towards the text colour", () => {
     expect(cardPalette("#1a237e").label).not.toBe(cardPalette("#1a237e").text)
   })
@@ -226,6 +246,23 @@ describe("the shelf's measures", () => {
     const plain = shelfHeight(177, false)
     expect(plain).toBe(177 + SHELF_TEXT_GAP + 2 * SHELF_LINE_HEIGHT)
     expect(shelfHeight(177, true)).toBe(plain + SHELF_LINE_HEIGHT)
+  })
+})
+
+describe("where a row of cards rests", () => {
+  it("is at the same card once the cards have another width", () => {
+    // The third tile on a closed iPhone Duo, then on the open one, and back.
+    expect(restingAt(2 * 184, 184, 232)).toBe(2 * 232)
+    expect(restingAt(2 * 232, 232, 184)).toBe(2 * 184)
+  })
+
+  it("goes by the nearest card at the end of a row, where none stands at the edge", () => {
+    expect(restingAt(3 * 184 - 40, 184, 232)).toBe(3 * 232)
+  })
+
+  it("stays where it is at the start, and as long as the cards keep their width", () => {
+    expect(restingAt(0, 184, 232)).toBe(0)
+    expect(restingAt(3 * 184 - 40, 184, 184)).toBe(3 * 184 - 40)
   })
 })
 

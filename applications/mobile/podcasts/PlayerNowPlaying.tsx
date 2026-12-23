@@ -1,27 +1,28 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Volume1, Volume2 } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/utils"
 import { type AdMark, adMarks, adRows } from "@/modules/podcasts/ads"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { nativeIdFor } from "@/modules/podcasts/playback"
+import { PLAYER_WORDS_MAX_SCALE } from "@/modules/podcasts/playerFrame"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { dateWords, isLightSheet } from "@/modules/podcasts/playerSheet"
-import { VolumeView } from "@/modules/podcasts/volumeView"
+import { dateWords } from "@/modules/podcasts/playerSheet"
 
 import { ChapterTitle } from "./ChapterBar"
 import { PlayerMenu } from "./PlayerMenu"
 import { PlayerNoteSlot } from "./PlayerNoteSlot"
 import { type PlayerPanel } from "./PlayerPages"
 import { PlayerTransport } from "./PlayerTransport"
-import { SFIcon } from "./SFIcon"
+import { PlayerVolume } from "./PlayerVolume"
 import { SeekBar } from "./SeekBar"
 import { useSheet } from "./playerSheetContext"
 import { useEffectiveAdSettings } from "./useAdSettings"
 import { useAdsFile } from "./useAds"
+import { useBigWords } from "./useBigWords"
 
 /**
  * Everything under the artwork: the date, the title (up to two lines) with its "..."
@@ -36,7 +37,7 @@ export function PlayerNowPlaying({
   onShow,
   left,
   right,
-  compact = false,
+  low = false,
   tight = false,
 }: {
   episode: StoredEpisode
@@ -48,9 +49,15 @@ export function PlayerNowPlaying({
   /** The space left and right of the controls, clear of the safe-area insets. */
   left: number
   right: number
-  /** The side-by-side layout, short of height: a one-line title, and a slot that can collapse. */
-  compact?: boolean
-  /** A panel over a short sheet: as `compact`, and without the date and the quiet ad line. */
+  /**
+   * A phone on its side: closer lines, a one-line title, no date, a slot that can collapse, and the
+   * volume is left to the screen.
+   */
+  low?: boolean
+  /**
+   * A panel with little room: a one-line title, a slot that can collapse, and without the date, the
+   * quiet ad line and, with large words, the show (the "..." menu has it too).
+   */
   tight?: boolean
 }) {
   const sheet = useSheet()
@@ -74,18 +81,20 @@ export function PlayerNowPlaying({
     [adsFile, skipAds, skipOwnPlugs, skipPromos, skipCredits, duration],
   )
   const date = dateWords(episode.publishedAt)
+  const bigWords = useBigWords()
 
   return (
     <View
-      className="w-full gap-3 pt-3"
+      className={cn("w-full", low ? "gap-1" : "gap-3 pt-3")}
       style={{ paddingLeft: left, paddingRight: right }}
     >
       <View>
-        {date === "" || tight ? null : (
+        {date === "" || tight || low ? null : (
           <Text
             className="text-base font-medium"
             style={{ color: sheet.tint }}
             numberOfLines={1}
+            maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
           >
             {date}
           </Text>
@@ -95,7 +104,8 @@ export function PlayerNowPlaying({
             <Text
               className="text-xl font-bold"
               style={{ color: sheet.ink }}
-              numberOfLines={compact || tight ? 1 : 2}
+              numberOfLines={low || tight ? 1 : 2}
+              maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
               accessibilityRole="header"
             >
               {episode.title}
@@ -103,11 +113,12 @@ export function PlayerNowPlaying({
           </View>
           <PlayerMenu onPanel={onPanel} />
         </View>
-        {show ? (
+        {show && !(tight && bigWords) ? (
           <Text
             className="text-xl active:opacity-60"
             style={{ color: sheet.tint }}
             numberOfLines={1}
+            maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
             accessibilityRole="button"
             accessibilityLabel={`Go to the show ${show.title}`}
             onPress={onShow}
@@ -139,35 +150,13 @@ export function PlayerNowPlaying({
         episode={episode}
         show={show}
         notice={notice}
-        compact={compact || tight}
+        compact={low || tight}
         quietLine={!tight}
       />
 
-      <Transport onPanel={onPanel} />
+      <Transport onPanel={onPanel} low={low} />
 
-      {VolumeView === null ? null : (
-        <View className="flex-row items-center gap-3">
-          <SFIcon
-            name="speaker.fill"
-            size={16}
-            color={sheet.muted}
-            fallback={Volume1}
-          />
-          <VolumeView
-            light={isLightSheet(sheet.top)}
-            fill={sheet.fill}
-            track={sheet.rest}
-            label="Volume"
-            style={{ flex: 1, height: 40 }}
-          />
-          <SFIcon
-            name="speaker.wave.3.fill"
-            size={16}
-            color={sheet.muted}
-            fallback={Volume2}
-          />
-        </View>
-      )}
+      {low ? null : <PlayerVolume />}
     </View>
   )
 }
@@ -205,7 +194,13 @@ function PlaybackBar({
 }
 
 /** The transport row, drawn again only when play or buffering changes. */
-function Transport({ onPanel }: { onPanel: (panel: PlayerPanel) => void }) {
+function Transport({
+  onPanel,
+  low,
+}: {
+  onPanel: (panel: PlayerPanel) => void
+  low: boolean
+}) {
   const isPlaying = usePlayerValue((v) => v.isPlaying)
   const isBuffering = usePlayerValue((v) => v.isBuffering)
   // The row reads these two; the rest of the state is taken as it is now.
@@ -213,5 +208,5 @@ function Transport({ onPanel }: { onPanel: (panel: PlayerPanel) => void }) {
     () => ({ ...player.getView(), isPlaying, isBuffering }),
     [isPlaying, isBuffering],
   )
-  return <PlayerTransport view={view} onPanel={onPanel} />
+  return <PlayerTransport view={view} onPanel={onPanel} low={low} />
 }

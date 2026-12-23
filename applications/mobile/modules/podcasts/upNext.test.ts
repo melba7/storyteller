@@ -5,6 +5,7 @@ import type { UpNextItem } from "./index"
 import type { Show, StoredEpisode } from "./library"
 import {
   isQueued,
+  itemDetails,
   moveBetween,
   orderAfterMove,
   outsideQueue,
@@ -139,6 +140,16 @@ describe("queued episodes", () => {
     expect(rowLabel(item("a", 3600, 600), 0, 2, 2)).toBe(
       "Episode a, The Show, 25 min left, place 1 of 2",
     )
+  })
+})
+
+describe("itemDetails", () => {
+  it("says the time left first, so that a long show's name is what gets cut", () => {
+    expect(itemDetails(item("a", 3600, 600), 2)).toBe("25 min left · The Show")
+  })
+  it("leaves out what is not known", () => {
+    expect(itemDetails(item("a", null))).toBe("The Show")
+    expect(itemDetails({ ...item("a", 3600), showTitle: "" })).toBe("1 h left")
   })
 })
 

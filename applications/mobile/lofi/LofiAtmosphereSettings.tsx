@@ -9,6 +9,7 @@ import {
   GroupedSection,
   footerTextClass,
 } from "@/apple-look/GroupedList"
+import { SheetPage } from "@/apple-look/SheetPage"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Switch } from "@/components/ui/switch"
@@ -305,25 +306,27 @@ export function LofiAtmosphereSettings() {
           setCredits(null)
         }}
       >
-        <View
-          className="bg-secondary dark:bg-background flex-1 px-6 pt-6"
-          style={{ paddingBottom: insets.bottom + 16 }}
-        >
-          <ScrollView className="flex-1">
-            <Text selectable className="text-sm">
-              {credits}
-            </Text>
-          </ScrollView>
-          <Button
-            accessibilityLabel="Close the credits"
-            variant="secondary"
-            onPress={() => {
-              setCredits(null)
-            }}
+        <SheetPage className="bg-secondary dark:bg-background flex-1">
+          <View
+            className="flex-1 px-6 pt-6"
+            style={{ paddingBottom: insets.bottom + 16 }}
           >
-            <Text>Close</Text>
-          </Button>
-        </View>
+            <ScrollView className="flex-1">
+              <Text selectable className="text-sm">
+                {credits}
+              </Text>
+            </ScrollView>
+            <Button
+              accessibilityLabel="Close the credits"
+              variant="secondary"
+              onPress={() => {
+                setCredits(null)
+              }}
+            >
+              <Text>Close</Text>
+            </Button>
+          </View>
+        </SheetPage>
       </Modal>
     </View>
   )

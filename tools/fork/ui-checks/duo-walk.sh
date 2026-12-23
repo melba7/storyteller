@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# The part of the picture tour that looks at the open iPhone Duo. tour.sh reads this file with
-# `source` and calls walk_open after its flows.
+# The part of the picture tour that looks at the iPhone Duo open, and closed or open on its side.
+# tour.sh reads this file with `source` and calls walk_duo after its flows.
 #
-# Maestro cannot tap on the open Duo: it takes the size of the closed screen for the window's. So
-# here the tour goes from page to page by the app's own links. On the reader and the player it also
-# folds and unfolds the phone, because their layout changes most.
+# Maestro cannot tap on the open Duo: it takes the size of the closed screen for the window's. And
+# it cannot turn a Duo. So here the tour goes from page to page by the app's own links. On the
+# reader and the player it also folds and unfolds the phone, or lays it on its other side, because
+# their layout changes most.
 
 # iOS asks before a link opens an app, unless the answer is already written down.
 allow_links() {
@@ -12,15 +13,21 @@ allow_links() {
     "com.apple.CoreSimulator.CoreSimulatorBridge-->storyteller" -string "$APP_ID"
 }
 
-# visit NAME PATH: opens a page of the running app and takes its picture.
+# visit NAME PATH [SECONDS]: opens a page of the running app and takes its picture after a while.
 visit() {
   xcrun simctl openurl "$UDID" "storyteller://$2" || echo "The simulator would not open $2."
-  sleep 5
+  sleep "${3:-5}"
   shot "$1"
 }
 
-# turn NAME: the page that is open, folded and then unfolded again.
+# turn NAME: the page that is open, folded and then unfolded again, or on the other side of a phone
+# that lies.
 turn() {
+  if [ -n "$LYING" ]; then
+    turn_phone landscape-right && shot "$1-other-side"
+    turn_phone landscape-left
+    return
+  fi
   fold closed && shot "$1-folded"
   fold open && shot "$1-unfolded"
 }
@@ -30,15 +37,17 @@ fresh() {
   sleep 6
 }
 
-walk_open() {
+walk_duo() {
   allow_links
-  fold open || return 1
+  [ "$FOLD" != duo-open ] || fold open || return 1
+  [ -z "$LYING" ] || turn_phone landscape-left || return 1
 
   local lamp salt show episode podcasts="$DATA/Documents/SQLite/podcasts.db"
   lamp="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
   salt="$(ask "SELECT uuid FROM book WHERE title = 'The Salt Road'")"
   fresh
   visit o01-books-home "/"
+  [ -z "$LYING" ] || turn o19-books-home
   visit o02-book "book/$salt"
   visit o03-shelf "shelf/on-device"
   visit o04-search "search"
@@ -54,7 +63,9 @@ walk_open() {
   fresh
   visit o14-log "log"
   fresh
-  visit o06-reader "read/$lamp?format=readaloud"
+  # The first book after a start waits until iOS has started its web view. That takes a simulator
+  # up to ten seconds.
+  visit o06-reader "read/$lamp?format=readaloud" 14
   turn o07-reader
   visit o08-contents "navigation-menu/toc?uuid=$lamp&format=readaloud&mode=text"
   fresh
@@ -75,8 +86,10 @@ walk_open() {
   episode="$(sqlite3 "$podcasts" "SELECT id FROM episodes WHERE show_id = '$show' ORDER BY published_at DESC LIMIT 1")"
   fresh
   visit o20-home "podcasts/(tabs)/(home)"
+  visit o31-new "podcasts/(tabs)/(new)"
   visit o21-library "podcasts/(tabs)/(library)"
   visit o22-shows "podcasts/(tabs)/(library)/shows"
+  [ -z "$LYING" ] || turn o29-shows
   visit o23-show "podcasts/(tabs)/(library)/show/$(encoded "$show")"
   visit o24-episode "podcasts/(tabs)/(library)/episode/$(encoded "$episode")"
   visit o25-search "podcasts/(tabs)/(search)"
@@ -85,6 +98,7 @@ walk_open() {
   fresh
   visit o27-player "podcasts/player"
   turn o28-player
+  visit o30-transcript "podcasts/transcript"
 }
 
 encoded() { node -p 'encodeURIComponent(process.argv[1])' "$1"; }

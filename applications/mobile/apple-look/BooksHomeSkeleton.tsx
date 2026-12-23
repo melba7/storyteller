@@ -1,6 +1,7 @@
 // LOFI-FORK: what stands on the Books home while the books are read (see FORK.md).
 import { View } from "react-native"
 
+import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
 import { CONTINUE_CARD, bookCoverSize, continueCardSize } from "./skeletonSizes"
 
@@ -10,10 +11,10 @@ const TILES = [0, 1, 2]
 export function BooksHomeSkeleton() {
   const { cover, padding, radius, gap, buttonsHeight, maxWidth } = CONTINUE_CARD
   const { height } = continueCardSize(maxWidth)
-  const tile = bookCoverSize()
+  const tile = bookCoverSize().width
   return (
     <SkeletonGroup className="w-full gap-7">
-      <View className="plus:px-5 w-full px-4">
+      <View className="px-safe-or-4 plus:px-safe-or-5 w-full">
         <View
           className="border-border w-full border"
           // The border is part of the card's height, so the padding gives its width up.
@@ -37,17 +38,13 @@ export function BooksHomeSkeleton() {
           <Skeleton height={buttonsHeight} radius={buttonsHeight / 2} />
         </View>
       </View>
-      <View className="gap-2">
-        <View className="plus:px-5 h-7 justify-center px-4">
+      <View className="gap-3">
+        <View className="px-safe-or-4 plus:px-safe-or-5 h-7 justify-center">
           <Skeleton width={170} height={20} />
         </View>
-        <View className="plus:px-5 w-full flex-row gap-3 overflow-hidden px-4">
+        <View className="px-safe-or-4 plus:px-safe-or-5 w-full flex-row gap-3 overflow-hidden">
           {TILES.map((i) => (
-            <View key={i} style={{ width: tile.width }}>
-              <Skeleton width={tile.width} height={tile.height} />
-              <Skeleton width={tile.width - 20} height={12} className="mt-2" />
-              <Skeleton width={tile.width - 50} height={10} className="mt-2" />
-            </View>
+            <TileSkeleton key={i} width={tile} />
           ))}
         </View>
       </View>

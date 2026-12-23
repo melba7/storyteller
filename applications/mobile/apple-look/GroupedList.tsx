@@ -9,6 +9,7 @@ import {
 } from "react"
 import { Platform, Pressable, View, useWindowDimensions } from "react-native"
 
+import { ButtonGroup } from "@/components/ui/ButtonGroup"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
@@ -18,6 +19,15 @@ import { cn } from "@/lib/utils"
  * light mode and black in dark mode, so the white or dark grey cards stand out.
  */
 export const groupedScreenClass = "bg-secondary dark:bg-background"
+
+/**
+ * The same ground for a sheet, as the first thing in it. The sheet itself is `bg-background`: the
+ * light grey is mostly see-through, and without a ground of its own iOS's glass showed the page
+ * behind the words.
+ */
+export function GroupedGround() {
+  return <View className={cn("absolute inset-0", groupedScreenClass)} />
+}
 
 /** Whether the system is iOS 26 or newer, which rounds cards more. */
 const isIOS26 =
@@ -63,7 +73,8 @@ export function GroupedSection({
       {title ? (
         <Text
           accessibilityRole="header"
-          className={cn(footerTextClass, "mb-2 px-4")}
+          // As in the podcasts part. It looked like the footer of the card above it.
+          className="text-muted-foreground mb-2 px-4 text-sm font-semibold"
         >
           {title}
         </Text>
@@ -176,8 +187,11 @@ export function GroupedRow({
   const showChevron = onPress && !trailing && !hideChevron
   const hasHeader =
     title != null || subtitle != null || value != null || trailing != null
-  // As iOS does it: at its accessibility sizes a title has no room for its words beside a value.
+  // As iOS does it: at its accessibility sizes a title has no room for its words beside a value or
+  // a row of choices.
   const valueBelow = useWindowDimensions().fontScale > 1.5
+  const choicesBelow =
+    valueBelow && isValidElement(trailing) && trailing.type === ButtonGroup
   const valueText =
     value != null ? (
       <Text
@@ -215,9 +229,10 @@ export function GroupedRow({
               </Text>
             ) : null}
             {valueBelow ? valueText : null}
+            {choicesBelow ? <View className="pt-1">{trailing}</View> : null}
           </View>
           {valueBelow ? null : valueText}
-          {trailing}
+          {choicesBelow ? null : trailing}
           {showChevron ? (
             <Icon
               as={ChevronRightIcon}

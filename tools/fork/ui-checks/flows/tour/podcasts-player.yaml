@@ -59,10 +59,12 @@ appId: ${APP_ID}
 - tapOn: "More: save, share, .*"
 - waitForAnimationToEnd:
     timeout: 5000
-# With very large text the menu is longer than the closed iPhone Duo is high, and scrolls.
-- scrollUntilVisible:
-    element: "Bookmarks"
-    direction: DOWN
+# With very large text the menu is longer than the closed iPhone Duo is high, and scrolls. On a
+# phone on its side it always is.
+- runFlow:
+    file: open-menu-to.yaml
+    env:
+      ITEM: "Bookmarks"
 - tapOn: "Bookmarks"
 - tapOn: "Add Bookmark"
 - waitForAnimationToEnd:
@@ -70,9 +72,10 @@ appId: ${APP_ID}
 - tapOn: "More: save, share, .*"
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element: "Bookmarks"
-    direction: DOWN
+- runFlow:
+    file: open-menu-to.yaml
+    env:
+      ITEM: "Bookmarks"
 - tapOn: "Bookmarks"
 - extendedWaitUntil:
     visible: "All Bookmarks"
@@ -86,9 +89,10 @@ appId: ${APP_ID}
 - tapOn: "More: save, share, .*"
 - waitForAnimationToEnd:
     timeout: 5000
-- scrollUntilVisible:
-    element: "Notes"
-    direction: DOWN
+- runFlow:
+    file: open-menu-to.yaml
+    env:
+      ITEM: "Notes"
 - tapOn: "Notes"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -128,6 +132,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p70-player-sleep
+- scrollUntilVisible:
+    element: "Your own time in minutes, 1 to 720"
+    direction: DOWN
 - tapOn: "Your own time in minutes, 1 to 720"
 - inputText: "25"
 # The first keyboard after a fresh start slides up a second or two after the typing, and moves

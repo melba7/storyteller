@@ -6,6 +6,7 @@ const phone = vi.hoisted(() => ({
   closePage: () => {},
   sheetsGone: Promise.resolve(),
   playerIsUp: false,
+  downloaded: ["readaloud"],
   shelf: {
     isPlaying: false,
     isLoading: false,
@@ -22,14 +23,16 @@ vi.mock("react", () => ({
   },
 }))
 type Page = string | { params: { uuid: string; format: string } }
+const named = (page: Page) =>
+  typeof page === "string"
+    ? `to ${page}`
+    : `${page.params.uuid} ${page.params.format}`
 vi.mock("expo-router", () => ({
   router: {
-    dismissTo: (page: string) => phone.did.push(`back to ${page}`),
+    dismissTo: (page: Page) => phone.did.push(`back ${named(page)}`),
     navigate: (page: Page) =>
       phone.did.push(
-        typeof page === "string"
-          ? `go to ${page}`
-          : `show ${page.params.uuid} ${page.params.format}`,
+        `${typeof page === "string" ? "go" : "show"} ${named(page)}`,
       ),
   },
 }))
@@ -48,6 +51,17 @@ vi.mock("@/store/selectors/bookshelfSelectors", () => ({
   getCurrentlyPlayingBookUuid: (shelf: typeof phone.shelf) => shelf.book,
   getCurrentlyPlayingFormat: (shelf: typeof phone.shelf) => shelf.format,
   getTracks: (shelf: typeof phone.shelf) => shelf.tracks,
+}))
+vi.mock("@/database/books", () => ({
+  getBook: () =>
+    Promise.resolve(
+      Object.fromEntries(
+        phone.downloaded.map((format) => [
+          format,
+          { downloadStatus: "DOWNLOADED" },
+        ]),
+      ),
+    ),
 }))
 vi.mock("@/modules/podcasts/db", () => ({
   getEpisode: (id: string) =>
@@ -70,9 +84,12 @@ vi.mock("@/modules/podcasts/playerInstance", () => ({
   },
 }))
 
+vi.mock("./tidyWidget", () => ({}))
+
 import { NEW_HREF } from "@/modules/podcasts/routes"
 import { type UUID } from "@/uuid"
 
+import { useBookPlayerPage } from "./bookPlayerPage"
 import { continueListening, useContinue } from "./continueListening"
 import { bookIsOpen } from "./playOnceOpen"
 
@@ -94,12 +111,19 @@ beforeEach(() => {
   phone.did = []
   phone.sheetsGone = Promise.resolve()
   phone.playerIsUp = false
+  phone.downloaded = ["readaloud"]
   phone.shelf = { ...open, book: null, format: null, tracks: [] }
 })
 
+/** The tap on the widget, until the book's page is asked for. */
+async function tap(what: Parameters<typeof continueListening>[0]) {
+  continueListening(what)
+  await new Promise((resolve) => setTimeout(resolve, 0))
+}
+
 describe("a book from the widget", () => {
-  it("is shown over Books home, and plays when its page has opened it", () => {
-    continueListening(lamp)
+  it("is shown over Books home, and plays when its page has opened it", async () => {
+    await tap(lamp)
     expect(phone.did).toEqual(["back to /", "show lamp readaloud"])
     lampIsOpen()
     expect(phone.did.at(-1)).toBe("play the book")
@@ -111,9 +135,26 @@ describe("a book from the widget", () => {
     expect(phone.did).toEqual(["show lamp readaloud", "play the book"])
   })
 
-  it("waits while it is still being opened", () => {
-    phone.shelf = { ...open, isLoading: true }
+  it("is gone back to when its speed or its chapters lie over its player", () => {
+    phone.shelf = { ...open, isPlaying: true }
+    useBookPlayerPage()
     continueListening(lamp)
+    expect(phone.did).toEqual(["back lamp readaloud"])
+    phone.closePage()
+    continueListening(lamp)
+    expect(phone.did.at(-1)).toBe("show lamp readaloud")
+  })
+
+  it("is shown over Books home when another book's player was open", async () => {
+    phone.shelf = { ...open, book: "salt" }
+    useBookPlayerPage()
+    await tap(lamp)
+    expect(phone.did).toEqual(["back to /", "show lamp readaloud"])
+  })
+
+  it("waits while it is still being opened", async () => {
+    phone.shelf = { ...open, isLoading: true }
+    await tap(lamp)
     expect(phone.did).not.toContain("play the book")
     lampIsOpen()
     expect(phone.did.at(-1)).toBe("play the book")
@@ -125,12 +166,25 @@ describe("a book from the widget", () => {
     expect(phone.did).toEqual(["show lamp readaloud"])
   })
 
-  it("is opened again when its audiobook is the one that plays", () => {
+  it("is opened again when its audiobook is the one that plays", async () => {
     phone.shelf = { ...open, format: "audiobook", isPlaying: true }
-    continueListening(lamp)
+    await tap(lamp)
     expect(phone.did).toEqual(["back to /", "show lamp readaloud"])
     lampIsOpen()
     expect(phone.did.at(-1)).toBe("play the book")
+  })
+
+  it("plays as a readaloud when that took the place of the audiobook", async () => {
+    await tap({ book: "lamp", format: "audiobook" })
+    expect(phone.did).toEqual(["back to /", "show lamp readaloud"])
+    lampIsOpen()
+    expect(phone.did.at(-1)).toBe("play the book")
+  })
+
+  it("is shown as asked when nothing of it is on the phone, so its page can say so", async () => {
+    phone.downloaded = []
+    await tap({ book: "lamp", format: "audiobook" })
+    expect(phone.did).toEqual(["back to /", "show lamp audiobook"])
   })
 
   it("leaves Podcasts and its last sheet first, or its player never opens", async () => {

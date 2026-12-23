@@ -2,6 +2,7 @@
 import { useRouter } from "expo-router"
 import { NativeTabs } from "expo-router/native-tabs"
 import { Pause, Play, RotateCw } from "lucide-react-native"
+import { useState } from "react"
 import { ActivityIndicator, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
@@ -19,7 +20,7 @@ import {
   useRestoreLastEpisode,
 } from "@/modules/podcasts/playerInstance"
 import { skipSymbol } from "@/modules/podcasts/playerLook"
-import { miniSubtitle } from "@/modules/podcasts/playerSheet"
+import { miniSubtitle, noteTakesRow } from "@/modules/podcasts/playerSheet"
 
 import { Artwork } from "./Artwork"
 import { SFIcon } from "./SFIcon"
@@ -77,6 +78,10 @@ export function MiniPlayerContent() {
   const isBuffering = usePlayerValue((view) => view.isBuffering)
   const compact = NativeTabs.BottomAccessory.usePlacement() === "inline"
   const note = useSkipNote()
+  const words = note ? skipNoteWords(note) : null
+  const [width, setWidth] = useState(0)
+  const noteAlone =
+    words !== null && error === null && noteTakesRow(words, width, compact)
   const { skipForward } = usePlaybackSettings()
   // The symbols take the title's colour; left out, iOS would draw them in its own label colour,
   // which is the wrong one under a fixed dark or light Appearance.
@@ -85,7 +90,10 @@ export function MiniPlayerContent() {
 
   return (
     <View className="flex-1 justify-center">
-      <View className="flex-row items-center gap-3 px-[9px]">
+      <View
+        className="flex-row items-center gap-3 px-[9px]"
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      >
         <Pressable
           testID="podcasts-mini-player"
           className="flex-1 flex-row items-center gap-3 active:opacity-60"
@@ -96,12 +104,24 @@ export function MiniPlayerContent() {
             openPlayer(router)
           }}
         >
-          <Artwork
-            uri={artwork}
-            size={compact ? 30 : 40}
-            className="rounded-lg border-0"
-          />
-          <View className="flex-1">
+          {/* Not drawn while the note has the row, but kept, or it would load anew after it. */}
+          <View className={noteAlone ? "hidden" : ""}>
+            <Artwork
+              uri={artwork}
+              size={compact ? 30 : 40}
+              className="rounded-lg border-0"
+            />
+          </View>
+          {noteAlone ? (
+            <Text
+              className="flex-1 pl-2.5 text-sm font-semibold"
+              numberOfLines={2}
+              maxFontSizeMultiplier={1.15}
+            >
+              {words}
+            </Text>
+          ) : null}
+          <View className={noteAlone ? "hidden" : "flex-1"}>
             <Text
               className={compact ? "text-sm font-bold" : "font-bold"}
               numberOfLines={1}
@@ -114,14 +134,14 @@ export function MiniPlayerContent() {
               numberOfLines={1}
               maxFontSizeMultiplier={1.15}
             >
-              {error ??
-                (note ? skipNoteWords(note) : miniSubtitle(publishedAt))}
+              {error ?? words ?? miniSubtitle(publishedAt)}
             </Text>
           </View>
         </Pressable>
         {note ? (
           <Pressable
             className="bg-secondary rounded-full px-3 py-1.5 active:opacity-60"
+            hitSlop={{ top: 8, bottom: 8, left: 4 }}
             accessibilityRole="button"
             accessibilityLabel="Undo the ad skip"
             onPress={pressUndo}

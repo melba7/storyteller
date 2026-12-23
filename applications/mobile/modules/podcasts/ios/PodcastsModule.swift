@@ -416,6 +416,10 @@ public final class PodcastsModule: Module {
     AsyncFunction("keepForWidget") { (item: WidgetItemRecord) async in
       await ContinueCard.shared.keep(item)
     }
+    AsyncFunction("widgetLinks") { () async -> [String] in await ContinueCard.shared.links() }
+    AsyncFunction("forgetForWidget") { (link: String) async in
+      await ContinueCard.shared.forget(link)
+    }
     // Comes back once no sheet is up any more (see OpenSheets).
     AsyncFunction("sheetsGone") { () async in await OpenSheets.gone() }
 

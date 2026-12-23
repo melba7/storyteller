@@ -17,7 +17,9 @@ import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
-import { usePageFrame } from "./usePageFrame"
+import { ShelfRoom } from "./ShelfRoom"
+import { usePageFrame, useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 
 type Ranked = { episode: ChartEpisode; rank: number }
 
@@ -41,89 +43,89 @@ export function EpisodeChartShelf({
 }) {
   const router = useRouter()
   const segments = useSegments()
-  const frame = usePageFrame()
-  const width = episodeColumnWidth(frame.width)
+  const { width: room, inside } = useShelfFrame()
+  const width = episodeColumnWidth(room)
+  const row = useRestingCard<FlatList<Ranked[]>>(width + SHELF_GAP)
   const pages = pagesOfRows(
     episodes.map((episode, index): Ranked => ({ episode, rank: index + 1 })),
   )
   return (
-    <FlatList
-      horizontal
-      data={pages}
-      keyExtractor={(page) => page[0]!.episode.episodeId}
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={width + SHELF_GAP}
-      snapToAlignment="start"
-      contentContainerStyle={{
-        paddingLeft: frame.left,
-        paddingRight: frame.right,
-      }}
-      ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}
-      getItemLayout={(_, index) => ({
-        length: width,
-        offset: frame.left + index * (width + SHELF_GAP),
-        index,
-      })}
-      initialNumToRender={2}
-      maxToRenderPerBatch={2}
-      windowSize={5}
-      renderItem={({ item: page }) => (
-        <View style={{ width, height: EPISODE_SHELF_HEIGHT }}>
-          {page.map(({ episode, rank }) => (
-            <PressableScale
-              key={episode.episodeId}
-              accessibilityRole="button"
-              accessibilityLabel={`${episode.title}, ${episode.showName}, number ${rank}`}
-              style={{
-                height: EPISODE_ROW_HEIGHT,
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 12,
-              }}
-              onPress={() =>
-                pushOnce(
-                  router,
-                  previewHref(segments, episode.feedUrl, {
-                    title: episode.title,
-                  }),
-                )
-              }
-            >
-              <Artwork
-                uri={episode.imageUrl}
-                size={EPISODE_COVER}
-                className="rounded-[8px]"
-              />
-              <Text
-                maxFontSizeMultiplier={MAX_SCALE}
-                className="w-6 text-center font-bold"
-                style={[LINE, { fontVariant: ["tabular-nums"] }]}
+    <ShelfRoom>
+      <FlatList
+        {...row}
+        horizontal
+        data={pages}
+        keyExtractor={(page) => page[0]!.episode.episodeId}
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToAlignment="start"
+        contentContainerStyle={inside}
+        ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}
+        getItemLayout={(_, index) => ({
+          length: width,
+          offset: inside.paddingLeft + index * (width + SHELF_GAP),
+          index,
+        })}
+        initialNumToRender={2}
+        maxToRenderPerBatch={2}
+        windowSize={5}
+        renderItem={({ item: page }) => (
+          <View style={{ width, height: EPISODE_SHELF_HEIGHT }}>
+            {page.map(({ episode, rank }) => (
+              <PressableScale
+                key={episode.episodeId}
+                accessibilityRole="button"
+                accessibilityLabel={`${episode.title}, ${episode.showName}, number ${rank}`}
+                style={{
+                  height: EPISODE_ROW_HEIGHT,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 12,
+                }}
+                onPress={() =>
+                  pushOnce(
+                    router,
+                    previewHref(segments, episode.feedUrl, {
+                      title: episode.title,
+                    }),
+                  )
+                }
               >
-                {rank}
-              </Text>
-              <View style={{ flex: 1 }}>
+                <Artwork
+                  uri={episode.imageUrl}
+                  size={EPISODE_COVER}
+                  className="rounded-[8px]"
+                />
                 <Text
                   maxFontSizeMultiplier={MAX_SCALE}
-                  numberOfLines={2}
-                  style={LINE}
+                  className="w-6 text-center font-bold"
+                  style={[LINE, { fontVariant: ["tabular-nums"] }]}
                 >
-                  {episode.title}
+                  {rank}
                 </Text>
-                <Text
-                  maxFontSizeMultiplier={MAX_SCALE}
-                  className="text-muted-foreground"
-                  numberOfLines={1}
-                  style={LINE}
-                >
-                  {episode.showName}
-                </Text>
-              </View>
-            </PressableScale>
-          ))}
-        </View>
-      )}
-    />
+                <View style={{ flex: 1 }}>
+                  <Text
+                    maxFontSizeMultiplier={MAX_SCALE}
+                    numberOfLines={2}
+                    style={LINE}
+                  >
+                    {episode.title}
+                  </Text>
+                  <Text
+                    maxFontSizeMultiplier={MAX_SCALE}
+                    className="text-muted-foreground"
+                    numberOfLines={1}
+                    style={LINE}
+                  >
+                    {episode.showName}
+                  </Text>
+                </View>
+              </PressableScale>
+            ))}
+          </View>
+        )}
+      />
+    </ShelfRoom>
   )
 }
 

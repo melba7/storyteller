@@ -5,11 +5,9 @@ import {
   Circle,
   type LucideIcon,
 } from "lucide-react-native"
-import { type ReactNode, useCallback, useEffect, useRef } from "react"
+import { type ReactNode, useEffect, useRef } from "react"
 import { Pressable, View } from "react-native"
-import Swipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable"
+import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 import Animated, {
   type SharedValue,
   useAnimatedReaction,
@@ -25,17 +23,17 @@ import {
   type RowSwipeAction,
   SWIPE_BUTTON_WIDTH,
   type SwipeSide,
-  createOpenRow,
   swipedSide,
 } from "@/modules/podcasts/rowSwipe"
 
 import { pick } from "./haptics"
-
-/** The row whose button is out, over all the lists. */
-const openRow = createOpenRow()
+import { useSwipeRow } from "./useSwipeRow"
 
 /** Sideways movement before a row follows the finger, so that scrolling a list stays easy. */
 const DRAG_OFFSET = 15
+
+/** Between the button and the row beside it, whose words start at its very edge. */
+const BUTTON_GAP = 12
 
 const ICONS: Record<RowSwipeAction["title"], LucideIcon> = {
   "Play Next": ArrowUpToLine,
@@ -44,8 +42,8 @@ const ICONS: Record<RowSwipeAction["title"], LucideIcon> = {
 }
 
 /**
- * The button behind a row. It is as wide as the row was pulled, so no gap shows between them. The
- * space it asks for stays the button's own, because that is where the row stops when it opens.
+ * The button behind a row. It grows with the pull, so it always ends just beside the row. The space
+ * it asks for stays the button's own, because that is where the row stops when it opens.
  */
 function SwipeButton({
   action,
@@ -64,7 +62,8 @@ function SwipeButton({
   const { name } = action
   const next = name === "next"
   const look = useAnimatedStyle(() => ({
-    width: Math.max(SWIPE_BUTTON_WIDTH, Math.abs(translation.get())),
+    width:
+      Math.max(SWIPE_BUTTON_WIDTH, Math.abs(translation.get())) - BUTTON_GAP,
   }))
   useAnimatedReaction(
     () => swipedSide(translation.get(), rowWidth.get()) === name,
@@ -80,15 +79,16 @@ function SwipeButton({
       importantForAccessibility="no-hide-descendants"
     >
       <Animated.View
-        className={next ? "bg-primary" : "bg-secondary"}
+        className={`rounded-2xl ${next ? "bg-primary" : "bg-secondary"}`}
         style={[
-          { position: "absolute", top: 0, bottom: 0 },
+          { position: "absolute", top: 6, bottom: 6 },
           next ? { left: 0 } : { right: 0 },
           look,
         ]}
       >
         <Pressable
-          className={`h-full w-20 items-center justify-center gap-1 px-1 active:opacity-70 ${next ? "" : "self-end"}`}
+          className={`h-full items-center justify-center gap-1 px-1 active:opacity-70 ${next ? "" : "self-end"}`}
+          style={{ width: SWIPE_BUTTON_WIDTH - BUTTON_GAP }}
           onPress={onPress}
         >
           <Icon
@@ -127,14 +127,12 @@ export function EpisodeRowSwipe({
   onAction: (side: SwipeSide) => void
   children: ReactNode
 }) {
-  const swipe = useRef<SwipeableMethods>(null)
+  const { ref, close, opened, closed } = useSwipeRow()
   const full = useRef<SwipeSide | null>(null)
   const rowWidth = useSharedValue(0)
-  const close = useCallback(() => swipe.current?.close(), [])
 
   useEffect(() => {
     if (!enabled) close()
-    return () => openRow.closed(close)
   }, [enabled, close])
 
   function onFull(side: SwipeSide, isFull: boolean) {
@@ -172,7 +170,7 @@ export function EpisodeRowSwipe({
       onLayout={(event) => rowWidth.set(event.nativeEvent.layout.width)}
     >
       <Swipeable
-        ref={swipe}
+        ref={ref}
         enabled={enabled}
         dragOffsetFromLeft={DRAG_OFFSET}
         dragOffsetFromRight={-DRAG_OFFSET}
@@ -185,10 +183,10 @@ export function EpisodeRowSwipe({
           button("played", translation)
         }
         onSwipeableWillOpen={() => {
-          if (full.current === null) openRow.opened(close)
+          if (full.current === null) opened()
           else act(full.current)
         }}
-        onSwipeableWillClose={() => openRow.closed(close)}
+        onSwipeableWillClose={closed}
       >
         {children}
       </Swipeable>

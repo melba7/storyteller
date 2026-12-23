@@ -18,6 +18,7 @@ import {
   formatTime,
   timeLeft,
 } from "@/modules/podcasts/playbackRules"
+import { PLAYER_WORDS_MAX_SCALE } from "@/modules/podcasts/playerFrame"
 import {
   barFraction,
   positionAt,
@@ -171,6 +172,7 @@ export function SeekBar({
         <Text
           className="text-sm font-semibold"
           style={{ fontVariant: ["tabular-nums"], color: sheet.muted }}
+          maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
         >
           {formatTime(shown)}
         </Text>
@@ -178,6 +180,7 @@ export function SeekBar({
         <Text
           className="text-sm font-semibold"
           style={{ fontVariant: ["tabular-nums"], color: sheet.muted }}
+          maxFontSizeMultiplier={PLAYER_WORDS_MAX_SCALE}
         >
           {timeLeft(shown, duration, speed).replace("-", "\u2212")}
         </Text>

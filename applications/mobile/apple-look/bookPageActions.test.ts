@@ -10,6 +10,7 @@ import {
   listenPill,
   readPill,
   seriesLine,
+  statusSymbol,
 } from "./bookPageActions"
 
 type Book = Parameters<typeof downloadEntries>[0]
@@ -39,7 +40,10 @@ describe("the Listen and Read pills", () => {
       format: "readaloud",
       label: "Listen · 35%",
     })
-    expect(readPill(readaloud)).toEqual({ format: "readaloud" })
+    expect(readPill(readaloud, 0.35)).toEqual({
+      format: "readaloud",
+      label: "Read",
+    })
   })
 
   it("offers Listen alone for an audiobook only", () => {
@@ -48,19 +52,23 @@ describe("the Listen and Read pills", () => {
       format: "audiobook",
       label: "Listen",
     })
-    expect(readPill(audio)).toBeNull()
+    expect(readPill(audio, null)).toBeNull()
   })
 
-  it("offers Read alone for an ebook only", () => {
+  it("offers Read alone for an ebook only, and that says how far one is", () => {
     const ebook = book({ ebook: "DOWNLOADED" })
     expect(listenPill(ebook, 0.5)).toBeNull()
-    expect(readPill(ebook)).toEqual({ format: "ebook" })
+    expect(readPill(ebook, 0.5)).toEqual({
+      format: "ebook",
+      label: "Read · 50%",
+    })
+    expect(readPill(ebook, 0.004)?.label).toBe("Read")
   })
 
   it("offers neither with nothing downloaded", () => {
     const none = book({ ebook: "NONE", audiobook: "DOWNLOADING" })
     expect(listenPill(none, 0.5)).toBeNull()
-    expect(readPill(none)).toBeNull()
+    expect(readPill(none, 0.5)).toBeNull()
   })
 
   it("says no percent at the very start", () => {
@@ -218,5 +226,17 @@ describe("the words and room around the cover", () => {
     const size = { width: 176, height: 267 }
     expect(coverTrim(size, false)).toEqual({ top: 26, bottom: 0 })
     expect(coverTrim(size, true)).toEqual({ top: 45, bottom: 13 })
+  })
+})
+
+describe("statusSymbol", () => {
+  it("tells a book that is read from the button that opens its text", () => {
+    expect(statusSymbol("Read")).toBe("finished")
+    expect(statusSymbol("To read")).toBe("later")
+    expect(statusSymbol("Reading")).toBe("reading")
+  })
+
+  it("has one for a status that the server's owner made", () => {
+    expect(statusSymbol("Lent to Ada")).toBe("reading")
   })
 })

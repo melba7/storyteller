@@ -86,13 +86,16 @@ export function SectionMenuButton({ current }: Props) {
 
   return (
     <>
+      {/* 36 pt, like the logo on the Books side: any wider and the glass around it is an oval
+          beside the bar's round buttons. */}
       <Button
         variant="ghost"
         size="icon"
+        className="h-9 w-9"
         accessibilityLabel="Open the section menu"
         onPress={open}
       >
-        <Icon as={MenuIcon} size={24} className="text-primary" />
+        <Icon as={MenuIcon} size={24} />
       </Button>
       <Modal
         visible={mounted}

@@ -7,6 +7,7 @@ import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
 import { groupedScreenClass } from "@/apple-look/GroupedList"
+import { SheetPage } from "@/apple-look/SheetPage"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -49,7 +50,7 @@ export default function LogModal() {
   }, [])
 
   return (
-    <View className={`android:pt-safe h-full ${groupedScreenClass}`}>
+    <SheetPage className={`android:pt-safe h-full ${groupedScreenClass}`}>
       <View className="w-full flex-row items-center justify-between px-4 pt-3">
         <Button
           accessibilityLabel="Close logs"
@@ -103,6 +104,6 @@ export default function LogModal() {
           <Text className="text-[13px]">{item.item}</Text>
         )}
       />
-    </View>
+    </SheetPage>
   )
 }

@@ -1,14 +1,26 @@
-# Picture tour, Books: Settings is opened again and again, each time from a fresh start. Once, on a
-# closed iPhone Duo, the app stopped answering for good at this spot. When it does so again, tour.sh
-# writes down what every thread of the app was doing.
+# Picture tour, Books: Settings is opened again and again while every text measured has to wait for
+# the main thread. tour.sh starts the app for it, with freeze.m in it. Without TextNoticeGuard.swift
+# the app stops answering for good when Settings opens, and tour.sh writes down what every thread of
+# the app was doing.
 appId: ${APP_ID}
 ---
+- extendedWaitUntil:
+    visible: "Open the section menu"
+    timeout: 90000
+- tapOn: "Open the section menu"
+- tapOn: "Books"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 30000
 - repeat:
-    times: 40
+    times: 12
     commands:
-      - runFlow: open-books.yaml
       - tapOn: "Open home menu"
       - tapOn: "Settings"
       - extendedWaitUntil:
           visible: "Add server"
+          timeout: 15000
+      - tapOn: "Go back"
+      - extendedWaitUntil:
+          visible: "Search books"
           timeout: 15000

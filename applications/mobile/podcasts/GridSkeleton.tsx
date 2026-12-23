@@ -14,7 +14,7 @@ import { usePageFrame } from "./usePageFrame"
 
 /**
  * The Shows grid while it loads: squares the size of its cells, on a loading page below the
- * bar. VoiceOver does not see it.
+ * bar.
  */
 export function GridSkeleton({ columns }: { columns: number }) {
   const frame = usePageFrame()

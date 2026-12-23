@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { CloudOff } from "lucide-react-native"
 import { FlatList, Pressable, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
@@ -10,6 +11,7 @@ import {
 
 import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
+import { EmptyState } from "./EmptyState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useChart } from "./discoverHooks"
@@ -36,9 +38,12 @@ export function CategoryChart({ id }: { id: string }) {
         </BelowBar>
       ) : chart.error ? (
         <BelowBar>
-          <Text className="text-destructive px-8 py-12 text-center">
-            {chart.error}
-          </Text>
+          <EmptyState
+            icon={CloudOff}
+            title="No chart right now"
+            body={chart.error}
+            action={{ label: "Try Again", onPress: chart.retry }}
+          />
         </BelowBar>
       ) : (
         <FlatList<ChartShow>

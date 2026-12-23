@@ -2,6 +2,8 @@
 import { Stack, useRouter } from "expo-router"
 import { Image, TouchableOpacity } from "react-native"
 
+import { pushOnce } from "@/modules/podcasts/routes"
+
 import { LargeTitleBar } from "./LargeTitleBar"
 
 interface Props {
@@ -50,7 +52,7 @@ export function BooksHomeBar({
           <Stack.Toolbar.Button
             icon="magnifyingglass"
             accessibilityLabel="Search books"
-            onPress={() => router.push("/search")}
+            onPress={() => pushOnce(router, "/search")}
           />
           <Stack.Toolbar.Menu
             icon="ellipsis"

@@ -8,21 +8,22 @@ import {
   useState,
   useSyncExternalStore,
 } from "react"
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import { ScrollView, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
 import { Text } from "@/components/ui/text"
 import { blendOver } from "@/modules/podcasts/artworkTint"
 import { chapterArtwork } from "@/modules/podcasts/chapters"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import {
   MIN_ART_AREA,
-  MIN_PANEL_AREA,
   artworkPlan,
+  artworkSides,
+  minPanelArea,
   panelNeedsRoom,
   sheetGutters,
   sheetHalves,
-  sideBySide,
   splitWidths,
 } from "@/modules/podcasts/playerFrame"
 import {
@@ -35,20 +36,17 @@ import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
 import { whenPlayerPresented } from "@/modules/podcasts/playerPresented"
 import { sheetColors } from "@/modules/podcasts/playerSheet"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { previewHref, showHref } from "@/modules/podcasts/routes"
+import { previewHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
-import { ChapterList } from "./ChapterList"
 import { PlayerArtwork } from "./PlayerArtwork"
+import { PlayerClose } from "./PlayerClose"
 import { PlayerNowPlaying } from "./PlayerNowPlaying"
-import {
-  BookmarksPage,
-  NotesPage,
-  PanelTitle,
-  type PlayerPanel,
-} from "./PlayerPages"
-import { PlayerQueue } from "./PlayerQueue"
+import { type PlayerPanel } from "./PlayerPages"
+import { PlayerPanelPage } from "./PlayerPanelPage"
 import { PlayerToolbar } from "./PlayerToolbar"
+import { PlayerVolume } from "./PlayerVolume"
+import { SheetFade } from "./SheetFade"
 import { SheetProvider } from "./playerSheetContext"
 import { useChapters } from "./useChapters"
 
@@ -116,8 +114,11 @@ export function PlayerScreen() {
   const chapterArt = usePlayerValue((v) => chapterArtwork(chapters, v.position))
   // The chapters panel goes away with the chapters (a new episode without any).
   const panel = chosen === "chapters" && chapters.length === 0 ? "art" : chosen
-  // A short, wide sheet (phone landscape) puts the artwork or panel left of the controls.
-  const split = sideBySide(sheet)
+  // A phone on its side and an open iPhone Duo have the artwork or panel left of the controls.
+  const split = coverBeside(windowSize)
+  // On the phone the controls are short of height: their lines stand closer, the date goes and the
+  // volume comes last, so the row with Skip ad is in sight.
+  const low = fillsScreen(windowSize)
   const gutters = sheetGutters({ side: SIDE, insets, sideBySide: split })
   const columns = splitWidths(width)
   const halves = sheetHalves(split, width)
@@ -151,7 +152,8 @@ export function PlayerScreen() {
   function goToShow() {
     if (!show || !episode) return
     close()
-    router.push(
+    pushOnce(
+      router,
       isPreviewId(episode.id)
         ? previewHref(segments, show.feedUrl)
         : showHref(segments, show.id),
@@ -183,20 +185,10 @@ export function PlayerScreen() {
             fadeTo={fadeTo}
             contained={plan.kind === "contained"}
             top={GRABBER}
+            sides={artworkSides({ insets, gutters, sideBySide: split })}
           />
         ) : null}
-        <Pressable
-          testID="podcasts-player-close"
-          className="h-6 items-center justify-center"
-          accessibilityRole="button"
-          accessibilityLabel="Close the player"
-          onPress={close}
-        >
-          <View
-            className="h-1.5 w-10 rounded-full"
-            style={{ backgroundColor: colors.rest }}
-          />
-        </Pressable>
+        <PlayerClose onClose={close} />
 
         {!episode ? (
           <Text
@@ -220,41 +212,29 @@ export function PlayerScreen() {
                   paddingLeft: panel === "art" ? 0 : gutters.areaLeft,
                   paddingRight: panel === "art" ? 0 : gutters.areaRight,
                   // Large text gives the controls the whole sheet, and an open panel none of it.
-                  minHeight: panel === "art" ? 0 : MIN_PANEL_AREA,
+                  minHeight:
+                    panel === "art" ? 0 : minPanelArea(windowSize.fontScale),
                   ...halves.area,
                 }}
                 onLayout={(event) =>
                   setAreaHeight(event.nativeEvent.layout.height)
                 }
               >
-                {panel === "art" ? (
-                  <View className="flex-1" />
-                ) : panel === "queue" ? (
-                  <PlayerQueue />
-                ) : panel === "chapters" ? (
-                  <View className="flex-1">
-                    <PanelTitle
-                      title="Chapters"
-                      onDone={() => setChosen("art")}
-                    />
-                    <ChapterList episodeId={episode.id} chapters={chapters} />
-                  </View>
-                ) : panel === "bookmarks" ? (
-                  <BookmarksPage
-                    episode={episode}
-                    show={show}
-                    onDone={() => setChosen("art")}
-                  />
-                ) : (
-                  <NotesPage
-                    notes={episode.notes}
-                    onDone={() => setChosen("art")}
-                  />
-                )}
+                <PlayerPanelPage
+                  panel={panel}
+                  episode={episode}
+                  show={show}
+                  chapters={chapters}
+                  onDone={() => setChosen("art")}
+                />
+                {panel !== "art" && areaHeight !== null && sheetHeight > 0 ? (
+                  <SheetFade at={(GRABBER + areaHeight) / sheetHeight} />
+                ) : null}
               </View>
               {/* Everything under the artwork scrolls when large text makes it taller than the room left. */}
               <ScrollView
                 style={halves.controls}
+                contentContainerClassName={split ? "grow justify-center" : ""}
                 bounces={false}
                 showsVerticalScrollIndicator={false}
                 // The sleep timer's sheet opens from in here. Without this its first tap after
@@ -269,8 +249,15 @@ export function PlayerScreen() {
                   onShow={goToShow}
                   left={gutters.controlsLeft}
                   right={gutters.controlsRight}
-                  compact={split}
-                  tight={!split && panelNeedsRoom(sheetHeight, panel !== "art")}
+                  low={low}
+                  tight={
+                    !split &&
+                    panelNeedsRoom(
+                      sheetHeight,
+                      panel !== "art",
+                      windowSize.fontScale,
+                    )
+                  }
                 />
                 {/* Clear of the folded iPhone Duo's strip like the controls above, which keeps
                     the row centred under them. */}
@@ -283,6 +270,17 @@ export function PlayerScreen() {
                 >
                   <PlayerToolbar panel={panel} onPanel={setChosen} />
                 </View>
+                {low ? (
+                  <View
+                    className="pt-1"
+                    style={{
+                      paddingLeft: gutters.controlsLeft,
+                      paddingRight: gutters.controlsRight,
+                    }}
+                  >
+                    <PlayerVolume />
+                  </View>
+                ) : null}
               </ScrollView>
             </View>
           </>

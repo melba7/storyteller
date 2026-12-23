@@ -13,6 +13,8 @@ import {
   cardPalette,
   plainText,
   timeLeftLabel,
+  WORDS_FADE,
+  wordsFade,
 } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
@@ -106,18 +108,7 @@ export function UpNextCard({
           size={width}
           className="rounded-none border-0"
         />
-        {/* The artwork's lower part fades into the card's colour. */}
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            top: width * 0.4,
-            left: 0,
-            right: 0,
-            height: width * 0.6 + 1,
-            backgroundImage: `linear-gradient(180deg, ${palette.background}00, ${palette.background})`,
-          }}
-        />
+        {/* The artwork fades into the card's colour above the words. */}
         <View
           style={{
             position: "absolute",
@@ -125,7 +116,9 @@ export function UpNextCard({
             right: 0,
             bottom: 0,
             paddingHorizontal: 14,
+            paddingTop: WORDS_FADE,
             paddingBottom: CONTROLS_ROOM,
+            backgroundImage: wordsFade(palette.background),
           }}
         >
           <Text

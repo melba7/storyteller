@@ -37,7 +37,13 @@ const words = (format: Format, action: Action) =>
       ? `Remove ${format}`
       : `Download ${format}`
 
-/** The audio to play from the phone, with "· 35%" once that far in. */
+/** "Listen · 35%", once that far in. */
+function withPercent(word: string, fraction: number | null) {
+  const percent = Math.round((fraction ?? 0) * 100)
+  return percent > 0 ? `${word} · ${percent}%` : word
+}
+
+/** The audio to play from the phone, with how far one is. */
 export function listenPill(book: Book, fraction: number | null) {
   const format: Format | null = downloaded(book, "readaloud")
     ? "readaloud"
@@ -45,18 +51,28 @@ export function listenPill(book: Book, fraction: number | null) {
       ? "audiobook"
       : null
   if (!format) return null
-  const percent = Math.round((fraction ?? 0) * 100)
-  return { format, label: percent > 0 ? `Listen · ${percent}%` : "Listen" }
+  return { format, label: withPercent("Listen", fraction) }
 }
 
-/** The text to read from the phone. */
-export function readPill(book: Book) {
+/** The text to read from the phone, with how far one is when no Listen beside it says so. */
+export function readPill(book: Book, fraction: number | null) {
   const format: Format | null = downloaded(book, "readaloud")
     ? "readaloud"
     : downloaded(book, "ebook")
       ? "ebook"
       : null
-  return format ? { format } : null
+  if (!format) return null
+  const alone = !listenPill(book, null)
+  return { format, label: alone ? withPercent("Read", fraction) : "Read" }
+}
+
+/**
+ * The status square's symbol. A book that is finished has the status "Read", which looks like the
+ * Read button above it, so it gets a sign of its own.
+ */
+export function statusSymbol(status: string) {
+  if (status === "Read") return "finished"
+  return status === "To read" ? "later" : "reading"
 }
 
 /** How far the download under way is, in whole percent; the running one before a waiting one. */
@@ -106,7 +122,7 @@ export function downloadSquare(book: Book, available: readonly Format[]) {
 
 /** The one wide button of a book with nothing on the phone. */
 export function downloadPill(book: Book, available: readonly Format[]) {
-  if (listenPill(book, null) || readPill(book)) return null
+  if (listenPill(book, null) || readPill(book, null)) return null
   const square = downloadSquare(book, available)
   if (!square) return null
   if (square.menu) {

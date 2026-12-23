@@ -24,6 +24,8 @@ export interface SheetColors {
   /** The scrubber: the played part, and the rest of the bar. */
   fill: string
   rest: string
+  /** Quiet words and symbols on `rest`, a lit row or a field, where `muted` can't be read. */
+  quiet: string
 }
 
 function usable(color: string | null): color is string {
@@ -54,6 +56,7 @@ export function sheetColors(color: string | null): SheetColors {
     : PLAYER_FALLBACK_BACKGROUND
   const bottom = darkenBy(top, BOTTOM_SHARE)
   const ink = inkFor(top)
+  const rest = blendOver(ink, top, 0.2)
   return {
     top,
     bottom,
@@ -62,7 +65,8 @@ export function sheetColors(color: string | null): SheetColors {
     tint: blendOver(ink, top, 0.6),
     muted: blendOver(ink, top, 0.45),
     fill: blendOver(ink, top, 0.55),
-    rest: blendOver(ink, top, 0.2),
+    rest,
+    quiet: blendOver(ink, rest, 0.75),
   }
 }
 
@@ -123,4 +127,23 @@ export function miniSubtitle(
   now: number = Date.now(),
 ): string {
   return dateWords(publishedAt, now)
+}
+
+/** About what a letter of a note takes in the small player, at its largest text size. */
+const NOTE_LETTER = 8
+
+/**
+ * Whether the words of a skipped ad get the artwork's and the title's place in the small player.
+ * Beside Undo a closed iPhone Duo has 36 pt left for them, which said "Ski…". `width` is the
+ * row's own, 0 until it is measured.
+ */
+export function noteTakesRow(
+  words: string,
+  width: number,
+  compact: boolean,
+): boolean {
+  // The rest of the row: its sides and gaps, the artwork, Undo, play and skip forward, which the
+  // compact row leaves out.
+  const rest = compact ? 188 : 254
+  return width > 0 && width - rest < words.length * NOTE_LETTER
 }

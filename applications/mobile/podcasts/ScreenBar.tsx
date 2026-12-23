@@ -1,11 +1,16 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter } from "expo-router"
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
-import { ScrollView } from "react-native"
+import { ScrollView, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
+import { largeTitleSize } from "@/apple-look/largeTitle"
+import { fillsScreen } from "@/apple-look/sheetFrame"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
+
+import { foldBarItems } from "./foldBarItems"
 
 interface Props {
   title: string
@@ -55,9 +60,13 @@ export function ScreenBar({
 }: Props) {
   const router = useRouter()
   const foreground = useCSSVariable("--color-foreground") as string
+  const window = useWindowDimensions()
+  const lowStrip = useVerticalBarEdgeIOS() !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
+  const ownItems = toolbarItems(right)
   const rightItems = [
-    ...toolbarItems(right),
+    // A tab's root has no way back: its own button and the account's fit beside the tabs.
+    ...(lowStrip && !account ? foldBarItems(ownItems) : ownItems),
     ...(account
       ? [
           <Stack.Toolbar.Button
@@ -81,7 +90,11 @@ export function ScreenBar({
           fontWeight: "700",
           color: titleHidden ? "transparent" : foreground,
         }}
-        largeStyle={{ fontWeight: "700", color: foreground }}
+        largeStyle={{
+          fontWeight: "700",
+          fontSize: largeTitleSize(window.fontScale),
+          color: foreground,
+        }}
       >
         {title}
       </Stack.Title>

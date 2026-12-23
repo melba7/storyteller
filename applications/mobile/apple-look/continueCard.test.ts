@@ -11,10 +11,14 @@ type Book = Parameters<typeof continueCard>[0][number]
 function book({
   uuid = "a",
   at,
+  usedAt = 1,
+  status = "Reading",
   downloaded = [],
 }: {
   uuid?: string
   at?: number
+  usedAt?: number
+  status?: string
   downloaded?: ("ebook" | "audiobook" | "readaloud")[]
 }): Book {
   const format = (name: "ebook" | "audiobook" | "readaloud") => ({
@@ -22,10 +26,14 @@ function book({
   })
   return {
     uuid,
+    status: { name: status },
     position:
       at === undefined
         ? null
-        : { locator: { locations: { totalProgression: at } } },
+        : {
+            locator: { locations: { totalProgression: at } },
+            timestamp: usedAt,
+          },
     ebook: format("ebook"),
     audiobook: format("audiobook"),
     readaloud: format("readaloud"),
@@ -45,6 +53,33 @@ describe("continueCard", () => {
       book({ uuid: "c", downloaded: ["audiobook"] }),
     ]
     expect(continueCard(books)?.book.uuid).toBe("b")
+  })
+
+  it("takes the book that was used last, also when nobody marked it as Reading", () => {
+    // A book from Files, or one begun without a connection: only the server marks it.
+    const books = [
+      book({ uuid: "a", at: 0.6, usedAt: 5, downloaded: ["audiobook"] }),
+      book({
+        uuid: "b",
+        at: 0.002,
+        usedAt: 9,
+        status: "To read",
+        downloaded: ["ebook"],
+      }),
+      book({ uuid: "c", at: 0.3, usedAt: 7, downloaded: ["ebook"] }),
+    ]
+    expect(continueCard(books)?.book.uuid).toBe("b")
+  })
+
+  it("leaves out a book that is read, and one that was only opened", () => {
+    const downloaded = ["ebook" as const]
+    expect(
+      continueCard([
+        book({ at: 0.99, status: "Read", downloaded }),
+        book({ at: 0, status: "To read", downloaded }),
+        book({ status: "To read", downloaded }),
+      ]),
+    ).toBeNull()
   })
 
   it("listens and reads a readaloud as a readaloud", () => {

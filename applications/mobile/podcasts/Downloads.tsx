@@ -88,7 +88,8 @@ export function Downloads() {
         contentInsetAdjustmentBehavior="automatic"
         contentContainerClassName="px-safe-or-4 plus:px-safe-or-5 grow"
         ListHeaderComponent={
-          storage === null ? undefined : (
+          // With nothing saved there is nothing to say about it.
+          storage === null || storage === 0 ? undefined : (
             <Text
               className="text-muted-foreground py-2 text-sm"
               accessibilityLabel={`Storage used, ${formatStorage(storage)}`}
@@ -104,7 +105,7 @@ export function Downloads() {
             <EmptyState
               icon={Download}
               title="No downloads yet"
-              body="Tap the “…” menu on an episode and choose Download to keep it on your phone."
+              body="Tap the three dots on an episode and choose Download to keep it on your phone."
             />
           )
         }

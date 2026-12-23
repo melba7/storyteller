@@ -1,0 +1,96 @@
+# Picture tour, both sections: the Home Screen widget is tapped while something else is open in the
+# app. Needs home-widget, which puts the widget on the Home Screen and plays its book and episode.
+appId: ${APP_ID}
+---
+# Over the podcast player the speed sheet is open. The book comes.
+- runFlow: open-podcasts.yaml
+- tapOn: "Open the player.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 15000
+- tapOn: "Playback speed.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w20-podcast-speed-open
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The Lamp at Gull Point.*"
+- extendedWaitUntil:
+    visible: "Minimize player"
+    timeout: 60000
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w21-book-came
+# Over the book's player its speed sheet is open. The same book comes again, then the episode.
+- tapOn: "Playback speed.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w22-book-speed-open
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The Lamp at Gull Point.*"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w23-same-book-came
+# The speed sheet is gone and there is one player, not a second one on top of the first.
+- tapOn: "Minimize player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Minimize player"
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The boat that did not come.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w24-episode-came
+# The account sheet of Podcasts is open. The player comes over it.
+- tapOn: "Close the player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- waitForAnimationToEnd:
+    timeout: 5000
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The boat that did not come.*"
+- extendedWaitUntil:
+    visible: "Close the player"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w25-episode-over-profile
+- tapOn: "Close the player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w26-profile-behind
+# The widget starts the app with the book. Books home, which opened below its player before the books
+# were read, has them all the same. The Home Screen is there at once, on the widget's page: one more
+# press on Home would go to its first page.
+- stopApp
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: ".*The Lamp at Gull Point.*"
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w27-started-by-widget
+- tapOn: "Pause"
+- tapOn: "Minimize player"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: w28-home-below-it
+- assertVisible: "View all On this device books"
+- assertNotVisible: "You don.t have any books.*"

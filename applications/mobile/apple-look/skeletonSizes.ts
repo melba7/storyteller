@@ -9,6 +9,20 @@ export function bookCoverSize(width = 116) {
   return { width, height: Math.round(width * COVER_RATIO) }
 }
 
+/**
+ * The cover in a shelf's or a grid's tile. It is drawn at four fifths of its box, and the tile
+ * gives up the blank `room` over and under it, so that it begins where the cover does.
+ */
+export function bookTileCover(width = 116) {
+  const box = bookCoverSize(width)
+  const room = Math.floor(box.height * 0.1)
+  return {
+    room,
+    width: Math.round(box.width * 0.8),
+    height: box.height - room * 2,
+  }
+}
+
 /** The cover on a book's page: smaller in a low window, so the buttons stay in view. */
 export function bookPageCoverSize(windowHeight: number) {
   return bookCoverSize(windowHeight < 700 ? 144 : 176)

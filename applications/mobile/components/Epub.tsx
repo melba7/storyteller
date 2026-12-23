@@ -8,6 +8,7 @@ import {
   StatusBar,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -18,6 +19,7 @@ import {
   menuForHighlight,
   menuForWords,
 } from "@/apple-look/readerMenu"
+import { stripColumn } from "@/apple-look/stripColumn"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { useColorTheme } from "@/hooks/useColorTheme"
@@ -79,6 +81,8 @@ export function Epub({ book, format, locator }: Props) {
         ? insets.right
         : 0
   const rail = railEdge !== null && railWidth > 0
+  const { width, height } = useWindowDimensions()
+  const railPlace = stripColumn({ width, height }, railEdge)
   const inlineBar = useSpansFold() && !rail
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
 
@@ -122,6 +126,12 @@ export function Epub({ book, format, locator }: Props) {
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
   const [toolbarHeight, setToolbarHeight] = useState(0)
+
+  // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
+  // closes, as iOS's own menu does; the words stay selected.
+  useEffect(() => {
+    setMenu(null)
+  }, [width, height])
 
   const dispatch = useAppDispatch()
 
@@ -191,6 +201,7 @@ export function Epub({ book, format, locator }: Props) {
           style={{
             width: railWidth,
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
+            ...railPlace,
           }}
         >
           <HideableView
@@ -216,7 +227,8 @@ export function Epub({ book, format, locator }: Props) {
             style={{
               paddingTop: inlineBar
                 ? Math.max(0, insets.top - barRowHeight)
-                : insets.top,
+                : // On its side a phone has no inset here, and the capsules touched the edge.
+                  Math.max(8, insets.top),
             }}
             onLayout={(event) => {
               setToolbarHeight(event.nativeEvent.layout.height)
@@ -232,8 +244,8 @@ export function Epub({ book, format, locator }: Props) {
       {menu && (
         <SelectionMenu
           bookUuid={book.uuid}
-          x={menu.x + insets.left}
-          y={menu.y + (floatingToolbar ? insets.top : toolbarHeight)}
+          x={menu.x + insets.left + (preferences?.layout.marginLeft ?? 0)}
+          y={menu.y + (floatingToolbar ? insets.top : rail ? 0 : toolbarHeight)}
           locator={menu.locator}
           existingHighlight={menu.highlight}
           onClose={() => {

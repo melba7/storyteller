@@ -21,6 +21,7 @@ import {
   stepMatch,
 } from "@/modules/podcasts/transcriptLines"
 
+import { SheetFade } from "./SheetFade"
 import { TranscriptRow } from "./TranscriptRow"
 import { TranscriptSearchRow } from "./TranscriptSearchRow"
 import { useSheet } from "./playerSheetContext"
@@ -38,6 +39,8 @@ interface Props {
   leading?: ReactNode
   /** The match counter and arrows go on a second line under the search field (a narrow page). */
   searchOnTwoLines?: boolean
+  /** How far down the page the lines end, 0 to 1 (the bar with the buttons is below them). */
+  endsAt: number
 }
 
 /**
@@ -50,6 +53,7 @@ export function TranscriptView({
   episode,
   leading,
   searchOnTwoLines = false,
+  endsAt,
 }: Props) {
   const sheet = useSheet()
   const state = useTranscriptLines(episode)
@@ -61,6 +65,7 @@ export function TranscriptView({
         partial={state.partial ?? null}
         leading={leading}
         searchOnTwoLines={searchOnTwoLines}
+        endsAt={endsAt}
       />
     )
   }
@@ -74,13 +79,28 @@ export function TranscriptView({
             accessibilityLabel="Loading the transcript"
           />
         ) : (
-          <Text
-            className="text-center text-base"
-            style={{ color: sheet.tint }}
-            accessibilityRole="alert"
-          >
-            {state.lines === null ? state.reason : null}
-          </Text>
+          <>
+            <Text
+              className="text-center text-base"
+              style={{ color: sheet.tint }}
+              accessibilityRole="alert"
+            >
+              {state.lines === null ? state.reason : null}
+            </Text>
+            {/* Only the feed's file can be asked for again: the phone's own comes by itself. */}
+            {episode.transcriptUrl ? (
+              <Pressable
+                className="mt-4 min-h-11 justify-center rounded-full px-6 active:opacity-60"
+                style={{ backgroundColor: sheet.rest }}
+                accessibilityRole="button"
+                onPress={state.retry}
+              >
+                <Text className="font-semibold" style={{ color: sheet.ink }}>
+                  Try Again
+                </Text>
+              </Pressable>
+            ) : null}
+          </>
         )}
       </View>
     </View>
@@ -93,6 +113,7 @@ function Lines({
   partial,
   leading,
   searchOnTwoLines,
+  endsAt,
 }: {
   lines: TranscriptLine[]
   episode: StoredEpisode
@@ -100,6 +121,7 @@ function Lines({
   partial: { percent: number | null } | null
   leading?: ReactNode
   searchOnTwoLines: boolean
+  endsAt: number
 }) {
   const sheet = useSheet()
   // The "Follow along" button sits at the bottom, and the last line scrolls clear of it.
@@ -249,6 +271,7 @@ function Lines({
         }}
         renderItem={renderItem}
       />
+      <SheetFade at={endsAt} />
 
       <View
         className="absolute inset-x-0 bottom-0 flex-row items-center justify-between"

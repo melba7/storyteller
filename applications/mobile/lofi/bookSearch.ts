@@ -30,12 +30,18 @@ export type Found = {
   marks: [start: number, end: number][]
 }
 
-/** The sentence that is read now, or the page when no sentence is known. */
-export type Place = { chapter: number; at: number; end: number }
+/** The sentence that is read now, or the page when the reader told the place. */
+export type Place = {
+  chapter: number
+  at: number
+  end: number
+  /** How far off `at` may be. Pictures take pages too, so a part of the pages is not that of the text. */
+  off?: number
+}
 
 /** How many letters may lie between the first and the last of the words. */
 const NEAR = 160
-/** The room given to a place that is only known as a part of the chapter: about a page. */
+/** About how many letters a page has, with the text at its normal size. */
 const PAGE = 1500
 /** How much of the text is shown before and after what was found. */
 const BEFORE = 60
@@ -61,16 +67,16 @@ export function chapterTitles(
   })
 }
 
-/** The ids of a page's sentences that are read aloud. */
-export function spokenIds(
+/** A page's sentences that are read aloud, by their ids. */
+export function spokenClips(
   clips: readonly ReadiumClip[] | null | undefined,
   href: string,
-): Set<string> {
+): Map<string, ReadiumClip> {
   const page = normalizeResourceHref(href)
-  const spoken = new Set<string>()
-  for (const { textResource, fragmentId } of clips ?? []) {
-    if (normalizeResourceHref(textResource) === page) {
-      spoken.add(fragmentId.split(/#|%23/).at(-1)!)
+  const spoken = new Map<string, ReadiumClip>()
+  for (const clip of clips ?? []) {
+    if (normalizeResourceHref(clip.textResource) === page) {
+      spoken.set(clip.fragmentId.split(/#|%23/).at(-1)!, clip)
     }
   }
   return spoken
@@ -195,32 +201,78 @@ export function foundParts(
   return parts
 }
 
-/** Where the listener is. Null for a page that is not one of the book's. */
+/**
+ * Where the listener is. Null for a page that is not one of the book's. `scale` is the size of the
+ * reader's text: with large letters, a page has few of them.
+ */
 export function placeInBook(
   chapters: readonly SearchChapter[],
   locator: ReadiumLocator | undefined,
+  scale = 1,
 ): Place | null {
   if (!locator) return { chapter: 0, at: 0, end: 0 }
-  const page = normalizeResourceHref(locator.href)
+  const href = normalizeResourceHref(locator.href)
   const index = chapters.findIndex(
-    ({ href }) => normalizeResourceHref(href) === page,
+    (each) => normalizeResourceHref(each.href) === href,
   )
   const chapter = chapters[index]
   if (!chapter) return null
   const { text, ids } = chapter
+  const page = PAGE / scale ** 2
   const now = ids.find(({ id }) => id === locator.locations?.fragments?.[0])
   if (now) {
     const next = ids.find(({ at }) => at > now.at)
-    return { chapter: index, at: now.at, end: next?.at ?? text.length }
+    const end = next?.at ?? text.length
+    // The reader tells the first sentence of its page, and the rest is on the screen as well. Its
+    // places have the number of a position, the voice's don't.
+    const seen = locator.locations?.position === undefined ? 0 : now.at + page
+    return { chapter: index, at: now.at, end: Math.max(end, seen) }
   }
   const at = Math.round((locator.locations?.progression ?? 0) * text.length)
-  return { chapter: index, at, end: at + PAGE }
+  const off = Math.min(text.length / 10, 6 * PAGE)
+  return { chapter: index, at, end: at + page, off }
 }
 
 export function isLater(found: Found, place: Place | null): boolean {
   if (place === null) return false
   if (found.chapter !== place.chapter) return found.chapter > place.chapter
   return found.at >= place.end
+}
+
+/** Whether the listener is still where a find led them, and has not read on from there. */
+export function stillAt(find: Found | null, place: Place | null): boolean {
+  if (!find || find.chapter !== place?.chapter) return false
+  return Math.abs(place.at - find.at) < Math.max(2 * PAGE, place.off ?? 0)
+}
+
+/**
+ * How far the listener has read. While they try one find after the other, that is where they were
+ * `before` the first: a look back or ahead makes nothing unread or read.
+ */
+export function readSoFar(
+  find: Found | null,
+  place: Place | null,
+  before: Place | null,
+): Place | null {
+  return before && stillAt(find, place) ? before : place
+}
+
+/** The part of the whole book that lies before a part of a page, if the `positions` tell it. */
+export function inWholeBook(
+  href: string,
+  progression: number,
+  positions: readonly ReadiumLocator[],
+): { totalProgression?: number } {
+  const page = normalizeResourceHref(href)
+  const onPage = positions.map(
+    (each) => normalizeResourceHref(each.href) === page,
+  )
+  const first = onPage.indexOf(true)
+  const next = onPage.indexOf(false, first)
+  const start = positions[first]?.locations?.totalProgression
+  const stop = positions[next]?.locations?.totalProgression ?? 1
+  if (start === undefined) return {}
+  return { totalProgression: start + progression * (stop - start) }
 }
 
 /**
@@ -231,27 +283,17 @@ export function foundLocator(
   { href, text, ids }: SearchChapter,
   { at, end }: Found,
   positions: readonly ReadiumLocator[],
-  spoken: ReadonlySet<string>,
+  spoken: { has(id: string): boolean },
 ): ReadiumLocator {
   const sentence = ids.findLast((each) => each.at <= at && spoken.has(each.id))
   const progression = (sentence?.at ?? at) / Math.max(1, text.length)
-  const page = normalizeResourceHref(href)
-  const onPage = positions.map(
-    (each) => normalizeResourceHref(each.href) === page,
-  )
-  const first = onPage.indexOf(true)
-  const next = onPage.indexOf(false, first)
-  const start = positions[first]?.locations?.totalProgression
-  const stop = positions[next]?.locations?.totalProgression ?? 1
   return {
     href,
     type: "application/xhtml+xml",
     locations: {
       ...(sentence ? { fragments: [sentence.id] } : {}),
       progression,
-      ...(start === undefined
-        ? {}
-        : { totalProgression: start + progression * (stop - start) }),
+      ...inWholeBook(href, progression, positions),
     },
     ...(sentence
       ? {}

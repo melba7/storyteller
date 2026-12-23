@@ -2,6 +2,7 @@
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { SHELF_MAX_TEXT_SCALE } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
 import { gridCellSize } from "@/modules/podcasts/pageFrame"
 import { type RecentShow, updatedLabel } from "@/modules/podcasts/rooms"
@@ -43,12 +44,21 @@ export function RecentCell({
         accessibilityLabel={`${show.title}, ${line}${isNew ? ", new episodes" : ""}`}
       >
         <Artwork uri={show.imageUrl} size={size} />
-        <Text className="mt-2 text-base font-bold" numberOfLines={1}>
+        <Text
+          maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
+          className="mt-2 text-base font-bold"
+          numberOfLines={1}
+        >
           {show.title}
         </Text>
         <View className="flex-row items-center gap-1.5">
           {isNew ? <View className="bg-primary size-2 rounded-full" /> : null}
-          <Text className="text-muted-foreground text-base" numberOfLines={1}>
+          {/* Two lines: on a narrow tile or with larger text only "Updated to..." was left. */}
+          <Text
+            maxFontSizeMultiplier={SHELF_MAX_TEXT_SCALE}
+            className="text-muted-foreground shrink text-base"
+            numberOfLines={2}
+          >
             {line}
           </Text>
         </View>

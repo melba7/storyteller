@@ -101,7 +101,11 @@ export function DiscoverBrowse() {
               pushOnce(router, categoryHref(suggestion.category.id, segments))
             }
           />
-          <Text className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 -mt-2 mb-3 text-base">
+          <Text
+            className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 -mt-2 mb-3 text-base"
+            numberOfLines={3}
+            maxFontSizeMultiplier={1.5}
+          >
             {index === 0 ? `${suggestion.category.name}. ` : ""}Because you
             follow {suggestion.because}
           </Text>

@@ -15,6 +15,7 @@ import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { Podcasts } from "@/modules/podcasts/index"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { formatDuration } from "@/modules/podcasts/stats"
 import { DayBars } from "@/podcasts/DayBars"
 import { useListBooksQuery } from "@/store/localApi"
@@ -93,7 +94,7 @@ export function ListeningStatsPage() {
                 title={book.title}
                 subtitle={book.authors[0]?.name}
                 value={formatDuration(seconds)}
-                onPress={() => router.push(`/book/${book.uuid}`)}
+                onPress={() => pushOnce(router, `/book/${book.uuid}`)}
               />
             ))}
             {gone > 0 ? (

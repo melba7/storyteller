@@ -3,6 +3,8 @@ import { File } from "expo-file-system"
 import { db } from "@/database/db"
 import { describeError } from "@/describeError"
 import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
+import { sentenceFrom } from "@/lofi/bookPlace" // LOFI-FORK
+import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   type ReadiumManifest,
@@ -17,7 +19,6 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { localApi } from "@/store/localApi"
 import {
-  firstClipInResource,
   isStandaloneAudiobookLocator,
   positionForProgression,
 } from "@/store/locatorFormat"
@@ -44,6 +45,7 @@ startAppListening({
       tracks: currentTracks,
       isAudioLoading: wasAudioLoading, // LOFI-FORK
     } = listenerApi.getOriginalState().bookshelf
+    const { bookshelf: before } = listenerApi.getOriginalState() // LOFI-FORK
 
     if (
       previouslyPlayingBookUuid === bookUuid &&
@@ -63,7 +65,8 @@ startAppListening({
     // swipe-away unload may still be in-flight
     logger.debug(`Unloading audio player before loading new book`)
     await Storyteller.pause()
-    await Storyteller.unload()
+    // LOFI-FORK: what was heard of the book before since its last pause was lost
+    await leaveBook(before, listenerApi.dispatch)
 
     listenerApi.throwIfCancelled()
 
@@ -267,7 +270,8 @@ startAppListening({
 
         // A remapped position names a resource but not a fragment within it, so
         // resume at the first sentence of wherever the reader was left.
-        clip = clip ?? firstClipInResource(clips, book.position.locator.href)
+        // LOFI-FORK: that was the first sentence of the whole chapter
+        clip = clip ?? (await sentenceFrom(book, book.position.locator, clips))
       }
 
       listenerApi.throwIfCancelled()

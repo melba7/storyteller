@@ -13,6 +13,8 @@ import { scheduleOnRN } from "react-native-worklets"
 import { Icon } from "@/components/ui/icon"
 import { dropIndex, moveShow } from "@/modules/podcasts/arrange"
 
+import { closeOpenRow } from "./useSwipeRow"
+
 /** An extra VoiceOver action on a row, besides Move up and Move down. */
 export type RowAction = { name: string; label: string }
 
@@ -115,8 +117,9 @@ export function DragList({
     <ScrollView
       className={onSheet ? "flex-1" : "bg-background flex-1"}
       scrollEnabled={dragging === null}
+      onScrollBeginDrag={closeOpenRow}
       contentContainerClassName={
-        onSheet ? "" : "px-safe-or-4 plus:px-safe-or-5"
+        onSheet ? "pb-6" : "px-safe-or-4 plus:px-safe-or-5"
       }
       contentInsetAdjustmentBehavior="automatic"
     >

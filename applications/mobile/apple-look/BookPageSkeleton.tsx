@@ -25,7 +25,7 @@ export function BookPageSkeleton() {
       >
         <SkeletonGroup
           className={cn(
-            "px-safe-or-5 items-center",
+            "px-safe-or-5 w-full max-w-[720px] items-center self-center",
             !usesSystemHeader && "pt-safe",
           )}
         >
@@ -47,7 +47,7 @@ export function BookPageSkeleton() {
               <Skeleton height={48} radius={24} className="flex-1" />
               <Skeleton height={48} radius={24} className="flex-1" />
             </View>
-            <View className="flex-row gap-2">
+            <View className="flex-row gap-2.5">
               <Skeleton height={64} radius={16} className="flex-1" />
               <Skeleton height={64} radius={16} className="flex-1" />
               <Skeleton height={64} radius={16} className="flex-1" />

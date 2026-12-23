@@ -6,6 +6,7 @@ import { PlayerChip } from "@/apple-look/PlayerChip"
 import { getLastNavigationMenuTab } from "@/components/toolbarItems/navigation/navigationMenuSessionState"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { useAppSelector } from "@/store/appState"
 import {
   getCurrentlyPlayingBookUuid,
@@ -34,7 +35,7 @@ export function NavigationItem({
     const last = getLastNavigationMenuTab()
     const tab = last === "search" && format === "audiobook" ? "toc" : last
 
-    router.push({
+    pushOnce(router, {
       pathname: `/navigation-menu/${tab}`,
       params: { uuid: bookUuid, format, mode },
     })

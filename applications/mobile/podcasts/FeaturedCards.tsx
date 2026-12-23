@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { ScrollView, View } from "react-native"
+import { ScrollView, type ScrollViewInstance, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { HEADER_FALLBACK } from "@/modules/podcasts/artworkTint"
@@ -7,17 +7,17 @@ import {
   type FeaturedCard,
   featuredCardSize,
 } from "@/modules/podcasts/featured"
-import { cardPalette } from "@/modules/podcasts/homeLook"
+import { cardPalette, WORDS_FADE, wordsFade } from "@/modules/podcasts/homeLook"
 
 import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
 import { PressableScale } from "./PressableScale"
-import { usePageFrame } from "./usePageFrame"
+import { ShelfRoom } from "./ShelfRoom"
+import { useShelfFrame } from "./usePageFrame"
+import { useRestingCard } from "./useRestingCard"
 import { useArtworkColor } from "./useWash"
 
 const GAP = 12
-/** The share of the square, at the bottom, that fades into the cover's colour. */
-const FADE = 0.55
 
 function Card({ card, size }: { card: FeaturedCard; size: number }) {
   const open = useOpenPreview()
@@ -27,7 +27,6 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
     false,
   )
   const palette = cardPalette(color ?? HEADER_FALLBACK)
-  const fade = Math.round(size * FADE)
   return (
     <PressableScale
       style={{ width: size, height: size }}
@@ -49,18 +48,7 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
           size={size}
           className="rounded-none border-0"
         />
-        {/* The cover's lower part fades into its own colour. */}
-        <View
-          pointerEvents="none"
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: fade + 1,
-            backgroundImage: `linear-gradient(180deg, ${palette.background}00, ${palette.background})`,
-          }}
-        />
+        {/* The cover fades into its own colour above the words. */}
         <View
           style={{
             position: "absolute",
@@ -69,7 +57,9 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
             bottom: 0,
             maxHeight: size,
             paddingHorizontal: 16,
+            paddingTop: WORDS_FADE,
             paddingBottom: 16,
+            backgroundImage: wordsFade(palette.background),
           }}
         >
           <Text
@@ -107,24 +97,23 @@ function Card({ card, size }: { card: FeaturedCard; size: number }) {
  * and the author. The next card peeks in at the right.
  */
 export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
-  const frame = usePageFrame()
-  const width = featuredCardSize(frame.width)
+  const { width: room, inside } = useShelfFrame()
+  const width = featuredCardSize(room)
+  const row = useRestingCard<ScrollViewInstance>(width + GAP)
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      decelerationRate="fast"
-      snapToInterval={width + GAP}
-      snapToAlignment="start"
-      contentContainerStyle={{
-        paddingLeft: frame.left,
-        paddingRight: frame.right,
-        gap: GAP,
-      }}
-    >
-      {cards.map((card) => (
-        <Card key={card.show.appleId} card={card} size={width} />
-      ))}
-    </ScrollView>
+    <ShelfRoom>
+      <ScrollView
+        {...row}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        decelerationRate="fast"
+        snapToAlignment="start"
+        contentContainerStyle={{ ...inside, gap: GAP }}
+      >
+        {cards.map((card) => (
+          <Card key={card.show.appleId} card={card} size={width} />
+        ))}
+      </ScrollView>
+    </ShelfRoom>
   )
 }

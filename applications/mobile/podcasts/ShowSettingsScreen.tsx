@@ -39,6 +39,7 @@ import {
 
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShow } from "./hooks"
+import { useBigWords } from "./useBigWords"
 
 const SPEEDS = [0.8, 1, 1.2, 1.5, 1.7, 2, 2.5, 3]
 
@@ -46,17 +47,23 @@ const SPEEDS = [0.8, 1, 1.2, 1.5, 1.7, 2, 2.5, 3]
 function Row({
   title,
   body,
+  below,
   children,
 }: {
   title: string
   body?: string
+  /** The control stands under the title, for large words. */
+  below?: boolean
   children: ReactNode
 }) {
   return (
     <View className="border-border border-b py-3">
       <View className="flex-row items-center gap-3">
-        <Text className="flex-1 font-semibold">{title}</Text>
-        {children}
+        <View className="flex-1 items-start gap-2">
+          <Text className="font-semibold">{title}</Text>
+          {below ? children : null}
+        </View>
+        {below ? null : children}
       </View>
       {body ? (
         <Text className="text-muted-foreground mt-1 text-sm">{body}</Text>
@@ -112,8 +119,9 @@ function ChoiceRow<T extends string | number | boolean | null>({
   label: (value: T) => string
   onChange: (value: T) => void
 }) {
+  const below = useBigWords()
   return (
-    <Row title={title} {...(body ? { body } : {})}>
+    <Row title={title} below={below} {...(body ? { body } : {})}>
       <Menu
         actions={options.map((option) => ({
           id: String(option),
@@ -127,7 +135,7 @@ function ChoiceRow<T extends string | number | boolean | null>({
           size="sm"
           accessibilityLabel={`${title}: ${label(value)}`}
         >
-          <Text>{label(value)}</Text>
+          <Text className="shrink">{label(value)}</Text>
         </Button>
       </Menu>
     </Row>
@@ -144,8 +152,9 @@ function SkipRow({
   /** One step less (-1) or more (1), from the value last asked for. */
   onStep: (direction: 1 | -1) => void
 }) {
-  return (
-    <Row title={title}>
+  const below = useBigWords()
+  const steps = (
+    <>
       <Button
         variant="outline"
         size="icon"
@@ -155,7 +164,9 @@ function SkipRow({
       >
         <Icon as={Minus} size={18} className="text-foreground" />
       </Button>
-      <Text className="w-28 text-center">{skipLabel(seconds)}</Text>
+      <Text className={`text-center ${below ? "min-w-28 shrink" : "w-28"}`}>
+        {skipLabel(seconds)}
+      </Text>
       <Button
         variant="outline"
         size="icon"
@@ -165,6 +176,15 @@ function SkipRow({
       >
         <Icon as={Plus} size={18} className="text-foreground" />
       </Button>
+    </>
+  )
+  return (
+    <Row title={title} below={below}>
+      {below ? (
+        <View className="flex-row items-center gap-3">{steps}</View>
+      ) : (
+        steps
+      )}
     </Row>
   )
 }

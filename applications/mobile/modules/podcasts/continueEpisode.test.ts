@@ -61,6 +61,17 @@ describe("the episode in the widget", () => {
     expect(told.map(({ playing }) => playing)).toEqual([false, true])
   })
 
+  it("is not told of a heard episode that the app only remembers, but of one that plays again", () => {
+    const heard = (isPlaying: boolean) => {
+      const { episode, ...rest } = view("7", isPlaying)
+      return { ...rest, episode: { ...episode!, played: true } }
+    }
+    watch(heard(false))
+    expect(told).toEqual([])
+    watch(heard(true))
+    expect(told.map(({ playing }) => playing)).toEqual([true])
+  })
+
   it("follows Up Next, and shows the show's cover when it has none", () => {
     watch(view("7", true))
     watch(view("8", true))

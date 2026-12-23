@@ -55,3 +55,6 @@ export function noteSlotHeight(fontScale: number): number {
 export function slotKeepsHeight(compact: boolean): boolean {
   return !compact
 }
+
+/** The notes' buttons look 36 pt high. This makes them as easy to hit as the row they are in. */
+export const NOTE_SLOP = { top: 4, bottom: 4 }

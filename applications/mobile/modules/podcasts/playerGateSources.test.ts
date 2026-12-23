@@ -49,7 +49,11 @@ describe("who may open the player", () => {
     expect(screen).toContain("closePlayer(router)")
     expect(screen).not.toContain("router.back(")
     expect(screen).toContain('testID="podcasts-player"')
-    expect(screen).toContain('testID="podcasts-player-close"')
+    // The control itself only calls what it is given.
+    expect(screen).toContain("<PlayerClose onClose={close} />")
+    const control = read("podcasts/PlayerClose.tsx")
+    expect(control).toContain('testID: "podcasts-player-close"')
+    expect(control).not.toContain("router")
   })
 
   it("the mini player opens through the gate and reads the player in pieces", () => {

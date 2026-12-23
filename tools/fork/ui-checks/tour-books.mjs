@@ -10,7 +10,9 @@
 //   book-stats.json  the time listened to some of the books in the last month, where Swift keeps it
 //   epub/        an unpacked EPUB with media overlays. tour.sh turns its WAV files into M4A and
 //                packs the folder
-import { mkdirSync, writeFileSync } from "node:fs"
+//   plain/       the same book without a voice
+//   pictures/    the same again with pages of a fixed size, as a book of pictures has
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { argv, exit } from "node:process"
 
@@ -370,20 +372,37 @@ write(
 )
 write("epub/OEBPS/images/cover.png", cover(400, 600, [46, 92, 138]))
 
+// Longer than any screen: its end can only be read when the note scrolls. It is hidden in the
+// chapter, which would have a lot more pages with it.
+const LONG_NOTE = [
+  ...Array.from(
+    { length: 40 },
+    (_, n) => `Rule ${n + 1}: the lamp is lit before dark and nobody sleeps.`,
+  ),
+  "This is the last line of the note.",
+].join("</p><p>")
+
 const manifest = []
 const spine = []
 chapters.forEach(([title, sentences], index) => {
   const name = `ch${index + 1}`
   const seconds = sentences.length * SECONDS_PER_SENTENCE
+  // The last chapter has a spot of its own in the contents, in front of its fifth sentence.
+  const spot = '<a id="signed"></a>'
   const spans = sentences
-    .map((text, n) => `<span id="${name}-s${n + 1}">${text}</span>`)
+    .map(
+      (text, n) =>
+        `${index === 2 && n === 4 ? spot : ""}<span id="${name}-s${n + 1}">${text}</span>`,
+    )
     .join(" ")
-  // The first chapter also has a footnote and a list, which the reader treats on their own.
+  // The first chapter also has a footnote, a long one, and a list, which the reader treats on
+  // their own.
   const extra =
     index === 0
-      ? `<p>Its number was painted on the door.<a epub:type="noteref" href="#fn1">1</a></p>
+      ? `<p>Its number was painted on the door.<a epub:type="noteref" href="#fn1">1</a> So was its rule.<a epub:type="noteref" href="#fn2">2</a></p>
 <ul><li>Oil</li><li>Wicks</li><li>One spare mantle</li></ul>
-<aside epub:type="footnote" id="fn1"><p>Forty-one. The four had faded.</p></aside>`
+<aside epub:type="footnote" id="fn1"><p>Forty-one. The four had faded.</p></aside>
+<div hidden="hidden"><aside epub:type="footnote" id="fn2"><p>${LONG_NOTE}</p></aside></div>`
       : ""
   write(
     `epub/OEBPS/text/${name}.xhtml`,
@@ -416,16 +435,21 @@ ${sentences
   spine.push({ name, title, seconds })
 })
 
+// A heading without a page of its own, and an entry for a spot in a page. Both are common, and the
+// reader tells for neither where in the book it is.
+const entry = (label, inside = "") => `<li>${label}${inside}</li>`
+const link = (href, title) => `<a href="text/${href}">${title}</a>`
+const [light, ice, letter] = spine.map(({ name, title }) =>
+  link(`${name}.xhtml`, title),
+)
 write(
   "epub/OEBPS/nav.xhtml",
   page(
     "Contents",
-    `<nav epub:type="toc"><h1>Contents</h1><ol>${spine
-      .map(
-        ({ name, title }) =>
-          `<li><a href="text/${name}.xhtml">${title}</a></li>`,
-      )
-      .join("")}</ol></nav>`,
+    `<nav epub:type="toc"><h1>Contents</h1><ol>
+${entry("<span>The Keepers</span>", `<ol>${entry(light)}${entry(ice)}</ol>`)}
+${entry(letter, `<ol>${entry(link("ch3.xhtml#signed", "The Signature"))}</ol>`)}
+</ol></nav>`,
   ),
 )
 
@@ -459,3 +483,39 @@ ${spine.map(({ name }) => `<itemref idref="${name}"/>`).join("\n")}
 </package>
 `,
 )
+
+// Two more books for books-plain.yaml. Without a voice no sentence tells where the reader is.
+for (const [folder, title, number] of [
+  ["plain", "The Plain Book", "7d9f3c1f"],
+  ["pictures", "The Picture Book", "7d9f3c20"],
+]) {
+  cpSync(join(out, "epub"), join(out, folder), {
+    recursive: true,
+    filter: (path) => !/[/\\](audio|smil)$/.test(path),
+  })
+  const change = (name, changed) => {
+    const file = join(out, folder, "OEBPS", name)
+    writeFileSync(file, changed(readFileSync(file, "utf8")))
+  }
+  change("content.opf", (text) =>
+    text
+      .replace("The Lamp at Gull Point", title)
+      .replace("7d9f3c1e", number)
+      .replace(/ media-overlay="[^"]*"/g, "")
+      .replace(/^.*(smil\+xml|audio\/mp4|"media:).*\n/gm, ""),
+  )
+  if (folder === "plain") continue
+  change("content.opf", (text) =>
+    text.replace(
+      "</metadata>",
+      '<meta property="rendition:layout">pre-paginated</meta>\n</metadata>',
+    ),
+  )
+  for (const { name } of spine)
+    change(`text/${name}.xhtml`, (text) =>
+      text.replace(
+        "<head>",
+        '<head><meta name="viewport" content="width=600, height=900"/>',
+      ),
+    )
+}

@@ -32,6 +32,9 @@ const ACTIONS: { id: BulkAction; title: string }[] = [
 /** How tall the bar is, so the list can leave room for it at the top. */
 const BAR_HEIGHT = 48
 
+/** How far the bar's words grow with the system text size: beyond it they no longer fit in it. */
+const WORDS_MAX_SCALE = 1.3
+
 /**
  * Room at the top of a list for the selection bar, which is drawn over the list (the list
  * has to be the screen's first child so the native bar can track it). Put it first in the
@@ -45,6 +48,9 @@ export function SelectionSpacer() {
  * The bar over a list while episodes are being picked: how many, Select all, the actions
  * menu and Done. `episodes` is every episode in the list. It is drawn after the list,
  * pinned just below the transparent header; the list leaves room with `SelectionSpacer`.
+ *
+ * On a closed iPhone Duo iOS slides the header away and takes a tap in its place for "scroll to
+ * the top", also one on this bar. So the list sets `scrollsToTop={!selection.on}`.
  */
 export function SelectionBar({
   selection,
@@ -81,8 +87,10 @@ export function SelectionBar({
     >
       <Text
         className="flex-1 font-semibold"
+        maxFontSizeMultiplier={WORDS_MAX_SCALE}
         numberOfLines={1}
         adjustsFontSizeToFit
+        minimumFontScale={0.6}
       >
         {/* Only the rows still shown count: a filter or Clear can hide picked ones. */}
         {selectionLabel(picked.length)}
@@ -93,7 +101,9 @@ export function SelectionBar({
         accessibilityLabel="Select all episodes"
         onPress={() => selection.selectAll(episodes.map((e) => e.id))}
       >
-        <Text className="text-primary">All</Text>
+        <Text className="text-primary" maxFontSizeMultiplier={WORDS_MAX_SCALE}>
+          All
+        </Text>
       </Button>
       <Menu
         actions={ACTIONS.map((action) => ({
@@ -108,7 +118,12 @@ export function SelectionBar({
           disabled={picked.length === 0 || busy}
           accessibilityLabel="Actions for the selected episodes"
         >
-          <Text className="text-primary">Actions</Text>
+          <Text
+            className="text-primary"
+            maxFontSizeMultiplier={WORDS_MAX_SCALE}
+          >
+            Actions
+          </Text>
         </Button>
       </Menu>
       <Button
@@ -117,7 +132,9 @@ export function SelectionBar({
         accessibilityLabel="Finish selecting"
         onPress={selection.done}
       >
-        <Text className="text-primary">Done</Text>
+        <Text className="text-primary" maxFontSizeMultiplier={WORDS_MAX_SCALE}>
+          Done
+        </Text>
       </Button>
     </View>
   )

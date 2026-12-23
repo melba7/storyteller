@@ -74,6 +74,21 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: e07-bookmarks
+- swipe:
+    start: 0%, 50%
+    end: 90%, 50%
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "In Progress.*"
+    direction: UP
+- tapOn: "In Progress.*"
+- extendedWaitUntil:
+    visible: "No episodes match"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: e10-smart-playlist
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
 - tapOn: "Account and settings"

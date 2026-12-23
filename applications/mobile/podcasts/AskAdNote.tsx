@@ -9,7 +9,7 @@ import {
   ASK_YES_ACCESSIBILITY,
   ASK_YES_LABEL,
 } from "@/modules/podcasts/askNote"
-import { NOTE_MAX_SCALE } from "@/modules/podcasts/noteSlot"
+import { NOTE_MAX_SCALE, NOTE_SLOP } from "@/modules/podcasts/noteSlot"
 import type { SheetColors } from "@/modules/podcasts/playerSheet"
 
 import { useSheet } from "./playerSheetContext"
@@ -51,6 +51,7 @@ export function AskAdNoteView({
       <View className="flex-row items-center gap-1">
         <Pressable
           className="rounded-full px-3 py-2 active:opacity-80"
+          hitSlop={NOTE_SLOP}
           accessibilityRole="button"
           accessibilityLabel={ASK_NO_ACCESSIBILITY}
           onPress={() => onAnswer(false)}
@@ -66,6 +67,7 @@ export function AskAdNoteView({
         <Pressable
           className="rounded-full px-4 py-2 active:opacity-80"
           style={{ backgroundColor: sheet.ink }}
+          hitSlop={NOTE_SLOP}
           accessibilityRole="button"
           accessibilityLabel={ASK_YES_ACCESSIBILITY}
           onPress={() => onAnswer(true)}

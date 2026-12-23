@@ -9,15 +9,18 @@ import { EbookCover } from "@/components/EbookCover"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { cn } from "@/lib/utils"
+import { continueListening } from "@/lofi/continueListening"
 import { cardPalette } from "@/modules/podcasts/homeLook"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { PillButton } from "./PillButton"
 import { ThinBar } from "./ThinBar"
-import { continueCard, shownProgress } from "./continueCard"
+import { continueCard } from "./continueCard"
 import { CONTINUE_CARD } from "./skeletonSizes"
 import { useBookCoverColor } from "./useBookCoverColor"
+import { useShownProgress } from "./useShownProgress"
 
 type Picked = NonNullable<ReturnType<typeof continueCard<BookWithRelations>>>
 
@@ -28,7 +31,7 @@ type Picked = NonNullable<ReturnType<typeof continueCard<BookWithRelations>>>
 export function ContinueCard({
   books,
 }: {
-  /** The books being read, the latest first. */
+  /** All the books there are. */
   books: readonly BookWithRelations[]
 }) {
   const picked = continueCard(books)
@@ -38,29 +41,28 @@ export function ContinueCard({
 function Card({ picked }: { picked: Picked }) {
   const { book, kind, listen, read } = picked
   const router = useRouter()
-  const color = useBookCoverColor(book)
+  const cover = coverKind(book)
+  const color = useBookCoverColor(book, cover)
   const primary = useCSSVariable("--color-primary") as string
   // Null while the colour is not known: a plain card with the theme's colours.
   const palette = color ? cardPalette(color) : null
-  const progress = shownProgress(book)
+  const progress = useShownProgress(book)
   const author = book.authors[0]?.name
   const line = progress?.line ?? author
 
   const openRead = () =>
-    router.push({
+    pushOnce(router, {
       pathname: "/read/[uuid]",
       params: { uuid: book.uuid, format: read! },
     })
-  const openListen = () =>
-    router.push({
-      pathname: "/listen/[uuid]",
-      params: { uuid: book.uuid, format: listen! },
-    })
+  // As a tap on the widget does: a book that plays already goes on, without the jump back that a
+  // second Play makes.
+  const resume = () => continueListening({ book: book.uuid, format: listen! })
   // A white pill takes the card's colour as its words; on a light card, near black.
   const ink = palette?.text === "#ffffff" ? palette.background : "#111111"
 
   return (
-    <View className="plus:px-5 w-full px-4">
+    <View className="px-safe-or-4 plus:px-safe-or-5 w-full">
       <View
         className={cn("w-full", !palette && "bg-secondary")}
         style={[
@@ -82,14 +84,14 @@ function Card({ picked }: { picked: Picked }) {
           accessibilityRole="button"
           accessibilityLabel={`Continue card, ${book.title}${line ? `, ${line}` : ""}`}
           onPress={() =>
-            router.push({
+            pushOnce(router, {
               pathname: "/book/[uuid]",
               params: { uuid: book.uuid },
             })
           }
         >
           <View className="flex-row" style={{ gap: CONTINUE_CARD.gap }}>
-            <Cover book={book} />
+            <Cover book={book} kind={cover} />
             <View className="min-w-0 flex-1">
               <Text
                 className={cn(
@@ -154,7 +156,7 @@ function Card({ picked }: { picked: Picked }) {
               tone={palette ? "onColor" : "filled"}
               ink={ink}
               accessibilityLabel={`Resume ${book.title}`}
-              onPress={openListen}
+              onPress={resume}
             />
           ) : (
             <PillButton
@@ -198,9 +200,19 @@ function Card({ picked }: { picked: Picked }) {
 }
 
 /** The text's cover where the book has a text, else the audiobook's square one. */
-function Cover({ book }: { book: BookWithRelations }) {
+function coverKind(book: BookWithRelations): "text" | "audio" {
+  return book.ebook || book.readaloud ? "text" : "audio"
+}
+
+function Cover({
+  book,
+  kind,
+}: {
+  book: BookWithRelations
+  kind: "text" | "audio"
+}) {
   const { width, height } = CONTINUE_CARD.cover
-  const text = Boolean(book.ebook || book.readaloud)
+  const text = kind === "text"
   return (
     <View style={{ width, height }} className="justify-center">
       <View

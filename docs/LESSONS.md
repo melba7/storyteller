@@ -459,10 +459,10 @@ One line per lesson.
   starts the other. The simulator's lock screen shows no card, but its log says
   what the card held (`tools/fork/ui-checks/lock-card.mjs`).
 - 2026-12-22: making an `AVAudioEngine` sets up an audio device, which takes 50
-  to 100 ms, and the app once hung when Settings opened meanwhile. Make it when
-  the first sound starts, never when a page opens. A stress run showed one more
-  thing: an engine that is freed while its level changes still wait on the main
-  queue crashes the app, so a dropped engine is kept for a second.
+  to 100 ms on the main thread. Make it when the first sound starts, never when
+  a page opens. A stress run showed one more thing: an engine that is freed
+  while its level changes still wait on the main queue crashes the app, so a
+  dropped engine is kept for a second.
 - 2026-12-22: Tailwind's text sizes bring a line height, and iOS draws typed
   text at the bottom of a line that is taller than the text. A field needs a
   `leading-` class as well (`apple-look/screenRules.test.ts` looks for it).
@@ -541,3 +541,149 @@ One line per lesson.
 - 2026-12-22: a text cap that looks right at the default size can leave a tile
   title one word wide at accessibility sizes; look at the largest size before
   calling a restyle done.
+- 2026-12-22: the rare freeze (seen once in some 200 openings of Settings) comes
+  from iOS 27's search field. Its text field listens on the main queue to the
+  notices of its text storage, also when both are gone. React Native measures
+  each text on the JavaScript thread with a new storage and holds a lock
+  meanwhile. A storage at the old address wakes that listener, so the JavaScript
+  thread waits for the main thread, and the main thread, laying out a page,
+  waits for the lock. `TextNoticeGuard.swift` keeps those notices off the other
+  threads. Chance hardly ever showed it. A small library loaded into the app in
+  the simulator said who listens to what, and one that makes the bad case happen
+  every time (`tools/fork/ui-checks/freeze.m`) showed the cause at the first
+  opening and proves the guard.
+- 2026-12-22: iOS's notification service answers when it can, right after the
+  phone started only after minutes. The app asked it on the main thread while it
+  launched (to take an old "Skipped ad" notice away) and stood on its start
+  picture meanwhile. What asks another process at launch goes on a queue of its
+  own (`PodcastNotifier.swift`).
+- 2026-12-22: iOS draws a large page title at a fixed 34 pt as soon as it has a
+  colour of ours. With very large text the headings under it were larger than
+  the title of the page. `apple-look/largeTitle.ts` gives the size.
+- 2026-12-22: `tabular-nums` makes the 1 as wide as the other digits. In words
+  ("under 1 min left") that looks like a second space. It is for times that
+  tick, not for sentences.
+- 2026-12-22: on the closed iPhone Duo iOS slides a page's bar away while the
+  page scrolls, and the bar has another height then. A layout made from it jumps
+  under the finger. Follow the bar only while the list rests at its top
+  (`restingBar` in `modules/podcasts/pageFrame.ts`).
+- 2026-12-22: when the Mac sleeps in the middle of a tap, Maestro stops with an
+  error of its own but never ends, and the tour waited for it for good. The tour
+  ends such a Maestro by itself now, and `--flows unstick` does it for a tour
+  that hangs.
+- 2026-12-22: a standalone audiobook's place was saved only at a pause, so
+  opening another book, swiping the small player away, closing the app or an
+  empty battery lost it. While a book loads, the player still holds the book
+  before: what is read from it then belongs to that one (`lofi/keepPlace.ts`).
+- 2026-12-22: "how far has the listener read" is not the furthest place they
+  were at. A look ahead from the contents and back again would have shown every
+  later find in the search. Only where they were before they tried a find
+  counts, and only while they try it.
+- 2026-12-22: a new layout rule for one player is a question for the other one.
+  The Books player got its cover beside the buttons on the open Duo, and the
+  podcast player kept a tiny one above them, since its rule asked for a height
+  that depends on the bar of the page behind. Both ask `coverBeside` now.
+- 2026-12-22: a tour step at a place on the screen ("50%, 50%") hits something
+  else as soon as a heading or a row changes its height. Tap by name; where only
+  a place will do, run the step while nothing but rows is on the page.
+- 2026-12-22: `router.navigate` to a page that already lies under another one
+  puts a second copy on top. `router.dismissTo` goes back to it, but replaces
+  the page on top when the page is not there. So the widget asks first whether a
+  book's player is open (`lofi/bookPlayerPage.ts`).
+- 2026-12-22: saving one book's place while the next one opens is a matter of
+  order, not of speed. Reading the place, unloading and saving run one after the
+  other in one queue now (`leaveBook` in `lofi/keepPlace.ts`), and a test goes
+  through every timing.
+- 2026-12-22: in the picture tour a menu row below the menu's edge counts as
+  visible, and a tap there closes the menu. Scroll the menu first. After
+  `stopApp` the Home Screen shows the page it was left on; Home once more goes
+  to its first page.
+- 2026-12-22: Mo's approved mockup showed the Books home with its buttons in the
+  closed Duo's strip; the app kept them on top, through six picture rounds,
+  since nobody laid the mockup beside the picture. Do that once for every screen
+  that has one.
+- 2026-12-22: a new tour step proves nothing until it has run once. "Resume" was
+  tried with a made-up book that has no audio, and could never pass.
+- 2026-12-23: the `px-safe` classes keep clear of the window's bars, also in a
+  sheet. On an open iPhone Duo a sheet stands in the middle, away from the
+  strip, and got an empty stripe on its right. A sheet's page has its own safe
+  area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
+  looked at on the open Duo as well.
+- 2026-12-23: after a double tap on a heading Back had to be tapped twice, which
+  looked like a page opened twice. A picture after each step showed that iOS had
+  given the second tap to a book on the page that had just come. Take the
+  pictures of a trial before naming the cause.
+- 2026-12-23: no round had ever shown an iPhone Duo on its side. Maestro's
+  `setOrientation` does nothing there and says nothing, so the pictures were
+  named "sideways" and stood upright. Six finds waited behind that. Look once
+  whether a picture shows what its name says. `duo-hinge.m` turns a Duo now.
+- 2026-12-23: in the closed Duo's strip the camera, the page's buttons and the
+  tabs share 466 pt when the phone lies on its side, and iOS does not fold
+  anything away. Own buttons take their place from `apple-look/stripColumn.ts`,
+  and a page with several buttons in its bar gets one menu
+  (`podcasts/foldBarItems.tsx`).
+- 2026-12-23: a picture with a turning wheel is not a page that hangs. The first
+  book after a start waited up to ten seconds for iOS's web view in the
+  simulator, and a second one opened at once. Take the picture again after 3, 5,
+  8 and 12 seconds before looking for a cause.
+- 2026-12-23: React Native counts a scroll view's own inset, not the room that
+  iOS keeps for a bar (`contentInsetAdjustmentBehavior="automatic"`). Each
+  scroll command at the top of a page therefore puts the page under its title.
+  `automaticallyAdjustKeyboardInsets` and KeyboardAwareScrollView send one when
+  the keyboard goes away; `mode="layout"` with `disableScrollOnKeyboardHide`
+  sends none. The pictures of the Books search had shown it for a day. Ask of
+  every picture what should be there and is not.
+- 2026-12-23: a phone that folds is folded in the middle of something. The tour
+  only ever opened a Duo on a page at rest. Twenty tries with words typed, rows
+  picked, a list scrolled, a sheet open or a word selected brought four finds.
+- 2026-12-23: a list whose number of columns changes took three tries, because
+  the first two were believed before their pictures were in. With its columns as
+  its `key` it is a new list at its top. Without, LegendList forgets the height
+  of its rows, and its first row in sight (`getState().start`) lags behind. It
+  has to work out the book in the middle from where it is scrolled to, and go
+  back to it a frame later (`useGridPlace.ts`). Not the book at the top: iOS
+  opens the large title over every scrolled page when a phone folds.
+- 2026-12-23: React Native's text that shrinks to fit does not shrink its line
+  height. In a box of a fixed height equal to that line the text never "fits"
+  and ends at 4 pt. The players' speed and sleep time were that small as soon as
+  the text was larger than normal. Give the box room, or no height.
+- 2026-12-23: two sources for one question answer at different moments. The
+  reader asked our own `useIsFocused` whether it is in front and the router's
+  `useSegments` whether a sheet lies over it. When a sheet closed, both said no
+  for one render, and the book's page was thrown away and loaded again. Ask one
+  source. A log of what the page does ("new navigator", "go", "tell the place")
+  showed it in one run, after two wrong guesses from pictures.
+- 2026-12-23: a place in a book can lack its sentence, its percent, or be no
+  place at all: Readium answers `null` for a heading like "Part One", and that
+  was stored. Follow each kind through storing, showing and listening
+  (`lofi/bookPlace.ts`).
+- 2026-12-23: a slider sends 60 places a second. A listener that was quick got
+  slow work to do for a chapter from the contents, and the slider shares it.
+  Look at everyone who sends an action before its listener gets more to do.
+- 2026-12-23: a gate that waits for a message needs every way in to send it. The
+  reader keeps its first place back until a script of the page says "arrived",
+  but Readium runs no script for the start of a page that scrolls, nor in a book
+  of pictures. The gate stayed shut, and no place of that reading was kept. The
+  tour's book has a voice, whose sentences run the script, so it looked fine:
+  also try the plainest book (`books-plain`).
+- 2026-12-23: what a page gets when it is loaded is not what the next one gets.
+  The reader loads the chapters around the open one ahead, and its script looked
+  there for the sentences of the open one, failed on the first and stopped. Two
+  columns on a wide phone, and the page turn in the middle of a sentence, only
+  worked in the chapter that was opened first. Pictures of a first page look
+  fine: also turn to the next chapter.
+- 2026-12-23: a prop of a native view named like a style (`marginLeft`) is one:
+  React Native lays the view out with it as well, whatever Swift does with it.
+- 2026-12-23: a tour's taps last a tenth of a second, all of them. A tap of 0.2
+  seconds on a cover did nothing, because expo-router's `Link.Menu` ends React
+  Native's press as soon as iOS gets ready for the menu and not when the menu
+  shows (`SlowTapGuard.swift`). It came out when a measuring round held the app
+  up for a moment and one tap failed. A single failed tap is worth its log: the
+  finger's down and up stand in it. Also try slow taps on what has a menu.
+- 2026-12-23: the first fix of it ended the press when the menu shows. That is
+  up to 0.6 seconds after iOS has decided on the menu, and a finger lifted in
+  between opened the menu and the page together. A line in a package that looks
+  wrong has a reason: read its comment, and try the lengths around the border.
+  iOS's own gestures can come as "ended" without a "began": write their states
+  down before relying on one. And Maestro does not see a page behind an open
+  menu: close the menu before asking what is there.

@@ -4,57 +4,55 @@ import {
   MIN_ART_AREA,
   actionGap,
   artworkPlan,
+  artworkSides,
+  minPanelArea,
   panelNeedsRoom,
   rowHeightFor,
   sheetGutters,
   sheetHalves,
-  sideBySide,
   splitWidths,
   transportSizes,
 } from "./playerFrame"
 
 describe("panelNeedsRoom", () => {
   it("is true for a panel over the folded iPhone Duo's sheet", () => {
-    expect(panelNeedsRoom(670, true)).toBe(true)
+    expect(panelNeedsRoom(670, true, 1)).toBe(true)
   })
   it("is false on a normal phone, and while the artwork shows", () => {
-    expect(panelNeedsRoom(812, true)).toBe(false)
-    expect(panelNeedsRoom(670, false)).toBe(false)
+    expect(panelNeedsRoom(812, true, 1)).toBe(false)
+    expect(panelNeedsRoom(812, true, 0.85)).toBe(false)
+    expect(panelNeedsRoom(670, false, 1)).toBe(false)
+  })
+  it("is true on a normal phone with large text, whose lines leave a panel one row", () => {
+    expect(panelNeedsRoom(812, true, 1.35)).toBe(true)
+    expect(panelNeedsRoom(812, true, 1.94)).toBe(true)
+    expect(panelNeedsRoom(812, false, 1.94)).toBe(false)
   })
   it("is false until the sheet is measured", () => {
-    expect(panelNeedsRoom(0, true)).toBe(false)
+    expect(panelNeedsRoom(0, true, 1.94)).toBe(false)
   })
 })
 
-describe("sideBySide", () => {
-  it("is false until the sheet is measured", () => {
-    expect(sideBySide({ width: 0, height: 0 })).toBe(false)
-  })
-  it("is true for a short, wide sheet (phone landscape)", () => {
-    expect(sideBySide({ width: 852, height: 393 })).toBe(true)
-  })
-  it("is false in portrait and on a tall wide sheet", () => {
-    expect(sideBySide({ width: 393, height: 780 })).toBe(false)
-    expect(sideBySide({ width: 1024, height: 768 })).toBe(false)
-  })
-  it("is true for the open iPhone Duo's sheet and false for the folded one", () => {
-    expect(sideBySide({ width: 653, height: 587 })).toBe(true)
-    expect(sideBySide({ width: 466, height: 596 })).toBe(false)
+describe("minPanelArea", () => {
+  it("is a title and a row and a half, whose words grow up to 1.5 times", () => {
+    expect(minPanelArea(1)).toBe(140)
+    expect(minPanelArea(1.94)).toBe(210)
+    expect(minPanelArea(0.85)).toBe(140)
   })
 })
 
 describe("splitWidths", () => {
-  it("gives both halves a whole width that adds up to the sheet", () => {
-    expect(splitWidths(650)).toEqual({ area: 325, controls: 325 })
-    expect(splitWidths(653)).toEqual({ area: 326, controls: 327 })
+  it("gives both columns a whole width that adds up to the sheet", () => {
+    expect(splitWidths(652)).toEqual({ area: 286, controls: 366 })
+    expect(splitWidths(874)).toEqual({ area: 384, controls: 490 })
   })
 })
 
 describe("sheetHalves", () => {
   it("puts two set widths beside each other on a phone on its side", () => {
     const { area, controls } = sheetHalves(true, 874)
-    expect(area).toMatchObject({ width: 437, flexGrow: 0, flexShrink: 0 })
-    expect(controls).toMatchObject({ width: 437, flexGrow: 0, flexShrink: 0 })
+    expect(area).toMatchObject({ width: 384, flexGrow: 0, flexShrink: 0 })
+    expect(controls).toMatchObject({ width: 490, flexGrow: 0, flexShrink: 0 })
   })
   it("gives the artwork what the controls leave when it stands above them", () => {
     const { area, controls } = sheetHalves(false, 402)
@@ -68,6 +66,31 @@ describe("sheetHalves", () => {
         expect(half).not.toHaveProperty("flexBasis")
       }
     }
+  })
+})
+
+describe("artworkSides", () => {
+  const sides = (insets: { left: number; right: number }, split: boolean) =>
+    artworkSides({
+      insets,
+      gutters: sheetGutters({ side: 32, insets, sideBySide: split }),
+      sideBySide: split,
+    })
+
+  it("centres the artwork over the controls, beside a closed Duo's strip too", () => {
+    expect(sides({ left: 0, right: 0 }, false)).toEqual({ left: 32, right: 32 })
+    expect(sides({ left: 0, right: 76 }, false)).toEqual({
+      left: 32,
+      right: 76,
+    })
+  })
+
+  it("keeps it clear of the notch beside the controls", () => {
+    expect(sides({ left: 62, right: 62 }, true)).toEqual({ left: 62, right: 0 })
+  })
+
+  it("is as far from an open Duo's edge as from the controls, and as big as a book's cover", () => {
+    expect(sides({ left: 0, right: 0 }, true)).toEqual({ left: 16, right: 0 })
   })
 })
 
@@ -186,10 +209,10 @@ describe("rowHeightFor", () => {
 })
 
 describe("transportSizes", () => {
-  const normal = { play: 80, skip: 56, side: 48 }
-  it("keeps today's sizes when the row is wide enough or not measured", () => {
+  const normal = { play: 72, skip: 56, side: 48 }
+  it("has the Books player's sizes when the row is wide enough or not measured", () => {
     expect(transportSizes(null)).toEqual(normal)
-    expect(transportSizes(288)).toEqual(normal)
+    expect(transportSizes(280)).toEqual(normal)
     expect(transportSizes(330)).toEqual(normal)
   })
   it("shrinks to fit a 320 pt screen (256 pt row)", () => {
@@ -199,6 +222,10 @@ describe("transportSizes", () => {
   })
   it("never goes under the smallest sizes", () => {
     expect(transportSizes(100)).toEqual({ play: 64, skip: 48, side: 44 })
+  })
+  it("has a smaller play button where the height is short", () => {
+    expect(transportSizes(null, true)).toEqual({ ...normal, play: 64 })
+    expect(transportSizes(330, true)).toEqual({ ...normal, play: 64 })
   })
 })
 

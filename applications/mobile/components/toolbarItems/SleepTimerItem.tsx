@@ -140,7 +140,7 @@ export function SleepTimerItem({
             className=""
             {...(formattedSleepTimer
               ? { big: formattedSleepTimer }
-              : { icon: { name: "moon", fallback: Moon } })}
+              : { icon: { name: "moon.zzz.fill", fallback: Moon } })}
             label="Sleep"
             accessibilityLabel={triggerLabel}
             onPress={() => {}}

@@ -1,8 +1,9 @@
 import { Stack } from "expo-router"
-import { Platform } from "react-native"
+import { Platform, useWindowDimensions } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
+import { largeTitleSize } from "@/apple-look/largeTitle"
 import { BackButton } from "@/components/BackButton"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 
@@ -28,6 +29,7 @@ export default function ModalLayout() {
   const reduceMotion = useReducedMotion()
   const primary = useCSSVariable("--color-primary") as string
   const foreground = useCSSVariable("--color-foreground") as string
+  const { fontScale } = useWindowDimensions()
 
   return (
     <Stack
@@ -35,7 +37,10 @@ export default function ModalLayout() {
         headerShown: false,
         headerTintColor: primary,
         headerTitleStyle: { color: foreground },
-        headerLargeTitleStyle: { color: foreground },
+        headerLargeTitleStyle: {
+          color: foreground,
+          fontSize: largeTitleSize(fontScale),
+        },
         ...(reduceMotion ? { animation: "none" } : {}),
       }}
     >

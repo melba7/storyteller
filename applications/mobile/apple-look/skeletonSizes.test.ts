@@ -9,6 +9,7 @@ import {
   artworkCorner,
   bookCoverSize,
   bookPageCoverSize,
+  bookTileCover,
   continueCardSize,
   episodeListRowHeight,
   skeletonGridCells,
@@ -21,6 +22,20 @@ describe("bookCoverSize", () => {
   it("is as tall as the book tile's cover", () => {
     expect(bookCoverSize()).toEqual({ width: 116, height: 176 })
     expect(bookCoverSize(232)).toEqual({ width: 232, height: 352 })
+  })
+})
+
+describe("bookTileCover", () => {
+  it("is four fifths of the box, with the blank room over and under it given up", () => {
+    expect(bookTileCover()).toEqual({ room: 17, width: 93, height: 142 })
+    expect(bookTileCover(178)).toEqual({ room: 27, width: 142, height: 216 })
+  })
+
+  it("never gives up part of the cover", () => {
+    for (let width = 100; width <= 300; width += 1) {
+      const { height } = bookCoverSize(width)
+      expect(bookTileCover(width).height).toBeGreaterThanOrEqual(height * 0.8)
+    }
   })
 })
 

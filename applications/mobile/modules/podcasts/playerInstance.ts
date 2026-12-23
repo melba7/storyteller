@@ -21,7 +21,7 @@ import { Podcasts } from "./index"
 import { type PlayerView, createPlayback } from "./playback"
 import { getPlaybackSettings } from "./playbackSettingsStore"
 import { isPreviewId } from "./preview"
-import { resetUpNextPlace } from "./upNextNative"
+import { removeManyFromUpNext, resetUpNextPlace } from "./upNextNative"
 
 // The note about passed-over episodes needs to know when the connection came back.
 startConnection(Podcasts)
@@ -39,6 +39,7 @@ export const player = createPlayback({
   playedWithin: () => getPlaybackSettings().markPlayedWhenLeft,
   playThroughDownload,
   connectionReturns,
+  leaveUpNext: (id) => removeManyFromUpNext([id]),
   report: (cause) => console.warn("Couldn't save the place", cause),
 })
 
@@ -60,9 +61,10 @@ export async function markPlayed(
 ): Promise<void> {
   await setPlayed(ids, played)
   await player.episodesMarked(ids, played)
-  // The queue keeps its own copy of the place, so an episode marked unplayed would start from
-  // the old place when Up Next reaches it.
-  if (!played) await resetUpNextPlace(ids)
+  // One marked as played would still play when Up Next reached it. The queue also keeps its own
+  // copy of the place, so one marked unplayed would start from the old place there.
+  if (played) await removeManyFromUpNext(ids)
+  else await resetUpNextPlace(ids)
 }
 
 /** After following a show: a preview episode that is playing becomes its library episode. */

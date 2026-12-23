@@ -134,7 +134,8 @@ export default function BookDetailsScreen() {
               <BackButton />
             </View>
           )}
-          <Stack className="px-safe-or-5 items-start">
+          {/* The words stay a column that can be read on a wide window (an open iPhone Duo). */}
+          <Stack className="px-safe-or-5 w-full max-w-[720px] items-start self-center">
             <BookPageTop book={book} />
             <View className="mt-4 mb-6 self-stretch">
               <BookPageActions
@@ -312,7 +313,8 @@ export default function BookDetailsScreen() {
             <AlertDialogCancel>
               <Text>Cancel</Text>
             </AlertDialogCancel>
-            <AlertDialogAction asChild>
+            {/* The action's own colour would win over the button's. */}
+            <AlertDialogAction asChild className="bg-destructive">
               <Button
                 variant="destructive"
                 accessibilityLabel={removal?.title}

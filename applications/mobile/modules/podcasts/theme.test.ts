@@ -4,6 +4,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { contrastBetween } from "./artworkTint"
 import {
   DEFAULT_CHOICE,
   EXTRA_THEME_IDS,
@@ -137,22 +138,29 @@ describe("the style files", () => {
     }
   })
 
+  /** A variable's value in the last `@variant <id> { ... }`, the one that wins. */
+  function value(id: string, name: string) {
+    const source = EXTRA_THEME_IDS.includes(id) ? css : global
+    const start = source.lastIndexOf(`@variant ${id} {`)
+    expect(start).toBeGreaterThan(-1)
+    const block = source.slice(start, source.indexOf("}", start))
+    return new RegExp(`${name}:\\s*(#[0-9a-f]{6})`).exec(block)?.[1] ?? ""
+  }
+
   it("draws each swatch in its theme's own background and accent", () => {
-    /** A variable's value in the last `@variant <id> { ... }`, the one that wins. */
-    function value(source: string, id: string, name: string) {
-      const start = source.lastIndexOf(`@variant ${id} {`)
-      expect(start).toBeGreaterThan(-1)
-      const block = source.slice(start, source.indexOf("}", start))
-      return new RegExp(`${name}:\\s*(#[0-9a-f]{6})`).exec(block)?.[1]
-    }
     for (const theme of THEMES) {
-      const source = EXTRA_THEME_IDS.includes(theme.id) ? css : global
-      expect(value(source, theme.id, "--color-background")).toBe(
+      expect(value(theme.id, "--color-background")).toBe(
         theme.swatch.background,
       )
-      expect(value(source, theme.id, "--color-primary")).toBe(
-        theme.swatch.accent,
-      )
+      expect(value(theme.id, "--color-primary")).toBe(theme.swatch.accent)
+    }
+  })
+
+  it("keeps the words on a button in its theme's accent at 4.5:1", () => {
+    for (const { id } of THEMES) {
+      const accent = value(id, "--color-primary")
+      const words = value(id, "--color-primary-foreground")
+      expect(contrastBetween(words, accent), id).toBeGreaterThanOrEqual(4.5)
     }
   })
 

@@ -3,8 +3,11 @@ import { router, useLocalSearchParams } from "expo-router"
 import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
 import { ChevronDown } from "lucide-react-native"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { View, useWindowDimensions } from "react-native"
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
 import {
@@ -23,16 +26,17 @@ import {
 } from "@/apple-look/BookPlayerDetails"
 import { BookTransport } from "@/apple-look/BookTransport"
 import { PlayerSkeleton } from "@/apple-look/PlayerSkeleton"
+import { clearSides, coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
+import { stripColumn } from "@/apple-look/stripColumn"
 import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
-import { LoadingView } from "@/components/LoadingView"
 import { Toolbar } from "@/components/Toolbar"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { PortalHost } from "@/components/ui/portal-context"
 import { Text } from "@/components/ui/text"
-import { useSpansFold } from "@/lib/pose"
 import { cn } from "@/lib/utils"
+import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
 import { inkFor } from "@/modules/podcasts/playerSheet"
 import {
@@ -52,6 +56,8 @@ import {
   formatTime,
   getCurrentTrackDuration,
   getCurrentTrackIndex,
+  getCurrentlyPlayingBookUuid,
+  getCurrentlyPlayingFormat,
   getHumanFormattedRemainingTime,
   getIsAudioLoading,
   getPlaybackRate,
@@ -79,7 +85,19 @@ function getTrackStartPositions(tracks: StorytellerTrack[]) {
   return positions
 }
 
-export default function PlayerScreen() {
+/**
+ * The sheet has its own safe-area provider, as the podcast player's has (podcasts/player.tsx): on
+ * an open iPhone Duo the window's strip of buttons is not beside the sheet's controls.
+ */
+export default function PlayerSheet() {
+  return (
+    <SafeAreaProvider>
+      <PlayerScreen />
+    </SafeAreaProvider>
+  )
+}
+
+function PlayerScreen() {
   const { uuid, format = "readaloud" } = useLocalSearchParams() as {
     uuid: UUID
     format?: "readaloud" | "ebook" | "audiobook"
@@ -110,6 +128,9 @@ export default function PlayerScreen() {
 
   const dispatch = useAppDispatch()
   const isLoading = useAppSelector(getIsAudioLoading)
+  const playingUuid = useAppSelector(getCurrentlyPlayingBookUuid)
+  const playingFormat = useAppSelector(getCurrentlyPlayingFormat)
+  const ready = !isLoading && playingUuid === uuid && playingFormat === format
   const duration = useAppSelector(getCurrentTrackDuration)
   const position = useAppSelector(getPosition)
   const remainingTime = useAppSelector(getHumanFormattedRemainingTime)
@@ -126,14 +147,17 @@ export default function PlayerScreen() {
         ? insets.right
         : 0
   const rail = railEdge !== null && railWidth > 0
+  // On a phone on its side the controls left the cover a few points, and on an open Duo 150: there
+  // it stands beside them.
+  const windowSize = useWindowDimensions()
+  const beside = coverBeside(windowSize)
+  const compact = fillsScreen(windowSize)
 
   const [coverRegion, setCoverRegion] = useState({ height: 0, width: 0 })
   const coverSize = Math.max(
     0,
     Math.min(coverRegion.height, coverRegion.width) - coverMargin * 2,
   )
-
-  const spansFold = useSpansFold()
 
   useLayoutEffect(() => {
     if (!panning.current) {
@@ -164,6 +188,7 @@ export default function PlayerScreen() {
   const tracks = useAppSelector(getTracks)
   const currentTrackIndex = useAppSelector(getCurrentTrackIndex)
   useRecapOffer(book, format, "audio", !isLoading && tracks.length > 0)
+  useBookPlayerPage()
 
   const trackStartPositions = useMemo(() => {
     return getTrackStartPositions(tracks)
@@ -281,7 +306,7 @@ export default function PlayerScreen() {
   }
 
   if (isBookLoading || isBookUninitialized) {
-    return <PlayerSkeleton rail={rail} />
+    return <PlayerSkeleton rail={rail} beside={beside} compact={compact} />
   }
 
   if (!book) {
@@ -332,7 +357,10 @@ export default function PlayerScreen() {
     }
   }
 
-  const count = chapterCount(currentChapterIndex, chapters.length)
+  // Until this book's audio is there, the store has the place of the one before, or none.
+  const count = ready
+    ? chapterCount(currentChapterIndex, chapters.length)
+    : undefined
   const countWords = count && (
     <Text
       accessibilityLabel={count.toLowerCase()}
@@ -344,6 +372,10 @@ export default function PlayerScreen() {
     >
       {count}
     </Text>
+  )
+  // In the Duo's strip there is no top row to hold the chapter's number.
+  const countBelowStrip = rail && countWords && (
+    <View className="px-6 pt-3">{countWords}</View>
   )
   const toolbar = (
     <Toolbar
@@ -364,19 +396,22 @@ export default function PlayerScreen() {
     >
       <StatusBar
         style={washed ? "light" : "auto"}
-        verticalBarBehaviorIOS={spansFold ? "disabled" : "automatic"}
+        verticalBarBehaviorIOS="automatic"
       />
       <PortalHost>
         <View
           className={cn(
             rail
               ? "absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end gap-3 pb-26"
-              : "w-full flex-row items-center justify-between px-4 pt-3 pb-2",
+              : "w-full flex-row items-center justify-between pt-3 pb-2",
           )}
           pointerEvents="box-none"
           style={{
             width: rail ? railWidth : undefined,
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
+            ...(rail
+              ? stripColumn(windowSize, railEdge)
+              : clearSides(insets, 16)),
           }}
         >
           <View className={rail ? "" : "w-24 flex-row"}>
@@ -410,14 +445,16 @@ export default function PlayerScreen() {
           )}
         </View>
 
-        <View className="pr-safe mb-4 flex-1 items-center">
-          {isLoading && <LoadingView />}
-          {/* In the Duo's strip there is no top row to hold the chapter's number. */}
-          {rail && countWords && (
-            <View className="px-6 pt-3">{countWords}</View>
-          )}
+        <View
+          className={cn("mb-4 flex-1", beside ? "flex-row" : "items-center")}
+          style={clearSides(insets)}
+        >
+          {!beside && countBelowStrip}
           <View
-            className="min-h-0 w-full grow items-center justify-center pt-2"
+            className={cn(
+              "min-h-0 items-center justify-center pt-2",
+              beside ? "w-[44%]" : "w-full grow",
+            )}
             onLayout={({
               nativeEvent: {
                 layout: { height, width },
@@ -439,37 +476,49 @@ export default function PlayerScreen() {
               </View>
             </View>
           </View>
-          <BookPlayerTitle
-            title={book.title}
-            byline={bookByline(book.authors, book.narrators)}
-            chapter={chapterTitle}
-            washed={washed}
-          />
-          <BookPlayerScrubber
-            washed={washed}
-            duration={duration}
-            progress={eagerProgress}
-            gone={progressTime}
-            left={remainingTime}
-            rest={remainingProgressTime}
-            onSeek={(newProgress) => {
-              setEagerProgress(newProgress)
-              dispatch(playerPositionSeeked({ progress: newProgress }))
-            }}
-            onPanStart={() => {
-              panning.current = true
-            }}
-            onPanStop={() => {
-              panning.current = false
-            }}
-          />
-          <BookTransport
-            wash={shade}
-            className={rail ? "mt-3 pb-6" : "mt-3 pb-3"}
-            onPrevious={previous}
-            onNext={next}
-          />
-          {!rail && <BookPlayerChips colors={colors} />}
+          <View
+            className={cn(
+              "items-center",
+              beside ? "w-[56%] justify-center" : "w-full",
+            )}
+            // The buttons still act on the book before until this one's audio is there.
+            pointerEvents={isLoading ? "none" : "auto"}
+          >
+            {beside && countBelowStrip}
+            <BookPlayerTitle
+              title={book.title}
+              byline={bookByline(book.authors, book.narrators)}
+              chapter={ready ? chapterTitle : undefined}
+              compact={compact}
+              washed={washed}
+            />
+            <BookPlayerScrubber
+              washed={washed}
+              ready={ready}
+              duration={duration}
+              progress={eagerProgress}
+              gone={progressTime}
+              left={remainingTime}
+              rest={remainingProgressTime}
+              onSeek={(newProgress) => {
+                setEagerProgress(newProgress)
+                dispatch(playerPositionSeeked({ progress: newProgress }))
+              }}
+              onPanStart={() => {
+                panning.current = true
+              }}
+              onPanStop={() => {
+                panning.current = false
+              }}
+            />
+            <BookTransport
+              wash={shade}
+              className={rail ? "mt-3 pb-6" : compact ? "pb-2" : "mt-3 pb-3"}
+              onPrevious={previous}
+              onNext={next}
+            />
+            {!rail && <BookPlayerChips colors={colors} compact={compact} />}
+          </View>
         </View>
       </PortalHost>
     </View>

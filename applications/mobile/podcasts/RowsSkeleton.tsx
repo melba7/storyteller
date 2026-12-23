@@ -18,7 +18,7 @@ import { usePageFrame } from "./usePageFrame"
  * A loading list, enough rows to fill the window. `episodes` draws rows the size of an
  * `EpisodeRow` (the words beside its artwork, the play capsule and "..." under them), so the
  * list does not jump when the episodes arrive; else a row is a square and two bars. `place`
- * says what side padding the list around it already has. VoiceOver does not see it.
+ * says what side padding the list around it already has.
  */
 export function RowsSkeleton({
   place = "belowBar",

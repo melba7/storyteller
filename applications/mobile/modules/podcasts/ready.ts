@@ -29,9 +29,10 @@ const everyone = (
     : [...queue]
 
 /**
- * The line under Up Next: "3 episodes ready · 1 h 52 min" (every episode on the phone, not only
- * the first ones, since with no signal the player jumps to the next downloaded one). While
- * others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is ready yet.
+ * The line under Up Next: "3 episodes ready, one in the player · 1 h 52 min" (every episode on
+ * the phone, not only the first ones, since with no signal the player jumps to the next downloaded
+ * one). While others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is
+ * ready yet.
  * "Nothing saved yet" when none is on the phone, and nothing when there is nothing at all.
  * An unknown length counts as an episode but adds no minutes. With no connection nothing is
  * saving, so the saving part is left out. When `rideSeconds` is given and everything in Up Next
@@ -61,8 +62,15 @@ export function readyLine(
   }
   const noun = ready.length === 1 ? "episode" : "episodes"
   const seconds = ready.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
+  // Up Next's own line counts only what is queued, so this one says what it counts besides.
+  const inPlayer =
+    playing?.state !== "finished"
+      ? ""
+      : ready.length === 1
+        ? ", the one in the player"
+        : ", one in the player"
   return [
-    `${ready.length} ${noun} ready`,
+    `${ready.length} ${noun} ready${inPlayer}`,
     formatDuration(seconds),
     saving > 0 ? `saving ${saving} more` : "",
     short,

@@ -1,0 +1,36 @@
+# Scrolls an open menu until ITEM is in sight. scrollUntilVisible swipes in the middle of the
+# screen: on a phone on its side the menu stands at the right, so that swipe closed it.
+#
+# On its side a phone shows only the upper part of a long menu. The row below its edge counts as in
+# sight, but a tap there is beside the menu and closes it, so the menu is scrolled once in any case.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      true: ${TURNED == 'sideways'}
+    commands:
+      - swipe:
+          start: 75%, 70%
+          end: 75%, 30%
+      - waitForAnimationToEnd:
+          timeout: 3000
+- repeat:
+    times: 5
+    while:
+      notVisible: ${ITEM}
+    commands:
+      - swipe:
+          start: 75%, 70%
+          end: 75%, 45%
+      - waitForAnimationToEnd:
+          timeout: 3000
+# With very large text only three rows fit, and the same is true of the row below the menu's edge.
+- runFlow:
+    when:
+      true: ${TEXT.indexOf('accessibility') == 0}
+    commands:
+      - swipe:
+          start: 75%, 70%
+          end: 75%, 45%
+      - waitForAnimationToEnd:
+          timeout: 3000

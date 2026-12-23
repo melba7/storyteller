@@ -17,14 +17,17 @@ export function BookPlayerTitle({
   byline,
   chapter,
   washed,
+  compact = false,
 }: {
   title: string
   byline: string
   chapter: string | undefined
   washed: boolean
+  /** Beside the cover, where the height is short. */
+  compact?: boolean
 }) {
   return (
-    <View className="w-full px-6 pt-4">
+    <View className={cn("w-full px-6", !compact && "pt-4")}>
       <Text
         numberOfLines={2}
         maxFontSizeMultiplier={1.4}
@@ -34,7 +37,7 @@ export function BookPlayerTitle({
       </Text>
       {byline ? (
         <Text
-          numberOfLines={2}
+          numberOfLines={compact ? 1 : 2}
           maxFontSizeMultiplier={1.4}
           className={cn("text-[15px]", mutedTone(washed))}
         >
@@ -55,6 +58,7 @@ export function BookPlayerTitle({
 /** The bar that can be dragged, over the time gone, the time left and the file's rest. */
 export function BookPlayerScrubber({
   washed,
+  ready,
   duration,
   progress,
   gone,
@@ -65,6 +69,8 @@ export function BookPlayerScrubber({
   onPanStop,
 }: {
   washed: boolean
+  /** Without it the times stay empty: they would be those of the book before. */
+  ready: boolean
   duration: number
   progress: number
   /** The time gone in this file, such as "1:42:10". */
@@ -88,8 +94,8 @@ export function BookPlayerScrubber({
           fillClassName={washed ? "bg-white" : undefined}
           accessibilityLabel="Playback position"
           start={0}
-          stop={duration}
-          progress={progress}
+          stop={ready ? duration : 0}
+          progress={ready ? progress : 0}
           onProgressChange={onSeek}
           onPanStart={onPanStart}
           onPanStop={onPanStop}
@@ -103,17 +109,17 @@ export function BookPlayerScrubber({
           maxFontSizeMultiplier={1.3}
           adjustsFontSizeToFit
         >
-          {gone}
+          {ready && gone}
         </Text>
+        {/* Words, so its digits are not all as wide as each other: "under  1 min" had a gap. */}
         <Text
           className={cn("flex-1 text-center text-[13px]", mutedTone(washed))}
-          style={tabular}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}
           adjustsFontSizeToFit
           minimumFontScale={0.8}
         >
-          {left} left
+          {ready && `${left} left`}
         </Text>
         <Text
           className={cn(side, "text-right")}
@@ -122,7 +128,7 @@ export function BookPlayerScrubber({
           maxFontSizeMultiplier={1.3}
           adjustsFontSizeToFit
         >
-          {rest}
+          {ready && rest}
         </Text>
       </View>
     </>

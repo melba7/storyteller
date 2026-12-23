@@ -5,7 +5,7 @@ import { bookProgress } from "./bookProgress"
 
 type Book = Pick<
   BookWithRelations,
-  "uuid" | "position" | "ebook" | "audiobook" | "readaloud"
+  "uuid" | "status" | "position" | "ebook" | "audiobook" | "readaloud"
 >
 
 /**
@@ -14,8 +14,9 @@ type Book = Pick<
  */
 export function shownProgress(
   book: Book,
+  speed?: number,
 ): { fraction: number; line: string } | null {
-  const { fraction, line } = bookProgress(book)
+  const { fraction, line } = bookProgress(book, speed)
   if (fraction === null || Math.round(fraction * 100) === 0) return null
   return { fraction, line }
 }
@@ -35,11 +36,24 @@ export function tileLine(line: string): string {
 }
 
 /**
- * The first of the books being read (the latest first) that is on the phone, with what can be
- * done with it there. Null when none is.
+ * A book from Files, or one begun without a connection, still says "To read": only the server
+ * marks it as "Reading", once it hears of the place.
  */
-export function continueCard<T extends Book>(currentlyReading: readonly T[]) {
-  for (const book of currentlyReading) {
+function isBegun({ status, position }: Book): boolean {
+  if (status?.name === "Reading") return true
+  const at = position?.locator?.locations?.totalProgression ?? 0
+  return status?.name !== "Read" && at > 0
+}
+
+/**
+ * Of the books that are begun, the one used last that is on the phone, with what can be done
+ * with it there. Null when none is.
+ */
+export function continueCard<T extends Book>(books: readonly T[]) {
+  const begun = books
+    .filter(isBegun)
+    .sort((a, b) => (b.position?.timestamp ?? 0) - (a.position?.timestamp ?? 0))
+  for (const book of begun) {
     const has = (format: "ebook" | "audiobook" | "readaloud") =>
       book[format]?.downloadStatus === "DOWNLOADED"
     const readaloud = has("readaloud")

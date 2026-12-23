@@ -1,0 +1,27 @@
+// LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
+import { describe, expect, it } from "vitest"
+
+import { largeTitleSize } from "./largeTitle"
+
+describe("largeTitleSize", () => {
+  it("is iOS's 34 at the normal text size and below it", () => {
+    expect(largeTitleSize(1)).toBe(34)
+    expect(largeTitleSize(0.82)).toBe(34)
+  })
+
+  it("grows as iOS's own large titles do", () => {
+    // iOS: 36 at XL, 38 at XXL, 44 and 48 at the first two accessibility sizes.
+    expect(largeTitleSize(1.12)).toBe(36)
+    expect(largeTitleSize(1.24)).toBe(38)
+    expect(largeTitleSize(1.64)).toBe(44)
+    expect(largeTitleSize(1.94)).toBe(48)
+  })
+
+  it("stays larger than the section headings, and stops at one and a half times", () => {
+    // The headings are 28 and grow up to 1.5 times.
+    for (const scale of [1, 1.12, 1.35, 1.94, 3.12]) {
+      expect(largeTitleSize(scale)).toBeGreaterThan(28 * Math.min(1.5, scale))
+    }
+    expect(largeTitleSize(3.12)).toBe(51)
+  })
+})

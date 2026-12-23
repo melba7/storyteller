@@ -22,8 +22,8 @@ const SWEEP_MS = 1300
 const Clock = createContext<SharedValue<number> | null>(null)
 
 /**
- * The loading shapes of one page. One clock moves the light on all of them together. VoiceOver
- * does not see them.
+ * The loading shapes of one page. One clock moves the light on all of them together. To VoiceOver
+ * they are one thing that says "Loading".
  */
 export function SkeletonGroup({
   children,
@@ -47,11 +47,7 @@ export function SkeletonGroup({
   }, [clock, reduceMotion])
   return (
     <Clock.Provider value={reduceMotion ? null : clock}>
-      <View
-        className={cn(className)}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
+      <View className={cn(className)} accessible accessibilityLabel="Loading">
         {children}
       </View>
     </Clock.Provider>

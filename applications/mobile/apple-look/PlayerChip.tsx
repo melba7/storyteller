@@ -60,19 +60,24 @@ export function PlayerChip({
         className="min-h-14 items-center justify-center gap-1 rounded-[16px] px-1 py-1.5"
         style={{ backgroundColor: on ? ink : rest }}
       >
-        {big === undefined ? (
-          icon && <SFIcon {...icon} size={20} color={color} />
-        ) : (
-          <Text
-            className="text-base leading-5 font-extrabold"
-            style={{ color, fontVariant: ["tabular-nums"] }}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.2}
-            adjustsFontSizeToFit
-          >
-            {big}
-          </Text>
-        )}
+        {/* One height for every symbol and for a value, so the words of a row line up. */}
+        <View className="h-6 items-center justify-center self-stretch">
+          {big === undefined ? (
+            icon && <SFIcon {...icon} size={20} color={color} />
+          ) : (
+            <Text
+              // Not 20: grown to 1.2 times, that is a hair more than the box's 24 pt. A text that
+              // does not fit shrinks, but its line height does not, so it ended at 4 pt.
+              className="text-base leading-[19px] font-extrabold"
+              style={{ color, fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+            >
+              {big}
+            </Text>
+          )}
+        </View>
         <Text
           className="self-stretch text-center text-[11px] font-bold"
           style={{ color }}

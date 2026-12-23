@@ -6,7 +6,8 @@ import { selectAll, toggleSelected } from "@/modules/podcasts/selection"
 /**
  * Multi-select state for an episode list: whether it is on, and which ids are picked. The
  * object is the same one until the state changes, and its functions never change, so the
- * rows of a list can be memoized on it.
+ * rows of a list can be memoized on it. A screen's top bar takes only `begin`: with the whole
+ * object it was set anew at every pick, and iOS slid it back in on a closed iPhone Duo.
  */
 export function useSelection() {
   const [state, setState] = useState<{ on: boolean; selected: string[] }>({
