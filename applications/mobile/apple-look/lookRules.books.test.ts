@@ -1,0 +1,32 @@
+// LOFI-FORK: how the Books grids and Search look when there is nothing to show (see FORK.md
+// and docs/MODERN-LOOK-2-DESIGN.md, N7).
+import { join } from "node:path"
+
+import { describe, expect, it } from "vitest"
+
+import { SCREENS, imported } from "./lookRules"
+
+const GRID = SCREENS.get(join("components", "BookGrid.tsx")) ?? ""
+const SEARCH = SCREENS.get(join("app", "(root)", "search.tsx")) ?? ""
+
+describe("Books lists", () => {
+  it("shows an empty grid as an icon, a title and a line under it", () => {
+    expect(imported(GRID, "@/podcasts/EmptyState")).toEqual(["EmptyState"])
+    expect(GRID).toContain("<EmptyState {...empty} />")
+    expect(GRID).toMatch(/books\.length === 0 \? \(\s*nothing/)
+    for (const part of [/\bicon:/, /\btitle:/, /\bbody:/]) {
+      expect(GRID).toMatch(part)
+    }
+  })
+
+  it("keeps the count line for real counts", () => {
+    expect(GRID).not.toContain("emptyText")
+    expect(GRID).toContain('books.length === 1 ? "book" : "books"')
+  })
+
+  it("says what to do in Search before anything is typed", () => {
+    expect(SEARCH).toContain('title: "Search your books"')
+    expect(SEARCH).toContain('title: "No books found"')
+    expect(SEARCH).toMatch(/search\.trim\(\)/)
+  })
+})

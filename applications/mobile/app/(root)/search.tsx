@@ -1,4 +1,4 @@
-import { Search } from "lucide-react-native"
+import { Search, SearchX } from "lucide-react-native"
 import { useState } from "react"
 import { View } from "react-native"
 
@@ -17,7 +17,19 @@ export default function SearchScreen() {
     <BookGrid
       title="Search"
       books={results}
-      emptyText={search.trim() ? "No books found" : undefined}
+      empty={
+        search.trim()
+          ? {
+              icon: SearchX,
+              title: "No books found",
+              body: "Try other or fewer words.",
+            }
+          : {
+              icon: Search,
+              title: "Search your books",
+              body: "Find them by title, author, series or tag.",
+            }
+      }
       refreshable={false}
       header={
         // On iOS the list's own side padding is 10 or 14, so 6 more makes the page's 16 or 20.
