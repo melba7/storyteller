@@ -1,11 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { ChevronRight, type LucideIcon } from "lucide-react-native"
 import type { ReactNode } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Icon } from "@/components/ui/icon"
 import { Switch } from "@/components/ui/switch"
 import { Text } from "@/components/ui/text"
+
+import { PressableScale } from "./PressableScale"
 
 /**
  * The line under a row. It is `border-foreground/10` because in the Dark theme `--color-border`
@@ -83,18 +85,22 @@ export function LinkRow({
   onPress: () => void
 }) {
   return (
-    <Pressable
-      className={`${ROW} active:bg-foreground/5 flex-row items-center gap-3 py-3`}
+    <PressableScale
+      size="row"
+      // Wider than the words by 8 pt on each side, so the highlight does not touch them.
+      className="active:bg-foreground/5 -mx-2 rounded-xl px-2"
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
     >
-      <Icon as={icon} size={22} className="text-primary" />
-      <View className="flex-1">
-        <Text className="font-semibold">{title}</Text>
-        <Text className="text-muted-foreground text-sm">{body}</Text>
+      <View className={`${ROW} flex-row items-center gap-3 py-3`}>
+        <Icon as={icon} size={22} className="text-primary" />
+        <View className="flex-1">
+          <Text className="font-semibold">{title}</Text>
+          <Text className="text-muted-foreground text-sm">{body}</Text>
+        </View>
+        <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
       </View>
-      <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
-    </Pressable>
+    </PressableScale>
   )
 }

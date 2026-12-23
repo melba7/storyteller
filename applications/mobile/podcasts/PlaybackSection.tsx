@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -19,6 +19,7 @@ import {
   trimLabel,
 } from "@/modules/podcasts/sound"
 
+import { PressableScale } from "./PressableScale"
 import { ROW, SettingsGroup, SwitchRow } from "./SettingsGroup"
 import {
   updatePlaybackSettings,
@@ -112,26 +113,30 @@ export function Choices<T extends string | number>({
       ) : null}
       <View className="flex-row flex-wrap gap-2">
         {choices.map((choice) => (
-          <Pressable
+          <PressableScale
             key={choice}
-            className={`min-h-11 justify-center rounded-full px-4 ${
-              choice === selected ? "bg-primary" : "bg-foreground/10"
-            }`}
+            haptic="pick"
             accessibilityRole="button"
             accessibilityLabel={`${title}, ${label(choice)}`}
             accessibilityState={{ selected: choice === selected }}
             onPress={() => onChoose(choice)}
           >
-            <Text
-              className={
-                choice === selected
-                  ? "text-primary-foreground"
-                  : "text-foreground"
-              }
+            <View
+              className={`min-h-11 justify-center rounded-full px-4 ${
+                choice === selected ? "bg-primary" : "bg-foreground/10"
+              }`}
             >
-              {label(choice)}
-            </Text>
-          </Pressable>
+              <Text
+                className={
+                  choice === selected
+                    ? "text-primary-foreground"
+                    : "text-foreground"
+                }
+              >
+                {label(choice)}
+              </Text>
+            </View>
+          </PressableScale>
         ))}
       </View>
     </View>
