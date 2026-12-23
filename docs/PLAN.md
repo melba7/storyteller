@@ -50,9 +50,9 @@ Podcasts (M1 to M9, Mo's OK 2026-12-22): merged (PR #86, TestFlight 69) | Sixth
 bug review, the features and the new look together (L1 to L5, Mo's ask
 2026-12-22): done (PR #87, TestFlight 70.1) | Modern look, part 2: every page,
 the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): merged (PR
-#88, TestFlight 71.1), its follow-up (PR #89) goes with the next | Opening and
-closing the iPhone Duo (J1 to J6, Mo's report 2026-12-23): J1 to J5 built and
-filmed, one pull request and one TestFlight build next
+#88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J7, Mo's
+report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
+TestFlight 72.1)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3162,10 +3162,17 @@ search bar circle thing".
       often iOS's limit is passed (`folds` in `duo-walk.sh`). A simulator lets
       the app live, so the pictures alone never showed it. With the code of 71.1
       it fails (3 of 12), with this one it passes.
-- [ ] **J6 Check and ship**: the full checks, one pull request together with PR
-      #89 (Books over the whole open screen, no three lines at the top left),
-      the merge and one TestFlight build (Mo's OK: "When done with everything
-      merge and upload").
+- [x] **J6 The tab bar of an app that starts on the open phone**: it was missing
+      until the phone was closed and opened again, found in the pictures of the
+      last round. iOS makes the bar for the size the tabs' view has when it is
+      put on the screen, and react-native-screens 4.30 put it there in another
+      one. The view gets its size first now (`TabBarGuard.swift`), as in
+      react-native-screens 4.31. Done when: the bar is there after every start
+      on the open phone.
+- [x] **J7 Check and ship**: the full checks, one pull request (PR #90) together
+      with PR #89 (Books over the whole open screen, no three lines at the top
+      left), the merge and one TestFlight build (Mo's OK: "When done with
+      everything merge and upload").
 
 ## Later
 

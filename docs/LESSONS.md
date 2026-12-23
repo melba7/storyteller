@@ -710,3 +710,10 @@ One line per lesson.
 - 2026-12-23: the first films of a fix were all good, and the same code filmed
   once more was not. Film twice before calling a slow thing fixed, also right
   after a start, when no cover has been drawn yet.
+- 2026-12-23: an app that starts on the open iPhone Duo is not the app that was
+  opened later. It had no tab bar, because react-native-screens put the tabs on
+  the screen in another size than the window's (`TabBarGuard.swift`). The
+  pictures of that start had shown it, and I had looked at their covers only: on
+  each picture ask too whether everything is there that the closed phone has.
+  The newest version of a library is worth a look before a fix of one's own:
+  4.31 had it as one line.
