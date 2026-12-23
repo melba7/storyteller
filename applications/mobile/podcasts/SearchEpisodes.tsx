@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { searchEpisodes } from "@/modules/podcasts/db"
@@ -20,6 +20,7 @@ import { type EpisodeHit } from "@/modules/podcasts/search"
 import { searchSpoken } from "@/modules/podcasts/spokenSearch"
 
 import { Artwork } from "./Artwork"
+import { PressableScale } from "./PressableScale"
 import { useDebouncedSearch } from "./useDebouncedSearch"
 
 export type Scope = "mine" | "all" | "spoken"
@@ -43,24 +44,28 @@ export function ScopeControl({
       {SCOPES.map(({ id, label }) => {
         const selected = scope === id
         return (
-          <Pressable
+          <PressableScale
             key={id}
-            className={`min-h-9 items-center justify-center rounded-full px-4 ${selected ? "bg-primary" : "bg-secondary"}`}
+            haptic="pick"
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(id)}
           >
-            <Text
-              className={
-                selected
-                  ? "text-primary-foreground font-semibold"
-                  : "font-semibold"
-              }
-              numberOfLines={1}
+            <View
+              className={`min-h-9 items-center justify-center rounded-full px-4 ${selected ? "bg-primary" : "bg-secondary"}`}
             >
-              {label}
-            </Text>
-          </Pressable>
+              <Text
+                className={
+                  selected
+                    ? "text-primary-foreground font-semibold"
+                    : "font-semibold"
+                }
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+            </View>
+          </PressableScale>
         )
       })}
     </View>
@@ -80,22 +85,25 @@ export function ResultRow({
   onPress: () => void
 }) {
   return (
-    <Pressable
-      className="active:bg-secondary flex-row items-center gap-3 rounded-md py-1"
+    <PressableScale
+      size="row"
+      className="active:bg-secondary rounded-xl"
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${line}`}
       onPress={onPress}
     >
-      <Artwork uri={imageUrl} size={60} />
-      <View className="flex-1">
-        <Text className="text-base font-bold" numberOfLines={2}>
-          {title}
-        </Text>
-        <Text className="text-muted-foreground text-sm" numberOfLines={2}>
-          {line}
-        </Text>
+      <View className="flex-row items-center gap-3 py-1">
+        <Artwork uri={imageUrl} size={60} />
+        <View className="flex-1">
+          <Text className="text-base font-bold" numberOfLines={2}>
+            {title}
+          </Text>
+          <Text className="text-muted-foreground text-sm" numberOfLines={2}>
+            {line}
+          </Text>
+        </View>
       </View>
-    </Pressable>
+    </PressableScale>
   )
 }
 
