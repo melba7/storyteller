@@ -1,13 +1,11 @@
-# Picture tour, Podcasts: the Search tab with words typed, in each of its three parts. The search's
-# own X goes back to the tab that was open before, and Search starts empty again. Last a show whose
-# feed does not answer.
+# Picture tour, Podcasts: the Search tab with words typed, in each of its three parts. A tap on the
+# tab opens its page, and only a tap on the field the keyboard. The search's own X leaves the page
+# open with an empty field. Last a show whose feed does not answer.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
 - tapOn: "Search"
-- tapOn:
-    text: "Shows, episodes and words said"
-    optional: true
+- tapOn: "Shows, episodes and words said"
 - inputText: "harbour"
 - waitForAnimationToEnd:
     timeout: 8000
@@ -23,11 +21,8 @@ appId: ${APP_ID}
 - tapOn: "(?i)close|cancel"
 - waitForAnimationToEnd:
     timeout: 5000
+- assertVisible: "Shows, episodes and words said"
 - takeScreenshot: p23-search-closed
-- tapOn: "Search"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: p24-search-again
 - openLink: "storyteller://podcasts/(tabs)/(search)/preview?feed=${FEED_ONE}-gone"
 - extendedWaitUntil:
     visible: "This show didn't open"

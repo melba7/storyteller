@@ -294,7 +294,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `duo-walk.sh` goes from page to page there by the app's own links and folds
   and unfolds the phone on the reader and the player. Its lock key does nothing
   on the Duo either, so `lock-screen` and `podcasts-notice` need an ordinary
-  iPhone.
+  iPhone. Last it closes and opens the phone twelve times on New, faster than
+  anybody would. iOS ends an app that has not drawn itself for the other screen
+  after five seconds. A simulator lets the app live, but SpringBoard writes the
+  same line to the log, and `duo-walk.sh` counts those (`folds`).
 - **On its side**: `sideways` in front of the flows turns the phone at the start
   of every flow. `on-its-side` turns it by itself and closes everything that is
   no sheet there. It goes last, because a flow that fails leaves the phone as it

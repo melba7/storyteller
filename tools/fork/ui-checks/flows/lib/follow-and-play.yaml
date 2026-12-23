@@ -5,11 +5,7 @@
 appId: ${APP_ID}
 ---
 - tapOn: "Search"
-# The system search tab normally opens with the search field already active. If it does not, this
-# taps the field by its hint text.
-- tapOn:
-    text: "Shows, episodes and words said"
-    optional: true
+- tapOn: "Shows, episodes and words said"
 - inputText: ${FEED_URL}
 - extendedWaitUntil:
     visible: "Follow this link"
