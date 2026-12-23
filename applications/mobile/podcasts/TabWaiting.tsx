@@ -5,7 +5,11 @@ import { ScrollView, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SHELF_GAP } from "@/modules/podcasts/homeLook"
-import { gridColumns, gridTileSize } from "@/modules/podcasts/latestShelf"
+import {
+  GRID_ROW_GAP,
+  gridColumns,
+  gridTileSize,
+} from "@/modules/podcasts/latestShelf"
 
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
@@ -23,6 +27,7 @@ export function TabWaiting({
   menu = false,
   shape = "shelves",
   heading,
+  more = false,
 }: {
   title: string
   /** The side menu's button at the top left, as on New and Library. */
@@ -31,6 +36,11 @@ export function TabWaiting({
   shape?: "shelves" | "rows"
   /** The page's first heading when it is always the same (New); otherwise a grey bar. */
   heading?: string
+  /**
+   * The "…" menu Library's bar has. Without it iOS laid the bar out again as the page came, and
+   * the Books bar's buttons showed over the title for a few frames. It does nothing until then.
+   */
+  more?: boolean
 }) {
   const statusBarStyle = useStatusBarStyle()
   return (
@@ -58,12 +68,24 @@ export function TabWaiting({
             </Stack.Toolbar.View>
           ) : undefined
         }
+        right={
+          more ? (
+            <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">
+              <Stack.Toolbar.MenuAction disabled onPress={() => {}}>
+                Loading
+              </Stack.Toolbar.MenuAction>
+            </Stack.Toolbar.Menu>
+          ) : undefined
+        }
       />
     </>
   )
 }
 
-/** A heading and one row of covers, as many and as wide as the grid's. */
+/** The three lines of words under a grid tile, with their gaps (podcasts/LatestGridSkeleton.tsx). */
+const WORDS_UNDER_TILE = 52
+
+/** A heading and two rows of covers, as many and as wide as the grid's. */
 function Covers({ heading }: { heading: string | undefined }) {
   const frame = usePageFrame()
   const columns = gridColumns(frame.width)
@@ -77,16 +99,23 @@ function Covers({ heading }: { heading: string | undefined }) {
           <View className="bg-secondary h-7 w-44 rounded-md" />
         </View>
       )}
+      {/* Two rows, so the lower half of the page is not left white while it waits. */}
       <View
-        className="flex-row"
-        style={{ gap: SHELF_GAP, paddingLeft: frame.left }}
+        style={{
+          gap: GRID_ROW_GAP + WORDS_UNDER_TILE,
+          paddingLeft: frame.left,
+        }}
       >
-        {Array.from({ length: columns }, (_, tile) => (
-          <View
-            key={tile}
-            className="bg-secondary rounded-[10px]"
-            style={{ width: size, height: size }}
-          />
+        {[0, 1].map((row) => (
+          <View key={row} className="flex-row" style={{ gap: SHELF_GAP }}>
+            {Array.from({ length: columns }, (_, tile) => (
+              <View
+                key={tile}
+                className="bg-secondary rounded-[10px]"
+                style={{ width: size, height: size }}
+              />
+            ))}
+          </View>
         ))}
       </View>
     </>
