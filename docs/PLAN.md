@@ -3044,8 +3044,8 @@ fixes.
 Mo asked for one more deep check, of looks and of ease of use, once the nine
 features are in, and then: "Since we are changing look, maybe wait for this bug
 check till that is done then do it together?" So it came after the new look (PR
-#86), with a pull request and a TestFlight build of its own. About 120 things
-found, about 105 fixed.
+#86), with a pull request and a TestFlight build of its own. About 125 things
+found, about 110 fixed.
 
 - [x] **L1 How the features meet each other and the rest**: a playing audiobook
       keeps its place when another book opens, the small player goes or the app
@@ -3071,7 +3071,10 @@ found, about 105 fixed.
       page show through, page titles smaller than their headings with very large
       text, books without a cover as empty boxes, black words on the light
       purple, a white page while a book's audio loads. Books' pages have their
-      bar in the Duo's strip now, as Podcasts' do and as in the mockup.
+      bar in the Duo's strip now, as Podcasts' do and as in the mockup. A closed
+      Duo on its side, seen for the first time: the reader's back button was cut
+      off, both players' close buttons lay under the camera, a page's second
+      button under the tabs, and the first cover of a row was half faded.
 - [x] **L3 Ease of use**: "Try Again" where a podcast, a chart or a transcript
       did not load, larger buttons, names for VoiceOver ("Loading", a tile's
       author and progress, what the chapters' switches do), one page for a fast
@@ -3109,12 +3112,13 @@ The deep bug check of the features waits for this.
   started again is not on the Continue card until the server calls it "Reading";
   in light Podcasts pages iOS 27 keeps the clock black over a dark cover; an
   episode that is heard to its end during a phone call can come back into Up
-  Next. Some helpers are only used by tests now and can go in a cleanup:
-  `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`, `sleepButtonText`,
-  `savedLabel`, `leftWords`, `showMeta`, `playLabel`, `downloadMenuTitle`,
-  `downloadsSummary`, `playlistLine`, `describeRules`, `upNextBadge`,
-  `chapterEndOf`, `playerGradient`, `resetScoreRequests`, `downloadsAvailable`,
-  `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
+  Next; on an open Duo held upright the reader sets a book in two narrow columns
+  (upstream's rule for wide phones). Some helpers are only used by tests now and
+  can go in a cleanup: `skipNoteShown`, `missedAdNoteShown`, `SKIP_AD_BUTTON`,
+  `sleepButtonText`, `savedLabel`, `leftWords`, `showMeta`, `playLabel`,
+  `downloadMenuTitle`, `downloadsSummary`, `playlistLine`, `describeRules`,
+  `upNextBadge`, `chapterEndOf`, `playerGradient`, `resetScoreRequests`,
+  `downloadsAvailable`, `upNextAvailable`, `HOME_HREF`, `LIBRARY_HREF`.
 - Fifth bug review (2026-12-22), found and left. Books: places are sent every 3
   seconds (upstream's design); the first sync of an old server matches books by
   number; a tag name that is freed and used again within one sync shows the

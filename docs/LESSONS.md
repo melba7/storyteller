@@ -613,3 +613,16 @@ One line per lesson.
   looked like a page opened twice. A picture after each step showed that iOS had
   given the second tap to a book on the page that had just come. Take the
   pictures of a trial before naming the cause.
+- 2026-12-23: no round had ever shown an iPhone Duo on its side. Maestro's
+  `setOrientation` does nothing there and says nothing, so the pictures were
+  named "sideways" and stood upright. Six finds waited behind that. Look once
+  whether a picture shows what its name says. `duo-hinge.m` turns a Duo now.
+- 2026-12-23: in the closed Duo's strip the camera, the page's buttons and the
+  tabs share 466 pt when the phone lies on its side, and iOS does not fold
+  anything away. Own buttons take their place from `apple-look/stripColumn.ts`,
+  and a page with several buttons in its bar gets one menu
+  (`podcasts/foldBarItems.tsx`).
+- 2026-12-23: a picture with a turning wheel is not a page that hangs. The first
+  book after a start waited up to ten seconds for iOS's web view in the
+  simulator, and a second one opened at once. Take the picture again after 3, 5,
+  8 and 12 seconds before looking for a cause.

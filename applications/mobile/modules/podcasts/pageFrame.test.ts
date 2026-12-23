@@ -8,6 +8,7 @@ import { PLUS_FROM } from "@/apple-look/pageSides"
 
 import {
   GUTTER,
+  SHELF_FADE,
   categoryColumns,
   chunkRows,
   gridCellSize,
@@ -82,13 +83,15 @@ describe("shelfFrame", () => {
   })
 
   it("ends at a closed Duo's strip of buttons, on either side", () => {
+    // Its tiles fade out in the last 16 pt, which they keep free while the row rests at that end:
+    // the first one was half gone beside a strip at the left.
     const right = shelfFrame(pageFrame(466, { left: 0, right: 85 }), "trailing")
-    expect(right.outside).toEqual({ marginLeft: 0, marginRight: 85 })
-    expect(right.inside).toEqual({ paddingLeft: 20, paddingRight: 0 })
+    expect(right.outside).toEqual({ marginLeft: 0, marginRight: 69 })
+    expect(right.inside).toEqual({ paddingLeft: 20, paddingRight: SHELF_FADE })
     // On its side with the camera at the left.
     const left = shelfFrame(pageFrame(678, { left: 85, right: 0 }), "leading")
-    expect(left.outside).toEqual({ marginLeft: 85, marginRight: 0 })
-    expect(left.inside).toEqual({ paddingLeft: 0, paddingRight: 20 })
+    expect(left.outside).toEqual({ marginLeft: 69, marginRight: 0 })
+    expect(left.inside).toEqual({ paddingLeft: SHELF_FADE, paddingRight: 20 })
   })
 })
 

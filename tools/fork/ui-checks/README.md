@@ -287,10 +287,13 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   and unfolds the phone on the reader and the player. Its lock key does nothing
   on the Duo either, so `lock-screen` and `podcasts-notice` need an ordinary
   iPhone.
-- **On its side**: `sideways` in front of the flows (after `duo-closed`, if that
-  is there too) turns the phone at the start of every flow. `on-its-side` turns
-  it by itself and closes everything that is no sheet there. It goes last,
-  because a flow that fails leaves the phone as it is.
+- **On its side**: `sideways` in front of the flows turns the phone at the start
+  of every flow. `on-its-side` turns it by itself and closes everything that is
+  no sheet there. It goes last, because a flow that fails leaves the phone as it
+  is. Maestro cannot turn a Duo, because XCTest cannot. After `duo-closed` or
+  `duo-open` the flows run on an upright phone, and then `duo-hinge.m` lays it
+  down and `duo-walk.sh` goes through the main pages (the reader and the player
+  on both sides).
 - **Measured**: `measured` in front of the flows (after those words) asks
   Maestro's runner every other second what is on the screen, and the end of the
   run prints which buttons are smaller than 44 points, have no name for

@@ -9,11 +9,13 @@ import {
   ScrollView,
   type ScrollViewInstance,
   View,
+  useWindowDimensions,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { PlayerChip } from "@/apple-look/PlayerChip"
 import { type ChipColors, soundsLabel } from "@/apple-look/bookPlayerChips"
+import { fillsScreen } from "@/apple-look/sheetFrame"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
@@ -53,6 +55,7 @@ export function LofiAtmosphereToolbarItem({
   const controls = useRef<ScrollViewInstance>(null)
   const atmosphere = useLofiAtmosphere(open ? 1500 : 15000)
   const insets = useSafeAreaInsets()
+  const windowSize = useWindowDimensions()
 
   const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
 
@@ -141,8 +144,15 @@ export function LofiAtmosphereToolbarItem({
           />
           <View
             className="bg-background border-border max-h-[85%] overflow-hidden rounded-t-[26px] border-t"
-            // Clear of the camera of a phone on its side, with as much room on the other side.
-            style={{ paddingHorizontal: Math.max(insets.left, 16) }}
+            // Clear of the camera of a phone on its side, with as much room on the other side. A
+            // closed iPhone Duo may have it at the right.
+            style={{
+              paddingHorizontal: Math.max(
+                insets.left,
+                fillsScreen(windowSize) ? insets.right : 0,
+                16,
+              ),
+            }}
           >
             {/* The grey under the cards is see-through, so it lies on the page's own colour. */}
             <View className="bg-secondary absolute inset-0 dark:bg-transparent" />

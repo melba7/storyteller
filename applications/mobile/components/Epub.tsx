@@ -8,6 +8,7 @@ import {
   StatusBar,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -18,6 +19,7 @@ import {
   menuForHighlight,
   menuForWords,
 } from "@/apple-look/readerMenu"
+import { stripColumn } from "@/apple-look/stripColumn"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { useColorTheme } from "@/hooks/useColorTheme"
@@ -79,6 +81,7 @@ export function Epub({ book, format, locator }: Props) {
         ? insets.right
         : 0
   const rail = railEdge !== null && railWidth > 0
+  const railPlace = stripColumn(useWindowDimensions(), railEdge)
   const inlineBar = useSpansFold() && !rail
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
 
@@ -191,6 +194,7 @@ export function Epub({ book, format, locator }: Props) {
           style={{
             width: railWidth,
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
+            ...railPlace,
           }}
         >
           <HideableView

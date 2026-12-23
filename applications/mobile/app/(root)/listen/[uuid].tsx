@@ -27,6 +27,7 @@ import {
 import { BookTransport } from "@/apple-look/BookTransport"
 import { PlayerSkeleton } from "@/apple-look/PlayerSkeleton"
 import { clearSides, coverBeside, fillsScreen } from "@/apple-look/sheetFrame"
+import { stripColumn } from "@/apple-look/stripColumn"
 import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { Toolbar } from "@/components/Toolbar"
@@ -408,7 +409,9 @@ function PlayerScreen() {
           style={{
             width: rail ? railWidth : undefined,
             ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
-            ...(rail ? null : clearSides(insets, 16)),
+            ...(rail
+              ? stripColumn(windowSize, railEdge)
+              : clearSides(insets, 16)),
           }}
         >
           <View className={rail ? "" : "w-24 flex-row"}>

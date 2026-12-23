@@ -39,18 +39,22 @@ export function pageFrame(
 /** The side of the window where a closed iPhone Duo has its strip of buttons, or null. */
 export type StripSide = "leading" | "trailing" | null
 
+/** How wide the tiles of a row fade out beside the strip. */
+export const SHELF_FADE = 16
+
 /**
  * The frame of a row that scrolls sideways: what it leaves free `outside` and what it pads its
  * tiles with `inside`. It runs from one side of the window to the other, but ends where a closed
- * iPhone Duo's strip of buttons begins: the tiles slid under the clock and the tabs there.
+ * iPhone Duo's strip of buttons begins: the tiles slid under the clock and the tabs there. They
+ * fade out in the last 16 pt before it, so the row's first or last tile rests clear of those.
  */
 export function shelfFrame(
   { left, right, width }: PageFrame,
   strip: StripSide,
 ) {
   const outside = {
-    marginLeft: strip === "leading" ? left : 0,
-    marginRight: strip === "trailing" ? right : 0,
+    marginLeft: strip === "leading" ? left - SHELF_FADE : 0,
+    marginRight: strip === "trailing" ? right - SHELF_FADE : 0,
   }
   return {
     width,

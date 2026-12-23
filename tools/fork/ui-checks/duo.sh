@@ -30,3 +30,11 @@ fold() {
   SCREEN="$(screen_id "$UDID" "$size")"
   [ -n "$SCREEN" ]
 }
+
+# turn_phone portrait|landscape-left|landscape-right: turns the simulator $UDID and waits until the
+# app has laid itself out again. Maestro's setOrientation does nothing on a Duo, because XCTest
+# cannot turn one (https://developer.apple.com/forums/thread/854490).
+turn_phone() {
+  "$HINGE" -d "$UDID" "$1" > /dev/null || return 1
+  sleep 5
+}

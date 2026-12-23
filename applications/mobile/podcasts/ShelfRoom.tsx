@@ -3,10 +3,9 @@ import { type ReactNode } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
-import { useShelfFrame } from "./usePageFrame"
+import { SHELF_FADE } from "@/modules/podcasts/pageFrame"
 
-/** How wide the tiles fade out before the strip. */
-const FADE = 16
+import { useShelfFrame } from "./usePageFrame"
 
 /**
  * The room a row scrolls sideways in (see `shelfFrame`). Beside a closed iPhone Duo's strip of
@@ -26,7 +25,7 @@ export function ShelfRoom({ children }: { children: ReactNode }) {
             position: "absolute",
             top: 0,
             bottom: 0,
-            width: FADE,
+            width: SHELF_FADE,
             ...(atRight ? { right: 0 } : { left: 0 }),
             backgroundImage: `linear-gradient(${atRight ? 90 : 270}deg, ${background}00, ${background})`,
           }}
