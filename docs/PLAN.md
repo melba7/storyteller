@@ -57,9 +57,9 @@ TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
 first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
 for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
 fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
-own side's buttons (AB8): built | Better ad finding on the phone itself and the
-Undo of an ad at an episode's end (AE1 to AE6, Mo's ask 2026-12-24): built, the
-final models are being taught
+own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
+itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
+2026-12-24): built, the final models are being taught
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
