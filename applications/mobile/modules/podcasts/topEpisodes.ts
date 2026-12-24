@@ -2,8 +2,10 @@
 //
 // Apple's episode chart names each episode by its own id and the address of its page, which
 // ends in the show's id. Apple's lookup knows no episode ids, so the show ids go to the usual
-// lookup in one call, and each episode gets its show's feed link. There is no guid or audio
-// address, so a row opens the show's preview and the preview finds the episode by its title.
+// lookup in one call, and each episode gets its show's feed link. The same call asks for each
+// show's latest episodes, which carry the date, the length, the feed's guid and the audio
+// address of the chart's episodes; an episode the lookup does not list keeps only its title,
+// and its row opens the show's preview, which finds it by that title.
 import {
   CACHE_MS,
   CHART_COUNTRY,
@@ -13,8 +15,20 @@ import {
   sameEntries,
 } from "./charts"
 
-/** The chart's key in the cache table and in a page's list of lists. */
+/** The chart's key in a page's list of lists. */
 export const EPISODES_CHART = "top-episodes"
+
+/**
+ * The saved chart's key in the cache table. A new name since the rows show the date and the
+ * length, so a copy saved without them is not drawn for a day.
+ */
+export const EPISODES_CACHE_KEY = "chart:top-episodes-2"
+
+/**
+ * How many of each show's latest episodes the lookup lists. A chart episode is days old, and
+ * even a daily show's is among its last eight; more would only make the answer larger.
+ */
+export const EPISODES_PER_SHOW = 8
 
 /** How many episodes the shelf keeps (ten pages of three). */
 export const EPISODE_COUNT = 30
@@ -23,6 +37,10 @@ export const EPISODE_COUNT = 30
 export const episodesUrl = () =>
   `https://rss.marketingtools.apple.com/api/v2/${CHART_COUNTRY}/podcasts/top/50/podcast-episodes.json`
 
+/** The lookup's address for the shows and their latest episodes. */
+export const episodesLookupUrl = (showIds: string[]) =>
+  `${lookupUrl(showIds)}&entity=podcastEpisode&limit=${EPISODES_PER_SHOW}`
+
 /** A chart episode before its feed link is known. `showName` is the publisher until joined. */
 export type EpisodeEntry = {
   episodeId: string
@@ -30,10 +48,29 @@ export type EpisodeEntry = {
   showId: string
   showName: string
   imageUrl: string | null
+  /** Marked explicit by Apple. Optional, as a list saved before it was read lacks it. */
+  explicit?: boolean
 }
 
-/** A chart episode that can open its show's preview. */
-export type ChartEpisode = EpisodeEntry & { feedUrl: string }
+/** What the lookup knows of one episode. Each value is null when Apple leaves it out. */
+export type EpisodeDetails = {
+  /** Milliseconds since 1970. */
+  publishedAt: number | null
+  durationSeconds: number | null
+  /** The feed's own id for the episode. */
+  guid: string | null
+  audioUrl: string | null
+  explicit: boolean
+}
+
+/** A chart episode that can open its show's preview, with what the lookup knew of it. */
+export type ChartEpisode = EpisodeEntry & {
+  feedUrl: string
+  publishedAt?: number | null
+  durationSeconds?: number | null
+  guid?: string | null
+  audioUrl?: string | null
+}
 
 /** What the lookup knows of a show. */
 export type ShowInfo = {
@@ -74,9 +111,18 @@ export function parseTopEpisodes(json: unknown): EpisodeEntry[] {
       showId,
       showName: text(fields["artistName"]),
       imageUrl: text(fields["artworkUrl100"]) || null,
+      // Apple's chart spells it "Explict".
+      explicit: /^explic/i.test(text(fields["contentAdvisoryRating"])),
     })
   }
   return entries
+}
+
+function isEpisode(fields: Record<string, unknown>): boolean {
+  return (
+    fields["wrapperType"] === "podcastEpisode" ||
+    fields["kind"] === "podcast-episode"
+  )
 }
 
 /** The lookup as show id to what it knows. Shows without a feed link are left out. */
@@ -86,7 +132,8 @@ export function parseShowLookup(json: unknown): Map<string, ShowInfo> {
   if (!Array.isArray(results)) return shows
   for (const result of results as unknown[]) {
     const fields = record(result)
-    if (!fields) continue
+    // An episode carries its show's id and feed too, but its own picture.
+    if (!fields || isEpisode(fields)) continue
     const id = text(fields["collectionId"] ?? fields["trackId"])
     const feedUrl = text(fields["feedUrl"])
     if (id === "" || feedUrl === "") continue
@@ -99,20 +146,58 @@ export function parseShowLookup(json: unknown): Map<string, ShowInfo> {
   return shows
 }
 
-/** The chart with each show's feed link and name; episodes of unknown shows are dropped. */
+/** The lookup's episodes as Apple's episode id to what it knows of each. */
+export function parseEpisodeDetails(
+  json: unknown,
+): Map<string, EpisodeDetails> {
+  const details = new Map<string, EpisodeDetails>()
+  const results = record(json)?.["results"]
+  if (!Array.isArray(results)) return details
+  for (const result of results as unknown[]) {
+    const fields = record(result)
+    if (!fields || !isEpisode(fields)) continue
+    const id = text(fields["trackId"])
+    if (id === "") continue
+    const released = Date.parse(text(fields["releaseDate"]))
+    const millis = fields["trackTimeMillis"]
+    details.set(id, {
+      publishedAt: Number.isNaN(released) ? null : released,
+      durationSeconds:
+        typeof millis === "number" && Number.isFinite(millis) && millis > 0
+          ? Math.round(millis / 1000)
+          : null,
+      guid: text(fields["episodeGuid"]) || null,
+      audioUrl: text(fields["episodeUrl"]) || null,
+      explicit: /^explic/i.test(text(fields["contentAdvisoryRating"])),
+    })
+  }
+  return details
+}
+
+/**
+ * The chart with each show's feed link and name, and what the lookup knew of each episode;
+ * episodes of unknown shows are dropped.
+ */
 export function joinEpisodes(
   entries: EpisodeEntry[],
   shows: Map<string, ShowInfo>,
+  details: Map<string, EpisodeDetails> = new Map(),
 ): ChartEpisode[] {
   const joined: ChartEpisode[] = []
   for (const entry of entries) {
     const show = shows.get(entry.showId)
     if (!show) continue
+    const known = details.get(entry.episodeId)
     joined.push({
       ...entry,
       showName: show.name || entry.showName,
       imageUrl: entry.imageUrl ?? show.imageUrl,
       feedUrl: show.feedUrl,
+      explicit: Boolean(entry.explicit || known?.explicit),
+      publishedAt: known?.publishedAt ?? null,
+      durationSeconds: known?.durationSeconds ?? null,
+      guid: known?.guid ?? null,
+      audioUrl: known?.audioUrl ?? null,
     })
   }
   return joined.slice(0, EPISODE_COUNT)
@@ -134,6 +219,8 @@ export function parseSavedEpisodes(value: string): ChartEpisode[] | null {
     const title = text(f?.["title"])
     const feedUrl = text(f?.["feedUrl"])
     if (!f || episodeId === "" || title === "" || feedUrl === "") return null
+    const publishedAt = f["publishedAt"]
+    const durationSeconds = f["durationSeconds"]
     episodes.push({
       episodeId,
       title,
@@ -141,6 +228,17 @@ export function parseSavedEpisodes(value: string): ChartEpisode[] | null {
       showName: text(f["showName"]),
       imageUrl: text(f["imageUrl"]) || null,
       feedUrl,
+      explicit: f["explicit"] === true,
+      publishedAt:
+        typeof publishedAt === "number" && Number.isFinite(publishedAt)
+          ? publishedAt
+          : null,
+      durationSeconds:
+        typeof durationSeconds === "number" && durationSeconds > 0
+          ? durationSeconds
+          : null,
+      guid: text(f["guid"]) || null,
+      audioUrl: text(f["audioUrl"]) || null,
     })
   }
   return episodes
@@ -170,7 +268,7 @@ export function forgetEpisodes(): void {
 export async function warmTopEpisodes(
   deps: Pick<ChartDeps, "cacheGet">,
 ): Promise<void> {
-  const saved = await deps.cacheGet(`chart:${EPISODES_CHART}`).catch(() => null)
+  const saved = await deps.cacheGet(EPISODES_CACHE_KEY).catch(() => null)
   const episodes = saved ? parseSavedEpisodes(saved.value) : null
   if (episodes) rememberEpisodes(episodes)
 }
@@ -195,11 +293,15 @@ async function fetchEpisodes(
     const entries = parseTopEpisodes(await getJson(episodesUrl(), fetchFn))
     if (entries.length === 0) return { status: "loaded", episodes: [] }
     const ids = [...new Set(entries.map((e) => e.showId))]
-    const shows = parseShowLookup(await getJson(lookupUrl(ids), fetchFn))
-    const episodes = joinEpisodes(entries, shows)
+    const answer = await getJson(episodesLookupUrl(ids), fetchFn)
+    const episodes = joinEpisodes(
+      entries,
+      parseShowLookup(answer),
+      parseEpisodeDetails(answer),
+    )
     if (episodes.length > 0) {
       await deps
-        .cachePut(`chart:${EPISODES_CHART}`, JSON.stringify(episodes))
+        .cachePut(EPISODES_CACHE_KEY, JSON.stringify(episodes))
         .catch(() => {})
     }
     return { status: "loaded", episodes }
@@ -223,8 +325,7 @@ export async function loadTopEpisodes(
     onUpdate(update)
   }
   const now = deps.now ?? Date.now
-  const key = `chart:${EPISODES_CHART}`
-  const kept = await deps.cacheGet(key).catch(() => null)
+  const kept = await deps.cacheGet(EPISODES_CACHE_KEY).catch(() => null)
   const old = kept ? parseSavedEpisodes(kept.value) : null
   const fresh = !!kept && now() - kept.savedAt < CACHE_MS
   if (old) report({ status: "kept", episodes: old, fresh })

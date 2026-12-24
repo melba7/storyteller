@@ -5,13 +5,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { CACHE_MS, type ChartDeps } from "./charts"
 import {
-  EPISODES_CHART,
+  EPISODES_CACHE_KEY,
   EPISODE_COUNT,
   applyEpisodesEvent,
   forgetEpisodes,
   joinEpisodes,
   keptEpisodesNow,
   loadTopEpisodes,
+  parseEpisodeDetails,
+  parseSavedEpisodes,
   parseShowLookup,
   parseTopEpisodes,
   warmTopEpisodes,
@@ -25,6 +27,9 @@ const read = (name: string): unknown =>
   )
 const chart = read("top-episodes.json")
 const lookup = read("top-episodes-lookup.json")
+// Written by hand in the shape Apple's lookup gives with `entity=podcastEpisode` (checked on
+// 2026-12-24): each show, then its latest episodes, whose trackId is the chart's episode id.
+const lookupWithEpisodes = read("top-episodes-lookup-episodes.json")
 
 describe("parseTopEpisodes", () => {
   it("reads the real answer in rank order with the show id from the address", () => {
@@ -44,6 +49,26 @@ describe("parseTopEpisodes", () => {
       showName: "Audiochuck",
     })
     expect(entries[0]!.imageUrl).toContain("100x100bb")
+  })
+
+  it('reads Apple\'s explicit mark, which the chart spells "Explict"', () => {
+    const marked = {
+      feed: {
+        results: [
+          {
+            id: "1",
+            name: "A",
+            url: "https://p.test/a/id7?i=1",
+            contentAdvisoryRating: "Explict",
+          },
+          { id: "2", name: "B", url: "https://p.test/a/id7?i=2" },
+        ],
+      },
+    }
+    expect(parseTopEpisodes(marked).map((e) => e.explicit)).toEqual([
+      true,
+      false,
+    ])
   })
 
   it("gives an empty list for a wrong shape, and skips entries it cannot use", () => {
@@ -79,6 +104,44 @@ describe("joinEpisodes", () => {
     expect(joined[1]!.showName).toBe("Pardon My Take")
   })
 
+  it("adds the date, length, guid and audio address the lookup lists for an episode", () => {
+    const joined = joinEpisodes(
+      parseTopEpisodes(chart),
+      parseShowLookup(lookupWithEpisodes),
+      parseEpisodeDetails(lookupWithEpisodes),
+    )
+    expect(joined[0]).toMatchObject({
+      episodeId: "1000801585453",
+      showName: "Crime Junkie",
+      feedUrl: "https://feeds.simplecast.com/qm_9xx0g",
+      publishedAt: Date.parse("2026-12-22T08:00:00Z"),
+      durationSeconds: 2952,
+      guid: "cj-lisa-jameson",
+      audioUrl: "https://audio.example.com/cj/lisa.mp3",
+      explicit: false,
+    })
+    // The chart's small cover stays; the episode's own picture never replaces the show's.
+    expect(joined[0]!.imageUrl).toContain("100x100bb")
+    expect(joined[1]).toMatchObject({
+      durationSeconds: 12780,
+      explicit: true,
+    })
+  })
+
+  it("keeps an episode the lookup does not list, with nothing known of it", () => {
+    const joined = joinEpisodes(
+      parseTopEpisodes(chart),
+      parseShowLookup(lookup),
+      parseEpisodeDetails(lookup),
+    )
+    expect(joined[0]).toMatchObject({
+      publishedAt: null,
+      durationSeconds: null,
+      guid: null,
+      audioUrl: null,
+    })
+  })
+
   it("keeps 30", () => {
     const entries = Array.from({ length: 40 }, (_, i) => ({
       episodeId: `e${i}`,
@@ -96,12 +159,12 @@ const NOW = 10_000_000_000
 
 function setup(kept?: { value: string; savedAt: number }, failing = false) {
   const store = new Map<string, { value: string; savedAt: number }>()
-  if (kept) store.set(`chart:${EPISODES_CHART}`, kept)
+  if (kept) store.set(EPISODES_CACHE_KEY, kept)
   const calls: string[] = []
   const fetchFn = vi.fn(async (url: string) => {
     calls.push(url)
     if (failing) throw new Error("offline")
-    const body = url.includes("lookup") ? lookup : chart
+    const body = url.includes("lookup") ? lookupWithEpisodes : chart
     return new Response(JSON.stringify(body))
   })
   const deps: ChartDeps = {
@@ -129,7 +192,41 @@ const savedEpisode = {
   showName: "S",
   imageUrl: null,
   feedUrl: "https://feeds.test/old",
+  explicit: false,
+  publishedAt: 5,
+  durationSeconds: 60,
+  guid: "g",
+  audioUrl: "https://audio.test/old.mp3",
 }
+
+describe("parseSavedEpisodes", () => {
+  it("reads back what was saved", () => {
+    expect(parseSavedEpisodes(JSON.stringify([savedEpisode]))).toEqual([
+      savedEpisode,
+    ])
+  })
+
+  it("reads an episode saved without the details as knowing none of them", () => {
+    expect(
+      parseSavedEpisodes(
+        JSON.stringify([
+          {
+            episodeId: "a",
+            title: "A",
+            feedUrl: "https://f.test",
+            showId: "1",
+          },
+        ]),
+      )?.[0],
+    ).toMatchObject({
+      explicit: false,
+      publishedAt: null,
+      durationSeconds: null,
+      guid: null,
+      audioUrl: null,
+    })
+  })
+})
 
 describe("loadTopEpisodes", () => {
   it("fetches the chart and one lookup, then keeps the result", async () => {
@@ -137,10 +234,13 @@ describe("loadTopEpisodes", () => {
     await loadTopEpisodes(t.deps, t.onUpdate)
     expect(t.calls).toHaveLength(2)
     expect(t.calls[0]).toContain("podcast-episodes.json")
-    expect(t.calls[1]).toContain("lookup?id=1322200189,1089022756,1043699613")
+    expect(t.calls[1]).toContain(
+      "lookup?id=1322200189,1089022756,1043699613&entity=podcastEpisode&limit=8",
+    )
     expect(t.updates).toHaveLength(1)
     expect(t.updates[0]).toMatchObject({ status: "loaded" })
-    expect(t.store.has("chart:top-episodes")).toBe(true)
+    const saved = parseSavedEpisodes(t.store.get(EPISODES_CACHE_KEY)!.value)
+    expect(saved?.[0]?.guid).toBe("cj-lisa-jameson")
   })
 
   it("draws a fresh kept copy with no request", async () => {

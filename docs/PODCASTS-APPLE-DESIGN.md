@@ -66,8 +66,8 @@ with a card's "…" menu open, 05 a show's episode list scrolled, 06 a show page
     Weekly" (from its episode dates) in grey under it. Shows ranked by time
     listened, then by recent plays.
   - **"You Might Like >"**: the same shelf from Discover's "For you".
-  - **The charts** (Mo's ask, 2026-11-18): "Top Shows >", "Top Episodes" (pages
-    of three ranked rows with a 60 pt cover) and eight "Top in ... >" shelves,
+  - **The charts** (Mo's ask, 2026-11-18): "Top Shows >", "Trending Episodes >"
+    (see below) and eight "Top in ... >" shelves,
     the categories of followed shows first, then "Browse Categories" with the
     colour tiles. A new install shows them under "No podcasts yet". The plan and
     its reasons are in `docs/PODCASTS-LISTS-PLAN.md`.
@@ -75,8 +75,16 @@ with a card's "…" menu open, 05 a show's episode list scrolled, 06 a show page
   square, filled edge to edge by the cover, with a grey caps label ("TOP SHOW"),
   the title and the author on a fade at the bottom. Then "Top Shows >": a shelf
   of square artwork with the rank number in bold, the title and the author under
-  it. Then "For You >", "Top Episodes", a "Top in ... >" shelf for every other
-  category, and the category tiles.
+  it. Then "Trending Episodes >", "For You >", a "Top in ... >" shelf for every
+  other category, and the category tiles.
+- **Trending Episodes** (Mo's screenshot of Apple Podcasts, 2026-12-24): Apple's
+  episode chart as pages of three rows, the next page peeking in. A row has the
+  60 pt cover, the title on two lines, "20h ago · 3 h 33 min" with a grey "E"
+  for an explicit episode, a hairline under it and a "..." menu (Share, Play
+  Next, Play Last). The date, length, guid and audio come from the same lookup
+  that finds the feeds (`entity=podcastEpisode`, eight episodes a show); an
+  episode it does not list shows the show's name and has no menu. A tap opens
+  the show's preview at that episode. The chevron opens the whole list.
 - **Covers** everywhere ask Apple's image server for a size that fits the frame
   on this screen (160, 320, 640 or 1280 px), and fall back to the original
   address, so chart covers are sharp. Shelves draw only the covers near the
