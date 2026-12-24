@@ -22,7 +22,7 @@ from teach_features import CLASSES
 from teach_net_lines import FACTS, IGNORED
 
 SCORES = len(CLASSES) + 2
-WORD, SHOW, LINE = 96, 16, 160  # numbers for each word, each show, and each line inside the net
+WORD, SHOW, LINE = 48, 16, 160  # numbers for each word, each show, and each line inside the net
 STEPS = (1, 2, 4, 8, 16, 1)  # how far apart the three lines are that each step looks at
 AROUND = 5  # lines whose words' own scores are looked at together
 
