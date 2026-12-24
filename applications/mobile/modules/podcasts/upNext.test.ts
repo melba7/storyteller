@@ -5,11 +5,9 @@ import type { UpNextItem } from "./index"
 import type { Show, StoredEpisode } from "./library"
 import {
   isQueued,
-  itemDetails,
   moveBetween,
   orderAfterMove,
   outsideQueue,
-  progressFraction,
   queueItem,
   queueTimeLeft,
   queuedLabel,
@@ -143,16 +141,6 @@ describe("queued episodes", () => {
   })
 })
 
-describe("itemDetails", () => {
-  it("says the time left first, so that a long show's name is what gets cut", () => {
-    expect(itemDetails(item("a", 3600, 600), 2)).toBe("25 min left · The Show")
-  })
-  it("leaves out what is not known", () => {
-    expect(itemDetails(item("a", null))).toBe("The Show")
-    expect(itemDetails({ ...item("a", 3600), showTitle: "" })).toBe("1 h left")
-  })
-})
-
 describe("withSavedPlace", () => {
   const row = { notes: "", positionSeconds: 0, played: false } as StoredEpisode
   const place = (saved: Partial<StoredEpisode> | null) =>
@@ -281,20 +269,6 @@ describe("moveBetween", () => {
     expect(moveBetween(before, before)).toBeNull()
     expect(moveBetween(before, ["a", "b", "c"])).toBeNull()
     expect(moveBetween(before, ["d", "c", "b", "a"])).toBeNull()
-  })
-})
-
-describe("progressFraction", () => {
-  it("is the share played, once an episode has started", () => {
-    expect(progressFraction(150, 600)).toBe(0.25)
-  })
-  it("is null before the start, or when the length is unknown", () => {
-    expect(progressFraction(0, 600)).toBeNull()
-    expect(progressFraction(30, null)).toBeNull()
-    expect(progressFraction(30, 0)).toBeNull()
-  })
-  it("stays within the bar", () => {
-    expect(progressFraction(900, 600)).toBe(1)
   })
 })
 

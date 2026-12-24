@@ -14,7 +14,12 @@ import { useCSSVariable } from "uniwind"
 
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
-import { type RowMeta, rowMeta, rowState } from "@/modules/podcasts/episodeLook"
+import {
+  type RowMeta,
+  rowMeta,
+  rowState,
+  showsRowDownload,
+} from "@/modules/podcasts/episodeLook"
 import { dateLineParts, stripHtml } from "@/modules/podcasts/episodeRowLook"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -31,6 +36,7 @@ import { type SwipeSide, rowActions } from "@/modules/podcasts/rowSwipe"
 import { sameRowProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
+import { DownloadButton } from "./DownloadButton"
 import { EpisodeMenu, playedAction } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { PlayCapsule, ProgressRing } from "./PlayButton"
@@ -70,7 +76,8 @@ const ARTWORK = 96
 /**
  * One episode on a list, Apple's way: a grey date line (with the season and episode, "Played"
  * and "Up Next" when they apply), the title in bold, a grey description, the artwork at the
- * right, and a bottom row with the play capsule, a download symbol and the "..." menu. A
+ * right, and a bottom row with the play capsule, a download button (or the mark of a finished download) and
+ * the "..." menu. A
  * played episode's title is muted. A swipe to the right plays it next, one to the left marks it
  * played or unplayed; a long press starts multi-select. It is memoized: it draws again only when
  * its props hold other data (see `sameRowProps`) or something it reads for itself changes (its
@@ -110,6 +117,8 @@ function EpisodeRowView({
       : downloadInfo
   const meta = rowMeta({ state, length, queued, download })
   const played = state === "played"
+  const canDownload =
+    Podcasts !== null && showsRowDownload(episode.id, downloadInfo?.state)
   const picking = selection?.on === true
   const picked = picking && selection.selected.includes(episode.id)
   const dateParts = dateLineParts(episode, Date.now())
@@ -233,13 +242,19 @@ function EpisodeRowView({
         {picking ? null : (
           <View className="flex-row items-center gap-3">
             <PlayCapsule episode={episode} show={show} />
-            <MetaGlyph meta={meta} />
+            {/* The download button shows the state itself. */}
+            {canDownload ? null : <MetaGlyph meta={meta} />}
             <View className="flex-1" />
-            <EpisodeMenu
-              episode={episode}
-              show={show}
-              {...(here ? { here } : {})}
-            />
+            <View className="flex-row items-center">
+              {canDownload ? (
+                <DownloadButton episode={episode} size={44} quiet springy />
+              ) : null}
+              <EpisodeMenu
+                episode={episode}
+                show={show}
+                {...(here ? { here } : {})}
+              />
+            </View>
           </View>
         )}
       </View>

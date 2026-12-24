@@ -82,37 +82,28 @@ export function skipSymbol(
   ) as SFSymbol
 }
 
-/** The Speed chip: the speed big ("1.2×") over its word. */
-export function speedChip(rate: number) {
+/** The speed button: the speed as short text ("1.2×"). */
+export function speedWords(rate: number) {
   return {
-    big: speedLabel(rate).replace("x", "×").replace(".0", ""),
-    label: "Speed",
+    text: speedLabel(rate).replace("x", "×").replace(".0", ""),
     accessibilityLabel: `Playback speed ${speedLabel(rate)}`,
   }
 }
 
 /**
- * The Sleep chip. `left` is the seconds left on the timer (sleepTimer.ts). While one is set,
- * the whole minutes left stand where the moon was, or "End" while they are not known.
+ * The sleep timer button. `left` is the seconds left on the timer (sleepTimer.ts). While one is
+ * set, `text` is the whole minutes left, or "End" while they are not known.
  */
-export function sleepChip(
+export function sleepWords(
   left: number | null,
   state: SleepTimerState,
-): { label: string; accessibilityLabel: string; big?: string } {
-  const words = {
-    label: "Sleep",
-    accessibilityLabel: sleepButtonLabel(left, state),
-  }
+): { accessibilityLabel: string; text?: string } {
+  const words = { accessibilityLabel: sleepButtonLabel(left, state) }
   if (state.kind === "none") return words
   return {
     ...words,
-    big: left === null ? "End" : `${Math.max(1, Math.ceil(left / 60))}m`,
+    text: left === null ? "End" : `${Math.max(1, Math.ceil(left / 60))}m`,
   }
-}
-
-export const transcriptChip = {
-  label: "Transcript",
-  accessibilityLabel: "Transcript",
 }
 
 /**
@@ -137,7 +128,7 @@ export function switchRest(
 }
 
 /**
- * The space left and right inside the chip row, so it lines up with the controls above it: 32
+ * The space left and right inside the bottom row, so it lines up with the controls above it: 32
  * points, but 16 at the left when the controls are a column beside the artwork (the row is
  * then much narrower than the window). `rowWidth` is null until the row is measured.
  */

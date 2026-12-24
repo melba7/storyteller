@@ -3,6 +3,7 @@ import {
   ArrowDownToLine,
   Check,
   CircleAlert,
+  CircleArrowDown,
   Laptop,
   X,
 } from "lucide-react-native"
@@ -21,6 +22,7 @@ import { withTranscript } from "@/modules/podcasts/transcripts"
 
 import { ProgressRing } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
+import { SFIcon } from "./SFIcon"
 import { useAdsInfo } from "./useAds"
 import { pressDownload, useDownload } from "./useDownloads"
 import { useTranscript } from "./useTranscripts"
@@ -37,6 +39,8 @@ interface Props {
   ink?: string
   /** Springs smaller while pressed, with a tap (a button on a card). */
   springy?: boolean
+  /** A list row's button: a grey arrow in a circle and a small ring, in a box of `size`. */
+  quiet?: boolean
 }
 
 /**
@@ -87,16 +91,18 @@ export function DownloadButton({
   tone = "default",
   ink = WHITE,
   springy = false,
+  quiet = false,
 }: Props) {
   const info = useDownload(episode.id)
   const themePrimary = useCSSVariable("--color-primary") as string
+  const muted = useCSSVariable("--color-muted-foreground") as string
   const onColor = tone === "onColor"
   const primary = onColor ? ink : themePrimary
   const spinner = onColor ? ink : undefined
   // An added file's download is its only copy: no button, so it can't be deleted from here.
   if (Podcasts === null || isLocalEpisodeId(episode.id)) return null
   const look = downloadLook(info, episode.title)
-  const inner = Math.round(size / 2)
+  const inner = quiet ? 18 : Math.round(size / 2)
   const Press = springy ? PressableScale : Pressable
   return (
     <View className="flex-row items-center gap-2">
@@ -113,7 +119,15 @@ export function DownloadButton({
         accessibilityLabel={look.label}
         onPress={() => pressDownload(look.action, episode)}
       >
-        {look.icon === "download" ? (
+        {look.icon === "download" && quiet ? (
+          <SFIcon
+            name="arrow.down.circle"
+            size={22}
+            color={muted}
+            fallback={CircleArrowDown}
+          />
+        ) : null}
+        {look.icon === "download" && !quiet ? (
           <Icon
             as={ArrowDownToLine}
             size={inner + 2}
@@ -135,18 +149,24 @@ export function DownloadButton({
               accessibilityLabel="Downloading"
             />
           ) : (
-            <>
+            <View
+              className="items-center justify-center"
+              style={{
+                width: quiet ? 24 : size - 4,
+                height: quiet ? 24 : size - 4,
+              }}
+            >
               <ProgressRing
                 fraction={look.fraction}
-                size={size - 4}
+                size={quiet ? 24 : size - 4}
                 color={primary}
               />
               <Icon
                 as={X}
-                size={inner - 2}
+                size={quiet ? 12 : inner - 2}
                 {...(onColor ? { color: ink } : { className: "text-primary" })}
               />
-            </>
+            </View>
           )
         ) : null}
         {look.icon === "done" ? (

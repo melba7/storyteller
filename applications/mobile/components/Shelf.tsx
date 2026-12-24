@@ -5,6 +5,7 @@ import { SectionHeader } from "@/apple-look/SectionHeader"
 import { bookCoverSize } from "@/apple-look/skeletonSizes"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
+import { Arrive } from "@/podcasts/Arrive"
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
 import { useShelfFrame } from "@/podcasts/usePageFrame"
 
@@ -27,6 +28,7 @@ export function Shelf({ label, href, books }: Props) {
   if (!books.length) return null
 
   return (
+    <Arrive>
     <Stack>
       <SectionHeader
         title={label}
@@ -59,5 +61,6 @@ export function Shelf({ label, href, books }: Props) {
         />
       </ShelfRoom>
     </Stack>
+    </Arrive>
   )
 }

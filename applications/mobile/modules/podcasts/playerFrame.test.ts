@@ -3,10 +3,14 @@ import { describe, expect, it } from "vitest"
 import {
   MIN_ART_AREA,
   actionGap,
+  artworkMorph,
   artworkPlan,
+  artworkRect,
   artworkSides,
+  headerRowHeight,
   minPanelArea,
   panelNeedsRoom,
+  playGlyph,
   rowHeightFor,
   sheetGutters,
   sheetHalves,
@@ -241,5 +245,56 @@ describe("actionGap", () => {
   it("never goes under 4 and handles a single button", () => {
     expect(actionGap(200, 5)).toBe(4)
     expect(actionGap(100, 1)).toBe(16)
+  })
+})
+
+describe("playGlyph", () => {
+  it("is big in the full box and smaller in a smaller one", () => {
+    expect(playGlyph(72)).toBe(46)
+    expect(playGlyph(64)).toBe(41)
+    expect(playGlyph(52)).toBe(33)
+  })
+})
+
+describe("headerRowHeight", () => {
+  it("is the artwork's height, and grows with large text up to 1.4 times", () => {
+    expect(headerRowHeight(1)).toBe(44)
+    expect(headerRowHeight(0.8)).toBe(44)
+    expect(headerRowHeight(1.4)).toBe(62)
+    expect(headerRowHeight(3)).toBe(62)
+  })
+})
+
+describe("artworkRect", () => {
+  const area = { width: 402, top: 24, sides: { left: 32, right: 32 } }
+  it("is the sheet's width from its top when edge to edge", () => {
+    expect(artworkRect({ kind: "edge", height: 390 }, area)).toEqual({
+      x: 0,
+      y: 0,
+      width: 402,
+      height: 390,
+    })
+  })
+  it("is a square in the middle of the area when contained", () => {
+    expect(artworkRect({ kind: "contained", height: 216 }, area)).toEqual({
+      x: 101,
+      y: 32,
+      width: 200,
+      height: 200,
+    })
+  })
+  it("is nothing when there is no room", () => {
+    expect(artworkRect({ kind: "hidden" }, area)).toBeNull()
+    expect(artworkRect({ kind: "contained", height: 10 }, area)).toBeNull()
+  })
+})
+
+describe("artworkMorph", () => {
+  it("brings the middle of the artwork onto the middle of the thumbnail", () => {
+    const from = { x: 0, y: 0, width: 440, height: 400 }
+    const morph = artworkMorph(from, { x: 32, y: 24 })
+    expect(morph.scale).toBeCloseTo(0.1)
+    expect(from.x + from.width / 2 + morph.translateX).toBe(54)
+    expect(from.y + from.height / 2 + morph.translateY).toBe(46)
   })
 })
