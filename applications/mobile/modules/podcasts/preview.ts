@@ -19,6 +19,16 @@ export function isPreviewId(id: string): boolean {
   return id.startsWith(PREVIEW_PREFIX)
 }
 
+/** The temporary id of a previewed show. */
+export function previewShowId(feedUrl: string): string {
+  return `${PREVIEW_PREFIX}${feedUrl}`
+}
+
+/** The temporary id of a previewed episode, from its show's feed and the feed's guid. */
+export function previewEpisodeId(feedUrl: string, guid: string): string {
+  return `${previewShowId(feedUrl)}#${guid}`
+}
+
 export type Preview = { show: Show; episodes: StoredEpisode[] }
 
 /** The feed as a show and episodes, newest first, none played and with no place kept. */
@@ -26,7 +36,7 @@ export function previewFromFeed(
   feedUrl: string,
   feed: PodcastFeedData,
 ): Preview {
-  const showId = `${PREVIEW_PREFIX}${feedUrl}`
+  const showId = previewShowId(feedUrl)
   const seen = new Set<string>()
   const episodes: StoredEpisode[] = []
   for (const raw of feed.episodes) {
@@ -34,7 +44,7 @@ export function previewFromFeed(
     seen.add(raw.guid)
     episodes.push({
       ...fetchedEpisode(raw),
-      id: `${showId}#${raw.guid}`,
+      id: previewEpisodeId(feedUrl, raw.guid),
       showId,
       positionSeconds: 0,
       played: false,

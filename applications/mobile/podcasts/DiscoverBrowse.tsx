@@ -57,6 +57,9 @@ export function DiscoverBrowse() {
     lists.map((list) => list.id),
     !shows.loading,
   )
+  // "Trending Episodes" sits right under "Top Shows", as in Apple Podcasts.
+  const episodeLists = lists.filter((list) => list.kind === "episodes")
+  const showLists = lists.filter((list) => list.kind !== "episodes")
   const sections = (
     <View>
       {/* The cards' place comes first, loading or not, so "Top Shows" stays where it is. */}
@@ -112,6 +115,8 @@ export function DiscoverBrowse() {
         </>
       ) : null}
 
+      <ChartShelves lists={episodeLists} states={charts.states} quiet />
+
       {forYou.map((suggestion, index) => (
         <View key={suggestion.category.id}>
           <SectionHeader
@@ -140,7 +145,7 @@ export function DiscoverBrowse() {
         </View>
       ))}
 
-      <ChartShelves lists={lists} states={charts.states} />
+      <ChartShelves lists={showLists} states={charts.states} />
 
       <SectionHeader title="Categories" />
       <CategoryTiles />

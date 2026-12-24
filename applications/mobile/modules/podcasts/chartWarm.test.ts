@@ -54,7 +54,7 @@ describe("warmCharts", () => {
       },
     ])
     const cacheGet = async (key: string) =>
-      key === "chart:top-episodes" ? { value: episodes, savedAt: 0 } : null
+      key === "chart:top-episodes-2" ? { value: episodes, savedAt: 0 } : null
     await warmCharts([], { cacheGet, cachePut: async () => {} })
     expect(keptEpisodesNow()?.[0]?.title).toBe("One")
   })

@@ -17,7 +17,7 @@ describe("planChartLists", () => {
   it("with nothing followed gives Top Shows then the popular eight for Home", () => {
     expect(titles(planChartLists([], "home"))).toEqual([
       "Top Shows",
-      "Top Episodes",
+      "Trending Episodes",
       "Top in News",
       "Top in Comedy",
       "Top in True Crime",
@@ -38,7 +38,7 @@ describe("planChartLists", () => {
     const lists = planChartLists(followed, "home")
     expect(titles(lists).slice(0, 4)).toEqual([
       "Top Shows",
-      "Top Episodes",
+      "Trending Episodes",
       "Top in Science",
       "Top in History",
     ])
@@ -54,7 +54,7 @@ describe("planChartLists", () => {
     expect(planChartLists(files, "home")).toEqual(plain)
   })
 
-  it("gives New Top Shows, Top Episodes and all nineteen categories", () => {
+  it("gives New Top Shows, Trending Episodes and all nineteen categories", () => {
     const lists = planChartLists([show("A", ["Music"])], "new")
     expect(lists).toHaveLength(2 + 19)
     expect(lists[2]!.title).toBe("Top in Music")
@@ -74,22 +74,25 @@ describe("planChartLists", () => {
     }
   })
 
-  it("marks only Top Episodes as the episodes kind", () => {
+  it("marks only Trending Episodes as the episodes kind", () => {
     const lists = planChartLists([], "home")
     expect(lists.filter((l) => l.kind === "episodes").map((l) => l.id)).toEqual(
       [EPISODES_CHART],
     )
   })
 
-  it("puts Top Episodes first on New once Top Shows is left out", () => {
+  it("puts Trending Episodes first on New once Top Shows is left out", () => {
     const lists = planChartLists([], "new", [TOP_CHART])
-    expect(titles(lists).slice(0, 2)).toEqual(["Top Episodes", "Top in News"])
+    expect(titles(lists).slice(0, 2)).toEqual([
+      "Trending Episodes",
+      "Top in News",
+    ])
   })
 
   it("leaves out the ids in omit and keeps the order", () => {
     const lists = planChartLists([], "home", [TOP_CHART, "1303"])
     expect(titles(lists).slice(0, 4)).toEqual([
-      "Top Episodes",
+      "Trending Episodes",
       "Top in News",
       "Top in True Crime",
       "Top in Society & Culture",
