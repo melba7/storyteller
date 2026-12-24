@@ -26,7 +26,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side books-plain"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-show-search podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side books-plain"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""

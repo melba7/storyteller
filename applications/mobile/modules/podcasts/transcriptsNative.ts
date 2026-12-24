@@ -2,7 +2,12 @@
 //
 // Thin wrappers over the native module's transcript functions. Not imported by any test,
 // because the native module is not there; the rules are in transcripts.ts.
-import { type SpokenHit, type TranscriptInfo, Podcasts } from "./index"
+import {
+  type SpokenEpisodeMatch,
+  type SpokenHit,
+  type TranscriptInfo,
+  Podcasts,
+} from "./index"
 
 export async function listTranscripts(): Promise<TranscriptInfo[]> {
   return (await Podcasts?.listTranscripts()) ?? []
@@ -23,4 +28,13 @@ export async function getPartialTranscript(
 /** Where the words are said in every transcribed episode (at most a few per episode). */
 export async function searchTranscripts(query: string): Promise<SpokenHit[]> {
   return (await Podcasts?.searchTranscripts(query)) ?? []
+}
+
+/** The episodes among `episodeIds` whose transcript has the words, best match first. */
+export async function searchShowTranscripts(
+  query: string,
+  episodeIds: string[],
+): Promise<SpokenEpisodeMatch[]> {
+  if (episodeIds.length === 0) return []
+  return (await Podcasts?.searchShowTranscripts(query, episodeIds)) ?? []
 }
