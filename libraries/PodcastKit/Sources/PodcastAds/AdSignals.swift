@@ -53,6 +53,15 @@ public enum AdSignals {
     #"\ba word from\b"#, #"\bsupport for\b"#, #"\bsponsors?\b"#, #"\balso brought\b"#,
   ])
 
+  /// Words the show says right before a break.
+  private static let farewells = regexes([
+    #"\bright back\b"#, #"\bafter (the|a|our)( \w+)? (break|messages?|words?)\b"#,
+    #"\bafter (this|these)\b"#, #"\bwhen we (come back|get back|return)\b"#,
+    #"\bstay (with us|tuned)\b"#, #"\bcoming up\b"#, #"\b(short|quick) break\b"#,
+    #"\btake a break\b"#, #"\bmore (after|to come|in a (moment|minute))\b"#,
+    #"\bstick around\b"#, #"\bdon['’]t go\b"#,
+  ])
+
   static func matches(_ list: [NSRegularExpression], _ text: String) -> Bool {
     let whole = NSRange(text.startIndex..., in: text)
     return list.contains { $0.firstMatch(in: text, options: [], range: whole) != nil }
@@ -83,6 +92,9 @@ public enum AdSignals {
 
   /// A phrase that bridges two ads of one break.
   public static func breakCue(_ text: String) -> Bool { matches(breaks, text) }
+
+  /// Whether the line only says that a break comes ("We'll be right back"), and sells nothing.
+  static func leadsIntoBreak(_ text: String) -> Bool { matches(farewells, text) && !hardSignal(text) }
 
   /// The words that the first return cue in the text covers, counted from 0 over the text split
   /// at spaces; nil when it has none.

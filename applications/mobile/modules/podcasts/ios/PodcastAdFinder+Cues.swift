@@ -8,21 +8,25 @@
 // reads as off. After the filled holes the playbook's pull (`CueAds.playbook`) runs as a part of
 // the opening lines, under their setting and their mark: it pulls the start of a skip back to a
 // line that holds a phrase of the show's playbook, and what it adds counts as opening lines.
+//
+// On a phone with the ad net all of them rest. The net finds whole breaks, and on episodes it had
+// never seen these finders moved more of its skips to a worse place than to a better one.
 import Foundation
 import PodcastAds
 import PodcastTranscripts
 
 extension PodcastAdFinder {
   /// Adds the stretches of both finders to `file` and says how many each added. Nothing when the
-  /// Mac taught no cues or the finder may not work now. `marks` are the Mac's marks of this
-  /// episode: the ad-end check leaves an end that is a mark's end, also when the mark lost its
-  /// finder's name in a join.
+  /// Mac taught no cues, when the phone has the ad net or when the finder may not work now.
+  /// `marks` are the Mac's marks of this episode: the ad-end check leaves an end that is a mark's
+  /// end, also when the mark lost its finder's name in a join.
   func addCueStretches(
     _ id: String, _ modes: NewModes, _ transcript: Transcript, to file: inout AdsFile,
     marks: [FoundAd]
   ) -> (openings: Int, holes: Int) {
-    let cues = PodcastTeaching.shared.files.cues
-    guard !cues.isEmpty, allowedNow else { return (0, 0) }
+    let files = PodcastTeaching.shared.files
+    let cues = files.cues
+    guard !cues.isEmpty, files.local.net == nil, allowedNow else { return (0, 0) }
     let guardian = PodcastFinderGuard.shared
     var openings = 0
     var holes = 0
