@@ -174,6 +174,67 @@ export function transportSizes(available: number | null, low = false) {
   return sizes
 }
 
+/** How big the play or pause symbol is drawn in its touch box: 46 pt in the full 72 pt box. */
+export function playGlyph(box: number): number {
+  return Math.round(box * 0.64)
+}
+
+/** The small artwork in the header over an open panel, and its corner. */
+export const HEADER_ART = 44
+export const HEADER_ART_RADIUS = 6
+/** The room under that header. */
+export const HEADER_GAP = 8
+/** The least space left of the header where the close button stands in the corner (low window). */
+export const HEADER_LOW_LEFT = 56
+
+/** The header's row: its two lines of text grow with the text size, the artwork does not. */
+export function headerRowHeight(fontScale: number): number {
+  const scale = Math.min(PLAYER_WORDS_MAX_SCALE, Math.max(1, fontScale))
+  return Math.ceil(HEADER_ART * scale)
+}
+
+export type Rect = { x: number; y: number; width: number; height: number }
+
+/**
+ * Where the big artwork is drawn on the sheet, for a plan that shows it. `area` is the box it may
+ * use: `width` wide and, for a contained square, `height` high from `top`, between the `sides`.
+ * Null when there is no artwork to draw.
+ */
+export function artworkRect(
+  plan: ArtworkPlan,
+  area: {
+    width: number
+    top: number
+    sides: { left: number; right: number }
+  },
+): Rect | null {
+  if (plan.kind === "hidden") return null
+  if (plan.kind === "edge") {
+    return { x: 0, y: 0, width: area.width, height: plan.height }
+  }
+  const room = area.width - area.sides.left - area.sides.right
+  const side = Math.floor(Math.min(room, plan.height) - 16)
+  if (side <= 0) return null
+  return {
+    x: area.sides.left + (room - side) / 2,
+    y: area.top + (plan.height - side) / 2,
+    width: side,
+    height: side,
+  }
+}
+
+/**
+ * The move and scale that bring the big artwork to the header's thumbnail, whose top left corner
+ * is at `to`. React Native scales about the middle, so the move is from middle to middle.
+ */
+export function artworkMorph(from: Rect, to: { x: number; y: number }) {
+  return {
+    translateX: to.x + HEADER_ART / 2 - (from.x + from.width / 2),
+    translateY: to.y + HEADER_ART / 2 - (from.y + from.height / 2),
+    scale: from.width > 0 ? HEADER_ART / from.width : 1,
+  }
+}
+
 /** The gap between the episode page's round buttons (48 pt): 16, or less if the row is narrow. */
 export function actionGap(available: number | null, count: number): number {
   if (available === null || count < 2) return 16

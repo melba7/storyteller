@@ -10,10 +10,9 @@ import {
   positionAt,
   progressFraction,
   skipSymbol,
-  sleepChip,
-  speedChip,
+  sleepWords,
+  speedWords,
   switchRest,
-  transcriptChip,
 } from "./playerLook"
 import { SKIP_AD_ACCESSIBILITY, SKIP_AD_LABEL } from "./skipAdLook"
 
@@ -79,43 +78,37 @@ describe("skipSymbol", () => {
   })
 })
 
-describe("the player's chips", () => {
-  it("say the speed big, and in full to a screen reader", () => {
-    expect(speedChip(1.2)).toEqual({
-      big: "1.2×",
-      label: "Speed",
+describe("the player's buttons", () => {
+  it("say the speed short, and in full to a screen reader", () => {
+    expect(speedWords(1.2)).toEqual({
+      text: "1.2×",
       accessibilityLabel: "Playback speed 1.2x",
     })
-    expect(speedChip(1).big).toBe("1×")
-    expect(speedChip(2).big).toBe("2×")
+    expect(speedWords(1).text).toBe("1×")
+    expect(speedWords(2).text).toBe("2×")
   })
 
-  it("show the moon while no sleep timer is set", () => {
-    expect(sleepChip(null, { kind: "none" })).toEqual({
-      label: "Sleep",
+  it("show only the moon while no sleep timer is set", () => {
+    expect(sleepWords(null, { kind: "none" })).toEqual({
       accessibilityLabel: "Sleep timer, off",
     })
   })
 
   it("show the whole minutes left while a sleep timer is set", () => {
     const countdown = { kind: "countdown", endsAt: 0 } as const
-    expect(sleepChip(30 * 60, countdown).big).toBe("30m")
-    expect(sleepChip(61, countdown).big).toBe("2m")
-    expect(sleepChip(0, countdown).big).toBe("1m")
-    expect(sleepChip(720 * 60, countdown).big).toBe("720m")
-    expect(sleepChip(754, countdown).accessibilityLabel).toBe(
+    expect(sleepWords(30 * 60, countdown).text).toBe("30m")
+    expect(sleepWords(61, countdown).text).toBe("2m")
+    expect(sleepWords(0, countdown).text).toBe("1m")
+    expect(sleepWords(720 * 60, countdown).text).toBe("720m")
+    expect(sleepWords(754, countdown).accessibilityLabel).toBe(
       "Sleep timer, 12:34 left",
     )
-    expect(sleepChip(null, { kind: "endOfEpisode" }).big).toBe("End")
+    expect(sleepWords(null, { kind: "endOfEpisode" }).text).toBe("End")
   })
 
-  it("have the words Skip ad and Transcript", () => {
+  it("have the words Skip ad", () => {
     expect(SKIP_AD_LABEL).toBe("Skip ad")
     expect(SKIP_AD_ACCESSIBILITY).toMatch(/^Skip ad\./)
-    expect(transcriptChip).toEqual({
-      label: "Transcript",
-      accessibilityLabel: "Transcript",
-    })
   })
 
   it("rest on a see-through white, so they show on the gradient's foot", () => {

@@ -17,9 +17,14 @@ import { blendOver } from "@/modules/podcasts/artworkTint"
 import { chapterArtwork } from "@/modules/podcasts/chapters"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import {
+  HEADER_ART,
+  HEADER_GAP,
+  HEADER_LOW_LEFT,
   MIN_ART_AREA,
   artworkPlan,
+  artworkRect,
   artworkSides,
+  headerRowHeight,
   minPanelArea,
   panelNeedsRoom,
   sheetGutters,
@@ -49,6 +54,7 @@ import { PlayerVolume } from "./PlayerVolume"
 import { SheetFade } from "./SheetFade"
 import { SheetProvider } from "./playerSheetContext"
 import { useChapters } from "./useChapters"
+import { usePanelMorph } from "./usePanelMorph"
 
 /** The space kept free left and right of the panels and the controls. */
 const SIDE = 32
@@ -57,9 +63,10 @@ const GRABBER = 24
 
 /**
  * The player sheet: the artwork's colour as the whole background with a grabber at the top.
- * The artwork, or the queue, the chapters, the notes or the bookmarks in its place, then the
- * title, scrubber, transport row, volume and the bottom row. The transcript is a page of its
- * own over the whole screen (TranscriptScreen), opened from the bottom row.
+ * The artwork, or the queue, the chapters, the notes or the bookmarks in its place under a
+ * small header that the artwork shrinks into. Then the title (while the artwork shows), the
+ * scrubber, transport row, volume and the bottom row. The transcript is a page of its own over
+ * the whole screen (TranscriptScreen), opened from the bottom row.
  */
 export function PlayerScreen() {
   const router = useRouter()
@@ -92,6 +99,12 @@ export function PlayerScreen() {
   }, [requested, router])
   // Null until the room above the controls is measured: a measured 0 means no room at all.
   const [areaHeight, setAreaHeight] = useState<number | null>(null)
+  // The same room as last measured while the artwork showed, with the window's size then. An open
+  // panel has more room (the title is gone), and the artwork must not grow as it leaves.
+  const [artRoom, setArtRoom] = useState<{
+    height: number
+    window: string
+  } | null>(null)
   const [sheet, setSheet] = useState({ width: 0, height: 0 })
   const sheetHeight = sheet.height
   // The sheet's own width: on iPad the modal sheet is narrower than the window.
@@ -119,6 +132,9 @@ export function PlayerScreen() {
   // On the phone the controls are short of height: their lines stand closer, the date goes and the
   // volume comes last, so the row with Skip ad is in sight.
   const low = fillsScreen(windowSize)
+  const open = panel !== "art"
+  const windowKey = `${windowSize.width}x${windowSize.height}`
+  const progress = usePanelMorph(open)
   const gutters = sheetGutters({ side: SIDE, insets, sideBySide: split })
   const columns = splitWidths(width)
   const halves = sheetHalves(split, width)
@@ -128,7 +144,7 @@ export function PlayerScreen() {
   const plan = artworkPlan({
     sheetWidth: width,
     areaWidth: split ? columns.area : width,
-    areaHeight,
+    areaHeight: artRoom?.window === windowKey ? artRoom.height : areaHeight,
     grabber: GRABBER,
     minArea: MIN_ART_AREA,
     sideBySide: split,
@@ -143,6 +159,20 @@ export function PlayerScreen() {
           Math.min(1, artHeight / sheetHeight),
         )
       : colors.top
+
+  const sides = artworkSides({ insets, gutters, sideBySide: split })
+  const rect = artworkRect(plan, {
+    width: split ? columns.area : width,
+    top: GRABBER,
+    sides,
+  })
+  // The header of an open panel, and where its thumbnail stands on the sheet.
+  const inset = low ? Math.max(0, HEADER_LOW_LEFT - gutters.areaLeft) : 0
+  const thumb = {
+    x: gutters.areaLeft + inset,
+    y: GRABBER + (headerRowHeight(windowSize.fontScale) - HEADER_ART) / 2,
+  }
+  const artUri = chapterArt ?? episode?.imageUrl ?? show?.imageUrl ?? null
 
   // Through the gate, so a double tap on the close control goes back only once.
   function close() {
@@ -177,15 +207,14 @@ export function PlayerScreen() {
           backgroundImage: `linear-gradient(180deg, ${colors.top}, ${colors.bottom})`,
         }}
       >
-        {panel === "art" && plan.kind !== "hidden" && episode ? (
+        {rect && episode ? (
           <PlayerArtwork
-            uri={chapterArt ?? episode.imageUrl ?? show?.imageUrl ?? null}
-            width={split ? columns.area : width}
-            height={plan.kind === "contained" ? plan.height : artHeight}
+            uri={artUri}
+            rect={rect}
+            thumb={thumb}
+            progress={progress}
             fadeTo={fadeTo}
             contained={plan.kind === "contained"}
-            top={GRABBER}
-            sides={artworkSides({ insets, gutters, sideBySide: split })}
           />
         ) : null}
         <PlayerClose onClose={close} />
@@ -212,20 +241,29 @@ export function PlayerScreen() {
                   paddingLeft: panel === "art" ? 0 : gutters.areaLeft,
                   paddingRight: panel === "art" ? 0 : gutters.areaRight,
                   // Large text gives the controls the whole sheet, and an open panel none of it.
-                  minHeight:
-                    panel === "art" ? 0 : minPanelArea(windowSize.fontScale),
+                  minHeight: open
+                    ? minPanelArea(windowSize.fontScale) +
+                      headerRowHeight(windowSize.fontScale) +
+                      HEADER_GAP
+                    : 0,
                   ...halves.area,
                 }}
-                onLayout={(event) =>
-                  setAreaHeight(event.nativeEvent.layout.height)
-                }
+                onLayout={(event) => {
+                  const { height } = event.nativeEvent.layout
+                  setAreaHeight(height)
+                  if (!open) setArtRoom({ height, window: windowKey })
+                }}
               >
                 <PlayerPanelPage
                   panel={panel}
                   episode={episode}
                   show={show}
                   chapters={chapters}
-                  onDone={() => setChosen("art")}
+                  artwork={artUri}
+                  progress={progress}
+                  inset={inset}
+                  onPanel={setChosen}
+                  onShow={goToShow}
                 />
                 {panel !== "art" && areaHeight !== null && sheetHeight > 0 ? (
                   <SheetFade at={(GRABBER + areaHeight) / sheetHeight} />
@@ -250,13 +288,11 @@ export function PlayerScreen() {
                   left={gutters.controlsLeft}
                   right={gutters.controlsRight}
                   low={low}
+                  titleBlock={!open ? "shown" : split ? "hidden" : "gone"}
+                  progress={progress}
                   tight={
                     !split &&
-                    panelNeedsRoom(
-                      sheetHeight,
-                      panel !== "art",
-                      windowSize.fontScale,
-                    )
+                    panelNeedsRoom(sheetHeight, open, windowSize.fontScale)
                   }
                 />
                 {/* Clear of the folded iPhone Duo's strip like the controls above, which keeps

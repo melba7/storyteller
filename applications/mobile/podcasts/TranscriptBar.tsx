@@ -9,8 +9,6 @@ import {
   SkipForwardButton,
 } from "./PlayerTransport"
 
-/** The play button's disc is this much smaller than the bar, so it does not touch the bar's edges. */
-const DISC_MARGIN = 8
 /** The skip buttons are as tall as the player's, or as the bar if that is less. */
 const SKIP_BOX = 56
 
@@ -42,7 +40,6 @@ export function TranscriptBar({
         isPlaying={isPlaying}
         isBuffering={isBuffering}
         box={height}
-        disc={height - DISC_MARGIN}
       />
       <SkipForwardButton box={Math.min(SKIP_BOX, height)} />
     </View>
