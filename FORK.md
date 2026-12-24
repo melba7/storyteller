@@ -175,22 +175,39 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in `extraThemes`, so Uniwind builds their colours. The section wraps itself in
   one `ScopedTheme` (`app/(root)/podcasts/_layout.tsx`) with the listener's
   choice.
-- `applications/mobile/app/(root)/index.tsx` (10 markers): the Books | Podcasts
+- `applications/mobile/app/(root)/index.tsx` (14 markers): the Books | Podcasts
   switch at the top of the Books screen, the Continue card under it and its
-  loading shapes. On Android the menu button opens the side menu
-  (`podcasts/SectionMenu.tsx`). A plain launch opens Podcasts once, and the card
-  for an empty library waits until the books were read. The screen's bar stands
-  in an iPhone Duo's strip.
-- `applications/mobile/app/(root)/settings.tsx` (6 markers): the atmosphere's
+  loading shapes. The first two rows are "Currently reading" and "Read", whose
+  shelf is in `app/(root)/shelf/[type].tsx` (4 markers). On Android the menu
+  button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch opens
+  Podcasts once, and the card for an empty library waits until the books were
+  read. The screen's bar stands in an iPhone Duo's strip.
+- `applications/mobile/app/(root)/settings.tsx` (9 markers): the atmosphere's
   section in Settings, which also imports a sounds folder, and the row that
   opens the listening stats. "Log out" asks first, and the rows stand as far
-  from the side as the large title.
+  from the side as the large title. A server that no longer takes the login has
+  a button to sign in again (`lofi/refusedServers.ts`), and a card on Books home
+  says so (`lofi/SignInAgainCard.tsx`).
 - `applications/mobile/app/(root)/server.tsx` (10 markers): a scanned QR code is
   handled once until its failure alert is closed (a `useRef` flag in
   `handleBarcodeScanned`), so one bad or expired code shows one alert and not
   one for every camera frame. The code that failed is not read again either.
   Login takes the first tap after typing, and the page stays below its title
   when the keyboard goes away.
+- A book server that moves (`lofi/serverMove.ts`): its old address only points
+  to the new one, and the login gets lost on the way, so covers, books, places
+  and statuses fail. `store/serverApi.ts` (3 markers) asks at the new address
+  from then on. `components/LoginButton.tsx` (6) signs in there and
+  `auth/saveServerSession.ts` (4) keeps the server with its books, and refuses
+  another reader than the one they belong to. The covers take the login of a new
+  sign-in (`store/localApi.ts`).
+- A status that was changed on the phone stays until the server has been told of
+  it: `database/statuses.ts` (1 marker), `database/serverBooks.ts`,
+  `store/listeners/listBooksListener.ts` and
+  `store/listeners/positionSyncListener.ts` (3). A book that is begun or
+  finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`).
+- `applications/mobile/store/listeners/bookImportedListener.ts` (1 marker): a
+  book that another app opens goes back to the Books home that is there.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
@@ -244,10 +261,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   marker) tells the reader that an iPhone Duo is open by its window, and by the
   hinge only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
-  `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
-  (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
+  `database/serverBooks.ts` (5), `store/localApi.ts` (3), `store/serverApi.ts`
+  (3), `store/persistence/files.ts` (3), `store/actions.ts` (1),
   `hooks/useAvailableFormats.ts` (1) and in `store/listeners/`
-  `downloadListener.ts` (1), `listBooksListener.ts` (2), `playerListeners.ts`
+  `downloadListener.ts` (1), `listBooksListener.ts` (3), `playerListeners.ts`
   and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
   authors are matched by name, covers are kept outside the image cache, a
   stopped download ends instead of hanging, and a sync no longer stops at one
@@ -261,7 +278,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
   screen until the first page is on the screen, loads `apple-look/lostTouch.ts`
   and shows a failure at startup in a dialog that fits the screen,
-  `components/LoginButton.tsx` (2) answers an incomplete address,
+  `components/LoginButton.tsx` answers an incomplete address,
   `components/FontLoader.tsx` (1) no longer leaves an empty box,
   `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
   `components/ui/icon.tsx` (1) fills an icon with its own colour and

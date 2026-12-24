@@ -36,10 +36,12 @@ export function getDirtyStatuses() {
     .execute()
 }
 
-export async function setBookStatusClean(bookUuid: UUID) {
+// LOFI-FORK: only for the status that was sent. A newer one has to be sent too
+export async function setBookStatusClean(bookUuid: UUID, statusUuid: UUID) {
   await db
     .updateTable("bookToStatus")
     .set({ dirty: "false" })
     .where("bookUuid", "=", bookUuid)
+    .where("statusUuid", "=", statusUuid)
     .execute()
 }

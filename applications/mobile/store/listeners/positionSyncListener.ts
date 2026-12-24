@@ -10,6 +10,7 @@ import { type AppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
 import { serverApi } from "@/store/serverApi"
 
+import { booksAreComing } from "./listBooksListener" // LOFI-FORK
 import { startAppListening } from "./listenerMiddleware"
 
 export async function syncPositions(dispatch: AppDispatch) {
@@ -93,6 +94,9 @@ export async function syncPositions(dispatch: AppDispatch) {
       continue
     }
 
+    // LOFI-FORK: it is sent in three seconds, once the list is written down (see FORK.md)
+    if (booksAreComing(book.serverUuid, dispatch)) continue
+
     try {
       const serverStatuses = await dispatch(
         serverApi.endpoints.listStatuses.initiate(
@@ -115,7 +119,10 @@ export async function syncPositions(dispatch: AppDispatch) {
         ),
       ).unwrap()
 
-      await setBookStatusClean(book.uuid)
+      // LOFI-FORK: a list that was asked for meanwhile may bring the old one back, so it is sent
+      // again then. Only this status counts as sent: another may have been chosen since
+      if (booksAreComing(book.serverUuid, dispatch)) continue
+      await setBookStatusClean(book.uuid, status.uuid)
     } catch (e) {
       logger.debug(`Failed to call updateStatus`)
       logger.debug(e)

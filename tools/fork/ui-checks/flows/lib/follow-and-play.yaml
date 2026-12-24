@@ -5,7 +5,7 @@
 appId: ${APP_ID}
 ---
 - tapOn: "Search"
-- tapOn: "Shows, episodes and words said"
+- tapOn: "Shows, episodes and words said|Search podcasts"
 - inputText: ${FEED_URL}
 - extendedWaitUntil:
     visible: "Follow this link"
