@@ -3,9 +3,10 @@
 // The search on a show's page: a field above the episodes, and the episodes that match, best
 // first, each with the places its transcript says the words. The rules are showSearch.ts.
 import { Search, X } from "lucide-react-native"
-import { useCallback, useMemo } from "react"
-import { Alert, View } from "react-native"
+import { useCallback, useMemo, useRef, useState } from "react"
+import { Alert, type FlatList, View } from "react-native"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
@@ -60,16 +61,58 @@ export function useShowSearch(
   return useDebouncedSearch(term, search, 250)
 }
 
+/**
+ * Brings the search field up under the bar when it gets the keyboard, so the keyboard covers
+ * neither it nor the results. While typing or searching the list gets a window's height of room
+ * below it, or a short list could not scroll that far.
+ */
+export function useFieldUp<T>(barHeight: number, searching: boolean) {
+  const list = useRef<FlatList<T>>(null)
+  const top = useRef(0)
+  const [typing, setTyping] = useState(false)
+  const { height } = useWindowFrame()
+  return {
+    list,
+    fieldProps: {
+      onFocus: () => {
+        setTyping(true)
+        requestAnimationFrame(() =>
+          list.current?.scrollToOffset({
+            offset: top.current - barHeight,
+            animated: true,
+          }),
+        )
+      },
+      onBlur: () => setTyping(false),
+      onTop: (y: number) => {
+        top.current = y
+      },
+    },
+    footer: typing || searching ? <View style={{ height }} /> : undefined,
+  }
+}
+
 /** The search field above the show's episodes. */
 export function ShowSearchField({
   term,
   onTerm,
+  onFocus,
+  onBlur,
+  onTop,
 }: {
   term: string
   onTerm: (term: string) => void
+  /** The field got the keyboard: the page brings it up under the bar. */
+  onFocus: () => void
+  onBlur: () => void
+  /** Where the field's row starts in the list. */
+  onTop: (y: number) => void
 }) {
   return (
-    <View className="px-safe-or-4 plus:px-safe-or-5 pt-5">
+    <View
+      className="px-safe-or-4 plus:px-safe-or-5 pt-5"
+      onLayout={(event) => onTop(event.nativeEvent.layout.y)}
+    >
       <View className="bg-secondary dark:bg-input flex-row items-center gap-2 rounded-full pl-3">
         <Icon as={Search} size={16} className="text-muted-foreground" />
         <Input
@@ -79,6 +122,8 @@ export function ShowSearchField({
           maxFontSizeMultiplier={1.5}
           value={term}
           onChangeText={onTerm}
+          onFocus={onFocus}
+          onBlur={onBlur}
           returnKeyType="search"
           autoCorrect={false}
           autoCapitalize="none"

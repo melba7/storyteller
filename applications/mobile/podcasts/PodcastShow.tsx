@@ -37,6 +37,7 @@ import {
   type ShowFound,
   ShowSearchField,
   SpokenLines,
+  useFieldUp,
   useShowSearch,
 } from "./ShowSearch"
 import { useEpisodes, useHeldWhileLeaving, usePageShow } from "./hooks"
@@ -73,6 +74,7 @@ export function PodcastShow({ id }: { id: string }) {
   const selection = useSelection()
   const { begin } = selection
   const { barHeight, titleInBar, onTitleBottom, onScroll } = useBarOverPicture()
+  const field = useFieldUp<Item>(barHeight, searching)
   const focused = useIsFocused()
   const items = useMemo(() => {
     if (!show.data) return []
@@ -197,6 +199,7 @@ export function PodcastShow({ id }: { id: string }) {
         </BelowBar>
       ) : (
         <FlatList<Item>
+          ref={field.list}
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
           keyboardShouldPersistTaps="handled"
@@ -223,7 +226,11 @@ export function PodcastShow({ id }: { id: string }) {
                 barHeight={barHeight}
                 onTitleBottom={onTitleBottom}
               />
-              <ShowSearchField term={term} onTerm={setTerm} />
+              <ShowSearchField
+                term={term}
+                onTerm={setTerm}
+                {...field.fieldProps}
+              />
               <SectionHeader title={searching ? "Best matches" : "Episodes"} />
             </>
           }
@@ -265,6 +272,7 @@ export function PodcastShow({ id }: { id: string }) {
               />
             )
           }
+          ListFooterComponent={field.footer}
           renderItem={renderItem}
           strictMode
           extraData={selection.selected}
