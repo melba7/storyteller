@@ -14,11 +14,9 @@ import {
   formatStorage,
   sortDownloads,
 } from "@/modules/podcasts/downloads"
+import { dateWords } from "@/modules/podcasts/episodeRowLook"
 import { type DownloadInfo } from "@/modules/podcasts/index"
-import {
-  type StoredEpisode,
-  formatEpisodeDate,
-} from "@/modules/podcasts/library"
+import { type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 import { withTranscript } from "@/modules/podcasts/transcripts"
@@ -31,6 +29,7 @@ import { RowsSkeleton } from "./RowsSkeleton"
 import { ScreenBar } from "./ScreenBar"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useAdsInfo } from "./useAds"
+import { useBigWords } from "./useBigWords"
 import {
   confirmDelete,
   useDownloadMap,
@@ -146,9 +145,10 @@ const DownloadRow = memo(function DownloadRow({
   const look = downloadLook(info, title)
   const transcript = useTranscript(info.episodeId)
   const ads = useAdsInfo(info.episodeId)
+  const bigWords = useBigWords()
   const details = [
     showTitle,
-    episode ? formatEpisodeDate(episode.publishedAt) : "",
+    episode ? dateWords(episode.publishedAt, Date.now()) : "",
     withAds(
       withTranscript(
         look.status,
@@ -178,7 +178,10 @@ const DownloadRow = memo(function DownloadRow({
             <Text className="font-semibold" numberOfLines={2}>
               {title}
             </Text>
-            <Text className="text-muted-foreground text-sm" numberOfLines={2}>
+            <Text
+              className="text-muted-foreground text-sm"
+              numberOfLines={bigWords ? 3 : 2}
+            >
               {details}
             </Text>
           </View>

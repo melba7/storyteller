@@ -3174,7 +3174,7 @@ search bar circle thing".
       left), the merge and one TestFlight build (Mo's OK: "When done with
       everything merge and upload").
 
-## The start of the app (found after 72.1, 2026-12-23)
+## The start of the app and sharp covers (found after 72.1, 2026-12-23)
 
 Seen on the films of the foldings, part of the same check (Mo: "double and
 triple check for bugs especially visual bugs").
@@ -3205,8 +3205,22 @@ triple check for bugs especially visual bugs").
       was tapped.
 - [ ] **O4 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
       dark, the largest text, and both phones on their side. Done when: every
-      page has been looked at and what was found is fixed.
-- [ ] **O5 Check and ship**: the full checks, one pull request, the merge and
+      page has been looked at and what was found is fixed. Found and fixed: the
+      blurry covers (O5); at very large text cut words in Library, in a show's
+      long name, in Downloaded and in the colour codes of the theme editor,
+      "1.0x" on two lines and the sleep timer's buttons unequally high; switches
+      that are off could not be seen when Podcasts is dark on a light phone, nor
+      the one of the chapter that plays in the player's list on a light phone.
+- [ ] **O5 Covers are sharp in every size**: the full player's cover was the one
+      of the small player, stretched, and stayed so. That came with the small
+      copies of J2. SDWebImage keeps the copy it made last in memory under the
+      whole picture's name, and expo-image looks there first for the next size.
+      Now every copy is made from the picture in the phone's storage
+      (`CoverCopyGuard.swift`), and the blurry copies that 72.1 left on a phone
+      are not used again. Done when: no copy on the simulators is smaller than
+      its place. The picture tour measures that at its end from now on
+      (`cover-copies.mjs`), and with the code of 72.1 it fails.
+- [ ] **O6 Check and ship**: the full checks, one pull request, the merge and
       one TestFlight build (Mo's OK: "When done with everything merge and
       upload").
 
@@ -3257,8 +3271,7 @@ triple check for bugs especially visual bugs").
 - The same review, Podcasts: a row that is dragged to the edge of a list does
   not scroll it; a feed's date without a comma after the weekday is not read; a
   feed text with thousands of unclosed tags takes long; links in a show's own
-  description cannot be tapped (an episode's can); a date in Downloaded names
-  this year.
+  description cannot be tapped (an episode's can).
 - The same review, at the largest text sizes on the closed Duo: iOS draws the
   Books home's "…" menu partly off the left edge (its own menu, wider than the
   room it is given), and show names under tiles stop with "…" on one line.

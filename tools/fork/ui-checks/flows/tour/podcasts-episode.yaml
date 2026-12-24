@@ -124,6 +124,9 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn: "Up Next options for .*"
 - tapOn: "Play Next"
+# At very large text the page has scrolled and the tab bar is small: the first tap only brings all
+# of it.
+- tapOn: "Library"
 - tapOn: "Library"
 - tapOn:
     text: "Up Next.*"

@@ -28,6 +28,7 @@ import {
 
 import { ChoiceChip } from "./ChoiceChip"
 import { PressableScale } from "./PressableScale"
+import { useBigWords } from "./useBigWords"
 import { useChapters } from "./useChapters"
 import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
 
@@ -103,6 +104,7 @@ function SleepSheet({
   onClose: () => void
 }) {
   const [typed, setTyped] = useState("")
+  const bigWords = useBigWords()
   // The sheet itself goes up with the number pad: it is short enough to lie wholly behind it, and
   // scrolling inside it never brought the field into sight.
   const keyboard = useKeyboardState((s) => (s.isVisible ? s.height : 0))
@@ -150,7 +152,7 @@ function SleepSheet({
           {SLEEP_PRESET_MINUTES.map((minutes) => (
             <ChoiceChip
               key={minutes}
-              className="grow basis-[30%]"
+              className={bigWords ? "grow basis-[45%]" : "grow basis-[30%]"}
               label={minutesLabel(minutes)}
               chosen={chosenMinutes === minutes}
               onPress={() => choose(() => start(minutes))}

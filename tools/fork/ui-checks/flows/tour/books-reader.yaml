@@ -9,13 +9,18 @@ appId: ${APP_ID}
     visible: "15 min"
     timeout: 10000
 - takeScreenshot: b71-reader-sleep-open
+# Beside the menu, and below it at very large text.
 - tapOn:
-    point: "15%,45%"
+    point: "15%,75%"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b72-reader-sleep-closed
 - assertVisible: "Open sleep timer menu"
 - tapOn: "Open reading settings"
+# The first time since the app started, this sheet needs a second.
+- extendedWaitUntil:
+    visible: "Dark mode"
+    timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b73-reader-settings

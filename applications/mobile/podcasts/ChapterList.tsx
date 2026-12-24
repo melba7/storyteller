@@ -1,6 +1,12 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRef } from "react"
-import { ScrollView, type ScrollViewInstance, Switch, View } from "react-native"
+import {
+  ScrollView,
+  type ScrollViewInstance,
+  Switch,
+  View,
+  useColorScheme,
+} from "react-native"
 
 import { Text } from "@/components/ui/text"
 import {
@@ -12,7 +18,7 @@ import type { PodcastChapter } from "@/modules/podcasts/index"
 import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { chipRest } from "@/modules/podcasts/playerLook"
+import { switchRest } from "@/modules/podcasts/playerLook"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
@@ -39,6 +45,7 @@ export function ChapterList({
   )
   const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
+  const switchOff = switchRest(sheet.ink, useColorScheme() !== "dark")
   // The chapter playing is in sight when the list opens: on a short sheet it was cut in half below.
   const list = useRef<ScrollViewInstance>(null)
   const placed = useRef(false)
@@ -129,8 +136,8 @@ export function ChapterList({
               // React Native puts a switch at the top of its row, and iOS draws its bar for a
               // light page, which this sheet is not.
               style={{ alignSelf: "center" }}
-              ios_backgroundColor={chipRest(sheet.ink)}
-              trackColor={{ false: chipRest(sheet.ink) }}
+              ios_backgroundColor={switchOff}
+              trackColor={{ false: switchOff }}
               value={chapter.skipped}
               accessibilityLabel={`Skip the chapter ${chapter.title}`}
               onValueChange={(skipped) =>

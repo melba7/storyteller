@@ -43,7 +43,7 @@ export function LibraryRow({
         <View
           className={`${ROW} min-h-14 flex-1 flex-row items-center gap-2 py-3`}
         >
-          <Text className="flex-1 text-xl" numberOfLines={1}>
+          <Text className="flex-1 text-xl" numberOfLines={2}>
             {title}
           </Text>
           {shown ? (

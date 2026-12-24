@@ -12,6 +12,7 @@ import {
   skipSymbol,
   sleepChip,
   speedChip,
+  switchRest,
   transcriptChip,
 } from "./playerLook"
 import { SKIP_AD_ACCESSIBILITY, SKIP_AD_LABEL } from "./skipAdLook"
@@ -120,6 +121,12 @@ describe("the player's chips", () => {
   it("rest on a see-through white, so they show on the gradient's foot", () => {
     expect(chipRest("#ffffff")).toBe("#ffffff24")
     expect(chipRest("#000000")).toBe("#ffffff4d")
+  })
+
+  it("have more light under a chapter's switch when the phone is light", () => {
+    expect(switchRest("#ffffff", true)).toBe("#ffffff99")
+    expect(switchRest("#ffffff", false)).toBe(chipRest("#ffffff"))
+    expect(switchRest("#000000", true)).toBe(chipRest("#000000"))
   })
 
   it("line up with the controls above them", () => {
