@@ -34,13 +34,12 @@ function entry(action: MenuAction) {
 /**
  * On iOS the menu is the link's own, which UIKit shows over the tile itself. A SwiftUI menu
  * around the tile would leave an empty place in the shelf once it closes (see `TapMenu`).
- * The tile zooms into the cover at the top of the book's page (apple-look/BookPageTop.tsx).
  */
 export function BookTileLink({ href, actions, children }: BookTileLinkProps) {
   return (
     <SpokenTile tile={children}>
       <Link asChild href={href}>
-        <Link.Trigger withAppleZoom>{children}</Link.Trigger>
+        <Link.Trigger>{children}</Link.Trigger>
         <Link.Menu>{actions.map(entry)}</Link.Menu>
       </Link>
     </SpokenTile>
