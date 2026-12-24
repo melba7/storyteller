@@ -47,7 +47,7 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn: "Search"
 - tapOn:
-    text: "Shows, episodes and words said"
+    text: "Shows, episodes and words said|Search podcasts"
     optional: true
 - inputText: "harbour"
 - waitForAnimationToEnd:
@@ -106,7 +106,7 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn: "Search"
 - tapOn:
-    text: "Shows, episodes and words said"
+    text: "Shows, episodes and words said|Search podcasts"
     optional: true
 - inputText: "harbour"
 - waitForAnimationToEnd:

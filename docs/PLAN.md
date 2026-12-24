@@ -3229,8 +3229,77 @@ triple check for bugs especially visual bugs").
       merge and one TestFlight build (Mo's OK: "When done with everything merge
       and upload").
 
+## Bold and larger text, as on Mo's phone (found after 73.1, 2026-12-24)
+
+Mo's own pictures show iOS's Bold Text and text one step larger than normal. The
+picture tour had never used both, so every page was looked at once more like
+that, in the dark, on the closed and the open iPhone Duo.
+
+- [ ] **AA1 The tour can write bold**: `bold` in front of the flows
+      (`tools/fork/ui-checks/tour.sh`). Done when: a picture of the tour has the
+      letters of Mo's pictures.
+- [ ] **AA2 What it showed**: in the sleep timer "10 minutes" was written
+      smaller than "5 minutes" beside it; above a book's contents "Bookmarks"
+      and "Highlights" almost touched each other on a closed iPhone Duo; on an
+      open one, and on an iPhone on its side, the hint in Podcasts' search field
+      was cut ("Shows, episodes a…"), so it is "Search podcasts" there; the name
+      of the backup's repository lost its last word in its field. Three small
+      finds of the check before are in it too: the player showed in the round
+      corners of the number pad under the sleep timer, an empty smart playlist
+      told of "the pencil at the top", which stands at the side on a closed
+      iPhone Duo, and the flows took their picture of the token's field before
+      the page had moved it above the keyboard. Done when: the pictures of the
+      new code show each of them right.
+- [ ] **AA3 Check and ship**: the full checks, one pull request, the merge and
+      one TestFlight build (Mo's OK: "When done with everything merge and
+      upload").
+
+## Books from the server again, Home's first rows and the swipe back (Mo's asks 2026-12-24)
+
+"No book covers. Can you add": Mo's book server had a new address since
+2026-11-30. Its old one only points to the new one, and iOS follows such a
+pointer without the login. So every cover, the list of books, the places and the
+reading statuses failed, and the app said nothing.
+
+- [ ] **AB1 The app follows its server**: when an answer comes from another
+      address and the login is known there, the phone asks there from then on
+      (`lofi/serverMove.ts`). Signing in goes to the new address too and keeps
+      the server with its books, whichever way one signs in, but refuses another
+      reader. Done when: a made-up server moves, and the covers and a new book
+      are there without a word from the reader.
+- [ ] **AB2 What was changed on the phone stays**: a status that the server has
+      not been told of is not overwritten by its next list, and is sent after
+      it, also when it is changed twice in a row. Done when: a book that is
+      marked as read while the server can't be reached is still "Read" when it
+      is back, on the server too.
+- [ ] **AB3 A login that has run out is told**: a card on Books home leads to
+      Settings, where the server has a button to sign in again. The books and
+      covers come back at once. Done when: the made-up server forgets the login,
+      and the app says so until the reader has signed in again.
+- [ ] **AB4 Home begins with "Currently reading" and "Read"** ("The first two
+      rows should be currently reading and read. Reading should include short
+      stay in hell. Read should include redwood"): the phone marks a book as its
+      server does, "Reading" once it is begun and "Read" at 98%, so a book from
+      Files is in these rows too (`lofi/statusFollowsPlace.ts`). A book that is
+      marked as read shows its author, not the "2%" it was left at. Done when:
+      an imported book that was begun stands under "Currently reading".
+- [ ] **AB5 A swipe back stays in its section** ("In podcasts I can swipe back
+      to books. Shouldn't work like that. Swipe back is just to Home Screen of
+      podcasts when there and books when there"): on the first page of a tab in
+      Podcasts nothing happens, as in Apple Podcasts. A book that another app
+      opens no longer puts a second Books home over the first. Done when: the
+      flow `swipes-back` ends in the section it began in.
+- [ ] **AB6 Check and ship**: the full checks, one pull request with the bold
+      text's fixes, the merge and one TestFlight build (Mo's OK: "When done with
+      everything merge and upload").
+
 ## Later
 
+- A server's covers are only in the phone's image cache. When the server can't
+  be reached for long they go, so keep those of downloaded books beside the
+  book's files, as an imported book's are.
+- A book from Files and the same book on the server are two books on the phone.
+  They could be joined by title and author, with one place.
 - React Native 0.88.2 or later, with upstream's next merge. It passes on the
   touches that `apple-look/lostTouch.ts` passes on now, so that file can go, and
   it does less work while the app starts (`UIManager.js`).
@@ -3239,7 +3308,7 @@ triple check for bugs especially visual bugs").
   to load says "No … yet" above the error; the Books home shows only its switch
   when the library can't be read; all smart playlists share one symbol; a
   finished book that is started again is not on the Continue card until the
-  server calls it "Reading"; in light Podcasts pages iOS 27 keeps the clock
+  reader calls it "Reading"; in light Podcasts pages iOS 27 keeps the clock
   black over a dark cover; an episode that is heard to its end during a phone
   call can come back into Up Next; on an open Duo held upright the reader sets a
   book in two narrow columns (upstream's rule for wide phones); the contents of

@@ -2,6 +2,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "Open details for The Salt Road"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
     index: 0

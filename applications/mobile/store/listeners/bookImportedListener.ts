@@ -225,7 +225,8 @@ startAppListening({
   effect: async (action, listenerApi) => {
     // if we are already on the home screen, don't replace it
     if (action.payload.from === "open-with") {
-      router.replace("/")
+      // LOFI-FORK: a second Books home came over the first one, to be swiped away too
+      router.dismissTo("/")
     }
 
     const uuid = randomUUID()

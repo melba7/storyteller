@@ -26,6 +26,7 @@ import {
 import { deepEquals } from "@/deepEquals"
 import { staysWithoutServer } from "@/lofi/keptBooks"
 import { logger } from "@/logger"
+import { type AppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
 import {
   getLocalAudioBookCoverUrl,
@@ -39,6 +40,18 @@ import { type UUID } from "@/uuid"
 import { startAppListening } from "./listenerMiddleware"
 
 const running = new Set<UUID>()
+
+/**
+ * LOFI-FORK: whether the server's list of books is on its way or being written down. It may hold a
+ * status from before the phone's change is sent, which would come back with it.
+ */
+export function booksAreComing(serverUuid: UUID, dispatch: AppDispatch) {
+  const { getRunningQueryThunk } = serverApi.util
+  return (
+    running.has(serverUuid) ||
+    !!dispatch(getRunningQueryThunk("listBooks", { serverUuid }))
+  )
+}
 
 startAppListening({
   matcher: serverApi.endpoints.listBooks.matchFulfilled,

@@ -4,6 +4,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "Read The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Read The Lamp at Gull Point"
     index: 0

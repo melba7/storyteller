@@ -264,8 +264,9 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
 - **Nothing private is in it.** `tour-books.mjs` makes ten books with covers,
   the time listened to them and a short read-aloud EPUB, and `tour-feeds.mjs`
   makes two podcasts with sound, chapters and a transcript. `tour-server.mjs`
-  serves the podcasts to the simulator. All of it is made at run time and none
-  is committed.
+  serves the podcasts to the simulator, and `tour-book-server.mjs` plays a
+  Storyteller server with three books of its own. All of it is made at run time
+  and none is committed.
 - **The flows** are in `flows/tour/`. Without `--flows` all of them run, which
   takes about a minute each. The files whose names begin with `open-` are the
   starts they share. `podcasts-follow` follows the made-up podcasts, so it goes
@@ -286,7 +287,11 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   the keyboard goes away. `books-plain` reads the made-up book once without its
   voice and once as a book of pictures, and both must open again where they were
   left; the pictures must also answer to taps. `tour.sh` imports the two just
-  before it, so it comes last.
+  before it, so it comes late. `swipes-back` swipes back as far as it goes in
+  both sections, which must end at the section's own first page. `books-server`
+  signs in to the made-up server, which then moves to another address and later
+  forgets the login, as Mo's did (2026-12-24). `book-server.log` in the results
+  says what the app asked it, and whether the login came along.
 - **The iPhone Duo**: `duo-closed` in front of the flows
   (`--flows "duo-closed books-home"`) takes the tour on the closed Duo.
   `duo-open` does the same and then opens the phone. Maestro cannot tap on the
@@ -312,6 +317,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   the pages are in the folder `measured`). It is for eyes too: a link in a line
   of text may be small, and a `hitSlop` in the code does not show in the
   numbers.
+- **Bold text**: `bold` in front of the flows (after all those words) turns on
+  iOS's Bold Text. Every word is wider then, most of all together with
+  `--text-size extra-large`. Many phones are set like that, and a word that fits
+  in a normal picture may be cut or written smaller there.
 - **What a run leaves**: the pictures are in `tour-light/` or `tour-dark/` of
   the results folder, small copies in its folder `small`. A flow also fails when
   the app is gone at its end, and the end of the run prints the app's log, its

@@ -4,6 +4,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "Open details for The Salt Road"
+    direction: DOWN
+    visibilityPercentage: 60
 - evalScript: ${output.n = 0}
 - repeat:
     times: 4
@@ -43,6 +47,10 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 15000
+- scrollUntilVisible:
+    element: "Listen to The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Listen to The Lamp at Gull Point"
     index: 0

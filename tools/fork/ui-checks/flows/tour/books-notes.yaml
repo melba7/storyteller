@@ -35,6 +35,7 @@ appId: ${APP_ID}
     element: "This is the last line of the note."
     direction: DOWN
     speed: 60
+    timeout: 60000
 - takeScreenshot: b100d-long-note-end
 - tapOn:
     point: "50%,8%"

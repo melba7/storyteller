@@ -1,0 +1,74 @@
+# Picture tour, both sections: a swipe back goes back a page, and on the first page of a section
+# nowhere. Podcasts lies over Books, and the swipe went on to it. Needs podcasts-follow's shows.
+appId: ${APP_ID}
+---
+# The app starts on Podcasts, with nothing under it. From Books it comes to lie over them.
+- runFlow: open-books.yaml
+- tapOn: "Podcasts"
+- extendedWaitUntil:
+    visible: "Library"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Home"
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 1%, 45%
+    end: 75%, 45%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s10-podcasts-home-swiped
+- assertVisible: "Library"
+# Since iOS 26 such a swipe may also start in the middle of the page.
+- swipe:
+    start: 25%, 7%
+    end: 90%, 7%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Library"
+- runFlow: open-harbour.yaml
+- swipe:
+    start: 1%, 45%
+    end: 75%, 45%
+    duration: 300
+- extendedWaitUntil:
+    notVisible: "Filter episodes"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 1%, 45%
+    end: 75%, 45%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s11-show-swiped-twice
+- assertVisible: "Library"
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 1%, 45%
+    end: 75%, 45%
+    duration: 300
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    start: 1%, 45%
+    end: 75%, 45%
+    duration: 300
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s12-books-home-swiped
+- assertVisible: "Search books"

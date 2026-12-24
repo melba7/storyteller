@@ -3,6 +3,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "Listen to The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Listen to The Lamp at Gull Point"
     index: 0
@@ -33,6 +37,10 @@ appId: ${APP_ID}
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+- scrollUntilVisible:
+    element: "Open details for The Salt Road"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
     index: 0
