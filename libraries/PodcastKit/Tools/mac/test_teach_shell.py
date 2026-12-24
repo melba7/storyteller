@@ -62,6 +62,7 @@ case "$script" in
   teach_backup.py) echo "teaching-2026-11-25-0430.tar.gz: written. 1 files, 1.0 KB, in somewhere." ;;
   teach_habits.py) echo "$RANDOM$RANDOM" > "$folder/habits.json" ;;
   teach_train.py) echo "$RANDOM$RANDOM" > "$folder/ad-model.json" ;;
+  teach_net.py) echo "$RANDOM$RANDOM" > "$folder/ad-net.bin" ;;
   teach_cues.py) echo "$RANDOM$RANDOM" > "$folder/ad-cues.json" ;;
   teach_library.py) echo "$RANDOM$RANDOM" > "$folder/ad-library.json" ;;
   teach_snap.py) mkdir -p "$folder/labels-snapped"; echo "$RANDOM$RANDOM" > "$folder/labels-snapped/a.json" ;;
@@ -185,10 +186,14 @@ class Setup(unittest.TestCase):
         self.program("swift", SWIFT)
         self.program("podcast-teach", TEACH)
         self.program("caffeinate", '#!/bin/bash\nshift\nexec "$@"\n')
+        # The Python with torch and numpy, which teaches the ad net.
+        self.net_bin = os.path.join(self.home, "Storyteller Lofi", "python-mood", "bin")
+        os.makedirs(self.net_bin)
+        self.program("python", PYTHON, self.net_bin)
         open(self.calls, "w").close()
 
-    def program(self, name, text):
-        path = os.path.join(self.bin, name)
+    def program(self, name, text, folder=None):
+        path = os.path.join(folder or self.bin, name)
         with open(path, "w") as f:
             f.write(text)
         os.chmod(path, 0o755)
@@ -221,7 +226,7 @@ class Setup(unittest.TestCase):
 # The model step comes after the build of podcast-teach, which fits its weights (--fit-tool).
 BACKUP = "python3 teach_backup.py make --check"
 FINISH_ORDER = [BACKUP, "python3 teach_habits.py", "swift build -c release --product podcast-teach",
-                "swift build -c release --show-bin-path", "python3 teach_train.py",
+                "swift build -c release --show-bin-path", "python3 teach_train.py", "python3 teach_net.py",
                 "python3 teach_cues.py", "python3 teach_library.py", "podcast-teach sounds",
                 "podcast-teach meaning", "podcast-teach joints", "podcast-teach score",
                 "python3 teach_settings.py",
@@ -268,7 +273,7 @@ class FinishTests(Setup):
         done = self.run_script("teach-finish.sh")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.short(), FINISH_ORDER)
-        for line in ("Backup: worked", "Habits: worked", "Model: worked", "Cues: worked", "Library: worked", "Sounds: worked",
+        for line in ("Backup: worked", "Habits: worked", "Model: worked", "Net: worked", "Cues: worked", "Library: worked", "Sounds: worked",
                      "Meaning: worked", "Joints: worked", "Score: worked", "Settings: worked", "Publish: worked"):
             self.assertIn("  " + line, done.stdout)
         for number in range(1, 10):
@@ -278,7 +283,7 @@ class FinishTests(Setup):
         done = self.run_script("teach-finish.sh")
         summary = done.stdout[done.stdout.index("Summary:"):]
         labels = re.findall(r"^  (\w+): ", summary, re.M)
-        self.assertEqual(labels, ["Backup", "Habits", "Model", "Cues", "Library", "Sounds", "Meaning", "Joints",
+        self.assertEqual(labels, ["Backup", "Habits", "Model", "Net", "Cues", "Library", "Sounds", "Meaning", "Joints",
                                   "Score", "Settings", "Publish"])
 
     def test_the_podcast_teach_tools_get_the_teaching_folder(self):
@@ -289,6 +294,22 @@ class FinishTests(Setup):
         self.assertIn("podcast-teach meaning %s" % folder, calls)
         self.assertIn("podcast-teach joints %s" % folder, calls)
         self.assertIn("podcast-teach score %s" % folder, calls)
+
+    def test_without_the_python_that_has_torch_the_net_is_left_out(self):
+        os.remove(os.path.join(self.net_bin, "python"))
+        done = self.run_script("teach-finish.sh")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.short(), [call for call in FINISH_ORDER if "teach_net.py" not in call])
+        self.assertIn("  Net: left out", done.stdout)
+        self.assertIn("finetune.sh", done.stdout)
+        self.assertIn("  Publish: worked", done.stdout)
+
+    def test_a_net_that_could_not_be_taught_stops_nothing(self):
+        done = self.run_script("teach-finish.sh", CODES="teach_net.py=2")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.short(), FINISH_ORDER)
+        self.assertIn("  Net: failed", done.stdout)
+        self.assertIn("The phone keeps the one it has", done.stdout)
 
     def test_a_failing_step_is_said_and_the_later_ones_still_run(self):
         done = self.run_script("teach-finish.sh", FAIL="teach_train.py")
@@ -361,8 +382,9 @@ class FinishTests(Setup):
         # an earlier run would be old news (ScoreFailedTests), so the settings step is left out.
         self.assertEqual(self.short(), [BACKUP, "python3 teach_habits.py",
                                         "swift build -c release --product podcast-teach",
-                                        "python3 teach_train.py", "python3 teach_cues.py",
-                                        "python3 teach_library.py", "python3 teach_publish.py"])
+                                        "python3 teach_train.py", "python3 teach_net.py",
+                                        "python3 teach_cues.py", "python3 teach_library.py",
+                                        "python3 teach_publish.py"])
         self.assertIn("podcast-teach did not build", done.stdout)
         self.assertIn("  Sounds: failed", done.stdout)
         self.assertIn("  Meaning: failed", done.stdout)

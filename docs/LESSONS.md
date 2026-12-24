@@ -782,3 +782,17 @@ One line per lesson.
   tiles zoomed into the book page: the tour's swipes back to the top ended on
   Home). Zoom only into pages without pull to refresh, or accept that pulling
   down closes them.
+- 2026-12-24: two copies of a podcast episode can carry other ads (one was
+  marked, the other transcribed). Two episodes of the test had the marks of
+  another copy, 68 pieces of talk counted as ads, and made every score look
+  worse. A mark whose times do not fit the transcript's lines is a sign of it:
+  look at the worst episodes of a test before trusting its number.
+- 2026-12-24: saved numbers need a key that can't meet itself: two episodes of a
+  daily show began with the same words and had the same number of lines, so one
+  was judged with the other's scores.
+- 2026-12-24: the average of the weights a net had at the end of two or three
+  passes over the same lessons is better than the last of them, for nothing
+  (loss on unseen breaks 2.78 and 2.82 alone, 2.64 averaged).
+- 2026-12-24: a new finder is measured alone before it is joined with the old
+  ones. The word rules and the word model beside the ad net only added wrong
+  skips, so they were left out where the net is there.

@@ -141,7 +141,7 @@ extension PodcastAdFinder {
     // under the mark of the finder it belongs to, so a crash in it is not repeated every launch.
     let guardian = PodcastFinderGuard.shared
     var asked: [FoundAd] = []
-    if modes.level(FinderNames.wordModel) != .off, PodcastTeaching.shared.files.model != nil {
+    if modes.level(FinderNames.wordModel) != .off, PodcastTeaching.shared.files.local.givesChances {
       asked =
         guardian.hold([FinderNames.wordModel], episode: id) { _ in
           wordModelQuestions(id, modes, transcript, collect.allAds)
@@ -151,7 +151,7 @@ extension PodcastAdFinder {
     // file are joined already, so the words are found again here (as `localAds` does for the file).
     if modes.joints && modes.steadyToo {
       collect.words = PodcastTeaching.shared.files.local.ads(
-        transcript: transcript, episodeDuration: transcript.duration)
+        transcript: transcript, show: modes.show, episodeDuration: transcript.duration)
     }
     let snapped = (modes.joints ? pass?.joints : nil).flatMap { joints in
       guardian.hold([FinderNames.joints], episode: id) { _ in
@@ -178,16 +178,14 @@ extension PodcastAdFinder {
     return result
   }
 
-  /// The questions the word model's middle band gives (its own chance between the ask threshold
-  /// and its start threshold), outside every ad of the file after the new skips.
+  /// The questions about what the ad net or the word model is half sure of (its own chance from the
+  /// ask threshold on), outside every ad of the file after the new skips.
   private func wordModelQuestions(
     _ id: String, _ modes: NewModes, _ transcript: Transcript, _ ads: [FoundAd]
   ) -> [FoundAd] {
-    guard modes.level(FinderNames.wordModel) != .off,
-      let model = PodcastTeaching.shared.files.model
-    else { return [] }
-    return AdAsks.questions(
-      model: model, lines: AdChunker.number(transcript.lines), duration: transcript.duration,
+    guard modes.level(FinderNames.wordModel) != .off else { return [] }
+    return PodcastTeaching.shared.files.local.questions(
+      lines: AdChunker.number(transcript.lines), show: modes.show, duration: transcript.duration,
       from: modes.tuning.askThreshold, outside: ads, source: FinderNames.wordModel)
   }
 

@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's teaching files from the Mac (see FORK.md).
 //
-// The Mac writes eight teaching files and a list of them, `Podcasts/teaching.json`, into the
+// The Mac writes ten teaching files and a list of them, `Podcasts/teaching.json`, into the
 // linked folder (docs/PODCASTS-ADS-TEACHING.md). These are the rules for which files the phone
 // fetches and for the table of feeds it sends to the native side. Nothing here touches the
 // folder or the native modules (teachingSync.ts does).
@@ -11,8 +11,8 @@ export const TEACHING_LIST_FILE = "Podcasts/teaching.json"
 
 /**
  * The files the Mac may teach with, in the order they are fetched. The Mac's teach_publish.py
- * writes the same eight (its test compares the two lists) and the phone's `TeachingFiles.install`
- * and `AdSoundLibrary.install` take the same eight.
+ * writes the same ten (its test compares the two lists) and the phone's `PodcastTeaching` takes
+ * the same ten.
  */
 export const TEACHING_NAMES = [
   "ad-model.json",
@@ -23,18 +23,37 @@ export const TEACHING_NAMES = [
   "show-settings.json",
   "ahead-ads.json",
   "ad-cues.json",
+  "ad-net.bin",
+  "ad-reader.bin",
 ] as const
 
 export type TeachingName = (typeof TEACHING_NAMES)[number]
 
+/**
+ * The ad net and the ad reader: numbers, not text, and too big to go through JavaScript, so they are
+ * handed over as files.
+ */
+export const BIG_FILES = [
+  "ad-net.bin",
+  "ad-reader.bin",
+] as const satisfies readonly TeachingName[]
+
 /** A file bigger than this is never fetched; the Mac keeps them under 4.5 MB. */
 export const MAX_TEACHING_BYTES = 5_000_000
+
+/** The same for the two big ones; the Mac keeps each under 36 MB. */
+export const MAX_BIG_BYTES = 40_000_000
 
 /** The teaching files run at most this often (milliseconds). */
 export const TEACHING_EVERY_MS = 10 * 60 * 1000
 
 export type TeachingListed = { sha256: string; bytes: number }
 export type TeachingList = Partial<Record<TeachingName, TeachingListed>>
+
+/** Whether a teaching file is handed over as a file. */
+export function isBig(name: TeachingName): boolean {
+  return BIG_FILES.some((big) => big === name)
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -68,10 +87,31 @@ export function parseTeachingList(text: string): TeachingList | null {
   return list
 }
 
+/** The files the phone refused in this launch, by name: the checksum asked for, and when (ms). */
+export type Refusals = Record<string, { sha256: string; at: number }>
+
+/**
+ * How long a refused file is left alone. iCloud can bring the Mac's new list before the new file
+ * that it names, and the old file, which is still there, is refused then.
+ */
+export const REFUSED_REST_MS = 10 * 60_000
+
+/** The checksums of the files refused so short a time before `now` that they are left alone. */
+export function stillRefused(
+  refused: Readonly<Refusals>,
+  now: number,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(refused)
+      .filter(([, { at }]) => now - at < REFUSED_REST_MS)
+      .map(([name, { sha256 }]) => [name, sha256]),
+  )
+}
+
 /**
  * The files to fetch: the listed ones whose SHA-256 is not the installed one and whose size is
  * not over the limit. `installed` maps a name to the checksum of the file the phone has.
- * `refused` maps a name to the checksum of a file the phone refused earlier in this launch; the
+ * `refused` maps a name to the checksum of a file the phone has just refused (`stillRefused`); the
  * same file is not fetched again.
  */
 export function filesToFetch(
@@ -81,7 +121,8 @@ export function filesToFetch(
 ): TeachingName[] {
   return TEACHING_NAMES.filter((name) => {
     const listed = list[name]
-    if (!listed || listed.bytes > MAX_TEACHING_BYTES) return false
+    const most = isBig(name) ? MAX_BIG_BYTES : MAX_TEACHING_BYTES
+    if (!listed || listed.bytes > most) return false
     const sha = listed.sha256.toLowerCase()
     if (refused[name]?.toLowerCase() === sha) return false
     return installed[name]?.toLowerCase() !== sha

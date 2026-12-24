@@ -415,6 +415,11 @@ export type SkipNote = {
   kind: AdKind
   /** When the note appeared, in milliseconds. */
   shownAt: number
+  /**
+   * The ad was the end of the episode before the one that plays (`episodeId`): which episode
+   * that was, and its show's name.
+   */
+  ended?: { episodeId: string; showTitle: string }
 }
 
 export function skipNote(event: AdSkipped, now: number): SkipNote {
@@ -448,14 +453,32 @@ const SKIPPED_WORDS: Record<AdKind, string> = {
   credits: "Skipped credits",
 }
 
-/** "Skipped ad", "Skipped promo"... for the small player, where the length would be cut off. */
+/**
+ * "Skipped ad", "Skipped promo"... for the small player, where the length would be cut off. "Skipped
+ * last ad" for the one the episode before ended with.
+ */
 export function skipNoteWords(note: SkipNote): string {
-  return SKIPPED_WORDS[note.kind]
+  const words = SKIPPED_WORDS[note.kind]
+  return note.ended && note.kind !== "credits"
+    ? words.replace("Skipped ", "Skipped last ")
+    : words
 }
 
-/** "Skipped ad (1:05)", "Skipped promo (1:05)", "Skipped host plug (1:05)"... */
+/**
+ * "Skipped ad (1:05)", "Skipped promo (1:05)", "Skipped host plug (1:05)"... and "Skipped last ad
+ * of The Daily (1:05)", the same words as Swift's `SkipNotice`.
+ */
 export function skipNoteText(note: SkipNote): string {
-  return `${skipNoteWords(note)} (${formatClock(note.length)})`
+  const show = note.ended?.showTitle.trim()
+  const words = skipNoteWords(note) + (show ? ` of ${show}` : "")
+  return `${words} (${formatClock(note.length)})`
+}
+
+/** What a screen reader says for the note's Undo. */
+export function skipNoteUndoLabel(note: SkipNote): string {
+  if (!note.ended) return "Undo the ad skip"
+  const show = note.ended.showTitle.trim() || "the episode before"
+  return `Undo the ad skip and go back to ${show}`
 }
 
 /** Whether the note is still to be shown at `now`. */

@@ -4,6 +4,8 @@
 // second before the ad's first word, so no word of the show is clipped. An ad whose first word
 // is in the first seconds of an episode begins at zero (SponsorBlock's rule for a segment at the
 // start); one whose first word comes later (theme music or a cold open before it) does not.
+// When nobody speaks for a while after an ad, the show is back with its music and not with its next
+// word, so the skip ends soon after the ad's last word.
 import Foundation
 import PodcastTranscripts
 
@@ -21,6 +23,13 @@ enum AdLanding {
     start: Double, end: Double, words: [TranscriptWord]
   ) -> (start: Double, end: Double) {
     (landingStart(start, words: words), landingEnd(end, words: words))
+  }
+
+  /// The latest end of a skip that nobody speaks after: a while after the last word that starts
+  /// before `end`. Nil when there is no such word.
+  static func quietEnd(_ end: Double, words: [TranscriptWord]) -> Double? {
+    let at = firstIndex(startingAtOrAfter: end - endTolerance, in: words)
+    return at > 0 ? words[at - 1].end + AdRules.landAfter : nil
   }
 
   /// The index of the first word that starts at or after `time`. The words are in order.

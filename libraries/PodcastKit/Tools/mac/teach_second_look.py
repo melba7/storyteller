@@ -45,7 +45,7 @@ from teach_paid import (CAP_REACHED, FAILED_IN_A_ROW, IN_A_ROW, NOT_CONFIRMED, U
                         Spender, claude_asker)
 from teach_store import FOLDER, Busy, Problem, require_manifest, run_lock, write_json
 from teach_train import valid_label
-from teach_truth import LABELS, overlap, read_truth, truth_path
+from teach_truth import LABELS, overlap, read_comparison, truth_path
 
 BUDGET = "second-look"
 HARD_CAP = 5.0
@@ -193,7 +193,7 @@ def episode_inputs(folder, entry):
         with open(os.path.join(folder, LABELS, identifier + ".json"), encoding="utf-8") as f:
             label = json.load(f)
         with open(truth_path(folder, identifier), encoding="utf-8") as f:
-            stretches = [s for s in read_truth(f.read()) if s[1] - s[0] <= LONGEST]
+            stretches = [s for s in read_comparison(f.read()) if s[1] - s[0] <= LONGEST]
     except (OSError, ValueError):
         return None
     if not lines or not valid_label(label) or not stretches:

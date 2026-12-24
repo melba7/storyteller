@@ -154,12 +154,9 @@ extension PodcastAdFinder {
         PodcastTimeline.mark(
           id, "partial pass: \(found.ads.count) ads, \(found.refusedPieces ?? 0) pieces refused")
         lock.withLock { partialFailures[id] = nil }
-        // The model's answers replaced the local ads inside the stretch it asked about: again.
+        // The model's answers replaced the local ads inside the stretch it asked about: again. The
+        // ads the phone remembers are among them (`localAds`).
         addLocalToPartial(local, ads: ads, duration: partial.duration)
-        // The ads the phone remembers join what the model found, in the stretch it looked at.
-        let head = PrepRules.headSeconds
-        let looked = isPlaying ? partial.words : partial.words.filter { $0.end <= head }
-        addRemembered(id, ads: ads, words: looked)
         // The list and the seek bar show what was found so far.
         scan()
         // The player hears the new ranges of the episode it plays at once.

@@ -4,9 +4,13 @@ import Foundation
 /// The files the Mac's teaching run gives the phone, kept in one folder of the app. They are the
 /// Mac's own files: a show is named in them by its feed address, and `load` turns that into the
 /// app's show id with a table. The ad sounds are another file kept in the same folder
-/// (`AdSoundLibrary`), so the folder holds eight files in all.
+/// (`AdSoundLibrary`), so the folder holds ten files in all.
 public struct TeachingFiles: Sendable {
   public static let maxBytes = 5_000_000
+  /// The ad net, which finds the ads in the words when it is there, with the ad reader beside it
+  /// when that is there too. Both are much bigger than the other files, so they stay on disk and are
+  /// read bit by bit (`AdNetFile`).
+  public var net: AdNet?
   public var model: AdWordModel?
   /// The model that reads what a line means. Nil when the Mac has not published one or the file is
   /// damaged: the layer is then off. The Mac publishes it only when its check on held-out episodes
@@ -21,10 +25,11 @@ public struct TeachingFiles: Sendable {
   public var ahead: AheadFile
   /// The opening and return lines the Mac learned. No file reads as no cues.
   public var cues: AdCues
-  public var local: LocalAds { LocalAds(model: model) }
+  public var local: LocalAds { LocalAds(net: net, model: model) }
 
   /// Nothing taught yet.
   public init() {
+    net = nil
     model = nil
     meaning = nil
     seeds = KnownAds()
@@ -38,14 +43,18 @@ public struct TeachingFiles: Sendable {
   /// seeds, no habits and the built-in settings.
   /// `shows` maps a feed key (`FeedKey.key`) to the app's show id. An ad of one show, the
   /// habits of a show, or the settings of a show, whose feed is not in it is left out; an ad of
-  /// every show is kept.
+  /// every show is kept. `names` gives the name of a show by its id, for the ad reader.
   public static func load(
-    folder: URL, now: Date = Date(), shows: [String: String] = [:]
+    folder: URL, now: Date = Date(), shows: [String: String] = [:],
+    names: @escaping @Sendable (String) -> String? = { _ in nil }
   ) -> TeachingFiles {
     var files = TeachingFiles()
     files.model = read(AdWordModel.fileName, in: folder).flatMap { AdWordModel(data: $0) }
     files.meaning = read(AdMeaningModel.fileName, in: folder).flatMap { AdMeaningModel(data: $0) }
     let showOf = MacFiles.table(shows)
+    files.net = AdNet.load(from: folder.appendingPathComponent(AdNet.fileName), showOf: showOf)
+    files.net?.reader = AdReader.load(from: folder.appendingPathComponent(AdReader.fileName))
+    files.net?.nameOf = names
     if let data = read(ShowTuning.fileName, in: folder) {
       files.tuning = ShowTuning(data: data, showOf: showOf)
     }
@@ -81,10 +90,11 @@ public struct TeachingFiles: Sendable {
   }
 
   /// Checks `data` and writes it as `name` in `folder`. False when the name is not one of the
-  /// seven files it keeps (not the ad sounds), the data is larger than `maxBytes`, or it is not what the Mac writes under that
-  /// name (a model the phone can run, or a version 1 file with the right list). A refused file
-  /// leaves the old one in place. The settings are only checked for their shape here: the Mac
-  /// always writes a `shows` list, and each entry is read leniently by `ShowTuning` later.
+  /// seven files it keeps (not the ad sounds, the ad net or the ad reader), the data is larger than
+  /// `maxBytes`, or it is not what the Mac writes under that name (a model the phone can run, or a
+  /// version 1 file with the right list). A refused file leaves the old one in place. The settings
+  /// are only checked for their shape here: the Mac always writes a `shows` list, and each entry is
+  /// read leniently by `ShowTuning` later.
   public static func install(name: String, data: Data, folder: URL) -> Bool {
     guard data.count <= maxBytes else { return false }
     switch name {
@@ -112,6 +122,27 @@ public struct TeachingFiles: Sendable {
     } catch {
       return false
     }
+  }
+
+  /// The same for the ad net and the ad reader, which are too big to be handed over as data: checks
+  /// the file at `file` and moves it into `folder`. A refused file leaves the old one in place and
+  /// stays where it is.
+  public static func install(name: String, file: URL, folder: URL) -> Bool {
+    switch name {
+    case AdNet.fileName:
+      guard AdNet.load(from: file) != nil else { return false }
+    case AdReader.fileName:
+      guard AdReader.load(from: file) != nil else { return false }
+    default:
+      return false
+    }
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    } catch {
+      return false
+    }
+    // Takes the old file's place in one step. Whoever still reads the old one can finish.
+    return rename(file.path, folder.appendingPathComponent(name).path) == 0
   }
 
   // MARK: The model's numbers
@@ -151,8 +182,10 @@ public struct TeachingFiles: Sendable {
       precision: number(any?["precision"]), recall: number(any?["recall"]))
   }
 
-  /// The numbers of the model installed in `folder`, or nil when there is none.
+  /// The numbers of the model installed in `folder` that finds the ads in the words: the ad net's, else
+  /// the word model's. Nil when there is none.
   public static func modelInfo(in folder: URL) -> ModelInfo? {
-    read(AdWordModel.fileName, in: folder).flatMap { modelInfo(data: $0) }
+    if let net = AdNet.load(from: folder.appendingPathComponent(AdNet.fileName)) { return net.info }
+    return read(AdWordModel.fileName, in: folder).flatMap { modelInfo(data: $0) }
   }
 }

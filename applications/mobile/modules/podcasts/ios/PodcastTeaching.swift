@@ -1,10 +1,11 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// What the Mac taught the phone, kept in `Podcasts/teaching/`: the small model, the library of
-// ads, the shows' habits, the table of feeds, the Mac's marks of the night before (and the table
-// of episodes that tells which episode is which mark) and the sounds. It is read the first time
-// something asks and again after each install, only from a background task: the head scan, the
-// ad finder and the module's own async functions. A missing or broken file is simply nothing taught.
+// What the Mac taught the phone, kept in `Podcasts/teaching/`: the ad net and the ad reader, the
+// small model, the library of ads, the shows' habits, the table of feeds, the Mac's marks of the
+// night before (and the table of episodes that tells which episode is which mark) and the sounds.
+// It is read the first time something asks and again after each install, only from a background
+// task: the head scan, the ad finder and the module's own async functions. A missing or broken file
+// is simply nothing taught.
 // The rules (the shapes of the files, the table, the state) are PodcastAds and PodcastAudioMatch.
 import Foundation
 import PodcastAds
@@ -67,7 +68,9 @@ final class PodcastTeaching: @unchecked Sendable {
       if let taught { return taught }
       let folder = Self.folder
       let loaded = Taught(
-        files: TeachingFiles.load(folder: folder, now: Date(), shows: TeachingShows.load(from: folder)),
+        files: TeachingFiles.load(
+          folder: folder, now: Date(), shows: TeachingShows.load(from: folder),
+          names: { EpisodeShows.shared.name(ofShow: $0) }),
         sounds: AdSoundLibrary.load(from: folder.appendingPathComponent(AdSoundLibrary.fileName)),
         episodes: AheadEpisodes.load(from: folder))
       taught = loaded
@@ -90,16 +93,37 @@ final class PodcastTeaching: @unchecked Sendable {
         : TeachingFiles.install(name: name, data: data, folder: folder)
       guard kept else { return false }
       if name == AdSoundLibrary.fileName { soundsInstallCount += 1 }
-      var state = TeachingState.load(from: folder)
-      state.record(name: name, sha256: actual, at: Date())
-      do {
-        try state.save(to: folder)
-      } catch {
-        NSLog("Podcasts: the teaching state could not be saved: \(error)")
-      }
-      taught = nil
+      noteInstalled(name, sha256: actual)
       return true
     }
+  }
+
+  /// The same for the ad net and the ad reader, which are too big to go through JavaScript as text:
+  /// `file` is a copy in the app's own folders. A copy that is taken is moved, one that is refused
+  /// stays.
+  func install(name: String, file: URL, sha256: String) -> Bool {
+    guard let actual = try? FileHash.sha256(of: file), actual == sha256.lowercased() else {
+      return false
+    }
+    return lock.withLock {
+      guard TeachingFiles.install(name: name, file: file, folder: Self.folder) else { return false }
+      noteInstalled(name, sha256: actual)
+      return true
+    }
+  }
+
+  /// Notes an installed file in the state, and forgets what was read, so that the next use reads
+  /// the new one. The lock is held by the caller.
+  private func noteInstalled(_ name: String, sha256: String) {
+    let folder = Self.folder
+    var state = TeachingState.load(from: folder)
+    state.record(name: name, sha256: sha256, at: Date())
+    do {
+      try state.save(to: folder)
+    } catch {
+      NSLog("Podcasts: the teaching state could not be saved: \(error)")
+    }
+    taught = nil
   }
 
   /// Saves which feed is which show (`{"<feed key>": "<show id>"}`). A text that is not such an

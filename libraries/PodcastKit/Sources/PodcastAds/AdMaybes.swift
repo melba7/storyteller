@@ -34,15 +34,39 @@ public enum AdMaybes {
   ) -> [FoundAd] {
     let real = lines.filter { $0.start.isFinite && $0.end.isFinite }
     guard real.count == lines.count, !lines.isEmpty else { return [] }
-    var cutoffs = AdWordModel.Thresholds()
-    cutoffs.start = startChance
-    cutoffs.stay = stayChance
-    cutoffs.sure = model.thresholds.sure
     let rows = model.probabilities(lines: lines, duration: duration)
+    let cutoffs = cutoffs(sure: model.thresholds.sure)
     let spans =
       model.version >= 2
       ? AdWordModel.decodeTwo(rows: rows, lines: lines, thresholds: cutoffs)
       : AdWordModel.decode(rows: rows, lines: lines, thresholds: cutoffs)
+    return weak(spans, lines: lines, outside: outside, source: source)
+  }
+
+  /// The same from the ad net's chances.
+  public static func weak(
+    net: AdNet, lines: [NumberedLine], show: String?, duration: Double?, outside: [FoundAd],
+    source: String
+  ) -> [FoundAd] {
+    let real = lines.filter { $0.start.isFinite && $0.end.isFinite }
+    guard real.count == lines.count, !lines.isEmpty else { return [] }
+    let spans = AdWordModel.decodeTwo(
+      rows: net.probabilities(lines: lines, show: show, duration: duration), lines: lines,
+      thresholds: cutoffs(sure: AdWordModel.Thresholds().sure))
+    return weak(spans, lines: lines, outside: outside, source: source)
+  }
+
+  private static func cutoffs(sure: Double) -> AdWordModel.Thresholds {
+    var cutoffs = AdWordModel.Thresholds()
+    cutoffs.start = startChance
+    cutoffs.stay = stayChance
+    cutoffs.sure = sure
+    return cutoffs
+  }
+
+  private static func weak(
+    _ spans: [AdWordModel.Span], lines: [NumberedLine], outside: [FoundAd], source: String
+  ) -> [FoundAd] {
     let byNumber = Dictionary(lines.map { ($0.number, $0) }, uniquingKeysWith: { first, _ in first })
     var found: [FoundAd] = []
     for span in spans {

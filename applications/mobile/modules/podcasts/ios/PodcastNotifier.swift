@@ -15,8 +15,13 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
   /// Every notification of ours has an id that starts with this.
   static let idPrefix = "podcasts.new-episodes."
 
-  /// The notice about a skipped ad. There is one at a time: the next takes its place.
-  private static let skipId = "podcasts.ad-skipped"
+  /// The notices about a skipped ad. There is one of each at a time: the next takes its place.
+  enum SkipNote: String, CaseIterable {
+    /// The last skip in the episode that plays.
+    case skipped = "podcasts.ad-skipped"
+    /// The ad the episode before ended with.
+    case ended = "podcasts.end-ad-skipped"
+  }
   private static let undoAction = "podcasts.undo-skip"
 
   private var center: UNUserNotificationCenter { UNUserNotificationCenter.current() }
@@ -32,12 +37,14 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
     if center.delegate == nil { center.delegate = self }
     Self.waiting.async {
       let undo = UNNotificationAction(identifier: Self.undoAction, title: SkipNotice.undo)
-      UNUserNotificationCenter.current().setNotificationCategories([
-        UNNotificationCategory(identifier: Self.skipId, actions: [undo], intentIdentifiers: [])
-      ])
+      UNUserNotificationCenter.current().setNotificationCategories(
+        Set(
+          SkipNote.allCases.map {
+            UNNotificationCategory(identifier: $0.rawValue, actions: [undo], intentIdentifiers: [])
+          }))
     }
-    // One that is left from before the app was closed: its skip can't be taken back any more.
-    removeSkip()
+    // Those left from before the app was closed: their skips can't be taken back any more.
+    SkipNote.allCases.forEach(removeSkip)
   }
 
   /// "granted", "denied" or "undetermined" (not asked yet).
@@ -74,24 +81,24 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
   // MARK: A skipped ad
 
   /// Puts the notice in the lock screen's list. It lights no screen and makes no sound.
-  func postSkip(title: String) async {
+  func postSkip(_ note: SkipNote, title: String) async {
     guard await permission() == "granted" else { return }
     let content = UNMutableNotificationContent()
     content.title = title
     content.body = SkipNotice.hint
-    content.categoryIdentifier = Self.skipId
+    content.categoryIdentifier = note.rawValue
     content.interruptionLevel = .passive
     // The removal of an earlier one may still wait. It must not take this one.
     await withCheckedContinuation { done in Self.waiting.async { done.resume() } }
     try? await center.add(
-      UNNotificationRequest(identifier: Self.skipId, content: content, trigger: nil))
+      UNNotificationRequest(identifier: note.rawValue, content: content, trigger: nil))
   }
 
-  func removeSkip() {
+  func removeSkip(_ note: SkipNote) {
     Self.waiting.async {
       let center = UNUserNotificationCenter.current()
-      center.removePendingNotificationRequests(withIdentifiers: [Self.skipId])
-      center.removeDeliveredNotifications(withIdentifiers: [Self.skipId])
+      center.removePendingNotificationRequests(withIdentifiers: [note.rawValue])
+      center.removeDeliveredNotifications(withIdentifiers: [note.rawValue])
     }
   }
 
@@ -110,8 +117,9 @@ final class PodcastNotifier: NSObject, UNUserNotificationCenterDelegate {
     withCompletionHandler completionHandler: @escaping () -> Void
   ) {
     let undo = response.actionIdentifier == Self.undoAction
+    let note = SkipNote(rawValue: response.notification.request.identifier)
     Task { @MainActor in
-      if undo { PodcastSkipNotice.shared.undoTapped() }
+      if undo, let note { PodcastSkipNotice.shared.undoTapped(note) }
       completionHandler()
     }
   }

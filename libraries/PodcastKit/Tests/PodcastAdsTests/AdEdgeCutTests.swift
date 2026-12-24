@@ -43,8 +43,8 @@ final class AdEdgeCutTests: XCTestCase {
   // MARK: The end
 
   func testTheAdEndsBeforeTheShowIsBackInItsLastLine() throws {
-    // "we're" starts at 57.0. Without the cut the end is a quarter second before the next
-    // line, 69.75.
+    // "we're" starts at 57.0. Without the cut the end is 4.5 seconds after the last word, because
+    // nobody speaks until the next line at 70.
     let found = try ad(ending: "that's acme dot com slash show and we're back with Dana")
     XCTAssertEqual(found.end, 56.75, accuracy: 0.001)
     XCTAssertEqual(found.start, 29.75, accuracy: 0.001)
@@ -52,25 +52,25 @@ final class AdEdgeCutTests: XCTestCase {
 
   func testAWebAddressAfterTheCueKeepsTheWholeLine() throws {
     let found = try ad(ending: "so that is all for now and we're back at acme dot com")
-    XCTAssertEqual(found.end, 69.75, accuracy: 0.001)
+    XCTAssertEqual(found.end, 62.5 + 4.5, accuracy: 0.001)
   }
 
   func testTheAdvertisersNameAfterTheCueKeepsTheWholeLine() throws {
     let found = try ad(
       ending: "go to quokka dot com and we're back with a word on Quokka", advertiser: "Quokka")
-    XCTAssertEqual(found.end, 69.75, accuracy: 0.001)
+    XCTAssertEqual(found.end, 62.5 + 4.5, accuracy: 0.001)
   }
 
   func testFewerThanThreeWordsBeforeTheCueKeepTheWholeLine() throws {
     let found = try ad(ending: "acme.com we're back with Dana")
-    XCTAssertEqual(found.end, 69.75, accuracy: 0.001)
+    XCTAssertEqual(found.end, 54.5 + 4.5, accuracy: 0.001)
     let three = try ad(ending: "acme dot com we're back with Dana")
     XCTAssertEqual(three.end, 52.75, accuracy: 0.001)
   }
 
   func testALineWithNoCueIsNotCut() throws {
     let found = try ad(ending: "that's acme dot com slash show and that is all")
-    XCTAssertEqual(found.end, 69.75, accuracy: 0.001)
+    XCTAssertEqual(found.end, 59.5 + 4.5, accuracy: 0.001)
   }
 
   func testAnUnsureAdIsCutToo() throws {
@@ -87,7 +87,7 @@ final class AdEdgeCutTests: XCTestCase {
     ])
     made.words.removeAll { $0.start == 55 }  // the recogniser lost a word the line still has
     let found = try XCTUnwrap(AdCleanup.run(ranges: [range(2, 3)], transcript: made).first)
-    XCTAssertEqual(found.end, 69.75, accuracy: 0.001)
+    XCTAssertEqual(found.end, 60.5 + 4.5, accuracy: 0.001)
   }
 
   // MARK: The start

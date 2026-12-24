@@ -44,6 +44,16 @@ final class LocalAdsTests: XCTestCase {
     XCTAssertEqual(found.first?.advertiser, "Casper")
   }
 
+  func testWithTheAdNetTheRulesTakeNoPart() throws {
+    let net = try XCTUnwrap(AdNet(data: AdNetTests.data))
+    let texts = lines(["plain", "plain", sponsor, "plain"])
+    let found = LocalAds(net: net, model: model).ranges(lines: texts, show: "x", episodeDuration: 24)
+    let own = net.spans(lines: texts, show: "x", duration: 24)
+    XCTAssertEqual(found.map(\.startLine), own.map(\.firstLine))
+    XCTAssertEqual(found.map(\.endLine), own.map(\.lastLine))
+    XCTAssertTrue(found.allSatisfy { $0.advertiser.isEmpty })
+  }
+
   func testPromoRulesGiveAPromo() {
     let found = LocalAds().ranges(lines: lines(["plain one"] + promo + ["plain two"]))
     XCTAssertEqual(found.map { [$0.startLine, $0.endLine] }, [[2, 4]])

@@ -59,10 +59,12 @@ public enum LocalAdsFile {
   /// With `afterFailure` (the model could not be asked, or its run failed), what the model found
   /// so far (the partial file's ads) stays in the result, and the scratch files stay, so the
   /// next run of the model asks only the pieces it has no answer for. Without it, the scratch
-  /// files go.
+  /// files go. With `modelSkips` false the model only asks on this show: the partial file holds
+  /// what the phone's own finders said when they knew less of the episode, or before they were
+  /// taught again, and `found` takes its place.
   public static func saveFinal(
     _ found: [FoundAd], store: AdsStore, detector: String, detectorVersion: String,
-    osVersion: String, duration: Double, afterFailure: Bool = false
+    osVersion: String, duration: Double, afterFailure: Bool = false, modelSkips: Bool = true
   ) throws -> AdsFile {
     // A prepared file is the Mac's marks on that very copy: it is given back as it is.
     if let prepared = store.load(detector: detector), prepared.isPrepared { return prepared }
@@ -73,8 +75,9 @@ public enum LocalAdsFile {
       undone: store.undoneSoFar(detector: detector))
     // After a failed run, what the model found stays: the pieces done now, and the ads of an
     // older model result that is being replaced (a local-only final file has none to keep).
-    var modelAds = afterFailure ? partial?.ads ?? [] : []
-    if afterFailure, let older = store.load(detector: detector),
+    let keepsModel = afterFailure && modelSkips
+    var modelAds = keepsModel ? partial?.ads ?? [] : []
+    if keepsModel, let older = store.load(detector: detector),
       older.detectorVersion != localVersion
     {
       modelAds += older.ads

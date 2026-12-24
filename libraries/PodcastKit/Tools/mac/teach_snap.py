@@ -22,7 +22,8 @@ so their times are exact to a frame. For each label in <folder>/labels this tool
   is a guess; it could be a network promo. Shorter stretches are left out.
 - A stretch longer than 300 s (the library's longest ad) is left out, for adding and for moving.
 - An episode with no truth file, or whose two downloads agreed (a truth file with no stretch), is
-  copied as it was, byte for byte.
+  copied as it was, byte for byte. So is one whose downloads differ all over the talk (more than
+  teach_truth.MOST_STRETCHES places): they are two mixes of the episode, and no ad is in that.
 
 Claude's own <folder>/labels are never changed. Every label gets a snapped one, so the folder can
 stand in for `labels` in the later steps (--labels labels-snapped). A label of Claude's that moves
@@ -47,7 +48,7 @@ import sys
 
 import teach_segments as seg
 from teach_store import FOLDER
-from teach_truth import LABELS, SNAPPED, covered, overlap, read_truth, save_bytes, truth_path
+from teach_truth import LABELS, SNAPPED, covered, overlap, read_comparison, save_bytes, truth_path
 
 ADD_SECONDS = 10.0
 MAX_STRETCH_SECONDS = 300.0  # teach_library.MAX_SECONDS
@@ -183,10 +184,9 @@ def snap_folder(folder, labels, out, say):
         else:
             truth = read_text(truth_path(folder, identifier))
             try:
-                stretches = None if truth is None else read_truth(truth)
+                stretches = None if truth is None else read_comparison(truth)
             except ValueError as error:
-                say("The comparison of %s was not used: its truth file is not two times to a line (%s)."
-                    % (identifier, error))
+                say("The comparison of %s was not used: %s." % (identifier, error))
                 stretches = None
             if truth is None:
                 total["no_truth"] += 1

@@ -3,9 +3,11 @@
 // Reads `Podcasts/teaching.json` from the linked sounds folder, fetches the files whose
 // checksum is not the installed one and hands each to the native side, which checks and installs
 // it. A file iCloud has not brought yet is tried again at the next run. A file the native side
-// refuses is not sent again in this launch until the list shows another checksum for it. Nothing
-// on the phone is deleted because a file is missing. The rules are in
+// refuses is not sent again for some minutes, unless the list shows another checksum for it.
+// Nothing on the phone is deleted because a file is missing. The rules are in
 // teaching.ts. Not imported by any test, because the native modules are not there.
+import * as FileSystem from "expo-file-system/legacy"
+
 import { LofiScore } from "@/modules/lofi-score"
 
 import { type AppleExport, parseAppleExport } from "./applePodcasts"
@@ -19,13 +21,16 @@ import { feedShows } from "./localFiles"
 import { currentQueue } from "./phoneNotesSync"
 import { type QueueEntry } from "./phoneQueue"
 import {
+  type Refusals,
   TEACHING_LIST_FILE,
   aheadEpisodesText,
   dueForAhead,
   filesToFetch,
+  isBig,
   parseTeachingList,
   parseTeachingState,
   showTableText,
+  stillRefused,
 } from "./teaching"
 import { aheadEpisodesQuery, textChanged } from "./teachingAhead"
 
@@ -37,8 +42,7 @@ let lastEpisodesLook: number | null = null
 // table of episodes worth sending.
 let aheadWanted = false
 let watching = false
-// The files the phone refused in this launch, by name, with the checksum that was refused.
-const refused: Record<string, string> = {}
+const refused: Refusals = {}
 
 /** The Apple Podcasts export in the linked folder, or null when it is not there to read. */
 async function appleExport(): Promise<AppleExport | null> {
@@ -148,27 +152,53 @@ export async function syncTeaching(
   await sendAheadEpisodes(true, readQueue)
   const state = parseTeachingState(await Podcasts.getTeachingState())
   if (backupAhead !== null) await installBackup(backupAhead, state.installed)
-  for (const name of filesToFetch(list ?? {}, state.installed, refused)) {
+  for (const name of filesToFetch(
+    list ?? {},
+    state.installed,
+    stillRefused(refused, Date.now()),
+  )) {
     if (name === "ahead-ads.json" && backupAhead !== null) continue
     const listed = list?.[name]
     if (!listed) continue
     try {
-      const file = await LofiScore.readLinkedFolderFileStatus(
-        `Podcasts/${name}`,
-      )
-      if (file.status !== "found") continue
-      const done = await Podcasts.installTeachingFile(
-        name,
-        file.text,
-        listed.sha256,
-      )
-      if (!done) {
-        refused[name] = listed.sha256
+      const done = isBig(name)
+        ? await installCopy(name, listed.sha256)
+        : await installText(name, listed.sha256)
+      if (done === false) {
+        refused[name] = { sha256: listed.sha256, at: Date.now() }
         console.warn(`The phone did not take ${name} from the Mac`)
       }
     } catch (cause) {
       console.warn(`Couldn't install ${name} from the Mac`, cause)
     }
+  }
+}
+
+/** Hands a file over as text. Null when iCloud has not brought it yet, else whether the phone took it. */
+async function installText(
+  name: string,
+  sha256: string,
+): Promise<boolean | null> {
+  if (!Podcasts || !LofiScore) return null
+  const file = await LofiScore.readLinkedFolderFileStatus(`Podcasts/${name}`)
+  if (file.status !== "found") return null
+  return await Podcasts.installTeachingFile(name, file.text, sha256)
+}
+
+/** The same for a big file: it is copied out of the linked folder and the copy is handed over. */
+async function installCopy(
+  name: string,
+  sha256: string,
+): Promise<boolean | null> {
+  if (!Podcasts || !LofiScore) return null
+  const copy = `${FileSystem.cacheDirectory ?? ""}${name}`
+  const found = await LofiScore.copyLinkedFolderFile(`Podcasts/${name}`, copy)
+  if (found.status !== "copied") return null
+  try {
+    return await Podcasts.installTeachingCopy(name, copy, sha256)
+  } finally {
+    // The phone moves a copy it takes, and leaves one it does not.
+    await FileSystem.deleteAsync(copy, { idempotent: true })
   }
 }
 
@@ -181,9 +211,10 @@ async function installBackup(
   const name = "ahead-ads.json"
   try {
     const sha = await sha256Of(text)
-    if (installed[name]?.toLowerCase() === sha || refused[name] === sha) return
+    if (installed[name]?.toLowerCase() === sha) return
+    if (stillRefused(refused, Date.now())[name] === sha) return
     if (!(await Podcasts.installTeachingFile(name, text, sha))) {
-      refused[name] = sha
+      refused[name] = { sha256: sha, at: Date.now() }
       console.warn("The phone did not take the GitHub backup's marks")
     }
   } catch (cause) {

@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
-import { skipNoteWords } from "@/modules/podcasts/ads"
+import { skipNoteUndoLabel, skipNoteWords } from "@/modules/podcasts/ads"
 import {
   miniPlayerLabel,
   showsMiniPlayer,
@@ -144,7 +144,7 @@ export function MiniPlayerContent() {
             className="bg-secondary rounded-full px-3 py-1.5 active:opacity-60"
             hitSlop={{ top: 8, bottom: 8, left: 4 }}
             accessibilityRole="button"
-            accessibilityLabel="Undo the ad skip"
+            accessibilityLabel={skipNoteUndoLabel(note)}
             onPress={pressUndo}
           >
             <Text

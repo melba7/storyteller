@@ -10,7 +10,8 @@ import test_teach_shell as shell
 
 LABELS = "--labels labels-snapped"
 # What the steps that read labels are, by the start of the call the stand-ins record.
-READING_LABELS = ("python3 teach_habits.py", "python3 teach_train.py", "python3 teach_cues.py", "python3 teach_library.py",
+READING_LABELS = ("python3 teach_habits.py", "python3 teach_train.py", "python3 teach_net.py",
+                  "python3 teach_cues.py", "python3 teach_library.py",
                   "podcast-teach sounds", "podcast-teach meaning", "podcast-teach score")
 NOT_READING_LABELS = ("python3 teach_settings.py", "python3 teach_publish.py")
 CODES = (0, 1, 2, 3, 130)
@@ -274,8 +275,8 @@ class WholeRunTests(Steps):
         summary = done.stdout[done.stdout.index("Summary:"):]
         import re
         self.assertEqual(re.findall(r"^  (\w+): ", summary, re.M),
-                         ["Backup", "Snap", "Habits", "Model", "Cues", "Library", "Sounds", "Meaning", "Joints",
-                          "Score", "Settings", "Publish"])
+                         ["Backup", "Snap", "Habits", "Model", "Net", "Cues", "Library", "Sounds",
+                          "Meaning", "Joints", "Score", "Settings", "Publish"])
 
     def test_the_weekly_run_goes_through_the_same_steps(self):
         self.make("copies")

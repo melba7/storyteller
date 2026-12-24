@@ -182,11 +182,11 @@ enum AdScoreNotes {
   static let gateMostAnHour = 2.0
   static let gateLeastShare = 0.5
 
-  /// Asks the word model's questions of each episode (`AdAsks.questions`), outside the ads the last
+  /// Asks the model's questions of each episode (`LocalAds.questions`), outside the ads the last
   /// row of the scorecard has for it (`finalAds`), from the chance `from`, and counts the ones
   /// that were ads by the rule of a caught ad (`AdScore.caughtShare`: half of the question).
   static func questions(
-    model: AdWordModel, episodes: [TeachingEpisode], finalAds: (TeachingEpisode) -> [FoundAd],
+    _ local: LocalAds, episodes: [TeachingEpisode], finalAds: (TeachingEpisode) -> [FoundAd],
     from: Double, settings: AdSkipSettings = AdSkipSettings()
   ) -> Questions {
     var result = Questions()
@@ -194,8 +194,8 @@ enum AdScoreNotes {
       let seconds = episode.transcript.duration
       guard seconds.isFinite, seconds > 0 else { continue }
       result.hours += seconds / 3600
-      let asked = AdAsks.questions(
-        model: model, lines: AdChunker.number(episode.transcript.lines),
+      let asked = local.questions(
+        lines: AdChunker.number(episode.transcript.lines), show: episode.feed,
         duration: episode.episodeLength, from: from, outside: finalAds(episode), source: "word-model")
       result.count += asked.count
       let marked = Spans(

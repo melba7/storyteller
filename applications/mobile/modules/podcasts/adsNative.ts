@@ -57,6 +57,11 @@ export async function undoAdSkip(): Promise<boolean> {
   return (await Podcasts?.undoAdSkip()) ?? false
 }
 
+/** Goes back to the ad the episode before ended with. False when it is too late. */
+export async function undoEndAdSkip(): Promise<boolean> {
+  return (await Podcasts?.undoEndAdSkip()) ?? false
+}
+
 /**
  * Goes back a few seconds after a skip that went too far. The player saves a trim when that
  * lands inside the ad that was just skipped, so the ad ends there from then on.

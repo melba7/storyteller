@@ -21,6 +21,16 @@ public enum SkipNotice {
     return "\(words(kind)) (\(clock(seconds)))"
   }
 
+  /// The same for the ad the episode before ended with, while the next one plays: "Skipped last ad
+  /// of The Daily (1:05)". A show with no name is left out.
+  public static func endTitle(kind: AdKind, seconds: Double, show: String) -> String {
+    let name = show.trimmingCharacters(in: .whitespacesAndNewlines)
+    let first = kind == .credits ? words(kind) : words(kind).replacingOccurrences(of: "Skipped ", with: "Skipped last ")
+    let whole = name.isEmpty ? first : "\(first) of \(name)"
+    guard seconds.isFinite, seconds >= 1 else { return whole }
+    return "\(whole) (\(clock(seconds)))"
+  }
+
   private static func words(_ kind: AdKind) -> String {
     switch kind {
     case .ad: return "Skipped ad"
