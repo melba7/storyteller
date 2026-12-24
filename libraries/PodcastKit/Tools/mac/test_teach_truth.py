@@ -33,6 +33,15 @@ class TruthFileTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             truth.read_truth("0:10.000 " + "9" * 400 + ":00.000\n")
 
+    def test_two_mixes_of_an_episode_are_no_comparison(self):
+        rows = ["%d:00.000 %d:30.000" % (n, n) for n in range(truth.MOST_STRETCHES)]
+        self.assertEqual(len(truth.read_comparison("\n".join(rows))), truth.MOST_STRETCHES)
+        rows.append("50:00.000 50:30.000")
+        with self.assertRaises(ValueError) as caught:
+            truth.read_comparison("\n".join(rows))
+        self.assertIn("31 places", str(caught.exception))
+        self.assertEqual(len(truth.read_truth("\n".join(rows))), 31)
+
     def test_stretches_come_back_in_order(self):
         self.assertEqual(truth.read_truth("2:00.000 2:30.000\n1:00.000 1:20.000\n"),
                          [(60.0, 80.0), (120.0, 150.0)])
