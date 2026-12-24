@@ -37,7 +37,8 @@ final class AdLeadInTests: XCTestCase {
       ranges: [range(2, 4, .unsure)],
       transcript: spoken([talk, (100, "We'll be right back."), ad, more, back]))
     XCTAssertEqual(found.map(\.start), [104.75], "never later than this after the first word")
-    XCTAssertEqual(found.first?.firstWords.hasPrefix("We'll be right back. This podcast"), true)
+    XCTAssertEqual(
+      found.first?.firstWords.hasPrefix("This podcast is supported"), true, "only what is skipped is quoted")
   }
 
   func testTheSkipBeginsAMomentBeforeTheFirstAdSpeaks() {

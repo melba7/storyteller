@@ -132,7 +132,8 @@ public enum AdCleanup {
       }
       let ad = FoundAd(
         start: start, end: end, kind: span.kind, advertiser: span.advertiser,
-        confidence: span.confidence, firstWords: opening(of: span, words: words))
+        confidence: span.confidence,
+        firstWords: opening(from: max(start, span.start), to: span.end, words: words))
       func numbered(_ numbers: ClosedRange<Int>) -> [NumberedLine] {
         numbers.map { NumberedLine(number: $0, line: lines[$0 - 1]) }
       }
@@ -292,8 +293,8 @@ public enum AdCleanup {
     }
   }
 
-  private static func opening(of span: Span, words: [TranscriptWord]) -> String {
-    words.filter { $0.start >= span.start - 0.01 && $0.start < span.end }
+  private static func opening(from: Double, to: Double, words: [TranscriptWord]) -> String {
+    words.filter { $0.start >= from - 0.01 && $0.start < to }
       .prefix(AdRules.firstWords).map(\.text).joined(separator: " ")
   }
 }
