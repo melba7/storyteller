@@ -237,39 +237,50 @@ export function PodcastShow({ id }: { id: string }) {
           ListEmptyComponent={
             episodes.loading || (searching && found.searching) ? (
               <RowsSkeleton place="page" episodes />
-            ) : searching ? (
-              <EmptyState
-                icon={SearchX}
-                {...(found.error ? { tone: "error" as const } : {})}
-                title={found.error ? "Search didn't work" : "No episodes found"}
-                body={
-                  found.error ??
-                  "Titles, notes and the words said in this show's downloaded episodes are searched."
-                }
-              />
-            ) : episodes.error ? (
-              <EmptyState
-                icon={CloudOff}
-                tone="error"
-                title="Couldn't read the episodes"
-                body={episodes.error}
-                action={{ label: "Try again", onPress: () => void refresh() }}
-              />
-            ) : filter !== "all" ? (
-              <EmptyState
-                icon={ListFilter}
-                title="No episodes match this filter"
-              />
             ) : (
-              <EmptyState
-                icon={Podcast}
-                title="No episodes yet"
-                body={
-                  isLocalFeedUrl(current.feedUrl)
-                    ? "Files you add appear here."
-                    : "This feed has no episodes yet."
-                }
-              />
+              // The list has no safe padding of its own (the header needs the whole width), so
+              // the notes bring it: on the closed iPhone Duo they stay clear of the button strip.
+              <View className="px-safe">
+                {searching ? (
+                  <EmptyState
+                    icon={SearchX}
+                    {...(found.error ? { tone: "error" as const } : {})}
+                    title={
+                      found.error ? "Search didn't work" : "No episodes found"
+                    }
+                    body={
+                      found.error ??
+                      "Titles, notes and the words said in this show's downloaded episodes are searched."
+                    }
+                  />
+                ) : episodes.error ? (
+                  <EmptyState
+                    icon={CloudOff}
+                    tone="error"
+                    title="Couldn't read the episodes"
+                    body={episodes.error}
+                    action={{
+                      label: "Try again",
+                      onPress: () => void refresh(),
+                    }}
+                  />
+                ) : filter !== "all" ? (
+                  <EmptyState
+                    icon={ListFilter}
+                    title="No episodes match this filter"
+                  />
+                ) : (
+                  <EmptyState
+                    icon={Podcast}
+                    title="No episodes yet"
+                    body={
+                      isLocalFeedUrl(current.feedUrl)
+                        ? "Files you add appear here."
+                        : "This feed has no episodes yet."
+                    }
+                  />
+                )}
+              </View>
             )
           }
           ListFooterComponent={field.footer}
