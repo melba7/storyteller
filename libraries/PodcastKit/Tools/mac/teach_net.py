@@ -36,9 +36,9 @@ NET_FILE = "ad-net.bin"
 MIN_EPISODES = 100
 
 
-def gather(folder, labels, say):
-    """The episodes to learn from and those of the shelf, as `teach_net_lines.Episode`."""
-    from teach_net_lines import load_episode
+def gather(folder, say, load):
+    """The episodes to learn from and those of the shelf, each as `load` makes it of its entry in
+    episodes.json (None for one that cannot be used)."""
     if not os.path.exists(os.path.join(folder, teach_store.MANIFEST)):
         raise teach_store.Problem("There is no episodes.json in %s. Run the gather step first." % folder)
     try:
@@ -49,9 +49,8 @@ def gather(folder, labels, say):
     apart = shelf + [i for i in sorted(read_exam(folder)) if i in entries]
     free = [i for i in entries if i not in set(apart)]
     repeats = set(same_episode_ids(folder, entries, apart, free))
-    known = {}
-    learning = [load_episode(folder, labels, entries[i], known, say) for i in free if i not in repeats]
-    shelved = [load_episode(folder, labels, entries[i], known, say) for i in shelf]
+    learning = [load(entries[i]) for i in free if i not in repeats]
+    shelved = [load(entries[i]) for i in shelf]
     say("Left %d episodes out because they repeat one of the shelf or of the exam." % len(repeats))
     return [one for one in learning if one], [one for one in shelved if one]
 
@@ -92,6 +91,7 @@ def main(argv, say=print, now=None):
     try:
         import torch  # noqa: F401
         import teach_net_file as file
+        from teach_net_lines import load_episode
     except ImportError as error:
         say("The ad net needs %s, which this Python does not have. The Mac's python-mood environment has "
             "it (libraries/LofiScoreKit/Tools/mac/finetune.sh makes it)." % (error.name or "torch"))
@@ -99,7 +99,8 @@ def main(argv, say=print, now=None):
     folder = os.path.expanduser(options.folder)
     started = time.monotonic()
     try:
-        learning, shelved = gather(folder, options.labels, say)
+        known = {}
+        learning, shelved = gather(folder, say, lambda entry: load_episode(folder, options.labels, entry, known, say))
         if len(learning) < max(options.min_episodes, 1):
             say("Only %d episodes are marked and free to learn from; at least %d are needed, so no net was "
                 "written." % (len(learning), options.min_episodes))

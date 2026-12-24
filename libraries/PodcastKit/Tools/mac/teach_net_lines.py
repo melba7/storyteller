@@ -109,17 +109,21 @@ def line_marks(starts, ends, segments):
     return classes, first, last
 
 
+def line_times(lines, length):
+    """When every line starts and ends."""
+    starts = [start for start, _ in lines]
+    reaches = length and 0 < length - starts[-1] <= LAST_LINE_MOST
+    end = length if reaches else starts[-1] + seg.LAST_LINE_SECONDS
+    return np.asarray(starts, float), np.asarray(starts[1:] + [end], float)
+
+
 class Episode:
     """The lines of one episode. `hashes` holds the words of all lines one after the other, and those
     of line i lie from `at[i]` to `at[i + 1]`."""
 
     def __init__(self, feed, lines, length, segments, known):
         self.feed = feed
-        starts = [start for start, _ in lines]
-        reaches = length and 0 < length - starts[-1] <= LAST_LINE_MOST
-        end = length if reaches else starts[-1] + seg.LAST_LINE_SECONDS
-        self.starts = np.asarray(starts, float)
-        self.ends = np.asarray(starts[1:] + [end], float)
+        self.starts, self.ends = line_times(lines, length)
         words = [line_hashes(text, known) for _, text in lines]
         self.hashes = np.asarray([one for found, _ in words for one in found], np.uint32)
         self.at = np.cumsum([0] + [len(found) for found, _ in words])
@@ -148,9 +152,9 @@ def usable(label):
         and number(one.get("start")) and number(one.get("end")) for one in label["segments"])
 
 
-def load_episode(folder, labels, entry, known, say=print):
-    """An episode of the teaching folder, or None when it has no transcript or no marks. A file that
-    cannot be read is said and left out."""
+def read_episode(folder, labels, entry, say=print):
+    """The lines of an episode of the teaching folder, its length or None, and Claude's marks. None when
+    it has no transcript or no marks. A file that cannot be read is said and left out."""
     identifier = entry["id"]
     transcript = os.path.join(folder, "transcripts", identifier + ".txt")
     label = os.path.join(folder, labels, identifier + ".json")
@@ -171,4 +175,10 @@ def load_episode(folder, labels, entry, known, say=print):
     seconds = entry.get("seconds")
     known_length = isinstance(seconds, (int, float)) and not isinstance(seconds, bool) \
         and 0 < seconds < float("inf")
-    return Episode(entry["feed"], lines, float(seconds) if known_length else None, marks["segments"], known)
+    return lines, float(seconds) if known_length else None, marks["segments"]
+
+
+def load_episode(folder, labels, entry, known, say=print):
+    """An episode of the teaching folder, or None when it cannot be used."""
+    found = read_episode(folder, labels, entry, say)
+    return found and Episode(entry["feed"], *found, known)
