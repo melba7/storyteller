@@ -161,24 +161,55 @@ function hrefKey(href: PushTarget): string {
   return `${href.pathname}?${JSON.stringify(params)}`
 }
 
-let lastPush: { key: string; wait: ReturnType<typeof setTimeout> } | null = null
+/** When the finger made the press that is being answered, by iOS's clock, in milliseconds. */
+let pressedAt: number | undefined
+
+/** The answer to a press, given with the time of its finger. VoiceOver's press has none. */
+export function timedPress<
+  Press extends { nativeEvent: { timestamp?: number } },
+>(answer: (press: Press) => void) {
+  return (press: Press) => {
+    pressedAt = press.nativeEvent.timestamp
+    try {
+      answer(press)
+    } finally {
+      pressedAt = undefined
+    }
+  }
+}
+
+let lastPush: {
+  key: string
+  at: number | undefined
+  /** Rings 600 ms after the push, and is null from then on. */
+  timer: ReturnType<typeof setTimeout> | null
+} | null = null
 
 /**
  * Opens a page like `router.push`, but drops a push of the same page that comes within 600 ms
  * of the last one, so a fast double tap on a row opens it once. It waits with a timer and does
  * not read the clock: a page that is slow to draw keeps the second tap waiting, and the timer
- * rings only after that.
+ * rings only after that. It does ring while iOS is slow to put the page on the screen, which
+ * keeps the second tap waiting as well, so the time between two fingers counts too: `timedPress`
+ * tells it.
  */
 export function pushOnce<H extends PushTarget>(
   router: { push: (href: H) => void },
   href: H,
 ): void {
   const key = hrefKey(href)
-  if (lastPush?.key === key) return
-  if (lastPush) clearTimeout(lastPush.wait)
-  const wait = setTimeout(() => {
-    lastPush = null
-  }, DOUBLE_TAP_MS)
-  lastPush = { key, wait }
+  if (lastPush?.key === key) {
+    const between = (pressedAt ?? Infinity) - (lastPush.at ?? 0)
+    if (lastPush.timer || between < DOUBLE_TAP_MS) return
+  }
+  if (lastPush?.timer) clearTimeout(lastPush.timer)
+  const push = {
+    key,
+    at: pressedAt,
+    timer: setTimeout(() => {
+      push.timer = null
+    }, DOUBLE_TAP_MS) as ReturnType<typeof setTimeout> | null,
+  }
+  lastPush = push
   router.push(href)
 }

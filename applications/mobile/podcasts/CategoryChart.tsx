@@ -8,6 +8,7 @@ import {
   type ChartShow,
   TOP_CHART,
 } from "@/modules/podcasts/charts"
+import { EPISODES_CHART } from "@/modules/podcasts/topEpisodes"
 
 import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
@@ -15,10 +16,18 @@ import { EmptyState } from "./EmptyState"
 import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { TrendingEpisodes } from "./TrendingEpisodes"
 import { useChart } from "./discoverHooks"
 
-/** A category's top podcasts, or the overall chart ("Top Shows"), as a list pushed from New. */
+/**
+ * A category's top podcasts, or the overall chart ("Top Shows"), as a list pushed from New.
+ * "Trending Episodes" has its own page of episode rows.
+ */
 export function CategoryChart({ id }: { id: string }) {
+  return id === EPISODES_CHART ? <TrendingEpisodes /> : <ShowChart id={id} />
+}
+
+function ShowChart({ id }: { id: string }) {
   const category =
     id === TOP_CHART
       ? { id, name: "Top Shows" }

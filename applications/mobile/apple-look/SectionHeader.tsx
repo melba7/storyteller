@@ -5,6 +5,7 @@ import { type AccessibilityRole, Pressable, View } from "react-native"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { timedPress } from "@/modules/podcasts/routes"
 
 import { useWordsWidth } from "./useWordsWidth"
 
@@ -58,7 +59,7 @@ export function SectionHeader({
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
-      onPress={onPress}
+      onPress={timedPress(onPress)}
       className={cn("flex-row items-center gap-1 active:opacity-70", className)}
     >
       {content}
