@@ -55,7 +55,8 @@ report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
 TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
 72.1): merged (PR #91, TestFlight 73.1) | Books from the server again, Home's
 first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
-for bold and larger text (AA1 to AA3): merged (PR #94)
+for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
+fast taps open a page once (AB7): merged (PR #96)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3292,6 +3293,13 @@ reading statuses failed, and the app said nothing.
 - [x] **AB6 Check and ship**: the full checks, one pull request with the bold
       text's fixes (PR #94), the merge and one TestFlight build (Mo's OK: "When
       done with everything merge and upload").
+- [x] **AB7 Two fast taps open a page once** (found in the last pictures of
+      AB6): while iOS was busy putting a book's page on the screen, the second
+      of two fast taps on the Continue card reached the app 1.5 seconds late and
+      opened the page again. The time between the two fingers counts now, not
+      only the app's own timer (`timedPress` in `modules/podcasts/routes.ts`).
+      Done when: with that timer all but switched off, one step back still leads
+      home in the flow `books-home-taps`.
 
 ## Polish: Up Next, player buttons, downloads and animations (Mo's ask 2026-12-24)
 

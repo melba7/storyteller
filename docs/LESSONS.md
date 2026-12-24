@@ -770,6 +770,13 @@ One line per lesson.
   for the swipe out of Podcasts passed there: the app starts on Podcasts with
   nothing under it, and Mo had come from Books, over which it then lies. Walk
   the user's way to the page, not the shortest one.
+- 2026-12-24: the time between two taps is on the finger's clock, not on the
+  app's. `pushOnce` dropped a second tap with a timer. That timer rang while iOS
+  was busy with the new page and held the tap back, so the tap came 1.5 seconds
+  late and opened the page twice. A touch brings its own time along
+  (`nativeEvent.timestamp`), which `timedPress` passes on. It only showed
+  because the Mac was busy that night: a flow that fails once and passes once is
+  read in the device's log before it is run again.
 - 2026-12-24: a page opened with iOS's zoom transition closes when it is pulled
   down at its top, so a pull to refresh there stops working (seen when book
   tiles zoomed into the book page: the tour's swipes back to the top ended on
