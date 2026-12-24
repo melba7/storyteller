@@ -36,15 +36,17 @@ public struct LocalAds: Sendable {
     episodeDuration: Double? = nil
   ) -> [AdRange] {
     if let net {
-      return net.spans(lines: lines, show: show, duration: episodeDuration).flatMap { span in
-        AdKind(sort: span.sort).map { kind in
-          Self.pieces(of: span, in: lines).map {
+      var spoken: [AdRange] = []
+      for span in net.spans(lines: lines, show: show, duration: episodeDuration) {
+        guard let kind = AdKind(sort: span.sort) else { continue }
+        for piece in Self.pieces(of: span, in: lines) {
+          spoken.append(
             AdRange(
-              startLine: $0.lowerBound, endLine: $0.upperBound, advertiser: "", kind: kind,
-              confidence: span.sure ? .sure : .unsure)
-          }
-        } ?? []
+              startLine: piece.lowerBound, endLine: piece.upperBound, advertiser: "", kind: kind,
+              confidence: span.sure ? .sure : .unsure))
+        }
       }
+      return spoken
     }
     var found: [AdRange] = []
     if layers.contains(.rules) { found += AdHeadRules.find(lines: lines, sponsors: sponsors) }
