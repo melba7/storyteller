@@ -67,10 +67,10 @@ with a card's "…" menu open, 05 a show's episode list scrolled, 06 a show page
     listened, then by recent plays.
   - **"You Might Like >"**: the same shelf from Discover's "For you".
   - **The charts** (Mo's ask, 2026-11-18): "Top Shows >", "Trending Episodes >"
-    (see below) and eight "Top in ... >" shelves,
-    the categories of followed shows first, then "Browse Categories" with the
-    colour tiles. A new install shows them under "No podcasts yet". The plan and
-    its reasons are in `docs/PODCASTS-LISTS-PLAN.md`.
+    (see below) and eight "Top in ... >" shelves, the categories of followed
+    shows first, then "Browse Categories" with the colour tiles. A new install
+    shows them under "No podcasts yet". The plan and its reasons are in
+    `docs/PODCASTS-LISTS-PLAN.md`.
 - **New** (01): Discover without its search. A paging row of featured cards:
   square, filled edge to edge by the cover, with a grey caps label ("TOP SHOW"),
   the title and the author on a fade at the bottom. Then "Top Shows >": a shelf
