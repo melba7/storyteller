@@ -38,10 +38,16 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 # It has begun now, so it stands in the first row, although it came from Files.
+- scrollUntilVisible:
+    element:
+      text: "Open details for The Lamp at Gull Point"
+      below: "View all Currently reading books"
+      above: "View all Read books"
+    direction: UP
+    visibilityPercentage: 60
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: s13-begun
-- assertVisible:
-    text: "Open details for The Lamp at Gull Point"
-    below: "View all Currently reading books"
 - scrollUntilVisible:
     element:
       text: "Open details for The Salt Road"

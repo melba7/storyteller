@@ -18,7 +18,12 @@ import {
 import { peopleForEpisode } from "@/modules/podcasts/people"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { pushOnce, showHref, tabBase } from "@/modules/podcasts/routes"
+import {
+  pushOnce,
+  showHref,
+  tabBase,
+  timedPress,
+} from "@/modules/podcasts/routes"
 
 import { AdsFound } from "./AdsFound"
 import { Artwork } from "./Artwork"
@@ -204,11 +209,10 @@ export function PodcastEpisode({ id }: { id: string }) {
               hitSlop={10}
               accessibilityRole="link"
               accessibilityLabel={`Open the show ${show.data.title}`}
-              onPress={() =>
-                show.data
-                  ? pushOnce(router, showHref(segments, show.data.id))
-                  : undefined
-              }
+              onPress={timedPress(() => {
+                if (show.data)
+                  pushOnce(router, showHref(segments, show.data.id))
+              })}
             >
               <Text
                 className="text-center text-[19px] font-semibold"
