@@ -29,6 +29,7 @@ import { usesSystemHeader } from "@/lib/nativeChrome"
 import { cn } from "@/lib/utils"
 import { ListeningStatsSection } from "@/lofi/ListeningStatsSection" // LOFI-FORK
 import { LofiAtmosphereSettings } from "@/lofi/LofiAtmosphereSettings" // LOFI-FORK
+import { useRefusedServers } from "@/lofi/refusedServers" // LOFI-FORK
 import {
   useDeleteServerMutation,
   useGetGlobalPreferencesQuery,
@@ -41,6 +42,7 @@ export default function Settings() {
   const [deleteServer] = useDeleteServerMutation()
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
   const { data: preferences } = useGetGlobalPreferencesQuery()
+  const refused = useRefusedServers() // LOFI-FORK
 
   if (!preferences) return <LoadingView underBar={usesSystemHeader} />
 
@@ -83,6 +85,20 @@ export default function Settings() {
                   title="Logged in as"
                   value={server.username}
                 />
+              ) : null,
+              // LOFI-FORK: a login that has run out, which could only be renewed by logging out
+              server.username && refused.includes(server) ? (
+                <GroupedRow
+                  key={`${server.uuid}-refused`}
+                  className="pb-2"
+                  title="Sign in again"
+                  subtitle="The server no longer knows this phone."
+                >
+                  <LoginButton
+                    serverUrl={homepageUrl.toString()}
+                    serverUuid={server.uuid}
+                  />
+                </GroupedRow>
               ) : null,
               <GroupedRow key={`${server.uuid}-action`} className="py-2">
                 {server.username ? (

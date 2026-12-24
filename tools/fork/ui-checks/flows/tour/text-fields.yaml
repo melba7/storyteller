@@ -39,12 +39,13 @@ appId: ${APP_ID}
 - tapOn: "Edit custom theme Sepia"
 - waitForAnimationToEnd:
     timeout: 5000
+# At the side of the page: a finger on a colour square changes the colour.
 - swipe:
-    start: 50%, 85%
-    end: 50%, 25%
+    start: 8%, 85%
+    end: 8%, 25%
 - swipe:
-    start: 50%, 85%
-    end: 50%, 25%
+    start: 8%, 85%
+    end: 8%, 25%
 - waitForAnimationToEnd:
     timeout: 5000
 # The colour stands above its square twice, and then in its field.
@@ -91,8 +92,12 @@ appId: ${APP_ID}
     element: "Connect"
     direction: DOWN
 - tapOn: "Backup token"
-- waitForAnimationToEnd:
-    timeout: 5000
+# The keyboard of a password field is on no picture, but the page has to bring the field above it.
+# That begins a second after the tap. Nothing says the words waited for, so this waits three.
+- extendedWaitUntil:
+    visible: "The keyboard is up"
+    timeout: 3000
+    optional: true
 - takeScreenshot: t08-backup
 - pressKey: Enter
 - waitForAnimationToEnd:

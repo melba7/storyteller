@@ -750,3 +750,23 @@ One line per lesson.
   is not known. A layout goes by the size of the window; a message may only make
   it quicker. It stood on one picture of a round in which every flow had passed,
   so every picture of a round gets looked at.
+- 2026-12-24: check the app the way its user has it. Mo's own pictures had shown
+  bold text, one step larger than normal, all along, and every tour had been
+  taken in normal text or in the largest: four names and hints that were cut,
+  uneven or run together only showed in Mo's settings. Measure a picture of the
+  user's first: the width of a known word tells the text, and the length of a
+  known card tells the window. I had read the many pixels of an open iPhone Duo
+  as a display zoom, which it was not. The tour takes `bold` now
+  (`tools/fork/ui-checks/tour.sh`).
+- 2026-12-24: what fails in silence stays broken. Mo's books had no covers, and
+  no book, place or status had been synced for more than three weeks: the server
+  had a new address, the old one pointed to it, and iOS follows such a pointer
+  without the login. Every question got a 401, which the app only wrote into its
+  log. Ask the server first what it answers to such a request, before looking at
+  the code that draws. And no tour had ever had a book from a server: what
+  stands outside the phone needs a stand-in that can move, be busy and forget
+  (`tools/fork/ui-checks/tour-book-server.mjs`).
+- 2026-12-24: run a new flow on the old code before it proves anything. The flow
+  for the swipe out of Podcasts passed there: the app starts on Podcasts with
+  nothing under it, and Mo had come from Books, over which it then lies. Walk
+  the user's way to the page, not the shortest one.
