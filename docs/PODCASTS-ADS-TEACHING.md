@@ -17,6 +17,8 @@ working.
 
 | Layer         | Needs                        | Where                                     |
 | ------------- | ---------------------------- | ----------------------------------------- |
+| The ad net    | `ad-net.bin` from the Mac    | `AdNet`                                   |
+| The ad reader | `ad-reader.bin`, and the net | `AdReader`                                |
 | Word rules    | nothing                      | `AdHeadRules`, `AdPromoRules`             |
 | Small model   | `ad-model.json` from the Mac | `AdWordModel`                             |
 | Known ads     | the phone's own memory, plus | `KnownAds`, `AdLibrary`                   |
@@ -26,10 +28,12 @@ working.
 | Chapters      | chapters in the file         | `ChapterAds`                              |
 | The listener  | a tap                        | Skip ad, Undo, going back after a skip    |
 
-`LocalAds` runs the word rules and the small model together. `AdJoin.join` joins
-what the layers found: ads of one kind that touch become one, and where two
-kinds overlap the higher one keeps its stretch (ad, then promo, then own plug,
-then credits), so an ad is never taken over by credits that are not skipped.
+`LocalAds` runs the ad net, with the reader beside it, when the phone has one:
+then the word rules and the small model take no part (see "The ad net and the ad
+reader"). Without a net it runs those two together. `AdJoin.join` joins what the
+layers found: ads of one kind that touch become one, and where two kinds overlap
+the higher one keeps its stretch (ad, then promo, then own plug, then credits),
+so an ad is never taken over by credits that are not skipped.
 
 There are four sorts, each with its own switch (`AdSkipSettings`): sponsor ads
 (`ad`), the hosts' own plugs (`ownPlug`), promos for the show's or network's
@@ -42,6 +46,42 @@ A show can have its own choice for sponsor ads and for the hosts' plugs
 too, because promos were ads before this round. On a phone updated from the
 two-switch build only the Skip ads switch is stored, and promos take its value.
 The app's `effectiveAdSettings` and `skippingAnyFor` follow the same two rules.
+
+### The ad net and the ad reader
+
+Two finders the Mac teaches on all the episodes Claude has marked (Mo's ask
+2026-12-24). Both give each line of the transcript seven scores: one for each of
+the five classes, and how much it looks like the first and like the last line of
+a break. The phone adds the two lists of scores (the reader's `share` of the
+sum), and one decoder (`AdNetSpans`, `teach_net_spans.py`) finds the best way
+through the whole episode, so a break is weighed as a whole and not line by
+line.
+
+- **The ad net** (`ad-net.bin`, about 8 MB; `AdNet`, `teach_net.py`) starts from
+  nothing. A line is the sum of what the net knows of its words and word pairs,
+  a few facts (its place, its length, the pauses, who the show is) and what the
+  lines up to some minutes away say. It is taught again every night, in 5 to 10
+  minutes, so it knows this week's ads.
+- **The ad reader** (`ad-reader.bin`, about 30 MB; `AdReader`) is a small
+  language model (ELECTRA small, Apache 2.0) that reads the lines around each
+  line and was taught further on the marked episodes. It understands an ad it
+  has never met, and is taught much less often. The phone keeps what it read of
+  the last 500 windows, so a transcript that grows is not read twice.
+- Both run on the phone's processor with Accelerate, in the finder's background
+  task. No text leaves the phone.
+- What the phone remembers of ads (`KnownAds`) counts only where the net found
+  nothing (`LocalAds.counted`).
+- A run longer than an ad may be (300 seconds) comes in pieces that are joined
+  again. An ad an earlier look gave is gone from the final list when the net
+  does not find it in the whole transcript, except where Apple's model may skip.
+- A skip lands 4.5 seconds after the ad's last word at the latest, unless
+  another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
+
+Measured on the 130 episodes of the practice test through the app's own code: of
+394 breaks the finders before passed Mo's bar on 278 (71%), with 24 wrong skips;
+the net alone 332 (84%) with 5, and both together 342 (87%) with 2. On the shelf
+(shows and episodes they never learned from) 139 of 222 before, 162 together.
+Played as a stream from the start: 289 with the net, 231 before.
 
 What keeps the layers from cutting the show itself:
 
@@ -210,10 +250,17 @@ read-ahead" below) when the nightly job has made one, and `ad-cues.json` when
 | `show-settings.json` | `teach_settings.py`     | per show: skip, ask or off for each finder and sort  |
 | `ahead-ads.json`     | the Mac's read-ahead    | the ads marked in the next episodes, by their words  |
 | `ad-cues.json`       | `teach_cues.py`         | the lines that open an ad or come back after one     |
+| `ad-net.bin`         | `teach_net.py`          | the ad net: numbers with a JSON head                 |
+| `ad-reader.bin`      | taught now and then     | the ad reader: numbers with a JSON head              |
 | `teaching.json`      | `teach_publish.py`      | the files' sizes and SHA-256, read first             |
 
-All are JSON objects with `"version": 1` (the word model may be 2) and stay
-under 4.5 MB (the phone refuses a file over 5 MB).
+The first ones are JSON objects with `"version": 1` (the word model may be 2)
+and stay under 4.5 MB (the phone refuses a file over 5 MB). The two `.bin` files
+may be 36 MB. They are copied from the linked folder as files, never read as
+text by JavaScript (`installTeachingCopy`), and are published only when their
+check on held-out episodes finds at least 80% of the ad seconds, with at least
+85% of the found seconds right. `teach_net_file.py` tells how the file is laid
+out.
 
 - `ad-model.json`:
   `{"version", "buckets": 262144, "classes": ["none", "sponsor", "network_promo", "host_ask", "intro_credits"], "thresholds": {...}, "weights": {"<bucket>": [5 numbers]}, "trained": {"writtenAt", "episodes", "lines", "shelf", "heldOut": {"episodes", "lines", "anyAd": {"precision", "recall"}, "classes": {...}}}}`.
@@ -343,13 +390,15 @@ the snapped labels when they exist. The snap step is left out when there is no
 second download.
 
 **The finish steps.** `teach-finish.sh` prints "Step N of 9": the snap (only
-when `copies/` or `labels-snapped/` exists), then habits, the word model, the
-opening and return lines (`teach_cues.py`, after the model so `shelf.json` is
-current), the library, the sounds, the meaning model, the joints of the audio
-(`podcast-teach joints`, kept in `joints.json` so the score needs no audio for
-its joint rows), the score, the per-show settings and the copy to the phone's
-folders. `podcast-teach meaning` exits 2 for a set-up problem (for example, no
-sentence embedding on this Mac), and that does not stop the later steps.
+when `copies/` or `labels-snapped/` exists), then habits, the word model and, in
+the same step, the ad net (with the Python of the Mac's `python-mood`
+environment, which has torch), the opening and return lines (`teach_cues.py`,
+after the model so `shelf.json` is current), the library, the sounds, the
+meaning model, the joints of the audio (`podcast-teach joints`, kept in
+`joints.json` so the score needs no audio for its joint rows), the score, the
+per-show settings and the copy to the phone's folders. `podcast-teach meaning`
+exits 2 for a set-up problem (for example, no sentence embedding on this Mac),
+and that does not stop the later steps.
 
 ### Prepared episodes
 

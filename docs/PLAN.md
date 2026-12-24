@@ -56,7 +56,9 @@ TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
 72.1): merged (PR #91, TestFlight 73.1) | Books from the server again, Home's
 first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
 for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
-fast taps open a page once (AB7): merged (PR #96)
+fast taps open a page once (AB7): merged (PR #96) | Better ad finding on the
+phone itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
+2026-12-24): built, the final models are being taught
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3322,6 +3324,34 @@ three Sonnet builders, checked by Opus.
       buttons.
 - [ ] Q5 Pictures on the Mac (iPhone light, Duo closed dark at the largest text,
       Duo open) and the phone.
+
+## Better ad finding on the phone itself (Mo's ask 2026-12-24)
+
+"Try different methods to improve the on device ad detection that I use as a
+backup when Mac is not analyzed it. Try as many ideas as you can and implement
+any that make it better." And: a way back when an ad skipped at the end of an
+episode rolls into the next one. How it works now is in
+`docs/PODCASTS-ADS-TEACHING.md` ("The ad net and the ad reader").
+
+- [x] AE1 The test put right: two episodes had the marks of another copy.
+      Before: 278 of 394 breaks (71%) on the practice episodes with 24 wrong
+      skips, 382 of 723 (53%) on the sealed exam with 26.
+- [x] AE2 The ad net, made from nothing and taught every night, in the app
+      (`AdNet`) and on the Mac (`teach_net.py`): 332 of 394, 5 wrong.
+- [x] AE3 The ad reader, a small language model beside the net (`AdReader`): 342
+      of 394, 2 wrong; 162 of 222 on the shelf (139 before).
+- [x] AE4 A skip lands 4.5 seconds after the ad's last word when music follows.
+- [x] AE5 Undo of an ad at the end of an episode, once the next one has started
+      (`PodcastPlayer+EndSkip.swift`, `EndSkip`).
+- [ ] AE6 The final models taught, measured once on the sealed exam and put into
+      the podcasts folder; the reader's trainer in the repository.
+
+Tried and left out, because they did not make it better: common ads counting
+less, real silences at the edges, several small nets voting, moving every edge
+by a constant, joining skips that lie close, a loss over whole paths, sentences
+of the first frozen language model (MiniLM), Apple's model skipping by itself.
+Most of what is still missed are places where the marks themselves disagree (the
+same closing line of a show is an ad in one episode and credits in the next).
 
 ## Later
 
