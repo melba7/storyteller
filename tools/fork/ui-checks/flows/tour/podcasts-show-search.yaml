@@ -13,7 +13,7 @@ appId: ${APP_ID}
     visible: "Best matches"
     timeout: 10000
 - extendedWaitUntil:
-    visible: "What the ice said"
+    visible: ".*What the ice said.*"
     timeout: 10000
 - takeScreenshot: p51-show-search-title
 - tapOn: "Clear the search"
