@@ -3186,7 +3186,7 @@ triple check for bugs especially visual bugs").
       (`apple-look/startPicture.ts`), and the page knows what iOS keeps free at
       the sides before it is drawn. Done when: no start on film shows an empty
       page, closed and open, with a mini player and without, and on a normal
-      iPhone (50 of 50).
+      iPhone (all 34 starts of the finished version).
 - [x] **O2 The mark in the tab bar stands still**: at every start it stood on
       Home and slid to New, because iOS also animates a choice that it was given
       before the bar is on the screen. Until then the tab is chosen without an
@@ -3194,15 +3194,27 @@ triple check for bugs especially visual bugs").
       later, as others do (<https://developer.apple.com/forums/thread/839224>).
       That helps on a normal iPhone and not on a closed iPhone Duo. Done when:
       on film the mark stands on New from the first frame on both.
-- [ ] **O3 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
+- [x] **O3 A button lets go when the finger does**: the picture in a button can
+      change under the finger, because a download ends or an episode starts.
+      React Native 0.88.0 then loses the end of the touch. The button stayed
+      pressed, and the next tap anywhere set it off: "Delete this download?"
+      stood over a menu that was opened next. These touches are passed on now
+      (`apple-look/lostTouch.ts`), as React Native does itself from 0.88.2 on.
+      Done when: a finger that stays on the download button while the episode
+      downloads gets its question when it goes, and the next tap only opens what
+      was tapped.
+- [ ] **O4 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
       dark, the largest text, and both phones on their side. Done when: every
       page has been looked at and what was found is fixed.
-- [ ] **O4 Check and ship**: the full checks, one pull request, the merge and
+- [ ] **O5 Check and ship**: the full checks, one pull request, the merge and
       one TestFlight build (Mo's OK: "When done with everything merge and
       upload").
 
 ## Later
 
+- React Native 0.88.2 or later, with upstream's next merge. It passes on the
+  touches that `apple-look/lostTouch.ts` passes on now, so that file can go, and
+  it does less work while the app starts (`UIManager.js`).
 - Sixth bug review (2026-12-22), found and left: a place that is moved in a
   paused audiobook is saved only once it plays (upstream's); a list that fails
   to load says "No … yet" above the error; the Books home shows only its switch

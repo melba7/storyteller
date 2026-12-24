@@ -137,10 +137,12 @@ Files and folders that belong to the fork, which upstream never touches:
   (`docs/BOOKS-APPLE-DESIGN.md`). It also holds what both halves of the app
   share: the menus (`MenuView.tsx`), the frame that lets VoiceOver read a tile
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
-  light and the dark look (`themeColors.ts`, `cardColor.ts`) and the Back button
-  of a book that takes long to open (`LateBackButton.tsx`).
-  `screenRules.test.ts` reads every screen's code and fails when one goes back
-  to what caused a bug before, such as a menu of SwiftUI's.
+  light and the dark look (`themeColors.ts`, `cardColor.ts`), the Back button of
+  a book that takes long to open (`LateBackButton.tsx`) and the touches that
+  React Native 0.88.0 loses when the picture in a button changes under the
+  finger (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
+  fails when one goes back to what caused a bug before, such as a menu of
+  SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
   that keeps a book's score (its atmosphere track, and a mood track when the
   shelved music has one) inside the read-aloud EPUB, `GET` for the app and `PUT`
@@ -253,12 +255,13 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (5 markers) keeps the splash
-  screen until the first page is on the screen and shows a failure at startup in
-  a dialog that fits the screen, `components/LoginButton.tsx` (2) answers an
-  incomplete address, `components/FontLoader.tsx` (1) no longer leaves an empty
-  box, `components/ui/HideableView.tsx` (1) hides the reader's bars from
-  VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own colour and
+- Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
+  screen until the first page is on the screen, loads `apple-look/lostTouch.ts`
+  and shows a failure at startup in a dialog that fits the screen,
+  `components/LoginButton.tsx` (2) answers an incomplete address,
+  `components/FontLoader.tsx` (1) no longer leaves an empty box,
+  `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
+  `components/ui/icon.tsx` (1) fills an icon with its own colour and
   `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and never
   counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in

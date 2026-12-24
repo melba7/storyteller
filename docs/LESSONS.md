@@ -729,3 +729,10 @@ One line per lesson.
   was not: there the mark slid with the shrinking switched off too. That one
   start, with the suspect taken out, belongs into the first film, and on both
   phones.
+- 2026-12-23: what comes up "by itself" was set off by the tap before. "Delete
+  this download?" stood over a menu, and I first blamed a slow tap on that menu:
+  14 presses of every length only opened it. The picture before had the answer:
+  the download button was still pressed, 86 pixels wide and not 90. Its own
+  picture had changed under the finger, and React Native lost the end of that
+  touch (`apple-look/lostTouch.ts`). Look into the next small version of a
+  library early: 0.88.2 had the cause as a fix.

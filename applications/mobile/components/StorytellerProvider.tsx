@@ -9,6 +9,7 @@ import { StatusBar, View } from "react-native"
 import { initialWindowMetrics } from "react-native-safe-area-context"
 import { Uniwind } from "uniwind"
 
+import "@/apple-look/lostTouch" // LOFI-FORK: a button lets go when the finger does (see FORK.md)
 import { leaveStartPicture } from "@/apple-look/startPicture" // LOFI-FORK: how the start picture goes (see FORK.md)
 import { db } from "@/database/db"
 import ExpoMigrationProvider from "@/database/migratonProvider"
