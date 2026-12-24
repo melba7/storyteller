@@ -21,6 +21,10 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 30000
+- scrollUntilVisible:
+    element: "Listen to The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Listen to The Lamp at Gull Point"
     index: 0

@@ -56,7 +56,7 @@ describe("continueCard", () => {
   })
 
   it("takes the book that was used last, also when nobody marked it as Reading", () => {
-    // A book from Files, or one begun without a connection: only the server marks it.
+    // One that the reader has put back under "To read", or that its server hasn't marked yet.
     const books = [
       book({ uuid: "a", at: 0.6, usedAt: 5, downloaded: ["audiobook"] }),
       book({
@@ -118,6 +118,10 @@ describe("shownProgress", () => {
     expect(shownProgress(book({}))).toBeNull()
     expect(shownProgress(book({ at: 0 }))).toBeNull()
     expect(shownProgress(book({ at: 0.004 }))).toBeNull()
+  })
+
+  it("is nothing for a book that is read, wherever it was left", () => {
+    expect(shownProgress(book({ at: 0.02, status: "Read" }))).toBeNull()
   })
 
   it("is the bar and its line once the book is begun", () => {

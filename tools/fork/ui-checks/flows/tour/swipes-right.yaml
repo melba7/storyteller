@@ -3,6 +3,10 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "Listen to The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Listen to The Lamp at Gull Point"
     index: 0
@@ -33,8 +37,20 @@ appId: ${APP_ID}
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+# It has begun now, so it stands in the first row, although it came from Files.
+- takeScreenshot: s13-begun
+- assertVisible:
+    text: "Open details for The Lamp at Gull Point"
+    below: "View all Currently reading books"
+- scrollUntilVisible:
+    element:
+      text: "Open details for The Salt Road"
+      below: "View all On this device books"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
+    below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
     visible: "Open download options"

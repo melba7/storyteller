@@ -9,13 +9,14 @@ type Book = Pick<
 >
 
 /**
- * The bar and line of a book that is begun. Null at the start, where "0%" says nothing: a tile
- * shows its author there instead.
+ * The bar and line of a book that is begun. Null at the start, where "0%" says nothing, and for a
+ * book that is marked as read, wherever it was left: a tile shows its author there instead.
  */
 export function shownProgress(
   book: Book,
   speed?: number,
 ): { fraction: number; line: string } | null {
+  if (book.status?.name === "Read") return null
   const { fraction, line } = bookProgress(book, speed)
   if (fraction === null || Math.round(fraction * 100) === 0) return null
   return { fraction, line }
@@ -36,8 +37,8 @@ export function tileLine(line: string): string {
 }
 
 /**
- * A book from Files, or one begun without a connection, still says "To read": only the server
- * marks it as "Reading", once it hears of the place.
+ * A book can be begun and still say "To read": the reader has put it back there, or its place came
+ * from a server that has not marked it yet.
  */
 function isBegun({ status, position }: Book): boolean {
   if (status?.name === "Reading") return true

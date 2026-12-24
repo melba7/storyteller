@@ -24,17 +24,19 @@ import { useShelfSteps } from "./useShelfSteps"
 /**
  * The chart lists of a page, one after the other: its heading (the chevron opens the ranked
  * page), then a skeleton of the shelf's exact height while it loads, or the ranked first
- * shows. "Top Episodes" has its own compact shelf and no chevron, as it has no ranked page.
- * A missing list draws nothing, heading included. When every list is missing the page
- * shows one quiet line. The first shelves are drawn at once; the others follow in steps, and
+ * shows. "Trending Episodes" has its own shelf of episode rows; its chevron opens the whole
+ * list. A missing list draws nothing, heading included. When every list is missing the page
+ * shows one quiet line, unless `quiet` (a page that says so elsewhere). The first shelves are drawn at once; the others follow in steps, and
  * until then hold their exact height under their heading.
  */
 export function ChartShelves({
   lists,
   states,
+  quiet = false,
 }: {
   lists: ChartListPlan[]
   states: ChartListStates
+  quiet?: boolean
 }) {
   const router = useRouter()
   const segments = useSegments()
@@ -49,6 +51,7 @@ export function ChartShelves({
   const stateOf = (id: string) => states[id]?.status ?? "loading"
 
   if (
+    !quiet &&
     lists.length > 0 &&
     lists.every((list) => stateOf(list.id) === "missing")
   ) {
@@ -66,7 +69,12 @@ export function ChartShelves({
         if (list.kind === "episodes") {
           return (
             <View key={list.id}>
-              <SectionHeader title={list.title} />
+              <SectionHeader
+                title={list.title}
+                onPress={() =>
+                  pushOnce(router, categoryHref(list.id, segments))
+                }
+              />
               {position >= drawn ? (
                 <View style={{ height: EPISODE_SHELF_HEIGHT }} />
               ) : state?.status === "ready" && "episodes" in state ? (

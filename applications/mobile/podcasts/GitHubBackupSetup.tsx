@@ -68,6 +68,10 @@ export function GitHubBackupSetup() {
             the token that reads its private repository.
           </Text>
           <Input
+            // A second line when the words are large. On one line the name's end was missing.
+            multiline
+            submitBehavior="blurAndSubmit"
+            className="py-2.5"
             value={repo}
             onChangeText={setRepo}
             autoCapitalize="none"
@@ -75,7 +79,7 @@ export function GitHubBackupSetup() {
             accessibilityLabel="Backup repository"
           />
           <Input
-            className="mt-2"
+            className="mt-2 py-2.5"
             value={token}
             onChangeText={setToken}
             placeholder="Token"

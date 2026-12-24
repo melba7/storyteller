@@ -1,5 +1,6 @@
 // LOFI-FORK: rules for the app's screens that only a picture or a finger found before (see
 // FORK.md).
+import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -104,6 +105,19 @@ describe("the app's screens", () => {
     const rows = filesWith(/renderLeftActions=/)
     expect(rows.length).toBeGreaterThan(0)
     expect(filesWith(/renderLeftActions=/, /<OwnSwipeView/)).toEqual(rows)
+  })
+
+  it("keep a swipe back in its section, where Home is the last page", () => {
+    // On the first page of a tab it went on to Books, whose home lies under Podcasts. And a file
+    // that another app opened put a second Books home over the first one, to be swiped away too.
+    const code = (...path: string[]) =>
+      readFileSync(join(__dirname, "..", ...path), "utf8")
+    expect(code("app", "(root)", "_layout.tsx")).toMatch(
+      /name="podcasts" options=\{\{ gestureEnabled: false \}\}/,
+    )
+    expect(code("store", "listeners", "bookImportedListener.ts")).not.toContain(
+      'router.replace("/")',
+    )
   })
 
   it("put a swiped row's button away when another row opens or the list scrolls", () => {

@@ -93,6 +93,10 @@ export default function NavigationMenuLayout() {
               borderTopWidth: 0,
               elevation: 0,
               height: readerFormSheetTabBarHeight,
+              // The whole width: by itself the bar keeps the strip of a closed iPhone Duo free on
+              // both sides, and in bold text two of the names touched each other.
+              paddingLeft: 0,
+              paddingRight: pushedUp ? strip : 0,
               paddingTop: 0,
               shadowOpacity: 0,
             },
@@ -110,7 +114,7 @@ export default function NavigationMenuLayout() {
               fontSize: 12,
               fontWeight: "600",
               lineHeight: 14,
-              // Into the button's own padding, which "Bookmarks" needs on a closed iPhone Duo.
+              // Into the button's own padding, which "Bookmarks" needs in large text.
               marginHorizontal: -5,
             },
           }}

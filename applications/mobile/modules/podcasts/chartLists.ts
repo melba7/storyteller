@@ -51,7 +51,7 @@ export const POPULAR_ORDER: readonly string[] = [
 ]
 
 /**
- * The lists for a page: "Top Shows", "Top Episodes", then "Top in <name>" for the categories of the
+ * The lists for a page: "Top Shows", "Trending Episodes" (Apple's episode chart), then "Top in <name>" for the categories of the
  * followed shows (most common first, up to four), then the popularity order, no repeats.
  * `omit` leaves chart ids out and keeps the order of the rest.
  */
@@ -71,7 +71,7 @@ export function planChartLists(
     { id: TOP_CHART, title: "Top Shows", shelf: SHELF_SIZE, kind: "shows" },
     {
       id: EPISODES_CHART,
-      title: "Top Episodes",
+      title: "Trending Episodes",
       shelf: EPISODE_COUNT,
       kind: "episodes",
     },

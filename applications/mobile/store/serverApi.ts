@@ -10,6 +10,7 @@ import { type Position } from "@storyteller-platform/web/src/database/positions"
 import { type Status } from "@storyteller-platform/web/src/database/statuses"
 
 import { upsertServerBooks } from "@/database/serverBooks"
+import { followServer } from "@/lofi/serverMove" // LOFI-FORK
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { type UUID } from "@/uuid"
 
@@ -60,7 +61,13 @@ export const serverApi = createApi({
       credentials: "omit",
     })
 
-    return makeRequest(args, baseQueryApi, extraOptions ?? {})
+    // LOFI-FORK: a server that has moved is asked again, and from now on, at its new address
+    const answer = await makeRequest(args, baseQueryApi, extraOptions ?? {})
+    const { dispatch } = baseQueryApi
+    const address = await followServer(server, answer.meta, dispatch)
+    if (!address) return answer
+    const url = new URL(`/api/v2${args.url}`, address).toString()
+    return makeRequest({ ...args, url }, baseQueryApi, extraOptions ?? {})
   },
   endpoints: (build) => ({
     listBooks: build.query<BookWithRelations[], { serverUuid: UUID }>({

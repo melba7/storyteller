@@ -28,7 +28,7 @@ appId: ${APP_ID}
     visible: "Search books"
     timeout: 10000
 # iOS gives the second tap to the page that has just come: here to a book in the list.
-- doubleTapOn: "View all On this device books"
+- doubleTapOn: "View all Currently reading books"
 - extendedWaitUntil:
     notVisible: "Search books"
     timeout: 15000
@@ -46,8 +46,15 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 10000
+- scrollUntilVisible:
+    element:
+      text: "Open details for The Salt Road"
+      below: "View all On this device books"
+    direction: DOWN
+    visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
+    below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
     visible: "Open download options"

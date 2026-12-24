@@ -1,0 +1,111 @@
+# Picture tour, Books: a book server that moves to another address. Its old address then only points
+# to the new one, and the login gets lost on the way, so covers and books stayed away. The app must
+# follow it with its login, keep what was changed on the phone meanwhile, and say so when a server
+# wants a new sign-in. tour-book-server.mjs plays the server.
+appId: ${APP_ID}
+---
+- runFlow: open-books.yaml
+- tapOn: "Open home menu"
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Add server"
+    timeout: 15000
+- tapOn: "Add server"
+# The field by its empty text, because the words above it are its name too.
+- tapOn: "https://"
+- inputText: "http://localhost:8480"
+- pressKey: Enter
+- waitForAnimationToEnd:
+    timeout: 5000
+- tapOn: "Log in to server"
+# iOS asks before an app opens a sign-in page.
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 30000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Logged in as"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b180-signed-in
+- runFlow: open-books.yaml
+- extendedWaitUntil:
+    visible: "Open details for The Weather Station"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b181-books-of-the-server
+# The server cannot be reached while a book of it is marked as read on the phone, and then it moves.
+- evalScript: ${http.get('http://localhost:8480/standin/busy')}
+- longPressOn:
+    text: "Open details for The Weather Station"
+    index: 0
+- tapOn: "Reading status"
+- extendedWaitUntil:
+    visible: 'Move to "Read"'
+    timeout: 10000
+- tapOn: 'Move to "Read"'
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b182-marked-as-read
+- evalScript: ${http.get('http://localhost:8480/standin/move')}
+- runFlow: open-books.yaml
+# This one came to the server after it had moved.
+- extendedWaitUntil:
+    visible: "Open details for Night Ferry"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b183-followed
+- scrollUntilVisible:
+    element: "View all Read books"
+    direction: DOWN
+- tapOn: "View all Read books"
+- extendedWaitUntil:
+    visible: "Open details for The Weather Station"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b184-still-read
+# The login that the server gave out has run out.
+- evalScript: ${http.get('http://127.0.0.1:8481/standin/forget')}
+- runFlow: open-books.yaml
+- extendedWaitUntil:
+    visible: "Sign in to your book server again"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b185-login-refused
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Sign in again"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b186-settings-login-refused
+- tapOn: "Log in to server"
+- extendedWaitUntil:
+    visible: "Continue"
+    timeout: 30000
+- tapOn: "Continue"
+# The sign-in page covers Settings for a moment.
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Logged in as"
+    timeout: 30000
+- extendedWaitUntil:
+    notVisible: "Sign in again"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b187-signed-in-again
+- tapOn: "Go back"
+- extendedWaitUntil:
+    visible: "Search books"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b188-home-again
+- assertNotVisible: "Sign in to your book server again"
