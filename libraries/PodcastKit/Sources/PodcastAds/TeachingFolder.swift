@@ -146,9 +146,10 @@ public enum TeachingFolder {
   // MARK: Episodes
 
   /// The episodes that have both a transcript and a label, in the order of `episodes.json`.
-  /// `notes` gets one plain sentence for each file that could not be read.
+  /// `notes` gets one plain sentence for each file that could not be read. With `wordTimes` the
+  /// words have their real times where the folder has them (`timed`).
   public static func episodes(
-    in folder: URL, labels: String = "labels", notes: inout [String]
+    in folder: URL, labels: String = "labels", wordTimes: Bool = false, notes: inout [String]
   ) throws -> [TeachingEpisode] {
     guard let data = try? Data(contentsOf: folder.appendingPathComponent("episodes.json")) else {
       throw TeachingFolderError(message: "There is no episodes.json in \(folder.path).")
@@ -177,7 +178,11 @@ public enum TeachingFolder {
       let seconds = (entry["seconds"] as? NSNumber).map(\.doubleValue).flatMap {
         $0.isFinite && $0 > 0 ? $0 : nil
       }
-      let transcript = transcript(fromText: text, duration: seconds)
+      var transcript = transcript(fromText: text, duration: seconds)
+      if wordTimes {
+        transcript = timed(
+          transcript, by: folder.appendingPathComponent("transcripts/\(id).words.json"))
+      }
       guard !transcript.lines.isEmpty else {
         notes.append("The transcript of \(id) has no lines, so the episode was skipped.")
         continue
