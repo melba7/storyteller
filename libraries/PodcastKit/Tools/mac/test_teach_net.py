@@ -23,16 +23,7 @@ except ImportError:
 
 
 def read_table(data, name):
-    """A table of a net's file as the phone reads it."""
-    head = file.head_of(data)
-    one = next(t for t in head["tables"] if t["name"] == name)
-    start = len(file.MAGIC) + 4 + struct.unpack("<I", data[len(file.MAGIC):len(file.MAGIC) + 4])[0] + one["at"]
-    rows, columns, kind = one["rows"], one["columns"], one["kind"]
-    if kind == "i8":
-        scale = np.frombuffer(data, "<f4", rows, start)
-        return np.frombuffer(data, np.int8, rows * columns, start + 4 * rows).reshape(rows, columns) * scale[:, None]
-    kind = {"f16": "<f2", "u32": "<u4"}[kind]
-    return np.frombuffer(data, kind, rows * columns, start).reshape(rows, columns)
+    return file.tables_of(data)[1][name]
 
 
 class FileTests(unittest.TestCase):
@@ -49,7 +40,7 @@ class FileTests(unittest.TestCase):
         np.testing.assert_allclose(read_table(data, "big"), matrix, atol=0.5 * 127 / 127)
         np.testing.assert_allclose(read_table(data, "big")[0], matrix[0], atol=0.01)
         np.testing.assert_array_equal(read_table(data, "fine"), matrix)
-        np.testing.assert_array_equal(read_table(data, "list")[:, 0], [7, 4294967295])
+        np.testing.assert_array_equal(read_table(data, "list"), [7, 4294967295])
         self.assertTrue(data.endswith("a\né".encode("utf-8")))
 
     def test_what_is_no_such_file_is_refused(self):
@@ -122,7 +113,7 @@ class TeachTests(unittest.TestCase):
         self.assertEqual(shapes["shows"], (3, head["show"]))
         self.assertEqual(shapes["step0.near"], (3 * head["line"], head["line"]))
         self.assertEqual(shapes["out"], (head["line"], 7))
-        listed = read_table(data, "list")[:, 0]
+        listed = read_table(data, "list")
         self.assertTrue((np.diff(listed.astype(np.int64)) > 0).all())
         self.assertTrue(any("Check on 1 held-out episodes" in line for line in said), said)
 

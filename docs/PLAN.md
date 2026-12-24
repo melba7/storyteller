@@ -59,7 +59,7 @@ for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
 fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
 own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
 itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
-2026-12-24): built, the final models are being taught
+2026-12-24): merged (PR #97, #98), the models are in the podcasts folder
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3354,8 +3354,9 @@ episode rolls into the next one. How it works now is in
 - [x] AE4 A skip lands 4.5 seconds after the ad's last word when music follows.
 - [x] AE5 Undo of an ad at the end of an episode, once the next one has started
       (`PodcastPlayer+EndSkip.swift`, `EndSkip`).
-- [ ] AE6 The final models taught, measured once on the sealed exam and put into
-      the podcasts folder; the reader's trainer in the repository.
+- [x] AE6 The final models taught, measured once on the sealed exam (577 of 723
+      breaks, 80%, with 6 wrong skips) and put into the podcasts folder. The
+      reader's own lessons on the Mac, every second week (`teach_reader.py`).
 
 Tried and left out, because they did not make it better: common ads counting
 less, real silences at the edges, several small nets voting, moving every edge
