@@ -56,9 +56,10 @@ TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
 72.1): merged (PR #91, TestFlight 73.1) | Books from the server again, Home's
 first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
 for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
-fast taps open a page once (AB7): merged (PR #96) | Better ad finding on the
-phone itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
-2026-12-24): built, the final models are being taught
+fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
+own side's buttons (AB8): built | Better ad finding on the phone itself and the
+Undo of an ad at an episode's end (AE1 to AE6, Mo's ask 2026-12-24): built, the
+final models are being taught
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3302,6 +3303,15 @@ reading statuses failed, and the app said nothing.
       only the app's own timer (`timedPress` in `modules/podcasts/routes.ts`).
       Done when: with that timer all but switched off, one step back still leads
       home in the flow `books-home-taps`.
+- [x] **AB8 A swiped row shows only its own side's buttons** (found in the last
+      look at the merged work of 2026-12-24): a row of Up Next that was swiped
+      to the right showed a strip of "Download" over "Play Last", on the closed
+      iPhone Duo with its first letter. The buttons of both sides lie under the
+      row, the right ones on top, and two on each side are wider than a phone's
+      row. The right ones are drawn only while the row is pulled to the left
+      now, in the lists of episodes too, where the button for Played grew over
+      Play Next past the middle of the row. Done when: the picture
+      `p59-up-next-swiped` shows two whole buttons.
 
 ## Polish: Up Next, player buttons, downloads and animations (Mo's ask 2026-12-24)
 

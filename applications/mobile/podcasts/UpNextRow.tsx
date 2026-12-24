@@ -1,9 +1,14 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { ArrowDownToLine, ArrowUpToLine, Trash2 } from "lucide-react-native"
+import { type ReactNode } from "react"
 import { View } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+} from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import { Button } from "@/components/ui/button"
@@ -111,8 +116,8 @@ export function UpNextRow({
             </Button>
           </View>
         )}
-        renderRightActions={(_progress, _translation, methods) => (
-          <View className="flex-row">
+        renderRightActions={(_progress, translation, methods) => (
+          <RightButtons translation={translation}>
             {download ? (
               <DownloadSwipeButton
                 choice={download}
@@ -135,7 +140,7 @@ export function UpNextRow({
                 Remove
               </Text>
             </Button>
-          </View>
+          </RightButtons>
         )}
       >
         {/* Solid, so the swipe buttons don't show through the row as it gives way. */}
@@ -162,5 +167,26 @@ export function UpNextRow({
         </View>
       </Swipeable>
     </OwnSwipeView>
+  )
+}
+
+/**
+ * Download and Remove, drawn only while the row is pulled to the left. They lie under it, over Play
+ * Next and Play Last, and a phone's row is narrower than all four buttons.
+ */
+function RightButtons({
+  translation,
+  children,
+}: {
+  translation: SharedValue<number>
+  children: ReactNode
+}) {
+  const look = useAnimatedStyle(() => ({
+    opacity: translation.get() < 0 ? 1 : 0,
+  }))
+  return (
+    <Animated.View className="flex-row" style={look}>
+      {children}
+    </Animated.View>
   )
 }

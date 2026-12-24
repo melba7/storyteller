@@ -796,3 +796,8 @@ One line per lesson.
 - 2026-12-24: a new finder is measured alone before it is joined with the old
   ones. The word rules and the word model beside the ad net only added wrong
   skips, so they were left out where the net is there.
+- 2026-12-24: `ReanimatedSwipeable` draws the buttons of both sides under the
+  row and leaves them drawn, the right ones on top (since gesture-handler 3). A
+  second button on the right of Up Next's rows came to lie over "Play Last".
+  Hide a side by the row's `translation`, and look at a swiped row at the closed
+  iPhone Duo's width.

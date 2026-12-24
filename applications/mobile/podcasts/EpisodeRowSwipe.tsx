@@ -61,10 +61,14 @@ function SwipeButton({
 }) {
   const { name } = action
   const next = name === "next"
-  const look = useAnimatedStyle(() => ({
-    width:
-      Math.max(SWIPE_BUTTON_WIDTH, Math.abs(translation.get())) - BUTTON_GAP,
-  }))
+  const look = useAnimatedStyle(() => {
+    const pulled = translation.get()
+    return {
+      width: Math.max(SWIPE_BUTTON_WIDTH, Math.abs(pulled)) - BUTTON_GAP,
+      // The other side's button grows too, and would come to lie over this one past the middle.
+      opacity: (next ? pulled > 0 : pulled < 0) ? 1 : 0,
+    }
+  })
   useAnimatedReaction(
     () => swipedSide(translation.get(), rowWidth.get()) === name,
     (full, before) => {
