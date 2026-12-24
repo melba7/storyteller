@@ -107,6 +107,16 @@ describe("the app's screens", () => {
     expect(filesWith(/renderLeftActions=/, /<OwnSwipeView/)).toEqual(rows)
   })
 
+  it("draw a swiped row's buttons only while it is pulled their way", () => {
+    // Both sides' buttons lie under the row, the right ones on top. Two on each side are wider
+    // than a phone's row, so a strip of "Download" stood over "Play Last". And one that grows
+    // with the pull reached the other one past the middle of the row.
+    const sides = [/renderLeftActions=/, /renderRightActions=/]
+    const rows = filesWith(...sides)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(filesWith(...sides, /= useSideLook\(/)).toEqual(rows)
+  })
+
   it("keep a swipe back in its section, where Home is the last page", () => {
     // On the first page of a tab it went on to Books, whose home lies under Podcasts. And a file
     // that another app opened put a second Books home over the first one, to be swiped away too.
