@@ -14,11 +14,11 @@ import BaseColorPicker, {
   HueSlider,
   InputWidget as BaseInputWidget,
   Panel1,
-  Preview,
   Swatches,
 } from "reanimated-color-picker"
 import { withUniwind } from "uniwind"
 
+import { ColorPreview } from "@/apple-look/ColorPreview"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 import { Text } from "@/components/ui/text"
@@ -111,7 +111,7 @@ export function ColorPickerDialog({
               setValue(result.hex)
             }}
           >
-            <Preview />
+            <ColorPreview />
             <Panel1 style={{ height: height < 760 ? 140 : 200 }} />
             <HueSlider />
             <Swatches />

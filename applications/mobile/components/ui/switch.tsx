@@ -7,9 +7,10 @@ import {
 } from "@expo/ui/swift-ui/modifiers"
 import { type ComponentProps } from "react"
 import { type ColorValue, Platform, View } from "react-native"
-import { withUniwind } from "uniwind"
+import { useUniwind, withUniwind } from "uniwind"
 
 import { cn } from "@/lib/utils"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 type IOSSwitchProps = ComponentProps<typeof ExpoSwitch> & {
   accessibilityLabel?: string | undefined
@@ -130,6 +131,8 @@ export function Switch({
 }: Props) {
   const androidSwitchModifiers =
     Platform.OS === "android" && testID ? [composeTestID(testID)] : []
+  // Podcasts can be dark while the phone is light. The system draws the switch and doesn't know.
+  const { theme } = useUniwind()
 
   return (
     <View
@@ -142,7 +145,11 @@ export function Switch({
         className,
       )}
     >
-      <Host matchContents className="self-center">
+      <Host
+        matchContents
+        className="self-center"
+        colorScheme={isDarkTheme(theme) ? "dark" : "light"}
+      >
         {Platform.OS === "android" ? (
           <AndroidSwitch
             value={checked}

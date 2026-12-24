@@ -385,6 +385,8 @@ fi
 
 # --- What the run leaves behind ---------------------------------------------------------------
 [ -z "$MEASURED" ] || { echo "=== MEASURED" && node "$HERE/page-measure.mjs" report "$DIR"; }
+echo "=== THE COPIES OF THE PODCASTS' COVERS"
+node "$HERE/cover-copies.mjs" "$DATA" "$FEEDS/harbour.png" "$FEEDS/long.png" || FAILED="$FAILED covers"
 echo "=== THE LAST PLACES AND BOOKMARKS"
 ask "SELECT 'place', locator FROM position ORDER BY timestamp DESC LIMIT 2"
 ask "SELECT 'bookmark', locator FROM bookmark ORDER BY created_at DESC LIMIT 4"

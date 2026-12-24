@@ -164,11 +164,21 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Close the player"
     timeout: 15000
-# On the folded iPhone Duo the grabber is so near the top that a pull from it opens iOS's own
+# On its side the player fills the screen: iOS has no pull there, and a button closes it. On the
+# folded iPhone Duo the grabber is so near the top that a pull from it opens iOS's own
 # notifications. This pulls from the title row of the panel under it.
-- swipe:
-    start: 50%, 13%
-    end: 50%, 85%
+- runFlow:
+    when:
+      true: ${TURNED == 'sideways'}
+    commands:
+      - tapOn: "Close the player"
+- runFlow:
+    when:
+      true: ${TURNED != 'sideways'}
+    commands:
+      - swipe:
+          start: 50%, 13%
+          end: 50%, 85%
 - extendedWaitUntil:
     visible: "Open the player.*"
     timeout: 15000

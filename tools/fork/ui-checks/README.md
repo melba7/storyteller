@@ -320,6 +320,10 @@ tools/fork/ui-checks/tour.sh --app Storyteller.app --results ~/tour \
   `--simulator` names counts as the tour's own: it is erased before a run once
   it holds more than 8 GB, because iOS draws its wallpapers again at every start
   and keeps the old ones.
+- **Sharp covers**: the app draws a cover from a copy in the size of its place.
+  The end of a run prints how many pixels the copies of the two podcasts' covers
+  have, and the run fails when one is too small (`cover-copies.mjs`). Such a
+  cover is blurry, which a small picture of the page does not show.
 - **When the Mac slept** in the middle of a tap, Maestro stops with an error of
   its own and never ends. The tour ends it then and goes on with the next flow.
   For a tour that still waits, `--flows unstick` with the same simulator does

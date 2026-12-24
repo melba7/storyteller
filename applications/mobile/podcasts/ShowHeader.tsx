@@ -22,6 +22,7 @@ import { Artwork } from "./Artwork"
 import { HeaderCapsule } from "./HeaderCapsule"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
+import { useBigWords } from "./useBigWords"
 import { useArtworkColor } from "./useWash"
 
 interface Props {
@@ -129,6 +130,8 @@ export function ShowHeader({
   const side = showHeaderSide(width, height)
   const free = showHeaderButtons(width, side, window)
   const [expanded, setExpanded] = useState(false)
+  // At very large text three lines cut a long name, and no other place shows all of it.
+  const bigWords = useBigWords()
   const description = useMemo(
     () => stripHtml(show.description),
     [show.description],
@@ -222,7 +225,7 @@ export function ShowHeader({
         <Text
           className="text-[26px] font-bold"
           style={{ color: "#ffffff" }}
-          numberOfLines={3}
+          numberOfLines={bigWords ? 5 : 3}
           accessibilityRole="header"
         >
           {show.title}

@@ -52,7 +52,8 @@ bug review, the features and the new look together (L1 to L5, Mo's ask
 the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): merged (PR
 #88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J7, Mo's
 report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
-TestFlight 72.1)
+TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
+72.1): merged (PR #91, TestFlight 73.1)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3174,8 +3175,65 @@ search bar circle thing".
       left), the merge and one TestFlight build (Mo's OK: "When done with
       everything merge and upload").
 
+## The start of the app and sharp covers (found after 72.1, 2026-12-23)
+
+Seen on the films of the foldings, part of the same check (Mo: "double and
+triple check for bugs especially visual bugs").
+
+- [x] **O1 The page follows the campfire at once**: every start showed an empty
+      page for 0.65 seconds in between. React Native hands a page to iOS only
+      after its effects, so a start picture that goes in the effect goes too
+      early. It goes with the third frame of the main thread now
+      (`apple-look/startPicture.ts`), and the page knows what iOS keeps free at
+      the sides before it is drawn. Done when: no start on film shows an empty
+      page, closed and open, with a mini player and without, and on a normal
+      iPhone (all 34 starts of the finished version).
+- [x] **O2 The mark in the tab bar stands still**: at every start it stood on
+      Home and slid to New, because iOS also animates a choice that it was given
+      before the bar is on the screen. Until then the tab is chosen without an
+      animation (`TabMarkGuard.swift`). Tried first: a bar that shrinks only
+      later, as others do (<https://developer.apple.com/forums/thread/839224>).
+      That helps on a normal iPhone and not on a closed iPhone Duo. Done when:
+      on film the mark stands on New from the first frame on both.
+- [x] **O3 A button lets go when the finger does**: the picture in a button can
+      change under the finger, because a download ends or an episode starts.
+      React Native 0.88.0 then loses the end of the touch. The button stayed
+      pressed, and the next tap anywhere set it off: "Delete this download?"
+      stood over a menu that was opened next. These touches are passed on now
+      (`apple-look/lostTouch.ts`), as React Native does itself from 0.88.2 on.
+      Done when: a finger that stays on the download button while the episode
+      downloads gets its question when it goes, and the next tap only opens what
+      was tapped.
+- [x] **O4 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
+      dark, the largest text, and both phones on their side. Done when: every
+      page has been looked at and what was found is fixed. Found and fixed: the
+      blurry covers (O5); at very large text cut words in Library, in a show's
+      long name, in Downloaded and in the colour codes of the theme editor,
+      "1.0x" on two lines and the sleep timer's buttons unequally high; switches
+      that are off could not be seen when Podcasts is dark on a light phone, nor
+      the one of the chapter that plays in the player's list on a light phone;
+      once in 40 times the reader still took an iPhone Duo that was closed for
+      open, and iOS's clock stayed over its buttons. It asked the hinge alone;
+      now it goes by the window, and by the hinge only right after a fold
+      (`apple-look/fold.ts`).
+- [x] **O5 Covers are sharp in every size**: the full player's cover was the one
+      of the small player, stretched, and stayed so. That came with the small
+      copies of J2. SDWebImage keeps the copy it made last in memory under the
+      whole picture's name, and expo-image looks there first for the next size.
+      Now every copy is made from the picture in the phone's storage
+      (`CoverCopyGuard.swift`), and the blurry copies that 72.1 left on a phone
+      are not used again. Done when: no copy on the simulators is smaller than
+      its place. The picture tour measures that at its end from now on
+      (`cover-copies.mjs`), and with the code of 72.1 it fails.
+- [x] **O6 Check and ship**: the full checks, one pull request (PR #91), the
+      merge and one TestFlight build (Mo's OK: "When done with everything merge
+      and upload").
+
 ## Later
 
+- React Native 0.88.2 or later, with upstream's next merge. It passes on the
+  touches that `apple-look/lostTouch.ts` passes on now, so that file can go, and
+  it does less work while the app starts (`UIManager.js`).
 - Sixth bug review (2026-12-22), found and left: a place that is moved in a
   paused audiobook is saved only once it plays (upstream's); a list that fails
   to load says "No … yet" above the error; the Books home shows only its switch
@@ -3218,8 +3276,7 @@ search bar circle thing".
 - The same review, Podcasts: a row that is dragged to the edge of a list does
   not scroll it; a feed's date without a comma after the weekday is not read; a
   feed text with thousands of unclosed tags takes long; links in a show's own
-  description cannot be tapped (an episode's can); a date in Downloaded names
-  this year.
+  description cannot be tapped (an episode's can).
 - The same review, at the largest text sizes on the closed Duo: iOS draws the
   Books home's "…" menu partly off the left edge (its own menu, wider than the
   room it is given), and show names under tiles stop with "…" on one line.

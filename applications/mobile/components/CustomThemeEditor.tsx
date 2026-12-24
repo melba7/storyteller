@@ -11,10 +11,10 @@ import BaseColorPicker, {
   HueSlider,
   InputWidget as BaseInputWidget,
   Panel1,
-  Preview,
 } from "reanimated-color-picker"
 import { withUniwind } from "uniwind"
 
+import { ColorPreview } from "@/apple-look/ColorPreview"
 import { SheetPage } from "@/apple-look/SheetPage"
 import { type ColorTheme } from "@/database/preferencesTypes"
 
@@ -127,7 +127,7 @@ export function CustomThemeEditor({
             setForeground(result.hex)
           }}
         >
-          <Preview />
+          <ColorPreview />
           <Panel1 />
           <HueSlider />
           <InputWidget
@@ -147,7 +147,7 @@ export function CustomThemeEditor({
             setBackground(result.hex)
           }}
         >
-          <Preview />
+          <ColorPreview />
           <Panel1 />
           <HueSlider />
           <InputWidget

@@ -123,9 +123,11 @@ Files and folders that belong to the fork, which upstream never touches:
   of the button under a finger that swipes back (`PageSwipeGuard.swift`), the
   guard that lets a slow tap on a cover with a menu open it
   (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
-  iPhone Duo its tab bar (`TabBarGuard.swift`), and the guard against iOS 27's
-  search field, which could make the app stand still for good
-  (`TextNoticeGuard.swift`).
+  iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
+  the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that has
+  every size of a cover made from the whole picture and not from a smaller size
+  (`CoverCopyGuard.swift`), and the guard against iOS 27's search field, which
+  could make the app stand still for good (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -136,10 +138,12 @@ Files and folders that belong to the fork, which upstream never touches:
   (`docs/BOOKS-APPLE-DESIGN.md`). It also holds what both halves of the app
   share: the menus (`MenuView.tsx`), the frame that lets VoiceOver read a tile
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
-  light and the dark look (`themeColors.ts`, `cardColor.ts`) and the Back button
-  of a book that takes long to open (`LateBackButton.tsx`).
-  `screenRules.test.ts` reads every screen's code and fails when one goes back
-  to what caused a bug before, such as a menu of SwiftUI's.
+  light and the dark look (`themeColors.ts`, `cardColor.ts`), the Back button of
+  a book that takes long to open (`LateBackButton.tsx`) and the touches that
+  React Native 0.88.0 loses when the picture in a button changes under the
+  finger (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
+  fails when one goes back to what caused a bug before, such as a menu of
+  SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
   that keeps a book's score (its atmosphere track, and a mood track when the
   shelved music has one) inside the read-aloud EPUB, `GET` for the app and `PUT`
@@ -236,7 +240,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
   the script). `app/(root)/read/[uuid].tsx` (5 markers) shows a Back button when
   a book takes long to open, offers the recap, keeps the page when one of its
-  sheets closes, and asks the loading view for its spinner.
+  sheets closes, and asks the loading view for its spinner. `lib/pose.ts` (1
+  marker) tells the reader that an iPhone Duo is open by its window, and by the
+  hinge only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),
@@ -252,13 +258,15 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (3 markers) shows a failure
-  at startup in a dialog that fits the screen, `components/LoginButton.tsx` (2)
-  answers an incomplete address, `components/FontLoader.tsx` (1) no longer
-  leaves an empty box, `components/ui/HideableView.tsx` (1) hides the reader's
-  bars from VoiceOver, `components/ui/icon.tsx` (1) fills an icon with its own
-  colour and `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and
-  never counts below zero.
+- Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
+  screen until the first page is on the screen, loads `apple-look/lostTouch.ts`
+  and shows a failure at startup in a dialog that fits the screen,
+  `components/LoginButton.tsx` (2) answers an incomplete address,
+  `components/FontLoader.tsx` (1) no longer leaves an empty box,
+  `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
+  `components/ui/icon.tsx` (1) fills an icon with its own colour and
+  `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and never
+  counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
 - `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29

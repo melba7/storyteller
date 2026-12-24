@@ -47,14 +47,20 @@ appId: ${APP_ID}
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
+# On the closed iPhone Duo the small player lies over this row and the next until the page scrolls.
+- scrollUntilVisible:
+    element: "History"
+    direction: DOWN
+    centerElement: true
 - tapOn: "History"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p87-history
+# After scrolling the tab bar is small: the first tap only brings all of it.
+- tapOn: "Library"
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
-# On the closed iPhone Duo the small player lies over this row until the page scrolls.
 - scrollUntilVisible:
     element: "Bookmarks"
     direction: DOWN
@@ -63,7 +69,6 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p88-bookmarks
-# After scrolling the tab bar is small: the first tap only brings all of it.
 - tapOn: "Library"
 - tapOn: "Library"
 - waitForAnimationToEnd:

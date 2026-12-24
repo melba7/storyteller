@@ -48,7 +48,11 @@ export function ChoiceChip({
           )}
           // Not the theme's text on the accent: in dark, white on the light purple is hard to read.
           style={chosen ? { color: inkFor(primary) } : undefined}
-          numberOfLines={2}
+          // One line, so the chips of a row are equally high. With bold or large text "1.0x" broke
+          // into "1.0" and "x", and "30 minutes" was high and round beside "1 hour".
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.3}
+          adjustsFontSizeToFit
         >
           {label}
         </Text>

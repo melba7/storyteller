@@ -717,3 +717,36 @@ One line per lesson.
   each picture ask too whether everything is there that the closed phone has.
   The newest version of a library is worth a look before a fix of one's own:
   4.31 had it as one line.
+- 2026-12-23: an effect runs before iOS has the page. React Native hands the
+  views over when the JavaScript task ends, after the effects, and iOS lays them
+  out some frames later. What has to wait for a page on the screen (the start
+  picture) counts frames of the main thread (`apple-look/startPicture.ts`). It
+  stood on no picture of a tour, because those are taken seconds later: film the
+  start too.
+- 2026-12-23: a cause that others describe word for word is still a guess. The
+  mark in the tab bar slid at every start, and Apple's forum has the same for a
+  bar that shrinks. On a normal iPhone that was it, on the closed iPhone Duo it
+  was not: there the mark slid with the shrinking switched off too. That one
+  start, with the suspect taken out, belongs into the first film, and on both
+  phones.
+- 2026-12-23: what comes up "by itself" was set off by the tap before. "Delete
+  this download?" stood over a menu, and I first blamed a slow tap on that menu:
+  14 presses of every length only opened it. The picture before had the answer:
+  the download button was still pressed, 86 pixels wide and not 90. Its own
+  picture had changed under the finger, and React Native lost the end of that
+  touch (`apple-look/lostTouch.ts`). Look into the next small version of a
+  library early: 0.88.2 had the cause as a fix.
+- 2026-12-23: my own fix for the slow iPhone Duo (small copies of covers, 72.1)
+  made the player's cover blurry. SDWebImage takes a small copy for the whole
+  picture when the next size is wanted. Two rounds of pictures had shown it, and
+  I had called them right, because the cover was there. What stands in for a
+  larger picture is measured, not looked at: the tour counts the pixels of every
+  copy now (`tools/fork/ui-checks/cover-copies.mjs`). And a cache is tried with
+  the same thing in a small and then in a large size.
+- 2026-12-24: what a sensor said last is not how things are. The reader asked
+  the hinge whether the iPhone Duo is open, and once in 40 times it still took
+  the closed phone for open: the clock stayed over its buttons. 38 more
+  closings, quick and slow, did not bring it back, so why the word was missing
+  is not known. A layout goes by the size of the window; a message may only make
+  it quicker. It stood on one picture of a round in which every flow had passed,
+  so every picture of a round gets looked at.

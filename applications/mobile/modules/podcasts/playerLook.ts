@@ -125,6 +125,18 @@ export function chipRest(ink: "#ffffff" | "#000000"): string {
 }
 
 /**
+ * What lies under the bar of a switch that is off, which iOS draws see-through. On a light phone
+ * that bar is a dark grey: on a dark sheet it needs more light under it, or it has the very colour
+ * of the row of the chapter that plays.
+ */
+export function switchRest(
+  ink: "#ffffff" | "#000000",
+  lightPhone: boolean,
+): string {
+  return ink === "#ffffff" && lightPhone ? "#ffffff99" : chipRest(ink)
+}
+
+/**
  * The space left and right inside the chip row, so it lines up with the controls above it: 32
  * points, but 16 at the left when the controls are a column beside the artwork (the row is
  * then much narrower than the window). `rowWidth` is null until the row is measured.

@@ -24,6 +24,10 @@ appId: ${APP_ID}
     centerElement: true
     timeout: 60000
 - tapOn: "One theme"
+# All of Podcasts takes the new colours first.
+- extendedWaitUntil:
+    visible: "Midnight theme"
+    timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p102-profile-themes
@@ -36,9 +40,11 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p103-profile-bottom
 - tapOn: "Ad skipping results"
-- extendedWaitUntil:
-    visible: "What your Mac taught"
-    timeout: 15000
+# Below the totals, which are there once the ads flow has run.
+- scrollUntilVisible:
+    element: "What your Mac taught"
+    direction: DOWN
+    timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p104-ad-results

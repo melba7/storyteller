@@ -41,7 +41,7 @@ export function StatsCard() {
       accessibilityLabel={`Stats. Listened ${listened}. Saved ${saved}.`}
       onPress={() => pushOnce(router, ACCOUNT_STATS_HREF)}
     >
-      <View className="bg-secondary flex-row items-center gap-3 rounded-3xl p-4">
+      <View className="bg-secondary flex-row items-center gap-6 rounded-3xl p-4">
         <Figure value={listened} label="Listened" />
         <Figure value={saved} label="Saved" />
         <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
