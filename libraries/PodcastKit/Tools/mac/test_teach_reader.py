@@ -7,6 +7,7 @@ import base64
 import json
 import os
 import re
+import subprocess
 import sys
 import unittest
 from unittest import mock
@@ -190,6 +191,25 @@ class SetUpTests(unittest.TestCase):
             code, said = run(folder)
         self.assertEqual(code, 2)
         self.assertIn("python-mood", said[0])
+
+    def test_the_limits_of_the_chips_memory_stand_before_torch_is_loaded(self):
+        """A stand-in for torch, which reads them only then, says what it finds."""
+        folder = Folder(self)
+        net_file.write(folder.file("ad-reader.bin"),
+                       net_file.contents({"version": 1}, {"list": net_file.text(["a"])}))
+        with open(folder.file("torch.py"), "w") as f:
+            f.write("import os, sys\n"
+                    "print(sorted(name for name in os.environ if name.startswith('PYTORCH_')))\n"
+                    "backends = mps = cuda = sys.modules[__name__]\n"
+                    "def is_available(): return False\n")
+        known = {name: value for name, value in os.environ.items() if not name.startswith("PYTORCH_")}
+        ended = subprocess.run([sys.executable, teach_reader.__file__, "--folder", folder.path],
+                               env=dict(known, PYTHONPATH=folder.path), capture_output=True, text=True)
+        self.assertEqual(ended.returncode, 0, ended.stderr)
+        found, said = ended.stdout.splitlines()
+        self.assertEqual(found, str(["PYTORCH_ENABLE_MPS_FALLBACK", "PYTORCH_MPS_HIGH_WATERMARK_RATIO",
+                                     "PYTORCH_MPS_LOW_WATERMARK_RATIO"]))
+        self.assertIn("no graphics chip", said)
 
 
 @unittest.skipUnless(torch, "torch or tokenizers is not installed")

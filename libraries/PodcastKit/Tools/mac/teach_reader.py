@@ -36,10 +36,16 @@ from teach_net import MIN_EPISODES, gather, percent
 
 READER_FILE = "ad-reader.bin"
 DAY = 86400000  # milliseconds
+# A Mac's graphics chip shares the computer's memory, and by itself PyTorch would let a lesson fill all of
+# it. With these a lesson keeps to 8 of 18 GB, and what the chip cannot do goes to the processor.
+LIMITS = {"PYTORCH_MPS_HIGH_WATERMARK_RATIO": "0.6", "PYTORCH_MPS_LOW_WATERMARK_RATIO": "0.5",
+          "PYTORCH_ENABLE_MPS_FALLBACK": "1"}
 
 
 def chip():
     """The graphics chip a lesson can use, or None."""
+    for name, value in LIMITS.items():  # before torch is loaded: it reads them only then
+        os.environ.setdefault(name, value)
     import torch
     return "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else None
 
