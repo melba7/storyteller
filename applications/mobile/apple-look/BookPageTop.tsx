@@ -54,13 +54,18 @@ export function BookPageTop({ book }: { book: BookWithRelations }) {
         pointerEvents="none"
         style={{ marginTop: 8 - trim.top, marginBottom: -trim.bottom }}
       >
-        <BookThumbnailImage
-          book={book}
-          height={size.height}
-          width={size.width}
-          showActions={false}
-          onPage
-        />
+        {/* A book's tile zooms into this cover. */}
+        <Link.AppleZoomTarget>
+          <View collapsable={false}>
+            <BookThumbnailImage
+              book={book}
+              height={size.height}
+              width={size.width}
+              showActions={false}
+              onPage
+            />
+          </View>
+        </Link.AppleZoomTarget>
       </View>
       <Text
         role="heading"

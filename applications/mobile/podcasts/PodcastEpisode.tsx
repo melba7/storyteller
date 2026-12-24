@@ -201,6 +201,7 @@ export function PodcastEpisode({ id }: { id: string }) {
           </Text>
           {show.data ? (
             <Pressable
+              className="active:opacity-60"
               hitSlop={10}
               accessibilityRole="link"
               accessibilityLabel={`Open the show ${show.data.title}`}

@@ -12,7 +12,8 @@ import {
 } from "@/modules/podcasts/homeLook"
 import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
-import { useOpenPreview } from "./ChartRow"
+import { Arrive } from "./Arrive"
+import { useChartHref } from "./ChartRow"
 import { EpisodeChartShelf, EpisodeShelfSkeleton } from "./EpisodeChartShelf"
 import { SectionHeader } from "./SectionHeader"
 import { ShelfSkeleton } from "./ShelfSkeleton"
@@ -38,7 +39,7 @@ export function ChartShelves({
 }) {
   const router = useRouter()
   const segments = useSegments()
-  const open = useOpenPreview()
+  const hrefFor = useChartHref()
   const drawn = useShelfSteps(lists.length)
   const { width } = useShelfFrame()
   const rankedHeight = shelfHeight(
@@ -70,9 +71,11 @@ export function ChartShelves({
               {position >= drawn ? (
                 <View style={{ height: EPISODE_SHELF_HEIGHT }} />
               ) : state?.status === "ready" && "episodes" in state ? (
-                <EpisodeChartShelf
-                  episodes={state.episodes.slice(0, list.shelf)}
-                />
+                <Arrive>
+                  <EpisodeChartShelf
+                    episodes={state.episodes.slice(0, list.shelf)}
+                  />
+                </Arrive>
               ) : (
                 <EpisodeShelfSkeleton />
               )}
@@ -88,6 +91,7 @@ export function ChartShelves({
             {position >= drawn ? (
               <View style={{ height: rankedHeight }} />
             ) : state?.status === "ready" && "shows" in state ? (
+              <Arrive>
               <ShowShelf
                 shows={state.shows.slice(0, list.shelf).map((show, index) => ({
                   key: show.appleId,
@@ -95,9 +99,10 @@ export function ChartShelves({
                   title: show.title,
                   caption: show.author,
                   rank: index + 1,
-                  onPress: () => open(show.feedUrl),
+                  href: hrefFor(show),
                 }))}
               />
+              </Arrive>
             ) : (
               <ShelfSkeleton ranked />
             )}

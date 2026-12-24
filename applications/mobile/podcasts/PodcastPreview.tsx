@@ -26,6 +26,7 @@ import { showShare } from "@/modules/podcasts/share"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
+import { PreviewLoading } from "./PreviewLoading"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
@@ -43,8 +44,11 @@ import { closeOpenRow } from "./useSwipeRow"
 export function PodcastPreview({
   feedUrl,
   episode = {},
+  image,
 }: {
   feedUrl: string
+  /** The picture of the tile this page zoomed out of, shown while the feed is read. */
+  image?: string | undefined
   /** The episode a search result meant, to scroll to and mark. */
   episode?: EpisodeTarget
 }) {
@@ -181,6 +185,8 @@ export function PodcastPreview({
             }}
           />
         </BelowBar>
+      ) : !preview && image ? (
+        <PreviewLoading image={image} />
       ) : !preview ? (
         <BelowBar>
           <RowsSkeleton episodes />
@@ -256,7 +262,9 @@ export function PodcastPreview({
       ) : null}
       <ScreenBar
         title={preview?.show.title ?? "Podcast"}
-        titleHidden={Boolean(preview) && !titleInBar}
+        titleHidden={
+          preview ? !titleInBar : Boolean(image) && !error
+        }
         right={
           preview ? (
             <Stack.Toolbar.Menu

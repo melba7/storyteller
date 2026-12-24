@@ -7,6 +7,7 @@ import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import type { SheetColors } from "@/modules/podcasts/playerSheet"
 
+import { Arrive } from "./Arrive"
 import { PressableScale } from "./PressableScale"
 
 /**
@@ -33,6 +34,7 @@ export function EmptyState({
   // On a phone on its side the button would lie below the screen's edge.
   const low = fillsScreen(useWindowDimensions())
   return (
+    <Arrive>
     <View className={`items-center gap-3 px-8 ${low ? "py-4" : "py-12"}`}>
       <View
         className="bg-primary/15 size-16 items-center justify-center rounded-full"
@@ -76,5 +78,6 @@ export function EmptyState({
         </PressableScale>
       ) : null}
     </View>
+    </Arrive>
   )
 }

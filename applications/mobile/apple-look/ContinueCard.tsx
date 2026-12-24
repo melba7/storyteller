@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { continueListening } from "@/lofi/continueListening"
 import { cardPalette } from "@/modules/podcasts/homeLook"
 import { pushOnce } from "@/modules/podcasts/routes"
+import { Arrive } from "@/podcasts/Arrive"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
 
@@ -35,7 +36,11 @@ export function ContinueCard({
   books: readonly BookWithRelations[]
 }) {
   const picked = continueCard(books)
-  return picked ? <Card key={picked.book.uuid} picked={picked} /> : null
+  return picked ? (
+    <Arrive>
+      <Card key={picked.book.uuid} picked={picked} />
+    </Arrive>
+  ) : null
 }
 
 function Card({ picked }: { picked: Picked }) {

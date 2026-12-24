@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Check, Pause, Play } from "lucide-react-native"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { ActivityIndicator, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
@@ -136,9 +136,7 @@ function ButtonFace({
   const filled = status !== "idle"
   const glyph = filled ? onPrimary : primary
   return (
-    <Pressable
-      className={`items-center justify-center rounded-full active:opacity-80 ${filled ? "bg-primary" : "bg-primary/15"}`}
-      style={{ width: size, height: size }}
+    <PressableScale
       hitSlop={Math.max(0, (44 - size) / 2)}
       accessibilityRole="button"
       accessibilityLabel={
@@ -148,17 +146,22 @@ function ButtonFace({
       }
       onPress={() => pressEpisode(episode, show, status)}
     >
-      {status === "buffering" ? (
-        <ActivityIndicator color={glyph} accessibilityLabel="Buffering" />
-      ) : (
-        <Icon
-          as={status === "playing" ? Pause : Play}
-          size={size / 2}
-          className={filled ? "text-primary-foreground" : "text-primary"}
-          fill={glyph}
-        />
-      )}
-    </Pressable>
+      <View
+        className={`items-center justify-center rounded-full ${filled ? "bg-primary" : "bg-primary/15"}`}
+        style={{ width: size, height: size }}
+      >
+        {status === "buffering" ? (
+          <ActivityIndicator color={glyph} accessibilityLabel="Buffering" />
+        ) : (
+          <Icon
+            as={status === "playing" ? Pause : Play}
+            size={size / 2}
+            className={filled ? "text-primary-foreground" : "text-primary"}
+            fill={glyph}
+          />
+        )}
+      </View>
+    </PressableScale>
   )
 }
 
