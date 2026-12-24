@@ -441,6 +441,10 @@ public final class PodcastsModule: Module {
     AsyncFunction("searchTranscripts") { (query: String) async -> [[String: Any]] in
       await PodcastTranscriber.shared.search(query)
     }
+    // The episodes of one show whose transcript has the words, best match first.
+    AsyncFunction("searchShowTranscripts") { (query: String, episodeIds: [String]) async -> [[String: Any]] in
+      await PodcastTranscriber.shared.rankedSearch(query, episodeIds: episodeIds)
+    }
 
     // MARK: Teaching
 

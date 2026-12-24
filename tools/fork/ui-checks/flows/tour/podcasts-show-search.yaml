@@ -1,0 +1,40 @@
+# Picture tour, Podcasts: the search on a show's page. Words of a title, a typo, words only in the
+# notes, and nothing found; then the search is cleared and the episodes are back.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- runFlow: open-harbour.yaml
+- tapOn: "Search this show"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p50-show-search-field
+- inputText: "ice"
+- extendedWaitUntil:
+    visible: "Best matches"
+    timeout: 10000
+- extendedWaitUntil:
+    visible: ".*What the ice said.*"
+    timeout: 10000
+- takeScreenshot: p51-show-search-title
+- tapOn: "Clear the search"
+- tapOn: "Search this show"
+- inputText: "harbor master"
+- extendedWaitUntil:
+    visible: "Best matches"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p52-show-search-notes
+- tapOn: "Clear the search"
+- tapOn: "Search this show"
+- inputText: "zzqx"
+- extendedWaitUntil:
+    visible: "No episodes found"
+    timeout: 10000
+- takeScreenshot: p53-show-search-nothing
+- tapOn: "Clear the search"
+- extendedWaitUntil:
+    visible: "Episodes"
+    timeout: 10000
+- assertNotVisible: "Best matches"
+- takeScreenshot: p54-show-search-cleared

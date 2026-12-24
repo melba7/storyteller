@@ -40,16 +40,28 @@ public enum TranscriptSearch {
 
   /// The hits in one episode's lines, in the order spoken, at most `hitsPerEpisode`.
   public static func search(_ query: String, in lines: [TranscriptLine]) -> [Hit] {
-    let normalised = normalise(query)
-    guard normalised.count >= minimumLength else { return [] }
-    let words = normalised.split(separator: " ").map(String.init)
-    let tokens = lines.map { normalise($0.text).split(separator: " ").map(String.init) }
+    guard let words = queryWords(query) else { return [] }
+    return hits(at: matchingLines(words, in: lines).lines, in: lines)
+  }
 
-    var matching = tokens.indices.filter { containsPhrase(tokens[$0], words) }
-    if matching.isEmpty {
-      matching = tokens.indices.filter { index in words.allSatisfy { tokens[index].contains($0) } }
-    }
-    return matching.prefix(hitsPerEpisode).map { index in
+  /// The words of the query, or nil when it is too short to search.
+  static func queryWords(_ query: String) -> [String]? {
+    let normalised = normalise(query)
+    guard normalised.count >= minimumLength else { return nil }
+    return normalised.split(separator: " ").map(String.init)
+  }
+
+  /// The indexes of the matching lines, and whether they hold the words as a phrase.
+  static func matchingLines(_ words: [String], in lines: [TranscriptLine]) -> (lines: [Int], phrase: Bool) {
+    let tokens = lines.map { normalise($0.text).split(separator: " ").map(String.init) }
+    let phrase = tokens.indices.filter { containsPhrase(tokens[$0], words) }
+    if !phrase.isEmpty { return (phrase, true) }
+    return (tokens.indices.filter { index in words.allSatisfy { tokens[index].contains($0) } }, false)
+  }
+
+  /// The first `hitsPerEpisode` of these lines as hits, with the lines around them.
+  static func hits(at matching: [Int], in lines: [TranscriptLine]) -> [Hit] {
+    matching.prefix(hitsPerEpisode).map { index in
       Hit(
         start: lines[index].start,
         text: lines[index].text,

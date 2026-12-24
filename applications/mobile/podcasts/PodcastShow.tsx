@@ -33,6 +33,13 @@ import { SectionHeader } from "./SectionHeader"
 import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowHeader } from "./ShowHeader"
+import {
+  type ShowFound,
+  ShowSearchField,
+  SpokenLines,
+  useFieldUp,
+  useShowSearch,
+} from "./ShowSearch"
 import { useEpisodes, useHeldWhileLeaving, usePageShow } from "./hooks"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useDownloadedIds } from "./useDownloads"
@@ -42,8 +49,11 @@ import { closeOpenRow } from "./useSwipeRow"
 /** Every row on this page has the same one, so a row sees no new `here` at a draw. */
 const HERE_SHOW = { show: true }
 
+/** A row of the list: the arranged episodes, or while searching what was found. */
+type Item = EpisodeListItem | ({ kind: "found"; key: string } & ShowFound)
+
 /** The key function closes over nothing, so the list always gets the same one. */
-function itemKey(item: EpisodeListItem) {
+function itemKey(item: Item) {
   return item.key
 }
 
@@ -57,10 +67,14 @@ export function PodcastShow({ id }: { id: string }) {
   const [refreshing, setRefreshing] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [filter, setFilter] = useState<EpisodeFilter>("all")
+  const [term, setTerm] = useState("")
+  const searching = term.trim() !== ""
+  const found = useShowSearch(term, episodes.data)
   const downloaded = useDownloadedIds()
   const selection = useSelection()
   const { begin } = selection
   const { barHeight, titleInBar, onTitleBottom, onScroll } = useBarOverPicture()
+  const field = useFieldUp<Item>(barHeight, searching)
   const focused = useIsFocused()
   const items = useMemo(() => {
     if (!show.data) return []
@@ -74,6 +88,17 @@ export function PodcastShow({ id }: { id: string }) {
       view,
     )
   }, [episodes.data, show.data, filter, downloaded])
+  const rows = useMemo<Item[]>(
+    () =>
+      searching
+        ? found.results.map((hit) => ({
+            kind: "found" as const,
+            key: `found:${hit.episode.id}`,
+            ...hit,
+          }))
+        : items,
+    [searching, found.results, items],
+  )
   const shows = useMemo(
     () => new Map(show.data ? [[show.data.id, show.data]] : []),
     [show.data],
@@ -81,7 +106,7 @@ export function PodcastShow({ id }: { id: string }) {
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the show or the selection changes.
   const renderItem = useCallback(
-    ({ item }: { item: EpisodeListItem }) =>
+    ({ item }: { item: Item }) =>
       item.kind === "header" ? (
         <Text variant="h4" className="px-safe-or-4 plus:px-safe-or-5 pt-4 pb-1">
           {item.title}
@@ -94,6 +119,13 @@ export function PodcastShow({ id }: { id: string }) {
             selection={selection}
             here={HERE_SHOW}
           />
+          {item.kind === "found" && item.spoken ? (
+            <SpokenLines
+              episode={item.episode}
+              show={show.data}
+              spoken={item.spoken}
+            />
+          ) : null}
         </View>
       ) : null,
     [show.data, selection],
@@ -166,10 +198,13 @@ export function PodcastShow({ id }: { id: string }) {
           />
         </BelowBar>
       ) : (
-        <FlatList<EpisodeListItem>
+        <FlatList<Item>
+          ref={field.list}
           className="bg-background flex-1"
           onScrollBeginDrag={closeOpenRow}
-          data={items}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          data={rows}
           initialNumToRender={6}
           maxToRenderPerBatch={4}
           windowSize={7}
@@ -191,37 +226,64 @@ export function PodcastShow({ id }: { id: string }) {
                 barHeight={barHeight}
                 onTitleBottom={onTitleBottom}
               />
-              <SectionHeader title="Episodes" />
+              <ShowSearchField
+                term={term}
+                onTerm={setTerm}
+                {...field.fieldProps}
+              />
+              <SectionHeader title={searching ? "Best matches" : "Episodes"} />
             </>
           }
           ListEmptyComponent={
-            episodes.loading ? (
+            episodes.loading || (searching && found.searching) ? (
               <RowsSkeleton place="page" episodes />
-            ) : episodes.error ? (
-              <EmptyState
-                icon={CloudOff}
-                tone="error"
-                title="Couldn't read the episodes"
-                body={episodes.error}
-                action={{ label: "Try again", onPress: () => void refresh() }}
-              />
-            ) : filter !== "all" ? (
-              <EmptyState
-                icon={ListFilter}
-                title="No episodes match this filter"
-              />
             ) : (
-              <EmptyState
-                icon={Podcast}
-                title="No episodes yet"
-                body={
-                  isLocalFeedUrl(current.feedUrl)
-                    ? "Files you add appear here."
-                    : "This feed has no episodes yet."
-                }
-              />
+              // The list has no safe padding of its own (the header needs the whole width), so
+              // the notes bring it: on the closed iPhone Duo they stay clear of the button strip.
+              <View className="px-safe">
+                {searching ? (
+                  <EmptyState
+                    icon={SearchX}
+                    {...(found.error ? { tone: "error" as const } : {})}
+                    title={
+                      found.error ? "Search didn't work" : "No episodes found"
+                    }
+                    body={
+                      found.error ??
+                      "Titles, notes and the words said in this show's downloaded episodes are searched."
+                    }
+                  />
+                ) : episodes.error ? (
+                  <EmptyState
+                    icon={CloudOff}
+                    tone="error"
+                    title="Couldn't read the episodes"
+                    body={episodes.error}
+                    action={{
+                      label: "Try again",
+                      onPress: () => void refresh(),
+                    }}
+                  />
+                ) : filter !== "all" ? (
+                  <EmptyState
+                    icon={ListFilter}
+                    title="No episodes match this filter"
+                  />
+                ) : (
+                  <EmptyState
+                    icon={Podcast}
+                    title="No episodes yet"
+                    body={
+                      isLocalFeedUrl(current.feedUrl)
+                        ? "Files you add appear here."
+                        : "This feed has no episodes yet."
+                    }
+                  />
+                )}
+              </View>
             )
           }
+          ListFooterComponent={field.footer}
           renderItem={renderItem}
           strictMode
           extraData={selection.selected}
@@ -256,7 +318,11 @@ export function PodcastShow({ id }: { id: string }) {
       {selection.on ? (
         <SelectionBar
           selection={selection}
-          episodes={episodesInView(items)}
+          episodes={
+            searching
+              ? found.results.map((hit) => hit.episode)
+              : episodesInView(items)
+          }
           shows={shows}
         />
       ) : null}

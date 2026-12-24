@@ -3236,6 +3236,23 @@ triple check for bugs especially visual bugs").
       merge and one TestFlight build (Mo's OK: "When done with everything merge
       and upload").
 
+## Search inside a podcast's page (Mo's ask 2026-12-24)
+
+Mo: "when you open a podcast page ... search the name of the podcast and also
+the transcripts of that specific podcast ... prioritize based on how good of a
+match it is".
+
+- [x] **Q1 Search on a show's page**: a field above the episodes searches that
+      show's episode titles and notes (the forgiving rules of the episode
+      search, typos and related words) and the words said in its transcribed
+      episodes (`TranscriptSearch.ranked`). One list, best match first
+      (`showSearch.ts`): a title that holds the words first, then the words said
+      as a phrase (more often counts for more), then notes. Each result shows
+      how often the words are said and the first places; a tap plays from there.
+      Done when: the rules' tests pass and the tour's `podcasts-show-search`
+      pictures show the field, the matches, nothing found and the episodes back
+      after clearing.
+
 ## Bold and larger text, as on Mo's phone (found after 73.1, 2026-12-24)
 
 Mo's own pictures show iOS's Bold Text and text one step larger than normal. The

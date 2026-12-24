@@ -201,6 +201,16 @@ export type SpokenHit = {
   after: string
 }
 
+/** How well one episode's transcript matches, for the search on a show's page. */
+export type SpokenEpisodeMatch = {
+  episodeId: string
+  /** The words are said together as typed. */
+  phrase: boolean
+  /** How many lines match. */
+  lines: number
+  hits: SpokenHit[]
+}
+
 /** A transcript changed, or (state "none") went with its download. */
 export type TranscriptChange =
   | TranscriptInfo
@@ -526,6 +536,14 @@ type PodcastsNativeModule = {
   getPartialTranscript(episodeId: string): Promise<string | null>
   /** Where the words are said in the finished transcripts (see transcriptSearch.ts). */
   searchTranscripts(query: string): Promise<SpokenHit[]>
+  /**
+   * The episodes among `episodeIds` whose transcript has the words, best match first: said as a
+   * phrase before said apart, then more matching lines.
+   */
+  searchShowTranscripts(
+    query: string,
+    episodeIds: string[],
+  ): Promise<SpokenEpisodeMatch[]>
   /**
    * Which of the Mac's prepared copies to take and which to give back, for the candidates as JSON
    * text (see `PreparedCandidate` in preparedSync.ts); answers JSON text (`PreparedPlan`).
