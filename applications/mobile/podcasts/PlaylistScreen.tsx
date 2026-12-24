@@ -120,7 +120,7 @@ export function PlaylistScreen({ id }: { id: string }) {
                     }
                   : {
                       title: "No episodes match",
-                      body: "The pencil at the top changes what this playlist takes.",
+                      body: "Tap the pencil to change what this playlist takes.",
                     })}
               />
             )

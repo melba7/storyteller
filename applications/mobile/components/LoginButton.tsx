@@ -5,6 +5,8 @@ import { jwtDecode } from "jwt-decode"
 
 import { type Token } from "@/apiModels"
 import { saveServerSession } from "@/auth/saveServerSession"
+import { describeError } from "@/describeError" // LOFI-FORK
+import { newestAddress } from "@/lofi/serverMove" // LOFI-FORK
 import { logger } from "@/logger"
 import { useAppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
@@ -33,8 +35,10 @@ export function LoginButton({ serverUrl, serverUuid }: Props) {
           )
           return
         }
+        // LOFI-FORK: what is sent to an address that points to another one gets lost on the way
+        const address = await newestAddress(serverUrl.trim())
         const redirectUrl = Linking.createURL("settings")
-        const tokenUrl = new URL("/api/v2/token/app", serverUrl)
+        const tokenUrl = new URL("/api/v2/token/app", address)
         const result = await WebBrowser.openAuthSessionAsync(
           tokenUrl.toString(),
           redirectUrl,
@@ -70,7 +74,7 @@ export function LoginButton({ serverUrl, serverUuid }: Props) {
           return
         }
 
-        const response = await fetch(new URL("/api/v2/token/app", serverUrl), {
+        const response = await fetch(tokenUrl, {
           method: "POST",
           body: JSON.stringify({ token }),
         })
@@ -84,12 +88,18 @@ export function LoginButton({ serverUrl, serverUuid }: Props) {
 
         const sessionToken = (await response.json()) as Token
 
-        await saveServerSession({
-          serverUrl,
-          sessionToken,
-          username,
-          ...(serverUuid ? { serverUuid } : {}),
-        })
+        // LOFI-FORK: another reader than the one whose books are on the phone is refused
+        try {
+          await saveServerSession({
+            serverUrl: address,
+            sessionToken,
+            username,
+            ...(serverUuid ? { serverUuid } : {}),
+          })
+        } catch (error) {
+          alert(describeError(error))
+          return
+        }
 
         dispatch(localApi.util.invalidateTags(["Servers"]))
 

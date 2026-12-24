@@ -99,6 +99,8 @@ export const localApi = createApi({
       },
       providesTags: (_, _err, { serverUuid }) => [
         { type: "ServerAccessTokens", id: serverUuid },
+        // LOFI-FORK: after a new sign-in the covers went on asking with the login from before
+        { type: "Servers", id: serverUuid },
       ],
     }),
     listBooks: build.query<BookWithRelations[], void>({

@@ -11,6 +11,7 @@ const EMPTY_BOOKS: BookWithRelations[] = []
 type ShelfType =
   | "on-device"
   | "currently-reading"
+  | "read" // LOFI-FORK
   | "next-up"
   | "start-reading"
   | "recently-added"
@@ -18,6 +19,7 @@ type ShelfType =
 const SHELF_TITLES: Record<ShelfType, string> = {
   "on-device": "On this device",
   "currently-reading": "Currently reading",
+  read: "Read", // LOFI-FORK
   "next-up": "Next up",
   "start-reading": "Start reading",
   "recently-added": "Recently added",
@@ -40,6 +42,13 @@ export function filterOnDevice(books: BookWithRelations[]) {
 export function filterCurrentlyReading(books: BookWithRelations[]) {
   return books
     .filter((book) => book.status?.name === "Reading")
+    .sort((a, b) => (b.position?.timestamp ?? 0) - (a.position?.timestamp ?? 0))
+}
+
+// LOFI-FORK: the finished books had no shelf
+export function filterRead(books: BookWithRelations[]) {
+  return books
+    .filter((book) => book.status?.name === "Read")
     .sort((a, b) => (b.position?.timestamp ?? 0) - (a.position?.timestamp ?? 0))
 }
 
@@ -101,6 +110,7 @@ const SHELF_FILTERS: Record<
 > = {
   "on-device": filterOnDevice,
   "currently-reading": filterCurrentlyReading,
+  read: filterRead, // LOFI-FORK
   "next-up": filterNextUp,
   "start-reading": filterStartReading,
   "recently-added": filterRecentlyAdded,

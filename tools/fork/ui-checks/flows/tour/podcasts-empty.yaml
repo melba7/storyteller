@@ -99,7 +99,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Search"
 - tapOn:
-    text: "Shows, episodes and words said"
+    text: "Shows, episodes and words said|Search podcasts"
     optional: true
 - inputText: "zzxqj vwpk"
 - waitForAnimationToEnd:

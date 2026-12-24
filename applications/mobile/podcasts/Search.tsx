@@ -6,9 +6,11 @@ import { useState } from "react"
 import { ActivityIndicator, FlatList, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Text } from "@/components/ui/text"
 import { type DirectoryShow } from "@/modules/podcasts/directory"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
+import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
@@ -44,6 +46,7 @@ type Item =
  */
 export function Search() {
   const statusBarStyle = useStatusBarStyle()
+  const wide = useWindowFrame().width >= WIDE_FROM
   const [scope, setScope] = useState<Scope>("all")
   const [term, setTerm] = useState("")
   const link = isFollowLink(term)
@@ -208,7 +211,10 @@ export function Search() {
           other iPhones an open search hides the whole bar. */}
       <ScreenBar large title="Search" />
       <Stack.SearchBar
-        placeholder="Shows, episodes and words said"
+        // On a wide window iOS puts the field into the bar, with room for two words.
+        placeholder={
+          wide ? "Search podcasts" : "Shows, episodes and words said"
+        }
         autoCapitalize="none"
         hideWhenScrolling={false}
         onChangeText={(event) => setTerm(event.nativeEvent.text)}

@@ -15,6 +15,8 @@
 # laid down only after the flows, for the walk through the main pages.
 # With "measured" in front of them (after those) the run also says which buttons are too small to
 # hit or have no name for VoiceOver (page-measure.mjs).
+# With "bold" in front of them (after all those) the phone has iOS's Bold Text on, which makes every
+# word wider.
 #
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
@@ -26,7 +28,7 @@ source "$HERE/duo.sh"
 source "$HERE/duo-walk.sh"
 export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
-ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-show-search podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets settings-again text-fields on-its-side books-plain"
+ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-show-search podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets swipes-back settings-again text-fields on-its-side books-plain books-server"
 IMPORTED="The Lamp at Gull Point"
 APP=""
 RESULTS=""
@@ -39,6 +41,7 @@ FOLD=""
 TURNED="upright"
 LYING=""
 MEASURED=""
+BOLD=0
 
 stop() { echo "$1" >&2; exit 2; }
 
@@ -76,6 +79,13 @@ case "$FLOWS " in
   "measured "*)
     MEASURED=1
     FLOWS="${FLOWS#measured}"
+    FLOWS="${FLOWS# }"
+    ;;
+esac
+case "$FLOWS " in
+  "bold "*)
+    BOLD=1
+    FLOWS="${FLOWS#bold}"
     FLOWS="${FLOWS# }"
     ;;
 esac
@@ -124,8 +134,18 @@ if [ -n "$SIM_NAME" ] && [ "${HOLDS:-0}" -gt 8000 ]; then
   xcrun simctl shutdown "$UDID" > /dev/null 2>&1
   xcrun simctl erase "$UDID" || echo "The simulator could not be emptied."
 fi
-xcrun simctl boot "$UDID" > /dev/null 2>&1
-xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
+start_phone() {
+  xcrun simctl boot "$UDID" > /dev/null 2>&1
+  xcrun simctl bootstatus "$UDID" -b > /dev/null 2>&1 || stop "The simulator would not start."
+}
+start_phone
+# simctl has no word for Bold Text. This is where Settings keeps it, and iOS reads it at its start.
+LETTERS="com.apple.Accessibility EnhancedTextLegibilityEnabled"
+if [ "$(xcrun simctl spawn "$UDID" defaults read $LETTERS 2> /dev/null || echo 0)" != "$BOLD" ]; then
+  xcrun simctl spawn "$UDID" defaults write $LETTERS -bool "$([ "$BOLD" = 1 ] && echo true || echo false)"
+  xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+  start_phone
+fi
 xcrun simctl ui "$UDID" appearance "$APPEARANCE" > /dev/null 2>&1 || true
 xcrun simctl ui "$UDID" content_size "${TEXT_SIZE:-large}" > /dev/null 2>&1 || true
 xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100 > /dev/null 2>&1 || true
@@ -163,6 +183,12 @@ afconvert -f m4af -d aac "$DIR/feeds/tone.wav" "$DIR/feeds/tone.m4a" && rm -f "$
 node "$HERE/tour-server.mjs" "$DIR/feeds" "${FEEDS##*:}" > "$DIR/feeds.log" 2>&1 &
 SERVER=$!
 trap 'kill "$SERVER" 2> /dev/null' EXIT
+
+# --- The made-up book server --------------------------------------------------------------------
+# Only books-server signs in to it. Its addresses are in that flow.
+node "$HERE/tour-book-server.mjs" 8480 8481 > "$DIR/book-server.log" 2>&1 &
+BOOK_SERVER=$!
+trap 'kill "$SERVER" "$BOOK_SERVER" 2> /dev/null' EXIT
 
 # What every thread of the app is doing. For an app that runs but does not answer any more, this
 # says who waits for whom.
@@ -306,7 +332,7 @@ LAMP="$(ask "SELECT uuid FROM book WHERE title = '$IMPORTED'")"
 if [ -n "$MEASURED" ]; then
   node "$HERE/page-measure.mjs" record "$DIR" "$APP_ID" > /dev/null 2>&1 &
   MEASURER=$!
-  trap 'kill "$SERVER" "$MEASURER" 2> /dev/null' EXIT
+  trap 'kill "$SERVER" "$BOOK_SERVER" "$MEASURER" 2> /dev/null' EXIT
 fi
 
 # Maestro can stop with an error of its own (the Mac slept in the middle of a tap) and still never

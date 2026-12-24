@@ -37,7 +37,8 @@ export function ChoiceChip({
     >
       <View
         className={cn(
-          "min-h-11 items-center justify-center rounded-full px-3 py-2",
+          // No more at the sides: with bold text "45 minutes" was written smaller than "1 hour".
+          "min-h-11 items-center justify-center rounded-full px-2 py-2",
           chosen ? "bg-primary" : "bg-secondary",
         )}
       >

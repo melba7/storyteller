@@ -6,11 +6,14 @@ appId: ${APP_ID}
 - takeScreenshot: b01-home
 # On a phone on its side the shelves are under the fold.
 - scrollUntilVisible:
-    element: "Open details for The Salt Road"
+    element:
+      text: "Open details for The Salt Road"
+      below: "View all On this device books"
     direction: DOWN
     visibilityPercentage: 60
 - longPressOn:
     text: "Open details for The Salt Road"
+    below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
     visible: "Book details"
