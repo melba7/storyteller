@@ -79,11 +79,22 @@ line.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
 
-Measured on the 130 episodes of the practice test through the app's own code: of
-394 breaks the finders before passed Mo's bar on 278 (71%), with 24 wrong skips;
-the net alone 332 (84%) with 5, and both together 342 (87%) with 2. On the shelf
-(shows and episodes they never learned from) 139 of 222 before, 162 together.
-Played as a stream from the start: 289 with the net, 231 before.
+Breaks that pass Mo's bar in episodes nothing was learned from, measured through
+the app's own code (2026-12-24), with the wrong skips behind them:
+
+| Episodes                             | Before               | Net and reader |
+| ------------------------------------ | -------------------- | -------------- |
+| The sealed exam (235, measured once) | 382 of 723 (53%), 26 | 577 (80%), 6   |
+| The shelf (63, one of each show)     | 139 of 222 (63%), 16 | 160 (72%), 4   |
+| The practice test (130)              | 278 of 394 (71%), 24 | 342 (87%), 2   |
+
+Three of the exam's episodes had a second copy among the reader's lessons.
+Without them it is 570 of 714, which is 80% too.
+
+The net alone passes 332 on the practice test, with 5 wrong skips. Played as a
+stream from the start it passes 289 there (231 before), and the reader adds as
+much to a stream as to a whole transcript (105 of 132 breaks and not 94, on 44
+of the episodes).
 
 What keeps the layers from cutting the show itself:
 
