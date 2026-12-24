@@ -86,6 +86,8 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p65-player-bookmarks
 - tapOn: "Close Bookmarks and show the artwork"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "More: save, share, .*"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -98,11 +100,15 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p66-player-notes
 - tapOn: "Close Notes and show the artwork"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Chapter .*. Show all chapters"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p67-player-chapters
 - tapOn: "Close Chapters and show the artwork"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Playing Next"
 - waitForAnimationToEnd:
     timeout: 5000

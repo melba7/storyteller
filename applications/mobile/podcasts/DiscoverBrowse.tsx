@@ -11,8 +11,9 @@ import { TOP_CHART } from "@/modules/podcasts/charts"
 import { featuredCards } from "@/modules/podcasts/featured"
 import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
+import { Arrive } from "./Arrive"
 import { CategoryTiles } from "./CategoryTiles"
-import { useOpenPreview } from "./ChartRow"
+import { useChartHref } from "./ChartRow"
 import { ChartShelves } from "./ChartShelves"
 import { EmptyState } from "./EmptyState"
 import { FeaturedCards, FeaturedSkeleton } from "./FeaturedCards"
@@ -36,7 +37,7 @@ const TOP_SHELF = 25
 export function DiscoverBrowse() {
   const router = useRouter()
   const segments = useSegments()
-  const open = useOpenPreview()
+  const hrefFor = useChartHref()
   const { suggestions: forYou, picks, loaded: forYouLoaded } = useForYouState()
   const top = useChart(TOP_CHART)
   const topShows = top.data ?? []
@@ -64,9 +65,11 @@ export function DiscoverBrowse() {
     <View>
       {/* The cards' place comes first, loading or not, so "Top Shows" stays where it is. */}
       {cards.length > 0 ? (
-        <View className="pt-7">
-          <FeaturedCards cards={cards} />
-        </View>
+        <Arrive>
+          <View className="pt-7">
+            <FeaturedCards cards={cards} />
+          </View>
+        </Arrive>
       ) : top.loading ? (
         <View className="pt-7">
           <FeaturedSkeleton />
@@ -97,7 +100,7 @@ export function DiscoverBrowse() {
       ) : null}
 
       {topShows.length > 0 ? (
-        <>
+        <Arrive>
           <SectionHeader
             title="Top Shows"
             onPress={() => pushOnce(router, categoryHref(TOP_CHART, segments))}
@@ -109,16 +112,16 @@ export function DiscoverBrowse() {
               title: show.title,
               caption: show.author,
               rank: index + 1,
-              onPress: () => open(show.feedUrl),
+              ...hrefFor(show),
             }))}
           />
-        </>
+        </Arrive>
       ) : null}
 
       <ChartShelves lists={episodeLists} states={charts.states} quiet />
 
       {forYou.map((suggestion, index) => (
-        <View key={suggestion.category.id}>
+        <Arrive key={suggestion.category.id}>
           <SectionHeader
             title={index === 0 ? "For You" : suggestion.category.name}
             onPress={() =>
@@ -139,10 +142,10 @@ export function DiscoverBrowse() {
               imageUrl: show.imageUrl,
               title: show.title,
               caption: show.author,
-              onPress: () => open(show.feedUrl),
+              ...hrefFor(show),
             }))}
           />
-        </View>
+        </Arrive>
       ))}
 
       <ChartShelves lists={showLists} states={charts.states} />

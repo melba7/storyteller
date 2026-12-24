@@ -777,3 +777,8 @@ One line per lesson.
   (`nativeEvent.timestamp`), which `timedPress` passes on. It only showed
   because the Mac was busy that night: a flow that fails once and passes once is
   read in the device's log before it is run again.
+- 2026-12-24: a page opened with iOS's zoom transition closes when it is pulled
+  down at its top, so a pull to refresh there stops working (seen when book
+  tiles zoomed into the book page: the tour's swipes back to the top ended on
+  Home). Zoom only into pages without pull to refresh, or accept that pulling
+  down closes them.

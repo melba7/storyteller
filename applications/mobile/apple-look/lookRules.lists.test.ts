@@ -49,7 +49,7 @@ describe("the Library and its lists", () => {
       "LibraryShows",
       "ManualPlaylist",
       "PlaylistFields",
-      "UpNext",
+      "UpNextRow",
     ])
       expect(code(name), name).toMatch(/<PressableScale\s+size="row"/)
   })
