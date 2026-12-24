@@ -84,7 +84,8 @@ export const arrangeHref = page("arrange")
  * names its episode (guid, audio address, title) so the preview can point at it. The values are
  * encoded once here on top of the link's own encoding: the router parses the query once and
  * useLocalSearchParams decodes it once more, so one encoding alone would alter a value that
- * holds %20, %2F, %25 and the like.
+ * holds %20, %2F, %25 and the like. A tile that zooms into the preview also names its picture
+ * (`image`), which the page shows while the feed is read.
  */
 export function previewHref(
   segments: readonly string[],
@@ -93,6 +94,7 @@ export function previewHref(
     guid?: string | null
     audioUrl?: string | null
     title?: string | null
+    image?: string | null
   } = {},
 ) {
   const params: {
@@ -100,10 +102,12 @@ export function previewHref(
     guid?: string
     audio?: string
     title?: string
+    image?: string
   } = { feed: encodeURIComponent(feedUrl) }
   if (episode.guid) params.guid = encodeURIComponent(episode.guid)
   if (episode.audioUrl) params.audio = encodeURIComponent(episode.audioUrl)
   if (episode.title) params.title = encodeURIComponent(episode.title)
+  if (episode.image) params.image = encodeURIComponent(episode.image)
   return { pathname: `${tabBase(segments)}/preview`, params }
 }
 

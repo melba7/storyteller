@@ -12,7 +12,10 @@ import {
 } from "@/modules/podcasts/homeLook"
 import { badgeLabel } from "@/modules/podcasts/libraryView"
 import { inkFor } from "@/modules/podcasts/playerSheet"
-import { type PodcastHref } from "@/modules/podcasts/routes"
+import {
+  type PodcastHref,
+  type previewHref,
+} from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
@@ -32,8 +35,8 @@ export type ShelfShow = {
   rank?: number
   /** Unplayed episodes, on a badge at the artwork's top right; none at 0 or when absent. */
   unplayed?: number
-  /** A followed show's page: the tile zooms into it. A preview has none and uses `onPress`. */
-  href?: PodcastHref
+  /** The show's page or its preview: the tile zooms into it. Without one, `onPress` opens it. */
+  href?: PodcastHref | ReturnType<typeof previewHref>
   onPress?: () => void
 }
 

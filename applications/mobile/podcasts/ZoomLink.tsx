@@ -4,7 +4,10 @@ import { type ReactElement } from "react"
 import { type AccessibilityProps } from "react-native"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
-import { type PodcastHref } from "@/modules/podcasts/routes"
+import {
+  type PodcastHref,
+  type previewHref,
+} from "@/modules/podcasts/routes"
 
 /**
  * Opens `href` when its single child is pressed, with the iOS zoom transition: the child (an
@@ -15,7 +18,7 @@ export function ZoomLink({
   href,
   children,
 }: {
-  href: PodcastHref
+  href: PodcastHref | ReturnType<typeof previewHref>
   children: ReactElement<AccessibilityProps>
 }) {
   return (

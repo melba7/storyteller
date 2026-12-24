@@ -3,11 +3,13 @@ import { useRouter, useSegments } from "expo-router"
 import { ScrollView, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { chartShowHref } from "@/modules/podcasts/chartHref"
 import { type ChartShow } from "@/modules/podcasts/charts"
 import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
+import { useShows } from "./hooks"
 
 export const TILE = 140
 
@@ -16,6 +18,13 @@ export function useOpenPreview() {
   const router = useRouter()
   const segments = useSegments()
   return (feedUrl: string) => pushOnce(router, previewHref(segments, feedUrl))
+}
+
+/** Where a chart show's tile leads, for a tile that zooms into that page. */
+export function useChartHref() {
+  const segments = useSegments()
+  const followed = useShows().data ?? []
+  return (show: ChartShow) => chartShowHref(segments, followed, show)
 }
 
 /** One show in a row: its picture, title and, when given, a line under it. */

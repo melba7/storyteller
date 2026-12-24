@@ -23,6 +23,7 @@ import { skipSymbol } from "@/modules/podcasts/playerLook"
 import { miniSubtitle, noteTakesRow } from "@/modules/podcasts/playerSheet"
 
 import { Artwork } from "./Artwork"
+import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
 import { tap } from "./haptics"
 import { usePlaybackSettings } from "./usePlaybackSettings"
@@ -154,15 +155,12 @@ export function MiniPlayerContent() {
             </Text>
           </Pressable>
         ) : null}
-        <Pressable
-          className="size-11 items-center justify-center"
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={isPlaying ? "Pause" : "Play"}
-          onPress={() => {
-            tap()
-            void player.togglePlayPause()
-          }}
+          onPress={() => void player.togglePlayPause()}
         >
+          <View className="size-11 items-center justify-center">
           {isBuffering ? (
             <ActivityIndicator accessibilityLabel="Buffering" />
           ) : (
@@ -174,17 +172,15 @@ export function MiniPlayerContent() {
               filled
             />
           )}
-        </Pressable>
+          </View>
+        </PressableScale>
         {compact ? null : (
-          <Pressable
-            className="size-11 items-center justify-center active:opacity-60"
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={skipLabel("ahead", skipForward)}
-            onPress={() => {
-              tap()
-              void player.skip(skipForward)
-            }}
+            onPress={() => void player.skip(skipForward)}
           >
+            <View className="size-11 items-center justify-center">
             <SFIcon
               name={skipSymbol("ahead", skipForward)}
               size={28}
@@ -192,7 +188,8 @@ export function MiniPlayerContent() {
               fallback={RotateCw}
               badge={skipForward}
             />
-          </Pressable>
+            </View>
+          </PressableScale>
         )}
       </View>
     </View>
