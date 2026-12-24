@@ -27,6 +27,10 @@ public enum AdRules {
   /// A skip lands this long before the first word of the show (and starts this long before the
   /// first word of the ad).
   public static let landBefore = 0.25
+  /// It lands at most this long after the ad's last word. Where nobody speaks for longer, music
+  /// brings the show back, or its host takes a breath: in the marked episodes the show began
+  /// again 0.3 to 4 seconds after the last word of the ad.
+  public static let landAfter = 4.5
   /// An ad whose first word starts within this many seconds of the episode's start begins at zero.
   public static let topOfEpisode = 6.0
   /// A gap between two words counts as a pause from this long.
@@ -51,7 +55,7 @@ public enum AdCleanup {
   /// lead-in begins (`AdEdgeCut`); overlapping answers (an ad across a cut) are joined into one,
   /// and so are sure ads of one break; when the ads are too much of the episode or one is too
   /// long, those with under two lines of evidence become unsure; edges land a quarter second
-  /// before the next word (`AdLanding`);
+  /// before the next word, or soon after the ad's last one when nobody speaks then (`AdLanding`);
   /// what is too short or too long is dropped.
   public static func run(ranges: [AdRange], transcript: Transcript) -> [FoundAd] {
     explain(ranges: ranges, transcript: transcript).map(\.ad)
@@ -107,11 +111,14 @@ public enum AdCleanup {
     let merged = needingProof(
       merge(spans, lines: lines, words: words), lines: lines, duration: duration)
     var traces: [AdTrace] = []
-    for span in merged {
+    for (at, span) in merged.enumerated() {
       let landed = AdLanding.edges(start: span.start, end: span.end, words: words)
       let start = max(0, landed.start)
-      let end = min(transcript.duration > 0 ? transcript.duration : .infinity, landed.end)
+      var end = min(transcript.duration > 0 ? transcript.duration : .infinity, landed.end)
       guard end - start >= AdRules.minLength, end - start <= AdRules.maxLength else { continue }
+      // Music between two ads of a break is skipped with them.
+      let isFollowed = at + 1 < merged.count && merged[at + 1].start - AdRules.landBefore <= end + 0.01
+      if !isFollowed, let quiet = AdLanding.quietEnd(span.end, words: words) { end = min(end, quiet) }
       let ad = FoundAd(
         start: start, end: end, kind: span.kind, advertiser: span.advertiser,
         confidence: span.confidence, firstWords: opening(of: span, words: words))

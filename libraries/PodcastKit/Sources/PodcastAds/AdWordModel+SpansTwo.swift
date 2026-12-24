@@ -25,6 +25,77 @@ extension AdWordModel {
     let ads = pass(
       chance: rows.map { $0[1] + $0[2] + $0[3] }, rows: rows, lines: lines, thresholds: thresholds,
       among: 1...3, widen: true, blocked: nil)
+    return spans(ads: ads, rows: rows, lines: lines, thresholds: thresholds)
+  }
+
+  /// The spans when the lines of the breaks are known already (`AdNetSpans`): each break is cut
+  /// where its kind changes, and the credits are looked for outside of them. A change of kind costs
+  /// more than one or two lines that read a little like another kind can pay, so a break is not cut
+  /// to pieces, and no piece is shorter than an ad may be.
+  static func spans(
+    of breaks: [ClosedRange<Int>], rows: [[Double]], lines: [NumberedLine], thresholds: Thresholds
+  ) -> [Span] {
+    var ads: [Piece] = []
+    for run in breaks {
+      let kinds = Self.kinds(of: run, rows: rows, lines: lines)
+      var from = run.lowerBound
+      while from <= run.upperBound {
+        var to = from
+        while to < run.upperBound, kinds[to + 1 - run.lowerBound] == kinds[from - run.lowerBound] { to += 1 }
+        let chance = rows[from...to].reduce(0) { $0 + $1[1] + $1[2] + $1[3] } / Double(to - from + 1)
+        ads.append(Piece(first: from, last: to, cls: kinds[from - run.lowerBound], score: chance))
+        from = to + 1
+      }
+    }
+    return spans(ads: ads, rows: rows, lines: lines, thresholds: thresholds)
+  }
+
+  /// The kind (1 to 3) of every line of a break: the most likely way through its lines when a change
+  /// of kind has a price, and then the short pieces go to the longer neighbour.
+  private static func kinds(of run: ClosedRange<Int>, rows: [[Double]], lines: [NumberedLine]) -> [Int] {
+    let change = 4.0
+    var best = [0.0, 0.0, 0.0]
+    var from: [[Int]] = []
+    for t in run {
+      let top = best.indices.max { best[$0] < best[$1] } ?? 0
+      from.append(best.indices.map { best[$0] >= best[top] - change ? $0 : top })
+      best = best.indices.map { max(best[$0], best[top] - change) + log(max(rows[t][$0 + 1], 1e-3)) }
+    }
+    var kind = best.indices.max { best[$0] < best[$1] } ?? 0
+    var result = [Int](repeating: kind + 1, count: run.count)
+    for k in stride(from: run.count - 1, through: 0, by: -1) {
+      result[k] = kind + 1
+      kind = from[k][kind]
+    }
+    while let short = shortPiece(result, from: run.lowerBound, lines: lines) {
+      for k in short.range { result[k] = short.kind }
+    }
+    return result
+  }
+
+  /// The first piece shorter than an ad may be, with the kind of the longer piece beside it.
+  private static func shortPiece(
+    _ kinds: [Int], from start: Int, lines: [NumberedLine]
+  ) -> (range: ClosedRange<Int>, kind: Int)? {
+    var pieces: [(range: ClosedRange<Int>, seconds: Double)] = []
+    var from = 0
+    while from < kinds.count {
+      var to = from
+      while to + 1 < kinds.count, kinds[to + 1] == kinds[from] { to += 1 }
+      pieces.append((from...to, lines[start + to].end - lines[start + from].start))
+      from = to + 1
+    }
+    guard pieces.count > 1, let at = pieces.firstIndex(where: { $0.seconds < AdRules.minLength + 2 })
+    else { return nil }
+    let beside = [at - 1, at + 1].filter(pieces.indices.contains)
+    guard let longer = beside.max(by: { pieces[$0].seconds < pieces[$1].seconds }) else { return nil }
+    return (pieces[at].range, kinds[pieces[longer].range.lowerBound])
+  }
+
+  /// The ads and, outside of them, the credits, in order of their first line.
+  private static func spans(
+    ads: [Piece], rows: [[Double]], lines: [NumberedLine], thresholds: Thresholds
+  ) -> [Span] {
     var inside = [Bool](repeating: false, count: rows.count)
     for piece in ads { for k in piece.first...piece.last { inside[k] = true } }
     let credits = pass(

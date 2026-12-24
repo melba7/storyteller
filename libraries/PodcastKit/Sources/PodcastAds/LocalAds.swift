@@ -2,11 +2,13 @@
 import Foundation
 import PodcastTranscripts
 
-/// The finders that need no model of Apple's and no network: the word rules for sponsor ads and
-/// the hosts' own plugs (`AdHeadRules`), the word rules for promos (`AdPromoRules`) and the small
-/// model the Mac trained (`AdWordModel`), when the phone has one.
+/// The finders that need no model of Apple's and no network. The ad net the Mac taught (`AdNet`)
+/// finds them alone when the phone has one: the others only made it worse on episodes it had never
+/// seen. Without it they are the word rules for sponsor ads and the hosts' own plugs
+/// (`AdHeadRules`), the word rules for promos (`AdPromoRules`) and the small word model
+/// (`AdWordModel`), when the phone has that one.
 public struct LocalAds: Sendable {
-  /// Which finders take part. The scorecard turns them on one at a time.
+  /// Which finders take part when there is no net. The scorecard turns them on one at a time.
   public struct Layers: OptionSet, Sendable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }
@@ -16,19 +18,32 @@ public struct LocalAds: Sendable {
     public static let all: Layers = [.rules, .promoRules, .model]
   }
 
+  public var net: AdNet?
   public var model: AdWordModel?
   public var layers: Layers
 
-  public init(model: AdWordModel? = nil, layers: Layers = .all) {
+  public init(net: AdNet? = nil, model: AdWordModel? = nil, layers: Layers = .all) {
+    self.net = net
     self.model = model
     self.layers = layers
   }
 
-  /// The runs of lines that are an ad, a promo, a plug or credits. `episodeDuration` is the
-  /// length of the whole episode when it is known (the lines may be only its start).
+  /// The runs of lines that are an ad, a promo, a plug or credits. `show` is the id of the show when
+  /// it is known, and `episodeDuration` the length of the whole episode (the lines may be only its
+  /// start).
   public func ranges(
-    lines: [NumberedLine], sponsors: [SponsorName] = [], episodeDuration: Double? = nil
+    lines: [NumberedLine], show: String? = nil, sponsors: [SponsorName] = [],
+    episodeDuration: Double? = nil
   ) -> [AdRange] {
+    if let net {
+      return net.spans(lines: lines, show: show, duration: episodeDuration).compactMap { span in
+        AdKind(sort: span.sort).map {
+          AdRange(
+            startLine: span.firstLine, endLine: span.lastLine, advertiser: "", kind: $0,
+            confidence: span.sure ? .sure : .unsure)
+        }
+      }
+    }
     var found: [AdRange] = []
     if layers.contains(.rules) { found += AdHeadRules.find(lines: lines, sponsors: sponsors) }
     if layers.contains(.promoRules) { found += AdPromoRules.find(lines: lines) }
@@ -99,11 +114,13 @@ public struct LocalAds: Sendable {
 
   /// The same as ads in seconds, cleaned up the way a detector's answers are.
   public func ads(
-    transcript: Transcript, sponsors: [SponsorName] = [], episodeDuration: Double? = nil
+    transcript: Transcript, show: String? = nil, sponsors: [SponsorName] = [],
+    episodeDuration: Double? = nil
   ) -> [FoundAd] {
     let lines = AdChunker.number(transcript.lines)
     return AdCleanup.run(
-      ranges: ranges(lines: lines, sponsors: sponsors, episodeDuration: episodeDuration),
+      ranges: ranges(
+        lines: lines, show: show, sponsors: sponsors, episodeDuration: episodeDuration),
       transcript: transcript)
   }
 }

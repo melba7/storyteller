@@ -4,9 +4,12 @@ import Foundation
 /// The files the Mac's teaching run gives the phone, kept in one folder of the app. They are the
 /// Mac's own files: a show is named in them by its feed address, and `load` turns that into the
 /// app's show id with a table. The ad sounds are another file kept in the same folder
-/// (`AdSoundLibrary`), so the folder holds eight files in all.
+/// (`AdSoundLibrary`), so the folder holds nine files in all.
 public struct TeachingFiles: Sendable {
   public static let maxBytes = 5_000_000
+  /// The ad net, which finds the ads in the words when it is there. It is much bigger than the other
+  /// files, so it stays on disk and is read bit by bit (`AdNetFile`).
+  public var net: AdNet?
   public var model: AdWordModel?
   /// The model that reads what a line means. Nil when the Mac has not published one or the file is
   /// damaged: the layer is then off. The Mac publishes it only when its check on held-out episodes
@@ -21,10 +24,11 @@ public struct TeachingFiles: Sendable {
   public var ahead: AheadFile
   /// The opening and return lines the Mac learned. No file reads as no cues.
   public var cues: AdCues
-  public var local: LocalAds { LocalAds(model: model) }
+  public var local: LocalAds { LocalAds(net: net, model: model) }
 
   /// Nothing taught yet.
   public init() {
+    net = nil
     model = nil
     meaning = nil
     seeds = KnownAds()
@@ -46,6 +50,7 @@ public struct TeachingFiles: Sendable {
     files.model = read(AdWordModel.fileName, in: folder).flatMap { AdWordModel(data: $0) }
     files.meaning = read(AdMeaningModel.fileName, in: folder).flatMap { AdMeaningModel(data: $0) }
     let showOf = MacFiles.table(shows)
+    files.net = AdNet.load(from: folder.appendingPathComponent(AdNet.fileName), showOf: showOf)
     if let data = read(ShowTuning.fileName, in: folder) {
       files.tuning = ShowTuning(data: data, showOf: showOf)
     }
@@ -81,7 +86,7 @@ public struct TeachingFiles: Sendable {
   }
 
   /// Checks `data` and writes it as `name` in `folder`. False when the name is not one of the
-  /// seven files it keeps (not the ad sounds), the data is larger than `maxBytes`, or it is not what the Mac writes under that
+  /// seven files it keeps (not the ad sounds and not the ad net), the data is larger than `maxBytes`, or it is not what the Mac writes under that
   /// name (a model the phone can run, or a version 1 file with the right list). A refused file
   /// leaves the old one in place. The settings are only checked for their shape here: the Mac
   /// always writes a `shows` list, and each entry is read leniently by `ShowTuning` later.
@@ -112,6 +117,20 @@ public struct TeachingFiles: Sendable {
     } catch {
       return false
     }
+  }
+
+  /// The same for the ad net, which is too big to be handed over as data: checks the file at `file`
+  /// and moves it into `folder`. A refused file leaves the old one in place and stays where it is.
+  public static func installNet(at file: URL, folder: URL) -> Bool {
+    guard AdNet.load(from: file) != nil else { return false }
+    let place = folder.appendingPathComponent(AdNet.fileName)
+    do {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    } catch {
+      return false
+    }
+    // Takes the old file's place in one step. Whoever still reads the old one can finish.
+    return rename(file.path, place.path) == 0
   }
 
   // MARK: The model's numbers
@@ -151,8 +170,10 @@ public struct TeachingFiles: Sendable {
       precision: number(any?["precision"]), recall: number(any?["recall"]))
   }
 
-  /// The numbers of the model installed in `folder`, or nil when there is none.
+  /// The numbers of the model installed in `folder` that finds the ads in the words: the ad net's, else
+  /// the word model's. Nil when there is none.
   public static func modelInfo(in folder: URL) -> ModelInfo? {
-    read(AdWordModel.fileName, in: folder).flatMap { modelInfo(data: $0) }
+    if let net = AdNet.load(from: folder.appendingPathComponent(AdNet.fileName)) { return net.info }
+    return read(AdWordModel.fileName, in: folder).flatMap { modelInfo(data: $0) }
   }
 }

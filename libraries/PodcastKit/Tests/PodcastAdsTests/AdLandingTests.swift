@@ -49,4 +49,40 @@ final class AdLandingTests: XCTestCase {
     let spoken = words(seconds(0, 58) + [(58.0, 58.8), (58.8, 59.4), (59.4, 60.0)] + seconds(60, 80))
     XCTAssertEqual(AdLanding.edges(start: 20, end: 59, words: spoken).end, 59.15, accuracy: 0.001)
   }
+
+  // MARK: The end after which nobody speaks for a while
+
+  private func ads(_ spoken: [TranscriptWord], lines: [(Double, Double)], _ ranges: [AdRange]) -> [FoundAd] {
+    let transcript = Transcript(
+      identity: makeTranscript([]).identity, duration: 200,
+      lines: lines.map { TranscriptLine(start: $0.0, end: $0.1, text: "Words of the line") }, words: spoken)
+    return AdCleanup.run(ranges: ranges, transcript: transcript)
+  }
+
+  func testAnAdFollowedByMusicEndsSoonAfterItsLastWord() {
+    // Nobody speaks from 60 to 80 s: the show is back with its music, not with its next word.
+    let music = ads(
+      words(seconds(0, 60) + seconds(80, 90)), lines: [(0, 30), (30, 60), (80, 90)], [range(2, 2, .unsure)])
+    XCTAssertEqual(music.map(\.end), [64.5])
+    // A shorter silence belongs to the ad, up to the next word.
+    let pause = ads(
+      words(seconds(0, 60) + seconds(64, 90)), lines: [(0, 30), (30, 60), (64, 90)], [range(2, 2, .unsure)])
+    XCTAssertEqual(pause.map(\.end), [63.75])
+  }
+
+  func testMusicBetweenTwoAdsOfABreakIsSkippedWithThem() {
+    let found = ads(
+      words(seconds(0, 60) + seconds(70, 100) + seconds(120, 130)),
+      lines: [(0, 30), (30, 60), (70, 100), (120, 130)],
+      [range(2, 2, .unsure), range(3, 3, kind: .promo, .unsure)])
+    XCTAssertEqual(found.map(\.start), [30, 69.75])
+    XCTAssertEqual(found.map(\.end), [69.75, 104.5])
+  }
+
+  func testAShortAdIsNotDroppedBecauseMusicFollowsIt() {
+    let found = ads(
+      words(seconds(0, 30) + seconds(30, 34) + seconds(80, 90)), lines: [(0, 30), (30, 34), (80, 90)],
+      [range(2, 2, .unsure)])
+    XCTAssertEqual(found.map(\.end), [38.5])
+  }
 }
