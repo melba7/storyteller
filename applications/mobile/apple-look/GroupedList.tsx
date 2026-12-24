@@ -13,6 +13,7 @@ import { ButtonGroup } from "@/components/ui/ButtonGroup"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { timedPress } from "@/modules/podcasts/routes"
 
 /**
  * The classes for a screen that sits behind grouped lists: a light grey in
@@ -252,7 +253,7 @@ export function GroupedRow({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         disabled={disabled}
-        onPress={onPress}
+        onPress={timedPress(onPress)}
         className={cn("active:bg-accent px-4", className)}
       >
         {content}

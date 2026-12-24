@@ -150,6 +150,13 @@ describe("the app's screens", () => {
       join("podcasts", "PodcastsHome.tsx"),
       join("podcasts", "SearchShows.tsx"),
     ])
+    // It goes by the time between the two fingers too, which the buttons tell.
+    expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
+      join("apple-look", "GroupedList.tsx"),
+      join("apple-look", "SectionHeader.tsx"),
+      join("podcasts", "PodcastEpisode.tsx"),
+      join("podcasts", "PressableScale.tsx"),
+    ])
   })
 
   it("keep Search in one row with the other tabs", () => {

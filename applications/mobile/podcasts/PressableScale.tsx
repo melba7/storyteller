@@ -13,6 +13,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated"
 
+import { timedPress } from "@/modules/podcasts/routes"
+
 import { pick, tap } from "./haptics"
 import { type PressSize, pressLook } from "./pressScale"
 
@@ -64,11 +66,11 @@ export function PressableScale({
       // A Link around it passes its onPress in here too.
       {...(onPress
         ? {
-            onPress: (event: GestureResponderEvent) => {
+            onPress: timedPress((event: GestureResponderEvent) => {
               if (haptic === "tap") tap()
               else if (haptic === "pick") pick()
               onPress(event)
-            },
+            }),
           }
         : {})}
       onPressIn={(event) => {

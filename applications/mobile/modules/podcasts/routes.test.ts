@@ -22,6 +22,7 @@ import {
   showHref,
   showsHref,
   tabBase,
+  timedPress,
   upNextHref,
 } from "./routes"
 
@@ -175,6 +176,10 @@ describe("the transcript page", () => {
 
 describe("pushOnce", () => {
   const router = () => ({ push: vi.fn() })
+  /** A press by a finger at this time, or by VoiceOver. */
+  const press = (timestamp?: number) => ({
+    nativeEvent: timestamp === undefined ? {} : { timestamp },
+  })
 
   beforeEach(() => {
     vi.useFakeTimers()
@@ -203,6 +208,52 @@ describe("pushOnce", () => {
     vi.setSystemTime(Date.now() + 900)
     pushOnce(r, showHref([], "once-slow"))
     expect(r.push).toHaveBeenCalledTimes(1)
+  })
+
+  it("drops the second tap also when iOS passed it on late", () => {
+    const r = router()
+    const open = timedPress(() => pushOnce(r, showHref([], "once-late")))
+    open(press(10_000))
+    // iOS puts the page on the screen and passes no touch on meanwhile, but the timer rings.
+    vi.advanceTimersByTime(1500)
+    open(press(10_370))
+    expect(r.push).toHaveBeenCalledTimes(1)
+  })
+
+  it("opens it again for a finger that took its time", () => {
+    const r = router()
+    const open = timedPress(() => pushOnce(r, showHref([], "once-again")))
+    open(press(10_000))
+    vi.advanceTimersByTime(1500)
+    open(press(11_500))
+    expect(r.push).toHaveBeenCalledTimes(2)
+  })
+
+  it("goes by the timer alone for a press without a finger, as VoiceOver's", () => {
+    const r = router()
+    const open = timedPress(() => pushOnce(r, showHref([], "once-spoken")))
+    open(press())
+    vi.advanceTimersByTime(600)
+    open(press())
+    vi.advanceTimersByTime(600)
+    open(press(10_000))
+    expect(r.push).toHaveBeenCalledTimes(3)
+  })
+
+  it("forgets the finger once its press is answered", () => {
+    const r = router()
+    const open = () => pushOnce(r, showHref([], "once-over"))
+    const fails = timedPress(() => {
+      open()
+      throw new Error("the press failed")
+    })
+    expect(() => {
+      fails(press(10_000))
+    }).toThrow("the press failed")
+    vi.advanceTimersByTime(600)
+    // The entry of a menu, say.
+    open()
+    expect(r.push).toHaveBeenCalledTimes(2)
   })
 
   it("opens it again after 600 ms", () => {
