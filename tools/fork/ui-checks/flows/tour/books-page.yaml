@@ -5,11 +5,14 @@ appId: ${APP_ID}
 - runFlow: open-books.yaml
 # On a phone on its side the shelves are under the fold.
 - scrollUntilVisible:
-    element: "Open details for The Salt Road"
+    element:
+      text: "Open details for The Salt Road"
+      below: "View all On this device books"
     direction: DOWN
     visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
+    below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
     visible: ".*Theo Grant.*"

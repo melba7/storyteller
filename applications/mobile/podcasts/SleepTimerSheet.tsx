@@ -146,6 +146,11 @@ function SleepSheet({
         accessibilityLabel="Close the sleep timer"
         onPress={onClose}
       />
+      {/* The number pad has round corners, and the player showed in them. */}
+      <View
+        className="bg-background absolute inset-x-0 bottom-0"
+        style={{ height: keyboard }}
+      />
       {/* Never the whole height: on its side, or with large text, nothing was left above the sheet to
           tap, and the only way out was to start a timer. */}
       <View

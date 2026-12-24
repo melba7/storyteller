@@ -47,8 +47,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
-      "markers": 10,
-      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title."
+      "markers": 14,
+      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
     },
     {
       "file": "applications/mobile/metro.config.js",
@@ -57,8 +57,18 @@
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
-      "markers": 6,
-      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone."
+      "markers": 9,
+      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone. A server that no longer takes the login has a button to sign in again (lofi/refusedServers.ts)."
+    },
+    {
+      "file": "applications/mobile/app/(root)/shelf/[type].tsx",
+      "markers": 4,
+      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home."
+    },
+    {
+      "file": "applications/mobile/auth/saveServerSession.ts",
+      "markers": 4,
+      "purpose": "Signing in again to a server that has moved keeps the server with its books and stores its new address. An address with another end no longer makes a second server, and neither does the new one. Another reader is refused, because the books on the phone are the first one's."
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
@@ -79,6 +89,11 @@
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
       "markers": 11,
       "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts)."
+    },
+    {
+      "file": "applications/mobile/store/listeners/bookImportedListener.ts",
+      "markers": 1,
+      "purpose": "A book that another app opens goes back to the Books home that is there, instead of putting a second one over it."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",
@@ -112,8 +127,8 @@
     },
     {
       "file": "applications/mobile/components/LoginButton.tsx",
-      "markers": 2,
-      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure."
+      "markers": 6,
+      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure. It signs in at the address that a server has moved to (lofi/serverMove.ts), and says so when that is another reader than before."
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
@@ -141,9 +156,14 @@
       "purpose": "Data fixes for the library: authors are matched by name (lofi/rowsByName.ts), a book without an audio cover shows its other cover, covers are moved out of the image cache (keepCover), removing a server keeps imported books, other servers' books and every book that is downloaded, bookmarked or highlighted, removed books leave the download queue, and a second tap on a download does not queue it again."
     },
     {
+      "file": "applications/mobile/database/statuses.ts",
+      "markers": 1,
+      "purpose": "Only the status that the server was told of counts as sent, not one that was chosen meanwhile."
+    },
+    {
       "file": "applications/mobile/database/serverBooks.ts",
-      "markers": 4,
-      "purpose": "Data fixes for the sync: a renamed or freed tag, a kept book holding the ids of the book it was merged into, and authors linked by name no longer stop it, and what the server took off a book goes on the phone too, as in upstream's 2.13."
+      "markers": 5,
+      "purpose": "Data fixes for the sync: a renamed or freed tag, a kept book holding the ids of the book it was merged into, and authors linked by name no longer stop it, and what the server took off a book goes on the phone too, as in upstream's 2.13. A status that the server has not been told of yet stays."
     },
     {
       "file": "applications/mobile/hooks/useAvailableFormats.ts",
@@ -157,13 +177,13 @@
     },
     {
       "file": "applications/mobile/store/localApi.ts",
-      "markers": 2,
-      "purpose": "Removing a book deletes all its files with its covers, and \"Set as defaults\" in the reading settings shows at once."
+      "markers": 3,
+      "purpose": "Removing a book deletes all its files with its covers, and \"Set as defaults\" in the reading settings shows at once. The covers take the new login after a sign-in."
     },
     {
       "file": "applications/mobile/store/serverApi.ts",
-      "markers": 1,
-      "purpose": "A book without an audio cover shows its other cover instead of an empty square."
+      "markers": 3,
+      "purpose": "A book without an audio cover shows its other cover instead of an empty square. A server that has moved to another address is followed there (lofi/serverMove.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/downloadListener.ts",
@@ -172,13 +192,18 @@
     },
     {
       "file": "applications/mobile/store/listeners/listBooksListener.ts",
-      "markers": 2,
-      "purpose": "Books that left the server stay when they are downloaded, bookmarked or highlighted (staysWithoutServer in lofi/keptBooks.ts), and open pages show the new state after a sync."
+      "markers": 3,
+      "purpose": "Books that left the server stay when they are downloaded, bookmarked or highlighted (staysWithoutServer in lofi/keptBooks.ts), and open pages show the new state after a sync. It also tells whether a server's list of books is on its way."
     },
     {
       "file": "applications/mobile/store/listeners/playerListeners.ts",
       "markers": 4,
       "purpose": "Removing the book that plays stops it first. It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
+    },
+    {
+      "file": "applications/mobile/store/listeners/positionSyncListener.ts",
+      "markers": 3,
+      "purpose": "A reading status is sent only when no list of the server's books is on its way, which could bring the old one back, and again when one was asked for meanwhile."
     },
     {
       "file": "applications/mobile/store/listeners/serverListeners.ts",

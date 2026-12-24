@@ -31,6 +31,7 @@ import { type Collection } from "@/database/collections"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
+import { SignInAgainCard } from "@/lofi/SignInAgainCard" // LOFI-FORK: a server that no longer takes the login (see FORK.md)
 import { useOpenPodcastsAtLaunch } from "@/podcasts/useOpenPodcastsAtLaunch" // LOFI-FORK: opens Podcasts on a plain launch (see FORK.md)
 import { SectionMenuButton } from "@/podcasts/SectionMenu" // LOFI-FORK: the side menu with Books and Podcasts (see FORK.md)
 import { bookImported } from "@/store/actions"
@@ -43,6 +44,7 @@ import {
 import {
   filterCurrentlyReading,
   filterNextUp,
+  filterRead, // LOFI-FORK
   filterRecentlyAdded,
   filterStartReading,
 } from "./shelf/[type]"
@@ -110,6 +112,8 @@ export default function Home() {
     return filterCurrentlyReading(books)
   }, [books])
 
+  const read = useMemo(() => filterRead(books), [books]) // LOFI-FORK
+
   const nextUp = useMemo(() => filterNextUp(books), [books])
 
   const startReading = useMemo(() => filterStartReading(books), [books])
@@ -167,6 +171,7 @@ export default function Home() {
       {/* LOFI-FORK: the Books | Podcasts switch and the Continue card (see FORK.md) */}
       <View className="gap-4">
         <SectionSwitch current="books" />
+        <SignInAgainCard />
         {hasReadBooks ? (
           <ContinueCard books={books} />
         ) : readFailed ? null : (
@@ -174,11 +179,7 @@ export default function Home() {
           <BooksHomeSkeleton />
         )}
       </View>
-      <Shelf
-        label="On this device"
-        books={onDevice}
-        href={{ pathname: "/shelf/[type]", params: { type: "on-device" } }}
-      />
+      {/* LOFI-FORK: what one reads and has read comes first (see FORK.md) */}
       <Shelf
         label="Currently reading"
         books={currentlyReading}
@@ -186,6 +187,16 @@ export default function Home() {
           pathname: "/shelf/[type]",
           params: { type: "currently-reading" },
         }}
+      />
+      <Shelf
+        label="Read"
+        books={read}
+        href={{ pathname: "/shelf/[type]", params: { type: "read" } }}
+      />
+      <Shelf
+        label="On this device"
+        books={onDevice}
+        href={{ pathname: "/shelf/[type]", params: { type: "on-device" } }}
       />
       <Shelf
         label="Next up"

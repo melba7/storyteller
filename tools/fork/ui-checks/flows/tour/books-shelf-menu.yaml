@@ -4,6 +4,9 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
+- scrollUntilVisible:
+    element: "View all On this device books"
+    direction: DOWN
 - tapOn: "View all On this device books"
 - extendedWaitUntil:
     visible: "Open details for The Salt Road"

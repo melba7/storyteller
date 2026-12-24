@@ -445,10 +445,14 @@ export async function upsertServerBooks(
           .insertInto("bookToStatus")
           .values(chunk)
           .onConflict((oc) =>
-            oc.column("bookUuid").doUpdateSet((eb) => ({
-              dirty: "false",
-              statusUuid: eb.ref("excluded.statusUuid"),
-            })),
+            oc
+              .column("bookUuid")
+              .doUpdateSet((eb) => ({
+                dirty: "false",
+                statusUuid: eb.ref("excluded.statusUuid"),
+              }))
+              // LOFI-FORK: a status that the server was not told of yet was lost
+              .where("bookToStatus.dirty", "=", "false"),
           )
           .execute()
       }

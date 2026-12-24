@@ -61,6 +61,8 @@ export default function ModalLayout() {
           ...javaScriptBackButton(),
         }}
       />
+      {/* A swipe back must not lead from Podcasts to Books. The switch at the top does. */}
+      <Stack.Screen name="podcasts" options={{ gestureEnabled: false }} />
       <Stack.Screen name="read/[uuid]" options={{ gestureEnabled: false }} />
       <Stack.Screen
         name="navigation-menu"
