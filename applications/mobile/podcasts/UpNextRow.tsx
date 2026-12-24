@@ -70,6 +70,9 @@ export function UpNextRow({
         ref={ref}
         onSwipeableWillOpen={opened}
         onSwipeableWillClose={closed}
+        // No stretch past the buttons: the other side's buttons lie under the row and would show.
+        overshootLeft={false}
+        overshootRight={false}
         // The swipe actions are 80 points wide, so they keep a small padding of their own (the
         // shared Button's is too wide for "Play Next") and a solid background behind the row.
         renderLeftActions={(_progress, _translation, methods) => (
