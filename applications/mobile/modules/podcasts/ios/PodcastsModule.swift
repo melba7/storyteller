@@ -453,6 +453,14 @@ public final class PodcastsModule: Module {
       if kept { PodcastAdFinder.shared.teachingChanged() }
       return kept
     }
+    // The same for the ad net (ad-net.bin): `file` is the address of a copy in the app's own folders,
+    // which is moved into place when it is kept.
+    AsyncFunction("installTeachingNet") { (file: String, sha256: String) -> Bool in
+      guard let address = URL(string: file), address.isFileURL else { return false }
+      let kept = PodcastTeaching.shared.installNet(at: address, sha256: sha256)
+      if kept { PodcastAdFinder.shared.teachingChanged() }
+      return kept
+    }
     // Which feed is which show, `{"<feed key>": "<show id>"}`, so the Mac's files name shows as
     // the app does.
     AsyncFunction("setTeachingShows") { (json: String) in

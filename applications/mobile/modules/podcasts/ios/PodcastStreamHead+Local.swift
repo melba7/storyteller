@@ -1,11 +1,12 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
 // What a stream's head scan does with the layers that need no model of Apple's: after each step
-// the words so far go through the word rules, the promo rules and, when the phone has been taught
-// one, the small model (LocalAds, from PodcastTeaching), and the bytes the step already holds go
-// through the sounds the Mac taught and the phone's own sounds, and the borders of what was found
-// snap onto the joints of those bytes. One diary line says what they found and how long it took.
-// Called from the scan's own background task: the sound matching reads up to 6 MB of bytes.
+// the words so far go through the ad net the Mac taught, or through the word rules, the promo rules
+// and the small word model where there is none (LocalAds, from PodcastTeaching). The bytes the step
+// already holds go through the sounds the Mac taught and the phone's own sounds, and the borders of
+// what was found snap onto the joints of those bytes. One diary line says what they found and how
+// long it took. Called from the scan's own background task: the sound matching reads up to 6 MB of
+// bytes.
 import Foundation
 import PodcastAds
 import PodcastAudioMatch
@@ -15,17 +16,22 @@ extension PodcastStreamHead {
   /// The ads of the local layers and of the taught sounds in `audio` (the audio of this step),
   /// and apart from them the ads the phone's own sounds and the Mac's marks add (`own`, which the
   /// caller cuts again before it joins them, see `NewAds.headAds`). `episodeDuration` is the
-  /// episode's length when it is known. `blockers` are the ads of the memory and the model, which
-  /// the caller joins with these: a new finder keeps away from them.
+  /// episode's length when it is known. The ads the phone remembers (`remembered`) come back too, as
+  /// far as they count beside the words' ads (`LocalAds.counted`). `model` are the ads of Apple's
+  /// model: the caller joins them with these, and a new finder keeps away from them.
   func findLocal(
     lines: [TranscriptLine], transcript: Transcript, sponsors: [SponsorName],
-    episodeDuration: Double?, audio: Data, blockers: [FoundAd]
-  ) -> (old: [FoundAd], own: [FoundAd]) {
+    episodeDuration: Double?, audio: Data, remembered: KnownAdUse, model: [FoundAd]
+  ) -> (remembered: [FoundAd], found: (old: [FoundAd], own: [FoundAd])) {
     let started = Date()
     let teaching = PodcastTeaching.shared
-    let ranges = teaching.files.local.ranges(
-      lines: AdChunker.number(lines), sponsors: sponsors, episodeDuration: episodeDuration)
+    let words = teaching.files.local
+    let ranges = words.ranges(
+      lines: AdChunker.number(lines), show: EpisodeShows.shared.show(for: episodeId),
+      sponsors: sponsors, episodeDuration: episodeDuration)
     let local = AdCleanup.run(ranges: ranges, transcript: transcript)
+    let known = words.counted(remembered, beside: local)
+    let blockers = known + model
     let sounds = teaching.soundAds(in: audio)
     PodcastTimeline.mark(
       episodeId,
@@ -35,7 +41,7 @@ extension PodcastStreamHead {
     var made = withOwnSoundsAndJoints(local + sounds, audio: audio, blockers: blockers)
     // The Mac's marks of the night before (PodcastAdFinder+Ahead.swift) add to the new finders' ads.
     made.own += findAhead(words: transcript.words, blockers: blockers + made.old + made.own)
-    return made
+    return (known, made)
   }
 
   /// `found` with every border put on a joint of `audio`, and with what the phone's own sounds

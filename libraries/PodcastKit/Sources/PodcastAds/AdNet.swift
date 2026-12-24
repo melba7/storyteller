@@ -99,6 +99,13 @@ public struct AdNet: Sendable {
       rows: scores(lines: lines, show: show, duration: duration), lines: lines, settings: head.spans)
   }
 
+  /// The chances of the word model's classes for each line, for the questions and the maybes.
+  public func probabilities(
+    lines: [NumberedLine], show: String? = nil, duration: Double?
+  ) -> [[Double]] {
+    scores(lines: lines, show: show, duration: duration).map(AdNetSpans.chances)
+  }
+
   /// The seven scores (`AdNetLines.outputs`) of each line.
   func scores(lines: [NumberedLine], show: String?, duration: Double?) -> [[Float]] {
     guard !lines.isEmpty else { return [] }

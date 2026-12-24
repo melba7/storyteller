@@ -5,7 +5,9 @@ import { LOCAL_FEED_URL } from "./localFiles"
 import {
   AHEAD_MOST,
   AHEAD_PER_SHOW,
+  MAX_NET_BYTES,
   MAX_TEACHING_BYTES,
+  NET_FILE,
   TEACHING_NAMES,
   aheadEpisodesText,
   dueForAhead,
@@ -104,7 +106,7 @@ describe("parseTeachingList", () => {
 })
 
 describe("TEACHING_NAMES", () => {
-  it("is the eight files of the Mac's teach_publish.py, the model files first", () => {
+  it("is the nine files of the Mac's teach_publish.py, the big one last", () => {
     expect([...TEACHING_NAMES]).toEqual([
       "ad-model.json",
       "ad-library.json",
@@ -114,6 +116,7 @@ describe("TEACHING_NAMES", () => {
       "show-settings.json",
       "ahead-ads.json",
       "ad-cues.json",
+      "ad-net.bin",
     ])
   })
 })
@@ -156,6 +159,15 @@ describe("filesToFetch", () => {
     ).toEqual([])
   })
 
+  it("fetches the ad net, which may be bigger than the others", () => {
+    const net = (bytes: number) => ({ [NET_FILE]: { sha256: SHA_A, bytes } })
+    expect(filesToFetch(net(MAX_TEACHING_BYTES + 1), {})).toEqual([NET_FILE])
+    expect(filesToFetch(net(MAX_NET_BYTES), {})).toEqual([NET_FILE])
+    expect(filesToFetch(net(MAX_NET_BYTES + 1), {})).toEqual([])
+    expect(filesToFetch(net(100), { [NET_FILE]: SHA_A })).toEqual([])
+    expect(filesToFetch(net(100), {}, { [NET_FILE]: SHA_A })).toEqual([])
+  })
+
   it("fetches the meaning model and the settings like the others", () => {
     const more = {
       "ad-meaning.json": { sha256: SHA_A, bytes: 100 },
@@ -187,7 +199,7 @@ describe("filesToFetch", () => {
 
   it("asks for nothing when the list has nothing", () => {
     expect(filesToFetch({}, {})).toEqual([])
-    expect(TEACHING_NAMES).toHaveLength(8)
+    expect(TEACHING_NAMES).toHaveLength(9)
   })
 })
 

@@ -66,7 +66,7 @@ def teach(learning, shelved, seed, now, say):
     shows = {feed: at + 1 for at, feed in enumerate(feeds)}
     say("Teaching the net on %d episodes of %d shows, with %d words and word pairs worth knowing."
         % (len(learning), len(feeds), len(words)))
-    net = model.train([model.Known(one, words, shows) for one in learning], words, len(feeds), seed, say=say)
+    net = model.train([model.Known(one, words, shows) for one in learning], len(words), len(feeds), seed, say=say)
     rows = [model.scores_of(net, model.Known(one, words, shows)) for one in shelved]
     check = held_out(shelved, rows)
     head = {"version": 1, "sort": "words", "word": model.WORD, "show": model.SHOW, "line": model.LINE,

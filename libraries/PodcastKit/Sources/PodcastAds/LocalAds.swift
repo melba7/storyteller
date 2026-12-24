@@ -112,6 +112,22 @@ public struct LocalAds: Sendable {
     return result
   }
 
+  /// The remembered ads that count beside the ads this finder found in the same words (`found`).
+  /// Without the net all of them do. The net has learned the words of the ads that come back and
+  /// also where a break begins and ends, so with it a remembered ad counts only where the net
+  /// found nothing: what the listener taught the phone still works, and no break gets longer. An ad
+  /// that the words end in (`KnownAdUse.provisional`) counts in any case, for its guessed end.
+  public func counted(_ remembered: KnownAdUse, beside found: [FoundAd]) -> [FoundAd] {
+    guard net != nil else { return remembered.ads }
+    return remembered.ads.filter { ad in
+      remembered.provisional.contains(ad)
+        || !found.contains { $0.start < ad.end + Self.beside && ad.start < $0.end + Self.beside }
+    }
+  }
+
+  /// A remembered ad this near to one of the net's (seconds) belongs to the same break.
+  private static let beside = 2.0
+
   /// The same as ads in seconds, cleaned up the way a detector's answers are.
   public func ads(
     transcript: Transcript, show: String? = nil, sponsors: [SponsorName] = [],

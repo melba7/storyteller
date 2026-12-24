@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's teaching files from the Mac (see FORK.md).
 //
-// The Mac writes eight teaching files and a list of them, `Podcasts/teaching.json`, into the
+// The Mac writes nine teaching files and a list of them, `Podcasts/teaching.json`, into the
 // linked folder (docs/PODCASTS-ADS-TEACHING.md). These are the rules for which files the phone
 // fetches and for the table of feeds it sends to the native side. Nothing here touches the
 // folder or the native modules (teachingSync.ts does).
@@ -9,10 +9,13 @@ import { feedShows } from "./localFiles"
 
 export const TEACHING_LIST_FILE = "Podcasts/teaching.json"
 
+/** The ad net: numbers, not text, and too big to go through JavaScript, so it is handed over as a file. */
+export const NET_FILE = "ad-net.bin"
+
 /**
  * The files the Mac may teach with, in the order they are fetched. The Mac's teach_publish.py
- * writes the same eight (its test compares the two lists) and the phone's `TeachingFiles.install`
- * and `AdSoundLibrary.install` take the same eight.
+ * writes the same nine (its test compares the two lists) and the phone's `PodcastTeaching` takes
+ * the same nine.
  */
 export const TEACHING_NAMES = [
   "ad-model.json",
@@ -23,12 +26,16 @@ export const TEACHING_NAMES = [
   "show-settings.json",
   "ahead-ads.json",
   "ad-cues.json",
+  NET_FILE,
 ] as const
 
 export type TeachingName = (typeof TEACHING_NAMES)[number]
 
 /** A file bigger than this is never fetched; the Mac keeps them under 4.5 MB. */
 export const MAX_TEACHING_BYTES = 5_000_000
+
+/** The same for the ad net; the Mac keeps it under 36 MB. */
+export const MAX_NET_BYTES = 40_000_000
 
 /** The teaching files run at most this often (milliseconds). */
 export const TEACHING_EVERY_MS = 10 * 60 * 1000
@@ -81,7 +88,8 @@ export function filesToFetch(
 ): TeachingName[] {
   return TEACHING_NAMES.filter((name) => {
     const listed = list[name]
-    if (!listed || listed.bytes > MAX_TEACHING_BYTES) return false
+    const most = name === NET_FILE ? MAX_NET_BYTES : MAX_TEACHING_BYTES
+    if (!listed || listed.bytes > most) return false
     const sha = listed.sha256.toLowerCase()
     if (refused[name]?.toLowerCase() === sha) return false
     return installed[name]?.toLowerCase() !== sha

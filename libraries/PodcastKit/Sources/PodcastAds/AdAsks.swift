@@ -44,18 +44,36 @@ public enum AdAsks {
   ) -> [FoundAd] {
     var rows = model.probabilities(lines: lines, duration: duration)
     if model.version >= 2 {
-      // A version 2 model's decoder does not count credits as an ad, so neither do the
-      // questions: the chance is the three ad classes, and credits never give a question its kind.
-      rows = rows.map { row in
-        var own = row
-        own[0] = 1 - (row[1] + row[2] + row[3])
-        own[4] = 0
-        return own
-      }
+      // A version 2 model's decoder does not count credits as an ad, so neither do the questions.
+      rows = withoutCredits(rows)
     }
     return questions(
       lines: lines, rows: smoothed(rows),
       from: from, below: model.thresholds.start, outside: ads, source: source)
+  }
+
+  /// The same from the ad net. It weighs whole breaks and has no chance from which a line is an ad,
+  /// so there is no ceiling: every line outside the ads was left out by it, and the ones it gave a
+  /// fair chance are asked about.
+  public static func questions(
+    net: AdNet, lines: [NumberedLine], show: String?, duration: Double?, from: Double = askFrom,
+    outside ads: [FoundAd], source: String
+  ) -> [FoundAd] {
+    let rows = withoutCredits(net.probabilities(lines: lines, show: show, duration: duration))
+    return questions(
+      lines: lines, rows: smoothed(rows), from: from, below: .greatestFiniteMagnitude, outside: ads,
+      source: source)
+  }
+
+  /// The rows with the credits' chance counted as the show's: credits are no ad to ask about, and
+  /// they never give a question its kind.
+  private static func withoutCredits(_ rows: [[Double]]) -> [[Double]] {
+    rows.map { row in
+      var own = row
+      own[0] = 1 - (row[1] + row[2] + row[3])
+      own[4] = 0
+      return own
+    }
   }
 
   /// The rows with the chance of an ad on each line replaced by the decoder's smoothed value

@@ -6,6 +6,8 @@
 // refuses is not sent again in this launch until the list shows another checksum for it. Nothing
 // on the phone is deleted because a file is missing. The rules are in
 // teaching.ts. Not imported by any test, because the native modules are not there.
+import * as FileSystem from "expo-file-system/legacy"
+
 import { LofiScore } from "@/modules/lofi-score"
 
 import { type AppleExport, parseAppleExport } from "./applePodcasts"
@@ -19,6 +21,7 @@ import { feedShows } from "./localFiles"
 import { currentQueue } from "./phoneNotesSync"
 import { type QueueEntry } from "./phoneQueue"
 import {
+  NET_FILE,
   TEACHING_LIST_FILE,
   aheadEpisodesText,
   dueForAhead,
@@ -153,22 +156,45 @@ export async function syncTeaching(
     const listed = list?.[name]
     if (!listed) continue
     try {
-      const file = await LofiScore.readLinkedFolderFileStatus(
-        `Podcasts/${name}`,
-      )
-      if (file.status !== "found") continue
-      const done = await Podcasts.installTeachingFile(
-        name,
-        file.text,
-        listed.sha256,
-      )
-      if (!done) {
+      const done =
+        name === NET_FILE
+          ? await installNet(listed.sha256)
+          : await installText(name, listed.sha256)
+      if (done === false) {
         refused[name] = listed.sha256
         console.warn(`The phone did not take ${name} from the Mac`)
       }
     } catch (cause) {
       console.warn(`Couldn't install ${name} from the Mac`, cause)
     }
+  }
+}
+
+/** Hands a file over as text. Null when iCloud has not brought it yet, else whether the phone took it. */
+async function installText(
+  name: string,
+  sha256: string,
+): Promise<boolean | null> {
+  if (!Podcasts || !LofiScore) return null
+  const file = await LofiScore.readLinkedFolderFileStatus(`Podcasts/${name}`)
+  if (file.status !== "found") return null
+  return await Podcasts.installTeachingFile(name, file.text, sha256)
+}
+
+/** The same for the ad net: it is copied out of the linked folder and the copy is handed over. */
+async function installNet(sha256: string): Promise<boolean | null> {
+  if (!Podcasts || !LofiScore) return null
+  const copy = `${FileSystem.cacheDirectory ?? ""}${NET_FILE}`
+  const found = await LofiScore.copyLinkedFolderFile(
+    `Podcasts/${NET_FILE}`,
+    copy,
+  )
+  if (found.status !== "copied") return null
+  try {
+    return await Podcasts.installTeachingNet(copy, sha256)
+  } finally {
+    // The phone moves a copy it takes, and leaves one it does not.
+    await FileSystem.deleteAsync(copy, { idempotent: true })
   }
 }
 

@@ -583,6 +583,11 @@ type PodcastsNativeModule = {
     text: string,
     sha256: string,
   ): Promise<boolean>
+  /**
+   * The same for the ad net, which is too big to be handed over as text: `file` is the address of a
+   * copy in the app's own folders, which is moved into place.
+   */
+  installTeachingNet(file: string, sha256: string): Promise<boolean>
   /** Tells the native side which show each feed key is: `{"<feed key>": "<show id>"}`. */
   setTeachingShows(json: string): Promise<void>
   /**

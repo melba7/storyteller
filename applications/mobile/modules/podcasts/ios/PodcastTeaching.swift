@@ -90,16 +90,36 @@ final class PodcastTeaching: @unchecked Sendable {
         : TeachingFiles.install(name: name, data: data, folder: folder)
       guard kept else { return false }
       if name == AdSoundLibrary.fileName { soundsInstallCount += 1 }
-      var state = TeachingState.load(from: folder)
-      state.record(name: name, sha256: actual, at: Date())
-      do {
-        try state.save(to: folder)
-      } catch {
-        NSLog("Podcasts: the teaching state could not be saved: \(error)")
-      }
-      taught = nil
+      noteInstalled(name, sha256: actual)
       return true
     }
+  }
+
+  /// The same for the ad net, which is too big to go through JavaScript as text: `file` is a copy
+  /// of it in the app's own folders. A copy that is taken is moved, one that is refused stays.
+  func installNet(at file: URL, sha256: String) -> Bool {
+    guard let actual = try? FileHash.sha256(of: file), actual == sha256.lowercased() else {
+      return false
+    }
+    return lock.withLock {
+      guard TeachingFiles.installNet(at: file, folder: Self.folder) else { return false }
+      noteInstalled(AdNet.fileName, sha256: actual)
+      return true
+    }
+  }
+
+  /// Notes an installed file in the state, and forgets what was read, so that the next use reads
+  /// the new one. The lock is held by the caller.
+  private func noteInstalled(_ name: String, sha256: String) {
+    let folder = Self.folder
+    var state = TeachingState.load(from: folder)
+    state.record(name: name, sha256: sha256, at: Date())
+    do {
+      try state.save(to: folder)
+    } catch {
+      NSLog("Podcasts: the teaching state could not be saved: \(error)")
+    }
+    taught = nil
   }
 
   /// Saves which feed is which show (`{"<feed key>": "<show id>"}`). A text that is not such an
