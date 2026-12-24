@@ -1,81 +1,107 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { View } from "react-native"
+import Animated, {
+  type SharedValue,
+  useAnimatedStyle,
+  useReducedMotion,
+} from "react-native-reanimated"
+
+import {
+  HEADER_ART_RADIUS,
+  type Rect,
+  artworkMorph,
+} from "@/modules/podcasts/playerFrame"
 
 import { Artwork } from "./Artwork"
 
+/** The corner of the contained square, as `Artwork` draws a big one. */
+const CONTAINED_RADIUS = 16
+
 /**
- * The player's artwork, edge to edge: a square as wide as the sheet with square corners, cut
- * off at `height` when the room is shorter than that, its lower part fading into the sheet's
- * colour (`fadeTo`) as the Home card's artwork does. With `contained` (a wide or short sheet),
- * it is a rounded square instead, centred between the `sides` of the box `width` by `height` that
- * starts at `top`, with no fade.
+ * The player's artwork in `rect` (see `artworkRect`). Edge to edge it is as wide as the sheet
+ * with square corners, cut off where the room ends, its lower part fading into the sheet's
+ * colour (`fadeTo`) as the Home card's artwork does. With `contained` it is a rounded square.
+ *
+ * As a panel opens (`progress` from 0 to 1) it shrinks into the header's thumbnail at `thumb`
+ * and gives way to it; closing reverses. With Reduce Motion it only fades.
  */
 export function PlayerArtwork({
   uri,
-  width,
-  height,
+  rect,
+  thumb,
+  progress,
   fadeTo,
   contained = false,
-  top = 0,
-  sides = { left: 0, right: 0 },
 }: {
   uri: string | null
-  width: number
-  height: number
+  rect: Rect
+  /** The top left corner of the header's thumbnail. */
+  thumb: { x: number; y: number }
+  progress: SharedValue<number>
   /** The sheet's "#rrggbb" colour where the artwork ends. */
   fadeTo: string
   contained?: boolean
-  /** Where the box starts, for `contained`. */
-  top?: number
-  /** The room kept free in the box, for `contained` (see `artworkSides`). */
-  sides?: { left: number; right: number }
 }) {
-  if (contained) {
-    const room = width - sides.left - sides.right
-    const side = Math.floor(Math.min(room, height) - 16)
-    if (side <= 0) return null
-    return (
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          top,
-          left: 0,
-          width,
-          height,
-          paddingLeft: sides.left,
-          paddingRight: sides.right,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Artwork uri={uri} size={side} />
-      </View>
-    )
-  }
+  const reduceMotion = useReducedMotion()
+  const to = artworkMorph(rect, thumb)
+  const radius = contained ? CONTAINED_RADIUS : 0
+  const morph = useAnimatedStyle(() => {
+    const p = progress.get()
+    if (reduceMotion) return { opacity: 1 - p, borderRadius: radius }
+    // The corner is drawn before the scale, so it is made as much bigger.
+    return {
+      opacity: Math.min(1, Math.max(0, (1 - p) / 0.15)),
+      borderRadius: radius + (HEADER_ART_RADIUS / to.scale - radius) * p,
+      transform: [
+        { translateX: to.translateX * p },
+        { translateY: to.translateY * p },
+        { scale: 1 + (to.scale - 1) * p },
+      ],
+    }
+  })
+  const fade = useAnimatedStyle(() => ({
+    opacity: Math.max(0, 1 - 2 * progress.get()),
+  }))
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width,
-        height,
-        overflow: "hidden",
-      }}
-    >
-      <Artwork uri={uri} size={width} className="rounded-none border-0" />
-      <View
-        style={{
+      style={[
+        {
           position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: height * 0.5 + 1,
-          backgroundImage: `linear-gradient(180deg, ${fadeTo}00, ${fadeTo})`,
-        }}
-      />
-    </View>
+          left: rect.x,
+          top: rect.y,
+          width: rect.width,
+          height: rect.height,
+          overflow: "hidden",
+        },
+        morph,
+      ]}
+    >
+      {contained ? (
+        <Artwork uri={uri} size={rect.width} />
+      ) : (
+        <>
+          <Artwork
+            uri={uri}
+            size={rect.width}
+            className="rounded-none border-0"
+          />
+          <Animated.View
+            style={[
+              { position: "absolute", left: 0, right: 0, bottom: 0 },
+              { height: rect.height * 0.5 + 1 },
+              fade,
+            ]}
+          >
+            <View
+              style={{
+                flex: 1,
+                backgroundImage: `linear-gradient(180deg, ${fadeTo}00, ${fadeTo})`,
+              }}
+            />
+          </Animated.View>
+        </>
+      )}
+    </Animated.View>
   )
 }

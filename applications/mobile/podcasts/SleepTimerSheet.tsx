@@ -11,12 +11,11 @@ import {
 } from "react-native"
 import { useKeyboardState } from "react-native-keyboard-controller"
 
-import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Text } from "@/components/ui/text"
 import type { SleepTimerState } from "@/modules/podcasts/index"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { sleepChip } from "@/modules/podcasts/playerLook"
+import { sleepWords } from "@/modules/podcasts/playerLook"
 import {
   SLEEP_EXTRA_MINUTES,
   SLEEP_PRESET_MINUTES,
@@ -28,6 +27,8 @@ import {
 
 import { ChoiceChip } from "./ChoiceChip"
 import { PressableScale } from "./PressableScale"
+import { SFIcon } from "./SFIcon"
+import { useSheet } from "./playerSheetContext"
 import { useBigWords } from "./useBigWords"
 import { useChapters } from "./useChapters"
 import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
@@ -41,16 +42,12 @@ function start(minutes: number) {
   sleepTimer.startMinutes(minutes)
 }
 
-/** The player's Sleep chip: opens the sleep timer choices and shows the minutes left. */
-export function SleepTimerChip({
-  ink,
-  rest,
-  sheet,
-}: {
-  ink: string
-  rest: string
-  sheet: string
-}) {
+/**
+ * The sleep timer button of the transport row: a moon, with the minutes left under it while a
+ * timer runs. It opens the sleep timer choices.
+ */
+export function SleepTimerButton({ width }: { width: number }) {
+  const sheet = useSheet()
   const state = useSleepTimer()
   const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
   const chapters = useChapters(episodeId)
@@ -61,17 +58,36 @@ export function SleepTimerChip({
   const left = usePlayerValue((v) =>
     sleepSecondsLeft(state, now, v.position, v.duration, v.rate),
   )
+  const words = sleepWords(left, state)
 
   return (
     <>
-      <PlayerChip
-        {...sleepChip(left, state)}
-        icon={{ name: "moon.zzz.fill", fallback: Moon }}
-        ink={ink}
-        rest={rest}
-        sheet={sheet}
+      <PressableScale
+        haptic="pick"
+        accessibilityRole="button"
+        accessibilityLabel={words.accessibilityLabel}
         onPress={() => setOpen(true)}
-      />
+      >
+        <View className="h-12 items-center justify-center" style={{ width }}>
+          <SFIcon
+            name="moon.zzz"
+            size={words.text === undefined ? 24 : 18}
+            color={words.text === undefined ? sheet.tint : sheet.ink}
+            fallback={Moon}
+          />
+          {words.text === undefined ? null : (
+            <Text
+              className="text-xs font-bold"
+              style={{ color: sheet.ink, fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              adjustsFontSizeToFit
+            >
+              {words.text}
+            </Text>
+          )}
+        </View>
+      </PressableScale>
       <Modal
         visible={open}
         transparent
