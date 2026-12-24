@@ -4,10 +4,7 @@ import { type ReactElement } from "react"
 import { type AccessibilityProps } from "react-native"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
-import {
-  type PodcastHref,
-  type previewHref,
-} from "@/modules/podcasts/routes"
+import { type PodcastHref, type previewHref } from "@/modules/podcasts/routes"
 
 /**
  * Opens `href` when its single child is pressed, with the iOS zoom transition: the child (an

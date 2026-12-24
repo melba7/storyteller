@@ -161,17 +161,17 @@ export function MiniPlayerContent() {
           onPress={() => void player.togglePlayPause()}
         >
           <View className="size-11 items-center justify-center">
-          {isBuffering ? (
-            <ActivityIndicator accessibilityLabel="Buffering" />
-          ) : (
-            <SFIcon
-              name={isPlaying ? "pause.fill" : "play.fill"}
-              size={compact ? 22 : 26}
-              color={ink}
-              fallback={isPlaying ? Pause : Play}
-              filled
-            />
-          )}
+            {isBuffering ? (
+              <ActivityIndicator accessibilityLabel="Buffering" />
+            ) : (
+              <SFIcon
+                name={isPlaying ? "pause.fill" : "play.fill"}
+                size={compact ? 22 : 26}
+                color={ink}
+                fallback={isPlaying ? Pause : Play}
+                filled
+              />
+            )}
           </View>
         </PressableScale>
         {compact ? null : (
@@ -181,13 +181,13 @@ export function MiniPlayerContent() {
             onPress={() => void player.skip(skipForward)}
           >
             <View className="size-11 items-center justify-center">
-            <SFIcon
-              name={skipSymbol("ahead", skipForward)}
-              size={28}
-              color={ink}
-              fallback={RotateCw}
-              badge={skipForward}
-            />
+              <SFIcon
+                name={skipSymbol("ahead", skipForward)}
+                size={28}
+                color={ink}
+                fallback={RotateCw}
+                badge={skipForward}
+              />
             </View>
           </PressableScale>
         )}

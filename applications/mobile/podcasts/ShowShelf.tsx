@@ -12,10 +12,7 @@ import {
 } from "@/modules/podcasts/homeLook"
 import { badgeLabel } from "@/modules/podcasts/libraryView"
 import { inkFor } from "@/modules/podcasts/playerSheet"
-import {
-  type PodcastHref,
-  type previewHref,
-} from "@/modules/podcasts/routes"
+import { type PodcastHref, type previewHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"

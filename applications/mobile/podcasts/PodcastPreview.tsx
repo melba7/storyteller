@@ -262,9 +262,7 @@ export function PodcastPreview({
       ) : null}
       <ScreenBar
         title={preview?.show.title ?? "Podcast"}
-        titleHidden={
-          preview ? !titleInBar : Boolean(image) && !error
-        }
+        titleHidden={preview ? !titleInBar : Boolean(image) && !error}
         right={
           preview ? (
             <Stack.Toolbar.Menu

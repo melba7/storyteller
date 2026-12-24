@@ -8,5 +8,7 @@ import Animated, { FadeIn } from "react-native-reanimated"
  * With Reduce Motion on, Reanimated skips the fade by itself.
  */
 export function Arrive({ children }: { children: ReactNode }) {
-  return <Animated.View entering={FadeIn.duration(200)}>{children}</Animated.View>
+  return (
+    <Animated.View entering={FadeIn.duration(200)}>{children}</Animated.View>
+  )
 }

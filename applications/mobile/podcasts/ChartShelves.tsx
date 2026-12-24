@@ -92,16 +92,18 @@ export function ChartShelves({
               <View style={{ height: rankedHeight }} />
             ) : state?.status === "ready" && "shows" in state ? (
               <Arrive>
-              <ShowShelf
-                shows={state.shows.slice(0, list.shelf).map((show, index) => ({
-                  key: show.appleId,
-                  imageUrl: show.imageUrl,
-                  title: show.title,
-                  caption: show.author,
-                  rank: index + 1,
-                  href: hrefFor(show),
-                }))}
-              />
+                <ShowShelf
+                  shows={state.shows
+                    .slice(0, list.shelf)
+                    .map((show, index) => ({
+                      key: show.appleId,
+                      imageUrl: show.imageUrl,
+                      title: show.title,
+                      caption: show.author,
+                      rank: index + 1,
+                      href: hrefFor(show),
+                    }))}
+                />
               </Arrive>
             ) : (
               <ShelfSkeleton ranked />
