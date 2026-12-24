@@ -113,7 +113,7 @@ public enum AdCleanup {
     var traces: [AdTrace] = []
     for (at, span) in merged.enumerated() {
       let landed = AdLanding.edges(start: span.start, end: span.end, words: words)
-      let start = max(0, landed.start)
+      var start = max(0, landed.start)
       var end = min(transcript.duration > 0 ? transcript.duration : .infinity, landed.end)
       guard end - start >= AdRules.minLength, end - start <= AdRules.maxLength else { continue }
       // Music between two ads of a break is skipped with them. Credits are the show's own: before
@@ -122,9 +122,18 @@ public enum AdCleanup {
         at + 1 < merged.count && merged[at + 1].kind != .credits
         && merged[at + 1].start - AdRules.landBefore <= end + 0.01
       if !isFollowed, let quiet = AdLanding.quietEnd(span.end, words: words) { end = min(end, quiet) }
+      // The show's own "We'll be right back" is heard, unless another ad comes right before it.
+      let opens = at == 0 || merged[at - 1].kind == .credits || merged[at - 1].lastLine + 1 < span.first
+      if opens, span.kind != .credits, span.start == lines[span.first - 1].start,
+        let later = AdLanding.afterFarewell(lines[(span.first - 1)..<span.lastLine]),
+        end - later >= AdRules.minLength
+      {
+        start = later
+      }
       let ad = FoundAd(
         start: start, end: end, kind: span.kind, advertiser: span.advertiser,
-        confidence: span.confidence, firstWords: opening(of: span, words: words))
+        confidence: span.confidence,
+        firstWords: opening(from: max(start, span.start), to: span.end, words: words))
       func numbered(_ numbers: ClosedRange<Int>) -> [NumberedLine] {
         numbers.map { NumberedLine(number: $0, line: lines[$0 - 1]) }
       }
@@ -153,6 +162,8 @@ public enum AdCleanup {
     var carried: Int
     var answers: Int
     var length: Double { end - start }
+    /// The ad's last line, after trimming or carrying.
+    var lastLine: Int { last - trimmed + carried }
 
     /// Takes over the end of `other`, an answer that ends later.
     mutating func takeEnd(of other: Span) {
@@ -282,8 +293,8 @@ public enum AdCleanup {
     }
   }
 
-  private static func opening(of span: Span, words: [TranscriptWord]) -> String {
-    words.filter { $0.start >= span.start - 0.01 && $0.start < span.end }
+  private static func opening(from: Double, to: Double, words: [TranscriptWord]) -> String {
+    words.filter { $0.start >= from - 0.01 && $0.start < to }
       .prefix(AdRules.firstWords).map(\.text).joined(separator: " ")
   }
 }

@@ -58,8 +58,9 @@ first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
 for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
 fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
 own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
-itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
-2026-12-24): merged (PR #97, #98), the models are in the podcasts folder
+itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
+2026-12-24): merged (PR #97, #98), the models are in the podcasts folder; the
+skip after the show's "We'll be right back" (AE7) goes into the next update
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3374,6 +3375,10 @@ episode rolls into the next one. How it works now is in
 - [x] AE6 The final models taught, measured once on the sealed exam (577 of 723
       breaks, 80%, with 6 wrong skips) and put into the podcasts folder. The
       reader's own lessons on the Mac, every second week (`teach_reader.py`).
+- [x] AE7 The skip begins after the show's "We'll be right back"
+      (`AdLanding.afterFarewell`), the opening lines and filled holes rest
+      beside the net, and the scorecard hears the pauses between the words. With
+      them the exam is 362 breaks before, 557 with AE2 to AE4 and 587 now.
 
 Tried and left out, because they did not make it better: common ads counting
 less, real silences at the edges, several small nets voting, moving every edge

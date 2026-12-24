@@ -78,23 +78,38 @@ line.
   does not find it in the whole transcript, except where Apple's model may skip.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
+- A break that begins with the show's own farewell ("We'll be right back", "More
+  after this") is skipped from 3 seconds before the first ad speaks, but never
+  before the farewell is said and never later than 4.75 seconds after it began
+  (`AdLanding.afterFarewell`). Two downloads of an episode show that the ads are
+  put in after those words and their music.
+- The opening lines and the filled holes (`CueAds`, below) rest beside the net.
 
 Breaks that pass Mo's bar in episodes nothing was learned from, measured through
-the app's own code (2026-12-24), with the wrong skips behind them:
+the app's own code with the real pauses between the words (2026-12-24), with the
+wrong skips behind them:
 
-| Episodes                             | Before               | Net and reader |
-| ------------------------------------ | -------------------- | -------------- |
-| The sealed exam (235, measured once) | 382 of 723 (53%), 26 | 577 (80%), 6   |
-| The shelf (63, one of each show)     | 139 of 222 (63%), 16 | 160 (72%), 4   |
-| The practice test (130)              | 278 of 394 (71%), 24 | 342 (87%), 2   |
+| Episodes                              | Before               | Net and reader | With the farewell rule, `CueAds` resting |
+| ------------------------------------- | -------------------- | -------------- | ---------------------------------------- |
+| The sealed exam (235, Nov 30 - Dec 9) | 362 of 723 (50%), 19 | 557 (77%), 5   | 587 (81%), 5                             |
+| The shelf (63, one of each show)      | 132 of 222 (59%), 13 | 164 (74%), 4   | 162 (73%), 4                             |
+| 48 newer ones (Dec 8 - 11)            | 63 of 152 (41%), 1   | 115 (76%), 0   | 114 (75%), 0                             |
 
-Three of the exam's episodes had a second copy among the reader's lessons.
-Without them it is 570 of 714, which is 80% too.
+The exam was sealed for the first two columns. The last one was made while
+looking at it, so 587 is no sealed number; the 48 newer episodes were marked
+after the models were taught. Most marks count the show's own words around a
+break and the pause after it as ads, also where the skip leaves them in on
+purpose. When those count as neither ad nor show, the three tests together give
+869 of 1,089 breaks (80%) for the net and reader and 912 (84%) with the last
+column's rules.
 
-The net alone passes 332 on the practice test, with 5 wrong skips. Played as a
-stream from the start it passes 289 there (231 before), and the reader adds as
-much to a stream as to a whole transcript (105 of 132 breaks and not 94, on 44
-of the episodes).
+The scorecard reads the pauses from the side files of the transcripts
+(`transcripts/<id>.words.json`); without them the exam gave 382 breaks before
+and 577 for the net and reader without `CueAds`. The practice test (130 episodes
+with no such files) went from 278 of 394 breaks (24 wrong skips) to 342 (2). The
+net alone passes 332 there, with 5 wrong skips. Played as a stream from the
+start it passes 289 (231 before), and the reader adds as much to a stream as to
+a whole transcript (105 of 132 breaks and not 94, on 44 of the episodes).
 
 What keeps the layers from cutting the show itself:
 
@@ -175,7 +190,8 @@ the start of a skip back to the line that opens the break, and `filled-holes`
 closes a gap of up to 60 seconds between two skips when the words of the gap
 belong to the ads. They only skip, never ask, and the stretches they add touch
 the ads they extend, so they are not cut back from them and the player skips
-both in one jump.
+both in one jump. On a phone with the ad net both rest: on episodes the net had
+never seen they cost 20 of 1,097 breaks.
 
 - **A repeat only asks.** A repeated stretch is not always an ad, so a repeat
   never skips on its own: the phone's built-in level for repeats is `ask`, and

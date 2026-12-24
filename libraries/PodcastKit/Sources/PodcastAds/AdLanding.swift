@@ -5,7 +5,8 @@
 // is in the first seconds of an episode begins at zero (SponsorBlock's rule for a segment at the
 // start); one whose first word comes later (theme music or a cold open before it) does not.
 // When nobody speaks for a while after an ad, the show is back with its music and not with its next
-// word, so the skip ends soon after the ad's last word.
+// word, so the skip ends soon after the ad's last word. And a break that begins with the show's own
+// farewell ("We'll be right back") is skipped from after those words.
 import Foundation
 import PodcastTranscripts
 
@@ -16,6 +17,11 @@ enum AdLanding {
   /// on into the next word, so the ad's last word can end a little after the show's first word
   /// starts. A word that starts later than this before the end is the ad's.
   private static let endTolerance = 0.1
+  /// A farewell before a break and the music after it are heard for at most this long. It is under
+  /// the five seconds of a break that may be heard, for where the farewell counts as the break's.
+  private static let longestFarewell = 4.75
+  /// The skip begins this long before the first ad's first word, with the ad's own music.
+  private static let beforeFirstAd = 3.0
 
   /// The edges to skip for an ad that the lines say runs from `start` to `end`. With no words to
   /// go by (a transcript with only lines) the times stay as they are.
@@ -30,6 +36,18 @@ enum AdLanding {
   static func quietEnd(_ end: Double, words: [TranscriptWord]) -> Double? {
     let at = firstIndex(startingAtOrAfter: end - endTolerance, in: words)
     return at > 0 ? words[at - 1].end + AdRules.landAfter : nil
+  }
+
+  /// Where the skip of a break with these lines begins when the first of them only say that the
+  /// break comes: after them and shortly before the first ad speaks. Nil when the break begins with
+  /// an ad or with a long farewell, when no ad follows, and at the top of the episode.
+  static func afterFarewell(_ lines: ArraySlice<TranscriptLine>) -> Double? {
+    let farewell = lines.prefix { AdSignals.leadsIntoBreak($0.text) }
+    guard let first = farewell.first, let last = farewell.last, farewell.endIndex < lines.endIndex,
+      first.start > AdRules.topOfEpisode, last.end - first.start <= longestFarewell
+    else { return nil }
+    let firstAd = lines[farewell.endIndex].start
+    return min(max(last.end, firstAd - beforeFirstAd), first.start + longestFarewell)
   }
 
   /// The index of the first word that starts at or after `time`. The words are in order.

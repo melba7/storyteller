@@ -102,7 +102,8 @@ public enum AdScoreCommand {
     var notes: [String] = []
     let everyone: [TeachingEpisode]
     do {
-      everyone = try TeachingFolder.episodes(in: folder, labels: options.labels, notes: &notes)
+      everyone = try TeachingFolder.episodes(
+        in: folder, labels: options.labels, wordTimes: true, notes: &notes)
     } catch {
       err("\(error.localizedDescription)")
       return 2
