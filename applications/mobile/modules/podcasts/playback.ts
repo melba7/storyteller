@@ -209,6 +209,11 @@ export function createPlayback(deps: PlaybackDeps) {
   let playTurn = 0
   /** Counts the times a new episode took over the player, so a slow Up Next read can step aside. */
   let takeovers = 0
+  /**
+   * The episode before the one Swift started, as it was loaded: an Undo of the ad it ended with
+   * goes back to it, and the library has no row for one that is not followed.
+   */
+  let before: Pick<PlayerView, "episode" | "show" | "nativeId"> | null = null
   /** Every Up Next item seen lately: Swift drops one from its queue before it announces it. */
   const knownItems = new Map<string, UpNextItem>()
 
@@ -312,23 +317,40 @@ export function createPlayback(deps: PlaybackDeps) {
     syncTimer()
   }
 
-  /** Swift started the next queued episode (the one before ended): follow along. */
+  /**
+   * Swift started the next queued episode (the one before ended), or went back to the one before
+   * because the listener took back the ad it ended with (`wentBackTo`): follow along.
+   */
   async function onAdvanced(event: PlaybackAdvanced) {
     try {
       // Claimed now: a later advance, or an episode tapped meanwhile, takes over from this one.
       const mine = ++takeovers
       const item = knownItems.get(event.episodeId)
-      const episode =
-        (await deps.getEpisode(event.episodeId)) ??
+      const back = event.wentBackTo
+      const known = before?.nativeId === event.episodeId ? before : null
+      const found =
+        (await deps.getEpisode(known?.episode?.id ?? event.episodeId)) ??
+        known?.episode ??
         (item ? episodeFromQueueItem(item) : null)
-      if (!episode) return
-      const show = await deps.getShow(episode.showId)
+      if (!found) return
+      // It was saved as played when it ended, and it is not at its end any more.
+      const episode =
+        back === undefined
+          ? found
+          : { ...found, positionSeconds: back, played: false }
+      const show = (await deps.getShow(episode.showId)) ?? known?.show ?? null
       if (takeovers !== mine) return
-      // One that was still playing (the next button on the headphones) keeps its place.
-      if (view.episode && view.isPlaying) persist(view.position)
+      if (back !== undefined && event.leftId === (nativeId ?? "")) {
+        // The few seconds that played of the episode in between do not count.
+        persist(event.leftPosition ?? 0)
+      } else if (view.episode && view.isPlaying) {
+        // One that was still playing (the next button on the headphones) keeps its place.
+        persist(view.position)
+      }
       markedEarly = false
       markedPlayed = false
-      nativeId = episode.id
+      before = { episode: view.episode, show: view.show, nativeId }
+      nativeId = event.episodeId
       set({
         nativeId,
         episode,

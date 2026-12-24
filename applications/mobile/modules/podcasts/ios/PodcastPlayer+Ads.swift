@@ -17,14 +17,17 @@ import PodcastTranscripts
 @MainActor
 final class PodcastAdSkipping {
   // Not private: the answers to questions (PodcastPlayer+Ask.swift) skip and note like any skip.
-  // Only `skipper` is writable from there (a skip is noted on it); the rest is read.
+  // Only `skipper` is writable from there (a skip is noted on it) and what the Undo over the next
+  // episode needs (`lastNoted`, `ended`: PodcastPlayer+EndSkip.swift); the rest is read.
   unowned let owner: PodcastPlayer
   var skipper = AdSkipper(file: nil, settings: AdSkipSettings())
   private(set) var store: AdsStore?
   private(set) var episodeId: String?
   private var observer: Any?
   /// The last skip that was counted and noted in this episode (see `jump`).
-  private var lastNoted = NotedSkip()
+  var lastNoted = NotedSkip()
+  /// The episode before this one, when it ended with a skipped ad that can still be taken back.
+  var ended: EndedEpisode?
   /// The questions of the loaded episode, announced when the playhead enters one.
   private let asking: PodcastAsking
 
@@ -43,7 +46,7 @@ final class PodcastAdSkipping {
   var hasSavedAds: Bool { store?.best(detector: PodcastAdFinder.detectorName) != nil }
 
   /// The head scan of the stream the loaded episode plays through, while it does.
-  private var streamHead: PodcastStreamHead? {
+  var streamHead: PodcastStreamHead? {
     guard let loader = owner.streamDownload, loader.episodeId == episodeId else { return nil }
     return loader.head
   }
@@ -63,6 +66,7 @@ final class PodcastAdSkipping {
   func begin(_ id: String, startingAt position: Double, chosen: Bool = false) {
     removeMarkers()
     PodcastSkipNotice.shared.clear()
+    ended = nil
     episodeId = id
     lastNoted = NotedSkip()
     skipper = AdSkipper(file: nil, settings: settings)
@@ -156,7 +160,7 @@ final class PodcastAdSkipping {
 
   /// The ads store of a downloaded episode, or nil while it is not downloaded. With `sha256`,
   /// only when the download is that file.
-  private static func downloadedStore(_ id: String, sha256 expected: String? = nil) -> AdsStore? {
+  static func downloadedStore(_ id: String, sha256 expected: String? = nil) -> AdsStore? {
     guard let downloads = PodcastDownloader.shared.store, let entry = downloads.entry(for: id),
       case .downloaded(_, let sha, _, _) = entry.state, expected == nil || expected == sha,
       let folder = try? downloads.folder(for: id)

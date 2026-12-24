@@ -251,6 +251,22 @@ export type AdSkipped = {
   kind?: string
 }
 
+/**
+ * The episode before this one ended with a skipped ad, and the next one has started. The app
+ * offers the Undo over it (`undoEndAdSkip`).
+ */
+export type EndAdSkipped = {
+  /** The episode that plays now. */
+  episodeId: string
+  /** The one that ended, and its show's name. */
+  endedId: string
+  showTitle: string
+  /** Seconds: where the ad started in the one that ended, and how long it was. */
+  start: number
+  length: number
+  kind?: string
+}
+
 /** The listener undid the skip of the ad that started here. */
 export type AdUndone = { episodeId: string; start: number }
 
@@ -309,6 +325,14 @@ export type PlaybackAdvanced = {
   episodeId: string
   /** With no signal: how many queued episodes that are not on the phone were passed over. */
   passedOver?: number
+  /**
+   * Set when it is no next episode: the listener took back the ad the episode before ended with,
+   * and it plays again from this second. The one that had started since (`leftId`) is on top of
+   * Up Next again, with the place it had (`leftPosition`).
+   */
+  wentBackTo?: number
+  leftId?: string
+  leftPosition?: number
 }
 
 /** One chapter of the loaded episode, as Swift sends it. */
@@ -349,6 +373,7 @@ export type PodcastsEvents = {
   onTranscriptChange: (change: TranscriptChange) => void
   onAdsChange: (change: AdsChange) => void
   onAdSkipped: (event: AdSkipped) => void
+  onEndAdSkipped: (event: EndAdSkipped) => void
   onAdUndone: (event: AdUndone) => void
   onAdAsk: (event: AdAsk) => void
   /** The headphones made a bookmark: `readPendingBookmarks` has it. */
@@ -582,6 +607,12 @@ type PodcastsNativeModule = {
    * recorded as wrong. False when it is too late.
    */
   undoAdSkip(): Promise<boolean>
+  /**
+   * Takes back the ad the episode before ended with (`onEndAdSkipped`): back to that episode, at
+   * the ad's start, playing. The episode that had started goes back to the top of Up Next. False
+   * when it is too late.
+   */
+  undoEndAdSkip(): Promise<boolean>
   /**
    * The listener's answer to the question that starts at `start` seconds (`onAdAsk`): `isAd`
    * true skips the stretch (like any skip, with Undo), false says it is not an ad. False when

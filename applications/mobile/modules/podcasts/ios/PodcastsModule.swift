@@ -62,7 +62,7 @@ public final class PodcastsModule: Module {
 
     Events("onPlaybackState", "onPlaybackEnded", "onPlaybackError", "onDownloadChange",
       "onUpNextChange", "onPlaybackAdvanced", "onTranscriptChange", "onSleepTimerChange",
-      "onAdsChange", "onAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
+      "onAdsChange", "onAdSkipped", "onEndAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
       "onBookmarksPending", "onConnectionChange", "onShake")
 
     OnCreate {
@@ -554,7 +554,14 @@ public final class PodcastsModule: Module {
     // Takes back the skip that was just made: back to the ad's start, playing, and the skip is
     // recorded as wrong. False when it is too late.
     AsyncFunction("undoAdSkip") { () async -> Bool in
-      await MainActor.run { PodcastPlayer.shared.adSkipping.undo() }
+      await MainActor.run { PodcastPlayer.shared.adSkipping.undoFromNote() }
+    }
+    // The same for the ad the episode before ended with (`onEndAdSkipped`): back to that episode,
+    // at the ad's start, and the one that had started goes back to the top of Up Next.
+    AsyncFunction("undoEndAdSkip") { () async -> Bool in
+      await MainActor.run {
+        PodcastPlayer.shared.adSkipping.undoEnd(within: SkipNotice.seconds + EndSkip.noteSeconds)
+      }
     }
     // The answer to a question the phone asked with `onAdAsk` (the question starts at `start`
     // seconds; the number arrives as a Double): yes skips the stretch like any skip, no says it

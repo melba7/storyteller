@@ -83,6 +83,16 @@ final class StatsStore: @unchecked Sendable {
     edit { $0.removeSaved(.ads, seconds) }
   }
 
+  /// What the last ad skip added, for an Undo that comes after another episode has started.
+  var lastAdSkipSeconds: Double {
+    lock.lock()
+    defer { lock.unlock() }
+    return lastAdSkip
+  }
+
+  /// Takes back exactly what an earlier ad skip added.
+  func undoAdSkip(seconds: Double) { edit { $0.removeSaved(.ads, seconds) } }
+
   /// One more ad skip, undone skip or skip that went too far.
   func countAd(_ what: AdCount) { edit { $0.countAd(what) } }
 
