@@ -63,13 +63,14 @@ export function PlayerToolbar({
       </View>
       <PressableScale
         className="shrink"
+        style={{ flexShrink: 1 }}
         accessibilityRole="button"
         accessibilityLabel={SKIP_AD_ACCESSIBILITY}
         onPress={pressSkipAd}
       >
         <View
           className="min-h-11 flex-row items-center justify-center gap-2 rounded-full px-4"
-          style={{ backgroundColor: sheet.ink }}
+          style={{ backgroundColor: sheet.ink, flexShrink: 1 }}
         >
           <SFIcon
             name="forward.end.fill"

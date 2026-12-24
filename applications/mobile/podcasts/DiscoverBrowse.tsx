@@ -109,7 +109,7 @@ export function DiscoverBrowse() {
               title: show.title,
               caption: show.author,
               rank: index + 1,
-              href: hrefFor(show),
+              ...hrefFor(show),
             }))}
           />
         </Arrive>
@@ -137,7 +137,7 @@ export function DiscoverBrowse() {
               imageUrl: show.imageUrl,
               title: show.title,
               caption: show.author,
-              href: hrefFor(show),
+              ...hrefFor(show),
             }))}
           />
         </Arrive>

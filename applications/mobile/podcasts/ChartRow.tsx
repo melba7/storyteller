@@ -20,11 +20,19 @@ export function useOpenPreview() {
   return (feedUrl: string) => pushOnce(router, previewHref(segments, feedUrl))
 }
 
-/** Where a chart show's tile leads, for a tile that zooms into that page. */
+/**
+ * Where a chart show's tile leads, for a tile that zooms into that page. Until the followed
+ * shows are read a tile only opens the preview by a press, without the zoom: a followed show's
+ * preview swaps itself for its page, which would break the zoom half way.
+ */
 export function useChartHref() {
   const segments = useSegments()
-  const followed = useShows().data ?? []
-  return (show: ChartShow) => chartShowHref(segments, followed, show)
+  const shows = useShows()
+  const open = useOpenPreview()
+  return (show: ChartShow) =>
+    shows.loading || shows.data === undefined
+      ? { onPress: () => open(show.feedUrl) }
+      : { href: chartShowHref(segments, shows.data, show) }
 }
 
 /** One show in a row: its picture, title and, when given, a line under it. */

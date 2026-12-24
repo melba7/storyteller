@@ -26,6 +26,7 @@ import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
+import { closePlayer } from "@/modules/podcasts/playerGate"
 import { player } from "@/modules/podcasts/playerInstance"
 import {
   queueDownloadAction,
@@ -225,7 +226,8 @@ export function useLeavePlayerForEpisode(): (id: string) => void {
   const router = useRouter()
   return (id) => {
     const tab = lastTabSegments()[0]
-    if (router.canGoBack()) router.back()
+    // Through the gate, as the player's own "go to show" does, so it knows the sheet went.
+    closePlayer(router)
     pushOnce(router, episodeHref(tab ? [tab] : [], id))
   }
 }

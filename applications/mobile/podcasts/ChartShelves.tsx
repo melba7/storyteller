@@ -101,7 +101,7 @@ export function ChartShelves({
                       title: show.title,
                       caption: show.author,
                       rank: index + 1,
-                      href: hrefFor(show),
+                      ...hrefFor(show),
                     }))}
                 />
               </Arrive>

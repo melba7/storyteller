@@ -117,7 +117,8 @@ function EpisodeRowView({
       : downloadInfo
   const meta = rowMeta({ state, length, queued, download })
   const played = state === "played"
-  const canDownload = showsRowDownload(episode.id, downloadInfo?.state)
+  const canDownload =
+    Podcasts !== null && showsRowDownload(episode.id, downloadInfo?.state)
   const picking = selection?.on === true
   const picked = picking && selection.selected.includes(episode.id)
   const dateParts = dateLineParts(episode, Date.now())
