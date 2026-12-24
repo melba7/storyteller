@@ -8,6 +8,7 @@ import {
   rowMeta,
   rowState,
   showMeta,
+  showsRowDownload,
   splitNotes,
 } from "./episodeLook"
 
@@ -243,6 +244,19 @@ describe("rowMeta", () => {
 
   it("has no words for an episode of unknown length", () => {
     expect(rowMeta({ ...base, length: "" }).spoken).toEqual([])
+  })
+})
+
+describe("showsRowDownload", () => {
+  it("is there until the episode is on the phone", () => {
+    expect(showsRowDownload("a", undefined)).toBe(true)
+    expect(showsRowDownload("a", "downloading")).toBe(true)
+    expect(showsRowDownload("a", "failed")).toBe(true)
+    expect(showsRowDownload("a", "downloaded")).toBe(false)
+  })
+  it("is left off a preview episode and an added file", () => {
+    expect(showsRowDownload("preview:a", undefined)).toBe(false)
+    expect(showsRowDownload("file-a", undefined)).toBe(false)
   })
 })
 

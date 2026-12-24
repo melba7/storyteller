@@ -77,7 +77,7 @@ export function playedAction(episode: StoredEpisode) {
 }
 
 /** Apple's capitals for the download entry. */
-const DOWNLOAD_TITLES = {
+export const DOWNLOAD_TITLES = {
   download: "Download",
   retry: "Download Again",
   cancel: "Cancel Download",
