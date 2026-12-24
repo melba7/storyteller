@@ -31,8 +31,9 @@ export function SizedImage({ source, onLayout, onLoad, ...image }: Props) {
       recyclingKey={uri ?? null}
       {...image}
       source={source}
-      // Kept in memory too, so a cover that was drawn before is there at once.
-      cachePolicy="memory-disk"
+      // A copy is kept in memory too, so a cover that was drawn before is there at once. A cover
+      // that is drawn whole isn't looked for there: under its name memory holds one of the copies.
+      cachePolicy={uri === whole ? "disk" : "memory-disk"}
       enforceEarlyResizing={uri !== whole}
       onLayout={(event) => {
         place.current = event.nativeEvent.layout

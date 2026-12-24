@@ -736,3 +736,10 @@ One line per lesson.
   picture had changed under the finger, and React Native lost the end of that
   touch (`apple-look/lostTouch.ts`). Look into the next small version of a
   library early: 0.88.2 had the cause as a fix.
+- 2026-12-23: my own fix for the slow iPhone Duo (small copies of covers, 72.1)
+  made the player's cover blurry. SDWebImage takes a small copy for the whole
+  picture when the next size is wanted. Two rounds of pictures had shown it, and
+  I had called them right, because the cover was there. What stands in for a
+  larger picture is measured, not looked at: the tour counts the pixels of every
+  copy now (`tools/fork/ui-checks/cover-copies.mjs`). And a cache is tried with
+  the same thing in a small and then in a large size.
