@@ -45,6 +45,11 @@ public struct AdNet: Sendable {
     var heldOut: Check?
   }
 
+  /// The reader that has a say beside the net, when the Mac gave one, and what it is told: the name
+  /// of a show by its id.
+  public var reader: AdReader?
+  public var nameOf: @Sendable (String) -> String? = { _ in nil }
+
   private let file: AdNetFile
   private let head: Head
   /// The words worth knowing: their hashes, in ascending order.
@@ -95,18 +100,30 @@ public struct AdNet: Sendable {
   /// show when it is known, and `duration` the length of the whole episode (the lines may be only
   /// its start).
   public func spans(lines: [NumberedLine], show: String? = nil, duration: Double?) -> [AdWordModel.Span] {
-    AdNetSpans.find(
-      rows: scores(lines: lines, show: show, duration: duration), lines: lines, settings: head.spans)
+    let (rows, settings) = together(lines: lines, show: show, duration: duration)
+    return AdNetSpans.find(rows: rows, lines: lines, settings: settings)
   }
 
   /// The chances of the word model's classes for each line, for the questions and the maybes.
   public func probabilities(
     lines: [NumberedLine], show: String? = nil, duration: Double?
   ) -> [[Double]] {
-    scores(lines: lines, show: show, duration: duration).map(AdNetSpans.chances)
+    together(lines: lines, show: show, duration: duration).rows.map(AdNetSpans.chances)
   }
 
-  /// The seven scores (`AdNetLines.outputs`) of each line.
+  /// The scores of the net and of the reader beside it as one, and how they become ads. The net
+  /// speaks alone when there is no reader, or when the task was cancelled before it had read all.
+  private func together(
+    lines: [NumberedLine], show: String?, duration: Double?
+  ) -> (rows: [[Float]], settings: AdNetSpans.Settings) {
+    let own = scores(lines: lines, show: show, duration: duration)
+    guard let reader,
+      let read = reader.scores(lines: lines, name: show.flatMap(nameOf), duration: duration)
+    else { return (own, head.spans) }
+    return (zip(own, read).map { AdNetSpans.mix($0, $1, share: reader.share) }, reader.spans)
+  }
+
+  /// The net's own seven scores (`AdNetLines.outputs`) of each line.
   func scores(lines: [NumberedLine], show: String?, duration: Double?) -> [[Float]] {
     guard !lines.isEmpty else { return [] }
     let outputs = AdNetLines.outputs

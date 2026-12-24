@@ -37,8 +37,7 @@ enum AdNetSteps {
       var near = layer(
         "step\(i).near", AdNetMath.beside(y, places: [-step, 0, step], columns: line), inner: 3 * line)
       AdNetMath.bend(&near)
-      let more = layer("step\(i).mix", near, inner: line)
-      for k in x.indices { x[k] += more[k] }
+      AdNetMath.add(layer("step\(i).mix", near, inner: line), to: &x)
     }
     norm("last", &x)
     return layer("out", x, inner: line)

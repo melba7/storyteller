@@ -1,8 +1,8 @@
 // LOFI-FORK: which show each episode is of (see FORK.md).
 //
 // The ad finder and the head scan know an episode by its id, and the ads they remember are
-// remembered by show. The player notes the show when it loads an episode, and this keeps the
-// notes in one small file (`episode-shows.json`): the newest 500, in the order they were noted.
+// remembered by show. The player notes the show and its name when it loads an episode, and this keeps
+// the notes in one small file (`episode-shows.json`): the newest 500, in the order they were noted.
 import Foundation
 
 public final class EpisodeShows: @unchecked Sendable {
@@ -12,6 +12,8 @@ public final class EpisodeShows: @unchecked Sendable {
   private struct Note: Codable, Equatable {
     var episode: String
     var show: String
+    /// The show's name, when whoever noted the episode knew it.
+    var name: String?
   }
 
   private let url: URL
@@ -35,13 +37,21 @@ public final class EpisodeShows: @unchecked Sendable {
     lock.withLock { notes.last { $0.episode == episodeId }?.show }
   }
 
+  /// The name of a show, as it was noted last. Nil when no episode of it was noted with its name.
+  public func name(ofShow show: String) -> String? {
+    lock.withLock { notes.last { $0.show == show && $0.name != nil }?.name }
+  }
+
   /// Notes the show of an episode, as the newest note. A missing or empty show leaves what was
-  /// noted alone, so a start that does not know the show never erases it.
-  public func remember(_ show: String?, for episodeId: String) {
+  /// noted alone, so a start that does not know the show never erases it. Without a name the show
+  /// keeps the one it was noted with last.
+  public func remember(_ show: String?, name: String? = nil, for episodeId: String) {
     guard let show, !show.isEmpty else { return }
     lock.withLock {
+      let before = notes.last { $0.show == show && $0.name != nil }?.name
+      let name = name.flatMap { $0.isEmpty ? nil : $0 } ?? before
       notes.removeAll { $0.episode == episodeId }
-      notes.append(Note(episode: episodeId, show: show))
+      notes.append(Note(episode: episodeId, show: show, name: name))
       if notes.count > Self.most { notes.removeFirst(notes.count - Self.most) }
       // The folder may not exist yet (the first note of a new install), as in KnownAds.save.
       try? FileManager.default.createDirectory(

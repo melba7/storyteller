@@ -63,7 +63,7 @@ class CuesTests(Setup):
 
     def test_the_names_are_kept_apart_from_the_six_files(self):
         self.assertEqual(publish.CUES, ("ad-cues.json", "ad-cues.json"))
-        self.assertEqual(publish.OPTIONAL, (publish.AHEAD, publish.CUES))
+        self.assertEqual(publish.OPTIONAL[:2], (publish.AHEAD, publish.CUES))
         self.assertNotIn("ad-cues.json", [target for _, target in publish.FILES])
 
 

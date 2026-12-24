@@ -48,6 +48,55 @@ enum AdNetMath {
     return y
   }
 
+  /// Adds each number of `more` to the one at its place in `x`.
+  static func add(_ more: [Float], to x: inout [Float]) {
+    x.withUnsafeMutableBufferPointer { x in
+      more.withUnsafeBufferPointer { more in
+        for k in 0..<x.count { x[k] += more[k] }
+      }
+    }
+  }
+
+  /// The columns `from..<(from + width)` of `x`, each number times `times`.
+  static func part(_ x: [Float], rows: Int, from: Int, width: Int, times: Float = 1) -> [Float] {
+    let columns = x.count / rows
+    var result = [Float](repeating: 0, count: rows * width)
+    x.withUnsafeBufferPointer { x in
+      result.withUnsafeMutableBufferPointer { result in
+        for r in 0..<rows {
+          for k in 0..<width { result[r * width + k] = x[r * columns + from + k] * times }
+        }
+      }
+    }
+    return result
+  }
+
+  /// Puts the rows of `part` into the columns `from..<(from + width)` of `x`.
+  static func put(_ part: [Float], into x: inout [Float], rows: Int, from: Int, width: Int) {
+    let columns = x.count / rows
+    x.withUnsafeMutableBufferPointer { x in
+      part.withUnsafeBufferPointer { part in
+        for r in 0..<rows {
+          for k in 0..<width { x[r * columns + from + k] = part[r * width + k] }
+        }
+      }
+    }
+  }
+
+  /// `x` with its rows as columns.
+  static func turned(_ x: [Float], rows: Int) -> [Float] {
+    let columns = x.count / rows
+    var result = [Float](repeating: 0, count: x.count)
+    x.withUnsafeBufferPointer { x in
+      result.withUnsafeMutableBufferPointer { result in
+        for r in 0..<rows {
+          for k in 0..<columns { result[k * rows + r] = x[r * columns + k] }
+        }
+      }
+    }
+    return result
+  }
+
   /// Each row (of `columns` numbers) with the rows that lie `places` away from it set side by side.
   /// Beyond the first and the last row is nothing.
   static func beside(_ x: [Float], places: [Int], columns: Int) -> [Float] {

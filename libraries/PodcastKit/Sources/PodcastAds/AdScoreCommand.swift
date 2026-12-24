@@ -137,6 +137,7 @@ public enum AdScoreCommand {
 
     let model = options.noModel ? nil : AdWordModel.load(from: folder.appendingPathComponent("ad-model.json"))
     let net = options.noModel ? nil : AdNet.load(from: folder.appendingPathComponent(AdNet.fileName))
+    let reader = AdReader.load(from: folder.appendingPathComponent(AdReader.fileName))
     let scoringShelf = options.exam || (!options.all && !shelf.isEmpty)
     let libraryRead =
       options.noLibrary
@@ -154,8 +155,15 @@ public enum AdScoreCommand {
       detectors.append(("Plus the library", LocalAds(model: model, layers: .all), library))
     }
     // The net takes the place of the rows above it; the library fills in where it found nothing.
-    if let net {
-      detectors.append(("The ad net", LocalAds(net: net), library.ads.isEmpty ? nil : library))
+    if var net {
+      let known = library.ads.isEmpty ? nil : library
+      detectors.append(("The ad net", LocalAds(net: net), known))
+      if let reader {
+        let names = Dictionary(labelled.map { ($0.feed, $0.show) }, uniquingKeysWith: { $1 })
+        net.reader = reader
+        net.nameOf = { names[$0] }
+        detectors.append(("Plus the ad reader", LocalAds(net: net), known))
+      }
     }
     var rows: [ScorecardRow] = []
     var cards: [Scorecard] = []

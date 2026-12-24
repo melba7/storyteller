@@ -68,6 +68,22 @@ enum AdNetSpans {
     return result.reversed()
   }
 
+  /// The scores of two finders for one line as one row: the logarithms of the five classes' chances
+  /// and the scores for a first and a last line, `share` of the second one's and the rest of the
+  /// first one's.
+  static func mix(_ one: [Float], _ other: [Float], share: Double) -> [Float] {
+    let part = Float(share)
+    return zip(level(one), level(other)).map { (1 - part) * $0 + part * $1 }
+  }
+
+  /// A row with the logarithms of its chances in place of the five classes' scores.
+  private static func level(_ row: [Float]) -> [Float] {
+    let classes = row.prefix(AdWordModel.classes.count)
+    let top = classes.max() ?? 0
+    let total = top + log(classes.reduce(0) { $0 + exp($1 - top) })
+    return classes.map { $0 - total } + row.dropFirst(classes.count)
+  }
+
   /// The five classes' chances of one line from its scores.
   static func chances(_ row: [Float]) -> [Double] {
     let scores = row.prefix(AdWordModel.classes.count).map(Double.init)

@@ -30,47 +30,20 @@ enum AdNetLines {
 
   static func hash(_ feature: String) -> UInt32 { UInt32(AdWordModel.bucket(feature, buckets: 1 << 32)) }
 
-  /// The facts about every line, `facts` numbers each: how long it is, how fast it is spoken and
-  /// whether it seems to end in a silence, how far it is from the start and the end of the episode,
-  /// a few signs of its text, and the share of its words the net does not know (`unknown`).
-  ///
-  /// A line lasts until the next one starts, as in the Mac's texts, where the end of the last word
-  /// is not known. The last one lasts until the end of the episode, or 5 seconds when that is not
-  /// known or far away, because the lines are only the start of the episode then. `duration` is the
-  /// length of the whole episode when it is known.
+  /// The facts about every line, `facts` numbers each: those about its time (`times`), whether it
+  /// seems to end in a silence, a few signs of its text, and the share of its words the net does not
+  /// know (`unknown`). `duration` is the length of the whole episode when it is known.
   static func facts(
     _ lines: [NumberedLine], words: [Words], unknown: [Float], duration: Double?
   ) -> [Float] {
     var result: [Float] = []
     result.reserveCapacity(lines.count * facts)
-    let whole = duration.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
+    let ends = ends(of: lines, duration: duration)
     var endedBefore = false
     for (i, line) in lines.enumerated() {
-      let start = line.start
-      let end: Double
-      if i + 1 < lines.count {
-        end = lines[i + 1].start
-      } else if let whole, whole > start, whole - start <= 30 {
-        end = whole
-      } else {
-        end = start + 5
-      }
-      let long = max(end - start, 0.05)
-      let count = Double(words[i].count)
-      var row = [
-        log1p(long) / 3, log1p(count) / 4, log((count + 1) / (long + 0.5)) / 2,
-        exp(-start / 30), exp(-start / 120), exp(-start / 600),
-      ]
-      if let whole {
-        let left = max(whole - end, 0)
-        row += [
-          exp(-left / 30), exp(-left / 120), exp(-left / 600), min(start / max(whole, 1), 1.5),
-          log(max(whole, 1)) / 10, 1,
-        ]
-      } else {
-        row += [0, 0, 0, 0, 0, 0]
-      }
-      row.append(min(log1p(max(0, long - 0.37 * count - 0.2)), 3))
+      let count = words[i].count
+      var row = times(from: line.start, to: ends[i], count: count, duration: duration)
+      row.append(min(log1p(max(0, long(line.start, ends[i]) - 0.37 * Double(count) - 0.2)), 3))
       let signs = Signs(line.text)
       row += [signs.ends, signs.asks, signs.opens, signs.counts, signs.links, count <= 2, endedBefore]
         .map { $0 ? 1 : 0 }
@@ -79,6 +52,39 @@ enum AdNetLines {
       result.append(unknown[i])
     }
     return result
+  }
+
+  /// When each line ends. A line lasts until the next one starts, as in the Mac's texts, where the
+  /// end of the last word is not known. The last one lasts until the end of the episode, or 5 seconds
+  /// when that is not known or far away, because the lines are only the start of the episode then.
+  static func ends(of lines: [NumberedLine], duration: Double?) -> [Double] {
+    guard let last = lines.last else { return [] }
+    let whole = known(duration) ?? 0
+    let end = whole > last.start && whole - last.start <= 30 ? whole : last.start + 5
+    return lines.dropFirst().map(\.start) + [end]
+  }
+
+  /// Twelve facts about a line of `count` words: how long it is, how many words it has and how fast
+  /// it is spoken, and how far it is from the start and the end of the episode.
+  static func times(from start: Double, to end: Double, count: Int, duration: Double?) -> [Double] {
+    let long = long(start, end)
+    let count = Double(count)
+    let row = [
+      log1p(long) / 3, log1p(count) / 4, log((count + 1) / (long + 0.5)) / 2,
+      exp(-start / 30), exp(-start / 120), exp(-start / 600),
+    ]
+    guard let whole = known(duration) else { return row + [0, 0, 0, 0, 0, 0] }
+    let left = max(whole - end, 0)
+    return row + [
+      exp(-left / 30), exp(-left / 120), exp(-left / 600), min(start / max(whole, 1), 1.5),
+      log(max(whole, 1)) / 10, 1,
+    ]
+  }
+
+  private static func long(_ start: Double, _ end: Double) -> Double { max(end - start, 0.05) }
+
+  private static func known(_ duration: Double?) -> Double? {
+    duration.flatMap { $0.isFinite && $0 > 0 ? $0 : nil }
   }
 
   /// What a line's text shows: whether it ends a sentence or asks something, starts with a capital

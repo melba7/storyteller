@@ -23,6 +23,25 @@ final class EpisodeShowsTests: XCTestCase {
     XCTAssertEqual(again.show(for: "ep2"), "show-b")
   }
 
+  func testTheNewestNameOfAShowIsKnown() {
+    let shows = EpisodeShows(url: url)
+    XCTAssertNil(shows.name(ofShow: "show-a"))
+    shows.remember("show-a", name: "The Old Name", for: "ep1")
+    shows.remember("show-a", name: "The River Show", for: "ep2")
+    shows.remember("show-b", name: "", for: "ep3")
+    shows.remember("show-a", for: "ep1")  // a later note that does not know the name
+    XCTAssertEqual(shows.name(ofShow: "show-a"), "The River Show")
+    XCTAssertNil(shows.name(ofShow: "show-b"))
+    XCTAssertEqual(EpisodeShows(url: url).name(ofShow: "show-a"), "The River Show")
+  }
+
+  func testNotesOfAnOlderAppHaveNoNames() throws {
+    try Data("[{\"episode\":\"ep1\",\"show\":\"show-a\"}]".utf8).write(to: url)
+    let shows = EpisodeShows(url: url)
+    XCTAssertEqual(shows.show(for: "ep1"), "show-a")
+    XCTAssertNil(shows.name(ofShow: "show-a"))
+  }
+
   func testTheNotesAreSavedEvenWhenTheirFolderDoesNotExistYet() throws {
     let nested = url.deletingLastPathComponent().appendingPathComponent("new/Podcasts")
       .appendingPathComponent("episode-shows.json")

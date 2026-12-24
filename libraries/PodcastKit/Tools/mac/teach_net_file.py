@@ -9,19 +9,18 @@ the kind and the place (counted from the end of the head) of every table that fo
   u32   whole numbers of four bytes
   text  one row of letters
 
-Needs numpy."""
+Writing the tables needs numpy; reading a head does not."""
 import json
 import os
 import struct
 import tempfile
-
-import numpy as np
 
 MAGIC = b"ADNET 1\n"
 
 
 def small(matrix):
     """A big table as whole numbers, a quarter of its size in memory."""
+    import numpy as np
     matrix = np.asarray(matrix, np.float32)
     scale = np.abs(matrix).max(axis=1) / 127
     numbers = np.round(matrix / np.where(scale > 0, scale, 1)[:, None]).astype(np.int8)
@@ -30,12 +29,14 @@ def small(matrix):
 
 def fine(matrix):
     """A table as half-precision numbers. One row of numbers is a table with one row."""
+    import numpy as np
     matrix = np.atleast_2d(np.asarray(matrix, np.float32))
     return "f16", matrix.shape, matrix.astype("<f2").tobytes()
 
 
 def whole(numbers):
     """Whole numbers from 0 up to 2^32, one in each row."""
+    import numpy as np
     numbers = np.asarray(numbers).astype("<u4")
     return "u32", (len(numbers), 1), numbers.tobytes()
 

@@ -174,7 +174,7 @@ public final class PodcastsModule: Module {
         showTitle: item.showTitle, artworkUrl: item.artworkUrl, duration: item.duration,
         position: item.position, showId: item.showId, chaptersUrl: item.chaptersUrl,
         language: item.language, notes: item.notes, showLink: item.showLink)
-      EpisodeShows.shared.remember(item.showId, for: item.id)
+      EpisodeShows.shared.remember(item.showId, name: item.showTitle, for: item.id)
       await MainActor.run { PodcastPlayer.shared.addToUpNext(queued, at: place) }
     }
     AsyncFunction("moveInUpNext") { (from: Int, to: Int) async in
@@ -453,11 +453,11 @@ public final class PodcastsModule: Module {
       if kept { PodcastAdFinder.shared.teachingChanged() }
       return kept
     }
-    // The same for the ad net (ad-net.bin): `file` is the address of a copy in the app's own folders,
-    // which is moved into place when it is kept.
-    AsyncFunction("installTeachingNet") { (file: String, sha256: String) -> Bool in
+    // The same for the ad net and the ad reader: `file` is the address of a copy in the app's own
+    // folders, which is moved into place when it is kept.
+    AsyncFunction("installTeachingCopy") { (name: String, file: String, sha256: String) -> Bool in
       guard let address = URL(string: file), address.isFileURL else { return false }
-      let kept = PodcastTeaching.shared.installNet(at: address, sha256: sha256)
+      let kept = PodcastTeaching.shared.install(name: name, file: address, sha256: sha256)
       if kept { PodcastAdFinder.shared.teachingChanged() }
       return kept
     }

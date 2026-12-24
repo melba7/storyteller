@@ -21,11 +21,11 @@ import { feedShows } from "./localFiles"
 import { currentQueue } from "./phoneNotesSync"
 import { type QueueEntry } from "./phoneQueue"
 import {
-  NET_FILE,
   TEACHING_LIST_FILE,
   aheadEpisodesText,
   dueForAhead,
   filesToFetch,
+  isBig,
   parseTeachingList,
   parseTeachingState,
   showTableText,
@@ -156,10 +156,9 @@ export async function syncTeaching(
     const listed = list?.[name]
     if (!listed) continue
     try {
-      const done =
-        name === NET_FILE
-          ? await installNet(listed.sha256)
-          : await installText(name, listed.sha256)
+      const done = isBig(name)
+        ? await installCopy(name, listed.sha256)
+        : await installText(name, listed.sha256)
       if (done === false) {
         refused[name] = listed.sha256
         console.warn(`The phone did not take ${name} from the Mac`)
@@ -181,17 +180,17 @@ async function installText(
   return await Podcasts.installTeachingFile(name, file.text, sha256)
 }
 
-/** The same for the ad net: it is copied out of the linked folder and the copy is handed over. */
-async function installNet(sha256: string): Promise<boolean | null> {
+/** The same for a big file: it is copied out of the linked folder and the copy is handed over. */
+async function installCopy(
+  name: string,
+  sha256: string,
+): Promise<boolean | null> {
   if (!Podcasts || !LofiScore) return null
-  const copy = `${FileSystem.cacheDirectory ?? ""}${NET_FILE}`
-  const found = await LofiScore.copyLinkedFolderFile(
-    `Podcasts/${NET_FILE}`,
-    copy,
-  )
+  const copy = `${FileSystem.cacheDirectory ?? ""}${name}`
+  const found = await LofiScore.copyLinkedFolderFile(`Podcasts/${name}`, copy)
   if (found.status !== "copied") return null
   try {
-    return await Podcasts.installTeachingNet(copy, sha256)
+    return await Podcasts.installTeachingCopy(name, copy, sha256)
   } finally {
     // The phone moves a copy it takes, and leaves one it does not.
     await FileSystem.deleteAsync(copy, { idempotent: true })
