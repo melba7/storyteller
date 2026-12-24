@@ -17,8 +17,8 @@ export function SignInAgainCard() {
       <View className="gap-1">
         <Text className="font-semibold">Sign in to your book server again</Text>
         <Text>
-          It no longer accepts this phone’s sign-in. Until you sign in again,
-          covers, new books and your places stay behind.
+          It no longer knows this phone. Until you sign in again, covers, new
+          books and your places stay behind.
         </Text>
       </View>
       <PillButton

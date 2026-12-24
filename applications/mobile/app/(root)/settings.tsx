@@ -92,7 +92,7 @@ export default function Settings() {
                   key={`${server.uuid}-refused`}
                   className="pb-2"
                   title="Sign in again"
-                  subtitle="The server no longer accepts this phone’s sign-in."
+                  subtitle="The server no longer knows this phone."
                 >
                   <LoginButton
                     serverUrl={homepageUrl.toString()}

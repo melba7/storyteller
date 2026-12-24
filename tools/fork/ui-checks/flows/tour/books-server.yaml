@@ -89,6 +89,12 @@ appId: ${APP_ID}
     visible: "Continue"
     timeout: 30000
 - tapOn: "Continue"
+# The sign-in page covers Settings for a moment.
+- waitForAnimationToEnd:
+    timeout: 5000
+- extendedWaitUntil:
+    visible: "Logged in as"
+    timeout: 30000
 - extendedWaitUntil:
     notVisible: "Sign in again"
     timeout: 30000
