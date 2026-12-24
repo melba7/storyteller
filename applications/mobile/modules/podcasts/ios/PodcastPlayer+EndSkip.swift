@@ -24,6 +24,9 @@ struct EndedEpisode {
   var saved: Double
   /// The episode that started after it, with the place it had. Nil until it has started.
   var next: QueueItem?
+  /// How many queued episodes that one was taken from behind (with no connection, those that are
+  /// not on the phone stay before it).
+  var passedOver = 0
 }
 
 @MainActor
@@ -41,9 +44,11 @@ extension PodcastAdSkipping {
   }
 
   /// The next episode has started: its player says what `before` ended with, with an Undo.
-  func offerUndo(of before: EndedEpisode?) {
+  /// `passedOver` queued episodes stayed before it in Up Next.
+  func offerUndo(of before: EndedEpisode?, passedOver: Int) {
     guard var before, let next = owner.current else { return }
     before.next = next
+    before.passedOver = passedOver
     ended = before
     let skip = before.end.skip
     PodcastSkipNotice.shared.ended(skip, show: before.item.showTitle)
@@ -70,10 +75,15 @@ extension PodcastAdSkipping {
     takeBack(before)
     owner.lockScreen.say(nil)
     owner.sink?("onAdUndone", ["episodeId": id, "start": skip.ad.start])
-    owner.sink?(
-      "onPlaybackAdvanced",
-      ["episodeId": id, "wentBackTo": place, "leftId": left.id, "leftPosition": left.position])
-    owner.queue.add(left, at: .next)
+    var advanced: [String: Any] = ["episodeId": id, "wentBackTo": place]
+    // The episode that is left goes back to where it was in Up Next, unless it has ended by now.
+    if !owner.currentEnded {
+      advanced["leftId"] = left.id
+      advanced["leftPosition"] = left.position
+      owner.queue.add(left, at: .next)
+      owner.queue.move(from: 0, to: before.passedOver)
+    }
+    owner.sink?("onPlaybackAdvanced", advanced)
     owner.queue.startedPlaying(id)
     owner.saveQueue()
     owner.emitQueue()

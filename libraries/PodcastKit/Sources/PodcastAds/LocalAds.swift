@@ -2,11 +2,11 @@
 import Foundation
 import PodcastTranscripts
 
-/// The finders that need no model of Apple's and no network. The ad net the Mac taught (`AdNet`)
-/// finds them alone when the phone has one: the others only made it worse on episodes it had never
-/// seen. Without it they are the word rules for sponsor ads and the hosts' own plugs
-/// (`AdHeadRules`), the word rules for promos (`AdPromoRules`) and the small word model
-/// (`AdWordModel`), when the phone has that one.
+/// The finders that need no model of Apple's and no network. The ad net the Mac taught (`AdNet`),
+/// with the ad reader beside it when the phone has one (`AdReader`), finds them alone: the others
+/// only made it worse on episodes it had never seen. Without a net they are the word rules for
+/// sponsor ads and the hosts' own plugs (`AdHeadRules`), the word rules for promos
+/// (`AdPromoRules`) and the small word model (`AdWordModel`), when the phone has that one.
 public struct LocalAds: Sendable {
   /// Which finders take part when there is no net. The scorecard turns them on one at a time.
   public struct Layers: OptionSet, Sendable {
@@ -36,12 +36,14 @@ public struct LocalAds: Sendable {
     episodeDuration: Double? = nil
   ) -> [AdRange] {
     if let net {
-      return net.spans(lines: lines, show: show, duration: episodeDuration).compactMap { span in
-        AdKind(sort: span.sort).map {
-          AdRange(
-            startLine: span.firstLine, endLine: span.lastLine, advertiser: "", kind: $0,
-            confidence: span.sure ? .sure : .unsure)
-        }
+      return net.spans(lines: lines, show: show, duration: episodeDuration).flatMap { span in
+        AdKind(sort: span.sort).map { kind in
+          Self.pieces(of: span, in: lines).map {
+            AdRange(
+              startLine: $0.lowerBound, endLine: $0.upperBound, advertiser: "", kind: kind,
+              confidence: span.sure ? .sure : .unsure)
+          }
+        } ?? []
       }
     }
     var found: [AdRange] = []
@@ -78,6 +80,26 @@ public struct LocalAds: Sendable {
       }
     }
     return Self.runs(of: labels, lines: lines)
+  }
+
+  /// The longest piece of a break (seconds), with room for where its edges land.
+  private static let longest = AdRules.maxLength - 10
+
+  /// The lines of one of the net's runs. A run longer than an ad may be (`AdRules.maxLength`) is
+  /// a break of many ads: it comes in pieces, cut between two lines, which are joined again as ads
+  /// (`AdJoin`).
+  private static func pieces(of span: AdWordModel.Span, in lines: [NumberedLine]) -> [ClosedRange<Int>] {
+    var result: [ClosedRange<Int>] = []
+    var start = 0.0
+    for line in lines where span.firstLine <= line.number && line.number <= span.lastLine {
+      if let last = result.last, line.end - start <= longest {
+        result[result.count - 1] = last.lowerBound...line.number
+      } else {
+        result.append(line.number...line.number)
+        start = line.start
+      }
+    }
+    return result
   }
 
   /// What is known about one line.

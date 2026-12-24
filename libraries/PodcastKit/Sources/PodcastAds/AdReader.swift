@@ -44,7 +44,7 @@ public final class AdReader: @unchecked Sendable {
   private var kept: [[Int32]: [Float]] = [:]
   private var order: [[Int32]] = []
   private var readCount = 0
-  static let mostKept = 200
+  static let mostKept = 500
   /// This many windows go through the text model together.
   private static let together = 8
 

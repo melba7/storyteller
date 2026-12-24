@@ -87,10 +87,31 @@ export function parseTeachingList(text: string): TeachingList | null {
   return list
 }
 
+/** The files the phone refused in this launch, by name: the checksum asked for, and when (ms). */
+export type Refusals = Record<string, { sha256: string; at: number }>
+
+/**
+ * How long a refused file is left alone. iCloud can bring the Mac's new list before the new file
+ * that it names, and the old file, which is still there, is refused then.
+ */
+export const REFUSED_REST_MS = 10 * 60_000
+
+/** The checksums of the files refused so short a time before `now` that they are left alone. */
+export function stillRefused(
+  refused: Readonly<Refusals>,
+  now: number,
+): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(refused)
+      .filter(([, { at }]) => now - at < REFUSED_REST_MS)
+      .map(([name, { sha256 }]) => [name, sha256]),
+  )
+}
+
 /**
  * The files to fetch: the listed ones whose SHA-256 is not the installed one and whose size is
  * not over the limit. `installed` maps a name to the checksum of the file the phone has.
- * `refused` maps a name to the checksum of a file the phone refused earlier in this launch; the
+ * `refused` maps a name to the checksum of a file the phone has just refused (`stillRefused`); the
  * same file is not fetched again.
  */
 export function filesToFetch(

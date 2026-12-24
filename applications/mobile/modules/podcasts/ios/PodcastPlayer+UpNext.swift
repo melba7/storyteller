@@ -61,7 +61,7 @@ extension PodcastPlayer {
     let recovered = queueStart.recovered
     begin(Self.episode(next, at: source))
     queueStart.queueStarted(fromAddress: !source.isFileURL, recovered: recovered)
-    adSkipping.offerUndo(of: ended)
+    adSkipping.offerUndo(of: ended, passedOver: taken.passedOver)
     return true
   }
 

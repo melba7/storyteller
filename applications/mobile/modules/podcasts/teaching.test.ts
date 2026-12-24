@@ -8,6 +8,7 @@ import {
   BIG_FILES,
   MAX_BIG_BYTES,
   MAX_TEACHING_BYTES,
+  REFUSED_REST_MS,
   TEACHING_NAMES,
   aheadEpisodesText,
   dueForAhead,
@@ -19,6 +20,7 @@ import {
   parseTeachingState,
   showTable,
   showTableText,
+  stillRefused,
 } from "./teaching"
 
 const SHA_A = "a".repeat(64)
@@ -147,6 +149,14 @@ describe("filesToFetch", () => {
     ])
     const changed = { ...files, "ad-model.json": { sha256: SHA_B, bytes: 100 } }
     expect(filesToFetch(changed, {}, refused)[0]).toBe("ad-model.json")
+  })
+
+  it("tries a refused file again after ten minutes, when iCloud may have brought the new one", () => {
+    const refused = { "ad-model.json": { sha256: SHA_A, at: 1_000 } }
+    const soon = stillRefused(refused, 1_000 + REFUSED_REST_MS - 1)
+    expect(filesToFetch(files, {}, soon)).not.toContain("ad-model.json")
+    const later = stillRefused(refused, 1_000 + REFUSED_REST_MS)
+    expect(filesToFetch(files, {}, later)).toContain("ad-model.json")
   })
 
   it("fetches the Mac's marks of the night before like the others", () => {

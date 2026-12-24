@@ -327,8 +327,8 @@ export type PlaybackAdvanced = {
   passedOver?: number
   /**
    * Set when it is no next episode: the listener took back the ad the episode before ended with,
-   * and it plays again from this second. The one that had started since (`leftId`) is on top of
-   * Up Next again, with the place it had (`leftPosition`).
+   * and it plays again from this second. The one that had started since (`leftId`) is where it was
+   * in Up Next again, with the place it had (`leftPosition`); it is not named once it has ended.
    */
   wentBackTo?: number
   leftId?: string

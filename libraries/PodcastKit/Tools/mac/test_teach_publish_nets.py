@@ -6,7 +6,6 @@ Run: python3 -m unittest discover -s libraries/PodcastKit/Tools/mac"""
 import hashlib
 import json
 import os
-import struct
 import unittest
 
 import teach_net_file
@@ -18,9 +17,9 @@ GOOD = {"episodes": 60, "shows": 40, "predictedAdSeconds": 9000, "anyAd": {"prec
 
 
 def net(held=GOOD, version=1, rest=b"numbers"):
-    """A net's file as teach_net_file.py writes it, with nothing but a head and some bytes."""
-    head = json.dumps({"version": version, "trained": {"heldOut": held}, "tables": []}).encode()
-    return teach_net_file.MAGIC + struct.pack("<I", len(head)) + head + rest
+    """A net's file as teach_net_file.py writes it, with one table of letters."""
+    return teach_net_file.contents(
+        {"version": version, "trained": {"heldOut": held}}, {"words": ("text", (1, len(rest)), rest)})
 
 
 class NetTests(Setup):
@@ -64,7 +63,7 @@ class NetTests(Setup):
             self.assertIn("ad-net.bin", self.listed(self.one))
 
     def test_what_is_no_net_is_refused_and_says_why(self):
-        for raw, words in ((b"{}", "not a net's file"), (net()[:30], "cut short"),
+        for raw, words in ((b"{}", "not a net's file"), (net()[:30], "cut short"), (net()[:-1], "cut short"),
                            (net(version=2), "version"), (net() + bytes(NET_LIMIT), "too large")):
             self.messages.clear()
             self.source("ad-net.bin", raw=raw)

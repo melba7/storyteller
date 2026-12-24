@@ -70,7 +70,23 @@ def head_of(data):
     head = json.loads(data[start:start + length])
     if not isinstance(head, dict):
         raise ValueError("its head is not an object")
+    tables = head.get("tables")
+    if not isinstance(tables, list) or not tables:
+        raise ValueError("its head lists no tables")
+    if any(end_of(table) > len(data) - start - length for table in tables):
+        raise ValueError("it is cut short")
     return head
+
+
+def end_of(table):
+    """Where a table of the head's list ends, counted from the end of the head."""
+    try:
+        rows, columns, at = (table[name] for name in ("rows", "columns", "at"))
+        size = {"i8": 4 * rows + rows * columns, "f16": 2 * rows * columns, "u32": 4 * rows,
+                "text": columns}[table["kind"]]
+        return at + size
+    except (KeyError, TypeError):
+        raise ValueError("its head has a table that is not one")
 
 
 def write(path, data):

@@ -116,8 +116,11 @@ public enum AdCleanup {
       let start = max(0, landed.start)
       var end = min(transcript.duration > 0 ? transcript.duration : .infinity, landed.end)
       guard end - start >= AdRules.minLength, end - start <= AdRules.maxLength else { continue }
-      // Music between two ads of a break is skipped with them.
-      let isFollowed = at + 1 < merged.count && merged[at + 1].start - AdRules.landBefore <= end + 0.01
+      // Music between two ads of a break is skipped with them. Credits are the show's own: before
+      // them it is the show's music that plays.
+      let isFollowed =
+        at + 1 < merged.count && merged[at + 1].kind != .credits
+        && merged[at + 1].start - AdRules.landBefore <= end + 0.01
       if !isFollowed, let quiet = AdLanding.quietEnd(span.end, words: words) { end = min(end, quiet) }
       let ad = FoundAd(
         start: start, end: end, kind: span.kind, advertiser: span.advertiser,

@@ -28,6 +28,24 @@ final class LocalAdsNetTests: XCTestCase {
     XCTAssertEqual(found.map(\.confidence), [.sure])
   }
 
+  func testABreakLongerThanAnAdMayBeIsNotLost() {
+    // 6 minutes and 12 seconds of ads in one run: 62 lines of 6 seconds, with talk around them.
+    let texts = ["talk", "talk"] + [String](repeating: "mattress", count: 62) + ["talk", "talk"]
+    let ranges = local.ranges(lines: lines(texts))
+    XCTAssertEqual(ranges.map { [$0.startLine, $0.endLine] }, [[3, 50], [51, 64]])
+    let words = texts.enumerated().map {
+      TranscriptWord(
+        text: $0.element, start: Double($0.offset) * 6, end: Double($0.offset) * 6 + 5.5)
+    }
+    let transcript = Transcript(
+      identity: makeTranscript([]).identity, duration: 396,
+      lines: words.map { TranscriptLine(start: $0.start, end: $0.end + 0.5, text: $0.text) },
+      words: words)
+    let found = AdJoin.join(local.ads(transcript: transcript))
+    XCTAssertEqual(found.map(\.start), [11.75])
+    XCTAssertEqual(found.map(\.end), [383.75])
+  }
+
   func testTheWordRulesTakeNoPart() {
     let sponsor = "This show is sponsored by Casper, use code NAP for percent off at casper.com."
     XCTAssertEqual(LocalAds().ranges(lines: lines(["talk", sponsor, "talk"])).count, 1)

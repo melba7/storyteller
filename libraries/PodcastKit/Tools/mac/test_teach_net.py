@@ -53,9 +53,11 @@ class FileTests(unittest.TestCase):
         self.assertTrue(data.endswith("a\né".encode("utf-8")))
 
     def test_what_is_no_such_file_is_refused(self):
-        good = file.contents({"version": 1}, {})
+        good = file.contents({"version": 1}, {"list": file.whole([1, 2])})
         for bad, words in ((b"", "not a net's file"), (b"x" + good[1:], "not a net's file"),
-                           (good[:-1], "cut short"),
+                           (good[:40], "cut short"), (good[:-1], "cut short"),
+                           (file.contents({"version": 1}, {}), "no tables"),
+                           (good.replace(b'"u32"', b'"u64"'), "not one"),
                            (file.MAGIC + struct.pack("<I", 2) + b"[]", "not an object")):
             with self.assertRaisesRegex(ValueError, words):
                 file.head_of(bad)

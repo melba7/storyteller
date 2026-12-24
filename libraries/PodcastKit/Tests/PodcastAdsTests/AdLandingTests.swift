@@ -79,6 +79,14 @@ final class AdLandingTests: XCTestCase {
     XCTAssertEqual(found.map(\.end), [69.75, 104.5])
   }
 
+  func testMusicBetweenAnAdAndTheShowsCreditsIsPlayed() {
+    let found = ads(
+      words(seconds(0, 60) + seconds(70, 100) + seconds(120, 130)),
+      lines: [(0, 30), (30, 60), (70, 100), (120, 130)],
+      [range(2, 2, .unsure), range(3, 3, kind: .credits, .unsure)])
+    XCTAssertEqual(found.map(\.end), [64.5, 104.5])
+  }
+
   func testAShortAdIsNotDroppedBecauseMusicFollowsIt() {
     let found = ads(
       words(seconds(0, 30) + seconds(30, 34) + seconds(80, 90)), lines: [(0, 30), (30, 34), (80, 90)],
