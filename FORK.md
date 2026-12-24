@@ -240,7 +240,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
   the script). `app/(root)/read/[uuid].tsx` (5 markers) shows a Back button when
   a book takes long to open, offers the recap, keeps the page when one of its
-  sheets closes, and asks the loading view for its spinner.
+  sheets closes, and asks the loading view for its spinner. `lib/pose.ts` (1
+  marker) tells the reader that an iPhone Duo is open by its window, and by the
+  hinge only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (4), `store/localApi.ts` (2), `store/serverApi.ts`
   (1), `store/persistence/files.ts` (3), `store/actions.ts` (1),

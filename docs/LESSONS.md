@@ -743,3 +743,10 @@ One line per lesson.
   larger picture is measured, not looked at: the tour counts the pixels of every
   copy now (`tools/fork/ui-checks/cover-copies.mjs`). And a cache is tried with
   the same thing in a small and then in a large size.
+- 2026-12-24: what a sensor said last is not how things are. The reader asked
+  the hinge whether the iPhone Duo is open, and once in 40 times it still took
+  the closed phone for open: the clock stayed over its buttons. 38 more
+  closings, quick and slow, did not bring it back, so why the word was missing
+  is not known. A layout goes by the size of the window; a message may only make
+  it quicker. It stood on one picture of a round in which every flow had passed,
+  so every picture of a round gets looked at.

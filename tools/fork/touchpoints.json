@@ -211,6 +211,11 @@
       "purpose": "Runs the tests in apple-look/, lofi/ and podcasts/ too."
     },
     {
+      "file": "applications/mobile/lib/pose.ts",
+      "markers": 1,
+      "purpose": "The reader's layout on an iPhone Duo goes by the hinge for two seconds and then by the window (apple-look/fold.ts). By the hinge alone, a message that went missing left iOS's clock over the reader's buttons on the closed phone. The reader is also drawn once for a fold and not for every degree."
+    },
+    {
       "file": "applications/mobile/modules/readium/ios/BookService.swift",
       "markers": 5,
       "purpose": "A book whose files are missing, an import that is no EPUB, and an address inside a book that can't be read throw LofiBrokenBook or are skipped. Each of them ended the app."

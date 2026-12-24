@@ -52,7 +52,8 @@ bug review, the features and the new look together (L1 to L5, Mo's ask
 the switch on New, speed (N1 to N10, S1 to S4, Mo's asks 2026-12-23): merged (PR
 #88, TestFlight 71.1) | Opening and closing the iPhone Duo (J1 to J7, Mo's
 report 2026-12-23), with the new look's follow-up (PR #89): merged (PR #90,
-TestFlight 72.1)
+TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
+72.1): merged (PR #91, TestFlight 73.1)
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3203,15 +3204,19 @@ triple check for bugs especially visual bugs").
       Done when: a finger that stays on the download button while the episode
       downloads gets its question when it goes, and the next tap only opens what
       was tapped.
-- [ ] **O4 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
+- [x] **O4 The rest of the pictures**: Podcasts on the closed iPhone Duo in the
       dark, the largest text, and both phones on their side. Done when: every
       page has been looked at and what was found is fixed. Found and fixed: the
       blurry covers (O5); at very large text cut words in Library, in a show's
       long name, in Downloaded and in the colour codes of the theme editor,
       "1.0x" on two lines and the sleep timer's buttons unequally high; switches
       that are off could not be seen when Podcasts is dark on a light phone, nor
-      the one of the chapter that plays in the player's list on a light phone.
-- [ ] **O5 Covers are sharp in every size**: the full player's cover was the one
+      the one of the chapter that plays in the player's list on a light phone;
+      once in 40 times the reader still took an iPhone Duo that was closed for
+      open, and iOS's clock stayed over its buttons. It asked the hinge alone;
+      now it goes by the window, and by the hinge only right after a fold
+      (`apple-look/fold.ts`).
+- [x] **O5 Covers are sharp in every size**: the full player's cover was the one
       of the small player, stretched, and stayed so. That came with the small
       copies of J2. SDWebImage keeps the copy it made last in memory under the
       whole picture's name, and expo-image looks there first for the next size.
@@ -3220,9 +3225,9 @@ triple check for bugs especially visual bugs").
       are not used again. Done when: no copy on the simulators is smaller than
       its place. The picture tour measures that at its end from now on
       (`cover-copies.mjs`), and with the code of 72.1 it fails.
-- [ ] **O6 Check and ship**: the full checks, one pull request, the merge and
-      one TestFlight build (Mo's OK: "When done with everything merge and
-      upload").
+- [x] **O6 Check and ship**: the full checks, one pull request (PR #91), the
+      merge and one TestFlight build (Mo's OK: "When done with everything merge
+      and upload").
 
 ## Later
 
