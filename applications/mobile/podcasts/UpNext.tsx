@@ -30,9 +30,9 @@ import {
   playQueued,
   storedEpisode,
 } from "./QueueRow"
-import { UpNextRow } from "./UpNextRow"
 import { ReadyBar } from "./ReadyBar"
 import { BelowBar, ScreenBar } from "./ScreenBar"
+import { UpNextRow } from "./UpNextRow"
 import { pick } from "./haptics"
 import { useEpisodesByIds, useShows } from "./hooks"
 import { useDownloadStates } from "./useDownloads"

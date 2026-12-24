@@ -750,7 +750,8 @@ One line per lesson.
   is not known. A layout goes by the size of the window; a message may only make
   it quicker. It stood on one picture of a round in which every flow had passed,
   so every picture of a round gets looked at.
-- 2026-12-24: a page opened with iOS's zoom transition closes when it is pulled down at its top,
-  so a pull to refresh there stops working (seen when book tiles zoomed into the book page: the
-  tour's swipes back to the top ended on Home). Zoom only into pages without pull to refresh, or
-  accept that pulling down closes them.
+- 2026-12-24: a page opened with iOS's zoom transition closes when it is pulled
+  down at its top, so a pull to refresh there stops working (seen when book
+  tiles zoomed into the book page: the tour's swipes back to the top ended on
+  Home). Zoom only into pages without pull to refresh, or accept that pulling
+  down closes them.

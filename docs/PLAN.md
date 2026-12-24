@@ -3231,20 +3231,25 @@ triple check for bugs especially visual bugs").
 
 ## Polish: Up Next, player buttons, downloads and animations (Mo's ask 2026-12-24)
 
-Mo sent a screenshot and a screen recording of Apple Podcasts: Up Next should look like its
-"Coming Up" list, the buttons as clean as Apple's, the same smooth animations, downloading the
-way Apple does it, and polish throughout. Built by three Sonnet builders, checked by Opus.
+Mo sent a screenshot and a screen recording of Apple Podcasts: Up Next should
+look like its "Coming Up" list, the buttons as clean as Apple's, the same smooth
+animations, downloading the way Apple does it, and polish throughout. Built by
+three Sonnet builders, checked by Opus.
 
-- [x] Q1 Queue rows (player panel and Up Next page): small cover, one-line title, "date · 13m"
-  with the download's state, three-line handles; swipe for Download and Remove; long press menu.
-- [x] Q2 A one-tap download button on episode rows (ring while it downloads, gone when done).
-- [x] Q3 Player: 1× · back · plain play · forward · sleep; Transcript · AirPlay · Skip ad · Up
-  Next underneath; a panel gets a header and the cover shrinks into it.
-- [x] Q4 Zoom from New's show tiles into show pages (book tiles tried and dropped: a pull down
-  at the top of a zoomed book page closed it, so its pull to refresh broke); fades for what loads;
-  springs on the remaining buttons.
-- [ ] Q5 Pictures on the Mac (iPhone light, Duo closed dark at the largest text, Duo open) and
-  the phone.
+- [x] Q1 Queue rows (player panel and Up Next page): small cover, one-line
+      title, "date · 13m" with the download's state, three-line handles; swipe
+      for Download and Remove; long press menu.
+- [x] Q2 A one-tap download button on episode rows (ring while it downloads,
+      gone when done).
+- [x] Q3 Player: 1× · back · plain play · forward · sleep; Transcript · AirPlay
+      · Skip ad · Up Next underneath; a panel gets a header and the cover
+      shrinks into it.
+- [x] Q4 Zoom from New's show tiles into show pages (book tiles tried and
+      dropped: a pull down at the top of a zoomed book page closed it, so its
+      pull to refresh broke); fades for what loads; springs on the remaining
+      buttons.
+- [ ] Q5 Pictures on the Mac (iPhone light, Duo closed dark at the largest text,
+      Duo open) and the phone.
 
 ## Later
 
