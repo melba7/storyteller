@@ -1105,10 +1105,21 @@ Afterwards the shelf is checked as the phone would cut it, and the numbers stand
 in the file. `teach_publish.py` sends the net only when it finds at least 80% of
 the ad seconds there and at least 85% of what it finds is right.
 
+### The ad reader
+
 `ad-reader.bin` is the second one, the small language model that reads beside
-the net. It is taught further only now and then, because that takes hours, and
-is published with the same check. How the two work together is in
-`docs/PODCASTS-ADS-TEACHING.md` ("The ad net and the ad reader").
+the net. It had read much other text before it saw an ad, so it cannot be made
+from the marked episodes alone:
+`teach_reader.py [--folder F] [--labels labels] [--every N]` starts from the
+`ad-reader.bin` in the folder and teaches it further, and without that file it
+does nothing. A lesson goes over all the marked episodes once and takes about
+half an hour on the Mac's graphics chip. The new reader is the middle between
+the one before the lesson and the one after it, and it is kept only when it is
+no more often wrong about the lines of the shelf than the old one.
+`teach-finish.sh` starts it after the net with `--every 14`, so a lesson comes
+every second week, and `teach_publish.py` sends it with the same check as the
+net. How the two work together is in `docs/PODCASTS-ADS-TEACHING.md` ("The ad
+net and the ad reader").
 
 ### The opening lines
 

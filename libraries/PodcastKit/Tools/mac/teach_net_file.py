@@ -9,7 +9,7 @@ the kind and the place (counted from the end of the head) of every table that fo
   u32   whole numbers of four bytes
   text  one row of letters
 
-Writing the tables needs numpy; reading a head does not."""
+The tables need numpy; reading a head does not."""
 import json
 import os
 import struct
@@ -87,6 +87,28 @@ def end_of(table):
         return at + size
     except (KeyError, TypeError):
         raise ValueError("its head has a table that is not one")
+
+
+def tables_of(data):
+    """The head of a file's bytes and its tables by name: arrays of numbers, and lists of lines."""
+    import numpy as np
+    head = head_of(data)
+    start = len(MAGIC) + 4 + struct.unpack("<I", data[len(MAGIC):len(MAGIC) + 4])[0]
+    found = {}
+    for table in head["tables"]:
+        rows, columns, at = table["rows"], table["columns"], start + table["at"]
+        if table["kind"] == "i8":
+            scale = np.frombuffer(data, "<f4", rows, at)
+            numbers = np.frombuffer(data, np.int8, rows * columns, at + 4 * rows).reshape(rows, columns)
+            found[table["name"]] = numbers * scale[:, None]
+        elif table["kind"] == "f16":
+            numbers = np.frombuffer(data, "<f2", rows * columns, at).reshape(rows, columns)
+            found[table["name"]] = numbers.astype(np.float32)
+        elif table["kind"] == "u32":
+            found[table["name"]] = np.frombuffer(data, "<u4", rows, at)
+        else:
+            found[table["name"]] = data[at:at + columns].decode("utf-8").split("\n")
+    return head, found
 
 
 def write(path, data):

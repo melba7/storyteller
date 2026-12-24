@@ -796,3 +796,9 @@ One line per lesson.
 - 2026-12-24: a new finder is measured alone before it is joined with the old
   ones. The word rules and the word model beside the ad net only added wrong
   skips, so they were left out where the net is there.
+- 2026-12-24: `ReanimatedSwipeable` draws the buttons of both sides under the
+  row all the time (since gesture-handler 3.1). Where they are wider than the
+  row together, one side stands over the other: "Download" over "Play Last" in
+  Up Next, "Play Next" shining through "Played" in the lists of episodes. The
+  second one was there since the swipes were built, because every picture was
+  taken after the finger had let go. Take pictures while it still pulls.

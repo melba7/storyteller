@@ -56,9 +56,10 @@ TestFlight 72.1) | The start of the app and sharp covers (O1 to O6, found after
 72.1): merged (PR #91, TestFlight 73.1) | Books from the server again, Home's
 first rows and the swipe back (AB1 to AB6, Mo's asks 2026-12-24), with the fixes
 for bold and larger text (AA1 to AA3): merged (PR #94, TestFlight 74.1); two
-fast taps open a page once (AB7): merged (PR #96) | Better ad finding on the
-phone itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
-2026-12-24): built, the final models are being taught
+fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
+own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
+itself and the Undo of an ad at an episode's end (AE1 to AE6, Mo's ask
+2026-12-24): merged (PR #97, #98), the models are in the podcasts folder
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3319,6 +3320,16 @@ reading statuses failed, and the app said nothing.
       only the app's own timer (`timedPress` in `modules/podcasts/routes.ts`).
       Done when: with that timer all but switched off, one step back still leads
       home in the flow `books-home-taps`.
+- [x] **AB8 A swiped row shows only its own side's buttons** (found in the last
+      look at the merged work of 2026-12-24): a row of Up Next that was swiped
+      to the right showed a strip of "Download" over "Play Last", on the closed
+      iPhone Duo with its first letter. And an episode's row that was pulled
+      past its middle showed the other side's button as a second block of
+      colour. The buttons of both sides lie under the row, and together they are
+      wider than it. Each side is drawn only while the row is pulled its way now
+      (`useSideLook` in `podcasts/useSwipeRow.ts`). Done when: the pictures
+      `p59-up-next-swiped` and `p59b-up-next-swiped-left` show two whole buttons
+      each, and pictures taken during a slow pull show one block.
 
 ## Polish: Up Next, player buttons, downloads and animations (Mo's ask 2026-12-24)
 
@@ -3360,8 +3371,9 @@ episode rolls into the next one. How it works now is in
 - [x] AE4 A skip lands 4.5 seconds after the ad's last word when music follows.
 - [x] AE5 Undo of an ad at the end of an episode, once the next one has started
       (`PodcastPlayer+EndSkip.swift`, `EndSkip`).
-- [ ] AE6 The final models taught, measured once on the sealed exam and put into
-      the podcasts folder; the reader's trainer in the repository.
+- [x] AE6 The final models taught, measured once on the sealed exam (577 of 723
+      breaks, 80%, with 6 wrong skips) and put into the podcasts folder. The
+      reader's own lessons on the Mac, every second week (`teach_reader.py`).
 
 Tried and left out, because they did not make it better: common ads counting
 less, real silences at the edges, several small nets voting, moving every edge

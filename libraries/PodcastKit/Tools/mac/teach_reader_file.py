@@ -11,6 +11,7 @@ import teach_net_file as net_file
 VERSION = 1
 SORT = "pieces"
 PARTS = ("q", "k", "v", "o", "f1", "f2")
+HINTS = (("hint.line", "hint_line"), ("hint.piece", "hint_piece"))
 
 
 def shape_of(numbers, heads, window, steps):
@@ -58,7 +59,49 @@ def tables(numbers, shape, pieces):
         layer("step%d.mix" % i, "blocks.%d.mix" % i)
     norm("last", "last")
     layer("out", "out")
+    # The phone does not look at these two: only a further lesson needs them.
+    for name, key in HINTS:
+        if key + ".weight" in numbers:
+            layer(name, key)
     return found
+
+
+def numbers_of(head, found):
+    """The reader's numbers again, from the head and the tables of its file (`net_file.tables_of`), so that
+    a reader can be taught further."""
+    numbers = {"enc.word.weight": found["pieces"], "enc.place.weight": found["place"],
+               "enc.kind": np.zeros(head["word"], np.float32),
+               "own.weight": found["own"], "says.weight": found["says"]}
+
+    def layer(name, key):
+        numbers[key + ".weight"] = found[name].T
+        numbers[key + ".bias"] = found[name + ".add"][0]
+
+    def norm(name, key):
+        numbers[key + ".weight"] = found[name + ".gain"][0]
+        numbers[key + ".bias"] = found[name + ".shift"][0]
+
+    norm("first", "enc.norm")
+    if "up" in found:
+        layer("up", "enc.up")
+    for i in range(head["layers"]):
+        for part in PARTS:
+            layer("%d.%s" % (i, part), "enc.layers.%d.%s" % (i, part))
+        for part in ("n1", "n2"):
+            norm("%d.%s" % (i, part), "enc.layers.%d.%s" % (i, part))
+    layer("lift", "lift")
+    for i in range(len(head["steps"])):
+        norm("step%d" % i, "blocks.%d.norm" % i)
+        near = found["step%d.near" % i].reshape(3, head["line"], head["line"])  # the three lines, in, out
+        numbers["blocks.%d.near.weight" % i] = near.transpose(2, 1, 0)
+        numbers["blocks.%d.near.bias" % i] = found["step%d.near.add" % i][0]
+        layer("step%d.mix" % i, "blocks.%d.mix" % i)
+    norm("last", "last")
+    layer("out", "out")
+    for name, key in HINTS:
+        if name in found:
+            layer(name, key)
+    return numbers
 
 
 def contents(numbers, shape, pieces, share, spans, trained):

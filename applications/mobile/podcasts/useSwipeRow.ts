@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useCallback, useEffect, useRef } from "react"
 import { type SwipeableMethods } from "react-native-gesture-handler/ReanimatedSwipeable"
+import { type SharedValue, useAnimatedStyle } from "react-native-reanimated"
 
 import { createOpenRow } from "@/modules/podcasts/rowSwipe"
 
@@ -25,4 +26,19 @@ export function useSwipeRow() {
     /** For `onSwipeableWillClose`. */
     closed: () => openRow.closed(close),
   }
+}
+
+/**
+ * Draws one side's buttons only while the row is pulled their way. Both sides lie under the row,
+ * and where they are wider than it together, one side's buttons stood over the other's or shone
+ * through them.
+ */
+export function useSideLook(
+  side: "left" | "right",
+  translation: SharedValue<number>,
+) {
+  const way = side === "left" ? 1 : -1
+  return useAnimatedStyle(() => ({
+    opacity: translation.get() * way > 0 ? 1 : 0,
+  }))
 }

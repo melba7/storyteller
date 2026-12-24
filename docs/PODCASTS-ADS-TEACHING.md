@@ -62,11 +62,13 @@ line.
   a few facts (its place, its length, the pauses, who the show is) and what the
   lines up to some minutes away say. It is taught again every night, in 5 to 10
   minutes, so it knows this week's ads.
-- **The ad reader** (`ad-reader.bin`, about 30 MB; `AdReader`) is a small
-  language model (ELECTRA small, Apache 2.0) that reads the lines around each
-  line and was taught further on the marked episodes. It understands an ad it
-  has never met, and is taught much less often. The phone keeps what it read of
-  the last 500 windows, so a transcript that grows is not read twice.
+- **The ad reader** (`ad-reader.bin`, about 23 MB; `AdReader`,
+  `teach_reader.py`) is a small language model (ELECTRA small, Apache 2.0) that
+  reads the lines around each line and was taught further on the marked
+  episodes. It understands an ad it has never met. It gets a lesson of half an
+  hour every second week and is replaced only when it then reads the shelf
+  better. The phone keeps what it read of the last 500 windows, so a transcript
+  that grows is not read twice.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
 - What the phone remembers of ads (`KnownAds`) counts only where the net found
@@ -77,11 +79,22 @@ line.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
 
-Measured on the 130 episodes of the practice test through the app's own code: of
-394 breaks the finders before passed Mo's bar on 278 (71%), with 24 wrong skips;
-the net alone 332 (84%) with 5, and both together 342 (87%) with 2. On the shelf
-(shows and episodes they never learned from) 139 of 222 before, 162 together.
-Played as a stream from the start: 289 with the net, 231 before.
+Breaks that pass Mo's bar in episodes nothing was learned from, measured through
+the app's own code (2026-12-24), with the wrong skips behind them:
+
+| Episodes                             | Before               | Net and reader |
+| ------------------------------------ | -------------------- | -------------- |
+| The sealed exam (235, measured once) | 382 of 723 (53%), 26 | 577 (80%), 6   |
+| The shelf (63, one of each show)     | 139 of 222 (63%), 16 | 160 (72%), 4   |
+| The practice test (130)              | 278 of 394 (71%), 24 | 342 (87%), 2   |
+
+Three of the exam's episodes had a second copy among the reader's lessons.
+Without them it is 570 of 714, which is 80% too.
+
+The net alone passes 332 on the practice test, with 5 wrong skips. Played as a
+stream from the start it passes 289 there (231 before), and the reader adds as
+much to a stream as to a whole transcript (105 of 132 breaks and not 94, on 44
+of the episodes).
 
 What keeps the layers from cutting the show itself:
 
@@ -251,7 +264,7 @@ read-ahead" below) when the nightly job has made one, and `ad-cues.json` when
 | `ahead-ads.json`     | the Mac's read-ahead    | the ads marked in the next episodes, by their words  |
 | `ad-cues.json`       | `teach_cues.py`         | the lines that open an ad or come back after one     |
 | `ad-net.bin`         | `teach_net.py`          | the ad net: numbers with a JSON head                 |
-| `ad-reader.bin`      | taught now and then     | the ad reader: numbers with a JSON head              |
+| `ad-reader.bin`      | `teach_reader.py`       | the ad reader: numbers with a JSON head              |
 | `teaching.json`      | `teach_publish.py`      | the files' sizes and SHA-256, read first             |
 
 The first ones are JSON objects with `"version": 1` (the word model may be 2)
@@ -391,14 +404,14 @@ second download.
 
 **The finish steps.** `teach-finish.sh` prints "Step N of 9": the snap (only
 when `copies/` or `labels-snapped/` exists), then habits, the word model and, in
-the same step, the ad net (with the Python of the Mac's `python-mood`
-environment, which has torch), the opening and return lines (`teach_cues.py`,
-after the model so `shelf.json` is current), the library, the sounds, the
-meaning model, the joints of the audio (`podcast-teach joints`, kept in
-`joints.json` so the score needs no audio for its joint rows), the score, the
-per-show settings and the copy to the phone's folders. `podcast-teach meaning`
-exits 2 for a set-up problem (for example, no sentence embedding on this Mac),
-and that does not stop the later steps.
+the same step, the ad net and every second week a lesson for the ad reader (with
+the Python of the Mac's `python-mood` environment, which has torch), the opening
+and return lines (`teach_cues.py`, after the model so `shelf.json` is current),
+the library, the sounds, the meaning model, the joints of the audio
+(`podcast-teach joints`, kept in `joints.json` so the score needs no audio for
+its joint rows), the score, the per-show settings and the copy to the phone's
+folders. `podcast-teach meaning` exits 2 for a set-up problem (for example, no
+sentence embedding on this Mac), and that does not stop the later steps.
 
 ### Prepared episodes
 

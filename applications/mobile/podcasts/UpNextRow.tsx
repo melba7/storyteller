@@ -1,9 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { ArrowDownToLine, ArrowUpToLine, Trash2 } from "lucide-react-native"
+import { type ReactNode } from "react"
 import { View } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
+import Animated, { type SharedValue } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import { Button } from "@/components/ui/button"
@@ -21,7 +23,7 @@ import {
   openQueueMenu,
 } from "./QueueRow"
 import { pick } from "./haptics"
-import { useSwipeRow } from "./useSwipeRow"
+import { useSideLook, useSwipeRow } from "./useSwipeRow"
 import { moveToEnd, removeQueued } from "./useUpNext"
 
 /**
@@ -75,8 +77,8 @@ export function UpNextRow({
         overshootRight={false}
         // The swipe actions are 80 points wide, so they keep a small padding of their own (the
         // shared Button's is too wide for "Play Next") and a solid background behind the row.
-        renderLeftActions={(_progress, _translation, methods) => (
-          <View className="flex-row">
+        renderLeftActions={(_progress, translation, methods) => (
+          <SideButtons side="left" translation={translation}>
             <Button
               className="h-full w-20 flex-col gap-1 rounded-none px-1"
               accessibilityLabel={`Play ${item.title} next`}
@@ -109,10 +111,10 @@ export function UpNextRow({
                 Play Last
               </Text>
             </Button>
-          </View>
+          </SideButtons>
         )}
-        renderRightActions={(_progress, _translation, methods) => (
-          <View className="flex-row">
+        renderRightActions={(_progress, translation, methods) => (
+          <SideButtons side="right" translation={translation}>
             {download ? (
               <DownloadSwipeButton
                 choice={download}
@@ -135,7 +137,7 @@ export function UpNextRow({
                 Remove
               </Text>
             </Button>
-          </View>
+          </SideButtons>
         )}
       >
         {/* Solid, so the swipe buttons don't show through the row as it gives way. */}
@@ -162,5 +164,23 @@ export function UpNextRow({
         </View>
       </Swipeable>
     </OwnSwipeView>
+  )
+}
+
+/** The two buttons of one side. A phone's row is narrower than those of both sides together. */
+function SideButtons({
+  side,
+  translation,
+  children,
+}: {
+  side: "left" | "right"
+  translation: SharedValue<number>
+  children: ReactNode
+}) {
+  const look = useSideLook(side, translation)
+  return (
+    <Animated.View className="flex-row" style={look}>
+      {children}
+    </Animated.View>
   )
 }
