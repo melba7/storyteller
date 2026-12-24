@@ -148,3 +148,18 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p59-up-next-swiped
 - assertVisible: "Playing Next"
+# The first swipe to the left closes the row, the second one opens its other side.
+- swipe:
+    from: "Bonus: the goat speaks.*"
+    direction: LEFT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- swipe:
+    from: "Bonus: the goat speaks.*"
+    direction: LEFT
+    duration: 400
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: p59b-up-next-swiped-left
+- assertVisible: "Playing Next"

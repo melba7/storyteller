@@ -3306,12 +3306,13 @@ reading statuses failed, and the app said nothing.
 - [x] **AB8 A swiped row shows only its own side's buttons** (found in the last
       look at the merged work of 2026-12-24): a row of Up Next that was swiped
       to the right showed a strip of "Download" over "Play Last", on the closed
-      iPhone Duo with its first letter. The buttons of both sides lie under the
-      row, the right ones on top, and two on each side are wider than a phone's
-      row. The right ones are drawn only while the row is pulled to the left
-      now, in the lists of episodes too, where the button for Played grew over
-      Play Next past the middle of the row. Done when: the picture
-      `p59-up-next-swiped` shows two whole buttons.
+      iPhone Duo with its first letter. And an episode's row that was pulled
+      past its middle showed the other side's button as a second block of
+      colour. The buttons of both sides lie under the row, and together they are
+      wider than it. Each side is drawn only while the row is pulled its way now
+      (`useSideLook` in `podcasts/useSwipeRow.ts`). Done when: the pictures
+      `p59-up-next-swiped` and `p59b-up-next-swiped-left` show two whole buttons
+      each, and pictures taken during a slow pull show one block.
 
 ## Polish: Up Next, player buttons, downloads and animations (Mo's ask 2026-12-24)
 

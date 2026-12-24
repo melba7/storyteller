@@ -6,7 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react-native"
 import { type ReactNode, useEffect, useRef } from "react"
-import { Pressable, View } from "react-native"
+import { Pressable } from "react-native"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 import Animated, {
   type SharedValue,
@@ -27,7 +27,7 @@ import {
 } from "@/modules/podcasts/rowSwipe"
 
 import { pick } from "./haptics"
-import { useSwipeRow } from "./useSwipeRow"
+import { useSideLook, useSwipeRow } from "./useSwipeRow"
 
 /** Sideways movement before a row follows the finger, so that scrolling a list stays easy. */
 const DRAG_OFFSET = 15
@@ -61,14 +61,11 @@ function SwipeButton({
 }) {
   const { name } = action
   const next = name === "next"
-  const look = useAnimatedStyle(() => {
-    const pulled = translation.get()
-    return {
-      width: Math.max(SWIPE_BUTTON_WIDTH, Math.abs(pulled)) - BUTTON_GAP,
-      // The other side's button grows too, and would come to lie over this one past the middle.
-      opacity: (next ? pulled > 0 : pulled < 0) ? 1 : 0,
-    }
-  })
+  const look = useAnimatedStyle(() => ({
+    width:
+      Math.max(SWIPE_BUTTON_WIDTH, Math.abs(translation.get())) - BUTTON_GAP,
+  }))
+  const sideLook = useSideLook(next ? "left" : "right", translation)
   useAnimatedReaction(
     () => swipedSide(translation.get(), rowWidth.get()) === name,
     (full, before) => {
@@ -76,8 +73,8 @@ function SwipeButton({
     },
   )
   return (
-    <View
-      style={{ width: SWIPE_BUTTON_WIDTH }}
+    <Animated.View
+      style={[{ width: SWIPE_BUTTON_WIDTH }, sideLook]}
       // VoiceOver has these as actions of the row itself.
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -110,7 +107,7 @@ function SwipeButton({
           </Text>
         </Pressable>
       </Animated.View>
-    </View>
+    </Animated.View>
   )
 }
 
