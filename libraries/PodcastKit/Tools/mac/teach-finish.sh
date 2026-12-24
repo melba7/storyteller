@@ -13,7 +13,10 @@
 #                                    never changed.
 #   1. habits   (teach_habits.py)    what each show usually does at its start
 #   2. train    (teach_train.py)     the small model that spots ads; builds podcast-teach first, which
-#                                    fits the model's weights (--fit-tool) and is used by steps 5 to 7
+#                                    fits the model's weights (--fit-tool) and is used by steps 5 to 7;
+#      net      (teach_net.py)       then the ad net, which finds the ads in the model's place where the
+#                                    phone has it (some minutes; left out, and said, where the Python
+#                                    with torch, the python-mood environment, is missing)
 #   3. cues     (teach_cues.py)      the lines that open an ad and the lines that come back after
 #                                    one, in ad-cues.json (after the training, so shelf.json is up to date)
 #   4. library  (teach_library.py)   the library of known ads
@@ -130,7 +133,7 @@ run_step() {
   return 0
 }
 
-echo "=== $(date '+%Y-%m-%d %H:%M') finish: backup, habits, model, cues, library, sounds, meaning, score, settings, publish ===" >> "$LOG"
+echo "=== $(date '+%Y-%m-%d %H:%M') finish: backup, habits, model, net, cues, library, sounds, meaning, score, settings, publish ===" >> "$LOG"
 
 # Backup, before anything below changes the folder: the marks may have cost a lot of money and are
 # kept nowhere else. teach_backup.py only reads the folder and takes no lock of its own. When it
@@ -166,7 +169,7 @@ say "Step 1 of 9: working out what each show usually does at its start"
 run_step "Habits" "$FOLDER/habits.json" $CAFFEINATE python3 -u "$TOOLS/teach_habits.py" --folder "$FOLDER" $LABELS
 
 say
-say "Step 2 of 9: training the model that spots ads"
+say "Step 2 of 9: training the model that spots ads, then the ad net"
 # The fit of the model's weights is done by podcast-teach (Python is too slow for it), so it is built
 # first. The sounds, meaning and score steps below use the same build. When it cannot be built, the
 # model is trained the old way (a version 1 file) and the Swift steps are left out.
@@ -192,6 +195,15 @@ if [ -n "$TEACH_TOOL" ]; then
 else
   say "podcast-teach is not built, so the model is trained the old way (version 1)."
   run_step "Model" "$FOLDER/ad-model.json" $CAFFEINATE python3 -u "$TOOLS/teach_train.py" --folder "$FOLDER" $LABELS
+fi
+# It leaves out the episodes of shelf.json, which the training above has just brought up to date.
+NET_PYTHON="$HOME/Storyteller Lofi/python-mood/bin/python"
+if [ -x "$NET_PYTHON" ]; then
+  run_step "Net" "$FOLDER/ad-net.bin" $CAFFEINATE "$NET_PYTHON" -u "$TOOLS/teach_net.py" --folder "$FOLDER" $LABELS \
+    || say "No new ad net this time (see above). The phone keeps the one it has."
+else
+  note "Net" "left out (there is no python-mood environment)"
+  say "The ad net needs the Python in $HOME/Storyteller Lofi/python-mood, which is not there (libraries/LofiScoreKit/Tools/mac/finetune.sh makes it). The phone keeps the net it has."
 fi
 
 say

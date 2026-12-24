@@ -62,7 +62,7 @@ public final class PodcastsModule: Module {
 
     Events("onPlaybackState", "onPlaybackEnded", "onPlaybackError", "onDownloadChange",
       "onUpNextChange", "onPlaybackAdvanced", "onTranscriptChange", "onSleepTimerChange",
-      "onAdsChange", "onAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
+      "onAdsChange", "onAdSkipped", "onEndAdSkipped", "onAdUndone", "onAdAsk", "onChaptersChange",
       "onBookmarksPending", "onConnectionChange", "onShake")
 
     OnCreate {
@@ -174,7 +174,7 @@ public final class PodcastsModule: Module {
         showTitle: item.showTitle, artworkUrl: item.artworkUrl, duration: item.duration,
         position: item.position, showId: item.showId, chaptersUrl: item.chaptersUrl,
         language: item.language, notes: item.notes, showLink: item.showLink)
-      EpisodeShows.shared.remember(item.showId, for: item.id)
+      EpisodeShows.shared.remember(item.showId, name: item.showTitle, for: item.id)
       await MainActor.run { PodcastPlayer.shared.addToUpNext(queued, at: place) }
     }
     AsyncFunction("moveInUpNext") { (from: Int, to: Int) async in
@@ -457,6 +457,14 @@ public final class PodcastsModule: Module {
       if kept { PodcastAdFinder.shared.teachingChanged() }
       return kept
     }
+    // The same for the ad net and the ad reader: `file` is the address of a copy in the app's own
+    // folders, which is moved into place when it is kept.
+    AsyncFunction("installTeachingCopy") { (name: String, file: String, sha256: String) -> Bool in
+      guard let address = URL(string: file), address.isFileURL else { return false }
+      let kept = PodcastTeaching.shared.install(name: name, file: address, sha256: sha256)
+      if kept { PodcastAdFinder.shared.teachingChanged() }
+      return kept
+    }
     // Which feed is which show, `{"<feed key>": "<show id>"}`, so the Mac's files name shows as
     // the app does.
     AsyncFunction("setTeachingShows") { (json: String) in
@@ -558,7 +566,14 @@ public final class PodcastsModule: Module {
     // Takes back the skip that was just made: back to the ad's start, playing, and the skip is
     // recorded as wrong. False when it is too late.
     AsyncFunction("undoAdSkip") { () async -> Bool in
-      await MainActor.run { PodcastPlayer.shared.adSkipping.undo() }
+      await MainActor.run { PodcastPlayer.shared.adSkipping.undoFromNote() }
+    }
+    // The same for the ad the episode before ended with (`onEndAdSkipped`): back to that episode,
+    // at the ad's start, and the one that had started goes back to the top of Up Next.
+    AsyncFunction("undoEndAdSkip") { () async -> Bool in
+      await MainActor.run {
+        PodcastPlayer.shared.adSkipping.undoEnd(within: SkipNotice.seconds + EndSkip.noteSeconds)
+      }
     }
     // The answer to a question the phone asked with `onAdAsk` (the question starts at `start`
     // seconds; the number arrives as a Double): yes skips the stretch like any skip, no says it

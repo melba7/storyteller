@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { GripVertical } from "lucide-react-native"
+import { Menu as ThreeLines } from "lucide-react-native"
 import { type ReactNode, useRef, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { ScrollView, StyleSheet, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   type SharedValue,
@@ -9,10 +9,11 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
+import { useCSSVariable } from "uniwind"
 
-import { Icon } from "@/components/ui/icon"
 import { dropIndex, moveShow } from "@/modules/podcasts/arrange"
 
+import { SFIcon } from "./SFIcon"
 import { closeOpenRow } from "./useSwipeRow"
 
 /** An extra VoiceOver action on a row, besides Move up and Move down. */
@@ -26,7 +27,8 @@ interface ListProps {
   renderContent: (id: string, index: number) => ReactNode
   /** What VoiceOver reads for a row. */
   label: (id: string, index: number, count: number) => string
-  actions?: RowAction[]
+  /** The same for every row, or each row's own. */
+  actions?: RowAction[] | ((id: string) => RowAction[])
   onAction?: (id: string, name: string) => void
   /** Shown above the rows, inside the scroll view, so a large title can shrink. */
   header?: ReactNode
@@ -40,6 +42,11 @@ interface ListProps {
    * list uses the theme's colours.
    */
   onSheet?: { line: string; grip: string } | undefined
+  /**
+   * Draws the line under a row as a hairline that starts this far in (where the words start),
+   * as in Apple's lists, in place of a line under the whole row.
+   */
+  separatorInset?: number
 }
 
 /**
@@ -61,6 +68,7 @@ export function DragList({
   footer,
   onDrop,
   onSheet,
+  separatorInset,
 }: ListProps) {
   // The row being dragged, where it started, and how far the finger has moved.
   const [dragging, setDragging] = useState<string | null>(null)
@@ -130,7 +138,7 @@ export function DragList({
           index={index}
           height={rowHeight}
           label={label(id, index, shown.length)}
-          actions={actions}
+          actions={typeof actions === "function" ? actions(id) : actions}
           dragging={dragging === id}
           shift={(index - start.current) * rowHeight}
           translation={translation}
@@ -140,6 +148,7 @@ export function DragList({
           onStep={(by) => step(id, by)}
           onAction={(name) => onAction?.(id, name)}
           onSheet={onSheet}
+          separatorInset={separatorInset}
         >
           {renderContent(id, index)}
         </DragRow>
@@ -165,6 +174,7 @@ interface RowProps {
   onStep: (by: number) => void
   onAction: (name: string) => void
   onSheet?: { line: string; grip: string } | undefined
+  separatorInset: number | undefined
 }
 
 function DragRow({
@@ -181,7 +191,10 @@ function DragRow({
   onStep,
   onAction,
   onSheet,
+  separatorInset,
 }: RowProps) {
+  const themeGrip = useCSSVariable("--color-muted-foreground") as string
+  const fullLine = separatorInset === undefined
   const pan = Gesture.Pan()
     .onBegin(() => {
       "worklet"
@@ -205,7 +218,7 @@ function DragRow({
 
   return (
     <Animated.View
-      className={`flex-row items-center gap-3 border-b ${
+      className={`flex-row items-center gap-3 ${fullLine ? "border-b" : ""} ${
         onSheet ? "" : "border-border bg-background"
       } ${dragging ? "shadow-lg" : ""}`}
       style={[
@@ -234,17 +247,30 @@ function DragRow({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          {onSheet ? (
-            <Icon as={GripVertical} size={22} color={onSheet.grip} />
-          ) : (
-            <Icon
-              as={GripVertical}
-              size={22}
-              className="text-muted-foreground"
-            />
-          )}
+          <SFIcon
+            name="line.3.horizontal"
+            size={18}
+            color={onSheet ? onSheet.grip : themeGrip}
+            fallback={ThreeLines}
+          />
         </View>
       </GestureDetector>
+      {fullLine ? null : (
+        <View
+          pointerEvents="none"
+          className={onSheet ? "" : "bg-border"}
+          style={[
+            {
+              position: "absolute",
+              left: separatorInset,
+              right: 0,
+              bottom: 0,
+              height: StyleSheet.hairlineWidth,
+            },
+            onSheet ? { backgroundColor: onSheet.line } : null,
+          ]}
+        />
+      )}
     </Animated.View>
   )
 }

@@ -153,6 +153,33 @@ final class AdScoreCommandRowsTests: XCTestCase {
     XCTAssertTrue(output.contains("Joints in steady files too: right seconds"), output)
   }
 
+  func testTheAdNetIsTheLastOfTheWordRowsAndTheOthersStandOnIt() throws {
+    try fill(audio: false)
+    let net = AdNetMaker.data(says: ["weather": [-4, 6, 0, 0, 0, 0, 0]])
+    try net.write(to: folder.url.appendingPathComponent(AdNet.fileName))
+    XCTAssertEqual(run(ScoreExtras(), ["--no-library", "--all"]), 0)
+    let rows = savedRows()
+    XCTAssertEqual(
+      rows.map(\.name),
+      ["Word rules", "Plus promo rules", "The ad net", "Plus repeated words", "Plus per-show settings"])
+    XCTAssertEqual(rows.map(\.total.caught), [0, 0, 2, 2, 2])
+    XCTAssertEqual(run(), 0)
+    XCTAssertFalse(savedRows().map(\.name).contains("The ad net"), "--no-model leaves it out")
+  }
+
+  func testTheAdReaderHasARowAfterTheNet() throws {
+    try fill(audio: false)
+    try AdReaderFixture.data.write(to: folder.url.appendingPathComponent(AdReader.fileName))
+    XCTAssertEqual(run(ScoreExtras(), ["--no-library", "--all"]), 0)
+    XCTAssertFalse(savedRows().map(\.name).contains("Plus the ad reader"), "it does not speak alone")
+    let net = AdNetMaker.data(says: ["weather": [-4, 6, 0, 0, 0, 0, 0]])
+    try net.write(to: folder.url.appendingPathComponent(AdNet.fileName))
+    XCTAssertEqual(run(ScoreExtras(), ["--no-library", "--all"]), 0)
+    XCTAssertEqual(
+      savedRows().map(\.name).prefix(4),
+      ["Word rules", "Plus promo rules", "The ad net", "Plus the ad reader"])
+  }
+
   func testWithNoAudioAtAllTheSoundRowsAreLeftOutAndTheNoteSaysSo() throws {
     try fill(audio: false)
     let calls = SoundCalls()

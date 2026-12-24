@@ -94,18 +94,24 @@ extension PodcastAdFinder {
   }
 
   /// Saves the local ads as the episode's final file, then chapters, the status and the player's
-  /// refresh as after a finished pass. What the model found so far and its answers are kept. This
-  /// result is not learned into the memory of ads or the show's opening words: only the model's
-  /// own pass is trusted for that, and it runs when the model can be asked again.
+  /// refresh as after a finished pass. The model's answers are kept, and with them what it found
+  /// so far. On a show where the model only asks, the ad net's list stands alone instead (with the
+  /// Mac's map): an ad that an earlier look gave, and the net does not find in the whole
+  /// transcript, is gone. This result is not learned into the memory of ads or the show's opening
+  /// words: only the model's own pass is trusted for that, and it runs when the model can be asked
+  /// again.
   private func saveLocalOnly(
     _ id: String, ads: AdsStore, transcript: Transcript, local: [FoundAd]
   ) async {
     let saved: AdsFile
+    let alone = PodcastTeaching.shared.files.local.net != nil
+      && Self.modelPlacing(forEpisode: id).level != .skip
     do {
       saved = try LocalAdsFile.saveFinal(
-        local, store: ads, detector: Self.detectorName, detectorVersion: LocalAdsFile.localVersion,
+        local + (alone ? PodcastEpisodeMaps.shared.known(sha256: ads.sha256) : []), store: ads,
+        detector: Self.detectorName, detectorVersion: LocalAdsFile.localVersion,
         osVersion: ProcessInfo.processInfo.operatingSystemVersionString,
-        duration: transcript.duration, afterFailure: true)
+        duration: transcript.duration, afterFailure: true, modelSkips: !alone)
     } catch {
       PodcastTimeline.mark(id, "local result could not be saved: \(AdDiary.note(for: error))")
       set(id, .notPossible(reason: "The ads could not be saved"))

@@ -197,7 +197,7 @@ final class AdScoreNotesTests: XCTestCase {
     // over a marked ad, the second is not.
     let episodes = [episode("a", asking, ads: [(12, 35)]), episode("b", asking)]
     let counted = AdScoreNotes.questions(
-      model: model, episodes: episodes, finalAds: { _ in [] }, from: AdAsks.askFrom)
+      LocalAds(model: model), episodes: episodes, finalAds: { _ in [] }, from: AdAsks.askFrom)
     XCTAssertEqual(counted.count, 2)
     XCTAssertEqual(counted.wereAds, 1)
     XCTAssertEqual(counted.hours, 120.0 / 3600, accuracy: 1e-9)
@@ -219,14 +219,14 @@ final class AdScoreNotesTests: XCTestCase {
   func testQuestionsOutsideTheAdsOfTheLastRowOnly() {
     let episodes = [episode("a", asking)]
     let covered = AdScoreNotes.questions(
-      model: model, episodes: episodes, finalAds: { _ in [foundAd(10, 40)] }, from: AdAsks.askFrom)
+      LocalAds(model: model), episodes: episodes, finalAds: { _ in [foundAd(10, 40)] }, from: AdAsks.askFrom)
     XCTAssertEqual(covered.count, 0)
   }
 
   func testTheStartingGateIsMetWithFewQuestionsMostlyAds() {
     let long = asking + [String](repeating: "plain", count: 990)
     let counted = AdScoreNotes.questions(
-      model: model, episodes: [episode("a", long, ads: [(12, 35)])], finalAds: { _ in [] },
+      LocalAds(model: model), episodes: [episode("a", long, ads: [(12, 35)])], finalAds: { _ in [] },
       from: AdAsks.askFrom)
     XCTAssertEqual(counted.count, 1)
     let lines = AdScoreNotes.questionLines(counted)
@@ -238,11 +238,11 @@ final class AdScoreNotesTests: XCTestCase {
   }
 
   func testNoQuestionsAndNoTimeSayPlainWords() {
-    let none = AdScoreNotes.questions(model: model, episodes: [], finalAds: { _ in [] }, from: 0.35)
+    let none = AdScoreNotes.questions(LocalAds(model: model), episodes: [], finalAds: { _ in [] }, from: 0.35)
     XCTAssertEqual(none.count, 0)
     XCTAssertEqual(AdScoreNotes.questionLines(none), ["Questions: there is no transcript time to count over."])
     let quiet = AdScoreNotes.questions(
-      model: model, episodes: [episode("a", ["plain", "plain"])], finalAds: { _ in [] }, from: 0.35)
+      LocalAds(model: model), episodes: [episode("a", ["plain", "plain"])], finalAds: { _ in [] }, from: 0.35)
     XCTAssertTrue(AdScoreNotes.questionLines(quiet)[0].hasPrefix("Questions: none in "), "\(quiet)")
   }
 

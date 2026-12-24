@@ -78,13 +78,6 @@ export function itemTimeLeft(item: UpNextItem, speed = 1): string {
   return text === "" ? "" : `${text} left`
 }
 
-/** A queue row's second line: the time left first, so a show's long name is what gets cut. */
-export function itemDetails(item: UpNextItem, speed = 1): string {
-  return [itemTimeLeft(item, speed), item.showTitle]
-    .filter((part) => part !== "")
-    .join(" · ")
-}
-
 /** The time left over the whole queue, as the header reads it: "3 h 20 min left". */
 export function queueTimeLeft(
   items: readonly UpNextItem[],
@@ -149,17 +142,19 @@ export function queuedLabel(items: readonly UpNextItem[], id: string): string {
   return at < 0 ? "" : `Up Next, number ${at + 1}`
 }
 
-/** For VoiceOver on a queue row. */
+/** For VoiceOver on a queue row. `extras` are the date and the download's state. */
 export function rowLabel(
   item: UpNextItem,
   index: number,
   count: number,
   speed = 1,
+  extras: readonly string[] = [],
 ): string {
   return [
     item.title,
     item.showTitle,
     itemTimeLeft(item, speed),
+    ...extras,
     `place ${index + 1} of ${count}`,
   ]
     .filter((part) => part !== "")
@@ -189,16 +184,4 @@ export function moveBetween(
     return { from: up, to: at }
   }
   return null
-}
-
-/** How much of an episode is played, 0 to 1, for the line under a row; null until it has started. */
-export function progressFraction(
-  position: number,
-  duration: number | null | undefined,
-): number | null {
-  if (duration === null || duration === undefined || !(duration > 0)) {
-    return null
-  }
-  if (!(position > 0)) return null
-  return Math.min(1, position / duration)
 }

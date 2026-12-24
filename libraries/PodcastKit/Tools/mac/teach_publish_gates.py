@@ -1,5 +1,6 @@
-"""The two checks of teach_publish.py that are about the newest teaching files: the scorecard half of
-the gate for ad-meaning.json, and the shape of show-settings.json.
+"""The checks of teach_publish.py that are about the newest teaching files: the scorecard half of the
+gate for ad-meaning.json, the shape of show-settings.json, ahead-ads.json and ad-cues.json, and what
+ad-net.bin and ad-reader.bin have to be.
 
 Standard library only. The meaning model is published only when it passes the word model's check on
 held-out episodes (teach_publish.py does that half) AND the newest run of scorecard.json shows that
@@ -23,12 +24,18 @@ import json
 import math
 import os
 
+import teach_net_file
 from teach_settings_rows import SCORECARD, read_row, read_scorecard
 from teach_store import Problem
 
 MEANING_ROW = "Plus the meaning model"
 SORTS = ("host_ask", "network_promo")
 EPSILON = 1e-6
+NETS = ("ad-net.bin", "ad-reader.bin")
+# The phone fetches these two up to 40 MB (MAX_BIG_BYTES in teaching.ts).
+NET_LIMIT = 36000000
+# A net that misses many ads must not take the place of one that finds them.
+MIN_RECALL = 0.8
 
 
 def finite(value):
@@ -150,3 +157,27 @@ def cues_shape(data):
     for name in ("starts", "returns", "shows", "common", "usual"):
         if not isinstance(value.get(name), list):
             raise ValueError("it has no list of %s" % name)
+
+
+def net_of(path):
+    """The bytes of a net's file and its head as JSON bytes. Raises ValueError (with the reason in plain
+    words) when the phone would refuse it, and OSError when it cannot be read."""
+    size = os.path.getsize(path)
+    if size > NET_LIMIT:
+        raise ValueError("it is too large (%d bytes, the most is %d)" % (size, NET_LIMIT))
+    with open(path, "rb") as f:
+        data = f.read()
+    head = teach_net_file.head_of(data)
+    if type(head.get("version")) is not int or head["version"] != 1:
+        raise ValueError("its head has no \"version\": 1")
+    return data, json.dumps(head).encode("utf-8")
+
+
+def recall_reason(recall):
+    """Why a net finds too few of the ads in the held-out episodes, or None when it finds enough."""
+    if not finite(recall):
+        return "it has no number for how many of the ads it found in the held-out episodes"
+    if recall < MIN_RECALL:
+        return "it found %s of the ads in the held-out episodes, and %s is needed" \
+            % (percent(recall), percent(MIN_RECALL))
+    return None

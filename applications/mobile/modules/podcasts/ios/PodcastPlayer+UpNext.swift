@@ -51,24 +51,32 @@ extension PodcastPlayer {
     guard let next = taken.item,
       let source = QueueSource.url(for: next, localFile: downloader.localFile(for: next.id))
     else { return false }
+    // An ad this episode ended with can still be taken back from the next one. An episode that
+    // failed before any audio hands on what it was given.
+    let ended = currentEnded ? adSkipping.endedWithSkip() : (offline ? adSkipping.ended : nil)
     // JavaScript follows along: it loads this episode's details for the mini player.
     var advanced: [String: Any] = ["episodeId": next.id]
     if taken.passedOver > 0 { advanced["passedOver"] = taken.passedOver }
     sink?("onPlaybackAdvanced", advanced)
     let recovered = queueStart.recovered
-    begin(
-      Episode(
-        id: next.id, url: source, title: next.title, showTitle: next.showTitle,
-        artworkUrl: next.artworkUrl, savedPosition: next.position, duration: next.duration,
-        played: false, autoplay: true, type: next.type, showId: next.showId,
-        chaptersUrl: next.chaptersUrl,
-        // As the app asks when the listener plays an episode: always through its own download,
-        // so it is saved whole and its ads can be skipped (PodcastPlayer+Stream.swift checks the
-        // rest and scans the start for ads only where an ad is skipped for the show).
-        playThroughDownload: true, language: next.language,
-        notes: next.notes, showLink: next.showLink, queueURL: next.url))
+    begin(Self.episode(next, at: source))
     queueStart.queueStarted(fromAddress: !source.isFileURL, recovered: recovered)
+    adSkipping.offerUndo(of: ended, passedOver: taken.passedOver)
     return true
+  }
+
+  /// A queue item as the player loads it, from `source`, to play from its place at once.
+  static func episode(_ item: QueueItem, at source: URL, startChosen: Bool = false) -> Episode {
+    Episode(
+      id: item.id, url: source, title: item.title, showTitle: item.showTitle,
+      artworkUrl: item.artworkUrl, savedPosition: item.position, duration: item.duration,
+      played: false, autoplay: true, type: item.type, showId: item.showId,
+      chaptersUrl: item.chaptersUrl,
+      // As the app asks when the listener plays an episode: always through its own download,
+      // so it is saved whole and its ads can be skipped (PodcastPlayer+Stream.swift checks the
+      // rest and scans the start for ads only where an ad is skipped for the show).
+      playThroughDownload: true, language: item.language,
+      notes: item.notes, showLink: item.showLink, queueURL: item.url, startChosen: startChosen)
   }
 
   /// An episode the queue started from a network address failed before any audio: the phone

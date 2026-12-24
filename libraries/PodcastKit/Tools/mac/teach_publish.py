@@ -18,6 +18,11 @@ that apple_podcasts_export.py uses (<folder>/Podcasts):
                    to be a version 1 file with the lists starts, returns, shows, common and usual,
                    within the size limit. Like ahead-ads.json it is listed in teaching.json, and
                    its absence is quiet.
+  ad-net.bin       from <folder>/ad-net.bin       (teach_net.py: the ad net) and
+  ad-reader.bin    from <folder>/ad-reader.bin    (teach_reader.py: the ad reader). Files of numbers
+                   with a JSON head, at most 36 MB each. They pass the same check on held-out episodes
+                   as the word model, and have to find 80 percent of the ads in them. Their absence is
+                   quiet.
   teaching.json    a small list of the files above that are in the Podcasts folder now,
                    each with its sha256 and size, so the phone fetches a big file only when its
                    hash changed. It is rewritten only when that list changes.
@@ -63,7 +68,8 @@ import time
 
 import teach_store
 from teach_phone_rule import refusals
-from teach_publish_gates import ahead_shape, cues_shape, percent, scorecard_reason, settings_shape
+from teach_publish_gates import (NETS, ahead_shape, cues_shape, net_of, percent, recall_reason,
+                                 scorecard_reason, settings_shape)
 from apple_podcasts_export import default_folders
 
 LIMIT = 4500000
@@ -76,7 +82,7 @@ FILES = (("ad-model.json", "ad-model.json"), ("ad-library.json", "ad-library.jso
 AHEAD = ("ahead-ads.json", "ahead-ads.json")
 # The opening and return lines. Same treatment: kept apart, quiet when it is not there yet.
 CUES = ("ad-cues.json", "ad-cues.json")
-OPTIONAL = (AHEAD, CUES)
+OPTIONAL = (AHEAD, CUES) + tuple((name, name) for name in NETS)
 MODEL = "ad-model.json"
 MEANING = "ad-meaning.json"
 SETTINGS = "show-settings.json"
@@ -169,6 +175,13 @@ def weak_meaning(data, folder, minimum):
     reasons = check_reasons(data, minimum)
     reason = scorecard_reason(folder, data, minimum)
     return "; ".join(reasons + ([reason] if reason else [])) or None
+
+
+def weak_net(head, minimum):
+    """The same for the ad net and the ad reader, whose head (JSON bytes) holds the check on held-out
+    episodes. They take the place of other finders, so they also have to find enough of the ads."""
+    reason = recall_reason(held_out(head, "anyAd", "recall"))
+    return "; ".join(check_reasons(head, minimum) + ([reason] if reason else [])) or None
 
 
 def write_atomically(path, data):
@@ -269,8 +282,12 @@ def main(argv, say=print, writer=write_atomically, limit=LIMIT, defaults=default
             broken.append(destination)
 
     for source, target in FILES + OPTIONAL:
+        head = None
         try:
-            data = checked(os.path.join(folder, source), limit, (1, 2) if target == MODEL else (1,))
+            if target in NETS:
+                data, head = net_of(os.path.join(folder, source))
+            else:
+                data = checked(os.path.join(folder, source), limit, (1, 2) if target == MODEL else (1,))
             if target == SETTINGS:
                 settings_shape(data)
             if target == AHEAD[1]:
@@ -278,8 +295,8 @@ def main(argv, say=print, writer=write_atomically, limit=LIMIT, defaults=default
             if target == CUES[1]:
                 cues_shape(data)
         except FileNotFoundError:
-            # ahead-ads.json exists only when the nightly read-ahead is on and ad-cues.json only
-            # after the Mac has learned from enough episodes, so their absence is quiet.
+            # ahead-ads.json exists only when the nightly read-ahead is on, and ad-cues.json and the
+            # two nets only after the Mac has learned from enough episodes, so their absence is quiet.
             if (source, target) not in OPTIONAL:
                 say("%s: skipped, there is no %s in %s." % (target, source, folder))
             continue
@@ -298,6 +315,12 @@ def main(argv, say=print, writer=write_atomically, limit=LIMIT, defaults=default
             if reason:
                 say("%s: The meaning model was not published: %s. A meaning model already in the "
                     "phone's folder is left as it is." % (target, reason))
+                continue
+        if head is not None:
+            reason = weak_net(head, options.min_precision)
+            if reason:
+                say("%s: not published: %s. One already in the phone's folder is left as it is."
+                    % (target, reason))
                 continue
         for number, destination in enumerate(destinations):
             try:

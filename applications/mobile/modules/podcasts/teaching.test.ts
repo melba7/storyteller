@@ -5,17 +5,22 @@ import { LOCAL_FEED_URL } from "./localFiles"
 import {
   AHEAD_MOST,
   AHEAD_PER_SHOW,
+  BIG_FILES,
+  MAX_BIG_BYTES,
   MAX_TEACHING_BYTES,
+  REFUSED_REST_MS,
   TEACHING_NAMES,
   aheadEpisodesText,
   dueForAhead,
   dueForPlay,
   dueForTeaching,
   filesToFetch,
+  isBig,
   parseTeachingList,
   parseTeachingState,
   showTable,
   showTableText,
+  stillRefused,
 } from "./teaching"
 
 const SHA_A = "a".repeat(64)
@@ -104,7 +109,7 @@ describe("parseTeachingList", () => {
 })
 
 describe("TEACHING_NAMES", () => {
-  it("is the eight files of the Mac's teach_publish.py, the model files first", () => {
+  it("is the ten files of the Mac's teach_publish.py, the big ones last", () => {
     expect([...TEACHING_NAMES]).toEqual([
       "ad-model.json",
       "ad-library.json",
@@ -114,6 +119,8 @@ describe("TEACHING_NAMES", () => {
       "show-settings.json",
       "ahead-ads.json",
       "ad-cues.json",
+      "ad-net.bin",
+      "ad-reader.bin",
     ])
   })
 })
@@ -144,6 +151,14 @@ describe("filesToFetch", () => {
     expect(filesToFetch(changed, {}, refused)[0]).toBe("ad-model.json")
   })
 
+  it("tries a refused file again after ten minutes, when iCloud may have brought the new one", () => {
+    const refused = { "ad-model.json": { sha256: SHA_A, at: 1_000 } }
+    const soon = stillRefused(refused, 1_000 + REFUSED_REST_MS - 1)
+    expect(filesToFetch(files, {}, soon)).not.toContain("ad-model.json")
+    const later = stillRefused(refused, 1_000 + REFUSED_REST_MS)
+    expect(filesToFetch(files, {}, later)).toContain("ad-model.json")
+  })
+
   it("fetches the Mac's marks of the night before like the others", () => {
     const marks = { "ahead-ads.json": { sha256: SHA_A, bytes: 20000 } }
     expect(filesToFetch(marks, {})).toEqual(["ahead-ads.json"])
@@ -154,6 +169,25 @@ describe("filesToFetch", () => {
         {},
       ),
     ).toEqual([])
+  })
+
+  it.each(BIG_FILES)(
+    "fetches %s, which may be bigger than the others",
+    (name) => {
+      const list = (bytes: number) => ({ [name]: { sha256: SHA_A, bytes } })
+      expect(filesToFetch(list(MAX_TEACHING_BYTES + 1), {})).toEqual([name])
+      expect(filesToFetch(list(MAX_BIG_BYTES), {})).toEqual([name])
+      expect(filesToFetch(list(MAX_BIG_BYTES + 1), {})).toEqual([])
+      expect(filesToFetch(list(100), { [name]: SHA_A })).toEqual([])
+      expect(filesToFetch(list(100), {}, { [name]: SHA_A })).toEqual([])
+    },
+  )
+
+  it("knows which files are handed over as files", () => {
+    expect(TEACHING_NAMES.filter(isBig)).toEqual([
+      "ad-net.bin",
+      "ad-reader.bin",
+    ])
   })
 
   it("fetches the meaning model and the settings like the others", () => {
@@ -187,7 +221,7 @@ describe("filesToFetch", () => {
 
   it("asks for nothing when the list has nothing", () => {
     expect(filesToFetch({}, {})).toEqual([])
-    expect(TEACHING_NAMES).toHaveLength(8)
+    expect(TEACHING_NAMES).toHaveLength(10)
   })
 })
 

@@ -1,7 +1,8 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// The ad finder's own layers, which need no Apple model: the word rules and the small model the
-// Mac trained (`LocalAds`), and the sounds the Mac taught, looked for in the downloaded file.
+// The ad finder's own layers, which need no Apple model: the ad net the Mac taught, or the word rules
+// and the small word model where there is none (`LocalAds`), and the sounds the Mac taught, looked
+// for in the downloaded file.
 // Their ads go into the episode's ads files first, whatever the model can do afterwards. All of
 // it runs in the finder's own background task, never on the main thread.
 import Foundation
@@ -14,16 +15,18 @@ import PodcastTranscripts
 extension PodcastAdFinder {
   // MARK: The local ads of an episode
 
-  /// The ads the phone finds by itself in a whole transcript: the words (rules and the small
-  /// model) and the sounds of the downloaded file, joined. No sponsor names are passed: the
-  /// finder has no cheap way to the episode's notes (the head scan has them from the player).
-  /// The ads the memory knows (PodcastKnownAds) are joined with the words' ads, so they reach every
-  /// file the local ads go into, as in the scorecard.
+  /// The ads the phone finds by itself in a whole transcript: the words (the ad net, or the rules
+  /// and the small model) and the sounds of the downloaded file, joined. No sponsor names are
+  /// passed: the finder has no cheap way to the episode's notes (the head scan has them from the
+  /// player). The ads the memory knows (PodcastKnownAds) are joined with the words' ads, so they
+  /// reach every file the local ads go into, as in the scorecard.
   func localAds(_ id: String, ads: AdsStore, transcript: Transcript) -> [FoundAd] {
-    let words = PodcastTeaching.shared.files.local.ads(
-      transcript: transcript, episodeDuration: transcript.duration)
+    let local = PodcastTeaching.shared.files.local
+    let words = local.ads(
+      transcript: transcript, show: EpisodeShows.shared.show(for: id),
+      episodeDuration: transcript.duration)
     return joined(
-      id, words: words + remembered(id, words: transcript.words),
+      id, words: words + remembered(id, words: transcript.words, beside: words, of: local),
       sounds: soundLook(id, sha256: ads.sha256))
   }
 
@@ -31,18 +34,23 @@ extension PodcastAdFinder {
   func localAds(
     _ id: String, ads: AdsStore, partial: PartialTranscript, limit: Double?
   ) -> [FoundAd] {
-    let words = PodcastTeaching.shared.files.local.ads(partial: partial, limit: limit)
+    let local = PodcastTeaching.shared.files.local
+    let words = local.ads(partial: partial, show: EpisodeShows.shared.show(for: id), limit: limit)
     let looked = limit.map { limit in partial.words.filter { $0.end <= limit } } ?? partial.words
     return joined(
-      id, words: words + remembered(id, words: looked), sounds: soundLook(id, sha256: ads.sha256))
+      id, words: words + remembered(id, words: looked, beside: words, of: local),
+      sounds: soundLook(id, sha256: ads.sha256))
   }
 
-  /// The ads the memory of ads finds whole in `words`, for the episode's show. None when the show
-  /// is not known. An ad whose end is only a guess is left out.
-  private func remembered(_ id: String, words: [TranscriptWord]) -> [FoundAd] {
+  /// The ads the memory of ads finds whole in `words`, for the episode's show, as far as they count
+  /// beside the ones the words gave (`LocalAds.counted`). None when the show is not known. An ad
+  /// whose end is only a guess is left out.
+  private func remembered(
+    _ id: String, words: [TranscriptWord], beside found: [FoundAd], of local: LocalAds
+  ) -> [FoundAd] {
     guard let show = EpisodeShows.shared.show(for: id) else { return [] }
     let use = KnownAdUse.from(PodcastKnownAds.shared.find(in: words, show: show), words: words)
-    return use.ads.filter { !use.provisional.contains($0) }
+    return local.counted(use, beside: found).filter { !use.provisional.contains($0) }
   }
 
   /// Joins the two lists and notes in the diary how many came from each (the numbers only).

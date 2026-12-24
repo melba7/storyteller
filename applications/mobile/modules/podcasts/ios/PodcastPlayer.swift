@@ -149,7 +149,7 @@ final class PodcastPlayer {
     knownDuration = episode.duration
     applyShowSettings(forShow: episode.showId)
     // The ads of this episode are remembered under its show (PodcastKnownAds).
-    EpisodeShows.shared.remember(episode.showId, for: episode.id)
+    EpisodeShows.shared.remember(episode.showId, name: episode.showTitle, for: episode.id)
 
     do {
       let session = AVAudioSession.sharedInstance()

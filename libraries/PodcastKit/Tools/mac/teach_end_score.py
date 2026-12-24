@@ -41,7 +41,7 @@ import teach_exam
 import teach_segments as seg
 from teach_snap import FOLDER_NAME, MAX_STRETCH_SECONDS, claims, is_time
 from teach_store import FOLDER, Problem, write_json
-from teach_truth import LABELS, read_truth, truth_path
+from teach_truth import LABELS, read_comparison, truth_path
 from teach_words import SWITCH, switch_path, word_ends
 
 LABEL_FILE = re.compile(r"^([0-9a-f]{12})\.json$")
@@ -125,7 +125,7 @@ def score(folder, labels=LABELS, say=print):
         if truth is None:
             continue
         try:
-            differing = read_truth(truth)
+            differing = read_comparison(truth)
             with open(os.path.join(folder, labels, name), encoding="utf-8") as handle:
                 label = json.load(handle)
             if not isinstance(label, dict) or not isinstance(label.get("segments"), list):

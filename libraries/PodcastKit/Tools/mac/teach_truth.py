@@ -16,6 +16,9 @@ import teach_segments as seg
 LABELS = "labels"
 SNAPPED = "labels-snapped"
 COPIES = "copies"
+# Two downloads of one episode differ in ten places at most. Two mixes of an episode (another cut
+# of its pauses, another edit) differ in a hundred, all over the talk, and none of that is an ad.
+MOST_STRETCHES = 30
 TIME_PART = re.compile(r"^[0-9]+(\.[0-9]+)?$", re.ASCII)
 WHOLE_PART = re.compile(r"^[0-9]+$", re.ASCII)
 
@@ -58,6 +61,17 @@ def read_truth(text):
             raise ValueError("Line %d is not two times such as 12:30 13:45: %s" % (number, line[:80]))
         found.append((start, end))
     return sorted(found)
+
+
+def read_comparison(text):
+    """read_truth for marks that are corrected or checked with it. Raises ValueError as well when
+    the downloads differ in more than MOST_STRETCHES places: then they are two mixes of the
+    episode, and the places say nothing about its ads."""
+    found = read_truth(text)
+    if len(found) > MOST_STRETCHES:
+        raise ValueError("The downloads differ in %d places, so they are two mixes of the episode"
+                         % len(found))
+    return found
 
 
 def save_bytes(path, data):

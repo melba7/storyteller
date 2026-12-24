@@ -5,7 +5,9 @@
 import { downloadFraction } from "./downloads"
 import type { DownloadInfo } from "./index"
 import { type StoredEpisode, formatEpisodeLength } from "./library"
+import { isLocalEpisodeId } from "./localFiles"
 import { NOTES_LINK } from "./notesLinks"
+import { isPreviewId } from "./preview"
 
 type Listened = Pick<
   StoredEpisode,
@@ -100,6 +102,17 @@ export function rowMeta({
     queued: queued !== "",
     spoken: [downloadWords, length, queued].filter((part) => part !== ""),
   }
+}
+
+/**
+ * Whether a row has its own download button: for a feed episode that is not on the phone yet.
+ * A preview episode and an added file have nothing to download.
+ */
+export function showsRowDownload(
+  id: string,
+  state: DownloadInfo["state"] | undefined,
+): boolean {
+  return !isPreviewId(id) && !isLocalEpisodeId(id) && state !== "downloaded"
 }
 
 /** A show page's meta line: its first top-level category and its episode count. */

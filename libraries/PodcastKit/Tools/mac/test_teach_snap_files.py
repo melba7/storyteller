@@ -40,6 +40,15 @@ class UnchangedTests(Base):
         self.assertIn(self.id, self.text())
         self.assertIn("not two times", self.text())
 
+    def test_two_mixes_of_an_episode_add_no_ads(self):
+        # 2026-12: a second download with other pauses differed in 337 places, and 68 pieces of the
+        # talk became sponsors.
+        self.label([segment(7, 12, 30.0, 60.0)])
+        self.truth(*[("%d:00.000" % n, "%d:20.000" % n) for n in range(1, 40)])
+        self.assertEqual(self.run_main(), 0)
+        self.assertEqual(self.raw("labels-snapped", self.id + ".json"), self.raw("labels", self.id + ".json"))
+        self.assertIn("two mixes", self.text())
+
     def test_a_label_that_cannot_be_read_is_copied_as_it_is_and_said(self):
         self.write("labels/%s.json" % self.id, "{broken")
         self.truth(("0:33.480", "1:02.120"))

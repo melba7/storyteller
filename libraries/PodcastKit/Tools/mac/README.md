@@ -448,22 +448,23 @@ double-clicked: the files above call it. First of all it makes a backup of the
 marks and checks it (see "Backups"; it uses no Claude allowance, and when it
 fails that is said and the other steps still run). When the folder `copies/` or
 `labels-snapped/` exists it then snaps the labels to the second download (see
-item 5). Then, in this order, it works out each show's habits, trains the model,
-learns the lines that open and end an ad (`teach_cues.py`, see "The opening
-lines" below), makes the library of known ads, builds `podcast-teach` and has it
-write the ad sounds, trains the small meaning model (`podcast-teach meaning`,
-only on a Mac), finds the joints of each episode's audio once
-(`podcast-teach joints`, see `joints.json` below), scores the ad skipping,
-chooses the per-show settings (`teach_settings.py`), and copies the results to
-the folders the phone reads. Every step prints a heading ("Step N of 9"; the
-joints belong to step 7, with the score). A step that fails is said plainly and
-the later steps still run, except that the Swift steps are left out together
-when `podcast-teach` does not build. The meaning step ending with a set-up
-problem (no shelf, no vector for any line, no usable model) or the settings step
-ending without a scorecard does not stop the run. When `labels-snapped/` exists
-the habits, model, opening lines, library, sounds, meaning and score steps read
-it instead of `labels/`. At the end it prints one line per step (worked, nothing
-to do or failed). It counts as done when the copy to the phone worked.
+item 5). Then, in this order, it works out each show's habits, trains the model
+and the ad net (see "The ad net" below), learns the lines that open and end an
+ad (`teach_cues.py`, see "The opening lines" below), makes the library of known
+ads, builds `podcast-teach` and has it write the ad sounds, trains the small
+meaning model (`podcast-teach meaning`, only on a Mac), finds the joints of each
+episode's audio once (`podcast-teach joints`, see `joints.json` below), scores
+the ad skipping, chooses the per-show settings (`teach_settings.py`), and copies
+the results to the folders the phone reads. Every step prints a heading ("Step N
+of 9"; the joints belong to step 7, with the score). A step that fails is said
+plainly and the later steps still run, except that the Swift steps are left out
+together when `podcast-teach` does not build. The meaning step ending with a
+set-up problem (no shelf, no vector for any line, no usable model) or the
+settings step ending without a scorecard does not stop the run. When
+`labels-snapped/` exists the habits, model, opening lines, library, sounds,
+meaning and score steps read it instead of `labels/`. At the end it prints one
+line per step (worked, nothing to do or failed). It counts as done when the copy
+to the phone worked.
 
 ### More episodes and the exam
 
@@ -1091,6 +1092,24 @@ Everything is in `~/Storyteller Lofi/PodcastTeaching`:
   `python3 teach_label.py --retry-failed` in the folder with these tools.
 - `.lock`: how a second run notices the first. Leave it alone.
 
+### The ad net
+
+`teach_net.py [--folder F] [--labels labels]` writes `ad-net.bin`, the phone's
+own finder of ads: where the phone has it, the word rules and the word model
+take no part. It learns from the episodes `teach_train.py` learns from, in 5 to
+10 minutes on the processor, and starts from nothing each time, so no model has
+to be fetched. `teach-finish.sh` runs it right after the word model, with the
+Python of `~/Storyteller Lofi/python-mood` (it needs torch); without that
+environment the step is left out and said, and the phone keeps the net it has.
+Afterwards the shelf is checked as the phone would cut it, and the numbers stand
+in the file. `teach_publish.py` sends the net only when it finds at least 80% of
+the ad seconds there and at least 85% of what it finds is right.
+
+`ad-reader.bin` is the second one, the small language model that reads beside
+the net. It is taught further only now and then, because that takes hours, and
+is published with the same check. How the two work together is in
+`docs/PODCASTS-ADS-TEACHING.md` ("The ad net and the ad reader").
+
 ### The opening lines
 
 `teach_cues.py [--folder F] [--labels labels]` writes `ad-cues.json`: the first
@@ -1114,7 +1133,8 @@ finders that read it come in later milestones of the plan.
 `teach_publish.py` copies the results into the `Podcasts` folder of
 `~/Storyteller Lofi/LofiMusic` and of its iCloud Drive copy, the folder the
 phone follows: `ad-model.json`, `ad-library.json`, `show-habits.json` (from
-`habits.json`), `ad-sounds.json`, `ad-meaning.json` and `show-settings.json`.
+`habits.json`), `ad-sounds.json`, `ad-meaning.json`, `show-settings.json` and,
+when they are there, `ad-net.bin` and `ad-reader.bin` (see "The ad net" above).
 Each file is checked first (it must be JSON with `"version": 1` and under 4.5
 MB) and is only rewritten when it changed.
 

@@ -7,7 +7,7 @@ import { ActivityIndicator, Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
-import { skipNoteWords } from "@/modules/podcasts/ads"
+import { skipNoteUndoLabel, skipNoteWords } from "@/modules/podcasts/ads"
 import {
   miniPlayerLabel,
   showsMiniPlayer,
@@ -23,6 +23,7 @@ import { skipSymbol } from "@/modules/podcasts/playerLook"
 import { miniSubtitle, noteTakesRow } from "@/modules/podcasts/playerSheet"
 
 import { Artwork } from "./Artwork"
+import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
 import { tap } from "./haptics"
 import { usePlaybackSettings } from "./usePlaybackSettings"
@@ -143,7 +144,7 @@ export function MiniPlayerContent() {
             className="bg-secondary rounded-full px-3 py-1.5 active:opacity-60"
             hitSlop={{ top: 8, bottom: 8, left: 4 }}
             accessibilityRole="button"
-            accessibilityLabel="Undo the ad skip"
+            accessibilityLabel={skipNoteUndoLabel(note)}
             onPress={pressUndo}
           >
             <Text
@@ -154,45 +155,41 @@ export function MiniPlayerContent() {
             </Text>
           </Pressable>
         ) : null}
-        <Pressable
-          className="size-11 items-center justify-center"
+        <PressableScale
           accessibilityRole="button"
           accessibilityLabel={isPlaying ? "Pause" : "Play"}
-          onPress={() => {
-            tap()
-            void player.togglePlayPause()
-          }}
+          onPress={() => void player.togglePlayPause()}
         >
-          {isBuffering ? (
-            <ActivityIndicator accessibilityLabel="Buffering" />
-          ) : (
-            <SFIcon
-              name={isPlaying ? "pause.fill" : "play.fill"}
-              size={compact ? 22 : 26}
-              color={ink}
-              fallback={isPlaying ? Pause : Play}
-              filled
-            />
-          )}
-        </Pressable>
+          <View className="size-11 items-center justify-center">
+            {isBuffering ? (
+              <ActivityIndicator accessibilityLabel="Buffering" />
+            ) : (
+              <SFIcon
+                name={isPlaying ? "pause.fill" : "play.fill"}
+                size={compact ? 22 : 26}
+                color={ink}
+                fallback={isPlaying ? Pause : Play}
+                filled
+              />
+            )}
+          </View>
+        </PressableScale>
         {compact ? null : (
-          <Pressable
-            className="size-11 items-center justify-center active:opacity-60"
+          <PressableScale
             accessibilityRole="button"
             accessibilityLabel={skipLabel("ahead", skipForward)}
-            onPress={() => {
-              tap()
-              void player.skip(skipForward)
-            }}
+            onPress={() => void player.skip(skipForward)}
           >
-            <SFIcon
-              name={skipSymbol("ahead", skipForward)}
-              size={28}
-              color={ink}
-              fallback={RotateCw}
-              badge={skipForward}
-            />
-          </Pressable>
+            <View className="size-11 items-center justify-center">
+              <SFIcon
+                name={skipSymbol("ahead", skipForward)}
+                size={28}
+                color={ink}
+                fallback={RotateCw}
+                badge={skipForward}
+              />
+            </View>
+          </PressableScale>
         )}
       </View>
     </View>

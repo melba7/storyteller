@@ -86,7 +86,9 @@ function setup(last: StoredEpisode | null = null) {
     saveArtworkColor: vi.fn(() => Promise.resolve()),
     lastPlayedEpisode: vi.fn(() => Promise.resolve(last)),
     getShow: vi.fn(() => Promise.resolve<Show | null>(show)),
-    getEpisode: vi.fn(() => Promise.resolve<StoredEpisode | null>(null)),
+    getEpisode: vi.fn((_id: string) =>
+      Promise.resolve<StoredEpisode | null>(null),
+    ),
     setInterval: vi.fn((callback: () => void, ms: number) => {
       ticks.push({ callback, ms })
       return ticks.length
@@ -275,6 +277,117 @@ describe("an episode that Swift starts from Up Next", () => {
     handlers.onPlaybackAdvanced?.({ episodeId: "gone" })
     await vi.waitFor(() => expect(deps.getEpisode).toHaveBeenCalledWith("gone"))
     expect(playback.getView().episode?.id).toBe("e1")
+  })
+
+  describe("and the listener takes back the ad the one before ended with", () => {
+    const old = episode({ id: "e1", durationSeconds: 1800 })
+    const next = episode({ id: "e2", positionSeconds: 90 })
+    const back = {
+      episodeId: "e1",
+      wentBackTo: 1700,
+      leftId: "e2",
+      leftPosition: 90,
+    }
+
+    async function intoTheNext(library: StoredEpisode[]) {
+      const all = setup()
+      all.deps.getEpisode.mockImplementation((id: string) =>
+        Promise.resolve(library.find((one) => one.id === id) ?? null),
+      )
+      await all.playback.playEpisode(old, show)
+      all.handlers.onPlaybackEnded?.({
+        episodeId: "e1",
+        position: 1800,
+        duration: 1800,
+        played: true,
+      })
+      all.handlers.onUpNextChange?.({
+        items: [
+          {
+            id: "e2",
+            url: "https://cdn.example.com/2.mp3",
+            type: "audio/mpeg",
+            title: "Episode two",
+            showTitle: "Show",
+            artworkUrl: null,
+            position: 90,
+          },
+        ],
+      })
+      all.handlers.onPlaybackAdvanced?.({ episodeId: "e2" })
+      await vi.waitFor(() =>
+        expect(all.playback.getView().episode?.id).toBe("e2"),
+      )
+      all.handlers.onPlaybackState?.({
+        episodeId: "e2",
+        position: 97,
+        duration: 600,
+        isPlaying: true,
+        isBuffering: false,
+        rate: 1,
+      })
+      all.deps.savePlayback.mockClear()
+      return all
+    }
+
+    it("goes back to that ad, and the episode is not played any more", async () => {
+      const { playback, deps, handlers } = await intoTheNext([
+        { ...old, played: true, positionSeconds: 1800 },
+        next,
+      ])
+      handlers.onPlaybackAdvanced?.(back)
+      await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e1"))
+      expect(playback.getView()).toMatchObject({
+        position: 1700,
+        loaded: true,
+        isBuffering: true,
+      })
+      expect(playback.getView().episode?.played).toBe(false)
+      expect(deps.savePlayback).toHaveBeenLastCalledWith(
+        "e1",
+        1700,
+        false,
+        true,
+      )
+    })
+
+    it("gives the episode in between the place it had", async () => {
+      const { playback, deps, handlers } = await intoTheNext([old, next])
+      handlers.onPlaybackAdvanced?.(back)
+      await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e1"))
+      expect(deps.savePlayback.mock.calls[0]?.slice(0, 3)).toEqual([
+        "e2",
+        90,
+        false,
+      ])
+      expect(deps.savePlayback).toHaveBeenCalledTimes(2)
+    })
+
+    it("follows that episode's state again", async () => {
+      const { playback, handlers } = await intoTheNext([old, next])
+      handlers.onPlaybackAdvanced?.(back)
+      await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e1"))
+      handlers.onPlaybackState?.({
+        episodeId: "e1",
+        position: 1702,
+        duration: 1800,
+        isPlaying: true,
+        isBuffering: false,
+        rate: 1,
+      })
+      expect(playback.getView()).toMatchObject({
+        position: 1702,
+        isPlaying: true,
+      })
+    })
+
+    it("knows an episode that neither the library nor Up Next has", async () => {
+      const { playback, handlers } = await intoTheNext([next])
+      handlers.onPlaybackAdvanced?.(back)
+      await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e1"))
+      expect(playback.getView()).toMatchObject({ position: 1700 })
+      expect(playback.getView().show?.id).toBe("s1")
+    })
   })
 
   // This used to assert that an episode the library lacks froze the player on the old one.

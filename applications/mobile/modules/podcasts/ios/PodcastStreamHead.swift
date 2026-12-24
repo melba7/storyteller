@@ -1,18 +1,18 @@
 // LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
 //
-// The first minutes of a stream, checked for ads while the rest still downloads. As soon as
-// about 15 seconds of audio are on disk the start of the file is copied to a small file, cut at
-// a whole MP3 frame, and transcribed by an analyzer that was made ready ahead; the copy grows in
-// steps (15, 30, 60 seconds, then every 30) to about 3 minutes. After each step the ads the phone
-// remembers are looked for, then the local layers (word rules, promo rules and the small model
-// the Mac taught, LocalAds) and the sounds the Mac taught run at once on the words and bytes so
-// far (PodcastStreamHead+Local.swift). After the 30, 60, 120 and 180 second steps the on-device
-// model is asked, with a session that was asked to prewarm when play started and, after each
-// answer, another one for the next time. At the 30 second step only its sure answers count (an
-// unsure one waits for the 60 second step). For a show the Mac taught usually opens with an ad,
-// the first look covers its usual opening and unsure answers count from the first step
-// (HeadPlan). The ads found are saved as the episode's partial ads file,
-// which the player already reads, and the player is told to read it again.
+// The first minutes of a stream, checked for ads while the rest still downloads. As soon as about
+// 15 seconds of audio are on disk the start of the file is copied to a small file, cut at a whole
+// MP3 frame, and transcribed by an analyzer that was made ready ahead; the copy grows in steps
+// (15, 30, 60 seconds, then every 30) to about 3 minutes. After each step the ads the phone
+// remembers are looked for, then the local layers (LocalAds: the ad net the Mac taught, or the
+// word rules, the promo rules and the small model) and the sounds the Mac taught run at once on
+// the words and bytes so far (PodcastStreamHead+Local.swift). After the 30, 60, 120 and 180
+// second steps the on-device model is asked, with a session that was asked to prewarm when play
+// started and, after each answer, another one for the next time. At the 30 second step only its
+// sure answers count (an unsure one waits for the 60 second step). For a show the Mac taught
+// usually opens with an ad, the first look covers its usual opening and unsure answers count from
+// the first step (HeadPlan). The ads found are saved as the episode's partial ads file, which the
+// player already reads, and the player is told to read it again.
 //
 // The file is not whole, so there is no SHA-256 to name the ads by. Until the download is filed
 // they are kept under a made-up name ("stream-<episode>"), which `adsStore` gives the player;
@@ -381,10 +381,10 @@ final class PodcastStreamHead: @unchecked Sendable {
       let begun = opening.look(in: words, episodeId: episodeId)
       // The local layers and the taught sounds (PodcastStreamHead+Local.swift).
       let (sponsors, duration) = lock.withLock { (self.sponsors, self.episodeDuration) }
-      let local = findLocal(
+      let (known, local) = findLocal(
         lines: lines, transcript: transcript, sponsors: sponsors, episodeDuration: duration,
-        audio: data.prefix(cut.bytes), blockers: remembered.ads + modelAds)
-      save(NewAds.headAds(remembered.ads, local, model: modelAds), covered: fed)
+        audio: data.prefix(cut.bytes), remembered: remembered, model: modelAds)
+      save(NewAds.headAds(known, local, model: modelAds), covered: fed)
       // The first look is done: the player may start (it waits for this, PodcastPlayer+StartHold).
       if !told {
         told = true
@@ -408,7 +408,7 @@ final class PodcastStreamHead: @unchecked Sendable {
           PodcastTimeline.mark(
             episodeId,
             "model: \(modelAds.count) ads in \(Int(Date().timeIntervalSince(startedModel) * 1000)) ms")
-          save(NewAds.headAds(remembered.ads, local, model: modelAds), covered: fed)
+          save(NewAds.headAds(known, local, model: modelAds), covered: fed)
         } catch {
           // The error's type name and case name for the diary, not its words.
           PodcastTimeline.mark(episodeId, "model: no answer (\(AdDiary.note(for: error)))")

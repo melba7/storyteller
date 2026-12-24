@@ -116,6 +116,29 @@ final class LocalOnlyResultTests: XCTestCase {
     XCTAssertEqual(store.loadProgress(detector: "local", version: "2").answers.count, 1)
   }
 
+  func testWhereTheModelOnlyAsksTheLastLookOfThePhonesFindersStandsAlone() throws {
+    // An earlier look at half the transcript gave the ad at 300, and an older result one at 400.
+    try store.save(
+      AdsFile(
+        sha256: "aa", detector: "local", detectorVersion: "1", osVersion: "26.0", duration: 600,
+        ads: [ad(400, 430)]))
+    try store.savePartial(
+      AdsFile(
+        sha256: "aa", detector: "local", detectorVersion: "2", osVersion: "26.0", duration: 600,
+        ads: [ad(300, 340)], undone: [UndoneAd(start: 500, end: 530)], coveredUntil: 350))
+    var progress = AdProgress(sha256: "aa", detector: "local", detectorVersion: "2")
+    progress.answers["k"] = []
+    try store.saveProgress(progress)
+    let saved = try LocalAdsFile.saveFinal(
+      [ad(10, 40), ad(500, 530)], store: store, detector: "local",
+      detectorVersion: LocalAdsFile.localVersion, osVersion: "26.0", duration: 600,
+      afterFailure: true, modelSkips: false)
+    XCTAssertEqual(saved.ads.map(\.start), [10])
+    XCTAssertEqual(saved.undone, [UndoneAd(start: 500, end: 530)])
+    XCTAssertEqual(
+      store.loadProgress(detector: "local", version: "2").answers.count, 1, "its answers stay")
+  }
+
   func testWithoutAFailureTheScratchFilesGoAsBefore() throws {
     try store.saveProgress(AdProgress(sha256: "aa", detector: "local", detectorVersion: "2"))
     _ = try LocalAdsFile.saveFinal(
