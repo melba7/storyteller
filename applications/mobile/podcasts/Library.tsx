@@ -22,7 +22,7 @@ import {
 import { EmptyState } from "./EmptyState"
 import { GridSkeleton } from "./GridSkeleton"
 import { LibraryPane, LibraryTop } from "./LibraryPane"
-import { InTheRoom } from "./ListState"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
@@ -58,6 +58,7 @@ export function Library() {
 function LibraryPage() {
   const segments = useSegments()
   const halves = useStandingFold() !== null
+  const room = useFreeHeight()
   const layout = useGridFrame("shows")
   const { columns, cell } = layout
   const shows = useShows().data
@@ -80,7 +81,7 @@ function LibraryPage() {
       data={rows}
       keyExtractor={rowKey}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+      contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       ListHeaderComponent={
         halves ? (
           <View style={{ paddingBottom: SPACE.underHeading }}>
@@ -128,7 +129,7 @@ function NoShows() {
     <EmptyState
       icon={Podcast}
       title="No Shows Yet"
-      body="The shows you follow stand here, the newest episode first."
+      body="The shows you follow stand here, the one with the newest episode first."
       action={{
         label: "Find a Show",
         onPress: () => router.navigate(SEARCH_HREF),
@@ -145,7 +146,7 @@ function LibraryBar() {
   const shows = useShows().data
   function arrange() {
     if ((shows ?? []).length === 0) {
-      Alert.alert("No shows yet", "Follow a show first, then arrange them.")
+      Alert.alert("No Shows Yet", "Follow a show first, then arrange them.")
       return
     }
     pushOnce(router, arrangeHref(segments))

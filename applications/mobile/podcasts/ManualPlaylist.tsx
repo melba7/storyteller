@@ -170,7 +170,7 @@ export function ManualPlaylist({
         <EmptyState
           icon={ListMusic}
           tone="error"
-          title="Couldn't Load This Playlist"
+          title="This Playlist Couldn't Be Read"
           body={entries.error}
           action={TRY_AGAIN}
         />

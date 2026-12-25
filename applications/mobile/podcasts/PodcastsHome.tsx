@@ -25,7 +25,7 @@ import { GridSkeleton } from "./GridSkeleton"
 import { SHOW_ROW, ShowCell, ShowRow } from "./LibraryShows"
 import { ListHead } from "./ListHead"
 import { ListPage } from "./ListPage"
-import { InTheRoom, ListState } from "./ListState"
+import { InTheRoom, ListState, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
@@ -131,6 +131,7 @@ function ShowList() {
   const router = useRouter()
   const segments = useSegments()
   const { left, right } = usePageFrame()
+  const room = useFreeHeight()
   const shows = useShows()
   const activity = useShowActivity()
   const { view } = useLibraryView()
@@ -180,7 +181,7 @@ function ShowList() {
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="The Library Couldn't Be Read"
+          title="Your Shows Couldn't Be Read"
           body={shows.error}
           action={{ label: "Try Again", onPress: () => void refresh() }}
         />
@@ -193,7 +194,7 @@ function ShowList() {
       data={rows}
       keyExtractor={rowKey}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+      contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
       }
@@ -222,10 +223,10 @@ function ShowList() {
         <InTheRoom>
           <EmptyState
             icon={Podcast}
-            title="No Podcasts Yet"
+            title="No Shows Yet"
             body="Search for a show, or paste its RSS or Apple Podcasts link."
             action={{
-              label: "Find a Podcast",
+              label: "Find a Show",
               onPress: () => router.navigate(SEARCH_HREF),
             }}
           />

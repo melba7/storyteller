@@ -71,12 +71,12 @@ export function SpokenNothing({ onPodcasts }: { onPodcasts: () => void }) {
       {...(anyTranscribed === false
         ? {
             icon: CaptionsOff,
-            title: "No transcripts yet",
+            title: "No Transcripts Yet",
             body: SPOKEN_EMPTY_NOTE,
           }
         : {
             icon: SearchX,
-            title: "Nothing said like that",
+            title: "No Lines Found",
             body: "Only the episodes on this phone are searched here.",
           })}
       action={{ label: "Search Podcasts", onPress: onPodcasts }}

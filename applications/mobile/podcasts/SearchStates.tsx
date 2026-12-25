@@ -64,15 +64,15 @@ export function SearchFailed({
   return offline && onTranscripts ? (
     <EmptyState
       icon={WifiOff}
-      title="You're offline"
-      body="Apple's podcasts can't be searched now, and nothing in your own shows matches. What was said in saved episodes can still be searched."
+      title="You're Offline"
+      body="Nothing in your own shows matches. Transcripts can still be searched."
       action={{ label: "Search Transcripts", onPress: onTranscripts }}
     />
   ) : (
     <EmptyState
       icon={CloudOff}
       tone="error"
-      title="Search didn't work"
+      title="Search Didn't Work"
       body={problem}
       action={{ label: "Try Again", onPress: onRetry }}
     />
@@ -90,7 +90,7 @@ export function SearchNothing({
   return (
     <EmptyState
       icon={SearchX}
-      title={shows ? "No episodes found" : "No podcasts found"}
+      title={shows ? "No Episodes Found" : "No Shows Found"}
       body={
         shows
           ? "There are shows with these words, but no episodes."

@@ -15,7 +15,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
-import { TRY_AGAIN } from "./ListState"
+import { TRY_AGAIN, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useShows } from "./hooks"
@@ -120,6 +120,7 @@ function EpisodeList({
   selection,
 }: ListProps & { beside?: Beside | undefined; selection?: Selection }) {
   const { left, right } = usePageFrame()
+  const room = useFreeHeight()
   const shows = useShowMap()
   const showsRead = !useShows().loading
   // Episodes whose show is no longer followed are left out.
@@ -177,7 +178,7 @@ function EpisodeList({
       windowSize={7}
       keyExtractor={itemKey}
       contentContainerStyle={{
-        flexGrow: 1,
+        minHeight: room,
         paddingLeft: left,
         paddingRight: right,
         paddingBottom: 24,
@@ -204,7 +205,7 @@ function EpisodeList({
               ? {
                   icon: empty.icon,
                   tone: "error" as const,
-                  title: "Couldn't Load the Episodes",
+                  title: "The Episodes Couldn't Be Read",
                   body: episodes.error,
                   action: TRY_AGAIN,
                 }
