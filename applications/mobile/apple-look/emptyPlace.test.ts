@@ -3,9 +3,10 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { offTheFold, underTheFold } from "./emptyPlace"
+import { capsuleColors, offTheFold, underTheFold } from "./emptyPlace"
 import { halvesOf } from "./foldRules"
 import { SCREENS } from "./lookRules"
+import { type Tone, coverTone } from "./tone"
 
 const open = { width: 951, height: 669, left: 0, right: 84 }
 
@@ -54,6 +55,32 @@ describe("what an empty page says on a phone that stands half folded", () => {
   })
 })
 
+describe("the capsule of a page that has nothing", () => {
+  const black = {
+    kind: "theme",
+    page: "#000000",
+    pill: "#2c2c2e",
+    pillInk: "#b57bff",
+  } as Tone
+
+  it("is quiet on the app's own pages, purple words on grey", () => {
+    expect(capsuleColors(black)).toEqual({ fill: "#2c2c2e", ink: "#b57bff" })
+  })
+
+  it("is white on a page in a cover's colour, with words in that colour", () => {
+    const green = coverTone([11, 49, 48])
+    expect(capsuleColors(green)).toEqual({ fill: "#ffffff", ink: green.page })
+  })
+
+  it("has the ink of a player's page, which can be a light one", () => {
+    const light = { ink: "#000000", top: "#f2e8d5" }
+    expect(capsuleColors(black, light)).toEqual({
+      fill: "#000000",
+      ink: "#f2e8d5",
+    })
+  })
+})
+
 describe("the one pattern of empty and error pages", () => {
   const page = SCREENS.get(join("podcasts", "EmptyState.tsx"))!
 
@@ -62,7 +89,9 @@ describe("the one pattern of empty and error pages", () => {
     expect(page).toContain("const SYMBOL = 54")
     expect(page).toMatch(/variant="heading"[\s\S]*variant="second"/)
     expect(page).toContain("const WORDS_WIDTH = 300")
-    expect(page).toMatch(/<MainPill\b/)
+    expect(page).toMatch(
+      /<MainPill\b[^>]*colors=\{capsuleColors\(tone, colors\)\}/,
+    )
     expect(page).not.toContain("SmallPill")
   })
 

@@ -7,7 +7,11 @@ import Animated, { FadeIn } from "react-native-reanimated"
 import { MainPill, WordButton } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { offTheFold, underTheFold } from "@/apple-look/emptyPlace"
+import {
+  capsuleColors,
+  offTheFold,
+  underTheFold,
+} from "@/apple-look/emptyPlace"
 import { MOVE } from "@/apple-look/look"
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
@@ -99,6 +103,7 @@ export function EmptyState({
               label={action.label}
               accessibilityLabel={action.label}
               onPress={action.onPress}
+              colors={capsuleColors(tone, colors)}
             />
             {second ? (
               <WordButton

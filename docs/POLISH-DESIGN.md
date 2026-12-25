@@ -360,9 +360,9 @@ X is its Cancel. No sheet has the word "Done".
 
 What has nothing to show says so in one pattern, the reader too, and
 `podcasts/EmptyState` draws it: a quiet symbol 48 high, a title of 22, one or
-two lines of 17 at most 300 wide and one capsule 48 high, with a second way on
-as a plain word under it. On a half folded phone it stands off the fold, in the
-left half or in the lower one.
+two lines of 17 at most 300 wide and one capsule 48 high (purple words on grey,
+white on a coloured page), with a second way on as a plain word under it. On a
+half folded phone it stands off the fold, in the left half or in the lower one.
 
 Every page draws its bar and its title at once, then still, quiet shapes in the
 place of what comes. Empty and error pages have a symbol, one line, one sentence
