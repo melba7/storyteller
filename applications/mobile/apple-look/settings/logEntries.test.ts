@@ -103,6 +103,16 @@ describe("logEntries", () => {
     ])
   })
 
+  it("takes no words of an error for a program's", () => {
+    for (const words of [
+      "[Error: Network request failed]",
+      "update failed: the server is gone",
+    ])
+      expect(logEntries(`9:41:00 AM | ERROR : ${words} `)).toMatchObject([
+        { words, detail: null },
+      ])
+  })
+
   it("shows what it cannot read as it is", () => {
     expect(logEntries("half a line\nand more")).toEqual([
       {

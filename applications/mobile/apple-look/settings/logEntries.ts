@@ -24,7 +24,7 @@ const START = /^(\d[^|]*?) \| (?:[^|]+ \| )?([A-Z]+) : (.*)$/
 
 /** No sentence: a part of an object, a line of a stack, a question to the database. */
 const RAW =
-  /^\s*(?:[[\]{}"]|at |(?:select|insert|update|delete|create|alter|drop|with) )/
+  /^\s*(?:[\]{}"]|\[(?:\[|$)|at |(?:select|insert|update|delete|create|alter|drop|with) .*\b(?:from|into|set|table|index|as)\b)/
 
 const LEVELS: Record<string, string> = { WARN: "Warning" }
 const levelWord = (level: string) =>
