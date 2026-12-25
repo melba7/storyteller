@@ -71,31 +71,42 @@ export function DragRow({
   // It counts from where the finger came down on the glass. What iOS calls the way of a drag begins
   // only where it took the finger for one, and a quick finger was far by then. Made once, so that
   // it is not set up anew when the row is lifted.
-  const [pan] = useState(() =>
-    Gesture.Pan()
-      .maxPointers(1)
-      .minDistance(0)
-      .onBegin((event) => {
-        "worklet"
-        const at = offset.get()
-        // Setting it ends a move that was still under way.
-        if (take(id, at, event.absoluteY)) offset.set(at)
-      })
-      .onUpdate((event) => {
-        "worklet"
-        const held = hand.get()
-        if (held?.id !== id) return
-        const at = held.grip + event.absoluteY
-        offset.set(at)
-        move(at)
-      })
-      .onFinalize(() => {
-        "worklet"
-        if (hand.get()?.id !== id) return
-        letGo(offset.get())
-        offset.set(withTiming(goals.get()[id] ?? 0, SLIDE))
-      }),
-  )
+  const [pan] = useState(() => {
+    const follow = (finger: number) => {
+      "worklet"
+      const held = hand.get()
+      if (held?.id !== id) return
+      const at = held.grip + finger
+      offset.set(at)
+      move(at)
+    }
+    return (
+      Gesture.Pan()
+        .maxPointers(1)
+        .minDistance(0)
+        .onBegin((event) => {
+          "worklet"
+          const at = offset.get()
+          // Setting it ends a move that was still under way.
+          if (take(id, at, event.absoluteY)) offset.set(at)
+        })
+        .onUpdate((event) => {
+          "worklet"
+          follow(event.absoluteY)
+        })
+        // A quick finger can be gone before a busy app has seen it move: then this is all it hears.
+        .onEnd((event, done) => {
+          "worklet"
+          if (done) follow(event.absoluteY)
+        })
+        .onFinalize(() => {
+          "worklet"
+          if (hand.get()?.id !== id) return
+          letGo(offset.get())
+          offset.set(withTiming(goals.get()[id] ?? 0, SLIDE))
+        })
+    )
+  })
 
   useAnimatedReaction(
     () => goals.get()[id] ?? 0,
