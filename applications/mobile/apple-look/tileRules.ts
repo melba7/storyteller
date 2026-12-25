@@ -49,6 +49,8 @@ export interface Reader {
   bent: boolean
 }
 
+const flat: Reader = { bigWords: false, bent: false }
+
 export function gridFrame(
   kind: GridKind,
   room: Room,
@@ -113,9 +115,7 @@ export interface ShelfTile {
   step: number
 }
 
-/** How much of the next cover looks in where only two fit beside each other. */
-const PEEK = 14
-/** What a row of three or more covers leaves free before the strip. */
+/** What a row of three or more cards leaves free before the strip. */
 const REST = 9
 /** The part of the room that one card takes where only one fits. */
 const ONE_CARD = 0.707
@@ -124,13 +124,6 @@ const FEATURE_SHAPE = 1.4936
 const CARD_SHAPE = 3 / 4
 const BOOK_SHAPE = 2 / 3
 
-/** A cover that stands in a row of `count` in `run` points. */
-function coverIn(run: number, count: number, gap: number): number {
-  if (count < 2) return (run - gap) * ONE_CARD
-  const rest = count === 2 ? gap + PEEK : REST
-  return (run - rest - gap * (count - 1)) / count
-}
-
 function cardIn(run: number, count: number, gap: number): number {
   if (count < 2) return (run - gap) * ONE_CARD
   return count === 2
@@ -138,19 +131,22 @@ function cardIn(run: number, count: number, gap: number): number {
     : (run - REST - gap * (count - 1)) / count
 }
 
+/**
+ * A cover in a row is as wide as one in the grid of shows, within a few points of Apple's, so that
+ * rows and grids of a page stand in the same columns. A wide picture and a column of rows take two.
+ */
 export function shelfTile(
   kind: TileKind,
   room: Room,
   { bigWords }: Pick<Reader, "bigWords">,
 ): ShelfTile {
-  const gap = tileGap(room)
+  const { columns, cell, gap } = gridFrame("shows", room, flat)
   // From the first tile to the strip or the edge of the glass.
   const run = Math.max(1, room.width - room.left - sideOf(room) - room.right)
   // A phone on its side is too low for covers of this size with their words.
-  const highest = fillsScreen(room) ? room.height * 0.35 : Infinity
-  const count = Math.max(2, Math.round((run + gap) / (195 + gap)))
-  const cover = (many: number) =>
-    Math.max(1, Math.floor(Math.min(highest, coverIn(run, many, gap))))
+  const low = fillsScreen(room)
+  const cover = (width: number) =>
+    low ? Math.min(cut(room.height * 0.35), width) : width
   const tile = (width: number, height: number) => ({
     width,
     height,
@@ -166,11 +162,13 @@ export function shelfTile(
     return tile(whole, Math.floor(whole / CARD_SHAPE))
   }
   if (kind === "feature" || kind === "row") {
-    const width = 2 * cover(count) + gap
+    const width = 2 * cover(cell) + gap
     return tile(width, kind === "row" ? 0 : Math.round(width / FEATURE_SHAPE))
   }
-  const side = cover(bigWords ? count - 1 : count)
-  return kind === "book"
-    ? tile(Math.round(side * BOOK_SHAPE), side)
-    : tile(side, side)
+  const big = gridFrame("shows", room, { ...flat, bigWords: true })
+  // The grid never has less than two covers beside each other, a row can.
+  const wide =
+    big.columns < columns ? big.cell : Math.floor((run - gap) * ONE_CARD)
+  const side = cover(bigWords ? wide : cell)
+  return kind === "book" ? tile(cut(side * BOOK_SHAPE), side) : tile(side, side)
 }
