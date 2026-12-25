@@ -90,7 +90,9 @@ export function BooksGrid({
   return (
     <LegendList
       {...place}
-      style={{ flex: 1 }}
+      // The list makes itself as narrow as one cover when the sides of the window before still stand
+      // on a smaller one, as they do for a moment when the phone folds. It has to fill the page.
+      style={{ flex: 1, width: "100%" }}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
       contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
       data={books}
