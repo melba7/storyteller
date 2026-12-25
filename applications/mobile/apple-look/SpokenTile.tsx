@@ -11,16 +11,20 @@ export function SpokenTile({
   tile,
   children,
 }: {
-  /** The tile, whose role and label the frame says. */
+  /** The tile, for whom the frame speaks. */
   tile: ReactElement<AccessibilityProps>
   /** The router's link around it. */
   children: ReactElement
 }) {
+  const { accessibilityLabel, accessibilityValue, accessibilityHint } =
+    tile.props
   return (
     <View
       accessible
       accessibilityRole={tile.props.accessibilityRole}
-      accessibilityLabel={tile.props.accessibilityLabel}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={accessibilityValue}
+      accessibilityHint={accessibilityHint}
     >
       {children}
     </View>
