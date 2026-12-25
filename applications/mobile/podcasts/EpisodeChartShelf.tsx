@@ -1,66 +1,65 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { FlatList, View } from "react-native"
 
-import {
-  EPISODE_COVER,
-  EPISODE_ROWS,
-  EPISODE_ROW_HEIGHT,
-  EPISODE_SHELF_HEIGHT,
-  SHELF_GAP,
-  episodeColumnWidth,
-  pagesOfRows,
-} from "@/modules/podcasts/homeLook"
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { RADIUS, SPACE } from "@/apple-look/look"
+import { EPISODE_ROWS, pagesOfRows } from "@/modules/podcasts/homeLook"
+import { minuteNow } from "@/modules/podcasts/sameProps"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
 import { ShelfRoom } from "./ShelfRoom"
-import { TrendingEpisodeRow } from "./TrendingEpisodeRow"
-import { usePageFrame, useShelfFrame } from "./usePageFrame"
+import {
+  TRENDING_COVER,
+  TrendingEpisodeRow,
+  useTrendingRowHeight,
+} from "./TrendingEpisodeRow"
+import { useShelfFrame } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
+import { useShelfTile } from "./useTiles"
 
 /**
- * Apple's episode chart ("Trending Episodes") as pages of three rows side by side, each page a
- * little narrower than the window so the next one peeks in, as Apple Podcasts draws it. Each
- * row is a `TrendingEpisodeRow`. A horizontal list, so only the pages near the screen are drawn.
+ * Apple's episode chart ("Trending Episodes") as columns of three rows side by side, two covers of
+ * the shelves above wide. A horizontal list, so only the columns near the screen are drawn.
  */
 export function EpisodeChartShelf({
   episodes,
 }: {
   episodes: readonly ChartEpisode[]
 }) {
-  const { width: room, inside } = useShelfFrame()
-  const width = episodeColumnWidth(room)
-  const row = useRestingCard<FlatList<ChartEpisode[]>>(width + SHELF_GAP)
-  const pages = pagesOfRows(episodes)
+  const { inside } = useShelfFrame()
+  const { width, gap, step } = useShelfTile("row")
+  const row = useRestingCard<FlatList<ChartEpisode[]>>(step)
+  const columns = pagesOfRows(episodes)
   // One clock for the whole shelf, so "20h ago" does not differ between rows.
-  const now = Date.now()
+  const now = minuteNow()
   return (
     <ShelfRoom>
       <FlatList
         {...row}
         horizontal
-        data={pages}
-        keyExtractor={(page) => page[0]!.episodeId}
+        data={columns}
+        keyExtractor={(column) => column[0]!.episodeId}
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToAlignment="start"
         contentContainerStyle={inside}
-        ItemSeparatorComponent={() => <View style={{ width: SHELF_GAP }} />}
+        ItemSeparatorComponent={() => <View style={{ width: gap }} />}
         getItemLayout={(_, index) => ({
           length: width,
-          offset: inside.paddingLeft + index * (width + SHELF_GAP),
+          offset: inside.paddingLeft + index * step,
           index,
         })}
         initialNumToRender={2}
         maxToRenderPerBatch={2}
         windowSize={5}
-        renderItem={({ item: page }) => (
-          <View style={{ width, height: EPISODE_SHELF_HEIGHT }}>
-            {page.map((episode, index) => (
+        renderItem={({ item: column }) => (
+          <View style={{ width }}>
+            {column.map((episode, index) => (
               <TrendingEpisodeRow
                 key={episode.episodeId}
                 episode={episode}
                 now={now}
-                last={index === page.length - 1}
+                last={index === column.length - 1}
               />
             ))}
           </View>
@@ -70,40 +69,46 @@ export function EpisodeChartShelf({
   )
 }
 
-/** The loading shelf: grey rows of the real shelf's exact height. Hidden from VoiceOver. */
+/** The room of that shelf while it is not drawn yet. */
+export function EpisodeShelfRoom() {
+  return <View style={{ height: EPISODE_ROWS * useTrendingRowHeight() }} />
+}
+
+/** The shelf while it loads: rows of the real ones' size. */
 export function EpisodeShelfSkeleton() {
-  const frame = usePageFrame()
+  const { inside } = useShelfFrame()
+  const { width, gap } = useShelfTile("row")
+  const height = useTrendingRowHeight()
   return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={{
-        height: EPISODE_SHELF_HEIGHT,
-        width: episodeColumnWidth(frame.width) + frame.left,
-        overflow: "hidden",
-        paddingLeft: frame.left,
-      }}
-    >
-      {Array.from({ length: EPISODE_ROWS }, (_, i) => (
+    <SkeletonGroup>
+      <ShelfRoom>
         <View
-          key={i}
-          style={{
-            height: EPISODE_ROW_HEIGHT,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 12,
-          }}
+          className="flex-row overflow-hidden"
+          style={{ height: EPISODE_ROWS * height, ...inside, gap }}
         >
-          <View
-            className="bg-secondary rounded-[8px]"
-            style={{ width: EPISODE_COVER, height: EPISODE_COVER }}
-          />
-          <View style={{ flex: 1, gap: 8 }}>
-            <View className="bg-secondary h-4 w-4/5 rounded-full" />
-            <View className="bg-secondary h-4 w-3/5 rounded-full" />
-          </View>
+          {[0, 1, 2].map((column) => (
+            <View key={column} style={{ width }}>
+              {Array.from({ length: EPISODE_ROWS }, (_, row) => (
+                <View
+                  key={row}
+                  className="flex-row items-center"
+                  style={{ height, gap: SPACE.besidePicture }}
+                >
+                  <Skeleton
+                    width={TRENDING_COVER}
+                    height={TRENDING_COVER}
+                    radius={RADIUS.smallCover}
+                  />
+                  <View className="flex-1 gap-2">
+                    <Skeleton width="80%" height={12} radius={6} />
+                    <Skeleton width="50%" height={10} radius={5} />
+                  </View>
+                </View>
+              ))}
+            </View>
+          ))}
         </View>
-      ))}
-    </View>
+      </ShelfRoom>
+    </SkeletonGroup>
   )
 }

@@ -2,13 +2,9 @@
 import { ScrollView, type ScrollViewInstance, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { HEADER_FALLBACK } from "@/modules/podcasts/artworkTint"
-import {
-  type FeaturedCard,
-  featuredCardSize,
-} from "@/modules/podcasts/featured"
-import { cardPalette, WORDS_FADE, wordsFade } from "@/modules/podcasts/homeLook"
+import { type FeaturedCard } from "@/modules/podcasts/featured"
 
 import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
@@ -16,92 +12,82 @@ import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { useShelfFrame } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { useArtworkColor } from "./useWash"
+import { TILE_MAX_SCALE, useShelfTile, useTileScale } from "./useTiles"
 
-const GAP = 12
-const RADIUS = 16
+/** The words over a picture: what it is, the show in large words, who makes it. */
+const WORDS = 16.1 + 25.04 + 19.67
 
-function Card({ card, size }: { card: FeaturedCard; size: number }) {
+function Card({
+  card: { label, show },
+  width,
+  height,
+}: {
+  card: FeaturedCard
+  width: number
+  height: number
+}) {
   const open = useOpenPreview()
-  const { show } = card
-  const color = useArtworkColor(
-    { id: show.appleId, imageUrl: show.imageUrl, artworkColor: null },
-    false,
-  )
-  const palette = cardPalette(color ?? HEADER_FALLBACK)
   return (
     <PressableScale
-      style={{ width: size, height: size }}
+      style={{ width }}
       accessibilityRole="button"
-      accessibilityLabel={`${card.label.toLowerCase()}, ${show.title}${show.author ? `, ${show.author}` : ""}`}
+      accessibilityLabel={[label, show.title, show.author]
+        .filter((part) => part !== "")
+        .join(", ")}
       onPress={() => open(show.feedUrl)}
     >
+      <Text
+        variant="date"
+        className="text-muted-foreground"
+        numberOfLines={1}
+        maxFontSizeMultiplier={TILE_MAX_SCALE}
+      >
+        {label}
+      </Text>
+      <Text
+        variant="headline"
+        numberOfLines={1}
+        maxFontSizeMultiplier={TILE_MAX_SCALE}
+      >
+        {show.title}
+      </Text>
+      <Text
+        variant="second"
+        className="text-muted-foreground"
+        numberOfLines={1}
+        maxFontSizeMultiplier={TILE_MAX_SCALE}
+      >
+        {show.author}
+      </Text>
+      {/* The cover fills the wide picture from edge to edge, cut above and below. */}
       <View
+        className="items-center justify-center overflow-hidden"
         style={{
-          width: size,
-          height: size,
-          borderRadius: RADIUS,
-          overflow: "hidden",
-          backgroundColor: palette.background,
+          width,
+          height,
+          marginTop: SPACE.underCover,
+          borderRadius: RADIUS.cover,
         }}
       >
         <Artwork
           uri={show.imageUrl}
-          size={size}
+          size={width}
           className="rounded-none border-0"
         />
-        {/* The cover fades into its own colour above the words. */}
-        <View
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            bottom: 0,
-            maxHeight: size,
-            paddingHorizontal: 16,
-            paddingTop: WORDS_FADE,
-            paddingBottom: 16,
-            backgroundImage: wordsFade(palette.background),
-          }}
-        >
-          <Text
-            className="text-[13px] font-semibold"
-            style={{ color: palette.label }}
-            numberOfLines={1}
-          >
-            {card.label}
-          </Text>
-          <Text
-            className="mt-1 text-[26px] leading-8 font-bold"
-            style={{ color: palette.text }}
-            numberOfLines={2}
-          >
-            {show.title}
-          </Text>
-          {show.author ? (
-            <Text
-              className="mt-0.5 text-base"
-              style={{ color: palette.text, opacity: 0.85 }}
-              numberOfLines={1}
-            >
-              {show.author}
-            </Text>
-          ) : null}
-        </View>
       </View>
     </PressableScale>
   )
 }
 
 /**
- * New's featured cards: a row that pages card by card, each a square filled by the
- * show's cover, whose lower part fades into its own colour under a grey caps label, the title
- * and the author. The next card peeks in at the right.
+ * New's featured shows: the first of the top chart and one for each category Mo follows. Over each
+ * wide picture stands what it is, the show's name in large thin words and who makes it. The next
+ * one looks in at the right.
  */
 export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
-  const { width: room, inside } = useShelfFrame()
-  const width = featuredCardSize(room)
-  const row = useRestingCard<ScrollViewInstance>(width + GAP)
+  const { inside } = useShelfFrame()
+  const { width, height, gap, step } = useShelfTile("feature")
+  const row = useRestingCard<ScrollViewInstance>(step)
   return (
     <ShelfRoom>
       <ScrollView
@@ -110,34 +96,48 @@ export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
         showsHorizontalScrollIndicator={false}
         decelerationRate="fast"
         snapToAlignment="start"
-        contentContainerStyle={{ ...inside, gap: GAP }}
+        contentContainerStyle={{ ...inside, gap }}
       >
         {cards.map((card) => (
-          <Card key={card.show.appleId} card={card} size={width} />
+          <Card
+            key={card.show.appleId}
+            card={card}
+            width={width}
+            height={height}
+          />
         ))}
       </ScrollView>
     </ShelfRoom>
   )
 }
 
-/** The featured cards' shape while the chart loads, so what is under them does not jump. */
+/** The featured shows' shape while the chart loads, so what is under them does not jump. */
 export function FeaturedSkeleton() {
-  const { width: room, inside } = useShelfFrame()
-  const size = featuredCardSize(room)
+  const { inside } = useShelfFrame()
+  const { width, height, gap } = useShelfTile("feature")
+  const words = WORDS * useTileScale()
   return (
     <SkeletonGroup>
       <ShelfRoom>
         <View
+          className="flex-row overflow-hidden"
           style={{
-            height: size,
-            flexDirection: "row",
-            overflow: "hidden",
+            height: words + SPACE.underCover + height,
             ...inside,
-            gap: GAP,
+            gap,
           }}
         >
-          {[0, 1].map((index) => (
-            <Skeleton key={index} width={size} height={size} radius={RADIUS} />
+          {[0, 1, 2].map((card) => (
+            <View key={card} style={{ width }}>
+              <View className="justify-center gap-2" style={{ height: words }}>
+                <Skeleton width="25%" height={10} radius={5} />
+                <Skeleton width="70%" height={18} radius={9} />
+                <Skeleton width="45%" height={12} radius={6} />
+              </View>
+              <View style={{ marginTop: SPACE.underCover }}>
+                <Skeleton height={height} radius={RADIUS.cover} />
+              </View>
+            </View>
           ))}
         </View>
       </ShelfRoom>

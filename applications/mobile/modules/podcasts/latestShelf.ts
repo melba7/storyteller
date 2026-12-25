@@ -3,8 +3,12 @@
 // New's top grid: the newest episodes of the followed shows, drawn as tiles with a long-press
 // preview.
 
-import { type MenuItem } from "./episodeMenuModel"
-import { dateWords, shortLength, stripHtml } from "./episodeRowLook"
+import {
+  capsuleLook,
+  dateWords,
+  shortLength,
+  stripHtml,
+} from "./episodeRowLook"
 import { SHELF_GAP, SHELF_GUTTER } from "./homeLook"
 import { type Show, type StoredEpisode } from "./library"
 
@@ -57,13 +61,34 @@ export type TilePreview = {
 
 const SNIPPET_MAX = 280
 
-function eyebrowOf(episode: StoredEpisode, now: number): string {
+/**
+ * The line over an episode's title: "17h ago · 42m", and "17h ago · 12m left" once it was started
+ * (what is left at `speed`).
+ */
+export function tileLine(
+  episode: StoredEpisode,
+  now: number,
+  speed = 1,
+): string {
+  const started = capsuleLook(episode, speed)
   return [
     dateWords(episode.publishedAt, now),
-    shortLength(episode.durationSeconds),
+    started.progress === null
+      ? shortLength(episode.durationSeconds)
+      : started.spoken,
   ]
     .filter((part) => part !== "")
     .join(" · ")
+}
+
+/** Whether the start of the notes has any words. The whole of long notes takes long to read. */
+export function hasNotes(notes: string | null): boolean {
+  return (
+    (notes ?? "")
+      .slice(0, 2000)
+      .replace(/<[^>]*>/g, "")
+      .trim() !== ""
+  )
 }
 
 /** What the long-press preview card says about an episode. */
@@ -81,45 +106,18 @@ export function tilePreview(
   return {
     title: episode.title,
     showTitle: show?.title ?? "",
-    meta: eyebrowOf(episode, now),
+    meta: tileLine(episode, now),
     snippet,
   }
 }
 
 /**
- * The size of the long-press preview card. With notes it holds the art row, four lines of
- * title and six of notes, with the text up to 1.1 times its size; without notes it is shorter,
+ * The size of the long-press preview card. With notes it holds the picture's row, four lines of
+ * title and six of notes, with the text up to 1.2 times its size; without notes it is shorter,
  * so the card has no empty lower half.
  */
-export function peekSize(preview: Pick<TilePreview, "snippet">): {
-  width: number
-  height: number
-} {
-  return { width: 320, height: preview.snippet === "" ? 224 : 364 }
-}
-
-/** The long-press menu on a tile: Apple's titles and symbols, in this order. */
-export function tileActions({ starred }: { starred: boolean }): MenuItem[] {
-  return [
-    { id: "play", title: "Play", icon: "play.fill" },
-    {
-      id: "next",
-      title: "Play Next",
-      icon: "text.line.first.and.arrowtriangle.forward",
-    },
-    {
-      id: "last",
-      title: "Play Last",
-      icon: "text.line.last.and.arrowtriangle.forward",
-    },
-    {
-      id: "save",
-      title: starred ? "Unsave" : "Save",
-      icon: starred ? "bookmark.fill" : "bookmark",
-    },
-    { id: "episode", title: "Go to Episode", icon: "info.circle" },
-    { id: "show", title: "Go to Show", icon: "dot.radiowaves.up.forward" },
-  ]
+export function peekSize(notes: boolean): { width: number; height: number } {
+  return { width: 340, height: notes ? 368 : 220 }
 }
 
 /** The newest `cap` dated episodes as tiles, newest first. The input is not changed. */
@@ -148,7 +146,7 @@ export function latestShelfTiles(
         title: episode.title,
         episode,
         show: show ?? null,
-        eyebrow: eyebrowOf(episode, now),
+        eyebrow: tileLine(episode, now),
         showTitle: show?.title ?? "",
         played: episode.played,
       }

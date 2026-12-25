@@ -2,6 +2,7 @@ import { UP_NEXT_LIMIT } from "./homeSql"
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 //
 // Pure rules for Home: the order of the Up Next shelf and of "Your Top Shows".
+import { type ChartShow } from "./charts"
 import { type Show, type StoredEpisode } from "./library"
 import { LOCAL_SHOW_ID } from "./localFiles"
 
@@ -31,8 +32,9 @@ function newestFirst(
 /**
  * Home's Up Next shelf from the candidates (`UP_NEXT_CANDIDATES_SQL`): episodes in progress,
  * the one played last first, then the newest unplayed episode of each followed show, newest
- * first. No episode twice, no more than `limit`. An added file only counts while in
- * progress, and only one "new" episode per show.
+ * first. No episode twice, no more than `limit`, of which half is kept for new episodes however
+ * many were started. An added file only counts while in progress, and only one "new" episode per
+ * show.
  */
 export function orderUpNextShelf(
   candidates: readonly StoredEpisode[],
@@ -71,8 +73,11 @@ export function orderUpNextShelf(
       { id: b.id, at: b.publishedAt },
     ),
   )
+  const kept = Math.min(added.length, Math.ceil(limit / 2))
   return [
-    ...resume.map((episode) => ({ episode, kind: "resume" as const })),
+    ...resume
+      .slice(0, limit - kept)
+      .map((episode) => ({ episode, kind: "resume" as const })),
     ...added.map((episode) => ({ episode, kind: "new" as const })),
   ].slice(0, limit)
 }
@@ -100,4 +105,23 @@ export function rankTopShows(
       return a.title.localeCompare(b.title) || a.id.localeCompare(b.id)
     })
     .slice(0, limit)
+}
+
+/**
+ * "You Might Like": the shows suggested for each followed category in turn, first the best of each,
+ * then the second best, each show once.
+ */
+export function mightLike(
+  suggestions: readonly { shows: readonly ChartShow[] }[],
+  limit = 12,
+): ChartShow[] {
+  const longest = Math.max(0, ...suggestions.map(({ shows }) => shows.length))
+  const byFeed = new Map<string, ChartShow>()
+  for (let place = 0; place < longest; place += 1) {
+    for (const { shows } of suggestions) {
+      const show = shows[place]
+      if (show && !byFeed.has(show.feedUrl)) byFeed.set(show.feedUrl, show)
+    }
+  }
+  return [...byFeed.values()].slice(0, limit)
 }

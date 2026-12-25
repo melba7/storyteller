@@ -5,9 +5,10 @@ import {
   LATEST_SHELF_CAP,
   gridColumns,
   gridTileSize,
+  hasNotes,
   latestShelfTiles,
   peekSize,
-  tileActions,
+  tileLine,
   tilePreview,
 } from "./latestShelf"
 import { type Show, type StoredEpisode } from "./library"
@@ -127,6 +128,16 @@ describe("tile facts", () => {
     expect(latestShelfTiles([none], [show()], NOW)[0]?.eyebrow).toBe("17h ago")
   })
 
+  it("says what is left of a started episode, at the speed it is played with", () => {
+    const started = episode("a", {
+      publishedAt: NOW - 3 * HOUR,
+      durationSeconds: 60 * 60,
+      positionSeconds: 20 * 60,
+    })
+    expect(tileLine(started, NOW)).toBe("3h ago · 40m left")
+    expect(tileLine(started, NOW, 2)).toBe("3h ago · 20m left")
+  })
+
   it("carries the episode and show and whether it was played", () => {
     const e = episode("a", { played: true })
     const tile = latestShelfTiles([e], [show()], NOW)[0]
@@ -168,37 +179,21 @@ describe("tilePreview", () => {
   })
 })
 
-describe("peekSize", () => {
+describe("the preview card", () => {
   it("is tall enough for the notes, and shorter without them", () => {
-    const base = { title: "T", showTitle: "S", meta: "1h ago" }
-    const withNotes = peekSize({ ...base, snippet: "Some notes" })
-    const without = peekSize({ ...base, snippet: "" })
-    // 16 + 72 art + 12 + 4 x 24 title + 8 + 6 x 20 notes + 16 = 340 at the usual text size.
-    expect(withNotes.height).toBeGreaterThanOrEqual(340)
-    // The same without the notes and their gap is 212.
-    expect(without.height).toBeGreaterThanOrEqual(212)
+    const withNotes = peekSize(true)
+    const without = peekSize(false)
+    // 16 + 64 picture + 12 + 4 x 24 title + 6 + 6 x 22 notes + 16 = 342 at Mo's text size.
+    expect(withNotes.height).toBeGreaterThanOrEqual(342)
+    // The same without the notes and their gap is 204.
+    expect(without.height).toBeGreaterThanOrEqual(204)
     expect(without.height).toBeLessThan(withNotes.height)
     expect(without.width).toBe(withNotes.width)
   })
-})
 
-describe("tileActions", () => {
-  it("lists the actions in order", () => {
-    expect(tileActions({ starred: false }).map((a) => a.id)).toEqual([
-      "play",
-      "next",
-      "last",
-      "save",
-      "episode",
-      "show",
-    ])
-  })
-
-  it("flips Save to Unsave", () => {
-    const save = (starred: boolean) =>
-      tileActions({ starred }).find((a) => a.id === "save")
-    expect(save(false)?.title).toBe("Save")
-    expect(save(true)?.title).toBe("Unsave")
-    expect(save(true)?.icon).toBe("bookmark.fill")
+  it("knows notes that hold no words", () => {
+    expect(hasNotes(null)).toBe(false)
+    expect(hasNotes("<p> </p>")).toBe(false)
+    expect(hasNotes("<p>Hello</p>")).toBe(true)
   })
 })

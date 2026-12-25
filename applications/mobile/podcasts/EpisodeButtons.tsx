@@ -1,0 +1,88 @@
+// LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { Ellipsis, Pause, Play } from "lucide-react-native"
+import { Pressable, View } from "react-native"
+
+import { SmallPill } from "@/apple-look/Buttons"
+import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
+import { downloadLook } from "@/modules/podcasts/downloads"
+import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
+import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
+import { isPreviewId } from "@/modules/podcasts/preview"
+
+import { DownloadButton } from "./DownloadButton"
+import { EpisodeMenu } from "./EpisodeMenu"
+import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { SFIcon } from "./SFIcon"
+import { useDownload } from "./useDownloads"
+import { useEpisodeSpeed } from "./useListenSpeed"
+
+/** The play button of a card or a row: what is left of it, with a short bar once it was started. */
+export function EpisodePill({
+  episode,
+  show,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+}) {
+  const status = useEpisodeStatus(episode.id)
+  const look = capsuleLook(episode, useEpisodeSpeed(episode, show))
+  const playing = status !== "idle"
+  const word = playing ? "Pause" : "Play"
+  return (
+    <SmallPill
+      label={look.label || word}
+      symbol={
+        playing
+          ? { name: "pause.fill", fallback: Pause, filled: true }
+          : { name: "play.fill", fallback: Play, filled: true }
+      }
+      {...(look.progress === null ? {} : { heard: look.progress })}
+      accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
+        .filter((part) => part !== "")
+        .join(", ")}
+      onPress={() => pressEpisode(episode, show, status)}
+    />
+  )
+}
+
+/** The dots that open an episode's menu, and the download arrow until it is on the phone. */
+export function EpisodeEnd({
+  episode,
+  show,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+}) {
+  const { quiet, kind } = useTone()
+  const look = downloadLook(useDownload(episode.id), episode.title)
+  const canDownload =
+    !isLocalEpisodeId(episode.id) &&
+    !isPreviewId(episode.id) &&
+    look.icon !== "done"
+  return (
+    // The dots end where the words do; the areas to touch reach past them.
+    <View
+      className="ml-auto flex-row items-center"
+      style={{ marginRight: -12 }}
+    >
+      {canDownload ? (
+        <DownloadButton
+          episode={episode}
+          size={BUTTON.touch}
+          quiet
+          {...(kind === "cover" ? { tone: "onColor", ink: quiet } : {})}
+        />
+      ) : null}
+      <EpisodeMenu episode={episode} show={show}>
+        <Pressable
+          className="size-11 items-center justify-center"
+          accessibilityLabel={`More for ${episode.title}`}
+        >
+          <SFIcon name="ellipsis" size={18} color={quiet} fallback={Ellipsis} />
+        </Pressable>
+      </EpisodeMenu>
+    </View>
+  )
+}

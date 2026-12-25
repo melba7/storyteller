@@ -155,7 +155,6 @@ describe("the app's screens", () => {
       join("app", "(root)", "index.tsx"),
       join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
-      join("podcasts", "EpisodePeek.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
       join("podcasts", "PodcastsHome.tsx"),
       join("podcasts", "SearchShows.tsx"),
@@ -166,6 +165,7 @@ describe("the app's screens", () => {
       join("apple-look", "SectionHeader.tsx"),
       join("podcasts", "PodcastEpisode.tsx"),
       join("podcasts", "PressableScale.tsx"),
+      join("podcasts", "ShelfHeading.tsx"),
     ])
   })
 

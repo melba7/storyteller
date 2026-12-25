@@ -2,8 +2,8 @@
 import { useRouter, useSegments } from "expo-router"
 import { StyleSheet, View } from "react-native"
 
+import { SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { EPISODE_COVER, EPISODE_ROW_HEIGHT } from "@/modules/podcasts/homeLook"
 import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 import { chartPreview, trendingLine } from "@/modules/podcasts/trendingEpisode"
@@ -11,13 +11,20 @@ import { chartPreview, trendingLine } from "@/modules/podcasts/trendingEpisode"
 import { Artwork } from "./Artwork"
 import { EpisodeMenu } from "./EpisodeMenu"
 import { PressableScale } from "./PressableScale"
+import { TILE_MAX_SCALE, useTileScale } from "./useTiles"
 
-const LINE = { fontSize: 15, lineHeight: 20 }
-/**
- * The rows are a fixed 76 pt, so their text may grow only to 1.2 times (3 lines of 24 pt fit).
- * Past that the lines would overlap the next row.
- */
-const MAX_SCALE = 1.2
+/** The side of a row's cover. */
+export const TRENDING_COVER = 62
+/** A title of two lines and the quiet line under it, as high as their text styles are. */
+const WORDS = 2 * 17.88 + 17.88 + 2
+/** What a row keeps free over and under itself. */
+const AROUND = 11
+
+/** How high a row is: all of them the same, so that a shelf of them never moves. */
+export function useTrendingRowHeight(): number {
+  const words = WORDS * useTileScale()
+  return Math.ceil(Math.max(TRENDING_COVER, words)) + 2 * AROUND
+}
 
 /** Apple's small grey "E" for an explicit episode. */
 function ExplicitMark() {
@@ -39,34 +46,31 @@ function ExplicitMark() {
 }
 
 /**
- * One trending episode as Apple draws it: the cover, the title on up to two lines, then how long
- * ago and how long ("20h ago · 3 h 33 min") with an "E" for an explicit one, and a "..." menu
- * (Share, Play Next, Play Last) when the lookup gave the episode's audio. A tap opens the show's
- * preview at that episode, where it plays, and the show can be followed, saved or downloaded.
- * A hairline sits under every row but the last of its group.
+ * An episode that is not in Mo's library, as Apple's chart draws it: the cover, the title on up to
+ * two lines, then how long ago and how long ("20h ago · 3 h 33 min") with an "E" for an explicit
+ * one, and "..." when the lookup gave the episode's audio. A tap opens the show's preview at that
+ * episode, where it plays, and the show can be followed. A faint line stands under every row but
+ * the last of its group. `line` replaces the quiet line (Search names the show there).
  */
 export function TrendingEpisodeRow({
   episode,
   now,
   last,
+  line = trendingLine(episode, now),
 }: {
   episode: ChartEpisode
   now: number
   last: boolean
+  line?: string
 }) {
   const router = useRouter()
   const segments = useSegments()
-  const line = trendingLine(episode, now)
+  const height = useTrendingRowHeight()
   const preview = chartPreview(episode)
   return (
-    <View
-      className="border-border flex-row items-center"
-      style={{
-        height: EPISODE_ROW_HEIGHT,
-        borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
-      }}
-    >
+    <View className="flex-row items-center" style={{ height }}>
       <PressableScale
+        size="row"
         accessibilityRole="button"
         accessibilityLabel={[
           episode.title,
@@ -79,7 +83,12 @@ export function TrendingEpisodeRow({
         // The class widens the press area itself; the style only reaches the scaled view inside
         // it. Without the class the press area shrinks to the cover and the text gets no width.
         className="flex-1"
-        style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}
+        style={{
+          flex: 1,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: SPACE.besidePicture,
+        }}
         onPress={() =>
           pushOnce(
             router,
@@ -93,24 +102,23 @@ export function TrendingEpisodeRow({
       >
         <Artwork
           uri={episode.imageUrl}
-          size={EPISODE_COVER}
-          className="rounded-[8px]"
+          size={TRENDING_COVER}
+          className="rounded-[5px] border-0"
         />
-        <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, gap: 2 }}>
           <Text
-            maxFontSizeMultiplier={MAX_SCALE}
+            variant="cardTitle"
+            maxFontSizeMultiplier={TILE_MAX_SCALE}
             numberOfLines={2}
-            className="font-semibold"
-            style={LINE}
           >
             {episode.title}
           </Text>
           <View className="flex-row items-center gap-1.5">
             <Text
-              maxFontSizeMultiplier={MAX_SCALE}
+              variant="caption"
+              maxFontSizeMultiplier={TILE_MAX_SCALE}
               className="text-muted-foreground shrink"
               numberOfLines={1}
-              style={LINE}
             >
               {line}
             </Text>
@@ -119,9 +127,20 @@ export function TrendingEpisodeRow({
         </View>
       </PressableScale>
       {preview ? (
-        <EpisodeMenu episode={preview.episode} show={preview.show} />
-      ) : (
-        <View style={{ width: 8 }} />
+        // The dots end where the row ends; the area around them reaches past it.
+        <View style={{ marginRight: -12 }}>
+          <EpisodeMenu episode={preview.episode} show={preview.show} />
+        </View>
+      ) : null}
+      {last ? null : (
+        <View
+          pointerEvents="none"
+          className="bg-border absolute right-0 bottom-0"
+          style={{
+            left: TRENDING_COVER + SPACE.besidePicture,
+            height: StyleSheet.hairlineWidth,
+          }}
+        />
       )}
     </View>
   )
