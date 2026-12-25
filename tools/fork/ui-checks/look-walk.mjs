@@ -15,6 +15,10 @@ const LINE = 300
 
 const link = (path) => `storyteller:///${path}`
 
+/** How long a page on the way to another one gets. The reader draws its book after it has opened. */
+const onTheWay = (path) =>
+  path.startsWith("read/") ? { quiet: 500 } : { first: 500, quiet: 150 }
+
 export class Walk {
   /**
    * `hands` is look-sim on the phone `udid`, `app` the app's id. `places` are the positions the
@@ -84,7 +88,15 @@ export class Walk {
     }
     await until("The app's start", 30, () => (this.pid = this.running()) > 0)
     this.open = null
-    await this.step({ first: 4000, quiet: 500 })
+    // Its start picture can stand still for seconds. A link that comes so early leads elsewhere.
+    const { still } = await this.step({
+      start: true,
+      first: 4000,
+      quiet: 500,
+      limit: 30_000,
+    })
+    if (still === false)
+      this.problems.push("The app's first page did not come in 30 seconds.")
   }
 
   /** Whether the app has ended by itself. Then this says why, and starts the app again. */
@@ -145,8 +157,7 @@ export class Walk {
     if (moves) await this.moveTo(position)
     const links = wayTo(page, ids, this.open)
     this.open = page
-    for (const path of links.slice(0, -1))
-      await this.go(path, { first: 500, quiet: 150 })
+    for (const path of links.slice(0, -1)) await this.go(path, onTheWay(path))
     const answer = await this.go(links.at(-1), picture)
     const same = answer.first === null && page.links.length > 0
     return { ...answer, ...(same && { same }) }

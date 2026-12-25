@@ -85,6 +85,18 @@ ${items.join("\n")}
 `
 }
 
+/**
+ * An episode's notes as the app's feed reader keeps them (FeedText.swift and FeedLinks.swift of
+ * PodcastKit): lines without tags, and a link as `[its words](its address)`.
+ */
+const plainNotes = (html) =>
+  html
+    .replaceAll(/<a href="([^"]+)">(.*?)<\/a>/g, "[$2]($1)")
+    .replaceAll(/<\/(?:p|li)>/g, "\n")
+    .replaceAll(/<[^>]+>/g, "")
+    .replaceAll(/\n{3,}/g, "\n\n")
+    .trim()
+
 /** The row of one episode, with what the listener did with it. `next` gives chances from 0 to 1. */
 function episodeRow({ episode, show, key, isNew, base, now, next }) {
   const begun = BEGUN[key]
@@ -102,7 +114,7 @@ function episodeRow({ episode, show, key, isNew, base, now, next }) {
     title: episode.title,
     published_at: episode.publishedAt,
     duration_seconds: episode.seconds,
-    notes: episode.notes,
+    notes: plainNotes(episode.notes),
     audio_url: `${base}/${episode.guid}.m4a`,
     audio_type: "audio/x-m4a",
     audio_bytes: 41_000_000,

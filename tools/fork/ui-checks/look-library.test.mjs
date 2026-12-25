@@ -123,6 +123,20 @@ test("each show has its episodes, newest first: new, begun and played", () => {
   assert.ok(count("starred_at IS NOT NULL") >= 8)
 })
 
+test("notes are kept as the app's feed reader keeps them, without tags", () => {
+  const ask = filled(shows.sql)
+  const notes = ask("SELECT DISTINCT notes FROM episodes").flat()
+  assert.ok(notes.length > 20, `${notes.length} different notes`)
+  assert.deepEqual(
+    notes.filter((text) => /<|&\w+;|\n{3}/.test(text)),
+    [],
+  )
+  // A link stands as its words with its address, and a list has a line for each thing in it.
+  assert.ok(notes.some((text) => /\[[^\]]+\]\(https:[^)]+\)/.test(text)))
+  assert.ok(notes.some((text) => /\n02:10 [^\n]+\n17:45 /.test(text)))
+  assert.match(shows.feeds["harbour.xml"], /&lt;p&gt;/)
+})
+
 test("lists, marks and files name only episodes that are there", () => {
   const ask = filled(shows.sql)
   const known = new Set(ask("SELECT id FROM episodes").map(([id]) => id))

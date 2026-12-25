@@ -75,6 +75,15 @@ test("a page is opened once, and then only folded", async () => {
   assert.deepEqual(run.walk.problems, [])
 })
 
+test("the reader gets time to draw its book before a sheet opens over it", async () => {
+  const run = walkOn(["pages=reader-highlights", "at=open"])
+  await run.go()
+  const [root, reader, sheet] = run.steps
+  assert.match(reader.open, /\/read\//)
+  assert.ok(reader.quiet > root.quiet)
+  assert.ok(sheet.jpg)
+})
+
 test("what looks wrong is written down with the picture's name", async () => {
   const run = walkOn(["pages=home", "at=closed,open"], ({ jpg }) =>
     jpg?.includes("closed") ? { still: false } : {},
@@ -152,9 +161,12 @@ exit 0
   const path = process.env.PATH
   process.env.PATH = `${folder}:${path}`
   try {
-    const run = walkOn(["pages=home", "at=open"])
+    const run = walkOn(["pages=home", "at=open"], () => ({ still: false }))
     await run.walk.start()
     assert.equal(run.walk.pid, 77)
+    assert.deepEqual(run.walk.problems, [
+      "The app's first page did not come in 30 seconds.",
+    ])
     assert.deepEqual(readFileSync(told, "utf8").trim().split("\n"), [
       "terminate",
       "openurl",

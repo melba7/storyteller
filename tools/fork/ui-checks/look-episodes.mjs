@@ -130,11 +130,11 @@ function title(file, n, date, next) {
 
 const NOTES = [
   (about) =>
-    `<p>${about}</p><p>In this one:</p><ul><li>02:10 What it sounds like at night</li><li>17:45 A letter nobody signed</li><li>31:20 The part we argued about afterwards</li></ul><p>Read more at <a href="https://example.com/show">example.com/show</a> or write to us. Nothing here is real: the show is made for looking at the app.</p>`,
+    `<p>${about}</p>\n<p>In this one:</p>\n<ul><li>02:10 What it sounds like at night</li><li>17:45 A letter nobody signed</li><li>31:20 The part we argued about afterwards</li></ul>\n<p>Read more at <a href="https://example.com/show">example.com/show</a> or write to us. Nothing here is real: the show is made for looking at the app.</p>`,
   (about) =>
-    `<p>${about} We went back a week later, with better shoes and a second recorder, and this is what we should have asked the first time.</p><p>With thanks to everyone who stayed after the lights went off. Next week: the other half of the story, from the other side of the road.</p><p><b>Links</b></p><p><a href="https://example.com/notes">Notes and pictures</a> · <a href="https://example.com/support">Support the show</a></p>`,
+    `<p>${about} We went back a week later, with better shoes and a second recorder, and this is what we should have asked the first time.</p>\n<p>With thanks to everyone who stayed after the lights went off. Next week: the other half of the story, from the other side of the road.</p>\n<p><b>Links</b></p>\n<p><a href="https://example.com/notes">Notes and pictures</a> · <a href="https://example.com/support">Support the show</a></p>`,
   (about) =>
-    `<p>${about}</p><p>Recorded on a Tuesday. Edited on a train. Any birds you hear are real, and they were not paid.</p>`,
+    `<p>${about}</p>\n<p>Recorded on a Tuesday. Edited on a train. Any birds you hear are real, and they were not paid.</p>`,
 ]
 const ABOUT = [
   "The boat was due on Tuesday. It is Friday, and somebody has started to count the tins.",
