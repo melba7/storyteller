@@ -84,7 +84,7 @@ appId: ${APP_ID}
     direction: UP
 - tapOn: "In Progress.*"
 - extendedWaitUntil:
-    visible: "No episodes match"
+    visible: "No Episodes Match"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000

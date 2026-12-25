@@ -157,7 +157,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
       <ListState title="Up Next">
         <EmptyState
           icon={ListEnd}
-          title="Up Next needs the iOS app"
+          title="Up Next Needs the iOS App"
           body="This version of the app can't play podcasts."
         />
       </ListState>
@@ -176,9 +176,9 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
         <EmptyState
           icon={ListEnd}
           title="Nothing in Up Next"
-          body="Swipe an episode to the right to play it next, or tap its three dots for more. The next episode then starts by itself when the current one ends."
+          body="Swipe an episode to the right to play it next. It starts by itself when the current one ends."
           action={{
-            label: "Find an episode",
+            label: "Find an Episode",
             onPress: () => router.navigate(SEARCH_HREF),
           }}
         />
@@ -196,7 +196,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
           words={
             first
               ? undefined
-              : "Nothing queued. Swipe an episode to the right to play it next, or tap its three dots."
+              : "Nothing queued. Swipe an episode to the right to play it next."
           }
           onPlay={first ? () => void playQueued(first) : undefined}
         >

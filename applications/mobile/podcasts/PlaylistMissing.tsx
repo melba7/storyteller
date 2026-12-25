@@ -7,14 +7,14 @@ import { EmptyState } from "./EmptyState"
 /** What a playlist's page shows when the playlist is gone, or `error` kept it from being read. */
 export function PlaylistMissing({
   error,
-  title = "Couldn't open the playlist",
+  title = "Couldn't Open the Playlist",
 }: {
   error: string | null | undefined
   /** The title over the error. */
   title?: string
 }) {
   const router = useRouter()
-  const action = { label: "Go back", onPress: () => router.back() }
+  const action = { label: "Back", onPress: () => router.back() }
   return error ? (
     <EmptyState
       icon={ListMusic}
@@ -26,7 +26,7 @@ export function PlaylistMissing({
   ) : (
     <EmptyState
       icon={ListMusic}
-      title="This playlist isn't there"
+      title="This Playlist Isn't There"
       body="It may have been deleted."
       action={action}
     />

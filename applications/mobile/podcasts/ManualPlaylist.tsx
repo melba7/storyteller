@@ -18,14 +18,14 @@ import {
   listFacts,
 } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
-import { latestHref, pushOnce, tabBase } from "@/modules/podcasts/routes"
+import { tabBase } from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
 
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
-import { ListState } from "./ListState"
+import { ListState, TRY_AGAIN, useLatestAction } from "./ListState"
 import { PlaylistCover } from "./PlaylistCover"
 import { PlaylistEntryRow, takeOut } from "./PlaylistEntryRow"
 import { RowsSkeleton } from "./RowsSkeleton"
@@ -71,6 +71,7 @@ export function ManualPlaylist({
   // An episode of a show that is not followed has no page here.
   const first = list.find(({ inLibrary }) => inLibrary)?.episode.id
   const own = useOwnEpisode(first)
+  const latest = useLatestAction()
   // The save is done: the dragged order stays up until the list has been read again,
   // so the row doesn't jump back to its old place in between.
   const saved = useRef(false)
@@ -169,18 +170,16 @@ export function ManualPlaylist({
         <EmptyState
           icon={ListMusic}
           tone="error"
-          title="Couldn't load this playlist"
+          title="Couldn't Load This Playlist"
           body={entries.error}
+          action={TRY_AGAIN}
         />
       ) : (
         <EmptyState
           icon={ListMusic}
-          title="Nothing in this playlist yet"
-          body="Tap the three dots on an episode and choose Add to Playlist."
-          action={{
-            label: "Latest Episodes",
-            onPress: () => pushOnce(router, latestHref(segments)),
-          }}
+          title="Nothing in This Playlist Yet"
+          body="Hold an episode and choose Add to Playlist."
+          action={latest}
         />
       )}
     </ListState>

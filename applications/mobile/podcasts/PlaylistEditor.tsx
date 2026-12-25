@@ -82,7 +82,7 @@ export function PlaylistEditor({ id }: { id: string }) {
           ) : creating && problem === null ? null : (
             <PlaylistMissing
               error={problem ?? existing.error ?? shows.error}
-              {...(creating ? { title: "Couldn't make the playlist" } : {})}
+              {...(creating ? { title: "Couldn't Make the Playlist" } : {})}
             />
           )}
         </ListState>

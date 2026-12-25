@@ -8,6 +8,7 @@ import { readableError } from "@/modules/podcasts/nativeError"
 
 import { EpisodeListScreen } from "./EpisodeListScreen"
 import { type Beside } from "./ListPage"
+import { useLatestAction } from "./ListState"
 import { useHistory } from "./useEpisodeLists"
 
 function confirmClear() {
@@ -41,8 +42,9 @@ export function History({ beside }: { beside?: Beside }) {
       beside={beside}
       empty={{
         icon: HistoryIcon,
-        title: "No history yet",
+        title: "No History Yet",
         body: "Episodes you listen to show up here, by day.",
+        action: useLatestAction(),
       }}
       menu={
         history.data?.length

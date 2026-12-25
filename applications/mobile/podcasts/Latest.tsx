@@ -19,10 +19,10 @@ export function Latest({ beside }: { beside?: Beside }) {
       beside={beside}
       empty={{
         icon: Clock,
-        title: "No episodes yet",
+        title: "No Episodes Yet",
         body: "The newest episodes of the shows you follow appear here.",
         action: {
-          label: "Find a show",
+          label: "Find a Show",
           onPress: () => router.navigate(SEARCH_HREF),
         },
       }}
