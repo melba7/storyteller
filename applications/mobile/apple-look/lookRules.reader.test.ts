@@ -71,6 +71,23 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("never have those lines under the words that take their place", () => {
+    for (const name of ["lofi/SearchInBook.tsx", "lofi/BookRecap.tsx"]) {
+      expect(code(name), name).toMatch(/<SkeletonGroup\b[^>]*\bunderWords\b/)
+    }
+  })
+
+  it("delete a bookmark with the red button of every swiped row", () => {
+    for (const name of [
+      "components/toolbarItems/navigation/Bookmarks.tsx",
+      "apple-look/settings/SwipeAway.tsx",
+    ]) {
+      expect(code(name), name).toMatch(
+        /renderRightActions=[\s\S]*?bg-destructive[\s\S]*?<(?:SFIcon|Icon)\b[^>]*(?:#ffffff|text-white)/,
+      )
+    }
+  })
+
   it("say once that a book has no sounds, and switch off what could not be heard in it", () => {
     expect(code("lofi/SoundsSheet.tsx")).toContain(
       "<LofiAtmosphereControls atmosphere={atmosphere} ofBook>",
