@@ -115,6 +115,11 @@ livelier (at most .46 and .20). A cover without colour gives `#303030`. The
 averages saved in the library stay as they are; the new colour is kept in a
 small file of its own and measured again when it is missing.
 
+**iOS's bars over a coloured page** are dark in a light theme too: a page that
+is all in a cover's colour, as a book's page, says so while it is in front, and
+the tabs, the strip, the mini player and the bar's buttons follow
+(`apple-look/UnderBars.tsx`).
+
 ## 4. Type
 
 System font. Written sizes are the seen sizes divided by 1.118.
