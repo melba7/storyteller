@@ -17,16 +17,21 @@ import { type AudioPlace, type BookChapter, bookChapters } from "./bookChapters"
 
 export type BookFormat = "readaloud" | "ebook" | "audiobook"
 
+type Audio = Pick<BookWithRelations, "audiobook" | "readaloud">
+
+/** What a book says about its audio, before the audio is loaded. */
+export const manifestOf = (book: Audio, format: BookFormat | null) =>
+  format === "audiobook"
+    ? book.audiobook?.manifest
+    : book.readaloud?.audioManifest
+
 /** The chapters of a book in the format that is played. */
 export function chaptersOf(
-  book: BookWithRelations,
+  book: Audio,
   format: BookFormat | null,
   tracks: StorytellerTrack[],
 ): BookChapter[] {
-  const manifest =
-    format === "audiobook"
-      ? book.audiobook?.manifest
-      : book.readaloud?.audioManifest
+  const manifest = manifestOf(book, format)
   return bookChapters({
     toc: manifest?.toc,
     readingOrder: manifest?.readingOrder,

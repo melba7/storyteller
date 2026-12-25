@@ -3,10 +3,13 @@ import { useRouter } from "expo-router"
 import { useState } from "react"
 import { View } from "react-native"
 
+import { useStandingFold } from "@/apple-look/Halves"
 import { bookGroupHref, bookHref } from "@/apple-look/bookRoutes"
 import { CloseButton, MenuDots } from "@/apple-look/player/PlayerBars"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
 import { TrackShape } from "@/apple-look/player/PlayerShapes"
+import { chosenBy } from "@/apple-look/player/panelBeside"
+import { usePanelBeside } from "@/apple-look/player/usePanelBeside"
 import { showSection } from "@/apple-look/section"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
@@ -32,17 +35,22 @@ import { BookChapterBar, BookPlayerRow, BookTransport } from "./BookButtons"
 import { BookChapterList } from "./BookChapterList"
 import { BookTrack } from "./BookTrack"
 import { BookTrouble } from "./BookTrouble"
-import { chapterCount } from "./bookChapters"
+import { chapterCount, hasChapters } from "./bookChapters"
 import { bookPlayerMenu } from "./bookPlayerMenu"
 import { playerCover, useBookPlayerColors } from "./playerCover"
-import { type BookFormat } from "./playingBook"
+import { type BookFormat, manifestOf } from "./playingBook"
 import { useBookmarkHere } from "./useBookmarkHere"
 import { usePlayingChapter } from "./useChapterMoves"
 
 const names = (people: readonly { name: string }[]) =>
   people.map(({ name }) => name).join(", ")
 
-/** What plays, in the frame both players share. The chapters take the cover's place. */
+type Shown = "chapters" | "art"
+
+/**
+ * What plays, in the frame both players share. The chapters take the cover's place, and on the open
+ * phone they stand beside the controls from the start (apple-look/player/panelBeside.ts).
+ */
 export function BookPlayer({
   book,
   format,
@@ -76,7 +84,22 @@ export function BookPlayer({
   )
   useRecapOffer(book, format, "audio", !loading && trackCount > 0)
 
-  const [chaptersOpen, setChaptersOpen] = useState(startsWithChapters)
+  // What one opened here, or null while the room there is decides.
+  const [chosen, setChosen] = useState<Shown | null>(
+    startsWithChapters ? "chapters" : null,
+  )
+  const beside = useStandingFold() !== null
+  const some = hasChapters(manifestOf(book, format))
+  const shown = usePanelBeside<"chapters">({
+    half: "books",
+    subject: uuid,
+    beside,
+    chosen,
+    first: some ? "chapters" : null,
+    has: () => some,
+  })
+  const chaptersOpen = shown === "chapters"
+  const show = (next: Shown) => setChosen(chosenBy(next, beside))
   const { chapters, index } = usePlayingChapter()
   const sounds = useBookSounds("audio")
   const bookmark = useBookmarkHere(book, format)
@@ -96,7 +119,7 @@ export function BookPlayer({
     router.dismissTo(href)
   }
   const goToAuthor = (id: string) => leaveTo(bookGroupHref([], "author", id))
-  const showChapters = () => setChaptersOpen((open) => !open)
+  const showChapters = () => show(chaptersOpen ? "art" : "chapters")
   const over = ready ? chapterCount(index, chapters.length) : null
 
   if (failed) {
@@ -186,7 +209,7 @@ export function BookPlayer({
             }
           : null
       }
-      onPicture={() => setChaptersOpen(false)}
+      onPicture={() => show("art")}
       menu={
         <Menu
           actions={bookPlayerMenu(
