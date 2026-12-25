@@ -47,7 +47,7 @@ export function PodcastShow({ id }: { id: string }) {
   const colors = useCoverColors(current?.imageUrl, useArtworkColor(current))
   const page = colors?.page ?? PLAIN_PAGE
   const selection = useSelection()
-  const { begin } = selection
+  const { start } = selection
   const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
   const beside = useStandingFold() !== null
   const focused = useIsFocused()
@@ -122,6 +122,7 @@ export function PodcastShow({ id }: { id: string }) {
         <ToneProvider cover={dark ? page : null}>
           <Halves left={<ShowPane {...head} />}>
             <ShowEpisodeList
+              showId={id}
               list={list}
               selection={selection}
               bar={{ barHeight, onScroll }}
@@ -151,7 +152,7 @@ export function PodcastShow({ id }: { id: string }) {
                 episodes: episodes.data ?? [],
                 filter: list.filter,
                 onFilter: list.onFilter,
-                onSelect: () => begin(),
+                onSelect: start,
                 onSettings: () =>
                   pushOnce(router, settingsHref(segments, current.id)),
                 onUnfollow: () => confirmUnsubscribe(current.title),

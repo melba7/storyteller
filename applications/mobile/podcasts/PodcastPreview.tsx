@@ -26,7 +26,7 @@ import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { shareContent } from "./ShareButton"
 import { websiteItem } from "./ShowBarButtons"
-import { EpisodesHeading } from "./ShowEpisodes"
+import { EpisodesHeading, HERE_SHOW } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
@@ -192,6 +192,7 @@ function PreviewList({
           <EpisodeRow
             episode={item}
             show={show}
+            here={HERE_SHOW}
             openable={false}
             highlighted={index === target}
           />
