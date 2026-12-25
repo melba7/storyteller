@@ -14,10 +14,13 @@ import Animated, {
 import { usePlayerColors } from "./PlayerGround"
 
 const HEIGHT = 12
-/** How far each one goes down, in how many milliseconds, and how high it is when they stand still. */
+/**
+ * How low each one gets, in how many milliseconds, and how high it is when they stand still. With a
+ * little more movement look.sh would wait for the page to stand still (tools/fork/ui-checks).
+ */
 const BARS = [
-  { low: 0.3, time: 380, still: 0.6 },
-  { low: 0.45, time: 520, still: 1 },
+  { low: 0.4, time: 380, still: 0.6 },
+  { low: 0.5, time: 520, still: 1 },
 ] as const
 
 /** Two small bars. They move while there is sound, and stand still with Reduce Motion. */
@@ -25,7 +28,7 @@ export function PlayingBars({ moving }: { moving: boolean }) {
   const moves = !useReducedMotion() && moving
   return (
     <View
-      className="flex-row items-end gap-[3px]"
+      className="flex-row items-center gap-[3px]"
       // The row says that it plays.
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -74,7 +77,6 @@ function Bar({
           width: 3,
           height: HEIGHT,
           backgroundColor: ink,
-          transformOrigin: "bottom",
         },
         look,
       ]}
