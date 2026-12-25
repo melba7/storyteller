@@ -12,12 +12,19 @@ import tempfile
 
 import numpy as np
 
+import teach_said as said
 from teach_net_lines import AD_CLASSES, line_facts, line_marks, line_times
 
 FACTS = 13  # beside a line's words; the last one is always nothing
 TIMES = 12  # how many of the ad net's facts are about the time
 MOST_PIECES, MOST_OF_NAME = 200, 12  # that are read of a line, and of the show's name
 NOTHING, OPENING, CLOSING, HIDDEN = "[PAD]", "[CLS]", "[SEP]", "[MASK]"
+
+
+def facts_of(shape):
+    """How many numbers a reader of this shape is told about each line. One that was taught with them also
+    gets how the line's words stand in the episodes heard before (teach_said.py)."""
+    return FACTS + shape.get("said", 0)
 
 
 class Pieces:
@@ -54,6 +61,9 @@ class Episode:
         self.facts[:, :TIMES] = line_facts(
             self.starts, self.ends, None, np.diff(self.at), length)[:, :TIMES]
         self.classes, self.first, self.last = line_marks(self.starts, self.ends, segments)
+        # How the words of every line stand in the episodes before this one: a table for each memory, the
+        # fullest first (teach_said.py).
+        self.said = [np.zeros((len(lines), said.FACTS), np.float32)]
 
     def __len__(self):
         return len(self.starts)
@@ -61,6 +71,10 @@ class Episode:
     @property
     def is_ad(self):
         return (self.classes >= 1) & (self.classes <= len(AD_CLASSES))
+
+    def told(self, shape, memory=0):
+        """All that a reader of this shape is told about every line."""
+        return np.concatenate([self.facts, self.said[memory]], axis=1) if shape.get("said") else self.facts
 
 
 class Window:

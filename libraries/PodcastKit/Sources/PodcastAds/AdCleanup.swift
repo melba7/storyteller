@@ -29,7 +29,8 @@ public enum AdRules {
   public static let landBefore = 0.25
   /// It lands at most this long after the ad's last word. Where nobody speaks for longer, music
   /// brings the show back, or its host takes a breath: in the marked episodes the show began
-  /// again 0.3 to 4 seconds after the last word of the ad.
+  /// again 0.3 to 4 seconds after the last word of the ad. With more than twice as much music it
+  /// lands this long before the first word of the show.
   public static let landAfter = 4.5
   /// An ad whose first word starts within this many seconds of the episode's start begins at zero.
   public static let topOfEpisode = 6.0
@@ -55,7 +56,7 @@ public enum AdCleanup {
   /// lead-in begins (`AdEdgeCut`); overlapping answers (an ad across a cut) are joined into one,
   /// and so are sure ads of one break; when the ads are too much of the episode or one is too
   /// long, those with under two lines of evidence become unsure; edges land a quarter second
-  /// before the next word, or soon after the ad's last one when nobody speaks then (`AdLanding`);
+  /// before the next word, or in the music when nobody speaks for a while then (`AdLanding`);
   /// what is too short or too long is dropped.
   public static func run(ranges: [AdRange], transcript: Transcript) -> [FoundAd] {
     explain(ranges: ranges, transcript: transcript).map(\.ad)
