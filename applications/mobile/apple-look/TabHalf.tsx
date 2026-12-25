@@ -1,8 +1,8 @@
 // LOFI-FORK: Books and Podcasts in one tab (see docs/POLISH-DESIGN.md, FORK.md).
 import { type ReactNode, useLayoutEffect } from "react"
 
-import { useSection } from "./section"
-import { rootsFor } from "./tabRoots"
+import { showSection, useSection } from "./section"
+import { openedHalf, rootsFor } from "./tabRoots"
 
 interface StackState {
   key: string
@@ -32,6 +32,11 @@ export function TabHalf({
 }) {
   const section = useSection()
   useLayoutEffect(() => {
+    const opened = openedHalf(state, section)
+    if (opened) {
+      showSection(opened)
+      return
+    }
     const roots = rootsFor(state, section)
     if (!roots) return
     navigation.dispatch({

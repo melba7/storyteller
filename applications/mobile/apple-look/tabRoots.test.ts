@@ -1,7 +1,7 @@
 // LOFI-FORK: the first page of each tab, one for each half (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { rootsFor } from "./tabRoots"
+import { openedHalf, rootsFor } from "./tabRoots"
 
 const route = (name: string) => ({ key: `${name}-key`, name })
 const index = route("index")
@@ -75,5 +75,33 @@ describe("rootsFor", () => {
     expect(
       rootsFor({ index: 3, routes: [index, show, again, book] }, "podcasts"),
     ).toEqual({ index: 1, routes: [index, book] })
+  })
+})
+
+describe("openedHalf", () => {
+  it("is the half of a page that was opened over the other one", () => {
+    expect(openedHalf({ index: 1, routes: [index, book] }, "podcasts")).toBe(
+      "books",
+    )
+    expect(
+      openedHalf({ index: 2, routes: [books, book, show, index] }, "books"),
+    ).toBe("podcasts")
+  })
+
+  it("is nothing for a page of the half that is shown, and for the first pages", () => {
+    expect(
+      openedHalf({ index: 1, routes: [index, show] }, "podcasts"),
+    ).toBeNull()
+    expect(
+      openedHalf({ index: 0, routes: [index, books] }, "podcasts"),
+    ).toBeNull()
+    expect(
+      openedHalf({ index: 1, routes: [index, books] }, "podcasts"),
+    ).toBeNull()
+  })
+
+  it("does not turn the switch back while its tabs still have the pages of before", () => {
+    // Books was just chosen with a show open: the show is closed, it does not bring Podcasts back.
+    expect(openedHalf({ index: 1, routes: [index, show] }, "books")).toBeNull()
   })
 })
