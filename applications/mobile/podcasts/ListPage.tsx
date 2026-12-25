@@ -47,6 +47,7 @@ export function ListPage({
       <Halves left={<LibraryPane chosen={source} />}>{children}</Halves>
       <ScreenBar
         large
+        halves
         title={title}
         right={
           <>
