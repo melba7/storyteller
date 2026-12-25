@@ -30,9 +30,8 @@ import { EpisodeTranscript } from "./EpisodeTranscript"
 import { SFIcon } from "./SFIcon"
 import { usePageFrame } from "./usePageFrame"
 
-/** Between the buttons and the line about the download, and over the notes. */
+/** Between the buttons and the line about the download. */
 const UNDER_HEAD = 10
-const OVER_NOTES = 25
 
 /** The show's small cover and its name. They open the show. */
 function ShowLink({ show }: { show: Show }) {
@@ -160,9 +159,7 @@ export function EpisodeBody({
           </View>
           <DownloadStatusLine episode={episode} />
         </View>
-        <View style={{ paddingTop: OVER_NOTES }}>
-          <EpisodeNotes episode={episode} show={show} problem={problem} />
-        </View>
+        <EpisodeNotes episode={episode} show={show} problem={problem} />
         <EpisodeChapters episodeId={episode.id} />
         <AdsFound episode={episode} show={show} />
         <EpisodeBookmarks episode={episode} show={show} />
