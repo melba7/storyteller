@@ -125,16 +125,26 @@ describe("a row that scrolls sideways", () => {
     shelfTile(kind, at, { bigWords: false }).width
   const phones = [CLOSED, OPEN, UPRIGHT, IPHONE]
 
+  // Apple's own numbers, and how far a tile may be from them to stand in the page's columns.
   it.each([
-    ["show", [162, 193.8, 205, 186.3]],
-    ["book", [108, 129, 137, 124]],
-    ["card", [247.3, 263.5, 277.6, 283]],
-    ["feature", [336, 404, 422.4, 384.3]],
-    ["row", [336, 404, 422, 384.3]],
-  ] as const)("has tiles of Apple's width: %s", (kind, widths) => {
+    ["show", 8, [162, 193.8, 205, 186.3]],
+    ["book", 5, [108, 129, 137, 124]],
+    ["card", 2.5, [247.3, 263.5, 277.6, 283]],
+    ["feature", 15, [336, 404, 422.4, 384.3]],
+    ["row", 15, [336, 404, 422, 384.3]],
+  ] as const)("has tiles of about Apple's width: %s", (kind, off, widths) => {
     phones.forEach((at, index) => {
-      expect(Math.abs(width(kind, at) - widths[index]!)).toBeLessThan(2.5)
+      expect(Math.abs(width(kind, at) - widths[index]!)).toBeLessThan(off)
     })
+  })
+
+  it("stands in the columns of the grid above it", () => {
+    for (const at of [...phones, SPLIT_LEFT, HALVES.left, HALVES.right]) {
+      const { cell, gap } = gridFrame("shows", at, flat)
+      expect(width("show", at)).toBe(cell)
+      expect(width("row", at)).toBe(2 * cell + gap)
+      expect(width("feature", at)).toBe(2 * cell + gap)
+    }
   })
 
   it("has books as high as the shows of the other half", () => {
