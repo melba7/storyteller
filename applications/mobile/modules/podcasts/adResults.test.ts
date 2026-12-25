@@ -94,7 +94,8 @@ describe("resultsFor", () => {
       {
         key: "passed",
         label: "Passed by Your Ears",
-        value: "49 of 54 (91%)",
+        value: "91%",
+        line: "49 of 54",
       },
       { key: "skipped", label: "Ads Skipped", value: "51" },
       { key: "saved", label: "Time Saved", value: "1 h 25 min" },

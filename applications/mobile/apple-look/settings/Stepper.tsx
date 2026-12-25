@@ -99,7 +99,8 @@ export function Stepper({
 
   return (
     <View
-      className="flex-row"
+      // The finger has more room than the capsule. The row does not grow with it.
+      className="-my-[5px] flex-row"
       style={{ width: 94, height: BUTTON.touch }}
       accessible
       accessibilityRole="adjustable"

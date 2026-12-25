@@ -27,12 +27,12 @@ describe("the pages behind Settings", () => {
     expect(filesWith(/<LoadingView spinner \/>/).sort()).toEqual(reader.sort())
   })
 
-  it("show the log line by line, with an icon and words when it is empty", () => {
+  it("show the log entry by entry, with an icon and words when it is empty", () => {
     const log = code("apple-look", "settings", "LogPage.tsx")
     expect(log).toMatch(/<FlatList\b/)
     expect(log).toMatch(/<EmptyState\b/)
     // Not before the day's file is read, or the empty words would flash.
-    expect(log).toMatch(/useState<string\[\] \| null>\(null\)/)
+    expect(log).toMatch(/useState<LogEntry\[\] \| null>\(null\)/)
   })
 
   it("draw the theme that is edited on a page of its own, and the rest in the app's colours", () => {

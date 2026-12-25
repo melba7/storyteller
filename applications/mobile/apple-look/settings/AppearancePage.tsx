@@ -2,10 +2,10 @@
 import { View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
+import { Segments } from "@/apple-look/Segments"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 import { useGetGlobalPreferencesQuery } from "@/store/localApi"
 
-import { Segments } from "./Segments"
 import { SettingsPage } from "./SettingsPage"
 import { ThemePictures } from "./ThemePictures"
 import {

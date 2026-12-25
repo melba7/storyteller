@@ -1,19 +1,19 @@
-# Picture tour: opens Profile from the Podcasts tabs and gives the section one theme of its own.
-# THEME is the name of the theme's button, such as "Midnight theme".
+# Picture tour: opens Profile from the Podcasts tabs and gives the app one theme, always.
+# THEME is the name of the theme's picture, such as "Midnight theme", and LOOK the look it is for:
+# "Dark" or "Light".
 appId: ${APP_ID}
 ---
-- runFlow: open-podcasts.yaml
-- tapOn: "Home"
-- tapOn: "Account and settings"
-- extendedWaitUntil:
-    visible: "Stats. Listened.*"
-    timeout: 15000
+- runFlow: open-profile.yaml
 - scrollUntilVisible:
-    element: "One theme"
+    element: "Appearance.*"
     direction: DOWN
-    timeout: 150000
     centerElement: true
-- tapOn: "One theme"
+    timeout: 60000
+- tapOn: "Appearance.*"
+- extendedWaitUntil:
+    visible: "Automatic"
+    timeout: 15000
+- tapOn: ${LOOK}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: ${THEME}

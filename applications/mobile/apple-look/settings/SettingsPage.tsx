@@ -62,5 +62,6 @@ export function SettingsPage({
       <Bar title={title} large={large} left={left} right={right} />
     </>
   )
-  return inTab ? content : <SheetGroups>{content}</SheetGroups>
+  if (inTab) return content
+  return <SheetGroups>{content}</SheetGroups>
 }
