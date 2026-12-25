@@ -1,0 +1,252 @@
+// What look.sh can take pictures of (see README.md): the app's pages by their links, the positions
+// of the phone, and the words of an order. Nothing in here touches a simulator, so all of it is
+// tested (look-pages.test.mjs).
+
+const HOME = "podcasts/(tabs)/(home)"
+const NEW = "podcasts/(tabs)/(new)"
+const LIBRARY = "podcasts/(tabs)/(library)"
+const SEARCH = "podcasts/(tabs)/(search)"
+const PLAYER = "listen/{lamp}?format=readaloud"
+const READER = "read/{lamp}?format=readaloud"
+const inBook = "uuid={lamp}&format=readaloud&mode=text"
+
+/**
+ * Every page by its name, which never changes, so that two builds can be compared. The links are
+ * opened one after the other from Books home, and the last one is the page. A page called
+ * "empty-…" is looked at before the app is filled. The footnote's sheet is the one page that no
+ * link can open: it shows the note one has tapped.
+ */
+const LINKS = {
+  "books-home": [],
+  book: ["book/{book}"],
+  "book-server": ["book/{bookServer}"],
+  "book-long": ["book/{bookLong}"],
+  shelf: ["shelf/on-device"],
+  "books-search": ["search"],
+  author: ["author/{author}"],
+  narrator: ["narrator/{narrator}"],
+  series: ["series/{series}"],
+  collection: ["collection/{collection}"],
+  tag: ["tag/{tag}"],
+  settings: ["settings"],
+  server: ["server"],
+  "listening-stats": ["listening-stats"],
+  log: ["log"],
+  themes: ["custom-theme"],
+  "theme-new": ["custom-theme/new"],
+  fonts: ["custom-fonts"],
+  "books-player": [PLAYER],
+  speed: [PLAYER, "speed-menu"],
+  reader: [READER],
+  "reader-contents": [READER, `navigation-menu/toc?${inBook}`],
+  "reader-bookmarks": [READER, `navigation-menu/bookmarks?${inBook}`],
+  "reader-highlights": [READER, `navigation-menu/highlights?${inBook}`],
+  "reader-search": [READER, `navigation-menu/search?${inBook}`],
+  "reader-previously": [READER, `navigation-menu/previously?${inBook}`],
+  "reading-settings": [READER, "reading-settings"],
+
+  home: [HOME],
+  new: [NEW],
+  library: [LIBRARY],
+  search: [SEARCH],
+  show: [`${HOME}/show/{show}`],
+  "show-long": [`${HOME}/show/{showLong}`],
+  "show-plain": [`${HOME}/show/{showPlain}`],
+  preview: [`${SEARCH}/preview?feed={preview}`],
+  episode: [`${HOME}/episode/{episode}`],
+  "episode-new": [`${HOME}/episode/{episodeNew}`],
+  category: [`${SEARCH}/category/{genre}`],
+  top: [`${NEW}/category/top`],
+  latest: [`${HOME}/latest`],
+  "up-next": [`${HOME}/up-next`],
+  saved: [`${LIBRARY}/saved`],
+  downloads: [`${LIBRARY}/downloads`],
+  history: [`${LIBRARY}/history`],
+  bookmarks: [`${LIBRARY}/bookmarks`],
+  shows: [`${LIBRARY}/shows`],
+  arrange: [`${LIBRARY}/arrange`],
+  playlist: [`${LIBRARY}/playlist/{playlist}`],
+  "playlist-own": [`${LIBRARY}/playlist/{playlistOwn}`],
+  "playlist-edit": [`${LIBRARY}/playlist-edit/{playlist}`],
+  "playlist-new": [`${LIBRARY}/playlist-edit/new`],
+  "show-settings": [`${HOME}/show-settings/{show}`],
+  player: [HOME, "podcasts/player"],
+  transcript: [HOME, "podcasts/player", "podcasts/transcript"],
+  profile: [HOME, "podcasts/account"],
+  stats: [HOME, "podcasts/account/stats"],
+  "ad-results": [HOME, "podcasts/account/ad-results"],
+
+  "empty-books-home": [],
+  "empty-books-search": ["search"],
+  "empty-listening-stats": ["listening-stats"],
+  "empty-home": [HOME],
+  "empty-new": [NEW],
+  "empty-library": [LIBRARY],
+  "empty-search": [SEARCH],
+  "empty-shows": [`${LIBRARY}/shows`],
+  "empty-latest": [`${HOME}/latest`],
+  "empty-up-next": [`${HOME}/up-next`],
+  "empty-downloads": [`${LIBRARY}/downloads`],
+  "empty-saved": [`${LIBRARY}/saved`],
+  "empty-history": [`${LIBRARY}/history`],
+  "empty-bookmarks": [`${LIBRARY}/bookmarks`],
+  "empty-playlist": [`${LIBRARY}/playlist/{playlist}`],
+  "empty-stats": [HOME, "podcasts/account/stats"],
+}
+
+const kindOf = (name, links) => {
+  if (name.startsWith("empty-")) return "empty"
+  return links.some((link) => link.startsWith("podcasts/"))
+    ? "podcasts"
+    : "books"
+}
+
+export const PAGES = Object.entries(LINKS).map(([name, links]) => ({
+  name,
+  links,
+  kind: kindOf(name, links),
+}))
+
+/** The pages that say most about the app's look, for a quick round. */
+const MAIN =
+  "books-home book shelf books-player reader settings home new library search show episode up-next player".split(
+    " ",
+  )
+
+/**
+ * The phone's positions, in the order in which each takes one fold or one turn from the one before.
+ * `hinge` is the fold's angle, `turn` how the phone is held, `screen` the size of the screen that
+ * is on then. "phone" is an ordinary iPhone, which has no fold.
+ */
+export const POSITIONS = {
+  closed: { hinge: 0, turn: "portrait", screen: "1398x2034" },
+  half: { hinge: 130, turn: "portrait", screen: "2007x2853" },
+  open: { hinge: 180, turn: "portrait", screen: "2007x2853" },
+  "open-tall": { hinge: 180, turn: "landscape-left", screen: "2007x2853" },
+  "half-tall": { hinge: 130, turn: "landscape-left", screen: "2007x2853" },
+  "closed-side": { hinge: 0, turn: "landscape-left", screen: "1398x2034" },
+}
+export const PHONE_POSITIONS = {
+  phone: { turn: "portrait" },
+  "phone-side": { turn: "landscape-left" },
+}
+
+/** Bold Text and one step of text size are how Mo's phone is set. */
+export const TEXTS = {
+  mo: { bold: true, size: "extra-large" },
+  plain: { bold: false, size: "large" },
+  huge: { bold: true, size: "accessibility-extra-large" },
+}
+
+const some = (given, known, what) => {
+  for (const name of given)
+    if (!known.includes(name))
+      throw new Error(
+        `There is no ${what} called "${name}". Known: ${known.join(", ")}`,
+      )
+  return known.filter((name) => given.includes(name))
+}
+
+/**
+ * An order from its words ("pages=home,show at=closed,open look=dark text=mo phone=duo"), with the
+ * pages in the order in which they are visited. A word that nobody knows ends the run at once, or
+ * an hour of pictures would be of the wrong thing.
+ */
+export function readOrder(words) {
+  const given = {
+    pages: "main",
+    at: "",
+    look: "dark",
+    text: "mo",
+    phone: "duo",
+    scale: "0.5",
+    keep: "no",
+  }
+  for (const word of words.filter(Boolean)) {
+    const [name, value] = word.split(/=(.*)/s)
+    if (!(name in given) || !value)
+      throw new Error(
+        `"${word}" is not understood. Known: ${Object.keys(given)
+          .map((known) => `${known}=`)
+          .join(" ")}`,
+      )
+    given[name] = value
+  }
+  const phone = some([given.phone], ["duo", "iphone"], "phone")[0]
+  const places = phone === "duo" ? POSITIONS : PHONE_POSITIONS
+  const list = (text) => text.split(",").filter(Boolean)
+  const groups = {
+    all: PAGES.map(({ name }) => name),
+    main: MAIN,
+    ...Object.fromEntries(
+      ["books", "podcasts", "empty"].map((kind) => [
+        kind,
+        PAGES.filter((page) => page.kind === kind).map(({ name }) => name),
+      ]),
+    ),
+  }
+  const pages = some(
+    list(given.pages).flatMap((name) => groups[name] ?? [name]),
+    groups.all,
+    "page",
+  )
+  const at =
+    given.at === "all"
+      ? Object.keys(places)
+      : some(
+          list(given.at || (phone === "duo" ? "closed,open" : "phone")),
+          Object.keys(places),
+          "position",
+        )
+  const looks =
+    given.look === "both"
+      ? ["dark", "light"]
+      : some(list(given.look), ["dark", "light"], "look")
+  const text = some([given.text], Object.keys(TEXTS), "text")[0]
+  const scale = Number(given.scale)
+  if (!(scale > 0.1 && scale <= 1))
+    throw new Error("scale= is a number from 0.1 to 1.")
+  return {
+    phone,
+    pages: PAGES.filter(({ name }) => pages.includes(name)),
+    at,
+    looks,
+    text,
+    scale,
+    keep: given.keep === "yes",
+  }
+}
+
+/** The page's links with the ids of the made-up library in them. */
+export function linksOf({ name, links }, ids) {
+  return links.map((link) =>
+    link.replaceAll(/\{(\w+)\}/g, (_, key) => {
+      if (!ids[key])
+        throw new Error(`The page "${name}" needs the id of "${key}".`)
+      // The feed's address is itself an address inside a link, so it is written so twice.
+      return encodeURIComponent(
+        key === "preview" ? encodeURIComponent(ids[key]) : ids[key],
+      )
+    }),
+  )
+}
+
+/**
+ * The stops of a round: each page in every position and look, there and then back again, so that
+ * the phone is folded and turned as little as possible. The first stop of a page opens it.
+ */
+export function stops(pages, at, looks) {
+  const round = looks.flatMap((look, n) =>
+    (n % 2 ? [...at].reverse() : at).map((position) => ({ position, look })),
+  )
+  return pages.flatMap((page, n) =>
+    (n % 2 ? [...round].reverse() : round).map((stop, first) => ({
+      page,
+      ...stop,
+      opens: first === 0,
+    })),
+  )
+}
+
+export const pictureName = (page, position, look) =>
+  `${page}--${position}--${look}`

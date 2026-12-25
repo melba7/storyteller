@@ -1,0 +1,156 @@
+// Puts look.sh's made-up library into the app on a simulator (see README.md). The app makes its own
+// tables at its first start; then its files take the made-up rows, as in tour.sh.
+import { spawn } from "node:child_process"
+import { createHash } from "node:crypto"
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
+import { dirname, join } from "node:path"
+import { execPath } from "node:process"
+
+import { bookData } from "./look-books.mjs"
+import { chartRows } from "./look-charts.mjs"
+import { LAMP, readingRows } from "./look-epub.mjs"
+import { DOWNLOADED, idOf } from "./look-kept.mjs"
+import { run, simctl, until } from "./look-phone.mjs"
+import { showData } from "./look-shows.mjs"
+
+const clone = (from, to) =>
+  cpSync(from, to, { recursive: true, mode: 2 /* COPYFILE_FICLONE */ })
+
+/** Reads a table without a lock, which could keep the app out of its own file. */
+export function ask(file, question) {
+  try {
+    return run("sqlite3", [`file:${file}?immutable=1`, question]).trim()
+  } catch {
+    return ""
+  }
+}
+const add = (file, rows) =>
+  run("sqlite3", ["-bail", file], {
+    input: rows,
+    stdio: ["pipe", "pipe", "pipe"],
+  })
+
+/** The made-up podcasts on this Mac's own address, for as long as this program runs. */
+export function serve(here, folder, port) {
+  const server = spawn(
+    execPath,
+    [join(here, "tour-server.mjs"), folder, String(port), "look"],
+    { stdio: ["ignore", "ignore", "inherit"] },
+  )
+  process.on("exit", () => server.kill())
+  return server
+}
+
+export class Library {
+  /** `made` is the folder of look-media.mjs, `served` the one that serve() shows. */
+  constructor({ udid, app, made, served, base }) {
+    Object.assign(this, { udid, app, made, served, base })
+  }
+
+  get data() {
+    return simctl("get_app_container", this.udid, this.app, "data").trim()
+  }
+  get books() {
+    return join(this.data, "Documents/SQLite/storyteller.db")
+  }
+  get podcasts() {
+    return join(this.data, "Documents/SQLite/podcasts.db")
+  }
+  get kept() {
+    return join(this.data, "Library/Application Support/Podcasts")
+  }
+
+  /** Whether the app has made the tables of both its files. */
+  async tables() {
+    const { books, podcasts } = this
+    await until(
+      "The app's first start",
+      90,
+      () =>
+        ask(
+          books,
+          "SELECT count(*) FROM pragma_table_info('book') WHERE name = 'server_updated_at'",
+        ) === "1" && Number(ask(podcasts, "PRAGMA user_version")) > 0,
+    )
+  }
+
+  /** The charts alone, for the pages of a phone on which nothing is followed yet. */
+  charts() {
+    add(this.podcasts, chartRows(this.base, Date.now()).join("\n"))
+  }
+
+  /** Everything but the read-aloud book, while the app is not running. Gives the pages' ids. */
+  fill() {
+    const now = Date.now()
+    const sound = join(this.made, "sound.m4a")
+    const hash = createHash("sha256").update(readFileSync(sound)).digest("hex")
+    const books = bookData(now)
+    const shows = showData({
+      base: this.base,
+      now,
+      colours: this.colours(),
+      sound: hash,
+    })
+
+    rmSync(this.served, { recursive: true, force: true })
+    clone(join(this.made, "feeds"), this.served)
+    clone(sound, join(this.served, "tone.m4a"))
+    for (const [name, text] of Object.entries(shows.feeds))
+      writeFileSync(join(this.served, name), text)
+
+    const { data, kept } = this
+    clone(join(this.made, "books"), join(data, "Documents/books"))
+    add(this.books, books.sql)
+    add(this.podcasts, `DELETE FROM cache;\n${shows.sql}`)
+    for (const [name, text] of Object.entries({
+      ...shows.files,
+      "book-stats.json": books.stats,
+    })) {
+      mkdirSync(dirname(join(kept, name)), { recursive: true })
+      writeFileSync(join(kept, name), text)
+    }
+    for (const key of DOWNLOADED)
+      clone(sound, join(kept, idOf(key), `${hash}.m4a`))
+    return { ...books.ids, ...shows.ids }
+  }
+
+  /** Hands the running app the read-aloud book, the way Files or Mail does. Gives its id. */
+  async takeBook() {
+    const { data, books } = this
+    const inbox = join(data, "Documents/Inbox")
+    mkdirSync(inbox, { recursive: true })
+    clone(join(this.made, "lamp.epub"), join(inbox, "lamp.epub"))
+    simctl("openurl", this.udid, `file://${join(inbox, "lamp.epub")}`)
+    const id = () => ask(books, `SELECT uuid FROM book WHERE title = '${LAMP}'`)
+    await until("The import of the read-aloud book", 90, () => id() !== "")
+    return id()
+  }
+
+  /** Where the listener is in that book, while the app is not running. */
+  read(lamp) {
+    add(this.books, readingRows(lamp, Date.now()).join("\n"))
+  }
+
+  /**
+   * The main colour of each cover, as the app itself measured it in an earlier run. A page whose
+   * colour is not known yet measures it when it opens, and is drawn again a moment later.
+   */
+  colours() {
+    const file = join(this.made, "colours.json")
+    return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
+  }
+  keepColours() {
+    const found = ask(
+      this.podcasts,
+      "SELECT json_group_object(substr(id, 6), artwork_color) FROM shows WHERE artwork_color IS NOT NULL",
+    )
+    if (found) writeFileSync(join(this.made, "colours.json"), found)
+  }
+}

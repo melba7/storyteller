@@ -23,26 +23,11 @@ function chunk(type, data) {
   return Buffer.concat([length, body, crc])
 }
 
-/** A cover as a PNG: a colour that darkens downward, a light frame and two bars for a title. */
-export function cover(width, height, [r, g, b]) {
+/** A picture as a PNG, from its red, green and blue bytes. */
+export function png(width, height, rgb) {
   const raw = Buffer.alloc((width * 3 + 1) * height)
-  const frame = Math.round(width * 0.05)
-  for (let y = 0; y < height; y++) {
-    const shade = 1 - (y / height) * 0.55
-    for (let x = 0; x < width; x++) {
-      const edge = Math.min(x, y, width - 1 - x, height - 1 - y)
-      const bar =
-        x > width * 0.18 &&
-        x < width * 0.82 &&
-        ((y > height * 0.2 && y < height * 0.25) ||
-          (y > height * 0.29 && y < height * 0.32))
-      const light = (edge > frame && edge < frame + width * 0.012) || bar
-      const at = y * (width * 3 + 1) + 1 + x * 3
-      raw[at] = light ? 245 : Math.round(r * shade)
-      raw[at + 1] = light ? 240 : Math.round(g * shade)
-      raw[at + 2] = light ? 230 : Math.round(b * shade)
-    }
-  }
+  for (let y = 0; y < height; y++)
+    rgb.copy(raw, y * (width * 3 + 1) + 1, y * width * 3, (y + 1) * width * 3)
   const header = Buffer.alloc(13)
   header.writeUInt32BE(width, 0)
   header.writeUInt32BE(height, 4)
@@ -55,11 +40,31 @@ export function cover(width, height, [r, g, b]) {
   ])
 }
 
-const SAMPLE_RATE = 22050
+/** A cover as a PNG: a colour that darkens downward, a light frame and two bars for a title. */
+export function cover(width, height, [r, g, b]) {
+  const rgb = Buffer.alloc(width * height * 3)
+  const frame = Math.round(width * 0.05)
+  for (let y = 0; y < height; y++) {
+    const shade = 1 - (y / height) * 0.55
+    for (let x = 0; x < width; x++) {
+      const edge = Math.min(x, y, width - 1 - x, height - 1 - y)
+      const bar =
+        x > width * 0.18 &&
+        x < width * 0.82 &&
+        ((y > height * 0.2 && y < height * 0.25) ||
+          (y > height * 0.29 && y < height * 0.32))
+      const light = (edge > frame && edge < frame + width * 0.012) || bar
+      const at = (y * width + x) * 3
+      rgb[at] = light ? 245 : Math.round(r * shade)
+      rgb[at + 1] = light ? 240 : Math.round(g * shade)
+      rgb[at + 2] = light ? 230 : Math.round(b * shade)
+    }
+  }
+  return png(width, height, rgb)
+}
 
-/** A quiet tone for every `step` seconds, with a gap after each, so they can be told apart. */
-export function tones(steps, step) {
-  const samples = steps * step * SAMPLE_RATE
+/** An empty WAV file for this many samples of one voice, 16 bits each: silence until it is filled. */
+export function wav(samples, rate) {
   const data = Buffer.alloc(44 + samples * 2)
   data.write("RIFF", 0, "latin1")
   data.writeUInt32LE(36 + samples * 2, 4)
@@ -67,12 +72,21 @@ export function tones(steps, step) {
   data.writeUInt32LE(16, 16)
   data.writeUInt16LE(1, 20)
   data.writeUInt16LE(1, 22)
-  data.writeUInt32LE(SAMPLE_RATE, 24)
-  data.writeUInt32LE(SAMPLE_RATE * 2, 28)
+  data.writeUInt32LE(rate, 24)
+  data.writeUInt32LE(rate * 2, 28)
   data.writeUInt16LE(2, 32)
   data.writeUInt16LE(16, 34)
   data.write("data", 36, "latin1")
   data.writeUInt32LE(samples * 2, 40)
+  return data
+}
+
+const SAMPLE_RATE = 22050
+
+/** A quiet tone for every `step` seconds, with a gap after each, so they can be told apart. */
+export function tones(steps, step) {
+  const samples = steps * step * SAMPLE_RATE
+  const data = wav(samples, SAMPLE_RATE)
   for (let n = 0; n < samples; n++) {
     const time = n / SAMPLE_RATE
     const loud = time % step < step - 0.4
