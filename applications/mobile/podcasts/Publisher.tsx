@@ -44,7 +44,7 @@ interface Tile {
 
 type Row =
   | { kind: "heading"; key: string; title: string; first: boolean }
-  | { kind: "tiles"; key: string; tiles: Tile[] }
+  | { kind: "tiles"; key: string; tiles: Tile[]; last: boolean }
 
 const rowKey = (row: Row) => row.key
 
@@ -78,10 +78,11 @@ export function PublisherPage({ name }: { name: string }) {
         ? []
         : [
             { kind: "heading", key, title, first: key === "mine" },
-            ...chunkRows(tiles, grid.columns).map((row): Row => ({
+            ...chunkRows(tiles, grid.columns).map((row, index, all): Row => ({
               kind: "tiles",
               key: `${key}:${row[0]?.key ?? ""}`,
               tiles: row,
+              last: index === all.length - 1,
             })),
           ]
     return [
@@ -99,7 +100,8 @@ export function PublisherPage({ name }: { name: string }) {
       item.kind === "heading" ? (
         <SectionHeader title={item.title} first={item.first} />
       ) : (
-        <View style={{ paddingBottom: SPACE.gridRows }}>
+        // The next heading brings its own room over it.
+        <View style={{ paddingBottom: item.last ? 0 : SPACE.gridRows }}>
           <GridRow grid={grid}>
             {item.tiles.map((tile) => (
               <ZoomLink

@@ -82,3 +82,19 @@ const LETTER = 8.6
 export function fitsTwoLines(words: string, width: number) {
   return words.length <= Math.floor((width / LETTER) * 1.85)
 }
+
+/** The field's words, the longest first. The last ones are for very large text. */
+const FIELD_WORDS = [
+  "Search episodes and transcripts",
+  "Episodes and transcripts",
+  "Search",
+] as const
+
+/** What a letter in the field is wide at the text size of the design, with Bold Text. */
+const FIELD_LETTER = 8.15
+
+/** The words for a field that has so much room for them: iOS cuts longer ones off in a letter. */
+export function fieldWords(room: number, textScale: number): string {
+  const letters = Math.floor(room / (FIELD_LETTER * textScale))
+  return FIELD_WORDS.find((words) => words.length <= letters) ?? "Search"
+}

@@ -60,17 +60,17 @@ export function PodcastShow({ id }: { id: string }) {
     [current],
   )
 
-  function confirmUnsubscribe(title: string) {
+  function confirmUnfollow(title: string) {
     const own = isLocalFeedUrl(current?.feedUrl ?? "")
     Alert.alert(
-      own ? `Delete ${title}?` : `Unsubscribe from ${title}?`,
+      own ? `Delete ${title}?` : `Unfollow ${title}?`,
       own
         ? "Every file you added is deleted from this phone. The originals in the Files app stay."
         : "The show and its episodes are removed from your library.",
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: own ? "Delete" : "Unsubscribe",
+          text: own ? "Delete" : "Unfollow",
           style: "destructive",
           onPress: () => {
             setLeaving(true)
@@ -132,6 +132,17 @@ export function PodcastShow({ id }: { id: string }) {
                 beside ? null : <ShowHeader {...head} onBottom={onHeadBottom} />
               }
             />
+            {selection.on ? (
+              <SelectionBar
+                selection={selection}
+                episodes={
+                  searching
+                    ? found.results.map((hit) => hit.episode)
+                    : episodesInView(items)
+                }
+                shows={shows}
+              />
+            ) : null}
           </Halves>
           <TopShade
             page={dark || !headGone ? colorOf(page) : null}
@@ -162,22 +173,11 @@ export function PodcastShow({ id }: { id: string }) {
                 onSelect: start,
                 onSettings: () =>
                   pushOnce(router, settingsHref(segments, current.id)),
-                onUnfollow: () => confirmUnsubscribe(current.title),
+                onUnfollow: () => confirmUnfollow(current.title),
               })
             : undefined
         }
       />
-      {selection.on ? (
-        <SelectionBar
-          selection={selection}
-          episodes={
-            searching
-              ? found.results.map((hit) => hit.episode)
-              : episodesInView(items)
-          }
-          shows={shows}
-        />
-      ) : null}
     </>
   )
 }
