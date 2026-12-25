@@ -11,6 +11,7 @@ import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
 import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
+import { useReaderPage } from "@/lofi/bookPlayerPage" // LOFI-FORK
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -47,6 +48,7 @@ export default function BookScreen() {
   useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
 
   // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
+  useReaderPage()
   const [asked, setAsked] = useState(false)
   const isPutAway =
     useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) === null
@@ -80,6 +82,7 @@ export default function BookScreen() {
       <StatusBar verticalBarBehaviorIOS="automatic" />
       {!showEpub || !book || !locator ? (
         <ReaderWaiting
+          uuid={uuid}
           problem={
             isSuccess && !book
               ? "missing"

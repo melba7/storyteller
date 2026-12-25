@@ -4,8 +4,9 @@
 // missing file, a publication that would not open) never got there, so the loading flag stayed on:
 // the reader kept the book's page hidden, and every reopen of the same book took the stuck flag for
 // a load still running. This wraps the listener's effect. A failure closes the book, so that a
-// second try opens it anew, says so, and then reports the error as before. The reader without a
-// book is an empty page that no swipe leaves, so the message leads out of it.
+// second try opens it anew, and then reports the error as before. The reader and the player say in
+// their own page that the book would not open. A message says it when the book was started without
+// a page, from the mini player.
 import { router } from "expo-router"
 import { Alert } from "react-native"
 
@@ -13,6 +14,7 @@ import { leaveForBook } from "@/apple-look/goToSection"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
+import { bookPageIsUp } from "./bookPlayerPage"
 import { bookDidNotOpen, bookIsOpen } from "./playOnceOpen"
 
 /** What the wrapper needs from the listener's API. */
@@ -56,7 +58,7 @@ export function endLoadingOnFailure<
       // that is no longer loading is open already.
       if (!api.signal.aborted && api.getState().bookshelf.isAudioLoading) {
         api.dispatch(bookshelfSlice.actions.miniPlayerWidgetSwiped())
-        sayItWouldNotOpen(action.payload.bookUuid)
+        if (!bookPageIsUp()) sayItWouldNotOpen(action.payload.bookUuid)
       }
       throw error
     }

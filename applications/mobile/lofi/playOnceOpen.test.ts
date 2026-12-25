@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { type UUID } from "@/uuid"
 
-const phone = vi.hoisted(() => ({ plays: 0, alerts: 0 }))
+const phone = vi.hoisted(() => ({ plays: 0, alerts: 0, closePage() {} }))
+vi.mock("react", () => ({
+  useEffect: (effect: () => () => void) => {
+    phone.closePage = effect()
+  },
+}))
 vi.mock("@/logger", () => ({ logger: { error() {} } }))
 vi.mock("expo-router", () => ({ router: {} }))
 vi.mock("react-native", () => ({ Alert: { alert: () => phone.alerts++ } }))
@@ -20,6 +25,7 @@ vi.mock("@/store/slices/bookshelfSlice", () => ({
 }))
 
 import { endLoadingOnFailure } from "./bookOpenFailure"
+import { useBookPlayerPage, useReaderPage } from "./bookPlayerPage"
 import { playOnceOpen } from "./playOnceOpen"
 
 type Book = {
@@ -116,6 +122,20 @@ describe("a book that is to play once it is open", () => {
     expect(phone.alerts).toBe(1)
     await open(lamp).ends()
     expect(phone.plays).toBe(0)
+  })
+})
+
+describe("a book that would not open", () => {
+  it.each([
+    ["reader", useReaderPage],
+    ["player", useBookPlayerPage],
+  ])("is no message over the %s, which says it itself", async (_, usePage) => {
+    usePage()
+    await open(lamp).fails()
+    expect(phone.alerts).toBe(0)
+    phone.closePage()
+    await open(lamp).fails()
+    expect(phone.alerts).toBe(1)
   })
 })
 

@@ -171,7 +171,7 @@ export function Epub({ book, format, locator, covered = false }: Props) {
     return (
       <>
         {shouldKeepAwake && <EpubKeepAwake />}
-        <ReaderWaiting />
+        <ReaderWaiting uuid={book.uuid} />
       </>
     )
   }
