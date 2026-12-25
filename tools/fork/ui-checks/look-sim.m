@@ -11,9 +11,9 @@
 //   look-sim UDID
 //
 // It reads one JSON object per line and answers each with one:
-//   {"open": URL, "hinge": 180, "turn": "portrait", "screen": "2007x2853", "pid": 123,
+//   {"open": URL, "hinge": 180, "turn": "portrait", "look": "dark", "screen": "2007x2853", "pid": 123,
 //    "first": 1500, "quiet": 300, "limit": 8000, "png": FILE, "jpg": FILE, "scale": 0.5, "prove": 0}
-// Everything is optional. It does what is asked in this order: turn, fold, open the link, wait until
+// Everything is optional. It does what is asked in this order: look, turn, fold, link, wait until
 // the screen has changed (at most `first` ms) and has then stood still for `quiet` ms (at most
 // `limit` ms in all), take the picture. The app with this `pid` must have been at rest for as long
 // too: a page that is still being made shows nothing new, but keeps the processor busy. `prove`
@@ -23,7 +23,6 @@
 #import <IOSurface/IOSurfaceObjC.h>
 #import <ImageIO/ImageIO.h>
 #import <libproc.h>
-#import <mach/mach_time.h>
 
 // The fold and the messages to the simulator are duo-hinge's. Its own `main` is not needed here.
 #define main duo_hinge_main
@@ -35,16 +34,32 @@
 
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
+// Threads below this priority do not work for the screen. macOS gives 20 to what an app calls
+// "utility", such as the look for ads after a start, and 31 or more to everything one waits for.
+#define FOR_THE_SCREEN 25
 
 static double nowMs(void) { return clock_gettime_nsec_np(CLOCK_UPTIME_RAW) / 1e6; }
 
-// The processor time that an app has used so far, in ms, or 0 when there is no such app.
-static double workOf(int pid) {
-    struct rusage_info_v2 used;
-    static mach_timebase_info_data_t base;
-    if (!base.denom) mach_timebase_info(&base);
-    if (pid <= 0 || proc_pid_rusage(pid, RUSAGE_INFO_V2, (rusage_info_t *)&used) != 0) return 0;
-    return (double)(used.ri_user_time + used.ri_system_time) * base.numer / base.denom / 1e6;
+// The processor time that the app's threads have used for the screen since the last call, in ms.
+static double workSince(int pid) {
+    static struct { uint64_t thread; double ms; } known[512], found[512];
+    static int count = 0;
+    uint64_t threads[512];
+    int bytes = pid > 0 ? proc_pidinfo(pid, PROC_PIDLISTTHREADS, 0, threads, sizeof threads) : 0, n = 0;
+    double work = 0;
+    for (int i = 0; i < bytes / (int)sizeof(uint64_t); i++) {
+        struct proc_threadinfo info;
+        if (proc_pidinfo(pid, PROC_PIDTHREADINFO, threads[i], &info, sizeof info) != sizeof info) continue;
+        double ms = (info.pth_user_time + info.pth_system_time) / 1e6, before = 0;
+        for (int k = 0; k < count; k++)
+            if (known[k].thread == threads[i]) before = known[k].ms;
+        if (info.pth_curpri >= FOR_THE_SCREEN && count > 0) work += ms - before;
+        found[n].thread = threads[i];
+        found[n++].ms = ms;
+    }
+    memcpy(known, found, sizeof found);
+    count = n;
+    return work;
 }
 
 // --- The phone's sensors --------------------------------------------------------------------
@@ -80,6 +95,15 @@ static NSString *sendReading(id device, NSData *data) {
     if (xpc_get_type(reply) != XPC_TYPE_ERROR) return nil;
     sensors = nil;
     return @"the simulator did not take the fold";
+}
+
+// Turns the phone dark or light, as `simctl ui appearance` does.
+static NSString *setLook(id device, BOOL dark) {
+    NSError *err = nil;
+    SEL set = NSSelectorFromString(@"setUIInterfaceStyle:error:");
+    if (![device respondsToSelector:set]) return @"this simulator cannot be turned dark or light";
+    BOOL ok = ((BOOL (*)(id, SEL, long, NSError **))objc_msgSend)(device, set, dark ? 2 : 1, &err);
+    return ok ? nil : [NSString stringWithFormat:@"the look did not change: %@", err.localizedDescription];
 }
 
 // --- The screens ----------------------------------------------------------------------------
@@ -231,7 +255,8 @@ static NSDictionary *step(id device, NSDictionary *order) {
     double still = number(order, @"tolerance", 0.0004);
     Sample last = sampleOf(surfaceOf(screen));
 
-    if (order[@"turn"]) problem = sendReading(device, orientationPayload(order[@"turn"]));
+    if (order[@"look"]) problem = setLook(device, [order[@"look"] isEqual:@"dark"]);
+    if (!problem && order[@"turn"]) problem = sendReading(device, orientationPayload(order[@"turn"]));
     if (!problem && order[@"hinge"]) problem = sendReading(device, hingePayload([order[@"hinge"] doubleValue]));
     if (!problem && order[@"open"]) {
         NSError *err = nil;
@@ -244,7 +269,8 @@ static NSDictionary *step(id device, NSDictionary *order) {
     if (!screen) { free(last.points); return answer; }
 
     double changedAt = 0, movedAt = acted, end = from + limit;
-    double busyAt = acted, askedAt = acted, work = workOf(pid), workBefore = work;
+    double busyAt = acted, askedAt = acted, work = 0;
+    workSince(pid);
     uint32_t seed = 0;
     BOOL ended = NO;
     int looks = 0;
@@ -264,9 +290,9 @@ static NSDictionary *step(id device, NSDictionary *order) {
                 } else free(now.points);
             }
             if (t - askedAt >= 50) {
-                double done = workOf(pid);
-                if (done - work > (t - askedAt) * RESTING) busyAt = t;
-                work = done;
+                double done = workSince(pid);
+                if (done > (t - askedAt) * RESTING) busyAt = t;
+                work += done;
                 askedAt = t;
             }
             double since = t - fmax(movedAt, busyAt);
@@ -280,7 +306,7 @@ static NSDictionary *step(id device, NSDictionary *order) {
     answer[@"still"] = @(ended);
     answer[@"looks"] = @(looks);
     answer[@"busy"] = @(lround(busyAt - from));
-    answer[@"work"] = @(lround(workOf(pid) - workBefore));
+    answer[@"work"] = @(lround(work));
     answer[@"colours"] = @(coloursIn(last));
     unsigned orientation = orientationOf(screen);
     answer[@"orientation"] = @(orientation);
