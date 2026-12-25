@@ -1,5 +1,4 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Moon } from "lucide-react-native"
 import { type RefObject, useRef, useState } from "react"
 import {
   Modal,
@@ -27,8 +26,6 @@ import {
 
 import { ChoiceChip } from "./ChoiceChip"
 import { PressableScale } from "./PressableScale"
-import { SFIcon } from "./SFIcon"
-import { useSheet } from "./playerSheetContext"
 import { useBigWords } from "./useBigWords"
 import { useChapters } from "./useChapters"
 import { sleepTimer, useNow, useSleepTimer } from "./useSleepTimer"
@@ -42,69 +39,46 @@ function start(minutes: number) {
   sleepTimer.startMinutes(minutes)
 }
 
-/**
- * The sleep timer button of the transport row: a moon, with the minutes left under it while a
- * timer runs. It opens the sleep timer choices.
- */
-export function SleepTimerButton({ width }: { width: number }) {
-  const sheet = useSheet()
+/** What the sleep button says: the time left while a timer runs, and VoiceOver's words. */
+export function useSleepWords(): { accessibilityLabel: string; text?: string } {
   const state = useSleepTimer()
-  const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
-  const chapters = useChapters(episodeId)
-  const [open, setOpen] = useState(false)
-  const choices = useRef<ScrollViewInstance>(null)
   const now = useNow(state.kind === "countdown")
   // The time left is read from the player, so a timer that is not running draws nothing on a tick.
   const left = usePlayerValue((v) =>
     sleepSecondsLeft(state, now, v.position, v.duration, v.rate),
   )
-  const words = sleepWords(left, state)
+  return sleepWords(left, state)
+}
 
+/** The sleep timer's choices, over the player. */
+export function SleepTimerSheet({
+  visible,
+  onClose,
+}: {
+  visible: boolean
+  onClose: () => void
+}) {
+  const state = useSleepTimer()
+  const episodeId = usePlayerValue((v) => v.episode?.id ?? "")
+  const chapters = useChapters(episodeId)
+  const choices = useRef<ScrollViewInstance>(null)
   return (
-    <>
-      <PressableScale
-        haptic="pick"
-        accessibilityRole="button"
-        accessibilityLabel={words.accessibilityLabel}
-        onPress={() => setOpen(true)}
-      >
-        <View className="h-12 items-center justify-center" style={{ width }}>
-          <SFIcon
-            name="moon.zzz"
-            size={words.text === undefined ? 24 : 18}
-            color={words.text === undefined ? sheet.tint : sheet.ink}
-            fallback={Moon}
-          />
-          {words.text === undefined ? null : (
-            <Text
-              className="text-xs font-bold"
-              style={{ color: sheet.ink, fontVariant: ["tabular-nums"] }}
-              numberOfLines={1}
-              maxFontSizeMultiplier={1.2}
-              adjustsFontSizeToFit
-            >
-              {words.text}
-            </Text>
-          )}
-        </View>
-      </PressableScale>
-      <Modal
-        visible={open}
-        transparent
-        animationType="slide"
-        supportedOrientations={ALL_ORIENTATIONS}
-        // On a phone on its side the list was cut between two rows, as if it ended there.
-        onShow={() => choices.current?.flashScrollIndicators()}
-        onRequestClose={() => setOpen(false)}
-      >
-        <SleepSheet
-          state={state}
-          choices={choices}
-          hasChapters={chapters.length > 0}
-          onClose={() => setOpen(false)}
-        />
-      </Modal>
-    </>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      supportedOrientations={ALL_ORIENTATIONS}
+      // On a phone on its side the list was cut between two rows, as if it ended there.
+      onShow={() => choices.current?.flashScrollIndicators()}
+      onRequestClose={onClose}
+    >
+      <SleepSheet
+        state={state}
+        choices={choices}
+        hasChapters={chapters.length > 0}
+        onClose={onClose}
+      />
+    </Modal>
   )
 }
 

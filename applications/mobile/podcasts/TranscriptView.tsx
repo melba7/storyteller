@@ -10,6 +10,9 @@ import {
 } from "react"
 import { FlatList, ScrollView, View } from "react-native"
 
+import { usePlayerColors } from "@/apple-look/player/PlayerGround"
+import { PanelFade } from "@/apple-look/player/PlayerPanel"
+import { groundAt } from "@/apple-look/player/playerColors"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
@@ -25,7 +28,6 @@ import {
 
 import { EmptyState } from "./EmptyState"
 import { PressableScale } from "./PressableScale"
-import { SheetFade } from "./SheetFade"
 import { TranscriptRow } from "./TranscriptRow"
 import { TranscriptSearchRow } from "./TranscriptSearchRow"
 import { useSheet } from "./playerSheetContext"
@@ -127,6 +129,7 @@ function Lines({
   endsAt: number
 }) {
   const sheet = useSheet()
+  const colors = usePlayerColors()
   // The "Follow along" button sits at the bottom, and the last line scrolls clear of it.
   const bottomGap = 12
   const listRef = useRef<FlatList<TranscriptLine>>(null)
@@ -274,7 +277,7 @@ function Lines({
         }}
         renderItem={renderItem}
       />
-      <SheetFade at={endsAt} />
+      <PanelFade height={24} color={groundAt(colors, endsAt)} />
 
       <View
         className="absolute inset-x-0 bottom-0 flex-row items-center justify-between"

@@ -4,6 +4,8 @@ import { type ReactNode } from "react"
 import { View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import { BUTTON } from "@/apple-look/look"
+import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { PlayerButton } from "./PlayerButton"
@@ -21,8 +23,8 @@ export interface RowSymbol {
   onPress: () => void
   /** Its panel is open: a filled circle with the symbol in the ground's colour. */
   lit?: boolean
-  /** Filled in amber: an ad is being played. */
-  ad?: boolean
+  /** A filled amber capsule with this word: an ad is being played. */
+  ad?: string | undefined
   /** Points. The symbols are of different heights at one size. */
   size?: number
 }
@@ -34,6 +36,9 @@ export interface RowNode {
 }
 
 const LIT = 38
+/** The capsule is no higher than the note above it, and its finger's room no less than a button's. */
+const AD_HIGH = 32
+const AD_BOX = 92
 
 /** The outer ones stand under the speed and the sleep timer. */
 export function PlayerRow({
@@ -58,32 +63,43 @@ export function PlayerRow({
 function Quiet({ item }: { item: RowSymbol }) {
   const colors = usePlayerColors()
   const { ground } = usePlayerSpot()
-  const filled = item.ad ? AD_COLOR : item.lit ? colors.tint : null
+  const filled = item.ad ? AD_COLOR : item.lit ? colors.tint : undefined
   const color = item.ad ? ON_AD : item.lit ? ground : colors.tint
   return (
     <PlayerButton
       label={item.label}
       onPress={item.onPress}
-      width={48}
+      width={item.ad ? AD_BOX : BUTTON.touch + 4}
       height={ROW.last}
-      disc={LIT}
+      disc={item.ad ? 0 : LIT}
       selected={item.lit}
       haptic={item.lit === undefined ? "tap" : "pick"}
     >
       <View
-        className="items-center justify-center rounded-full"
+        className="flex-row items-center justify-center gap-1.5 rounded-full"
         style={{
-          width: LIT,
-          height: LIT,
-          ...(filled === null ? {} : { backgroundColor: filled }),
+          minWidth: LIT,
+          height: item.ad ? AD_HIGH : LIT,
+          paddingHorizontal: item.ad ? 11 : 0,
+          backgroundColor: filled,
         }}
       >
         <SFIcon
           name={item.symbol}
-          size={item.size ?? 20}
+          size={item.ad ? 13 : (item.size ?? 20)}
           color={color}
           fallback={item.fallback}
         />
+        {item.ad ? (
+          <Text
+            variant="pill"
+            style={{ color }}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.15}
+          >
+            {item.ad}
+          </Text>
+        ) : null}
       </View>
     </PlayerButton>
   )

@@ -60,30 +60,9 @@ export function PlayerTransport({
       >
         <SideWords text={speed.text ?? "1×"} />
       </PlayerButton>
-      <Skip {...back} />
-      <PlayerButton
-        label={playing ? "Pause" : "Play"}
-        onPress={onPlay}
-        width={PLAY_BOX}
-        disc={PLAY_BOX}
-      >
-        {buffering ? (
-          <ActivityIndicator
-            size="large"
-            color={colors.ink}
-            accessibilityLabel="Buffering"
-          />
-        ) : (
-          <SFIcon
-            name={playing ? "pause.fill" : "play.fill"}
-            size={PLAY_SYMBOL}
-            color={colors.ink}
-            fallback={playing ? Pause : Play}
-            filled
-          />
-        )}
-      </PlayerButton>
-      <Skip {...forward} />
+      <SkipButton {...back} />
+      <PlayButton playing={playing} buffering={buffering} onPlay={onPlay} />
+      <SkipButton {...forward} />
       <PlayerButton
         label={sleep.label}
         onPress={sleep.onPress}
@@ -113,7 +92,50 @@ const PLAY_SYMBOL = 36
 /** Its round arrows are 29 wide with the number at iOS's own size. */
 const SKIP_SYMBOL = 27
 
-function Skip({ symbol, fallback, badge, label, onPress }: SkipLook) {
+/** The big plain symbol, or a spinner while the audio is not there yet. */
+export function PlayButton({
+  playing,
+  buffering,
+  onPlay,
+}: {
+  playing: boolean
+  buffering: boolean
+  onPlay: () => void
+}) {
+  const { ink } = usePlayerColors()
+  return (
+    <PlayerButton
+      label={playing ? "Pause" : "Play"}
+      onPress={onPlay}
+      width={PLAY_BOX}
+      disc={PLAY_BOX}
+    >
+      {buffering ? (
+        <ActivityIndicator
+          size="large"
+          color={ink}
+          accessibilityLabel="Buffering"
+        />
+      ) : (
+        <SFIcon
+          name={playing ? "pause.fill" : "play.fill"}
+          size={PLAY_SYMBOL}
+          color={ink}
+          fallback={playing ? Pause : Play}
+          filled
+        />
+      )}
+    </PlayerButton>
+  )
+}
+
+export function SkipButton({
+  symbol,
+  fallback,
+  badge,
+  label,
+  onPress,
+}: SkipLook) {
   const { ink } = usePlayerColors()
   return (
     <PlayerButton label={label} onPress={onPress} width={SKIP_BOX}>

@@ -2,13 +2,14 @@
 import { useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { X } from "lucide-react-native"
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react"
+import { useCallback, useEffect, useSyncExternalStore } from "react"
 import { Pressable, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { PlayerGround } from "@/apple-look/player/PlayerGround"
+import { groundImage } from "@/apple-look/player/playerColors"
 import { Icon } from "@/components/ui/icon"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { sheetColors } from "@/modules/podcasts/playerSheet"
 import { transcriptFrame } from "@/modules/podcasts/transcriptFrame"
 import {
   closeTranscript,
@@ -18,8 +19,9 @@ import {
 
 import { TranscriptBar } from "./TranscriptBar"
 import { TranscriptView } from "./TranscriptView"
-import { SheetProvider, useSheet } from "./playerSheetContext"
+import { useSheet } from "./playerSheetContext"
 import { useKeepAwakeWhile } from "./useKeepAwakeWhile"
+import { usePlayingColors } from "./usePlayingColors"
 
 /** This page's own keep-awake tag, so it never switches off another screen's. */
 const KEEP_AWAKE_TAG = "podcasts-transcript"
@@ -44,10 +46,7 @@ export function TranscriptScreen() {
     () => player.getView().show,
   )
   const playing = usePlayerValue((v) => v.isPlaying)
-  const colors = useMemo(
-    () => sheetColors(show?.artworkColor ?? null),
-    [show?.artworkColor],
-  )
+  const colors = usePlayingColors(episode, show)
   const frame = transcriptFrame({ width, height, insets, fontScale })
 
   // The gate (transcriptGate.ts) knows the page is up from here to the unmount.
@@ -65,16 +64,16 @@ export function TranscriptScreen() {
   useKeepAwakeWhile(playing && !empty, KEEP_AWAKE_TAG)
 
   return (
-    <SheetProvider value={colors}>
-      <StatusBar style={colors.ink === "#ffffff" ? "light" : "dark"} />
+    <PlayerGround colors={colors}>
+      <StatusBar style="light" />
       <View
         testID="podcasts-transcript"
         className="flex-1"
         // VoiceOver's two-finger scrub closes the page.
         onAccessibilityEscape={close}
         style={{
-          backgroundColor: colors.top,
-          backgroundImage: `linear-gradient(180deg, ${colors.top}, ${colors.bottom})`,
+          backgroundColor: colors.bottom,
+          backgroundImage: groundImage(colors),
         }}
       >
         <View
@@ -102,15 +101,11 @@ export function TranscriptScreen() {
         </View>
         {episode ? (
           <View style={{ paddingBottom: frame.padBottom }}>
-            <TranscriptBar
-              height={frame.barHeight}
-              left={frame.padLeft}
-              right={frame.padRight}
-            />
+            <TranscriptBar height={frame.barHeight} />
           </View>
         ) : null}
       </View>
-    </SheetProvider>
+    </PlayerGround>
   )
 }
 

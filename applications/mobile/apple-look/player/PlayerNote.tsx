@@ -7,8 +7,9 @@ import { Text } from "@/components/ui/text"
 import { tap } from "@/podcasts/haptics"
 import { SFIcon } from "@/podcasts/SFIcon"
 
+import { NOTE_HEIGHT } from "./noteLook"
 import { usePlayerColors } from "./PlayerGround"
-import { AD_COLOR, pillColor } from "./playerColors"
+import { AD_COLOR } from "./playerColors"
 
 export interface NoteAction {
   label: string
@@ -16,8 +17,6 @@ export interface NoteAction {
   accessibilityLabel?: string
   onPress: () => void
 }
-
-export const NOTE_HEIGHT = 30
 
 /**
  * "Skipped a 33 s ad  Undo": a quiet pill in the row of the times. It never moves a control,
@@ -28,6 +27,7 @@ export function PlayerNote({
   fallback,
   ad = false,
   words,
+  lines = 1,
   accessibilityLabel,
   onPress,
   actions = [],
@@ -37,6 +37,8 @@ export function PlayerNote({
   /** The symbol is amber: it is about an ad. */
   ad?: boolean
   words: string
+  /** Two for a sentence without buttons, such as an error. */
+  lines?: 1 | 2
   accessibilityLabel?: string
   /** The words themselves can be a button. */
   onPress?: () => void
@@ -46,7 +48,7 @@ export function PlayerNote({
   return (
     <View
       className="max-w-full flex-row items-center rounded-full px-3"
-      style={{ minHeight: NOTE_HEIGHT, backgroundColor: pillColor(colors) }}
+      style={{ minHeight: NOTE_HEIGHT, backgroundColor: colors.rest }}
     >
       <Pressable
         className="shrink flex-row items-center gap-1.5 active:opacity-60"
@@ -69,7 +71,7 @@ export function PlayerNote({
           variant="caption"
           className="shrink"
           style={{ color: colors.ink, fontVariant: ["tabular-nums"] }}
-          numberOfLines={1}
+          numberOfLines={lines}
           maxFontSizeMultiplier={1.2}
         >
           {words}

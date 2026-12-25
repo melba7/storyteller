@@ -55,9 +55,6 @@ describe("the app's screens", () => {
     ).toEqual(
       [
         "EmptyState.tsx",
-        "PlayerClose.tsx",
-        "PlayerScreen.tsx",
-        "PlayerToolbar.tsx",
         "SectionMenu.tsx",
         "TranscriptScreen.tsx",
         "useBarWord.ts",

@@ -1,47 +1,32 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 import { View } from "react-native"
 
-import { usePlayerValue } from "@/modules/podcasts/playerInstance"
+import { PlayButton, SkipButton } from "@/apple-look/player/PlayerTransport"
+import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
-import {
-  PlayPauseButton,
-  SkipBackButton,
-  SkipForwardButton,
-} from "./PlayerTransport"
-
-/** The skip buttons are as tall as the player's, or as the bar if that is less. */
-const SKIP_BOX = 56
+import { useSkipLooks } from "./PlayerTransport"
 
 /**
- * The page's bottom bar: skip back, play or pause and skip forward, the same buttons as the
- * player's own row (same labels, icons, seconds and behaviour). `height` is the bar's height
- * from the transcript frame (52 on a short screen, else 64), which is also the play box.
+ * Back, play or pause and forward at the foot of the transcript: the player's own buttons, with
+ * the same words, symbols and seconds.
  */
-export function TranscriptBar({
-  height,
-  left,
-  right,
-}: {
-  height: number
-  /** The space left and right, so the buttons sit in the same column as the lines. */
-  left: number
-  right: number
-}) {
+export function TranscriptBar({ height }: { height: number }) {
   const isPlaying = usePlayerValue((v) => v.isPlaying)
   const isBuffering = usePlayerValue((v) => v.isBuffering)
+  const looks = useSkipLooks()
   return (
     <View
       testID="podcasts-transcript-bar"
-      className="flex-row items-center justify-around"
-      style={{ height, paddingLeft: left, paddingRight: right }}
+      className="flex-row items-center justify-center gap-6"
+      style={{ height }}
     >
-      <SkipBackButton box={Math.min(SKIP_BOX, height)} />
-      <PlayPauseButton
-        isPlaying={isPlaying}
-        isBuffering={isBuffering}
-        box={height}
+      <SkipButton {...looks.back} />
+      <PlayButton
+        playing={isPlaying}
+        buffering={isBuffering}
+        onPlay={() => void player.togglePlayPause()}
       />
-      <SkipForwardButton box={Math.min(SKIP_BOX, height)} />
+      <SkipButton {...looks.forward} />
     </View>
   )
 }

@@ -58,3 +58,10 @@ export function slotKeepsHeight(compact: boolean): boolean {
 
 /** The notes' buttons look 36 pt high. This makes them as easy to hit as the row they are in. */
 export const NOTE_SLOP = { top: 4, bottom: 4 }
+
+/**
+ * Whether ad finding is at work right now. Only then it stands between the player's times. What
+ * it came to, such as "3 ads found", stands at the head of the "…" menu.
+ */
+export const adFindingMoves = (line: string): boolean =>
+  /^(Getting ready|Checking the start|Finding ads(?! stopped))/.test(line)

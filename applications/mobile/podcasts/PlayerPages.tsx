@@ -4,9 +4,10 @@ import {
   Ellipsis,
   NotepadText,
 } from "lucide-react-native"
-import type { ReactNode } from "react"
 import { Alert, ScrollView, View } from "react-native"
 
+import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
+import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
 import { Icon } from "@/components/ui/icon"
 import { Menu } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
@@ -25,6 +26,7 @@ import { playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
 import { LinkedNotes } from "./LinkedNotes"
 import { PressableScale } from "./PressableScale"
+import { SFIcon } from "./SFIcon"
 import { useSheet } from "./playerSheetContext"
 import { rowPress } from "./rowPress"
 import { useEpisodeBookmarks } from "./useBookmarks"
@@ -32,81 +34,57 @@ import { useEpisodeBookmarks } from "./useBookmarks"
 /** What takes the artwork's place in the player. */
 export type PlayerPanel = "art" | "queue" | "chapters" | "notes" | "bookmarks"
 
-/** How far a panel's title and its button grow: beyond it they no longer fit beside each other. */
-export const PANEL_TITLE_MAX_SCALE = 1.7
-
-/** A panel's bold title, with an optional button at its right. */
-export function PanelTitle({
+/** Clear or Done, at the right of a panel's name. */
+export function PanelAction({
   title,
-  right,
-  onDone,
+  accessibilityLabel,
+  onPress,
 }: {
   title: string
-  right?: ReactNode
-  /** Adds a "Done" button that brings the artwork back. */
-  onDone?: () => void
+  accessibilityLabel: string
+  onPress: () => void
 }) {
   const sheet = useSheet()
   return (
-    <View className="flex-row items-center justify-between px-1 pb-2">
-      <Text
-        className="text-xl font-bold"
-        style={{ color: sheet.ink }}
-        maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
-        accessibilityRole="header"
-      >
-        {title}
-      </Text>
-      {right}
-      {onDone ? (
-        <PressableScale
-          accessibilityRole="button"
-          accessibilityLabel={`Close ${title} and show the artwork`}
-          onPress={onDone}
+    <PressableScale
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+    >
+      <View className="min-h-11 justify-center pl-3">
+        <Text
+          variant="second"
+          className="font-semibold"
+          style={{ color: sheet.tint }}
+          maxFontSizeMultiplier={WORDS_MAX_SCALE}
         >
-          <View className="min-h-11 justify-center px-2">
-            <Text
-              className="font-semibold"
-              style={{ color: sheet.tint }}
-              maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
-            >
-              Done
-            </Text>
-          </View>
-        </PressableScale>
-      ) : null}
-    </View>
+          {title}
+        </Text>
+      </View>
+    </PressableScale>
   )
 }
 
 /** The episode's show notes, in place of the artwork. */
-export function NotesPage({
-  notes,
-  onDone,
-}: {
-  notes: string
-  onDone: () => void
-}) {
+export function NotesPage({ notes }: { notes: string }) {
   const sheet = useSheet()
   return (
-    <View className="flex-1">
-      <PanelTitle title="Notes" onDone={onDone} />
-      <ScrollView
-        contentContainerClassName="px-1 pb-6"
-        showsVerticalScrollIndicator={false}
-      >
-        {notes === "" ? (
-          <EmptyState
-            icon={NotepadText}
-            title="No notes"
-            body="No notes for this episode."
-            colors={sheet}
-          />
-        ) : (
-          <LinkedNotes notes={notes} color={sheet.ink} linkColor={sheet.tint} />
-        )}
-      </ScrollView>
-    </View>
+    <ScrollView
+      className="flex-1"
+      contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
+      showsVerticalScrollIndicator={false}
+    >
+      {notes === "" ? (
+        <EmptyState
+          icon={NotepadText}
+          title="No notes"
+          body="No notes for this episode."
+          colors={sheet}
+        />
+      ) : (
+        <LinkedNotes notes={notes} color={sheet.ink} linkColor={sheet.tint} />
+      )}
+    </ScrollView>
   )
 }
 
@@ -132,19 +110,16 @@ function rename(bookmark: Bookmark) {
 export function BookmarksPage({
   episode,
   show,
-  onDone,
 }: {
   episode: StoredEpisode
   show: Show | null
-  onDone: () => void
 }) {
   const sheet = useSheet()
   const bookmarks = useEpisodeBookmarks(episode.id).data ?? []
   return (
     <View className="flex-1">
-      <PanelTitle title="Bookmarks" onDone={onDone} />
       <ScrollView
-        contentContainerClassName="px-1 pb-6"
+        contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
         showsVerticalScrollIndicator={false}
       >
         {bookmarks.length === 0 ? (
@@ -156,7 +131,7 @@ export function BookmarksPage({
           />
         ) : null}
         {bookmarks.map((bookmark) => (
-          <View key={bookmark.id} className="flex-row items-center gap-2 py-1">
+          <View key={bookmark.id} className="flex-row items-center gap-2">
             <PressableScale
               size="row"
               className={`flex-1 ${rowPress(sheet.ink)}`}
@@ -164,11 +139,16 @@ export function BookmarksPage({
               accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
               onPress={() => playBookmark(bookmark, episode, show)}
             >
-              <View className="min-h-11 flex-row items-center gap-3 px-1">
-                <Icon as={BookmarkIcon} size={20} color={sheet.tint} />
+              <View className="min-h-14 flex-row items-center gap-3">
+                <SFIcon
+                  name="bookmark.fill"
+                  size={17}
+                  color={sheet.tint}
+                  fallback={BookmarkIcon}
+                />
                 <View className="flex-1">
                   <Text
-                    className="font-semibold"
+                    variant="queueTitle"
                     style={{ color: sheet.ink }}
                     numberOfLines={3}
                   >
@@ -176,14 +156,14 @@ export function BookmarksPage({
                   </Text>
                   {bookmarkQuote(bookmark) === "" ? null : (
                     <Text
-                      className="text-sm"
+                      variant="caption"
                       style={{ color: sheet.tint }}
                       numberOfLines={3}
                     >
                       {bookmarkQuote(bookmark)}
                     </Text>
                   )}
-                  <Text className="text-sm" style={{ color: sheet.muted }}>
+                  <Text variant="caption" style={{ color: sheet.muted }}>
                     {formatTime(bookmark.positionSeconds)}
                   </Text>
                 </View>

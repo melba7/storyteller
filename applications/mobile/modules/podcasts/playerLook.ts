@@ -68,6 +68,17 @@ export function progressFraction(
   return Math.min(1, Math.max(0, position / duration))
 }
 
+/** Where chapters begin on the track, as shares of its length. The first one begins with it. */
+export function chapterCuts(
+  chapters: readonly { start: number }[],
+  duration: number | null,
+): number[] {
+  if (duration === null || !(duration > 0)) return []
+  return chapters
+    .map((chapter) => chapter.start / duration)
+    .filter((at) => at > 0.004 && at < 0.996)
+}
+
 /** The skip lengths that have a numbered SF Symbol ("gobackward.15"). */
 const NUMBERED_SKIPS = [5, 10, 15, 30, 45, 60, 75, 90]
 
