@@ -2,7 +2,6 @@
 import { useStore } from "react-redux"
 
 import { AUDIOBOOK_TOC_LOOKAHEAD_SECONDS, Storyteller } from "@/modules/readium"
-import { playerTrackChanged } from "@/store/actions"
 import {
   type RootState,
   useAppDispatch,
@@ -37,15 +36,19 @@ export function useChapterMoves() {
   const store = useStore<RootState>()
   const dispatch = useAppDispatch()
 
-  const goTo = ({ relativeUri, file, start }: BookChapter) => {
+  const goTo = async ({ relativeUri, file, start }: BookChapter) => {
     // The page shows the new place at once. The player says so a moment later.
     if (file === getAudioPlace(store.getState()).file) {
       dispatch(bookshelfSlice.actions.audioPositionChanged({ position: start }))
     }
-    dispatch(playerTrackChanged({ relativeUri, position: start }))
+    await Storyteller.seekTo(relativeUri, start)
   }
   return {
-    goTo,
+    /** Plays a chapter from its start, also when the book was paused. */
+    play: async (chapter: BookChapter) => {
+      await goTo(chapter)
+      await Storyteller.play(false)
+    },
     goBack: () => {
       const state = store.getState()
       const before = chapterBefore(
@@ -54,13 +57,13 @@ export function useChapterMoves() {
         getAudioPlace(state),
       )
       // Without a list of contents that knows this place it goes by the files, as upstream does.
-      if (before) goTo(before)
+      if (before) void goTo(before)
       else void Storyteller.prev()
     },
     goOn: () => {
       const state = store.getState()
       const next = chapterAfter(getPlayingChapters(state), getPresent(state))
-      if (next) goTo(next)
+      if (next) void goTo(next)
       else void Storyteller.next()
     },
   }

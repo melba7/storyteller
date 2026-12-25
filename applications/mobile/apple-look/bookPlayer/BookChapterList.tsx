@@ -18,7 +18,7 @@ const ABOVE = 56
 /** A tap plays from the start of a chapter. The one that plays is in sight when the list opens. */
 export function BookChapterList({ ready }: { ready: boolean }) {
   const { chapters, index: playing } = usePlayingChapter()
-  const { goTo } = useChapterMoves()
+  const { play } = useChapterMoves()
   const colors = usePlayerColors()
   const list = useRef<ScrollViewInstance>(null)
   const placed = useRef(false)
@@ -55,9 +55,7 @@ export function BookChapterList({ ready }: { ready: boolean }) {
                   }
                 : undefined
             }
-            onPress={() => {
-              if (!now) goTo(chapter)
-            }}
+            onPress={() => void play(chapter)}
           >
             <View className="min-h-[52px] flex-row items-center gap-3 py-2">
               <Text

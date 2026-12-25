@@ -101,7 +101,7 @@ export function BookTrack({
   return (
     <PlayerTrack
       position={position}
-      duration={duration}
+      duration={duration > 0 ? duration : null}
       speed={speed}
       cuts={cuts}
       middle={middle}
