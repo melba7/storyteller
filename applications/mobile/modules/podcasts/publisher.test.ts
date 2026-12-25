@@ -196,8 +196,8 @@ describe("sortPublisher", () => {
 describe("showCount", () => {
   it("counts the shows, and says nothing while there are none", () => {
     expect(showCount(0, false)).toBe("")
-    expect(showCount(1, false)).toBe("1 Show")
-    expect(showCount(12, false)).toBe("12 Shows")
-    expect(showCount(200, true)).toBe("200+ Shows")
+    expect(showCount(1, false)).toBe("1 show")
+    expect(showCount(12, false)).toBe("12 shows")
+    expect(showCount(200, true)).toBe("200+ shows")
   })
 })
