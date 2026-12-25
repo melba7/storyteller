@@ -77,6 +77,14 @@ describe("the reader's and the Books player's sheets", () => {
     expect(controls).toMatch(/\{still \? \(\s*howMuch\s*\) : \(\s*<Menu\b/)
   })
 
+  it("have the page at the right end of the long bar, and under the chapter in a short one", () => {
+    const bar = code("apple-look/reader/ReaderLine.tsx")
+    expect(bar).toContain("paddingRight: isLong ? 20 : 14")
+    expect(bar).toMatch(
+      /long \? "flex-1 flex-row items-center gap-4" : "flex-1"[\s\S]*long \? "flex-1" : "leading[\s\S]*\{title\}[\s\S]*\{told\}/,
+    )
+  })
+
   it("show the reading settings on the page itself, with all of them in sight", () => {
     const sheet = code("app/(root)/reading-settings.tsx")
     // As high as its rows, like Speed. A share of the window cut its last row off when open.

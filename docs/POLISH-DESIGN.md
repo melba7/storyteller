@@ -390,13 +390,14 @@ reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
 scrolling, search). At the bottom stands the app's mini player, in its place and
 its shape in every position: the chapter over the page one is on, and play; the
 long one of the open flat phone, and every bar that is 340 wide or more, also
-has one sentence back and on. A tap opens the player. A thin track along the
-glass's lower edge goes through the chapter, and a sideways drag anywhere on the
-bar moves it. Open: two pages, one on each side of the fold; upright and closed:
-one. A highlight and the sentence that is read aloud lie behind the words, which
-keep the page's ink; in the list of highlights a bar at the side has the colour.
-"Reading Settings" is as high as its rows and does not dim the page, which shows
-each change at once. A tap on the page closes the sheet and does nothing else.
+has one sentence back and on. The long one has the page at its right end. A tap
+opens the player. A thin track along the glass's lower edge goes through the
+chapter, and a sideways drag anywhere on the bar moves it. Open: two pages, one
+on each side of the fold; upright and closed: one. A highlight and the sentence
+that is read aloud lie behind the words, which keep the page's ink; in the list
+of highlights a bar at the side has the colour. "Reading Settings" is as high as
+its rows and does not dim the page, which shows each change at once. A tap on
+the page closes the sheet and does nothing else.
 
 ### 7.3 Settings, one place
 
