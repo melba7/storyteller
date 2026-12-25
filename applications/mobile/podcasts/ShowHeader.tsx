@@ -9,7 +9,7 @@ import {
   SkipForward,
 } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
+import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
@@ -27,13 +27,9 @@ import {
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { pushOnce, settingsHref, timedPress } from "@/modules/podcasts/routes"
-import {
-  HEAD_COLUMN,
-  PANE_BOTTOM,
-  showFacts,
-  showTop,
-} from "@/modules/podcasts/showPage"
+import { HEAD_COLUMN, showFacts, showTop } from "@/modules/podcasts/showPage"
 
+import { PaneScroll } from "./PaneScroll"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { ShowPicture } from "./ShowPicture"
 import { ShowFacts, ShowWords } from "./ShowWords"
@@ -231,11 +227,10 @@ export function ShowHeader({
               <RoundButton
                 symbol={{ name: "plus", fallback: Plus }}
                 accessibilityLabel={`Follow ${show.title}`}
+                busy={busy}
                 disabled={busy}
                 onPress={onFollow}
-              >
-                {busy ? <ActivityIndicator color="#ffffff" /> : undefined}
-              </RoundButton>
+              />
             ) : (
               <RoundButton
                 symbol={{ name: "checkmark", fallback: Check }}
@@ -300,17 +295,8 @@ const PROBLEM = "#ffd0cc"
  */
 export function ShowPane(props: Omit<Props, "beside" | "onBottom">) {
   return (
-    <ScrollView
-      className="flex-1"
-      style={{ backgroundColor: colorOf(props.page) }}
-      // iOS's bars belong to the list in the other half. Here the glass's edge is the page's edge.
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingBottom: PANE_BOTTOM }}
-      alwaysBounceVertical={false}
-      // A tap on the clock takes the episodes to their top, which iOS does for one list only.
-      scrollsToTop={false}
-    >
-      <ShowHeader {...props} barHeight={0} beside />
-    </ScrollView>
+    <PaneScroll color={colorOf(props.page)} barHeight={props.barHeight}>
+      <ShowHeader {...props} beside />
+    </PaneScroll>
   )
 }

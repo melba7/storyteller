@@ -36,11 +36,22 @@ const SCREENS = [
   ["EpisodeListScreen", "podcasts/EpisodeListScreen.tsx"],
   ["PlaylistScreen", "podcasts/PlaylistScreen.tsx"],
   ["PodcastEpisode", "podcasts/PodcastEpisode.tsx"],
+  // The episode itself, on its page and beside a list.
+  ["EpisodePane", "podcasts/EpisodePane.tsx"],
+  ["EpisodeBody", "podcasts/EpisodeBody.tsx"],
+  ["EpisodeActions", "podcasts/EpisodeActions.tsx"],
 ] as const
 
 // The show's page and a smart playlist have no list of their own: ShowEpisodes and
 // EpisodeListScreen draw theirs.
-const WITHOUT_LIST = ["PodcastEpisode", "PodcastShow", "PlaylistScreen"]
+const WITHOUT_LIST = [
+  "PodcastEpisode",
+  "EpisodePane",
+  "EpisodeBody",
+  "EpisodeActions",
+  "PodcastShow",
+  "PlaylistScreen",
+]
 const LISTS = SCREENS.filter(([name]) => !WITHOUT_LIST.includes(name))
 
 describe("a list page reads no whole store", () => {
@@ -75,7 +86,8 @@ describe("a list page reads no whole store", () => {
   })
 
   it("the episode page reads the player one value at a time", () => {
-    const source = readSource("podcasts/PodcastEpisode.tsx")
+    // Its chapters are what follows the player.
+    const source = readSource("podcasts/EpisodeChapters.tsx")
     expect(importsOf(source)).toContainEqual({
       local: "usePlayerValue",
       imported: "usePlayerValue",
