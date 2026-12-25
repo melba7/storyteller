@@ -21,9 +21,10 @@ const HEIGHT = 12
 const BARS = [
   { low: 0.4, time: 380, still: 0.6 },
   { low: 0.5, time: 520, still: 1 },
+  { low: 0.5, time: 450, still: 0.75 },
 ] as const
 
-/** Two small bars. They move while there is sound, and stand still with Reduce Motion. */
+/** Three small bars. They move while there is sound, and stand still with Reduce Motion. */
 export function PlayingBars({ moving }: { moving: boolean }) {
   const moves = !useReducedMotion() && moving
   return (

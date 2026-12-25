@@ -314,12 +314,13 @@ moves. The line on how ad finding goes stands in the "…" menu's head and in th
 note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
 opens the sheet with every speed or any number of minutes. Chapters are plain
-rows, two moving bars mark the one that plays, and a held or swiped row skips
-one. In both players the list opens at its top, or with the row before the one
-that plays when that one is further down, so no row is cut there. "Add Bookmark"
-is the second entry of "…" and says what it did, with Undo beside it. "Clear Up
-Next" is the last one. The chapter's name between the two times is the way to
-the chapters; held, it goes a chapter back or on.
+rows, three moving bars mark the one that plays, and a held or swiped row skips
+one. That the phone made them is said under the last one. In both players the
+list opens at its top, or with the row before the one that plays when that one
+is further down, so no row is cut there. "Add Bookmark" is the second entry of
+"…" and says what it did, with Undo beside it. "Clear Up Next" is the last one.
+The chapter's name between the two times is the way to the chapters; held, it
+goes a chapter back or on.
 
 **The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
 where the player's words stay in sight beside it) have one head: the small

@@ -192,4 +192,10 @@ describe("the podcast player's sheets", () => {
     expect(shared("ChapterRow")).toMatch(/skipped \? \{ opacity: 0\.5 \}/)
     expect(shared("PlayingBars")).toMatch(/!useReducedMotion\(\) && moving/)
   })
+
+  it("says under the last chapter, and not over the first, who made them", () => {
+    expect(code("ChapterList")).toMatch(
+      /chapters\.map\([\s\S]*?\{MADE_CHAPTERS_NOTE\}\s*<\/Text>\s*\) : null\}\s*<\/ScrollView>/,
+    )
+  })
 })

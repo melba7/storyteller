@@ -49,40 +49,38 @@ export function ChapterList({
   const { list, onList, onRow } = usePlayingInSight(playing, PANEL_FOOT)
 
   return (
-    <View className="flex-1">
+    <ScrollView
+      ref={list}
+      onLayout={onList}
+      contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
+      showsVerticalScrollIndicator={false}
+      onScrollBeginDrag={closeOpenRow}
+    >
+      {chapters.map((chapter, index) => (
+        <View key={`${chapter.start}-${index}`} onLayout={onRow(index)}>
+          <Chapter
+            chapter={chapter}
+            now={index === playing}
+            onPlay={() => {
+              void player.seekTo(chapter.start)
+              void player.play()
+            }}
+            onSkip={() =>
+              chapterActions.setSkipped(
+                nativeId,
+                chapter.start,
+                !chapter.skipped,
+              )
+            }
+          />
+        </View>
+      ))}
       {chaptersMadeByPhone(chapters) ? (
-        <Text variant="caption" className="pb-1" style={{ color: sheet.muted }}>
+        <Text variant="caption" className="pt-3" style={{ color: sheet.muted }}>
           {MADE_CHAPTERS_NOTE}
         </Text>
       ) : null}
-      <ScrollView
-        ref={list}
-        onLayout={onList}
-        contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
-        showsVerticalScrollIndicator={false}
-        onScrollBeginDrag={closeOpenRow}
-      >
-        {chapters.map((chapter, index) => (
-          <View key={`${chapter.start}-${index}`} onLayout={onRow(index)}>
-            <Chapter
-              chapter={chapter}
-              now={index === playing}
-              onPlay={() => {
-                void player.seekTo(chapter.start)
-                void player.play()
-              }}
-              onSkip={() =>
-                chapterActions.setSkipped(
-                  nativeId,
-                  chapter.start,
-                  !chapter.skipped,
-                )
-              }
-            />
-          </View>
-        ))}
-      </ScrollView>
-    </View>
+    </ScrollView>
   )
 }
 
