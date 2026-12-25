@@ -46,6 +46,14 @@ describe("the top of a show's page", () => {
     },
   )
 
+  it.each(Object.entries(WINDOWS))(
+    "leaves nothing of the small print at a cover's foot beside the pill: %s",
+    (_name, window) => {
+      const { side, to } = showTop(window)
+      expect(to).toBeLessThanOrEqual(side * 0.93)
+    },
+  )
+
   it("keeps the pill under the fold of a phone that is half folded and upright", () => {
     const upright = WINDOWS["open and upright"]
     const { from, to, pill } = showTop(upright, 475.5)

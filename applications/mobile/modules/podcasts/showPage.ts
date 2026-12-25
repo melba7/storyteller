@@ -32,6 +32,9 @@ export interface ShowTop {
 /** What stays free over and under the fold of a phone that is half folded and held upright. */
 export const OFF_FOLD = 24
 
+/** The part of a cover over the small print at its foot. */
+const FOOT = 0.92
+
 export function showTop(
   { width, height }: { width: number; height: number },
   /** Where the fold lies while the phone is half folded (`lyingFold`). The pill starts under it. */
@@ -42,7 +45,8 @@ export function showTop(
   return {
     side: width,
     from: Math.round(pill - width * 0.11),
-    to: Math.round(Math.min(width, pill + 85)),
+    // Many covers name their publisher at the foot. That is gone before it, not half there.
+    to: Math.round(Math.min(width * FOOT, pill + 85)),
     pill,
   }
 }
