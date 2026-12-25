@@ -1,10 +1,7 @@
 // LOFI-FORK: where the covers of a grid stand in a list of equal columns (see FORK.md).
-import { describe, expect, it, vi } from "vitest"
+import { describe, expect, it } from "vitest"
 
 import { cellShift, rowOf, rowWidth } from "./gridCells"
-
-// Only its type is used, but it reads the page's size with React Native.
-vi.mock("@/podcasts/usePageFrame", () => ({}))
 
 const OPEN = { columns: 6, cell: 119, gap: 16, middle: 16 }
 const OPEN_ROW = 6 * 119 + 5 * 16

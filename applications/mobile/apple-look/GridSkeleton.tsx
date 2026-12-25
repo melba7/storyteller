@@ -3,8 +3,8 @@ import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
 import { coverHeight } from "./books/bookSizes"
-import { type BookGridFrame } from "./books/useBookTiles"
 import { RADIUS, SPACE } from "./look"
+import { type GridFrame, cellStyle } from "./tileRules"
 
 const ROWS = 3
 
@@ -26,11 +26,7 @@ export function TileSkeleton({ width }: { width: number }) {
 }
 
 /** A few rows of grey tiles between the page's sides, laid out as the grid's own are. */
-export function GridSkeleton({
-  grid: { columns, cell, gap, middle },
-}: {
-  grid: BookGridFrame
-}) {
+export function GridSkeleton({ grid }: { grid: GridFrame }) {
   return (
     <SkeletonGroup className="w-full">
       {Array.from({ length: ROWS }, (_, row) => (
@@ -39,15 +35,9 @@ export function GridSkeleton({
           className="flex-row"
           style={{ paddingBottom: SPACE.gridRows }}
         >
-          {Array.from({ length: columns }, (__, column) => (
-            <View
-              key={column}
-              style={{
-                marginLeft:
-                  column === 0 ? 0 : column === columns / 2 ? middle : gap,
-              }}
-            >
-              <TileSkeleton width={cell} />
+          {Array.from({ length: grid.columns }, (__, column) => (
+            <View key={column} style={cellStyle(grid, column)}>
+              <TileSkeleton width={grid.cell} />
             </View>
           ))}
         </View>

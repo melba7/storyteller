@@ -5,12 +5,12 @@ import { Fragment } from "react"
 import { View, useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
-import { BookThumbnailImage } from "@/components/BookThumbnail"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { SFIcon } from "@/podcasts/SFIcon"
 
-import { coverTrim, hasReadaloudBadge, seriesLine } from "./bookPageActions"
+import { hasReadaloudBadge, seriesLine } from "./bookPageActions"
+import { BookCover } from "./books/BookCover"
 import { bookPageCoverSize } from "./skeletonSizes"
 
 const LINE = "text-muted-foreground text-center text-sm"
@@ -41,26 +41,13 @@ function People({
 export function BookPageTop({ book }: { book: BookWithRelations }) {
   const { height: windowHeight } = useWindowDimensions()
   const primary = useCSSVariable("--color-primary") as string
-  const size = bookPageCoverSize(windowHeight)
-  const trim = coverTrim(size, !book.ebook && !book.readaloud)
   const series = seriesLine(book.series)
   const { authors, narrators } = book
 
   return (
     <View className="items-center gap-1 self-stretch">
-      {/* No overflow-hidden here: it would cut the cover's shadow. */}
-      {/* The box reaches past the cover into what is above it, so it takes no touches. */}
-      <View
-        pointerEvents="none"
-        style={{ marginTop: 8 - trim.top, marginBottom: -trim.bottom }}
-      >
-        <BookThumbnailImage
-          book={book}
-          height={size.height}
-          width={size.width}
-          showActions={false}
-          onPage
-        />
+      <View pointerEvents="none" className="mt-2 mb-4">
+        <BookCover alone book={book} width={bookPageCoverSize(windowHeight).width} />
       </View>
       <Text
         role="heading"

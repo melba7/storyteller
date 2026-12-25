@@ -5,13 +5,16 @@ import { FlatList } from "react-native-gesture-handler"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { rowOfCovers } from "@/apple-look/books/bookSizes"
 import { useBookTab } from "@/apple-look/books/useBookTab"
-import { useBookShelf } from "@/apple-look/books/useBookTiles"
 import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { Arrive } from "@/podcasts/Arrive"
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
-import { usePageFrame, useShelfFrame } from "@/podcasts/usePageFrame"
+import {
+  usePageFrame,
+  useShelfFrame,
+  useShelfTile,
+} from "@/podcasts/usePageFrame"
 
 import { BookThumbnail } from "./BookThumbnail"
 
@@ -29,7 +32,7 @@ export function Shelf({ label, href, books }: Props) {
   const tab = useBookTab()
   const { left, right } = usePageFrame()
   const { inside } = useShelfFrame()
-  const { width, gap, step } = useBookShelf()
+  const { width, gap, step } = useShelfTile("book")
   const shown = books.slice(0, MOST)
   const room = rowOfCovers(shown, width)
 

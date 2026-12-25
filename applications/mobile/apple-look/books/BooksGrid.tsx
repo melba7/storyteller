@@ -9,6 +9,7 @@ import { type BookWithRelations } from "@/database/books"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { useGridFrame } from "@/podcasts/usePageFrame"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { GridSkeleton } from "../GridSkeleton"
@@ -18,7 +19,6 @@ import { BookTile } from "./BookTile"
 import { rowOfCovers } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
 import { useBookTab } from "./useBookTab"
-import { useBookGrid } from "./useBookTiles"
 
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
 const WORDS = 70
@@ -66,7 +66,7 @@ export function BooksGrid({
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
   const tab = useBookTab()
-  const grid = useBookGrid()
+  const grid = useGridFrame("books")
   const { columns, cell, middle, left, right } = grid
   // Not a new list for the new columns: that one starts at its top.
   const place = useGridPlace(columns)

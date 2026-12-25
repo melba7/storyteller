@@ -2,12 +2,16 @@
 import { View } from "react-native"
 
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
-import { usePageFrame, useShelfFrame } from "@/podcasts/usePageFrame"
+import {
+  usePageFrame,
+  useShelfFrame,
+  useShelfTile,
+} from "@/podcasts/usePageFrame"
 
 import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
 import { cardHeight } from "./books/bookSizes"
-import { useBookShelf, useCardRoom } from "./books/useBookTiles"
+import { useCardRoom } from "./books/useCardRoom"
 import { RADIUS, SPACE } from "./look"
 
 const TILES = [0, 1, 2, 3, 4, 5, 6]
@@ -28,7 +32,7 @@ export function CardSkeleton() {
 export function BooksHomeSkeleton() {
   const { left } = usePageFrame()
   const { inside } = useShelfFrame()
-  const { width, gap } = useBookShelf()
+  const { width, gap } = useShelfTile("book")
   return (
     <SkeletonGroup>
       <View style={{ gap: SPACE.shelves }}>
