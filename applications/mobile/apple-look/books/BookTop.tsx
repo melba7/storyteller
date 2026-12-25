@@ -91,7 +91,9 @@ export function BookTop({
         style={
           wide
             ? {
-                // With only `flex` it was as wide as its longest line once the open phone was turned.
+                // Not only `flex`. While the phone turns, the halves' sides stand in the new width
+                // for a moment. React Native kept how high the words were then, and took it for
+                // their width.
                 width: wide.words,
                 marginLeft: COLUMN.gap,
                 marginTop: -TITLE_AIR,

@@ -873,3 +873,10 @@ One line per lesson.
   calls that on the closed phone alone. Every picture was right, because no
   script had ended a search there. Whatever a finger can open or start, let a
   walk close again in each position, not only on the closed phone.
+- 2026-12-25: on a book's page the text ran out of the glass when the open phone
+  was turned upright. While it turns, the page is laid out once with the old
+  sides in the new width, so the words were 37 wide and over 1000 high. React
+  Native keeps that height as a view's basis, and once the parent is a row it
+  takes it for the width of a `flex: 1`. A view whose parent changes from a
+  column to a row needs a width of its own. A page that is opened upright shows
+  nothing of it, so take its picture after a turn too.
