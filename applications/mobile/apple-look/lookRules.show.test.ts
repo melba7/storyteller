@@ -26,10 +26,10 @@ describe("the show and episode pages", () => {
     },
   )
 
-  it("springs an episode's row as a row, not a tile", () => {
-    expect(code("EpisodeRow")).toMatch(
-      /<PressableScale\s+size="row"[\s\S]*?active:bg-secondary[^"]*rounded-xl/,
-    )
+  it("leaves an episode's row still under the finger, as Apple's rows are", () => {
+    // The new look of the rows: the page or the other half answers, not the row.
+    expect(code("EpisodeRow")).not.toMatch(/PressableScale|active:/)
+    expect(code("EpisodeRow")).toMatch(/onPress=\{timedPress\(/)
   })
 
   it("holds an episode's notes and people in one card", () => {
