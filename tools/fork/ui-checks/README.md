@@ -476,10 +476,11 @@ file name has a space in it, which used to end the app. It fills the app the way
 `look.sh` does. Its words are the parts to run: `places`, `touch`, `sheets`,
 `words`, `note`, `sepia`, `font`.
 
-`player-touch.sh` does the same for the players: it opens their menus and the
-sleep timer's, removes a row of the queue, opens the chapters and folds the
-phone with them, and holds the mini player, with a picture after each touch. Its
-words are `podcast`, `book` and `mini`.
+`player-touch.sh` does the same for the players: it opens their menus and those
+of the speed and the sleep timer, removes a row of the queue, opens the chapters
+and folds the phone with them, holds and skips a chapter, and holds the mini
+player, with a picture after each touch. Its words are `podcast`, `book` and
+`mini`.
 
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
