@@ -1,7 +1,7 @@
 import type { LucideIcon, LucideProps } from "lucide-react-native"
 import { withUniwind } from "uniwind"
 
-import { HAS_SYMBOLS, Symbol } from "@/apple-look/Symbol"
+import { AppleSymbol, HAS_SYMBOLS } from "@/apple-look/AppleSymbol"
 import { type SymbolWeight } from "@/apple-look/symbol.types"
 import { symbolFor } from "@/apple-look/symbolNames"
 import { cn } from "@/lib/utils"
@@ -36,7 +36,7 @@ function BaseIconImpl({ as: IconComponent, weight, ...props }: IconProps) {
   if (symbol) {
     const size = Number(props.size ?? 14)
     return (
-      <Symbol
+      <AppleSymbol
         name={symbol}
         box={size}
         points={size * SYMBOL_SCALE}

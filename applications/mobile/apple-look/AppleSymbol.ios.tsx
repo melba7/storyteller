@@ -7,7 +7,7 @@ import { SymbolView, symbolSize } from "@/modules/podcasts/symbolView"
 
 import { type SymbolProps } from "./symbol.types"
 
-/** Whether SF Symbols exist here (Symbol.tsx stands in for this file on Android). */
+/** Whether SF Symbols exist here (AppleSymbol.tsx stands in for this file on Android). */
 export const HAS_SYMBOLS: boolean = true
 
 /**
@@ -15,7 +15,7 @@ export const HAS_SYMBOLS: boolean = true
  * button's words, not the symbol. An app without the native view draws it through SwiftUI, which
  * is slower in a list and knows its size only after the first frame.
  */
-export function Symbol({
+export function AppleSymbol({
   name,
   points,
   weight = "regular",
