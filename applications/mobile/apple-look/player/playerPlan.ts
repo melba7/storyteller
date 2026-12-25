@@ -75,8 +75,11 @@ export const ROW = {
   last: 44,
 } as const
 
-/** How wide Skip Ad is for a finger while it is a filled capsule with its words. */
-export const AD_BOX = 92
+/**
+ * Skip Ad, the one word in the last row, in a capsule that is no higher than the note above it. So
+ * wide is the capsule with its words at their largest, and so wide is it for a finger at most.
+ */
+export const SKIP_AD = { height: 32, widest: 80, touch: 92 } as const
 
 /** The line heights of date, title and second line as they are written (apple-look/type.ts). */
 const LINE = { date: 17.88, title: 25.04, second: 25.04 } as const
@@ -314,6 +317,12 @@ export function lastRowPlaces(width: number, count: number): number[] {
   return Array.from({ length: count }, (_, index) =>
     count < 2 ? 0 : -outer + (2 * outer * index) / (count - 1),
   )
+}
+
+/** How wide a word in the last row is for a finger: the symbols beside it take 48 each. */
+export function wordsRoom(width: number, count: number): number {
+  const [first = 0, second = 0] = lastRowPlaces(width, count)
+  return Math.min(SKIP_AD.touch, 2 * (second - first) - 48)
 }
 
 /** A title as it was drawn: in how many lines, and how long they are one after the other. */

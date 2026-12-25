@@ -110,3 +110,9 @@ export const ON_AD = "#1c1400"
  */
 export const pillColor = (colors: Pick<PlayerColors, "ground">, at = 0) =>
   hexOf(stepUp(rgbAt(colors, at), STEP.card))
+
+/**
+ * A quiet capsule on the ground, such as Skip Ad while no ad plays: 12 % of the ink. The words on it
+ * are `quiet`, because `tint` is too dark there on some covers.
+ */
+export const quietFill = ({ ink }: Pick<PlayerColors, "ink">) => `${ink}1f`

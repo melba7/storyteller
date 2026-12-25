@@ -4,11 +4,13 @@ import {
   PAUSED,
   type PlayerContent,
   ROW,
+  SKIP_AD,
   lastRowPlaces,
   playerPlan,
   titleLinesFor,
   titleLinesIn,
   transportPlaces,
+  wordsRoom,
 } from "@/apple-look/player/playerPlan"
 import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
 
@@ -219,6 +221,30 @@ describe("the rows of the block", () => {
       expect(under.at(-1)).toBeCloseTo(over[4] ?? 0, 5)
     }
     expect(lastRowPlaces(342, 1)).toEqual([0])
+  })
+})
+
+describe("Skip Ad in the last row", () => {
+  it("leaves the four middles where they are", () => {
+    const { block } = playerPlan(WINDOWS.closed, PODCAST)
+    const middle = block.left + block.width / 2
+    const places = lastRowPlaces(block.width, 4).map((at) =>
+      Math.round(middle + at),
+    )
+    expect(places).toEqual([64, 149, 233, 318])
+  })
+
+  it("has room for its words between the symbols beside it, in every position", () => {
+    // A symbol is lit with a disc of 38 and takes a finger in 48.
+    for (const name of names) {
+      const { width } = playerPlan(WINDOWS[name], PODCAST).block
+      const places = lastRowPlaces(width, 4)
+      const step = (places[2] ?? 0) - (places[1] ?? 0)
+      expect(step - SKIP_AD.widest / 2 - 38 / 2, name).toBeGreaterThan(4)
+      const touch = wordsRoom(width, 4)
+      expect(touch, name).toBeGreaterThanOrEqual(SKIP_AD.widest)
+      expect(step - touch / 2 - 48 / 2, name).toBeGreaterThanOrEqual(-0.001)
+    }
   })
 })
 
