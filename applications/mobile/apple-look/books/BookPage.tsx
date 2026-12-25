@@ -8,6 +8,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { ToneProvider } from "@/apple-look/Tone"
+import { useColorUnderBars } from "@/apple-look/UnderBars"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { lyingFold } from "@/apple-look/foldRules"
 import { toTheTabs } from "@/apple-look/goToSection"
@@ -82,7 +83,14 @@ export function BookPage({ uuid }: { uuid: UUID }) {
           />
         </BelowBar>
       )}
-      <Stack.Screen options={clearTop} />
+      <Stack.Screen
+        options={
+          // The bar's buttons stand on the cover's dark colour in a light theme too.
+          book || waits
+            ? { ...clearTop, headerUserInterfaceStyle: "dark" }
+            : clearTop
+        }
+      />
       <ScreenBar title={book?.title ?? "Book"} titleHidden />
     </>
   )
@@ -118,6 +126,7 @@ function Page({
     : (low?.title ??
       overTitle({ top: place.top, cover }, bent ? lyingFold(window) : null))
   const focused = useIsFocused()
+  useColorUnderBars(focused ? page : null)
   const available = useAvailableFormats(book)
   const { refetch } = useListAllServerBooks()
   const act = useBookActions(book, {
