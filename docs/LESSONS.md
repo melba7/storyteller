@@ -815,3 +815,7 @@ One line per lesson.
   leaves the Pressable as wide as its fixed children, so a `flex: 1` text
   column gets zero width. The Trending Episodes rows showed only covers and
   "E" marks for that reason (TestFlight 81). Give it `className="flex-1"` too.
+- 2026-12-25: a text's `onTextLayout` can come after the phone was unfolded and
+  still tell the lines of the closed phone. `useWordsWidth` kept them under the
+  new width, and "Latest Episodes" stood in two lines on the open phone. A text
+  that is measured gets the room's width in its `key`.
