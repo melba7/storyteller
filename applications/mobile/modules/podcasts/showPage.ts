@@ -44,6 +44,22 @@ export function showTop({
   }
 }
 
+/**
+ * True when a page has a white clock and battery of its own: only while it is the focused page with
+ * the coloured head under them. A page left under another, or in another tab, keeps its entry in
+ * the status bar's stack otherwise, and pages with none of their own would show a white clock on
+ * white.
+ */
+export function whiteClock(page: {
+  focused: boolean
+  /** The head is there, and no page of an error in its place. */
+  hasHead: boolean
+  /** It was scrolled away, or the clock stands beside it. */
+  headGone: boolean
+}): boolean {
+  return page.focused && page.hasHead && !page.headGone
+}
+
 /** The parts of a page's colour as the themes and `colorOf` write it, "#0b1426" or "rgb(1, 49, 98)". */
 export function rgbOf(color: string): Rgb {
   const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(color)

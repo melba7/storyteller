@@ -8,6 +8,7 @@ import {
   rgbOf,
   showFacts,
   showTop,
+  whiteClock,
 } from "./showPage"
 
 /** The windows a show's picture stands in: the left half is what the open Duo gives it. */
@@ -109,5 +110,29 @@ describe("the words in the search field", () => {
     expect(fieldWords(265, 1.12)).toBe("Episodes and transcripts")
     expect(fieldWords(265, 1)).toBe("Search episodes and transcripts")
     expect(fieldWords(265, 1.5)).toBe("Search")
+  })
+})
+
+describe("the clock over the coloured head", () => {
+  it("is white while the page is on top and its head is under the clock", () => {
+    expect(whiteClock({ focused: true, hasHead: true, headGone: false })).toBe(
+      true,
+    )
+  })
+
+  it("is the theme's once the page is covered or in another tab", () => {
+    // A white clock left behind would stay white on the white page that opens over this one.
+    expect(whiteClock({ focused: false, hasHead: true, headGone: false })).toBe(
+      false,
+    )
+  })
+
+  it("is the theme's without a head and once the head was scrolled away", () => {
+    expect(whiteClock({ focused: true, hasHead: false, headGone: false })).toBe(
+      false,
+    )
+    expect(whiteClock({ focused: true, hasHead: true, headGone: true })).toBe(
+      false,
+    )
   })
 })

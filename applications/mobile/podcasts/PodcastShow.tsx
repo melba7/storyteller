@@ -12,11 +12,10 @@ import { useCoverColors } from "@/apple-look/useCoverColors"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { unsubscribe } from "@/modules/podcasts/db"
 import { episodesInView } from "@/modules/podcasts/episodeList"
-import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
-import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
+import { PLAIN_PAGE, whiteClock } from "@/modules/podcasts/showPage"
 
 import { EmptyState } from "./EmptyState"
 import { RowsSkeleton } from "./RowsSkeleton"
@@ -26,11 +25,11 @@ import { showBarItems } from "./ShowBarButtons"
 import { ShowEpisodeList } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
 import { TopShade } from "./TopShade"
+import { useArtworkColor } from "./useArtworkColor"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { useSelection } from "./useSelection"
 import { useShowList } from "./useShowList"
-import { useArtworkColor } from "./useWash"
 
 /**
  * A show's page. All of it has the colour of the show's cover: the show at the top and its episodes
@@ -153,10 +152,10 @@ export function PodcastShow({ id }: { id: string }) {
       )}
       <Stack.Screen options={clearTop} />
       {/* White clock and battery while the coloured head is under them. */}
-      {statusBarOnWash({
+      {whiteClock({
         focused,
-        hasData: Boolean(current),
-        titleInBar: headGone || beside,
+        hasHead: Boolean(current),
+        headGone: headGone || beside,
       }) ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
