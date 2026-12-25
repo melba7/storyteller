@@ -15,7 +15,8 @@ import { usesSystemHeader } from "@/lib/nativeChrome"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { useFreeHeight } from "@/podcasts/ListState"
 import { useGridFrame, usePageFrame } from "@/podcasts/usePageFrame"
-import { useListBooksQuery } from "@/store/localApi"
+import { useAppDispatch } from "@/store/appState"
+import { localApi, useListBooksQuery } from "@/store/localApi"
 
 import { BookTile } from "./BookTile"
 import { rowOfCovers } from "./bookSizes"
@@ -27,16 +28,28 @@ import { useRefreshBooks } from "./useRefreshBooks"
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
 const WORDS = 70
 
-/** What a page says when its books can't be read. A pull or a tap asks the phone once more. */
+/**
+ * What a page says when its books can't be read. A pull or a tap asks the phone once more. It has no
+ * query of its own: one that appears after a failure asks again at once, so the page went round
+ * between the failure and the still shapes without an end, and the app never got past its start.
+ */
 export function BooksUnread() {
-  const { refetch } = useListBooksQuery()
+  const dispatch = useAppDispatch()
+  function again() {
+    void dispatch(
+      localApi.endpoints.listBooks.initiate(undefined, {
+        subscribe: false,
+        forceRefetch: true,
+      }),
+    )
+  }
   return (
     <EmptyState
       icon={TriangleAlert}
       title="Your Books Couldn't Be Read"
       body="They are still on this phone."
       tone="error"
-      action={{ label: "Try Again", onPress: () => void refetch() }}
+      action={{ label: "Try Again", onPress: again }}
     />
   )
 }

@@ -823,3 +823,8 @@ One line per lesson.
   `useWindowFrame()`, handed on to the words in the right half, put them under
   the cover on the open phone, with all types and tests green. Ask for the room
   inside the half, and look at every page open and closed.
+- 2026-12-25: a hook of RTK Query that appears after its query has failed asks
+  again at once. "Your Books Couldn't Be Read" had one for its button, so the
+  page went round between the failure and the still shapes without an end, and
+  the app never got past its start picture. Such a part dispatches `initiate`
+  when it is tapped. Only a planted fault showed it.

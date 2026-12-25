@@ -21,6 +21,16 @@ describe("Books lists", () => {
     }
   })
 
+  it("asks for the books again only when it is told to", () => {
+    // A query's hook that appears after a failure asks at once: the page would go round and round.
+    const unread = GRID.slice(
+      GRID.indexOf("export function BooksUnread"),
+      GRID.indexOf("export function PullProblem"),
+    )
+    expect(unread).toContain("Your Books Couldn't Be Read")
+    expect(unread).not.toMatch(/\buse\w+Query\(/)
+  })
+
   it("keeps the count line for real counts", () => {
     expect(GRID).not.toContain("emptyText")
     expect(GRID).toMatch(/reading \? "\\u00a0" : countLine\(books, about\)/)
