@@ -7,7 +7,7 @@ import {
   Video,
 } from "lucide-react-native"
 import { type ReactNode } from "react"
-import { View } from "react-native"
+import { View, type ViewProps } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
@@ -96,7 +96,8 @@ export function rowSigns({
 /**
  * A row in an order: the cover, the title on one line and a quiet line under it. `sign` stands
  * before that line and `end` at the right. The line under the row starts at its words; a list that
- * draws its own passes `line={false}`.
+ * draws its own passes `line={false}`. `spoken` is what the words are to VoiceOver, which reads them
+ * apart from the button at the right.
  */
 export function OrderRowLook({
   uri,
@@ -107,6 +108,7 @@ export function OrderRowLook({
   line = false,
   colors,
   titleColor,
+  spoken,
 }: {
   uri: string | null
   title: string
@@ -116,6 +118,7 @@ export function OrderRowLook({
   line?: boolean
   colors?: RowColors | undefined
   titleColor?: string | undefined
+  spoken?: ViewProps
 }) {
   const tone = useTone()
   const ink = titleColor ?? colors?.ink ?? tone.ink
@@ -132,7 +135,7 @@ export function OrderRowLook({
           line ? { borderBottomWidth: 1, borderBottomColor: tone.line } : null
         }
       >
-        <View className="flex-1">
+        <View className="flex-1" {...spoken}>
           <Text
             variant="queueTitle"
             style={{ color: ink }}

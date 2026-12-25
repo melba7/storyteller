@@ -88,7 +88,12 @@ export function LibraryRow({
         >
           <SFIcon {...symbol} size={21} color={accent} />
         </View>
-        <Text variant="body" className="flex-1 py-3" numberOfLines={2}>
+        {/* Two lines fit into a capsule without making it higher than the one beside it. */}
+        <Text
+          variant="body"
+          className={capsule ? "flex-1 py-1" : "flex-1 py-3"}
+          numberOfLines={2}
+        >
           {title}
         </Text>
         {shown ? (

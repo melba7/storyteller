@@ -76,20 +76,6 @@ export function episodeListRowHeight(textScale = 1) {
   return above + words * textScale + overPill + pill.height + below + line
 }
 
-/** An Up Next card's corner, inner padding, button side and the gap over its buttons. */
-export const UP_NEXT_CARD = {
-  radius: 22,
-  padding: 14,
-  button: 44,
-  gap: 12,
-} as const
-
-/** The room under a card's words that its buttons take. */
-export function upNextControlsRoom() {
-  const { padding, button, gap } = UP_NEXT_CARD
-  return button + padding + gap
-}
-
 const between = (least: number, most: number, value: number) =>
   Math.max(least, Math.min(most, value))
 
@@ -101,14 +87,13 @@ export function skeletonRowCount(
   return between(4, 12, Math.ceil(windowHeight / rowHeight))
 }
 
-/** How many loading cells fill a window, in whole rows with 12 pt under each. */
-export function skeletonGridCells(
-  windowHeight: number,
-  cell: number,
-  columns: number,
-) {
-  return between(1, 8, Math.ceil(windowHeight / (cell + 12))) * columns
+/** How many loading rows of a grid fill a window. */
+export function skeletonGridRows(windowHeight: number, rowHeight: number) {
+  return between(1, 8, Math.ceil(windowHeight / rowHeight))
 }
+
+/** One of the two lines under a show's cover in a grid, at the text size of the design. */
+export const SHOW_CELL_LINE = 17.88
 
 /**
  * Where a loading shape stands: on a loading page that already keeps clear of the side insets,
@@ -128,9 +113,4 @@ export function skeletonSides(
     paddingLeft: Math.max(0, frame.left - taken.left),
     paddingRight: Math.max(0, frame.right - taken.right),
   }
-}
-
-/** A picture's corner at this side, the same as `Artwork`'s (rounded-lg, -xl, -2xl). */
-export function artworkCorner(size: number) {
-  return size <= 56 ? 8 : size <= 140 ? 12 : 16
 }
