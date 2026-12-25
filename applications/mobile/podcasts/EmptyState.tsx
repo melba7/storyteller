@@ -96,6 +96,8 @@ export function EmptyState({
             variant="second"
             className="mt-1.5 text-center"
             style={{ color: quiet, maxWidth: WORDS_WIDTH }}
+            // No single word on the last line.
+            lineBreakStrategyIOS="push-out"
           >
             {body}
           </Text>

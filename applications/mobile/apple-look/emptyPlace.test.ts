@@ -101,6 +101,8 @@ describe("the one pattern of empty and error pages", () => {
     expect(page).toContain("const SYMBOL = 54")
     expect(page).toMatch(/variant="heading"[\s\S]*variant="second"/)
     expect(page).toContain("const WORDS_WIDTH = 300")
+    // No single word on the last line of the sentence.
+    expect(page).toContain('lineBreakStrategyIOS="push-out"')
     expect(page).toMatch(
       /<MainPill\b[^>]*colors=\{capsuleColors\(tone, colors\)\}/,
     )
