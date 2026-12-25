@@ -40,7 +40,12 @@ export function wayEntry(way: Way): BookEntry {
         icon: "headphones",
         does: { what: "carryOn", way },
       }
-    : { id: "read", title: "Read", icon: "book", does: { what: "carryOn", way } }
+    : {
+        id: "read",
+        title: "Read",
+        icon: "book",
+        does: { what: "carryOn", way },
+      }
 }
 
 /** One format: get it, stop getting it, or take it off the phone. `name` is said when needed. */

@@ -1,3 +1,5 @@
+import { bookLength } from "@/apple-look/bookProgress"
+import { type BookGroup } from "@/apple-look/bookRoutes"
 // LOFI-FORK: what a book's page says (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
@@ -5,10 +7,26 @@ import { type BookWithRelations } from "@/database/books"
 import { formatTimeHuman } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
-import { bookLength } from "../bookProgress"
-import { type BookGroup } from "../bookRoutes"
+import { type CoverKind } from "./bookSizes"
 import { type Format, type OnPhone, type Way } from "./carryOn"
 import { timeLeft } from "./tileWords"
+
+/**
+ * How wide the cover at the top is. It has about a third of the page's height, and beside the words
+ * on the open phone nearly all that is over the white pill and the mini player.
+ */
+export function pageCover(
+  room: { width: number; height: number },
+  kind: CoverKind,
+  beside: boolean,
+): number {
+  const most = beside ? room.height * 0.6 : Math.min(270, room.height * 0.36)
+  const height = Math.max(150, Math.floor(most / 3) * 3)
+  // A square one of the same height would look twice as large as a book.
+  return kind === "text"
+    ? (height * 2) / 3
+    : Math.min(room.width, Math.round(height * 0.84))
+}
 
 /** The words of the white pill: what a tap does, and how much is left of a book that is begun. */
 export function pillWords(
@@ -75,7 +93,7 @@ export function isReadaloud({
   )
 }
 
-/** The line of facts under the names: "Readaloud · 11 hr 20 min". */
+/** The line of facts under the names: "Readaloud", "11 hr 20 min". */
 export function factsLine(
   book: Pick<BookWithRelations, "ebook" | "audiobook" | "readaloud">,
 ): string[] {
@@ -90,30 +108,70 @@ export function factsLine(
   ]
 }
 
+/** Something with a page of its own, and what VoiceOver reads for it. */
+export interface PageLink {
+  group: BookGroup
+  uuid: UUID
+  name: string
+  said: string
+}
+
 export interface InfoRow {
   label: string
   value: string
-  /** The page of a series or a collection that a tap opens. */
-  link?: { group: BookGroup; uuid: UUID }
+  /** The pages it opens: one at once, more by a menu. */
+  links?: PageLink[]
 }
 
-const list = (names: string[]) =>
+const named = (
+  group: BookGroup,
+  things: readonly { uuid: UUID; name: string }[],
+): PageLink[] =>
+  things.map(({ uuid, name }) => ({
+    group,
+    uuid,
+    name,
+    said: `Open ${group} ${name}`,
+  }))
+
+/** Those who wrote and read the book, each with their other books. */
+export const peopleLinks = (
+  book: Pick<BookWithRelations, "authors" | "narrators">,
+) => ({
+  authors: named("author", book.authors),
+  narrators: named("narrator", book.narrators),
+})
+
+const inOneLine = (links: PageLink[]) =>
+  links.map(({ name }) => name).join(", ")
+
+const and = (names: string[]) =>
   names.length < 2
     ? names.join("")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
 
-/** The rows under "Information": only what is known of the book. */
+/** What stands under "Information": only what is known of the book. */
 export function infoRows(
   book: Pick<
     BookWithRelations,
     | "series"
     | "collections"
+    | "tags"
     | "publicationDate"
     | "ebook"
     | "audiobook"
     | "readaloud"
   >,
 ): InfoRow[] {
+  const series = book.series.map(({ uuid, name, position }) => ({
+    group: "series" as const,
+    uuid,
+    name: position === null ? name : `${name}, Book ${position}`,
+    said:
+      position === null
+        ? `Open series ${name}`
+        : `Open series ${name}, book ${position}`,
+  }))
   const length = bookLength(book)
   const year = /^\d{4}/.exec(book.publicationDate ?? "")?.[0]
   const formats = [
@@ -122,20 +180,28 @@ export function infoRows(
     book.ebook ? "Ebook" : null,
   ].filter((name) => name !== null)
   return [
-    ...book.series.map(({ uuid, name, position }) => ({
-      label: "Series",
-      value: position === null ? name : `${name}, Book ${position}`,
-      link: { group: "series" as const, uuid },
-    })),
-    ...book.collections.map(({ uuid, name }) => ({
-      label: "Collection",
-      value: name,
-      link: { group: "collection" as const, uuid },
-    })),
-    ...(length === null
-      ? []
-      : [{ label: "Length", value: formatTimeHuman(length) }]),
-    ...(formats.length ? [{ label: "Format", value: list(formats) }] : []),
-    ...(year ? [{ label: "Published", value: year }] : []),
-  ]
+    linked("Series", series),
+    linked(
+      book.collections.length > 1 ? "Collections" : "Collection",
+      named("collection", book.collections),
+    ),
+    linked(book.tags.length > 1 ? "Tags" : "Tag", named("tag", book.tags)),
+    length === null
+      ? null
+      : { label: "Length", value: formatTimeHuman(length) },
+    formats.length ? { label: "Format", value: and(formats) } : null,
+    year ? { label: "Published", value: year } : null,
+  ].filter((row) => row !== null)
+}
+
+function linked(label: string, links: PageLink[]): InfoRow | null {
+  return links.length ? { label, value: inOneLine(links), links } : null
+}
+
+/** What a letter of the text is wide, with Bold Text and one step larger. */
+const LETTER = 8.6
+
+/** A guess whether a text needs more than `lines` lines of `width`, before it was laid out. */
+export function mayBeLonger(words: string, width: number, lines: number) {
+  return words.length > Math.floor((width / LETTER) * (lines - 0.15))
 }

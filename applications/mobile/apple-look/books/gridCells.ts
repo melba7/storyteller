@@ -3,7 +3,7 @@
 // Pure, so that it can be tested without the app. The list gives each column the same share of the
 // page's width. The covers have gaps between them and none after the last, and while the phone is
 // half folded a wider one in the middle. So each cover is moved a little in its share.
-import { type GridFrame } from "../tileRules"
+import { type GridFrame } from "@/apple-look/tileRules"
 
 type Frame = Pick<GridFrame, "columns" | "cell" | "gap" | "middle">
 

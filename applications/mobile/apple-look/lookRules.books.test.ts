@@ -6,7 +6,9 @@ import { describe, expect, it } from "vitest"
 
 import { SCREENS, imported } from "./lookRules"
 
-const GRID = SCREENS.get(join("components", "BookGrid.tsx")) ?? ""
+const GRID = SCREENS.get(join("apple-look", "books", "BooksGrid.tsx")) ?? ""
+/** The page around it, which says what stands there without books. */
+const PAGE = SCREENS.get(join("components", "BookGrid.tsx")) ?? ""
 const SEARCH = SCREENS.get(join("app", "(root)", "search.tsx")) ?? ""
 
 describe("Books lists", () => {
@@ -15,7 +17,7 @@ describe("Books lists", () => {
     expect(GRID).toContain("<EmptyState {...empty} />")
     expect(GRID).toMatch(/books\.length === 0 \? \(\s*nothing/)
     for (const part of [/\bicon:/, /\btitle:/, /\bbody:/]) {
-      expect(GRID).toMatch(part)
+      expect(PAGE).toMatch(part)
     }
   })
 

@@ -1,11 +1,11 @@
 // LOFI-FORK: a book in a list: its cover, its title and one quiet line (see FORK.md).
 import { View } from "react-native"
 
+import { BookTileLink } from "@/apple-look/BookTileLink"
+import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { PressableScale } from "@/podcasts/PressableScale"
 
-import { BookTileLink } from "../BookTileLink"
-import { BUTTON, SPACE } from "../look"
 import { BookCover } from "./BookCover"
 import { BookWords } from "./BookWords"
 import { CarryOnButton } from "./CarryOnButton"

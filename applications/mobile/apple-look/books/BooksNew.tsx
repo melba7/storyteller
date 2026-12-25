@@ -6,16 +6,16 @@ import { useMemo } from "react"
 import { View } from "react-native"
 
 import { filterRecentlyAdded } from "@/app/(root)/shelf/[type]"
+import { CardSkeleton } from "@/apple-look/BooksHomeSkeleton"
+import { ContinueCard } from "@/apple-look/ContinueCard"
+import { SectionHeader } from "@/apple-look/SectionHeader"
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { SPACE } from "@/apple-look/look"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { CardSkeleton } from "../BooksHomeSkeleton"
-import { ContinueCard } from "../ContinueCard"
-import { SectionHeader } from "../SectionHeader"
-import { SectionSwitch } from "../SectionSwitch"
-import { SPACE } from "../look"
 import { BooksGrid } from "./BooksGrid"
 import { useBooks } from "./useBooks"
 
@@ -38,7 +38,8 @@ export function BooksNew() {
             ) : (
               <ContinueCard books={books} />
             )}
-            {state === "failed" || (state === "read" && !newest.length) ? null : (
+            {state === "failed" ||
+            (state === "read" && !newest.length) ? null : (
               <View
                 style={{
                   paddingLeft: left,

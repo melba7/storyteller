@@ -2,12 +2,16 @@
 import { useEffect, useMemo, useRef } from "react"
 
 import { SHELF_FILTERS, SHELF_TITLES } from "@/app/(root)/shelf/[type]"
+import {
+  type ShelfType,
+  bookGroupHref,
+  shelfHref,
+} from "@/apple-look/bookRoutes"
 import { type BookWithRelations } from "@/database/books"
 import { type Collection } from "@/database/collections"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListBooksQuery, useListCollectionsQuery } from "@/store/localApi"
 
-import { type ShelfType, bookGroupHref, shelfHref } from "../bookRoutes"
 import { useBookTab } from "./useBookTab"
 
 const NO_BOOKS: BookWithRelations[] = []

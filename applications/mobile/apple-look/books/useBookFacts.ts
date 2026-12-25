@@ -1,10 +1,10 @@
+import { bookHref } from "@/apple-look/bookRoutes"
+import { useShownProgress } from "@/apple-look/useShownProgress"
 // LOFI-FORK: what a tile and a row of a book show and do (see FORK.md).
 import { type BookWithRelations } from "@/database/books"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
 import { useListStatusesQuery } from "@/store/localApi"
 
-import { bookHref } from "../bookRoutes"
-import { useShownProgress } from "../useShownProgress"
 import { bookMenu } from "./bookMenu"
 import { carryOn } from "./carryOn"
 import { tileWords } from "./tileWords"

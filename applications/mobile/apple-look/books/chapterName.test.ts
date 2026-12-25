@@ -71,9 +71,7 @@ describe("chapterName", () => {
 
   it("does not guess a name that the contents don't have", () => {
     const locator = { href: "OEBPS/map.xhtml", type: "application/xhtml+xml" }
-    expect(
-      chapterName(book(locator, { ebook: { manifest: TEXT } })),
-    ).toBeNull()
+    expect(chapterName(book(locator, { ebook: { manifest: TEXT } }))).toBeNull()
   })
 
   it("does not say the book's own name again", () => {

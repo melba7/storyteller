@@ -1,11 +1,11 @@
 // LOFI-FORK: does what a book's menus and pills say (see FORK.md).
 import { Alert } from "react-native"
 
+import { removalQuestion, removalTakesBook } from "@/apple-look/removalQuestion"
 import { type BookWithRelations } from "@/database/books"
 import { useAppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
 
-import { removalQuestion, removalTakesBook } from "../removalQuestion"
 import { type Does } from "./bookMenu"
 import { type Format } from "./carryOn"
 import { useCarryOn } from "./useCarryOn"

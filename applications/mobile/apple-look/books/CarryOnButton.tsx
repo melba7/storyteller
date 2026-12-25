@@ -4,12 +4,12 @@ import { Pressable } from "react-native"
 import Svg, { Circle, Path } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
+import { BUTTON } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
 import { tap } from "@/podcasts/haptics"
 
-import { BUTTON } from "../look"
 import { Ring } from "./Ring"
 import { type Way } from "./carryOn"
 import { useCarryOn } from "./useCarryOn"

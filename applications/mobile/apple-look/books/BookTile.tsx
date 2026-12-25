@@ -1,11 +1,11 @@
 // LOFI-FORK: a book on a shelf or in a grid (see docs/POLISH-DESIGN.md, FORK.md).
 import { View } from "react-native"
 
+import { BookTileLink } from "@/apple-look/BookTileLink"
+import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { PressableScale } from "@/podcasts/PressableScale"
 
-import { BookTileLink } from "../BookTileLink"
-import { SPACE } from "../look"
 import { BookCover } from "./BookCover"
 import { BookWords } from "./BookWords"
 import { CarryOnButton } from "./CarryOnButton"

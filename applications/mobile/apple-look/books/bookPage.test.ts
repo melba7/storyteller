@@ -6,6 +6,8 @@ import {
   factsLine,
   infoRows,
   isReadaloud,
+  pageCover,
+  peopleLinks,
   pillWords,
 } from "./bookPage"
 import { type Format } from "./carryOn"
@@ -32,6 +34,7 @@ function book(more: object = {}): Book {
   return {
     series: [],
     collections: [],
+    tags: [],
     publicationDate: null,
     ebook: null,
     audiobook: null,
@@ -129,14 +132,15 @@ describe("the facts and the information", () => {
     ).toEqual(["Readaloud", "11 hr 20 min"])
   })
 
-  it("lead to the series and the collections", () => {
+  it("lead to the series, the collections and the tags", () => {
     const rows = infoRows(
       book({
-        series: [
-          { uuid: "s1", name: "The River Books", position: 2.5 },
-          { uuid: "s2", name: "Harbour Tales", position: null },
-        ],
+        series: [{ uuid: "s1", name: "The River Books", position: 2.5 }],
         collections: [{ uuid: "c1", name: "Winter" }],
+        tags: [
+          { uuid: "t1", name: "Sea" },
+          { uuid: "t2", name: "Fantasy" },
+        ],
         publicationDate: "2019-04-02T00:00:00.000Z",
         audiobook: AUDIO,
         ebook: {},
@@ -144,13 +148,53 @@ describe("the facts and the information", () => {
     )
     expect(rows.map(({ label, value }) => `${label}: ${value}`)).toEqual([
       "Series: The River Books, Book 2.5",
-      "Series: Harbour Tales",
       "Collection: Winter",
+      "Tags: Sea, Fantasy",
       "Length: 11 hr 20 min",
       "Format: Audiobook and Ebook",
       "Published: 2019",
     ])
-    expect(rows[0]?.link).toEqual({ group: "series", uuid: "s1" })
-    expect(rows[3]?.link).toBeUndefined()
+    expect(rows[0]?.links).toEqual([
+      {
+        group: "series",
+        uuid: "s1",
+        name: "The River Books, Book 2.5",
+        said: "Open series The River Books, book 2.5",
+      },
+    ])
+    expect(rows[2]?.links?.map(({ said }) => said)).toEqual([
+      "Open tag Sea",
+      "Open tag Fantasy",
+    ])
+    expect(rows[3]?.links).toBeUndefined()
+  })
+
+  it("lead to the people", () => {
+    const { authors, narrators } = peopleLinks({
+      authors: [{ uuid: "a1", name: "Mara Ellison" }],
+      narrators: [],
+    } as unknown as Parameters<typeof peopleLinks>[0])
+    expect(authors).toEqual([
+      {
+        group: "author",
+        uuid: "a1",
+        name: "Mara Ellison",
+        said: "Open author Mara Ellison",
+      },
+    ])
+    expect(narrators).toEqual([])
+  })
+})
+
+describe("the cover at the top", () => {
+  it("has its own shape and leaves room for the words", () => {
+    const closed = { width: 342, height: 678 }
+    expect(pageCover(closed, "text", false)).toBe(162)
+    expect(pageCover(closed, "audio", false)).toBe(204)
+    // An iPhone, and the left half of the open phone.
+    expect(pageCover({ width: 362, height: 874 }, "text", false)).toBe(180)
+    expect(pageCover({ width: 403, height: 669 }, "text", true)).toBe(266)
+    // A phone on its side.
+    expect(pageCover({ width: 700, height: 402 }, "text", false)).toBe(100)
   })
 })

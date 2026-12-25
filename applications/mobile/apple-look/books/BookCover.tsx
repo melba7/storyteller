@@ -1,11 +1,11 @@
 // LOFI-FORK: one cover of a book, in its own shape (see docs/POLISH-DESIGN.md, FORK.md).
 import { View } from "react-native"
 
+import { COVER_SHADOW, RADIUS } from "@/apple-look/look"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
 import { type BookWithRelations } from "@/database/books"
 
-import { COVER_SHADOW, RADIUS } from "../look"
 import { type CoverKind, coverHeight, coverKind } from "./bookSizes"
 
 /**

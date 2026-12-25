@@ -34,7 +34,11 @@ function download(book: Book): TileWords | null {
   if (running) {
     const part = Math.min(1, Math.max(0, (running.downloadProgress || 0) / 100))
     const percent = `${Math.round(part * 100)}%`
-    return { text: percent, sign: { ring: part }, said: `Downloading, ${percent}` }
+    return {
+      text: percent,
+      sign: { ring: part },
+      said: `Downloading, ${percent}`,
+    }
   }
   return files.some((file) => file?.downloadStatus === "QUEUED")
     ? { text: "Waiting", sign: { ring: 0 }, said: "Waiting to download" }

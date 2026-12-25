@@ -13,10 +13,7 @@ import { type Way } from "./carryOn"
  */
 export function useCarryOn() {
   const router = useRouter()
-  return (
-    { uuid }: Pick<BookWithRelations, "uuid">,
-    { way, format }: Way,
-  ) => {
+  return ({ uuid }: Pick<BookWithRelations, "uuid">, { way, format }: Way) => {
     if (way === "listen" && format !== "ebook") {
       continueListening({ book: uuid, format })
       return

@@ -70,8 +70,8 @@ describe("carryOn", () => {
   })
 
   it("takes the readaloud before the files it was made of", () => {
-    expect(
-      carryOn(book(["ebook", "audiobook", "readaloud"]))?.now.format,
-    ).toBe("readaloud")
+    expect(carryOn(book(["ebook", "audiobook", "readaloud"]))?.now.format).toBe(
+      "readaloud",
+    )
   })
 })
