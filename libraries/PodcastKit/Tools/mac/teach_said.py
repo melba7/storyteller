@@ -17,6 +17,7 @@ REPLAY = 500       # more words than this in one go: an earlier piece of a show 
 TWIN = 0.7         # more than this share of the same passages: the same episode again ...
 LONG = 1000        # ... when there are at least so many passages to judge by
 DAYS = 30          # how long an episode is remembered
+SHARES = (1.0, 0.5, 0.125)  # of the Mac's episodes that phones heard, for a lesson
 
 SEED = 1469598103934665603
 FACTOR = 1099511628211
@@ -91,6 +92,15 @@ class Memory:
                 del places[owner]
         return facts(one, [(self.show[owner], common) for owner, common in sorted(places.items())],
                      int((heard & (self.show == one.show)).sum()), int(heard.sum()))
+
+
+def tell(episodes, seed=1):
+    """Gives every episode, whose `words` are a `Said`, a table of these numbers for each of the `SHARES`:
+    what a phone knows that heard all the others, and phones that heard only some of them."""
+    memory = Memory([one.words for one in episodes])
+    drawn = np.random.default_rng(seed).random(len(episodes))
+    for one in episodes:
+        one.said = [memory.facts(one.words, drawn < share) for share in SHARES]
 
 
 def stretches(said):

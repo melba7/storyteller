@@ -150,7 +150,7 @@ extension PodcastAdFinder {
     // The pull-back of a late start is for the starts the word finders gave, and the ads of the
     // file are joined already, so the words are found again here (as `localAds` does for the file).
     if modes.joints && modes.steadyToo {
-      collect.words = PodcastTeaching.shared.files.local.ads(
+      collect.words = PodcastSaid.finders(for: id).ads(
         transcript: transcript, show: modes.show, episodeDuration: transcript.duration)
     }
     let snapped = (modes.joints ? pass?.joints : nil).flatMap { joints in
@@ -184,7 +184,7 @@ extension PodcastAdFinder {
     _ id: String, _ modes: NewModes, _ transcript: Transcript, _ ads: [FoundAd]
   ) -> [FoundAd] {
     guard modes.level(FinderNames.wordModel) != .off else { return [] }
-    return PodcastTeaching.shared.files.local.questions(
+    return PodcastSaid.finders(for: id).questions(
       lines: AdChunker.number(transcript.lines), show: modes.show, duration: transcript.duration,
       from: modes.tuning.askThreshold, outside: ads, source: FinderNames.wordModel)
   }

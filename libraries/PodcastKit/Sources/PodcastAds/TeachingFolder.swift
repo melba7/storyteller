@@ -35,6 +35,8 @@ public struct TeachingEpisode: Sendable, Equatable {
   public var onExam: Bool
   /// The episode's length in `episodes.json`, when it has one above zero.
   public var seconds: Double?
+  /// When it came out, in seconds since 1970, when `episodes.json` says so.
+  public var published: Double?
 
   /// The episode's length as the end-of-episode feature of the word model sees it, by the one
   /// rule the Mac and the phone share: `seconds` when it is a number above zero, otherwise the
@@ -47,9 +49,10 @@ public struct TeachingEpisode: Sendable, Equatable {
   public init(
     id: String, feed: String, show: String, title: String, transcript: Transcript,
     truth: [TeachingTruth], maybe: [TeachingTruth], onShelf: Bool, seconds: Double? = nil,
-    onExam: Bool = false
+    published: Double? = nil, onExam: Bool = false
   ) {
     self.seconds = seconds
+    self.published = published
     self.id = id
     self.feed = feed
     self.show = show
@@ -211,7 +214,7 @@ public enum TeachingFolder {
           id: id, feed: (entry["feed"] as? String) ?? "", show: (entry["show"] as? String) ?? "",
           title: (entry["title"] as? String) ?? "", transcript: transcript, truth: truth,
           maybe: maybe, onShelf: shelf.contains(id), seconds: seconds,
-          onExam: exam.contains(id)))
+          published: (entry["published"] as? NSNumber)?.doubleValue, onExam: exam.contains(id)))
     }
     return result
   }

@@ -78,4 +78,39 @@ final class AdScoreReaderTests: XCTestCase {
     // The first look at an episode ends in the middle of a window, so a few are read twice.
     XCTAssertLessThan(try windowsRead(), once + 10 * ids.count)
   }
+
+  func testAReaderIsToldWhatTheFoldersEpisodesOfTheMonthBeforeSaid() throws {
+    func episode(_ id: String, day: Double?, _ said: String) -> TeachingEpisode {
+      TeachingEpisode(
+        id: id, feed: "f\(id)", show: "", title: "",
+        transcript: TeachingFolder.transcript(fromText: "[0:00:00.0] \(said)", duration: nil), truth: [], maybe: [],
+        onShelf: true, published: day.map { $0 * 86400 })
+    }
+    let words = "the show is brought to you by example mattress"
+    let scored = episode("e", day: 100, words)
+    let said = ScoreSaid([
+      scored, episode("a", day: 69, words), episode("b", day: 71, words), episode("c", day: 99, "too short"),
+      episode("d", day: 101, words), episode("f", day: nil, words),
+    ])
+    var local = LocalAds(net: AdNetMaker.net)
+    local.net?.reader = AdReader(data: AdReaderSaidFixture.data)
+    let told = try XCTUnwrap(said.told(local, scored).net?.said)
+    XCTAssertEqual(told.episodes.map(\.show), ["fb", "fc"])
+    XCTAssertEqual(told.facts(of: [words], show: nil)[0], 1)
+    XCTAssertEqual(said.told(local, episode("g", day: nil, words)).net?.said.episodes, [])
+    local.net?.reader = AdReader(data: AdReaderFixture.data)
+    XCTAssertEqual(said.told(local, scored).net?.said.episodes, [], "the reader from before does not ask")
+  }
+
+  func testAnEpisodesDateIsRead() throws {
+    try folder.write(
+      "episodes.json",
+      #"{"version": 1, "episodes": [{"id": "e1", "feed": "f1", "published": 1795190520}, {"id": "e2", "feed": "f1"}]}"#)
+    for id in ["e1", "e2"] {
+      try folder.write("transcripts/\(id).txt", talk(1, lines: 3))
+      try folder.write("labels/\(id).json", labelJSON(segmentJSON(start: "20", end: "60")))
+    }
+    var notes: [String] = []
+    XCTAssertEqual(try TeachingFolder.episodes(in: folder.url, notes: &notes).map(\.published), [1_795_190_520, nil])
+  }
 }

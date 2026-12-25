@@ -271,6 +271,23 @@ class CommandTests(unittest.TestCase):
         self.assertEqual((trained["heldOut"]["episodes"], trained["heldOut"]["adSeconds"]), (1, 50))
         self.assertTrue(any("before the lesson" in line for line in said), said)
 
+    def test_a_reader_that_is_told_what_was_said_before_learns_with_it(self):
+        def lesson(reader, learning, shelved, *_):
+            seen.extend(learning + shelved)
+        for more, tables in ({}, 1), ({"said": teach_said.FACTS}, len(teach_said.SHARES)):
+            seen = []
+            net_file.write(self.folder.file("ad-reader.bin"), made_reader(**more))
+            with mock.patch.object(teach_reader, "chip", lambda: "cpu"), \
+                    mock.patch.object(teach_reader, "lesson", lesson):
+                self.assertEqual(run(self.folder)[0], 0)
+            self.assertEqual(len(seen), 8)
+            for one in seen:
+                self.assertEqual([table.shape for table in one.said], [(len(one), teach_said.FACTS)] * tables)
+        # The last episode knows of all the others, and phones that heard fewer of them know of fewer.
+        heard = [round(float(np.expm1(7 * table[0, 8]))) for table in max(seen, key=lambda one: one.words.at).said]
+        self.assertEqual(heard[0], 7)
+        self.assertEqual(sorted(heard, reverse=True), heard)
+
     def test_a_lesson_that_does_not_help_changes_nothing(self):
         with mock.patch.object(teach_reader, "chip", lambda: "cpu"), \
                 mock.patch("teach_reader_learn.loss_on", side_effect=[1.0, 1.1]):

@@ -67,6 +67,21 @@ final class AdNetReaderTests: XCTestCase {
     XCTAssertNotEqual(both.probabilities(lines: lines, show: AdReaderSaidFixture.show, duration: 150), found)
   }
 
+  func testTheFindersAreToldOnlyWhenTheReaderMakesUseOfIt() {
+    var asked = 0
+    let said = { () -> SaidBefore in
+      asked += 1
+      return AdReaderTests.said
+    }
+    var local = LocalAds(net: both)
+    XCTAssertEqual(local.told(said).net?.said.episodes, [])
+    XCTAssertNil(LocalAds().told(said).net)
+    XCTAssertEqual(asked, 0)
+    local.net?.reader = AdReader(data: AdReaderSaidFixture.data)
+    XCTAssertEqual(local.told(said).net?.said.episodes, AdReaderTests.said.episodes)
+    XCTAssertEqual(asked, 1)
+  }
+
   func testTheScoresOfTheEndsAreWeighedToo() {
     let row = AdNetSpans.mix([1, 2, 3, 4, 5, 10, -10], [5, 4, 3, 2, 1, 0, 20], share: 0.25)
     XCTAssertEqual(row.count, 7)

@@ -84,6 +84,8 @@ public final class AdReader: @unchecked Sendable {
   /// How much its scores count beside the net's, and how the scores of both become ads.
   var share: Double { head.share }
   var spans: AdNetSpans.Settings { head.spans }
+  /// Whether it is told how a line's words stand in the episodes heard before.
+  var isTold: Bool { (head.said ?? 0) > 0 }
   /// How many windows were read so far. For the tests.
   var windowsRead: Int { lock.withLock { readCount } }
 
