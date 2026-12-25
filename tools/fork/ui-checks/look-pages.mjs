@@ -6,6 +6,7 @@ const HOME = "podcasts/(tabs)/(home)"
 const NEW = "podcasts/(tabs)/(new)"
 const LIBRARY = "podcasts/(tabs)/(library)"
 const SEARCH = "podcasts/(tabs)/(search)"
+const PROFILE = "podcasts/account"
 const PLAYER = "listen/{lamp}?format=readaloud"
 const READER = "read/{lamp}?format=readaloud"
 const inBook = "uuid={lamp}&format=readaloud&mode=text"
@@ -72,9 +73,9 @@ const LINKS = {
   preview: [`${SEARCH}/preview?feed={preview}`],
   player: [HOME, "podcasts/player"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
-  profile: [HOME, "podcasts/account"],
-  stats: [HOME, "podcasts/account/stats"],
-  "ad-results": [HOME, "podcasts/account/ad-results"],
+  profile: [HOME, PROFILE],
+  stats: [HOME, PROFILE, `${PROFILE}/stats`],
+  "ad-results": [HOME, PROFILE, `${PROFILE}/ad-results`],
 
   "empty-books-home": [],
   "empty-books-search": ["search"],
@@ -91,7 +92,7 @@ const LINKS = {
   "empty-history": [`${LIBRARY}/history`],
   "empty-bookmarks": [`${LIBRARY}/bookmarks`],
   "empty-playlist": [`${LIBRARY}/playlist/{playlist}`],
-  "empty-stats": [HOME, "podcasts/account/stats"],
+  "empty-stats": [HOME, PROFILE, `${PROFILE}/stats`],
 }
 
 const inPodcasts = ([first]) => first?.startsWith("podcasts/") ?? false
