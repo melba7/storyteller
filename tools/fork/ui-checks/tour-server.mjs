@@ -21,6 +21,12 @@ const TYPES = {
 }
 
 createServer((request, response) => {
+  // What the app sends, like a reader's place for the book server, is thanked for and forgotten.
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    request.resume()
+    response.writeHead(204).end()
+    return
+  }
   // Every episode plays the one sound that was made. Only names directly in the folder are served.
   const name = basename(new URL(request.url, "http://localhost").pathname)
   const file = join(dir, extname(name) === ".m4a" ? "tone.m4a" : name)

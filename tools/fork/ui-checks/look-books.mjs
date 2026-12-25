@@ -4,9 +4,11 @@
 import { coverSvg } from "./look-covers.mjs"
 import { epubFiles, LAMP } from "./look-epub.mjs"
 import { BLURBS, BOOKS, TAGS } from "./look-titles.mjs"
-import { bookRows, bookStats } from "./made-books.mjs"
+import { bookRows, bookStats, sql } from "./made-books.mjs"
 
 const HOUR = 3_600_000
+/** The server that the books came from. Its id is far from the ones that bookRows gives out. */
+const SERVER = "00000000-0000-4000-9000-000000000001"
 
 /** The words of a cover's look: "peaks dusk Palatino" is a style, its colours and its font. */
 export function lookOf(words) {
@@ -39,8 +41,30 @@ export const LIBRARY = BOOKS.map(
   },
 )
 
-/** The rows of the books, and the ids that pages are opened with. The covers are JPEGs by then. */
-export function bookData(now) {
+/**
+ * The book server on this Mac, on which the phone is signed in, and what it answers when the app
+ * asks it for its books. The app took over the same answer before, so it finds nothing to change.
+ */
+function serverData(uuids, address) {
+  const none = ["authors", "narrators", "creators", "series"]
+  const lists = [...none, "collections", "tags"].map((name) => [name, []])
+  const answer = JSON.stringify(
+    [...uuids.values()].map((uuid) => ({ uuid, ...Object.fromEntries(lists) })),
+  )
+  return {
+    answer,
+    lines: [
+      `INSERT INTO server (uuid, name, base_url, username, last_list_books_response) VALUES (${[SERVER, "Storyteller", address, "reader", answer].map(sql).join(", ")});`,
+      `UPDATE book SET server_uuid = ${sql(SERVER)};`,
+    ],
+  }
+}
+
+/**
+ * The rows of the books, the server's answer, and the ids that pages are opened with. The covers
+ * are JPEGs by then. `address` is where serve() of look-library.mjs answers for the book server.
+ */
+export function bookData(now, address) {
   const age = (title) =>
     LIBRARY.length - LIBRARY.findIndex((book) => book.title === title)
   const { lines, uuids, named } = bookRows(LIBRARY, {
@@ -61,8 +85,10 @@ export function bookData(now) {
     Gone: 0.05,
   }
   const of = (table, name) => named.get(`${table} ${name}`)
+  const server = serverData(uuids, address)
   return {
-    sql: `${lines.join("\n")}\n`,
+    sql: `${[...lines, ...server.lines].join("\n")}\n`,
+    answer: server.answer,
     stats: JSON.stringify(bookStats(shares, uuids)),
     ids: {
       book: uuids.get("The Salt Road"),

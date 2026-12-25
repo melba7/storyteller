@@ -36,7 +36,7 @@ const LINKS = {
   "theme-new": ["custom-theme/new"],
   fonts: ["custom-fonts"],
   "books-player": [PLAYER],
-  speed: [PLAYER, "speed-menu"],
+  speed: [PLAYER, "speed-menu?uuid={lamp}"],
   reader: [READER],
   "reader-contents": [READER, `navigation-menu/toc?${inBook}`],
   "reader-bookmarks": [READER, `navigation-menu/bookmarks?${inBook}`],
@@ -94,11 +94,10 @@ const LINKS = {
   "empty-stats": [HOME, "podcasts/account/stats"],
 }
 
+const inPodcasts = ([first]) => first?.startsWith("podcasts/") ?? false
 const kindOf = (name, links) => {
   if (name.startsWith("empty-")) return "empty"
-  return links.some((link) => link.startsWith("podcasts/"))
-    ? "podcasts"
-    : "books"
+  return inPodcasts(links) ? "podcasts" : "books"
 }
 
 export const PAGES = Object.entries(LINKS).map(([name, links]) => ({
@@ -161,6 +160,7 @@ export function readOrder(words) {
     phone: "duo",
     scale: "0.5",
     fresh: "no",
+    prove: "no",
   }
   for (const word of words.filter(Boolean)) {
     const [name, value] = word.split(/=(.*)/s)
@@ -214,6 +214,7 @@ export function readOrder(words) {
     text,
     scale,
     fresh: given.fresh === "yes",
+    prove: given.prove === "yes",
   }
 }
 
@@ -221,10 +222,13 @@ export function readOrder(words) {
  * The links that lead to the page, one after the other, with the ids of the made-up library in
  * them. The first one is always a place to start from: Books home, or the first page of a tab of
  * Podcasts. It puts away what the page before has left open, and gives the page its Back button.
+ * From a page of Books the way to Podcasts leads over Books home too: with a sheet of the reader
+ * open, all of Podcasts would come up inside another sheet.
  */
-export function wayTo({ name, links }, ids) {
+export function wayTo({ name, links }, ids, before) {
   const tab = /^podcasts\/\(tabs\)\/\(\w+\)/.exec(links[0] ?? "")?.[0] ?? ""
-  const way = links[0] === tab ? links : [tab, ...links]
+  const way = links[0] === tab ? [...links] : [tab, ...links]
+  if (tab && before && !inPodcasts(before.links)) way.unshift("")
   return way.map((link) =>
     link.replaceAll(/\{(\w+)\}/g, (_, key) => {
       if (!ids[key])

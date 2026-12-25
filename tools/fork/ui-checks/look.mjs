@@ -96,6 +96,8 @@ const onlyScreen = order.phone === "duo" ? null : screenOf(udid)
 let pid = 0
 let position = null
 let look = order.looks[0]
+/** The page that is open, or null on the Books home of a start. */
+let open = null
 const problems = []
 
 /** One step of look-sim, on the screen that is on in this position. */
@@ -131,6 +133,7 @@ async function start() {
   end()
   simctl("openurl", udid, "storyteller:///?from=look")
   await until("The app's start", 30, () => (pid = running()) > 0)
+  open = null
   await step({ first: 4000, quiet: 500 })
 }
 
@@ -160,7 +163,8 @@ async function arrive(next, ids, picture) {
       ? step(picture)
       : moveTo(next.position, picture)
   if (next.position !== position) await moveTo(next.position)
-  const links = wayTo(next.page, ids)
+  const links = wayTo(next.page, ids, open)
+  open = next.page
   let answer
   for (const [n, link] of links.entries()) {
     const last = n === links.length - 1
@@ -178,6 +182,7 @@ async function lookAt(next, ids) {
   const answer = await arrive(next, ids, {
     jpg: join(PICTURES, `${name}.jpg`),
     scale: order.scale,
+    ...(order.prove && { prove: 1500 }),
   })
   const ms = Date.now() - from
   pictures.push({
@@ -190,6 +195,7 @@ async function lookAt(next, ids) {
   const wrong = [
     answer.error,
     answer.still === false && "it never stood still",
+    answer.late > 15 && `it changed later (${answer.late} points)`,
     next.opens &&
       answer.first === null &&
       next.page.links.length > 0 &&

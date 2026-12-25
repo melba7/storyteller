@@ -178,7 +178,7 @@ export class Library {
     const now = Date.now()
     const sound = join(this.made, "sound.m4a")
     const hash = hashOf([sound])
-    const books = bookData(now)
+    const books = bookData(now, this.base.replace("127.0.0.1", "localhost"))
     const shows = showData({
       base: this.base,
       now,
@@ -191,6 +191,8 @@ export class Library {
     clone(sound, join(this.served, "tone.m4a"))
     for (const [name, text] of Object.entries(shows.feeds))
       writeFileSync(join(this.served, name), text)
+    // The app asks its book server for /api/v2/books, and only the last part counts here.
+    writeFileSync(join(this.served, "books"), books.answer)
 
     const { data, swift } = this
     clone(join(this.made, "books"), join(data, "Documents/books"))
