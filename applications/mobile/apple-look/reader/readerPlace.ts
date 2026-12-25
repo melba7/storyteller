@@ -51,10 +51,16 @@ const LOW_EDGE = 12
 const OPEN_HEIGHT = 672
 /** Between the glass and the sides of a page. */
 const SIDE = 20
-/** The page's words stand so far from the fold, and from the strip or the edge beside it. */
-const FROM_FOLD = 28
-/** A finger's height for the track, which is only a thin line. */
-const TRACK = 28
+/**
+ * The page's words stand so far from the fold and from the edge beside it, and as far from the sides
+ * of a phone that lies. What stands under them begins where they do.
+ */
+const WIDE_SIDE = 28
+/** A finger's height for the track, which is only a thin line 10 above the glass. */
+const TRACK = 24
+const ABOVE_LINE = 10
+/** From here on a page that is wider than high has two columns (LofiReaderPage.swift). */
+const TWO_COLUMNS = 600
 /** The clock and the battery on an open phone that stands. */
 const CLOCK = 145
 /** The bottom line on a wide page, as wide as Apple's mini player there. */
@@ -106,36 +112,24 @@ export function readerPlace(
   const low = fillsScreen(window)
   const bottom = low ? LOW_EDGE : EDGE
   const box = { bottom, height: BUTTON.height }
-  if (fold !== null || low) {
-    // One row across both pages: the track under the left one, the rest under the right one.
-    const middle = fold ?? left + (window.width - left - right) / 2
-    const [side, gap] = fold === null ? [SIDE, 12] : [FROM_FOLD, FROM_FOLD]
-    return {
-      bar,
-      fold,
-      page: { left, right, top, bottom: bottom + BUTTON.height + 12 },
-      track: {
-        ...box,
-        left: left + side,
-        right: window.width - middle + gap,
-      },
-      line: { ...box, left: middle + gap, right: right + side },
-    }
-  }
   const room = window.width - left - right
-  const side = Math.max(SIDE, (room - WIDEST) / 2)
-  const above = bottom + BUTTON.height + 2
+  // One form in every window: the glass, and the track right above it. Beside a second page they
+  // stand under the right one, and nothing lies across the fold.
+  const wide = low || fold !== null
+  const pair = wide && room >= TWO_COLUMNS
+  const column = pair ? room / 2 : room
+  const side = Math.max(wide ? WIDE_SIDE : SIDE, (column - WIDEST) / 2)
+  const sides = {
+    left: left + (room - column) + side,
+    right: right + side,
+  }
+  const above = bottom + BUTTON.height + ABOVE_LINE - TRACK / 2
   return {
     bar,
     fold,
-    page: { left, right, top, bottom: above + TRACK + 4 },
-    track: {
-      left: left + side,
-      right: right + side,
-      bottom: above,
-      height: TRACK,
-    },
-    line: { ...box, left: left + side, right: right + side },
+    page: { left, right, top, bottom: above + TRACK },
+    track: { ...sides, bottom: above, height: TRACK },
+    line: { ...sides, ...box },
   }
 }
 
