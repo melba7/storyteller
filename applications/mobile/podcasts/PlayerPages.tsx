@@ -31,9 +31,6 @@ import { useSheet } from "./playerSheetContext"
 import { rowPress } from "./rowPress"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
-/** What takes the artwork's place in the player. */
-export type PlayerPanel = "art" | "queue" | "chapters" | "notes" | "bookmarks"
-
 /** Clear or Done, at the right of a panel's name. */
 export function PanelAction({
   title,

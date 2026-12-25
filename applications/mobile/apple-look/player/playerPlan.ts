@@ -77,6 +77,9 @@ const LINE = { date: 17.88, title: 25.04, second: 25.04 } as const
 
 const TALL_FROM = 800
 const LOW_UNDER = 500
+/** A phone on its side: wide, and short of height. */
+export const isLow = ({ width, height }: { width: number; height: number }) =>
+  width > height && height < LOW_UNDER
 /** The widest the controls get in one column. */
 const WIDEST = 513
 const SIDE = { strip: 20, plain: 32, half: 36 } as const
@@ -91,6 +94,10 @@ const STRIP_STEP = 60
 
 export const wordScale = (fontScale: number) =>
   Math.min(WORDS_MAX_SCALE, Math.max(0.8, fontScale || 1))
+
+/** The row at the head of a panel: the small picture, or two lines of larger text. */
+export const headHeight = (fontScale: number) =>
+  Math.max(HEAD_PICTURE, 46 * wordScale(fontScale))
 
 const wordsHeight = (lines: number, fontScale: number) =>
   (LINE.date + LINE.title * lines + LINE.second) * wordScale(fontScale)
@@ -134,8 +141,8 @@ export function playerPlan(
   window: PlayerWindow,
   content: PlayerContent,
 ): PlayerPlan {
-  const { width, height, insets, strip, fontScale } = window
-  const low = width > height && height < LOW_UNDER
+  const { insets, strip, fontScale } = window
+  const low = isLow(window)
   const fold = standingFold(window)
   return low || fold !== null
     ? besidePlan(window, content, fold, low)

@@ -98,6 +98,14 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
+const PLAYER_SHEET = {
+  presentation: "formSheet",
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: false,
+  sheetLargestUndimmedDetentIndex: "none",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
+
 /** The stack, with the theme's background behind the screens while they slide. */
 function ThemedStack() {
   const background = useCSSVariable("--color-background") as string
@@ -131,6 +139,9 @@ function ThemedStack() {
         dangerouslySingular
         options={{ presentation: "fullScreenModal", animation: "fade" }}
       />
+      {/* The player's two sheets, as high as what is in them. */}
+      <Stack.Screen name="speed" options={PLAYER_SHEET} />
+      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
     </Stack>
   )
 }

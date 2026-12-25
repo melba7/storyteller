@@ -1,29 +1,21 @@
 // LOFI-FORK: the frame both players are drawn in (see docs/POLISH-DESIGN.md, FORK.md).
-import { StatusBar, useVerticalBarEdgeIOS } from "expo-status-bar"
-import { type ReactNode, useState } from "react"
-import { View, useWindowDimensions } from "react-native"
-import Animated, { useAnimatedStyle } from "react-native-reanimated"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { StatusBar } from "expo-status-bar"
+import { type ReactNode } from "react"
+import { View } from "react-native"
+import { useAnimatedStyle } from "react-native-reanimated"
 
 import { usePanelMorph } from "@/podcasts/usePanelMorph"
 
-import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { At, PlayerBlock, type PlayerBlockContent } from "./PlayerBlock"
 import { PlayerGround, PlayerSpotProvider } from "./PlayerGround"
 import { PlayerPanel, type PlayerPanelContent } from "./PlayerPanel"
 import { PlayerPicture } from "./PlayerPicture"
-import { type PlayerSecondLine, PlayerWords } from "./PlayerWords"
 import { PullDown } from "./PullDown"
 import { type PlayerColors, groundAt, groundImage } from "./playerColors"
-import {
-  HEAD_PICTURE,
-  ROW,
-  playerPlan,
-  titleLinesFor,
-  wordScale,
-} from "./playerPlan"
-import { useHalfFolded } from "@/apple-look/useHalfFolded"
+import { HEAD_PICTURE, headHeight } from "./playerPlan"
+import { usePlayerPlan } from "./usePlayerPlan"
 
-export interface PlayerFrameProps {
+export interface PlayerFrameProps extends PlayerBlockContent {
   /** `playerColors(useCoverColors(cover, savedColour))`. */
   colors: PlayerColors
   /** The picture is smaller while nothing plays. */
@@ -32,19 +24,6 @@ export interface PlayerFrameProps {
   shape?: number
   /** Draws the picture at a size: the big one and the small one at the head of a panel. */
   picture: (width: number, height: number) => ReactNode
-  /** The line over the title: the date, or the chapter. */
-  over?: string | null | undefined
-  title: string
-  /** The line under the title: the show or the author, which it leads to. */
-  second?: PlayerSecondLine | null | undefined
-  /** A small picture beside the title, 60 points high. */
-  mark?: ReactNode
-  /** `PlayerTrack`, `PlayerTransport`, `PlayerVolume` (or a pill) and `PlayerRow`. */
-  track: ReactNode
-  transport: ReactNode
-  /** Between the buttons and the last row, and how high it is. */
-  middle?: { height: number; content: ReactNode } | null | undefined
-  row: ReactNode
   /** What stands in the picture's place, or null for the picture. */
   panel: PlayerPanelContent | null
   /** Called by the small picture at the head of a panel: bring the big one back. */
@@ -64,64 +43,30 @@ export interface PlayerFrameProps {
  * and a longer title grows upwards. Text follows the phone's text size up to `WORDS_MAX_SCALE`.
  */
 export function PlayerFrame(props: PlayerFrameProps) {
-  const { colors, panel, title, middle, close, menu, shape = 1 } = props
-  const frame = useWindowFrame()
-  const insets = useSafeAreaInsets()
-  const strip = useVerticalBarEdgeIOS()
-  const bent = useHalfFolded()
-  const { fontScale } = useWindowDimensions()
+  const { colors, panel, close } = props
   const progress = usePanelMorph(panel !== null)
-  // How many lines the title took when it was drawn. Until then it is a good guess.
-  const [drawn, setDrawn] = useState({ title: "", width: 0, lines: 1 })
-
-  const window = {
-    width: frame.width,
-    height: frame.height,
-    insets: { ...insets, left: frame.left, right: frame.right },
-    strip,
-    bent,
-    fontScale,
-  }
-  const middleHeight = middle?.height ?? 0
-  const first = playerPlan(window, {
-    titleLines: 1,
-    shape,
-    middle: middleHeight,
+  const { window, plan, spot, onLines } = usePlayerPlan({
+    colors,
+    title: props.title,
+    shape: props.shape ?? 1,
+    middle: props.middle?.height ?? 0,
+    mark: !!props.mark,
+    menu: !!props.menu,
   })
-  const wordsWidth =
-    first.block.width -
-    (strip === null && menu ? 56 : 0) -
-    (props.mark ? 72 : 0)
-  const titleLines =
-    drawn.title === title && drawn.width === wordsWidth
-      ? drawn.lines
-      : titleLinesFor(title, wordsWidth, fontScale)
-  const plan = playerPlan(window, { titleLines, shape, middle: middleHeight })
-
-  const { beside, block, gaps, corner, grabber } = plan
-  const covered = panel !== null && !beside
+  const { beside, picture, corner, grabber } = plan
   const words = useAnimatedStyle(() => ({
     opacity: beside ? 1 : Math.max(0, 1 - 2 * progress.get()),
   }))
-  const bars =
-    strip !== null ? "strip" : corner !== null ? "corner" : ("top" as const)
-  const headTop =
-    plan.panel.top +
-    (Math.max(HEAD_PICTURE, 46 * wordScale(fontScale)) - HEAD_PICTURE) / 2
-  const footAt = (plan.panel.top + plan.panel.height) / frame.height
+  // In the strip, or in the row of the title.
+  const inRow = spot.bars === "strip" ? null : props.menu
+  const head = headHeight(window.fontScale)
+  const footAt = (plan.panel.top + plan.panel.height) / window.height
 
   return (
     <PullDown onClose={props.onClose}>
       <StatusBar style="light" />
       <PlayerGround colors={colors}>
-        <PlayerSpotProvider
-          value={{
-            width: block.width,
-            ground: groundAt(colors, plan.trackAt),
-            beside,
-            bars,
-          }}
-        >
+        <PlayerSpotProvider value={spot}>
           <View
             testID={props.testID}
             className="flex-1"
@@ -130,14 +75,17 @@ export function PlayerFrame(props: PlayerFrameProps) {
               backgroundImage: groundImage(colors),
             }}
           >
-            {plan.picture ? (
+            {picture ? (
               <PlayerPicture
-                place={plan.picture}
-                head={{ x: plan.panel.left, y: headTop }}
+                place={picture}
+                head={{
+                  x: plan.panel.left,
+                  y: plan.panel.top + (head - HEAD_PICTURE) / 2,
+                }}
                 playing={props.playing}
                 progress={progress}
               >
-                {props.picture(plan.picture.width, plan.picture.height)}
+                {props.picture(picture.width, picture.height)}
               </PlayerPicture>
             ) : null}
 
@@ -147,74 +95,38 @@ export function PlayerFrame(props: PlayerFrameProps) {
                 place={plan.panel}
                 beside={beside}
                 picture={props.picture}
-                title={title}
+                title={props.title}
                 second={props.second}
-                menu={bars === "strip" ? null : menu}
+                menu={inRow}
                 progress={progress}
-                fontScale={fontScale}
+                head={head}
                 fadeTo={groundAt(colors, footAt)}
                 onPicture={props.onPicture}
               />
             ) : null}
 
-            <View
-              pointerEvents="box-none"
-              className="absolute"
-              style={{ ...block }}
-            >
-              <Animated.View
-                style={words}
-                pointerEvents={covered ? "none" : "auto"}
-                accessibilityElementsHidden={covered}
-                importantForAccessibility={
-                  covered ? "no-hide-descendants" : "auto"
-                }
-              >
-                <PlayerWords
-                  over={props.over}
-                  title={title}
-                  second={props.second}
-                  lines={plan.titleLines}
-                  onLines={(lines) => {
-                    if (
-                      drawn.title !== title ||
-                      drawn.width !== wordsWidth ||
-                      drawn.lines !== lines
-                    ) {
-                      setDrawn({ title, width: wordsWidth, lines })
-                    }
-                  }}
-                  picture={props.mark}
-                  menu={bars === "strip" ? null : menu}
-                />
-              </Animated.View>
-              {props.track}
-              <View style={{ marginTop: gaps.buttons, height: ROW.buttons }}>
-                {props.transport}
-              </View>
-              {middle ? (
-                <View style={{ marginTop: gaps.middle, height: middle.height }}>
-                  {middle.content}
-                </View>
-              ) : null}
-              <View style={{ marginTop: gaps.row, height: ROW.last }}>
-                {props.row}
-              </View>
-            </View>
+            <PlayerBlock
+              plan={plan}
+              content={props}
+              menu={inRow}
+              onLines={onLines}
+              covered={panel !== null && !beside}
+              words={words}
+            />
 
             {corner ? (
               <>
                 <At x={corner.x} y={corner.close}>
                   {close}
                 </At>
-                {corner.menu !== null && menu ? (
+                {corner.menu !== null && props.menu ? (
                   <At x={corner.x} y={corner.menu}>
-                    {menu}
+                    {props.menu}
                   </At>
                 ) : null}
               </>
             ) : grabber !== null ? (
-              <At x={frame.width / 2} y={grabber}>
+              <At x={window.width / 2} y={grabber}>
                 {close}
               </At>
             ) : null}
@@ -222,25 +134,5 @@ export function PlayerFrame(props: PlayerFrameProps) {
         </PlayerSpotProvider>
       </PlayerGround>
     </PullDown>
-  )
-}
-
-/** Puts something by its middle. */
-function At({ x, y, children }: { x: number; y: number; children: ReactNode }) {
-  return (
-    <View
-      pointerEvents="box-none"
-      style={{
-        position: "absolute",
-        left: x - 100,
-        top: y - 40,
-        width: 200,
-        height: 80,
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      {children}
-    </View>
   )
 }

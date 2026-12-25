@@ -1,16 +1,31 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 import { useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { X } from "lucide-react-native"
-import { useCallback, useEffect, useSyncExternalStore } from "react"
-import { Pressable, View, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { Search, X } from "lucide-react-native"
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react"
+import { View } from "react-native"
 
-import { PlayerGround } from "@/apple-look/player/PlayerGround"
-import { groundImage } from "@/apple-look/player/playerColors"
-import { Icon } from "@/components/ui/icon"
+import { At, PlayerBlock } from "@/apple-look/player/PlayerBlock"
+import { RoundButton } from "@/apple-look/player/PlayerBars"
+import {
+  PlayerGround,
+  PlayerSpotProvider,
+} from "@/apple-look/player/PlayerGround"
+import {
+  type PlayerColors,
+  groundImage,
+} from "@/apple-look/player/playerColors"
+import { usePlayerPlan } from "@/apple-look/player/usePlayerPlan"
+import { Text } from "@/components/ui/text"
+import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { transcriptFrame } from "@/modules/podcasts/transcriptFrame"
+import { HEAD, transcriptFrame } from "@/modules/podcasts/transcriptFrame"
 import {
   closeTranscript,
   transcriptGone,
@@ -19,23 +34,22 @@ import {
 
 import { TranscriptBar } from "./TranscriptBar"
 import { TranscriptView } from "./TranscriptView"
-import { useSheet } from "./playerSheetContext"
+import { showPlayerPanel } from "./playerPanel"
 import { useKeepAwakeWhile } from "./useKeepAwakeWhile"
+import { usePlayingBlock } from "./usePlayingBlock"
 import { usePlayingColors } from "./usePlayingColors"
 
 /** This page's own keep-awake tag, so it never switches off another screen's. */
 const KEEP_AWAKE_TAG = "podcasts-transcript"
 
 /**
- * The transcript as its own page over the whole display (folded or open, upright or turned): the
- * player's colours, a Close button beside the search field, the lines in a centred reading column
- * and a bar with skip back, play or pause and skip forward at the bottom. The page follows the
- * playing line through a turn or an unfold, and keeps the screen on while the audio plays.
+ * The transcript as its own page over the whole display: the player's colours, Close and Search at
+ * the top, the words, and back, play and forward at the foot. An open iPhone Duo has the player's
+ * own words and buttons beside them, where they stand in the player (transcriptFrame.ts). The page
+ * follows the spoken line through a turn or a fold, and keeps the screen on while the audio plays.
  */
 export function TranscriptScreen() {
   const router = useRouter()
-  const { width, height, fontScale } = useWindowDimensions()
-  const insets = useSafeAreaInsets()
   // The episode and the show are read as they are, so a tick of the clock draws nothing here.
   const episode = useSyncExternalStore(
     player.subscribe,
@@ -47,7 +61,6 @@ export function TranscriptScreen() {
   )
   const playing = usePlayerValue((v) => v.isPlaying)
   const colors = usePlayingColors(episode, show)
-  const frame = transcriptFrame({ width, height, insets, fontScale })
 
   // The gate (transcriptGate.ts) knows the page is up from here to the unmount.
   useEffect(() => {
@@ -76,52 +89,116 @@ export function TranscriptScreen() {
           backgroundImage: groundImage(colors),
         }}
       >
-        <View
-          className="flex-1"
-          style={{
-            paddingTop: frame.padTop,
-            paddingLeft: frame.padLeft,
-            paddingRight: frame.padRight,
-          }}
-        >
-          {episode ? (
-            <TranscriptView
-              key={episode.id}
-              episode={episode}
-              leading={<CloseButton onPress={close} />}
-              searchOnTwoLines={frame.searchOnTwoLines}
-              endsAt={1 - (frame.barHeight + frame.padBottom) / height}
-            />
-          ) : (
-            // Nothing is loaded: the page is about to leave, and the button is there if it does not.
-            <View className="pb-2">
-              <CloseButton onPress={close} />
-            </View>
-          )}
-        </View>
         {episode ? (
-          <View style={{ paddingBottom: frame.padBottom }}>
-            <TranscriptBar height={frame.barHeight} />
+          <Reading
+            episode={episode}
+            show={show ?? null}
+            colors={colors}
+            close={<CloseButton onPress={close} />}
+            onClose={close}
+          />
+        ) : (
+          // Nothing is loaded: the page is about to leave, and the button is there if it does not.
+          <View className="p-safe-offset-2 items-start">
+            <CloseButton onPress={close} />
           </View>
-        ) : null}
+        )}
       </View>
     </PlayerGround>
   )
 }
 
-/** The round Close button at the top left: 44 pt, the smallest touch target. */
-function CloseButton({ onPress }: { onPress: () => void }) {
-  const sheet = useSheet()
+function Reading({
+  episode,
+  show,
+  colors,
+  close,
+  onClose,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+  colors: PlayerColors
+  close: ReactNode
+  onClose: () => void
+}) {
+  const [searching, setSearching] = useState(false)
+  const { block } = usePlayingBlock({
+    episode,
+    show,
+    lit: "transcript",
+    // The panels are the player's, which is under this page.
+    onPanel: (panel) => {
+      showPlayerPanel(panel)
+      onClose()
+    },
+    onTranscript: onClose,
+  })
+  const { window, plan, spot, onLines } = usePlayerPlan({
+    colors,
+    title: episode.title,
+    middle: block.middle?.height ?? 0,
+    mark: !!block.mark,
+    menu: true,
+  })
+  const frame = transcriptFrame(window, plan)
+
   return (
-    <Pressable
+    <PlayerSpotProvider value={spot}>
+      <TranscriptView
+        key={episode.id}
+        episode={episode}
+        frame={frame}
+        searching={searching}
+        onSearchEnd={() => setSearching(false)}
+      />
+      {frame.title && !searching ? (
+        <View
+          className="absolute justify-center"
+          style={{ ...frame.title, height: HEAD }}
+        >
+          <Text
+            variant="rowTitle"
+            role="heading"
+            className="text-center"
+            style={{ color: colors.ink }}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.4}
+          >
+            {episode.title}
+          </Text>
+        </View>
+      ) : null}
+      {frame.bar ? (
+        <TranscriptBar place={frame.bar} />
+      ) : (
+        <PlayerBlock plan={plan} content={block} onLines={onLines} />
+      )}
+      <At x={frame.close.x} y={frame.close.y}>
+        {close}
+      </At>
+      {frame.title && searching ? null : (
+        <At x={frame.search.x} y={frame.search.y}>
+          <RoundButton
+            symbol="magnifyingglass"
+            fallback={Search}
+            label="Search the transcript"
+            selected={searching}
+            onPress={() => setSearching(!searching)}
+          />
+        </At>
+      )}
+    </PlayerSpotProvider>
+  )
+}
+
+function CloseButton({ onPress }: { onPress: () => void }) {
+  return (
+    <RoundButton
       testID="podcasts-transcript-close"
-      className="size-11 items-center justify-center rounded-full active:opacity-60"
-      style={{ backgroundColor: sheet.rest }}
-      accessibilityRole="button"
-      accessibilityLabel="Close the transcript"
+      symbol="xmark"
+      fallback={X}
+      label="Close the transcript"
       onPress={onPress}
-    >
-      <Icon as={X} size={20} color={sheet.ink} />
-    </Pressable>
+    />
   )
 }

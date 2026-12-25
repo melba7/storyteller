@@ -6,13 +6,9 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 
 import { ChapterList } from "./ChapterList"
 import { usePlayingChapter } from "./PlayerNowPlaying"
-import {
-  BookmarksPage,
-  NotesPage,
-  PanelAction,
-  type PlayerPanel,
-} from "./PlayerPages"
+import { BookmarksPage, NotesPage, PanelAction } from "./PlayerPages"
 import { ClearQueue, PlayerQueue } from "./PlayerQueue"
+import { type PlayerPanel } from "./playerPanel"
 
 const HEADINGS = {
   queue: "Up Next",
@@ -25,7 +21,7 @@ const HEADINGS = {
  * What stands in the picture's place: the queue under the pill of the chapter that plays, the
  * chapters, the notes or the bookmarks. Null for the picture.
  */
-export function playerPanel({
+export function panelContent({
   panel,
   episode,
   show,

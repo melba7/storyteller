@@ -51,7 +51,9 @@ export function PlayerRow({
     <PlacedRow places={lastRowPlaces(width, items.length)} height={ROW.last}>
       {items.map((item) =>
         "node" in item ? (
-          <View key={item.key}>{item.node}</View>
+          <View key={item.key} className="w-12 items-center">
+            {item.node}
+          </View>
         ) : (
           <Quiet key={item.key} item={item} />
         ),

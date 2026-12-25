@@ -10,6 +10,7 @@ import Animated, {
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
 
+import { MOVE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { ownTime } from "@/modules/podcasts/listenSpeed"
 import {
@@ -24,7 +25,6 @@ import {
 } from "@/modules/podcasts/playerLook"
 import { pick } from "@/podcasts/haptics"
 
-import { MOVE } from "@/apple-look/look"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 import { AD_COLOR, AD_FAINT, loadedColor } from "./playerColors"
 import { ROW, WORDS_MAX_SCALE } from "./playerPlan"

@@ -1,32 +1,45 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 import { View } from "react-native"
 
-import { PlayButton, SkipButton } from "@/apple-look/player/PlayerTransport"
+import { usePlayerSpot } from "@/apple-look/player/PlayerGround"
+import {
+  PlacedRow,
+  PlayButton,
+  SkipButton,
+} from "@/apple-look/player/PlayerTransport"
+import { ROW, transportPlaces } from "@/apple-look/player/playerPlan"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { useSkipLooks } from "./PlayerTransport"
 
-/**
- * Back, play or pause and forward at the foot of the transcript: the player's own buttons, with
- * the same words, symbols and seconds.
- */
-export function TranscriptBar({ height }: { height: number }) {
+/** Back, play and forward at the foot of the transcript, as far apart as in the player. */
+export function TranscriptBar({
+  place,
+}: {
+  place: { left: number; top: number; width: number }
+}) {
+  const { width } = usePlayerSpot()
   const isPlaying = usePlayerValue((v) => v.isPlaying)
   const isBuffering = usePlayerValue((v) => v.isBuffering)
   const looks = useSkipLooks()
   return (
     <View
       testID="podcasts-transcript-bar"
-      className="flex-row items-center justify-center gap-6"
-      style={{ height }}
+      className="absolute"
+      style={{ ...place }}
     >
-      <SkipButton {...looks.back} />
-      <PlayButton
-        playing={isPlaying}
-        buffering={isBuffering}
-        onPlay={() => void player.togglePlayPause()}
-      />
-      <SkipButton {...looks.forward} />
+      <PlacedRow
+        places={transportPlaces(width).slice(1, 4)}
+        height={ROW.buttons}
+      >
+        <SkipButton {...looks.back} />
+        <PlayButton
+          playing={isPlaying}
+          buffering={isBuffering}
+          onPlay={() => void player.togglePlayPause()}
+        />
+        <SkipButton {...looks.forward} />
+      </PlacedRow>
     </View>
   )
 }

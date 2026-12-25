@@ -1,5 +1,4 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { useRouter } from "expo-router"
 import { List, MessageSquareQuote, SkipForward } from "lucide-react-native"
 
 import { PlayerRow } from "@/apple-look/player/PlayerRow"
@@ -11,10 +10,9 @@ import {
   SKIP_AD_LABEL,
   adPlaying,
 } from "@/modules/podcasts/skipAdLook"
-import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
 import { AirPlayButton } from "./AirPlayButton"
-import { type PlayerPanel } from "./PlayerPages"
+import { type PlayerPanel } from "./playerPanel"
 import { useAskNote } from "./useAskNote"
 import { pressSkipAd } from "./useMissedNote"
 
@@ -24,18 +22,20 @@ import { pressSkipAd } from "./useMissedNote"
  * being played: then it is the one filled thing on the page.
  */
 export function PlayerToolbar({
-  panel,
+  lit,
   onPanel,
+  onTranscript,
   marks,
 }: {
-  panel: PlayerPanel
+  lit: PlayerPanel | "transcript"
   onPanel: (panel: PlayerPanel) => void
+  /** Opens the transcript, or closes it while it is there. */
+  onTranscript: () => void
   marks: readonly AdMark[]
 }) {
-  const router = useRouter()
   const asked = useAskNote() !== null
   const inAd = usePlayerValue((v) => adPlaying(marks, v.position, v.duration))
-  const queue = panel === "queue"
+  const queue = lit === "queue"
   return (
     <PlayerRow
       items={[
@@ -44,7 +44,8 @@ export function PlayerToolbar({
           symbol: "quote.bubble",
           fallback: MessageSquareQuote,
           label: "Transcript",
-          onPress: () => openTranscript(router),
+          lit: lit === "transcript",
+          onPress: onTranscript,
         },
         ...(AirPlayView === null
           ? []

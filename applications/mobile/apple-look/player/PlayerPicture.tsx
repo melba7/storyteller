@@ -9,6 +9,7 @@ import Animated, {
 } from "react-native-reanimated"
 
 import { COVER_SHADOW, MOVE, RADIUS } from "@/apple-look/look"
+
 import { HEAD_PICTURE, PAUSED, type PlayerPlan } from "./playerPlan"
 
 /** Settles without a bounce, and can be turned round at any moment. */

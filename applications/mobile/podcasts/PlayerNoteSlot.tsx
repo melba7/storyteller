@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { FastForward, Info, TriangleAlert } from "lucide-react-native"
+import { CircleAlert, FastForward, TriangleAlert } from "lucide-react-native"
 import { type ReactNode, useEffect } from "react"
 import { AccessibilityInfo, Pressable } from "react-native"
 
@@ -122,7 +122,7 @@ export function usePlayerNote(
       node: (
         <PlayerNote
           symbol="info.circle.fill"
-          fallback={Info}
+          fallback={CircleAlert}
           words={notice ?? ""}
           lines={2}
         />

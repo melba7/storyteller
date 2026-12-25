@@ -4,11 +4,11 @@ import { Pressable, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
 import { Text } from "@/components/ui/text"
-import { tap } from "@/podcasts/haptics"
 import { SFIcon } from "@/podcasts/SFIcon"
+import { tap } from "@/podcasts/haptics"
 
-import { NOTE_HEIGHT } from "./noteLook"
 import { usePlayerColors } from "./PlayerGround"
+import { NOTE_HEIGHT } from "./noteLook"
 import { AD_COLOR } from "./playerColors"
 
 export interface NoteAction {

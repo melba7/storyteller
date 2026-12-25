@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
+import { useRouter } from "expo-router"
 import { RotateCcw, RotateCw } from "lucide-react-native"
-import { useState } from "react"
 
 import {
   PlayerTransport as Transport,
@@ -9,9 +9,9 @@ import {
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { skipSymbol, speedWords } from "@/modules/podcasts/playerLook"
+import { pushOnce } from "@/modules/podcasts/routes"
 
-import { SleepTimerSheet, useSleepWords } from "./SleepTimerSheet"
-import { SpeedSheet } from "./SpeedPanel"
+import { useSleepWords } from "./SleepTimerSheet"
 import { usePlaybackSettings } from "./usePlaybackSettings"
 
 /** Back and ahead by the listener's own number of seconds (Profile > Playback). */
@@ -35,7 +35,7 @@ export function useSkipLooks(): { back: SkipLook; forward: SkipLook } {
   }
 }
 
-/** Speed, back, play, forward and the sleep timer of what plays, with the two sheets they open. */
+/** Speed, back, play, forward and the sleep timer of what plays. Both sides open a sheet. */
 export function PlayerTransport() {
   const playing = usePlayerValue((v) => v.isPlaying)
   const buffering = usePlayerValue((v) => v.isBuffering)
@@ -43,36 +43,24 @@ export function PlayerTransport() {
   const looks = useSkipLooks()
   const speed = speedWords(rate)
   const sleep = useSleepWords()
-  const [open, setOpen] = useState<"speed" | "sleep" | null>(null)
+  const router = useRouter()
   return (
-    <>
-      <Transport
-        speed={{
-          text: speed.text,
-          label: speed.accessibilityLabel,
-          onPress: () => setOpen("speed"),
-        }}
-        back={looks.back}
-        playing={playing}
-        buffering={buffering}
-        onPlay={() => void player.togglePlayPause()}
-        forward={looks.forward}
-        sleep={{
-          text: sleep.text,
-          label: sleep.accessibilityLabel,
-          onPress: () => setOpen("sleep"),
-        }}
-      />
-      <SpeedSheet
-        visible={open === "speed"}
-        onClose={() => setOpen(null)}
-        rate={rate}
-        onChange={(next) => void player.setRate(next)}
-      />
-      <SleepTimerSheet
-        visible={open === "sleep"}
-        onClose={() => setOpen(null)}
-      />
-    </>
+    <Transport
+      speed={{
+        text: speed.text,
+        label: speed.accessibilityLabel,
+        onPress: () => pushOnce(router, "/podcasts/speed"),
+      }}
+      back={looks.back}
+      playing={playing}
+      buffering={buffering}
+      onPlay={() => void player.togglePlayPause()}
+      forward={looks.forward}
+      sleep={{
+        text: sleep.text,
+        label: sleep.accessibilityLabel,
+        onPress: () => pushOnce(router, "/podcasts/sleep"),
+      }}
+    />
   )
 }

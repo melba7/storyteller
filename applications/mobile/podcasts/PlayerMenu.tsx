@@ -17,11 +17,11 @@ import {
 } from "@/modules/podcasts/routes"
 import { episodeShare, placeShare } from "@/modules/podcasts/share"
 
-import { type PlayerPanel } from "./PlayerPages"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { addBookmarkHere } from "./bookmarkHere"
 import { useEpisode } from "./hooks"
+import { type PlayerPanel } from "./playerPanel"
 import { useAdFindingLine } from "./useAdFindingLine"
 import { chapterActions, useChapters } from "./useChapters"
 
