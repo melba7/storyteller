@@ -1,0 +1,93 @@
+// LOFI-FORK: the page that connects a Storyteller server, by its address or its QR code (see
+// FORK.md).
+import { CameraView } from "expo-camera"
+import { useRouter } from "expo-router"
+import { QrCode, X } from "lucide-react-native"
+import { useState } from "react"
+import { View } from "react-native"
+
+import { LoginButton } from "@/components/LoginButton"
+
+import { GroupedSection } from "../GroupedList"
+import { FieldRow } from "./FieldRow"
+import { SettingsPage } from "./SettingsPage"
+import { SignInPill } from "./SignInButtons"
+import { ActionRow } from "./rows"
+import { useScanSignIn } from "./useScanSignIn"
+
+export function AddServerPage() {
+  const router = useRouter()
+  const [url, setUrl] = useState("")
+  const [problem, setProblem] = useState<string | null>(null)
+  const scan = useScanSignIn(() => router.back())
+  return (
+    <SettingsPage title="Add Server" form>
+      <GroupedSection
+        title="Address"
+        footer="The full address of your Storyteller server, such as http://192.168.1.12:8001 or https://yourdomain.com."
+      >
+        <FieldRow
+          label="Server URL"
+          placeholder="https://"
+          value={url}
+          problem={problem}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
+          returnKeyType="done"
+          textContentType="URL"
+          onChangeText={(text) => {
+            setUrl(text)
+            setProblem(null)
+          }}
+        />
+      </GroupedSection>
+      <View className="pt-6">
+        <LoginButton
+          serverUrl={url}
+          as={SignInPill}
+          onError={setProblem}
+          onDone={() => router.back()}
+        />
+      </View>
+      <GroupedSection
+        title="Or with a QR Code"
+        footer={
+          scan.problem ??
+          "Your server shows the code at /device/start, for example https://yourdomain.com/device/start."
+        }
+      >
+        {scan.scanning === "closed" ? (
+          <ActionRow
+            title="Scan QR Code"
+            label="Add server with QR code"
+            symbol={{ name: "qrcode.viewfinder", fallback: QrCode }}
+            onPress={() => void scan.open()}
+          />
+        ) : (
+          <>
+            <CameraView
+              style={{ height: 300 }}
+              facing="back"
+              barcodeScannerSettings={{ barcodeTypes: ["qr"] }}
+              onBarcodeScanned={
+                scan.scanning === "looking"
+                  ? (code) => void scan.read(code)
+                  : undefined
+              }
+            />
+            <ActionRow
+              title={
+                scan.scanning === "looking" ? "Close Scanner" : "Signing In"
+              }
+              label="Close QR scanner"
+              symbol={{ name: "xmark", fallback: X }}
+              busy={scan.scanning === "signing in"}
+              onPress={scan.close}
+            />
+          </>
+        )}
+      </GroupedSection>
+    </SettingsPage>
+  )
+}
