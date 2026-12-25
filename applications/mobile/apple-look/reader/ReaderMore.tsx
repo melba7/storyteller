@@ -1,5 +1,4 @@
 // LOFI-FORK: the reader's "…" menu (see docs/POLISH-DESIGN.md, FORK.md).
-import { useSegments } from "expo-router"
 import { Ellipsis } from "lucide-react-native"
 import { type ViewStyle } from "react-native"
 
@@ -18,7 +17,7 @@ import {
 
 import { BarButton } from "./BarButton"
 import { moreEntries, toldBy } from "./moreMenu"
-import { type OpenBook, openBookDetails, openContents } from "./readerLinks"
+import { type OpenBook, goToBook, openContents } from "./readerLinks"
 
 /** Everything that is not in the bar itself. */
 export function ReaderMore({
@@ -40,7 +39,6 @@ export function ReaderMore({
   style: ViewStyle
 }) {
   const open: OpenBook = { uuid: book.uuid, format }
-  const segments = useSegments()
   const dispatch = useAppDispatch()
   const { speeds } = useBookSpeed(book.uuid)
   const sleep = useBookSleep()
@@ -75,7 +73,7 @@ export function ReaderMore({
     else if (id === "pages") onScrolls(false)
     else if (id === "scroll") onScrolls(true)
     else if (id === "search") openContents(open, "search")
-    else if (id === "details") openBookDetails(segments, open)
+    else if (id === "details") goToBook(open)
   }
 
   return (

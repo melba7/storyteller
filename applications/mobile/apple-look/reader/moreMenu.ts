@@ -85,7 +85,7 @@ export function moreEntries(now: ReaderNow): TapMenuEntry[] {
     ]),
     section("book", [
       { id: "search", title: "Search in Book", icon: "magnifyingglass" },
-      { id: "details", title: "Book Details", icon: "info.circle" },
+      { id: "details", title: "Go to Book", icon: "book.closed" },
       {
         id: "told",
         title: "Shown at the Bottom",
