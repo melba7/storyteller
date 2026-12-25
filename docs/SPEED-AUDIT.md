@@ -151,3 +151,44 @@ are mostly handled already. The items below are the ones it cannot fix.
 
 Items 1, 4 (the delay only), 5 and 6 are small and safe: one PR. Then 3, then 2.
 Measure 7 and 8 before deciding.
+
+## From the finger to the first move (2026-12-25)
+
+The move of a page (0.4 to 0.5 s) is iOS's own. What one feels is how long
+nothing happens after the touch. `tools/fork/ui-checks/speed-turns.sh` films
+that for two builds by turns; compare only such pairs, the Mac's load moves
+every number.
+
+iOS starts a slide only when all views of the page are made. So less stands in a
+page's first picture, and what it needs is there before:
+
+- Books | Podcasts changes the tab one sees first and gives the hidden three a
+  turn each after it (`apple-look/section.ts`, `turns.ts`).
+- A tile or a row hands its episode over (`handOverEpisode`), and a show's tile
+  begins the read of its episodes while the finger is on it
+  (`podcasts/showAhead.ts`).
+- A show's page slides in with two rows and draws the others on the way
+  (`podcasts/ComingPage.tsx`). The same for the lower parts of a book's and an
+  episode's page brought nothing in the films.
+- A cover has one native view for its held menu (`BookTileLink.ios.tsx`). The
+  router's `Link.Menu` makes one for every entry.
+- Play and Pause turn at the tap and go back if the player says otherwise
+  (`shownState` in `modules/podcasts/playback.ts`).
+
+What is left, by what it could bring:
+
+1. The start. Nobody has measured its parts yet, so that comes first. Metro runs
+   every module the pages name before the first page (`inlineRequires` is off).
+   Before a change there: the background tasks register themselves while modules
+   load, and iOS can start the app for them without a screen. The list of
+   `lucide-react-native` looks heavy (1,635 icons for the 130 in use) and is
+   not: all of it runs in 6 to 14 ms without a JIT.
+2. The bar of a page. iOS lays its glass buttons out in every push: 125 of 347
+   busy samples of the main thread for a book. Fewer buttons would be faster,
+   and would look different.
+3. Play and Pause of books at the tap, as podcasts have it now.
+4. Closing the full player: a quarter of the work is its views being thrown
+   away.
+5. A tile on New still makes some fifteen native views for its held menu and its
+   preview.
+6. `useTone` reads nine style variables in each of eight to ten places of a row.
