@@ -61,11 +61,14 @@ export function PlayerQueue() {
   return (
     <View className="flex-1">
       {queue.length === 0 ? (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
           <EmptyState
             icon={ListMusic}
             title="Nothing in Up Next"
-            body="Swipe an episode in a list to the right, or tap its three dots, to play it next."
+            body="Swipe an episode to the right to play it next."
             colors={sheet}
           />
         </ScrollView>
