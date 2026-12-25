@@ -15,8 +15,8 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: cn(
-          "bg-primary",
-          Platform.select({ web: "hover:bg-primary/90" }),
+          "bg-primary-fill",
+          Platform.select({ web: "hover:bg-primary-fill/90" }),
         ),
         destructive: cn(
           "bg-destructive",
@@ -68,7 +68,7 @@ const buttonTextVariants = cva(
   {
     variants: {
       variant: {
-        default: "text-primary-foreground",
+        default: "text-primary-fill-foreground",
         destructive: "text-white",
         outline: "text-foreground",
         secondary: "text-primary",

@@ -1,8 +1,6 @@
-import { Uniwind } from "uniwind"
-
-import { cardColor } from "@/apple-look/cardColor"
-import { colorLightAndDark } from "@/apple-look/themeColors"
+import { colorReader, lookOfWindow } from "@/apple-look/themeColors"
 import { getPreferences } from "@/database/preferences"
+import { themeStore } from "@/modules/podcasts/themeInstance"
 import { localApi } from "@/store/localApi"
 
 import { startAppListening } from "./listenerMiddleware"
@@ -20,52 +18,13 @@ startAppListening({
 
     if (!preferences) return
 
-    // LOFI-FORK: the look that is not on screen has the colours of its theme too
-    colorLightAndDark(preferences, originalPreferences)
+    // LOFI-FORK: the reading themes colour the reader. The app around it has its own colours
+    // (apple-look/AppTheme.tsx), and here only the look of its window is set
+    colorReader(preferences, originalPreferences)
 
     if (originalPreferences?.darkMode !== preferences.darkMode) {
-      Uniwind.setTheme(
-        preferences.darkMode === true
-          ? "dark"
-          : preferences.darkMode === "auto"
-            ? "system"
-            : "light",
-      )
-      return
+      lookOfWindow(preferences)
     }
-
-    const preferenceName =
-      Uniwind.currentTheme === "dark" ? "darkTheme" : "lightTheme"
-
-    const originalTheme = originalPreferences?.colorThemes.find(
-      (theme) => theme.name === originalPreferences[preferenceName],
-    )
-    const theme = preferences.colorThemes.find(
-      (theme) => theme.name === preferences[preferenceName],
-    )
-
-    if (!theme) return
-
-    if (
-      originalTheme?.foreground === theme.foreground &&
-      originalTheme?.background === theme.background
-    ) {
-      return
-    }
-
-    const { background, foreground } = theme
-
-    Uniwind.updateCSSVariables(Uniwind.currentTheme, {
-      "--color-background": background,
-      "--color-foreground": foreground,
-      // LOFI-FORK: a card with the page's own colour could not be seen in dark themes
-      "--color-card": cardColor(theme, Uniwind.currentTheme === "dark"),
-      "--color-card-foreground": foreground,
-      "--color-secondary-foreground": foreground,
-      "--color-secondary": `${foreground}19`,
-      "--color-border": `${foreground}38`,
-      "--color-input": `${foreground}38`,
-    })
   },
 })
 
@@ -73,41 +32,21 @@ startAppListening({
   predicate: () => true,
   effect: async (_, listenerApi) => {
     listenerApi.unsubscribe()
-    const preferences = await getPreferences()
+    // LOFI-FORK: the window's look hangs on the theme chosen under Appearance too
+    const [preferences] = await Promise.all([
+      getPreferences(),
+      themeStore.load(),
+    ])
 
     if (!preferences) return
 
-    // LOFI-FORK: the look that is not on screen has the colours of its theme too
-    colorLightAndDark(preferences)
+    colorReader(preferences)
+    lookOfWindow(preferences)
 
-    Uniwind.setTheme(
-      preferences.darkMode === true
-        ? "dark"
-        : preferences.darkMode === "auto"
-          ? "system"
-          : "light",
-    )
-
-    const preferenceName =
-      Uniwind.currentTheme === "dark" ? "darkTheme" : "lightTheme"
-    const theme = preferences.colorThemes.find(
-      (theme) => theme.name === preferences[preferenceName],
-    )
-
-    if (!theme) return
-
-    const { background, foreground } = theme
-
-    Uniwind.updateCSSVariables(Uniwind.currentTheme, {
-      "--color-background": background,
-      "--color-foreground": foreground,
-      // LOFI-FORK: a card with the page's own colour could not be seen in dark themes
-      "--color-card": cardColor(theme, Uniwind.currentTheme === "dark"),
-      "--color-card-foreground": foreground,
-      "--color-secondary-foreground": foreground,
-      "--color-secondary": `${foreground}19`,
-      "--color-border": `${foreground}38`,
-      "--color-input": `${foreground}38`,
+    themeStore.subscribe(() => {
+      const { data = preferences } =
+        localApi.endpoints.getGlobalPreferences.select()(listenerApi.getState())
+      lookOfWindow(data)
     })
   },
 })
