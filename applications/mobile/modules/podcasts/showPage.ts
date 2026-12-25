@@ -29,14 +29,16 @@ export interface ShowTop {
   pill: number
 }
 
-export function showTop({
-  width,
-  height,
-}: {
-  width: number
-  height: number
-}): ShowTop {
-  const pill = Math.round(Math.min(width * 0.877, height * 0.475))
+/** What stays free over and under the fold of a phone that is half folded and held upright. */
+export const OFF_FOLD = 24
+
+export function showTop(
+  { width, height }: { width: number; height: number },
+  /** Where the fold lies while the phone is half folded (`lyingFold`). The pill starts under it. */
+  fold: number | null = null,
+): ShowTop {
+  const usual = Math.min(width * 0.877, height * 0.475)
+  const pill = Math.round(fold === null ? usual : fold + OFF_FOLD)
   return {
     side: width,
     from: Math.round(pill - width * 0.11),

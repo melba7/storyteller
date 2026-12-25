@@ -45,6 +45,17 @@ describe("the top of a show's page", () => {
     },
   )
 
+  it("keeps the pill under the fold of a phone that is half folded and upright", () => {
+    const upright = WINDOWS["open and upright"]
+    const { from, to, pill } = showTop(upright, 475.5)
+    expect(pill).toBeGreaterThanOrEqual(475.5 + 20)
+    // The picture is whole over the fold but for its last points, and gone under the pill.
+    expect(from).toBeGreaterThan(400)
+    expect(to).toBeLessThanOrEqual(upright.width)
+    // The words still end over the mini player.
+    expect(pill + 48 + 17 + 44 + 28).toBeLessThan(upright.height - 139)
+  })
+
   it("stands where Apple's does", () => {
     // Measured: the left half of the open Duo 312, open and upright 468, an iPhone 377.
     const near = (a: number, b: number) =>

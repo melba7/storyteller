@@ -7,7 +7,7 @@ import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
 import { shortLength } from "./lengths"
 import { type StoredEpisode } from "./library"
-import { coverBeside } from "./showPage"
+import { OFF_FOLD, coverBeside } from "./showPage"
 
 /** The picture beside a list, on the open phone upright and on other phones. */
 const BESIDE = 264
@@ -70,10 +70,16 @@ export function episodeTop(
   bar: { height: number; atSide: boolean },
   /** How many lines the title takes (`titleLines`), and how much iOS lets text grow. */
   words = { lines: 1, scale: 1 },
+  /** Where the fold lies while the phone is half folded: the picture stands over it. */
+  fold: number | null = null,
 ): EpisodeTop {
   const low = coverBeside(room, bar)
   if (low) return { ...low, across: true }
   const top = bar.atSide ? TOP : bar.height + UNDER_BAR
+  if (fold !== null) {
+    const side = Math.floor(fold - OFF_FOLD - top)
+    return { side, top, across: false, gap: 2 * OFF_FOLD }
+  }
   const gap = EPISODE_HEAD.underPicture - (beside ? 9 : 0)
   const free =
     room.height -
