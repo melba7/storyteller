@@ -136,13 +136,19 @@ System font. Written sizes are the seen sizes divided by 1.118.
 | `date`       | 13 semibold                           | date lines                               |
 
 Headings use title case everywhere, also in Books and in settings. No word is in
-all capitals.
+all capitals. An alert's title does too and says in one form what went wrong:
+"The Setting Couldn't Be Saved", "The Episode Didn't Start".
 
 **A page's title** stands in the row of the bar's buttons, at the page's own
 side. Beside a strip the page draws it (`PageTitle`), because iOS would put its
 own at the window's edge: it leaves with the page and no small title takes its
 place. With the bars at the top and bottom it is iOS's large title, and a page
 behind a heading has a small one in the middle of the bar.
+
+**At iOS's accessibility sizes** (above 1.5 times its normal size) a row's
+symbol and chevron grow with its words, the title of a row in an order (Up Next,
+Downloaded, playlists) has two lines, and a title over one half of the open
+phone gets smaller before it is cut off.
 
 ## 5. Space, shape, motion
 
@@ -238,18 +244,18 @@ written when there is no cover. Filter and sort stay in the bar, the rest is in
 the buttons and the words at its right. Show Settings on the open phone: the
 show stays at the left, and the settings take the list's place.
 
-**Publisher** (new, Mo's wish). The name as the page's title, in as many lines as
-it needs, how many shows, the shows Mo follows, and the others.
+**Publisher** (new, Mo's wish). The name as the page's title, in as many lines
+as it needs, how many shows, the shows Mo follows, and the others.
 
 **Episode.** Black page. Cover, date, title, the show as a link, a purple pill
 with the time that is left, and three circles: download, save, Up Next. Share
 and "…" in the bar. The notes as plain text. Then Chapters, Ads in This Episode,
 Bookmarks, Hosts and Guests, Transcript, Information, each only when there is
-something. The purple pill is free as soon as the page opens: the cover gives way
-to a long title (`episodeTop`), and on a phone on its side it stands at the left
-of the words. While the open phone is half folded and upright the picture of a
-show and of an episode stands over the fold, and the buttons and words lie under
-it.
+something. The purple pill is free as soon as the page opens: the cover gives
+way to a long title (`episodeTop`), and on a phone on its side it stands at the
+left of the words. While the open phone is half folded and upright the picture
+of a show and of an episode stands over the fold, and the buttons and words lie
+under it.
 
 **Up Next and all lists.** One row design in three sizes: with a picture of 90
 at the right where the text matters (Latest, Saved, History, playlists by rules,
