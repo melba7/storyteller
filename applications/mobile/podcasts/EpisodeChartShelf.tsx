@@ -13,9 +13,8 @@ import {
   TrendingEpisodeRow,
   useTrendingRowHeight,
 } from "./TrendingEpisodeRow"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { useShelfTile } from "./useTiles"
 
 /**
  * Apple's episode chart ("Trending Episodes") as columns of three rows side by side, two covers of

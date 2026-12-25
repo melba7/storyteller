@@ -11,7 +11,7 @@ import { chartPreview, trendingLine } from "@/modules/podcasts/trendingEpisode"
 import { Artwork } from "./Artwork"
 import { EpisodeMenu } from "./EpisodeMenu"
 import { PressableScale } from "./PressableScale"
-import { TILE_MAX_SCALE, useTileScale } from "./useTiles"
+import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
 /** The side of a row's cover. */
 export const TRENDING_COVER = 62

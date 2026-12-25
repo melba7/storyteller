@@ -10,9 +10,9 @@ import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { ZoomLink } from "./ZoomLink"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { TILE_MAX_SCALE, useShelfTile, useTileScale } from "./useTiles"
+import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
 export type ShelfShow = {
   key: string

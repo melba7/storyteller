@@ -9,7 +9,7 @@ import {
   shortLength,
   stripHtml,
 } from "./episodeRowLook"
-import { SHELF_GAP, SHELF_GUTTER } from "./homeLook"
+import { SHELF_GAP } from "./homeLook"
 import { type Show, type StoredEpisode } from "./library"
 
 /** How many episodes the grid holds; the Latest page has the rest. */
@@ -21,19 +21,14 @@ export const GRID_ROW_GAP = 20
 /** The widest a grid column is planned to be, so a wide window gets more columns. */
 const COLUMN_PLAN = 192
 
-/** How many columns fit: two on a phone, more on a tablet or an unfolded window. */
+/** How many columns fit in the content's width: two on a phone, more on an unfolded one. */
 export function gridColumns(width: number): number {
-  return Math.max(
-    2,
-    Math.floor((width - 2 * SHELF_GUTTER + SHELF_GAP) / COLUMN_PLAN),
-  )
+  return Math.max(2, Math.floor((width + SHELF_GAP) / COLUMN_PLAN))
 }
 
-/** The side of a tile's square artwork for `columns` across `width`. */
+/** The side of a tile's square artwork for `columns` across the content's width. */
 export function gridTileSize(width: number, columns: number): number {
-  return Math.floor(
-    (width - 2 * SHELF_GUTTER - SHELF_GAP * (columns - 1)) / columns,
-  )
+  return Math.floor((width - SHELF_GAP * (columns - 1)) / columns)
 }
 
 export type LatestTile = {

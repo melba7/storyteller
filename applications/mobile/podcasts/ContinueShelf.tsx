@@ -15,9 +15,9 @@ import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
 import { EpisodePeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { useShelfTile, useTileScale } from "./useTiles"
+import { useTileScale } from "./useTileScale"
 
 /** The side of the cover, and how far the words stand from it. */
 const COVER = 90

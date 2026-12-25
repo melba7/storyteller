@@ -11,9 +11,8 @@ import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 
 import { EpisodeCard } from "./EpisodeCard"
 import { ShelfRoom } from "./ShelfRoom"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { useShelfTile } from "./useTiles"
 
 /** A card draws again only when what it shows changes. */
 const Card = memo(EpisodeCard, sameProps)

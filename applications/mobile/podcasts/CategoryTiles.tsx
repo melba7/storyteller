@@ -25,6 +25,7 @@ import {
 import { View } from "react-native"
 
 import { type Symbol } from "@/apple-look/Buttons"
+import { GridRow } from "@/apple-look/GridRow"
 import { RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { categoryColors } from "@/modules/podcasts/categoryColors"
@@ -34,7 +35,7 @@ import { categoryHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
-import { useGridFrame } from "./useTiles"
+import { useGridFrame } from "./usePageFrame"
 
 /** One symbol per Apple category id. A category without one gets the podcast symbol. */
 const SYMBOLS: Record<string, Symbol> = {
@@ -75,11 +76,12 @@ const NAME_MAX_SCALE = 1.3
 export function CategoryTiles() {
   const router = useRouter()
   const segments = useSegments()
-  const { columns, cell, gap, left, right } = useGridFrame("tiles")
+  const grid = useGridFrame("tiles")
+  const { columns, cell, gap } = grid
   return (
-    <View style={{ gap, paddingLeft: left, paddingRight: right }}>
+    <View style={{ gap }}>
       {chunkRows(CHART_CATEGORIES, columns).map((row) => (
-        <View key={row[0]!.id} className="flex-row" style={{ gap }}>
+        <GridRow key={row[0]!.id} grid={grid}>
           {row.map(({ id, name }) => {
             const { from, to, symbol } = categoryColors(id)
             return (
@@ -115,7 +117,7 @@ export function CategoryTiles() {
               </PressableScale>
             )
           })}
-        </View>
+        </GridRow>
       ))}
     </View>
   )

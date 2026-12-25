@@ -104,14 +104,15 @@ describe("latestShelfTiles", () => {
 })
 
 describe("grid sizes", () => {
+  // The width of the content, which `usePageFrame` tells since the redesign.
   it("uses two columns on a phone and more on a wide window", () => {
-    expect(gridColumns(393)).toBe(2)
-    expect(gridColumns(430)).toBe(2)
-    expect(gridColumns(820)).toBeGreaterThan(2)
+    expect(gridColumns(361)).toBe(2)
+    expect(gridColumns(390)).toBe(2)
+    expect(gridColumns(788)).toBeGreaterThan(2)
   })
 
-  it("sizes a tile from the width, the gutters and the column gaps", () => {
-    expect(gridTileSize(393, 2)).toBe(174)
+  it("sizes a tile from the content's width and the column gaps", () => {
+    expect(gridTileSize(361, 2)).toBe(174)
   })
 })
 

@@ -24,9 +24,8 @@ import { ShelfRoom } from "./ShelfRoom"
 import { useEpisodesByIds } from "./hooks"
 import { useDownloadStates } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { useShelfTile } from "./useTiles"
 
 /** How many of the queue Home shows; its own page has all of it. */
 const NEXT = 9

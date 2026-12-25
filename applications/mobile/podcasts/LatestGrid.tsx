@@ -4,6 +4,7 @@ import { Clock, CloudOff } from "lucide-react-native"
 import { type ReactNode, useMemo, useState } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
+import { GridRow } from "@/apple-look/GridRow"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
@@ -19,7 +20,7 @@ import { LatestTile } from "./LatestTile"
 import { ShelfHeading } from "./ShelfHeading"
 import { useLatest } from "./useEpisodeLists"
 import { useRefreshShows } from "./useRefreshShows"
-import { useGridFrame } from "./useTiles"
+import { useGridFrame } from "./usePageFrame"
 
 /**
  * New's scroll view: the switch, "Latest Episodes >" over a grid of the newest episodes of the
@@ -122,18 +123,11 @@ export function LatestGrid({
         <BelowFirstScreen value={tiles.length > 0}>{footer}</BelowFirstScreen>
       }
       renderItem={({ item: row }) => (
-        <View
-          style={{
-            flexDirection: "row",
-            gap: grid.gap,
-            paddingLeft: grid.left,
-            paddingRight: grid.right,
-          }}
-        >
+        <GridRow grid={grid}>
           {row.map((tile) => (
             <LatestTile key={tile.key} tile={tile} size={grid.cell} />
           ))}
-        </View>
+        </GridRow>
       )}
     />
   )

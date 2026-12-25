@@ -10,9 +10,9 @@ import { Artwork } from "./Artwork"
 import { useOpenPreview } from "./ChartRow"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
-import { useShelfFrame } from "./usePageFrame"
+import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
-import { TILE_MAX_SCALE, useShelfTile, useTileScale } from "./useTiles"
+import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
 /** The words over a picture: what it is, the show in large words, who makes it. */
 const WORDS = 16.1 + 25.04 + 19.67

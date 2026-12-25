@@ -18,7 +18,7 @@ import { ProgressRing, pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
 import { useEpisodeSpeed } from "./useListenSpeed"
-import { TILE_MAX_SCALE } from "./useTiles"
+import { TILE_MAX_SCALE } from "./useTileScale"
 
 /** The disc of the play button. Its touch area is 44 and ends at the cover's corner. */
 const DISC = 32
