@@ -12,7 +12,7 @@ const inBook = "uuid={lamp}&format=readaloud&mode=text"
 
 /**
  * Every page by its name, which never changes, so that two builds can be compared. The links are
- * opened one after the other from Books home, and the last one is the page. A page called
+ * opened one after the other, and the last one is the page. A page called
  * "empty-…" is looked at before the app is filled. The footnote's sheet is the one page that no
  * link can open: it shows the note one has tapped.
  */
@@ -46,30 +46,30 @@ const LINKS = {
   "reading-settings": [READER, "reading-settings"],
 
   home: [HOME],
-  new: [NEW],
-  library: [LIBRARY],
-  search: [SEARCH],
   show: [`${HOME}/show/{show}`],
   "show-long": [`${HOME}/show/{showLong}`],
   "show-plain": [`${HOME}/show/{showPlain}`],
-  preview: [`${SEARCH}/preview?feed={preview}`],
+  "show-settings": [`${HOME}/show-settings/{show}`],
   episode: [`${HOME}/episode/{episode}`],
   "episode-new": [`${HOME}/episode/{episodeNew}`],
-  category: [`${SEARCH}/category/{genre}`],
-  top: [`${NEW}/category/top`],
   latest: [`${HOME}/latest`],
   "up-next": [`${HOME}/up-next`],
+  new: [NEW],
+  top: [`${NEW}/category/top`],
+  library: [LIBRARY],
+  shows: [`${LIBRARY}/shows`],
+  arrange: [`${LIBRARY}/arrange`],
   saved: [`${LIBRARY}/saved`],
   downloads: [`${LIBRARY}/downloads`],
   history: [`${LIBRARY}/history`],
   bookmarks: [`${LIBRARY}/bookmarks`],
-  shows: [`${LIBRARY}/shows`],
-  arrange: [`${LIBRARY}/arrange`],
   playlist: [`${LIBRARY}/playlist/{playlist}`],
   "playlist-own": [`${LIBRARY}/playlist/{playlistOwn}`],
   "playlist-edit": [`${LIBRARY}/playlist-edit/{playlist}`],
   "playlist-new": [`${LIBRARY}/playlist-edit/new`],
-  "show-settings": [`${HOME}/show-settings/{show}`],
+  search: [SEARCH],
+  category: [`${SEARCH}/category/{genre}`],
+  preview: [`${SEARCH}/preview?feed={preview}`],
   player: [HOME, "podcasts/player"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
   profile: [HOME, "podcasts/account"],
@@ -217,9 +217,15 @@ export function readOrder(words) {
   }
 }
 
-/** The page's links with the ids of the made-up library in them. */
-export function linksOf({ name, links }, ids) {
-  return links.map((link) =>
+/**
+ * The links that lead to the page, one after the other, with the ids of the made-up library in
+ * them. The first one is always a place to start from: Books home, or the first page of a tab of
+ * Podcasts. It puts away what the page before has left open, and gives the page its Back button.
+ */
+export function wayTo({ name, links }, ids) {
+  const tab = /^podcasts\/\(tabs\)\/\(\w+\)/.exec(links[0] ?? "")?.[0] ?? ""
+  const way = links[0] === tab ? links : [tab, ...links]
+  return way.map((link) =>
     link.replaceAll(/\{(\w+)\}/g, (_, key) => {
       if (!ids[key])
         throw new Error(`The page "${name}" needs the id of "${key}".`)

@@ -8,13 +8,13 @@ import { fileURLToPath } from "node:url"
 import { Library, serve } from "./look-library.mjs"
 import { media } from "./look-media.mjs"
 import {
-  linksOf,
   PHONE_POSITIONS,
   pictureName,
   POSITIONS,
   readOrder,
   stops,
   TEXTS,
+  wayTo,
 } from "./look-pages.mjs"
 import {
   allowLinks,
@@ -160,7 +160,7 @@ async function arrive(next, ids, picture) {
       ? step(picture)
       : moveTo(next.position, picture)
   if (next.position !== position) await moveTo(next.position)
-  const links = ["", ...linksOf(next.page, ids)]
+  const links = wayTo(next.page, ids)
   let answer
   for (const [n, link] of links.entries()) {
     const last = n === links.length - 1

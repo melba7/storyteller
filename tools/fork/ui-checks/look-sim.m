@@ -17,8 +17,8 @@
 // the screen has changed (at most `first` ms) and has then stood still for `quiet` ms (at most
 // `limit` ms in all), take the picture. The app with this `pid` must have been at rest for as long
 // too: a page that is still being made shows nothing new, but keeps the processor busy. `prove`
-// looks again so many ms later and tells how much has changed since, which is how the waiting
-// itself is checked. A line {"flush": true} answers when every picture is written.
+// looks again so many ms later and tells how many points have changed since, which is how the
+// waiting itself is checked. A line {"flush": true} answers when every picture is written.
 #import <CoreGraphics/CoreGraphics.h>
 #import <IOSurface/IOSurfaceObjC.h>
 #import <ImageIO/ImageIO.h>
@@ -29,8 +29,10 @@
 #include "duo-hinge.m"
 #undef main
 
-// Every twelfth pixel in both directions is enough to see whether anything moves.
-#define STEP 12
+// Every sixth pixel in both directions is enough to see whether anything moves. A blinking caret
+// changes about ten of those, a small spinner thirty.
+#define STEP 6
+#define STILL 15
 
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
@@ -155,9 +157,9 @@ static Sample sampleOf(IOSurface *surface) {
     return sample;
 }
 
-// The part of the screen, from 0 to 1, that differs between two looks at it.
-static double moved(Sample a, Sample b) {
-    if (a.count != b.count || a.count == 0) return 1;
+// How many of the points differ between two looks at the screen.
+static size_t moved(Sample a, Sample b) {
+    if (a.count != b.count || a.count == 0) return SIZE_MAX;
     size_t n = 0;
     for (size_t i = 0; i < a.count; i++) {
         if (a.points[i] == b.points[i]) continue;
@@ -166,13 +168,13 @@ static double moved(Sample a, Sample b) {
             if (d > 8 || d < -8) { n++; break; }
         }
     }
-    return (double)n / a.count;
+    return n;
 }
 
 // How many different colours a look holds, to tell an empty page from a full one.
 static size_t coloursIn(Sample sample) {
     NSMutableSet *seen = [NSMutableSet set];
-    for (size_t i = 0; i < sample.count; i += 3) [seen addObject:@(sample.points[i] & 0xf0f0f0)];
+    for (size_t i = 0; i < sample.count; i += 11) [seen addObject:@(sample.points[i] & 0xf0f0f0)];
     return seen.count;
 }
 
@@ -251,8 +253,6 @@ static NSDictionary *step(id device, NSDictionary *order) {
     if (wanted && !screen) return @{ @"error" : [NSString stringWithFormat:@"no screen %@", wanted] };
     double from = nowMs(), first = number(order, @"first", 1500), quiet = number(order, @"quiet", 300), limit = number(order, @"limit", 8000);
     int pid = number(order, @"pid", 0);
-    // Less than this part of the screen may move in a page that stands still: a caret, a clock.
-    double still = number(order, @"tolerance", 0.0004);
     Sample last = sampleOf(surfaceOf(screen));
 
     if (order[@"look"]) problem = setLook(device, [order[@"look"] isEqual:@"dark"]);
@@ -282,7 +282,7 @@ static NSDictionary *step(id device, NSDictionary *order) {
                 seed = surface.seed;
                 Sample now = sampleOf(surface);
                 looks++;
-                if (moved(last, now) > still) {
+                if (moved(last, now) > STILL) {
                     if (!changedAt) changedAt = t;
                     movedAt = t;
                     free(last.points);
@@ -321,7 +321,7 @@ static NSDictionary *step(id device, NSDictionary *order) {
         Sample then = sampleOf(surfaceOf(screen));
         usleep(prove * 1000);
         Sample later = sampleOf(surfaceOf(screen));
-        answer[@"late"] = @(round(moved(then, later) * 10000) / 10000);
+        answer[@"late"] = @(moved(then, later));
         free(then.points);
         free(later.points);
     }

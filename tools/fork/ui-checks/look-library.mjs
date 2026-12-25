@@ -222,7 +222,13 @@ export class Library {
 
   /** Where the listener is in that book, while the app is not running. */
   read(lamp) {
-    add(this.books, readingRows(lamp, Date.now()).join("\n"))
+    const manifest = run("sqlite3", [
+      "-readonly",
+      this.books,
+      `SELECT epub_manifest FROM readaloud WHERE book_uuid = '${lamp}'`,
+    ])
+    const pages = JSON.parse(manifest).readingOrder.map(({ href }) => href)
+    add(this.books, readingRows(lamp, pages, Date.now()).join("\n"))
   }
 
   /**

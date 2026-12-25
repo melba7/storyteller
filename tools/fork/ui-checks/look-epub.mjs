@@ -198,13 +198,17 @@ ${names.map((name) => `<itemref idref="${name}"/>`).join("\n")}
 /** The names of the chapters' sounds, which are all the same silence. */
 export const soundNames = () => CHAPTERS.map((_, index) => `ch${index + 1}.m4a`)
 
-/** Where the listener is in it, and what they marked: rows for when the app has taken the book in. */
-export function readingRows(book, now) {
-  const place = (chapter, progression, highlight) => ({
-    href: `text/ch${chapter}.xhtml`,
+/**
+ * Where the listener is in it, and what they marked: rows for when the app has taken the book in.
+ * `pages` are the addresses that the app gave to the chapters.
+ */
+export function readingRows(book, pages, now) {
+  const place = (chapter, progression, highlight, sentence) => ({
+    href: pages[chapter - 1],
     type: "application/xhtml+xml",
     title: CHAPTERS[chapter - 1],
     locations: {
+      ...(sentence && { fragments: [`ch${chapter}-s${sentence}`] }),
       progression,
       totalProgression: (chapter - 1 + progression) / CHAPTERS.length,
     },
@@ -245,7 +249,7 @@ export function readingRows(book, now) {
   ]
   return [
     `DELETE FROM position WHERE book_uuid = '${book}';`,
-    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${quoted(place(3, 0))}, ${now});`,
+    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${quoted(place(3, 0.06, null, 5))}, ${now});`,
     ...marks.map(
       ([chapter, at], n) =>
         `INSERT INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${quoted(place(chapter, at))});`,
