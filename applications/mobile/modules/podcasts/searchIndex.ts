@@ -2,7 +2,7 @@
 //
 // The words of every episode in the library, kept in memory so that each search only compares
 // them. The index is read again only after the library changed (see changes.ts).
-import { type SearchDoc, makeDoc } from "./fuzzySearch"
+import { type SearchDoc, makeDoc, noteWords } from "./fuzzySearch"
 
 type Row = Record<string, unknown>
 
@@ -27,45 +27,91 @@ const turns = {
   rest: () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
 }
 
-/** Cuts up the words of many episodes, in stretches: all of them take longer than a tap may wait. */
-export async function cutUp<T>(
-  episodes: readonly T[],
-  cut: (episode: T) => SearchDoc,
-  { now, rest } = turns,
-): Promise<SearchDoc[]> {
-  const docs: SearchDoc[] = []
+/** Does `each` for all of them, in stretches: a whole library takes longer than a tap may wait. */
+async function inStretches<T>(
+  all: readonly T[],
+  each: (one: T, at: number) => void,
+  { now, rest }: typeof turns,
+): Promise<void> {
   let since = now()
-  for (const episode of episodes) {
-    docs.push(cut(episode))
+  for (const [at, one] of all.entries()) {
+    each(one, at)
     if (now() - since < STRETCH_MS) continue
     await rest()
     since = now()
   }
+}
+
+/** Cuts up the words of many episodes without holding up the screen. */
+export async function cutUp<T>(
+  episodes: readonly T[],
+  cut: (episode: T) => SearchDoc,
+): Promise<SearchDoc[]> {
+  const docs: SearchDoc[] = []
+  await inStretches(episodes, (episode) => docs.push(cut(episode)), turns)
   return docs
+}
+
+type Built = {
+  version: number
+  titles: Promise<SearchDoc[]>
+  docs: Promise<SearchDoc[]>
+  whole: boolean
 }
 
 /**
  * An index that reads its rows with `load` the first time, and again whenever `version()`
  * (the library's change count) is not the one it was built for. A failed read is not kept.
+ *
+ * The titles and the shows' names of all episodes are cut up first, a tenth of a second's work, and
+ * `titles` has them. The notes, some seconds for a big library, are added to the same docs after
+ * that, and `docs` waits for them. `whole` says whether they are all in.
  */
 export function createSearchIndex(
   load: () => Promise<Row[]>,
   version: () => number,
   by = turns,
-): { docs: () => Promise<SearchDoc[]> } {
-  let built: { version: number; docs: Promise<SearchDoc[]> } | null = null
+) {
+  let built: Built | null = null
+
+  function build(now: number): Built {
+    const rows = load()
+    const titles = rows.then(async (all) => {
+      const docs: SearchDoc[] = []
+      await inStretches(
+        all,
+        (row) => docs.push(docFromRow({ ...row, notes: "" })),
+        by,
+      )
+      return docs
+    })
+    const docs = Promise.all([rows, titles]).then(async ([all, made]) => {
+      await inStretches(
+        all,
+        ({ notes }, at) => {
+          if (typeof notes === "string") made[at]!.notes = noteWords(notes)
+        },
+        by,
+      )
+      entry.whole = true
+      return made
+    })
+    const entry: Built = { version: now, titles, docs, whole: false }
+    docs.catch(() => {
+      if (built === entry) built = null
+    })
+    return entry
+  }
+
+  function latest(): Built {
+    const now = version()
+    if (built?.version !== now) built = build(now)
+    return built
+  }
+
   return {
-    docs() {
-      const now = version()
-      if (!built || built.version !== now) {
-        const docs = load().then((rows) => cutUp(rows, docFromRow, by))
-        const entry = { version: now, docs }
-        built = entry
-        docs.catch(() => {
-          if (built === entry) built = null
-        })
-      }
-      return built.docs
-    },
+    titles: () => latest().titles,
+    docs: () => latest().docs,
+    whole: () => built?.version === version() && built.whole,
   }
 }

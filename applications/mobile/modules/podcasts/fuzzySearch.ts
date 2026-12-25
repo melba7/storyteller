@@ -123,6 +123,11 @@ export function wordMatch(
   return best
 }
 
+/** The different words of an episode's notes. */
+export function noteWords(notes: string): string[] {
+  return [...new Set(tokens(stripHtml(notes)))]
+}
+
 /** The episode's words, cut up once so that each search only compares. */
 export function makeDoc(input: {
   id: string
@@ -135,7 +140,7 @@ export function makeDoc(input: {
     id: input.id,
     title: tokens(input.title),
     show: tokens(input.showTitle),
-    notes: [...new Set(tokens(stripHtml(input.notes)))],
+    notes: noteWords(input.notes),
     publishedAt: input.publishedAt,
   }
 }

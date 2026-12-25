@@ -1,12 +1,12 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { searchEpisodes } from "@/modules/podcasts/db"
+import { onceNotesAreIn, searchEpisodes } from "@/modules/podcasts/db"
 import {
   type DirectoryEpisode,
   searchDirectoryEpisodes,
@@ -50,6 +50,13 @@ import { usePageFrame } from "./usePageFrame"
  */
 export function useFoundEpisodes(term: string) {
   const mine = useDebouncedSearch<EpisodeHit>(term, searchEpisodes, 120)
+  // The first search of the day is answered from the titles, and once more when the notes are in.
+  const again = useRef(mine.retry)
+  again.current = mine.retry
+  useEffect(() => {
+    if (term.trim() === "") return
+    return onceNotesAreIn(() => again.current())
+  }, [term])
   const all = useDebouncedSearch<DirectoryEpisode>(
     term,
     searchDirectoryEpisodes,
