@@ -3,78 +3,54 @@
 // Pure rules, so that they can be tested without the app.
 import { bookLength } from "@/apple-look/bookProgress"
 import { type BookGroup } from "@/apple-look/bookRoutes"
-import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { shortLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
 
-import { type CoverKind } from "./bookSizes"
-import { type Format, type Way, isReadaloud } from "./carryOn"
+import { statusName } from "./bookMenu"
+import { type Format, type Way, carryOn, isReadaloud } from "./carryOn"
 import { timeLeft } from "./tileWords"
 
-/** Between the buttons and the title where they stand over each other. */
-export const OVER_TITLE = 18
-/** And between the fold of the half folded phone and what begins under it. */
-const UNDER_FOLD = 12
+/** A letter of a pill's words at the normal text size, and how far they grow and shrink there. */
+const PILL_LETTER = { width: 10, most: 1.4, least: 0.85 } as const
+/** What a pill has beside its words: the air at its ends and the symbol. */
+const PILL_REST = 66
 
-/**
- * How far under the buttons the title begins. While the phone is half folded and upright, `fold`
- * says how far down the fold lies: the cover and its buttons stand over it and all words under it.
- * `top` is where the cover starts, and `cover` how high it is.
- */
-export function overTitle(
-  { top, cover }: { top: number; cover: number },
-  fold: number | null,
-): number {
-  const end = top + cover + SPACE.gridRows + BUTTON.height
-  // On a page that is laid out so low nothing can be kept clear of it.
-  if (fold === null || end > fold) return OVER_TITLE
-  return Math.max(OVER_TITLE, fold + UNDER_FOLD - end)
+/** The room of a pill that is as wide as the cover over it, and iOS's text size. */
+export interface PillRoom {
+  width: number
+  scale: number
 }
-/**
- * On the open phone, from the glass's upper edge: the cover and its buttons stand in the middle of
- * what the mini player leaves, and the title's capitals begin on the line of the cover's edge. The
- * names under it can be touched there. Higher up iOS keeps every touch for its bar.
- */
-export const BESIDE = { cover: 68, title: 62, underCover: 24 } as const
 
-/**
- * How wide the cover at the top is. It has two fifths of the page's height, and beside the words on
- * the open phone nearly all that is over the white pill and the mini player.
- */
-export function pageCover(
-  room: { width: number; height: number },
-  kind: CoverKind,
-  beside: boolean,
-): number {
-  const most = beside ? room.height * 0.6 : Math.min(270, room.height * 0.4)
-  const height = Math.max(150, Math.floor(most / 3) * 3)
-  // A square one of the same height would look twice as large as a book.
-  return kind === "text"
-    ? (height * 2) / 3
-    : Math.min(room.width, Math.round(height * 0.84))
+/** The first of these words that a pill has room for, a little smaller at most, or else the last. */
+export function wordsIn(
+  { width, scale }: PillRoom,
+  choices: readonly [string, ...string[]],
+): string {
+  const { most, least } = PILL_LETTER
+  const letter = PILL_LETTER.width * Math.min(most, scale) * least
+  const fits = (words: string) => words.length * letter <= width - PILL_REST
+  return choices.find(fits) ?? choices.at(-1) ?? choices[0]
 }
 
 /**
- * How wide the cover is in a low window (a closed iPhone Duo or an iPhone on its side), where it
- * stands beside the words. `free` is what the bars leave under the cover's upper edge: it is not
- * higher than that, so nothing of it lies under the mini player when the page opens.
+ * The words of the white pill: what a tap does, and how much is left of a book that is begun. In a
+ * `room` that is narrow it says less.
  */
-export function lowCover(free: number, kind: CoverKind): number {
-  const height = 3 * Math.floor(Math.min(270, Math.max(150, free)) / 3)
-  return kind === "text" ? (height * 2) / 3 : Math.round(height * 0.84)
-}
-
-/** The words of the white pill: what a tap does, and how much is left of a book that is begun. */
 export function pillWords(
   { way }: Pick<Way, "way">,
   progress: { fraction: number; left?: number } | null,
+  room?: PillRoom,
 ): string {
   if (!progress) return way === "listen" ? "Listen" : "Read"
   const { fraction, left } = progress
-  const percent = `${Math.round(fraction * 100)}%`
-  if (way === "read") return `Read · ${percent}`
-  return `Resume · ${left !== undefined && left >= 60 ? timeLeft(left) : percent}`
+  const verb = way === "listen" ? "Resume" : "Read"
+  const percent = `${verb} · ${Math.round(fraction * 100)}%`
+  const whole =
+    way === "listen" && left !== undefined && left >= 60
+      ? `${verb} · ${timeLeft(left)}`
+      : percent
+  return room ? wordsIn(room, [whole, percent, verb]) : whole
 }
 
 type Files = Partial<
@@ -120,19 +96,42 @@ export function downloadLook(
     : { label: "Download" }
 }
 
-/** The line of facts under the names: "Readaloud", "11h 20m". */
-export function factsLine(
+/** What a book consists of, the most that it can do first. */
+function formatsOf(
   book: Pick<BookWithRelations, "ebook" | "audiobook" | "readaloud">,
 ): string[] {
-  const length = bookLength(book)
   return [
-    ...(isReadaloud(book)
-      ? ["Readaloud"]
-      : book.audiobook && !book.ebook
-        ? ["Audiobook"]
-        : []),
-    ...(length === null ? [] : [shortLength(length)]),
-  ]
+    isReadaloud(book) ? "Readaloud" : null,
+    book.audiobook ? "Audiobook" : null,
+    book.ebook ? "Ebook" : null,
+  ].filter((name) => name !== null)
+}
+
+/**
+ * The quiet line under the text: what the book is, whether it is on the phone and how it stands with
+ * Mo ("Readaloud · On Phone · Reading"). `part` is how far a download is, 0 to 1. While nothing of
+ * the book is here the white pill fetches it and says all about that.
+ */
+export function factsLine(
+  book: Pick<
+    BookWithRelations,
+    "ebook" | "audiobook" | "readaloud" | "status" | "position"
+  >,
+  available: readonly Format[],
+): { words: string[]; part?: number } {
+  const look = carryOn(book) ? downloadLook(book, available) : null
+  const phone =
+    look?.part === undefined
+      ? look?.here && look.label
+      : look.label === "Waiting"
+        ? "Waiting to Download"
+        : `Downloading ${look.label}`
+  const words = [
+    formatsOf(book)[0],
+    phone,
+    book.status && statusName(book.status.name),
+  ].filter((word) => typeof word === "string")
+  return look?.part === undefined ? { words } : { words, part: look.part }
 }
 
 /** Something with a page of its own, and what VoiceOver reads for it. */
@@ -201,11 +200,7 @@ export function infoRows(
   }))
   const length = bookLength(book)
   const year = /^\d{4}/.exec(book.publicationDate ?? "")?.[0]
-  const formats = [
-    isReadaloud(book) ? "Readaloud" : null,
-    book.audiobook ? "Audiobook" : null,
-    book.ebook ? "Ebook" : null,
-  ].filter((name) => name !== null)
+  const formats = formatsOf(book)
   return [
     linked("Series", series),
     linked(
@@ -225,6 +220,13 @@ function linked(label: string, links: PageLink[]): InfoRow | null {
 
 /** What a letter of the text is wide, with Bold Text and one step larger. */
 const LETTER = 8.6
+/** That step. */
+const STEP = 1.118
+
+/** Whether the names of those who wrote and read the book stand in one line of `width`. */
+export function peopleInOneLine(words: string, width: number, scale: number) {
+  return (words.length * LETTER * scale) / STEP <= width
+}
 
 /** A guess whether a text needs more than `lines` lines of `width`, before it was laid out. */
 export function mayBeLonger(words: string, width: number, lines: number) {

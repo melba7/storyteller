@@ -1,7 +1,7 @@
 // LOFI-FORK: what the menus of a book offer (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app. The same entries stand in the menu that
-// opens on holding a cover, and in the pills of the book's page.
+// opens on holding a cover, and in the "…" menu of the book's page.
 import { type BookWithRelations } from "@/database/books"
 import { type Status } from "@/database/statuses"
 import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
@@ -151,6 +151,20 @@ export function bookMenu(
         ]
       : downloads),
   ]
+}
+
+/**
+ * The "…" menu of a book's page. The page's buttons go on with the book, so all the rest stands here,
+ * in sight and not behind one more tap: how the book stands with Mo, and what is on the phone.
+ */
+export function pageMenu(
+  book: Book,
+  { statuses, available }: Parameters<typeof bookMenu>[1],
+): { title: string; entries: BookEntry[] }[] {
+  return [
+    { title: "Reading Status", entries: statusEntries(book, statuses) },
+    { title: "Downloads", entries: downloadEntries(book, available) },
+  ].filter(({ entries }) => entries.length > 0)
 }
 
 /** The entry with this id, wherever it stands in the menu. */

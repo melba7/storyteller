@@ -7,6 +7,7 @@ import {
   bookMenu,
   downloadEntries,
   entryOf,
+  pageMenu,
   statusEntries,
   statusName,
 } from "./bookMenu"
@@ -92,6 +93,27 @@ describe("a book's menu", () => {
     )
     expect(ebook?.disabled).toBe(true)
     expect(readaloud).toMatchObject({ destructive: true })
+  })
+
+  it("has what the page's buttons do not do in the page's own menu, all of it in sight", () => {
+    const sections = pageMenu(book({ readaloud: "DOWNLOADED" }), {
+      statuses: STATUSES,
+      available: ["readaloud"],
+    })
+    expect(sections.map(({ title }) => title)).toEqual([
+      "Reading Status",
+      "Downloads",
+    ])
+    expect(sections.map(({ entries }) => titles(entries))).toEqual([
+      ["To Read", "Reading"],
+      ["Remove Download"],
+    ])
+    expect(sections[0]?.entries.map(({ on }) => on === true)).toEqual([
+      false,
+      true,
+    ])
+    // Without anything to choose the page has no such menu.
+    expect(pageMenu(book({}), { statuses: [], available: [] })).toEqual([])
   })
 
   it("ticks the status that the book has", () => {

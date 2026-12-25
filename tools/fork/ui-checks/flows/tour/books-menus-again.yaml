@@ -32,13 +32,13 @@ appId: ${APP_ID}
     below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
-    visible: "Open download options"
+    visible: "More for this book"
     timeout: 15000
 - repeat:
     times: 3
     commands:
       - evalScript: ${output.n = output.n + 1}
-      - tapOn: "Open download options"
+      - tapOn: "More for this book"
       - extendedWaitUntil:
           visible: "Remove readaloud"
           timeout: 10000

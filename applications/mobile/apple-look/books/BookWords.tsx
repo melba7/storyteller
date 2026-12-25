@@ -16,7 +16,7 @@ import { type TileWords } from "./tileWords"
 const SIGN = 12
 
 /** The ring of a download, the mark of one that failed, or the check of a book that is read. */
-function Sign({
+export function Sign({
   sign,
   tone,
 }: {

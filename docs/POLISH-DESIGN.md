@@ -310,14 +310,17 @@ cover opens the menu, which goes on with the book first, the way Mo last did,
 and then the other way. Only "Currently Reading" on Home has a round button on
 its covers, with a ring that shows how far: carrying on stays one tap there.
 
-**Book.** Like a show: the page in the cover's colour, the cover alone, white
-pill "Resume", a circle for the other way, title, author and narrator as links,
-the tag "Readaloud". Then quiet pills for the download, the reading status and
-the collections, the text, and "Information" with series, tags and collections.
-The page ends with the rest of the series and what else the author wrote. Open:
-two halves. In a low window, a phone on its side, the cover stands at the left
-and the words with the buttons beside it. Half folded and upright the words
-begin under the fold.
+**Book.** Like a show: the page in the cover's colour, the cover alone, right
+under it a white pill "Resume" and a circle for the other way. Then the title
+with its subtitle, one line "Mara Ellison · Read by Theo Grant" whose names are
+links, three lines of the text with "More", and one quiet line "Readaloud · On
+Phone · Reading", which also says how far a download is. The reading status and
+the downloads are in the "…" menu under Back. Then "Information" and the page's
+end: the rest of the series and what else the author wrote. Open: two halves. On
+every other page that is 600 wide or more, so upright and on a phone on its
+side, the cover with its buttons stands at the left of the words, and
+"Information" under both. There the pill is as wide as the cover and says only
+what fits. Half folded and upright the buttons begin under the fold.
 
 **Author, narrator, series, collection, tag, shelves:** title, count, grid. A
 series names its author after the count.

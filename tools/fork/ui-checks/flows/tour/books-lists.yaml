@@ -13,7 +13,7 @@ appId: ${APP_ID}
     below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
-    visible: "Open download options"
+    visible: "More for this book"
     timeout: 15000
 - scrollUntilVisible:
     element: "Open series The Tidewater Cycle.*"
