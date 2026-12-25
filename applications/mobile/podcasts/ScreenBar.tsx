@@ -1,6 +1,7 @@
 // LOFI-FORK: the bar of every page, in both halves of the app (see docs/POLISH-DESIGN.md,
 // FORK.md).
 import { Stack, useRouter } from "expo-router"
+import { useHeaderHeight } from "expo-router/react-navigation"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { CircleUserRound } from "lucide-react-native"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
@@ -40,7 +41,7 @@ export interface ScreenBarProps {
   titleHidden?: boolean
   /**
    * The page has two halves on the open phone (apple-look/Halves.tsx). iOS would draw the title
-   * over the left one, so the list has a `PaneTitle` there and the bar draws none.
+   * over the left one, so the lists have a `PaneTitle` there and the bar draws none.
    */
   halves?: boolean
 }
@@ -150,16 +151,20 @@ export function ScreenBar({
 /**
  * Wraps a screen's loading or message state, which has no list of its own, so the content
  * starts below the transparent header, not under it, and stays clear of what iOS keeps at the
- * sides (the folded Duo's strip of buttons).
+ * sides (the folded Duo's strip of buttons). It is as high as the room between the bars, so that
+ * what stands in its middle stands in the middle of what Mo sees.
  */
 export function BelowBar({ children }: { children: ReactNode }) {
-  const { left, right } = useWindowFrame()
+  const { left, right, height } = useWindowFrame()
+  const above = useHeaderHeight()
+  // The mini player, and under it the tabs where they do not stand in a strip at the side.
+  const below = left + right > 0 ? 72 : 139
   return (
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{
-        flexGrow: 1,
+        minHeight: height - above - below,
         paddingLeft: left,
         paddingRight: right,
       }}
