@@ -1,12 +1,11 @@
-// LOFI-FORK: the rows of a playlist's editor (see docs/POLISH-DESIGN.md, FORK.md).
-import { ChevronsUpDown, Circle, CircleCheck } from "lucide-react-native"
+// LOFI-FORK: the rows of a playlist's editor that no other page has (see docs/POLISH-DESIGN.md,
+// FORK.md).
+import { Circle, CircleCheck } from "lucide-react-native"
 import { type ComponentProps } from "react"
 
 import { GroupedRow } from "@/apple-look/GroupedList"
-import { TapMenu } from "@/apple-look/TapMenu"
 import { useTone } from "@/apple-look/Tone"
 import { Input } from "@/components/ui/input"
-import { Switch } from "@/components/ui/switch"
 
 import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
@@ -48,73 +47,6 @@ export function MinutesRow({
           maxFontSizeMultiplier={2}
           placeholder="Any"
           accessibilityLabel={label}
-        />
-      }
-    />
-  )
-}
-
-export function SwitchRow({
-  title,
-  checked,
-  onChange,
-}: {
-  title: string
-  checked: boolean
-  onChange: (on: boolean) => void
-}) {
-  return (
-    <GroupedRow
-      title={title}
-      trailing={
-        <Switch
-          accessibilityLabel={title}
-          checked={checked}
-          onCheckedChange={onChange}
-        />
-      }
-    />
-  )
-}
-
-/** A row whose value is picked from a menu, which opens from the whole row. */
-export function ChoiceRow<T extends string>({
-  title,
-  value,
-  choices,
-  onChange,
-}: {
-  title: string
-  value: T
-  choices: readonly { id: T; title: string }[]
-  onChange: (value: T) => void
-}) {
-  const { quiet } = useTone()
-  const current = choices.find((choice) => choice.id === value)?.title ?? ""
-  return (
-    <TapMenu
-      label={`${title}: ${current}`}
-      entries={choices.map((choice) => ({
-        id: choice.id,
-        title: choice.title,
-        on: choice.id === value,
-      }))}
-      onSelect={(id) => {
-        const choice = choices.find((one) => one.id === id)
-        if (choice) onChange(choice.id)
-      }}
-      trigger={
-        <GroupedRow
-          title={title}
-          value={current}
-          trailing={
-            <SFIcon
-              name="chevron.up.chevron.down"
-              size={13}
-              color={quiet}
-              fallback={ChevronsUpDown}
-            />
-          }
         />
       }
     />

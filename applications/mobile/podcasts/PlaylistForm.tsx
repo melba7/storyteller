@@ -1,7 +1,8 @@
 // LOFI-FORK: what a smart playlist takes, as groups of rows (see docs/POLISH-DESIGN.md, FORK.md).
 import { View } from "react-native"
 
-import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
+import { GroupedSection } from "@/apple-look/GroupedList"
+import { ActionRow, MenuRow, SwitchRow } from "@/apple-look/settings/rows"
 import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
 import {
@@ -14,19 +15,23 @@ import {
 } from "@/modules/podcasts/playlistRules"
 import { type Playlist } from "@/modules/podcasts/playlists"
 
-import {
-  ChoiceRow,
-  MinutesRow,
-  NameRow,
-  PickRow,
-  SwitchRow,
-} from "./PlaylistFields"
+import { MinutesRow, NameRow, PickRow } from "./PlaylistFields"
 import { usePageFrame } from "./usePageFrame"
 
 function toggled<T>(list: readonly T[], item: T): T[] {
   return list.includes(item)
     ? list.filter((other) => other !== item)
     : [...list, item]
+}
+
+/** A menu row's choices, and the words of each. */
+function choicesOf<T extends string>(
+  choices: readonly { id: T; title: string }[],
+) {
+  return {
+    choices: choices.map(({ id }) => id),
+    label: (value: T) => choices.find(({ id }) => id === value)?.title ?? "",
+  }
 }
 
 /** The two length boxes are text until the playlist is saved. */
@@ -80,7 +85,7 @@ export function PlaylistForm({
       <GroupedSection title="Shows">
         <SwitchRow
           title="All Shows"
-          checked={rules.showIds === null}
+          on={rules.showIds === null}
           onChange={(on) => change({ showIds: on ? null : [] })}
         />
         {(rules.showIds === null ? [] : shows).map(({ id, title }) => (
@@ -108,11 +113,11 @@ export function PlaylistForm({
         ))}
       </GroupedSection>
       <GroupedSection title="Episodes">
-        <ChoiceRow
+        <MenuRow
           title="Released"
           value={rules.release}
-          choices={RELEASE_CHOICES}
-          onChange={(release) => change({ release })}
+          {...choicesOf(RELEASE_CHOICES)}
+          onChoose={(release) => change({ release })}
         />
         <MinutesRow
           title="Shorter Than (Minutes)"
@@ -126,15 +131,15 @@ export function PlaylistForm({
           value={lengths.longer}
           onChange={(longer) => onLengths({ ...lengths, longer })}
         />
-        <ChoiceRow
+        <MenuRow
           title="On the Phone"
           value={rules.downloaded}
-          choices={DOWNLOADED_CHOICES}
-          onChange={(downloaded) => change({ downloaded })}
+          {...choicesOf(DOWNLOADED_CHOICES)}
+          onChoose={(downloaded) => change({ downloaded })}
         />
         <SwitchRow
           title="Saved Only"
-          checked={rules.starredOnly}
+          on={rules.starredOnly}
           onChange={(starredOnly) => change({ starredOnly })}
         />
       </GroupedSection>
@@ -142,25 +147,24 @@ export function PlaylistForm({
         title="Order and Downloads"
         footer={`Keeps the first ${AUTO_DOWNLOAD_LIMIT} episodes of this playlist downloaded, on Wi-Fi only.`}
       >
-        <ChoiceRow
+        <MenuRow
           title="Order"
           value={draft.sort}
-          choices={SORT_CHOICES}
-          onChange={(sort) => onDraft({ ...draft, sort })}
+          {...choicesOf(SORT_CHOICES)}
+          onChoose={(sort) => onDraft({ ...draft, sort })}
         />
         <SwitchRow
           title="Download the First Episodes"
-          checked={draft.autoDownload}
+          on={draft.autoDownload}
           onChange={(autoDownload) => onDraft({ ...draft, autoDownload })}
         />
       </GroupedSection>
       {onDelete ? (
         <GroupedSection>
-          <GroupedRow
+          <ActionRow
             title="Delete Playlist"
+            label="Delete the playlist"
             destructive
-            hideChevron
-            accessibilityLabel="Delete the playlist"
             onPress={onDelete}
           />
         </GroupedSection>

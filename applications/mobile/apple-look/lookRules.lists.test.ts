@@ -43,7 +43,7 @@ describe("the Library and its lists", () => {
       ...links.matchAll(/^ +title: (?:"([^"]+)"|playlist\.title)/gm),
     ]
       .map(([, title]) => title ?? "the playlists")
-      .filter((title) => !/rules|myself/.test(title))
+      .filter((title) => !/rules|myself/i.test(title))
     expect(titles).toEqual([
       "Shows",
       "Saved",

@@ -85,7 +85,7 @@ export function EpisodeListScreen({
                   icon="checklist"
                   onPress={selection.start}
                 >
-                  Select episodes
+                  Select Episodes
                 </Stack.Toolbar.MenuAction>,
               ]
             : []),

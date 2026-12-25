@@ -248,7 +248,7 @@ export function ManualPlaylist({
           destructive
           onPress={confirmDelete}
         >
-          Delete playlist
+          Delete Playlist
         </Stack.Toolbar.MenuAction>,
       ]}
     >

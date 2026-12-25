@@ -126,7 +126,7 @@ function LibraryBar() {
       title="Library"
       right={
         <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">
-          <Stack.Toolbar.Menu inline title="New playlist">
+          <Stack.Toolbar.Menu inline title="New Playlist">
             {NEW_PLAYLIST.map(({ id, title, icon }) => (
               <Stack.Toolbar.MenuAction
                 key={id}
@@ -141,13 +141,13 @@ function LibraryBar() {
             icon="doc.badge.plus"
             onPress={() => void addAudioFiles()}
           >
-            Add audio files
+            Add Audio Files
           </Stack.Toolbar.MenuAction>
           <Stack.Toolbar.MenuAction
             icon="arrow.up.arrow.down"
             onPress={arrange}
           >
-            Arrange shows
+            Arrange Shows
           </Stack.Toolbar.MenuAction>
         </Stack.Toolbar.Menu>
       }
