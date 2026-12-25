@@ -49,12 +49,13 @@ describe("tileWords", () => {
     })
   })
 
-  it("keeps the author of a book that is read, after a check", () => {
-    // Mo: a read book shows its author, not the percent it was left at.
+  it("says of a book that is read that it is, and keeps its author", () => {
+    // Mo: a read book shows its author, not the percent it was left at. The check alone before the
+    // name looked like a verified author.
     expect(tileWords(book({ status: { name: "Read" } }), null)).toEqual({
-      text: "Ada North",
+      text: "Read · Ada North",
       sign: "read",
-      said: "Ada North, read",
+      said: "Read, Ada North",
     })
   })
 
@@ -76,6 +77,12 @@ describe("tileWords", () => {
     // Without a number the author still says more than nothing.
     expect(tileWords(inSeries(null), null, series).text).toBe("Ada North")
     expect(tileWords(inSeries(2), null).text).toBe("Ada North")
+    const read = { ...inSeries(1), status: { name: "Read" } } as Book
+    expect(tileWords(read, null, series)).toEqual({
+      text: "Read · Book 1",
+      sign: "read",
+      said: "Read, Book 1",
+    })
   })
 
   it("says how far a download is before anything else", () => {

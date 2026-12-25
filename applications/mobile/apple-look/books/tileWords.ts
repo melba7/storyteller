@@ -125,7 +125,8 @@ export function countLine(
 
 /**
  * What stands under the title: how far a download is, else how much of a book that is begun is
- * left, else who wrote it. A book that is read keeps its author, after a small check.
+ * left, else who wrote it. A book that is read says so after a small check, and keeps its author: a
+ * check right before a name would say something about the author.
  */
 export function tileWords(
   book: Book,
@@ -145,8 +146,8 @@ export function tileWords(
   const line = ownLine(book, about)
   if (book.status?.name !== "Read") return { text: line }
   return {
-    text: line || "Read",
+    text: line ? `Read · ${line}` : "Read",
     sign: "read",
-    said: line ? `${line}, read` : "Read",
+    said: line ? `Read, ${line}` : "Read",
   }
 }
