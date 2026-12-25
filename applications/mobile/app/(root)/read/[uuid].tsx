@@ -9,6 +9,7 @@ import { useEffect, useState } from "react"
 import { ReaderTheme } from "@/apple-look/ReaderTheme" // LOFI-FORK
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
 import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
+import { usePageStays } from "@/apple-look/reader/usePageStays" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { useReaderPage } from "@/lofi/readerPage" // LOFI-FORK
@@ -30,11 +31,14 @@ export default function BookScreen() {
   const locator = book?.position?.locator
 
   // LOFI-FORK: behind its sheets and the player the page stays, and is not made anew after them
-  const { drawn, covered, closes } = readerBehind(
+  const { drawn, closes, ...behind } = readerBehind(
     useRootNavigationState(),
     useRoute().key,
   )
   const isNotBackground = useIsNotBackground()
+  // LOFI-FORK: a quiet page stays while the app is away, but it has no say then
+  const stays = usePageStays(isNotBackground)
+  const covered = behind.covered || !isNotBackground
 
   const isAudioLoading = useAppSelector(
     (state) => state.bookshelf.isAudioLoading,
@@ -51,7 +55,7 @@ export default function BookScreen() {
     !!locator &&
     !isPutAway && // LOFI-FORK
     drawn && // LOFI-FORK
-    isNotBackground &&
+    stays && // LOFI-FORK
     !isAudioLoading
   useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
 

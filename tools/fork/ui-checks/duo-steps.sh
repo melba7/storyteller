@@ -12,6 +12,7 @@
 #   back                      the swipe from the left edge    down=N  up=N   scrolls N times
 #   link=PATH                 one of the app's own links      type=WORDS     key=NAME
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
+#   away=SECONDS              another app comes to the front for so long, then this one as it was left
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
 #   shot                      a picture, also after "quiet"
@@ -72,6 +73,11 @@ page() {
     sleep 2.5
   done < "$DRIVE_DIR/way.txt"
 }
+away() {
+  xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null || return 1
+  sleep "$1"
+  xcrun simctl launch "$UDID" "$APP_ID" > /dev/null
+}
 twice() {
   local at
   at="$(where_is "$1")" || return 1
@@ -101,6 +107,7 @@ one() {
     key) press_key "$value" ;;
     wait) sleep "$value" ;;
     start) SEEN=0 && drive_open 9 ;;
+    away) away "$value" ;;
     names) names ;;
     touches) touches ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;

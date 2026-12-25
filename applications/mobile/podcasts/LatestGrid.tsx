@@ -4,6 +4,7 @@ import { Clock, CloudOff } from "lucide-react-native"
 import { type ReactNode, useMemo } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
+import { AfterStart } from "@/apple-look/AfterStart"
 import { GridRow } from "@/apple-look/GridRow"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
@@ -122,7 +123,9 @@ export function LatestGrid({
         )
       }
       ListFooterComponent={
-        <BelowFirstScreen value={tiles.length > 0}>{footer}</BelowFirstScreen>
+        <BelowFirstScreen value={tiles.length > 0}>
+          <AfterStart>{footer}</AfterStart>
+        </BelowFirstScreen>
       }
       renderItem={({ item: row }) => (
         <GridRow grid={grid}>

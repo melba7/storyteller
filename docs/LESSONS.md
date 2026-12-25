@@ -880,3 +880,9 @@ One line per lesson.
   takes it for the width of a `flex: 1`. A view whose parent changes from a
   column to a row needs a width of its own. A page that is opened upright shows
   nothing of it, so take its picture after a turn too.
+- 2026-12-25: half a second of every start was iOS building its keyboard, for a
+  library that asks for it as soon as it is mounted, and every show's page read
+  all its notes for a search nobody had begun. No clock around our own code
+  showed either: a sample of the main thread and a look at what each hook does
+  while a page is drawn did. Whatever a page may need later is made when it is
+  needed, or after the page stands, never while it is drawn.

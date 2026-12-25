@@ -56,6 +56,64 @@ describe("createSearchIndex", () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 
+  it("lets fingers and pictures have their turn while it cuts up many episodes", async () => {
+    const many = Array.from({ length: 30 }, (_, at) => ({
+      ...row,
+      id: `e${at}`,
+    }))
+    let clock = 0
+    const rest = vi.fn(async () => {})
+    const index = createSearchIndex(
+      async () => many,
+      () => 0,
+      // Every look at the clock is a millisecond later, so an episode takes one.
+      { now: () => clock++, rest },
+    )
+    const docs = await index.docs()
+    expect(docs.map(({ id }) => id)).toEqual(many.map(({ id }) => id))
+    expect(rest.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(rest.mock.calls.length).toBeLessThan(10)
+  })
+
+  it("has every title before it begins with the notes", async () => {
+    let go = () => {}
+    const index = createSearchIndex(
+      async () => [row, { ...row, id: "e2", title: "Lunar rover" }],
+      () => 0,
+      // Each episode is a stretch of its own, so the third rest comes after the first notes.
+      {
+        now: () => (clock += 100),
+        rest: () =>
+          ++rests === 3
+            ? new Promise<void>((resolve) => (go = resolve))
+            : Promise.resolve(),
+      },
+    )
+    let clock = 0
+    let rests = 0
+    const titles = await index.titles()
+    expect(rankEpisodes("moon", titles)).toEqual(["e1"])
+    expect(rankEpisodes("lunar", titles)[0]).toBe("e2")
+    expect(index.whole()).toBe(false)
+    await vi.waitFor(() => expect(rests).toBe(3))
+    go()
+    expect(rankEpisodes("camp", await index.docs())).toEqual(["e1", "e2"])
+    expect(index.whole()).toBe(true)
+  })
+
+  it("is not whole any more once the words changed", async () => {
+    let version = 0
+    const index = createSearchIndex(
+      async () => [row],
+      () => version,
+    )
+    expect(index.whole()).toBe(false)
+    await index.docs()
+    expect(index.whole()).toBe(true)
+    version = 1
+    expect(index.whole()).toBe(false)
+  })
+
   it("tries again after a failed read", async () => {
     const load = vi
       .fn<() => Promise<(typeof row)[]>>()
@@ -64,5 +122,9 @@ describe("createSearchIndex", () => {
     const index = createSearchIndex(load, () => 0)
     await expect(index.docs()).rejects.toThrow("nope")
     expect(await index.docs()).toHaveLength(1)
+    load.mockRejectedValueOnce(new Error("nope"))
+    const other = createSearchIndex(load, () => 0)
+    await expect(other.titles()).rejects.toThrow("nope")
+    expect(await other.titles()).toHaveLength(1)
   })
 })

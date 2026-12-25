@@ -6,6 +6,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
   queueDateWords,
@@ -151,7 +152,14 @@ function QueueRow({
     <QueueRowSwipe
       item={item}
       episode={episode}
-      onOpen={episode ? () => leaveForEpisode(item.id) : undefined}
+      onOpen={
+        episode
+          ? () => {
+              handOverEpisode(episode)
+              leaveForEpisode(item.id)
+            }
+          : undefined
+      }
       onPress={() => {
         pick()
         void playQueued(item)

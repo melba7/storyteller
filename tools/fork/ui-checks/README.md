@@ -332,6 +332,12 @@ each touch.
     LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed-turns.sh with=LABEL \
       [turns=2] [runs=3] [open] [sample] tabs switch show row episode book player
 
+`start-turns.sh` does the same for the start: it starts the builds one after the
+other, again and again, and says when each part of the start was reached, for
+builds that write their own marks into the log (a trial commit, see the head of
+the script). `films` adds when the page was there on the screen, and `sample`
+what the app's threads did.
+
 ## The picture tour
 
 `tour.sh` takes pictures of nearly every screen of the app, Books and Podcasts,

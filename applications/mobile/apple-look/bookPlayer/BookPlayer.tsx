@@ -25,7 +25,6 @@ import {
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
   getIsAudioLoading,
-  getIsPlaying,
   getPlaybackRate,
   getTrackCount,
 } from "@/store/selectors/bookshelfSelectors"
@@ -39,6 +38,7 @@ import { chapterCount, hasChapters } from "./bookChapters"
 import { bookPlayerMenu } from "./bookPlayerMenu"
 import { playerCover, useBookPlayerColors } from "./playerCover"
 import { type BookFormat, manifestOf } from "./playingBook"
+import { useShownPlaying } from "./useBookAsks"
 import { useBookmarkHere } from "./useBookmarkHere"
 import { usePlayingChapter } from "./useChapterMoves"
 
@@ -77,7 +77,7 @@ export function BookPlayer({
   // Until this book's audio is there, the store has the place of the one before, or none.
   const ready = here && !loading
   const failed = opened && !here && !loading
-  const playing = useAppSelector(getIsPlaying)
+  const playing = useShownPlaying()
   const trackCount = useAppSelector(getTrackCount)
   const length = useAppSelector((state) =>
     shortLength(getBookDuration(state) / getPlaybackRate(state)),

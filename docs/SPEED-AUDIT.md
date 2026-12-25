@@ -175,20 +175,50 @@ page's first picture, and what it needs is there before:
 - Play and Pause turn at the tap and go back if the player says otherwise
   (`shownState` in `modules/podcasts/playback.ts`).
 
+A second round on the same day measured the start itself. A build that writes
+marks into its log and a sample of its busiest thread said where the time goes
+(`start-turns.sh` in `tools/fork/ui-checks`; the numbers are from the simulator,
+from the first module to the page being seen):
+
+- Modules, database and settings take a tenth of a second. The rest was the
+  drawing of the first page. `inlineRequires` brings nothing (0.1 s, less than
+  the spread) and would change when listeners register, so it stays off.
+- iOS built its keyboard while the first page came, because the keyboard library
+  asks for it as soon as it is mounted: 0.5 s. It is built now a moment after a
+  page with a search field came (`apple-look/useKeyboardAhead.ts`).
+- The first page waited for what lies below the screen and in the hidden Search
+  tab: 0.3 s (`apple-look/AfterStart.tsx`).
+- From 1.6 s to 0.9 s in all.
+
+Found on the way:
+
+- Every show's page cut the notes of all its episodes into words while it was
+  drawn, and again after each change of the library, for a search field that is
+  rarely used: 330 ms of the app's own thread for 600 episodes with 1,000 signs
+  of notes each. It does so once something is typed.
+- The first search in Podcasts cut up every episode of the library in one go:
+  2.3 seconds for 2,400 episodes, in which no tap was answered. It begins when
+  the field opens now, in stretches of 8 ms, and the titles answer before the
+  notes are done.
+- The reader's page was made anew on every return to the app. It stays while
+  nothing plays.
+- The buttons of a book's player show play, pause and skips at the tap.
+- A read-along book's sentences went to the native side and all came back: 50 to
+  65 ms for 10,000 of them.
+
 What is left, by what it could bring:
 
-1. The start. Nobody has measured its parts yet, so that comes first. Metro runs
-   every module the pages name before the first page (`inlineRequires` is off).
-   Before a change there: the background tasks register themselves while modules
-   load, and iOS can start the app for them without a screen. The list of
-   `lucide-react-native` looks heavy (1,635 icons for the 130 in use) and is
-   not: all of it runs in 6 to 14 ms without a JIT.
-2. The bar of a page. iOS lays its glass buttons out in every push: 125 of 347
+1. The bar of a page. iOS lays its glass buttons out in every push: 125 of 347
    busy samples of the main thread for a book. Fewer buttons would be faster,
    and would look different.
-3. Play and Pause of books at the tap, as podcasts have it now.
-4. Closing the full player: a quarter of the work is its views being thrown
-   away.
-5. A tile on New still makes some fifteen native views for its held menu and its
-   preview.
+2. The sound after a tap on Play. What comes before it is native: waking the
+   audio session, and reading the exact times of the whole file, which skipping
+   ads needs.
+3. Closing the full player: a quarter of the work is its views being thrown away
+   before the slide. It would take a change in react-native-screens.
+4. A tile on New still makes some fifteen native views for its held menu and its
+   preview. They no longer stand out in a sample of the start.
+5. Handing a read-along book's sentences to the native side takes 330 ms for
+   10,000 of them, before its first page can come. As one text instead of ten
+   thousand records it would be far less, which is a change in Swift.
 6. `useTone` reads nine style variables in each of eight to ten places of a row.

@@ -51,8 +51,8 @@
     },
     {
       "file": "applications/mobile/app/_layout.tsx",
-      "markers": 5,
-      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx)."
+      "markers": 6,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx). iOS does not build its keyboard while the app starts (apple-look/useKeyboardAhead.ts)."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
@@ -96,8 +96,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
-      "markers": 11,
-      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts)."
+      "markers": 12,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts). The sentences read from the database are not asked back from the native side, which had just been given them."
     },
     {
       "file": "applications/mobile/store/listeners/bookImportedListener.ts",
@@ -126,8 +126,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 17,
-      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. While the player lies over it, the player has the say over speed, sounds and place. A tap on the page beside a sheet that does not dim it only closes the sheet. A book that would not open is said on the page alone, without an alert (lofi/bookPlayerPage.ts), also when it has a place: the page stood empty then."
+      "markers": 20,
+      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. It also stays while the app is away and nothing plays (apple-look/reader/pageStays.ts): it was made anew after every locked phone. While the player lies over it, the player has the say over speed, sounds and place. A tap on the page beside a sheet that does not dim it only closes the sheet. A book that would not open is said on the page alone, without an alert (lofi/bookPlayerPage.ts), also when it has a place: the page stood empty then."
     },
     {
       "file": "applications/mobile/components/BookTransferFeedback.tsx",

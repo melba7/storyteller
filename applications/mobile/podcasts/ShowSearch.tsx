@@ -3,7 +3,7 @@
 // The search on a show's page: a field above the episodes, and the episodes that match, best
 // first, each with the places its transcript says the words. The rules are showSearch.ts.
 import { CircleX, Search } from "lucide-react-native"
-import { type RefObject, useCallback, useMemo, useRef, useState } from "react"
+import { type RefObject, useCallback, useRef, useState } from "react"
 import { Alert, type FlatList, View, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
@@ -13,11 +13,13 @@ import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
 import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
+import type { SearchDoc } from "@/modules/podcasts/fuzzySearch"
 import type { SpokenEpisodeMatch } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player } from "@/modules/podcasts/playerInstance"
 import { relatedWordsFor } from "@/modules/podcasts/relatedWordsNative"
+import { cutUp } from "@/modules/podcasts/searchIndex"
 import { fieldWords } from "@/modules/podcasts/showPage"
 import { rankShowSearch, showDoc } from "@/modules/podcasts/showSearch"
 import { spokenTime } from "@/modules/podcasts/spoken"
@@ -42,26 +44,33 @@ export function useShowSearch(
   term: string,
   episodes: readonly StoredEpisode[] | undefined,
 ) {
-  const docs = useMemo(() => (episodes ?? []).map(showDoc), [episodes])
-  const byId = useMemo(
-    () => new Map((episodes ?? []).map((episode) => [episode.id, episode])),
-    [episodes],
-  )
+  const words = useRef<{
+    of: readonly StoredEpisode[]
+    docs: Promise<SearchDoc[]>
+  } | null>(null)
   const search = useCallback(
     async (typed: string): Promise<ShowFound[]> => {
-      const [related, spoken] = await Promise.all([
+      const all = episodes ?? []
+      // Cut up here and not as the page is drawn: every show's page would open that much later, and
+      // stand still again after each change of the library, for a field that is rarely used.
+      if (words.current?.of !== all) {
+        words.current = { of: all, docs: cutUp(all, showDoc) }
+      }
+      const [docs, related, spoken] = await Promise.all([
+        words.current.docs,
         relatedWordsFor(typed),
         searchShowTranscripts(
           typed,
-          docs.map((doc) => doc.id),
+          all.map(({ id }) => id),
         ).catch(() => []),
       ])
+      const byId = new Map(all.map((episode) => [episode.id, episode]))
       return rankShowSearch(typed, docs, spoken, related).flatMap((hit) => {
         const episode = byId.get(hit.id)
         return episode ? [{ episode, spoken: hit.spoken }] : []
       })
     },
-    [docs, byId],
+    [episodes],
   )
   return useDebouncedSearch(term, search, 250)
 }

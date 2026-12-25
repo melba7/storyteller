@@ -4,11 +4,14 @@ import { StatusBar } from "expo-status-bar"
 import { useMemo, useRef, useState } from "react"
 import { FlatList, ScrollView, View } from "react-native"
 
+import { AfterStart } from "@/apple-look/AfterStart"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
 import { SPACE } from "@/apple-look/look"
+import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
+import { readSearchAhead } from "@/modules/podcasts/db"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { type FoundItem } from "@/modules/podcasts/searchList"
 import { type SpokenFound } from "@/modules/podcasts/spoken"
@@ -62,6 +65,7 @@ type Item =
  */
 export function Search() {
   const statusBarStyle = useStatusBarStyle()
+  useKeyboardAhead()
   const beside = useStandingFold() !== null
   const [part, setPart] = useState<Part>("podcasts")
   const [term, setTerm] = useState("")
@@ -240,7 +244,9 @@ export function Search() {
                 <PageTitle search>Search</PageTitle>
                 <SectionSwitch current="podcasts" />
                 <View style={{ paddingTop: SPACE.gridRows }}>
-                  <CategoryTiles />
+                  <AfterStart>
+                    <CategoryTiles />
+                  </AfterStart>
                 </View>
               </View>
             ) : beside ? undefined : (
@@ -292,6 +298,7 @@ export function Search() {
         placeholder="Search Podcasts"
         autoCapitalize="none"
         hideWhenScrolling={false}
+        onFocus={readSearchAhead}
         onChangeText={(event) => {
           const { text } = event.nativeEvent
           if (typed !== (text.trim() !== "")) fromTop()
