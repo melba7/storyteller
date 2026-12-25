@@ -796,6 +796,14 @@ One line per lesson.
 - 2026-12-24: a new finder is measured alone before it is joined with the old
   ones. The word rules and the word model beside the ad net only added wrong
   skips, so they were left out where the net is there.
+- 2026-12-25: before chasing a number, find out what a perfect answer would get.
+  Mo asked for 90% of the ad breaks. The Mac's own second marks of the same
+  episode pass only 93% of its first ones by the strict count, and most of the
+  misses that were left could not be heard: music, credits, or a teaser such as
+  "After the break, ..." that is marked as an ad one day and not the next.
+- 2026-12-25: a lesson that uses all processor cores takes two to three times as
+  long while anything else runs, even with the lowest priority, because its
+  threads wait for the slowest of them. Tests and builds wait for its end.
 - 2026-12-24: `ReanimatedSwipeable` draws the buttons of both sides under the
   row all the time (since gesture-handler 3.1). Where they are wider than the
   row together, one side stands over the other: "Download" over "Play Last" in
