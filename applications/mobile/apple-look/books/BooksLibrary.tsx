@@ -53,11 +53,10 @@ export function BooksLibrary() {
 
 /** The switch between the halves of the app and the links under it. */
 function Links() {
-  const { left, right } = usePageFrame()
   return (
     <View>
       <SectionSwitch current="books" />
-      <View className="pt-3" style={{ paddingLeft: left, paddingRight: right }}>
+      <View className="pt-3">
         <LibraryLinks links={useBookLinks()} />
       </View>
     </View>

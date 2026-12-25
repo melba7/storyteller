@@ -46,21 +46,32 @@ describe("the Library and its lists", () => {
     ]
       .map(([, title]) => title ?? "the playlists")
       .filter((title) => !/rules|myself/i.test(title))
+    // The playlists have a heading of their own, whose "+" makes a new one.
     expect(titles).toEqual([
       "Shows",
       "Saved",
       "Downloaded",
       "Latest Episodes",
       "Up Next",
-      "the playlists",
-      "New Playlist",
       "History",
       "Bookmarks",
+      "the playlists",
     ])
     for (const name of ["Library", "LibraryLinks", "LibraryPane"]) {
       expect(code(name), name).not.toBe("")
       expect(code(name), name).not.toMatch(/overflow-hidden|bg-secondary/)
     }
+  })
+
+  it("head what follows the Library's links in one way, in both halves", () => {
+    const heads = (path: string) =>
+      [
+        ...(SCREENS.get(path) ?? "").matchAll(
+          /<LibraryHeading\s+title="([^"]+)"/g,
+        ),
+      ].map(([, title]) => title)
+    expect(heads(join("podcasts", "LibraryPane.tsx"))).toEqual(["Playlists"])
+    expect(heads(join("podcasts", "Library.tsx"))).toEqual(["Recently Updated"])
   })
 
   it("draw every list of episodes with the one row", () => {

@@ -21,11 +21,11 @@ import {
 
 import { EmptyState } from "./EmptyState"
 import { GridSkeleton } from "./GridSkeleton"
+import { LibraryHeading } from "./LibraryLinks"
 import { LibraryPane, LibraryTop } from "./LibraryPane"
 import { InTheRoom, useFreeHeight } from "./ListState"
 import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
-import { SectionHeader } from "./SectionHeader"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
 import { useRecentShows } from "./useEpisodeLists"
@@ -39,8 +39,9 @@ type Cell = { show: Show; recent: RecentShow }
 const rowKey = (row: Cell[]) => row[0]!.show.id
 
 /**
- * The Library tab: links to every list, then "Recently Updated", the followed shows by their newest
- * episode. On the open phone the links stand in the left half and the shows in the right one.
+ * The Library tab: links to every list, the playlists, then "Recently Updated", the followed shows
+ * by their newest episode. On the open phone the links stand in the left half and the shows in the
+ * right one.
  */
 export function Library() {
   const statusBarStyle = useStatusBarStyle()
@@ -92,7 +93,7 @@ function LibraryPage() {
             <PageTitle account>Library</PageTitle>
             <LibraryTop />
             {rows.length > 0 ? (
-              <SectionHeader title="Recently Updated" />
+              <LibraryHeading title="Recently Updated" covers />
             ) : null}
           </>
         )

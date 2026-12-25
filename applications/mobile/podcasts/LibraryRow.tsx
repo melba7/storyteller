@@ -6,7 +6,6 @@ import { useCSSVariable } from "uniwind"
 import { type Symbol } from "@/apple-look/Buttons"
 import { useBigRows } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
-import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
 
 import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
@@ -20,6 +19,11 @@ export const LINK_HEIGHT = 54
  */
 const LOOK = { column: 26, symbol: 21, arrow: 13, words: 43 }
 const BIG_LOOK = { column: 36, symbol: 30, arrow: 18, words: 53 }
+/** A capsule's own: what it keeps free at its ends, after the symbol, and before the count. */
+const CAPSULE = { left: 20, right: 20, after: 12, count: 12, before: 10 }
+/** One of three beside each other: its symbol stands in the middle of the round end. */
+const SMALL = { left: 15, right: 16, after: 9, count: 8, before: 8 }
+const SMALL_LOOK = { ...LOOK, column: 24, symbol: 19, arrow: 12 }
 
 /** How far the ground of the chosen row reaches past its words, so that these stay in line. */
 const CHOSEN_REACH = 12
@@ -34,14 +38,13 @@ export interface LibraryLink {
   /** What VoiceOver reads; the title and the count when it is left out. */
   label?: string | undefined
   onPress?: () => void
-  /** A menu that opens in place of a page. */
-  menu?: { entries: TapMenuEntry[]; onSelect: (id: string) => void }
 }
 
 /**
  * One link: a purple symbol, the word, a quiet count and a chevron. `row` is a plain row with a line
  * under it that starts at the word. `capsule` is what stands in two columns where there is room for
- * them. On the open phone the row of the list at the right is `chosen`: a quiet ground lies behind it.
+ * them, and `small` in three. On the open phone the row of the list at the right is `chosen`: a quiet
+ * ground lies behind it.
  */
 export function LibraryRow({
   symbol,
@@ -52,8 +55,8 @@ export function LibraryRow({
   shape = "row",
   chosen = false,
   line = true,
-}: Omit<LibraryLink, "id" | "menu"> & {
-  shape?: "row" | "capsule"
+}: Omit<LibraryLink, "id"> & {
+  shape?: "row" | "capsule" | "small"
   chosen?: boolean
   line?: boolean
 }) {
@@ -62,8 +65,12 @@ export function LibraryRow({
     "--color-muted-foreground",
   ]) as string[]
   const shown = count === null || count === undefined ? "" : String(count)
-  const capsule = shape === "capsule"
-  const look = useBigRows() ? BIG_LOOK : LOOK
+  const small = shape === "small"
+  const capsule = shape !== "row"
+  const big = useBigRows()
+  const look = small ? SMALL_LOOK : big ? BIG_LOOK : LOOK
+  const room = small ? SMALL : CAPSULE
+  const type = small ? "second" : "body"
   return (
     <PressableScale
       size="row"
@@ -74,7 +81,11 @@ export function LibraryRow({
     >
       <View
         className="flex-row items-center"
-        style={{ minHeight: LINK_HEIGHT, paddingHorizontal: capsule ? 20 : 0 }}
+        style={{
+          minHeight: LINK_HEIGHT,
+          paddingLeft: capsule ? room.left : 0,
+          paddingRight: capsule ? room.right : 0,
+        }}
       >
         {capsule || chosen ? (
           <View
@@ -92,14 +103,14 @@ export function LibraryRow({
           className="items-center"
           style={{
             width: look.column,
-            marginRight: capsule ? 12 : look.words - look.column,
+            marginRight: capsule ? room.after : look.words - look.column,
           }}
         >
           <SFIcon {...symbol} size={look.symbol} color={accent} />
         </View>
         {/* Two lines fit into a capsule without making it higher than the one beside it. */}
         <Text
-          variant="body"
+          variant={type}
           className={capsule ? "flex-1 py-1" : "flex-1 py-3"}
           numberOfLines={2}
         >
@@ -107,14 +118,14 @@ export function LibraryRow({
         </Text>
         {shown ? (
           <Text
-            variant="body"
-            className="text-muted-foreground pl-3"
-            style={{ fontVariant: ["tabular-nums"] }}
+            variant={type}
+            className="text-muted-foreground"
+            style={{ fontVariant: ["tabular-nums"], paddingLeft: room.count }}
           >
             {shown}
           </Text>
         ) : null}
-        <View className="pl-2.5">
+        <View style={{ paddingLeft: room.before }}>
           <SFIcon
             name="chevron.right"
             fallback={ChevronRight}

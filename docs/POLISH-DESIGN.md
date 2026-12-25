@@ -236,9 +236,11 @@ Without a connection "On Your Phone" comes first. The charts and the category
 tiles leave Home; they are on New, the tiles also on Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
-Saved, Downloaded, Latest Episodes, Up Next, the playlists, History, Bookmarks.
-Two columns of capsules when the phone is upright. Then "Recently Updated".
-Open: links at the left, the updated shows or the chosen list at the right.
+Saved, Downloaded, Latest Episodes, Up Next, History, Bookmarks. Then the
+heading "Playlists" with a round "+" at its end, which makes a new one, and the
+playlists as links of the same kind. Two columns of capsules when the phone is
+upright. Then "Recently Updated". Open: links at the left, the updated shows or
+the chosen list at the right.
 
 **Search.** One field, the switch, the category tiles. While typing: Podcasts |
 Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
