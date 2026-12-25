@@ -8,7 +8,6 @@ import {
   Ellipsis,
   ListStart,
 } from "lucide-react-native"
-import { type ReactElement } from "react"
 import { View } from "react-native"
 
 import { showToast } from "@/apple-look/Toast"
@@ -298,17 +297,15 @@ export function Ellipses({ tint }: { tint?: string | undefined }) {
   )
 }
 
-/** What opens an episode's menu, for whoever has its state already (the row). */
+/** The dots that open an episode's menu, for whoever has its state already (a row, a card). */
 export function EpisodeMenuButton({
   menu,
   title,
   tint,
-  children,
 }: {
   menu: EpisodeMenuState
   title: string
   tint?: string | undefined
-  children?: ReactElement | undefined
 }) {
   return (
     <EpisodeMenuSurface
@@ -317,35 +314,28 @@ export function EpisodeMenuButton({
       tint={tint}
       onSelect={menu.select}
     >
-      {children ?? <Ellipses />}
+      <Ellipses />
     </EpisodeMenuSurface>
   )
 }
 
 /**
  * The menu on an episode, opened by a tap (see `useEpisodeMenu`). Nothing where there is no native
- * player. `children` replaces the quiet "…" as what opens it, and `tint` colours it (the Home
- * card's colour).
+ * player. `tint` colours it.
  */
 export function EpisodeMenu({
   episode,
   show,
-  children,
   tint,
   here,
 }: {
   episode: StoredEpisode
   show: Show | null
-  children?: ReactElement
   tint?: string
   /** The page this menu is on: its own "Go to" entry is left out. */
   here?: { episode?: boolean; show?: boolean }
 }) {
   const menu = useEpisodeMenu(episode, show, { here })
   if (Podcasts === null) return null
-  return (
-    <EpisodeMenuButton menu={menu} title={episode.title} tint={tint}>
-      {children}
-    </EpisodeMenuButton>
-  )
+  return <EpisodeMenuButton menu={menu} title={episode.title} tint={tint} />
 }
