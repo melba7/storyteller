@@ -189,7 +189,10 @@ export function Home() {
 
           {has.upNext ? (
             <>
-              <SectionHeader title="Up Next" onPress={go(upNextHref(segments))} />
+              <SectionHeader
+                title="Up Next"
+                onPress={go(upNextHref(segments))}
+              />
               <View
                 style={{
                   paddingLeft: left,
