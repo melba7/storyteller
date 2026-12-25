@@ -18,6 +18,7 @@ import {
   orderTitleLines,
 } from "@/modules/podcasts/episodeRowSize"
 import { type DownloadInfo } from "@/modules/podcasts/index"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 
 import { Artwork } from "./Artwork"
 import { ProgressRing } from "./PlayButton"
@@ -125,13 +126,14 @@ export function OrderRowLook({
   spoken?: ViewProps
 }) {
   const tone = useTone()
-  const lines = orderTitleLines(useWindowDimensions().fontScale)
+  const { fontScale } = useWindowDimensions()
+  const lines = orderTitleLines(fontScale)
   const ink = titleColor ?? colors?.ink ?? tone.ink
   const muted = colors?.muted ?? tone.quiet
   return (
     <View
       className="flex-1 flex-row items-center"
-      style={{ minHeight: ORDER_ROW.height, columnGap: ORDER_ROW.gap }}
+      style={{ minHeight: orderRowHeight(fontScale), columnGap: ORDER_ROW.gap }}
     >
       <Artwork uri={uri} size={ORDER_ROW.picture} className="rounded-[5px]" />
       <View

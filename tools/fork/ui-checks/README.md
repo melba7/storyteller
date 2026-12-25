@@ -278,6 +278,11 @@ finds a name in that list. `duo-drive.sh` wraps all of it for other scripts:
 and `picture NAME`. A NAME is an accessibility label, a testID or words on the
 screen; `^NAME` is the start of one and `NAME#2` the second one called so.
 
+`duo-steps.sh` takes a walk that is written in the order itself, one word for each
+step, with a picture after it: `tab=Library tap=Shows tap=The_Copper_Hour back
+is=The_Copper_Kitchen`. Its first lines name all the words. With it a fault can be
+tried again without a new script.
+
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long
 on an episode, opens and closes its menu and swipes back, with a picture after

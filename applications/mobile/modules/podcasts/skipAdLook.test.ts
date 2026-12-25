@@ -45,7 +45,7 @@ describe("skipNoteLine", () => {
   }
 
   it("says how long the skipped ad was, in a line that fits between the times", () => {
-    expect(skipNoteLine(note)).toBe("Skipped a 33 s ad")
+    expect(skipNoteLine(note)).toBe("Skipped a 33s ad")
     expect(skipNoteLine({ ...note, length: 90 })).toBe("Skipped a 1:30 ad")
   })
 
@@ -67,10 +67,10 @@ describe("missedAdNote", () => {
 
   it("says it jumped 30 seconds and noted a missed ad when the phone knew none", () => {
     expect(missedAdNote({ to: 530, known: false }, 1000)).toEqual({
-      text: "Jumped 30 seconds. Noted as a missed ad.",
+      text: "Jumped 30s. Missed ad noted.",
       shownAt: 1000,
     })
-    expect(MISSED_AD_NOTE).toBe("Jumped 30 seconds. Noted as a missed ad.")
+    expect(MISSED_AD_NOTE).toBe("Jumped 30s. Missed ad noted.")
   })
 
   it("shows nothing when nothing is loaded", () => {

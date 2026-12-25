@@ -158,7 +158,7 @@ export function LofiSoundCheck({ atmosphere }: Props) {
                 ? "Finding the spot…"
                 : phase === "listening"
                   ? stop?.cueIndex === undefined
-                    ? `Listening… ${state.secondsLeft} s`
+                    ? `Listening… ${state.secondsLeft}s`
                     : "Listening… the sound comes after a few seconds"
                   : stop
                     ? stopQuestion(stop)

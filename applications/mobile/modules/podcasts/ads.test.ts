@@ -440,13 +440,13 @@ describe("the note's Back button", () => {
   it("goes back ten seconds and says so", () => {
     expect(SKIP_NOTE_BACK_SECONDS).toBe(10)
     expect(skipNoteBackLabels()).toEqual({
-      text: "Back 10 s",
+      text: "Back 10s",
       accessibility: "Back 10 seconds, the skip went too far",
     })
   })
 
   it("follows the seconds it is given", () => {
-    expect(skipNoteBackLabels(15).text).toBe("Back 15 s")
+    expect(skipNoteBackLabels(15).text).toBe("Back 15s")
   })
 })
 

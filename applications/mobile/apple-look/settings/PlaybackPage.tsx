@@ -127,7 +127,7 @@ function BooksGroup() {
         title="After a Break"
         line="Over 5 minutes"
         value={rewind.afterBreak}
-        text={`${rewind.afterBreak} s`}
+        text={`${rewind.afterBreak}s`}
         said={`${rewind.afterBreak} seconds`}
         min={1}
         max={30}
@@ -139,7 +139,7 @@ function BooksGroup() {
         title="After a Call"
         line="Or any interruption"
         value={rewind.afterInterruption}
-        text={`${rewind.afterInterruption} s`}
+        text={`${rewind.afterInterruption}s`}
         said={`${rewind.afterInterruption} seconds`}
         min={1}
         max={30}

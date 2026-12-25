@@ -441,7 +441,7 @@ export function skipNoteBackLabels(seconds: number = SKIP_NOTE_BACK_SECONDS): {
   accessibility: string
 } {
   return {
-    text: `Back ${seconds} s`,
+    text: `Back ${seconds}s`,
     accessibility: `Back ${seconds} seconds, the skip went too far`,
   }
 }

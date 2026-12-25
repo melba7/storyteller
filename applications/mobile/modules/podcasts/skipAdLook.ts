@@ -18,7 +18,7 @@ export const SKIP_AD_ACCESSIBILITY =
   "Skip ad. Jumps past the ad that is playing."
 
 /** What the note says when the phone knew no ad there and jumped ahead by itself. */
-export const MISSED_AD_NOTE = "Jumped 30 seconds. Noted as a missed ad."
+export const MISSED_AD_NOTE = "Jumped 30s. Missed ad noted."
 
 /** The note on the screen. */
 export type MissedAdNote = { text: string; shownAt: number }
@@ -57,13 +57,13 @@ export function adPlaying(
 }
 
 /**
- * "Skipped a 33 s ad", in the row between the track and the buttons. What is no plain ad, and the
+ * "Skipped a 33s ad", in the row between the track and the buttons. What is no plain ad, and the
  * last ad of the episode before, keep their longer words.
  */
 export function skipNoteLine(note: SkipNote): string {
   if (note.kind !== "ad" || note.ended) return skipNoteText(note)
   const seconds = Math.round(note.length)
   return seconds < 60
-    ? `Skipped a ${seconds} s ad`
+    ? `Skipped a ${seconds}s ad`
     : `Skipped a ${formatClock(note.length)} ad`
 }

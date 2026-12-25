@@ -16,7 +16,7 @@ export function bookSleepTimes(dev: boolean): SleepTime[] {
   const test = dev
     ? [5, 30].map((seconds) => ({
         id: `${seconds}-sec`,
-        title: `${seconds} s`,
+        title: `${seconds}s`,
         label: `${seconds} seconds`,
         ms: seconds * 1000,
       }))
