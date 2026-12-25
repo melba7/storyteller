@@ -1,57 +1,79 @@
-// LOFI-FORK: rules for how Profile, Stats, Ad results and Show settings look (see FORK.md).
+// LOFI-FORK: rules for how Profile, its pages, Ad Skipping Results and Show Settings look (see
+// FORK.md).
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS, imported } from "./lookRules"
+import { SCREENS, filesWith } from "./lookRules"
 
 const code = (name: string) => SCREENS.get(join("podcasts", `${name}.tsx`))!
+const SETTINGS = join("apple-look", "settings")
+const setting = (name: string) => SCREENS.get(join(SETTINGS, `${name}.tsx`))!
+/** The pages in the account sheet, by the name of their file. */
+const PAGES = [...SCREENS.keys()]
+  .filter((path) => path.startsWith(SETTINGS) && path.endsWith("Page.tsx"))
+  .map((path) => path.slice(SETTINGS.length + 1, -".tsx".length))
+  .filter((name) => name !== "SettingsPage")
 
 describe("Profile's pages", () => {
   it("show card shapes while loading, never a lone spinner", () => {
-    for (const name of ["Stats", "AdResults", "ShowSettingsScreen"]) {
+    for (const name of ["AdResults", "ShowSettingsScreen"]) {
       expect(code(name), name).toMatch(/<RowsSkeleton place="card" \/>/)
       expect(code(name), name).not.toMatch(/ActivityIndicator/)
     }
+    for (const name of PAGES)
+      expect(setting(name), name).not.toMatch(/ActivityIndicator/)
   })
 
   it("say what is missing or failed with an icon, not a lone grey line", () => {
-    for (const name of [
-      "Profile",
-      "Stats",
-      "AdResults",
-      "ShowSettingsScreen",
-    ]) {
-      expect(code(name), name).toMatch(/<EmptyState\b/)
-      expect(code(name), name).not.toMatch(/px-8 py-12 text-center/)
-    }
-    for (const name of ["Stats", "AdResults", "ShowSettingsScreen"])
-      expect(code(name), name).toMatch(/tone(?:=|: )"error"/)
+    for (const page of [
+      code("AdResults"),
+      code("ShowSettingsScreen"),
+      ...["StatsPage", "FontsPage", "LogPage", "ServerPage"].map(setting),
+    ])
+      expect(page).toMatch(/<EmptyState\b/)
+    for (const page of [
+      code("AdResults"),
+      code("ShowSettingsScreen"),
+      setting("StatsPage"),
+    ])
+      expect(page).toMatch(/tone(?:=|: )"error"/)
   })
 
-  it("put their sections under the same group titles", () => {
-    for (const name of ["Stats", "AdResults", "ShowSettingsScreen"])
-      expect(code(name), name).toMatch(/<SettingsGroup title=/)
-    expect(code("Stats")).toMatch(/<SettingsGroup title="Last 30 days">/)
+  it("are all one column of the same groups under the same bar", () => {
+    expect(PAGES.length).toBeGreaterThan(12)
+    for (const name of PAGES)
+      expect(setting(name), name).toMatch(/<Settings(?:Page|Bar)\b/)
+    for (const name of ["Profile", "AdResults", "ShowSettingsScreen"]) {
+      expect(code(name), name).toMatch(/<SettingsPage\b/)
+      expect(code(name), name).toMatch(/<GroupedSection\b/)
+    }
   })
 
-  it("spring under the finger", () => {
-    for (const name of ["StatsCard", "AppearanceSection", "PlaybackSection"]) {
-      expect(imported(code(name), "react-native"), name).not.toContain(
-        "Pressable",
-      )
-      expect(code(name), name).toMatch(/<PressableScale\b/)
-    }
-    expect(code("AppearanceSection")).toMatch(/haptic="pick"/)
+  it("have rows with a menu or a switch for a choice, no row of chips", () => {
+    // Each kind of row is drawn in one place (rows.tsx), so a page has no box of its own.
+    const boxes = PAGES.filter((name) =>
+      /\brounded-(?:2xl|3xl|full)\b/.test(setting(name)),
+    )
+    expect(boxes).toEqual([])
+    expect(filesWith(/<Choices\b/)).toEqual([])
   })
 
   it("light up a row of a group from side to side, as iOS's settings do", () => {
     expect(code("SettingsGroup")).not.toMatch(/PressableScale/)
     expect(code("SettingsGroup")).toMatch(/active:bg-foreground\/10 -mx-5/)
+    for (const row of [
+      SCREENS.get(join("apple-look", "GroupedList.tsx"))!,
+      setting("PictureRow"),
+    ]) {
+      expect(row).toMatch(/active:bg-foreground\/10/)
+      expect(row).not.toMatch(/PressableScale/)
+    }
   })
 
-  it("let a total's value go under its label when the words are large", () => {
-    for (const name of ["Stats", "AdResults"])
-      expect(code(name), name).toMatch(/flex-row flex-wrap/)
+  it("let a value go under its words when the words are large", () => {
+    expect(SCREENS.get(join("apple-look", "GroupedList.tsx"))).toMatch(
+      /valueBelow = useWindowDimensions\(\)\.fontScale > 1\.5/,
+    )
   })
 })

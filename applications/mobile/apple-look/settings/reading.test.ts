@@ -1,0 +1,36 @@
+// LOFI-FORK: what Profile's page Reading shows (see FORK.md).
+import { describe, expect, it } from "vitest"
+
+import { defaultPreferences } from "@/database/preferencesTypes"
+
+import { fontNames, markColor, pageTheme } from "./reading"
+
+describe("the page Reading", () => {
+  it("shows the page as a book has it now", () => {
+    const { colorThemes } = defaultPreferences
+    expect(pageTheme(defaultPreferences, false)?.name).toBe("Day")
+    expect(pageTheme(defaultPreferences, true)?.name).toBe("Night")
+    const always = { ...defaultPreferences, lightTheme: "Sepia" }
+    expect(pageTheme({ ...always, darkMode: false }, true)?.name).toBe("Sepia")
+    expect(pageTheme({ ...always, darkMode: true }, false)?.name).toBe("Night")
+    // A theme that is gone: the first of its kind, as the reader takes it.
+    expect(
+      pageTheme({ ...defaultPreferences, lightTheme: "gone" }, false),
+    ).toBe(colorThemes[0])
+  })
+
+  it("offers the app's fonts first and then one's own", () => {
+    expect(fontNames(defaultPreferences)).toEqual(["Literata", "OpenDyslexic"])
+    expect(
+      fontNames({
+        customFonts: [{ name: "Bookerly", filename: "b.ttf", type: "ttf" }],
+      }),
+    ).toEqual(["Literata", "OpenDyslexic", "Bookerly"])
+  })
+
+  it("marks a sentence with any saved colour, also the first one, which is a name", () => {
+    expect(markColor("yellow")).toBe("#FFFF004D")
+    expect(markColor("#aabbcc")).toBe("#aabbcc4D")
+    expect(markColor("tomato")).toBe("tomato")
+  })
+})
