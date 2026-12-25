@@ -247,8 +247,8 @@ the right where the text matters (Latest, Saved, History, playlists by rules, a
 show's episodes) and with a cover of 48 at the left where the order matters (Up
 Next, own playlists, Downloaded, Bookmarks). One line of facts under the title.
 
-**Player.** The cover's colour, darker towards the bottom. Picture 290 while
-playing and 212 when paused (closed). Cover, date, title, show. The track with
+**Player.** The cover's colour, darker towards the bottom. Picture 276 while
+playing and 201 when paused (closed). Cover, date, title, show. The track with
 chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,
 AirPlay, Skip Ad, Up Next, all quiet. The note "Skipped a 33 s ad | Undo" has a
 place that is always kept free. A panel takes the picture's place and the lower
