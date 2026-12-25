@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter } from "expo-router"
 import { CircleCheck, Circle as EmptyCircle } from "lucide-react-native"
-import { type ReactNode, memo, useMemo } from "react"
+import { memo, useMemo } from "react"
 import { Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
@@ -36,10 +36,10 @@ import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 import { Artwork } from "./Artwork"
 import { DownloadSign } from "./DownloadSign"
 import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
-import { EpisodeMenuButton, useEpisodeMenu } from "./EpisodeMenu"
+import { useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { useEpisodeStatus } from "./PlayButton"
-import { DateSign, OrderRowLook } from "./RowLook"
+import { DateSign } from "./RowLook"
 import { SFIcon } from "./SFIcon"
 import { pick, tap } from "./haptics"
 import { openHeldMenu } from "./heldMenu"
@@ -51,11 +51,6 @@ import { useQueued } from "./useUpNext"
 interface Props {
   episode: StoredEpisode
   show: Show
-  /**
-   * "text", for lists to choose from: the date, the title, some of the text and a picture. "order",
-   * for lists in an order (Up Next, own playlists, Downloaded): a cover and two lines.
-   */
-  size?: "text" | "order"
   /** False in a preview, where the episode has no card because it isn't in the library. */
   openable?: boolean
   /** The episode a search result pointed at. */
@@ -74,10 +69,8 @@ interface Props {
   own?: readonly RowSign[]
   /** Shows the episode in the other half in place of opening its page. */
   onChoose?: (episodeId: string) => void
-  /** The grey line of a row in an order; the date and the length when left out. */
+  /** The grey line over the title when it says more than on other lists: in Downloaded the size. */
   line?: string
-  /** What stands at the right of a row in an order in place of its "…"; null for nothing. */
-  end?: ReactNode
   /** The last row has no line under it. */
   last?: boolean
 }
@@ -86,16 +79,16 @@ interface Props {
 const NOTES_LENGTH = 400
 
 /**
- * One episode on a list, the same everywhere: a tap opens it, holding it opens its menu, and its
- * two swipes are the first two entries of that menu. A played one has its title in grey, the one
- * that plays has it in the accent. It is memoized: it draws again only when its props hold other
- * data (see `sameRowProps`) or something it reads for itself changes (its download, its place in
- * Up Next, whether it plays).
+ * One episode on a list to choose from, the same everywhere: the date, the title with some of the
+ * text, a picture and the play pill. A list that one orders by hand has the small rows of
+ * RowLook.tsx. A tap opens it, holding it opens its menu, and its two swipes are the first two
+ * entries of that menu. A played one has its title in grey, the one that plays has it in the accent.
+ * It is memoized: it draws again only when its props hold other data (see `sameRowProps`) or
+ * something it reads for itself changes (its download, its place in Up Next, whether it plays).
  */
 function EpisodeRowView({
   episode,
   show,
-  size = "text",
   openable = true,
   highlighted = false,
   chosen = false,
@@ -106,7 +99,6 @@ function EpisodeRowView({
   own,
   onChoose,
   line,
-  end,
   last = false,
 }: Props) {
   const router = useRouter()
@@ -161,7 +153,7 @@ function EpisodeRowView({
     accessibilityState: picking ? { checked: picked } : { selected: chosen },
     accessibilityLabel: [
       episode.title,
-      ...(line === undefined ? dateParts : [line]),
+      ...(line?.split(" \u00b7 ") ?? dateParts),
       // "Played" is the first word of the date line.
       ...meta.spoken.filter((words) => words !== "Played"),
       saved && own?.includes("saved") !== true ? "Saved" : "",
@@ -176,107 +168,87 @@ function EpisodeRowView({
     onAccessibilityAction: (event: { nativeEvent: { actionName: string } }) =>
       menu.select(event.nativeEvent.actionName),
   }
-  const more =
-    Podcasts === null ? null : (
-      <EpisodeMenuButton menu={menu} title={episode.title} />
-    )
-  // On the Downloaded page every row would say that it is on the phone.
-  const sign =
-    download === undefined ||
-    (from === "downloads" && download.state === "downloaded")
-      ? {}
-      : { sign: <DownloadSign info={download} inLine /> }
 
-  const body =
-    size === "order" ? (
-      <OrderRowLook
-        uri={episode.imageUrl ?? show.imageUrl}
-        title={episode.title}
-        titleColor={titleColor}
-        text={line ?? [...dateParts, length].filter(Boolean).join(" \u00b7 ")}
-        {...sign}
-        line={!last && !chosen}
-        end={end === undefined && !picking ? more : end}
-        spoken={spoken}
-      />
-    ) : (
-      <View className="flex-1">
-        <View
-          className="flex-row"
-          style={{ columnGap: TEXT_ROW.gap }}
-          {...spoken}
-        >
-          <View className="flex-1">
-            <DateLine
-              sign={rowSign({ played, saved, video }, own)}
-              words={dateParts.join(" \u00b7 ")}
-              queued={queued !== ""}
+  const body = (
+    <View className="flex-1">
+      <View
+        className="flex-row"
+        style={{ columnGap: TEXT_ROW.gap }}
+        {...spoken}
+      >
+        <View className="flex-1">
+          <DateLine
+            sign={rowSign({ played, saved, video }, own)}
+            words={line ?? dateParts.join(" \u00b7 ")}
+            // Why a download failed can be a sentence.
+            lines={line === undefined ? 1 : 2}
+            queued={queued !== ""}
+          />
+          <Text
+            variant="rowTitle"
+            style={{ color: titleColor }}
+            numberOfLines={TEXT_ROW.lines}
+          >
+            {episode.title}
+            {notes === "" ? null : (
+              <Text variant="second" style={{ color: tone.quiet }}>
+                {`\n${notes}`}
+              </Text>
+            )}
+          </Text>
+        </View>
+        {artwork && saysMore(episode, show, here) ? (
+          <View style={{ marginTop: TEXT_ROW.pictureDown }}>
+            <Artwork
+              uri={episode.imageUrl ?? show.imageUrl}
+              size={TEXT_ROW.picture}
+              className={
+                played && !going ? "rounded-[5px] opacity-60" : "rounded-[5px]"
+              }
             />
-            <Text
-              variant="rowTitle"
-              style={{ color: titleColor }}
-              numberOfLines={TEXT_ROW.lines}
-            >
-              {episode.title}
-              {notes === "" ? null : (
-                <Text variant="second" style={{ color: tone.quiet }}>
-                  {`\n${notes}`}
-                </Text>
-              )}
-            </Text>
           </View>
-          {artwork && saysMore(episode, show, here) ? (
-            <View style={{ marginTop: TEXT_ROW.pictureDown }}>
-              <Artwork
-                uri={episode.imageUrl ?? show.imageUrl}
-                size={TEXT_ROW.picture}
-                className={
-                  played && !going
-                    ? "rounded-[5px] opacity-60"
-                    : "rounded-[5px]"
-                }
-              />
-            </View>
-          ) : null}
-        </View>
-        <View
-          className="flex-row items-center justify-between"
-          style={{ marginTop: TEXT_ROW.overPill }}
-          pointerEvents={picking ? "none" : "auto"}
-        >
-          <EpisodePill episode={episode} show={show} />
-          {picking ? (
-            download ? (
-              <View
-                className="items-center"
-                style={{
-                  width: BUTTON.touch,
-                  marginRight: BUTTON.touch - END_OUT,
-                }}
-              >
-                <DownloadSign info={download} />
-              </View>
-            ) : null
-          ) : (
-            <EpisodeEnd episode={episode} menu={menu} />
-          )}
-        </View>
+        ) : null}
       </View>
-    )
+      <View
+        className="flex-row items-center justify-between"
+        style={{ marginTop: TEXT_ROW.overPill }}
+        pointerEvents={picking ? "none" : "auto"}
+      >
+        <EpisodePill episode={episode} show={show} />
+        {picking ? (
+          download ? (
+            <View
+              className="items-center"
+              style={{
+                width: BUTTON.touch,
+                marginRight: BUTTON.touch - END_OUT,
+              }}
+            >
+              <DownloadSign info={download} />
+            </View>
+          ) : null
+        ) : (
+          <EpisodeEnd
+            episode={episode}
+            menu={menu}
+            onPhone={from === "downloads"}
+          />
+        )}
+      </View>
+    </View>
+  )
 
   const row = (
     <Pressable
       accessible={false}
       className="flex-row"
       style={[
-        size === "order"
-          ? null
-          : {
-              paddingTop: TEXT_ROW.above,
-              paddingBottom: TEXT_ROW.below,
-              borderBottomWidth: last ? 0 : 1,
-              borderBottomColor: tone.line,
-            },
+        {
+          paddingTop: TEXT_ROW.above,
+          paddingBottom: TEXT_ROW.below,
+          borderBottomWidth: last ? 0 : 1,
+          borderBottomColor: tone.line,
+        },
         chosen || highlighted
           ? {
               marginHorizontal: -CHOSEN.margin,
@@ -297,9 +269,7 @@ function EpisodeRowView({
           })}
     >
       {picking ? (
-        <View
-          className={size === "order" ? "w-10 justify-center" : "w-10 pt-0.5"}
-        >
+        <View className="w-10 pt-0.5">
           <SFIcon
             name={picked ? "checkmark.circle.fill" : "circle"}
             size={22}
@@ -348,10 +318,12 @@ function saysMore(
 function DateLine({
   sign,
   words,
+  lines,
   queued,
 }: {
   sign: RowSign | null
   words: string
+  lines: number
   queued: boolean
 }) {
   const tone = useTone()
@@ -360,7 +332,7 @@ function DateLine({
       variant="date"
       className="shrink"
       style={{ color: tone.quiet }}
-      numberOfLines={1}
+      numberOfLines={lines}
     >
       {words}
       {queued ? (

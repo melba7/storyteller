@@ -67,16 +67,18 @@ export function downloadFacts(count: number, storage: string): string {
 }
 
 /**
- * The one line under a downloaded episode's title: the date, written as in Up Next, and the size,
- * or how far its download is. What is known about its transcript and its ads is on its page.
+ * The grey line over a downloaded episode's title: "Played" as on every list, the date as in Up
+ * Next, and at its end the size, or how far its download is, or why it failed. Of an episode that
+ * left the library only that end is known.
  */
 export function downloadLine(
-  publishedAt: number | null,
+  episode: Pick<StoredEpisode, "publishedAt" | "played"> | undefined,
   info: DownloadInfo,
   now: number,
 ): string {
   return joined([
-    queueDateWords(publishedAt, now),
+    episode?.played ? "Played" : "",
+    queueDateWords(episode?.publishedAt ?? null, now),
     downloadLook(info, "").status,
   ])
 }

@@ -11,6 +11,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { DownloadButton } from "./DownloadButton"
 import { EpisodeMenuButton, type EpisodeMenuState } from "./EpisodeMenu"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { useDownloadState } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 
 /** The play button of a card or a row: what is left of it, with a short bar once it was started. */
@@ -51,14 +52,20 @@ export function EpisodePill({
   )
 }
 
-/** What a row and a card end with: how the episode's download stands, and the dots of its menu. */
+/**
+ * What a row and a card end with: how the episode's download stands, and the dots of its menu. In
+ * Downloaded (`onPhone`) every row would say that it is there, so one says only what is not there yet.
+ */
 export function EpisodeEnd({
   episode,
   menu,
+  onPhone = false,
 }: {
   episode: StoredEpisode
   menu: EpisodeMenuState
+  onPhone?: boolean
 }) {
+  const isThere = useDownloadState(episode.id) === "downloaded"
   return (
     // The dots end where the words do; the areas to touch reach past them, and past the line.
     <View
@@ -66,7 +73,7 @@ export function EpisodeEnd({
       style={{ marginRight: -END_OUT }}
       pointerEvents="box-none"
     >
-      <DownloadButton episode={episode} />
+      {onPhone && isThere ? null : <DownloadButton episode={episode} />}
       {Podcasts === null ? null : (
         <EpisodeMenuButton menu={menu} title={episode.title} />
       )}

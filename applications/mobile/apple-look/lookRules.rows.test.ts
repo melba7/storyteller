@@ -25,7 +25,8 @@ describe("the rows of every list", () => {
     expect(row.match(/useEpisodeMenu\(/g)).toHaveLength(1)
     expect(row).toMatch(/onAction=\{\(action\) => menu\.select\(action\.id\)\}/)
     expect(row).toMatch(/entries: layoutEntries\(menu\.layout\)/)
-    expect(row).toMatch(/<EpisodeMenuButton menu=\{menu\}/)
+    expect(row).toMatch(/<EpisodeEnd\b[^>]*\bmenu=\{menu\}/)
+    expect(code("EpisodeButtons")).toMatch(/<EpisodeMenuButton menu=\{menu\}/)
     // Selecting several starts from the page's own menu.
     expect(row).not.toMatch(/selection\.(?:begin|start)/)
   })
@@ -40,7 +41,7 @@ describe("the rows of every list", () => {
     )
     for (const name of ["EpisodeRow", "EpisodeCard", "ContinueShelf"]) {
       expect(code(name), name).toMatch(
-        /<EpisodeEnd episode=\{episode\} menu=\{menu\} \/>/,
+        /<EpisodeEnd\s+episode=\{episode\}\s+menu=\{menu\}/,
       )
       // Not before the date as well.
       expect(code(name), name).not.toMatch(/arrow\.down|<DownloadButton/)
@@ -94,11 +95,19 @@ describe("the rows of every list", () => {
     // One small sign right after the words, so that the title runs on to the grip or the dots.
     expect(order).toMatch(/\{text\}\s*<\/Text>\s*\{sign\}\s*<\/View>/)
     expect(order).toMatch(/numberOfLines=\{orderTitleLines\(fontScale\)\}/)
-    for (const name of ["QueueRow", "EpisodeRow"]) {
-      expect(code(name), name).toMatch(
-        /<DownloadSign info=\{download\}[^>]* inLine \/>/,
-      )
-    }
+    expect(code("QueueRow")).toMatch(
+      /<DownloadSign info=\{download\}[^>]* inLine \/>/,
+    )
+  })
+
+  it("keep the small cover at the left for the lists that one orders by hand", () => {
+    // A list to choose from has the big row, Downloaded too: its grey line ends with the size.
+    expect(code("EpisodeRow")).not.toMatch(/OrderRowLook/)
+    const list = code("Downloads")
+    expect(list).toMatch(/<EpisodeRow\b[^>]*\bline=\{line\}/)
+    expect(list).toMatch(/<RowsSkeleton place="padded" episodes \/>/)
+    // What is there needs no sign on a page of what is there.
+    expect(code("EpisodeRow")).toMatch(/onPhone=\{from === "downloads"\}/)
   })
 
   it("follow their words in height, in a list to drag too", () => {

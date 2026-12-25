@@ -21,7 +21,7 @@ export const TEXT_ROW = {
   lines: 4,
 } as const
 
-/** A row in an order (Up Next, own playlists, Downloaded, Bookmarks): a cover, a title and a line. */
+/** A row in an order (Up Next, own playlists, Bookmarks): a cover, a title and a line. */
 export const ORDER_ROW = {
   /** With a title on one line. A longer title makes its row higher (see `orderRowRoom`). */
   height: 56,

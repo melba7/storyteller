@@ -4,7 +4,9 @@ import { memo, useCallback, useMemo } from "react"
 import { FlatList, Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { Text } from "@/components/ui/text"
 import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
+import { END_OUT, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
@@ -14,7 +16,6 @@ import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { TRY_AGAIN, useFreeHeight, useLatestAction } from "./ListState"
-import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
 import { useEpisodesByIds } from "./hooks"
@@ -32,7 +33,7 @@ import { closeOpenRow } from "./useSwipeRow"
 
 /**
  * The Downloaded page: what is on the phone and how much room it takes, then the downloaded and
- * still-moving episodes, newest first. Each row's menu deletes the download.
+ * still-moving episodes, newest first. A row's swipe to the left and its menu remove the download.
  */
 export function Downloads({ beside }: { beside?: Beside }) {
   const map = useDownloadMap()
@@ -143,7 +144,7 @@ function DownloadList({
       }
       ListEmptyComponent={
         !loaded ? undefined : episodes.loading && ids.length > 0 ? (
-          <RowsSkeleton place="padded" />
+          <RowsSkeleton place="padded" episodes />
         ) : episodes.error ? (
           <EmptyState
             icon={CloudOff}
@@ -179,11 +180,10 @@ const DownloadRow = memo(function DownloadRow({
   chosen: boolean
   onChoose: ((episodeId: string) => void) | undefined
 }) {
-  const line = downloadLine(episode?.publishedAt ?? null, info, Date.now())
+  const line = downloadLine(episode, info, Date.now())
   if (!episode || !show) return <LeftOver info={info} status={line} />
   return (
     <EpisodeRow
-      size="order"
       episode={episode}
       show={show}
       from="downloads"
@@ -199,29 +199,33 @@ function LeftOver({ info, status }: { info: DownloadInfo; status: string }) {
   const tone = useTone()
   const title = "An episode no longer in your library"
   return (
-    <View className="flex-row">
-      <OrderRowLook
-        uri={null}
-        title={title}
-        titleColor={tone.quiet}
-        text={status}
-        line
-        end={
-          <Pressable
-            className="size-11 items-center justify-center active:opacity-60"
-            accessibilityRole="button"
-            accessibilityLabel="Remove this download"
-            onPress={() => confirmDelete({ id: info.episodeId, title })}
-          >
-            <SFIcon
-              name="trash"
-              fallback={Trash2}
-              size={17}
-              color={tone.quiet}
-            />
-          </Pressable>
-        }
-      />
+    <View
+      className="flex-row items-center"
+      style={{
+        columnGap: TEXT_ROW.gap,
+        paddingTop: TEXT_ROW.above,
+        paddingBottom: TEXT_ROW.above,
+        borderBottomWidth: 1,
+        borderBottomColor: tone.line,
+      }}
+    >
+      <View className="flex-1" accessible>
+        <Text variant="date" style={{ color: tone.quiet }}>
+          {status}
+        </Text>
+        <Text variant="rowTitle" style={{ color: tone.quiet }}>
+          {title}
+        </Text>
+      </View>
+      <Pressable
+        className="size-11 items-center justify-center active:opacity-60"
+        style={{ marginRight: -END_OUT }}
+        accessibilityRole="button"
+        accessibilityLabel="Remove this download"
+        onPress={() => confirmDelete({ id: info.episodeId, title })}
+      >
+        <SFIcon name="trash" fallback={Trash2} size={17} color={tone.quiet} />
+      </Pressable>
     </View>
   )
 }

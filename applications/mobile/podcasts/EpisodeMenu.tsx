@@ -189,6 +189,7 @@ export function useEpisodeMenu(
     transcript: inPlayer,
     upNext,
     playlist: onRemove !== undefined,
+    downloads: from === "downloads",
     ...(here ? { here } : {}),
     download: downloadEntry,
     extra,

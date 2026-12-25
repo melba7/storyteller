@@ -50,6 +50,8 @@ export type MenuFacts = {
   upNext?: boolean
   /** A row of a playlist that Mo filled. Its swipe to the left takes it out of the playlist. */
   playlist?: boolean
+  /** A row of Downloaded. Its swipe to the left removes the download or ends one that still runs. */
+  downloads?: boolean
   /** The download entry's title and whether it is destructive; null when there is none. */
   download: { title: string; destructive: boolean; icon: string } | null
   /** Extra entries for an added file, in their own group after Archive. */
@@ -90,9 +92,11 @@ function topItems({
   preview,
   upNext,
   playlist,
+  downloads,
   download,
 }: MenuFacts): MenuItem[] {
   if (playlist) return [PLAY_NEXT, REMOVE_LISTED]
+  if (downloads && download) return [PLAY_NEXT, { id: "download", ...download }]
   if (upNext) {
     return [
       ...(download ? [{ id: "download", ...download }] : []),
@@ -104,7 +108,9 @@ function topItems({
 
 /** The menu for an episode. */
 export function menuLayout(facts: MenuFacts): MenuLayout {
-  const { preview, upNext = false, playlist = false } = facts
+  const { preview, upNext = false } = facts
+  const top = topItems(facts)
+  const isOnTop = (id: string) => top.some((item) => item.id === id)
   const queueing: MenuItem[] = [
     ...(upNext
       ? [{ id: "play", title: "Play Now", icon: "play" }, PLAY_NEXT]
@@ -115,7 +121,7 @@ export function menuLayout(facts: MenuFacts): MenuLayout {
       icon: "text.line.last.and.arrowtriangle.forward",
     },
     ...(facts.queued && !upNext ? [REMOVE_QUEUED] : []),
-    ...((upNext || playlist) && !preview ? [playedItem(facts.played)] : []),
+    ...(preview || isOnTop("played") ? [] : [playedItem(facts.played)]),
   ]
   const keeping: MenuItem[] = [
     ...(preview
@@ -168,9 +174,11 @@ export function menuLayout(facts: MenuFacts): MenuLayout {
     ...(facts.extra ?? []),
   ]
   const download: MenuItem[] =
-    facts.download && !upNext ? [{ id: "download", ...facts.download }] : []
+    facts.download && !isOnTop("download")
+      ? [{ id: "download", ...facts.download }]
+      : []
   return {
-    top: topItems(facts),
+    top,
     groups: [queueing, keeping, pages, putAway, download].filter(
       (group) => group.length > 0,
     ),

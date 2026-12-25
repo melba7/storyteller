@@ -47,6 +47,23 @@ describe("what a row can do", () => {
     icon: "arrow.down.circle",
   }
 
+  it("removes the download in Downloaded, or ends one that still runs", () => {
+    const remove = {
+      title: "Remove Download",
+      destructive: true,
+      icon: "trash",
+    }
+    expect(sides({ downloads: true, download: remove })).toEqual([
+      ["right", "Play Next"],
+      ["left", "Remove Download"],
+    ])
+    // An added file is its only copy, so there the row has the swipes of any other list.
+    expect(sides({ downloads: true })).toEqual([
+      ["right", "Play Next"],
+      ["left", "Mark as Played"],
+    ])
+  })
+
   it("plays the episode next or changes its played mark", () => {
     expect(sides({ download })).toEqual([
       ["right", "Play Next"],

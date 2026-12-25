@@ -70,15 +70,31 @@ describe("downloadLine", () => {
     updatedAt: 0,
   } as const
 
+  const heard = { publishedAt: NOW, played: false }
+
   it("says when it came out, as in Up Next, and how large it is", () => {
-    expect(downloadLine(NOW, file, NOW)).toBe("Today · 49 MB")
-    expect(downloadLine(NOW - 86_400_000, file, NOW)).toBe("Yesterday · 49 MB")
-    expect(downloadLine(null, file, NOW)).toBe("49 MB")
+    expect(downloadLine(heard, file, NOW)).toBe("Today · 49 MB")
+    const old = { publishedAt: NOW - 86_400_000, played: false }
+    expect(downloadLine(old, file, NOW)).toBe("Yesterday · 49 MB")
+    expect(downloadLine({ ...old, played: true }, file, NOW)).toBe(
+      "Played · Yesterday · 49 MB",
+    )
+    expect(downloadLine({ ...old, publishedAt: null }, file, NOW)).toBe("49 MB")
   })
 
-  it("says how far the download has come", () => {
-    const queued = { episodeId: "e", state: "queued", updatedAt: 0 } as const
-    expect(downloadLine(NOW, queued, NOW)).toBe("Today · Waiting to download")
+  it("says how far the download has come, and why it failed", () => {
+    const info = { episodeId: "e", updatedAt: 0 }
+    const line = (change: object) =>
+      downloadLine(heard, { ...info, ...change } as typeof file, NOW)
+    expect(line({ state: "queued" })).toBe("Today · Waiting to download")
+    expect(line({ state: "downloading" })).toBe("Today · Downloading")
+    expect(line({ state: "failed", reason: "No room on this phone" })).toBe(
+      "Today · No room on this phone",
+    )
+  })
+
+  it("says of an episode that left the library only what its file is", () => {
+    expect(downloadLine(undefined, file, NOW)).toBe("49 MB")
   })
 })
 
