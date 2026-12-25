@@ -83,6 +83,24 @@ export default function ModalLayout() {
         }}
       />
       <Stack.Screen
+        name="sleep"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: false,
+          sheetLargestUndimmedDetentIndex: "none",
+        }}
+      />
+      <Stack.Screen
+        name="sounds"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: false,
+          sheetLargestUndimmedDetentIndex: "none",
+        }}
+      />
+      <Stack.Screen
         name="reading-settings"
         options={{
           presentation: "formSheet",
@@ -118,8 +136,9 @@ export default function ModalLayout() {
       <Stack.Screen
         name="listen/[uuid]"
         options={{
-          presentation: modalPresentation,
-          sheetShouldOverflowTopInset: true,
+          presentation: "transparentModal",
+          animation: reduceMotion ? "fade" : "slide_from_bottom",
+          contentStyle: { backgroundColor: "transparent" },
         }}
       />
       <Stack.Screen
