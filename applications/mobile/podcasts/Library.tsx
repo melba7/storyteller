@@ -26,6 +26,7 @@ import { InTheRoom } from "./ListState"
 import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
+import { PageTopShade } from "./TopShade"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
 import { useClearTop } from "./useClearTop"
@@ -51,6 +52,7 @@ export function Library() {
       <Halves left={<LibraryPane />}>
         <LibraryPage />
       </Halves>
+      <PageTopShade />
       <Stack.Screen options={clearTop} />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <LibraryBar />
