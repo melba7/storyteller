@@ -11,6 +11,7 @@ import { RADIUS } from "@/apple-look/look"
 import { Menu } from "@/components/ui/menu"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { cn } from "@/lib/utils"
 import { describeAtmosphere } from "@/modules/lofi-score/status"
 import { SFIcon } from "@/podcasts/SFIcon"
 
@@ -41,7 +42,7 @@ export function LofiAtmosphereControls({
   const { status } = atmosphere
   if (!status) {
     return (
-      <SkeletonGroup className="gap-4 py-4">
+      <SkeletonGroup className={cn("gap-7 pb-4", title ? "pt-9" : className)}>
         <Skeleton height={148} radius={RADIUS.group} />
         <Skeleton height={148} radius={RADIUS.group} />
       </SkeletonGroup>
