@@ -17,7 +17,7 @@ export interface PageColors {
   foreground: string
 }
 
-/** What is behind marked words, and the thin line under them. */
+/** What is behind marked words, and the thin line at its lower edge. */
 export interface Mark {
   ground: string
   line: string
@@ -27,7 +27,7 @@ export interface Mark {
 const WORDS = 4.5
 /** How much of a colour is in the ground and in the line. A dark page needs more to be seen. */
 const SHARES = {
-  light: { ground: 0.3, line: 0.75 },
+  light: { ground: 0.38, line: 0.8 },
   dark: { ground: 0.36, line: 0.7 },
 }
 /** A theme of one's own can have words that are hard to read anywhere: a mark still shows there. */
@@ -79,22 +79,29 @@ export function markOn(tint: string, page: PageColors): Mark {
 
 /**
  * Every mark the reader's page can have, by the name of its colour. `spoken` is the sentence that
- * is read aloud. Its colour is one of the listener's own, or "yellow" until one is chosen.
+ * is read aloud. Its colour is one of the listener's own, or "yellow" until one is chosen. It alone
+ * has a line, so that it can be told from a highlight. A line under every row of a long highlight
+ * made the page restless.
  */
 export function readerMarks(
   spoken: string | undefined,
   page: PageColors,
 ): Record<HighlightTint | "spoken", Mark> {
-  const mark = (color: HighlightTint) =>
-    markOn(highlightTint(color, page), page)
+  const mark = (color: HighlightTint): Mark => {
+    const { ground } = markOn(highlightTint(color, page), page)
+    return { ground, line: ground }
+  }
   return {
     yellow: mark("yellow"),
     red: mark("red"),
     green: mark("green"),
     blue: mark("blue"),
     magenta: mark("magenta"),
-    spoken: /^#[0-9a-f]{6}$/i.test(spoken ?? "")
-      ? markOn(spoken!, page)
-      : mark("yellow"),
+    spoken: markOn(
+      /^#[0-9a-f]{6}$/i.test(spoken ?? "")
+        ? spoken!
+        : highlightTint("yellow", page),
+      page,
+    ),
   }
 }

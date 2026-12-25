@@ -29,14 +29,15 @@ describe("marked words", () => {
   })
 
   it.each(THEMES)("are seen on the paper of $name", (page) => {
-    for (const color of HIGHLIGHTS) {
-      const { ground, line } = readerMarks(undefined, page)[color]
-      expect(ground, color).not.toBe(page.background)
+    const marks = readerMarks(undefined, page)
+    for (const color of HIGHLIGHTS)
       expect(
-        contrastBetween(line, page.background),
-        `the line of ${color}`,
-      ).toBeGreaterThan(1.3)
-    }
+        contrastBetween(marks[color].ground, page.background),
+        color,
+      ).toBeGreaterThan(1.1)
+    expect(contrastBetween(marks.spoken.line, page.background)).toBeGreaterThan(
+      1.3,
+    )
   })
 
   it("have a ground of their own for each colour", () => {
@@ -52,6 +53,13 @@ describe("marked words", () => {
     const [day] = THEMES
     expect(readerMarks("#00aaff", day!).spoken).toEqual(markOn("#00aaff", day!))
     const { spoken, yellow } = readerMarks("yellow", day!)
-    expect(spoken).toEqual(yellow)
+    expect(spoken.ground).toBe(yellow.ground)
+  })
+
+  it("have a line only under the sentence that is read aloud", () => {
+    const { spoken, ...highlights } = readerMarks("yellow", THEMES[0]!)
+    expect(spoken.line).not.toBe(spoken.ground)
+    for (const { ground, line } of Object.values(highlights))
+      expect(line).toBe(ground)
   })
 })
