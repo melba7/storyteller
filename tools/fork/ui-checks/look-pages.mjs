@@ -48,6 +48,8 @@ const LINKS = {
   "theme-edit": ["settings", "custom-theme", "custom-theme/Sepia"],
   fonts: ["settings", "custom-fonts"],
   "books-player": [PLAYER],
+  // The book plays, and the mini player shows it on the pages after this one.
+  "books-player-playing": ["continue?book={lamp}&format=readaloud"],
   speed: [PLAYER, "speed-menu?uuid={lamp}"],
   sleep: [PLAYER, "sleep"],
   sounds: [PLAYER, "sounds"],
