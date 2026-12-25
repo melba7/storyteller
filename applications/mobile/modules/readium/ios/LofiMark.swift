@@ -7,7 +7,8 @@ import UIKit
 /// them for each reading theme (apple-look/reader/markColors.ts), so that the words can be read.
 ///
 /// Readium lays its own highlight over the words, which take on its colour: blue words stood on dark
-/// blue. This one lies behind them.
+/// blue. This one lies behind them. Its corners are square, because one row can be several boxes, and
+/// round ones left notches between them.
 struct LofiMark: Hashable {
     var ground: String
     var line: String
@@ -55,7 +56,6 @@ struct LofiMark: Hashable {
         .lofi-mark {
             margin: 0 -1px 0 0;
             padding: 0 2px 0 0;
-            border-radius: 3px;
             box-sizing: border-box;
             border: 0 solid var(--lofi-mark-line);
             z-index: -1;
