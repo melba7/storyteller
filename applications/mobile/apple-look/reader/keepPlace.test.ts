@@ -1,0 +1,266 @@
+// LOFI-FORK: the scripts that keep the reader's place when the phone folds or turns
+// (modules/readium/ios/LofiReaderPage.swift), run here on a made-up chapter (see FORK.md).
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+import { runInNewContext } from "node:vm"
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+const swift = (name: string) =>
+  readFileSync(resolve(__dirname, "../../modules/readium/ios", name), "utf8")
+const PAGE = swift("LofiReaderPage.swift")
+const VIEW = swift("EPUBView.swift")
+
+/** What Swift puts behind the page's own script, joined the way Swift joins it. */
+function scripts(): string {
+  const own = /var scriptSource = """\n([\s\S]*?)\n +"""/.exec(VIEW)?.[1]
+  const added = [
+    ...VIEW.matchAll(/scriptSource \+= "(.*?)" \+ LofiReaderPage\.(\w+)/g),
+  ].map(([, between = "", name = ""]) => {
+    const text = new RegExp(
+      `static let ${name} = #"""\\n([\\s\\S]*?)\\n +"""#`,
+    ).exec(PAGE)?.[1]
+    if (!text) throw new Error(`There is no script ${name}.`)
+    return between.replaceAll("\\n", "\n") + text
+  })
+  if (!own || added.length !== 2) throw new Error("Swift joins other scripts.")
+  return (
+    own
+      .replace("\\(jsFragmentsArray)", "[]")
+      .replace("\\(initialLocatorHref)", '"ch1.xhtml"')
+      .replaceAll("\\\\", "\\") + added.join("")
+  )
+}
+
+/** The chapter: forty texts of fifty letters. A page holds as many letters as it is points wide. */
+const TEXTS = 40
+const LETTERS = 50
+
+/** A chapter in pages, with Readium's own ways to go to a place in it. */
+function openChapter() {
+  const styles: string[] = []
+  const on = new Map<string, (() => void)[]>()
+  const listen = (name: string, listener: () => void) =>
+    void on.set(name, [...(on.get(name) ?? []), listener])
+  const tell = (name: string) => on.get(name)?.forEach((listener) => listener())
+  let resized = () => {}
+  let width = 100
+  let left = 0
+  const pages = () => Math.ceil((TEXTS * LETTERS) / width)
+  const toPage = (page: number) => {
+    const next = Math.min(Math.max(page, 0), pages() - 1) * width
+    if (next === left) return
+    left = next
+    tell("scroll")
+  }
+  const rect = (letter: number) => {
+    const page = Math.floor(letter / width)
+    const x = page * width - left + (letter % width) * 0.5
+    return { left: x, right: x + 0.5, top: 10, bottom: 20 }
+  }
+  const nodes = Array.from({ length: TEXTS }, (_, at) => ({
+    at,
+    data: "x".repeat(LETTERS),
+    length: LETTERS,
+    isConnected: true,
+  }))
+  type Node = (typeof nodes)[number]
+
+  const readium = {
+    getDecorations: () => ({ items: [] }),
+    scrollToId: (id: string) => {
+      toPage(Math.floor((Number(id) * LETTERS) / width))
+      return true
+    },
+    scrollToLocator: () => false,
+    scrollToPosition: (part: string) => {
+      toPage(Math.floor(Number(part) * pages() + 0.001))
+    },
+  }
+  const root = { style: { getPropertyValue: () => "readium-paged-on" } }
+  const scroller = {
+    get scrollLeft() {
+      return left
+    },
+    set scrollLeft(value: number) {
+      toPage(Math.round(value / width))
+    },
+    get scrollWidth() {
+      return pages() * width
+    },
+  }
+  const window = {
+    get innerWidth() {
+      return width
+    },
+    innerHeight: 100,
+    get scrollX() {
+      return left
+    },
+    scrollY: 0,
+    location: { href: "readium://book/ch1.xhtml" },
+    addEventListener: listen,
+    webkit: {
+      messageHandlers: new Proxy({}, { get: () => ({ postMessage() {} }) }),
+    },
+  }
+  runInNewContext(scripts(), {
+    readium,
+    window,
+    clearTimeout,
+    setTimeout,
+    requestAnimationFrame: (frame: () => void) => setTimeout(frame, 16),
+    getComputedStyle: () => ({
+      direction: "ltr",
+      writingMode: "horizontal-tb",
+    }),
+    NodeFilter: { SHOW_TEXT: 4 },
+    IntersectionObserver: class {},
+    ResizeObserver: class {
+      constructor(listener: () => void) {
+        resized = listener
+      }
+      observe() {}
+    },
+    document: {
+      documentElement: root,
+      scrollingElement: scroller,
+      body: {},
+      head: {
+        appendChild: (style: { textContent: string }) =>
+          styles.push(style.textContent),
+      },
+      createElement: () => ({ textContent: "" }),
+      createRange: () => {
+        let from = 0
+        let to = 0
+        return {
+          setStart: (node: Node, at: number) => {
+            from = node.at * LETTERS + at
+          },
+          setEnd: (node: Node, at: number) => {
+            to = node.at * LETTERS + at
+          },
+          getClientRects: () => [rect(from), rect(to - 1)],
+        }
+      },
+      createTreeWalker: () => {
+        let at = -1
+        return {
+          nextNode: () => ++at < nodes.length,
+          get currentNode() {
+            return nodes[at]
+          },
+        }
+      },
+      getElementById: (id: string) =>
+        /^\d+$/.test(id)
+          ? { getClientRects: () => [rect(Number(id) * LETTERS)] }
+          : null,
+      addEventListener: listen,
+    },
+  })
+  tell("load")
+  resized()
+  vi.runAllTimers()
+
+  return {
+    readium,
+    styles,
+    /** The first letter on the page that is on the screen. */
+    first: () => left,
+    /** Whether a letter is on the page. */
+    shows: (letter: number) => letter >= left && letter < left + width,
+    /** What the page tells the app: which part of the chapter it shows. */
+    part: () => String(left / width / pages()),
+    /** The page gets another size. Readium keeps the points and snaps to a page. */
+    fold: (to: number, wait = true) => {
+      const points = left
+      width = to
+      left = Math.min(Math.round(points / width), pages() - 1) * width
+      if (left !== points) tell("scroll")
+      resized()
+      if (wait) vi.runAllTimers()
+    },
+    /** A finger turns the page. */
+    turn: () => {
+      tell("touchstart")
+      toPage(left / width + 1)
+      vi.runAllTimers()
+    },
+  }
+}
+
+describe("the place in a book when the phone folds or turns", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("is kept by a script that Swift joins to the page's own so that both run", () => {
+    const { styles } = openChapter()
+    expect(styles.join()).toContain("--RS__colCount: 2")
+  })
+
+  it("stays at the sentence the app went to", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    for (const width of [230, 160, 100, 230, 100]) {
+      chapter.fold(width)
+      expect(chapter.shows(21 * LETTERS), String(width)).toBe(true)
+    }
+  })
+
+  it("is the same page again after a turn of the page, a fold and a fold back", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.turn()
+    const letter = chapter.first()
+    for (const width of [230, 160, 230]) {
+      chapter.fold(width)
+      expect(chapter.shows(letter), String(width)).toBe(true)
+    }
+    chapter.fold(100)
+    expect(chapter.first()).toBe(letter)
+  })
+
+  it("does not move when the app sends the page to where it was told to be", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.turn()
+    const letter = chapter.first()
+    const before = chapter.part()
+    chapter.fold(230, false)
+    // The answer to the page that was there before the fold comes while the new one is laid out.
+    chapter.readium.scrollToPosition(before)
+    vi.runAllTimers()
+    expect(chapter.shows(letter)).toBe(true)
+    // And the answer to the new one a moment later. It starts with other words.
+    chapter.readium.scrollToPosition(chapter.part())
+    chapter.fold(100)
+    expect(chapter.first()).toBe(letter)
+  })
+
+  it("is the reader's again as soon as a finger turns the page", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.fold(230, false)
+    vi.advanceTimersByTime(50)
+    chapter.turn()
+    const letter = chapter.first()
+    expect(letter).toBeGreaterThan(21 * LETTERS)
+    chapter.fold(100)
+    expect(chapter.first()).toBe(Math.floor(letter / 100) * 100)
+  })
+
+  it("is another one when the app names a part it was never told of", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.fold(230, false)
+    chapter.readium.scrollToPosition("0.12")
+    vi.runAllTimers()
+    expect(chapter.first()).toBeLessThan(500)
+  })
+})
