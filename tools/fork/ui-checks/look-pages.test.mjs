@@ -46,12 +46,16 @@ const fits = (route, path) => {
 }
 const names = (pages) => pages.map(({ name }) => name)
 
+/** The widget's link has no page: app/+native-intent.tsx opens the player for it. */
+const ANSWERED = ["continue"]
+
 test("every link leads to a page of the app, and no page of the app is forgotten", () => {
   const all = routes()
   const seen = new Set()
   for (const page of PAGES)
     for (const link of wayTo(page, IDS, null)) {
       const path = link.split("?")[0]
+      if (ANSWERED.includes(path)) continue
       const route =
         all.find((one) => one === path) ?? all.find((one) => fits(one, path))
       assert.ok(route !== undefined, `${page.name}: there is no page ${path}`)

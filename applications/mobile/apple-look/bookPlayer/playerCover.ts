@@ -9,19 +9,25 @@ import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { type BookWithRelations } from "@/database/books"
 
-/** The square one of the audio, or without it the one of the text, which is higher than wide. */
+/**
+ * The same cover as on the book's page: a book with a text has a book's cover, two wide and three
+ * high, and one that is only heard a square one. Where that one is missing it is the other.
+ */
 export function playerCover(
   book: Pick<
     BookWithRelations,
+    | "ebook"
+    | "readaloud"
     | "audiobookCoverUrl"
     | "audioCoverSha256"
     | "ebookCoverUrl"
     | "textCoverSha256"
   >,
 ): { kind: "audio" | "text"; shape: number } {
-  const audio = book.audiobookCoverUrl || book.audioCoverSha256
   const text = book.ebookCoverUrl || book.textCoverSha256
-  return !audio && text
+  const audio = book.audiobookCoverUrl || book.audioCoverSha256
+  const hasText = Boolean(book.ebook || book.readaloud)
+  return (hasText && (text || !audio)) || (!audio && text)
     ? { kind: "text", shape: 2 / 3 }
     : { kind: "audio", shape: 1 }
 }

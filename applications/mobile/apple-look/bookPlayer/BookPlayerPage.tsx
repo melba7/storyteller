@@ -32,9 +32,15 @@ import { type BookFormat } from "./playingBook"
 export function BookPlayerPage() {
   const router = useRouter()
   const dispatch = useAppDispatch()
-  const { uuid, format = "readaloud" } = useLocalSearchParams() as {
+  const {
+    uuid,
+    format = "readaloud",
+    panel,
+  } = useLocalSearchParams() as {
     uuid: UUID
     format?: BookFormat
+    /** "chapters" opens the page with them. */
+    panel?: string
   }
   const {
     data: book,
@@ -64,14 +70,19 @@ export function BookPlayerPage() {
 
   if (book) {
     return (
-      <BookPlayer book={book} format={format} opened={opened} onClose={close} />
+      <BookPlayer
+        book={book}
+        format={format}
+        opened={opened}
+        startsWithChapters={panel === "chapters"}
+        onClose={close}
+      />
     )
   }
   if (isLoading || isUninitialized) {
     return (
       <Without
         title=" "
-        second=" "
         picture={(width, height) => (
           <PictureShape width={width} height={height} />
         )}
@@ -84,9 +95,8 @@ export function BookPlayerPage() {
   return (
     <Without
       title="Book not found"
-      second="It may have been removed from this phone."
       picture={(width, height) => <NoBook width={width} height={height} />}
-      track={null}
+      track={<Sentence words="It may have been removed from this phone." />}
       transport={<GoBack onPress={close} />}
       onClose={close}
     />
@@ -96,14 +106,12 @@ export function BookPlayerPage() {
 /** The frame without a book. Everything keeps the place it has with one. */
 function Without({
   title,
-  second,
   picture,
   track,
   transport,
   onClose,
 }: {
   title: string
-  second: string
   picture: (width: number, height: number) => ReactNode
   track: ReactNode
   transport: ReactNode
@@ -117,7 +125,7 @@ function Without({
       picture={picture}
       over=" "
       title={title}
-      second={{ label: second }}
+      second={{ label: " " }}
       track={track}
       transport={transport}
       middle={{ height: CHAPTER_BAR_HEIGHT, content: null }}
@@ -147,6 +155,19 @@ function NoBook({ width, height }: { width: number; height: number }) {
   )
 }
 
+function Sentence({ words }: { words: string }) {
+  const colors = usePlayerColors()
+  return (
+    <Text
+      variant="second"
+      style={{ color: colors.tint }}
+      maxFontSizeMultiplier={WORDS_MAX_SCALE}
+    >
+      {words}
+    </Text>
+  )
+}
+
 function GoBack({ onPress }: { onPress: () => void }) {
   const colors = usePlayerColors()
   return (
@@ -161,7 +182,7 @@ function GoBack({ onPress }: { onPress: () => void }) {
         style={{ color: colors.bottom }}
         maxFontSizeMultiplier={WORDS_MAX_SCALE}
       >
-        Go back
+        Go Back
       </Text>
     </Pressable>
   )

@@ -1,7 +1,5 @@
 import { Gauge } from "lucide-react-native"
 
-import { type ChipColors, speedText } from "@/apple-look/bookPlayerChips"
-import { PlayerChip } from "@/apple-look/PlayerChip"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -16,11 +14,9 @@ import {
 type Props = {
   /** Colour class for the icon and the speed label. */
   iconClassName?: string
-  /** Draws a chip of the player's row, in these colours. */
-  chip?: ChipColors
 }
 
-export function SpeedItem({ iconClassName = "text-foreground", chip }: Props) {
+export function SpeedItem({ iconClassName = "text-foreground" }: Props) {
   const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
   const currentSpeed = useAppSelector(getPlaybackRate)
 
@@ -28,17 +24,6 @@ export function SpeedItem({ iconClassName = "text-foreground", chip }: Props) {
 
   const openSpeedMenu = () => {
     openBookSpeed(bookUuid)
-  }
-  if (chip) {
-    return (
-      <PlayerChip
-        {...chip}
-        big={speedText(currentSpeed)}
-        label="Speed"
-        accessibilityLabel={`Playback speed, ${currentSpeed}x`}
-        onPress={openSpeedMenu}
-      />
-    )
   }
 
   return (

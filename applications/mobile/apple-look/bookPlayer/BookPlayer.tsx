@@ -48,12 +48,14 @@ export function BookPlayer({
   book,
   format,
   opened,
+  startsWithChapters,
   onClose,
 }: {
   book: BookWithRelations
   format: BookFormat
   /** The book was given to the player. */
   opened: boolean
+  startsWithChapters: boolean
   onClose: () => void
 }) {
   const router = useRouter()
@@ -71,7 +73,7 @@ export function BookPlayer({
   const trackCount = useAppSelector(getTrackCount)
   useRecapOffer(book, format, "audio", !loading && trackCount > 0)
 
-  const [chaptersOpen, setChaptersOpen] = useState(false)
+  const [chaptersOpen, setChaptersOpen] = useState(startsWithChapters)
   const { chapters, index } = usePlayingChapter()
   const sounds = useBookSounds("audio")
   const bookmark = useBookmarkHere(book, format)

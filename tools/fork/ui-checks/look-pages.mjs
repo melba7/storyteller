@@ -39,6 +39,12 @@ const LINKS = {
   "theme-edit": ["settings", "custom-theme", "custom-theme/Sepia"],
   fonts: ["settings", "custom-fonts"],
   "books-player": [PLAYER],
+  // The Home Screen widget's link: it opens the player and plays.
+  "books-player-playing": ["continue?book={lamp}&format=readaloud"],
+  "books-player-chapters": [`${PLAYER}&panel=chapters`],
+  // A long title, and a book whose files are not on the phone.
+  "books-player-broken": ["listen/{bookLong}?format=readaloud"],
+  "books-player-missing": ["listen/no-such-book?format=readaloud"],
   speed: [PLAYER, "speed-menu?uuid={lamp}"],
   sleep: [PLAYER, "sleep"],
   sounds: [PLAYER, "sounds"],
