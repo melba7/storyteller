@@ -60,12 +60,13 @@ export function seasonEpisode(
     .join(" ")
 }
 
-/** The parts of a row's grey line: date, season and episode. ("Played" is the capsule's.) */
+/** The parts of a row's grey line: "Played" for a played one, the date, season and episode. */
 export function dateLineParts(
   episode: Pick<StoredEpisode, "publishedAt" | "season" | "number" | "played">,
   now: number,
 ): string[] {
   return [
+    episode.played ? "Played" : "",
     dateWords(episode.publishedAt, now),
     seasonEpisode(episode.season, episode.number),
   ].filter((part) => part !== "")
@@ -82,8 +83,9 @@ export function shortLength(seconds: number | null): string {
 }
 
 /**
- * What the capsule on a row says: the length, the time left at the speed for an episode that
- * was started (with its progress, 0 to 1) or "Played".
+ * What the capsule on a row says: the length, or the time left at the speed for an episode that
+ * was started (with its progress, 0 to 1). A played one starts over, so it has its length again;
+ * the line above its title says that it was played.
  */
 export function capsuleLook(
   episode: Pick<
@@ -92,10 +94,9 @@ export function capsuleLook(
   >,
   speed = 1,
 ): { label: string; progress: number | null; spoken: string } {
-  if (episode.played)
-    return { label: "Played", progress: null, spoken: "Played" }
   const { durationSeconds: duration, positionSeconds: position } = episode
   if (
+    !episode.played &&
     duration !== null &&
     duration > 0 &&
     position > 0 &&

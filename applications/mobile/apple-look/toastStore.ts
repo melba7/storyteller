@@ -1,0 +1,81 @@
+// LOFI-FORK: the short line that says what was just done (see apple-look/Toast.tsx, FORK.md).
+import { type Symbol } from "./Buttons"
+
+export type ToastNote = {
+  /** What was done, in a few words: "Added to Up Next". */
+  text: string
+  symbol?: Symbol
+  /** Takes it back. Only where it comes back exactly as it was. */
+  undo?: () => void
+}
+
+export type ShownToast = ToastNote & { key: number }
+
+/** How long a line stays, in milliseconds. One with Undo gives a finger the time to reach it. */
+export const TOAST_MS = 2500
+export const UNDO_MS = 4000
+
+/** Keeps the one line there is. A new one takes the place of the one before. */
+export function createToasts(
+  later: (run: () => void, ms: number) => () => void = (run, ms) => {
+    const timer = setTimeout(run, ms)
+    return () => clearTimeout(timer)
+  },
+) {
+  let shown: ShownToast | null = null
+  let count = 0
+  let cancel = () => {}
+  const listeners = new Set<() => void>()
+  // The places it can be drawn, the last one on top: a page over the tabs brings its own.
+  let hosts: readonly number[] = []
+
+  function publish(next: ShownToast | null) {
+    shown = next
+    for (const listener of [...listeners]) listener()
+  }
+
+  function hide() {
+    cancel()
+    cancel = () => {}
+    if (shown) publish(null)
+  }
+
+  return {
+    get: () => shown,
+    top: () => hosts[hosts.length - 1] ?? null,
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+    show(note: ToastNote) {
+      cancel()
+      count += 1
+      publish({ ...note, key: count })
+      cancel = later(hide, note.undo ? UNDO_MS : TOAST_MS)
+    },
+    hide,
+    /** Takes a line back and puts it away. */
+    undo() {
+      const undo = shown?.undo
+      hide()
+      undo?.()
+    },
+    addHost(id: number) {
+      hosts = [...hosts, id]
+      publish(shown)
+      return () => {
+        hosts = hosts.filter((one) => one !== id)
+        publish(shown)
+      }
+    },
+  }
+}
+
+export const toasts = createToasts()
+
+/** Says in one short line at the bottom what was just done. */
+export function showToast(note: ToastNote) {
+  toasts.show(note)
+}

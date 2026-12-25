@@ -1,55 +1,85 @@
-// LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
-import { ChevronRightIcon, type LucideIcon } from "lucide-react-native"
+// LOFI-FORK: the groups of rows of settings, the same in both halves and in sheets (see
+// docs/POLISH-DESIGN.md, FORK.md). podcasts/SettingsGroup.tsx has the same look for rows that bring
+// their own lines.
+import { ChevronRight, type LucideIcon } from "lucide-react-native"
 import {
   Children,
   Fragment,
   type ReactElement,
   type ReactNode,
+  createContext,
   isValidElement,
+  use,
 } from "react"
-import { Platform, Pressable, View, useWindowDimensions } from "react-native"
+import { Pressable, View, useWindowDimensions } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { ButtonGroup } from "@/components/ui/ButtonGroup"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
+import { SFIcon } from "@/podcasts/SFIcon"
 
-/**
- * The classes for a screen that sits behind grouped lists: a light grey in
- * light mode and black in dark mode, so the white or dark grey cards stand out.
- */
-export const groupedScreenClass = "bg-secondary dark:bg-background"
+/** The ground of a page with groups: light grey in light mode, black in dark mode. */
+export const groupedScreenClass = "bg-grouped"
 
-/**
- * The same ground for a sheet, as the first thing in it. The sheet itself is `bg-background`: the
- * light grey is mostly see-through, and without a ground of its own iOS's glass showed the page
- * behind the words.
- */
-export function GroupedGround() {
-  return <View className={cn("absolute inset-0", groupedScreenClass)} />
+/** Whether the groups stand in a sheet, which is lighter than a page in dark mode. */
+const OnSheet = createContext(false)
+
+/** Put it around the groups of a sheet: they take the sheet's colour for groups. */
+export function SheetGroups({ children }: { children: ReactNode }) {
+  return <OnSheet value={true}>{children}</OnSheet>
 }
 
-/** Whether the system is iOS 26 or newer, which rounds cards more. */
-const isIOS26 =
-  Platform.OS === "ios" && parseInt(String(Platform.Version), 10) >= 26
+/**
+ * The ground of a sheet with groups, as the first thing in it. Without a ground of its own iOS's
+ * glass showed the page behind the words.
+ */
+export function GroupedGround() {
+  return (
+    <View
+      className={cn(
+        "absolute inset-0",
+        use(OnSheet) ? "bg-sheet" : "bg-grouped",
+      )}
+    />
+  )
+}
 
-const ICON_INSET = 52
-const TEXT_INSET = 16
+/** The box around a group's rows. */
+export function useGroupClass() {
+  return cn(
+    "overflow-hidden rounded-[26px]",
+    use(OnSheet) ? "bg-sheet-group" : "bg-group",
+  )
+}
+
+/** A group's title stands over its rows' words, and so does its explanation. */
+export const groupTitleClass = "text-muted-foreground mb-2 px-5"
+
+/** Lines between rows, one point high. */
+export const groupLineClass = "bg-foreground/15"
+
+/** How far rows keep from the group's sides, and where the words after a symbol start. */
+const SIDE = 20
+const SYMBOL_COLUMN = 30
+const SYMBOL_GAP = 12
 
 /**
- * The muted text under a card. Its lines have a whole height (as every text here does), because
- * React Native can leave out the last line of a text far down a long page when heights are not
- * whole.
+ * The explanation under a group, 15 regular. Its lines have a whole height (as every text here
+ * does), because React Native can leave out the last line of a text far down a long page when
+ * heights are not whole.
  */
 export const footerTextClass =
-  "text-muted-foreground text-[13px] leading-[18px]"
+  "text-muted-foreground text-[13.41px] leading-[17.88px]"
 
 type SectionProps = {
-  /** A muted heading above the card, in sentence case. */
+  /** The group's title, 17 semibold, in title case. */
   title?: string | undefined
-  /** Muted explanatory text under the card. */
+  /** An explanation under the group, 15 regular. */
   footer?: ReactNode
+  /** `className="mt-0"` for a first group that needs no room above it. */
   className?: string | undefined
   /** The left inset of the separators, when rows are not plain GroupedRows. */
   separatorInset?: number
@@ -57,8 +87,8 @@ type SectionProps = {
 }
 
 /**
- * Apple's inset grouped section: an optional heading, a rounded card holding
- * the rows with a separator between them, and an optional footer.
+ * Apple's inset group: an optional title, a rounded box with the rows and a line between them that
+ * starts at their words, and an optional explanation under it.
  */
 export function GroupedSection({
   title,
@@ -68,24 +98,20 @@ export function GroupedSection({
   children,
 }: SectionProps) {
   const items = Children.toArray(children)
+  const group = useGroupClass()
 
   return (
-    <View className={cn("mt-6", className)}>
+    <View className={cn(title ? "mt-9" : "mt-7", className)}>
       {title ? (
         <Text
+          variant="cardTitle"
           accessibilityRole="header"
-          // As in the podcasts part. It looked like the footer of the card above it.
-          className="text-muted-foreground mb-2 px-4 text-sm font-semibold"
+          className={groupTitleClass}
         >
           {title}
         </Text>
       ) : null}
-      <View
-        className={cn(
-          "bg-card overflow-hidden",
-          isIOS26 ? "rounded-[26px]" : "rounded-2xl",
-        )}
-      >
+      <View className={group}>
         {items.map((child, i) => {
           const next = items[i + 1]
           return (
@@ -100,9 +126,9 @@ export function GroupedSection({
       </View>
       {footer ? (
         typeof footer === "string" ? (
-          <Text className={cn(footerTextClass, "mt-2 px-4")}>{footer}</Text>
+          <Text className={cn(footerTextClass, "mt-2 px-5")}>{footer}</Text>
         ) : (
-          <View className="mt-2 px-4">{footer}</View>
+          <View className="mt-2 px-5">{footer}</View>
         )
       ) : null}
     </View>
@@ -117,57 +143,78 @@ type InsetProps = {
 }
 
 function separatorInset(next: unknown) {
-  if (!isValidElement(next)) return TEXT_INSET
+  if (!isValidElement(next)) return SIDE
   let props = (next as ReactElement<InsetProps>).props
   // A row wrapped in `<Link asChild>` is the Link's only child.
   if (props.asChild && isValidElement(props.children)) {
     props = (props.children as ReactElement<InsetProps>).props
   }
-  return props.icon || props.leading ? ICON_INSET : TEXT_INSET
+  return props.icon || props.leading ? SIDE + SYMBOL_COLUMN + SYMBOL_GAP : SIDE
 }
 
 function Separator({ inset }: { inset: number }) {
   return (
     <View
-      className="bg-border h-px"
-      style={{ marginLeft: inset }}
+      className={cn("h-px", groupLineClass)}
+      style={{ marginLeft: inset, marginRight: SIDE }}
       importantForAccessibility="no-hide-descendants"
     />
   )
 }
 
+/** The small chevron of a row that opens a page. */
+export function RowChevron() {
+  const quiet = useCSSVariable("--color-muted-foreground") as string
+  return (
+    <SFIcon
+      name="chevron.right"
+      size={13}
+      color={quiet}
+      fallback={ChevronRight}
+    />
+  )
+}
+
+/** A row's symbol, in a column that is the same for all of them, so that the words line up. */
+export function RowSymbol({ children }: { children: ReactNode }) {
+  return (
+    <View className="items-center" style={{ width: SYMBOL_COLUMN }}>
+      {children}
+    </View>
+  )
+}
+
 type RowProps = {
-  /** The row's main text, 17 points. */
+  /** The row's words, 19 regular. */
   title?: ReactNode
-  /** A muted line under the title, 15 points. */
+  /** A quiet line under them, 15 regular. */
   subtitle?: ReactNode
-  /** A muted value at the right, like "5s" or the current choice. */
+  /** A quiet value at the right, like "5s" or the current choice. It can stand before `trailing`. */
   value?: ReactNode
-  /** An icon at the left, drawn in the purple tint. */
+  /** A symbol at the left, in the accent. */
   icon?: LucideIcon | undefined
-  /** A custom view at the left, for icons that are not Lucide icons. */
+  /** A symbol of one's own at the left, 22 big. */
   leading?: ReactNode
   /** A control at the right, such as a Switch. It replaces the chevron. */
   trailing?: ReactNode
   /** Makes the row tappable, with a chevron unless `trailing` is set. */
   onPress?: (() => void) | undefined
-  /** Draws the title in the destructive colour. */
+  /** Draws the words in red. */
   destructive?: boolean | undefined
-  /** Draws the title in the purple tint, like a text button. */
+  /** Draws the words in the accent: the row is a button. */
   tinted?: boolean | undefined
   disabled?: boolean | undefined
   accessibilityLabel?: string | undefined
   /** Hides the chevron on a tappable row, for rows that do not open a screen. */
   hideChevron?: boolean | undefined
   className?: string | undefined
-  /** Content under the title line, for example a slider across the full width. */
+  /** Content under the row's words, for example a slider across the full width. */
   children?: ReactNode
 }
 
 /**
- * Apple's list row: at least 44 points high with 16 points of padding, a
- * leading icon, title and subtitle, a trailing value or control, and a
- * chevron when it can be pressed. Children are drawn under the title line.
+ * One row of a group, at least 54 high: a symbol, the words with a line under them, a value or a
+ * control at the right, and a chevron when it opens a page. Children stand under all of that.
  */
 export function GroupedRow({
   title,
@@ -196,8 +243,9 @@ export function GroupedRow({
   const valueText =
     value != null ? (
       <Text
+        variant="body"
         className={cn(
-          "text-muted-foreground text-[17px] leading-[22px]",
+          "text-muted-foreground",
           !valueBelow && "max-w-[55%] shrink-0 text-right",
         )}
       >
@@ -208,14 +256,18 @@ export function GroupedRow({
   const content = (
     <>
       {hasHeader ? (
-        <View className="min-h-[44px] flex-row items-center gap-3 py-2">
-          {icon ? <Icon as={icon} size={22} className="text-primary" /> : null}
-          {leading}
+        <View className="min-h-[54px] flex-row items-center gap-3 py-2.5">
+          {icon ? (
+            <RowSymbol>
+              <Icon as={icon} size={22} className="text-primary" />
+            </RowSymbol>
+          ) : null}
+          {leading ? <RowSymbol>{leading}</RowSymbol> : null}
           <View className="flex-1">
             {title != null ? (
               <Text
+                variant="body"
                 className={cn(
-                  "text-[17px] leading-[22px]",
                   destructive && "text-destructive",
                   tinted && "text-primary",
                   disabled && "opacity-50",
@@ -225,7 +277,7 @@ export function GroupedRow({
               </Text>
             ) : null}
             {subtitle != null ? (
-              <Text className="text-muted-foreground text-[15px] leading-5">
+              <Text variant="caption" className="text-muted-foreground mt-0.5">
                 {subtitle}
               </Text>
             ) : null}
@@ -234,13 +286,7 @@ export function GroupedRow({
           </View>
           {valueBelow ? null : valueText}
           {choicesBelow ? null : trailing}
-          {showChevron ? (
-            <Icon
-              as={ChevronRightIcon}
-              size={18}
-              className="text-muted-foreground"
-            />
-          ) : null}
+          {showChevron ? <RowChevron /> : null}
         </View>
       ) : null}
       {children}
@@ -254,7 +300,7 @@ export function GroupedRow({
         accessibilityLabel={accessibilityLabel}
         disabled={disabled}
         onPress={timedPress(onPress)}
-        className={cn("active:bg-accent px-4", className)}
+        className={cn("active:bg-foreground/10 px-5", className)}
       >
         {content}
       </Pressable>
@@ -265,7 +311,7 @@ export function GroupedRow({
     <View
       accessibilityLabel={accessibilityLabel}
       accessible={accessibilityLabel ? true : undefined}
-      className={cn("px-4", className)}
+      className={cn("px-5", className)}
     >
       {content}
     </View>
