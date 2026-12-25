@@ -1,6 +1,7 @@
 // LOFI-FORK: what Profile's page Reading shows (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { readerMarks } from "@/apple-look/reader/markColors"
 import { defaultPreferences } from "@/database/preferencesTypes"
 
 import { fontNames, markColor, pageTheme } from "./reading"
@@ -29,8 +30,13 @@ describe("the page Reading", () => {
   })
 
   it("marks a sentence with any saved colour, also the first one, which is a name", () => {
-    expect(markColor("yellow")).toBe("#FFFF004D")
-    expect(markColor("#aabbcc")).toBe("#aabbcc4D")
-    expect(markColor("tomato")).toBe("tomato")
+    const [day] = defaultPreferences.colorThemes
+    const yellow = markColor("yellow", day)
+    expect(yellow).toBe(readerMarks("yellow", day!).spoken.ground)
+    expect(markColor("#00aaff", day)).toBe(
+      readerMarks("#00aaff", day!).spoken.ground,
+    )
+    // A name that is none of ours is drawn as the first colour, in the reader too.
+    expect(markColor("tomato", day)).toBe(yellow)
   })
 })

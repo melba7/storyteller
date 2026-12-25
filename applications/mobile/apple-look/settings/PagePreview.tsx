@@ -46,7 +46,7 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
           style={
             readaloudDecoratorStyle === "underline"
               ? { textDecorationLine: "underline" }
-              : { backgroundColor: markColor(readaloudColor) }
+              : { backgroundColor: markColor(readaloudColor, theme) }
           }
         >
           that a single man in possession of a good fortune,
