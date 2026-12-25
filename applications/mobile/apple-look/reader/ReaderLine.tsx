@@ -5,6 +5,7 @@ import { Pressable, View, useWindowDimensions } from "react-native"
 import { GestureDetector } from "react-native-gesture-handler"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { bookAsks, useShownPlaying } from "@/apple-look/bookPlayer/useBookAsks"
 import { RADIUS } from "@/apple-look/look"
 import { MINI_SKIP, MiniButton } from "@/apple-look/mini/MiniButton"
 import { AudiobookCover } from "@/components/AudiobookCover"
@@ -12,14 +13,10 @@ import { EbookCover } from "@/components/EbookCover"
 import { HideableView } from "@/components/ui/HideableView"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
-import { Storyteller } from "@/modules/readium"
 import { tap } from "@/podcasts/haptics"
 import { nextFragmentPressed, previousFragmentPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
-import {
-  getIsAudioLoading,
-  getIsPlaying,
-} from "@/store/selectors/bookshelfSelectors"
+import { getIsAudioLoading } from "@/store/selectors/bookshelfSelectors"
 
 import { ReaderTrack, TRACK_SIDES } from "./ReaderTrack"
 import { steppedTo } from "./placeDrag"
@@ -138,7 +135,7 @@ function Buttons({
   sentences: boolean
 }) {
   const dispatch = useAppDispatch()
-  const isPlaying = useAppSelector(getIsPlaying)
+  const isPlaying = useShownPlaying()
   const isLoading = useAppSelector(getIsAudioLoading)
   const { play, skip, button } = long ? LONG : SHORT
   return (
@@ -163,9 +160,9 @@ function Buttons({
         onPress={() => {
           // While the book still opens, a play would start at its front (see playOnceOpen.ts).
           if (isLoading) return
-          if (isPlaying) void Storyteller.pause()
+          if (isPlaying) bookAsks.pause()
           // From the sentence one sees, not from a little before it.
-          else void Storyteller.play(false)
+          else bookAsks.play(false)
         }}
       />
       {sentences ? (

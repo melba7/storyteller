@@ -17,6 +17,11 @@ import {
   getPlayingChapters,
 } from "@/apple-look/bookPlayer/playingBook"
 import {
+  bookAsks,
+  useBookSkip,
+  useShownPlaying,
+} from "@/apple-look/bookPlayer/useBookAsks"
+import {
   useBookSleepMenu,
   useBookSpeedMenu,
 } from "@/apple-look/bookPlayer/useBookMenus"
@@ -29,13 +34,12 @@ import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
-import { AUDIOBOOK_TOC_LOOKAHEAD_SECONDS, Storyteller } from "@/modules/readium"
+import { AUDIOBOOK_TOC_LOOKAHEAD_SECONDS } from "@/modules/readium"
 import { type RootState, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
 import {
   getCurrentTrack,
   getIsAudioLoading,
-  getIsPlaying,
 } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
@@ -77,12 +81,13 @@ function getChapterName(state: RootState): string | null {
  */
 export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   const { data: book, isSuccess } = useGetBookQuery({ uuid: uuid as UUID })
-  const isPlaying = useAppSelector(getIsPlaying) && open
+  const isPlaying = useShownPlaying() && open
   const isLoading = useAppSelector(getIsAudioLoading) && open
   const chapter = useAppSelector((state) =>
     open ? getChapterName(state) : null,
   )
   const { form, onLayout } = useMiniForm()
+  const goBy = useBookSkip()
   // It was removed from the phone since it played.
   const isGone = isSuccess && !book && !open
   useEffect(() => {
@@ -95,11 +100,11 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   const isReady = open && !isLoading
   const play = () => {
     if (!isReady) playRemembered({ uuid, format }, open)
-    else if (isPlaying) void Storyteller.pause()
-    else void Storyteller.play(true)
+    else if (isPlaying) bookAsks.pause()
+    else bookAsks.play(true)
   }
   const skip = (seconds: number) => {
-    if (isReady) void Storyteller.seekBy(seconds)
+    if (isReady) goBy(seconds)
     else skipRemembered({ uuid, format }, seconds, open)
   }
   const menu: MiniMenu = {

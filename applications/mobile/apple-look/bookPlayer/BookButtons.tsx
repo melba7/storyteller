@@ -12,17 +12,14 @@ import { PlayerRow } from "@/apple-look/player/PlayerRow"
 import { PlayerTransport } from "@/apple-look/player/PlayerTransport"
 import { type useBookSounds } from "@/lofi/useBookSounds"
 import { AirPlayView } from "@/modules/podcasts/airPlayView"
-import { Storyteller } from "@/modules/readium"
 import { AirPlayButton } from "@/podcasts/AirPlayButton"
 import { useAppSelector } from "@/store/appState"
-import {
-  getIsAudioLoading,
-  getIsPlaying,
-} from "@/store/selectors/bookshelfSelectors"
+import { getIsAudioLoading } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
 import { ChapterBar } from "./ChapterBar"
 import { chapterAfter } from "./bookChapters"
+import { bookAsks, useBookSkip, useShownPlaying } from "./useBookAsks"
 import { useBookSleepMenu, useBookSpeedMenu } from "./useBookMenus"
 import { useChapterMoves, usePlayingChapter } from "./useChapterMoves"
 
@@ -35,12 +32,13 @@ export function BookTransport({
   /** Until then the player still has the book before, or none. */
   ready: boolean
 }) {
-  const playing = useAppSelector(getIsPlaying)
+  const playing = useShownPlaying()
+  const goBy = useBookSkip()
   const loading = useAppSelector(getIsAudioLoading)
   const speed = useBookSpeedMenu(uuid)
   const sleep = useBookSleepMenu()
   const skip = (seconds: number) => () => {
-    if (ready) void Storyteller.seekBy(seconds)
+    if (ready) goBy(seconds)
   }
   return (
     <PlayerTransport
@@ -56,8 +54,8 @@ export function BookTransport({
       buffering={loading}
       onPlay={() => {
         if (!ready) return
-        if (playing) void Storyteller.pause()
-        else void Storyteller.play(true)
+        if (playing) bookAsks.pause()
+        else bookAsks.play(true)
       }}
       forward={{
         symbol: "goforward.30",
