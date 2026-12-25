@@ -1,6 +1,6 @@
 // LOFI-FORK: the Books player when it has nothing to play (see docs/POLISH-DESIGN.md, FORK.md).
 import { BookX } from "lucide-react-native"
-import { View } from "react-native"
+import { ScrollView } from "react-native"
 
 import { lyingFold } from "@/apple-look/foldRules"
 import { CloseButton } from "@/apple-look/player/PlayerBars"
@@ -54,12 +54,16 @@ export function BookTrouble({
       close={<CloseButton label="Close the player" onPress={onClose} />}
       onClose={onClose}
     >
-      <View
-        className="absolute justify-center"
+      {/* It scrolls when the words are very large. */}
+      <ScrollView
+        className="absolute"
         style={{ ...insets, top: fold ?? insets.top }}
+        contentContainerStyle={{ flexGrow: 1 }}
+        contentInsetAdjustmentBehavior="never"
+        alwaysBounceVertical={false}
       >
         <EmptyState icon={BookX} {...words} {...ways} colors={colors} />
-      </View>
+      </ScrollView>
     </PlayerStage>
   )
 }
