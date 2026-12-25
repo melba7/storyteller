@@ -194,16 +194,17 @@ function Settings({ show }: { show: Show }) {
               onChange={(notify) => change({ notify })}
             />
           </GroupedSection>
-          <GroupedSection title="Ads">
+          {/* The same words as in Profile, under Ad Skipping. */}
+          <GroupedSection title="Skip">
             <MenuRow
-              title="Skip Ads"
+              title="Sponsor Ads"
               value={settings.skipAds}
               choices={FOLLOW}
               label={followLabel}
               onChoose={(skipAds) => change({ skipAds })}
             />
             <MenuRow
-              title="Skip the Hosts' Own Plugs"
+              title="The Hosts' Own Plugs"
               value={settings.skipPlugs}
               choices={FOLLOW}
               label={followLabel}

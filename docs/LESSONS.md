@@ -802,6 +802,11 @@ One line per lesson.
   Up Next, "Play Next" shining through "Played" in the lists of episodes. The
   second one was there since the swipes were built, because every picture was
   taken after the finger had let go. Take pictures while it still pulls.
+- 2026-12-25: an episode's four buttons stood in one row in every picture,
+  because no episode of the made-up library had more than an hour left. With "2h
+  41m left" the last one fell into a second row, closed and open. In a row whose
+  words can grow one part gives way, and it is looked at once with the longest
+  words of real life.
 - 2026-12-25: no component or import may be called `Symbol`. The React Compiler's
   code calls JavaScript's own `Symbol.for` in every file, so each page ended
   with "undefined is not a function". Types and tests were green: a change that
