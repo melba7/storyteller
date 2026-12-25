@@ -1,0 +1,175 @@
+// LOFI-FORK: how many covers stand beside each other, and how wide they are (see
+// apple-look/tileRules.ts, FORK.md).
+import { describe, expect, it } from "vitest"
+
+import { type Room, halvesOf } from "./foldRules"
+import {
+  type GridKind,
+  type TileKind,
+  cellStyle,
+  gridFrame,
+  shelfTile,
+} from "./tileRules"
+
+const room = (width: number, height: number, left = 0, right = 0): Room => ({
+  width,
+  height,
+  left,
+  right,
+})
+
+const CLOSED = room(466, 678, 0, 84)
+const OPEN = room(951, 669, 0, 84)
+const UPRIGHT = room(669, 951)
+const IPHONE = room(430, 932)
+const CLOSED_SIDE = room(678, 466, 84)
+const IPHONE_SIDE = room(874, 402, 62, 62)
+const SPLIT_LEFT = room(470, 669, 84)
+const HALVES = halvesOf(OPEN, 475.5)
+
+const flat = { bigWords: false, bent: false }
+
+describe("a grid", () => {
+  const columns = (kind: GridKind) => (at: Room) =>
+    gridFrame(kind, at, flat).columns
+
+  it("has as many covers beside each other as the design says", () => {
+    const phones = [CLOSED, OPEN, UPRIGHT, IPHONE, SPLIT_LEFT]
+    expect(phones.map(columns("shows"))).toEqual([2, 4, 3, 2, 2])
+    expect(phones.map(columns("books"))).toEqual([3, 6, 4, 3, 3])
+    expect(phones.map(columns("tiles"))).toEqual([2, 4, 3, 2, 2])
+  })
+
+  it("goes by the same width of a cover on a phone that lies", () => {
+    expect([CLOSED_SIDE, IPHONE_SIDE].map(columns("shows"))).toEqual([3, 4])
+    expect([CLOSED_SIDE, IPHONE_SIDE].map(columns("books"))).toEqual([4, 6])
+  })
+
+  it("has the cells of Apple's own grids", () => {
+    const cell = (at: Room) => gridFrame("shows", at, flat).cell
+    expect(cell(CLOSED)).toBeCloseTo(165, 0)
+    expect(cell(OPEN)).toBeCloseTo(186.7, 0)
+    expect(cell(UPRIGHT)).toBeCloseTo(201.7, 0)
+    expect(cell(IPHONE)).toBeCloseTo(189, 0)
+  })
+
+  it("fills the content's width and is never a hair too wide for it", () => {
+    for (const at of [CLOSED, OPEN, UPRIGHT, IPHONE, CLOSED_SIDE, SPLIT_LEFT]) {
+      for (const kind of ["shows", "books", "tiles"] as const) {
+        for (const bent of [false, true]) {
+          const grid = gridFrame(kind, at, { bigWords: false, bent })
+          const cells = Array.from({ length: grid.columns }, (_, column) => {
+            const { width, marginLeft } = cellStyle(grid, column)
+            return width + marginLeft
+          })
+          const used = cells.reduce((sum, one) => sum + one, 0)
+          const width = at.width - grid.left - grid.right
+          expect(used).toBeLessThanOrEqual(width)
+          expect(width - used).toBeLessThan(grid.columns / 3 + 0.01)
+        }
+      }
+    }
+  })
+
+  it("keeps the fold free while the phone is half folded", () => {
+    const bent = { bigWords: false, bent: true }
+    expect(gridFrame("shows", OPEN, bent)).toMatchObject({
+      columns: 4,
+      cell: 161 + 2 / 3,
+      middle: 32,
+      left: 120,
+      right: 120,
+    })
+    // As many covers as on the flat phone: they only move aside.
+    expect(gridFrame("books", OPEN, bent).columns).toBe(6)
+    // On its other side the strip is at the left.
+    expect(gridFrame("shows", room(951, 669, 84), bent)).toMatchObject({
+      left: 120,
+      right: 120,
+    })
+    // Upright the fold lies, and a page scrolls over it.
+    expect(gridFrame("shows", UPRIGHT, bent)).toEqual(
+      gridFrame("shows", UPRIGHT, flat),
+    )
+  })
+
+  it("has an even number of covers wherever the fold runs through it", () => {
+    for (let text = 0; text < 2; text += 1)
+      for (const kind of ["shows", "books", "tiles"] as const) {
+        const grid = gridFrame(kind, OPEN, { bent: false, bigWords: text > 0 })
+        expect(grid.columns % 2).toBe(0)
+      }
+  })
+
+  it("stands in one half with covers that can still be read", () => {
+    for (const half of [HALVES.left, HALVES.right]) {
+      expect(gridFrame("shows", half, flat).columns).toBe(2)
+      expect(gridFrame("shows", half, { ...flat, bent: true }).middle).toBe(16)
+      expect(gridFrame("books", half, flat).cell).toBeGreaterThan(104)
+    }
+  })
+
+  it("has fewer covers beside each other when the text is very large", () => {
+    const big = { bigWords: true, bent: false }
+    expect(gridFrame("shows", UPRIGHT, big).columns).toBe(2)
+    expect(gridFrame("books", CLOSED, big).columns).toBe(2)
+    expect(gridFrame("shows", OPEN, big).columns).toBe(2)
+    // One cover alone would fill the closed phone.
+    expect(gridFrame("shows", CLOSED, big).columns).toBe(2)
+    expect(gridFrame("tiles", CLOSED, big).columns).toBe(1)
+  })
+})
+
+describe("a row that scrolls sideways", () => {
+  const width = (kind: TileKind, at: Room) =>
+    shelfTile(kind, at, { bigWords: false }).width
+  const phones = [CLOSED, OPEN, UPRIGHT, IPHONE]
+
+  it.each([
+    ["show", [162, 193.8, 205, 186.3]],
+    ["book", [108, 129, 137, 124]],
+    ["card", [247.3, 263.5, 277.6, 283]],
+    ["feature", [336, 404, 422.4, 384.3]],
+    ["row", [336, 404, 422, 384.3]],
+  ] as const)("has tiles of Apple's width: %s", (kind, widths) => {
+    phones.forEach((at, index) => {
+      expect(Math.abs(width(kind, at) - widths[index]!)).toBeLessThan(2.5)
+    })
+  })
+
+  it("has books as high as the shows of the other half", () => {
+    for (const at of phones)
+      expect(shelfTile("book", at, { bigWords: false }).height).toBe(
+        shelfTile("show", at, { bigWords: false }).height,
+      )
+  })
+
+  it("lets the next tile look in", () => {
+    for (const at of [...phones, SPLIT_LEFT, CLOSED_SIDE, IPHONE_SIDE])
+      for (const kind of ["show", "card"] as const) {
+        const { step } = shelfTile(kind, at, { bigWords: false })
+        const from = at.left + 20
+        const run = at.width - from
+        // The last whole tile ends before the edge of the glass, and another one follows.
+        expect(run % step).toBeGreaterThan(0)
+      }
+  })
+
+  it("stays low on a phone that lies", () => {
+    for (const at of [CLOSED_SIDE, IPHONE_SIDE]) {
+      expect(
+        shelfTile("show", at, { bigWords: false }).height,
+      ).toBeLessThanOrEqual(at.height * 0.35)
+      expect(
+        shelfTile("card", at, { bigWords: false }).height,
+      ).toBeLessThanOrEqual(300)
+    }
+  })
+
+  it("has wider covers when the text is very large", () => {
+    for (const at of phones)
+      expect(shelfTile("show", at, { bigWords: true }).width).toBeGreaterThan(
+        shelfTile("show", at, { bigWords: false }).width,
+      )
+  })
+})

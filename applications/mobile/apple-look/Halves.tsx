@@ -8,7 +8,13 @@ import { halvesOf, standingFold } from "./foldRules"
 
 /** Where the fold stands, or null when the window has one column. */
 export function useStandingFold(): number | null {
-  return standingFold(useWindowFrame())
+  const { half, width, height } = useWindowFrame()
+  return half === "left" ? width : standingFold({ width, height })
+}
+
+/** Which half of the open phone this part stands in, or null when it has the whole page. */
+export function useHalf(): "left" | "right" | null {
+  return useWindowFrame().half ?? null
 }
 
 /**
@@ -29,14 +35,10 @@ export function Halves({
   children: ReactNode
 }) {
   const window = useWindowFrame()
-  const fold = standingFold(window)
-  const { width, height, left: before, right: after } = window
+  const fold = window.half ? null : standingFold(window)
   const rooms = useMemo(
-    () =>
-      fold === null
-        ? null
-        : halvesOf({ width, height, left: before, right: after }, fold),
-    [fold, width, height, before, after],
+    () => (fold === null ? null : halvesOf(window, fold)),
+    [fold, window],
   )
   return (
     <>
