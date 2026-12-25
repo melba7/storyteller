@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRouter } from "expo-router"
-import { useMemo, useSyncExternalStore } from "react"
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react"
 
 import { MenuDots } from "@/apple-look/player/PlayerBars"
 import { Menu } from "@/components/ui/menu"
 import { setStarred } from "@/modules/podcasts/dbEpisodes"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { markPlayed, player } from "@/modules/podcasts/playerInstance"
 import { playerMenuActions } from "@/modules/podcasts/playerMenuActions"
 import { isPreviewId } from "@/modules/podcasts/preview"
@@ -50,6 +51,11 @@ export function PlayerMenu({
   )
   const id = episode?.id ?? ""
   const stored = useEpisode(id).data
+  // A row that is read again must not build the menu again: it is only handed to its page.
+  const row = useRef(stored)
+  useEffect(() => {
+    row.current = stored
+  }, [stored])
   const chapters = useChapters(id)
   const preview = isPreviewId(id)
   const saved = (stored?.starredAt ?? null) !== null
@@ -94,7 +100,10 @@ export function PlayerMenu({
               : null
           }),
         playlist: () => void chooseAndAddToPlaylist(episode, show),
-        episode: () => leaveTo(episodeHref(segments, id)),
+        episode: () => {
+          if (row.current) handOverEpisode(row.current)
+          leaveTo(episodeHref(segments, id))
+        },
         show: () => {
           if (!show) return
           leaveTo(

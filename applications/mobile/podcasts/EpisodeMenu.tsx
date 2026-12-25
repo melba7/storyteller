@@ -29,6 +29,7 @@ import {
 import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { type ListSource } from "@/modules/podcasts/listSource"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { openPlayer } from "@/modules/podcasts/playerGate"
@@ -237,8 +238,9 @@ export function useEpisodeMenu(
       })
     },
     episode: () => {
-      if (onChoose) onChoose(episode.id)
-      else router.push(episodeHref(lastTabSegments(), episode.id, from))
+      if (onChoose) return onChoose(episode.id)
+      handOverEpisode(episode)
+      router.push(episodeHref(lastTabSegments(), episode.id, from))
     },
     show: () => router.push(showHref(lastTabSegments(), episode.showId)),
     transcript: () => {
