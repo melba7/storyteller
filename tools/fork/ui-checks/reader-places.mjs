@@ -5,6 +5,9 @@
 //           the later ones too. Then it starts the app afresh: the highlights have to be there.
 //   touch   hides and shows the bars, opens the menu "…", a highlight's menu and the player, and
 //           closes the player again.
+//   sheets  folds and turns the phone while the contents and the reading settings are open. The
+//           sheet has to stay, and the page under it too.
+//   words   selects a word, folds and opens the phone, and gives the word a colour.
 //   sepia   the page and its sheets in another reading theme.
 //   font    a font whose file has a space in its name. The app has to live.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs"
@@ -37,7 +40,9 @@ if (!APP || !OUT || !existsSync(join(APP, "Info.plist"))) {
   exit(2)
 }
 const parts =
-  argv.length > 2 ? argv.slice(2) : ["places", "touch", "sepia", "font"]
+  argv.length > 2
+    ? argv.slice(2)
+    : ["places", "touch", "sheets", "words", "sepia", "font"]
 const PORT = Number(env.LOOK_PORT ?? 8400)
 const CACHE = env.TMPDIR ?? "/tmp"
 const PICTURES = join(OUT, "pics")
@@ -150,17 +155,19 @@ async function withPreferences(changes, look) {
   walk.end()
   for (const [name, old] of before) set(name, old)
 }
-const tap = (x, y) =>
+const touch = (x, y, seconds) =>
   walk.step({
     finger: {
       edge: 0,
       path: [
         [x, y, 0],
-        [x, y, 0.08],
+        [x, y, seconds],
       ],
     },
     quiet: 700,
   })
+const tap = (x, y) => touch(x, y, 0.08)
+const press = (x, y) => touch(x, y, 0.9)
 
 const PARTS = {
   async places() {
@@ -213,6 +220,39 @@ const PARTS = {
       quiet: 700,
     })
     await picture("player-closed")
+  },
+  async sheets() {
+    await openBook()
+    await turnPages(2)
+    for (const [sheet, name] of [
+      [
+        `navigation-menu/toc?uuid=${ids.lamp}&format=readaloud&mode=text`,
+        "contents",
+      ],
+      [`reading-settings?uuid=${ids.lamp}`, "settings"],
+    ]) {
+      await walk.go(sheet, { first: 1500, quiet: 800 })
+      await picture(name)
+      for (const position of ["closed", "half", "open-tall", "open"])
+        await picture(`${name}-${position}`, position)
+      // Beside the sheet.
+      await tap(60, 330)
+      await picture(`${name}-closed-again`)
+    }
+  },
+  async words() {
+    await openBook()
+    // "letter", in the first line of the first page.
+    await press(182, 171)
+    await picture("word")
+    await picture("word-folded", "closed")
+    await picture("word-unfolded", "open")
+    await press(182, 171)
+    // The third colour of the menu over it.
+    await tap(160, 126)
+    await picture("word-green")
+    await tap(182, 171)
+    await picture("word-its-menu")
   },
   async sepia() {
     await withPreferences(

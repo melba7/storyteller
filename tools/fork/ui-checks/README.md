@@ -462,10 +462,12 @@ once. It needs the folders of a Mac helper: `tools/COMMIT`, `code` and `apps`.
 `reader-places.sh` asks one question of the reader: does it keep its place? It
 opens a book, turns some pages with a finger, folds, opens and turns the phone,
 and takes a picture after each step, so the same words must be on all of them.
-Then it opens the reader's menus and the player by touch, shows the page and its
-sheets in Sepia, and starts the app with a font whose file name has a space in
-it, which used to end the app. It fills the app the way `look.sh` does. Its
-words are the parts to run: `places`, `touch`, `sepia`, `font`.
+Then it opens the reader's menus and the player by touch, folds and turns with a
+sheet open and with a word selected, gives the word a colour, shows the page and
+its sheets in Sepia, and starts the app with a font whose file name has a space
+in it, which used to end the app. It fills the app the way `look.sh` does. Its
+words are the parts to run: `places`, `touch`, `sheets`, `words`, `sepia`,
+`font`.
 
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
@@ -495,9 +497,8 @@ words are the parts to run: `places`, `touch`, `sepia`, `font`.
   still at work" when only the picture stood still.
 - **Compare sets that were taken with the same words.** Most pages look the same
   whatever came before them. That is why the made-up reader is at the start of a
-  chapter, where the app goes back to with every fold, and why the walk opens
-  the reader twice: the app draws highlights only when it has shown the book a
-  moment before. But a page keeps what a turn did to it, for example a large
+  chapter, which is the only page that looks the same however the phone was
+  folded before. But a page keeps what a turn did to it, for example a large
   title that became a small one.
 - **When the app ends by itself**, the log says why, in the words of the crash
   report. The app is started again, the page gets one more try, and is then left
