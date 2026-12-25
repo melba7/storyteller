@@ -23,6 +23,7 @@ import { isPreviewId } from "@/modules/podcasts/preview"
 
 import { useEpisodeMenu } from "./EpisodeMenu"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { useBigWords } from "./useBigWords"
 import { pressDownload, useDownload } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { useQueued } from "./useUpNext"
@@ -96,7 +97,8 @@ function UpNextCircle({
 
 /**
  * The purple pill with the length or the time left, and round buttons for the download, for keeping
- * the episode and for Up Next. Sharing and everything else is in the bar.
+ * the episode and for Up Next. They stand in one row: long words ("2h 41m left") get a little smaller
+ * before the last button would fall into a second one. Sharing and everything else is in the bar.
  */
 export function EpisodeActions({
   episode,
@@ -107,6 +109,7 @@ export function EpisodeActions({
 }) {
   const status = useEpisodeStatus(episode.id)
   const speed = useEpisodeSpeed(episode, show)
+  const bigWords = useBigWords()
   // Its entries say in a short line at the bottom what they did.
   const { select } = useEpisodeMenu(episode, show)
   const playing = status !== "idle"
@@ -114,21 +117,23 @@ export function EpisodeActions({
   const saved = episode.starredAt !== null
   return (
     <View
-      className="flex-row flex-wrap items-center"
+      className={`flex-row items-center ${bigWords ? "flex-wrap" : ""}`}
       style={{ gap: BUTTON.between }}
     >
-      <MainPill
-        snug
-        label={pill.label}
-        symbol={
-          playing
-            ? { name: "pause.fill", fallback: Pause, filled: true }
-            : { name: "play.fill", fallback: Play, filled: true }
-        }
-        busy={status === "buffering"}
-        accessibilityLabel={pill.spoken}
-        onPress={() => pressEpisode(episode, show, status)}
-      />
+      <View style={{ flexShrink: 1 }}>
+        <MainPill
+          snug
+          label={pill.label}
+          symbol={
+            playing
+              ? { name: "pause.fill", fallback: Pause, filled: true }
+              : { name: "play.fill", fallback: Play, filled: true }
+          }
+          busy={status === "buffering"}
+          accessibilityLabel={pill.spoken}
+          onPress={() => pressEpisode(episode, show, status)}
+        />
+      </View>
       {Podcasts === null || isLocalEpisodeId(episode.id) ? null : (
         <DownloadCircle episode={episode} />
       )}
