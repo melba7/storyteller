@@ -13,11 +13,20 @@ import { simctl, until } from "./look-phone.mjs"
  */
 const LINE = 300
 
+/**
+ * iOS takes longer than this, in ms, to slide a page in, to fold it, and to turn it with the phone (it
+ * lies on its side at first). When a move seems to be over sooner, a busy Mac has only stopped in the
+ * middle of it.
+ */
+const MOVE = 400
+
 const link = (path) => `storyteller:///${path}`
 
 /** How long a page on the way to another one gets. The reader draws its book after it has opened. */
 const onTheWay = (path) =>
-  path.startsWith("read/") ? { quiet: 500 } : { first: 500, quiet: 150 }
+  path.startsWith("read/")
+    ? { least: MOVE, quiet: 500 }
+    : { least: MOVE, first: 500, quiet: 150 }
 
 export class Walk {
   /**
@@ -104,9 +113,12 @@ export class Walk {
       quiet: 500,
       limit: 30_000,
     })
-    this.starts.push({ pid: this.pid, ...answer })
-    if (answer.still === false)
-      this.problems.push("The app's first page did not come in 30 seconds.")
+    // It can also hang behind that picture, for most of a minute on a busy Mac. An app that hears a
+    // link, which leads to where it is, has its first page.
+    const heard = await this.go("?from=look", { first: 500, limit: 60_000 })
+    this.starts.push({ pid: this.pid, ...answer, heard: heard.ms })
+    if (heard.still === false)
+      this.problems.push("The app's first page did not come in 90 seconds.")
   }
 
   /** Whether the app has ended by itself. Then this says why, and starts the app again. */
@@ -127,7 +139,7 @@ export class Walk {
 
   /** Folds and turns the phone, or takes the app into one half of it. A fold can have `more`. */
   async moveTo(next, more) {
-    const { hinge, turn, into } = this.places[next]
+    const { hinge, turn, into, screen } = this.places[next]
     const from = this.places[this.position] ?? {}
     if (from.out) await this.leaveHalf()
     const held = {
@@ -137,7 +149,10 @@ export class Walk {
     // Only when a half folded phone is opened all the way can everything stay as it is.
     const opened = from.hinge === 130 && held.hinge === 180 && !held.turn
     const moves = Object.keys(held).length > 0
-    if (moves && this.position !== null && !opened) held.changes = true
+    if (moves && this.position !== null && !opened)
+      Object.assign(held, { changes: true, least: MOVE })
+    // iOS blurs one side of the hinge then, and on a busy Mac it is slow to clear it.
+    if ("hinge" in held && from.screen === screen) held.sharp = true
     this.position = into ? "open" : next
     if (!into) return this.step({ ...held, ...more })
     if (moves) await this.step(held)
@@ -181,8 +196,14 @@ export class Walk {
     if (moves) await this.moveTo(position)
     const links = wayTo(page, ids, this.open)
     this.open = page
-    for (const path of links.slice(0, -1)) await this.go(path, onTheWay(path))
-    const answer = await this.go(links.at(-1), picture)
+    const last = links.pop()
+    for (const path of links) await this.go(path, onTheWay(path))
+    // The first page of a tab, and Books home, are there without sliding in.
+    const answer = await this.go(last, {
+      ...(links.length > 0 && { least: MOVE }),
+      ...(page.rest && { quiet: page.rest }),
+      ...picture,
+    })
     const { first, still } = answer
     const same = first === null && still !== false && page.links.length > 0
     return { ...answer, ...(same && { same }) }

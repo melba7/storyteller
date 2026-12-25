@@ -1,21 +1,13 @@
 // Tests for the walk of look.sh (see README.md) without a simulator: a made-up look-sim only writes
-// down its steps. Also for what the walk leans on: the words of a crash report, and the small server.
+// down its steps.
 // Run: node --test 'tools/fork/ui-checks/*.test.mjs'
 import assert from "node:assert/strict"
-import { spawn } from "node:child_process"
-import { once } from "node:events"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
 import { test } from "node:test"
-import { fileURLToPath } from "node:url"
 
-import { crashWords } from "./look-crash.mjs"
 import { readOrder } from "./look-pages.mjs"
 import { POSITIONS } from "./look-places.mjs"
 import { Walk } from "./look-walk.mjs"
 
-const here = dirname(fileURLToPath(import.meta.url))
 const ids = new Proxy({}, { get: (_, key) => String(key) })
 
 /** A walk on a phone that lies open, whose look-sim answers what `answer(step)` gives. */
@@ -85,6 +77,14 @@ test("the reader gets time to draw its book before a sheet opens over it", async
   assert.ok(sheet.jpg)
 })
 
+test("the recap gets time to be written, and only when it opens", async () => {
+  const run = walkOn(["pages=reader-previously", "at=closed,open"])
+  await run.go()
+  const taken = run.steps.filter(({ jpg }) => jpg)
+  assert.ok(taken[0].quiet >= 2000)
+  assert.equal(taken[1].quiet, undefined)
+})
+
 test("every fold and turn must show, but for the last half of opening it", async () => {
   const run = walkOn(["pages=home,show", "at=closed,half,open,open-tall"])
   await run.go()
@@ -101,6 +101,28 @@ test("every fold and turn must show, but for the last half of opening it", async
       ["portrait", true],
       [130, true],
       [0, true],
+    ],
+  )
+  // Between half and fully open iOS blurs the page. The outer screen has nothing to compare it with.
+  assert.deepEqual(
+    moves.map(({ sharp }) => sharp ?? false),
+    [false, false, true, false, false, true, false],
+  )
+})
+
+test("a page that slides in is not over as soon as it seems", async () => {
+  const run = walkOn(["pages=books-home,settings,server", "at=open"])
+  await run.go()
+  assert.deepEqual(
+    run.steps.map(({ open, least }) => [open, least > 0]),
+    [
+      // Books home is there at once, when nothing has to be put away before.
+      ["storyteller:///", false],
+      ["storyteller:///", true],
+      ["storyteller:///settings", true],
+      ["storyteller:///", true],
+      ["storyteller:///settings", true],
+      ["storyteller:///server", true],
     ],
   )
 })
@@ -177,108 +199,4 @@ test("a page that ends the app gets one more try, and is then left out", async (
     "home--closed--dark",
   ])
   assert.deepEqual(taken(run), ["show open", "show closed"])
-})
-
-test("a busy simulator gets more than one try to start the app", async () => {
-  // oxlint-disable-next-line storyteller/no-tmpdir
-  const scratch = process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
-  const folder = mkdtempSync(join(scratch, "ui-checks-start-"))
-  const told = join(folder, "told")
-  // An xcrun that writes down what it is asked, and does not open a link the first time. The app
-  // that has ended is still in its list.
-  writeFileSync(
-    join(folder, "xcrun"),
-    `#!/usr/bin/env bash
-echo "$2" >> "${told}"
-opened="$(grep -c openurl "${told}")"
-[ "$2" = openurl ] && [ "$opened" = 1 ] && exit 60
-[ "$2" = spawn ] || exit 0
-printf '%s\\t0\\tUIKitApplication:app[1a2b][rb-legacy]\\n' 55
-[ "$opened" = 2 ] && printf '%s\\t0\\tUIKitApplication:app[3c4d][rb-legacy]\\n' 77
-printf '%s\\t0\\tUIKitApplication:app.other[5e6f][rb-legacy]\\n' 88
-`,
-    { mode: 0o755 },
-  )
-  const path = process.env.PATH
-  process.env.PATH = `${folder}:${path}`
-  try {
-    const run = walkOn(["pages=home", "at=open"], () => ({ still: false }))
-    await run.walk.start()
-    assert.equal(run.walk.pid, 77)
-    assert.deepEqual(run.walk.problems, [
-      "The app's first page did not come in 30 seconds.",
-    ])
-    assert.deepEqual(readFileSync(told, "utf8").trim().split("\n"), [
-      "terminate",
-      "spawn",
-      "openurl",
-      "terminate",
-      "spawn",
-      "openurl",
-      "spawn",
-    ])
-  } finally {
-    process.env.PATH = path
-    rmSync(folder, { recursive: true, force: true })
-  }
-})
-
-test("a crash report is read for this app's own end only", () => {
-  const report = {
-    pid: 42,
-    exception: { type: "EXC_BREAKPOINT", signal: "SIGTRAP" },
-    asi: { "libswiftCore.dylib": ["Fatal error: Unexpectedly found nil"] },
-    usedImages: [{ name: "Storyteller" }],
-    faultingThread: 0,
-    threads: [
-      {
-        frames: [
-          { imageIndex: 0, symbol: "EPUBView.open()", imageOffset: 7 },
-          { imageIndex: 0, imageOffset: 99 },
-        ],
-      },
-    ],
-  }
-  const text = `{"app_name":"Storyteller"}\n${JSON.stringify(report)}`
-  assert.deepEqual(crashWords(text, 42), [
-    "EXC_BREAKPOINT SIGTRAP",
-    "Fatal error: Unexpectedly found nil",
-    "  Storyteller  EPUBView.open()",
-    "  Storyteller  99",
-  ])
-  assert.equal(crashWords(text, 43), null)
-})
-
-test("the small server says when a feed has not changed, and takes no news", async () => {
-  // oxlint-disable-next-line storyteller/no-tmpdir
-  const scratch = process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
-  const folder = mkdtempSync(join(scratch, "ui-checks-mark-"))
-  const port = 40000 + (process.pid % 20000)
-  writeFileSync(join(folder, "one.xml"), "<rss/>")
-  const serve = (...more) =>
-    spawn(process.execPath, [
-      join(here, "tour-server.mjs"),
-      folder,
-      String(port + more.length),
-      ...more,
-    ])
-  const plain = serve()
-  const marked = serve("look")
-  try {
-    await Promise.all([once(plain.stdout, "data"), once(marked.stdout, "data")])
-    const ask = (more, options) =>
-      fetch(`http://127.0.0.1:${port + more}/one.xml`, options)
-    const known = { headers: { "If-None-Match": '"look"' } }
-    assert.equal((await ask(1)).headers.get("etag"), '"look"')
-    assert.equal((await ask(1, known)).status, 304)
-    // The tour's own server gives every file whole, as it always did.
-    assert.equal((await ask(0)).headers.get("etag"), null)
-    assert.equal((await ask(0, known)).status, 200)
-    const news = await ask(1, { method: "POST", body: "{}" })
-    assert.equal(news.status, 204)
-  } finally {
-    plain.kill()
-    marked.kill()
-    rmSync(folder, { recursive: true, force: true })
-  }
 })

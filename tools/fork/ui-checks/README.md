@@ -405,8 +405,18 @@ changes, so the pictures of two builds can be laid side by side.
   it again for up to six hours, which saves half a minute.
 - **When a picture is taken.** `look-sim.m` reads the simulator's screen from
   its memory. The page counts as finished when nothing on the screen has moved
-  for 0.3 seconds and the app's own threads have been at rest as long. A page
-  that never stands still is taken after 12 seconds, and the log says so.
+  for 0.3 seconds and the threads of the app and of its web pages have been at
+  rest as long. A busy Mac can stop in the middle of a move for longer than
+  that, so more must be true: a fold, a turn and a change of look have changed
+  the picture, a page that slides in has moved for at least 0.4 seconds, and iOS
+  no longer blurs one side of the hinge. After 12 seconds the picture is taken
+  anyway, and the log says "it never stood still" or "nothing changed in time".
+- **Compare sets that were taken with the same words.** Most pages look the same
+  whatever came before them. That is why the made-up reader is at the start of a
+  chapter, where the app goes back to with every fold, and why the walk opens
+  the reader twice: the app draws highlights only when it has shown the book a
+  moment before. But a page keeps what a turn did to it, for example a large
+  title that became a small one.
 - **When the app ends by itself**, the log says why, in the words of the crash
   report. The app is started again, the page gets one more try, and is then left
   out.

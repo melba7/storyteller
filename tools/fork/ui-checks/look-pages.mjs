@@ -97,6 +97,12 @@ const LINKS = {
   "empty-stats": [HOME, PROFILE, `${PROFILE}/stats`],
 }
 
+/** Pages that stand still before they are done, and how long they must rest, in ms. */
+const REST = {
+  // It shows bars for a second or two, until the phone says that it cannot write a recap.
+  "reader-previously": 3000,
+}
+
 const inPodcasts = ([first]) => first?.startsWith("podcasts/") ?? false
 const kindOf = (name, links) => {
   if (name.startsWith("empty-")) return "empty"
@@ -107,6 +113,7 @@ export const PAGES = Object.entries(LINKS).map(([name, links]) => ({
   name,
   links,
   kind: kindOf(name, links),
+  ...(REST[name] && { rest: REST[name] }),
 }))
 
 /** The pages that say most about the app's look, for a quick round. */

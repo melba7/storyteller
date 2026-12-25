@@ -218,7 +218,8 @@ export class Library {
 
   /**
    * Hands the running app the read-aloud book, the way Files or Mail does. Gives its id. Now and then
-   * the phone loses such a link, so it gets three tries.
+   * the phone loses such a link, so it gets three tries. On a busy Mac simctl can give up on a link
+   * that still arrives, so that alone is no reason to send it again.
    */
   async takeBook() {
     const inbox = join(this.data, "Documents/Inbox")
@@ -227,7 +228,11 @@ export class Library {
     for (let left = 2; ; left -= 1) {
       mkdirSync(inbox, { recursive: true })
       clone(join(this.made, "lamp.epub"), join(inbox, "lamp.epub"))
-      simctl("openurl", this.udid, `file://${join(inbox, "lamp.epub")}`)
+      try {
+        simctl("openurl", this.udid, `file://${join(inbox, "lamp.epub")}`)
+      } catch {
+        // The book is there or not, whatever simctl says.
+      }
       try {
         await until("The import of the read-aloud book", 20, () => id() !== "")
         return id()

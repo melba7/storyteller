@@ -12,7 +12,8 @@
 // It reads one JSON object per line and answers each with one:
 //   {"look": "dark", "turn": "portrait", "hinge": 180, "finger": {…}, "open": URL,
 //    "screen": "2007x2853", "part": [0, 1], "pid": 123, "first": 1500, "quiet": 300, "limit": 8000,
-//    "changes": true, "start": true, "png": FILE, "jpg": FILE, "scale": 0.5, "prove": 0}
+//    "least": 400, "changes": true, "sharp": true, "start": true, "png": FILE, "jpg": FILE,
+//    "scale": 0.5, "prove": 0}
 // Everything is optional. It does what the first line asks for, in that order (look-hands.m), waits
 // until the screen has changed (at most `first` ms) and has then stood still for `quiet` ms (at most
 // `limit` ms in all), and takes the picture (look-eyes.m). `part` is the part of the screen's width
@@ -22,6 +23,9 @@
 // `pid` must have been at rest for as long too: a page that is still being made shows nothing new, but
 // keeps the processor busy. When nothing changes at all, a link must at least have been heard by the
 // app, and with `changes` (the phone was turned, or folded to its other screen) the wait goes on.
+// iOS itself can stop for a moment in the middle of a move, with the app at rest: when less than
+// `least` ms lie between the first change and the last, the screen must stand still for `first` ms.
+// With `sharp` the wait goes on while iOS blurs the page on one side of the hinge, after a fold.
 // With `start` the app is only just starting: its start picture may stand still for seconds, so the
 // screen must have changed after the app's own JavaScript began. `prove` looks again so many ms later
 // and tells how many points have changed since, which is how the waiting itself is checked.
@@ -39,10 +43,6 @@
 #define FOLDED @"1398x2034"
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
-// iOS takes at least this long to turn a page with the phone, in ms, and to half fold it: then the
-// page is blurred below the hinge, stands still so, and is clear again within about a second.
-#define TURNING 350
-#define FOLDING 500
 // An app that has used this much of a processor for its JavaScript, in ms, has begun to run it, and
 // one that has used this much since a link was opened has heard of it.
 #define BEGUN 50
@@ -110,7 +110,8 @@ static NSDictionary *step(id device, NSDictionary *order) {
     NSString *wanted = order[@"screen"], *problem = nil;
     id screen = wanted ? findScreen(device, wanted) : nil;
     if (wanted && !screen) return @{ @"error" : [NSString stringWithFormat:@"no screen %@", wanted] };
-    double from = nowMs(), first = number(order, @"first", 1500), quiet = number(order, @"quiet", 300), limit = number(order, @"limit", 8000);
+    double from = nowMs(), first = number(order, @"first", 1500), quiet = number(order, @"quiet", 300);
+    double limit = number(order, @"limit", 8000), least = number(order, @"least", 0);
     int pid = number(order, @"pid", 0);
     NSArray<NSNumber *> *share = order[@"part"];
     Part part = share ? (Part){share[0].doubleValue, share[1].doubleValue} : ALL;
@@ -119,6 +120,8 @@ static NSDictionary *step(id device, NSDictionary *order) {
         return sampleOf(surface, pixelsOf(surface, orientationOf(screen), part));
     };
     Sample last = look();
+    BOOL sharp = [order[@"sharp"] boolValue];
+    Edges edges = sharp ? edgesIn(surfaceOf(screen)) : (Edges){{0, 0}};
     double script = 0;
     workSince(pid, &script);
     double unheard = script;
@@ -144,7 +147,6 @@ static NSDictionary *step(id device, NSDictionary *order) {
     // When an app that is starting began to run its own JavaScript: never, so far.
     double beganAt = order[@"start"] && script < BEGUN ? INFINITY : 0;
     BOOL changes = [order[@"changes"] boolValue];
-    double hinge = number(order, @"hinge", 0), least = hinge > 0 && hinge < 180 ? FOLDING : order[@"turn"] ? TURNING : 0;
     uint32_t seed = 0;
     BOOL ended = NO;
     int looks = 0;
@@ -171,11 +173,11 @@ static NSDictionary *step(id device, NSDictionary *order) {
                 askedAt = t;
             }
             double since = t - fmax(movedAt, busyAt), need = changedAt ? quiet : first;
-            // When the app is late, its page lies on its side for a moment before iOS turns it.
             if (movedAt - changedAt < least) need = first;
             if (!changedAt && (changes || (order[@"open"] && pid && script - unheard < HEARD))) need = limit;
             // iOS shows a black screen until the app has drawn itself for it. No page is that empty.
-            if (since >= need && movedAt >= beganAt && coloursIn(last) > 2) { ended = YES; break; }
+            BOOL rests = since >= need && movedAt >= beganAt && coloursIn(last) > 2;
+            if (rests && !(sharp && blurred(edges, edgesIn(surface)))) { ended = YES; break; }
             if (t >= end) break;
         }
         usleep(8000);

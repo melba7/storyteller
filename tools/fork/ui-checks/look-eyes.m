@@ -68,6 +68,35 @@ static Sample sampleOf(IOSurface *surface, CGRect part) {
     return sample;
 }
 
+// The sharp edges on the two sides of the hinge, which lies across the middle of the open phone's
+// longer side. A page has hundreds on each. The phone's round corners and the fold itself are left out.
+typedef struct { size_t side[2]; } Edges;
+#define SHARP 24
+
+static Edges edgesIn(IOSurface *surface) {
+    Edges found = {{0, 0}};
+    if (!surface) return found;
+    [surface lockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
+    size_t w = surface.width, h = surface.height, row = surface.bytesPerRow;
+    const uint8_t *base = surface.baseAddress;
+    for (size_t y = h / 20; y < h * 19 / 20; y += STEP) {
+        if (y > h * 9 / 20 && y < h * 11 / 20) continue;
+        for (size_t x = w / 10; x < w * 9 / 10; x += STEP) {
+            const uint8_t *p = base + y * row + x * 4;
+            if (abs(p[0] - p[4]) > SHARP || abs(p[1] - p[5]) > SHARP || abs(p[2] - p[6]) > SHARP) found.side[y > h / 2]++;
+        }
+    }
+    [surface unlockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
+    return found;
+}
+
+// Whether iOS still blurs one side of the hinge: then that has lost all its edges.
+static BOOL blurred(Edges before, Edges now) {
+    for (int i = 0; i < 2; i++)
+        if (before.side[i] >= 20 && now.side[i] < before.side[i] / 20) return YES;
+    return NO;
+}
+
 // How many of the points differ between two looks at the screen.
 static size_t moved(Sample a, Sample b) {
     if (a.count != b.count || a.count == 0) return SIZE_MAX;
