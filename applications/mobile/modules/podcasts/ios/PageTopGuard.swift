@@ -158,11 +158,9 @@ enum PageTopGuard {
     UIView.animate(withDuration: 0.25) { bar.sizeToFit() }
   }
 
-  /// The lists that keep room for iOS's bars. A shelf that goes sideways does not.
+  /// The page's own lists, not the shelves in them.
   private static func lists(in view: UIView) -> [UIScrollView] {
-    if let list = view as? UIScrollView {
-      return list.contentInsetAdjustmentBehavior == .never ? [] : [list]
-    }
+    if let list = view as? UIScrollView { return [list] }
     return view.subviews.flatMap { lists(in: $0) }
   }
 

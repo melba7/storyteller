@@ -56,6 +56,10 @@ walk() {
   is_not 01-first-page "^Back"
   step 02-library tab Library
   is_not 02-first-page "^Back"
+  step 02b-books tap_on "section-switch-books"
+  is_not 02b-are-books "^Latest Episodes"
+  step 02c-podcasts tap_on "section-switch-podcasts"
+  is 02c-are-podcasts "^Latest Episodes"
   step 03-shows tap_on "Shows"
   is 03-has-a-way-back "^Back"
   step 04-show tap_on "The Copper Hour"

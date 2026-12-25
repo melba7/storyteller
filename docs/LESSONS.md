@@ -802,21 +802,25 @@ One line per lesson.
   Up Next, "Play Next" shining through "Played" in the lists of episodes. The
   second one was there since the swipes were built, because every picture was
   taken after the finger had let go. Take pictures while it still pulls.
-- 2026-12-25: no component or import may be called `Symbol`. The React Compiler's
-  code calls JavaScript's own `Symbol.for` in every file, so each page ended
-  with "undefined is not a function". Types and tests were green: a change that
-  every page draws is looked at once before others get it.
-- 2026-12-25: a SwiftUI view inside React Native (`Host`) moves out of the way of
-  the clock and the home bar by itself. A symbol there slid out of its small box
-  and was gone, only in the bar at the top of an open iPhone Duo. Give such a
-  view `ignoreSafeArea="all"`.
+- 2026-12-25: no component or import may be called `Symbol`. The React
+  Compiler's code calls JavaScript's own `Symbol.for` in every file, so each
+  page ended with "undefined is not a function". Types and tests were green: a
+  change that every page draws is looked at once before others get it.
+- 2026-12-25: a SwiftUI view inside React Native (`Host`) moves out of the way
+  of the clock and the home bar by itself. A symbol there slid out of its small
+  box and was gone, only in the bar at the top of an open iPhone Duo. Give such
+  a view `ignoreSafeArea="all"`.
 - 2026-12-25: a second tap on the chosen tab left the title cut on the closed
   iPhone Duo. iOS slides the bar away while the page scrolls, so the top that
   react-native-screens asks for once lies a bar's height too low. A check that
   only asks whether something is on the page does not see that: `duo-tabs.sh`
   compares where the switch stands before and after.
+- 2026-12-25: iOS's bar lies over a page's title row on the iPhone Duo and keeps
+  the taps there, also where it draws nothing. The switch Books | Podcasts
+  looked right in that row and did nothing. What can be tapped begins under the
+  bar.
 - `PressableScale` puts `style` on the scaled view inside its Pressable, and
   `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
-  leaves the Pressable as wide as its fixed children, so a `flex: 1` text
-  column gets zero width. The Trending Episodes rows showed only covers and
-  "E" marks for that reason (TestFlight 81). Give it `className="flex-1"` too.
+  leaves the Pressable as wide as its fixed children, so a `flex: 1` text column
+  gets zero width. The Trending Episodes rows showed only covers and "E" marks
+  for that reason (TestFlight 81). Give it `className="flex-1"` too.

@@ -62,9 +62,10 @@ at the left.
 Seven rules carry it:
 
 1. **One tab bar for the whole app.** Home, New, Library and Search belong to
-   both halves. The switch "Books | Podcasts" under the title, or beside it on a
-   wide window, changes what they show, in place. One mini player, in the tab
-   bar, for whatever was played last.
+   both halves. The switch "Books | Podcasts" under the title changes what they
+   show, in place. It never stands in the title's row: iOS's bar lies over that
+   row and keeps every tap. One mini player, in the tab bar, for whatever was
+   played last.
 2. **The app has its own colours, the reader has the reader's.** The app is
    Apple's black or white, or one of the themes under Appearance. "Day",
    "Night", "Sepia" and Mo's own reading themes colour the reading page and its
