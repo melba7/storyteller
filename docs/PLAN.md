@@ -1,13 +1,15 @@
 # Plan
 
-**Handoff (2026-12-25):** the redesign AF1 to AF7 is on branch
+**Handoff (2026-12-25):** the redesign AF1 to AF8 is on branch
 `claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
-what the design leads found, taken and left out). AF2 to AF4 are done. AF5: the
-first of three rounds is built, 532 new pictures of it were looked at and ten
-small faults fixed; two fresh design leads look at them now (round 2). Next
-step: build what they find, a third round only if more than nitpicks are left,
-then freeze and AF6. Open question: none, Mo approved the plan, the merge and
-one TestFlight build beforehand.
+what the design leads found, taken and left out). AF2 to AF4 and AF8 are done.
+AF5: two of three rounds are built (28 of 33 and 33 of 45 points), and a full
+new set of pictures was looked at. Next step: the third and last look, short,
+and beside it two bug checks by Opus (AF6); then the ad detection branch
+(`claude/phone-ads-ninety-179822035321016`) comes in through main, the look is
+frozen, Fable checks for bugs and speed, and AF7 ships both in one TestFlight
+build. Open question: none, Mo approved the plan, the merge and one TestFlight
+build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -71,7 +73,7 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
-calm app: the redesign (AF1 to AF7, Mo's ask 2026-12-25): being built
+calm app: the redesign (AF1 to AF8, Mo's ask 2026-12-25): being built
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3428,6 +3430,11 @@ other document has.
       fresh Opus, then Fable for what was missed and for speed, until a round
       finds nothing real.
 - [ ] **AF7. Ship.** One pull request, merge, one TestFlight build.
+- [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
+      and any other tricks people use to make it feel faster and responsive").
+      Two rounds by an Opus of its own: the start, the switch between Books and
+      Podcasts, opening pages, search, and buttons that answer at the tap. The
+      numbers and what is left are in docs/SPEED-AUDIT.md.
 
 ## Later
 

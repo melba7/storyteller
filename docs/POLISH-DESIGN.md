@@ -330,14 +330,15 @@ note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
 opens the sheet with every speed or any number of minutes. The sheet of the
 sleep timer goes by use: the time that is left with "Turn Off" while one runs,
-the ends, eight times in two rows of four, and "Other Time…", which turns into a
-field; "Start" comes with the number. Chapters are plain rows, three moving bars
-mark the one that plays, and a held or swiped row skips one. That the phone made
-them is said under the last one. In both players the list opens at its top, or
-with the row before the one that plays when that one is further down, so no row
-is cut there. "Add Bookmark" is the second entry of "…" and says what it did,
-with Undo beside it. "Clear Up Next" is the last one. The chapter's name between
-the two times is the way to the chapters; held, it goes a chapter back or on.
+the ends, eight times in two rows of four, and "Other Time…", which shows a
+field alone, with a way back; "Start" comes with the number. Chapters are plain
+rows, three moving bars mark the one that plays, and a held or swiped row skips
+one. That the phone made them is said under the last one. In both players the
+list opens at its top, or with the row before the one that plays when that one
+is further down, so no row is cut there. "Add Bookmark" is the second entry of
+"…" and says what it did, with Undo beside it. "Clear Up Next" is the last one.
+The chapter's name between the two times is the way to the chapters; held, it
+goes a chapter back or on.
 
 **The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
 where the player's words stay in sight beside it) have one head: the small
@@ -520,6 +521,34 @@ reader's bar is the app's mini player. What was left out, and why:
 - **No "Starred" for new libraries.** Starter playlists are saved data.
 - **A narrow Reading Settings panel in the right half.** iOS gives a sheet no
   width there. The page is bright behind it now, which was the point.
+
+### The design leads' second round (Fable, 25 December)
+
+Two fresh ones looked at the 532 pictures that came after the first round and
+had 45 points. 33 were taken; sections 6 and 7 say how the pages look now. The
+ones that change most: a row in an order has its title on two lines, every panel
+of both players has one head and stands beside the player from the start on the
+open phone, covers carry nothing, the sleep timer's sheet goes by use, a state
+has one word in the whole app, "Settings" is called so, and the transcript is
+set like a book. What was left out, and why:
+
+- **No round download button on the page of a show one follows.** Apple's app
+  has it there; it was measured in Mo's recording.
+- **No fade of the page under the mini player.** In Mo's recordings of Apple's
+  app the page stands at full strength there, closed and open.
+- **No chapter capsule in the podcast player instead of the volume.** The player
+  is Apple's, whose volume row stays.
+- **No other shape for Saved or for bookmarks.** Both are Apple's own.
+- **Up Next stays among Library's links,** where Mo looks for all lists.
+- **Close stays where iOS puts it on a half sheet.** On a closed phone that is
+  inside the sheet, not in the strip.
+- **The reader's text keeps its columns.** Readium lays them out.
+- **Nothing more for a regular iPhone on its side.** Mo does not use it.
+- **Both Homes stay one column on the open phone held upright.**
+
+Found by hand after that round: with every choice of the sleep timer over the
+keyboard the sheet reached up to the clock of a closed phone. So "Other Time…"
+shows the field alone, with a way back.
 
 ## 9. The order of the work
 
