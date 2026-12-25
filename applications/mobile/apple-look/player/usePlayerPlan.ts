@@ -14,6 +14,7 @@ import {
   type PlayerPlan,
   type PlayerWindow,
   ROW,
+  listRoom,
   playerPlan,
   titleLinesIn,
 } from "./playerPlan"
@@ -82,6 +83,7 @@ export function usePlayerPlan({
       ground: groundAt(colors, plan.trackAt),
       pill: pillColor(colors, 1 - (underPill + ROW.middle / 2) / height),
       bars: strip !== null ? "strip" : plan.corner !== null ? "corner" : "top",
+      list: listRoom(plan.panel, fontScale),
     },
     onLines: (lines, length) => {
       if (

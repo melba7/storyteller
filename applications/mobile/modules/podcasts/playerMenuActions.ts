@@ -3,8 +3,7 @@ import { type MenuAction } from "@/components/ui/menu"
 
 /**
  * What the player's "..." menu needs, as plain values and callbacks. The menu is short on purpose:
- * iOS 26 would not scroll a long one inside the player's sheet, so the top level has at most 10
- * rows and "Clear Up Next", and the rarer actions sit in submenus.
+ * the top level has at most 11 rows and "Clear Up Next", and the rarer actions sit in submenus.
  */
 export type PlayerMenuInput = {
   /** What ad finding came to ("3 ads found", "Your Mac's marks"), the menu's first words. */
@@ -51,6 +50,13 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
       title: saved ? "Unsave" : "Save",
       image: saved ? "bookmark.slash" : "bookmark",
       onPress: on.save,
+    })
+    // Near the top, because the place goes by while one looks for it.
+    first.push({
+      id: "bookmark",
+      title: "Add Bookmark",
+      image: "flag",
+      onPress: on.addBookmark,
     })
   }
   first.push(
@@ -135,23 +141,10 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   })
   if (!preview) {
     inside.push({
-      id: "bookmarks-menu",
+      id: "bookmarks",
       title: "Bookmarks",
-      image: "flag",
-      subactions: [
-        {
-          id: "bookmark",
-          title: "Add Bookmark",
-          image: "flag",
-          onPress: on.addBookmark,
-        },
-        {
-          id: "bookmarks",
-          title: "All Bookmarks",
-          image: "list.bullet",
-          onPress: on.allBookmarks,
-        },
-      ],
+      image: "list.bullet",
+      onPress: on.allBookmarks,
     })
   }
 

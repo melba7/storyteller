@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 
+import { useStandingFold } from "@/apple-look/Halves"
 import { toTheTabs } from "@/apple-look/goToSection"
 import { CloseButton } from "@/apple-look/player/PlayerBars"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
@@ -14,6 +15,7 @@ import {
   TransportShape,
 } from "@/apple-look/player/PlayerShapes"
 import { playerColors } from "@/apple-look/player/playerColors"
+import { usePanelBeside } from "@/apple-look/player/usePanelBeside"
 import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { useAppDispatch } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -66,18 +68,21 @@ export function BookPlayerPage() {
     else toTheTabs(router, "books")
   }
 
+  const startsWithChapters = panel === "chapters"
   if (book) {
     return (
       <BookPlayer
         book={book}
         format={format}
         opened={opened}
-        startsWithChapters={panel === "chapters"}
+        startsWithChapters={startsWithChapters}
         onClose={close}
       />
     )
   }
-  if (isLoading || isUninitialized) return <Opening onClose={close} />
+  if (isLoading || isUninitialized) {
+    return <Opening startsWithChapters={startsWithChapters} onClose={close} />
+  }
   return (
     <BookTrouble
       problem="missing"
@@ -88,7 +93,22 @@ export function BookPlayerPage() {
 }
 
 /** While the book is looked up. Everything keeps the place it has with one. */
-function Opening({ onClose }: { onClose: () => void }) {
+function Opening({
+  startsWithChapters,
+  onClose,
+}: {
+  startsWithChapters: boolean
+  onClose: () => void
+}) {
+  // Nearly every book has chapters, so they have their place already.
+  const shown = usePanelBeside<"chapters">({
+    half: "books",
+    subject: "",
+    beside: useStandingFold() !== null,
+    chosen: startsWithChapters ? "chapters" : null,
+    first: "chapters",
+    has: () => true,
+  })
   return (
     <PlayerFrame
       testID="books-player"
@@ -104,7 +124,11 @@ function Opening({ onClose }: { onClose: () => void }) {
       transport={<TransportShape />}
       middle={<View />}
       row={null}
-      panel={null}
+      panel={
+        shown === "chapters"
+          ? { key: "chapters", heading: "Chapters", children: null }
+          : null
+      }
       onPicture={() => {}}
       close={<CloseButton label="Close the player" onPress={onClose} />}
       onClose={onClose}

@@ -4,33 +4,40 @@ import { ScrollView, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { type StoredEpisode } from "@/modules/podcasts/library"
-import { type TranscriptFrame } from "@/modules/podcasts/transcriptFrame"
+import { usePlayerValue } from "@/modules/podcasts/playerInstance"
+import { type TranscriptRoom } from "@/modules/podcasts/transcriptFrame"
 
 import { EmptyState } from "./EmptyState"
 import { TranscriptLines } from "./TranscriptLines"
 import { useSheet } from "./playerSheetContext"
+import { useKeepAwakeWhile } from "./useKeepAwakeWhile"
+import { type Reading } from "./useReading"
 import { useTranscriptLines } from "./useTranscriptLines"
+
+/** The words' own keep-awake tag, so they never switch off another screen's. */
+const KEEP_AWAKE_TAG = "podcasts-transcript"
 
 /** The lines drawn while the transcript loads. */
 const LINE_WIDTHS = ["92%", "78%", "85%", "64%", "88%", "52%"] as const
 
-/** The words of the page: still lines while they load, then the transcript or why there is none. */
+/**
+ * The words, on a page or in a panel: still lines while they load, then the transcript or why there
+ * is none. One reads along with the voice, so the screen stays on while there is sound.
+ */
 export function TranscriptView({
   episode,
-  frame,
-  find,
-  searching,
-  onSearchEnd,
+  room,
+  reading,
 }: {
   episode: StoredEpisode
-  frame: TranscriptFrame
-  /** The words the search begins with. */
-  find: string
-  /** The search field is open. */
-  searching: boolean
-  onSearchEnd: () => void
+  room: TranscriptRoom
+  reading: Reading
 }) {
   const sheet = useSheet()
+  useKeepAwakeWhile(
+    usePlayerValue((v) => v.isPlaying),
+    KEEP_AWAKE_TAG,
+  )
   const state = useTranscriptLines(episode)
   if (state.status === "done" && state.lines !== null) {
     return (
@@ -38,17 +45,15 @@ export function TranscriptView({
         lines={state.lines}
         episode={episode}
         partial={state.partial ?? null}
-        frame={frame}
-        find={find}
-        searching={searching}
-        onSearchEnd={onSearchEnd}
+        room={room}
+        reading={reading}
       />
     )
   }
   return (
-    <View className="absolute" style={frame.text}>
+    <View className="absolute" style={room.text}>
       {state.status === "loading" ? (
-        <View style={{ paddingTop: frame.padTop }}>
+        <View style={{ paddingTop: room.padTop }}>
           <SkeletonGroup className="gap-5">
             {LINE_WIDTHS.map((line) => (
               <Skeleton key={line} width={line} height={24} />

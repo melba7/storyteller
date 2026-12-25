@@ -36,11 +36,14 @@ function BarSymbol({
   name,
   fallback,
   round = false,
+  lit = false,
 }: Pick<SFIconProps, "name" | "fallback"> & {
   /** On glass everywhere, not only in the strip. */
   round?: boolean
+  /** It is on: a white circle with the symbol dark on it, as a filter that is on. */
+  lit?: boolean
 }): ReactNode {
-  const { ink } = usePlayerColors()
+  const { ink, bottom } = usePlayerColors()
   const { bars } = usePlayerSpot()
   const onGlass = round || bars === "strip"
   return (
@@ -48,12 +51,16 @@ function BarSymbol({
       className="items-center justify-center"
       style={{ width: BUTTON.height, height: BUTTON.height }}
     >
-      {onGlass ? <Circle /> : null}
+      {lit ? (
+        <View style={{ ...CIRCLE, backgroundColor: ink }} />
+      ) : onGlass ? (
+        <Circle />
+      ) : null}
       <SFIcon
         name={name}
         fallback={fallback}
         size={onGlass ? 19 : 20}
-        color={ink}
+        color={lit ? bottom : ink}
         weight="medium"
       />
     </View>
@@ -113,7 +120,7 @@ export function MenuDots({
   )
 }
 
-/** A round button over the words of the transcript: Close and Search. */
+/** A round button on the transcript's own page: Close, and Search, which is lit while one searches. */
 export function RoundButton({
   symbol,
   fallback,
@@ -139,7 +146,7 @@ export function RoundButton({
       onPress={onPress}
       {...(testID ? { testID } : {})}
     >
-      <BarSymbol name={symbol} fallback={fallback} round />
+      <BarSymbol name={symbol} fallback={fallback} round lit={!!selected} />
     </Pressable>
   )
 }

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   type PlayerWindow,
   ROW,
+  listRoom,
   playerPlan,
 } from "@/apple-look/player/playerPlan"
 import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
@@ -11,8 +12,10 @@ import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
 import {
   COLUMN_WIDTH,
   HEAD,
+  panelRoom,
   searchOnTwoLines,
   transcriptFrame,
+  transcriptInPanel,
 } from "./transcriptFrame"
 
 const PODCAST = { titleLines: 2, shape: 1, middle: true }
@@ -22,7 +25,16 @@ function at(window: PlayerWindow) {
   return { window, plan, frame: transcriptFrame(window, plan) }
 }
 
-const EVERY = Object.entries(WINDOWS)
+/** The transcript as a panel, under the head that every panel has. */
+function inPanel(window: PlayerWindow) {
+  const { panel } = playerPlan(window, PODCAST)
+  const list = listRoom(panel, window.fontScale)
+  return { list, room: panelRoom(list, window.fontScale) }
+}
+
+const EVERY = Object.entries(WINDOWS).filter(
+  ([, window]) => !transcriptInPanel(window),
+)
 const LARGE = EVERY.map(
   ([name, window]) => [`${name}, text 3`, { ...window, fontScale: 3 }] as const,
 )
@@ -62,33 +74,53 @@ describe("the words", () => {
       width: 338,
     })
   })
+})
 
-  it("take the picture's half of an open iPhone Duo, beside the player's buttons", () => {
-    for (const window of [WINDOWS.open, WINDOWS.half]) {
-      const { plan, frame } = at(window)
-      expect(frame.block).toBe(true)
-      expect(frame.bar).toBeNull()
-      expect(frame.text.left + frame.text.width).toBeLessThan(951 / 2)
-      expect(plan.block.left).toBeGreaterThan(951 / 2)
+describe("the transcript as a panel", () => {
+  const panels = Object.entries(WINDOWS)
+    .filter(([, window]) => transcriptInPanel(window))
+    .map(([name]) => name)
+
+  it("stands where the player's words and buttons stay in sight", () => {
+    // Beside them on the open phone, and over them while it is half folded upright.
+    expect(panels).toEqual(expect.arrayContaining(["open", "half", "halfTall"]))
+    for (const name of ["closed", "closedSide", "openTall", "iphone"]) {
+      expect(panels, name).not.toContain(name)
     }
   })
 
-  it("stand over the fold of a phone that is half folded, and the buttons under it", () => {
-    const { frame } = at(WINDOWS.halfTall)
-    expect(frame.block).toBe(true)
-    expect(frame.text.top + frame.text.height).toBeLessThan(951 / 2)
-    // Flat it is one long column.
-    expect(at(WINDOWS.openTall).frame.block).toBe(false)
+  it("has the room of every other panel's list, and leaves the fade to the panel", () => {
+    for (const window of [WINDOWS.open, WINDOWS.half, WINDOWS.halfTall]) {
+      const { list, room } = inPanel(window)
+      expect(room.text).toEqual({
+        left: 0,
+        top: 0,
+        width: list.width,
+        height: list.height,
+      })
+      expect(room.over).toBe(list.top)
+      expect(room.fade).toBe(0)
+    }
   })
 
-  it("stand still when the phone folds half", () => {
-    expect(at(WINDOWS.half).frame).toEqual(at(WINDOWS.open).frame)
+  it("has its search field at the top of that room, in one line, and no button under it", () => {
+    for (const window of [WINDOWS.open, WINDOWS.half, WINDOWS.halfTall]) {
+      const { list, room } = inPanel(window)
+      expect(room.field).toMatchObject({
+        left: 0,
+        top: 0,
+        width: list.width,
+        twoLines: false,
+      })
+      expect(room.field.below).toBeGreaterThan(HEAD)
+      expect(room.overSearch).toBe(false)
+    }
   })
 })
 
 describe("Close, Search and the buttons", () => {
   it("are in the strip where there is one, at the places of the player's own", () => {
-    for (const window of [WINDOWS.closed, WINDOWS.open, WINDOWS.closedSide]) {
+    for (const window of [WINDOWS.closed, WINDOWS.closedSide]) {
       const { plan, frame } = at(window)
       expect(frame.close).toEqual({ x: plan.corner?.x, y: plan.corner?.close })
       expect(frame.search).toEqual({ x: plan.corner?.x, y: plan.corner?.menu })
@@ -109,12 +141,6 @@ describe("Close, Search and the buttons", () => {
     }
   })
 
-  it("leave the title to the block where it stands under the fold", () => {
-    const { frame } = at(WINDOWS.halfTall)
-    expect(frame.block).toBe(true)
-    expect(frame.title).toBeNull()
-  })
-
   it("are in the corners of an iPhone on its side, beside the words", () => {
     const { close, search, text } = at(WINDOWS.iphoneSide).frame
     expect(close.x + HEAD / 2).toBeLessThan(text.left)
@@ -125,7 +151,6 @@ describe("Close, Search and the buttons", () => {
     "%s: play stands under the words, over the foot of the glass",
     (_, window) => {
       const { bar, text } = at(window).frame
-      if (bar === null) return
       expect(bar.top).toBeGreaterThanOrEqual(text.top + text.height)
       expect(bar.top + ROW.buttons).toBeLessThanOrEqual(
         window.height - window.insets.bottom,
@@ -137,7 +162,7 @@ describe("Close, Search and the buttons", () => {
 it("on its side the closed phone has play at its foot, and the words have the height", () => {
   const { bar, text } = at(WINDOWS.closedSide).frame
   const { height, insets } = WINDOWS.closedSide
-  expect(bar?.top).toBe(height - insets.bottom - ROW.buttons)
+  expect(bar.top).toBe(height - insets.bottom - ROW.buttons)
   expect(text.height).toBeGreaterThan(380)
 })
 
@@ -161,14 +186,7 @@ describe("the search field", () => {
     expect(searchOnTwoLines(340, 1)).toBe(false)
     expect(searchOnTwoLines(339, 1)).toBe(true)
     expect(at(WINDOWS.iphone).frame.field.twoLines).toBe(true)
-    for (const name of [
-      "closed",
-      "closedSide",
-      "open",
-      "openTall",
-      "half",
-      "halfTall",
-    ] as const) {
+    for (const name of ["closed", "closedSide", "openTall"] as const) {
       expect(at(WINDOWS[name]).frame.field.twoLines, name).toBe(false)
     }
   })
@@ -177,7 +195,6 @@ describe("the search field", () => {
     expect(at(WINDOWS.iphone).frame.overSearch).toBe(true)
     expect(at(WINDOWS.openTall).frame.overSearch).toBe(true)
     expect(at(WINDOWS.closed).frame.overSearch).toBe(false)
-    expect(at(WINDOWS.open).frame.overSearch).toBe(false)
     expect(at(WINDOWS.iphoneSide).frame.overSearch).toBe(false)
   })
 

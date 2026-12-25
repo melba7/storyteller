@@ -24,10 +24,7 @@ export interface PlayingBlock {
   picture: string | null
 }
 
-/**
- * The words and controls of the episode that plays. The player and the transcript of an open iPhone
- * Duo show the same ones at the same place, so that only the other half changes between them.
- */
+/** The words and controls of the episode that plays. */
 export function usePlayingBlock({
   episode,
   show,
@@ -37,8 +34,8 @@ export function usePlayingBlock({
 }: {
   episode: StoredEpisode
   show: Show | null
-  /** What the other half shows, whose symbol is lit. */
-  lit: PlayerPanel | "transcript"
+  /** What stands in the picture's place, whose symbol is lit. */
+  lit: PlayerPanel
   onPanel: (panel: PlayerPanel) => void
   onTranscript: () => void
 }): PlayingBlock {

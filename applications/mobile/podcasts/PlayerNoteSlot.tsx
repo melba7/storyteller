@@ -1,12 +1,10 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { CircleAlert, FastForward, TriangleAlert } from "lucide-react-native"
 import { type ReactNode, useEffect } from "react"
-import { AccessibilityInfo, Pressable } from "react-native"
+import { AccessibilityInfo } from "react-native"
 
 import { usePlayerColors } from "@/apple-look/player/PlayerGround"
 import { PlayerNote } from "@/apple-look/player/PlayerNote"
-import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
-import { Text } from "@/components/ui/text"
 import { skipNoteBackLabels, skipNoteUndoLabel } from "@/modules/podcasts/ads"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { adFindingMoves, noteToShow } from "@/modules/podcasts/noteSlot"
@@ -14,6 +12,7 @@ import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { skipNoteLine } from "@/modules/podcasts/skipAdLook"
 
 import { AskAdNoteView } from "./AskAdNote"
+import { ChapterName, QuietWords } from "./ChapterName"
 import { useAdFindingLine } from "./useAdFindingLine"
 import { pressAskAnswer, useAskNote } from "./useAskNote"
 import { useMissedNote } from "./useMissedNote"
@@ -23,7 +22,7 @@ import { pressBack, pressUndo, useSkipNote } from "./useSkipNote"
  * What stands between the two times, one thing at a time and the most pressing first: an error,
  * "Skipped a 33 s ad" with Undo, the question about a stretch the phone is not sure of, the note
  * of a missed ad, a notice, and how ad finding goes while it is at work. Otherwise it is the
- * chapter that plays, which opens the chapters. The row is always there, so nothing moves.
+ * chapter that plays (ChapterName). The row is always there, so nothing moves.
  *
  * `wide` says that the times make room for it.
  */
@@ -131,50 +130,13 @@ export function usePlayerNote(
     }
   }
   if (choice === "status") {
-    return { node: <QuietLine words={status} />, wide: false }
+    return { node: <QuietWords>{status}</QuietWords>, wide: false }
   }
   return {
     node:
       chapter === null ? null : (
-        <QuietLine
-          words={chapter}
-          label={`Chapter ${chapter}. Show all chapters`}
-          onPress={onChapters}
-        />
+        <ChapterName name={chapter} onChapters={onChapters} />
       ),
     wide: false,
   }
-}
-
-/** Plain words in line with the times. */
-function QuietLine({
-  words,
-  label,
-  onPress,
-}: {
-  words: string
-  label?: string
-  onPress?: () => void
-}) {
-  const colors = usePlayerColors()
-  return (
-    <Pressable
-      disabled={!onPress}
-      accessible
-      accessibilityRole={onPress ? "button" : "text"}
-      accessibilityLabel={label ?? words}
-      onPress={onPress}
-      hitSlop={{ top: 6, bottom: 20, left: 8, right: 8 }}
-    >
-      <Text
-        variant="time"
-        className="text-center"
-        style={{ color: colors.tint, fontVariant: ["tabular-nums"] }}
-        numberOfLines={1}
-        maxFontSizeMultiplier={WORDS_MAX_SCALE}
-      >
-        {words}
-      </Text>
-    </Pressable>
-  )
 }

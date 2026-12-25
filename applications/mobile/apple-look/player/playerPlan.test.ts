@@ -6,8 +6,10 @@ import {
   type PlayerContent,
   ROW,
   SKIP_AD,
+  UNDER_HEAD,
   headHeight,
   lastRowPlaces,
+  listRoom,
   playerPlan,
   titleLinesFor,
   titleLinesIn,
@@ -130,17 +132,25 @@ describe("the player's plan", () => {
     expect(flat.panel.height).toBeGreaterThan(500)
   })
 
-  it("gives the queue the room of the chapter's pill on the closed phone, and only there", () => {
-    for (const name of names) {
-      const { panel } = playerPlan(WINDOWS[name], PODCAST)
-      expect(panel.pill, name).toBe(name !== "closed")
-    }
+  it("has almost five rows of the queue on the closed phone", () => {
     const { panel } = playerPlan(WINDOWS.closed, PODCAST)
     const { fontScale } = WINDOWS.closed
     const list = panel.height - headHeight(fontScale) - HEADING_ROW
-    // The pill took 60 of it, and there were less than four rows.
     expect(list / orderRowHeight(fontScale)).toBeGreaterThan(4.7)
     expect(list / orderRowHeight(fontScale)).toBeLessThan(5)
+  })
+
+  it("begins the list of every panel beside the words at one place, under one head", () => {
+    const { panel } = playerPlan(WINDOWS.open, PODCAST)
+    const { fontScale } = WINDOWS.open
+    const list = listRoom(panel, fontScale)
+    expect(list.top).toBe(panel.top + headHeight(fontScale) + UNDER_HEAD)
+    expect(list.top + list.height).toBe(panel.top + panel.height)
+    expect(list.width).toBe(panel.width)
+    // Half folded, nothing beside the fold moves.
+    expect(
+      listRoom(playerPlan(WINDOWS.half, PODCAST).panel, fontScale),
+    ).toEqual(list)
   })
 
   it("does not move the block when a panel opens or the title gets longer", () => {

@@ -1,12 +1,6 @@
 // LOFI-FORK: the pill with the chapter that plays, and a chapter back and on at its ends (see
 // FORK.md).
-import {
-  ChevronDown,
-  ChevronUp,
-  type LucideIcon,
-  SkipBack,
-  SkipForward,
-} from "lucide-react-native"
+import { type LucideIcon, SkipBack, SkipForward } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 
 import {
@@ -18,7 +12,10 @@ import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick, tap } from "@/podcasts/haptics"
 
-/** It stands where the podcast player has the volume. A tap on the name opens the chapters. */
+/**
+ * It stands where the podcast player has the volume. The way to the chapters is the list button in
+ * the last row, so nothing here says that a tap on the name opens them too.
+ */
 export function ChapterBar({
   title,
   open,
@@ -37,9 +34,6 @@ export function ChapterBar({
 }) {
   const colors = usePlayerColors()
   const { pill } = usePlayerSpot()
-  const chevron = open
-    ? ({ name: "chevron.down", fallback: ChevronDown } as const)
-    : ({ name: "chevron.up", fallback: ChevronUp } as const)
   return (
     <View
       className="flex-1 flex-row items-center rounded-full"
@@ -53,7 +47,7 @@ export function ChapterBar({
         onPress={onBack}
       />
       <Pressable
-        className="h-full flex-1 flex-row items-center justify-center gap-2 active:opacity-60"
+        className="h-full flex-1 items-center justify-center active:opacity-60"
         accessibilityRole="button"
         accessibilityLabel={
           title
@@ -67,14 +61,12 @@ export function ChapterBar({
       >
         <Text
           variant="rowTitle"
-          className="shrink"
           style={{ color: colors.ink }}
           numberOfLines={1}
           maxFontSizeMultiplier={WORDS_MAX_SCALE}
         >
           {title ?? "Chapters"}
         </Text>
-        <SFIcon {...chevron} size={12} color={colors.tint} />
       </Pressable>
       <End
         symbol="forward.end.fill"

@@ -36,6 +36,14 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("has the notes of the episode's page, whose times play from there", () => {
+    for (const name of ["EpisodeNotes", "PlayerPages"]) {
+      expect(code(name), name).toContain("<NotesText")
+    }
+    expect(code("NotesText")).toContain("playFrom(piece.seconds)")
+    expect(code("NotesText")).toContain('fontVariant: ["tabular-nums"]')
+  })
+
   it("leaves a sheet with a text field to iOS, which lifts it above the keyboard", () => {
     // A sheet of our own lay wholly behind the number pad.
     const sheets = [...SCREENS].filter(
@@ -111,6 +119,24 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("lights the transcript's magnifier while one searches, and a tap ends the search", () => {
+    for (const name of ["TranscriptPage", "TranscriptPanel"]) {
+      expect(code(name), name).toContain("selected={searching}")
+      expect(code(name), name).toContain("onPress={() => search(!searching)}")
+    }
+    // On its own page it is a round button, beside the player it stands in the panel's head.
+    expect(shared("PlayerBars")).toContain("lit={!!selected}")
+    expect(code("TranscriptPanel")).toMatch(/searching \? colors\.ink/)
+  })
+
+  it("writes the transcript in the face of a book, there and on the episode's page", () => {
+    expect(code("TranscriptRow")).toContain('"ui-serif"')
+    expect(code("TranscriptRow")).toContain("leading-[26.83px] font-normal")
+    // The words that were found are in the same letters, so a line keeps its height.
+    expect(code("TranscriptRow").match(/fontFamily: SERIF/g)).toHaveLength(2)
+    expect(code("EpisodeTranscript")).toContain('fontFamily: "ui-serif"')
+  })
+
   it("draws the bookmarks with the rows of the Bookmarks page", () => {
     for (const name of ["PlayerPages", "EpisodeBookmarks", "Bookmarks"]) {
       expect(code(name)).toMatch(/<BookmarkRow\b/)
@@ -141,6 +167,14 @@ describe("the podcast player's sheets", () => {
     expect(
       SCREENS.get(join("apple-look", "bookPlayer", "BookButtons.tsx")),
     ).toContain('chapters ? "Close Chapters" : "Chapters"')
+  })
+
+  it("has one way to a book's chapters that one can see: the button in the last row", () => {
+    const bar =
+      SCREENS.get(join("apple-look", "bookPlayer", "ChapterBar.tsx")) ?? ""
+    expect(bar).not.toMatch(/chevron/i)
+    // A tap on the name between "previous" and "next" still opens them.
+    expect(bar).toMatch(/onPress=\{\(\) => \{\s*pick\(\)\s*onChapters\(\)/)
   })
 
   it("names the open panel of both players alike where the words stand beside it", () => {
@@ -175,5 +209,11 @@ describe("the podcast player's sheets", () => {
     )
     expect(shared("ChapterRow")).toMatch(/skipped \? \{ opacity: 0\.5 \}/)
     expect(shared("PlayingBars")).toMatch(/!useReducedMotion\(\) && moving/)
+  })
+
+  it("says under the last chapter, and not over the first, who made them", () => {
+    expect(code("ChapterList")).toMatch(
+      /chapters\.map\([\s\S]*?\{MADE_CHAPTERS_NOTE\}\s*<\/Text>\s*\) : null\}\s*<\/ScrollView>/,
+    )
   })
 })

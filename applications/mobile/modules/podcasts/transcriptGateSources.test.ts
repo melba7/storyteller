@@ -63,8 +63,16 @@ describe("how the transcript page is opened and closed", () => {
     expect(screen).toContain("transcriptGone()")
     expect(screen).toContain("closeTranscript(router)")
     expect(screen).not.toContain("router.back(")
-    expect(screen).toContain('testID="podcasts-transcript"')
-    expect(screen).toContain('testID="podcasts-transcript-close"')
+    const page = read("podcasts/TranscriptPage.tsx")
+    expect(page).toContain('testID="podcasts-transcript"')
+    expect(page).toContain('testID="podcasts-transcript-close"')
+  })
+
+  it("beside the player it has the same names, and the lit button closes it", () => {
+    expect(read("podcasts/Playing.tsx")).toContain('"podcasts-transcript"')
+    expect(read("podcasts/PlayerToolbar.tsx")).toContain(
+      '"podcasts-transcript-close"',
+    )
   })
 
   it("the page has its own safe-area provider, so a turn or an unfold reaches it", () => {
@@ -74,9 +82,12 @@ describe("how the transcript page is opened and closed", () => {
   })
 
   it("the page's Close button is drawn whether there is an episode or not", () => {
-    const screen = read("podcasts/TranscriptScreen.tsx")
-    // Two places draw it: the transcript's top row, and the page itself with nothing loaded.
-    expect(screen.match(/<CloseButton /g)?.length).toBe(2)
+    // The page draws it over the words, and the route while nothing is loaded.
+    for (const file of ["TranscriptPage", "TranscriptScreen"]) {
+      expect(read(`podcasts/${file}.tsx`).match(/<CloseButton /g)?.length).toBe(
+        1,
+      )
+    }
   })
 
   it("the search row's counter stays on one line and grows no more than 1.3 times", () => {

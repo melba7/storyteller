@@ -1,7 +1,10 @@
 // LOFI-FORK: the frame both players are drawn in (see docs/POLISH-DESIGN.md, FORK.md).
-import { type ReactNode } from "react"
+import { type ReactNode, useDeferredValue } from "react"
 import { View } from "react-native"
-import { useAnimatedStyle } from "react-native-reanimated"
+import {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+} from "react-native-reanimated"
 
 import { ToastHost } from "@/apple-look/Toast"
 import { usePanelMorph } from "@/podcasts/usePanelMorph"
@@ -44,6 +47,9 @@ export interface PlayerFrameProps extends PlayerBlockContent {
 export function PlayerFrame(props: PlayerFrameProps) {
   const { colors, panel } = props
   const progress = usePanelMorph(panel !== null)
+  // A player that opens with a panel beside it has its controls and the panel's head in the first
+  // picture. The list, and the big picture that nobody sees behind it, come with the second.
+  const second = useDeferredValue(true, false)
   const laid = usePlayerPlan({
     colors,
     title: props.title,
@@ -71,7 +77,7 @@ export function PlayerFrame(props: PlayerFrameProps) {
       onClose={props.onClose}
       testID={props.testID}
     >
-      {picture ? (
+      {picture && (second || !panel) ? (
         <PlayerPicture
           place={picture}
           head={{
@@ -85,21 +91,25 @@ export function PlayerFrame(props: PlayerFrameProps) {
         </PlayerPicture>
       ) : null}
 
-      {panel ? (
-        <PlayerPanel
-          panel={panel}
-          place={plan.panel}
-          apart={apart}
-          picture={props.picture}
-          title={props.title}
-          second={props.second}
-          menu={inRow}
-          progress={progress}
-          head={head}
-          fadeTo={groundAt(colors, footAt)}
-          onPicture={props.onPicture}
-        />
-      ) : null}
+      {/* A panel that is there from the start does not fade in. */}
+      <LayoutAnimationConfig skipEntering>
+        {panel ? (
+          <PlayerPanel
+            panel={panel}
+            place={plan.panel}
+            apart={apart}
+            picture={props.picture}
+            title={props.title}
+            second={props.second}
+            menu={inRow}
+            progress={progress}
+            head={head}
+            fadeTo={groundAt(colors, footAt)}
+            listed={second}
+            onPicture={props.onPicture}
+          />
+        ) : null}
+      </LayoutAnimationConfig>
 
       <PlayerBlock
         plan={plan}

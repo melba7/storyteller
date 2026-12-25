@@ -4,6 +4,7 @@ import { type ReactNode, createContext, use } from "react"
 import { ToneProvider } from "@/apple-look/Tone"
 
 import { type PlayerColors, playerColors } from "./playerColors"
+import { type ListRoom } from "./playerPlan"
 
 const Colors = createContext<PlayerColors>(playerColors(null))
 
@@ -36,6 +37,8 @@ export interface PlayerSpot {
   pill: string
   /** Close and "…" are round buttons in the strip, a symbol in a corner, or a bar and a symbol. */
   bars: "strip" | "corner" | "top"
+  /** The room of the list in a panel that leaves the words in sight. */
+  list: ListRoom
 }
 
 const Spot = createContext<PlayerSpot>({
@@ -43,6 +46,7 @@ const Spot = createContext<PlayerSpot>({
   ground: "#1f1f1f",
   pill: "#373737",
   bars: "top",
+  list: { top: 0, width: 342, height: 0 },
 })
 
 export const PlayerSpotProvider = Spot

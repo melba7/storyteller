@@ -1,17 +1,14 @@
 // LOFI-FORK: the parts of an episode's page (see docs/POLISH-DESIGN.md, FORK.md).
-import { useMemo } from "react"
-import { Alert, Linking, View } from "react-native"
+import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { readableError } from "@/modules/podcasts/nativeError"
-import { notesParagraphs } from "@/modules/podcasts/notesTimes"
-import { player } from "@/modules/podcasts/playerInstance"
 
-/** Between two paragraphs, and over the first one. */
-const APART = 12
+import { NOTES_APART, NotesText } from "./NotesText"
+
+/** Over the first paragraph. */
 const OVER = 25
 
 /**
@@ -30,12 +27,7 @@ export function EpisodeNotes({
   problem: string | null
 }) {
   const tone = useTone()
-  const { notes, durationSeconds, partial } = episode
-  const paragraphs = useMemo(
-    () => (partial ? [] : notesParagraphs(notes, durationSeconds)),
-    [notes, durationSeconds, partial],
-  )
-  if (partial) {
+  if (episode.partial) {
     return (
       <View style={{ paddingTop: OVER }}>
         {problem ? (
@@ -52,48 +44,16 @@ export function EpisodeNotes({
       </View>
     )
   }
-  if (paragraphs.length === 0) return null
-
-  function playFrom(seconds: number) {
-    player
-      .playFrom(episode, show, seconds)
-      .catch((cause: unknown) =>
-        Alert.alert("The Episode Didn’t Start", readableError(cause)),
-      )
-  }
+  if (episode.notes.trim() === "") return null
   return (
-    <View style={{ gap: APART, paddingTop: OVER }}>
-      {paragraphs.map((pieces, index) => (
-        <Text key={index} variant="body" selectable style={{ color: tone.ink }}>
-          {pieces.map((piece, at) =>
-            piece.type === "text" ? (
-              piece.text
-            ) : piece.type === "link" ? (
-              <Text
-                key={at}
-                variant="body"
-                style={{ color: tone.accent }}
-                accessibilityRole="link"
-                // A link the phone can't open is ignored; there is nothing useful to say.
-                onPress={() => void Linking.openURL(piece.url).catch(() => {})}
-              >
-                {piece.text}
-              </Text>
-            ) : (
-              <Text
-                key={at}
-                variant="body"
-                style={{ color: tone.accent, fontVariant: ["tabular-nums"] }}
-                accessibilityRole="button"
-                accessibilityLabel={`Play from ${piece.text}`}
-                onPress={() => playFrom(piece.seconds)}
-              >
-                {piece.text}
-              </Text>
-            ),
-          )}
-        </Text>
-      ))}
+    <View style={{ gap: NOTES_APART, paddingTop: OVER }}>
+      <NotesText
+        episode={episode}
+        show={show}
+        variant="body"
+        ink={tone.ink}
+        accent={tone.accent}
+      />
     </View>
   )
 }

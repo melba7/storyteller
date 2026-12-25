@@ -1,7 +1,7 @@
 // LOFI-FORK: what can be done with a chapter in the player's list (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { chapterMenu } from "./chapterMenu"
+import { CHAPTER_NAME_MENU, chapterMenu } from "./chapterMenu"
 
 const titles = (skipped: boolean) =>
   chapterMenu(skipped).layout.groups.map((group) =>
@@ -29,5 +29,13 @@ describe("chapterMenu", () => {
 
   it("gives the same menu each time, so it is written once for all rows", () => {
     expect(chapterMenu(true)).toBe(chapterMenu(true))
+  })
+})
+
+describe("the menu of the chapter's name under the track", () => {
+  it("goes a chapter back or on, and then to all of them", () => {
+    expect(
+      CHAPTER_NAME_MENU.groups.map((group) => group.map(({ title }) => title)),
+    ).toEqual([["Previous Chapter", "Next Chapter"], ["All Chapters"]])
   })
 })

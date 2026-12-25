@@ -1,11 +1,12 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 //
-// Where everything stands on the transcript, which takes the whole glass. The words are one column
-// that is easy to read, with back, play and forward at its foot. An open iPhone Duo has two halves:
-// there the words stand where the player has its picture, and the player's own words and buttons
-// stay exactly where they were. Pure, and based only on sizes, so it holds on every phone.
-import { lyingFold } from "@/apple-look/foldRules"
+// Where everything stands on the transcript. In one column it takes the whole glass: the words are
+// easy to read there, with back, play and forward at their foot. Where the player's own words and
+// buttons stay in sight beside a panel, the transcript is a panel like the queue, under the same
+// head. Pure, and based only on sizes, so it holds on every phone.
+import { lyingFold, standingFold } from "@/apple-look/foldRules"
 import {
+  type ListRoom,
   type PlayerPlan,
   type PlayerWindow,
   ROW,
@@ -22,31 +23,25 @@ export const COLUMN_WIDTH = 620
 const NARROW_FIELD = 340
 /** The round buttons and the search field are this high. */
 export const HEAD = 48
-/** Under the status bar, and between the buttons and the words. */
+/** Under the status bar, and between the buttons or a panel's head and the words. */
 const GAP = 8
 /** Under the bar on a phone on its side, which has no height to give away. */
 const LOW_FOOT = 12
 /** Beside the words, with and without the strip of an iPhone Duo. */
 const SIDE = { strip: 20, plain: 32 } as const
 
-export interface TranscriptFrame {
+/** What the words need to know, on a page of their own and in a panel. */
+export interface TranscriptRoom {
+  /** How far down the glass this room begins: the ground has another colour there. */
+  over: number
   /** The room of the words. */
   text: { left: number; top: number; width: number; height: number }
   /** What the first line keeps free over itself: words begin at the glass's own edge. */
   padTop: number
-  /** The words end over this much of a fade. */
+  /** The words end over this much of a fade, or 0 where the panel around them has its own. */
   fade: number
-  /** Whether the player's own words and buttons stand beside or under them. */
-  block: boolean
-  /** Otherwise the three buttons, by the row's top. */
-  bar: { left: number; top: number; width: number } | null
-  /** Close and Search, by their middles. */
-  close: { x: number; y: number }
-  search: { x: number; y: number }
   /** The search field lies over the Search button, so the field has a button to end the search. */
   overSearch: boolean
-  /** The room for the title between the two, or null where it has none or is in the block. */
-  title: { left: number; width: number; top: number } | null
   /** The search field, while there is one. The words begin at `below` then. */
   field: {
     left: number
@@ -57,26 +52,64 @@ export interface TranscriptFrame {
   }
 }
 
+export interface TranscriptFrame extends TranscriptRoom {
+  /** The three buttons, by the row's top. */
+  bar: { left: number; top: number; width: number }
+  /** Close and Search, by their middles. */
+  close: { x: number; y: number }
+  search: { x: number; y: number }
+  /** The room for the title between the two, or null where it has none. */
+  title: { left: number; width: number; top: number } | null
+}
+
+/**
+ * Whether the transcript is a panel of the player and not a page of its own: on the open iPhone Duo
+ * beside the controls, and over them while the phone is half folded upright.
+ */
+export const transcriptInPanel = ({
+  width,
+  height,
+  bent,
+}: Pick<PlayerWindow, "width" | "height" | "bent">) =>
+  standingFold({ width, height }) !== null ||
+  (bent && lyingFold({ width, height }) !== null)
+
+/** The words in a panel. `list` is the room under its head, whose foot fades out by itself. */
+export function panelRoom(list: ListRoom, fontScale: number): TranscriptRoom {
+  const { top: over, width, height } = list
+  const twoLines = searchOnTwoLines(width, fontScale)
+  return {
+    over,
+    text: { left: 0, top: 0, width, height },
+    padTop: GAP,
+    fade: 0,
+    overSearch: false,
+    field: {
+      left: 0,
+      top: 0,
+      width,
+      twoLines,
+      below: (twoLines ? 2 : 1) * HEAD + GAP,
+    },
+  }
+}
+
 /** Whether the count and the arrows need a line of their own under the field. */
 export const searchOnTwoLines = (width: number, fontScale: number) =>
   width < NARROW_FIELD || fontScale > 1.3
 
+/** The page of its own. */
 export function transcriptFrame(
   window: PlayerWindow,
   plan: PlayerPlan,
 ): TranscriptFrame {
   const { width, height, insets, strip, fontScale } = window
   const low = isLow(window)
-  const standing = plan.beside && !low
-  const fold = window.bent ? lyingFold(window) : null
 
   const side = strip === null && !low ? SIDE.plain : SIDE.strip
   const room = width - insets.left - insets.right - 2 * side
-  const column = Math.min(COLUMN_WIDTH * wordScale(fontScale), room)
-  const left = standing
-    ? plan.panel.left
-    : insets.left + side + (room - column) / 2
-  const wide = standing ? plan.panel.width : column
+  const wide = Math.min(COLUMN_WIDTH * wordScale(fontScale), room)
+  const left = insets.left + side + (room - wide) / 2
 
   // Without a strip and with height to spare, both buttons stand in a row over the words.
   const row = strip === null && !low
@@ -85,7 +118,6 @@ export function transcriptFrame(
   // On a phone on its side the player's block stands in the middle, but the bar at the foot.
   const foot = low ? Math.max(LOW_FOOT, insets.bottom) : plan.block.bottom
   const barTop = height - foot - ROW.buttons
-  const end = standing ? height : fold !== null ? fold - 24 : barTop - 12
 
   const corner = plan.corner
   const close = row
@@ -100,24 +132,22 @@ export function transcriptFrame(
     ? { left: left + HEAD + GAP, top: rowTop, width: wide - HEAD - GAP }
     : { left, top: 20, width: wide }
   const twoLines = searchOnTwoLines(field.width, fontScale)
-  const block = standing || fold !== null
   return {
-    text: { left, top, width: wide, height: end - top },
-    padTop: row ? GAP : standing ? 36 : 28,
-    fade: standing ? 64 : 36,
-    block,
-    bar: block ? null : { left, top: barTop, width: wide },
+    over: 0,
+    text: { left, top, width: wide, height: barTop - 12 - top },
+    padTop: row ? GAP : 28,
+    fade: 36,
+    bar: { left, top: barTop, width: wide },
     close,
     search,
     overSearch: row,
-    title:
-      row && !block
-        ? {
-            left: left + HEAD + GAP,
-            width: wide - 2 * (HEAD + GAP),
-            top: rowTop,
-          }
-        : null,
+    title: row
+      ? {
+          left: left + HEAD + GAP,
+          width: wide - 2 * (HEAD + GAP),
+          top: rowTop,
+        }
+      : null,
     field: {
       ...field,
       twoLines,

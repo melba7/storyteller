@@ -8,6 +8,7 @@ import {
   chapterBefore,
   chapterCount,
   chapterMarks,
+  hasChapters,
 } from "./bookChapters"
 
 const EARLY = 3
@@ -46,6 +47,17 @@ describe("the chapters of a book", () => {
       file: 1,
       start: 0,
     })
+  })
+
+  it("are known to be there before the audio is loaded", () => {
+    expect(hasChapters({ toc, readingOrder })).toBe(true)
+    expect(hasChapters({ toc: toc.slice(0, 1), readingOrder })).toBe(false)
+    // Without a list of contents its files are the chapters.
+    expect(hasChapters({ readingOrder })).toBe(true)
+    expect(hasChapters({ readingOrder: readingOrder.slice(1) })).toBe(false)
+    for (const nothing of [{}, null, undefined]) {
+      expect(hasChapters(nothing)).toBe(false)
+    }
   })
 
   it("are the files when the book has no list of contents", () => {

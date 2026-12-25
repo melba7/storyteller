@@ -328,12 +328,26 @@ moves. The line on how ad finding goes stands in the "…" menu's head and in th
 note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
 opens the sheet with every speed or any number of minutes. Chapters are plain
-rows, two moving bars mark the one that plays, and a held or swiped row skips
-one. In both players the list opens at its top, or with the row before the one
-that plays when that one is further down, so no row is cut there. Where the
-title keeps standing beside a panel, the panel's head is only its own name.
-"Clear Up Next" is the last entry of "…". On the closed phone Up Next does
-without the pill of the chapter, for almost five rows.
+rows, three moving bars mark the one that plays, and a held or swiped row skips
+one. That the phone made them is said under the last one. In both players the
+list opens at its top, or with the row before the one that plays when that one
+is further down, so no row is cut there. "Add Bookmark" is the second entry of
+"…" and says what it did, with Undo beside it. "Clear Up Next" is the last one.
+The chapter's name between the two times is the way to the chapters; held, it
+goes a chapter back or on.
+
+**The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
+where the player's words stay in sight beside it) have one head: the small
+cover, the panel's name, and at the right end its one own control, which is
+"Done" or the transcript's magnifier. The lists begin at one place under it.
+Close and "…" stay the player's own, and the lit button in the last row closes
+Up Next and the transcript. In one column the transcript is a page of its own.
+Its words are in a book's face, 22 with a pitch of 30, the spoken line white.
+While one searches the magnifier is lit, and a tap on it ends the search. On the
+open phone a panel stands beside the player from the start: the one last used
+there, or Up Next the first time, and in Books the chapters. Closing it is
+remembered too. Once the phone is folded, a panel that one opened by hand stays,
+and one that stood there because there was room makes way for the cover.
 
 **Mini player.** No button of it is ever grey. What was played last may not be
 open yet after a cold start: then a tap opens it first and does what it says.
@@ -400,10 +414,11 @@ the cover. Half folded and upright the buttons begin under the fold.
 series names its author after the count.
 
 **Player.** The Podcasts player with the same sizes. The chapter stands where
-the date is. A pill with the chapter's name has the previous and next chapter at
-its ends and opens the chapters, which that pill and the lit button close again.
-The last row holds Read, AirPlay, Sounds, Chapters. A book that is missing or
-did not open says so in the middle of the page, as every page does.
+the date is. A pill has the chapter's name between the previous and the next
+chapter. The last row holds Read, AirPlay, Sounds, Chapters: that last button is
+the way to the chapters, is lit while they show and closes them again. A book
+that is missing or did not open says so in the middle of the page, as every page
+does.
 
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or

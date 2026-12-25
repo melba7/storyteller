@@ -66,6 +66,20 @@ export function bookChapters({
   })
 }
 
+/** Whether there are chapters to choose from. A book says so before its audio is loaded. */
+export function hasChapters(
+  contents: Partial<Omit<Contents, "tracks">> | null | undefined,
+) {
+  const { toc, readingOrder = [] } = contents ?? {}
+  // Without a list of contents every file is a chapter.
+  const tracks = readingOrder.map(({ href }) => ({
+    relativeUri: href,
+    title: "",
+    duration: 0,
+  }))
+  return bookChapters({ toc, readingOrder, tracks }).length > 1
+}
+
 /** Where each file starts in the whole book, and at last where the book ends. */
 export function fileStarts(tracks: readonly { duration: number }[]): number[] {
   const starts = [0]
