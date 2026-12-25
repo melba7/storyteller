@@ -51,8 +51,10 @@ export function OnTheBars({
   children: ReactNode
 }) {
   const { theme } = useUniwind()
+  // Colours read as a value stay those of the theme in which a part was drawn first (see
+  // ThemeScope), so the mini player that came over a coloured page is drawn anew after it.
   return (
-    <ScopedTheme theme={color ? "dark" : theme}>
+    <ScopedTheme key={color ? "color" : "theme"} theme={color ? "dark" : theme}>
       <ToneProvider cover={color}>{children}</ToneProvider>
     </ScopedTheme>
   )
