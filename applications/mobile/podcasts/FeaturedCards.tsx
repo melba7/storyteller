@@ -29,6 +29,7 @@ function Card({
   const open = useOpenPreview()
   return (
     <PressableScale
+      size="tile"
       style={{ width }}
       accessibilityRole="button"
       accessibilityLabel={[label, show.title, show.author]

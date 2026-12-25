@@ -73,6 +73,7 @@ export function EpisodeCard({
           from={from}
         >
           <PressableScale
+            size="tile"
             style={{ width, height }}
             accessibilityRole="button"
             accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}

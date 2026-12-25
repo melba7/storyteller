@@ -41,6 +41,7 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
         from="latest"
       >
         <PressableScale
+          size="tile"
           accessibilityRole="button"
           accessibilityLabel={[
             tile.title,

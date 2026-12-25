@@ -87,6 +87,7 @@ export function ShowShelf({
         renderItem={({ item: show }) => {
           const tile = (
             <PressableScale
+              size="tile"
               style={{ width: size }}
               accessibilityRole="button"
               accessibilityLabel={[

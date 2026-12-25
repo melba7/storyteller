@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Link, useSegments } from "expo-router"
-import { type ReactElement } from "react"
+import { type ReactElement, useEffect, useState } from "react"
 import { type AccessibilityProps, View } from "react-native"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
@@ -85,6 +85,19 @@ function PeekCard({
 }
 
 /**
+ * False while a page draws its first frame. A menu is some fifteen native views, and a grid has up
+ * to thirty covers: they are made a moment later, long before a finger has held one.
+ */
+function useAfterFirstFrame(): boolean {
+  const [after, setAfter] = useState(false)
+  useEffect(() => {
+    const idle = requestIdleCallback(() => setAfter(true), { timeout: 500 })
+    return () => cancelIdleCallback(idle)
+  }, [])
+  return after
+}
+
+/**
  * Around an episode's cover. A tap opens the episode, and on the open phone the list `from` stands
  * beside it. Holding it lifts a card with the whole title and the start of the notes over the
  * episode's menu, the same as behind its row's "…". `children` is the cover with its words.
@@ -107,6 +120,7 @@ export function EpisodePeek({
 }) {
   const segments = useSegments()
   const menu = useEpisodeMenu(episode, show, { from })
+  const ready = useAfterFirstFrame()
   return (
     <SpokenTile tile={children}>
       <Link href={href ?? episodeHref(segments, episode.id, from)} asChild>
@@ -114,7 +128,9 @@ export function EpisodePeek({
         <Link.Preview style={peekSize(hasNotes(episode.notes))}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
         </Link.Preview>
-        <Link.Menu>{holdMenu(menu.layout, menu.select)}</Link.Menu>
+        <Link.Menu>
+          {ready ? holdMenu(menu.layout, menu.select) : null}
+        </Link.Menu>
       </Link>
     </SpokenTile>
   )
