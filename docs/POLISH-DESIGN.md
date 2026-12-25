@@ -443,6 +443,29 @@ bar has Back, and only a page that could not be read offers "Try Again".
 - **Two panes are two React views.** expo-router's split view cannot stand
   inside our tabs, and the one of react-native-screens is marked experimental.
 
+### The design leads' first round (Fable, 25 December)
+
+Two of them looked at 249 pictures, one at Podcasts, one at Books, and ranked 33
+findings. 28 were taken; sections 7.1 to 7.4 say how the pages look now. The
+ones that change most: Home begins with Up Next, a download has one place, the
+switch shows which half is on, "Skip Ad" is always said in words, covers in
+Books carry no button, the book page has one quiet head and a "…" menu, and the
+reader's bar is the app's mini player. What was left out, and why:
+
+- **Half folded grids in the middle of the fold.** They would no longer begin
+  under their title, the switch and the heading. Today they keep the fold free,
+  which is what counts.
+- **Small titles on the lists behind a link.** Where the bars stand at the side
+  nothing stands beside the title, so it may be large. Upright, Back stands
+  there, and iOS makes it small.
+- **The switch over the search field.** The field is iOS's own, and Apple puts
+  what narrows a search under its field too.
+- **Two buttons less in the reader's strip.** Mo wants what is used most in
+  sight, and the reader has no tabs that need the room.
+- **No "Starred" for new libraries.** Starter playlists are saved data.
+- **A narrow Reading Settings panel in the right half.** iOS gives a sheet no
+  width there. The page is bright behind it now, which was the point.
+
 ## 9. The order of the work
 
 1. **Shared parts, side by side:** colours, type, buttons and symbols; the

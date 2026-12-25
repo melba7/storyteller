@@ -1,14 +1,13 @@
 # Plan
 
 **Handoff (2026-12-25):** the redesign AF1 to AF7 is on branch
-`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design. All pages
-are built (AF2, AF3), the second pass of six agents is merged and `main` is in
-it. AF4: a full new set of pictures was looked at and its small faults fixed;
-one agent finishes the odd positions (Split View, light, a regular iPhone, empty
-pages). AF5 has begun: two design leads (Fable) look at the pictures, one at
-Podcasts, one at Books. Next step: apply what they find, look again (three
-rounds at most), then freeze and AF6. Open question: none, Mo approved the plan,
-the merge and one TestFlight build beforehand.
+`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
+what the design leads found, taken and left out). AF2 to AF4 are done. AF5: the
+first of three rounds is built by five agents and merged (b44e00c0). Next step:
+build it on Mo's Mac, take pictures of every page, fix what is off, then give
+the new pictures to two fresh design leads (round 2), then freeze and AF6. Open
+question: none, Mo approved the plan, the merge and one TestFlight build
+beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
