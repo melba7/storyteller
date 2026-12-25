@@ -3,12 +3,13 @@ import { ScrollView, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { PaneFrame, useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { BESIDE, OVER_TITLE, pageCover } from "./bookPage"
+import { useLowCover } from "./useLowCover"
 
 /** The cover and the pill, in grey. */
 function Head({ beside = false }: { beside?: boolean }) {
@@ -53,7 +54,9 @@ function Words() {
 /** Seen only when a book is opened from outside, before the library is read. They stand still. */
 export function BookPageSkeleton() {
   const beside = useStandingFold() !== null
+  const window = useWindowFrame()
   const { marginTop, barHeight } = useEpisodeTop()
+  const low = useLowCover("text")
   return (
     <Halves
       left={
@@ -75,12 +78,22 @@ export function BookPageSkeleton() {
           style={{ marginTop: beside ? BESIDE.title - barHeight : marginTop }}
         >
           <SkeletonGroup>
-            {beside ? null : (
+            {beside ? null : low ? (
+              <View className="absolute" style={{ left: low.left }}>
+                <Skeleton
+                  width={low.cover}
+                  height={(low.cover * 3) / 2}
+                  radius={RADIUS.cover}
+                />
+              </View>
+            ) : (
               <View style={{ paddingBottom: OVER_TITLE }}>
                 <Head />
               </View>
             )}
-            <Words />
+            <PaneFrame room={low?.words ?? window}>
+              <Words />
+            </PaneFrame>
           </SkeletonGroup>
         </View>
       </ScrollView>

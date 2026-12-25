@@ -6,6 +6,7 @@ import {
   factsLine,
   infoRows,
   isReadaloud,
+  lowCover,
   pageCover,
   peopleLinks,
   pillWords,
@@ -194,7 +195,13 @@ describe("the cover at the top", () => {
     // An iPhone, and the left half of the open phone.
     expect(pageCover({ width: 362, height: 874 }, "text", false)).toBe(180)
     expect(pageCover({ width: 403, height: 669 }, "text", true)).toBe(266)
-    // A phone on its side.
-    expect(pageCover({ width: 700, height: 402 }, "text", false)).toBe(106)
+  })
+
+  it("fills what the bars leave in a low window, and is no poster there", () => {
+    // The closed Duo and an iPhone, both on their side, and a window that is lower still.
+    expect(lowCover(342, "text")).toBe(180)
+    expect(lowCover(342, "audio")).toBe(227)
+    expect(lowCover(180, "text")).toBe(120)
+    expect(lowCover(90, "text")).toBe(100)
   })
 })

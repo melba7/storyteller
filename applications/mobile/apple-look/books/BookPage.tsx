@@ -8,7 +8,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { ToneProvider } from "@/apple-look/Tone"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { PaneFrame, useWindowFrame } from "@/apple-look/WindowFrame"
 import { toTheTabs } from "@/apple-look/goToSection"
 import { SPACE } from "@/apple-look/look"
 import { colorOf } from "@/apple-look/tone"
@@ -40,6 +40,7 @@ import { BESIDE, OVER_TITLE, infoRows, pageCover } from "./bookPage"
 import { coverKind } from "./bookSizes"
 import { useBookActions } from "./useBookActions"
 import { useBookColors } from "./useBookColors"
+import { useLowCover } from "./useLowCover"
 
 /** The book with this id. The library that is read already has it, so its page stands at once. */
 function useBook(uuid: UUID) {
@@ -98,6 +99,8 @@ function Page({
   const beside = useStandingFold() !== null
   // The cover starts where an episode's picture does.
   const { marginTop } = useEpisodeTop()
+  const low = useLowCover(coverKind(book))
+  const window = useWindowFrame()
   const { barHeight, away, onScroll } = useBarOverPicture()
   const focused = useIsFocused()
   const available = useAvailableFormats(book)
@@ -145,14 +148,29 @@ function Page({
             ) : undefined
           }
         >
-          {beside ? null : (
+          {beside || low ? null : (
             <View style={{ marginTop }}>
               <Head book={book}>{buttons}</Head>
             </View>
           )}
-          <Words book={book} over={beside ? BESIDE.title - barHeight : null}>
-            <BookPills book={book} available={available} act={act} />
-          </Words>
+          {low ? (
+            <View
+              pointerEvents="none"
+              className="absolute"
+              style={{ top: low.top, left: low.left }}
+            >
+              <BookCover alone book={book} width={low.cover} />
+            </View>
+          ) : null}
+          <PaneFrame room={low?.words ?? window}>
+            <Words
+              book={book}
+              over={beside ? BESIDE.title - barHeight : low ? low.title : null}
+              buttons={low ? buttons : null}
+            >
+              <BookPills book={book} available={available} act={act} />
+            </Words>
+          </PaneFrame>
         </ScrollView>
         <TopShade page={colorOf(page)} shown={away} barHeight={barHeight} />
       </Halves>
@@ -200,11 +218,14 @@ function Head({
 function Words({
   book,
   over,
+  buttons,
   children,
 }: {
   book: BookWithRelations
   /** Beside the cover: how far under the bar the title starts. Null under the cover. */
   over: number | null
+  /** The page's main buttons, where they stand under the names and not under the cover. */
+  buttons: ReactNode
   children: ReactNode
 }) {
   const { left, right } = usePageFrame()
@@ -221,6 +242,7 @@ function Words({
       {/* On a wide upright page the lines stay short enough to read. */}
       <View className="w-full max-w-[720px]">
         <BookWordsTop book={book} />
+        {buttons ? <View className="flex-row pt-4">{buttons}</View> : null}
         <View className="pt-3.5">{children}</View>
         {book.description ? (
           <View className="pt-4">

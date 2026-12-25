@@ -37,6 +37,16 @@ export function pageCover(
     : Math.min(room.width, Math.round(height * 0.84))
 }
 
+/**
+ * How wide the cover is in a low window (a closed iPhone Duo or an iPhone on its side), where it
+ * stands beside the words. `free` is what the bars leave under the cover's upper edge: it is not
+ * higher than that, so nothing of it lies under the mini player when the page opens.
+ */
+export function lowCover(free: number, kind: CoverKind): number {
+  const height = 3 * Math.floor(Math.min(270, Math.max(150, free)) / 3)
+  return kind === "text" ? (height * 2) / 3 : Math.round(height * 0.84)
+}
+
 /** The words of the white pill: what a tap does, and how much is left of a book that is begun. */
 export function pillWords(
   { way }: Pick<Way, "way">,
