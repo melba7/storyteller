@@ -830,3 +830,8 @@ One line per lesson.
   app with the same scores. Three edge rules from the time of Apple's model
   still cut its ads. Measure a finder in the app's own code, and when a new one
   takes over, try each old rule behind it alone.
+- 2026-12-25: Those three rules still ran in the first three minutes of a
+  stream, because that code asked for the lines and cleaned them up by itself.
+  The lines are now the package's own (`LocalAds.ranges`), so the app can only
+  ask for the finished ads. When a call gets a new switch, look for every place
+  that makes it.

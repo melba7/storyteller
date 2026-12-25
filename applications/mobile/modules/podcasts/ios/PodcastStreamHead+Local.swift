@@ -20,16 +20,15 @@ extension PodcastStreamHead {
   /// far as they count beside the words' ads (`LocalAds.counted`). `model` are the ads of Apple's
   /// model: the caller joins them with these, and a new finder keeps away from them.
   func findLocal(
-    lines: [TranscriptLine], transcript: Transcript, sponsors: [SponsorName],
-    episodeDuration: Double?, audio: Data, remembered: KnownAdUse, model: [FoundAd]
+    transcript: Transcript, sponsors: [SponsorName], episodeDuration: Double?, audio: Data,
+    remembered: KnownAdUse, model: [FoundAd]
   ) -> (remembered: [FoundAd], found: (old: [FoundAd], own: [FoundAd])) {
     let started = Date()
     let teaching = PodcastTeaching.shared
     let words = PodcastSaid.finders(for: episodeId)
-    let ranges = words.ranges(
-      lines: AdChunker.number(lines), show: EpisodeShows.shared.show(for: episodeId),
-      sponsors: sponsors, episodeDuration: episodeDuration)
-    let local = AdCleanup.run(ranges: ranges, transcript: transcript)
+    let local = words.ads(
+      transcript: transcript, show: EpisodeShows.shared.show(for: episodeId), sponsors: sponsors,
+      episodeDuration: episodeDuration)
     let known = words.counted(remembered, beside: local)
     let blockers = known + model
     let sounds = teaching.soundAds(in: audio)
