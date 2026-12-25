@@ -5,6 +5,7 @@ import { type ReactElement, type ReactNode } from "react"
 import { View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useWordsWidth } from "@/apple-look/useWordsWidth"
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { useBigWords } from "@/podcasts/useBigWords"
@@ -57,6 +58,8 @@ function Fact({
   opens = false,
 }: Omit<InfoFact, "around"> & { opens?: boolean }) {
   const tone = useTone()
+  // The chevron stands beside the words, also where they wrap.
+  const { style: width, ...measured } = useWordsWidth(value)
   return (
     <View accessible accessibilityLabel={`${label}, ${value}`}>
       <Text
@@ -71,8 +74,9 @@ function Fact({
         <Text
           variant="second"
           className="shrink"
-          style={{ color: opens ? tone.accent : tone.quiet }}
+          style={[{ color: opens ? tone.accent : tone.quiet }, width]}
           numberOfLines={3}
+          {...measured}
         >
           {value}
         </Text>

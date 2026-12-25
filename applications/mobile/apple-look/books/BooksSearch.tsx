@@ -23,11 +23,14 @@ import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { type LibraryLink, LibraryRow } from "@/podcasts/LibraryRow"
+import { InTheRoom, useFreeHeight } from "@/podcasts/ListState"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { BookRow } from "./BookRow"
+import { TagTiles } from "./TagTiles"
 import { type FoundGroup, searchLibrary } from "./bookSearch"
+import { tagTiles } from "./tagTiles"
 import { useBookTab } from "./useBookTab"
 import { useBooks } from "./useBooks"
 
@@ -99,9 +102,9 @@ function groupItems(groups: FoundGroup[], first: boolean): Item[] {
 }
 
 /**
- * The Search tab in Books, with iOS's own field as in Podcasts: the switch while nothing is typed,
- * then the books that fit and the authors, series and tags that do. On the open phone the books
- * stand in the left half.
+ * The Search tab in Books, with iOS's own field as in Podcasts: the switch and the library's tags
+ * while nothing is typed, then the books that fit and the authors, series and tags that do. On the
+ * open phone the books stand in the left half.
  */
 export function BooksSearch() {
   const [term, setTerm] = useState("")
@@ -113,6 +116,8 @@ export function BooksSearch() {
     [books, term],
   )
   const nothing = found.length === 0 && groups.length === 0
+  const tags = useMemo(() => tagTiles(books), [books])
+  const room = useFreeHeight()
   // With only one kind of answer the page stays whole.
   const halves = beside && found.length > 0 && groups.length > 0
   const items = halves
@@ -145,7 +150,12 @@ export function BooksSearch() {
           initialNumToRender={8}
           windowSize={7}
           contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
+          // What it says stands in the middle of what the bars and the mini player leave.
+          contentContainerStyle={
+            typed || tags.length > 0
+              ? { flexGrow: 1, paddingBottom: SPACE.shelves }
+              : { minHeight: room }
+          }
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           ListHeaderComponent={
@@ -153,23 +163,34 @@ export function BooksSearch() {
               <View>
                 <PageTitle search>Search</PageTitle>
                 <SectionSwitch current="books" />
+                {tags.length > 0 ? (
+                  <View style={{ paddingTop: SPACE.gridRows }}>
+                    <TagTiles tags={tags} />
+                  </View>
+                ) : null}
               </View>
             )
           }
           ListEmptyComponent={
-            !typed ? (
-              <EmptyState
-                icon={Search}
-                title="Search Your Books"
-                body="Find them by title, author, narrator, series or tag."
-              />
-            ) : nothing ? (
-              <EmptyState
-                icon={SearchX}
-                title="No Books Found"
-                body="Try other or fewer words."
-              />
-            ) : undefined
+            typed ? (
+              nothing ? (
+                <InTheRoom>
+                  <EmptyState
+                    icon={SearchX}
+                    title="No Books Found"
+                    body="Try other or fewer words."
+                  />
+                </InTheRoom>
+              ) : undefined
+            ) : tags.length > 0 ? undefined : (
+              <InTheRoom>
+                <EmptyState
+                  icon={Search}
+                  title="Search Your Books"
+                  body="Find them by title, author, narrator, series or tag."
+                />
+              </InTheRoom>
+            )
           }
         />
       </Halves>

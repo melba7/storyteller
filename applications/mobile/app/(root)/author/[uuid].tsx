@@ -29,6 +29,7 @@ export default function AuthorScreen() {
       title={author?.name ?? ""}
       books={booksByAuthor}
       ready={!isLoading}
+      about={{ group: "author", uuid }}
     />
   )
 }

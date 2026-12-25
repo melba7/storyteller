@@ -87,20 +87,25 @@ ALTER TABLE book ADD COLUMN server_uuid;\n`,
   assert.deepEqual(ask("SELECT count(*) FROM book_to_status"), [
     [LIBRARY.length],
   ])
-  const { book, bookLong, bookServer, bookNoCover, ...others } = books.ids
-  for (const id of [book, bookLong, bookServer, bookNoCover])
+  const ids = Object.entries(books.ids)
+  const ofBooks = ids.filter(([key]) => key.startsWith("book"))
+  assert.ok(ofBooks.length > 3)
+  for (const [key, id] of ofBooks)
     assert.equal(
       ask(`SELECT title FROM book WHERE uuid = '${id}'`).length,
       1,
-      id,
+      key,
     )
-  for (const [key, id] of Object.entries(others)) {
-    const table = ["author", "narrator"].includes(key) ? "creator" : key
+  for (const [key, id] of ids.filter((pair) => !ofBooks.includes(pair))) {
+    const group = key.replace("Long", "")
+    const table = ["author", "narrator"].includes(group) ? "creator" : group
     const column = `${table}_uuid`
     const found = ask(
       `SELECT count(*) FROM book_to_${table} WHERE ${column} = '${id}'`,
     )
-    assert.ok(found[0][0] > 1, `${key}: a page with one book says little`)
+    // Only the author with the long name has a single book: a page can look like that, too.
+    const least = key === "authorLong" ? 1 : 2
+    assert.ok(found[0][0] >= least, `${key}: a page with one book says little`)
   }
 })
 

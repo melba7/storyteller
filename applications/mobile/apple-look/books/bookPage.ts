@@ -3,6 +3,7 @@
 // Pure rules, so that they can be tested without the app.
 import { bookLength } from "@/apple-look/bookProgress"
 import { type BookGroup } from "@/apple-look/bookRoutes"
+import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { shortLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
@@ -13,6 +14,23 @@ import { timeLeft } from "./tileWords"
 
 /** Between the buttons and the title where they stand over each other. */
 export const OVER_TITLE = 18
+/** And between the fold of the half folded phone and what begins under it. */
+const UNDER_FOLD = 12
+
+/**
+ * How far under the buttons the title begins. While the phone is half folded and upright, `fold`
+ * says how far down the fold lies: the cover and its buttons stand over it and all words under it.
+ * `top` is where the cover starts, and `cover` how high it is.
+ */
+export function overTitle(
+  { top, cover }: { top: number; cover: number },
+  fold: number | null,
+): number {
+  const end = top + cover + SPACE.gridRows + BUTTON.height
+  // On a page that is laid out so low nothing can be kept clear of it.
+  if (fold === null || end > fold) return OVER_TITLE
+  return Math.max(OVER_TITLE, fold + UNDER_FOLD - end)
+}
 /**
  * On the open phone, from the glass's upper edge: the cover and its buttons stand in the middle of
  * what the mini player leaves, and the title's capitals begin on the line of the cover's edge. The
@@ -35,6 +53,16 @@ export function pageCover(
   return kind === "text"
     ? (height * 2) / 3
     : Math.min(room.width, Math.round(height * 0.84))
+}
+
+/**
+ * How wide the cover is in a low window (a closed iPhone Duo or an iPhone on its side), where it
+ * stands beside the words. `free` is what the bars leave under the cover's upper edge: it is not
+ * higher than that, so nothing of it lies under the mini player when the page opens.
+ */
+export function lowCover(free: number, kind: CoverKind): number {
+  const height = 3 * Math.floor(Math.min(270, Math.max(150, free)) / 3)
+  return kind === "text" ? (height * 2) / 3 : Math.round(height * 0.84)
 }
 
 /** The words of the white pill: what a tap does, and how much is left of a book that is begun. */
@@ -65,6 +93,8 @@ export interface DownloadLook {
   part?: number
   /** Whether something of the book is on the phone. */
   here?: true
+  /** The last try did not get to its end, and nothing of the book is here. */
+  failed?: true
 }
 
 /** What the pill for the downloads says, or null for a book that has nothing to download. */
@@ -82,8 +112,11 @@ export function downloadLook(
   if (files.some((file) => file?.downloadStatus === "QUEUED")) {
     return { label: "Waiting", part: 0 }
   }
-  return files.some((file) => file?.downloadStatus === "DOWNLOADED")
-    ? { label: "On Phone", here: true }
+  if (files.some((file) => file?.downloadStatus === "DOWNLOADED")) {
+    return { label: "On Phone", here: true }
+  }
+  return files.some((file) => file?.downloadStatus === "ERROR")
+    ? { label: "Try Again", failed: true }
     : { label: "Download" }
 }
 

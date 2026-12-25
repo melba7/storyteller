@@ -2,9 +2,10 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  BEFORE_BUTTONS,
   CARD,
-  cardCover,
   cardHeight,
+  cardPlan,
   coverHeight,
   coverKind,
   rowOfCovers,
@@ -33,11 +34,53 @@ describe("a book's cover", () => {
 })
 
 describe("the Continue card", () => {
-  it("has a cover that grows with the card, and is as high as that cover", () => {
-    expect(cardCover(342)).toBe(99)
-    expect(cardCover(403)).toBe(117)
-    expect(cardCover(800)).toBe(120)
-    expect(cardCover(250)).toBe(88)
-    expect(cardHeight(342)).toBe(2 * CARD.padding + 149)
+  // A small iPhone, the closed Duo, an iPhone, half of the open Duo.
+  const NARROW = [343, 342, 370, 403]
+  // The closed Duo on its side, the open one upright, an iPhone on its side, the open Duo.
+  const WIDE = [554, 629, 711, 795]
+
+  /** What stands beside each other in the row with the buttons, and all that lies around it. */
+  function used(room: number, kind: "text" | "audio", buttons: 1 | 2) {
+    const { cover, pill, inLine } = cardPlan(room, { kind, buttons })
+    const row = pill + (buttons === 2 ? 10 + 48 : 0)
+    const words = inLine ? BEFORE_BUTTONS + 150 : 0
+    return 2 * CARD.padding + cover + CARD.gap + words + row
+  }
+
+  it("keeps both buttons inside, up to its edge on a narrow card", () => {
+    for (const room of NARROW) {
+      expect(used(room, "text", 2)).toBeCloseTo(room)
+      expect(used(room, "text", 1)).toBeCloseTo(room)
+      // A book that is only heard has a square cover and one button.
+      expect(used(room, "audio", 1)).toBeCloseTo(room)
+    }
+    for (const room of WIDE) {
+      expect(used(room, "text", 2)).toBeLessThanOrEqual(room)
+      expect(used(room, "audio", 1)).toBeLessThanOrEqual(room)
+    }
+  })
+
+  it("has a pill that its words fit in", () => {
+    for (const room of [...NARROW, ...WIDE]) {
+      expect(cardPlan(room).pill).toBeGreaterThanOrEqual(132)
+      expect(
+        cardPlan(room, { kind: "audio", buttons: 1 }).pill,
+      ).toBeGreaterThanOrEqual(132)
+    }
+  })
+
+  it("is as high as its cover and the same space over and under it", () => {
+    // Two lines of the title, two of facts and the buttons are 152 high on Mo's phone.
+    expect(cardHeight(342)).toBe(2 * CARD.padding + 153)
+    expect(cardHeight(403)).toBe(2 * CARD.padding + 180)
+    expect(cardPlan(403).cover).toBe(120)
+    expect(cardPlan(403, { kind: "audio" }).cover).toBe(180)
+  })
+
+  it("is one low line where it is wide, lower still in a low window", () => {
+    expect(cardPlan(403).inLine).toBe(false)
+    expect(cardPlan(554).inLine).toBe(true)
+    expect(cardHeight(629)).toBe(164)
+    expect(cardHeight(554, true)).toBe(140)
   })
 })

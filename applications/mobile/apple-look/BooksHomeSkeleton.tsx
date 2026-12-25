@@ -10,9 +10,11 @@ import {
 
 import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
+import { useWindowFrame } from "./WindowFrame"
 import { cardHeight } from "./books/bookSizes"
 import { useCardRoom } from "./books/useCardRoom"
 import { RADIUS, SPACE } from "./look"
+import { fillsScreen } from "./sheetFrame"
 
 const TILES = [0, 1, 2, 3, 4, 5, 6]
 
@@ -21,9 +23,10 @@ export function CardSkeleton() {
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
   const width = half ?? room
+  const height = cardHeight(width, fillsScreen(useWindowFrame()))
   return (
     <View style={{ paddingLeft: left, paddingRight: right }}>
-      <Skeleton width={width} height={cardHeight(width)} radius={RADIUS.card} />
+      <Skeleton width={width} height={height} radius={RADIUS.card} />
     </View>
   )
 }

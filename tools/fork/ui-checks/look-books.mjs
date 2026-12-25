@@ -19,6 +19,12 @@ export function lookOf(words) {
 
 const list = (text) => text?.split(", ")
 
+/** What is on the phone of one form of a book. A download that failed was the read-aloud book's. */
+const stateOf = (form, here) => {
+  if (here === "failed") return form === "readaloud" ? "ERROR" : "NONE"
+  return form === here ? "DOWNLOADED" : "NONE"
+}
+
 /** The books as made-books.mjs takes them. */
 export const LIBRARY = BOOKS.map((book, index) => {
   const [status, progress] = /^(.*?)(?: ([\d.]+))?$/.exec(book.read).slice(1)
@@ -32,9 +38,11 @@ export const LIBRARY = BOOKS.map((book, index) => {
     ...(progress && { progress: Number(progress) }),
     subtitle: book.subtitle,
     description: BLURBS[index % BLURBS.length],
+    // Now and then a server does not know when a book came out.
+    published: index % 9 === 5 ? null : `${1987 + ((index * 11) % 38)}-04-01`,
     narrators: list(book.narrators),
     formats: Object.fromEntries(
-      forms.map((form) => [form, form === book.here ? "DOWNLOADED" : "NONE"]),
+      forms.map((form) => [form, stateOf(form, book.here)]),
     ),
     series: series && [[series, number ? Number(number) : null]],
     collections: list(book.in),
@@ -97,7 +105,16 @@ export function bookData(now, address) {
       bookLong: uuids.get(BOOKS.find(({ title }) => title.length > 80).title),
       bookServer: uuids.get("The Drowned Bell"),
       bookNoCover: uuids.get("No Cover at All"),
+      // A page takes its colour from the cover: a nearly white one, a nearly black one, and the
+      // square one of a book that is only an audiobook.
+      bookLight: uuids.get("Nobody Signed This One"),
+      bookDark: uuids.get("The Moth Census"),
+      bookAudio: uuids.get("Tin"),
+      bookFailed: uuids.get("How to Fold a Map"),
       author: of("creator", "Oskar Lind"),
+      // Names that are longer than a line, one of them of an author with a single book.
+      authorLong: of("creator", "Wilhelmina Featherstonehaugh-Cholmondeley"),
+      seriesLong: of("series", "The Mill Town Mysteries"),
       narrator: of("creator", "Theo Grant"),
       series: of("series", "The River Books"),
       collection: of("collection", "Favourites"),

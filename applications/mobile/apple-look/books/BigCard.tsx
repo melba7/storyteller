@@ -5,8 +5,10 @@ import { Pressable, View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { ToneProvider, useTone } from "@/apple-look/Tone"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { bookHref } from "@/apple-look/bookRoutes"
-import { RADIUS } from "@/apple-look/look"
+import { BUTTON, RADIUS } from "@/apple-look/look"
+import { fillsScreen } from "@/apple-look/sheetFrame"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -14,7 +16,7 @@ import { pushOnce, timedPress } from "@/modules/podcasts/routes"
 import { useGetBookQuery } from "@/store/localApi"
 
 import { BookCover } from "./BookCover"
-import { CARD, cardCover } from "./bookSizes"
+import { BEFORE_BUTTONS, CARD, cardPlan, coverKind } from "./bookSizes"
 import { type Way } from "./carryOn"
 import { chapterName } from "./chapterName"
 import { useBookColors } from "./useBookColors"
@@ -29,9 +31,6 @@ interface Props {
   /** How wide the card is. */
   room: number
 }
-
-/** From this width on a pill over the card's whole width would be a bar. */
-const WIDE_CARD = 480
 
 const LISTEN = { name: "headphones", fallback: Headphones } as const
 const READ = { name: "book", fallback: BookOpen } as const
@@ -68,6 +67,11 @@ function Face({ book, now, other, room }: Props) {
   ].filter((fact) => fact != null)
 
   const press = (way: Way) => () => carryOn(book, way)
+  const { inLine, cover, inner, pill } = cardPlan(room, {
+    kind: coverKind(book),
+    buttons: other ? 2 : 1,
+    low: fillsScreen(useWindowFrame()),
+  })
   return (
     <View
       className="flex-row"
@@ -86,16 +90,24 @@ function Face({ book, now, other, room }: Props) {
         accessibilityLabel={`Continue card, ${[book.title, ...facts].join(", ")}`}
         onPress={timedPress(() => pushOnce(router, bookHref(tab, book.uuid)))}
       />
-      <View pointerEvents="none">
-        <BookCover book={book} width={cardCover(room)} />
+      {/* Very large words are higher than the cover. It stands in their middle then. */}
+      <View pointerEvents="none" className="justify-center">
+        <BookCover book={book} width={cover} />
       </View>
       <View
         pointerEvents="box-none"
-        className="min-w-0 flex-1 justify-between gap-3"
+        className="min-w-0 flex-1 justify-between"
+        style={{
+          minHeight: inner,
+          flexDirection: inLine ? "row" : "column",
+          alignItems: inLine ? "center" : "stretch",
+          gap: inLine ? BEFORE_BUTTONS : 8,
+        }}
       >
         <View
           pointerEvents="none"
-          className="gap-0.5 pt-0.5"
+          className="gap-0.5"
+          style={{ flexGrow: inLine ? 1 : 0, flexShrink: 1 }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
@@ -121,12 +133,12 @@ function Face({ book, now, other, room }: Props) {
         </View>
         <View
           pointerEvents="box-none"
-          className="flex-row items-center gap-2.5"
+          className="flex-row items-center"
+          style={{ gap: BUTTON.between }}
         >
-          {/* On a card over the whole open phone the pill keeps its own width. */}
-          <View className={room < WIDE_CARD ? "flex-1" : ""}>
+          <View style={{ width: pill }}>
             <MainPill
-              wide={room < WIDE_CARD}
+              wide
               label={now.way === "listen" ? "Resume" : "Read"}
               symbol={now.way === "listen" ? PLAY : READ}
               accessibilityLabel={

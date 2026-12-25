@@ -1,7 +1,7 @@
 // LOFI-FORK: the one quiet line under a book's title (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { tileWords, timeLeft } from "./tileWords"
+import { countLine, tileWords, timeLeft } from "./tileWords"
 
 type Book = Parameters<typeof tileWords>[0]
 
@@ -52,6 +52,26 @@ describe("tileWords", () => {
     })
   })
 
+  it("does not repeat the name that is the page's title", () => {
+    const written = book({ publicationDate: "2019-05-01T00:00:00.000Z" })
+    const author = { group: "author", uuid: "a-n-1-1-1" } as const
+    expect(tileWords(written, null, author)).toEqual({ text: "2019" })
+    expect(tileWords(book(), null, author)).toEqual({ text: "" })
+    expect(tileWords(book({ status: { name: "Read" } }), null, author)).toEqual(
+      { text: "Read", sign: "read", said: "Read" },
+    )
+  })
+
+  it("says which book of the series it is on the series' page", () => {
+    const series = { group: "series", uuid: "t-c-1-1-1" } as const
+    const inSeries = (position: number | null) =>
+      book({ series: [{ uuid: "t-c-1-1-1", name: "Tides", position }] })
+    expect(tileWords(inSeries(2), null, series)).toEqual({ text: "Book 2" })
+    // Without a number the author still says more than nothing.
+    expect(tileWords(inSeries(null), null, series).text).toBe("Ada North")
+    expect(tileWords(inSeries(2), null).text).toBe("Ada North")
+  })
+
   it("says how far a download is before anything else", () => {
     const files = {
       ebook: { downloadStatus: "QUEUED", downloadProgress: 0 },
@@ -67,5 +87,44 @@ describe("tileWords", () => {
       sign: { ring: 0 },
       said: "Waiting to download",
     })
+  })
+
+  it("says that a download failed, where nothing else of the book is there", () => {
+    const failed = { downloadStatus: "ERROR", downloadProgress: 12 }
+    const here = { downloadStatus: "DOWNLOADED", downloadProgress: 100 }
+    expect(tileWords(book({ audiobook: failed }), null)).toEqual({
+      text: "Failed",
+      sign: "failed",
+      said: "The download failed",
+    })
+    expect(tileWords(book({ audiobook: failed, ebook: here }), null).text).toBe(
+      "Ada North",
+    )
+  })
+})
+
+describe("countLine", () => {
+  const by = (...names: string[]) =>
+    book({ authors: names.map((name) => ({ name })) })
+  const series = { group: "series", uuid: "s-n-1-1-1" } as const
+
+  it("says how many books there are", () => {
+    expect(countLine([])).toBe("0 books")
+    expect(countLine([by("Ada North")])).toBe("1 book")
+    expect(countLine([by("Ada North"), by("Ada North")])).toBe("2 books")
+  })
+
+  it("names who wrote a series, where one and the same wrote all of it", () => {
+    // Under the covers of a series stands which book each one is, and not its author.
+    const both = by("Ada North", "Lu Best")
+    expect(countLine([by("Ada North"), by("Ada North")], series)).toBe(
+      "2 books · Ada North",
+    )
+    expect(countLine([both, both], series)).toBe("2 books · Ada North, Lu Best")
+    expect(countLine([both, by("Ada North")], series)).toBe("2 books")
+    expect(countLine([by()], series)).toBe("1 book")
+    expect(
+      countLine([by("Ada North")], { group: "author", uuid: "a-n-1-1-1" }),
+    ).toBe("1 book")
   })
 })

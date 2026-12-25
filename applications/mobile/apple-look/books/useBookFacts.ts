@@ -7,16 +7,20 @@ import { useListStatusesQuery } from "@/store/localApi"
 
 import { bookMenu } from "./bookMenu"
 import { carryOn } from "./carryOn"
-import { tileWords } from "./tileWords"
+import { type About, tileWords } from "./tileWords"
 import { useBookActions } from "./useBookActions"
 
-/** `tab` comes from `useBookTab()`. */
-export function useBookFacts(book: BookWithRelations, tab: readonly string[]) {
+/** `tab` comes from `useBookTab()`, `about` is what the page's title names. */
+export function useBookFacts(
+  book: BookWithRelations,
+  tab: readonly string[],
+  about?: About,
+) {
   const { data: statuses = [] } = useListStatusesQuery()
   const available = useAvailableFormats(book)
   const act = useBookActions(book)
   const progress = useShownProgress(book)
-  const words = tileWords(book, progress)
+  const words = tileWords(book, progress, about)
   const spoken = words.said ?? words.text
   return {
     words,

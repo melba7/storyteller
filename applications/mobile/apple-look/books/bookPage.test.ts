@@ -6,6 +6,8 @@ import {
   factsLine,
   infoRows,
   isReadaloud,
+  lowCover,
+  overTitle,
   pageCover,
   peopleLinks,
   pillWords,
@@ -65,11 +67,24 @@ describe("the pill for the downloads", () => {
   })
 
   it("says whether something is on the phone", () => {
-    expect(downloadLook(files({ ebook: "ERROR" }), ["ebook"])).toEqual({
+    expect(downloadLook(files({ ebook: "NONE" }), ["ebook"])).toEqual({
       label: "Download",
     })
     expect(
       downloadLook(files({ ebook: "DOWNLOADED", audiobook: "NONE" }), [
+        "ebook",
+        "audiobook",
+      ]),
+    ).toEqual({ label: "On Phone", here: true })
+  })
+
+  it("offers another try after one that failed", () => {
+    expect(downloadLook(files({ ebook: "ERROR" }), ["ebook"])).toEqual({
+      label: "Try Again",
+      failed: true,
+    })
+    expect(
+      downloadLook(files({ ebook: "ERROR", audiobook: "DOWNLOADED" }), [
         "ebook",
         "audiobook",
       ]),
@@ -194,7 +209,27 @@ describe("the cover at the top", () => {
     // An iPhone, and the left half of the open phone.
     expect(pageCover({ width: 362, height: 874 }, "text", false)).toBe(180)
     expect(pageCover({ width: 403, height: 669 }, "text", true)).toBe(266)
-    // A phone on its side.
-    expect(pageCover({ width: 700, height: 402 }, "text", false)).toBe(106)
+  })
+
+  it("fills what the bars leave in a low window, and is no poster there", () => {
+    // The closed Duo and an iPhone, both on their side, and a window that is lower still.
+    expect(lowCover(342, "text")).toBe(180)
+    expect(lowCover(342, "audio")).toBe(227)
+    expect(lowCover(180, "text")).toBe(120)
+    expect(lowCover(90, "text")).toBe(100)
+  })
+})
+
+describe("overTitle", () => {
+  it("puts all words under the fold of the half folded phone held upright", () => {
+    // The cover is 270 high and starts at 92, so its buttons end 45 over the fold.
+    const head = { top: 92, cover: 270 }
+    const buttonsEnd = 92 + 270 + 20 + 48
+    expect(buttonsEnd + overTitle(head, 475.5)).toBeCloseTo(487.5)
+    expect(overTitle(head, null)).toBe(18)
+  })
+
+  it("stays as it is where the buttons reach over the fold themselves", () => {
+    expect(overTitle({ top: 200, cover: 270 }, 475.5)).toBe(18)
   })
 })

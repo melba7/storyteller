@@ -11,32 +11,66 @@ import { SPACE } from "@/apple-look/look"
 import { useGridPlace } from "@/apple-look/useGridPlace"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
-import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { EmptyState } from "@/podcasts/EmptyState"
-import { useGridFrame } from "@/podcasts/usePageFrame"
-import { useListBooksQuery } from "@/store/localApi"
+import { useFreeHeight } from "@/podcasts/ListState"
+import { useGridFrame, usePageFrame } from "@/podcasts/usePageFrame"
+import { useAppDispatch } from "@/store/appState"
+import { localApi, useListBooksQuery } from "@/store/localApi"
 
 import { BookTile } from "./BookTile"
 import { rowOfCovers } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
+import { type About, countLine } from "./tileWords"
 import { useBookTab } from "./useBookTab"
+import { useRefreshBooks } from "./useRefreshBooks"
 
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
 const WORDS = 70
 
-/** What a page says when its books can't be read. A pull or a tap asks the phone once more. */
+/**
+ * What a page says when its books can't be read. A pull or a tap asks the phone once more. It has no
+ * query of its own: one that appears after a failure asks again at once, so the page went round
+ * between the failure and the still shapes without an end, and the app never got past its start.
+ */
 export function BooksUnread() {
-  const { refetch } = useListBooksQuery()
+  const dispatch = useAppDispatch()
+  function again() {
+    void dispatch(
+      localApi.endpoints.listBooks.initiate(undefined, {
+        subscribe: false,
+        forceRefetch: true,
+      }),
+    )
+  }
   return (
     <EmptyState
       icon={TriangleAlert}
-      title="Couldn’t Read Your Books"
+      title="Your Books Couldn't Be Read"
       body="They are still on this phone."
       tone="error"
-      action={{ label: "Try Again", onPress: () => void refetch() }}
+      action={{ label: "Try Again", onPress: again }}
     />
   )
+}
+
+/** The line under a page's title after a pull that did not reach the server. */
+export function PullProblem({ problem }: { problem: string | null }) {
+  const { left, right } = usePageFrame()
+  return problem ? (
+    <Text
+      variant="second"
+      className="text-destructive"
+      style={{
+        paddingLeft: left,
+        paddingRight: right,
+        paddingBottom: SPACE.underHeading,
+      }}
+      accessibilityRole="alert"
+    >
+      {problem}
+    </Text>
+  ) : null
 }
 
 /**
@@ -46,15 +80,19 @@ export function BooksUnread() {
  */
 export function BooksGrid({
   title,
+  long = false,
   books,
   empty,
   header,
   count = true,
   refreshable = true,
   ready = true,
+  about,
 }: {
   /** The page's title, unless the `header` brings it. */
   title?: string
+  /** Whether it needs more than one line (`useLongTitle()`). */
+  long?: boolean
   books: BookWithRelations[]
   /** What the page says when there are no books. */
   empty: ComponentProps<typeof EmptyState>
@@ -64,14 +102,17 @@ export function BooksGrid({
   refreshable?: boolean
   /** False while what the page is about is still read. */
   ready?: boolean
+  /** The author or the series that the page is about, which no line under a cover repeats. */
+  about?: About | undefined
 }) {
   const { height } = useWindowDimensions()
-  const { isLoading, refetch } = useListAllServerBooks()
+  const { refreshing, refresh, problem } = useRefreshBooks()
   // The books on the phone are not read yet, so an empty list says nothing about them.
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
   const tab = useBookTab()
   const inTabs = useInTabs()
+  const room = useFreeHeight()
   const grid = useGridFrame("books")
   const { columns, cell, middle, left, right } = grid
   // Not a new list for the new columns: that one starts at its top.
@@ -85,7 +126,7 @@ export function BooksGrid({
   // Books that could not be read are not the same as no books. While the server's books are first
   // fetched it says nothing, or "No Books Here" flashes under the refresh spinner.
   const nothing =
-    refreshable && isLoading ? null : isError ? (
+    refreshable && refreshing ? null : isError ? (
       <BooksUnread />
     ) : (
       <EmptyState {...empty} />
@@ -98,7 +139,13 @@ export function BooksGrid({
       // on a smaller one, as they do for a moment when the phone folds. It has to fill the page.
       style={{ flex: 1, width: "100%" }}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
-      contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
+      contentContainerStyle={{
+        paddingLeft: left,
+        paddingRight: right,
+        // What a page without books says stands in the middle of what the bars leave.
+        ...(books.length === 0 && !reading ? { minHeight: room } : {}),
+      }}
+      ListFooterComponentStyle={{ flexGrow: 1 }}
       data={books}
       numColumns={columns}
       // How far the list reaches until it has measured its rows.
@@ -110,8 +157,9 @@ export function BooksGrid({
       ListHeaderComponent={
         <>
           <View style={{ marginLeft: -left, marginRight: -right }}>
-            {title ? <PageTitle>{title}</PageTitle> : null}
+            {title ? <PageTitle whole={long}>{title}</PageTitle> : null}
             {header}
+            <PullProblem problem={problem} />
           </View>
           {count && (reading || books.length > 0) ? (
             <Text
@@ -121,16 +169,14 @@ export function BooksGrid({
               aria-hidden={reading}
             >
               {/* The line keeps its room, so the grid does not move down when the count comes. */}
-              {reading
-                ? "\u00a0"
-                : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+              {reading ? "\u00a0" : countLine(books, about)}
             </Text>
           ) : null}
         </>
       }
       refreshControl={
         refreshable ? (
-          <RefreshControl refreshing={isLoading} onRefresh={refetch} />
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} />
         ) : undefined
       }
       renderItem={({ item: book, index }) => (
@@ -146,6 +192,7 @@ export function BooksGrid({
             width={cell}
             room={rowOfCovers(books.slice(...rowOf(index, columns)), cell)}
             tab={tab}
+            about={about}
           />
         </View>
       )}

@@ -1,6 +1,6 @@
 // LOFI-FORK: what Mo is in the middle of, on top of Books' Home and New (see
 // docs/POLISH-DESIGN.md, FORK.md).
-import { View } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 
 import { type BookWithRelations } from "@/database/books"
 import { Arrive } from "@/podcasts/Arrive"
@@ -31,6 +31,7 @@ export function ContinueCard({
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
   const tab = useBookTab()
+  const { fontScale } = useWindowDimensions()
   const { card: picked, others } = topOfHome(books, half !== null)
   if (!picked) return null
   const card = half !== null && others.length > 0 ? half : room
@@ -46,10 +47,14 @@ export function ContinueCard({
       </View>
       {others.length > 0 ? (
         <View
-          className={
-            others.length === BESIDE_CARD ? "justify-between" : "gap-4"
-          }
-          style={{ marginLeft: 2 * WIDE_SIDE, minHeight: cardHeight(card) }}
+          className={others.length === BESIDE_CARD ? "justify-between" : ""}
+          style={{
+            marginLeft: 2 * WIDE_SIDE,
+            minHeight: cardHeight(card),
+            // Three have no more between them than the card's height leaves. With large text they
+            // are higher than the card, and are kept apart all the same.
+            gap: others.length === BESIDE_CARD && fontScale < 1.3 ? 0 : 16,
+          }}
         >
           {others.map((book) => (
             <BookRow

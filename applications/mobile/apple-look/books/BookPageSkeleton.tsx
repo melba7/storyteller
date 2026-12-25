@@ -8,7 +8,9 @@ import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
+import { LowWords } from "./LowWords"
 import { BESIDE, OVER_TITLE, pageCover } from "./bookPage"
+import { useLowCover } from "./useLowCover"
 
 /** The cover and the pill, in grey. */
 function Head({ beside = false }: { beside?: boolean }) {
@@ -54,6 +56,7 @@ function Words() {
 export function BookPageSkeleton() {
   const beside = useStandingFold() !== null
   const { marginTop, barHeight } = useEpisodeTop()
+  const low = useLowCover("text")
   return (
     <Halves
       left={
@@ -72,15 +75,29 @@ export function BookPageSkeleton() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <View
-          style={{ marginTop: beside ? BESIDE.title - barHeight : marginTop }}
+          style={{
+            marginTop: beside
+              ? BESIDE.title - barHeight
+              : (low?.top ?? marginTop),
+          }}
         >
           <SkeletonGroup>
-            {beside ? null : (
+            {beside ? null : low ? (
+              <View className="absolute" style={{ left: low.left }}>
+                <Skeleton
+                  width={low.cover}
+                  height={(low.cover * 3) / 2}
+                  radius={RADIUS.cover}
+                />
+              </View>
+            ) : (
               <View style={{ paddingBottom: OVER_TITLE }}>
                 <Head />
               </View>
             )}
-            <Words />
+            <LowWords room={low?.words}>
+              <Words />
+            </LowWords>
           </SkeletonGroup>
         </View>
       </ScrollView>

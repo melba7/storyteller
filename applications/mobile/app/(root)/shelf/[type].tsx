@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router"
 import { useMemo } from "react"
 
+import { nextUp } from "@/apple-look/books/nextUp" // LOFI-FORK
 import { BookGrid } from "@/components/BookGrid"
 import { type BookWithRelations } from "@/database/books"
 import { useListBooksQuery } from "@/store/localApi"
@@ -111,7 +112,7 @@ export const SHELF_FILTERS: Record<
   "on-device": filterOnDevice,
   "currently-reading": filterCurrentlyReading,
   read: filterRead, // LOFI-FORK
-  "next-up": filterNextUp,
+  "next-up": nextUp, // LOFI-FORK: the next book of a series, not its last
   "start-reading": filterStartReading,
   "recently-added": filterRecentlyAdded,
 }

@@ -70,8 +70,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/shelf/[type].tsx",
-      "markers": 4,
-      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home."
+      "markers": 6,
+      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home. \"Next Up\" names the next book of a series that is begun (apple-look/books/nextUp.ts), where upstream's filter names its last one."
     },
     {
       "file": "applications/mobile/auth/saveServerSession.ts",
