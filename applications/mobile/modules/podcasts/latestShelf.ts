@@ -76,16 +76,6 @@ export function tileLine(
     .join(" · ")
 }
 
-/** Whether the start of the notes has any words. The whole of long notes takes long to read. */
-export function hasNotes(notes: string | null): boolean {
-  return (
-    (notes ?? "")
-      .slice(0, 2000)
-      .replace(/<[^>]*>/g, "")
-      .trim() !== ""
-  )
-}
-
 /** What the long-press preview card says about an episode. */
 export function tilePreview(
   episode: StoredEpisode,
@@ -106,13 +96,30 @@ export function tilePreview(
   }
 }
 
+/** How many letters surely fit on a line of the preview card. */
+const TITLE_LETTERS = 29
+const NOTES_LETTERS = 34
+
 /**
- * The size of the long-press preview card. With notes it holds the picture's row, four lines of
- * title and six of notes, with the text up to 1.2 times its size; without notes it is shorter,
- * so the card has no empty lower half.
+ * The size of the long-press preview card, with the text at up to 1.2 times its size: the picture's
+ * row, the title on up to four lines and the notes on up to six. How many lines there are goes by
+ * the letters, so that a short title over short notes leaves no empty half, and the menu under the
+ * card has the room. Only the start of the notes is read: the whole of long ones takes long.
  */
-export function peekSize(notes: boolean): { width: number; height: number } {
-  return { width: 340, height: notes ? 368 : 220 }
+export function peekSize(
+  title: string,
+  notes: string | null,
+): { width: number; height: number } {
+  const words = (notes ?? "")
+    .slice(0, 2000)
+    .replace(/<[^>]*>/g, "")
+    .trim()
+  const titleLines = Math.min(4, Math.ceil(title.length / TITLE_LETTERS))
+  const notesLines = Math.min(6, Math.ceil(words.length / NOTES_LETTERS))
+  return {
+    width: 340,
+    height: 108 + 26 * titleLines + (notesLines && 6 + 24 * notesLines),
+  }
 }
 
 /** The newest `cap` dated episodes as tiles, newest first. The input is not changed. */

@@ -1,57 +1,46 @@
 // LOFI-FORK: the podcasts section's category colours (see FORK.md).
-import { blendOver, contrastBetween } from "./artworkTint"
+import { blendOver } from "./artworkTint"
 
-/** One colour per Apple category id, in the family Apple Podcasts' Search tiles use. */
+/**
+ * One colour per Apple category id, as full as those of Apple Podcasts' Search tiles, and each just
+ * deep enough for the white name on it (3 to 1, what bold words need).
+ */
 export const CATEGORY_COLORS: Readonly<Record<string, string>> = {
-  "1301": "#d6436b", // Arts
-  "1321": "#2f7fd8", // Business
-  "1303": "#f0a020", // Comedy
-  "1304": "#3aa0a8", // Education
-  "1483": "#8a4fd0", // Fiction
+  "1301": "#d6338a", // Arts
+  "1321": "#2468e8", // Business
+  "1303": "#e07400", // Comedy
+  "1304": "#0b929e", // Education
+  "1483": "#8a3fe0", // Fiction
   "1511": "#5a6b8a", // Government
-  "1512": "#e0524a", // Health & Fitness
-  "1487": "#a8742c", // History
-  "1305": "#e86aa0", // Kids & Family
-  "1502": "#3fae6a", // Leisure
-  "1310": "#d63a4f", // Music
-  "1489": "#3c8ef0", // News
-  "1314": "#7a62c8", // Religion & Spirituality
-  "1533": "#4aa832", // Science
-  "1324": "#58a83a", // Society & Culture
-  "1545": "#e8782a", // Sports
-  "1318": "#3b5ee8", // Technology
-  "1488": "#a83a3a", // True Crime
-  "1309": "#2a2a30", // TV & Film
+  "1512": "#e8352a", // Health & Fitness
+  "1487": "#b85c18", // History
+  "1305": "#e8518f", // Kids & Family
+  "1502": "#139a5a", // Leisure
+  "1310": "#e3264c", // Music
+  "1489": "#0f86ea", // News
+  "1314": "#1489c0", // Religion & Spirituality
+  "1533": "#0f9a26", // Science
+  "1324": "#e85010", // Society & Culture
+  "1545": "#559a00", // Sports
+  "1318": "#3350f0", // Technology
+  "1488": "#a3162e", // True Crime
+  "1309": "#44444f", // TV & Film
 }
 
 const FALLBACK = "#6b6b73"
 
-/** What small white words need on their ground. */
-const READABLE = 4.5
-
-/** The colour, deepened just as far as white words need. */
-function readable(base: string): string {
-  let deep = base
-  for (let black = 0; contrastBetween("#ffffff", deep) < READABLE;) {
-    black += 0.02
-    deep = blendOver("#000000", base, black)
-  }
-  return deep
-}
-
 /**
- * A tile's colours for a category: `to` is its colour at the bottom, where the name stands, deep
- * enough for white words; `from` is a little light at the top, and `symbol` the shade of the large
- * symbol there.
+ * A tile's colours for a category: `to` is its colour, on which the name stands, `from` a little
+ * light at the top, and `symbol` the shade of the large symbol there.
  */
 export function categoryColors(id: string): {
   from: string
   to: string
   symbol: string
 } {
-  const to = readable(CATEGORY_COLORS[id] ?? FALLBACK)
+  const to = CATEGORY_COLORS[id] ?? FALLBACK
   return {
-    from: blendOver("#ffffff", to, 0.12),
+    from: blendOver("#ffffff", to, 0.1),
     to,
     symbol: blendOver("#ffffff", to, 0.38),
   }

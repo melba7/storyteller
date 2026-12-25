@@ -136,6 +136,7 @@ export function ShowResult({
     <ShowMenu
       {...(ownId === null ? { title, feedUrl } : { title, showId: ownId })}
       href={href}
+      row
       style={{ width, height }}
     >
       <PressableScale

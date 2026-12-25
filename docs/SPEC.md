@@ -153,8 +153,8 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   2026-12-11, from the design review). With no signal, Up Next plays the next
   episode that is on the phone and keeps the others queued; if a dead signal
   lets an episode start that cannot play, it goes back to the top and the next
-  one on the phone plays. Home and Up Next say what is saved ("3 episodes ready,
-  one in the player · 1 h 52 min"), "Fill for My Ride" saves Up Next up to the
+  one on the phone plays. Home and Up Next say what is saved ("3 ready, one
+  in the player · 1 h 52 min"), "Fill for My Ride" saves Up Next up to the
   ride length chosen in Profile, and with no connection Home shows what is on
   the phone. A small cover is kept with each download for the lock screen. The
   player's ad notes share one fixed slot and the title takes two lines. "Skip
