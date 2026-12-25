@@ -1,8 +1,11 @@
 import * as TabsPrimitive from "@rn-primitives/tabs"
 import { Platform } from "react-native"
+import { useUniwind } from "uniwind"
 
+import { TYPE } from "@/apple-look/type"
 import { TextClassContext } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 function Tabs({
   className,
@@ -37,10 +40,12 @@ function TabsTrigger({
   ...props
 }: TabsPrimitive.TriggerProps & React.RefAttributes<TabsPrimitive.TriggerRef>) {
   const { value } = TabsPrimitive.useRootContext()
+  const { theme } = useUniwind()
   return (
     <TextClassContext.Provider
       value={cn(
-        "text-foreground/80 text-[13px] font-medium",
+        "text-foreground/80",
+        TYPE.coverName,
         value === props.value && "text-foreground",
       )}
     >
@@ -52,7 +57,9 @@ function TabsTrigger({
           }),
           props.disabled && "opacity-50",
           props.value === value &&
-            "bg-background dark:bg-ring shadow-sm shadow-black/15",
+            (isDarkTheme(theme)
+              ? "bg-ring shadow-sm shadow-black/15"
+              : "bg-background shadow-sm shadow-black/15"),
           className,
         )}
         {...props}
