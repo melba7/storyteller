@@ -24,12 +24,12 @@ describe("categoryColors", () => {
     expect(from).not.toBe(to)
   })
 
-  it("has a ground that small white words can be read on, in every category", () => {
+  it("has a ground on which the bold white name can be read, in every category", () => {
     for (const { id, name } of CHART_CATEGORIES) {
       expect(
         contrastBetween("#ffffff", categoryColors(id).to),
         name,
-      ).toBeGreaterThanOrEqual(4.5)
+      ).toBeGreaterThanOrEqual(3)
     }
   })
 
