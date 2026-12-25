@@ -41,13 +41,16 @@ export interface PlayerPlan {
   gaps: { buttons: number; middle: number; row: number }
   /** How many lines the title may take before it ends in "…". */
   titleLines: 1 | 2
-  /** What takes the picture's place. `fade` is how much of its foot fades out. */
+  /** What takes the picture's place. */
   panel: {
     left: number
     top: number
     width: number
     height: number
+    /** How much of its foot fades out. */
     fade: number
+    /** Whether the pill of the chapter that plays has room over the queue. */
+    pill: boolean
   }
   /** The middles of Close and "…", drawn by us in the strip or in a corner. */
   corner: { x: number; close: number; menu: number | null } | null
@@ -61,6 +64,8 @@ export interface PlayerPlan {
 export const PAUSED = 0.73
 /** The small picture at the head of a panel. */
 export const HEAD_PICTURE = 56
+/** The row of a panel's name under that head, as high as a button and the space over it. */
+export const HEADING_ROW = 52
 /** How much the words of the players grow with the text size. */
 export const WORDS_MAX_SCALE = 1.4
 
@@ -100,7 +105,7 @@ const OVER_WORDS = 31
 const OFF_FOLD = 24
 /** Under the last row of an iPhone Duo. Its symbols stand 44 over the edge, as in Apple's player. */
 const FOOT = 22
-/** From here on the strip begins with the closed phone's camera, which its clock stands under. */
+/** Higher than this is only the closed phone. Its camera is at the strip's top, over the clock. */
 const CAMERA_FROM = 672
 /** How far the strip's buttons stand from the edge of the glass, by their middle. */
 const STRIP_MIDDLE = 48
@@ -235,6 +240,9 @@ function columnPlan(
       width: blockWidth,
       height: (bend === null ? foot(gaps) : end) - top,
       fade: 40,
+      // On the closed phone the queue had less than four rows under it. The chapter's name is
+      // between the times too, and all chapters are in the "…" menu.
+      pill: strip === null || height <= CAMERA_FROM,
     },
     corner: cornerOf(window, false),
     grabber: strip !== null ? null : fold !== null ? 22 : insets.top + 8,
@@ -294,6 +302,7 @@ function besidePlan(
       width: half,
       height: height - top,
       fade: 48,
+      pill: true,
     },
     corner: cornerOf(window, low),
     grabber: strip === null && !low ? 22 : null,

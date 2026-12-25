@@ -17,18 +17,25 @@ import { PressableScale } from "@/podcasts/PressableScale"
 
 import { usePlayerColors } from "./PlayerGround"
 import { type PlayerSecondLine } from "./PlayerWords"
-import { HEAD_PICTURE, type PlayerPlan, WORDS_MAX_SCALE } from "./playerPlan"
+import {
+  HEADING_ROW,
+  HEAD_PICTURE,
+  type PlayerPlan,
+  WORDS_MAX_SCALE,
+} from "./playerPlan"
 
 export interface PlayerPanelContent {
   /** Which panel it is. Another one fades in. */
   key: string
   /** "Playing Next", "Chapters". */
   heading: string
-  /** A few words behind the heading, such as "5 episodes · 3h". */
+  /** A few words behind the heading, such as "9h 4m". Only where it stands under the title. */
   facts?: string | null | undefined
+  /** The head says what plays also where the words keep standing (`apart`). */
+  underTitle?: boolean
   /** Done, at the right of the heading. */
   action?: ReactNode
-  /** Over the heading: the pill of the chapter that plays. */
+  /** Over the heading, where there is room: the pill of the chapter that plays. */
   top?: ReactNode
   /** The list. It scrolls by itself and leaves `PANEL_FOOT` free under its last row. */
   children: ReactNode
@@ -48,7 +55,7 @@ const FADE_OUT = FadeOut.duration(150).reduceMotion(ReduceMotion.Never)
 /**
  * In one column its head says what plays: the small picture the big one shrank into, the title and
  * the show. Where the words keep standing (`apart`: beside it, or under the fold of a phone that is
- * half folded) the head is the panel's own name.
+ * half folded) the head is the panel's own name, unless the panel asks for the title there too.
  */
 export function PlayerPanel({
   panel,
@@ -84,8 +91,9 @@ export function PlayerPanel({
   const arrive = useAnimatedStyle(() => ({
     opacity: progress.get() > 0.97 ? 1 : 0,
   }))
+  const named = apart && !panel.underTitle
   const heading = (
-    <PanelHeading heading={panel.heading} facts={panel.facts} big={apart} />
+    <PanelHeading heading={panel.heading} facts={panel.facts} big={named} />
   )
   return (
     <View
@@ -120,7 +128,7 @@ export function PlayerPanel({
             </View>
           </PressableScale>
         </Animated.View>
-        {apart ? (
+        {named ? (
           <>
             <View className="flex-1">{heading}</View>
             {panel.action}
@@ -128,7 +136,7 @@ export function PlayerPanel({
         ) : (
           <>
             <HeadWords title={title} second={second} />
-            {menu}
+            {apart ? null : menu}
           </>
         )}
       </Animated.View>
@@ -139,13 +147,16 @@ export function PlayerPanel({
         entering={reduceMotion ? FADE_IN : RISE}
         exiting={FADE_OUT}
       >
-        {panel.top ? (
+        {panel.top && place.pill ? (
           <View style={{ marginTop: SPACE.underHeading }}>{panel.top}</View>
         ) : null}
-        {apart ? (
+        {named ? (
           <View className="h-3" />
         ) : (
-          <View className="min-h-11 flex-row items-center gap-3 pt-2">
+          <View
+            className="flex-row items-center gap-3 pt-2"
+            style={{ minHeight: HEADING_ROW }}
+          >
             <View className="flex-1">{heading}</View>
             {panel.action}
           </View>
@@ -170,7 +181,7 @@ function PanelHeading({
 }) {
   const colors = usePlayerColors()
   return (
-    <View className={big ? "" : "flex-row items-baseline gap-2"}>
+    <View className="flex-row items-baseline gap-1.5">
       <Text
         variant={big ? "heading" : "rowTitle"}
         role="heading"
@@ -180,15 +191,16 @@ function PanelHeading({
       >
         {heading}
       </Text>
-      {facts ? (
+      {facts && !big ? (
         <Text
           variant="caption"
           className="shrink"
           style={{ color: colors.tint }}
           numberOfLines={1}
           maxFontSizeMultiplier={WORDS_MAX_SCALE}
+          accessibilityLabel={facts}
         >
-          {facts}
+          {`· ${facts}`}
         </Text>
       ) : null}
     </View>

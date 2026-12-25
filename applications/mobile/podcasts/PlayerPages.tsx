@@ -14,7 +14,7 @@ import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
-/** Clear or Done, at the right of a panel's name. */
+/** Done, at the right of a panel's name. */
 export function PanelAction({
   title,
   accessibilityLabel,

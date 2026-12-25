@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  HEADING_ROW,
   PAUSED,
   type PlayerContent,
   ROW,
   SKIP_AD,
+  headHeight,
   lastRowPlaces,
   playerPlan,
   titleLinesFor,
@@ -13,6 +15,7 @@ import {
   wordsRoom,
 } from "@/apple-look/player/playerPlan"
 import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 
 const PODCAST: PlayerContent = { titleLines: 2, shape: 1, middle: true }
 const names = Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]
@@ -125,6 +128,19 @@ describe("the player's plan", () => {
     const flat = playerPlan(WINDOWS.openTall, PODCAST)
     expect(flat.apart).toBe(false)
     expect(flat.panel.height).toBeGreaterThan(500)
+  })
+
+  it("gives the queue the room of the chapter's pill on the closed phone, and only there", () => {
+    for (const name of names) {
+      const { panel } = playerPlan(WINDOWS[name], PODCAST)
+      expect(panel.pill, name).toBe(name !== "closed")
+    }
+    const { panel } = playerPlan(WINDOWS.closed, PODCAST)
+    const { fontScale } = WINDOWS.closed
+    const list = panel.height - headHeight(fontScale) - HEADING_ROW
+    // The pill took 60 of it, and there were less than four rows.
+    expect(list / orderRowHeight(fontScale)).toBeGreaterThan(4.7)
+    expect(list / orderRowHeight(fontScale)).toBeLessThan(5)
   })
 
   it("does not move the block when a panel opens or the title gets longer", () => {
