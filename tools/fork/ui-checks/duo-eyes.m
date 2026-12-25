@@ -40,10 +40,14 @@ static void note(NSString *line) {
 // For a film (speed.sh): with DUO_EYES_MARK set, a small square in every corner of the screen
 // turns from black to white, or back, each time a finger comes down. The film then shows the
 // moment of the touch itself, whichever way the screen is turned.
+// The squares lie in a window of their own over the app, and with it the app turns differently: iOS
+// asks the topmost window whether the screen may turn, and no longer waits for a player that slides
+// away, so the app stays upright. duo-drive.sh hands on an empty word when no film is made.
 static void mark(UIWindow *from) {
   static UIWindow *corners;
   static BOOL white;
-  if (!getenv("DUO_EYES_MARK") || !from.windowScene) return;
+  const char *wanted = getenv("DUO_EYES_MARK");
+  if (!wanted || !*wanted || !from.windowScene) return;
   CGRect all = from.windowScene.coordinateSpace.bounds;
   if (!corners || corners.windowScene != from.windowScene) {
     corners = [[UIWindow alloc] initWithWindowScene:from.windowScene];
