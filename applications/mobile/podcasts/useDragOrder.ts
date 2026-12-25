@@ -123,18 +123,26 @@ export function useDragOrder({
       const drag = begun.current
       if (drag?.turn !== turn) return
       begun.current = null
-      const { ids: seen, onChange: tell, onDrop: dropped } = caller.current
-      const id = drag.ids[drag.from] as string
+      const { ids: theirs, onChange: tell, onDrop: dropped } = caller.current
+      // What the caller has now, when it has another order than the one that was dragged.
+      const base = sameOrder(theirs, now.current.seen) ? drag.ids : theirs
       const to = placeAt(drag, at)
-      const next = dropInto(seen, moveShow(drag.ids, drag.from, to), id)
+      const next =
+        to === drag.from
+          ? base
+          : dropInto(
+              base,
+              moveShow(drag.ids, drag.from, to),
+              drag.ids[drag.from] as string,
+            )
       const rests = { ...now.current.rests, ...offsetsAt(drag, to) }
       // The rows are on their way there already, unless this thread was late.
       goals.set(rests)
-      now.current = { ids: next, seen, rests }
+      now.current = { ids: next, seen: theirs, rests }
       setTree(now.current)
       setHeld(false)
       landing.current = setTimeout(() => setLifted(null), MOVE.quick)
-      if (sameOrder(next, seen)) return
+      if (sameOrder(next, base)) return
       tell(next)
       dropped?.()
     }
