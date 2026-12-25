@@ -1,5 +1,5 @@
 // LOFI-FORK: the atmosphere's controls, shared by the player's sheet and Settings (see FORK.md).
-import { ChevronsUpDown, Volume1, Volume2 } from "lucide-react-native"
+import { ChevronDown, Volume1, Volume2 } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
@@ -23,8 +23,6 @@ type Props = {
   title?: string
   /** Muted explanatory text under the last group. */
   footer?: string
-  /** What draws a group: `SheetSection` on a sheet. */
-  section?: typeof GroupedSection
   /** More rows for the last group. */
   children?: ReactNode
 }
@@ -34,7 +32,6 @@ export function LofiAtmosphereControls({
   atmosphere,
   title,
   footer,
-  section: Section = GroupedSection,
   children,
 }: Props) {
   const quiet = useCSSVariable("--color-muted-foreground") as string
@@ -56,7 +53,7 @@ export function LofiAtmosphereControls({
 
   return (
     <>
-      <Section title={title}>
+      <GroupedSection title={title} className={title ? "" : "mt-1"}>
         <GroupedRow
           title="Atmosphere Sounds"
           subtitle={describeAtmosphere(status)}
@@ -108,8 +105,8 @@ export function LofiAtmosphereControls({
             />
           </View>
         </GroupedRow>
-      </Section>
-      <Section footer={footer}>
+      </GroupedSection>
+      <GroupedSection footer={footer}>
         <Menu
           actions={steps.map(({ value, label, chosen }) => ({
             id: String(value),
@@ -128,7 +125,7 @@ export function LofiAtmosphereControls({
                 name="chevron.up.chevron.down"
                 size={14}
                 color={quiet}
-                fallback={ChevronsUpDown}
+                fallback={ChevronDown}
               />
             }
           />
@@ -145,7 +142,7 @@ export function LofiAtmosphereControls({
           }
         />
         {children}
-      </Section>
+      </GroupedSection>
     </>
   )
 }

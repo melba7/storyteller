@@ -5,6 +5,7 @@ import {
   CONTINUE_CARD,
   EPISODE_LIST_ROW,
   EPISODE_ROW,
+  artworkCorner,
   bookCoverSize,
   bookPageCoverSize,
   bookTileCover,

@@ -1,7 +1,5 @@
-import { ClockFading, Moon } from "lucide-react-native"
+import { ClockFading } from "lucide-react-native"
 
-import { type ChipColors } from "@/apple-look/bookPlayerChips"
-import { PlayerChip } from "@/apple-look/PlayerChip"
 import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -14,31 +12,13 @@ const MAX_FONT_SCALE = 1.75
 type Props = {
   /** Colour class for the icon and the countdown. */
   iconClassName?: string
-  /** Draws a chip of the player's row, in these colours. */
-  chip?: ChipColors
 }
 
-export function SleepTimerItem({
-  iconClassName = "text-foreground",
-  chip,
-}: Props) {
+export function SleepTimerItem({ iconClassName = "text-foreground" }: Props) {
   const left = useBookSleepLeft()
   const time = left === null ? null : sleepClock(left)
   const label =
     left === null ? "Sleep timer" : `Sleep timer, ${sleepSpoken(left)} left`
-  if (chip) {
-    return (
-      <PlayerChip
-        {...chip}
-        {...(time
-          ? { big: time }
-          : { icon: { name: "moon.zzz.fill", fallback: Moon } })}
-        label="Sleep"
-        accessibilityLabel={label}
-        onPress={openSleep}
-      />
-    )
-  }
 
   return (
     <Button

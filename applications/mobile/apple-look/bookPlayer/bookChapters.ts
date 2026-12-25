@@ -134,6 +134,12 @@ export function chapterMarks(
   return [...new Set(starts)]
 }
 
+/** "Chapter 12 of 30", or null unless the place and the count are both known. */
+export function chapterCount(index: number, total: number): string | null {
+  if (index < 0 || index >= total) return null
+  return `Chapter ${index + 1} of ${total}`
+}
+
 /** The seconds of audio from here to the end of the chapter that plays, or null. */
 export function secondsToChapterEnd(
   chapters: readonly BookChapter[],

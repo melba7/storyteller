@@ -1,6 +1,7 @@
 // LOFI-FORK: the sleep timer of the book that plays, for the player and the reader (see FORK.md).
 import { router } from "expo-router"
 import { useEffect, useState } from "react"
+import { useStore } from "react-redux"
 
 import { fileStarts } from "@/apple-look/bookPlayer/bookChapters"
 import {
@@ -10,7 +11,11 @@ import {
 import { bookSleepTimes } from "@/apple-look/sleepChoices"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { pushOnce } from "@/modules/podcasts/routes"
-import { useAppDispatch, useAppSelector } from "@/store/appState"
+import {
+  type RootState,
+  useAppDispatch,
+  useAppSelector,
+} from "@/store/appState"
 import { getPlaybackRate } from "@/store/selectors/bookshelfSelectors"
 import { getSleepTimerDeadline } from "@/store/selectors/sleepTimerSelectors"
 import { sleepTimerSlice } from "@/store/slices/sleepTimerSlice"
@@ -31,6 +36,7 @@ const CHAPTER_END = "chapter-end"
 /** What can be chosen, what is, and how to choose. It does not draw while the time runs. */
 export function useBookSleep() {
   const dispatch = useAppDispatch()
+  const store = useStore<RootState>()
   const chapter = useChapterSleep()
   const running = useAppSelector((state) =>
     state.sleepTimer.status === "running" ? state.sleepTimer.duration : null,
@@ -40,6 +46,10 @@ export function useBookSleep() {
   )
   const atChapterEnd = chapter !== null
   const times = bookSleepTimes(__DEV__)
+  const start = (duration: number) => {
+    const deadline = Date.now() + duration
+    dispatch(sleepTimerSlice.actions.started({ deadline, duration }))
+  }
   return {
     on: atChapterEnd || running !== null,
     atChapterEnd,
@@ -55,10 +65,23 @@ export function useBookSleep() {
     choose: (id: string) => {
       if (id === CHAPTER_END) dispatch(chapterSleepChosen())
       const duration = times.find((time) => time.id === id)?.ms
-      if (duration === undefined) return
-      const deadline = Date.now() + duration
-      dispatch(sleepTimerSlice.actions.started({ deadline, duration }))
+      if (duration !== undefined) start(duration)
     },
+    startMinutes: (count: number) => start(count * 60_000),
+    /** Undefined unless minutes count down. */
+    addMinutes:
+      running === null
+        ? undefined
+        : (count: number) => {
+            const deadline = getSleepTimerDeadline(store.getState())
+            if (deadline === null) return
+            dispatch(
+              sleepTimerSlice.actions.started({
+                deadline: deadline + count * 60_000,
+                duration: running,
+              }),
+            )
+          },
     turnOff: () => {
       dispatch(chapterSleepEnded())
       dispatch(sleepTimerSlice.actions.cancelled())

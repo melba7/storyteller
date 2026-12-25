@@ -5,29 +5,37 @@ import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
 import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import { Podcasts } from "@/modules/podcasts/index"
-import { SLEEP_SHAKE_HINT } from "@/modules/podcasts/sleepTimer"
+import {
+  SLEEP_EXTRA_MINUTES,
+  SLEEP_SHAKE_HINT,
+} from "@/modules/podcasts/sleepTimer"
 
 import { useBookSleep, useBookSleepLeft } from "./useBookSleep"
 
 export function SleepSheet() {
-  const { on, atChapterEnd, ends, minutes, choose, turnOff } = useBookSleep()
-  // The end of the chapter does not move for a shake, and only the iOS app hears one.
-  const hint = Podcasts && !atChapterEnd ? SLEEP_SHAKE_HINT : undefined
+  const { on, ends, minutes, choose, startMinutes, addMinutes, turnOff } =
+    useBookSleep()
+  /** A choice closes the sheet. */
+  const done = (action: () => void) => {
+    action()
+    router.back()
+  }
   return (
     <HalfSheet title="Sleep Timer">
       <SleepPanel
         left={on ? <TimeLeft /> : null}
         ends={ends}
         minutes={minutes}
-        onChoose={(id) => {
-          choose(id)
-          router.back()
-        }}
-        onOff={() => {
-          turnOff()
-          router.back()
-        }}
-        hint={hint}
+        onChoose={(id) => done(() => choose(id))}
+        onOwn={(count) => done(() => startMinutes(count))}
+        onAdd={
+          addMinutes && (() => done(() => addMinutes(SLEEP_EXTRA_MINUTES)))
+        }
+        onOff={() => done(turnOff)}
+        // The end of the chapter does not move for a shake, and only the iOS app hears one.
+        hint={
+          Podcasts ? `${SLEEP_SHAKE_HINT} while it counts down.` : undefined
+        }
       />
     </HalfSheet>
   )

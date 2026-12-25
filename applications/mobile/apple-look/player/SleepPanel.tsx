@@ -1,9 +1,13 @@
 // LOFI-FORK: what the sleep timer's sheet of both players holds (see docs/POLISH-DESIGN.md,
 // FORK.md).
-import { type ReactNode } from "react"
-import { View } from "react-native"
+import { type ReactNode, useState } from "react"
+import { TextInput, View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import {
+  SLEEP_EXTRA_MINUTES,
+  parseCustomMinutes,
+} from "@/modules/podcasts/sleepTimer"
 
 import { SheetChip } from "./SheetChip"
 
@@ -28,15 +32,17 @@ function rowsOf<Item>(items: readonly Item[], columns: number): Item[][] {
 }
 
 /**
- * The end of the chapter or the episode in one row, the minutes in rows of numbers. While a timer
- * runs, the time that is left stands above them in large figures and "Turn Off" below. `children`
- * comes last, such as a field for minutes of one's own.
+ * The end of the chapter or the episode in one row, the minutes in rows of numbers and a field for
+ * minutes of one's own. While a timer runs, the time that is left stands above them in large
+ * figures, with "Add 5 Minutes" and "Turn Off" below.
  */
 export function SleepPanel({
   left,
   ends,
   minutes,
   onChoose,
+  onOwn,
+  onAdd,
   onOff,
   hint,
   children,
@@ -46,6 +52,10 @@ export function SleepPanel({
   ends: readonly SleepItem[]
   minutes: readonly SleepItem[]
   onChoose: (id: string) => void
+  /** Starts with any number of minutes, from 1 to 720. */
+  onOwn?: ((minutes: number) => void) | undefined
+  /** Adds five minutes, while minutes count down. */
+  onAdd?: (() => void) | undefined
   onOff: () => void
   /** The quiet line at the foot. */
   hint?: string | undefined
@@ -74,9 +84,17 @@ export function SleepPanel({
           {row.map(chip)}
         </View>
       ))}
+      {onOwn ? <OwnMinutes onStart={onOwn} /> : null}
       {children}
       {left === null ? null : (
-        <View className="flex-row pt-2">
+        <View className="flex-row gap-2 pt-2">
+          {onAdd ? (
+            <SheetChip
+              title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
+              label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
+              onPress={onAdd}
+            />
+          ) : null}
           <SheetChip
             title="Turn Off"
             label="Turn off the sleep timer"
@@ -88,10 +106,43 @@ export function SleepPanel({
         <Text
           variant="caption"
           className="text-muted-foreground px-4 pt-2 text-center"
+          // No single word on the last line.
+          lineBreakStrategyIOS="push-out"
         >
           {hint}
         </Text>
       ) : null}
+    </View>
+  )
+}
+
+function OwnMinutes({ onStart }: { onStart: (minutes: number) => void }) {
+  const [typed, setTyped] = useState("")
+  const minutes = parseCustomMinutes(typed)
+  return (
+    <View className="flex-row gap-2">
+      <TextInput
+        className="bg-sheet-group text-foreground placeholder:text-muted-foreground min-h-11 flex-[2] rounded-full px-4 text-[15px]"
+        maxFontSizeMultiplier={1.3}
+        placeholder="Your own minutes"
+        keyboardType="number-pad"
+        value={typed}
+        onChangeText={setTyped}
+        maxLength={4}
+        accessibilityLabel="Your own time in minutes, 1 to 720"
+      />
+      <View
+        className="flex-1 flex-row"
+        style={{ opacity: minutes === null ? 0.4 : 1 }}
+        pointerEvents={minutes === null ? "none" : "auto"}
+      >
+        <SheetChip
+          title="Start"
+          label="Start with your own time"
+          chosen={minutes !== null}
+          onPress={() => minutes !== null && onStart(minutes)}
+        />
+      </View>
     </View>
   )
 }

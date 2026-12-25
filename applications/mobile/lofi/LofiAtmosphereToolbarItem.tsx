@@ -1,8 +1,6 @@
 // LOFI-FORK: the atmosphere button in the reader's toolbar (see FORK.md).
 import { AudioLines } from "lucide-react-native"
 
-import { PlayerChip } from "@/apple-look/PlayerChip"
-import { type ChipColors, soundsLabel } from "@/apple-look/bookPlayerChips"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
@@ -14,8 +12,6 @@ type Props = {
   mode: "audio" | "text"
   /** Colour class for the icon. */
   iconClassName?: string
-  /** Draws a chip of the player's row, in these colours. */
-  chip?: ChipColors
 }
 
 /**
@@ -25,22 +21,9 @@ type Props = {
 export function LofiAtmosphereToolbarItem({
   mode,
   iconClassName = "text-foreground",
-  chip,
 }: Props) {
   const { offered, on, label, open } = useBookSounds(mode)
   if (!offered) return null
-  if (chip) {
-    return (
-      <PlayerChip
-        {...chip}
-        icon={{ name: "waveform", fallback: AudioLines }}
-        label={soundsLabel(on)}
-        on={on}
-        accessibilityLabel={label}
-        onPress={open}
-      />
-    )
-  }
   return (
     <Button
       accessibilityLabel={label}

@@ -32,9 +32,14 @@ export function openSounds() {
  * follow, and where the app has no sounds.
  */
 export function useBookSounds(mode: "audio" | "text") {
-  const { available, status, refresh } = useLofiAtmosphere(15000)
-  const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
+  const playing = useAppSelector(getCurrentlyPlayingBookUuid)
   const format = useAppSelector(getCurrentlyPlayingFormat) ?? "readaloud"
+  // Only the text says where the sounds belong.
+  const follows = format === "readaloud"
+  const bookUuid = follows ? playing : null
+  const { available, status, refresh } = useLofiAtmosphere(
+    follows ? 15000 : null,
+  )
 
   // The sheet changed the switch behind this page's back.
   useFocusEffect(
@@ -45,7 +50,7 @@ export function useBookSounds(mode: "audio" | "text") {
 
   // A book without a score asks the server for one (the Mac puts each score inside the book on the
   // server), so it arrives with the book.
-  useBookScore(status, refresh)
+  useBookScore(follows ? status : null, refresh)
 
   // The sounds that follow the pages wait for the first page turn after the book opens, and stop
   // when the book closes.
@@ -69,7 +74,7 @@ export function useBookSounds(mode: "audio" | "text") {
 
   const on = status?.atmosphere.enabled ?? true
   return {
-    offered: available && format === "readaloud",
+    offered: available && follows,
     on,
     label: on ? "Atmosphere sounds, on" : "Atmosphere sounds, off",
     open: openSounds,

@@ -9,8 +9,7 @@ import { useEffect, useRef, useState } from "react"
 import { AppState, Share, View } from "react-native"
 
 import { MainPill } from "@/apple-look/Buttons"
-import { GroupedRow } from "@/apple-look/GroupedList"
-import { SheetSection } from "@/apple-look/player/SheetSection"
+import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { logger } from "@/logger"
 import { LofiScore } from "@/modules/lofi-score"
@@ -149,7 +148,8 @@ export function LofiSoundCheck({ atmosphere }: Props) {
     return (
       <>
         <KeepAwake />
-        <SheetSection
+        <GroupedSection
+          className="mt-1"
           title={`Spot ${state.index + 1} of ${state.stops.length}`}
         >
           <GroupedRow
@@ -178,8 +178,8 @@ export function LofiSoundCheck({ atmosphere }: Props) {
                 />
               ))
             : null}
-        </SheetSection>
-        <SheetSection>
+        </GroupedSection>
+        <GroupedSection>
           {asking ? (
             <GroupedRow
               title="Play It Again"
@@ -194,7 +194,7 @@ export function LofiSoundCheck({ atmosphere }: Props) {
             hideChevron
             onPress={() => void check.stop()}
           />
-        </SheetSection>
+        </GroupedSection>
       </>
     )
   }
@@ -238,14 +238,14 @@ export function LofiSoundCheck({ atmosphere }: Props) {
         }}
       />
       {lastResults ? (
-        <SheetSection className="mt-0">
+        <GroupedSection className="mt-0">
           <GroupedRow
             title="Share the Last Results"
             tinted
             hideChevron
             onPress={() => void Share.share({ message: lastResults })}
           />
-        </SheetSection>
+        </GroupedSection>
       ) : null}
     </View>
   )

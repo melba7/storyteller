@@ -4,7 +4,6 @@ import { useState } from "react"
 
 import { GroupedRow } from "@/apple-look/GroupedList"
 import { HalfSheet } from "@/apple-look/player/HalfSheet"
-import { SheetSection } from "@/apple-look/player/SheetSection"
 
 import { LofiAtmosphereControls } from "./LofiAtmosphereControls"
 import { LofiSoundCheck } from "./LofiSoundCheck"
@@ -26,7 +25,7 @@ export function SoundsSheet() {
   }
   return (
     <HalfSheet title="Sounds">
-      <LofiAtmosphereControls atmosphere={atmosphere} section={SheetSection}>
+      <LofiAtmosphereControls atmosphere={atmosphere}>
         <GroupedRow
           title="Sound Check"
           subtitle="Listen to a few spots and say how they sound"

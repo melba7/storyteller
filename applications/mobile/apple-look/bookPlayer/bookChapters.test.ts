@@ -6,6 +6,7 @@ import {
   chapterAfter,
   chapterAt,
   chapterBefore,
+  chapterCount,
   chapterMarks,
   secondsToChapterEnd,
 } from "./bookChapters"
@@ -139,5 +140,18 @@ describe("the end of the chapter", () => {
     expect(
       secondsToChapterEnd(chapters, tracks, -1, { file: 0, position: 0 }),
     ).toBeNull()
+  })
+})
+
+describe("the chapter's number", () => {
+  it("counts from one", () => {
+    expect(chapterCount(11, 30)).toBe("Chapter 12 of 30")
+    expect(chapterCount(0, 3)).toBe("Chapter 1 of 3")
+  })
+
+  it("says nothing unless both numbers are known", () => {
+    expect(chapterCount(-1, 30)).toBeNull()
+    expect(chapterCount(0, 0)).toBeNull()
+    expect(chapterCount(3, 3)).toBeNull()
   })
 })
