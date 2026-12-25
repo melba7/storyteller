@@ -35,15 +35,16 @@ export function SectionHeader({
   className,
 }: Props) {
   const tone = useTone()
-  const { style: width, ...measured } = useWordsWidth(title)
+  const { key, style: width, onTextLayout } = useWordsWidth(title)
   const content = (
     <>
       <View className="flex-row items-center gap-[5px]">
         <Text
+          key={key}
           variant="heading"
           className="shrink"
           style={[{ color: tone.ink }, width]}
-          {...measured}
+          onTextLayout={onTextLayout}
         >
           {title}
         </Text>
