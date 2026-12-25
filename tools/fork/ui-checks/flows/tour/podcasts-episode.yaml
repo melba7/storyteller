@@ -132,7 +132,7 @@ appId: ${APP_ID}
     text: "Up Next.*"
     index: 0
 - extendedWaitUntil:
-    visible: "Playing Next"
+    visible: "Play Up Next"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -147,7 +147,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p59-up-next-swiped
-- assertVisible: "Playing Next"
+- assertVisible: "Play Up Next"
 # The first swipe to the left closes the row, the second one opens its other side.
 - swipe:
     from: "Bonus: the goat speaks.*"
@@ -162,4 +162,4 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p59b-up-next-swiped-left
-- assertVisible: "Playing Next"
+- assertVisible: "Play Up Next"

@@ -38,7 +38,7 @@ appId: ${APP_ID}
     text: "Up Next.*"
     index: 0
 - extendedWaitUntil:
-    visible: "Playing Next"
+    visible: "Play Up Next"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
