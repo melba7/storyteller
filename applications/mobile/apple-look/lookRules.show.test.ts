@@ -36,6 +36,12 @@ describe("the show and episode pages", () => {
     expect(code("ShowPicture")).not.toMatch(/blur/i)
   })
 
+  it("leaves an episode's row still under the finger, as Apple's rows are", () => {
+    // The new look of the rows: the page or the other half answers, not the row.
+    expect(code("EpisodeRow")).not.toMatch(/PressableScale|active:/)
+    expect(code("EpisodeRow")).toMatch(/onPress=\{timedPress\(/)
+  })
+
   it("has one main pill and one round button at the top", () => {
     expect(code("ShowHeader").match(/<MainPill\b/g)).toHaveLength(1)
     // Two in the code, for following and for followed, and one on the page.
