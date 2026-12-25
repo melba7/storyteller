@@ -6,8 +6,8 @@ import { ScreenBar } from "./ScreenBar"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 /**
- * The New tab: what Discover was without its search, which moved to the Search tab. The
- * featured shows, the suggestions "for you", the top chart and the categories.
+ * The New tab, which the app opens with: the newest episodes of the followed shows, then the
+ * featured shows, the charts, what is suggested and the categories.
  */
 export function Discover() {
   const statusBarStyle = useStatusBarStyle()

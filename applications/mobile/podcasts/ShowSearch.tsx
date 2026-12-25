@@ -3,7 +3,7 @@
 // The search on a show's page: a field above the episodes, and the episodes that match, best
 // first, each with the places its transcript says the words. The rules are showSearch.ts.
 import { CircleX, Search } from "lucide-react-native"
-import { useCallback, useMemo, useRef, useState } from "react"
+import { type RefObject, useCallback, useMemo, useRef, useState } from "react"
 import { Alert, type FlatList, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
@@ -69,13 +69,15 @@ export function useShowSearch(
  * neither it nor the results. While typing or searching the list gets a window's height of room
  * below it, or a short list could not scroll that far.
  */
-export function useFieldUp<T>(barHeight: number, searching: boolean) {
-  const list = useRef<FlatList<T>>(null)
+export function useFieldUp<T>(
+  list: RefObject<FlatList<T> | null>,
+  barHeight: number,
+  searching: boolean,
+) {
   const top = useRef(0)
   const [typing, setTyping] = useState(false)
   const { height } = useWindowFrame()
   return {
-    list,
     fieldProps: {
       onFocus: () => {
         setTyping(true)

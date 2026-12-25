@@ -27,7 +27,12 @@ import {
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { pushOnce, settingsHref, timedPress } from "@/modules/podcasts/routes"
-import { HEAD_COLUMN, showFacts, showTop } from "@/modules/podcasts/showPage"
+import {
+  HEAD_COLUMN,
+  PANE_BOTTOM,
+  showFacts,
+  showTop,
+} from "@/modules/podcasts/showPage"
 
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { ShowPicture } from "./ShowPicture"
@@ -137,7 +142,7 @@ function AdsNote({ show }: { show: Show }) {
     >
       <Icon as={SkipForward} size={18} color={ad} fill={ad} />
       <Text variant="second" className="flex-1" style={{ color: tone.ink }}>
-        Ads skip by themselves on this show
+        Ads skip by themselves here
       </Text>
       <Icon as={ChevronRight} size={16} strokeWidth={2.5} color={tone.quiet} />
     </Pressable>
@@ -289,18 +294,23 @@ function WordsShape() {
 /** What went wrong, on any cover's colour: iOS's red is not to be read on a dark blue. */
 const PROBLEM = "#ffd0cc"
 
-/** The same in the left half of the open phone, beside the episodes. It stands still. */
+/**
+ * The same in the left half of the open phone, beside the episodes. It stands still, and scrolls by
+ * itself when a long text about the show was opened.
+ */
 export function ShowPane(props: Omit<Props, "beside" | "onBottom">) {
   return (
     <ScrollView
       className="flex-1"
       style={{ backgroundColor: colorOf(props.page) }}
-      contentInsetAdjustmentBehavior="automatic"
+      // iOS's bars belong to the list in the other half. Here the glass's edge is the page's edge.
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ paddingBottom: PANE_BOTTOM }}
       alwaysBounceVertical={false}
       // A tap on the clock takes the episodes to their top, which iOS does for one list only.
       scrollsToTop={false}
     >
-      <ShowHeader {...props} beside />
+      <ShowHeader {...props} barHeight={0} beside />
     </ScrollView>
   )
 }

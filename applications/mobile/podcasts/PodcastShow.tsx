@@ -25,16 +25,10 @@ import { showBarItems } from "./ShowBarButtons"
 import { ShowEpisodeList } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
 import { useBarOverPicture } from "./useBarOverPicture"
+import { useClearTop } from "./useClearTop"
 import { useSelection } from "./useSelection"
 import { useShowList } from "./useShowList"
 import { useArtworkColor } from "./useWash"
-
-/**
- * iOS draws a hard band under a bar that lies over a list. The picture goes up to the glass's edge
- * here, so only a soft shade is left of it. The same for the page's whole life: options that change
- * while a page is open stay after it.
- */
-export const OVER_PICTURE = { scrollEdgeEffects: { top: "soft" } } as const
 
 /**
  * A show's page. All of it has the colour of the show's cover: the show at the top and its episodes
@@ -53,10 +47,11 @@ export function PodcastShow({ id }: { id: string }) {
   const colors = useCoverColors(current?.imageUrl, useArtworkColor(current))
   const page = colors?.page ?? PLAIN_PAGE
   const selection = useSelection()
-  const { begin } = selection
+  const { start } = selection
   const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
   const beside = useStandingFold() !== null
   const focused = useIsFocused()
+  const clearTop = useClearTop()
   const shows = useMemo(
     () => new Map(current ? [[current.id, current]] : []),
     [current],
@@ -127,6 +122,7 @@ export function PodcastShow({ id }: { id: string }) {
         <ToneProvider cover={dark ? page : null}>
           <Halves left={<ShowPane {...head} />}>
             <ShowEpisodeList
+              showId={id}
               list={list}
               selection={selection}
               bar={{ barHeight, onScroll }}
@@ -137,7 +133,7 @@ export function PodcastShow({ id }: { id: string }) {
           </Halves>
         </ToneProvider>
       )}
-      <Stack.Screen options={OVER_PICTURE} />
+      <Stack.Screen options={clearTop} />
       {/* White clock and battery while the coloured head is under them. */}
       {statusBarOnWash({
         focused,
@@ -156,7 +152,7 @@ export function PodcastShow({ id }: { id: string }) {
                 episodes: episodes.data ?? [],
                 filter: list.filter,
                 onFilter: list.onFilter,
-                onSelect: () => begin(),
+                onSelect: start,
                 onSettings: () =>
                   pushOnce(router, settingsHref(segments, current.id)),
                 onUnfollow: () => confirmUnsubscribe(current.title),

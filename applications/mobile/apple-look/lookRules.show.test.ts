@@ -29,17 +29,17 @@ describe("the show and episode pages", () => {
     },
   )
 
-  it("leaves an episode's row still under the finger, as Apple's rows are", () => {
-    // The new look of the rows: the page or the other half answers, not the row.
-    expect(code("EpisodeRow")).not.toMatch(/PressableScale|active:/)
-    expect(code("EpisodeRow")).toMatch(/onPress=\{timedPress\(/)
-  })
-
   it("melts the show's picture into the page, and blurs nothing", () => {
     expect(code("ShowPicture")).toMatch(
       /linear-gradient\(180deg, \$\{steps\}\)/,
     )
     expect(code("ShowPicture")).not.toMatch(/blur/i)
+  })
+
+  it("leaves an episode's row still under the finger, as Apple's rows are", () => {
+    // The new look of the rows: the page or the other half answers, not the row.
+    expect(code("EpisodeRow")).not.toMatch(/PressableScale|active:/)
+    expect(code("EpisodeRow")).toMatch(/onPress=\{timedPress\(/)
   })
 
   it("has one main pill and one round button at the top", () => {
