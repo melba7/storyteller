@@ -24,6 +24,8 @@ export const STEP = {
   quiet: 141,
   /** The line of facts on a show's or a book's page. */
   facts: 152,
+  /** A pill on a sheet, away from the sheet's groups. */
+  sheetPill: 14,
 } as const
 
 /** What a row, a pill, a line or a note is drawn with. All are colours for a style. */
@@ -74,4 +76,18 @@ export function coverTone(page: Rgb): Tone {
     card: colorOf(stepUp(page, STEP.card)),
     accent: white,
   }
+}
+
+/**
+ * A pill on a sheet. The app's own pill has the colour of a sheet's groups there and could not be
+ * seen, so this one is a step away from the sheet and from its groups. Both are "#rrggbb".
+ */
+export function sheetPill(sheet: string, group: string): string {
+  const [page, card] = [sheet, group].map((color) =>
+    [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16)),
+  ) as unknown as [Rgb, Rgb]
+  const dark = page[0] + page[1] + page[2] < 384
+  return colorOf(
+    dark ? stepUp(card, STEP.sheetPill) : stepUp(page, -STEP.sheetPill),
+  )
 }

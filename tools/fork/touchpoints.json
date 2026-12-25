@@ -144,8 +144,8 @@
     },
     {
       "file": "applications/mobile/components/ui/icon.tsx",
-      "markers": 1,
-      "purpose": "Gives an icon filled with \"currentColor\" its own colour. That word is always black on the phone."
+      "markers": 2,
+      "purpose": "On iOS each icon is Apple's symbol for it (apple-look/symbolNames.ts). Gives an icon filled with \"currentColor\" its own colour, because that word is always black on the phone."
     },
     {
       "file": "applications/mobile/components/ui/menu.tsx",
