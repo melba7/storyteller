@@ -44,7 +44,7 @@
     {
       "file": "applications/mobile/global.css",
       "markers": 2,
-      "purpose": "One @import of podcasts/themes.css, which declares the Podcasts section's extra themes (Extra Dark, Midnight, Paper, Forest) as Uniwind variants. A block at the end gives the app's own light and dark themes Apple's colours (docs/BOOKS-APPLE-DESIGN.md); it sits at the end because Uniwind allows @import only at the top, where the upstream values would override it."
+      "purpose": "One @import of podcasts/themes.css, which declares the extra themes (Extra Dark, Midnight, Paper, Forest) and the reader's two (reader-light, reader-dark) as Uniwind variants. A block at the end gives the app's own light and dark themes Apple's colours (docs/POLISH-DESIGN.md); it sits at the end because Uniwind allows @import only at the top, where the upstream values would override it."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
@@ -54,7 +54,7 @@
     {
       "file": "applications/mobile/metro.config.js",
       "markers": 1,
-      "purpose": "Lists the Podcasts section's extra theme names in extraThemes of withUniwindConfig, so Uniwind builds the colours declared in podcasts/themes.css."
+      "purpose": "Lists the extra themes and the reader's two in extraThemes of withUniwindConfig, so Uniwind builds the colours declared in podcasts/themes.css."
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
@@ -218,8 +218,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/themeListener.ts",
-      "markers": 4,
-      "purpose": "Cards get a colour that can be seen on the page (apple-look/cardColor.ts), and both the light and the dark look get the colours of their chosen theme (apple-look/themeColors.ts), so the app is right when the phone turns dark by itself."
+      "markers": 2,
+      "purpose": "The reading themes colour the reader's two themes and no longer the app's light and dark (apple-look/themeColors.ts), both at once, so the reader is right when the phone turns dark by itself. The look of the app's window follows the theme chosen under Appearance too."
     },
     {
       "file": "applications/mobile/store/persistence/files.ts",
@@ -310,6 +310,7 @@
     "applications/mobile/components/ui/switch.tsx",
     "applications/mobile/components/ui/tabs.tsx",
     "applications/mobile/components/ui/text.tsx",
+    "applications/mobile/hooks/useColorTheme.ts",
     "applications/mobile/package.json",
     "yarn.lock"
   ],
