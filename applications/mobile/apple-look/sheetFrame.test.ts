@@ -2,10 +2,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  FIELD_ROW,
   clearSides,
   fieldUnderTitle,
   fillsScreen,
   sheetFrame,
+  titleOver,
 } from "./sheetFrame"
 
 const upright = { width: 402, height: 874 }
@@ -96,5 +98,46 @@ describe("sheetFrame", () => {
     expect(
       sheetFrame({ window: upright, insets: notch, height: undefined }).height,
     ).toBeUndefined()
+  })
+})
+
+describe("titleOver", () => {
+  const closed = { width: 466, height: 678 }
+  const closedOnItsSide = { width: 678, height: 466 }
+  const open = { width: 951, height: 669 }
+
+  it("leaves the title to iOS where there is no strip", () => {
+    expect(titleOver({ strip: null, search: false, window: upright })).toBe(
+      null,
+    )
+    expect(titleOver({ strip: null, search: true, window: upright })).toBe(null)
+  })
+
+  it("has the page draw its title where the page begins, beside a strip", () => {
+    for (const strip of ["leading", "trailing"] as const) {
+      expect(titleOver({ strip, search: false, window: closed })).toBe(0)
+      expect(titleOver({ strip, search: true, window: open })).toBe(0)
+    }
+  })
+
+  it("has iOS draw the title over a search field, where it stands right", () => {
+    expect(titleOver({ strip: "trailing", search: true, window: closed })).toBe(
+      null,
+    )
+  })
+
+  it("has the page draw it over the field where iOS would begin at the strip", () => {
+    const window = closedOnItsSide
+    expect(titleOver({ strip: "leading", search: true, window })).toBe(
+      FIELD_ROW,
+    )
+    // The left app of a Split View.
+    expect(
+      titleOver({
+        strip: "leading",
+        search: true,
+        window: { width: 470, height: 669 },
+      }),
+    ).toBe(FIELD_ROW)
   })
 })

@@ -46,7 +46,7 @@ describe("a page's title", () => {
 
   it("is drawn by the page itself beside the strip, where the bar draws none", () => {
     expect(SCREENS.get(path.join("podcasts", "ScreenBar.tsx"))).toMatch(
-      /inPage = large && strip !== null && !overField/,
+      /inPage =\s*large && titleOver\(\{ strip, search, window \}\) !== null/,
     )
     // The bar of a tab's page and of a list. In a sheet iOS draws the title.
     const large = filesWith(/<(ScreenBar|LargeTitleBar)\s[^>]*?\blarge\b/)
@@ -69,7 +69,7 @@ describe("a page's title", () => {
     // Both ask the same rule.
     for (const file of ["podcasts/ScreenBar.tsx", "apple-look/PageTitle.tsx"]) {
       expect(SCREENS.get(path.normalize(file)), file).toMatch(
-        /\bsearch && fieldUnderTitle\(window\)/,
+        /\btitleOver\(\{ strip, search, window \}\)/,
       )
     }
     const withField = filesWith(/<ScreenBar\s[^>]*?\bsearch\b/)
@@ -77,6 +77,21 @@ describe("a page's title", () => {
     for (const file of withField) {
       expect(SCREENS.get(file), file).toMatch(/<PageTitle\s[^>]*?\bsearch\b/)
     }
+  })
+})
+
+describe("a search field under the title", () => {
+  it("ends where the page's content does, beside a strip as well", () => {
+    // iOS gives a page no way to say it. The field goes by the margins of the library's own bar.
+    const guard = read("modules/podcasts/ios/SearchFieldGuard.swift")
+    expect(guard).toContain('NSClassFromString("RNSNavigationBar")')
+    expect(
+      read("node_modules/react-native-screens/ios/RNSNavigationBar.mm"),
+    ).toMatch(/- \(void\)layoutSubviews\n\{\n\s*\[super layoutSubviews\];/)
+    expect(guard).toContain("bar.topItem?.searchController != nil")
+    expect(read("modules/podcasts/ios/PodcastsAppDelegate.swift")).toContain(
+      "SearchFieldGuard.install()",
+    )
   })
 })
 

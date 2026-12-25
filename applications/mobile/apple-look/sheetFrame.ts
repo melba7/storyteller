@@ -34,6 +34,30 @@ export function fieldUnderTitle(window: {
   return window.width < WIDE_FROM || fillsScreen(window)
 }
 
+/** The row of iOS's search field under a title: the field's 48 and the air below it. */
+export const FIELD_ROW = 58
+
+/**
+ * How far over the beginning of a page the row lies that its title is drawn in: 0, or the height of
+ * iOS's search field between them. Null where iOS draws the title itself: without a strip, and over
+ * a field. There iOS begins where a strip at the leading edge ends, 20 points before all else on the
+ * page, so beside such a strip the page draws it as well.
+ */
+export function titleOver({
+  strip,
+  search,
+  window,
+}: {
+  strip: "leading" | "trailing" | null
+  /** The page has iOS's search field. */
+  search: boolean
+  window: { width: number; height: number }
+}): number | null {
+  if (strip === null) return null
+  if (!search || !fieldUnderTitle(window)) return 0
+  return strip === "leading" ? FIELD_ROW : null
+}
+
 /** Clear of the camera of a phone on its side and of a closed iPhone Duo's strip. */
 export function clearSides(insets: { left: number; right: number }, least = 0) {
   return {

@@ -17,7 +17,7 @@ import { useCSSVariable } from "uniwind"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
-import { fieldUnderTitle, fillsScreen } from "@/apple-look/sheetFrame"
+import { fillsScreen, titleOver } from "@/apple-look/sheetFrame"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
@@ -121,9 +121,7 @@ export function ScreenBar({
   const { fontScale } = useWindowDimensions()
   const window = useWindowFrame()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
-  // Where the field has a row of its own under the title, the title stays iOS's.
-  const overField = search && fieldUnderTitle(window)
-  const inPage = large && strip !== null && !overField
+  const inPage = large && titleOver({ strip, search, window }) !== null
   const clearTop = useClearTop()
   const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)

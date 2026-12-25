@@ -7,7 +7,7 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { useHalf, useStandingFold } from "./Halves"
 import { useWindowFrame } from "./WindowFrame"
-import { fieldUnderTitle } from "./sheetFrame"
+import { titleOver } from "./sheetFrame"
 import { useHalfFolded } from "./useHalfFolded"
 import { useWhenSeen } from "./useWhenSeen"
 
@@ -42,7 +42,7 @@ export function PageTitle({
 }: {
   /** The account button is at the end of the row. */
   account?: boolean
-  /** The page has iOS's search field. Where that has a row under the title, iOS draws the title. */
+  /** The page has iOS's search field, which can stand under the title (`titleOver`). */
   search?: boolean
   /**
    * A name that can be long: it takes as many lines as it needs, and the second one pushes the page
@@ -86,7 +86,8 @@ export function PageTitle({
       </View>
     )
   }
-  if (strip === null || (search && fieldUnderTitle(window))) return null
+  const field = titleOver({ strip, search, window })
+  if (field === null) return null
   return (
     // VoiceOver reads the title of a whole page from the bar, which has it in no colour.
     <View style={{ height: 0 }} aria-hidden={half === null}>
@@ -101,7 +102,7 @@ export function PageTitle({
           position: "absolute",
           left,
           right: account ? right + ACCOUNT : right,
-          bottom: over - line * UNDER_BASELINE,
+          bottom: field + over - line * UNDER_BASELINE,
         }}
       >
         {children}

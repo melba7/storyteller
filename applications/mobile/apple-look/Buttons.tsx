@@ -114,7 +114,8 @@ export function MainPill({
         gap: 7,
         minHeight: BUTTON.height,
         minWidth: wide || snug ? 0 : BUTTON.pillWidth,
-        paddingHorizontal: 20,
+        // Words in the middle of a column need less at their sides: "Resume" under a small cover
+        paddingHorizontal: wide ? 14 : 20,
         borderRadius: BUTTON.height / 2,
         backgroundColor: colors?.fill ?? (onCover ? "#ffffff" : fill),
       }}
