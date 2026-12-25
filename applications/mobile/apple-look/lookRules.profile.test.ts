@@ -50,6 +50,37 @@ describe("Profile's pages", () => {
     }
   })
 
+  it("close with the round X at the leading top, never with a word or a check", () => {
+    const bar = setting("SettingsBar")
+    expect(bar).toMatch(/icon="xmark"\s*accessibilityLabel="Close"/)
+    expect(bar).not.toMatch(/checkmark|\bword\(/)
+    // A way back or a page's own Cancel stands there instead, so there are never two.
+    expect(bar).toMatch(/left \?\? \(first \? close : undefined\)/)
+    expect(
+      [...SCREENS]
+        .filter(([path]) => path.startsWith(SETTINGS))
+        .filter(([, text]) => /"Done"/.test(text))
+        .map(([path]) => path),
+    ).toEqual([])
+  })
+
+  it("have a filled check only where something is saved, and X as its Cancel", () => {
+    const saved = filesWith(/\bbarWord\("\w+", "checkmark"\)/)
+    expect(saved).toEqual([
+      join("components", "CustomThemeEditor.tsx"),
+      join("podcasts", "ArrangeShows.tsx"),
+      join("podcasts", "PlaylistEditor.tsx"),
+    ])
+    expect(SCREENS.get(saved[0]!)).toMatch(/barWord\("Cancel", "xmark"\)/)
+  })
+
+  it("have one kind of title, in the bar's row", () => {
+    expect(setting("SettingsBar")).toMatch(
+      /fontSize: sheetTitleSize\(fontScale\),\s*fontWeight: "600"/,
+    )
+    expect(code("Profile")).not.toMatch(/<SettingsPage\b[^>]*\blarge\b/)
+  })
+
   it("have rows with a menu or a switch for a choice, no row of chips", () => {
     // Each kind of row is drawn in one place (rows.tsx), so a page has no box of its own.
     const boxes = PAGES.filter((name) =>

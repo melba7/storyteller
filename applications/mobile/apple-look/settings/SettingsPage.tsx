@@ -1,6 +1,6 @@
 // LOFI-FORK: the frame of every page of settings (see docs/POLISH-DESIGN.md, FORK.md).
 import { useHeaderHeight } from "expo-router/react-navigation"
-import { type ReactNode } from "react"
+import { type ReactElement, type ReactNode } from "react"
 import { ScrollView, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
@@ -24,7 +24,6 @@ import { FIRST_UP, columnSides, sheetColumn } from "./column"
  */
 export function SettingsPage({
   title,
-  large = false,
   left,
   right,
   form = false,
@@ -32,11 +31,9 @@ export function SettingsPage({
   children,
 }: {
   title: string
-  /** A large title, for the sheet's first page. A page of a tab always has one. */
-  large?: boolean
-  /** Buttons for the bar, as in `ScreenBar`. A sheet's first page has "Done" without them. */
-  left?: ReactNode
-  right?: ReactNode
+  /** Buttons for the bar. Without them a sheet's first page has X, and every other one a way back. */
+  left?: ReactElement
+  right?: ReactElement
   form?: boolean
   /** A page of a tab, not of a sheet: it has a page's colours and always a way back. */
   inTab?: boolean
@@ -56,7 +53,6 @@ export function SettingsPage({
       <PageTitle>{title}</PageTitle>
     </View>
   ) : null
-  const Bar = inTab ? ScreenBar : SettingsBar
   const ground = useGroupedGround()
   const page = {
     className: `flex-1 ${inTab ? groupedScreenClass : "bg-sheet"}`,
@@ -65,9 +61,7 @@ export function SettingsPage({
       paddingBottom: 48,
       // As high as the room under the bar, so that what stands in the middle of an empty page
       // stands in the middle of what one sees.
-      ...(inTab || large
-        ? { flexGrow: 1 }
-        : { minHeight: room.height - above }),
+      ...(inTab ? { flexGrow: 1 } : { minHeight: room.height - above }),
     },
     contentInsetAdjustmentBehavior: "automatic" as const,
     style: ground,
@@ -97,7 +91,11 @@ export function SettingsPage({
           {body}
         </ScrollView>
       )}
-      <Bar title={title} large={large || inTab} left={left} right={right} />
+      {inTab ? (
+        <ScreenBar title={title} large left={left} right={right} />
+      ) : (
+        <SettingsBar title={title} left={left} right={right} />
+      )}
     </>
   )
   if (inTab) return content

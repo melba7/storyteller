@@ -185,14 +185,8 @@ export default function ModalLayout() {
           ...sheetBar,
         }}
       />
-      <Stack.Screen
-        name="log"
-        options={{
-          presentation: modalPresentation,
-          sheetShouldOverflowTopInset: true,
-          ...sheetBar,
-        }}
-      />
+      {/* It only leads to the account sheet, whose page the log is. */}
+      <Stack.Screen name="log" options={{ animation: "none" }} />
     </Stack>
   )
 }

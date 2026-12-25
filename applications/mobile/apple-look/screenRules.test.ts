@@ -53,12 +53,9 @@ describe("the app's screens", () => {
         )
         .map(([path]) => path),
     ).toEqual(
-      [
-        "EmptyState.tsx",
-        "SectionMenu.tsx",
-        "SelectionBar.tsx",
-        "useBarWord.ts",
-      ].map((name) => join("podcasts", name)),
+      ["EmptyState.tsx", "SectionMenu.tsx", "SelectionBar.tsx"].map((name) =>
+        join("podcasts", name),
+      ),
     )
     expect(
       filesWith(

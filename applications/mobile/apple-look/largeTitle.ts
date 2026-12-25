@@ -16,3 +16,14 @@ export function largeTitleSize(fontScale: number, strip = false): number {
   const grown = 1 + (fontScale - 1) * pace
   return Math.round(size * Math.min(1.5, Math.max(1, grown)))
 }
+
+/** The most a title in the bar's row grows, as the title of the app's own sheets. */
+const MOST = 1.5
+
+/**
+ * The size of the small title of a sheet's page: 19 on Mo's phone, as in the sheets the app draws
+ * itself (apple-look/SheetTop.tsx). iOS does not make a bar's title larger with the text.
+ */
+export function sheetTitleSize(fontScale: number): number {
+  return Math.round(16.99 * Math.min(MOST, fontScale))
+}

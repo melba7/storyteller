@@ -345,7 +345,13 @@ becomes these pages.
 
 Every page of a sheet has the same edges: its groups stand where iOS puts the
 sheet's title and its buttons, 16 from the edge, and the first one 8 under the
-bar.
+bar. The title is 19 semibold in the bar's row, on Profile too.
+
+**A sheet closes in one way:** the round X at the leading top, which is the top
+of the strip on a closed phone. A page inside it has Back in that place, never
+both. A check stands only where something is saved (a theme, a playlist, the
+order of the shows): it is the bar's one filled button, at the trailing end, and
+X is its Cancel. No sheet has the word "Done".
 
 ### 7.4 Loading, empty and error
 
