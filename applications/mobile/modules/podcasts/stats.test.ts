@@ -91,10 +91,10 @@ describe("the savings", () => {
   it("lists the five kinds in order with a label", () => {
     expect(savedRows(stats).map((row) => row.label)).toEqual([
       "Speed",
-      "Intros and outros",
-      "Trimmed silence",
-      "Skipped ads",
-      "Skipped chapters",
+      "Intros and Outros",
+      "Trimmed Silence",
+      "Skipped Ads",
+      "Skipped Chapters",
     ])
     expect(savedRows(stats)[0]?.seconds).toBe(600)
   })

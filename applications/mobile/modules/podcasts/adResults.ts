@@ -139,28 +139,28 @@ export function resultsFor(
         : [
             {
               key: "passed" as const,
-              label: "Passed by your ears",
+              label: "Passed by Your Ears",
               value: `${pass.passed} of ${pass.total} (${pass.percent}%)`,
             },
           ]),
       {
         key: "skipped",
-        label: "Ads skipped",
+        label: "Ads Skipped",
         value: String(sum((t) => t.skipped)),
       },
       {
         key: "saved",
-        label: "Time saved",
+        label: "Time Saved",
         value: formatDuration(sum((t) => t.seconds)),
       },
       {
         key: "undone",
-        label: "Skips you took back",
+        label: "Skips You Took Back",
         value: String(sum((t) => t.undone)),
       },
       {
         key: "missed",
-        label: "Ads you marked as missed",
+        label: "Ads You Marked as Missed",
         value: String(sum((t) => t.missed)),
       },
     ],
@@ -217,26 +217,26 @@ export function macSection(state: TeachingState, now: number): MacSection {
       model.precision === null
         ? ""
         : ` Right ${Math.round(model.precision * 100)} times in 100 on episodes it never saw.`
-    lines.push({ key: "model", label: "Small model", text: from + right })
+    lines.push({ key: "model", label: "Small Model", text: from + right })
   }
   if (state.library > 0) {
     lines.push({
       key: "library",
-      label: "Known ads",
+      label: "Known Ads",
       text: `${state.library} ads it has heard before`,
     })
   }
   if (state.habits > 0) {
     lines.push({
       key: "habits",
-      label: "How shows start",
+      label: "How Shows Start",
       text: `Knows how ${state.habits} shows usually start`,
     })
   }
   if (state.sounds > 0) {
     lines.push({
       key: "sounds",
-      label: "Ad sounds",
+      label: "Ad Sounds",
       text: `${plural(state.sounds, "sound", "sounds")} it listens for`,
     })
   }
@@ -246,7 +246,7 @@ export function macSection(state: TeachingState, now: number): MacSection {
       lines.length > 0
         ? null
         : {
-            title: "Nothing from your Mac yet",
+            title: "Nothing from Your Mac Yet",
             text: "Your phone still skips ads by itself.",
           },
   }

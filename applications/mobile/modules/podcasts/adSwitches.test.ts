@@ -7,10 +7,10 @@ import { DEFAULT_AD_SKIP_SETTINGS } from "./ads"
 describe("AD_SWITCHES", () => {
   it("has one row for each switch, in the order of the screen", () => {
     expect(AD_SWITCHES.map((row) => row.title)).toEqual([
-      "Sponsor ads",
-      "The hosts' own plugs",
+      "Sponsor Ads",
+      "The Hosts' Own Plugs",
       "Promos",
-      "Intros and credits",
+      "Intros and Credits",
     ])
     expect(AD_SWITCHES.map((row) => row.key).sort()).toEqual(
       Object.keys(DEFAULT_AD_SKIP_SETTINGS).sort(),
