@@ -8,7 +8,9 @@ import {
   entryLabel,
   episodeCount,
   playlistLine,
+  playlistSymbol,
 } from "./playlistLook"
+import { DEFAULT_RULES, type PlaylistRules } from "./playlistRules"
 
 function entry(show: string | null, seconds: number | null): PlaylistEntry {
   return {
@@ -52,5 +54,27 @@ describe("playlistLine", () => {
   })
   it("leaves the count out until it is known", () => {
     expect(playlistLine(undefined, "Every episode")).toBe("Every episode")
+  })
+})
+
+describe("playlistSymbol", () => {
+  const smart = (rules: Partial<PlaylistRules>) =>
+    playlistSymbol({ kind: "smart", rules: { ...DEFAULT_RULES, ...rules } })
+
+  it("says what a smart playlist asks for first", () => {
+    expect(smart({ starredOnly: true, release: "week" })).toBe("star")
+    expect(smart({ played: ["inProgress"] })).toBe("play.circle")
+    expect(smart({ shorterThan: 20, played: ["unplayed"] })).toBe("timer")
+    expect(smart({ longerThan: 60 })).toBe("hourglass")
+    expect(smart({ release: "twoWeeks", played: ["unplayed"] })).toBe(
+      "sparkles",
+    )
+    expect(smart({})).toBe("dot.radiowaves.right")
+  })
+
+  it("draws a list for a playlist filled by hand", () => {
+    expect(playlistSymbol({ kind: "manual", rules: DEFAULT_RULES })).toBe(
+      "music.note.list",
+    )
   })
 })
