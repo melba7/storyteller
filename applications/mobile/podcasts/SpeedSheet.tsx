@@ -37,7 +37,7 @@ export function SpeedSheet() {
           <SheetSection className="mt-0">
             <GroupedRow
               title="Only This Show"
-              subtitle={`${show.title} always plays at this speed.`}
+              subtitle={`${show.title} keeps this speed`}
               trailing={
                 <Switch
                   accessibilityLabel="Only This Show"
