@@ -1,3 +1,13 @@
+import {
+  MOST_WORDS,
+  type Word,
+  joined,
+  placesOf,
+  runAt,
+  spaced,
+  wordsOf,
+  written,
+} from "./adNameText"
 // LOFI-FORK: who the ads of an episode are for (see FORK.md).
 //
 // An ad that the phone found by itself often has no name. Mostly its own words say one: after
@@ -15,16 +25,6 @@ import {
   SPOKEN_ENDING,
   WEAK_CUES,
 } from "./adNameWords"
-import {
-  MOST_WORDS,
-  type Word,
-  joined,
-  placesOf,
-  runAt,
-  spaced,
-  wordsOf,
-  written,
-} from "./adNameText"
 import { type FoundAd } from "./ads"
 import { type TranscriptLine } from "./transcriptFormats"
 

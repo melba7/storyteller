@@ -122,7 +122,9 @@ function EpisodeRowView({
     () => stripHtml(episode.notes).slice(0, NOTES_LENGTH),
     [episode.notes],
   )
-  const meta = rowMeta({ state, length, queued, download })
+  // A line of the list's own says how the download stands.
+  const told = line === undefined ? download : undefined
+  const meta = rowMeta({ state, length, queued, download: told })
   const saved = episode.starredAt !== null
   const video = episode.audioType?.startsWith("video") ?? false
   const titleColor = going ? tone.accent : played ? tone.quiet : tone.ink
