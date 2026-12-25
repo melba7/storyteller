@@ -88,8 +88,8 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   )
   const { form, onLayout } = useMiniForm()
   const goBy = useBookSkip()
-  // It was removed from the phone since it played.
-  const isGone = isSuccess && !book && !open
+  // It was removed from the phone since it played, or a link asked for a book that is not there.
+  const isGone = isSuccess && !book
   useEffect(() => {
     if (isGone) forgetBook(uuid)
   }, [isGone, uuid])

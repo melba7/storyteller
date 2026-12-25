@@ -40,6 +40,8 @@ let shown: MiniNow = null
 let plays = { book: false, episode: false }
 /** False only until the widget was asked. A mini player that changes at once would be seen. */
 let isKnown = false
+/** A book that was opened, by an old link for example, and is not on the phone. */
+let missing: string | null = null
 const listeners = new Set<() => void>()
 
 /** The book that is open and can be heard. */
@@ -47,14 +49,17 @@ function openBook(): MiniBook | null {
   const state = store.getState()
   const uuid = getCurrentlyPlayingBookUuid(state)
   const format = getCurrentlyPlayingFormat(state)
-  return uuid && format && format !== "ebook" ? { uuid, format } : null
+  if (!uuid || uuid === missing || !format || format === "ebook") return null
+  return { uuid, format }
 }
 
 /** Reads both players. It runs at every tick of a clock, so it only tells what has changed. */
 function read() {
   const { episode, isPlaying } = player.getView()
-  const book = openBook()
   const now = { book: getIsPlaying(store.getState()), episode: isPlaying }
+  // What plays is there.
+  if (now.book) missing = null
+  const book = openBook()
   if (now.book && !plays.book && book) {
     last = "book"
     remembered = book
@@ -157,9 +162,9 @@ export function stopAndClose(): void {
   read()
 }
 
-/** A remembered book that is not on the phone any more. */
+/** A book that is not on the phone, or not any more. */
 export function forgetBook(uuid: string): void {
-  if (remembered?.uuid !== uuid) return
-  remembered = null
+  missing = uuid
+  if (remembered?.uuid === uuid) remembered = null
   read()
 }

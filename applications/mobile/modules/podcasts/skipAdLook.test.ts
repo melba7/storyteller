@@ -10,6 +10,7 @@ import {
   adPlaying,
   missedAdNote,
   missedAdNoteShown,
+  placeAfterAd,
   skipNoteLine,
 } from "./skipAdLook"
 
@@ -32,6 +33,28 @@ describe("the Skip ad button", () => {
     expect(adPlaying(marks, 60, 1200)).toBe(false)
     expect(adPlaying(marks, 120, null)).toBe(false)
     expect(adPlaying([], 120, 1200)).toBe(false)
+  })
+})
+
+describe("placeAfterAd, for the player that has not loaded its episode yet", () => {
+  const marks = [
+    { left: 0.1, width: 0.05 },
+    { left: 0.15, width: 0.05 },
+    { left: 0.5, width: 0.1 },
+  ]
+
+  it("is the end of the ad that the playhead is in", () => {
+    expect(placeAfterAd(marks, 600, 1000)).toBeCloseTo(600 + 30)
+    expect(placeAfterAd(marks, 520, 1000)).toBeCloseTo(600)
+  })
+
+  it("goes past ads that touch each other in one step", () => {
+    expect(placeAfterAd(marks, 120, 1000)).toBeCloseTo(200)
+  })
+
+  it("is 30 seconds ahead where no ad is known, also while the length is not known", () => {
+    expect(placeAfterAd(marks, 10, 1000)).toBe(40)
+    expect(placeAfterAd([], 10, null)).toBe(40)
   })
 })
 

@@ -56,6 +56,31 @@ export function adPlaying(
   return marks.some((mark) => at >= mark.left && at < mark.left + mark.width)
 }
 
+/** So far a tap on Skip ad jumps where no ad is known, like Swift's `skipAdNow`. */
+const MISSED_AD_SECONDS = 30
+/** Two ads with less between them are left in one step. */
+const JOINED_SECONDS = 1
+
+/**
+ * Where Skip ad goes while the player has not loaded its episode yet, as after a start of the app:
+ * to the end of the ad that the playhead is in, or 30 seconds ahead.
+ */
+export function placeAfterAd(
+  marks: readonly Pick<AdMark, "left" | "width">[],
+  position: number,
+  duration: number | null,
+): number {
+  if (duration === null || !adPlaying(marks, position, duration)) {
+    return position + MISSED_AD_SECONDS
+  }
+  let end = position
+  for (const mark of [...marks].sort((a, b) => a.left - b.left)) {
+    if (mark.left * duration > end + JOINED_SECONDS) break
+    end = Math.max(end, (mark.left + mark.width) * duration)
+  }
+  return end
+}
+
 /**
  * "Skipped a 33s ad", in the row between the track and the buttons. What is no plain ad, and the
  * last ad of the episode before, keep their longer words.

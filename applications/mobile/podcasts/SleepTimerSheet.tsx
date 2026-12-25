@@ -1,7 +1,6 @@
 // LOFI-FORK: the podcast player's sleep timer (see FORK.md).
 import { router } from "expo-router"
 
-import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
 import {
   SLEEP_SHEET_MINUTES,
@@ -32,30 +31,28 @@ export function SleepTimerSheet({ other }: { other: boolean }) {
     router.back()
   }
   return (
-    <HalfSheet title="Sleep Timer">
-      <SleepPanel
-        left={on ? <TimeLeft /> : null}
-        ends={ends}
-        minutes={SLEEP_SHEET_MINUTES.map((minutes) => ({
-          id: String(minutes),
-          title: String(minutes),
-          label: minutesLabel(minutes),
-          chosen: chosen === minutes,
-        }))}
-        other={other}
-        onChoose={(id) =>
-          done(() =>
-            ends.some((end) => end.id === id)
-              ? chooseEnd(id)
-              : startMinutes(Number(id)),
-          )
-        }
-        onOwn={(minutes) => done(() => startMinutes(minutes))}
-        onAdd={addMinutes && (() => done(addMinutes))}
-        onOff={() => done(turnOff)}
-        hint={`${SLEEP_SHAKE_HINT} while it counts down.`}
-      />
-    </HalfSheet>
+    <SleepPanel
+      left={on ? <TimeLeft /> : null}
+      ends={ends}
+      minutes={SLEEP_SHEET_MINUTES.map((minutes) => ({
+        id: String(minutes),
+        title: String(minutes),
+        label: minutesLabel(minutes),
+        chosen: chosen === minutes,
+      }))}
+      other={other}
+      onChoose={(id) =>
+        done(() =>
+          ends.some((end) => end.id === id)
+            ? chooseEnd(id)
+            : startMinutes(Number(id)),
+        )
+      }
+      onOwn={(minutes) => done(() => startMinutes(minutes))}
+      onAdd={addMinutes && (() => done(addMinutes))}
+      onOff={() => done(turnOff)}
+      hint={`${SLEEP_SHAKE_HINT} while it counts down.`}
+    />
   )
 }
 

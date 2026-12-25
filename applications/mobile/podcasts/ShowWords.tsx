@@ -149,7 +149,7 @@ export function ShowFacts({
       ) : null}
       {publisher ? (
         <Pressable
-          className="flex-row items-center gap-1.5 self-start active:opacity-60"
+          className="max-w-full flex-row items-center gap-1.5 self-start active:opacity-60"
           // What a finger can touch is 44 high and reaches over the lines before and after it.
           style={{
             minHeight: BUTTON.touch,

@@ -53,8 +53,11 @@ describe("the podcast player's sheets", () => {
         /<TextInput\b/.test(text),
     )
     expect(sheets.map(([path]) => path)).toEqual([])
-    expect(code("SleepTimerSheet")).toMatch(
-      /<HalfSheet\b[\s\S]*<SleepPanel\b[\s\S]*onOwn=/,
+    expect(code("SleepTimerSheet")).toMatch(/<SleepPanel\b[\s\S]*onOwn=/)
+    // The field stands alone in the sheet: with all choices over the keyboard the sheet reached up
+    // to the clock of a closed iPhone Duo.
+    expect(shared("SleepPanel")).toMatch(
+      /if \(own\)\s+return \(\s+<HalfSheet\b[^>]*onBack=[\s\S]*?<OwnTime\b[\s\S]*?<\/HalfSheet>/,
     )
     expect(shared("SleepPanel")).toMatch(/<TextInput\b/)
     const layout =
@@ -75,7 +78,7 @@ describe("the podcast player's sheets", () => {
   it("has the sleep choices in the order they are used, after a timer that runs", () => {
     const panel = shared("SleepPanel")
     expect(panel).toMatch(
-      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*rowsOf\(minutes\)[\s\S]*<OtherTime\b[\s\S]*\{hint\}/,
+      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*rowsOf\(minutes\)[\s\S]*label="Other Time…"[\s\S]*\{hint\}/,
     )
     // "Start" comes with a number, and the return of a keyboard that has one does the same.
     expect(panel).toMatch(

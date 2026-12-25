@@ -40,7 +40,7 @@ function ShowLink({ show }: { show: Show }) {
   const tone = useTone()
   return (
     <Pressable
-      className="flex-row items-center gap-2.5 self-start active:opacity-60"
+      className="max-w-full flex-row items-center gap-2.5 self-start active:opacity-60"
       style={{ minHeight: EPISODE_HEAD.show }}
       hitSlop={(BUTTON.touch - EPISODE_HEAD.show) / 2}
       accessibilityRole="link"

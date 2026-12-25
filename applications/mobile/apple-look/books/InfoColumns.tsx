@@ -36,6 +36,7 @@ export function InfoColumns({ facts }: { facts: readonly InfoRow[] }) {
             <PageLinks
               links={fact.links}
               label={`Open ${fact.label.toLowerCase()}`}
+              style={WITHIN}
             >
               <Fact {...fact} />
             </PageLinks>
@@ -47,6 +48,9 @@ export function InfoColumns({ facts }: { facts: readonly InfoRow[] }) {
     </View>
   )
 }
+
+/** Without it a name that is cut keeps its width, and its chevron stands past the margin. */
+const WITHIN = { maxWidth: "100%" } as const
 
 /** One that opens something has the accent, and a chevron right after its last word. */
 function Fact({ label, value, said = value, links }: InfoRow) {

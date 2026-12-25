@@ -56,7 +56,7 @@ export function PlayerToolbar({
           key: "skip-ad",
           words: SKIP_AD_LABEL,
           label: SKIP_AD_ACCESSIBILITY,
-          onPress: pressSkipAd,
+          onPress: () => pressSkipAd(marks),
           amber: asked || inAd,
         },
         {

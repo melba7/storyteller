@@ -160,30 +160,34 @@ export function DragList({
       contentInsetAdjustmentBehavior="automatic"
     >
       {beside(header)}
-      {shown.map((id, index) => (
-        <DragRow
-          key={id}
-          index={index}
-          least={rowHeight}
-          label={label(id, index, shown.length)}
-          actions={typeof actions === "function" ? actions(id) : actions}
-          dragging={dragging === id}
-          shift={drag?.moved ?? 0}
-          translation={translation}
-          onHeight={(height) => heights.current.set(id, height)}
-          onBegin={() => begin(id)}
-          onOver={(distance) => over(id, distance)}
-          onEnd={end}
-          onStep={(by) => step(id, by)}
-          onAction={(name) => onAction?.(id, name)}
-          onSheet={onSheet}
-          sides={sides}
-          last={index === shown.length - 1}
-          separatorInset={separatorInset ?? 0}
-        >
-          {renderContent(id, index)}
-        </DragRow>
-      ))}
+      {/* One view of its own around the rows. A list that keeps its place holds what is first on the
+          glass where it is: a row that gave way to the dragged one took the whole page along. */}
+      <View collapsable={false}>
+        {shown.map((id, index) => (
+          <DragRow
+            key={id}
+            index={index}
+            least={rowHeight}
+            label={label(id, index, shown.length)}
+            actions={typeof actions === "function" ? actions(id) : actions}
+            dragging={dragging === id}
+            shift={drag?.moved ?? 0}
+            translation={translation}
+            onHeight={(height) => heights.current.set(id, height)}
+            onBegin={() => begin(id)}
+            onOver={(distance) => over(id, distance)}
+            onEnd={end}
+            onStep={(by) => step(id, by)}
+            onAction={(name) => onAction?.(id, name)}
+            onSheet={onSheet}
+            sides={sides}
+            last={index === shown.length - 1}
+            separatorInset={separatorInset ?? 0}
+          >
+            {renderContent(id, index)}
+          </DragRow>
+        ))}
+      </View>
       {beside(footer)}
     </ScrollView>
   )

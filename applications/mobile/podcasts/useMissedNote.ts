@@ -1,10 +1,15 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useSyncExternalStore } from "react"
 
-import { SKIP_NOTE_MS } from "@/modules/podcasts/ads"
+import { type AdMark, SKIP_NOTE_MS } from "@/modules/podcasts/ads"
 import { skipAdNow } from "@/modules/podcasts/adsNative"
 import { Podcasts } from "@/modules/podcasts/index"
-import { type MissedAdNote, missedAdNote } from "@/modules/podcasts/skipAdLook"
+import { player } from "@/modules/podcasts/playerInstance"
+import {
+  type MissedAdNote,
+  missedAdNote,
+  placeAfterAd,
+} from "@/modules/podcasts/skipAdLook"
 
 // The "Jumped 30 seconds" note after a tap on Skip ad where the phone knew no ad: gone after
 // six seconds. One copy is shared by the button and the note.
@@ -46,8 +51,17 @@ export function useMissedNote(): MissedAdNote | null {
   return useSyncExternalStore(subscribe, () => current)
 }
 
-/** The Skip ad button was tapped: the note appears only when the phone knew no ad there. */
-export function pressSkipAd() {
+/**
+ * The Skip ad button was tapped: the note appears only when the phone knew no ad there. `marks` are
+ * the ads on the track, for an episode that the player has not loaded yet: Swift knows nothing of
+ * it, so its place moves here, as the other skips move it.
+ */
+export function pressSkipAd(marks: readonly AdMark[]) {
+  const { loaded, position, duration } = player.getView()
+  if (!loaded) {
+    void player.seekTo(placeAfterAd(marks, position, duration))
+    return
+  }
   const pressedAt = Date.now()
   skipAdNow().then(
     (answer) => {

@@ -1,7 +1,6 @@
 // LOFI-FORK: the sheet with a book's sleep timer (see FORK.md).
 import { router } from "expo-router"
 
-import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
 import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -22,24 +21,18 @@ export function SleepSheet({ other }: { other: boolean }) {
     router.back()
   }
   return (
-    <HalfSheet title="Sleep Timer">
-      <SleepPanel
-        left={on ? <TimeLeft /> : null}
-        ends={ends}
-        minutes={minutes}
-        other={other}
-        onChoose={(id) => done(() => choose(id))}
-        onOwn={(count) => done(() => startMinutes(count))}
-        onAdd={
-          addMinutes && (() => done(() => addMinutes(SLEEP_EXTRA_MINUTES)))
-        }
-        onOff={() => done(turnOff)}
-        // The end of the chapter does not move for a shake, and only the iOS app hears one.
-        hint={
-          Podcasts ? `${SLEEP_SHAKE_HINT} while it counts down.` : undefined
-        }
-      />
-    </HalfSheet>
+    <SleepPanel
+      left={on ? <TimeLeft /> : null}
+      ends={ends}
+      minutes={minutes}
+      other={other}
+      onChoose={(id) => done(() => choose(id))}
+      onOwn={(count) => done(() => startMinutes(count))}
+      onAdd={addMinutes && (() => done(() => addMinutes(SLEEP_EXTRA_MINUTES)))}
+      onOff={() => done(turnOff)}
+      // The end of the chapter does not move for a shake, and only the iOS app hears one.
+      hint={Podcasts ? `${SLEEP_SHAKE_HINT} while it counts down.` : undefined}
+    />
   )
 }
 

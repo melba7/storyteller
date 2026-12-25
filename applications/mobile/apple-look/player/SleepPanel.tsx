@@ -12,7 +12,10 @@ import {
   parseCustomMinutes,
 } from "@/modules/podcasts/sleepTimer"
 
+import { HalfSheet } from "./HalfSheet"
 import { SheetChip } from "./SheetChip"
+
+const TITLE = "Sleep Timer"
 
 export interface SleepItem {
   id: string
@@ -37,7 +40,8 @@ function rowsOf<Item>(items: readonly Item[]): Item[][] {
 /**
  * The choices in the order they are used: the end of the chapter or the episode, the usual minutes,
  * and a plain word that opens a field for any other number. While a timer runs, the time that is
- * left stands above them in large figures, over "Add 5 Minutes" and "Turn Off".
+ * left stands above them in large figures, over "Add 5 Minutes" and "Turn Off". The field stands
+ * alone: with all of it over the keyboard the sheet reached up to the clock of a closed iPhone Duo.
  */
 export function SleepPanel({
   left,
@@ -54,7 +58,7 @@ export function SleepPanel({
   left: ReactNode
   ends: readonly SleepItem[]
   minutes: readonly SleepItem[]
-  /** The field is open from the start: one comes from "Other Time…" of the button's menu. */
+  /** It opens with the field: one comes from "Other Time…" of the button's menu. */
   other: boolean
   onChoose: (id: string) => void
   /** Starts with any number of minutes, from 1 to 720. */
@@ -65,6 +69,13 @@ export function SleepPanel({
   /** The quiet line at the foot. */
   hint?: string | undefined
 }) {
+  const [own, setOwn] = useState(other)
+  if (own)
+    return (
+      <HalfSheet title={TITLE} onBack={other ? undefined : () => setOwn(false)}>
+        <OwnTime onStart={onOwn} />
+      </HalfSheet>
+    )
   const chip = ({ id, title, label = title, chosen }: SleepItem) => (
     <SheetChip
       key={id}
@@ -75,76 +86,67 @@ export function SleepPanel({
     />
   )
   return (
-    <View className="gap-2 pt-1">
-      {left === null ? null : (
-        <View className="gap-4 pb-3">
-          {left}
-          <View className="flex-row gap-2">
-            {onAdd ? (
+    <HalfSheet title={TITLE}>
+      <View className="gap-2 pt-1">
+        {left === null ? null : (
+          <View className="gap-4 pb-3">
+            {left}
+            <View className="flex-row gap-2">
+              {onAdd ? (
+                <SheetChip
+                  title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
+                  label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
+                  onPress={onAdd}
+                />
+              ) : null}
               <SheetChip
-                title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
-                label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
-                onPress={onAdd}
+                title="Turn Off"
+                label="Turn off the sleep timer"
+                onPress={onOff}
               />
-            ) : null}
-            <SheetChip
-              title="Turn Off"
-              label="Turn off the sleep timer"
-              onPress={onOff}
-            />
+            </View>
           </View>
+        )}
+        {ends.length > 0 ? (
+          <View className="flex-row gap-2">{ends.map(chip)}</View>
+        ) : null}
+        {rowsOf(minutes).map((row) => (
+          <View key={row[0]!.id} className="flex-row gap-2">
+            {row.map(chip)}
+          </View>
+        ))}
+        <View className="items-center">
+          <WordButton
+            label="Other Time…"
+            accessibilityLabel="Other Time…"
+            onPress={() => setOwn(true)}
+          />
         </View>
-      )}
-      {ends.length > 0 ? (
-        <View className="flex-row gap-2">{ends.map(chip)}</View>
-      ) : null}
-      {rowsOf(minutes).map((row) => (
-        <View key={row[0]!.id} className="flex-row gap-2">
-          {row.map(chip)}
-        </View>
-      ))}
-      <OtherTime open={other} onStart={onOwn} />
-      {hint ? (
-        <Text
-          variant="caption"
-          className="text-muted-foreground px-4 pt-1 text-center"
-          // No single word on the last line.
-          lineBreakStrategyIOS="push-out"
-        >
-          {hint}
-        </Text>
-      ) : null}
-    </View>
+        {hint ? (
+          <Text
+            variant="caption"
+            className="text-muted-foreground px-4 pt-1 text-center"
+            // No single word on the last line.
+            lineBreakStrategyIOS="push-out"
+          >
+            {hint}
+          </Text>
+        ) : null}
+      </View>
+    </HalfSheet>
   )
 }
 
-/** A word that becomes a field in its place. "Start" comes with a number that can be used. */
-function OtherTime({
-  open: openFirst,
-  onStart,
-}: {
-  open: boolean
-  onStart: (minutes: number) => void
-}) {
-  const [open, setOpen] = useState(openFirst)
+/** The field for any number of minutes. "Start" comes with a number that can be used. */
+function OwnTime({ onStart }: { onStart: (minutes: number) => void }) {
   const [typed, setTyped] = useState("")
   const minutes = parseCustomMinutes(typed)
   const { accent, quiet } = useTone()
   const start = () => {
     if (minutes !== null) onStart(minutes)
   }
-  if (!open)
-    return (
-      <View className="items-center">
-        <WordButton
-          label="Other Time…"
-          accessibilityLabel="Other Time…"
-          onPress={() => setOpen(true)}
-        />
-      </View>
-    )
   return (
-    <View className="flex-row gap-2">
+    <View className="flex-row gap-2 pt-1">
       <TextInput
         className="bg-sheet-group text-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
         maxFontSizeMultiplier={1.3}

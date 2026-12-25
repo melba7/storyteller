@@ -176,6 +176,18 @@ describe("what was played last", () => {
     })
   })
 
+  it("a book that was opened and is not on the phone leaves what was there", async () => {
+    const { useMiniNow, forgetBook } = await start([bookLink])
+    await vi.waitFor(() => expect(isBook(useMiniNow())).toBe(BOOK))
+    book({ uuid: OTHER, format: "readaloud" })
+    forgetBook(OTHER)
+    expect(useMiniNow()).toMatchObject({ uuid: BOOK, open: false })
+
+    // It was downloaded again, and plays.
+    book({ isPlaying: true })
+    expect(useMiniNow()).toMatchObject({ uuid: OTHER, open: true })
+  })
+
   it("keeps the book that was heard while an ebook is read", async () => {
     const { useMiniNow } = await start([episodeLink])
     book({ uuid: BOOK, format: "readaloud", isPlaying: true })

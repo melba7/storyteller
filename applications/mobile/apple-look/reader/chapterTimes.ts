@@ -1,10 +1,10 @@
 // LOFI-FORK: the times beside the chapters in the reader's contents (see FORK.md).
 import { bookChapters } from "@/apple-look/bookPlayer/bookChapters"
+import { formatTime } from "@/modules/podcasts/playbackRules"
 import {
   type ReadiumLink,
   type ReadiumManifest,
 } from "@/modules/readium/src/Readium.types"
-import { formatTime } from "@/modules/podcasts/playbackRules"
 
 /** The entries as they stand under each other, with their parts. */
 function inOrder(links: readonly ReadiumLink[] = []): ReadiumLink[] {
