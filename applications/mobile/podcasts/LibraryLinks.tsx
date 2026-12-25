@@ -6,6 +6,7 @@ import { LINK_GAP, linkColumns } from "@/modules/podcasts/libraryView"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 
 import { type LibraryLink, LibraryRow } from "./LibraryRow"
+import { usePageFrame } from "./usePageFrame"
 
 /** One link as a row or a capsule. A link with a menu opens that instead of a page. */
 function Link({
@@ -31,20 +32,19 @@ function Link({
 
 /**
  * A Library's links in the order given: plain rows one under the other, or two columns of capsules
- * where the page has room for them (the open phone held upright, an iPhone on its side). `room` is
- * how wide the content is. The one named by `chosen` is the list at the right of the open phone.
+ * where the page has room for them (the open phone held upright, an iPhone on its side). The one
+ * named by `chosen` is the list at the right of the open phone.
  */
 export function LibraryLinks({
   links,
-  room,
   chosen,
 }: {
   links: readonly LibraryLink[]
-  room: number
   chosen?: string | undefined
 }) {
   const { fontScale } = useWindowDimensions()
-  if (linkColumns(room, fontScale) === 1) {
+  const { width } = usePageFrame()
+  if (linkColumns(width, fontScale) === 1) {
     return (
       <View>
         {links.map((link, index) => (

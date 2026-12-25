@@ -1,173 +1,97 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic } from "lucide-react-native"
-import { useCallback, useMemo } from "react"
-import { FlatList, View } from "react-native"
+import { useMemo } from "react"
 
 import { Text } from "@/components/ui/text"
-import { type StoredEpisode } from "@/modules/podcasts/library"
+import { fourCovers } from "@/modules/podcasts/playlistLook"
 import {
   PLAYLIST_PAGE_LIMIT,
   followedOnly,
   pageCapped,
   rulePills,
 } from "@/modules/podcasts/playlistRules"
+import { type Playlist } from "@/modules/podcasts/playlists"
 import { playlistEditHref, pushOnce } from "@/modules/podcasts/routes"
 
-import { EmptyState } from "./EmptyState"
-import { EpisodeRow } from "./EpisodeRow"
-import { PlaylistMissing } from "./PlaylistMissing"
-import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
-import { SelectionBar, SelectionSpacer } from "./SelectionBar"
-import { useShows } from "./hooks"
-import { usePlaylist, useSmartEpisodes } from "./usePlaylists"
-import { useSelection } from "./useSelection"
-import { closeOpenRow } from "./useSwipeRow"
-
-/** The key function closes over nothing, so the list always gets the same one. */
-function episodeKey(episode: StoredEpisode) {
-  return episode.id
-}
+import { EpisodeListScreen } from "./EpisodeListScreen"
+import { type Beside } from "./ListPage"
+import { PlaylistCover } from "./PlaylistCover"
+import { playAll } from "./playAll"
+import { useSmartEpisodes } from "./usePlaylists"
+import { useShowMap } from "./useShowMap"
 
 /** One smart playlist: what its rules ask for, and the episodes they take, in its order. */
-export function PlaylistScreen({ id }: { id: string }) {
+export function PlaylistScreen({
+  playlist,
+  beside,
+}: {
+  playlist: Playlist
+  beside?: Beside | undefined
+}) {
   const router = useRouter()
   const segments = useSegments()
-  const playlist = usePlaylist(id)
-  const episodes = useSmartEpisodes(playlist.data)
-  const shows = useShows()
-  const selection = useSelection()
-  const { begin } = selection
-  const showById = useMemo(
-    () => new Map((shows.data ?? []).map((show) => [show.id, show])),
-    [shows.data],
+  const episodes = useSmartEpisodes(playlist)
+  const shows = useShowMap()
+  const covers = useMemo(
+    () =>
+      fourCovers(
+        (episodes.data ?? []).map(
+          ({ showId }) => shows.get(showId)?.imageUrl ?? null,
+        ),
+      ),
+    [episodes.data, shows],
   )
-  const current = playlist.data
-  // A show unfollowed since is not counted in the "N shows" pill.
-  const pills = current
-    ? rulePills(
-        shows.data
-          ? followedOnly(
-              current.rules,
-              shows.data.map((show) => show.id),
-            )
-          : current.rules,
-      )
-    : []
-  // Everything the render function reads is in its list of dependencies, so the list keeps
-  // the same one until the shows or the selection change.
-  const renderItem = useCallback(
-    ({ item }: { item: StoredEpisode }) => {
-      const show = showById.get(item.showId)
-      return show ? (
-        <EpisodeRow artwork episode={item} show={show} selection={selection} />
-      ) : null
-    },
-    [showById, selection],
-  )
+  function edit() {
+    pushOnce(router, playlistEditHref(segments, playlist.id))
+  }
+  function play() {
+    const entries = (episodes.data ?? []).flatMap((episode) => {
+      const show = shows.get(episode.showId)
+      return show ? [{ episode, show, inLibrary: true }] : []
+    })
+    void playAll(entries)
+  }
   return (
-    <>
-      {playlist.loading ? (
-        <BelowBar>
-          <RowsSkeleton episodes />
-        </BelowBar>
-      ) : !current ? (
-        <BelowBar>
-          <PlaylistMissing error={playlist.error} />
-        </BelowBar>
-      ) : (
-        <FlatList<StoredEpisode>
-          className="bg-background flex-1"
-          onScrollBeginDrag={closeOpenRow}
-          data={episodes.data ?? []}
-          initialNumToRender={6}
-          maxToRenderPerBatch={4}
-          windowSize={7}
-          keyExtractor={episodeKey}
-          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
-          contentInsetAdjustmentBehavior="automatic"
-          scrollsToTop={!selection.on}
-          extraData={selection.selected}
-          ListHeaderComponent={
-            <>
-              {selection.on ? <SelectionSpacer /> : null}
-              <View
-                className="flex-row flex-wrap gap-2 py-2"
-                accessible
-                accessibilityLabel={pills.join(", ")}
-              >
-                {pills.map((pill) => (
-                  <View
-                    key={pill}
-                    className="bg-foreground/10 rounded-full px-3 py-1"
-                  >
-                    <Text className="text-sm">{pill}</Text>
-                  </View>
-                ))}
-              </View>
-            </>
-          }
-          ListEmptyComponent={
-            episodes.loading ? undefined : (
-              <EmptyState
-                icon={ListMusic}
-                {...(episodes.error
-                  ? {
-                      tone: "error" as const,
-                      title: "Couldn't load the episodes",
-                      body: episodes.error,
-                    }
-                  : {
-                      title: "No episodes match",
-                      body: "Tap the pencil to change what this playlist takes.",
-                    })}
-              />
-            )
-          }
-          // The page reads only the first episodes, so Select All and its actions reach only these.
-          ListFooterComponent={
-            pageCapped(current.rules, episodes.data?.length ?? 0) ? (
-              <Text className="text-muted-foreground py-6 text-center text-sm">
-                {`Only the first ${PLAYLIST_PAGE_LIMIT} episodes are shown.`}
-              </Text>
-            ) : undefined
-          }
-          renderItem={renderItem}
-          strictMode
-        />
-      )}
-      <ScreenBar
-        large
-        title={current?.title ?? "Playlist"}
-        right={
-          <>
-            <Stack.Toolbar.Button
-              icon="checklist"
-              hidden={!current}
-              accessibilityLabel="Select episodes"
-              onPress={() => begin()}
-            />
-            <Stack.Toolbar.Button
-              icon="pencil"
-              hidden={!current}
-              accessibilityLabel="Edit the playlist"
-              onPress={() =>
-                current
-                  ? pushOnce(router, playlistEditHref(segments, current.id))
-                  : undefined
-              }
-            />
-          </>
-        }
-      />
-      {selection.on ? (
-        <SelectionBar
-          selection={selection}
-          episodes={episodes.data ?? []}
-          shows={showById}
-        />
-      ) : null}
-    </>
+    <EpisodeListScreen
+      source={`playlist:${playlist.id}`}
+      title={playlist.title}
+      episodes={episodes}
+      beside={beside}
+      picture={<PlaylistCover covers={covers} />}
+      // A show unfollowed since is not counted in "3 shows".
+      words={rulePills(
+        shows.size > 0
+          ? followedOnly(playlist.rules, [...shows.keys()])
+          : playlist.rules,
+      ).join(" · ")}
+      onPlay={play}
+      empty={{
+        icon: ListMusic,
+        title: "No episodes match",
+        body: "Change what this playlist takes, or wait for new episodes.",
+        action: { label: "Edit playlist", onPress: edit },
+      }}
+      menu={[
+        <Stack.Toolbar.MenuAction
+          key="edit"
+          icon="slider.horizontal.3"
+          onPress={edit}
+        >
+          Edit playlist
+        </Stack.Toolbar.MenuAction>,
+      ]}
+      // The page reads only the first episodes, so Select All and its actions reach only these.
+      footer={
+        pageCapped(playlist.rules, episodes.data?.length ?? 0) ? (
+          <Text
+            variant="caption"
+            className="text-muted-foreground py-6 text-center"
+          >
+            {`Only the first ${PLAYLIST_PAGE_LIMIT} episodes are shown.`}
+          </Text>
+        ) : undefined
+      }
+    />
   )
 }

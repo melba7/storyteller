@@ -1,10 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { StatusBar } from "expo-status-bar"
 import { CloudOff, Podcast } from "lucide-react-native"
 import { useMemo } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
+import { GridRow } from "@/apple-look/GridRow"
+import { SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { type Show } from "@/modules/podcasts/library"
@@ -13,32 +14,29 @@ import {
   type LibraryOrder,
   type LibraryView,
   badgeCount,
+  showFacts,
   sortShows,
 } from "@/modules/podcasts/libraryView"
-import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
-import {
-  SEARCH_HREF,
-  arrangeHref,
-  showHref,
-  pushOnce,
-} from "@/modules/podcasts/routes"
+import { chunkRows } from "@/modules/podcasts/pageFrame"
+import { SEARCH_HREF, arrangeHref, showHref } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { GridSkeleton } from "./GridSkeleton"
-import { GRID_GAP, ShowCell, ShowRow, cellSize } from "./LibraryShows"
+import { ShowCell, ShowRow } from "./LibraryShows"
+import { ListHead } from "./ListHead"
+import { ListPage } from "./ListPage"
+import { ListState } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
 import { useLibraryView } from "./useLibraryView"
-import { usePageFrame } from "./usePageFrame"
-import { useStatusBarStyle } from "./usePodcastsTheme"
+import { useGridFrame, usePageFrame } from "./usePageFrame"
 import { useRefreshShows } from "./useRefreshShows"
 
-const LAYOUTS: { id: LibraryLayout; title: string; columns: number }[] = [
-  { id: "large", title: "Large grid", columns: 3 },
-  { id: "small", title: "Small grid", columns: 4 },
-  { id: "list", title: "List", columns: 1 },
+const LAYOUTS: { id: LibraryLayout; title: string }[] = [
+  { id: "large", title: "Large grid" },
+  { id: "small", title: "Small grid" },
+  { id: "list", title: "List" },
 ]
 
 const ORDERS: { id: LibraryOrder; title: string }[] = [
@@ -100,154 +98,155 @@ function menuItems(
   ]
 }
 
+/** A row of the grid goes by its first show. */
+const rowKey = (row: Show[]) => row[0]!.id
+
+/** Library's Shows: every show you follow, as covers with their names or as a list. */
 export function PodcastsHome() {
-  const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
   const segments = useSegments()
-  const frame = usePageFrame()
+  const { view, change } = useLibraryView()
+  const shows = useShows().data ?? []
+  const arranged = shows.some((show) => show.ownPosition !== null)
+  const openArrange = () => router.push(arrangeHref(segments))
+  return (
+    <ListPage
+      source="shows"
+      title="Shows"
+      buttons={
+        <Stack.Toolbar.Button
+          icon="plus"
+          accessibilityLabel="Find a podcast to add"
+          onPress={() => router.navigate(SEARCH_HREF)}
+        />
+      }
+      menu={view ? menuItems(view, change, openArrange, arranged) : []}
+    >
+      <ShowList />
+    </ListPage>
+  )
+}
+
+function ShowList() {
+  const router = useRouter()
+  const segments = useSegments()
+  const { left, right } = usePageFrame()
   const shows = useShows()
   const activity = useShowActivity()
-  const { view, change } = useLibraryView()
+  const { view } = useLibraryView()
   const { refreshing, problem: refreshProblem, refresh } = useRefreshShows()
+  // The small covers stand as close as books do. The rows are laid out here, as one-column list
+  // items, so a fold, an unfold or a new layout never remounts the list and its place stays.
+  const grid = useGridFrame(view?.layout === "small" ? "books" : "shows")
+  const isList = view?.layout === "list"
+  const columns = isList ? 1 : grid.columns
 
-  // If the activity query fails, no badges show and the newest-episode order falls back to name.
+  // If the activity query fails, nothing is said about unplayed episodes and the newest-episode
+  // order falls back to name.
   const found = activity.data
   const sorted = useMemo(
     () => (view ? sortShows(shows.data ?? [], view.order, found ?? {}) : []),
     [shows.data, view, found],
   )
-
-  const arranged = (shows.data ?? []).some((s) => s.ownPosition !== null)
-  const openArrange = () => router.push(arrangeHref(segments))
-  // The usual columns for the layout, doubled on a wide window. The rows are laid out here, as
-  // one-column list items, so a fold, an unfold or a new layout never remounts the list and
-  // the scroll position stays.
-  const columns = gridColumns(
-    LAYOUTS.find((l) => l.id === view?.layout)?.columns ?? 3,
-    frame.width,
-  )
-  const size = cellSize(frame.width, columns)
-  const isList = view?.layout === "list"
   const rows = useMemo(() => chunkRows(sorted, columns), [sorted, columns])
+  const waiting = (show: Show) => badgeCount(found?.[show.id], show.addedAt)
 
-  function renderShow(item: Show) {
-    const props = {
-      show: item,
-      count: badgeCount(found?.[item.id], item.addedAt),
-      onPress: () => pushOnce(router, showHref(segments, item.id)),
-    }
-    return isList ? (
-      <ShowRow key={item.id} {...props} />
-    ) : (
-      <ShowCell
-        key={item.id}
-        {...props}
-        size={size}
-        href={showHref(segments, item.id)}
-      />
+  if (Podcasts === null) {
+    return (
+      <ListState title="Shows">
+        <EmptyState
+          icon={Podcast}
+          title="Podcasts need the iOS app"
+          body="This version of the app can't read podcast feeds."
+        />
+      </ListState>
     )
   }
-
-  return (
-    <>
-      {Podcasts === null ? (
-        <BelowBar>
-          <EmptyState
-            icon={Podcast}
-            title="Podcasts need the iOS app"
-            body="This version of the app can't read podcast feeds."
-          />
-        </BelowBar>
-      ) : shows.loading || view === null ? (
-        <BelowBar>
-          {view?.layout === "list" ? (
-            <RowsSkeleton />
-          ) : (
-            <GridSkeleton columns={columns} />
-          )}
-        </BelowBar>
-      ) : shows.error ? (
-        <BelowBar>
-          <EmptyState
-            icon={CloudOff}
-            tone="error"
-            title="The library couldn't be read"
-            body={shows.error}
-            action={{ label: "Try again", onPress: () => void refresh() }}
-          />
-        </BelowBar>
-      ) : (
-        <FlatList<Show[]>
-          className="bg-background flex-1"
-          data={rows}
-          keyExtractor={(row) => row[0]!.id}
-          contentInsetAdjustmentBehavior="automatic"
-          contentContainerStyle={{
-            paddingLeft: frame.left,
-            paddingRight: frame.right,
-            paddingTop: isList ? 0 : 4,
-            flexGrow: 1,
-          }}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={refresh} />
-          }
-          ListHeaderComponent={
-            <>
-              {refreshProblem ? (
-                <View className="bg-destructive/10 mb-3 rounded-xl p-3">
-                  <Text
-                    className="text-destructive text-sm"
-                    accessibilityRole="alert"
-                  >
-                    {refreshProblem}
-                  </Text>
-                </View>
-              ) : null}
-            </>
-          }
-          ListEmptyComponent={
-            <EmptyState
-              icon={Podcast}
-              title="No podcasts yet"
-              body="Search for a show, or paste its RSS or Apple Podcasts link."
-              action={{
-                label: "Find a podcast",
-                onPress: () => router.navigate(SEARCH_HREF),
-              }}
-            />
-          }
-          renderItem={({ item: row }) =>
-            isList ? (
-              renderShow(row[0]!)
-            ) : (
-              <View style={{ flexDirection: "row", gap: GRID_GAP }}>
-                {row.map(renderShow)}
-              </View>
-            )
-          }
+  if (shows.loading || view === null) {
+    return (
+      <ListState title="Shows">
+        {isList ? <RowsSkeleton /> : <GridSkeleton columns={columns} />}
+      </ListState>
+    )
+  }
+  if (shows.error) {
+    return (
+      <ListState title="Shows">
+        <EmptyState
+          icon={CloudOff}
+          tone="error"
+          title="The library couldn't be read"
+          body={shows.error}
+          action={{ label: "Try again", onPress: () => void refresh() }}
         />
-      )}
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
-      <ScreenBar
-        large
-        title="Shows"
-        right={
-          <>
-            <Stack.Toolbar.Button
-              icon="plus"
-              accessibilityLabel="Find a podcast to add"
-              onPress={() => router.navigate(SEARCH_HREF)}
-            />
-            <Stack.Toolbar.Menu
-              icon="ellipsis"
-              hidden={!view}
-              accessibilityLabel="Layout and order"
-            >
-              {view ? menuItems(view, change, openArrange, arranged) : null}
-            </Stack.Toolbar.Menu>
-          </>
-        }
-      />
-    </>
+      </ListState>
+    )
+  }
+  return (
+    <FlatList<Show[]>
+      className="bg-background flex-1"
+      data={rows}
+      keyExtractor={rowKey}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh} />
+      }
+      ListHeaderComponent={
+        <View style={{ paddingLeft: left, paddingRight: right }}>
+          <ListHead
+            title="Shows"
+            facts={showFacts(
+              sorted.length,
+              sorted.reduce((sum, show) => sum + waiting(show), 0),
+            )}
+          >
+            {refreshProblem ? (
+              <Text
+                variant="second"
+                className="text-destructive pt-2"
+                accessibilityRole="alert"
+              >
+                {refreshProblem}
+              </Text>
+            ) : null}
+          </ListHead>
+        </View>
+      }
+      ListEmptyComponent={
+        <EmptyState
+          icon={Podcast}
+          title="No podcasts yet"
+          body="Search for a show, or paste its RSS or Apple Podcasts link."
+          action={{
+            label: "Find a podcast",
+            onPress: () => router.navigate(SEARCH_HREF),
+          }}
+        />
+      }
+      renderItem={({ item: row }) => {
+        const cells = row.map((show) => {
+          const props = {
+            show,
+            count: waiting(show),
+            href: showHref(segments, show.id),
+          }
+          return isList ? (
+            <ShowRow key={show.id} {...props} />
+          ) : (
+            <ShowCell key={show.id} {...props} size={grid.cell} />
+          )
+        })
+        return isList ? (
+          <View style={{ paddingLeft: left, paddingRight: right }}>
+            {cells}
+          </View>
+        ) : (
+          <View style={{ paddingBottom: SPACE.gridRows }}>
+            <GridRow grid={grid}>{cells}</GridRow>
+          </View>
+        )
+      }}
+    />
   )
 }

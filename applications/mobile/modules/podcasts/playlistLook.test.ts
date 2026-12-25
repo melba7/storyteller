@@ -4,9 +4,13 @@ import { describe, expect, it } from "vitest"
 import { type StoredEpisode } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import {
+  bookmarkFacts,
+  downloadFacts,
   entryDetails,
   entryLabel,
   episodeCount,
+  fourCovers,
+  listFacts,
   playlistLine,
   playlistSymbol,
 } from "./playlistLook"
@@ -25,6 +29,38 @@ describe("episodeCount", () => {
     expect(episodeCount(0)).toBe("0 episodes")
     expect(episodeCount(1)).toBe("1 episode")
     expect(episodeCount(12)).toBe("12 episodes")
+  })
+})
+
+describe("the facts under a list's title", () => {
+  it("say how many episodes there are and how long they last together", () => {
+    const lengths = [3600, 1500, null, 0].map((durationSeconds) => ({
+      durationSeconds,
+    }))
+    expect(listFacts(lengths)).toBe("4 episodes · 1 h 25 min")
+    expect(listFacts([{ durationSeconds: null }])).toBe("1 episode")
+    expect(listFacts([])).toBe("")
+  })
+
+  it("say what bookmarks and downloads there are", () => {
+    expect(bookmarkFacts(7, 3)).toBe("7 bookmarks · 3 episodes")
+    expect(bookmarkFacts(1, 1)).toBe("1 bookmark · 1 episode")
+    expect(bookmarkFacts(0, 0)).toBe("")
+    expect(downloadFacts(13, "713 MB")).toBe("13 episodes · 713 MB")
+    expect(downloadFacts(1, "")).toBe("1 episode")
+    expect(downloadFacts(0, "")).toBe("")
+  })
+})
+
+describe("fourCovers", () => {
+  it("takes the first four different covers", () => {
+    expect(fourCovers(["a", "b", "a", null, "c", "d", "e"])).toEqual([
+      "a",
+      "b",
+      "c",
+      "d",
+    ])
+    expect(fourCovers([null])).toEqual([])
   })
 })
 
