@@ -1,13 +1,15 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useRouter } from "expo-router"
+import { useRouter, useTheme } from "expo-router"
 import { CircleAlert, Podcast } from "lucide-react-native"
 import { useEffect, useRef } from "react"
 import { Alert, View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
+import { ToneProvider } from "@/apple-look/Tone"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
 import { MenuRow, StepperRow, SwitchRow } from "@/apple-look/settings/rows"
+import { type Rgb } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { saveShowSettings } from "@/modules/podcasts/dbSettings"
@@ -61,7 +63,10 @@ const UP_NEXT: readonly AutoUpNext[] = ["off", "top", "bottom"]
 const DAYS: readonly (number | null)[] = [null, ...UNPLAYED_DAYS]
 const KEEP: readonly (number | null)[] = [null, ...KEEP_NEWEST]
 
-/** One show's own settings: playback, new episodes, ads and archiving. */
+/**
+ * One show's own settings: playback, new episodes, ads and archiving. On the open phone the show
+ * stands at their left as on its own page, in dark mode with its colour on both halves.
+ */
 export function ShowSettingsScreen({ id }: { id: string }) {
   const router = useRouter()
   const show = useShow(id)
@@ -90,6 +95,10 @@ export function ShowSettingsScreen({ id }: { id: string }) {
 
 function Settings({ show }: { show: Show }) {
   const { settings } = show
+  const { dark } = useTheme()
+  const beside = useStandingFold() !== null
+  const colors = useCoverColors(show.imageUrl, useArtworkColor(show))
+  const page = colors?.page ?? PLAIN_PAGE
   // The settings as last asked for, until the library has read them back: a second change
   // before that builds on the first instead of undoing it.
   const pending = useRef<ShowSettings | null>(null)
@@ -109,127 +118,132 @@ function Settings({ show }: { show: Show }) {
   }
 
   return (
-    <Halves left={<ShowBesideSettings show={show} />}>
-      <SettingsPage inTab title={TITLE}>
-        <WhichShow show={show} />
-        <GroupedSection
-          title="Playback"
-          footer="Default is what the player and Profile are set to. Volume Boost and Trim Silence work in downloaded episodes."
-        >
-          <StepperRow
-            title="Skip Intro"
-            value={settings.skipIntro}
-            text={shortSkipLabel(settings.skipIntro)}
-            said={skipLabel(settings.skipIntro)}
-            min={0}
-            max={SKIP_MAX}
-            step={SKIP_STEP}
-            onChange={(skipIntro) => change({ skipIntro })}
-          />
-          <StepperRow
-            title="Skip Outro"
-            value={settings.skipOutro}
-            text={shortSkipLabel(settings.skipOutro)}
-            said={skipLabel(settings.skipOutro)}
-            min={0}
-            max={SKIP_MAX}
-            step={SKIP_STEP}
-            onChange={(skipOutro) => change({ skipOutro })}
-          />
-          <MenuRow
-            title="Speed"
-            value={settings.speed}
-            choices={SPEEDS}
-            label={(speed) => (speed === null ? "Default" : speedLabel(speed))}
-            onChoose={(speed) => change({ speed })}
-          />
-          <MenuRow
-            title="Volume Boost"
-            value={settings.voiceBoost}
-            choices={BOOSTS}
-            label={(boost) => (boost === null ? "Default" : boostLabel(boost))}
-            onChoose={(voiceBoost) => change({ voiceBoost })}
-          />
-          <MenuRow
-            title="Trim Silence"
-            value={settings.trimSilence}
-            choices={TRIMS}
-            label={(trim) => (trim === null ? "Default" : trimLabel(trim))}
-            onChoose={(trimSilence) => change({ trimSilence })}
-          />
-        </GroupedSection>
-        <GroupedSection
-          title="New Episodes"
-          footer="They only download while Download New Episodes is on in Profile too."
-        >
-          <SwitchRow
-            title="Download New Episodes"
-            on={settings.autoDownload}
-            onChange={(autoDownload) => change({ autoDownload })}
-          />
-          <MenuRow
-            title="Add to Up Next"
-            value={settings.autoUpNext}
-            choices={UP_NEXT}
-            label={upNextLabel}
-            onChoose={(autoUpNext) => change({ autoUpNext })}
-          />
-          <SwitchRow
-            title="Notify About New Episodes"
-            on={settings.notify}
-            onChange={(notify) => change({ notify })}
-          />
-        </GroupedSection>
-        <GroupedSection title="Ads">
-          <MenuRow
-            title="Skip Ads"
-            value={settings.skipAds}
-            choices={FOLLOW}
-            label={followLabel}
-            onChoose={(skipAds) => change({ skipAds })}
-          />
-          <MenuRow
-            title="Skip the Hosts' Own Plugs"
-            value={settings.skipPlugs}
-            choices={FOLLOW}
-            label={followLabel}
-            onChoose={(skipPlugs) => change({ skipPlugs })}
-          />
-        </GroupedSection>
-        <GroupedSection
-          title="Archive"
-          footer="Archiving removes the download. The episode being played or in Up Next stays."
-        >
-          <MenuRow
-            title="After Playing"
-            value={settings.archiveAfterPlayed}
-            choices={AFTER_PLAYED}
-            label={afterPlayedLabel}
-            onChoose={(archiveAfterPlayed) => change({ archiveAfterPlayed })}
-          />
-          <MenuRow
-            title="When Not Played"
-            value={settings.archiveAfterDays}
-            choices={DAYS}
-            label={afterDaysLabel}
-            onChoose={(archiveAfterDays) => change({ archiveAfterDays })}
-          />
-          <MenuRow
-            title="Keep Only"
-            value={settings.keepNewest}
-            choices={KEEP}
-            label={keepNewestLabel}
-            onChoose={(keepNewest) => change({ keepNewest })}
-          />
-        </GroupedSection>
-      </SettingsPage>
-    </Halves>
+    <ToneProvider cover={dark && beside ? page : null}>
+      <Halves left={<ShowBesideSettings show={show} page={page} />}>
+        <SettingsPage inTab title={TITLE}>
+          {beside ? null : <WhichShow show={show} />}
+          <GroupedSection
+            title="Playback"
+            footer="Default is what the player and Profile are set to. Volume Boost and Trim Silence work in downloaded episodes."
+          >
+            <StepperRow
+              title="Skip Intro"
+              value={settings.skipIntro}
+              text={shortSkipLabel(settings.skipIntro)}
+              said={skipLabel(settings.skipIntro)}
+              min={0}
+              max={SKIP_MAX}
+              step={SKIP_STEP}
+              onChange={(skipIntro) => change({ skipIntro })}
+            />
+            <StepperRow
+              title="Skip Outro"
+              value={settings.skipOutro}
+              text={shortSkipLabel(settings.skipOutro)}
+              said={skipLabel(settings.skipOutro)}
+              min={0}
+              max={SKIP_MAX}
+              step={SKIP_STEP}
+              onChange={(skipOutro) => change({ skipOutro })}
+            />
+            <MenuRow
+              title="Speed"
+              value={settings.speed}
+              choices={SPEEDS}
+              label={(speed) =>
+                speed === null ? "Default" : speedLabel(speed)
+              }
+              onChoose={(speed) => change({ speed })}
+            />
+            <MenuRow
+              title="Volume Boost"
+              value={settings.voiceBoost}
+              choices={BOOSTS}
+              label={(boost) =>
+                boost === null ? "Default" : boostLabel(boost)
+              }
+              onChoose={(voiceBoost) => change({ voiceBoost })}
+            />
+            <MenuRow
+              title="Trim Silence"
+              value={settings.trimSilence}
+              choices={TRIMS}
+              label={(trim) => (trim === null ? "Default" : trimLabel(trim))}
+              onChoose={(trimSilence) => change({ trimSilence })}
+            />
+          </GroupedSection>
+          <GroupedSection
+            title="New Episodes"
+            footer="They only download while Download New Episodes is on in Profile too."
+          >
+            <SwitchRow
+              title="Download New Episodes"
+              on={settings.autoDownload}
+              onChange={(autoDownload) => change({ autoDownload })}
+            />
+            <MenuRow
+              title="Add to Up Next"
+              value={settings.autoUpNext}
+              choices={UP_NEXT}
+              label={upNextLabel}
+              onChoose={(autoUpNext) => change({ autoUpNext })}
+            />
+            <SwitchRow
+              title="Notify About New Episodes"
+              on={settings.notify}
+              onChange={(notify) => change({ notify })}
+            />
+          </GroupedSection>
+          <GroupedSection title="Ads">
+            <MenuRow
+              title="Skip Ads"
+              value={settings.skipAds}
+              choices={FOLLOW}
+              label={followLabel}
+              onChoose={(skipAds) => change({ skipAds })}
+            />
+            <MenuRow
+              title="Skip the Hosts' Own Plugs"
+              value={settings.skipPlugs}
+              choices={FOLLOW}
+              label={followLabel}
+              onChoose={(skipPlugs) => change({ skipPlugs })}
+            />
+          </GroupedSection>
+          <GroupedSection
+            title="Archive"
+            footer="Archiving removes the download. The episode being played or in Up Next stays."
+          >
+            <MenuRow
+              title="After Playing"
+              value={settings.archiveAfterPlayed}
+              choices={AFTER_PLAYED}
+              label={afterPlayedLabel}
+              onChoose={(archiveAfterPlayed) => change({ archiveAfterPlayed })}
+            />
+            <MenuRow
+              title="When Not Played"
+              value={settings.archiveAfterDays}
+              choices={DAYS}
+              label={afterDaysLabel}
+              onChoose={(archiveAfterDays) => change({ archiveAfterDays })}
+            />
+            <MenuRow
+              title="Keep Only"
+              value={settings.keepNewest}
+              choices={KEEP}
+              label={keepNewestLabel}
+              onChoose={(keepNewest) => change({ keepNewest })}
+            />
+          </GroupedSection>
+        </SettingsPage>
+      </Halves>
+    </ToneProvider>
   )
 }
 
-/** The show whose settings these are. On the open phone it stands at their left, whole. */
+/** The show whose settings these are, where it does not stand beside them. */
 function WhichShow({ show }: { show: Show }) {
-  if (useStandingFold() !== null) return null
   return (
     <View className="flex-row items-center gap-3 pt-5">
       <Artwork uri={show.imageUrl} size={56} />
@@ -241,14 +255,13 @@ function WhichShow({ show }: { show: Show }) {
 }
 
 /** On the open phone the show stays where it was on its own page, and only the list gives way. */
-function ShowBesideSettings({ show }: { show: Show }) {
+function ShowBesideSettings({ show, page }: { show: Show; page: Rgb }) {
   const episodes = useEpisodes(show.id)
-  const colors = useCoverColors(show.imageUrl, useArtworkColor(show))
   const { barHeight } = useBarOverPicture()
   return (
     <ShowPane
       show={show}
-      page={colors?.page ?? PLAIN_PAGE}
+      page={page}
       problem={null}
       episodes={episodes.data}
       barHeight={barHeight}
