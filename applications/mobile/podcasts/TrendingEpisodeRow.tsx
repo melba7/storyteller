@@ -122,11 +122,7 @@ export function TrendingEpisodeRow({
           )
         }
       >
-        <Artwork
-          uri={episode.imageUrl}
-          size={TRENDING_COVER}
-          className="rounded-[5px] border-0"
-        />
+        <Artwork uri={episode.imageUrl} size={TRENDING_COVER} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text
             variant="cardTitle"

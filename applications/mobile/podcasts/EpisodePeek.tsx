@@ -39,7 +39,7 @@ function PeekCard({
   return (
     <View className="bg-secondary flex-1 overflow-hidden p-4">
       <View className="flex-row items-center gap-3">
-        <Artwork uri={imageUrl} size={64} className="rounded-[5px] border-0" />
+        <Artwork uri={imageUrl} size={64} />
         <View className="flex-1 gap-0.5">
           {meta ? (
             <Text

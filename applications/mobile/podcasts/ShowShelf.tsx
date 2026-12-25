@@ -95,11 +95,7 @@ export function ShowShelf({
                 .join(", ")}
               {...(show.href ? {} : { onPress: show.onPress })}
             >
-              <Artwork
-                uri={show.imageUrl}
-                size={size}
-                className="rounded-[6px] border-0"
-              />
+              <Artwork uri={show.imageUrl} size={size} />
               <View style={{ marginTop: SPACE.underCover, gap: BETWEEN }}>
                 {show.rank === undefined ? null : (
                   <Text

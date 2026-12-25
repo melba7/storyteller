@@ -53,11 +53,7 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
             .join(", ")}
         >
           <View style={{ opacity: played ? 0.5 : 1 }}>
-            <Artwork
-              uri={tile.imageUrl}
-              size={size}
-              className="rounded-[6px] border-0"
-            />
+            <Artwork uri={tile.imageUrl} size={size} />
           </View>
           <View style={{ marginTop: SPACE.underCover, gap: 1 }}>
             {line ? (

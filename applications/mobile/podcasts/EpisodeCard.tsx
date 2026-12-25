@@ -78,11 +78,7 @@ export function EpisodeCard({
             accessibilityRole="button"
             accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}
           >
-            <Artwork
-              uri={picture}
-              size={width}
-              className="rounded-none border-0"
-            />
+            <Artwork uri={picture} size={width} className="rounded-none" />
             <View
               className="absolute inset-x-0 bottom-0"
               style={{
@@ -99,11 +95,7 @@ export function EpisodeCard({
             >
               {own ? (
                 <View style={{ marginBottom: 10 }}>
-                  <Artwork
-                    uri={show.imageUrl}
-                    size={SHOW_COVER}
-                    className="rounded-[5px] border-0"
-                  />
+                  <Artwork uri={show.imageUrl} size={SHOW_COVER} />
                 </View>
               ) : null}
               <Text

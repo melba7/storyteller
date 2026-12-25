@@ -44,7 +44,7 @@ export function ResultWords({
 }) {
   return (
     <>
-      <Artwork uri={imageUrl} size={COVER} className="rounded-[5px] border-0" />
+      <Artwork uri={imageUrl} size={COVER} />
       <View className="flex-1">
         <Text
           variant="second"

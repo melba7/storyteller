@@ -72,11 +72,7 @@ function Card({
             borderRadius: RADIUS.cover,
           }}
         >
-          <Artwork
-            uri={show.imageUrl}
-            size={width}
-            className="rounded-none border-0"
-          />
+          <Artwork uri={show.imageUrl} size={width} className="rounded-none" />
         </View>
       </PressableScale>
     </ShowLink>
