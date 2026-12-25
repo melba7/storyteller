@@ -382,7 +382,7 @@ final class PodcastStreamHead: @unchecked Sendable {
       // The local layers and the taught sounds (PodcastStreamHead+Local.swift).
       let (sponsors, duration) = lock.withLock { (self.sponsors, self.episodeDuration) }
       let (known, local) = findLocal(
-        lines: lines, transcript: transcript, sponsors: sponsors, episodeDuration: duration,
+        transcript: transcript, sponsors: sponsors, episodeDuration: duration,
         audio: data.prefix(cut.bytes), remembered: remembered, model: modelAds)
       save(NewAds.headAds(known, local, model: modelAds), covered: fed)
       // The first look is done: the player may start (it waits for this, PodcastPlayer+StartHold).
