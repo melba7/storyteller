@@ -72,7 +72,7 @@ walk() {
     step new-tile-held hold "^1. The" "Play Next"
     close_menu
     step new-2 scroll_down 1
-    step new-charts down_to "^Top Shows" 12
+    step new-charts down_to "^Top Shows" 20
     page_down new 3 3
     step new-show-held hold "^Number 1," Share
     close_menu
