@@ -52,7 +52,7 @@ export function useAppleSyncStatus(): AppleSyncStatus {
 
 /** The words for a phone without the Mac's folder. They name the step that sets it up. */
 export const NOT_LINKED =
-  "Not linked yet. Link the LofiMusic folder under Sounds."
+  "Link your sounds folder under Sounds to bring your follows from Apple Podcasts."
 
 /** Why a read found nothing, in plain words; null when it found the file. */
 export function problemFor(read: LinkedFileRead): string | null {

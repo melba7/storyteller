@@ -33,8 +33,8 @@ export function CreditsPage() {
       {credits === null ? null : credits === "" ? (
         <EmptyState
           icon={FileText}
-          title="No Credits Here"
-          body="The sounds folder came without a CREDITS.md file."
+          title="No Credits Yet"
+          body="The sounds folder has no credits file."
         />
       ) : (
         <GroupedSection>

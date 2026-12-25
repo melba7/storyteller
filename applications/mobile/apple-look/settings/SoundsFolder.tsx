@@ -77,8 +77,8 @@ export function SoundsFolder({
         title="Sounds Folder"
         footer={
           linked
-            ? "New sounds and scores in it are copied when the app opens."
-            : "The folder your Mac scores into, for example in iCloud Drive. New sounds and scores then arrive by themselves."
+            ? "What is new in it is copied when the app opens."
+            : "The folder your Mac puts the sounds in, for example in iCloud Drive. New ones then arrive by themselves."
         }
       >
         <FactRow
@@ -91,7 +91,7 @@ export function SoundsFolder({
                   : "",
                 atmosphereSourceLabel(status.atmosphere),
                 status.atmosphere.edition === "personal"
-                  ? "This build may also play recordings that are for personal use only."
+                  ? "This version of the app may also play recordings that are for personal use only."
                   : "",
               ]}
             />

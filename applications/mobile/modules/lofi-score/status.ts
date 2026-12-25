@@ -108,7 +108,7 @@ export function atmosphereSourceLabel(
     case "mixed":
       return `${atmosphere.sounds} sounds: imported recordings, with stand-ins for the rest${more}`
     case "standIns":
-      return "Stand-in sounds. Import a sounds folder (with an Atmosphere folder in it) for the real thing."
+      return "Only stand-ins until you import your sounds folder."
     case "none":
       return atmosphere.preparing
         ? "Getting the sounds ready…"

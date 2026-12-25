@@ -37,6 +37,21 @@ describe("the pages behind Settings", () => {
     expect(log).toContain("{ expanded: open }")
   })
 
+  it("name no file and no folder of the project, and lead to where the sounds folder is linked", () => {
+    const words = [...SCREENS].filter(([path]) =>
+      path.startsWith(join("apple-look", "settings")),
+    )
+    expect(words.length).toBeGreaterThan(20)
+    for (const [path, text] of words)
+      expect(text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, ""), path).not.toMatch(
+        /LofiMusic|CREDITS\.md|Atmosphere folder|scores into|sounds and scores|This build/,
+      )
+    for (const page of ["SharePage", "AdsPage"])
+      expect(code("apple-look", "settings", `${page}.tsx`), page).toMatch(
+        /<LinkRow\b[^>]*>?[\s\S]*?pushOnce\(router, ACCOUNT_SOUNDS_HREF\)/,
+      )
+  })
+
   it("leave a switch that is on in iOS's own green, everywhere", () => {
     // Purple is for a check and for what can be tapped. iOS has a green for light and for dark.
     expect(code("components", "ui", "switch.tsx")).not.toMatch(

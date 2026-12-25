@@ -192,7 +192,7 @@ describe("labels", () => {
       "20 sounds: imported recordings, with stand-ins for the rest, and 1 more specific sound",
     )
     expect(atmosphereSourceLabel({ ...atmosphere, source: "standIns" })).toBe(
-      "Stand-in sounds. Import a sounds folder (with an Atmosphere folder in it) for the real thing.",
+      "Only stand-ins until you import your sounds folder.",
     )
     expect(atmosphereSourceLabel({ ...atmosphere, source: "none" })).toBe(
       "No sounds yet",

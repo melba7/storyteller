@@ -11,7 +11,7 @@ import { useAdsUnavailable } from "@/podcasts/useAds"
 
 import { SettingsPage } from "./SettingsPage"
 import { SkipLogRow } from "./SkipLogRow"
-import { ACCOUNT_BACKUP_HREF } from "./places"
+import { ACCOUNT_BACKUP_HREF, ACCOUNT_SOUNDS_HREF } from "./places"
 import { FactRow, LinkRow, SwitchRow } from "./rows"
 import { useAdSettings, useSwitchState } from "./useAdSettings"
 
@@ -58,10 +58,18 @@ export function AdsPage() {
         <SkipLogRow />
       </GroupedSection>
       <GroupedSection title="Your Mac">
-        <FactRow
-          title="Last Exchange"
-          line={exchangeDetail(exchange, Date.now())}
-        />
+        {exchange === null ? (
+          <LinkRow
+            title="Last Exchange"
+            line={exchangeDetail(null, Date.now())}
+            onPress={() => pushOnce(router, ACCOUNT_SOUNDS_HREF)}
+          />
+        ) : (
+          <FactRow
+            title="Last Exchange"
+            line={exchangeDetail(exchange, Date.now())}
+          />
+        )}
         <LinkRow
           title="GitHub Backup"
           line="Finds ads while your Mac is closed"

@@ -29,7 +29,7 @@ const exchange = (
 describe("exchangeLine", () => {
   it("says nothing has moved yet and names the step", () => {
     expect(exchangeLine(null, at(27, 12, 0))).toBe(NEVER_EXCHANGED)
-    expect(NEVER_EXCHANGED).toContain("Link the LofiMusic folder under Sounds")
+    expect(NEVER_EXCHANGED).toContain("Link your sounds folder under Sounds")
   })
 
   it("says what came and went today", () => {
