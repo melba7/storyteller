@@ -328,7 +328,8 @@ cover, the panel's name, and at the right end its one own control, which is
 "Done" or the transcript's magnifier. The lists begin at one place under it.
 Close and "…" stay the player's own, and the lit button in the last row closes
 Up Next and the transcript. In one column the transcript is a page of its own.
-On the open phone a panel stands beside the player from the start: the one last
+Its words are in a book's face, 22 with a pitch of 30, the spoken line white. On
+the open phone a panel stands beside the player from the start: the one last
 used there, or Up Next the first time, and in Books the chapters. Closing it is
 remembered too. Once the phone is folded, a panel that one opened by hand stays,
 and one that stood there because there was room makes way for the cover.

@@ -12,6 +12,9 @@ import { rowPress } from "./rowPress"
 
 /** The words follow the phone's text size up to here, where a narrow column holds two of them. */
 const READ_MAX_SCALE = 2
+/** The face of a book, 22 with a pitch of 30: these are pages to read. */
+const READ = "leading-[26.83px] font-normal"
+const SERIF = "ui-serif"
 
 /**
  * One line of the transcript, with its speaker's name over it where the speaker changes. The
@@ -60,9 +63,13 @@ export const TranscriptRow = memo(function TranscriptRow({
       >
         <View className="px-2.5 py-2">
           <Text
-            variant="headline"
-            className="leading-[27px] font-semibold"
-            style={{ color: active ? sheet.ink : sheet.tint }}
+            variant="heading"
+            role="none"
+            className={READ}
+            style={{
+              color: active ? sheet.ink : sheet.tint,
+              fontFamily: SERIF,
+            }}
             maxFontSizeMultiplier={READ_MAX_SCALE}
           >
             {find === ""
@@ -71,11 +78,13 @@ export const TranscriptRow = memo(function TranscriptRow({
                   found ? (
                     <Text
                       key={index}
-                      variant="headline"
-                      className="leading-[27px] font-semibold"
+                      variant="heading"
+                      role="none"
+                      className={READ}
                       maxFontSizeMultiplier={READ_MAX_SCALE}
                       style={{
                         color: sheet.ink,
+                        fontFamily: SERIF,
                         ...(focused
                           ? { backgroundColor: `${sheet.ink}4d` }
                           : null),

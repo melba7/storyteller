@@ -119,6 +119,14 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("writes the transcript in the face of a book, there and on the episode's page", () => {
+    expect(code("TranscriptRow")).toContain('"ui-serif"')
+    expect(code("TranscriptRow")).toContain("leading-[26.83px] font-normal")
+    // The words that were found are in the same letters, so a line keeps its height.
+    expect(code("TranscriptRow").match(/fontFamily: SERIF/g)).toHaveLength(2)
+    expect(code("EpisodeTranscript")).toContain('fontFamily: "ui-serif"')
+  })
+
   it("draws the bookmarks with the rows of the Bookmarks page", () => {
     for (const name of ["PlayerPages", "EpisodeBookmarks", "Bookmarks"]) {
       expect(code(name)).toMatch(/<BookmarkRow\b/)

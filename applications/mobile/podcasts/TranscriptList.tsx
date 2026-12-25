@@ -145,8 +145,9 @@ export function TranscriptList({
       )}
       recycleItems
       initialScrollIndex={first}
-      // About a sentence, until the rows are measured.
-      estimatedItemSize={Math.round(26000 / width) + 16}
+      // About a sentence, until the rows are measured: 80 letters of 9 points, in lines of 27, with
+      // half a line that stays empty and the space between two rows.
+      estimatedItemSize={Math.round(19500 / width) + 31}
       drawDistance={height}
       style={{ flex: 1 }}
       contentContainerStyle={{ paddingTop: padTop, paddingBottom: padBottom }}
