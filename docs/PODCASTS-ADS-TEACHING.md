@@ -437,7 +437,11 @@ borders of Claude's marked ads onto what the two downloads differ in (where an
 inserted ad starts and ends exactly). The result goes to `labels-snapped/`
 beside Claude's `labels/`, which are never overwritten, and the later steps use
 the snapped labels when they exist. The snap step is left out when there is no
-second download.
+second download. A comparison is not used when the downloads differ for 10
+seconds or more where Claude marked no ad: then the show itself was cut anew
+between them. Of 547 comparisons five were like that. Two of them, both of The
+Daily, had made ads out of 23 minutes and of 80 seconds of the talk, which the
+phone would have skipped (mended 2026-12-25).
 
 **The finish steps.** `teach-finish.sh` prints "Step N of 9": the snap (only
 when `copies/` or `labels-snapped/` exists), then habits, the word model and, in
