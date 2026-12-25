@@ -78,7 +78,7 @@ const SIDE = 20
 const SYMBOL_GAP = 12
 
 /** At iOS's accessibility sizes a row stands differently, and its symbols are larger. */
-function useBigRows() {
+export function useBigRows() {
   return useWindowDimensions().fontScale > 1.5
 }
 

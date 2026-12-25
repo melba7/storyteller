@@ -8,7 +8,7 @@ import { CircleArrowDown, type LucideIcon, X } from "lucide-react-native"
 import { Alert } from "react-native"
 
 import { getEpisode, getShow } from "@/modules/podcasts/db"
-import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
+import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import {
   type DownloadInfo,
   Podcasts,
@@ -31,7 +31,6 @@ import { DOWNLOAD_TITLES } from "./EpisodeMenu"
 import { DownloadSign, OrderRowLook, type RowColors } from "./RowLook"
 import { pressDownload, useDownload } from "./useDownloads"
 
-export const QUEUE_ROW_HEIGHT = ORDER_ROW.height
 /** Where a row's words start: the picture and the gap after it. The separators start there. */
 export const QUEUE_TEXT_INSET = ORDER_WORDS
 

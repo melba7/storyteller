@@ -4,6 +4,7 @@ import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { type Symbol } from "@/apple-look/Buttons"
+import { useBigRows } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
 
@@ -13,8 +14,12 @@ import { SFIcon } from "./SFIcon"
 /** How high a link is. Larger words make it higher. */
 export const LINK_HEIGHT = 54
 
-/** Where a plain row's words start, and with them the line under it. */
-const WORDS_FROM = 43
+/**
+ * How wide the column of its symbol is, how large the symbol and the chevron are, and where a plain
+ * row's words start, and with them the line under it. The symbols grow with very large words.
+ */
+const LOOK = { column: 26, symbol: 21, arrow: 13, words: 43 }
+const BIG_LOOK = { column: 36, symbol: 30, arrow: 18, words: 53 }
 
 /** How far the ground of the chosen row reaches past its words, so that these stay in line. */
 const CHOSEN_REACH = 12
@@ -58,6 +63,7 @@ export function LibraryRow({
   ]) as string[]
   const shown = count === null || count === undefined ? "" : String(count)
   const capsule = shape === "capsule"
+  const look = useBigRows() ? BIG_LOOK : LOOK
   return (
     <PressableScale
       size="row"
@@ -84,9 +90,12 @@ export function LibraryRow({
         ) : null}
         <View
           className="items-center"
-          style={{ width: 26, marginRight: capsule ? 12 : WORDS_FROM - 26 }}
+          style={{
+            width: look.column,
+            marginRight: capsule ? 12 : look.words - look.column,
+          }}
         >
-          <SFIcon {...symbol} size={21} color={accent} />
+          <SFIcon {...symbol} size={look.symbol} color={accent} />
         </View>
         {/* Two lines fit into a capsule without making it higher than the one beside it. */}
         <Text
@@ -109,7 +118,7 @@ export function LibraryRow({
           <SFIcon
             name="chevron.right"
             fallback={ChevronRight}
-            size={13}
+            size={look.arrow}
             color={quiet}
           />
         </View>
@@ -117,7 +126,7 @@ export function LibraryRow({
           <View
             pointerEvents="none"
             className="bg-border absolute right-0 bottom-0 h-px"
-            style={{ left: WORDS_FROM }}
+            style={{ left: look.words }}
           />
         ) : null}
       </View>

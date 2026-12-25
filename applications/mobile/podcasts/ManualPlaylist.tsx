@@ -9,9 +9,9 @@ import {
   saveItemOrder,
   savePlaylist,
 } from "@/modules/podcasts/dbPlaylists"
-import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
+import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { rowHeightFor } from "@/modules/podcasts/playerFrame"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
   entryLabel,
   fourCovers,
@@ -203,7 +203,7 @@ export function ManualPlaylist({
         />
       }
       ids={ids}
-      rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
+      rowHeight={orderRowHeight(fontScale)}
       separatorInset={ORDER_WORDS}
       onChange={reorder}
       label={(id, index, count) => {

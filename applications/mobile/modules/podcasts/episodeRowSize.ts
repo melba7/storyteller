@@ -27,6 +27,14 @@ export const ORDER_ROW = {
   gap: 12,
 } as const
 
+/**
+ * How many lines a title has in an order. At iOS's accessibility sizes one line holds about fifteen
+ * letters, by which nobody can tell the episodes of one show apart, so the title gets a second one.
+ */
+export function orderTitleLines(fontScale: number): 1 | 2 {
+  return fontScale > 1.5 ? 2 : 1
+}
+
 /** Where the words of a row in an order start, and so the line under it. */
 export const ORDER_WORDS = ORDER_ROW.picture + ORDER_ROW.gap
 

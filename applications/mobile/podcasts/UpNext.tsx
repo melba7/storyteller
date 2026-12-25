@@ -8,7 +8,7 @@ import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
-import { rowHeightFor } from "@/modules/podcasts/playerFrame"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
   queueDateWords,
   queueDownloadWords,
@@ -29,7 +29,6 @@ import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { ListState } from "./ListState"
 import {
-  QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
   QueueRowContent,
   downloadChoice,
@@ -232,7 +231,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
         ) : null
       }
       ids={ids}
-      rowHeight={rowHeightFor(QUEUE_ROW_HEIGHT, fontScale)}
+      rowHeight={orderRowHeight(fontScale)}
       separatorInset={QUEUE_TEXT_INSET}
       onChange={reorder}
       onDrop={pick}

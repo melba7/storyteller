@@ -1,16 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { CaptionsOff, SearchX } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Alert, Pressable, View } from "react-native"
+import { Alert, Pressable, View, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-import {
-  CHOSEN,
-  ORDER_ROW,
-  ORDER_WORDS,
-} from "@/modules/podcasts/episodeRowSize"
+import { CHOSEN, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import { player } from "@/modules/podcasts/playerInstance"
 import {
   SPOKEN_EMPTY_NOTE,
@@ -135,9 +132,10 @@ export function SpokenLine({
 
 /** One episode of the spoken-word results, then the lines where the words were said. */
 export function SpokenGroup({ item }: { item: SpokenResult }) {
+  const { fontScale } = useWindowDimensions()
   return (
     <View className="pt-4">
-      <View style={{ height: ORDER_ROW.height }} accessible>
+      <View style={{ height: orderRowHeight(fontScale) }} accessible>
         <OrderRowLook
           uri={item.episode.imageUrl ?? item.show?.imageUrl ?? null}
           title={item.episode.title}
@@ -168,6 +166,7 @@ export function SpokenEpisodes({
   onChoose: (episodeId: string) => void
 }) {
   const { card } = useTone()
+  const { fontScale } = useWindowDimensions()
   return (
     <View className="gap-1 pt-3" accessibilityRole="tablist">
       {items.map((item) => {
@@ -179,7 +178,7 @@ export function SpokenEpisodes({
             key={episode.id}
             className="active:opacity-60"
             style={{
-              height: ORDER_ROW.height + 12,
+              height: orderRowHeight(fontScale) + 12,
               marginHorizontal: -CHOSEN.margin,
               paddingHorizontal: CHOSEN.margin,
               borderRadius: CHOSEN.corner,

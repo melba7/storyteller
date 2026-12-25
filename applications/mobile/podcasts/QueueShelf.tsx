@@ -2,7 +2,13 @@
 import { useRouter, useSegments } from "expo-router"
 import { Play } from "lucide-react-native"
 import { useMemo } from "react"
-import { FlatList, Pressable, StyleSheet, View } from "react-native"
+import {
+  FlatList,
+  Pressable,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from "react-native"
 
 import { HoldMenu } from "@/apple-look/HoldMenu"
 import { useTone } from "@/apple-look/Tone"
@@ -11,11 +17,11 @@ import { pagesOfRows } from "@/modules/podcasts/homeLook"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { useEpisodeMenu } from "./EpisodeMenu"
 import {
-  QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
   QueueRowContent,
   playQueued,
@@ -52,6 +58,7 @@ function NextRow({
 }) {
   const router = useRouter()
   const segments = useSegments()
+  const { fontScale } = useWindowDimensions()
   const { ink, quiet, accent, pill, line } = useTone()
   const open = episode
     ? () => pushOnce(router, episodeHref(segments, item.id, "up-next"))
@@ -76,7 +83,7 @@ function NextRow({
       onSelect={select}
       onOpen={open}
       style={{
-        height: QUEUE_ROW_HEIGHT,
+        height: orderRowHeight(fontScale),
         flexDirection: "row",
         alignItems: "center",
       }}

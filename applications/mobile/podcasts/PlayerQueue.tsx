@@ -6,7 +6,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
-import { rowHeightFor } from "@/modules/podcasts/playerFrame"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
   queueDateWords,
   queueDownloadWords,
@@ -17,7 +17,6 @@ import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { PanelAction } from "./PlayerPages"
 import {
-  QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
   QueueRowContent,
   downloadChoice,
@@ -89,7 +88,7 @@ export function PlayerQueue() {
           <DragList
             onSheet={{ line: sheet.rest, grip: sheet.muted }}
             ids={ids}
-            rowHeight={rowHeightFor(QUEUE_ROW_HEIGHT, fontScale)}
+            rowHeight={orderRowHeight(fontScale)}
             onChange={reorder}
             onDrop={pick}
             separatorInset={QUEUE_TEXT_INSET}

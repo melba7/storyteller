@@ -7,12 +7,16 @@ import {
   Video,
 } from "lucide-react-native"
 import { type ReactNode } from "react"
-import { View, type ViewProps } from "react-native"
+import { View, type ViewProps, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { downloadFraction } from "@/modules/podcasts/downloads"
-import { END_OUT, ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
+import {
+  END_OUT,
+  ORDER_ROW,
+  orderTitleLines,
+} from "@/modules/podcasts/episodeRowSize"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 
 import { Artwork } from "./Artwork"
@@ -94,8 +98,8 @@ export function rowSigns({
 }
 
 /**
- * A row in an order: the cover, the title on one line and a quiet line under it. `sign` stands
- * before that line and `end` at the right. The line under the row starts at its words; a list that
+ * A row in an order: the cover, the title on one line (two with very large text) and a quiet line
+ * under it. `sign` stands before that line and `end` at the right. The line under the row starts at its words; a list that
  * draws its own passes `line={false}`. `spoken` is what the words are to VoiceOver, which reads them
  * apart from the button at the right.
  */
@@ -121,6 +125,7 @@ export function OrderRowLook({
   spoken?: ViewProps
 }) {
   const tone = useTone()
+  const lines = orderTitleLines(useWindowDimensions().fontScale)
   const ink = titleColor ?? colors?.ink ?? tone.ink
   const muted = colors?.muted ?? tone.quiet
   return (
@@ -139,7 +144,7 @@ export function OrderRowLook({
           <Text
             variant="queueTitle"
             style={{ color: ink }}
-            numberOfLines={1}
+            numberOfLines={lines}
             maxFontSizeMultiplier={1.5}
           >
             {title}
