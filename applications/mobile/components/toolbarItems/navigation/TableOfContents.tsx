@@ -89,12 +89,16 @@ export function TableOfContents({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       {toc.map((link) => (
@@ -133,11 +137,7 @@ function TableOfContentsLink({
   const isCurrent = link === currentTocLink
 
   return (
-    <View
-      collapsable={false}
-      key={link.href}
-      ref={isCurrent ? ref : undefined}
-    >
+    <View collapsable={false} key={link.href} ref={isCurrent ? ref : undefined}>
       <SheetRow
         title={link.title}
         current={isCurrent}

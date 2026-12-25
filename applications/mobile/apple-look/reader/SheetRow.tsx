@@ -11,12 +11,15 @@ const SIDE = 20
 const DEEPER = 16
 
 /**
- * A chapter, a bookmark, a highlight: its name, a quiet line under it, and what `children` adds. A
- * thin line that starts at the words stands under it. `depth` counts the parts of a chapter.
+ * A chapter, a bookmark, a highlight: its name or its words, a quiet line under them, and what
+ * `children` adds. A thin line that starts at the words stands under it. `depth` counts the parts of
+ * a chapter, and `mark` is the colour of a highlight, as a bar beside its words.
  */
 export function SheetRow({
   title,
+  lines,
   line,
+  mark,
   right,
   current = false,
   depth = 0,
@@ -24,7 +27,10 @@ export function SheetRow({
   children,
 }: {
   title?: string | undefined
+  /** The most lines the title can have. */
+  lines?: number
   line?: string | null | undefined
+  mark?: string
   right?: ReactNode
   /** The place the reader is at. */
   current?: boolean
@@ -42,11 +48,18 @@ export function SheetRow({
         accessibilityState={{ selected: current }}
         onPress={onPress}
       >
+        {mark ? (
+          <View
+            className="w-1 self-stretch rounded-full"
+            style={{ backgroundColor: mark }}
+          />
+        ) : null}
         <View className="flex-1 gap-1">
           {title ? (
             <Text
               variant={current ? "rowTitle" : "body"}
               className={current ? "text-primary" : ""}
+              numberOfLines={lines}
             >
               {title}
             </Text>

@@ -83,12 +83,16 @@ export function TrackLisk({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       <Sublist
