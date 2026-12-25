@@ -151,7 +151,7 @@ function Names({
   )
 }
 
-/** "Readaloud · On Phone · Reading". While something is fetched a small ring stands before it. */
+/** "Readaloud · Downloaded · Reading". While something is fetched a small ring stands before it. */
 function Facts({
   book,
   available,

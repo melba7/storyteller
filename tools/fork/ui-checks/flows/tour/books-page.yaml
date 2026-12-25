@@ -7,12 +7,12 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       text: "Open details for The Salt Road"
-      below: "View all On this device books"
+      below: "View all Downloaded books"
     direction: DOWN
     visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
-    below: "View all On this device books"
+    below: "View all Downloaded books"
     index: 0
 - extendedWaitUntil:
     visible: ".*Theo Grant.*"
@@ -41,7 +41,7 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: b24-page-status-picked
 # The quiet line under the text says how the book stands.
-- assertVisible: "Readaloud · On Phone · To read"
+- assertVisible: "Readaloud · Downloaded · To Read"
 - swipe:
     start: 50%, 80%
     end: 50%, 25%

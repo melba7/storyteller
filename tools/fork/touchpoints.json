@@ -71,8 +71,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/shelf/[type].tsx",
-      "markers": 6,
-      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home. \"Next Up\" names the next book of a series that is begun (apple-look/books/nextUp.ts), where upstream's filter names its last one."
+      "markers": 8,
+      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home. Calls two shelves what the rest of the app calls the same state: \"Downloaded\" and \"To Read\". \"Next Up\" names the next book of a series that is begun (apple-look/books/nextUp.ts), where upstream's filter names its last one."
     },
     {
       "file": "applications/mobile/auth/saveServerSession.ts",

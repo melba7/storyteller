@@ -86,7 +86,7 @@ describe("the pill for the downloads", () => {
         "ebook",
         "audiobook",
       ]),
-    ).toEqual({ label: "On Phone", here: true })
+    ).toEqual({ label: "Downloaded", here: true })
   })
 
   it("offers another try after one that failed", () => {
@@ -99,7 +99,7 @@ describe("the pill for the downloads", () => {
         "ebook",
         "audiobook",
       ]),
-    ).toEqual({ label: "On Phone", here: true })
+    ).toEqual({ label: "Downloaded", here: true })
   })
 
   it("says how far the running one is, before one that waits", () => {
@@ -154,17 +154,17 @@ describe("the facts and the information", () => {
     const line = (more: object, available: Format[] = []) =>
       factsLine(book({ status, ...more }) as FactsOf, available)
     expect(line({ readaloud: here, audiobook: AUDIO }, ["readaloud"])).toEqual({
-      words: ["Readaloud", "On Phone", "Reading"],
+      words: ["Readaloud", "Downloaded", "Reading"],
     })
     expect(line({ audiobook: here }, ["audiobook"]).words).toEqual([
       "Audiobook",
-      "On Phone",
+      "Downloaded",
       "Reading",
     ])
     expect(
       line({ ebook: here, status: { uuid: "s2", name: "To read" } }, ["ebook"])
         .words,
-    ).toEqual(["Ebook", "On Phone", "To Read"])
+    ).toEqual(["Ebook", "Downloaded", "To Read"])
   })
 
   it("say how far a download is, unless the white pill does", () => {

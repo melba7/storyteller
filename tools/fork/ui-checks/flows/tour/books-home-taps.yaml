@@ -60,12 +60,12 @@ appId: ${APP_ID}
 - scrollUntilVisible:
     element:
       text: "Open details for The Salt Road"
-      below: "View all On this device books"
+      below: "View all Downloaded books"
     direction: DOWN
     visibilityPercentage: 60
 - tapOn:
     text: "Open details for The Salt Road"
-    below: "View all On this device books"
+    below: "View all Downloaded books"
     index: 0
 - extendedWaitUntil:
     visible: "More for this book"

@@ -331,21 +331,23 @@ open yet after a cold start: then a tap opens it first and does what it says.
 **Home.** Switch. The Continue card, laid out the same way in every window: a
 cover as large as those on the shelves, at its right the title, the chapter and
 the time left, and level with the cover's lower edge a white pill "Resume" and a
-circle for the other way (read or listen). Then Currently Reading, Read, On This
-Device, Next Up, Start Reading, the collections. Open: the card at the left, and
-at the right "Currently Reading ›" level with the switch, over the next three of
-these books as rows. What comes after them is behind the heading, and no shelf
-says the same again, so the order is the one of the closed phone.
+circle for the other way (read or listen). Then Currently Reading, Read,
+Downloaded, Next Up, To Read, the collections. A state has one word in the whole
+app: "Downloaded" as in Podcasts, "To Read" as in the menu of a book. Open: the
+card at the left, and at the right "Currently Reading ›" level with the switch,
+over the next three of these books as rows. What comes after them is behind the
+heading, and no shelf says the same again, so the order is the one of the closed
+phone.
 
 **New.** "Recently Added" as a grid, with its heading where Podcasts has "Latest
 Episodes". The Continue card is only on Home.
 
-**Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
-Reading, Recently Added, with counts. Then the collections under a heading of
-their own, when there are any, and "All Books", sorted by title, author or date
-in "…", which also has Import Book. Open it is one page of the whole width: the
-links as capsules in three columns, two while the phone is half folded, and the
-books six beside each other.
+**Library.** Links: Currently Reading, Read, Downloaded, Next Up, To Read,
+Recently Added, with counts. Then the collections under a heading of their own,
+when there are any, and "All Books", sorted by title, author or date in "…",
+which also has Import Book. Open it is one page of the whole width: the links as
+capsules in three columns, two while the phone is half folded, and the books six
+beside each other.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
 tags. Before anything is typed it shows the library's tags, the most used first,
@@ -366,8 +368,8 @@ line, which stands right under the cover there and over the title.
 **Book.** Like a show: the page in the cover's colour, the cover alone, right
 under it a white pill "Resume" and a circle for the other way. Then the title
 with its subtitle, one line "Mara Ellison · Read by Theo Grant" whose names are
-links, three lines of the text with "More", and one quiet line "Readaloud · On
-Phone · Reading", which also says how far a download is. The reading status and
+links, three lines of the text with "More", and one quiet line "Readaloud ·
+Downloaded · Reading", which also says how far a download is. The reading status and
 the downloads are in the "…" menu under Back. Then "Information": the kind, the
 length and the year beside each other, and the series, the collections and the
 tags in one line each, with a chevron right after the last word. The page ends

@@ -89,7 +89,7 @@ export function downloadLook(
     return { label: "Waiting", part: 0 }
   }
   if (files.some((file) => file?.downloadStatus === "DOWNLOADED")) {
-    return { label: "On Phone", here: true }
+    return { label: "Downloaded", here: true }
   }
   return files.some((file) => file?.downloadStatus === "ERROR")
     ? { label: "Try Again", failed: true }
@@ -109,7 +109,7 @@ function formatsOf(
 
 /**
  * The quiet line under the text: what the book is, whether it is on the phone and how it stands with
- * Mo ("Readaloud · On Phone · Reading"). `part` is how far a download is, 0 to 1. While nothing of
+ * Mo ("Readaloud · Downloaded · Reading"). `part` is how far a download is, 0 to 1. While nothing of
  * the book is here the white pill fetches it and says all about that.
  */
 export function factsLine(

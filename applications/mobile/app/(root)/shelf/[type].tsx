@@ -18,11 +18,11 @@ type ShelfType =
   | "recently-added"
 
 export const SHELF_TITLES: Record<ShelfType, string> = {
-  "on-device": "On This Device",
+  "on-device": "Downloaded", // LOFI-FORK: Podcasts' word for it
   "currently-reading": "Currently Reading",
   read: "Read", // LOFI-FORK
   "next-up": "Next Up",
-  "start-reading": "Start Reading",
+  "start-reading": "To Read", // LOFI-FORK: as the book's own page says it
   "recently-added": "Recently Added",
 }
 

@@ -43,6 +43,28 @@ describe("Books lists", () => {
   })
 })
 
+describe("The names of Books' shelves", () => {
+  const PAGE_OF_ONE = join("app", "(root)", "shelf", "[type].tsx")
+  /** The original app's own Home, which iOS doesn't show. */
+  const OLD_HOME = join("app", "(root)", "index.tsx")
+
+  it("are the words that the menus, the book's page and Podcasts have for the same state", () => {
+    const names = SCREENS.get(PAGE_OF_ONE) ?? ""
+    expect(names).toMatch(/"on-device": "Downloaded"/)
+    expect(names).toMatch(/"start-reading": "To Read"/)
+  })
+
+  it("leave no second word for either of them on any page", () => {
+    const others =
+      /["'>]\s*(On (This|this) Device|On this device|On Phone|Start Reading)\s*["'<]/
+    expect(
+      [...SCREENS]
+        .filter(([file, code]) => file !== OLD_HOME && others.test(code))
+        .map(([file]) => file),
+    ).toEqual([])
+  })
+})
+
 describe("The people on a book's page", () => {
   const words =
     SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx")) ?? ""
