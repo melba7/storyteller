@@ -110,6 +110,20 @@ describe("the Library and its lists", () => {
     }
   })
 
+  it("keep 16 between the line of facts and the first cover", () => {
+    // The head has 8 under it; a row of Shows as a list has 8 over its cover, one of Bookmarks 4.
+    expect(code("ListHead")).toMatch(/<View className="pb-2">/)
+    expect(code("PodcastsHome")).toMatch(/isList \? 0 : SPACE\.underFacts - 8/)
+    expect(code("Bookmarks")).toMatch(/<View className="pb-1">\s+<ListHead\b/)
+  })
+
+  it("have the same room under a heading that stands between rows", () => {
+    for (const name of ["EpisodeListScreen", "ShowEpisodes", "UpNext"])
+      expect(code(name), name).toMatch(
+        /<Text\s+variant="heading"\s+className="(?:pt-\d )?pb-1"/,
+      )
+  })
+
   it("draw every list of episodes with the one row", () => {
     for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
       expect(code(name), name).toMatch(/<EpisodeRow\b/)

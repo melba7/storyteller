@@ -222,7 +222,9 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
       footer={
         shelf.length > 0 ? (
           <View className="py-6">
-            <Text variant="heading">Next from Your Shows</Text>
+            <Text variant="heading" className="pb-1">
+              Next from Your Shows
+            </Text>
             {shelf.map(({ episode }) => {
               const show = showById.get(episode.showId)
               return show ? (
