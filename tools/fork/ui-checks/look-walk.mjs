@@ -1,0 +1,193 @@
+// The walk of look.sh (see README.md): starts the app on a simulator, folds the phone, opens one
+// page after the other by its links, and takes a picture of it in each position.
+import { rmSync } from "node:fs"
+import { join } from "node:path"
+
+import { crashOf } from "./look-crash.mjs"
+import { pictureName, stops, wayTo } from "./look-pages.mjs"
+import { simctl, until } from "./look-phone.mjs"
+
+/**
+ * iOS takes away the line at the bottom of the screen some seconds after a fold: about 250 points of
+ * look-sim. A page that has changed by no more than that is right.
+ */
+const LINE = 300
+
+const link = (path) => `storyteller:///${path}`
+
+export class Walk {
+  /**
+   * `hands` is look-sim on the phone `udid`, `app` the app's id. `places` are the positions the
+   * phone can take, and `screen` is the size of its only screen, when it has only one. The pictures
+   * go into the folder `pics`, and crash reports into `out`. `say` writes a line of the run's log.
+   */
+  constructor({ udid, app, hands, places, screen, order, out, pics, say }) {
+    const given = { udid, app, hands, places, screen, order, out, pics, say }
+    Object.assign(this, given)
+    this.look = order.looks[0]
+    this.position = null
+    this.pid = 0
+    /** The page that is open, or null on the Books home of a start. */
+    this.open = null
+    /** The last page that never stood still: it gets less time in the next positions. */
+    this.restless = null
+    this.pictures = []
+    this.problems = []
+  }
+
+  /** One step of look-sim, on the part of the phone that the app has in this position. */
+  step(more) {
+    const { screen = this.screen, part } = this.places[this.position]
+    const { pid } = this
+    return this.hands.do({ screen, part, pid, limit: 12_000, ...more })
+  }
+
+  /** Opens a page by its link. `more` says how long to wait for it, or takes its picture. */
+  go(path, more) {
+    return this.step({ open: link(path), ...more })
+  }
+
+  // --- The app and the phone ---------------------------------------------------------------------
+  running() {
+    const line = simctl("spawn", this.udid, "launchctl", "list")
+      .split("\n")
+      .find((one) => one.includes(this.app))
+    return Number(/^(\d+)\s/.exec(line ?? "")?.[1] ?? 0)
+  }
+
+  end() {
+    try {
+      simctl("terminate", this.udid, this.app)
+    } catch {
+      // It was not running.
+    }
+  }
+
+  /**
+   * Starts the app on Books home. By its icon it opens on New, with nothing under it, and a link to
+   * Books home then puts that page on top, with a Back button that a listener never sees.
+   */
+  async start() {
+    this.end()
+    if (this.places[this.position].out) this.position = "open"
+    simctl("openurl", this.udid, link("?from=look"))
+    await until("The app's start", 30, () => (this.pid = this.running()) > 0)
+    this.open = null
+    await this.step({ first: 4000, quiet: 500 })
+  }
+
+  /** Whether the app has ended by itself. Then this says why, and starts the app again. */
+  async ended(during) {
+    try {
+      process.kill(this.pid, 0)
+      return false
+    } catch {
+      this.problems.push(`${during}: the app ended by itself`)
+    }
+    this.say(`${during}: the app ended by itself.`)
+    for (const line of await crashOf(this.pid, join(this.out, "crashes")))
+      this.say(`  ${line}`)
+    await this.hands.do({ flush: true })
+    await this.start()
+    return true
+  }
+
+  /** Folds and turns the phone, or takes the app into one half of it. The last step has `more`. */
+  async moveTo(next, more) {
+    const { hinge, turn, into } = this.places[next]
+    const from = this.places[this.position] ?? {}
+    if (from.out) await this.leaveHalf()
+    this.position = into ? "open" : next
+    const held = {
+      ...(from.turn !== turn && { turn }),
+      ...(from.hinge !== hinge && { hinge }),
+    }
+    if (!into) return this.step({ ...held, ...more })
+    if (Object.keys(held).length > 0) await this.step(held)
+    const { gap, error } = await this.step({ finger: into, quiet: 600 })
+    if (!(gap > 0.85))
+      throw new Error(`${next}: ${error ?? "the app did not go there"}`)
+    this.position = next
+    return more ? this.step(more) : null
+  }
+
+  /** Gives the app the whole screen again, when it is in one half of it. */
+  async leaveHalf() {
+    const { out } = this.places[this.position]
+    if (!out) return
+    this.position = "open"
+    await this.step({ finger: out, quiet: 600 })
+  }
+
+  // --- The pictures ------------------------------------------------------------------------------
+  /** Opens the page if it is not open yet, in this position and look, and takes its picture. */
+  async arrive({ page, position, look }, ids, picture) {
+    const opens = this.open !== page
+    const moves = position !== this.position
+    if (look !== this.look) {
+      this.look = look
+      if (!opens && !moves) return this.step({ look, ...picture })
+      await this.step({ look })
+    }
+    if (!opens)
+      return moves ? this.moveTo(position, picture) : this.step(picture)
+    if (moves) await this.moveTo(position)
+    const links = wayTo(page, ids, this.open)
+    this.open = page
+    for (const path of links.slice(0, -1))
+      await this.go(path, { first: 500, quiet: 150 })
+    const answer = await this.go(links.at(-1), picture)
+    const same = answer.first === null && page.links.length > 0
+    return { ...answer, ...(same && { same }) }
+  }
+
+  /** Takes one picture and writes down what looked wrong. False when the app ended by itself. */
+  async lookAt(next, ids) {
+    const { page, position, look } = next
+    const name = pictureName(page.name, position, look)
+    const file = join(this.pics, `${name}.jpg`)
+    const from = Date.now()
+    const answer = await this.arrive(next, ids, {
+      jpg: file,
+      scale: this.order.scale,
+      ...(this.order.prove && { prove: 1500 }),
+      ...(this.restless === page && { limit: 4000 }),
+    })
+    const all = Date.now() - from
+    if (await this.ended(name)) {
+      rmSync(file, { force: true })
+      return false
+    }
+    if (answer.still === false) this.restless = page
+    this.pictures.push({ page: page.name, position, look, all, ...answer })
+    const wrong = [
+      answer.error,
+      answer.still === false && "it never stood still",
+      answer.late > LINE && `it changed later (${answer.late} points)`,
+      answer.same && "its link changed nothing",
+    ].filter(Boolean)
+    if (wrong.length > 0) this.problems.push(`${name}: ${wrong.join(", ")}`)
+    this.say(`${name} (${(all / 1000).toFixed(1)} s) ${wrong.join(", ")}`)
+    return true
+  }
+
+  /** Takes the order's pictures of these pages, whose links need the `ids` of the library. */
+  async pass(pages, ids) {
+    // Halves of the screen that the app does not go into, and pages that end it every time.
+    const left = new Set()
+    for (const next of stops(pages, this.order.at, this.order.looks)) {
+      const { page, position } = next
+      if (left.has(position) || left.has(page.name)) continue
+      try {
+        const seen =
+          (await this.lookAt(next, ids)) || (await this.lookAt(next, ids))
+        if (!seen) left.add(page.name)
+      } catch (error) {
+        // Without Split View the rest of its round would show the whole screen under a wrong name.
+        if (!this.places[position].into) throw error
+        left.add(position)
+        this.problems.push(error.message)
+      }
+    }
+  }
+}

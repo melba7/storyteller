@@ -141,7 +141,7 @@ export class Library {
   }
   mark(here) {
     const files = readdirSync(here).filter((name) =>
-      /^(look|made)-(?!pages|phone)\w+\.mjs$/.test(name),
+      /^(look|made)-(?!pages|places|phone|walk|crash)\w+\.mjs$/.test(name),
     )
     return `${this.base} ${hashOf(files.sort().map((name) => join(here, name)))}`
   }
