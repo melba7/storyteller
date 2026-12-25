@@ -311,6 +311,7 @@ export function Epub({ book, format, locator, covered = false }: Props) {
           y={menu.y + page.top}
           locator={menu.locator}
           existingHighlight={menu.highlight}
+          place={place}
           onClose={() => {
             setMenu(null)
           }}
