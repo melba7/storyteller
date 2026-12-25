@@ -141,7 +141,7 @@ enum PageTopGuard {
         bar.prefersLargeTitles
       else { return }
       place.hasOpenedTitle = true
-      Task { open(bar) }
+      Task { openTitle(of: bar) }
       return
     }
     place.goal = top
@@ -154,7 +154,7 @@ enum PageTopGuard {
   }
 
   /// Gives a title its own row again.
-  private static func open(_ bar: UINavigationBar) {
+  private static func openTitle(of bar: UINavigationBar) {
     UIView.animate(withDuration: 0.25) { bar.sizeToFit() }
   }
 
