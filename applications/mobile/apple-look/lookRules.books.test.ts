@@ -76,6 +76,19 @@ describe("A book's tile", () => {
   })
 })
 
+describe("Home on the open phone", () => {
+  const TOP = SCREENS.get(join("apple-look", "books", "HomeTop.tsx")) ?? ""
+
+  it("has its heading level with the switch and its rows level with the card", () => {
+    // Each of the two rows is as high as what stands in its left half, so the switch and the notes
+    // over the card may have any height, and no number here has to follow them.
+    expect(TOP).toMatch(
+      /<SectionSwitch current="books" \/>[\s\S]*<Heading\b[\s\S]*\{children\}[\s\S]*<Rows\b/,
+    )
+    expect(TOP).not.toMatch(/BUTTON|SWITCH/)
+  })
+})
+
 describe("New", () => {
   const books = SCREENS.get(join("apple-look", "books", "BooksNew.tsx")) ?? ""
   const podcasts = SCREENS.get(join("podcasts", "LatestGrid.tsx")) ?? ""
