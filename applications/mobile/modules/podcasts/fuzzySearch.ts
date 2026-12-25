@@ -25,10 +25,25 @@ export function normalize(text: string): string {
     .trim()
 }
 
-/** The words of a text after normalizing it. */
+/** Every sign on a keyboard but the letters and the digits. Beyond ASCII `normalize` decides. */
+const CUTS = /[^a-z0-9\u0080-\uffff]+/
+const PLAIN = /^[a-z0-9]+$/
+
+/**
+ * The words of a text after normalizing it. Almost all words are plain letters, and asking for each
+ * of their signs whether it is a letter in any script took a phone seconds for a whole library.
+ */
 export function tokens(text: string): string[] {
-  const clean = normalize(text)
-  return clean === "" ? [] : clean.split(" ")
+  const words: string[] = []
+  for (const word of text.toLowerCase().replace(/['`]/g, "").split(CUTS)) {
+    if (word === "") continue
+    if (PLAIN.test(word)) words.push(word)
+    else {
+      const clean = normalize(word)
+      if (clean !== "") words.push(...clean.split(" "))
+    }
+  }
+  return words
 }
 
 /** The most typed words a search reads: a pasted paragraph would take seconds otherwise. */

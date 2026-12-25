@@ -19,6 +19,31 @@ export function docFromRow(row: Row): SearchDoc {
   })
 }
 
+/** So long words are cut up at a stretch. Then fingers and pictures have their turn. */
+const STRETCH_MS = 8
+
+const turns = {
+  now: () => Date.now(),
+  rest: () => new Promise<void>((resolve) => setTimeout(resolve, 0)),
+}
+
+/** Cuts up the words of many episodes, in stretches: all of them take longer than a tap may wait. */
+export async function cutUp<T>(
+  episodes: readonly T[],
+  cut: (episode: T) => SearchDoc,
+  { now, rest } = turns,
+): Promise<SearchDoc[]> {
+  const docs: SearchDoc[] = []
+  let since = now()
+  for (const episode of episodes) {
+    docs.push(cut(episode))
+    if (now() - since < STRETCH_MS) continue
+    await rest()
+    since = now()
+  }
+  return docs
+}
+
 /**
  * An index that reads its rows with `load` the first time, and again whenever `version()`
  * (the library's change count) is not the one it was built for. A failed read is not kept.
@@ -26,13 +51,14 @@ export function docFromRow(row: Row): SearchDoc {
 export function createSearchIndex(
   load: () => Promise<Row[]>,
   version: () => number,
+  by = turns,
 ): { docs: () => Promise<SearchDoc[]> } {
   let built: { version: number; docs: Promise<SearchDoc[]> } | null = null
   return {
     docs() {
       const now = version()
       if (!built || built.version !== now) {
-        const docs = load().then((rows) => rows.map(docFromRow))
+        const docs = load().then((rows) => cutUp(rows, docFromRow, by))
         const entry = { version: now, docs }
         built = entry
         docs.catch(() => {

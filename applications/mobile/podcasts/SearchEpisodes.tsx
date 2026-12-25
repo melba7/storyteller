@@ -45,10 +45,11 @@ import { usePageFrame } from "./usePageFrame"
 
 /**
  * The episodes for the words typed: the best few of Mo's own shows first (searched on the phone,
- * with typos forgiven), then all of Apple's podcasts.
+ * with typos forgiven), then all of Apple's podcasts. The phone is asked after nearly every letter,
+ * Apple only once the typing rests.
  */
 export function useFoundEpisodes(term: string) {
-  const mine = useDebouncedSearch<EpisodeHit>(term, searchEpisodes, 250)
+  const mine = useDebouncedSearch<EpisodeHit>(term, searchEpisodes, 120)
   const all = useDebouncedSearch<DirectoryEpisode>(
     term,
     searchDirectoryEpisodes,

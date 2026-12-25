@@ -56,6 +56,25 @@ describe("createSearchIndex", () => {
     expect(load).toHaveBeenCalledTimes(2)
   })
 
+  it("lets fingers and pictures have their turn while it cuts up many episodes", async () => {
+    const many = Array.from({ length: 30 }, (_, at) => ({
+      ...row,
+      id: `e${at}`,
+    }))
+    let clock = 0
+    const rest = vi.fn(async () => {})
+    const index = createSearchIndex(
+      async () => many,
+      () => 0,
+      // Every look at the clock is a millisecond later, so an episode takes one.
+      { now: () => clock++, rest },
+    )
+    const docs = await index.docs()
+    expect(docs.map(({ id }) => id)).toEqual(many.map(({ id }) => id))
+    expect(rest.mock.calls.length).toBeGreaterThanOrEqual(2)
+    expect(rest.mock.calls.length).toBeLessThan(10)
+  })
+
   it("tries again after a failed read", async () => {
     const load = vi
       .fn<() => Promise<(typeof row)[]>>()

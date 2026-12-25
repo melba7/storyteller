@@ -168,6 +168,11 @@ const searchIndex = createSearchIndex(
   wordsVersion,
 )
 
+/** Reads the words of all episodes now, for a field one is about to type into. */
+export function readSearchAhead(): void {
+  searchIndex.docs().catch(() => {})
+}
+
 /**
  * Episodes of followed shows that match what was typed, best first (see fuzzySearch.ts).
  * Typos, the start of a word, the show's name and nearly the same words are allowed.

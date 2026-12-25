@@ -12,6 +12,7 @@ import { Segments } from "@/apple-look/Segments"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
+import { readSearchAhead } from "@/modules/podcasts/db"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { type FoundItem } from "@/modules/podcasts/searchList"
@@ -299,6 +300,7 @@ export function Search() {
         placeholder={wide ? "Search Podcasts" : "Shows, Episodes, and More"}
         autoCapitalize="none"
         hideWhenScrolling={false}
+        onFocus={readSearchAhead}
         onChangeText={(event) => {
           const { text } = event.nativeEvent
           if (typed !== (text.trim() !== "")) fromTop()
