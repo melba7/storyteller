@@ -6,6 +6,7 @@ import {
   fitsTwoLines,
   melt,
   rgbOf,
+  showBeside,
   showFacts,
   showTop,
   whiteClock,
@@ -51,6 +52,35 @@ describe("the top of a show's page", () => {
     near(showTop({ width: 475.5, height: 669 }).pill, 312)
     near(showTop({ width: 669, height: 951 }).pill, 468)
     near(showTop({ width: 430, height: 932 }).pill, 377)
+  })
+})
+
+describe("the head of a show's page on a phone on its side", () => {
+  const strip = { height: 82, atSide: true }
+  const over = { height: 54, atSide: false }
+
+  it("has the whole cover, over the mini player", () => {
+    // The mini player begins 73 and 120 points over the lower edge there.
+    for (const [room, bar, mini] of [
+      [WINDOWS["closed on its side"], strip, 73],
+      [WINDOWS["iPhone on its side"], over, 120],
+    ] as const) {
+      const place = showBeside(room, bar)
+      expect(place).not.toBeNull()
+      expect(place!.top + place!.side).toBeLessThan(room.height - mini)
+    }
+  })
+
+  it("starts under the bar where that lies over the page", () => {
+    expect(showBeside(WINDOWS["iPhone on its side"], over)?.top).toBe(54)
+    expect(showBeside(WINDOWS["closed on its side"], strip)?.top).toBe(36)
+  })
+
+  it("is there in no other window", () => {
+    for (const [name, room] of Object.entries(WINDOWS))
+      expect(showBeside(room, strip) !== null, name).toBe(
+        name.endsWith("on its side"),
+      )
   })
 })
 

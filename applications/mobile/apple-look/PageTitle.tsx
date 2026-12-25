@@ -5,9 +5,10 @@ import { View, useWindowDimensions } from "react-native"
 import { Text } from "@/components/ui/text"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { useHalf } from "./Halves"
+import { useHalf, useStandingFold } from "./Halves"
 import { useWindowFrame } from "./WindowFrame"
 import { fieldUnderTitle } from "./sheetFrame"
+import { useHalfFolded } from "./useHalfFolded"
 import { useWhenSeen } from "./useWhenSeen"
 
 /** From the title's baseline to where iOS lets a page begin under its bar. */
@@ -31,12 +32,19 @@ const ACCOUNT = 44
 export function PageTitle({
   account = false,
   search = false,
+  whole = false,
   children,
 }: {
   /** The account button is at the end of the row. */
   account?: boolean
   /** The page has iOS's search field. Where that has a row under the title, iOS draws the title. */
   search?: boolean
+  /**
+   * A name that can be long: it takes as many lines as it needs, and the second one pushes the page
+   * down. iOS cuts a title off after one line, so this one is drawn without a strip too. Its bar has
+   * `titleHidden`.
+   */
+  whole?: boolean
   children: string
 }) {
   const { left, right } = usePageFrame()
@@ -44,8 +52,33 @@ export function PageTitle({
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
   const window = useWindowFrame()
   const half = useHalf()
-  if (strip === null || (search && fieldUnderTitle(window))) return null
+  const fold = useStandingFold()
+  const bent = useHalfFolded() && fold !== null
   const line = LINE * Math.min(MOST, fontScale)
+  if (whole) {
+    // The first line stands where a title of one line does, over the page's own beginning.
+    const above = strip === null ? 0 : ABOVE_PAGE + line * (1 - UNDER_BASELINE)
+    return (
+      <View
+        style={{
+          marginTop: -above,
+          minHeight: above,
+          paddingLeft: left,
+          // While the phone is half folded no word lies on the fold.
+          paddingRight: bent ? window.width - fold + left : right,
+        }}
+      >
+        <Text
+          variant="pageTitle"
+          maxFontSizeMultiplier={MOST}
+          accessibilityRole="header"
+        >
+          {children}
+        </Text>
+      </View>
+    )
+  }
+  if (strip === null || (search && fieldUnderTitle(window))) return null
   return (
     // VoiceOver reads the title of a whole page from the bar, which has it in no colour.
     <View style={{ height: 0 }} aria-hidden={half === null}>

@@ -7,7 +7,11 @@ import { Pressable, View } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON, COVER_SHADOW, RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { episodeLine } from "@/modules/podcasts/episodePage"
+import {
+  EPISODE_HEAD,
+  type EpisodeTop,
+  episodeLine,
+} from "@/modules/podcasts/episodePage"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { peopleForEpisode } from "@/modules/podcasts/people"
 import { pushOnce, showHref, timedPress } from "@/modules/podcasts/routes"
@@ -26,12 +30,8 @@ import { EpisodeTranscript } from "./EpisodeTranscript"
 import { SFIcon } from "./SFIcon"
 import { usePageFrame } from "./usePageFrame"
 
-/** The distances of Apple's page, in points. */
-const UNDER_PICTURE = 45
-const UNDER_TITLE = 12
-const OVER_BUTTONS = 24
-const UNDER_BUTTONS = 25
-const SHOW_COVER = 32
+/** Between the buttons and the line about the download. */
+const UNDER_HEAD = 10
 
 /** The show's small cover and its name. They open the show. */
 function ShowLink({ show }: { show: Show }) {
@@ -41,15 +41,15 @@ function ShowLink({ show }: { show: Show }) {
   return (
     <Pressable
       className="flex-row items-center gap-2.5 self-start active:opacity-60"
-      style={{ minHeight: SHOW_COVER }}
-      hitSlop={(BUTTON.touch - SHOW_COVER) / 2}
+      style={{ minHeight: EPISODE_HEAD.show }}
+      hitSlop={(BUTTON.touch - EPISODE_HEAD.show) / 2}
       accessibilityRole="link"
       accessibilityLabel={`Open the show ${show.title}`}
       onPress={timedPress(() => pushOnce(router, showHref(segments, show.id)))}
     >
       <Artwork
         uri={show.imageUrl}
-        size={SHOW_COVER}
+        size={EPISODE_HEAD.show}
         className="rounded-[5px]"
       />
       <Text
@@ -72,17 +72,18 @@ function ShowLink({ show }: { show: Show }) {
 
 /**
  * All of an episode's page: its picture, the date, the title and the show, the buttons, the notes,
- * and under them only the sections that there is something for. `side` is how large the picture is.
+ * and under them only the sections that there is something for. `place` is how large the picture is
+ * and whether the words stand under it or, on a phone on its side, at its right.
  */
 export function EpisodeBody({
   episode,
   show,
-  side,
+  place: { side, across, gap },
   problem,
 }: {
   episode: StoredEpisode
   show: Show | null
-  side: number
+  place: EpisodeTop
   /** Why the whole episode could not be read. */
   problem: string | null
 }) {
@@ -95,45 +96,70 @@ export function EpisodeBody({
       className="items-center"
       style={{ paddingLeft: left, paddingRight: right }}
     >
-      <View
-        style={{ borderRadius: RADIUS.picture, boxShadow: COVER_SHADOW }}
-        accessible
-        accessibilityRole="image"
-        accessibilityLabel={`Artwork of ${episode.title}`}
-      >
-        <Link.AppleZoomTarget>
-          <Artwork
-            uri={episode.imageUrl ?? show?.imageUrl ?? null}
-            size={side}
-            className="rounded-[10px]"
-          />
-        </Link.AppleZoomTarget>
-      </View>
-      <View style={{ width: column, paddingTop: UNDER_PICTURE }}>
-        {line ? (
-          <Text variant="pill" className="pb-1" style={{ color: tone.quiet }}>
-            {line}
-          </Text>
-        ) : null}
-        <Text
-          variant="pageTitle"
-          style={{ color: tone.ink }}
-          accessibilityRole="header"
-        >
-          {episode.title}
-        </Text>
-        {show ? (
-          <View style={{ paddingTop: UNDER_TITLE }}>
-            <ShowLink show={show} />
+      <View style={{ width: column }}>
+        <View style={{ gap: UNDER_HEAD }}>
+          <View
+            className={across ? "flex-row" : "items-center"}
+            style={{ gap }}
+          >
+            <View
+              style={{
+                alignSelf: across ? "flex-start" : "center",
+                borderRadius: RADIUS.picture,
+                boxShadow: COVER_SHADOW,
+              }}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={`Artwork of ${episode.title}`}
+            >
+              <Link.AppleZoomTarget>
+                <Artwork
+                  uri={episode.imageUrl ?? show?.imageUrl ?? null}
+                  size={side}
+                  className="rounded-[10px]"
+                />
+              </Link.AppleZoomTarget>
+            </View>
+            {/* Beside the picture the buttons end where it ends. */}
+            <View
+              style={across ? { flex: 1, minHeight: side } : { width: "100%" }}
+            >
+              {line ? (
+                <Text
+                  variant="pill"
+                  style={{
+                    color: tone.quiet,
+                    paddingBottom: EPISODE_HEAD.underDate,
+                  }}
+                >
+                  {line}
+                </Text>
+              ) : null}
+              <Text
+                variant="pageTitle"
+                style={{ color: tone.ink }}
+                accessibilityRole="header"
+              >
+                {episode.title}
+              </Text>
+              {show ? (
+                <View style={{ paddingTop: EPISODE_HEAD.underTitle }}>
+                  <ShowLink show={show} />
+                </View>
+              ) : null}
+              <View
+                style={{
+                  paddingTop: EPISODE_HEAD.overButtons,
+                  marginTop: "auto",
+                }}
+              >
+                <EpisodeActions episode={episode} show={show} />
+              </View>
+            </View>
           </View>
-        ) : null}
-        <View className="gap-2.5" style={{ paddingTop: OVER_BUTTONS }}>
-          <EpisodeActions episode={episode} show={show} />
           <DownloadStatusLine episode={episode} />
         </View>
-        <View style={{ paddingTop: UNDER_BUTTONS }}>
-          <EpisodeNotes episode={episode} show={show} problem={problem} />
-        </View>
+        <EpisodeNotes episode={episode} show={show} problem={problem} />
         <EpisodeChapters episodeId={episode.id} />
         <AdsFound episode={episode} show={show} />
         <EpisodeBookmarks episode={episode} show={show} />

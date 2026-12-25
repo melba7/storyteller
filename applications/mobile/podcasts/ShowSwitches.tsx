@@ -1,19 +1,14 @@
 // LOFI-FORK: what happens by itself on a followed show (see docs/POLISH-DESIGN.md, FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import {
-  ChevronRight,
-  CircleArrowDown,
-  Pause,
-  SkipForward,
-} from "lucide-react-native"
-import { Pressable, View } from "react-native"
-import { useCSSVariable } from "uniwind"
+import { ChevronRight, CircleArrowDown, SkipForward } from "lucide-react-native"
+import { Pressable } from "react-native"
+import { type SFSymbol } from "sf-symbols-typescript"
 
 import { RoundButton } from "@/apple-look/Buttons"
 import { showToast } from "@/apple-look/Toast"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
-import { type Rgb, colorOf } from "@/apple-look/tone"
+import { AD_COLOR } from "@/apple-look/player/playerColors"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { loadSettings } from "@/modules/podcasts/automaticSettings"
@@ -24,9 +19,8 @@ import { pushOnce, settingsHref, timedPress } from "@/modules/podcasts/routes"
 import { SFIcon } from "./SFIcon"
 import { useEffectiveAdSettings } from "./useAdSettings"
 
-/** The box of the round button's symbol, and the badge in it: its ring's width and its middle. */
-const SIGN = 24
-const BADGE = { side: 14, right: 9.3, up: 7.5 } as const
+/** Apple's symbol for a tap that pauses the downloads. The list of names that we have lacks it. */
+const PAUSES = "arrow.down.circle.badge.pause" as SFSymbol
 
 /**
  * For a followed show whether its new episodes are downloaded by themselves, as in Apple's app. A tap
@@ -34,15 +28,10 @@ const BADGE = { side: 14, right: 9.3, up: 7.5 } as const
  */
 export function NewDownloads({
   show: { id, title, settings },
-  page: [red, green, blue],
 }: {
   show: Show
-  page: Rgb
 }) {
   const on = settings.autoDownload
-  // What the button looks like: the page with a little white on it.
-  const lighter = (part: number) => part + (255 - part) * 0.09
-  const ground = colorOf([lighter(red), lighter(green), lighter(blue)])
   async function change() {
     await saveShowSettings(id, { ...settings, autoDownload: !on })
     const { downloadNew } = await loadSettings()
@@ -65,39 +54,13 @@ export function NewDownloads({
         )
       }}
     >
-      <View
-        className="items-center justify-center"
-        style={{ width: SIGN, height: SIGN }}
-      >
-        <SFIcon
-          name="arrow.down.circle"
-          size={20}
-          weight="bold"
-          color="#ffffff"
-          fallback={CircleArrowDown}
-        />
-        {/* A tap pauses them. The badge cuts itself out of the circle's line. */}
-        {on ? (
-          <View
-            className="absolute items-center justify-center rounded-full"
-            style={{
-              left: SIGN / 2 + BADGE.right - BADGE.side / 2,
-              top: SIGN / 2 - BADGE.up - BADGE.side / 2,
-              width: BADGE.side,
-              height: BADGE.side,
-              backgroundColor: ground,
-            }}
-          >
-            <SFIcon
-              name="pause.circle.fill"
-              size={10}
-              color="#ffffff"
-              fallback={Pause}
-              filled
-            />
-          </View>
-        ) : null}
-      </View>
+      <SFIcon
+        name={on ? PAUSES : "arrow.down.circle"}
+        size={21}
+        weight="semibold"
+        color="#ffffff"
+        fallback={CircleArrowDown}
+      />
     </RoundButton>
   )
 }
@@ -107,7 +70,6 @@ export function AdsNote({ show }: { show: Show }) {
   const tone = useTone()
   const router = useRouter()
   const segments = useSegments()
-  const ad = useCSSVariable("--color-ad") as string
   if (!useEffectiveAdSettings(show).skipAds) return null
   return (
     <Pressable
@@ -125,7 +87,7 @@ export function AdsNote({ show }: { show: Show }) {
         pushOnce(router, settingsHref(segments, show.id)),
       )}
     >
-      <Icon as={SkipForward} size={18} color={ad} fill={ad} />
+      <Icon as={SkipForward} size={18} color={AD_COLOR} fill={AD_COLOR} />
       <Text variant="second" className="flex-1" style={{ color: tone.ink }}>
         Ads skip by themselves here
       </Text>

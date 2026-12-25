@@ -106,7 +106,7 @@ function EpisodeAlone({
   problem,
 }: EpisodeOnPage & { episode: StoredEpisode }) {
   const tone = useTone()
-  const { side, marginTop } = useEpisodeTop()
+  const { place, marginTop } = useEpisodeTop(episode.title)
   const { barHeight, away, onScroll } = useBarOverPicture()
   return (
     <>
@@ -121,7 +121,7 @@ function EpisodeAlone({
           <EpisodeBody
             episode={episode}
             show={show}
-            side={side}
+            place={place}
             problem={problem}
           />
         </View>

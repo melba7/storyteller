@@ -12,14 +12,20 @@ import { Text } from "@/components/ui/text"
 import { publisherHref, pushOnce, timedPress } from "@/modules/podcasts/routes"
 import { fitsTwoLines } from "@/modules/podcasts/showPage"
 
-import { usePageFrame } from "./usePageFrame"
-
 const clear = (page: Rgb) => `rgba(${page.join(", ")}, 0)`
 
 /** Two lines about the show. "More" at their end opens the rest. */
-export function ShowWords({ words, page }: { words: string; page: Rgb }) {
+export function ShowWords({
+  words,
+  page,
+  width,
+}: {
+  words: string
+  page: Rgb
+  /** How wide the column of words is. */
+  width: number
+}) {
   const tone = useTone()
-  const { width } = usePageFrame()
   const [open, setOpen] = useState(false)
   // How many lines there are is known when the whole text was laid out once, unseen. Until then a
   // guess from its length stands, so that "More" doesn't come in late.
@@ -95,24 +101,43 @@ export function ShowWords({ words, page }: { words: string; page: Rgb }) {
   )
 }
 
+/** Two lines of words and the facts under them, as high as the real ones. */
+export function WordsShape() {
+  const { card } = useTone()
+  return (
+    <View className="gap-2.5 py-1" accessible accessibilityLabel="Loading">
+      {(["100%", "72%", "46%"] as const).map((long) => (
+        <View
+          key={long}
+          className="h-3 rounded-full"
+          style={{ width: long, backgroundColor: card }}
+        />
+      ))}
+    </View>
+  )
+}
+
 /** From this width on the publisher stands in one line with the other facts. */
 const ONE_LINE_FROM = 480
 
 /**
  * What the show is about and how often it comes, then its publisher, whose name opens the
- * publisher's page. In a narrow column the publisher has a line of its own, as in Apple's app.
+ * publisher's page and is cut off where it is too long. In a narrow column the publisher has a line
+ * of its own, as in Apple's app.
  */
 export function ShowFacts({
   facts,
   publisher,
+  width,
 }: {
   facts: readonly string[]
   publisher: string | null
+  width: number
 }) {
   const tone = useTone()
   const router = useRouter()
   const segments = useSegments()
-  const oneLine = usePageFrame().width >= ONE_LINE_FROM
+  const oneLine = width >= ONE_LINE_FROM
   const words = facts.join(" · ")
   if (words === "" && !publisher) return null
   return (
@@ -142,7 +167,7 @@ export function ShowFacts({
             variant="caption"
             className="shrink"
             style={{ color: tone.facts }}
-            numberOfLines={2}
+            numberOfLines={1}
           >
             {publisher}
           </Text>

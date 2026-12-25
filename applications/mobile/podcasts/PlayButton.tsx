@@ -3,16 +3,13 @@ import { Pause, Play } from "lucide-react-native"
 import { ActivityIndicator, Pressable, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
 
-import { SmallPill } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
-import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { SFIcon } from "./SFIcon"
 import { tap } from "./haptics"
-import { useEpisodeSpeed } from "./useListenSpeed"
 
 /** What an episode's play button shows. */
 type Status = "idle" | "playing" | "buffering"
@@ -135,36 +132,5 @@ export function PlayButton({ episode, show, size = 36, ring = null }: Props) {
         )}
       </View>
     </Pressable>
-  )
-}
-
-/**
- * The small pill of a row: play with the episode's length, for a started one a short bar and the
- * time left, and pause while it plays. Its words are read with the episode's title.
- */
-export function PlayCapsule({
-  episode,
-  show,
-}: {
-  episode: StoredEpisode
-  show: Show | null
-}) {
-  const status = useEpisodeStatus(episode.id)
-  const look = capsuleLook(episode, useEpisodeSpeed(episode, show))
-  const going = status !== "idle"
-  const word = going ? "Pause" : "Play"
-  return (
-    <SmallPill
-      symbol={going ? PAUSE : PLAY}
-      label={look.label || word}
-      {...(look.progress === null ? {} : { heard: look.progress })}
-      accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
-        .filter((part) => part !== "")
-        .join(", ")}
-      onPress={() => {
-        tap()
-        pressEpisode(episode, show, status)
-      }}
-    />
   )
 }

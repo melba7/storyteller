@@ -51,10 +51,12 @@ export function ListState({
 }
 
 /**
- * The room between the bars, which iOS leaves out of what `flexGrow` fills: under the page's own
- * bar, and above the mini player with the tab bar, or beside the strip above the mini player.
+ * The least height of what a page scrolls (`minHeight` of its content), so that what it says when it
+ * is empty stands in the middle of what one sees: the room under the page's own bar, and above the
+ * mini player with the tab bar, or beside the strip above the mini player. `flexGrow` would fill the
+ * whole window, with the part that lies under the bars.
  */
-function useFreeHeight(): number {
+export function useFreeHeight(): number {
   const { height, left, right } = useWindowFrame()
   const above = useHeaderHeight()
   return Math.max(0, height - above - (left + right > 0 ? 72 : 139))

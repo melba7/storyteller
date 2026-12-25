@@ -13,6 +13,8 @@ import { artworkSources, nextSource } from "@/modules/podcasts/artworkSource"
 import { LOCAL_ARTWORK } from "@/modules/podcasts/localFiles"
 import { type ShowTop, melt } from "@/modules/podcasts/showPage"
 
+import { usePageFrame } from "./usePageFrame"
+
 /** How much of the picture's width melts at its right, in the left half of the open phone. */
 const MELT_RIGHT = 0.19
 
@@ -90,7 +92,7 @@ export function ShowPicture({
   )
 }
 
-/** The name in the picture's place, in the middle of what is over the pill. */
+/** The name in the picture's place, in the middle of the page's own room over the pill. */
 function NoPicture({
   own,
   title,
@@ -103,11 +105,12 @@ function NoPicture({
   pill: number
 }) {
   const tone = useTone()
+  const { left, right } = usePageFrame()
   return (
     <View style={{ height }}>
       <View
-        className="items-center justify-center gap-4 px-6 pt-10"
-        style={{ height: pill }}
+        className="items-center justify-center gap-4 pt-10"
+        style={{ height: pill, paddingLeft: left, paddingRight: right }}
       >
         <Icon as={own ? FileAudio : Podcast} size={72} color={tone.quiet} />
         <Text

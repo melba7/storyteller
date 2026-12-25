@@ -10,13 +10,14 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { notesParagraphs } from "@/modules/podcasts/notesTimes"
 import { player } from "@/modules/podcasts/playerInstance"
 
-/** Between two paragraphs. */
+/** Between two paragraphs, and over the first one. */
 const APART = 12
+const OVER = 25
 
 /**
  * What the episode is about, as plain text on the page's ground. Its links open, and its times play
  * from there. A list's row has only the start of the notes, so until the page has read the whole
- * episode quiet bars stand here.
+ * episode quiet bars stand here. An episode without notes has nothing here, and no gap.
  */
 export function EpisodeNotes({
   episode,
@@ -35,28 +36,33 @@ export function EpisodeNotes({
     [notes, durationSeconds, partial],
   )
   if (partial) {
-    return problem ? (
-      <Text variant="body" style={{ color: tone.quiet }}>
-        Couldn&apos;t load the notes.
-      </Text>
-    ) : (
-      <SkeletonGroup className="gap-2.5 py-1">
-        <Skeleton width="100%" height={14} />
-        <Skeleton width="92%" height={14} />
-        <Skeleton width="58%" height={14} />
-      </SkeletonGroup>
+    return (
+      <View style={{ paddingTop: OVER }}>
+        {problem ? (
+          <Text variant="body" style={{ color: tone.quiet }}>
+            The notes couldn&apos;t be loaded.
+          </Text>
+        ) : (
+          <SkeletonGroup className="gap-2.5 py-1">
+            <Skeleton width="100%" height={14} />
+            <Skeleton width="92%" height={14} />
+            <Skeleton width="58%" height={14} />
+          </SkeletonGroup>
+        )}
+      </View>
     )
   }
+  if (paragraphs.length === 0) return null
 
   function playFrom(seconds: number) {
     player
       .playFrom(episode, show, seconds)
       .catch((cause: unknown) =>
-        Alert.alert("Couldn't play from there", readableError(cause)),
+        Alert.alert("The Episode Didn't Start", readableError(cause)),
       )
   }
   return (
-    <View style={{ gap: APART }}>
+    <View style={{ gap: APART, paddingTop: OVER }}>
       {paragraphs.map((pieces, index) => (
         <Text key={index} variant="body" selectable style={{ color: tone.ink }}>
           {pieces.map((piece, at) =>

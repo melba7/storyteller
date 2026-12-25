@@ -33,9 +33,10 @@ import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
 import { DownloadButton } from "./DownloadButton"
+import { EpisodePill } from "./EpisodeButtons"
 import { EpisodeMenuButton, useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
-import { PlayCapsule, useEpisodeStatus } from "./PlayButton"
+import { useEpisodeStatus } from "./PlayButton"
 import { DownloadSign, OrderRowLook, rowSigns } from "./RowLook"
 import { SFIcon } from "./SFIcon"
 import { pick, tap } from "./haptics"
@@ -243,7 +244,7 @@ function EpisodeRowView({
           style={{ marginTop: TEXT_ROW.overPill }}
           pointerEvents={picking ? "none" : "auto"}
         >
-          <PlayCapsule episode={episode} show={show} />
+          <EpisodePill episode={episode} show={show} />
           {picking ? null : (
             // The buttons are 44 to touch and 29 high in the row; the "…" ends 4 before the edge.
             <View className="-my-2 -mr-[9px] flex-row items-center">

@@ -45,4 +45,29 @@ describe("readableError", () => {
       ),
     ).toBe("The server can't be reached right now.")
   })
+
+  it("says what a server's number means, and what one can do", () => {
+    const podcasts = (status: number) =>
+      readableError(
+        new Error(
+          `Call to function 'Podcasts.fetchFeed' has been rejected.\n→ Caused by: The podcast's server answered with status ${status}.`,
+        ),
+      )
+    expect(podcasts(404)).toBe(
+      "This show's feed has moved or ended, so try searching for its name.",
+    )
+    expect(podcasts(410)).toBe(podcasts(404))
+    expect(podcasts(403)).toBe(
+      "This feed is private, and its server doesn't let the app in.",
+    )
+    expect(podcasts(503)).toBe(
+      "The podcast's server has a problem right now, so try again later.",
+    )
+    for (const part of ["podcast directory", "charts"])
+      expect(
+        readableError(new Error(`Apple's ${part} answered with status 503.`)),
+      ).toBe(
+        "Apple's podcast directory has a problem right now, so try again later.",
+      )
+  })
 })

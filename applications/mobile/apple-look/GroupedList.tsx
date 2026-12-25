@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
 import { SFIcon } from "@/podcasts/SFIcon"
 
-import { SheetTone } from "./Tone"
+import { SheetTone, useTone } from "./Tone"
 
 /** The ground of a page with groups: light grey in light mode, black in dark mode. */
 export const groupedScreenClass = "bg-grouped"
@@ -44,6 +44,21 @@ export function useGroupClass() {
     "overflow-hidden rounded-[26px]",
     use(OnSheet) ? "bg-sheet-group" : "bg-group",
   )
+}
+
+/**
+ * On a page in a cover's colour (`ToneProvider`) everything of a group is a step of that colour. On
+ * the app's own pages and in sheets the classes say it, and this is null.
+ */
+function useCoverStyles() {
+  const tone = useTone()
+  if (tone.kind !== "cover") return null
+  return {
+    group: { backgroundColor: tone.card },
+    line: { backgroundColor: tone.line },
+    ink: { color: tone.ink },
+    quiet: { color: tone.quiet },
+  }
 }
 
 /** A group's title stands over its rows' words, and so does its explanation. */
@@ -104,6 +119,7 @@ export function GroupedSection({
   separatorInset: fixedInset,
   children,
 }: SectionProps) {
+  const cover = useCoverStyles()
   const items = Children.toArray(children)
   const group = useGroupClass()
   const words = useWordsInset()
@@ -115,11 +131,12 @@ export function GroupedSection({
           variant="cardTitle"
           accessibilityRole="header"
           className={groupTitleClass}
+          style={cover?.quiet}
         >
           {title}
         </Text>
       ) : null}
-      <View className={group}>
+      <View className={group} style={cover?.group}>
         {items.map((child, i) => {
           const next = items[i + 1]
           return (
@@ -136,7 +153,12 @@ export function GroupedSection({
       </View>
       {footer ? (
         typeof footer === "string" ? (
-          <Text className={cn(footerTextClass, "mt-2 px-5")}>{footer}</Text>
+          <Text
+            className={cn(footerTextClass, "mt-2 px-5")}
+            style={cover?.quiet}
+          >
+            {footer}
+          </Text>
         ) : (
           <View className="mt-2 px-5">{footer}</View>
         )
@@ -163,10 +185,11 @@ function hasSymbol(next: unknown): boolean {
 }
 
 function Separator({ inset }: { inset: number }) {
+  const cover = useCoverStyles()
   return (
     <View
       className={cn("h-px", groupLineClass)}
-      style={{ marginLeft: inset, marginRight: SIDE }}
+      style={[{ marginLeft: inset, marginRight: SIDE }, cover?.line]}
       importantForAccessibility="no-hide-descendants"
     />
   )
@@ -243,6 +266,7 @@ export function GroupedRow({
   className,
   children,
 }: RowProps) {
+  const cover = useCoverStyles()
   const showChevron = onPress && !trailing && !hideChevron
   const hasHeader =
     title != null || subtitle != null || value != null || trailing != null
@@ -260,6 +284,7 @@ export function GroupedRow({
           "text-muted-foreground",
           !valueBelow && "max-w-[55%] shrink-0 text-right",
         )}
+        style={cover?.quiet}
       >
         {value}
       </Text>
@@ -284,12 +309,17 @@ export function GroupedRow({
                   tinted && "text-primary",
                   disabled && "opacity-50",
                 )}
+                style={destructive || tinted ? undefined : cover?.ink}
               >
                 {title}
               </Text>
             ) : null}
             {subtitle != null ? (
-              <Text variant="caption" className="text-muted-foreground mt-0.5">
+              <Text
+                variant="caption"
+                className="text-muted-foreground mt-0.5"
+                style={cover?.quiet}
+              >
                 {subtitle}
               </Text>
             ) : null}

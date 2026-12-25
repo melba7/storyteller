@@ -231,16 +231,20 @@ publisher is a link. The note "Ads skip by themselves on this show". Then
 "Episodes ›" with the field "Search episodes and transcripts" and the rows. The
 show's name is not repeated under its cover; VoiceOver reads it, and it is
 written when there is no cover. Filter and sort stay in the bar, the rest is in
-"…".
+"…". On a phone on its side the whole cover stands at the left, and the name,
+the buttons and the words at its right. Show Settings on the open phone: the
+show stays at the left, and the settings take the list's place.
 
-**Publisher** (new, Mo's wish). The name, how many shows, the shows Mo follows,
-and the others.
+**Publisher** (new, Mo's wish). The name as the page's title, in as many lines as
+it needs, how many shows, the shows Mo follows, and the others.
 
 **Episode.** Black page. Cover, date, title, the show as a link, a purple pill
 with the time that is left, and three circles: download, save, Up Next. Share
 and "…" in the bar. The notes as plain text. Then Chapters, Ads in This Episode,
 Bookmarks, Hosts and Guests, Transcript, Information, each only when there is
-something.
+something. The purple pill is free as soon as the page opens: the cover gives way
+to a long title (`episodeTop`), and on a phone on its side it stands at the left
+of the words.
 
 **Up Next and all lists.** One row design in two sizes: with a picture of 90 at
 the right where the text matters (Latest, Saved, History, playlists by rules, a

@@ -3,6 +3,7 @@
 // Pure, so it is tested without a phone. The numbers are Apple Podcasts' on Mo's iPhone Duo and on
 // an iPhone: the pill stands a little over the middle of the window, and the picture, as wide as the
 // page, melts into the page's colour around it.
+import { fillsScreen } from "@/apple-look/sheetFrame"
 import { type Rgb } from "@/apple-look/tone"
 
 /** The page's colour while the picture's is not known, and for a picture without one. */
@@ -42,6 +43,30 @@ export function showTop({
     to: Math.round(Math.min(width, pill + 85)),
     pill,
   }
+}
+
+/** The whole cover at the left of the words, on a phone on its side. */
+export interface ShowBeside {
+  side: number
+  /** It starts so far under the glass's upper edge. */
+  top: number
+  /** Between it and the words. */
+  gap: number
+}
+
+/**
+ * On a phone on its side a cover from edge to edge would be twice as high as the glass: only a
+ * strip of it would be seen, and the buttons would lie under the mini player. There the cover stands
+ * whole at the left, and the name, the buttons and the words at its right. Null everywhere else.
+ */
+export function showBeside(
+  room: { width: number; height: number },
+  bar: { height: number; atSide: boolean },
+): ShowBeside | null {
+  if (!fillsScreen(room)) return null
+  return bar.atSide
+    ? { side: 200, top: 36, gap: 24 }
+    : { side: 168, top: bar.height, gap: 24 }
 }
 
 /**
