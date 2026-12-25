@@ -130,8 +130,9 @@ Files and folders that belong to the fork, which upstream never touches:
   iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
   the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that puts
   a page's title into the row of the bar's buttons (`PageTitleGuard.swift`), the
-  guard that keeps a page at its top when the phone is folded or turned
-  (`PageTopGuard.swift`), the guard that has
+  guard that keeps a page at its top when the phone is folded or turned, and
+  brings it there when its tab is tapped again (`PageTopGuard.swift`), the guard
+  that has
   every size of a cover made from the whole picture and not from a smaller size
   (`CoverCopyGuard.swift`), and the guard against iOS 27's search field, which
   could make the app stand still for good (`TextNoticeGuard.swift`).

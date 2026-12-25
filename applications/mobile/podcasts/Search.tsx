@@ -241,7 +241,7 @@ export function Search() {
             !typed ? (
               <View>
                 <PageTitle search>Search</PageTitle>
-                <SectionSwitch current="podcasts" search />
+                <SectionSwitch current="podcasts" />
                 <View style={{ paddingTop: SPACE.gridRows }}>
                   <CategoryTiles />
                 </View>

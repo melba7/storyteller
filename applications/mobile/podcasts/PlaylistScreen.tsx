@@ -9,7 +9,7 @@ import {
   PLAYLIST_PAGE_LIMIT,
   followedOnly,
   pageCapped,
-  rulePills,
+  rulesUnderTitle,
 } from "@/modules/podcasts/playlistRules"
 import { type Playlist } from "@/modules/podcasts/playlists"
 import { playlistEditHref, pushOnce } from "@/modules/podcasts/routes"
@@ -60,11 +60,12 @@ export function PlaylistScreen({
       beside={beside}
       picture={<PlaylistCover covers={covers} />}
       // A show unfollowed since is not counted in "3 shows".
-      words={rulePills(
+      words={rulesUnderTitle(
         shows.size > 0
           ? followedOnly(playlist.rules, [...shows.keys()])
           : playlist.rules,
-      ).join(" · ")}
+        playlist.title,
+      )}
       onPlay={play}
       empty={{
         icon: ListMusic,
