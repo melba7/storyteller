@@ -16,6 +16,7 @@ import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
+import { useLibraryAction } from "@/podcasts/ListState"
 import { BelowBar, ScreenBar } from "@/podcasts/ScreenBar"
 import { TopShade } from "@/podcasts/TopShade"
 import { useBarOverPicture } from "@/podcasts/useBarOverPicture"
@@ -53,6 +54,7 @@ export function BookPage({ uuid }: { uuid: UUID }) {
   const router = useRouter()
   const clearTop = useClearTop()
   const { book, waits } = useBook(uuid)
+  const toLibrary = useLibraryAction("books")
   function goBack() {
     if (router.canGoBack()) router.back()
     else toTheTabs(router, "books")
@@ -69,6 +71,7 @@ export function BookPage({ uuid }: { uuid: UUID }) {
             icon={BookX}
             title="Book Not Found"
             body="This book isn’t in your library any more."
+            action={toLibrary}
           />
         </BelowBar>
       )}

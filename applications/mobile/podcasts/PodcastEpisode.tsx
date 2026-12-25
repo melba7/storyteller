@@ -13,7 +13,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeBody } from "./EpisodeBody"
 import { useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeInPane, useEpisodeTop } from "./EpisodePane"
-import { TRY_AGAIN } from "./ListState"
+import { TRY_AGAIN, useLibraryAction } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ShowEpisodes } from "./ShowEpisodes"
@@ -45,6 +45,7 @@ export function PodcastEpisode({
   const beside = useStandingFold() !== null
   const page = useEpisodePage(id)
   const { episode, show, loading, problem } = page
+  const toLibrary = useLibraryAction()
   const clearTop = useClearTop()
   const onChoose = useCallback(
     (next: string) => router.setParams({ id: next }),
@@ -62,7 +63,7 @@ export function PodcastEpisode({
               icon={problem ? CloudOff : SearchX}
               {...(problem
                 ? { tone: "error" as const, action: TRY_AGAIN }
-                : {})}
+                : { action: toLibrary })}
               title={problem ? "This Episode Didn’t Open" : "Episode Not Found"}
               body={problem ?? "This episode isn’t in your library."}
             />

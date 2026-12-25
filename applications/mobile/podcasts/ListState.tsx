@@ -6,8 +6,12 @@ import { ScrollView, View } from "react-native"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { firstPage } from "@/apple-look/goToSection"
+import { type Section, showSection } from "@/apple-look/section"
 import { notifyLibraryChanged } from "@/modules/podcasts/changes"
 import { latestHref, pushOnce } from "@/modules/podcasts/routes"
+
+import { useOwnTab } from "./ownTab"
 
 /** The button of a list that could not be read: every open list reads again. */
 export const TRY_AGAIN = {
@@ -22,6 +26,27 @@ export function useLatestAction() {
   return {
     label: "Latest Episodes",
     onPress: () => pushOnce(router, latestHref(segments)),
+  }
+}
+
+const LIBRARY_TAB = "(library)"
+
+/**
+ * The button of a page whose show, episode or book is not there: down to all of them. In the
+ * library's own tab the pages over it close. From another tab it comes to the front, because a tab
+ * bar has no way back down.
+ */
+export function useLibraryAction(section: Section = "podcasts") {
+  const router = useRouter()
+  const tab = useOwnTab()
+  return {
+    label: "Go to Library",
+    onPress: () => {
+      showSection(section)
+      const library = firstPage([LIBRARY_TAB], section)
+      if (tab === LIBRARY_TAB) router.dismissTo(library)
+      else router.navigate(library)
+    },
   }
 }
 

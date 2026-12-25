@@ -19,7 +19,7 @@ import { PLAIN_PAGE, whiteClock } from "@/modules/podcasts/showPage"
 
 import { ComingPage } from "./ComingPage"
 import { EmptyState } from "./EmptyState"
-import { TRY_AGAIN } from "./ListState"
+import { TRY_AGAIN, useLibraryAction } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar } from "./SelectionBar"
@@ -56,6 +56,7 @@ export function PodcastShow({ id }: { id: string }) {
   const beside = useStandingFold() !== null
   const focused = useIsFocused()
   const clearTop = useClearTop()
+  const toLibrary = useLibraryAction()
   const shows = useMemo(
     () => new Map(current ? [[current.id, current]] : []),
     [current],
@@ -117,7 +118,7 @@ export function PodcastShow({ id }: { id: string }) {
             icon={show.error ? CloudOff : SearchX}
             {...(show.error
               ? { tone: "error" as const, action: TRY_AGAIN }
-              : {})}
+              : { action: toLibrary })}
             title={show.error ? "This Show Didn’t Open" : "Show Not Found"}
             body={show.error ?? "This show isn’t in your library."}
           />

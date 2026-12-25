@@ -160,13 +160,19 @@ describe("A book's tile", () => {
   })
 })
 
-describe("A book that is gone", () => {
-  it("says so without a button, because the bar has Back, as a show's page does", () => {
+describe("A book, a show or an episode that is gone", () => {
+  it("says so on its page, with Back in the bar and the way to the library", () => {
     const page = SCREENS.get(join("apple-look", "books", "BookPage.tsx")) ?? ""
     const empty = /<EmptyState\b[^]*?\n\s*\/>/.exec(page)?.[0]
     expect(empty).toMatch(/Book Not Found"/)
-    expect(empty).not.toMatch(/action/)
+    expect(empty).toMatch(/action=\{toLibrary\}/)
+    expect(page).toMatch(/useLibraryAction\("books"\)/)
     expect(page).toMatch(/<ScreenBar title="Book" titleHidden \/>/)
+    for (const name of ["PodcastShow", "PodcastEpisode", "ShowSettingsScreen"])
+      // What could not be read is tried again; what is not there has no second try.
+      expect(SCREENS.get(join("podcasts", `${name}.tsx`)), name).toMatch(
+        /action: TRY_AGAIN \}\s*: \{ action: toLibrary \}/,
+      )
   })
 })
 
