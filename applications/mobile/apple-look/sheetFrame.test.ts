@@ -95,6 +95,18 @@ describe("sheetFrame", () => {
     })
   })
 
+  it("has room for the title and its round Close where there is one", () => {
+    for (const window of [upright, onItsSide]) {
+      const { top } = sheetFrame({
+        window,
+        insets: notch,
+        height: 289,
+        titled: true,
+      })
+      expect(top).toBe(68)
+    }
+  })
+
   it("fills it also when the sheet is only as high as what is in it", () => {
     expect(
       sheetFrame({ window: onItsSide, insets: notch, height: undefined })
