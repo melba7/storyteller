@@ -28,7 +28,7 @@ export function ListHead({
   words?: string | undefined
   picture?: ReactNode
   onPlay?: (() => void) | undefined
-  /** What a list says beside that. */
+  /** What a list says beside that, between its facts and the pill. */
   children?: ReactNode
 }) {
   const { left, right } = usePageFrame()
@@ -48,6 +48,7 @@ export function ListHead({
           {words}
         </Text>
       ) : null}
+      {children}
       {onPlay ? (
         <View className={picture ? "flex-row pt-2" : "flex-row pt-4 pb-2"}>
           <MainPill
@@ -74,7 +75,6 @@ export function ListHead({
       ) : (
         lines
       )}
-      {children}
     </View>
   )
 }
