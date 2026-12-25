@@ -82,7 +82,7 @@ export function EpisodeListScreen({
                 <Stack.Toolbar.MenuAction
                   key="select"
                   icon="checklist"
-                  onPress={() => selection.begin()}
+                  onPress={selection.start}
                 >
                   Select episodes
                 </Stack.Toolbar.MenuAction>,
@@ -101,6 +101,7 @@ export function EpisodeListScreen({
 }
 
 function EpisodeList({
+  source,
   title,
   episodes,
   days = false,
@@ -128,8 +129,9 @@ function EpisodeList({
         : list,
     [list, days, now],
   )
+  const { chosen, onChoose } = beside ?? {}
   // Everything the render function reads is in its list of dependencies, so the list keeps
-  // the same one until the shows or the selection change.
+  // the same one until the shows, the selection or the episode beside it change.
   const renderItem = useCallback(
     ({ item }: { item: Item }) => {
       if (typeof item === "string") {
@@ -142,14 +144,16 @@ function EpisodeList({
       const show = shows.get(item.showId)
       return show ? (
         <EpisodeRow
-          artwork
           episode={item}
           show={show}
+          from={source}
+          chosen={item.id === chosen}
+          {...(onChoose ? { onChoose } : {})}
           {...(selection ? { selection } : {})}
         />
       ) : null
     },
-    [shows, selection],
+    [shows, selection, source, chosen, onChoose],
   )
   return (
     <FlatList<Item>
@@ -168,7 +172,7 @@ function EpisodeList({
       }}
       contentInsetAdjustmentBehavior="automatic"
       scrollsToTop={!selection?.on}
-      extraData={selection?.selected ?? beside?.chosen}
+      extraData={selection?.selected}
       ListHeaderComponent={
         <>
           {selection?.on ? <SelectionSpacer /> : null}

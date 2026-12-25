@@ -4,9 +4,9 @@ import { Layers } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View, useWindowDimensions } from "react-native"
 
-import { SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
+import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { sortShows } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -19,9 +19,6 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
 import { useLibraryView } from "./useLibraryView"
-
-const ROW_HEIGHT = 64
-const COVER = 48
 
 /**
  * The screen for arranging shows by hand. It starts from the order the library shows now.
@@ -94,8 +91,8 @@ export function ArrangeShows() {
             ) : null
           }
           ids={ids}
-          rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
-          separatorInset={COVER + SPACE.besidePicture}
+          rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
+          separatorInset={ORDER_WORDS}
           onChange={setOrder}
           label={(id, index, count) =>
             `${byId.get(id)?.title ?? ""}, place ${index + 1} of ${count}`
@@ -105,7 +102,7 @@ export function ArrangeShows() {
             if (!show) return null
             return (
               <View className="flex-row items-center gap-3">
-                <Artwork uri={show.imageUrl} size={COVER} />
+                <Artwork uri={show.imageUrl} size={ORDER_ROW.picture} />
                 <Text
                   variant="queueTitle"
                   className="flex-1"

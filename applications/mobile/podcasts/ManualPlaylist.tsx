@@ -15,6 +15,7 @@ import {
   saveItemOrder,
   savePlaylist,
 } from "@/modules/podcasts/dbPlaylists"
+import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -34,22 +35,20 @@ import {
 } from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
 
-import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage } from "./ListPage"
 import { ListState } from "./ListState"
-import { PlayButton } from "./PlayButton"
 import { PlaylistCover } from "./PlaylistCover"
 import { PressableScale } from "./PressableScale"
+import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
 import { useSwipeRow } from "./useSwipeRow"
 
-const ROW_HEIGHT = 76
 const ACTIONS: RowAction[] = [{ name: "remove", label: "Remove" }]
 
 function tell(title: string, cause: unknown) {
@@ -58,7 +57,7 @@ function tell(title: string, cause: unknown) {
 
 /**
  * A playlist you fill by hand: its episodes in order, drag a row by its handle to move it,
- * swipe left to remove it, and Play all. Rename and delete are in the menu.
+ * swipe left to remove it, and Play. Rename and delete are in the menu.
  */
 export function ManualPlaylist({
   playlist,
@@ -215,7 +214,8 @@ export function ManualPlaylist({
         />
       }
       ids={ids}
-      rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
+      rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
+      separatorInset={ORDER_WORDS}
       onChange={reorder}
       label={(id, index, count) => {
         const entry = byId.get(id)
@@ -315,46 +315,28 @@ function EntryRow({
             remove(playlistId, episode.id)
           }}
         >
-          <Text className="text-xs">Remove</Text>
+          <Text variant="date">Remove</Text>
         </Button>
       )}
     >
-      <View className="bg-background h-full flex-row items-center gap-3">
+      {/* Solid, so that Remove doesn't show through the row. */}
+      <View className="bg-background h-full">
         <PressableScale
           size="row"
-          className="active:bg-secondary h-full flex-1 rounded-xl"
+          className="h-full"
           style={{ flex: 1 }}
           accessibilityRole="button"
           accessibilityLabel={`${episode.title}. ${details}`}
+          accessibilityState={{ selected: episode.id === beside?.chosen }}
           disabled={!entry.inLibrary && !show}
           onPress={open}
         >
-          <View className="flex-1 flex-row items-center gap-3">
-            <Artwork
-              uri={episode.imageUrl ?? show?.imageUrl ?? null}
-              size={52}
-            />
-            <View className="flex-1 gap-1">
-              <Text
-                className="font-semibold"
-                numberOfLines={2}
-                maxFontSizeMultiplier={1.5}
-              >
-                {episode.title}
-              </Text>
-              {details ? (
-                <Text
-                  className="text-muted-foreground text-sm"
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.5}
-                >
-                  {details}
-                </Text>
-              ) : null}
-            </View>
-          </View>
+          <OrderRowLook
+            uri={episode.imageUrl ?? show?.imageUrl ?? null}
+            title={episode.title}
+            text={details}
+          />
         </PressableScale>
-        <PlayButton episode={episode} show={show} size={36} />
       </View>
     </Swipeable>
   )
