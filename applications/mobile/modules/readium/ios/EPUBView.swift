@@ -570,12 +570,14 @@ class EPUBView: ExpoView {
                     ),
                 ]
             ).eraseToAnyHTMLFontFamilyDeclaration(),
-        ] + props!.customFonts.map {
-            CSSFontFamilyDeclaration(
-                fontFamily: FontFamily(rawValue: $0.name),
+        ] + props!.customFonts.compactMap { font -> AnyHTMLFontFamilyDeclaration? in
+            // LOFI-FORK: a font whose name no address can hold, or whose file is gone, ended the app
+            guard let file = LofiReaderPage.fontFile(font.uri) else { return nil }
+            return CSSFontFamilyDeclaration(
+                fontFamily: FontFamily(rawValue: font.name),
                 fontFaces: [
                     CSSFontFace(
-                        file: FileURL(string: $0.uri)!,
+                        file: file,
                         style: .normal,
                         weight: .variable(200...900)
                     )
@@ -588,7 +590,11 @@ class EPUBView: ExpoView {
             config: .init(
                 preferences: layoutPreferences(),
                 defaults: EPUBDefaults(
-                    publisherStyles: false
+                    publisherStyles: false,
+                    // LOFI-FORK: two pictures side by side are only for a book of pictures. With text
+                    // this loaded the chapter anew when the phone folded or turned, and while it was
+                    // loading the place was told as the chapter's first page.
+                    spread: publication.metadata.layout == .fixed ? .auto : .never
                 ),
                 disablePageTurnsWhileScrolling: true,
                 decorationTemplates: templates,
@@ -604,6 +610,7 @@ class EPUBView: ExpoView {
         navigator.delegate = self
         addSubview(navigator.view)
         self.navigator = navigator
+        decoratedGroups = []
 
         self.decorateHighlights()
         self.navigator?.observeDecorationInteractions(inGroup: "highlights") { [weak self] event in
@@ -755,7 +762,24 @@ class EPUBView: ExpoView {
                 style: style
             )
         }
-        navigator?.apply(decorations: decorations, in: "highlights")
+        apply(decorations, in: "highlights")
+    }
+
+    // LOFI-FORK: Readium takes an empty list as "clear", keeps that back until the page is loaded and
+    // clears then what came after it too. The highlights come a moment after the book opens, so they
+    // were drawn and wiped away again, unless the app still knew them. Nothing drawn, nothing to clear.
+    private var decoratedGroups: Set<String> = []
+
+    private func apply(_ decorations: [Decoration], in group: String) {
+        guard !decorations.isEmpty || decoratedGroups.contains(group) else {
+            return
+        }
+        if decorations.isEmpty {
+            decoratedGroups.remove(group)
+        } else {
+            decoratedGroups.insert(group)
+        }
+        navigator?.apply(decorations: decorations, in: group)
     }
 
     func applyReadaloudDecoration(locator: Locator) {
@@ -773,11 +797,11 @@ class EPUBView: ExpoView {
             locator: locator,
             style: style)
 
-        navigator?.apply(decorations: [decoration], in: "overlay")
+        apply([decoration], in: "overlay")
     }
 
     func clearReadaloudDecoration() {
-        navigator?.apply(decorations: [], in: "overlay")
+        apply([], in: "overlay")
     }
 
     func scrollFragmentIntoView(locator: Locator) async {
@@ -1412,15 +1436,12 @@ extension EPUBView: EPUBNavigatorDelegate {
             // moves the whole page in. The first element got them here once more, in one chapter.
         """
 
+        // LOFI-FORK: two pages where one lies on each side of the fold, one page elsewhere, and the
+        // place stays when the page gets another size (LofiReaderPage.swift).
         if traitCollection.userInterfaceIdiom == .phone {
-            scriptSource += """
-
-                const wideReadingColumns = document.createElement("style");
-                wideReadingColumns.textContent = "@media screen and (min-width: 35em){html:root{--RS__colWidth:20em;--RS__colCount:2;}}";
-                document.head.appendChild(wideReadingColumns);
-
-                """
+            scriptSource += "\n" + LofiReaderPage.pages
         }
+        scriptSource += "\n" + LofiReaderPage.keepPlace
 
         // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and
         // a tap there did nothing: with the bars hidden there was no way out of the book.
