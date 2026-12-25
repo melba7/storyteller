@@ -26,7 +26,7 @@ export function useScanSignIn(onDone: (hostname: string) => void) {
     setProblem(null)
     if (!permission?.granted && !(await askPermission()).granted) {
       Alert.alert(
-        "Camera permission needed",
+        "The Camera Isn't Allowed",
         "Allow camera access in the iOS Settings to scan a QR code.",
       )
       return

@@ -8,8 +8,8 @@ import { readableError } from "@/modules/podcasts/nativeError"
 export async function addAudioFiles(): Promise<void> {
   try {
     const summary = await pickAndAddAudioFiles()
-    if (summary) Alert.alert("Your files", summary)
+    if (summary) Alert.alert("Your Files", summary)
   } catch (cause) {
-    Alert.alert("Couldn't add files", readableError(cause))
+    Alert.alert("The Files Couldn't Be Added", readableError(cause))
   }
 }

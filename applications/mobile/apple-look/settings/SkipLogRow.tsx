@@ -18,10 +18,10 @@ export function SkipLogRow() {
     setBusy(true)
     try {
       if ((await shareSkipLog()) === "empty") {
-        Alert.alert("Nothing to send", "No ad has been skipped yet.")
+        Alert.alert("Nothing to Send", "No ad has been skipped yet.")
       }
     } catch (cause) {
-      Alert.alert("Couldn't send the skip log", readableError(cause))
+      Alert.alert("The Skip Log Couldn't Be Sent", readableError(cause))
     } finally {
       setBusy(false)
     }

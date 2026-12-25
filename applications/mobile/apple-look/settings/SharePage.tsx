@@ -111,10 +111,10 @@ function OpmlGroup() {
     setResult(null)
     try {
       if ((await exportOpmlFile()) === 0) {
-        Alert.alert("Nothing to export", "You don't follow any shows yet.")
+        Alert.alert("Nothing to Export", "You don't follow any shows yet.")
       }
     } catch (cause) {
-      Alert.alert("Couldn't export your shows", readableError(cause))
+      Alert.alert("Your Shows Couldn't Be Exported", readableError(cause))
     }
   }
 

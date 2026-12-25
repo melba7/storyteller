@@ -51,7 +51,7 @@ export function NoticeRow({
       if (wanted && !(await requestNotificationPermission())) {
         setOn(before)
         Alert.alert(
-          "Notifications are off",
+          "Notifications Are Off",
           `${needs}, allow notifications for this app in the iOS Settings.`,
           [
             { text: "Cancel", style: "cancel" },
@@ -66,7 +66,7 @@ export function NoticeRow({
       await save(wanted)
     } catch {
       setOn(before)
-      Alert.alert("Couldn't save the setting", "Try again in a moment.")
+      Alert.alert("The Setting Couldn't Be Saved", "Try again in a moment.")
     }
   }
 

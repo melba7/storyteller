@@ -139,7 +139,10 @@ export function ResetStats({
         style: "destructive",
         onPress: () => {
           reset().then(onDone, () =>
-            Alert.alert("Couldn't reset the stats", "Try again in a moment."),
+            Alert.alert(
+              "The Stats Couldn't Be Reset",
+              "Try again in a moment.",
+            ),
           )
         },
       },

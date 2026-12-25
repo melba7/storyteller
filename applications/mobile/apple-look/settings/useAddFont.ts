@@ -59,7 +59,7 @@ export function useAddFont() {
           text: "Add",
           onPress: (typed?: string) =>
             void save(picked, (typed ?? "").trim()).catch((error: unknown) =>
-              Alert.alert("Couldn't add the font", describeError(error)),
+              Alert.alert("The Font Couldn't Be Added", describeError(error)),
             ),
         },
       ],
