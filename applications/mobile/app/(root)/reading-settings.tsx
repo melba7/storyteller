@@ -1,48 +1,33 @@
 import { useGlobalSearchParams } from "expo-router"
 import { useState } from "react"
-import { ScrollView } from "react-native-gesture-handler"
 
+import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { MoreReading, ReadingPanel } from "@/apple-look/reader/ReadingPanel"
-import { ReaderSheet } from "@/apple-look/reader/ReaderSheet"
-import {
-  useReaderFormSheetHeight,
-  useReaderFormSheetScrollPaddingBottom,
-} from "@/components/toolbarItems/readerFormSheetLayout"
 import { type UUID } from "@/uuid"
 
 type ReadingSettingsParams = {
   uuid?: UUID
 }
 
+/** The second page is long. So much of the window leaves the first lines of the book in sight. */
+const LONG_PAGE = 0.56
+
 export default function ReadingSettingsScreen() {
   const { uuid } = useGlobalSearchParams<ReadingSettingsParams>()
   const [more, setMore] = useState(false)
-  const paddingBottom = useReaderFormSheetScrollPaddingBottom()
 
-  return (
-    <ReaderSheet
-      title={more ? "More" : "Reading Settings"}
-      onBack={more ? () => setMore(false) : undefined}
-      height={useReaderFormSheetHeight()}
+  return more ? (
+    <HalfSheet
+      key="more"
+      title="More"
+      highest={LONG_PAGE}
+      onBack={() => setMore(false)}
     >
-      <ScrollView
-        // Each of the two pages starts at its top.
-        key={String(more)}
-        className="flex-1"
-        contentContainerClassName="px-4"
-        contentContainerStyle={{ paddingBottom }}
-      >
-        {more ? (
-          <MoreReading bookUuid={uuid} />
-        ) : (
-          <ReadingPanel
-            bookUuid={uuid}
-            onMore={() => {
-              setMore(true)
-            }}
-          />
-        )}
-      </ScrollView>
-    </ReaderSheet>
+      <MoreReading bookUuid={uuid} />
+    </HalfSheet>
+  ) : (
+    <HalfSheet key="settings" title="Reading Settings">
+      <ReadingPanel bookUuid={uuid} onMore={() => setMore(true)} />
+    </HalfSheet>
   )
 }

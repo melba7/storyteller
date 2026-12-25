@@ -118,7 +118,8 @@ export default function ModalLayout() {
           presentation: "formSheet",
           sheetAllowedDetents: "fitToContents",
           sheetGrabberVisible: false,
-          sheetLargestUndimmedDetentIndex: "none",
+          // The page itself shows what a setting does.
+          sheetLargestUndimmedDetentIndex: "last",
         }}
       />
       <Stack.Screen
@@ -185,14 +186,8 @@ export default function ModalLayout() {
           ...sheetBar,
         }}
       />
-      <Stack.Screen
-        name="log"
-        options={{
-          presentation: modalPresentation,
-          sheetShouldOverflowTopInset: true,
-          ...sheetBar,
-        }}
-      />
+      {/* It only leads to the account sheet, whose page the log is. */}
+      <Stack.Screen name="log" options={{ animation: "none" }} />
     </Stack>
   )
 }

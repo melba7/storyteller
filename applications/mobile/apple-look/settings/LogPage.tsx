@@ -104,22 +104,29 @@ export function LogPage() {
       />
       <SettingsBar
         title="Today’s Log"
-        right={
-          <>
-            <Stack.Toolbar.Button
-              icon="square.and.arrow.up"
-              accessibilityLabel="Share today’s log"
-              disabled={empty}
-              onPress={share}
-            />
-            <Stack.Toolbar.Button
+        right={[
+          <Stack.Toolbar.Button
+            key="share"
+            icon="square.and.arrow.up"
+            accessibilityLabel="Share today’s log"
+            disabled={empty}
+            onPress={share}
+          />,
+          <Stack.Toolbar.Menu
+            key="more"
+            icon="ellipsis"
+            accessibilityLabel="More"
+          >
+            <Stack.Toolbar.MenuAction
               icon="trash"
-              accessibilityLabel="Clear today’s log"
+              destructive
               disabled={empty}
               onPress={clear}
-            />
-          </>
-        }
+            >
+              Clear Log
+            </Stack.Toolbar.MenuAction>
+          </Stack.Toolbar.Menu>,
+        ]}
       />
     </SheetGroups>
   )

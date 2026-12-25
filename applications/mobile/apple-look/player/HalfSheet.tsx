@@ -1,4 +1,5 @@
-// LOFI-FORK: iOS's own half sheet, for the speed, the sleep timer and the sounds (see FORK.md).
+// LOFI-FORK: iOS's own half sheet, for the speed, the sleep timer, the sounds and the reading
+// settings (see FORK.md).
 import { type ComponentProps, type ReactNode } from "react"
 import { View, useWindowDimensions } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
@@ -11,7 +12,7 @@ import {
   useReaderFormSheetBottomInset,
 } from "@/components/toolbarItems/readerFormSheetLayout"
 
-/** So much of the window a sheet takes at most. What is in it scrolls from there on. */
+/** So much of the window what is in a sheet takes at most. It scrolls from there on. */
 const HIGHEST = 0.86
 
 /**
@@ -29,10 +30,13 @@ export function HalfSheet(props: ComponentProps<typeof Sheet>) {
 function Sheet({
   title,
   onBack,
+  highest = HIGHEST,
   children,
 }: {
   title: string
   onBack?: (() => void) | undefined
+  /** A smaller part of the window for a long page that must leave the page behind in sight. */
+  highest?: number
   children: ReactNode
 }) {
   const window = useWindowDimensions()
@@ -51,14 +55,17 @@ function Sheet({
       <SheetTop title={title} onBack={onBack} />
       <ScrollView
         className="shrink"
-        style={full ? undefined : { maxHeight: window.height * HIGHEST }}
+        style={full ? undefined : { maxHeight: window.height * highest }}
         contentContainerClassName="px-4"
         contentContainerStyle={{
           paddingBottom: full ? bottomInset : readerFormSheetBottomPadding,
         }}
         alwaysBounceVertical={false}
       >
-        <SheetGroups>{children}</SheetGroups>
+        {/* On an open iPhone Duo the sheet is 651 wide: a value would stand far from its name. */}
+        <View className="mx-auto w-full max-w-[480px]">
+          <SheetGroups>{children}</SheetGroups>
+        </View>
       </ScrollView>
     </View>
   )

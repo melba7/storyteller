@@ -846,6 +846,9 @@ One line per lesson.
   page went round between the failure and the still shapes without an end, and
   the app never got past its start picture. Such a part dispatches `initiate`
   when it is tapped. Only a planted fault showed it.
+- 2026-12-25: Reading Settings took two thirds of the window, whatever was in
+  it: its last row was cut off on the closed and on the open phone. A sheet is
+  as high as its rows (`HalfSheet`); only a long page gets a part of the window.
 - 2026-12-25: The scorecard with the ad reader was tried on a few episodes only.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.

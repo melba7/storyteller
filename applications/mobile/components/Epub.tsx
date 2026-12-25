@@ -15,13 +15,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { ReaderBar } from "@/apple-look/reader/ReaderBar"
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
 import { readerMarks } from "@/apple-look/reader/markColors"
-import { lineHasSentences, readerPlace } from "@/apple-look/reader/readerPlace"
+import {
+  lineForm,
+  lineWidth,
+  readerPlace,
+} from "@/apple-look/reader/readerPlace"
 import {
   type ReaderMenu,
   menuAfterCleared,
   menuForHighlight,
   menuForWords,
 } from "@/apple-look/readerMenu"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { useColorTheme } from "@/hooks/useColorTheme"
@@ -55,6 +60,8 @@ type Props = {
   locator: ReadiumLocator
   /** The player lies over the page and has the say. */
   covered?: boolean
+  /** A sheet stands in front of the page without dimming it: a tap on the page only closes it. */
+  sheetCloses?: boolean
 }
 
 const forwardNavKeyCodes = [93, 117]
@@ -65,13 +72,24 @@ function EpubKeepAwake() {
   return null
 }
 
-export function Epub({ book, format, locator, covered = false }: Props) {
+export function Epub({
+  book,
+  format,
+  locator,
+  covered = false,
+  sheetCloses = false,
+}: Props) {
   const shouldKeepAwake = useAppSelector(getShouldKeepReaderAwake)
 
   const { foreground, background } = useColorTheme()
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
-  const place = readerPlace({ width, height }, insets, useVerticalBarEdgeIOS())
+  const place = readerPlace(
+    { width, height },
+    insets,
+    useVerticalBarEdgeIOS(),
+    useHalfFolded(),
+  )
   // The sounds follow the pages, but not while the player lies over them.
   const sounds = useBookSounds(covered ? "audio" : "text")
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
@@ -292,7 +310,7 @@ export function Epub({ book, format, locator, covered = false }: Props) {
         hidden={hidden}
         activeBookmarks={activeBookmarks}
         scrolls={scrolls}
-        sentences={!lineHasSentences({ width, height }, place.line)}
+        sentences={lineForm(lineWidth({ width }, place.line)) === "short"}
         sounds={sounds}
         onScrolls={(scroll) => {
           if (!preferences || scroll === scrolls) return
@@ -317,9 +335,10 @@ export function Epub({ book, format, locator, covered = false }: Props) {
           }}
         />
       )}
-      {showingFootnote && (
+      {(showingFootnote || sheetCloses) && (
         <TouchableOpacity
           className="absolute inset-0"
+          accessibilityLabel="Close"
           onPress={() => {
             router.dismiss()
           }}

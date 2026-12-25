@@ -1,19 +1,17 @@
 // LOFI-FORK: what the sheet "Reading Settings" holds (see docs/POLISH-DESIGN.md, FORK.md).
 import { dequal } from "dequal"
 import { useRouter } from "expo-router"
-import { View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { ColorRow } from "@/apple-look/settings/ColorRow"
 import { type DarkMode } from "@/apple-look/settings/appearance"
-import { fontFace, fontNames } from "@/apple-look/settings/reading"
+import { fontNames } from "@/apple-look/settings/reading"
 import {
   ActionRow,
   LinkRow,
   MenuRow,
   StepperRow,
 } from "@/apple-look/settings/rows"
-import { Text } from "@/components/ui/text"
 import {
   type ReadaloudDecoratorStyle,
   defaultPreferences,
@@ -30,7 +28,7 @@ const DARK_MODES: readonly DarkMode[] = ["auto", false, true]
 const STYLES: readonly ReadaloudDecoratorStyle[] = ["highlight", "underline"]
 const percent = (part: number) => `${Math.round(part * 100)}%`
 
-/** Size, font, theme and spacing, under a few words that show them. */
+/** Size, theme, font and spacing. The page of the book beside the sheet shows them. */
 export function ReadingPanel({
   bookUuid,
   onMore,
@@ -42,24 +40,8 @@ export function ReadingPanel({
   if (!reading) return null
   const { preferences, theme, chooseTheme, changeText } = reading
   const { typography, colorThemes } = preferences
-  // As big as on the page, up to a size that leaves the controls their room.
-  const size = Math.min(17 * typography.scale, 28)
   return (
     <>
-      <View className="h-18 justify-center overflow-hidden">
-        <Text
-          className="text-center"
-          numberOfLines={2}
-          allowFontScaling={false}
-          style={{
-            fontFamily: fontFace(typography.fontFamily),
-            fontSize: size,
-            lineHeight: size * Math.min(typography.lineHeight, 1.6),
-          }}
-        >
-          The lamp turned twice before anyone spoke.
-        </Text>
-      </View>
       <SizeButtons
         scale={typography.scale}
         onChange={(scale) => changeText({ scale })}

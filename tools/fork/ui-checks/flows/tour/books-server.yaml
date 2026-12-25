@@ -106,7 +106,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b187-signed-in-again
-- tapOn: "Done"
+- tapOn: "Close"
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 15000

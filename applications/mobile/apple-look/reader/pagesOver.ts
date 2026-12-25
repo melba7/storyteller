@@ -22,6 +22,9 @@ const OVER = new Set([
   PLAYER,
 ])
 
+/** Sheets that iOS leaves the page bright for (app/(root)/_layout.tsx), so that a finger reaches it. */
+const BESIDE = new Set(["reading-settings", "footnote"])
+
 /** The names of the pages under and over the one with this key, or null without it. */
 function around(
   stack: Stack | undefined,
@@ -41,16 +44,18 @@ function around(
 /**
  * Whether the reader's page is drawn: when it is in front, and behind its own sheets and the
  * player. `covered` when the player lies over it: the player has the say then over the speed, the
- * sounds and the place.
+ * sounds and the place. `closes` when a tap on the page closes the sheet in front of it, and does
+ * nothing else. iOS itself does that for a sheet that dims the page.
  */
 export function readerBehind(
   stack: Stack | undefined,
   key: string,
-): { drawn: boolean; covered: boolean } {
+): { drawn: boolean; covered: boolean; closes: boolean } {
   const names = around(stack, key)?.over ?? []
   return {
     drawn: names.every((name) => OVER.has(name)),
     covered: names.includes(PLAYER),
+    closes: BESIDE.has(names.at(-1) ?? ""),
   }
 }
 

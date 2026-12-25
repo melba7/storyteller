@@ -31,7 +31,7 @@ export function Profile() {
   const inset = useWordsInset()
   return (
     <>
-      <SettingsPage large title="Profile">
+      <SettingsPage title="Profile">
         <GroupedSection>
           <StatsRow />
         </GroupedSection>

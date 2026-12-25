@@ -113,57 +113,6 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
     position,
   ])
 
-  const { title, formattedProgress, spokenProgress } = useMemo(() => {
-    if (bookPrefs?.detailView?.mode === "audio") {
-      const ofBook = bookPrefs.detailView.scope === "book"
-      const duration = ofBook ? bookDuration : trackDuration
-      const left = Math.max(1, (duration - progress) / rate)
-      return {
-        title: ofBook
-          ? book.title
-          : `Track ${currentTrackIndex + 1} of ${trackCount}`,
-        formattedProgress: `${shortLength(left)} left`,
-        spokenProgress: `${spokenLength(left)} left`,
-      }
-    }
-    if (bookPrefs?.detailView?.scope === "book") {
-      return {
-        title: book.title,
-        // The page numbers come from the phone's own list, a moment after the book opens.
-        formattedProgress: positions?.length
-          ? `Page ${positionToPageCount(placeInBook)} of ${positionToPageCount(positions.length)}`
-          : "",
-      }
-    }
-    const chapterPosition = chapterPositions.findIndex(
-      (position) =>
-        (position.locations?.progression ?? 0) >=
-        (locator?.locations?.progression ?? 0),
-    )
-
-    return {
-      title: chapterTitle ?? book.title,
-      formattedProgress: chapterPositions.length
-        ? `Page ${positionToPageCount(chapterPosition === -1 ? chapterPositions.length : chapterPosition + 1) || 1} of ${positionToPageCount(chapterPositions.length)}`
-        : "",
-    }
-  }, [
-    bookPrefs?.detailView?.mode,
-    bookPrefs?.detailView?.scope,
-    chapterPositions,
-    chapterTitle,
-    currentTrackIndex,
-    trackCount,
-    trackDuration,
-    progress,
-    rate,
-    book.title,
-    bookDuration,
-    placeInBook,
-    locator?.locations?.progression,
-    positions,
-  ])
-
   const audio = bookPrefs?.detailView?.mode === "audio"
   const ofBook = bookPrefs?.detailView?.scope === "book"
 
@@ -177,9 +126,44 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
 
   if (!bookPrefs) return null
 
-  const percent = Math.round((locator?.locations?.totalProgression ?? 0) * 100)
-  const withPercent = (progress: string) =>
-    [progress, `${percent}%`].filter(Boolean).join(" · ")
+  const title = ofBook
+    ? book.title
+    : audio
+      ? `Track ${currentTrackIndex + 1} of ${trackCount}`
+      : (chapterTitle ?? book.title)
+
+  /** How far in the book a place of the bar is. The present one is what the reader says. */
+  const shareAt = (place: number) => {
+    const now = locator?.locations?.totalProgression ?? 0
+    if (place === Math.round(progress) || ofBook) return now
+    if (!audio)
+      return chapterPositions[place - 1]?.locations?.totalProgression ?? now
+    return bookDuration > 0
+      ? (bookPosition - position + place) / bookDuration
+      : now
+  }
+
+  /** The page or the time that is left, of the present place or of the one a finger drags to. */
+  const tell = (at: number) => {
+    const place = audio ? at : Math.max(at, 1)
+    const withPercent = (words: string) =>
+      [words, `${Math.round(shareAt(place) * 100)}%`]
+        .filter(Boolean)
+        .join(" · ")
+    if (audio) {
+      const left = Math.max(1, ((progressEnd ?? 0) - place) / rate)
+      return {
+        told: withPercent(`${shortLength(left)} left`),
+        spoken: withPercent(`${spokenLength(left)} left`),
+      }
+    }
+    // The page numbers come from the phone's own list, a moment after the book opens.
+    const page = progressEnd
+      ? `Page ${positionToPageCount(place)} of ${positionToPageCount(progressEnd)}`
+      : ""
+    return { told: withPercent(page), spoken: withPercent(page) }
+  }
+
   return (
     <ReaderLine
       book={book}
@@ -187,9 +171,7 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
       place={place}
       hidden={hidden}
       title={title}
-      told={withPercent(formattedProgress)}
-      spoken={withPercent(spokenProgress ?? formattedProgress)}
-      audio={audio}
+      tell={tell}
       progress={{ stop: progressEnd ?? 0, now: progress }}
       onProgress={
         ofBook

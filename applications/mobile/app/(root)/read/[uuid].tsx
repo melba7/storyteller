@@ -30,7 +30,7 @@ export default function BookScreen() {
   const locator = book?.position?.locator
 
   // LOFI-FORK: behind its sheets and the player the page stays, and is not made anew after them
-  const { drawn, covered } = readerBehind(
+  const { drawn, covered, closes } = readerBehind(
     useRootNavigationState(),
     useRoute().key,
   )
@@ -94,6 +94,7 @@ export default function BookScreen() {
           book={book}
           locator={locator}
           covered={covered} // LOFI-FORK
+          sheetCloses={closes} // LOFI-FORK
         />
       )}
     </ReaderTheme>

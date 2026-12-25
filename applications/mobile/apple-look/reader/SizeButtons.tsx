@@ -46,7 +46,7 @@ export function SizeButtons({
     )
   }
   return (
-    <View className={cn(group, "mt-5 flex-row items-center")}>
+    <View className={cn(group, "mt-2 flex-row items-center")}>
       {button(-1)}
       <View className={cn("h-6 w-px", groupLineClass)} />
       <Text

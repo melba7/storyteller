@@ -74,7 +74,8 @@ const PILL_MOST = 1.4
  * The page's one main action, 48 high. On a page in a cover's colour it is white and its words have
  * the page's colour. Elsewhere it is filled purple with white words. It is at least 204 wide, as a
  * show's and a book's; `snug` makes it as wide as its words, and `wide` as wide as its column (in a
- * row, as wide as the others leave room).
+ * row, as wide as the others leave room). `colors` are its own, for a page that has nothing
+ * (podcasts/EmptyState.tsx).
  */
 export function MainPill({
   label,
@@ -83,6 +84,7 @@ export function MainPill({
   snug = false,
   busy = false,
   progress = null,
+  colors,
   ...common
 }: Common &
   Busy & {
@@ -90,6 +92,7 @@ export function MainPill({
     symbol?: Symbol
     wide?: boolean
     snug?: boolean
+    colors?: { fill: string; ink: string }
   }) {
   const tone = useTone()
   const [fill, words] = useCSSVariable([
@@ -97,7 +100,7 @@ export function MainPill({
     "--color-primary-fill-foreground",
   ]) as [string, string]
   const onCover = tone.kind === "cover"
-  const ink = onCover ? tone.page : words
+  const ink = colors?.ink ?? (onCover ? tone.page : words)
   const points = besideWords(18, PILL_MOST)
   return (
     <PressableScale
@@ -113,7 +116,7 @@ export function MainPill({
         minWidth: wide || snug ? 0 : BUTTON.pillWidth,
         paddingHorizontal: 20,
         borderRadius: BUTTON.height / 2,
-        backgroundColor: onCover ? "#ffffff" : fill,
+        backgroundColor: colors?.fill ?? (onCover ? "#ffffff" : fill),
       }}
       {...pressed({ ...common, busy })}
     >

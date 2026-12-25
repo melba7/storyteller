@@ -374,12 +374,16 @@ did not open says so in the middle of the page, as every page does.
 
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
-scrolling, search); a tap on the bar at the bottom opens the player. Open: two
-pages, one on each side of the fold; upright and closed: one. The track through
-the chapter stands right above the bar at the bottom and is as wide, beside two
-pages under the right one. A highlight and the sentence that is read aloud lie
-behind the words, which keep the page's ink; in the list of highlights a bar at
-the side has the colour.
+scrolling, search). At the bottom stands the app's mini player, in its place and
+its shape in every position: the chapter over the page one is on, and play; the
+long one of the open flat phone, and every bar that is 340 wide or more, also
+has one sentence back and on. A tap opens the player. A thin track along the
+glass's lower edge goes through the chapter, and a sideways drag anywhere on the
+bar moves it. Open: two pages, one on each side of the fold; upright and closed:
+one. A highlight and the sentence that is read aloud lie behind the words, which
+keep the page's ink; in the list of highlights a bar at the side has the colour.
+"Reading Settings" is as high as its rows and does not dim the page, which shows
+each change at once. A tap on the page closes the sheet and does nothing else.
 
 ### 7.3 Settings, one place
 
@@ -388,15 +392,28 @@ first, as a number with its bars; it leads to Listening Stats. Then come three
 short groups of rows with their present values: Downloads, Playback, Ad Skipping
 and Notifications; Appearance, Reading and Sounds; Book Server, Import and
 Export (with the folder of your own files) and About. Each opens a page of rows
-with a grey value or a switch. An explanation stands under a group only when the
-words of the row do not say it. Nothing is lost; the page "Settings" of Books
-becomes these pages.
+with a grey value or a switch. A switch that is on has iOS's own green: purple
+marks a check or what can be tapped. An explanation stands under a group only
+when the words of the row do not say it. Nothing is lost; the page "Settings" of
+Books becomes these pages.
 
 Every page of a sheet has the same edges: its groups stand where iOS puts the
 sheet's title and its buttons, 16 from the edge, and the first one 8 under the
-bar.
+bar. The title is 19 semibold in the bar's row, on Profile too.
+
+**A sheet closes in one way:** the round X at the leading top, which is the top
+of the strip on a closed phone. A page inside it has Back in that place, never
+both. A check stands only where something is saved (a theme, a playlist, the
+order of the shows): it is the bar's one filled button, at the trailing end, and
+X is its Cancel. No sheet has the word "Done".
 
 ### 7.4 Loading, empty and error
+
+What has nothing to show says so in one pattern, the reader too, and
+`podcasts/EmptyState` draws it: a quiet symbol 48 high, a title of 22, one or
+two lines of 17 at most 300 wide and one capsule 48 high (purple words on grey,
+white on a coloured page), with a second way on as a plain word under it. On a
+half folded phone it stands off the fold, in the left half or in the lower one.
 
 Every page draws its bar and its title at once, then still, quiet shapes in the
 place of what comes. Empty and error pages have a symbol, one line, one sentence

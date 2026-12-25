@@ -1,11 +1,7 @@
-import { LogPage } from "@/apple-look/settings/LogPage"
-import { OwnSheet } from "@/apple-look/settings/OwnSheet"
+import { ToSheet } from "@/apple-look/settings/ToSheet"
+import { ACCOUNT_LOG_HREF } from "@/apple-look/settings/places"
 
-/** The log as a page of its own. In Profile it lies in the account sheet's own stack. */
-export default function LogModal() {
-  return (
-    <OwnSheet>
-      <LogPage />
-    </OwnSheet>
-  )
+/** The original's address of the log. Its page lies in the account sheet, with a way back to it. */
+export default function LogScreen() {
+  return <ToSheet href={ACCOUNT_LOG_HREF} />
 }
