@@ -7,6 +7,7 @@ import {
   infoRows,
   isReadaloud,
   lowCover,
+  overTitle,
   pageCover,
   peopleLinks,
   pillWords,
@@ -216,5 +217,19 @@ describe("the cover at the top", () => {
     expect(lowCover(342, "audio")).toBe(227)
     expect(lowCover(180, "text")).toBe(120)
     expect(lowCover(90, "text")).toBe(100)
+  })
+})
+
+describe("overTitle", () => {
+  it("puts all words under the fold of the half folded phone held upright", () => {
+    // The cover is 270 high and starts at 92, so its buttons end 45 over the fold.
+    const head = { top: 92, cover: 270 }
+    const buttonsEnd = 92 + 270 + 20 + 48
+    expect(buttonsEnd + overTitle(head, 475.5)).toBeCloseTo(487.5)
+    expect(overTitle(head, null)).toBe(18)
+  })
+
+  it("stays as it is where the buttons reach over the fold themselves", () => {
+    expect(overTitle({ top: 200, cover: 270 }, 475.5)).toBe(18)
   })
 })

@@ -290,7 +290,8 @@ the tag "Readaloud". Then quiet pills for the download, the reading status and
 the collections, the text, and "Information" with series, tags and collections.
 The page ends with the rest of the series and what else the author wrote. Open:
 two halves. In a low window, a phone on its side, the cover stands at the left
-and the words with the buttons beside it.
+and the words with the buttons beside it. Half folded and upright the words
+begin under the fold.
 
 **Author, narrator, series, collection, tag, shelves:** title, count, grid. A
 series names its author after the count.

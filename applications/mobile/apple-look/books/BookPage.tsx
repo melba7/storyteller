@@ -9,9 +9,11 @@ import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { lyingFold } from "@/apple-look/foldRules"
 import { toTheTabs } from "@/apple-look/goToSection"
 import { SPACE } from "@/apple-look/look"
 import { colorOf } from "@/apple-look/tone"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { type BookWithRelations } from "@/database/books"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
 import { useIsFocused } from "@/hooks/useIsFocused"
@@ -38,8 +40,8 @@ import { InfoColumns } from "./InfoColumns"
 import { LowWords } from "./LowWords"
 import { MoreShelves } from "./MoreShelves"
 import { PageLinks } from "./PageLinks"
-import { BESIDE, OVER_TITLE, infoRows, pageCover } from "./bookPage"
-import { coverKind } from "./bookSizes"
+import { BESIDE, infoRows, overTitle, pageCover } from "./bookPage"
+import { coverHeight, coverKind } from "./bookSizes"
 import { useBookActions } from "./useBookActions"
 import { useBookColors } from "./useBookColors"
 import { useLowCover } from "./useLowCover"
@@ -99,10 +101,22 @@ function Page({
 }) {
   const page = useBookColors(book)?.page ?? PLAIN_PAGE
   const beside = useStandingFold() !== null
-  // The cover starts where an episode's picture does.
-  const { marginTop } = useEpisodeTop()
-  const low = useLowCover(coverKind(book))
   const { barHeight, away, onScroll } = useBarOverPicture()
+  // The cover starts where an episode's picture does.
+  const { place, marginTop } = useEpisodeTop()
+  const kind = coverKind(book)
+  const low = useLowCover(kind)
+  const window = useWindowFrame()
+  const { width } = usePageFrame()
+  const bent = useHalfFolded()
+  const cover = coverHeight(
+    pageCover({ width, height: window.height }, kind, false),
+    kind,
+  )
+  const title = beside
+    ? BESIDE.title - barHeight
+    : (low?.title ??
+      overTitle({ top: place.top, cover }, bent ? lyingFold(window) : null))
   const focused = useIsFocused()
   const available = useAvailableFormats(book)
   const { refetch } = useListAllServerBooks()
@@ -166,7 +180,8 @@ function Page({
           <LowWords room={low?.words}>
             <Words
               book={book}
-              over={beside ? BESIDE.title - barHeight : low ? low.title : null}
+              top={title}
+              lines={beside || low ? 8 : 4}
               buttons={low ? buttons : null}
             >
               <BookPills book={book} available={available} act={act} />
@@ -219,13 +234,16 @@ function Head({
 /** Title and people, the quiet pills, what the book is about, and what else is known of it. */
 function Words({
   book,
-  over,
+  top,
+  lines,
   buttons,
   children,
 }: {
   book: BookWithRelations
-  /** Beside the cover: how far under the bar the title starts. Null under the cover. */
-  over: number | null
+  /** How far the title begins under the bar, or under the buttons where the cover is over it. */
+  top: number
+  /** How many lines of the text stand there before "More". */
+  lines: number
   /** The page's main buttons, where they stand under the names and not under the cover. */
   buttons: ReactNode
   children: ReactNode
@@ -237,7 +255,7 @@ function Words({
       style={{
         paddingLeft: left,
         paddingRight: right,
-        marginTop: over ?? OVER_TITLE,
+        marginTop: top,
         paddingBottom: SPACE.shelves,
       }}
     >
@@ -251,7 +269,7 @@ function Words({
             <BookText
               key={book.uuid}
               description={book.description}
-              lines={over === null ? 4 : 8}
+              lines={lines}
             />
           </View>
         ) : null}

@@ -3,6 +3,7 @@
 // Pure rules, so that they can be tested without the app.
 import { bookLength } from "@/apple-look/bookProgress"
 import { type BookGroup } from "@/apple-look/bookRoutes"
+import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { shortLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
@@ -13,6 +14,23 @@ import { timeLeft } from "./tileWords"
 
 /** Between the buttons and the title where they stand over each other. */
 export const OVER_TITLE = 18
+/** And between the fold of the half folded phone and what begins under it. */
+const UNDER_FOLD = 12
+
+/**
+ * How far under the buttons the title begins. While the phone is half folded and upright, `fold`
+ * says how far down the fold lies: the cover and its buttons stand over it and all words under it.
+ * `top` is where the cover starts, and `cover` how high it is.
+ */
+export function overTitle(
+  { top, cover }: { top: number; cover: number },
+  fold: number | null,
+): number {
+  const end = top + cover + SPACE.gridRows + BUTTON.height
+  // On a page that is laid out so low nothing can be kept clear of it.
+  if (fold === null || end > fold) return OVER_TITLE
+  return Math.max(OVER_TITLE, fold + UNDER_FOLD - end)
+}
 /**
  * On the open phone, from the glass's upper edge: the cover and its buttons stand in the middle of
  * what the mini player leaves, and the title's capitals begin on the line of the cover's edge. The
