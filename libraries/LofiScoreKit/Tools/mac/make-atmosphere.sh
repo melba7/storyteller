@@ -142,10 +142,10 @@ score_one() {
   local report
   report="== $name"$'\n'"$(grep -vE "^  ([0-9]+ of [0-9]+ scenes|all [0-9]+ scenes done|main pass over) .*now at ch" "$log")"
   # The score, once the track is finished (not stopped by the cap, a signed-out
-  # Claude or an error),
+  # Claude, the plan's usage limit or an error),
   # with the mood track beside it when there is one.
   if [ "$status" = 0 ] && [ -s "$TRACKS/$name.atmosphere.json" ] && ! grep -q "stopped at --max-dollars" "$log" \
-     && ! grep -q "stopping: Claude is signed out" "$log"; then
+     && ! grep -q "^  stopping: " "$log"; then
     local mood=()
     [ -s "$TRACKS/$name.track.json" ] && mood=(--mood "$TRACKS/$name.track.json")
     report="$report"$'\n'"$("$B/lofi-atmosphere" score "${mood[@]+"${mood[@]}"}" \

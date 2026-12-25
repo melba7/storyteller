@@ -53,8 +53,10 @@ class ProblemTests(unittest.TestCase):
     def test_signed_out_says_how_to_sign_in(self):
         self.assertIn("claude auth login", bs.log_problem(SIGNED_OUT_LOG))
 
-    def test_usage_limit_says_it_carries_on(self):
+    def test_usage_limit_says_it_carries_on_and_when(self):
         self.assertIn("usage limit", bs.log_problem("rate_limit_error"))
+        line = "failed: HTTP 429 after 5 attempts: rate_limit_error: You've hit your 5-hour limit · resets 7:10pm (America/New_York)"
+        self.assertIn("(7:10pm on the Mac's clock)", bs.log_problem(line))
 
     def test_a_clean_run_has_none(self):
         self.assertIsNone(bs.log_problem(DONE_LOG))
@@ -92,6 +94,13 @@ class StatusTests(unittest.TestCase):
         book = bs.build_status(self.f.root, now=0)["books"][0]
         self.assertEqual(book["state"], "stuck")
         self.assertIn("signed out", book["problem"])
+
+    def test_book_paused_at_the_plan_limit_waits_with_the_reason(self):
+        self.f.synced({"u-1111-2222": "Book"})
+        self.f.log("Book", "  stopping: 1 failed so far; rate_limit_error: You've hit your 5-hour limit · resets 7:10pm\n")
+        book = bs.build_status(self.f.root, now=0)["books"][0]
+        self.assertEqual(book["state"], "waiting")
+        self.assertIn("usage limit", book["problem"])
 
     def test_requested_book_not_yet_downloaded_is_waiting(self):
         status = bs.build_status(self.f.root, requests={"abcd-1234-ef": {"title": "Dune", "askedAt": 5}}, now=0)

@@ -58,10 +58,20 @@ final class ScoringProgressTests: XCTestCase {
 
     func testASignedOutClaudeStopsTheRunAtOnce() throws {
         let progress = progress(planned: 12, probes: 10)
-        _ = progress.failure("ch0:s2: HTTP 429 You've hit your 5-hour limit")
-        XCTAssertFalse(progress.signedOut)
+        _ = progress.failure("ch0:s2: HTTP 500 overloaded")
+        XCTAssertNil(progress.stopReason)
         let line = try XCTUnwrap(progress.failure("ch0:s3 (#3): unavailable: API key rejected (401): authentication_error: Failed to authenticate"))
-        XCTAssertTrue(progress.signedOut)
+        XCTAssertEqual(progress.stopReason, .signedOut)
         XCTAssertTrue(line.contains("signed out"), line)
+    }
+
+    func testThePlansUsageLimitStopsTheRunInsteadOfRetryingForHours() throws {
+        let progress = progress(planned: 12, probes: 10)
+        let line = try XCTUnwrap(progress.failure("ch10:s216 (#3509): failed: HTTP 429 after 5 attempts: rate_limit_error: You've hit your 5-hour limit · resets 7:10pm"))
+        XCTAssertEqual(progress.stopReason, .planLimit)
+        XCTAssertTrue(line.contains("usage limit"), line)
+        // A later sign-out does not change why it stopped.
+        _ = progress.failure("authentication_error")
+        XCTAssertEqual(progress.stopReason, .planLimit)
     }
 }

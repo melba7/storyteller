@@ -98,8 +98,10 @@ def log_problem(log_text):
     """A plain sentence for what stopped or slowed the last scoring run, or None."""
     if "authentication_error" in log_text or "login reached its time limit" in log_text:
         return "Claude on your Mac is signed out. In Terminal on the Mac, type: claude auth login"
-    if "rate_limit_error" in log_text:
-        return "Paused at your Claude plan's usage limit. It carries on by itself after the limit resets."
+    if "rate_limit_error" in log_text or "hour limit" in log_text:
+        resets = re.findall(r"resets ([0-9:]+\s*[ap]m)", log_text)
+        when = f" ({resets[-1]} on the Mac's clock)" if resets else ""
+        return f"Paused at your Claude plan's usage limit{when}. It carries on by itself after the limit resets."
     if "stopped at --max-dollars" in log_text:
         return "Stopped at the limit for one run. The next check carries on where it stopped."
     return None
@@ -135,8 +137,9 @@ def book_entry(uuid, name, tracks, making, requested):
             entry["missingScenes"] = int(missing[-1])
             entry["problem"] = log_problem(log_text) or "A few scenes are still silent. Your Mac tries them again on its next check."
         return entry
-    entry["state"] = "stuck" if log_problem(log_text) else "waiting"
     problem = log_problem(log_text)
+    # The plan's usage limit passes by itself: the book waits. A signed-out Claude needs a hand.
+    entry["state"] = "stuck" if problem and "signed out" in problem else "waiting"
     if problem:
         entry["problem"] = problem
     if log_text:

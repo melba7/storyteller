@@ -257,8 +257,9 @@ func trackCommand(_ args: Arguments) async throws {
     let report = try await builder.build(
         into: store, engine: engine,
         concurrency: concurrency,
-        // A signed-out Claude fails every request: stop, and the next run carries on.
-        continueIf: { cap.allowsAnother() && !progress.signedOut },
+        // A signed-out Claude or a used-up plan fails every request: stop, and the next
+        // run carries on.
+        continueIf: { cap.allowsAnother() && progress.stopReason == nil },
         onFailure: { reason in
             if let line = progress.failure(reason) { note(line) }
         }

@@ -235,7 +235,7 @@ export function bookSounds(
     }
   }
   if (mac?.state === "waiting" || requests.some((r) => r.uuid === uuid)) {
-    const detail = status?.problem ?? macLine(status, now)
+    const detail = mac?.problem ?? status?.problem ?? macLine(status, now)
     return { kind: "waiting", label: "Waiting for Your Mac", detail }
   }
   return { kind: "none", label: "No Scene Sounds Yet" }

@@ -45,9 +45,10 @@ words) and the Mac's own last check and problem (the server can't be reached,
 Claude is signed out, iCloud Drive is blocked). The phone writes
 `phone-requests.json` when the listener taps "Add Scene Sounds" on a book;
 `fetch-books.sh` downloads those books on the next run, like the titles in
-`Books/wanted.txt`. A scoring run whose Claude is signed out stops at the first
-refused request (instead of failing every scene for an hour) and writes no
-score; the next run after `claude auth login` carries on.
+`Books/wanted.txt`. A scoring run whose Claude is signed out, or whose plan's usage
+limit is used up, stops at the first refused request (instead of failing or
+retrying every scene for hours) and writes no score; the next run carries on
+(after `claude auth login`, or once the limit resets).
 
 The rest: `make-atmosphere.sh` and `make-tracks.sh` (one book at a time, with
 `--dry-run` cost estimates), `claude-check.sh`, and `run-mood-eval.sh`,
