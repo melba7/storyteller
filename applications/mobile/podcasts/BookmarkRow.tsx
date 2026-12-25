@@ -41,6 +41,12 @@ export function playBookmark(
     .catch((cause: unknown) => tell("Couldn't play from the bookmark", cause))
 }
 
+/**
+ * Where the cover starts. A bookmark's words can take five lines: its cover and its "…" then stay
+ * beside the first two, where they stand in a row of two lines.
+ */
+const PICTURE_TOP = (ORDER_ROW.height - ORDER_ROW.picture) / 2
+
 /** The same for a long press on the row and for its "…". */
 const MENU: MenuLayout = {
   top: [
@@ -103,7 +109,7 @@ export function BookmarkRow({
     <HoldMenu layout={MENU} onSelect={select} onOpen={onPlay} row>
       <Pressable
         accessible={false}
-        className="flex-row items-center"
+        className="flex-row"
         style={[
           { minHeight: ORDER_ROW.height, columnGap: ORDER_ROW.gap },
           chosen
@@ -121,21 +127,25 @@ export function BookmarkRow({
         })}
       >
         {imageUrl === undefined ? (
-          <SFIcon
-            name="bookmark"
-            size={20}
-            color={tone.accent}
-            fallback={BookmarkIcon}
-          />
+          <View className="mt-2">
+            <SFIcon
+              name="bookmark"
+              size={20}
+              color={tone.accent}
+              fallback={BookmarkIcon}
+            />
+          </View>
         ) : (
-          <Artwork
-            uri={imageUrl}
-            size={ORDER_ROW.picture}
-            className="rounded-[5px]"
-          />
+          <View style={{ marginTop: PICTURE_TOP }}>
+            <Artwork
+              uri={imageUrl}
+              size={ORDER_ROW.picture}
+              className="rounded-[5px]"
+            />
+          </View>
         )}
         <View
-          className="flex-1 flex-row items-center self-stretch py-2"
+          className="flex-1 flex-row py-1.5"
           style={
             last || chosen
               ? null
@@ -143,7 +153,7 @@ export function BookmarkRow({
           }
         >
           <View
-            className="flex-1"
+            className="flex-1 justify-center"
             accessible
             accessibilityRole="button"
             accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
