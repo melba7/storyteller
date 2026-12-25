@@ -3,14 +3,7 @@
 appId: ${APP_ID}
 ---
 - runFlow: open-books.yaml
-# On a phone on its side the shelves are under the fold.
-- scrollUntilVisible:
-    element: "Listen to The Lamp at Gull Point"
-    direction: DOWN
-    visibilityPercentage: 60
-- tapOn:
-    text: "Listen to The Lamp at Gull Point"
-    index: 0
+- runFlow: open-lamp-player.yaml
 - extendedWaitUntil:
     visible: "Minimize player"
     timeout: 30000

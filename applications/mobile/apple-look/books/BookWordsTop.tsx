@@ -8,7 +8,8 @@ import { type BookWithRelations } from "@/database/books"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { PageLinks } from "./PageLinks"
-import { type PageLink, factsLine, isReadaloud, peopleLinks } from "./bookPage"
+import { type PageLink, factsLine, peopleLinks } from "./bookPage"
+import { isReadaloud } from "./carryOn"
 
 /** A line of names is 22 high. What a finger can touch goes this much further, up and down. */
 const REACH = 11

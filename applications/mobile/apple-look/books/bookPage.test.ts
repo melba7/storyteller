@@ -5,14 +5,13 @@ import {
   downloadLook,
   factsLine,
   infoRows,
-  isReadaloud,
   lowCover,
   overTitle,
   pageCover,
   peopleLinks,
   pillWords,
 } from "./bookPage"
-import { type Format } from "./carryOn"
+import { type Format, isReadaloud } from "./carryOn"
 
 // The real API pulls in React Native, which cannot load outside the app.
 vi.mock("@/store/localApi", () => ({ localApi: {} }))

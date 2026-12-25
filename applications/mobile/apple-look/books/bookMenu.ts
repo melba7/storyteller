@@ -31,8 +31,8 @@ const NAMES = {
   ebook: "Ebook",
 } as const satisfies Record<Format, string>
 
-/** The way that the button does not offer. */
-export function wayEntry(way: Way): BookEntry {
+/** One way to go on with the book. */
+function wayEntry(way: Way): BookEntry {
   return way.way === "listen"
     ? {
         id: "listen",
@@ -111,7 +111,10 @@ export function statusEntries(
   }))
 }
 
-/** The menu that opens on holding a cover: the other way first, as the button has the one. */
+/**
+ * The menu that opens on holding a cover. It goes on with the book first, the way it was left, and
+ * then the other way: most covers have no button of their own.
+ */
 export function bookMenu(
   book: Book,
   {
@@ -122,10 +125,11 @@ export function bookMenu(
     available: readonly Format[]
   },
 ): BookEntry[] {
-  const other = carryOn(book)?.other
+  const ways = carryOn(book)
   const downloads = downloadEntries(book, available)
   return [
-    ...(other ? [wayEntry(other)] : []),
+    ...(ways ? [wayEntry(ways.now)] : []),
+    ...(ways?.other ? [wayEntry(ways.other)] : []),
     ...(statuses.length
       ? [
           {

@@ -32,6 +32,21 @@ export function waysOf(book: OnPhone): { listen?: Way; read?: Way } {
   }
 }
 
+/** Whether the words of the book light up while it is read aloud. */
+export function isReadaloud({
+  readaloud,
+}: {
+  readaloud?:
+    | (OnPhone["readaloud"] & { status?: string | null | undefined })
+    | null
+    | undefined
+}): boolean {
+  return (
+    readaloud?.status === "ALIGNED" ||
+    readaloud?.downloadStatus === "DOWNLOADED"
+  )
+}
+
 /**
  * Whether the book was last read with the eyes. The reader's places have the number of a position
  * in the text. The voice's have none, and an audiobook's lie in a sound file.

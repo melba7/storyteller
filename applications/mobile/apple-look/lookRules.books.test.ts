@@ -43,6 +43,39 @@ describe("Books lists", () => {
   })
 })
 
+describe("A book's tile", () => {
+  const code = (...path: string[]) => SCREENS.get(join(...path)) ?? ""
+  const TILE = code("apple-look", "books", "BookTile.tsx")
+  const WORDS = code("apple-look", "books", "BookWords.tsx")
+
+  it("has one line for the title and one under it, so that a row ends on one line", () => {
+    expect(WORDS).toContain("numberOfLines={row ? 2 : 1}")
+    // An empty second line keeps its height.
+    expect(WORDS).toContain('{text || "\\u00a0"}')
+  })
+
+  it("has a button on its cover on one shelf only, Home's Currently Reading", () => {
+    expect(TILE).toMatch(/button = false/)
+    expect(filesWith(/<CarryOnButton\b/)).toEqual([
+      join("apple-look", "books", "BookRow.tsx"),
+      join("apple-look", "books", "BookTile.tsx"),
+    ])
+    expect(filesWith(/<Shelf\s[^>]*?\bbutton=/)).toEqual([
+      join("apple-look", "books", "BooksHome.tsx"),
+    ])
+    expect(code("apple-look", "books", "BooksGrid.tsx")).not.toMatch(
+      /<BookTile\s[^>]*?\bbutton\b/,
+    )
+    expect(code("apple-look", "books", "BooksHome.tsx")).toContain(
+      'button={shelf.id === "currently-reading"}',
+    )
+  })
+
+  it("shows a small sign for sound where it has no button", () => {
+    expect(TILE).toContain("sound={!button && sound !== null}")
+  })
+})
+
 describe("Pages with two halves", () => {
   it("leaves the rooms of the halves to Halves", () => {
     // On the open phone the page around the halves knows the whole window. Handed to what stands in

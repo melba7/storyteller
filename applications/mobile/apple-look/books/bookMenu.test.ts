@@ -36,16 +36,27 @@ const titles = (entries: { title: string }[]) =>
   entries.map(({ title }) => title)
 
 describe("a book's menu", () => {
-  it("has the way that the button does not offer in the first place", () => {
+  it("goes on with the book first, the way it was left, and then the other way", () => {
+    // Most covers have no button of their own, so both ways stand here.
     const menu = bookMenu(book({ readaloud: "DOWNLOADED" }), {
       statuses: STATUSES,
       available: ["readaloud"],
     })
-    expect(titles(menu)).toEqual(["Read", "Reading Status", "Remove Download"])
-    expect(menu[0]?.does).toEqual({
-      what: "carryOn",
-      way: { way: "read", format: "readaloud" },
+    expect(titles(menu)).toEqual([
+      "Listen",
+      "Read",
+      "Reading Status",
+      "Remove Download",
+    ])
+    expect(menu.slice(0, 2).map(({ does }) => does)).toEqual([
+      { what: "carryOn", way: { way: "listen", format: "readaloud" } },
+      { what: "carryOn", way: { way: "read", format: "readaloud" } },
+    ])
+    const text = bookMenu(book({ ebook: "DOWNLOADED" }), {
+      statuses: [],
+      available: [],
     })
+    expect(titles(text)).toEqual(["Read"])
   })
 
   it("has no way to go on for a book that is not on the phone", () => {
@@ -64,6 +75,7 @@ describe("a book's menu", () => {
     })
     const available: Format[] = ["ebook", "audiobook", "readaloud"]
     expect(titles(bookMenu(several, { statuses: [], available }))).toEqual([
+      "Read",
       "Downloads",
     ])
     expect(titles(downloadEntries(several, available))).toEqual([

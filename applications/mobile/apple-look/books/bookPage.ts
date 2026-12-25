@@ -9,7 +9,7 @@ import { shortLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
 
 import { type CoverKind } from "./bookSizes"
-import { type Format, type OnPhone, type Way } from "./carryOn"
+import { type Format, type Way, isReadaloud } from "./carryOn"
 import { timeLeft } from "./tileWords"
 
 /** Between the buttons and the title where they stand over each other. */
@@ -118,21 +118,6 @@ export function downloadLook(
   return files.some((file) => file?.downloadStatus === "ERROR")
     ? { label: "Try Again", failed: true }
     : { label: "Download" }
-}
-
-/** Whether the words of the book light up while it is read aloud. */
-export function isReadaloud({
-  readaloud,
-}: {
-  readaloud?:
-    | (OnPhone["readaloud"] & { status?: string | null | undefined })
-    | null
-    | undefined
-}): boolean {
-  return (
-    readaloud?.status === "ALIGNED" ||
-    readaloud?.downloadStatus === "DOWNLOADED"
-  )
 }
 
 /** The line of facts under the names: "Readaloud", "11h 20m". */

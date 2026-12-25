@@ -1,7 +1,7 @@
 // LOFI-FORK: the one quiet line under a book's title (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { countLine, tileWords, timeLeft } from "./tileWords"
+import { countLine, soundOf, tileWords, timeLeft } from "./tileWords"
 
 type Book = Parameters<typeof tileWords>[0]
 
@@ -100,6 +100,23 @@ describe("tileWords", () => {
     expect(tileWords(book({ audiobook: failed, ebook: here }), null).text).toBe(
       "Ada North",
     )
+  })
+})
+
+describe("the small sign of a book that can be heard", () => {
+  it("is there for a readaloud and an audiobook, and VoiceOver says which it is", () => {
+    expect(soundOf(book({ readaloud: { status: "ALIGNED" }, ebook: {} }))).toBe(
+      "Readaloud",
+    )
+    expect(soundOf(book({ audiobook: {}, ebook: {} }))).toBe("Audiobook")
+  })
+
+  it("is not there for a plain ebook", () => {
+    expect(soundOf(book({ ebook: {} }))).toBeNull()
+    // The server is still at work on this one.
+    expect(
+      soundOf(book({ ebook: {}, readaloud: { status: "PROCESSING" } })),
+    ).toBeNull()
   })
 })
 

@@ -298,11 +298,14 @@ tags. Before anything is typed it shows the library's tags, the most used first,
 as the coloured tiles that Podcasts has for its categories.
 
 **A book's tile** is one cover in its own shape, standing on one line with the
-others, with one small button in its corner that carries on the way Mo last did,
-and a ring that shows how far. Under it the title and one quiet line, which
-never repeats the page's title: the author, what is left of a book that is
-begun, on an author's page the year, on a series' page which book it is. The
-other way is first in the menu that opens on holding.
+others. Under it stand two single lines, the title and a quiet one, which keeps
+its height when it is empty, so that every row of a grid ends on one line. The
+quiet line never repeats the page's title: the author, what is left of a book
+that is begun, on an author's page the year, on a series' page which book it is.
+A small headphones sign at its end marks a book that can be heard. Holding a
+cover opens the menu, which goes on with the book first, the way Mo last did,
+and then the other way. Only "Currently Reading" on Home has a round button on
+its covers, with a ring that shows how far: carrying on stays one tap there.
 
 **Book.** Like a show: the page in the cover's colour, the cover alone, white
 pill "Resume", a circle for the other way, title, author and narrator as links,

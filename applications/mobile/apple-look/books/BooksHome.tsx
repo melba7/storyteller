@@ -92,6 +92,7 @@ export function BooksHome() {
                     label={shelf.title}
                     books={shelf.books}
                     href={shelf.href}
+                    button={shelf.id === "currently-reading"}
                   />
                 ) : null,
               )}

@@ -9,6 +9,7 @@ import {
   coverHeight,
   coverKind,
   rowOfCovers,
+  underCover,
 } from "./bookSizes"
 
 type Book = Parameters<typeof coverKind>[0]
@@ -30,6 +31,16 @@ describe("a book's cover", () => {
     expect(rowOfCovers([audio, text, audio], 108)).toBe(162)
     expect(rowOfCovers([audio, audio], 108)).toBe(108)
     expect(rowOfCovers([], 108)).toBe(108)
+  })
+})
+
+describe("the words under a cover", () => {
+  it("are 9 and two single lines high, at every text size", () => {
+    // Two lines of 20 at the text size of Mo's phone.
+    expect(underCover(1.118)).toBeCloseTo(49, 0)
+    expect(underCover(1)).toBeCloseTo(44.8, 1)
+    // They stop growing where the words do.
+    expect(underCover(3)).toBe(underCover(1.4))
   })
 })
 

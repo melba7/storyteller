@@ -1,0 +1,15 @@
+# Picture tour: plays "The Lamp at Gull Point", the imported read-aloud book, from its cover on Books'
+# Home. A cover has no button of its own there, so the menu that opens on holding it does it.
+appId: ${APP_ID}
+---
+- scrollUntilVisible:
+    element: "Open details for The Lamp at Gull Point"
+    direction: DOWN
+    visibilityPercentage: 60
+- longPressOn:
+    text: "Open details for The Lamp at Gull Point"
+    index: 0
+- extendedWaitUntil:
+    visible: "Listen"
+    timeout: 10000
+- tapOn: "Listen"

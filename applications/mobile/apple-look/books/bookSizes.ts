@@ -1,7 +1,7 @@
 // LOFI-FORK: how large a book's covers are (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
-import { BUTTON } from "@/apple-look/look"
+import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 
 /** A book's cover is three high for two wide, an audiobook's is a square. */
@@ -32,6 +32,19 @@ export function rowOfCovers(
     width,
     ...books.map((book) => coverHeight(width, coverKind(book))),
   )
+}
+
+/** How far the words under a cover grow with iOS's text size. */
+export const TILE_MOST = 1.4
+/** A line of them at the normal size (`coverName` and `caption` in apple-look/type.ts). */
+const TILE_LINE = 17.88
+
+/**
+ * How high the words under a cover are, with the air over them: the title and the quiet line, one
+ * line each, also where the second one is empty. So every row of a grid ends on one line.
+ */
+export function underCover(fontScale: number): number {
+  return SPACE.underCover + 2 * TILE_LINE * Math.min(TILE_MOST, fontScale)
 }
 
 /** The Continue card: what it keeps free inside, and what lies between the cover and the words. */
