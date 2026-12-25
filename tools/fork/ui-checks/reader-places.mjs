@@ -3,7 +3,8 @@
 //   places  opens the read-aloud book, turns some pages by a finger, folds, opens and turns the
 //           phone, and takes a picture after each move. The words of the first pictures have to be on
 //           the later ones too. Then it starts the app afresh: the highlights have to be there.
-//   touch   opens the menu "…", a highlight's menu and the player, and closes the player again.
+//   touch   hides and shows the bars, opens the menu "…", a highlight's menu and the player, and
+//           closes the player again.
 //   sepia   the page and its sheets in another reading theme.
 //   font    a font whose file has a space in its name. The app has to live.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs"
@@ -184,6 +185,12 @@ const PARTS = {
   },
   async touch() {
     await openBook()
+    // A tap in the middle of the left page hides the bars, and another one shows them. Their glass
+    // has to be there again.
+    await tap(280, 560)
+    await picture("bars-hidden")
+    await tap(280, 560)
+    await picture("bars-again")
     // The last button of the strip on the open phone.
     await tap(903, 366)
     await picture("menu")
