@@ -69,7 +69,7 @@ function ExplicitMark() {
 
 /**
  * An episode that is not in Mo's library, as Apple's chart draws it: the cover, the title on up to
- * two lines, then how long ago and how long ("20h ago · 3 h 33 min") with an "E" for an explicit
+ * two lines, then how long ago and how long ("20h ago · 3h 33m") with an "E" for an explicit
  * one, and "..." when the lookup gave the episode's audio. A tap opens the show's preview at that
  * episode, where it plays, and the show can be followed. A faint line stands under every row but
  * the last of its group. `line` replaces the quiet line (Search names the show there).

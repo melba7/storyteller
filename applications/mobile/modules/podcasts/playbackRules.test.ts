@@ -134,7 +134,7 @@ describe("miniPlayerLabel", () => {
       "Open the player, Episode 4, 1 hour 5 minutes left",
     )
     expect(miniPlayerLabel("Episode 4", 600, 3600, 2)).toBe(
-      "Open the player, Episode 4, 25m left",
+      "Open the player, Episode 4, 25 minutes left",
     )
   })
 
