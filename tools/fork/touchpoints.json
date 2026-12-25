@@ -20,6 +20,7 @@
     "applications/mobile/modules/podcasts/",
     "applications/mobile/modules/readium/ios/LofiBrokenBook.swift",
     "applications/mobile/modules/readium/ios/LofiNarratorBridge.swift",
+    "applications/mobile/modules/readium/ios/LofiReaderPage.swift",
     "applications/mobile/modules/readium/ios/LofiRemoteHandoff.swift",
     "applications/mobile/podcasts/",
     "applications/mobile/store/slices/bookshelfSlice.test.ts",
@@ -124,8 +125,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 5,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets. The loading view is asked for its spinner, not the settings pages' card shapes."
+      "markers": 14,
+      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. While the player lies over it, the player has the say over speed, sounds and place."
     },
     {
       "file": "applications/mobile/components/BookTransferFeedback.tsx",
@@ -259,8 +260,8 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/EPUBView.swift",
-      "markers": 12,
-      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped. The place is told, and so kept, also when no script says that the reader has arrived: at the start of a page that scrolls, and in a book of pictures. The script of a page also runs in the frames of a book of pictures, so taps work there, runs to its end in a chapter that is loaded ahead, and leaves the margins to React Native's layout."
+      "markers": 16,
+      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped. The place is told, and so kept, also when no script says that the reader has arrived: at the start of a page that scrolls, and in a book of pictures. The script of a page also runs in the frames of a book of pictures, so taps work there, runs to its end in a chapter that is loaded ahead, and leaves the margins to React Native's layout. A page that gets another size keeps its sentence on it, a chapter with text is not loaded anew when the phone folds or turns, and two pages stand side by side only at an open phone's fold or on a wide phone's side (LofiReaderPage.swift). Highlights that come after the book has opened stay on the page, and a font whose name no address can hold no longer ends the app."
     }
   ],
   "allowedChanges": [

@@ -5,10 +5,10 @@ import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
 import { getHrefChapterTitle } from "@/links"
 import { chapterPage } from "@/lofi/chapterPage"
 import { getAudiobookLocatorDetails } from "@/modules/readium"
@@ -119,8 +119,8 @@ export function Bookmarks({
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
         <EmptyState
           icon={Bookmark}
-          title="No bookmarks yet"
-          body="Press the bookmark icon in the toolbar to add one."
+          title="No Bookmarks"
+          body="Tap the bookmark while you read, and the page is kept here."
         />
       </ScrollView>
     )
@@ -151,8 +151,20 @@ export function Bookmarks({
             </Button>
           )}
         >
-          <View className="bg-background">
-            <Button
+          <View className="bg-sheet">
+            <SheetRow
+              title={
+                format === "audiobook"
+                  ? audiobookBookmarkDetails[index]?.title
+                  : bookmarkTitles[index]
+              }
+              line={
+                format === "audiobook"
+                  ? `Timestamp ${audiobookBookmarkTimestamps[index]}`
+                  : bookmarkPages[index]
+                    ? `Page ${bookmarkPages[index]}`
+                    : null
+              }
               onPress={() => {
                 dispatch(
                   bookmarkPressed({
@@ -164,32 +176,7 @@ export function Bookmarks({
                 )
                 onClose?.()
               }}
-              variant="ghost"
-              className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
-            >
-              {format === "audiobook" ? (
-                <>
-                  <Text className="text-foreground text-[17px] font-normal">
-                    {audiobookBookmarkDetails[index]?.title}
-                  </Text>
-                  <Text className="text-muted-foreground mt-0.5 text-[15px]">
-                    Timestamp {audiobookBookmarkTimestamps[index]}
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Text className="text-foreground text-[17px] font-normal">
-                    {bookmarkTitles[index]}
-                  </Text>
-                  {bookmarkPages[index] && (
-                    <Text className="text-muted-foreground mt-0.5 text-[15px]">
-                      Page {bookmarkPages[index]}
-                    </Text>
-                  )}
-                </>
-              )}
-            </Button>
-            <View className="bg-border ml-4 h-px" />
+            />
           </View>
         </Swipeable>
       ))}

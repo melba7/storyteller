@@ -3,10 +3,8 @@ import { type RefObject, useRef } from "react"
 import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
-import { cn } from "@/lib/utils"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
   getAudiobookTocItemAtPosition,
@@ -126,9 +124,9 @@ function Sublist({
             ref: currentItemRef,
           })}
         >
-          <Button
-            variant="ghost"
-            className="active:bg-secondary min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto"
+          <SheetRow
+            title={link.title}
+            current={link === currentTocItem}
             onPress={async () => {
               if (currentTocItem === link) return
               const [relativeUri, startPositionString] = link.href.split("#t=")
@@ -141,17 +139,7 @@ function Sublist({
               )
               onClose?.()
             }}
-          >
-            <Text
-              className={cn(
-                "text-foreground text-[17px] font-normal",
-                link === currentTocItem && "text-primary font-semibold",
-              )}
-            >
-              {link.title}
-            </Text>
-          </Button>
-          <View className="bg-border ml-4 h-px" />
+          />
           <Sublist
             listing={link.children ?? []}
             currentTocItem={currentTocItem}

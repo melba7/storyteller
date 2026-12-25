@@ -148,8 +148,8 @@ Files and folders that belong to the fork, which upstream never touches:
   app and of the reader (`AppTheme.tsx`, `ReaderTheme.tsx`, `themeColors.ts`,
   `readingColors.ts`), a cover's main colour (`coverMain.ts`,
   `coverPalette.ts`), Apple's symbols (`AppleSymbol.ios.tsx`,
-  `symbolNames.ts`), the buttons (`Buttons.tsx`), the Back button of a book that
-  takes long to open (`LateBackButton.tsx`) and the touches that React Native
+  `symbolNames.ts`), the buttons (`Buttons.tsx`), the reader's bars, sheets and
+  its page while a book opens (`reader/`) and the touches that React Native
   0.88.0 loses when the picture in a button changes under the finger
   (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
   fails when one goes back to what caused a bug before, such as a menu of
@@ -265,7 +265,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
 - Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (12 markers). Missing files, an import
+  `modules/readium/ios/EPUBView.swift` (16 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
@@ -278,9 +278,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in a chapter that is loaded ahead, whose sentences are others: the two columns
   of a wide phone were missing there. It leaves the margins to React Native's
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
-  the script). `app/(root)/read/[uuid].tsx` (5 markers) shows a Back button when
-  a book takes long to open, offers the recap, keeps the page when one of its
-  sheets closes, and asks the loading view for its spinner. `lib/pose.ts` (1
+  the script). `app/(root)/read/[uuid].tsx` (14 markers) has the reading theme's
+  paper and a way back while a book opens or will not open, offers the recap,
+  and stays as it is behind its sheets and the player. `lib/pose.ts` (1
   marker) tells the reader that an iPhone Duo is open by its window, and by the
   hinge only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),

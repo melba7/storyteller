@@ -63,15 +63,14 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
   return (
     <ScrollView
       className="flex-1"
-      contentContainerClassName="gap-4 px-4 pt-5"
+      contentContainerClassName="gap-4 px-5 pt-3"
       contentContainerStyle={{ paddingBottom }}
     >
-      <Text accessibilityRole="header" className="text-[22px] font-bold">
-        Previously
-      </Text>
       {recap !== null && "why" in recap ? (
         <>
-          <Text className="text-muted-foreground text-[17px]">{recap.why}</Text>
+          <Text variant="body" className="text-muted-foreground">
+            {recap.why}
+          </Text>
           {recap.again && (
             <Button
               variant="secondary"
@@ -82,14 +81,14 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
                 setTurn(turn + 1)
               }}
             >
-              <Text>Try again</Text>
+              <Text>Try Again</Text>
             </Button>
           )}
         </>
       ) : (
         <>
           {(recap?.told ?? sofar).map((paragraph, index) => (
-            <Text key={index} selectable className="text-[17px] leading-6">
+            <Text key={index} variant="body" selectable>
               {paragraph}
             </Text>
           ))}
@@ -100,12 +99,12 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
                 <Skeleton width="92%" height={17} />
                 <Skeleton width="65%" height={17} />
               </SkeletonGroup>
-              <Text className="text-muted-foreground text-[15px]">
+              <Text variant="caption" className="text-muted-foreground">
                 Your iPhone is reading the pages before your place.
               </Text>
             </View>
           ) : (
-            <Text className="text-muted-foreground text-[13px]">
+            <Text variant="caption" className="text-muted-foreground">
               Told by your iPhone from the last quarter of an hour before your
               place, and nothing after it. It can get things wrong.
             </Text>

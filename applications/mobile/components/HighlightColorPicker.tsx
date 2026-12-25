@@ -1,7 +1,10 @@
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native"
-import { useCSSVariable } from "uniwind"
 
-import { type HighlightTint, highlightTints } from "@/colors"
+import {
+  type HighlightTint,
+  highlightTints,
+  highlightUnderlines,
+} from "@/colors"
 import { useColorTheme } from "@/hooks/useColorTheme"
 
 type Props = {
@@ -12,7 +15,6 @@ type Props = {
 
 export function HighlightColorPicker({ style, value, onChange }: Props) {
   const { foreground, dark } = useColorTheme()
-  const edge = useCSSVariable("--color-border") as string
   return (
     <View style={[styles.container, style]}>
       {(
@@ -25,21 +27,20 @@ export function HighlightColorPicker({ style, value, onChange }: Props) {
           accessibilityLabel={`Highlight color ${color}`}
           accessibilityRole="button"
           accessibilityState={{ selected: value === color }}
+          className="items-center justify-center active:opacity-50"
+          style={styles.button}
           onPress={() => onChange(color)}
         >
           <View
             style={[
-              styles.button,
+              styles.color,
               {
-                backgroundColor: highlightTints[dark ? "dark" : "light"][color],
-                borderColor: edge,
-              },
-              value === color && {
-                borderWidth: 2,
-                borderColor: foreground,
+                backgroundColor:
+                  highlightUnderlines[dark ? "dark" : "light"][color],
+                borderColor: value === color ? foreground : "transparent",
               },
             ]}
-          ></View>
+          />
         </Pressable>
       ))}
     </View>
@@ -51,10 +52,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   button: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    margin: 8,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+  },
+  color: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
   },
 })

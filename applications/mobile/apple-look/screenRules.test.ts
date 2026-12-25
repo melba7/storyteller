@@ -277,9 +277,12 @@ describe("the app's screens", () => {
   })
 
   it("keep the book's page when a sheet over it closes", () => {
-    // Our own hook tells a moment later than `useSegments`. In between neither the page nor its
-    // sheet seemed to be open, so the page was thrown away and loaded again.
+    // Our own hook tells a moment later than the router. In between neither the page nor its sheet
+    // seemed to be open, so the page was thrown away and loaded again. Now one look at the router's
+    // stack answers both (apple-look/reader/pagesOver.test.ts).
     const reader = SCREENS.get(join("app", "(root)", "read", "[uuid].tsx"))!
-    expect(imported(reader, "expo-router")).toContain("useIsFocused")
+    expect(imported(reader, "expo-router")).toContain("useRootNavigationState")
+    expect(reader).toContain("readerBehind(")
+    expect(reader).not.toContain("useIsFocused")
   })
 })

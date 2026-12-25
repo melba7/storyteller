@@ -3,11 +3,9 @@ import { type Ref, useRef } from "react"
 import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
-import { cn } from "@/lib/utils"
 import { isSameChapter } from "@/links"
 import { contentsPlace } from "@/lofi/bookPlace"
 import {
@@ -119,6 +117,7 @@ function TableOfContentsLink({
   findPlace,
   link,
   currentTocLink,
+  depth = 0,
   ref,
   onPress,
 }: {
@@ -126,6 +125,7 @@ function TableOfContentsLink({
   findPlace: (link: ReadiumLink) => Promise<ReadiumLocator | null>
   link: ReadiumLink
   currentTocLink: { href: string; title?: string } | null | undefined
+  depth?: number
   ref?: Ref<ViewInstance> | undefined
   onPress?: (() => void) | undefined
 }) {
@@ -138,8 +138,10 @@ function TableOfContentsLink({
       key={link.href}
       ref={isCurrent ? ref : undefined}
     >
-      <Button
-        variant="ghost"
+      <SheetRow
+        title={link.title}
+        current={isCurrent}
+        depth={depth}
         onPress={async () => {
           const locator = await findPlace(link)
           if (!locator) return
@@ -155,31 +157,18 @@ function TableOfContentsLink({
 
           onPress?.()
         }}
-        className={cn(
-          "active:bg-secondary min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto",
-        )}
-      >
-        <Text
-          className={cn(
-            "text-foreground text-[17px] font-normal",
-            isCurrent && "text-primary font-semibold",
-          )}
-        >
-          {link.title}
-        </Text>
-      </Button>
-      <View className="bg-border ml-4 h-px" />
+      />
       {link.children?.map((child) => (
-        <View key={child.href} className="pl-4">
-          <TableOfContentsLink
-            book={book}
-            findPlace={findPlace}
-            link={child}
-            currentTocLink={currentTocLink}
-            ref={ref}
-            onPress={onPress}
-          />
-        </View>
+        <TableOfContentsLink
+          key={child.href}
+          book={book}
+          findPlace={findPlace}
+          link={child}
+          currentTocLink={currentTocLink}
+          depth={depth + 1}
+          ref={ref}
+          onPress={onPress}
+        />
       ))}
     </View>
   )

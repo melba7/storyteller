@@ -16,7 +16,7 @@ export default function ContentsScreen() {
   const { uuid, format, mode } = useGlobalSearchParams<NavigationMenuParams>()
 
   return (
-    <View className="bg-background flex-1">
+    <View className="flex-1">
       <RecapRow bookUuid={uuid} format={format} mode={mode} />
       {mode === "audio" ? (
         <TrackLisk

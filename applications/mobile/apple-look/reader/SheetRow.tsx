@@ -1,0 +1,70 @@
+// LOFI-FORK: a row of the reader's contents (see docs/POLISH-DESIGN.md, FORK.md).
+import { type ReactNode } from "react"
+import { Pressable, View } from "react-native"
+
+import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/utils"
+
+import { groupLineClass } from "@/apple-look/GroupedList"
+
+/** How far a row's words stand from the sheet's side, and a part's from its chapter. */
+const SIDE = 20
+const DEEPER = 16
+
+/**
+ * A chapter, a bookmark, a highlight: its name, a quiet line under it, and what `children` adds. A
+ * thin line that starts at the words stands under it. `depth` counts the parts of a chapter.
+ */
+export function SheetRow({
+  title,
+  line,
+  right,
+  current = false,
+  depth = 0,
+  onPress,
+  children,
+}: {
+  title?: string | undefined
+  line?: string | null | undefined
+  right?: ReactNode
+  /** The place the reader is at. */
+  current?: boolean
+  depth?: number
+  onPress: () => void
+  children?: ReactNode
+}) {
+  const inset = SIDE + depth * DEEPER
+  return (
+    <View>
+      <Pressable
+        className="active:bg-sheet-group min-h-14 flex-row items-center gap-3 py-2.5"
+        style={{ paddingLeft: inset, paddingRight: SIDE }}
+        accessibilityRole="button"
+        accessibilityState={{ selected: current }}
+        onPress={onPress}
+      >
+        <View className="flex-1 gap-1">
+          {title ? (
+            <Text
+              variant={current ? "rowTitle" : "body"}
+              className={current ? "text-primary" : ""}
+            >
+              {title}
+            </Text>
+          ) : null}
+          {line ? (
+            <Text variant="caption" className="text-muted-foreground">
+              {line}
+            </Text>
+          ) : null}
+          {children}
+        </View>
+        {right}
+      </Pressable>
+      <View
+        className={cn("h-px", groupLineClass)}
+        style={{ marginLeft: inset, marginRight: SIDE }}
+      />
+    </View>
+  )
+}

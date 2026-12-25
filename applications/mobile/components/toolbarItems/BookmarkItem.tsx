@@ -7,12 +7,14 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated"
+import { useCSSVariable } from "uniwind"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { type Bookmark } from "@/database/bookmarks"
 import { cn } from "@/lib/utils"
 import { buildAudiobookLocator } from "@/modules/readium"
+import { SFIcon } from "@/podcasts/SFIcon"
 import { useAppSelector } from "@/store/appState"
 import {
   useCreateBookmarkMutation,
@@ -57,13 +59,20 @@ interface Props {
   iconClassName?: string
   /** More classes for the button, such as a bigger box. */
   className?: string
+  /** In the reader's bar: the room a finger has for it. The symbol is filled when it is set. */
+  box?: ViewStyle
 }
 
 export function BookmarkItem({
   activeBookmarks,
   iconClassName = "text-foreground",
   className,
+  box,
 }: Props) {
+  const [ink, accent] = useCSSVariable([
+    "--color-foreground",
+    "--color-primary",
+  ]) as [string, string]
   const bookUuid = useAppSelector(getCurrentlyPlayingBookUuid)
   const format = useAppSelector(getCurrentlyPlayingFormat)
   const { data: book } = useGetBookQuery(
@@ -104,6 +113,7 @@ export function BookmarkItem({
       <Button
         accessibilityLabel={showActive ? "Remove bookmark" : "Add bookmark"}
         className={cn("h-10 w-9 items-center rounded-full sm:w-10", className)}
+        style={box}
         size="icon"
         variant="ghost"
         onPress={() => {
@@ -134,7 +144,15 @@ export function BookmarkItem({
         }}
       >
         <Animated.View style={iconAnimatedStyle}>
-          {showActive ? (
+          {box ? (
+            <SFIcon
+              name={showActive ? "bookmark.fill" : "bookmark"}
+              fallback={BookmarkIcon}
+              filled={showActive}
+              size={20}
+              color={showActive ? accent : ink}
+            />
+          ) : showActive ? (
             <Icon as={BookmarkCheck} size={24} className={iconClassName} />
           ) : (
             <Icon as={BookmarkIcon} size={24} className={iconClassName} />

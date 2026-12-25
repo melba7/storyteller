@@ -1,14 +1,12 @@
 import { useGlobalSearchParams } from "expo-router"
-import { View } from "react-native"
+import { useState } from "react"
 import { ScrollView } from "react-native-gesture-handler"
 
-import { GroupedGround } from "@/apple-look/GroupedList"
-import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
-import { ReadingSettings } from "@/components/ReadingSettings"
+import { MoreReading, ReadingPanel } from "@/apple-look/reader/ReadingPanel"
+import { ReaderSheet } from "@/apple-look/reader/ReaderSheet"
 import {
-  readerFormSheetBottomPadding,
-  useReaderFormSheetBottomInset,
   useReaderFormSheetHeight,
+  useReaderFormSheetScrollPaddingBottom,
 } from "@/components/toolbarItems/readerFormSheetLayout"
 import { type UUID } from "@/uuid"
 
@@ -18,23 +16,33 @@ type ReadingSettingsParams = {
 
 export default function ReadingSettingsScreen() {
   const { uuid } = useGlobalSearchParams<ReadingSettingsParams>()
-  const { height, top, sides } = useSheetFrame(useReaderFormSheetHeight())
-  const bottomInset = useReaderFormSheetBottomInset()
-  const scrollHeight = height - top - readerFormSheetBottomPadding - bottomInset
+  const [more, setMore] = useState(false)
+  const paddingBottom = useReaderFormSheetScrollPaddingBottom()
 
   return (
-    <View
-      className="bg-background overflow-hidden"
-      style={{ height, marginBottom: -bottomInset, ...sides }}
+    <ReaderSheet
+      title={more ? "More" : "Reading Settings"}
+      onBack={more ? () => setMore(false) : undefined}
+      height={useReaderFormSheetHeight()}
     >
-      <GroupedGround />
-      <SheetTop />
       <ScrollView
-        style={{ height: scrollHeight }}
-        contentContainerClassName="px-4 pb-20"
+        // Each of the two pages starts at its top.
+        key={String(more)}
+        className="flex-1"
+        contentContainerClassName="px-4"
+        contentContainerStyle={{ paddingBottom }}
       >
-        <ReadingSettings {...(uuid ? { bookUuid: uuid } : {})} />
+        {more ? (
+          <MoreReading bookUuid={uuid} />
+        ) : (
+          <ReadingPanel
+            bookUuid={uuid}
+            onMore={() => {
+              setMore(true)
+            }}
+          />
+        )}
       </ScrollView>
-    </View>
+    </ReaderSheet>
   )
 }

@@ -1,12 +1,15 @@
-// LOFI-FORK: our own useIsFocused tells late, and the page was made anew after each of its sheets
-import { useIsFocused, useLocalSearchParams, useSegments } from "expo-router"
+import {
+  useLocalSearchParams,
+  useRootNavigationState, // LOFI-FORK
+  useRoute, // LOFI-FORK
+} from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 
-import { LateBackButton } from "@/apple-look/LateBackButton" // LOFI-FORK
+import { ReaderTheme } from "@/apple-look/ReaderTheme" // LOFI-FORK
+import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
+import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
 import { Epub } from "@/components/Epub"
-import { LoadingView } from "@/components/LoadingView"
-import { useSpansFold } from "@/lib/pose"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"
@@ -22,16 +25,14 @@ export default function BookScreen() {
 
   const dispatch = useAppDispatch()
 
-  const { data: book } = useGetBookQuery({ uuid })
+  const { data: book, isSuccess } = useGetBookQuery({ uuid })
   const locator = book?.position?.locator
 
-  const isFocused = useIsFocused()
-  const segments = useSegments()
-  const isReaderSheetOpen =
-    segments.includes("navigation-menu") ||
-    segments.includes("speed-menu") ||
-    segments.includes("reading-settings") ||
-    segments.includes("footnote")
+  // LOFI-FORK: behind its sheets and the player the page stays, and is not made anew after them
+  const { drawn, covered } = readerBehind(
+    useRootNavigationState(),
+    useRoute().key,
+  )
   const isNotBackground = useIsNotBackground()
 
   const isAudioLoading = useAppSelector(
@@ -40,19 +41,26 @@ export default function BookScreen() {
   const showEpub =
     !!book &&
     !!locator &&
-    (isFocused || isReaderSheetOpen) &&
+    drawn && // LOFI-FORK
     isNotBackground &&
     !isAudioLoading
-  useRecapOffer(book, format, "text", showEpub) // LOFI-FORK
+  useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
+
+  // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
+  const [asked, setAsked] = useState(false)
+  const isPutAway =
+    useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) === null
 
   useEffect(() => {
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
+    setAsked(true) // LOFI-FORK
   }, [dispatch, format, uuid])
 
+  const readsAlong = format === "readaloud" && showEpub && !covered // LOFI-FORK
   useEffect(() => {
     dispatch(
       bookshelfSlice.actions.playbackSpeedContextChanged({
-        context: format === "readaloud" && showEpub ? "reading" : "listening",
+        context: readsAlong ? "reading" : "listening",
       }),
     )
 
@@ -63,24 +71,32 @@ export default function BookScreen() {
         }),
       )
     }
-  }, [dispatch, format, showEpub])
+  }, [dispatch, readsAlong])
 
-  const spansFold = useSpansFold()
-
+  // LOFI-FORK: the strip of an iPhone Duo holds the buttons, open and closed. The page has the
+  // paper of the reading theme from its first frame on, and a way back also without a book.
   return (
-    <>
-      <StatusBar
-        verticalBarBehaviorIOS={spansFold ? "disabled" : "automatic"}
-      />
+    <ReaderTheme>
+      <StatusBar verticalBarBehaviorIOS="automatic" />
       {!showEpub || !book || !locator ? (
-        // LOFI-FORK: a book that took long, or would not open, left no way out
-        <>
-          <LoadingView spinner />
-          <LateBackButton />
-        </>
+        <ReaderWaiting
+          problem={
+            isSuccess && !book
+              ? "missing"
+              : asked && isPutAway
+                ? "broken"
+                : null
+          }
+        />
       ) : (
-        <Epub key={book.uuid} format={format} book={book} locator={locator} />
+        <Epub
+          key={book.uuid}
+          format={format}
+          book={book}
+          locator={locator}
+          covered={covered} // LOFI-FORK
+        />
       )}
-    </>
+    </ReaderTheme>
   )
 }
