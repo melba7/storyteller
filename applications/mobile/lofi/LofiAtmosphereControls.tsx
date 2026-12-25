@@ -1,5 +1,5 @@
 // LOFI-FORK: the atmosphere's controls, shared by the player's sheet and Settings (see FORK.md).
-import { ChevronsUpDown, Volume1, Volume2 } from "lucide-react-native"
+import { ChevronDown, Volume1, Volume2 } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { View } from "react-native"
 import { useCSSVariable } from "uniwind"
@@ -128,7 +128,7 @@ export function LofiAtmosphereControls({
                 name="chevron.up.chevron.down"
                 size={14}
                 color={quiet}
-                fallback={ChevronsUpDown}
+                fallback={ChevronDown}
               />
             }
           />

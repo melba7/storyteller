@@ -2,10 +2,11 @@
 // FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { BookX } from "lucide-react-native"
+import { BookOpen } from "lucide-react-native"
 import { type ReactNode, useEffect, useRef, useState } from "react"
 import { Pressable, View } from "react-native"
 
+import { toTheTabs } from "@/apple-look/goToSection"
 import { CloseButton } from "@/apple-look/player/PlayerBars"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
 import { usePlayerColors } from "@/apple-look/player/PlayerGround"
@@ -58,7 +59,7 @@ export function BookPlayerPage() {
     if (closed.current) return
     closed.current = true
     if (router.canGoBack()) router.back()
-    else router.replace("/")
+    else toTheTabs(router, "books")
   }
 
   if (book) {
@@ -140,7 +141,7 @@ function NoBook({ width, height }: { width: number; height: number }) {
         name="book.closed"
         size={Math.round(Math.min(width, height) / 4)}
         color={colors.muted}
-        fallback={BookX}
+        fallback={BookOpen}
       />
     </View>
   )
