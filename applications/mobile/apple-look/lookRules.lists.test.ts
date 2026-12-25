@@ -97,6 +97,11 @@ describe("the Library and its lists", () => {
     expect(code("UpNext")).toMatch(
       /<ReadyLine ready=\{ready\} variant="second" \/>/,
     )
+    // It keeps its place until the downloads are read, so nothing under it moves.
+    expect(code("UpNext")).toMatch(/\{first \|\| ready\.line !== "" \? \(/)
+    expect(code("ReadyBar")).toMatch(
+      /if \(line === ""\) \{\s+return \(\s+<Text variant=\{variant\} accessible=\{false\}>/,
+    )
     // Nothing stands beside the pill, so Play is at the same place on every list.
     expect(head).not.toMatch(/picture/)
     for (const name of ["Downloads", "EpisodeListScreen", "ManualPlaylist"]) {

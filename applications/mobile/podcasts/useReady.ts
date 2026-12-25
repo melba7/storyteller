@@ -193,6 +193,7 @@ export function useReady() {
     }
   }
 
-  const timed = downloadsLoaded && readySeconds(playing, entries) > 0
+  // Until the downloads are read it is taken to say one, as it nearly always does.
+  const timed = !downloadsLoaded || readySeconds(playing, entries) > 0
   return { line, timed, plan, fill }
 }

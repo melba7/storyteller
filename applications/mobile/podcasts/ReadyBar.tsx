@@ -9,26 +9,16 @@ import { useReady } from "./useReady"
 /** What a finger's room has over and under a line of these words. */
 const LINE_AROUND = (BUTTON.touch - 18) / 2
 
-/**
- * The ride's line on Home, under "Up Next" or at the end of its row (`atEnd`). Until the downloads
- * are read it is empty and keeps its place, for what comes under it.
- */
+/** The ride's line on Home, under "Up Next" or at the end of its row (`atEnd`). */
 export function ReadyBar({ atEnd = false }: { atEnd?: boolean }) {
-  const ready = useReady()
-  if (ready.line === "") {
-    return (
-      <Text variant="caption" accessible={false}>
-        {" "}
-      </Text>
-    )
-  }
-  return <ReadyLine ready={ready} variant="caption" atEnd={atEnd} />
+  return <ReadyLine ready={useReady()} variant="caption" atEnd={atEnd} />
 }
 
 /**
  * One quiet line that says what of the playing episode and Up Next is on the phone ("2 episodes
  * ready · 1h 52m"), with the words "Fill for My Ride" at its end while there is a connection and
- * something left to save.
+ * something left to save. Until the downloads are read it is empty and keeps its place, for what
+ * comes under it.
  */
 export function ReadyLine({
   ready: { line, plan, fill },
@@ -39,6 +29,13 @@ export function ReadyLine({
   variant: "caption" | "second"
   atEnd?: boolean
 }) {
+  if (line === "") {
+    return (
+      <Text variant={variant} accessible={false}>
+        {" "}
+      </Text>
+    )
+  }
   return (
     <View
       className={`flex-row flex-wrap items-center gap-x-3 gap-y-1 ${atEnd ? "justify-end" : ""}`}

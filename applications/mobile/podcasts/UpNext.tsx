@@ -107,7 +107,9 @@ function QueueHead({ queue }: { queue: readonly UpNextItem[] }) {
       }
       onPlay={first ? () => void playQueued(first) : undefined}
     >
-      {ready.line === "" ? null : <ReadyLine ready={ready} variant="second" />}
+      {first || ready.line !== "" ? (
+        <ReadyLine ready={ready} variant="second" />
+      ) : null}
     </ListHead>
   )
 }
