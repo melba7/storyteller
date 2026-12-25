@@ -24,4 +24,14 @@ describe("largeTitleSize", () => {
     }
     expect(largeTitleSize(3.12)).toBe(51)
   })
+
+  it("is a step smaller beside an iPhone Duo's strip, in the row of the clock", () => {
+    // iOS's second title size: 28, 30 at XL, 32 at XXL, 34 at XXXL.
+    expect(largeTitleSize(1, true)).toBe(28)
+    expect(largeTitleSize(1.12, true)).toBe(30)
+    expect(largeTitleSize(1.24, true)).toBe(32)
+    expect(largeTitleSize(1.35, true)).toBe(34)
+    // In that row it has no more room than this.
+    expect(largeTitleSize(3.12, true)).toBe(42)
+  })
 })
