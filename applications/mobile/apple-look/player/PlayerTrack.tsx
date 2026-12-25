@@ -140,6 +140,7 @@ export function PlayerTrack({
         <View
           className="justify-center"
           style={{ height: ROW.track }}
+          accessible
           accessibilityRole="adjustable"
           accessibilityLabel="Seek bar"
           accessibilityValue={{

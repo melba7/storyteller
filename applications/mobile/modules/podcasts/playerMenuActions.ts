@@ -62,7 +62,7 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
         },
         {
           id: "share-from",
-          title: "Share from here",
+          title: "Share from Here",
           image: "clock.arrow.circlepath",
           onPress: on.shareFrom,
         },
@@ -81,7 +81,7 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
     places.push({
       id: "episode",
       title: "Go to Episode",
-      image: "doc.text",
+      image: "info.square",
       onPress: on.episode,
     })
   }

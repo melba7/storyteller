@@ -85,6 +85,11 @@ const LINKS = {
   "player-speed": [HOME, "podcasts/player", "podcasts/speed"],
   "player-sleep": [HOME, "podcasts/player", "podcasts/sleep"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
+  "transcript-search": [
+    HOME,
+    "podcasts/player",
+    "podcasts/transcript?find=the",
+  ],
   profile: [HOME, PROFILE],
   stats: [HOME, PROFILE, `${PROFILE}/stats`],
   "ad-results": [HOME, PROFILE, `${PROFILE}/ad-results`],

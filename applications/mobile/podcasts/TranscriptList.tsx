@@ -21,6 +21,8 @@ import { TranscriptRow } from "./TranscriptRow"
 
 /** Where the spoken line stands while the list follows: about a third from the top. */
 const FOLLOW_AT = 0.33
+/** Below the fade at the top edge. */
+const UNDER_FADE = 28
 
 export interface TranscriptListHandle {
   /** Brings a line into view, a third from the top. */
@@ -73,6 +75,7 @@ export function TranscriptList({
       : {
           index: Math.min(getTop(), lines.length - 1),
           viewPosition: 0,
+          viewOffset: UNDER_FADE,
         },
   )
 
