@@ -18,7 +18,7 @@ const PAGES = [...SCREENS.keys()]
 describe("Profile's pages", () => {
   it("show card shapes while loading, never a lone spinner", () => {
     for (const name of ["AdResults", "ShowSettingsScreen"]) {
-      expect(code(name), name).toMatch(/<RowsSkeleton place="card" \/>/)
+      expect(code(name), name).toMatch(/<RowsSkeleton place="group" \/>/)
       expect(code(name), name).not.toMatch(/ActivityIndicator/)
     }
     for (const name of PAGES)
@@ -72,8 +72,8 @@ describe("Profile's pages", () => {
   })
 
   it("let a value go under its words when the words are large", () => {
-    expect(SCREENS.get(join("apple-look", "GroupedList.tsx"))).toMatch(
-      /valueBelow = useWindowDimensions\(\)\.fontScale > 1\.5/,
-    )
+    const list = SCREENS.get(join("apple-look", "GroupedList.tsx"))
+    expect(list).toMatch(/return useWindowDimensions\(\)\.fontScale > 1\.5/)
+    expect(list).toMatch(/valueBelow = useBigRows\(\)/)
   })
 })

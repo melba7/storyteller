@@ -55,12 +55,12 @@ export function AdResults() {
           title="Ad Skipping Results Need the iOS App"
         />
       ) : results === null ? (
-        <RowsSkeleton place="card" />
+        <RowsSkeleton place="group" />
       ) : results === "failed" ? (
         <EmptyState
           icon={CircleAlert}
           tone="error"
-          title="Couldn't Load the Results"
+          title="The Results Couldn't Be Read"
           body="Try again in a moment."
           action={{ label: "Try Again", onPress: load }}
         />
@@ -93,7 +93,7 @@ function Counted({
   const facts = totals.filter(({ key }) => key !== "skipped" && key !== "saved")
   return (
     <>
-      <View className="px-5 pt-6" accessible>
+      <View className="px-5 pt-7" accessible>
         <Text variant="pageTitleTall">{value("skipped")}</Text>
         <Text variant="second" className="text-muted-foreground pt-0.5">
           {value("skipped") === "1" ? "ad" : "ads"} skipped, {value("saved")}{" "}
@@ -114,14 +114,17 @@ function Counted({
         ))}
       </GroupedSection>
       <GroupedSection title="Shows" separatorInset={PICTURE_INSET}>
-        {rows.map(({ key, title, text }) => {
+        {rows.map(({ key, title, skipped, corrected }) => {
           const show = shows?.find(({ id }) => id === key)
           return (
             <PictureRow
               key={key}
               title={title}
-              // The row's text begins with the show's name, which stands over it already.
-              line={text.slice(title.length + 2)}
+              line={corrected}
+              value={skipped}
+              label={[title, `${skipped} skipped`, corrected]
+                .filter(Boolean)
+                .join(", ")}
               picture={<Artwork uri={show?.imageUrl ?? null} size={PICTURE} />}
               onPress={
                 show && (() => leave(showHref(lastTabSegments(), show.id)))

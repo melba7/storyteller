@@ -13,21 +13,21 @@ export const AD_SWITCHES: readonly AdSwitchRow[] = [
   {
     key: "skipAds",
     title: "Sponsor Ads",
-    body: "Skips the ads other companies pay for.",
+    body: "Paid for by other companies",
   },
   {
     key: "skipOwnPlugs",
     title: "The Hosts' Own Plugs",
-    body: "Skips the hosts asking for support: Patreon, merch, or a review.",
+    body: "Patreon, merch, a review",
   },
   {
     key: "skipPromos",
     title: "Promos",
-    body: "Skips promos for other shows, live events and subscriptions.",
+    body: "Other shows, live events, subscriptions",
   },
   {
     key: "skipCredits",
     title: "Intros and Credits",
-    body: "Skips the music and the thanks at the start and the end.",
+    body: "Music and thanks at the start and end",
   },
 ]

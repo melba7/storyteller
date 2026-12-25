@@ -163,6 +163,7 @@ describe("the app's screens", () => {
       join("apple-look", "books", "CarryOnButton.tsx"),
       join("apple-look", "books", "PageLinks.tsx"),
       join("apple-look", "settings", "PictureRow.tsx"),
+      join("apple-look", "settings", "StatsRow.tsx"),
       join("podcasts", "BookmarkRow.tsx"),
       join("podcasts", "EpisodeBody.tsx"),
       join("podcasts", "EpisodeInformation.tsx"),

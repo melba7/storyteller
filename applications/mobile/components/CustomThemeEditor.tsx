@@ -1,6 +1,5 @@
 import { Stack, useRouter } from "expo-router"
 import { useState } from "react"
-import { View } from "react-native"
 import { SafeAreaProvider } from "react-native-safe-area-context"
 import {
   ReanimatedLogLevel,
@@ -10,13 +9,15 @@ import {
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { ColorRow } from "@/apple-look/settings/ColorRow"
 import { FieldRow } from "@/apple-look/settings/FieldRow"
+import { PagePreview } from "@/apple-look/settings/PagePreview"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
-import { fontFace } from "@/apple-look/settings/reading"
 import { MenuRow } from "@/apple-look/settings/rows"
-import { type ColorTheme } from "@/database/preferencesTypes"
+import {
+  type ColorTheme,
+  defaultPreferences,
+} from "@/database/preferencesTypes"
 import { useBarWord } from "@/podcasts/useBarWord"
-
-import { Text } from "./ui/text"
+import { useGetGlobalPreferencesQuery } from "@/store/localApi"
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -41,6 +42,8 @@ export function CustomThemeEditor(props: Props) {
 function Editor({ initialTheme, existingNames, onSave }: Props) {
   const router = useRouter()
   const barWord = useBarWord()
+  const { data: preferences = defaultPreferences } =
+    useGetGlobalPreferencesQuery()
 
   const [foreground, setForeground] = useState(initialTheme.foreground)
   const [background, setBackground] = useState(initialTheme.background)
@@ -78,25 +81,10 @@ function Editor({ initialTheme, existingNames, onSave }: Props) {
         />
       }
     >
-      <View
-        className="border-border mt-4 rounded-[26px] border px-5 py-6"
-        style={{ backgroundColor: background }}
-        accessible
-        accessibilityLabel="How a page looks"
-      >
-        <Text
-          variant="body"
-          style={{
-            color: foreground,
-            fontFamily: fontFace("Literata"),
-            lineHeight: 26,
-          }}
-          maxFontSizeMultiplier={1.3}
-        >
-          It is a truth universally acknowledged, that a single man in
-          possession of a good fortune, must be in want of a wife.
-        </Text>
-      </View>
+      <PagePreview
+        preferences={preferences}
+        colors={{ foreground, background }}
+      />
       <GroupedSection title="Name">
         <FieldRow
           label="Theme name"

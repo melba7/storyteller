@@ -18,8 +18,10 @@ import { usePageFrame } from "./usePageFrame"
 /**
  * A loading list, enough rows to fill the window. `episodes` draws rows the size of an
  * `EpisodeRow` with text (the words beside its picture, the pill under them), so the list does not
- * jump when the episodes arrive; else a row is one in an order: a cover and two bars. `place` says what side padding the list around it already has; `card`
- * draws the rows in a group of settings, on a loading page under the bar like `belowBar`.
+ * jump when the episodes arrive; else a row is one in an order: a cover and two bars. `place` says
+ * what side padding the list around it already has; `card` draws the rows in a group of settings,
+ * on a loading page under the bar like `belowBar`, and `group` in one of a `SettingsPage`, whose
+ * column has its sides.
  */
 export function RowsSkeleton({
   place = "belowBar",
@@ -27,7 +29,7 @@ export function RowsSkeleton({
   cover = EPISODE_ROW.square,
   height = EPISODE_ROW.height,
 }: {
-  place?: SkeletonPlace | "card"
+  place?: SkeletonPlace | "card" | "group"
   episodes?: boolean
   /** The cover of a row and the row's height, where they are not those of a row in an order. */
   cover?: number
@@ -39,7 +41,7 @@ export function RowsSkeleton({
     ? episodeListRowHeight(PixelRatio.getFontScale())
     : height
   const count = skeletonRowCount(window.height, rowHeight)
-  const card = place === "card"
+  const card = place === "card" || place === "group"
   const group = useGroupClass()
   // A block has the group's own colour, so in a group it takes a tint of the text's.
   const tint = card ? "bg-foreground/10" : ""
@@ -75,10 +77,16 @@ export function RowsSkeleton({
   )
   return (
     <SkeletonGroup>
-      <View style={skeletonSides(card ? "belowBar" : place, frame, window)}>
+      <View
+        style={skeletonSides(
+          place === "card" ? "belowBar" : place === "group" ? "padded" : place,
+          frame,
+          window,
+        )}
+      >
         {card ? (
           // The box of `SettingsGroup`, under its gap from what is above.
-          <View className="pt-9">
+          <View className={place === "group" ? "pt-7" : "pt-9"}>
             <View className={`${group} px-5 py-2`}>{rows}</View>
           </View>
         ) : (

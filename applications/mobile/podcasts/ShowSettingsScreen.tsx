@@ -62,7 +62,7 @@ export function ShowSettingsScreen({ id }: { id: string }) {
   if (show.loading) {
     return (
       <SettingsPage inTab title={TITLE}>
-        <RowsSkeleton place="card" />
+        <RowsSkeleton place="group" />
       </SettingsPage>
     )
   }

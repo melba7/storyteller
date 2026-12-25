@@ -16,7 +16,6 @@ export const ACCOUNT_SOUNDS_HREF = `${ACCOUNT_HREF}/sounds`
 export const ACCOUNT_CREDITS_HREF = `${ACCOUNT_HREF}/credits`
 export const ACCOUNT_SERVER_HREF = `${ACCOUNT_HREF}/server`
 export const ACCOUNT_ADD_SERVER_HREF = `${ACCOUNT_HREF}/add-server`
-export const ACCOUNT_FILES_HREF = `${ACCOUNT_HREF}/files`
 export const ACCOUNT_SHARE_HREF = `${ACCOUNT_HREF}/import-export`
 export const ACCOUNT_ABOUT_HREF = `${ACCOUNT_HREF}/about`
 export const ACCOUNT_LOG_HREF = `${ACCOUNT_HREF}/log`

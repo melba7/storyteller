@@ -16,7 +16,7 @@ import { FactRow, LinkRow, SwitchRow } from "./rows"
 import { useAdSettings, useSwitchState } from "./useAdSettings"
 
 const HOW_IT_WORKS =
-  "Works while streaming too. An ad it isn't sure about is skipped as well, and you can undo any skip."
+  "Works while streaming too. Ads it isn't sure about are skipped as well: you can undo any skip."
 
 /** Whether the phone also reads the marks that GitHub makes while the Mac is closed. */
 const backupIsSet = () => loadBackup().then((saved) => saved !== null)
@@ -49,7 +49,7 @@ export function AdsPage() {
       </GroupedSection>
       <GroupedSection
         title="Results"
-        footer="The log has the last 500 skips and the words around them. It stays on your phone unless you send it."
+        footer="The log holds the last 500 skips. It stays on your phone unless you send it."
       >
         <LinkRow
           title="Ad Skipping Results"
@@ -59,7 +59,7 @@ export function AdsPage() {
       </GroupedSection>
       <GroupedSection title="Your Mac">
         <FactRow
-          title="Last Exchange with Your Mac"
+          title="Last Exchange"
           line={exchangeDetail(exchange, Date.now())}
         />
         <LinkRow

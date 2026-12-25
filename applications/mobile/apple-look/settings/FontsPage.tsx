@@ -1,13 +1,16 @@
 // LOFI-FORK: the fonts one has added for the pages of books (see FORK.md).
 import { File } from "expo-file-system"
-import { Plus, Type } from "lucide-react-native"
-import { Platform, View } from "react-native"
+import { Check, Plus, Type } from "lucide-react-native"
+import { Platform, Pressable, View } from "react-native"
 
-import { GroupedSection } from "@/apple-look/GroupedList"
+import { GroupedSection, useRowSymbols } from "@/apple-look/GroupedList"
+import { useTone } from "@/apple-look/Tone"
 import { FontLoader } from "@/components/FontLoader"
 import { Text } from "@/components/ui/text"
 import { type CustomFont } from "@/database/preferencesTypes"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { SFIcon } from "@/podcasts/SFIcon"
+import { pick } from "@/podcasts/haptics"
 import {
   useGetGlobalPreferencesQuery,
   useUpdateGlobalPreferenceMutation,
@@ -24,16 +27,21 @@ export function FontsPage() {
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
   const addFont = useAddFont()
   const fonts = preferences?.customFonts
+  const inUse = preferences?.typography.fontFamily
+
+  function choose(fontFamily: string) {
+    if (!preferences) return
+    const { typography } = preferences
+    void updatePreference({
+      name: "typography",
+      value: { ...typography, fontFamily },
+    })
+  }
 
   function remove(font: CustomFont) {
     if (!preferences) return
-    const { typography, customFonts } = preferences
-    if (typography.fontFamily === font.name) {
-      void updatePreference({
-        name: "typography",
-        value: { ...typography, fontFamily: "Literata" },
-      })
-    }
+    const { customFonts } = preferences
+    if (inUse === font.name) choose("Literata")
     void updatePreference({
       name: "customFonts",
       value: customFonts.filter(({ name }) => name !== font.name),
@@ -54,7 +62,7 @@ export function FontsPage() {
       <GroupedSection
         footer={
           fonts?.length
-            ? "Your books get their font under Reading. Swipe one to the left to delete it."
+            ? "Tap a font to read your books in it. Swipe it to the left to delete it."
             : undefined
         }
       >
@@ -64,7 +72,14 @@ export function FontsPage() {
             label={`Delete custom font ${font.name}`}
             onDelete={() => remove(font)}
           >
-            <FontSample font={font} />
+            <FontRow
+              name={font.name}
+              inUse={font.name === inUse}
+              onPress={() => {
+                pick()
+                choose(font.name)
+              }}
+            />
           </SwipeAway>
         ))}
         {Platform.OS === "ios" ? (
@@ -83,19 +98,46 @@ export function FontsPage() {
 }
 
 /** The font's name and a line of all its letters, both in the font itself. */
-function FontSample({ font: { name } }: { font: CustomFont }) {
+function FontRow({
+  name,
+  inUse,
+  onPress,
+}: {
+  name: string
+  inUse: boolean
+  onPress: () => void
+}) {
+  const { accent } = useTone()
+  const { symbol } = useRowSymbols()
   return (
-    <View className="gap-1 px-5 py-3" accessible>
-      <Text variant="body" style={{ fontFamily: name }}>
-        {name}
-      </Text>
-      <Text
-        variant="second"
-        className="text-muted-foreground"
-        style={{ fontFamily: name }}
-      >
-        The quick brown fox jumps over the lazy dog.
-      </Text>
-    </View>
+    <Pressable
+      className="active:bg-foreground/10 flex-row items-center gap-3 px-5 py-3"
+      accessibilityRole="button"
+      accessibilityState={{ selected: inUse }}
+      accessibilityLabel={name}
+      onPress={onPress}
+    >
+      <View className="flex-1 gap-1">
+        <Text variant="body" style={{ fontFamily: name }}>
+          {name}
+        </Text>
+        <Text
+          variant="second"
+          className="text-muted-foreground"
+          style={{ fontFamily: name }}
+        >
+          The quick brown fox jumps over the lazy dog.
+        </Text>
+      </View>
+      {inUse ? (
+        <SFIcon
+          name="checkmark"
+          fallback={Check}
+          size={symbol - 4}
+          weight="semibold"
+          color={accent}
+        />
+      ) : null}
+    </Pressable>
   )
 }

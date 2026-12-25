@@ -24,7 +24,7 @@ export function AddServerPage() {
     <SettingsPage title="Add Server" form>
       <GroupedSection
         title="Address"
-        footer="The full address of your Storyteller server, such as http://192.168.1.12:8001 or https://yourdomain.com."
+        footer="Of your Storyteller server, such as http://192.168.1.12:8001 or https://yourdomain.com."
       >
         <FieldRow
           label="Server URL"
@@ -56,7 +56,7 @@ export function AddServerPage() {
           scan.problem ? (
             <Problem>{scan.problem}</Problem>
           ) : (
-            "Your server shows the code at /device/start, for example https://yourdomain.com/device/start."
+            "Your server shows it at https://yourdomain.com/device/start."
           )
         }
       >

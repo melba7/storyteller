@@ -59,7 +59,7 @@ export function AboutPage() {
       </GroupedSection>
       <GroupedSection
         title="Logging"
-        footer="The log helps to find out what went wrong. Debug logging notes down more."
+        footer="Debug logging notes down more, to find out what went wrong."
       >
         <SwitchRow
           title="Debug Logging"
@@ -72,7 +72,7 @@ export function AboutPage() {
           }
         />
         <LinkRow
-          title="View Logs"
+          title="Today's Log"
           onPress={() => pushOnce(router, ACCOUNT_LOG_HREF)}
         />
       </GroupedSection>

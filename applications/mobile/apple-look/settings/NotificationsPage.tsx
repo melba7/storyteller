@@ -13,16 +13,14 @@ import { SettingsPage } from "./SettingsPage"
 export function NotificationsPage() {
   return (
     <SettingsPage title="Notifications">
-      <GroupedSection footer="A show can have its own choice, in the show's settings.">
+      <GroupedSection footer="A show can have its own choice, in its settings. Hold the note of a skipped ad to undo it.">
         <NoticeRow
           title="New Episodes"
-          line="One for each show that has something new"
+          line="One for each show with something new"
           needs="To hear about new episodes"
           load={loadNotifyNew}
           save={saveNotifyNew}
         />
-      </GroupedSection>
-      <GroupedSection footer="The note stays for a minute. Touch and hold it for Undo.">
         <NoticeRow
           title="Skipped Ad"
           line="A quiet note on the lock screen"

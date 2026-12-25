@@ -12,7 +12,13 @@ import { EmptyState } from "@/podcasts/EmptyState"
 
 import { ListeningBars } from "./ListeningBars"
 import { SettingsPage } from "./SettingsPage"
-import { BooksHeard, Numbers, ResetStats, ShowsHeard } from "./StatsGroups"
+import {
+  BooksHeard,
+  Numbers,
+  ResetStats,
+  Saved,
+  ShowsHeard,
+} from "./StatsGroups"
 import { addDays, comparison, dayWords, periodOf } from "./listening"
 import { type Listening, useListening } from "./useListening"
 
@@ -26,12 +32,12 @@ export function StatsPage() {
   return (
     <SettingsPage title="Listening Stats">
       {Podcasts === null ? (
-        <EmptyState icon={Smartphone} title="Stats need the iOS app" />
+        <EmptyState icon={Smartphone} title="Stats Need the iOS App" />
       ) : failed ? (
         <EmptyState
           icon={CircleAlert}
           tone="error"
-          title="Couldn't Load Your Stats"
+          title="Your Stats Couldn't Be Read"
           body="Try again in a moment."
           action={{ label: "Try Again", onPress: load }}
         />
@@ -71,7 +77,7 @@ function Content({
   }, [podcasts, books, count, today])
   return (
     <>
-      <View className="pt-4">
+      <View className="pt-6">
         <Segments
           items={PERIODS}
           chosen={shown}
@@ -79,19 +85,19 @@ function Content({
           onChoose={setShown}
         />
       </View>
+      {/* First all that the switch over it changes, then what has been counted from the start. */}
       <TimeAndBars key={shown} period={periods.all} />
       <Numbers
-        title={`Last ${count} Days`}
         podcasts={periods.podcasts.seconds}
         books={periods.books.seconds}
       />
+      <ShowsHeard days={count} />
       <Numbers
         title="All Time"
         podcasts={podcasts.listened}
         books={books.listened}
-        savedTime={listening}
       />
-      <ShowsHeard days={count} />
+      <Saved listening={listening} />
       <BooksHeard times={books.books} />
       <ResetStats listening={listening} onDone={load} />
     </>
@@ -105,7 +111,7 @@ function TimeAndBars({ period }: { period: ReturnType<typeof periodOf> }) {
   const chosen = period.bars.find(({ key }) => key === day)
   const line = chosen ? dayWords(chosen) : comparison(period)
   return (
-    <View className="px-5 pt-7">
+    <View className="px-5 pt-6">
       <Text
         variant="pageTitleTall"
         numberOfLines={1}

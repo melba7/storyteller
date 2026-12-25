@@ -1,16 +1,20 @@
 // LOFI-FORK: Profile's page Downloads (see FORK.md).
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { formatStorage } from "@/modules/podcasts/downloads"
+import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { shortLength } from "@/modules/podcasts/lengths"
 import { RIDE_CHOICES } from "@/modules/podcasts/ready"
+import { downloadsHref } from "@/modules/podcasts/routes"
 import { useStorageUsed } from "@/podcasts/useDownloads"
 import { updateRideMinutes, useRideMinutes } from "@/podcasts/useRide"
 
 import { SettingsPage } from "./SettingsPage"
-import { FactRow, MenuRow, SwitchRow } from "./rows"
+import { LinkRow, MenuRow, SwitchRow } from "./rows"
 import { useAutomaticSettings, useWifiOnly } from "./useDownloadSettings"
+import { useLeaveSheet } from "./useLeaveSheet"
 
 export function DownloadsPage() {
+  const leave = useLeaveSheet()
   const storage = useStorageUsed()
   const rideMinutes = useRideMinutes()
   const { wifiOnly, setWifiOnly } = useWifiOnly()
@@ -18,14 +22,15 @@ export function DownloadsPage() {
   return (
     <SettingsPage title="Downloads">
       <GroupedSection>
-        <FactRow
+        <LinkRow
           title="Storage Used"
           value={storage === null ? undefined : formatStorage(storage)}
+          onPress={() => leave(downloadsHref(lastTabSegments()))}
         />
       </GroupedSection>
       <GroupedSection
         title="Mobile Data"
-        footer="Without Wi-Fi Only, the episode you play and the next 2 in Up Next also download on mobile data. Your Mac's copies come for the next 3."
+        footer="With Wi-Fi only off, what you play and the next 2 in Up Next download on mobile data too."
       >
         <SwitchRow
           title="Download Only on Wi-Fi"
@@ -33,30 +38,29 @@ export function DownloadsPage() {
           onChange={setWifiOnly}
         />
         <SwitchRow
-          title="Take Your Mac's Copies"
+          title="Copies from Your Mac"
+          line="For the next 3 episodes"
           on={automatic?.copiesOnMobileData ?? null}
           onChange={(on) => change({ copiesOnMobileData: on })}
         />
       </GroupedSection>
-      <GroupedSection
-        title="Automatic"
-        footer="New episodes come on Wi-Fi, for each show the newest 2 you haven't started."
-      >
+      <GroupedSection title="Automatic">
         <SwitchRow
           title="Download New Episodes"
+          line="On Wi-Fi, the newest 2 of each show"
           on={automatic?.downloadNew ?? null}
           onChange={(on) => change({ downloadNew: on })}
         />
         <SwitchRow
           title="Delete Played Downloads"
-          line="A day after you played them"
+          line="After a day"
           on={automatic?.deletePlayed ?? null}
           onChange={(on) => change({ deletePlayed: on })}
         />
       </GroupedSection>
       <GroupedSection
         title="Fill for My Ride"
-        footer="Saves your next episodes until this much listening is on the phone."
+        footer="Downloads your next episodes until there is enough to listen to."
       >
         <MenuRow
           title="Ride Length"

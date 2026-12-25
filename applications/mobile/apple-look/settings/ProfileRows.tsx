@@ -6,48 +6,34 @@ import {
   ArrowUpDown,
   Bell,
   BookOpen,
-  ChartBar,
   CircleArrowDown,
   CirclePlay,
   CloudRain,
-  Folder,
   Info,
   Server,
   SkipForward,
   SunMoon,
 } from "lucide-react-native"
-import { type ReactNode, useMemo } from "react"
+import { type ReactNode } from "react"
 
 import { type Symbol } from "@/apple-look/Buttons"
-import { GroupedRow, RowChevron } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { formatStorage } from "@/modules/podcasts/downloads"
-import { summedLength } from "@/modules/podcasts/lengths"
-import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { loadNotifyNew } from "@/modules/podcasts/notificationsNative"
-import { secondsLabel } from "@/modules/podcasts/playbackSettings"
-import { ACCOUNT_STATS_HREF, pushOnce } from "@/modules/podcasts/routes"
-import { useEpisodes, useShows } from "@/podcasts/hooks"
+import { pushOnce } from "@/modules/podcasts/routes"
 import { useStorageUsed } from "@/podcasts/useDownloads"
-import { usePlaybackSettings } from "@/podcasts/usePlaybackSettings"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 import {
   useGetGlobalPreferencesQuery,
   useListServersQuery,
 } from "@/store/localApi"
 
-import { SmallBars } from "./ListeningBars"
 import { appearanceValue } from "./appearance"
-import { addDays, periodOf } from "./listening"
 import * as places from "./places"
-import { AccentSymbol, LinkRow } from "./rows"
+import { LinkRow } from "./rows"
 import { useAdSettings, useSwitchState } from "./useAdSettings"
-import { useListening } from "./useListening"
-
-/** Where the words of the rows with a symbol start: the line between two rows starts there too. */
-export const PROFILE_INSET = 62
 
 const onOff = (on: boolean | null | undefined) =>
   on === null || on === undefined ? undefined : on ? "On" : "Off"
@@ -70,40 +56,6 @@ function ProfileRow({
       value={value}
       symbol={symbol}
       onPress={() => pushOnce(router, href)}
-    />
-  )
-}
-
-/** The first row: the last seven days in numbers and as small bars. */
-export function StatsRow() {
-  const router = useRouter()
-  const { listening } = useListening()
-  const week = useMemo(
-    () =>
-      listening &&
-      periodOf(
-        addDays(listening.podcasts.days, listening.books.days),
-        new Date(),
-        7,
-      ),
-    [listening],
-  )
-  const time = week ? `${summedLength(week.seconds)} in 7 days` : " "
-  return (
-    <GroupedRow
-      title="Listening Stats"
-      subtitle={time}
-      accessibilityLabel={`Listening Stats, ${time}`}
-      leading={
-        <AccentSymbol symbol={{ name: "chart.bar", fallback: ChartBar }} />
-      }
-      trailing={
-        <>
-          {week ? <SmallBars bars={week.bars} /> : null}
-          <RowChevron />
-        </>
-      }
-      onPress={() => pushOnce(router, ACCOUNT_STATS_HREF)}
     />
   )
 }
@@ -133,12 +85,11 @@ export function ReadingRow() {
   )
 }
 
+/** Many settings and none that stands for them, so it has no value. */
 export function PlaybackRow() {
-  const { skipBack, skipForward } = usePlaybackSettings()
   return (
     <ProfileRow
       title="Playback"
-      value={`${secondsLabel(skipBack)} · ${secondsLabel(skipForward)}`}
       symbol={{ name: "play.circle", fallback: CirclePlay }}
       href={places.ACCOUNT_PLAYBACK_HREF}
     />
@@ -219,28 +170,10 @@ export function ServerRow() {
   )
 }
 
-export function FilesRow() {
-  const count = useEpisodes(LOCAL_SHOW_ID).data?.length
-  return (
-    <ProfileRow
-      title="Your Files"
-      value={count === undefined ? undefined : count === 0 ? "None" : count}
-      symbol={{ name: "folder", fallback: Folder }}
-      href={places.ACCOUNT_FILES_HREF}
-    />
-  )
-}
-
 export function ShareRow() {
-  const shows = useShows().data?.filter(({ id }) => id !== LOCAL_SHOW_ID).length
   return (
     <ProfileRow
       title="Import and Export"
-      value={
-        shows === undefined
-          ? undefined
-          : `${shows} ${shows === 1 ? "Show" : "Shows"}`
-      }
       symbol={{ name: "arrow.up.arrow.down", fallback: ArrowUpDown }}
       href={places.ACCOUNT_SHARE_HREF}
     />

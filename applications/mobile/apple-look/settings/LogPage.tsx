@@ -7,13 +7,13 @@ import { useEffect, useState } from "react"
 import { Alert, FlatList, View } from "react-native"
 
 import { SheetGroups, useGroupClass } from "@/apple-look/GroupedList"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/podcasts/EmptyState"
-import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { SettingsBar } from "./SettingsBar"
-import { columnSides } from "./column"
+import { sheetColumn } from "./column"
 import { type LogEntry, logEntries } from "./logEntries"
 
 function todaysLog() {
@@ -24,7 +24,7 @@ function todaysLog() {
 
 /** Today's log, read again every three seconds, the newest entry first. */
 export function LogPage() {
-  const sides = columnSides(usePageFrame())
+  const sides = sheetColumn(useWindowFrame())
   const [entries, setEntries] = useState<LogEntry[] | null>(null)
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export function LogPage() {
         contentContainerStyle={{
           ...sides,
           flexGrow: 1,
-          paddingTop: 28,
+          paddingTop: 8,
           paddingBottom: 48,
         }}
         contentInsetAdjustmentBehavior="automatic"

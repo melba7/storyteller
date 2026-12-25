@@ -88,7 +88,7 @@ export function passRate(
 }
 
 export const PASS_NOTE =
-  "A skip you took back or trimmed, or an ad you marked as missed, counts as not passed. It only knows what you told it."
+  "A skip you took back or trimmed, or an ad you marked as missed, counts as wrong."
 
 export type ResultTotal = {
   key: "passed" | "skipped" | "saved" | "undone" | "missed"
@@ -98,7 +98,14 @@ export type ResultTotal = {
   line?: string
 }
 
-export type ResultRow = { key: string; title: string; text: string }
+export type ResultRow = {
+  key: string
+  title: string
+  /** How many ads were skipped: "148". */
+  skipped: string
+  /** What the listener corrected: "5 taken back, 4 missed", or "" for nothing. */
+  corrected: string
+}
 
 export type AdResults = {
   totals: ResultTotal[]
@@ -144,7 +151,7 @@ export function resultsFor(
         : [
             {
               key: "passed" as const,
-              label: "Passed by Your Ears",
+              label: "Ads It Got Right",
               value: `${pass.percent}%`,
               line: `${counted(pass.passed)} of ${counted(pass.total)}`,
             },
@@ -166,7 +173,7 @@ export function resultsFor(
       },
       {
         key: "missed",
-        label: "Ads You Marked as Missed",
+        label: "Ads It Missed",
         value: counted(sum((t) => t.missed)),
       },
     ],
@@ -174,11 +181,11 @@ export function resultsFor(
     rows: listed.map(({ id, t, title }) => ({
       key: id,
       title,
-      text: `${title}: ${[
-        `${t.skipped} skipped`,
-        ...(t.undone > 0 ? [`${t.undone} taken back`] : []),
-        ...(t.missed > 0 ? [`${t.missed} missed`] : []),
-      ].join(", ")}`,
+      skipped: counted(t.skipped),
+      corrected: [
+        ...(t.undone > 0 ? [`${counted(t.undone)} taken back`] : []),
+        ...(t.missed > 0 ? [`${counted(t.missed)} missed`] : []),
+      ].join(", "),
     })),
     empty: listed.length === 0,
   }

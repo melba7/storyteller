@@ -50,13 +50,17 @@ export function useAppleSyncStatus(): AppleSyncStatus {
   return useSyncExternalStore(subscribe, getAppleSyncStatus)
 }
 
+/** The words for a phone without the Mac's folder. They name the step that sets it up. */
+export const NOT_LINKED =
+  "Not linked yet. Link the LofiMusic folder under Sounds."
+
 /** Why a read found nothing, in plain words; null when it found the file. */
 export function problemFor(read: LinkedFileRead): string | null {
   switch (read.status) {
     case "found":
       return null
     case "notLinked":
-      return "Folder not linked"
+      return NOT_LINKED
     case "folderGone":
       return "The linked folder can't be opened"
     case "missing":

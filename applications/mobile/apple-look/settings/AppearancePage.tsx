@@ -34,7 +34,7 @@ export function AppearancePage() {
   const groups = themesFor(look)
   return (
     <SettingsPage title="Appearance">
-      <View className="pt-4">
+      <View className="pt-6">
         <Segments
           items={LOOKS}
           chosen={look}

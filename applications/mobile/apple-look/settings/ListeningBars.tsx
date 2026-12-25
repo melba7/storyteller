@@ -25,7 +25,7 @@ export function ListeningBars({
   onChoose: (key: string | null) => void
 }) {
   const tone = useTone()
-  const thick = bars.length <= 7 ? 22 : 7
+  const week = bars.length <= 7
   const today = bars.length - 1
   return (
     <View className="flex-row">
@@ -48,9 +48,11 @@ export function ListeningBars({
               style={{ height: HEIGHT, borderColor: tone.line }}
             >
               <View
-                className="rounded-t-[4px]"
+                className={week ? "rounded-t-[5px]" : "rounded-t-[2px]"}
                 style={{
-                  width: thick,
+                  // A bar grows with its column, and stays a bar on a wide sheet.
+                  width: "60%",
+                  maxWidth: week ? 40 : 12,
                   height:
                     bar.seconds > 0 ? Math.max(3, bar.height * HEIGHT) : 0,
                   backgroundColor: tone.accent,
@@ -67,8 +69,8 @@ export function ListeningBars({
                   on || (chosen === null && index === today)
                     ? tone.ink
                     : tone.quiet,
-                width: bars.length <= 7 ? "100%" : 60,
-                ...(bars.length > 7 && index === today
+                width: week ? "100%" : 60,
+                ...(!week && index === today
                   ? { textAlign: "right", marginLeft: -48 }
                   : {}),
               }}
@@ -85,21 +87,25 @@ export function ListeningBars({
   )
 }
 
+/** How high the bars of Profile's row are. */
+const SMALL = 36
+
 /** The week as seven small bars, for the row in Profile. */
 export function SmallBars({ bars }: { bars: readonly DayBar[] }) {
   const tone = useTone()
   return (
     <View
-      className="h-7 flex-row items-end gap-[3px]"
+      className="flex-row items-end gap-1"
+      style={{ height: SMALL }}
       importantForAccessibility="no-hide-descendants"
       accessibilityElementsHidden
     >
       {bars.map((bar) => (
         <View
           key={bar.key}
-          className="w-[5px] rounded-t-[2px]"
+          className="w-1.5 rounded-full"
           style={{
-            height: Math.max(2, bar.height * 28),
+            height: Math.max(6, bar.height * SMALL),
             backgroundColor: bar.seconds > 0 ? tone.accent : tone.line,
           }}
         />

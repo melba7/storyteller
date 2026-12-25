@@ -11,6 +11,7 @@ import {
   RowSymbol,
   groupTitleClass,
   useGroupClass,
+  useRowSymbols,
 } from "@/apple-look/GroupedList"
 import { Icon } from "@/components/ui/icon"
 import { Switch } from "@/components/ui/switch"
@@ -111,7 +112,11 @@ export function LinkRow({
       onPress={timedPress(onPress)}
     >
       <RowSymbol>
-        <Icon as={icon} size={22} className="text-primary" />
+        <Icon
+          as={icon}
+          size={useRowSymbols().symbol}
+          className="text-primary"
+        />
       </RowSymbol>
       <View
         className={`${ROW} min-h-[54px] flex-1 flex-row items-center gap-3 py-2.5 pr-5`}

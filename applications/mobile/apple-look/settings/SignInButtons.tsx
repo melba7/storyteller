@@ -1,11 +1,9 @@
 // LOFI-FORK: how the account sheet draws upstream's sign-in (components/LoginButton.tsx, see
 // FORK.md). It opens the server's own page in iOS's sign-in window, which takes a moment.
-import { KeyRound } from "lucide-react-native"
 import { useState } from "react"
+import { View } from "react-native"
 
 import { MainPill } from "@/apple-look/Buttons"
-
-import { ActionRow } from "./rows"
 
 type Props = { onPress: () => Promise<void> }
 
@@ -23,39 +21,44 @@ function useOnce(run: () => Promise<void>) {
   return { busy, press: () => void press() }
 }
 
+/** The page's one button, in the middle of its column. */
+export function PagePill({
+  label,
+  said = label,
+  disabled = false,
+  onPress,
+}: {
+  label: string
+  /** What VoiceOver reads. */
+  said?: string
+  disabled?: boolean
+  onPress: () => void
+}) {
+  return (
+    <View className="items-center">
+      <MainPill
+        label={label}
+        accessibilityLabel={said}
+        disabled={disabled}
+        onPress={onPress}
+      />
+    </View>
+  )
+}
+
 export function SignInPill({ onPress }: Props) {
   const { busy, press } = useOnce(onPress)
   return (
-    <MainPill
-      wide
+    <PagePill
       label="Sign In"
-      accessibilityLabel="Log in to server"
+      said="Log in to server"
       disabled={busy}
       onPress={press}
     />
   )
 }
 
-export function SignInRow({ onPress }: Props) {
+export function SignInAgainPill({ onPress }: Props) {
   const { busy, press } = useOnce(onPress)
-  return (
-    <ActionRow
-      title="Sign In"
-      label="Log in to server"
-      busy={busy}
-      onPress={press}
-    />
-  )
-}
-
-export function SignInAgainRow({ onPress }: Props) {
-  const { busy, press } = useOnce(onPress)
-  return (
-    <ActionRow
-      title="Sign In Again"
-      symbol={{ name: "key", fallback: KeyRound }}
-      busy={busy}
-      onPress={press}
-    />
-  )
+  return <PagePill label="Sign In Again" disabled={busy} onPress={press} />
 }

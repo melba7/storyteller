@@ -1,50 +1,53 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { StatusBar } from "expo-status-bar"
 
-import { GroupedSection } from "@/apple-look/GroupedList"
+import { GroupedSection, useWordsInset } from "@/apple-look/GroupedList"
 import {
   AboutRow,
   AdsRow,
   AppearanceRow,
   DownloadsRow,
-  FilesRow,
   NotificationsRow,
-  PROFILE_INSET,
   PlaybackRow,
   ReadingRow,
   ServerRow,
   ShareRow,
   SoundsRow,
-  StatsRow,
 } from "@/apple-look/settings/ProfileRows"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
+import { StatsRow } from "@/apple-look/settings/StatsRow"
 
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 /**
- * Profile, the account sheet: every setting of the app, for podcasts and for books. A short list of
- * rows with their present values. Each opens a page in the sheet (apple-look/settings).
+ * Profile, the account sheet: every setting of the app, for podcasts and for books. The week's
+ * listening first, then a short list of rows with their present values: listening, how the app
+ * looks and sounds, and what it is connected to. Each opens a page in the sheet
+ * (apple-look/settings).
  */
 export function Profile() {
   const statusBarStyle = useStatusBarStyle()
+  // The line between two rows starts where their words do.
+  const inset = useWordsInset()
   return (
     <>
       <SettingsPage large title="Profile">
-        <GroupedSection separatorInset={PROFILE_INSET}>
+        <GroupedSection>
           <StatsRow />
         </GroupedSection>
-        <GroupedSection separatorInset={PROFILE_INSET}>
-          <AppearanceRow />
-          <ReadingRow />
-          <PlaybackRow />
+        <GroupedSection separatorInset={inset}>
           <DownloadsRow />
+          <PlaybackRow />
           <AdsRow />
           <NotificationsRow />
+        </GroupedSection>
+        <GroupedSection separatorInset={inset}>
+          <AppearanceRow />
+          <ReadingRow />
           <SoundsRow />
         </GroupedSection>
-        <GroupedSection separatorInset={PROFILE_INSET}>
+        <GroupedSection separatorInset={inset}>
           <ServerRow />
-          <FilesRow />
           <ShareRow />
           <AboutRow />
         </GroupedSection>

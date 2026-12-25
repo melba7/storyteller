@@ -3,7 +3,7 @@ import { type Href, useRouter } from "expo-router"
 import { Plus } from "lucide-react-native"
 import { View } from "react-native"
 
-import { GroupedSection } from "@/apple-look/GroupedList"
+import { GroupedSection, useWordsInset } from "@/apple-look/GroupedList"
 import { canDeleteTheme, themesInUse } from "@/apple-look/themesInUse"
 import { Text } from "@/components/ui/text"
 import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
@@ -29,18 +29,18 @@ export function ThemesPage({ editor }: { editor: string }) {
     })
   return (
     <SettingsPage title="Custom Themes">
-      <GroupedSection footer="A theme has the colors of a book's page. Swipe one to the left to delete it.">
-        <ActionRow
-          title="New Theme"
-          label="Create new custom theme"
-          symbol={{ name: "plus", fallback: Plus }}
-          onPress={() => pushOnce(router, `${editor}/new` as Href & string)}
-        />
-      </GroupedSection>
       {preferences ? (
         <>
           <Themes dark={false} preferences={preferences} onOpen={open} />
           <Themes dark preferences={preferences} onOpen={open} />
+          <GroupedSection footer="Swipe a theme to the left to delete it.">
+            <ActionRow
+              title="New Theme"
+              label="Create new custom theme"
+              symbol={{ name: "plus", fallback: Plus }}
+              onPress={() => pushOnce(router, `${editor}/new` as Href & string)}
+            />
+          </GroupedSection>
         </>
       ) : null}
     </SettingsPage>
@@ -58,6 +58,7 @@ function Themes({
 }) {
   const { colorThemes, lightTheme, darkTheme } = preferences
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
+  const inset = useWordsInset()
   const themes = colorThemes.filter(({ isDark }) => isDark === dark)
   if (themes.length === 0) return null
 
@@ -73,7 +74,7 @@ function Themes({
   }
 
   return (
-    <GroupedSection title={dark ? "Dark" : "Light"} separatorInset={62}>
+    <GroupedSection title={dark ? "Dark" : "Light"} separatorInset={inset}>
       {themes.map((theme) => (
         <SwipeAway
           key={theme.name}

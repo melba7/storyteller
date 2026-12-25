@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 
-import { MainPill } from "@/apple-look/Buttons"
 import { GroupedSection } from "@/apple-look/GroupedList"
 import {
   DEFAULT_BACKUP_REPO,
@@ -16,6 +15,7 @@ import {
 
 import { FieldRow } from "./FieldRow"
 import { SettingsPage } from "./SettingsPage"
+import { PagePill } from "./SignInButtons"
 import { ActionRow, FactRow } from "./rows"
 
 const WHAT_FOR =
@@ -105,12 +105,7 @@ function BackupForm({ onSaved }: { onSaved: (repo: string) => void }) {
         />
       </GroupedSection>
       <View className="pt-6">
-        <MainPill
-          wide
-          label="Connect"
-          accessibilityLabel="Connect"
-          onPress={() => void save()}
-        />
+        <PagePill label="Connect" onPress={() => void save()} />
       </View>
     </>
   )

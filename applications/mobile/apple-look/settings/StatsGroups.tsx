@@ -22,31 +22,30 @@ import { useLeaveSheet } from "./useLeaveSheet"
 import { type Listening } from "./useListening"
 import { useShowsHeard } from "./useShowsHeard"
 
-/** Podcasts and books, and with `savedTime` what speed and skipping have saved. */
+/** Podcasts and books, for the time the bars show or, with a title, for another one. */
 export function Numbers({
   title,
   podcasts,
   books,
-  savedTime,
 }: {
-  title: string
+  title?: string
   podcasts: number
   books: number
-  savedTime?: Listening
 }) {
   return (
-    <>
-      <GroupedSection title={title}>
-        <FactRow title="Podcasts" value={summedLength(podcasts)} />
-        <FactRow title="Books" value={summedLength(books)} />
-      </GroupedSection>
-      {savedTime ? <Saved listening={savedTime} /> : null}
-    </>
+    <GroupedSection title={title}>
+      <FactRow title="Podcasts" value={summedLength(podcasts)} />
+      <FactRow title="Books" value={summedLength(books)} />
+    </GroupedSection>
   )
 }
 
 /** The time saved, the most first. What has saved nothing yet is left out. */
-function Saved({ listening: { podcasts, books } }: { listening: Listening }) {
+export function Saved({
+  listening: { podcasts, books },
+}: {
+  listening: Listening
+}) {
   const altogether = totalSaved(podcasts) + books.savedBySpeed
   if (altogether === 0) return null
   const rows = savedRows(podcasts)
@@ -59,7 +58,7 @@ function Saved({ listening: { podcasts, books } }: { listening: Listening }) {
     .sort((a, b) => b.seconds - a.seconds)
   return (
     <GroupedSection title="Time Saved">
-      <FactRow title="Altogether" value={summedLength(altogether)} />
+      <FactRow title="Total" value={summedLength(altogether)} />
       {rows.map(({ key, label, seconds }) => (
         <FactRow key={key} title={label} value={summedLength(seconds)} />
       ))}

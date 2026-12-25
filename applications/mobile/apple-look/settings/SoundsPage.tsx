@@ -16,19 +16,16 @@ export function SoundsPage() {
   if (!atmosphere.available) {
     return (
       <SettingsPage title="Sounds">
-        <EmptyState icon={Smartphone} title="Sounds need the iOS app" />
+        <EmptyState icon={Smartphone} title="Sounds Need the iOS App" />
       </SettingsPage>
     )
   }
   return (
     <SettingsPage title="Sounds">
-      <LofiAtmosphereControls
-        atmosphere={atmosphere}
-        footer="Quiet sounds of each scene under the narration of readalouds: rain, a fire, the sea. They only follow what you have heard, so they never give away what comes next."
-      />
+      <LofiAtmosphereControls atmosphere={atmosphere} className="mt-7" />
       {status ? (
         <>
-          <GroupedSection>
+          <GroupedSection footer="The sounds follow only what you have heard, so they never give away what comes next.">
             <SwitchRow
               title="Sounds While Reading"
               line="Without the narration they follow the pages"
@@ -38,7 +35,7 @@ export function SoundsPage() {
             />
             {status.atmosphere.pausesAvailable ? (
               <SwitchRow
-                title="Short Pauses at Big Scene Changes"
+                title="Pauses at Big Scenes"
                 line="The narrator waits while the sound swells"
                 on={status.atmosphere.pausesEnabled}
                 disabled={!status.atmosphere.enabled}

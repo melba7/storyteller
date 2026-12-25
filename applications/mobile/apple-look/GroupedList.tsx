@@ -52,10 +52,26 @@ export const groupTitleClass = "text-muted-foreground mb-2 px-5"
 /** Lines between rows, one point high. */
 export const groupLineClass = "bg-border"
 
-/** How far rows keep from the group's sides, and where the words after a symbol start. */
+/** How far rows keep from the group's sides, and what lies between a symbol and its words. */
 const SIDE = 20
-const SYMBOL_COLUMN = 30
 const SYMBOL_GAP = 12
+
+/** At iOS's accessibility sizes a row stands differently, and its symbols are larger. */
+function useBigRows() {
+  return useWindowDimensions().fontScale > 1.5
+}
+
+/** How wide the column of a row's symbol is, how large the symbol, and how large a small arrow. */
+export function useRowSymbols() {
+  return useBigRows()
+    ? { column: 40, symbol: 30, arrow: 18 }
+    : { column: 30, symbol: 22, arrow: 13 }
+}
+
+/** Where the words after a symbol start: the line between two such rows does too. */
+export function useWordsInset() {
+  return SIDE + useRowSymbols().column + SYMBOL_GAP
+}
 
 /**
  * The explanation under a group, 15 regular. Its lines have a whole height (as every text here
@@ -90,6 +106,7 @@ export function GroupedSection({
 }: SectionProps) {
   const items = Children.toArray(children)
   const group = useGroupClass()
+  const words = useWordsInset()
 
   return (
     <View className={cn(title ? "mt-9" : "mt-7", className)}>
@@ -109,7 +126,9 @@ export function GroupedSection({
             <Fragment key={isValidElement(child) ? child.key : i}>
               {child}
               {next ? (
-                <Separator inset={fixedInset ?? separatorInset(next)} />
+                <Separator
+                  inset={fixedInset ?? (hasSymbol(next) ? words : SIDE)}
+                />
               ) : null}
             </Fragment>
           )
@@ -133,14 +152,14 @@ type InsetProps = {
   children?: ReactNode
 }
 
-function separatorInset(next: unknown) {
-  if (!isValidElement(next)) return SIDE
+function hasSymbol(next: unknown): boolean {
+  if (!isValidElement(next)) return false
   let props = (next as ReactElement<InsetProps>).props
   // A row wrapped in `<Link asChild>` is the Link's only child.
   if (props.asChild && isValidElement(props.children)) {
     props = (props.children as ReactElement<InsetProps>).props
   }
-  return props.icon || props.leading ? SIDE + SYMBOL_COLUMN + SYMBOL_GAP : SIDE
+  return Boolean(props.icon || props.leading)
 }
 
 function Separator({ inset }: { inset: number }) {
@@ -159,7 +178,7 @@ export function RowChevron() {
   return (
     <SFIcon
       name="chevron.right"
-      size={13}
+      size={useRowSymbols().arrow}
       weight="semibold"
       color={quiet}
       fallback={ChevronRight}
@@ -170,7 +189,7 @@ export function RowChevron() {
 /** A row's symbol, in a column that is the same for all of them, so that the words line up. */
 export function RowSymbol({ children }: { children: ReactNode }) {
   return (
-    <View className="items-center" style={{ width: SYMBOL_COLUMN }}>
+    <View className="items-center" style={{ width: useRowSymbols().column }}>
       {children}
     </View>
   )
@@ -229,7 +248,8 @@ export function GroupedRow({
     title != null || subtitle != null || value != null || trailing != null
   // As iOS does it: at its accessibility sizes a title has no room for its words beside a value or
   // a row of choices.
-  const valueBelow = useWindowDimensions().fontScale > 1.5
+  const valueBelow = useBigRows()
+  const { symbol } = useRowSymbols()
   const choicesBelow =
     valueBelow && isValidElement(trailing) && trailing.type === ButtonGroup
   const valueText =
@@ -251,7 +271,7 @@ export function GroupedRow({
         <View className="min-h-[54px] flex-row items-center gap-3 py-2.5">
           {icon ? (
             <RowSymbol>
-              <Icon as={icon} size={22} className="text-primary" />
+              <Icon as={icon} size={symbol} className="text-primary" />
             </RowSymbol>
           ) : null}
           {leading ? <RowSymbol>{leading}</RowSymbol> : null}

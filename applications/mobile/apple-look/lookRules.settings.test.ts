@@ -37,7 +37,10 @@ describe("the pages behind Settings", () => {
     // Save is the bar's own button, which iOS dims.
     expect(editor).toMatch(/disabled=\{cannotSave\}/)
     // A field in the app's dark grey had the theme's dark words on it: only the page has them now.
-    expect(editor.match(/color: foreground/g)).toHaveLength(1)
+    expect(editor).toMatch(
+      /<PagePreview\b[^>]*colors=\{\{ foreground, background \}\}/,
+    )
+    expect(editor).not.toMatch(/color: foreground/)
     expect(editor).toMatch(/<FieldRow\b/)
   })
 })

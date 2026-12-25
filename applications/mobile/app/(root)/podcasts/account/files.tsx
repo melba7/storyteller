@@ -1,6 +1,7 @@
-// LOFI-FORK: a page of the account sheet (see FORK.md).
-import { FilesPage } from "@/apple-look/settings/FilesPage"
+// LOFI-FORK: "Your Files" is a part of Import and Export now; its old address leads there (see
+// FORK.md).
+import { SharePage } from "@/apple-look/settings/SharePage"
 
 export default function Screen() {
-  return <FilesPage />
+  return <SharePage />
 }

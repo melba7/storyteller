@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   type AppleSyncStatus,
+  NOT_LINKED,
   describeStatus,
   problemFor,
   retryDelay,
@@ -19,7 +20,7 @@ const NOW = Date.UTC(2030, 0, 10, 12, 0, 0)
 
 describe("problemFor", () => {
   it("says in plain words why there is nothing to read", () => {
-    expect(problemFor({ status: "notLinked" })).toBe("Folder not linked")
+    expect(problemFor({ status: "notLinked" })).toBe(NOT_LINKED)
     expect(problemFor({ status: "folderGone" })).toBe(
       "The linked folder can't be opened",
     )

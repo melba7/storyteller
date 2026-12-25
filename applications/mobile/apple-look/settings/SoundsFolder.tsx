@@ -77,8 +77,8 @@ export function SoundsFolder({
         title="Sounds Folder"
         footer={
           linked
-            ? "New sounds, book scores and tracks in this folder are copied by themselves when the app opens."
-            : "Pick the folder your Mac scores into, for example from iCloud Drive. New sounds and scores then arrive by themselves."
+            ? "New sounds and scores in it are copied when the app opens."
+            : "The folder your Mac scores into, for example in iCloud Drive. New sounds and scores then arrive by themselves."
         }
       >
         <FactRow

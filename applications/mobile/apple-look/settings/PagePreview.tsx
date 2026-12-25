@@ -2,7 +2,7 @@
 import { Text, View, useColorScheme } from "react-native"
 
 import { RADIUS } from "@/apple-look/look"
-import { type Preferences } from "@/database/preferencesTypes"
+import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 
 import { fontFace, markColor, pageTheme } from "./reading"
 
@@ -11,16 +11,25 @@ const SIZE = 17
 
 /**
  * Every change on the page Reading is seen here at once: colours, font, size, line height,
- * alignment, margins and the marked sentence.
+ * alignment, margins and the marked sentence. The editor of a theme passes its `colors`.
+ *
+ * The words are Dickens's. They are short, so that they stand evenly in justified lines too.
  */
-export function PagePreview({ preferences }: { preferences: Preferences }) {
-  const theme = pageTheme(preferences, useColorScheme() === "dark")
+export function PagePreview({
+  preferences,
+  colors,
+}: {
+  preferences: Preferences
+  colors?: Pick<ColorTheme, "foreground" | "background">
+}) {
+  const current = pageTheme(preferences, useColorScheme() === "dark")
+  const theme = colors ?? current
   const { typography, layout, readaloudDecoratorStyle, readaloudColor } =
     preferences
   const size = SIZE * typography.scale
   return (
     <View
-      className="border-border mt-4 overflow-hidden border py-5"
+      className="border-border mt-7 overflow-hidden border py-5"
       style={{
         backgroundColor: theme?.background,
         borderRadius: RADIUS.group,
@@ -41,7 +50,7 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
           textAlign: typography.alignment,
         }}
       >
-        It is a truth universally acknowledged,{" "}
+        It was the best of times,{" "}
         <Text
           style={
             readaloudDecoratorStyle === "underline"
@@ -49,9 +58,10 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
               : { backgroundColor: markColor(readaloudColor) }
           }
         >
-          that a single man in possession of a good fortune,
+          it was the worst of times,
         </Text>{" "}
-        must be in want of a wife.
+        it was the age of wisdom, it was the age of foolishness, it was the
+        spring of hope, it was the winter of despair.
       </Text>
     </View>
   )

@@ -7,7 +7,7 @@ import { type ReactNode } from "react"
 import { ActivityIndicator, View } from "react-native"
 
 import { type Symbol } from "@/apple-look/Buttons"
-import { GroupedRow } from "@/apple-look/GroupedList"
+import { GroupedRow, useRowSymbols } from "@/apple-look/GroupedList"
 import { useTone } from "@/apple-look/Tone"
 import { Menu } from "@/components/ui/menu"
 import { Switch } from "@/components/ui/switch"
@@ -26,7 +26,8 @@ type Common = {
 
 /** The symbol at the left of a row. The row keeps a column for it. */
 export function AccentSymbol({ symbol }: { symbol: Symbol }) {
-  return <SFIcon {...symbol} size={22} color={useTone().accent} />
+  const { symbol: size } = useRowSymbols()
+  return <SFIcon {...symbol} size={size} color={useTone().accent} />
 }
 
 /** Yes or no. The switch waits until `on` is known, and its row keeps its height meanwhile. */
@@ -74,6 +75,7 @@ export function MenuRow<T extends string | number | boolean | null>({
   onChoose: (choice: T) => void
 }) {
   const { quiet } = useTone()
+  const { arrow } = useRowSymbols()
   return (
     <Menu
       actions={choices.map((choice) => ({
@@ -96,7 +98,7 @@ export function MenuRow<T extends string | number | boolean | null>({
           <SFIcon
             name="chevron.up.chevron.down"
             fallback={ChevronsUpDown}
-            size={12}
+            size={arrow - 1}
             color={quiet}
           />
         }

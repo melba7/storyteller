@@ -3,17 +3,18 @@
 import { Link, useRouter } from "expo-router"
 import { Plus, Server as ServerIcon } from "lucide-react-native"
 import { useState } from "react"
-import { Alert } from "react-native"
+import { Alert, View } from "react-native"
 
 import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
 import { LoginButton } from "@/components/LoginButton"
+import { Text } from "@/components/ui/text"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { useDeleteServerMutation, useListServersQuery } from "@/store/localApi"
 
 import { SettingsPage } from "./SettingsPage"
-import { SignInAgainRow, SignInRow } from "./SignInButtons"
+import { SignInAgainPill, SignInPill } from "./SignInButtons"
 import { ACCOUNT_ADD_SERVER_HREF } from "./places"
 import { ActionRow, FactRow, Problem } from "./rows"
 
@@ -51,7 +52,7 @@ export function ServerPage() {
   )
 }
 
-/** One server: its address, who is signed in, and the way out. */
+/** One server: what is wrong with its sign-in, its address, who is signed in, and the way out. */
 function ServerGroup({ server }: { server: Server }) {
   const [deleteServer] = useDeleteServerMutation()
   const refused = useRefusedServers().some(({ uuid }) => uuid === server.uuid)
@@ -80,48 +81,58 @@ function ServerGroup({ server }: { server: Server }) {
     )
   }
 
+  const signedOut = !server.username
   return (
-    <GroupedSection
-      footer={
-        problem ? (
-          <Problem>{problem}</Problem>
-        ) : refused ? (
-          <Problem>
-            The server no longer knows this phone. Until you sign in again, no
-            new books and covers arrive.
-          </Problem>
-        ) : (
-          "Your books, places and highlights come from here."
-        )
-      }
-    >
-      <Link href={address} asChild>
-        <GroupedRow
-          title="Address"
-          value={hostname}
-          hideChevron
-          accessibilityLabel={`Address, ${hostname}. Opens in the browser`}
-          onPress={() => {}}
-        />
-      </Link>
-      {server.username ? (
-        <FactRow title="Signed In As" value={server.username} />
+    <>
+      {signedOut || refused ? (
+        <GroupedSection footer={problem ? <Problem>{problem}</Problem> : null}>
+          <View className="gap-1.5 px-5 pt-5 pb-6">
+            <Text variant="headline" className="text-center">
+              {signedOut ? "You're Not Signed In" : "Your Sign-In Has Ended"}
+            </Text>
+            <Text
+              variant="second"
+              className="text-muted-foreground pb-4 text-center"
+            >
+              {signedOut
+                ? "Sign in to see your books and to keep your places."
+                : "Sign in again to get new books and covers, and to keep your places."}
+            </Text>
+            <LoginButton
+              {...signIn}
+              as={signedOut ? SignInPill : SignInAgainPill}
+            />
+          </View>
+        </GroupedSection>
       ) : null}
-      {server.username ? (
-        refused ? (
-          <LoginButton {...signIn} as={SignInAgainRow} />
-        ) : null
-      ) : (
-        <LoginButton {...signIn} as={SignInRow} />
-      )}
-      {server.username ? (
-        <ActionRow
-          title="Log Out"
-          label={`Log out of ${hostname}`}
-          destructive
-          onPress={confirmLogOut}
-        />
-      ) : null}
-    </GroupedSection>
+      <GroupedSection
+        footer={
+          signedOut || refused
+            ? undefined
+            : "Your books, places and highlights come from here."
+        }
+      >
+        <Link href={address} asChild>
+          <GroupedRow
+            title="Address"
+            value={hostname}
+            hideChevron
+            accessibilityLabel={`Address, ${hostname}. Opens in the browser`}
+            onPress={() => {}}
+          />
+        </Link>
+        {signedOut ? null : (
+          <FactRow title="Signed In As" value={server.username} />
+        )}
+        {signedOut ? null : (
+          <ActionRow
+            title="Log Out"
+            label={`Log out of ${hostname}`}
+            destructive
+            onPress={confirmLogOut}
+          />
+        )}
+      </GroupedSection>
+    </>
   )
 }
