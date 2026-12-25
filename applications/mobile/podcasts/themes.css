@@ -1,6 +1,21 @@
-/* LOFI-FORK: the Podcasts section's extra themes (see FORK.md). Pulled in by global.css and
+/* LOFI-FORK: the extra themes and the reading themes (see FORK.md). Pulled in by global.css and
    listed in metro.config.js. Uniwind needs every theme to declare the same variables as light
-   and dark in global.css; modules/podcasts/theme.test.ts checks that. */
+   and dark in global.css; modules/podcasts/theme.test.ts checks that, and that everything that
+   is drawn on something else can be read on it.
+
+   What the colours are for (docs/POLISH-DESIGN.md, section 3):
+   background, foreground    a page and its words
+   muted-foreground          quiet words and symbols, on any ground of the theme
+   secondary                 a card, a note, a field on the page
+   accent, accent-quiet      a small pill or a quiet round button, and quiet words on it
+   primary                   words and symbols that can be tapped
+   primary-fill              the filled pill, with primary-fill-foreground on it
+   border                    lines. See-through, so they show on a page, a card and a sheet alike
+   grouped, group            a page of settings and its groups
+   sheet, sheet-group        the same in a sheet that lies over a page
+   ad                        only ads
+   destructive               only deleting
+   input                     a field inside a group */
 
 /* The width from which iOS puts a page's large title 20 pt from the side instead of 16. A page's
    own sides follow it with "px-safe-or-4 plus:px-safe-or-5" (see apple-look/pageSides.ts). */
@@ -10,50 +25,66 @@
 
 @layer theme {
   :root {
-    /* Extra Dark: true black backgrounds, for OLED screens. */
+    /* Extra Dark: black with darker cards than Dark, and orange. */
     @variant pod-black {
       --color-background: #000000;
       --color-foreground: #fafafa;
-      --color-card: #000000;
+      --color-card: #161616;
       --color-card-foreground: #fafafa;
-      --color-popover: #0a0a0a;
+      --color-popover: #161616;
       --color-popover-foreground: #fafafa;
       --color-primary: #ef7f3e;
       --color-primary-foreground: #000000;
-      --color-secondary: #1a1a1a;
+      --color-primary-fill: #b84d0f;
+      --color-primary-fill-foreground: #ffffff;
+      --color-secondary: #161616;
       --color-secondary-foreground: #fafafa;
-      --color-muted: #1a1a1a;
+      --color-muted: #161616;
       --color-muted-foreground: #a3a3a3;
-      --color-accent: #1a1a1a;
+      --color-accent: #262626;
       --color-accent-foreground: #fafafa;
-      --color-link: #73c1fc;
-      --color-destructive: #e14e4e;
-      --color-border: #262626;
+      --color-accent-quiet: #adadad;
+      --color-link: #ef7f3e;
+      --color-destructive: #ff6961;
+      --color-ad: #ffd166;
+      --color-border: #5a5a5a80;
       --color-input: #262626;
-      --color-ring: #737373;
+      --color-ring: #4a4a4a;
+      --color-grouped: #000000;
+      --color-group: #161616;
+      --color-sheet: #161616;
+      --color-sheet-group: #262626;
     }
 
     /* Midnight: a deep blue night. */
     @variant pod-midnight {
       --color-background: #0b1426;
       --color-foreground: #e6ecf7;
-      --color-card: #101c33;
+      --color-card: #16233f;
       --color-card-foreground: #e6ecf7;
-      --color-popover: #101c33;
+      --color-popover: #16233f;
       --color-popover-foreground: #e6ecf7;
       --color-primary: #7aa7ff;
       --color-primary-foreground: #0b1426;
-      --color-secondary: #172544;
+      --color-primary-fill: #2f63d6;
+      --color-primary-fill-foreground: #ffffff;
+      --color-secondary: #16233f;
       --color-secondary-foreground: #e6ecf7;
-      --color-muted: #172544;
+      --color-muted: #16233f;
       --color-muted-foreground: #9aa9c7;
-      --color-accent: #172544;
+      --color-accent: #20325a;
       --color-accent-foreground: #e6ecf7;
-      --color-link: #8fc0ff;
-      --color-destructive: #f06a6a;
-      --color-border: #223357;
-      --color-input: #223357;
+      --color-accent-quiet: #a9b7d2;
+      --color-link: #7aa7ff;
+      --color-destructive: #ff8078;
+      --color-ad: #ffd166;
+      --color-border: #5a76b252;
+      --color-input: #20325a;
       --color-ring: #4d6aa8;
+      --color-grouped: #0b1426;
+      --color-group: #16233f;
+      --color-sheet: #121e36;
+      --color-sheet-group: #1d2d51;
     }
 
     /* Paper: warm sepia, light. */
@@ -64,42 +95,120 @@
       --color-card-foreground: #3b2f22;
       --color-popover: #faf4e4;
       --color-popover-foreground: #3b2f22;
-      --color-primary: #9a4a1a;
+      --color-primary: #8a4013;
       --color-primary-foreground: #fbf5e6;
-      --color-secondary: #e9dfc6;
+      --color-primary-fill: #8a4013;
+      --color-primary-fill-foreground: #fbf5e6;
+      --color-secondary: #ebe1ca;
       --color-secondary-foreground: #3b2f22;
-      --color-muted: #e9dfc6;
-      --color-muted-foreground: #6f604d;
-      --color-accent: #e9dfc6;
+      --color-muted: #ebe1ca;
+      --color-muted-foreground: #655643;
+      --color-accent: #e4d8ba;
       --color-accent-foreground: #3b2f22;
-      --color-link: #1f5f8b;
-      --color-destructive: #b83232;
-      --color-border: #d8cbab;
-      --color-input: #d8cbab;
+      --color-accent-quiet: #5c4e3c;
+      --color-link: #8a4013;
+      --color-destructive: #a62a2a;
+      --color-ad: #7a4e00;
+      --color-border: #6f5a3333;
+      --color-input: #e8ddc2;
       --color-ring: #a8987a;
+      --color-grouped: #ebe1ca;
+      --color-group: #faf4e4;
+      --color-sheet: #ebe1ca;
+      --color-sheet-group: #faf4e4;
     }
 
     /* Forest: dark green. */
     @variant pod-forest {
       --color-background: #0d1a14;
       --color-foreground: #e4efe6;
-      --color-card: #12231b;
+      --color-card: #182b21;
       --color-card-foreground: #e4efe6;
-      --color-popover: #12231b;
+      --color-popover: #182b21;
       --color-popover-foreground: #e4efe6;
       --color-primary: #6fcf8f;
       --color-primary-foreground: #0d1a14;
-      --color-secondary: #1b3226;
+      --color-primary-fill: #217e48;
+      --color-primary-fill-foreground: #ffffff;
+      --color-secondary: #182b21;
       --color-secondary-foreground: #e4efe6;
-      --color-muted: #1b3226;
+      --color-muted: #182b21;
       --color-muted-foreground: #9bb5a5;
-      --color-accent: #1b3226;
+      --color-accent: #233f30;
       --color-accent-foreground: #e4efe6;
-      --color-link: #7fd0e0;
-      --color-destructive: #e86a5f;
-      --color-border: #25402f;
-      --color-input: #25402f;
+      --color-accent-quiet: #a9c1b2;
+      --color-link: #6fcf8f;
+      --color-destructive: #ff8078;
+      --color-ad: #ffd166;
+      --color-border: #5c8f724d;
+      --color-input: #233f30;
       --color-ring: #4f7a62;
+      --color-grouped: #0d1a14;
+      --color-group: #182b21;
+      --color-sheet: #14251c;
+      --color-sheet-group: #203a2c;
+    }
+
+    /* The reading page and its sheets. These are "Day" and "Night"; the app puts the colours of
+       the reading themes in use over them (apple-look/themeColors.ts). */
+    @variant reader-light {
+      --color-background: #ffffff;
+      --color-foreground: #212529;
+      --color-card: #ffffff;
+      --color-card-foreground: #212529;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #212529;
+      --color-primary: #7223d8;
+      --color-primary-foreground: #ffffff;
+      --color-primary-fill: #7223d8;
+      --color-primary-fill-foreground: #ffffff;
+      --color-secondary: #f2f2f2;
+      --color-secondary-foreground: #212529;
+      --color-muted: #f2f2f2;
+      --color-muted-foreground: #676a6c;
+      --color-accent: #ebebec;
+      --color-accent-foreground: #212529;
+      --color-accent-quiet: #67696d;
+      --color-link: #7223d8;
+      --color-destructive: #c4281c;
+      --color-ad: #8a5a00;
+      --color-border: #e0e0e1;
+      --color-input: #ebebec;
+      --color-ring: #cacbcc;
+      --color-grouped: #f2f2f2;
+      --color-group: #ffffff;
+      --color-sheet: #f2f2f2;
+      --color-sheet-group: #ffffff;
+    }
+
+    @variant reader-dark {
+      --color-background: #212529;
+      --color-foreground: #dee2e6;
+      --color-card: #34383c;
+      --color-card-foreground: #dee2e6;
+      --color-popover: #34383c;
+      --color-popover-foreground: #dee2e6;
+      --color-primary: #c5a4f5;
+      --color-primary-foreground: #000000;
+      --color-primary-fill: #8e4bea;
+      --color-primary-fill-foreground: #ffffff;
+      --color-secondary: #34383c;
+      --color-secondary-foreground: #dee2e6;
+      --color-muted: #34383c;
+      --color-muted-foreground: #afb3b7;
+      --color-accent: #414549;
+      --color-accent-foreground: #dee2e6;
+      --color-accent-quiet: #b0b4b8;
+      --color-link: #c5a4f5;
+      --color-destructive: #f09f9d;
+      --color-ad: #ffd166;
+      --color-border: #474b4f;
+      --color-input: #414549;
+      --color-ring: #565a5e;
+      --color-grouped: #212529;
+      --color-group: #34383c;
+      --color-sheet: #34383c;
+      --color-sheet-group: #414549;
     }
   }
 }
