@@ -5,7 +5,7 @@
 // waiting or stuck, and its own last check and problem. The phone writes
 // `Books/phone-requests.json`: the books the listener asked sounds for. These are the rules for
 // reading the one and writing the other, and the words the app shows. Nothing here touches the
-// folder (useBookSounds.ts does).
+// folder (useSceneSounds.ts does).
 import type { LinkedFileRead, LofiLinkedFolder } from "@/modules/lofi-score"
 import { timeAgo } from "@/modules/lofi-score/status"
 
@@ -161,7 +161,7 @@ export function requestsText(requests: readonly BookRequest[]): string {
 
 // MARK: What a book shows
 
-export type BookSounds =
+export type SceneSounds =
   | { kind: "ready"; label: string; detail?: string | undefined }
   | { kind: "arriving"; label: string }
   | { kind: "making"; label: string; progress: number }
@@ -197,14 +197,14 @@ export function macLine(status: MacStatus | null, now: number): string {
  * What one book's page says about its sounds. `hasTrack` is the phone's own answer for the
  * open book (its sounds are on this phone whatever the Mac says).
  */
-export function bookSounds(
+export function sceneSoundsFor(
   uuid: string,
   status: MacStatus | null,
   requests: readonly BookRequest[],
   folder: LofiLinkedFolder | null | undefined,
   hasTrack = false,
   now = Date.now(),
-): BookSounds {
+): SceneSounds {
   const mac = status?.books.find((b) => b.uuid === uuid)
   if (mac?.state === "ready" && !onPhone(mac.scoredAt, folder)) {
     return hasTrack

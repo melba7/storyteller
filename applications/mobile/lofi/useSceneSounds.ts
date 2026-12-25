@@ -3,7 +3,7 @@
 // One shared copy of the Mac's status and the phone's requests, read from the linked sounds
 // folder when a screen that shows them opens and every minute while one is open. When the
 // Mac has finished a book the phone has not got, the folder is looked at by itself, so new
-// sounds arrive without "Check for new files". The rules are in bookSounds.ts.
+// sounds arrive without "Check for new files". The rules are in sceneSounds.ts.
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
 
 import { logger } from "@/logger"
@@ -20,7 +20,7 @@ import {
   parseMacStatus,
   parseRequests,
   requestsText,
-} from "./bookSounds"
+} from "./sceneSounds"
 
 type Shared = {
   status: MacStatus | null
@@ -101,7 +101,7 @@ async function readBoth(folder: LofiLinkedFolder | null | undefined) {
  * The Mac's status and the phone's requests, kept fresh while the calling screen is open.
  * `folder` is the linked folder from the atmosphere's status (null when none is linked).
  */
-export function useBookSounds(folder: LofiLinkedFolder | null | undefined) {
+export function useSceneSounds(folder: LofiLinkedFolder | null | undefined) {
   const state = useSyncExternalStore(subscribe, () => shared)
   const linked = !!folder
   // The folder's fields change on every poll of the status; the timer reads the newest.

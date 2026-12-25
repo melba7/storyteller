@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   ARRIVAL_MARGIN,
   type MacStatus,
-  bookSounds,
+  sceneSoundsFor,
   changeRequests,
   macLine,
   needsLook,
@@ -13,7 +13,7 @@ import {
   parseRequests,
   requestsText,
   soundsSummary,
-} from "./bookSounds"
+} from "./sceneSounds"
 
 const NOW = Date.parse("2026-12-25T20:00:00Z")
 const at = (iso: string) => Math.floor(Date.parse(iso) / 1000)
@@ -76,7 +76,7 @@ describe("the Mac's status file", () => {
 
 describe("what a book's page says", () => {
   it("says a scored book that reached the phone has scene sounds, and when they were made", () => {
-    const shown = bookSounds("hell", status, [], synced, false, NOW)
+    const shown = sceneSoundsFor("hell", status, [], synced, false, NOW)
     expect(shown).toEqual({
       kind: "ready",
       label: "Scene Sounds",
@@ -86,21 +86,23 @@ describe("what a book's page says", () => {
 
   it("says sounds are on their way while the phone has not looked since they were made", () => {
     const early = { ...synced, lastSync: at("2026-12-24T06:17:00Z") }
-    expect(bookSounds("hell", status, [], early, false, NOW).kind).toBe(
+    expect(sceneSoundsFor("hell", status, [], early, false, NOW).kind).toBe(
       "arriving",
     )
-    expect(bookSounds("hell", status, [], early, true, NOW).label).toBe(
+    expect(sceneSoundsFor("hell", status, [], early, true, NOW).label).toBe(
       "Newer Scene Sounds on Their Way",
     )
     const later = {
       ...synced,
       lastSync: at("2026-12-24T06:16:00Z") + ARRIVAL_MARGIN,
     }
-    expect(bookSounds("hell", status, [], later, false, NOW).kind).toBe("ready")
+    expect(sceneSoundsFor("hell", status, [], later, false, NOW).kind).toBe(
+      "ready",
+    )
   })
 
   it("shows how far the Mac has got", () => {
-    expect(bookSounds("dune", status, [], synced, false, NOW)).toEqual({
+    expect(sceneSoundsFor("dune", status, [], synced, false, NOW)).toEqual({
       kind: "making",
       label: "Making Scene Sounds, 42%",
       progress: 0.42,
@@ -108,7 +110,7 @@ describe("what a book's page says", () => {
   })
 
   it("gives the reason a book stopped", () => {
-    const shown = bookSounds("kafka", status, [], synced, false, NOW)
+    const shown = sceneSoundsFor("kafka", status, [], synced, false, NOW)
     expect(shown).toMatchObject({
       kind: "stuck",
       detail: "Claude on your Mac is signed out.",
@@ -117,7 +119,7 @@ describe("what a book's page says", () => {
 
   it("waits for the Mac after asking, with when it last checked", () => {
     const asked = [{ uuid: "new", title: "New", askedAt: 1 }]
-    const shown = bookSounds("new", status, asked, synced, false, NOW)
+    const shown = sceneSoundsFor("new", status, asked, synced, false, NOW)
     expect(shown).toEqual({
       kind: "waiting",
       label: "Waiting for Your Mac",
@@ -126,10 +128,10 @@ describe("what a book's page says", () => {
   })
 
   it("trusts the phone's own track for a book the Mac doesn't list", () => {
-    expect(bookSounds("redwood", status, [], synced, true, NOW).kind).toBe(
+    expect(sceneSoundsFor("redwood", status, [], synced, true, NOW).kind).toBe(
       "ready",
     )
-    expect(bookSounds("redwood", status, [], synced, false, NOW).kind).toBe(
+    expect(sceneSoundsFor("redwood", status, [], synced, false, NOW).kind).toBe(
       "none",
     )
   })
