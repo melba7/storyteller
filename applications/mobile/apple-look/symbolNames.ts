@@ -61,6 +61,7 @@ export const SYMBOLS: Readonly<Record<string, Pair>> = {
   CloudOff: ["wifi.slash"],
   CloudRain: ["cloud.rain", "cloud.rain.fill"],
   Columns2: ["rectangle.split.2x1", "rectangle.split.2x1.fill"],
+  Copy: ["doc.on.doc", "doc.on.doc.fill"],
   Cpu: ["cpu", "cpu.fill"],
   Download: ["arrow.down.circle", "arrow.down.circle.fill"],
   Ellipsis: ["ellipsis"],
