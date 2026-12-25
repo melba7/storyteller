@@ -30,6 +30,11 @@ describe("the pages behind Settings", () => {
     expect(log).toMatch(/<EmptyState\b/)
     // Not before the day's file is read, or the empty words would flash.
     expect(log).toMatch(/useState<LogEntry\[\] \| null>\(null\)/)
+    // An entry is a time and a sentence. What only a developer can read is folded under it.
+    expect(log).toMatch(
+      /\{open \? \(\s*<Text\s+variant="date"[\s\S]*?fontFamily: CODE[\s\S]*?\{detail\}/,
+    )
+    expect(log).toContain("{ expanded: open }")
   })
 
   it("leave a switch that is on in iOS's own green, everywhere", () => {
