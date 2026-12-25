@@ -912,3 +912,7 @@ One line per lesson.
   meanwhile told the same place with a new time, which would have won over a
   further place from another device. When something is kept that was thrown away
   before, look at what its making anew did on the side.
+- 2026-12-25: All 15 ads that `teach_snap.py` had added from second downloads
+  were the show itself, because two episodes of The Daily had been cut anew. The
+  fault had been seen on Nov 26 and only written down under "Later". Read what a
+  rule adds without a reader, and mend at once what can skip the show.

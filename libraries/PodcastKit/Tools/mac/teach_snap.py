@@ -15,15 +15,18 @@ so their times are exact to a frame. For each label in <folder>/labels this tool
   a label whose border moved. A border may grow outward as far as the stretch goes, but it never
   moves inward by more than 10 s: a label that is partly a baked-in ad that both downloads have
   keeps its start, and nothing Claude marked is left out for more than 10 s.
-- A stretch of 10 s or more that Claude's labels, as they are after snapping, do not cover by half
-  is added as a "sponsor" with "confidence": "medium" (the training, the habits and the score take
-  it; the library and the sound prints, which take only "high", do not spread a guessed sort) and
-  "who": "", and an extra key "origin": "copy" that says where it came from. That it is a sponsor
-  is a guess; it could be a network promo. Shorter stretches are left out.
+- A stretch of 10 s or more that Claude marked, but that the labels no longer cover by half once
+  their borders have moved, is added as a "sponsor" with "confidence": "medium" (the training, the
+  habits and the score take it; the library and the sound prints, which take only "high", do not
+  spread a guessed sort) and "who": "", and an extra key "origin": "copy" that says where it came
+  from. That it is a sponsor is a guess; it could be a network promo. Shorter stretches are left
+  out.
 - A stretch longer than 300 s (the library's longest ad) is left out, for adding and for moving.
 - An episode with no truth file, or whose two downloads agreed (a truth file with no stretch), is
   copied as it was, byte for byte. So is one whose downloads differ all over the talk (more than
   teach_truth.MOST_STRETCHES places): they are two mixes of the episode, and no ad is in that.
+  And so is one whose downloads differ for 10 s or more where Claude marked no ad: the show was cut
+  anew between them. Of 547 comparisons five held such stretches, and every one was the show itself.
 
 Claude's own <folder>/labels are never changed. Every label gets a snapped one, so the folder can
 stand in for `labels` in the later steps (--labels labels-snapped). A label of Claude's that moves
@@ -87,6 +90,19 @@ def claims(segments, usable, stretches):
         if best:
             claimed.setdefault(best[1], []).append(i)
     return claimed
+
+
+def check_versions(segments, stretches):
+    """Raises ValueError when the downloads differ for ADD_SECONDS or more where Claude marked
+    nothing. Claude read every line, so that is no ad but a part of the show that was cut anew, and
+    the comparison says nothing about the ads."""
+    marked = [one for one in segments if isinstance(one, dict) and is_time(one.get("start"))
+              and is_time(one.get("end"))]
+    for start, end in stretches:
+        shared = sum(overlap(one["start"], one["end"], start, end) for one in marked)
+        if end - start >= ADD_SECONDS and shared * 2 < end - start:
+            raise ValueError("The downloads differ from %.0f to %.0f s, where Claude marked no ad, so "
+                             "they are two versions of the episode" % (start, end))
 
 
 def snap_label(label, stretches, lines):
@@ -185,6 +201,7 @@ def snap_folder(folder, labels, out, say):
             truth = read_text(truth_path(folder, identifier))
             try:
                 stretches = None if truth is None else read_comparison(truth)
+                check_versions(label["segments"], stretches or [])
             except ValueError as error:
                 say("The comparison of %s was not used: %s." % (identifier, error))
                 stretches = None

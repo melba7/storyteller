@@ -3633,11 +3633,6 @@ other document has.
 - The same round, in the scorecard: when a new stretch joins a skip with no ad
   to a skip of an ad, "skips with no ad" falls by one although the same show
   time is cut. Read that number together with the breaks that start early.
-- The second-copy trial (2026-11-26), found and not fixed: `teach_snap.py` adds
-  every unmarked differing stretch of 10 to 300 s as a sponsor label, so an
-  episode whose second download is another version of it (The Daily
-  `b97026c08408` on the shelf, 86% differing) gets show content labelled as ads
-  in `labels-snapped`; it needs the same more-than-half guard.
 - Ad skipping to 95%, round B (2026-11-24), found and not fixed: at the `off`
   level a show still gets a whole-episode run of Apple's model (battery); skip
   the model at `off` but save the final file with the model version. A per-show
