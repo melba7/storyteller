@@ -59,7 +59,7 @@ function Fact({
 }: Omit<InfoFact, "around"> & { opens?: boolean }) {
   const tone = useTone()
   // The chevron stands beside the words, also where they wrap.
-  const { style: width, ...measured } = useWordsWidth(value)
+  const { style: width, onRoom, ...measured } = useWordsWidth(value)
   return (
     <View accessible accessibilityLabel={`${label}, ${value}`}>
       <Text
@@ -70,7 +70,7 @@ function Fact({
       >
         {label}
       </Text>
-      <View className="flex-row items-center gap-[5px]">
+      <View className="flex-row items-center gap-[5px]" onLayout={onRoom}>
         <Text
           variant="second"
           className="shrink"
