@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Ellipsis, Pause, Play } from "lucide-react-native"
-import { Pressable, View } from "react-native"
+import { Pause, Play } from "lucide-react-native"
+import { View } from "react-native"
 
 import { SmallPill } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
@@ -8,14 +8,14 @@ import { BUTTON } from "@/apple-look/look"
 import { downloadLook } from "@/modules/podcasts/downloads"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { END_OUT } from "@/modules/podcasts/episodeRowSize"
+import { Podcasts } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
 
 import { DownloadButton } from "./DownloadButton"
-import { EpisodeMenu } from "./EpisodeMenu"
+import { EpisodeMenuButton, type EpisodeMenuState } from "./EpisodeMenu"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
-import { SFIcon } from "./SFIcon"
 import { useDownload } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 
@@ -23,9 +23,12 @@ import { useEpisodeSpeed } from "./useListenSpeed"
 export function EpisodePill({
   episode,
   show,
+  onPlay,
 }: {
   episode: StoredEpisode
   show: Show | null
+  /** Starts it, for an episode of Up Next; left out, the episode itself is played. */
+  onPlay?: (() => void) | undefined
 }) {
   const status = useEpisodeStatus(episode.id)
   const look = capsuleLook(episode, useEpisodeSpeed(episode, show))
@@ -45,7 +48,10 @@ export function EpisodePill({
         accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
           .filter((part) => part !== "")
           .join(", ")}
-        onPress={() => pressEpisode(episode, show, status)}
+        onPress={() => {
+          if (onPlay && !playing) onPlay()
+          else pressEpisode(episode, show, status)
+        }}
       />
     </View>
   )
@@ -54,10 +60,10 @@ export function EpisodePill({
 /** The dots that open an episode's menu, and the download arrow until it is on the phone. */
 export function EpisodeEnd({
   episode,
-  show,
+  menu,
 }: {
   episode: StoredEpisode
-  show: Show | null
+  menu: EpisodeMenuState
 }) {
   const { quiet, kind } = useTone()
   const look = downloadLook(useDownload(episode.id), episode.title)
@@ -79,14 +85,9 @@ export function EpisodeEnd({
           {...(kind === "cover" ? { tone: "onColor", ink: quiet } : {})}
         />
       ) : null}
-      <EpisodeMenu episode={episode} show={show}>
-        <Pressable
-          className="size-11 items-center justify-center"
-          accessibilityLabel={`More for ${episode.title}`}
-        >
-          <SFIcon name="ellipsis" size={18} color={quiet} fallback={Ellipsis} />
-        </Pressable>
-      </EpisodeMenu>
+      {Podcasts === null ? null : (
+        <EpisodeMenuButton menu={menu} title={episode.title} />
+      )}
     </View>
   )
 }

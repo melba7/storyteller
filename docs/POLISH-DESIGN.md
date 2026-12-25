@@ -221,14 +221,16 @@ holding one shows a preview and the menu. Then the featured shows with their
 whole covers, Top Shows, Trending Episodes, For You, Top in your categories,
 Categories. This is the only page with charts.
 
-**Home.** Switch. "New Episodes ›" as big cards in the cover's colour: a show's
-cover is whole and stands in the middle, an episode's own picture runs from edge
-to edge. "Up Next ›", second because Mo picks the next episode every day, with
-one line ("7 ready · 6h 42m") and "Fill for My Ride" at its end, then the
-queue's next episodes as rows. "Continue Playing ›" as rows with cover, title
-and a pill that shows how far it is. "Your Top Shows ›". "You Might Like ›".
-Without a connection "On Your Phone" comes first. The charts and the category
-tiles leave Home; they are on New, the tiles also on Search.
+**Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
+and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My
+Ride" at its end, then the queue's first nine episodes in its own order as big
+cards in the cover's colour. A show's cover is whole and stands in the middle,
+an episode's own picture runs from edge to edge. "Continue Playing ›" as rows
+with cover, title and a pill that shows how far it is, without what the cards
+show already. "Your Top Shows ›". "You Might Like ›". While nothing is queued
+the cards are the "Latest Episodes ›". Without a connection "On Your Phone"
+comes first. The charts and the category tiles leave Home; they are on New, the
+tiles also on Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
 Saved, Downloaded, Latest Episodes, Up Next, the playlists, History, Bookmarks.
@@ -353,8 +355,9 @@ and one button, in the middle of the free room.
 
 ## 8. What was decided on the way
 
-- **Apple's names for Home's shelves.** "Up Next" means only the queue. The
-  cards of new episodes are "New Episodes", the started ones "Continue Playing".
+- **One name for one list.** "Up Next" means only the queue. The newest episodes
+  are "Latest Episodes" wherever they stand, the started ones "Continue
+  Playing".
 - **Fewer of the same.** Charts and category tiles leave Home.
 - **The reading theme no longer colours the library.** Appearance does, for the
   whole app.

@@ -12,7 +12,8 @@ import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
-import { EpisodePeek } from "./EpisodePeek"
+import { useEpisodeMenu } from "./EpisodeMenu"
+import { MenuPeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
@@ -48,17 +49,19 @@ function ContinueRow({
   height: number
   now: number
 }) {
+  const menu = useEpisodeMenu(episode, show, { from: "history" })
   const picture = episode.imageUrl ?? show.imageUrl
   const heard = episode.lastPlayedAt ?? episode.publishedAt
   const line = heard === null ? show.title : agoLabel(heard, now)
   const left = COVER + GAP
   return (
     <View style={{ width, height }}>
-      <EpisodePeek
+      <MenuPeek
         episode={episode}
         show={show}
         imageUrl={picture}
         from="history"
+        menu={menu}
       >
         <PressableScale
           size="row"
@@ -81,9 +84,10 @@ function ContinueRow({
             </Text>
           </View>
         </PressableScale>
-      </EpisodePeek>
+      </MenuPeek>
       <View
         className="absolute flex-row items-center"
+        pointerEvents="box-none"
         style={{
           left,
           right: 0,
@@ -92,7 +96,7 @@ function ContinueRow({
         }}
       >
         <EpisodePill episode={episode} show={show} />
-        <EpisodeEnd episode={episode} show={show} />
+        <EpisodeEnd episode={episode} menu={menu} />
       </View>
     </View>
   )

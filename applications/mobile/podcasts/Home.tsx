@@ -24,9 +24,12 @@ import {
 import { useChartHref } from "./ChartRow"
 import { ContinueShelf, ContinueSkeleton } from "./ContinueShelf"
 import { EmptyState } from "./EmptyState"
-import { EpisodeCardShelf, EpisodeCardsSkeleton } from "./EpisodeCardShelf"
+import {
+  EpisodeCardShelf,
+  EpisodeCardsSkeleton,
+  NextCards,
+} from "./EpisodeCardShelf"
 import { InTheRoom, useFreeHeight } from "./ListState"
-import { QueueShelf } from "./QueueShelf"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
@@ -39,11 +42,10 @@ import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useRefreshShows } from "./useRefreshShows"
 
 /**
- * The Home tab, what is Mo's own: "New Episodes >" as big cards, "Up Next >" with what is ready for
- * the ride, "Continue Playing >", "Your Top Shows >" and "You Might Like >". Up Next stands second,
- * because the next episode is what Mo picks every day. Without a connection "On Your Phone" comes
- * first. The charts and the categories are on New. Pull down to
- * read the feeds again.
+ * The Home tab, what is Mo's own: "Up Next >" as big cards, with what is ready for the ride over
+ * them, "Continue Playing >", "Your Top Shows >" and "You Might Like >". The newest episodes are on
+ * New, which the app opens on; here they stand only while nothing is queued. Without a connection
+ * "On Your Phone" comes first. Pull down to read the feeds again.
  */
 export function Home() {
   const statusBarStyle = useStatusBarStyle()
@@ -60,8 +62,8 @@ export function Home() {
   // The first heading stands close under the switch, and what is wrong is said there.
   const headings = [
     has.onPhone && "phone",
-    (loading || has.newEpisodes) && "new",
     has.upNext && "queue",
+    has.latest && "latest",
     has.continuePlaying && "continue",
     has.topShows && "top",
   ]
@@ -136,25 +138,6 @@ export function Home() {
           </>
         ) : null}
 
-        {loading || has.newEpisodes ? (
-          <>
-            <SectionHeader
-              title="New Episodes"
-              {...heading("new")}
-              onPress={go(latestHref(segments))}
-            />
-            {loading ? (
-              <EpisodeCardsSkeleton />
-            ) : (
-              <EpisodeCardShelf
-                entries={home.fresh}
-                showById={showById}
-                from="latest"
-              />
-            )}
-          </>
-        ) : null}
-
         {has.upNext ? (
           <>
             <SectionHeader
@@ -171,14 +154,37 @@ export function Home() {
                 marginBottom: SPACE.underHeading - 4,
               }}
             >
-              <ReadyBar />
+              <ReadyBar keepsPlace />
             </View>
-            <QueueShelf queue={home.queue} />
+            {shows.loading || home.queue.length === 0 ? (
+              <EpisodeCardsSkeleton />
+            ) : (
+              <NextCards queue={home.queue} showById={showById} />
+            )}
+          </>
+        ) : null}
+
+        {has.latest ? (
+          <>
+            <SectionHeader
+              title="Latest Episodes"
+              {...heading("latest")}
+              onPress={go(latestHref(segments))}
+            />
+            {loading ? (
+              <EpisodeCardsSkeleton />
+            ) : (
+              <EpisodeCardShelf
+                entries={home.fresh}
+                showById={showById}
+                from="latest"
+              />
+            )}
           </>
         ) : null}
 
         <BelowFirstScreen value={!loading}>
-          {loading || has.continuePlaying ? (
+          {has.continuePlaying ? (
             <>
               <SectionHeader
                 title="Continue Playing"
@@ -193,7 +199,7 @@ export function Home() {
             </>
           ) : null}
 
-          {loading || has.topShows ? (
+          {has.topShows ? (
             <>
               <SectionHeader
                 title="Your Top Shows"

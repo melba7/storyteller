@@ -47,7 +47,7 @@ import { SFIcon } from "./SFIcon"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { localFileActions } from "./localFileActions"
-import { pressDownload, useDownload } from "./useDownloads"
+import { pressDownload, useDownloadState } from "./useDownloads"
 import { addToUpNext, removeQueued, useQueued } from "./useUpNext"
 
 export function archiveAction(episode: StoredEpisode) {
@@ -108,7 +108,7 @@ export const DOWNLOAD_TITLES = {
  */
 export function downloadAction(
   episode: StoredEpisode,
-  info: DownloadInfo | undefined,
+  state: DownloadInfo["state"] | undefined,
 ) {
   if (
     Podcasts === null ||
@@ -117,6 +117,7 @@ export function downloadAction(
   ) {
     return null
   }
+  const info = state && { episodeId: episode.id, state, updatedAt: 0 }
   const look = downloadLook(info, episode.title)
   return {
     id: "download",
@@ -163,7 +164,7 @@ export function useEpisodeMenu(
 ): EpisodeMenuState {
   const router = useRouter()
   const queued = useQueued(episode.id)
-  const download = downloadAction(episode, useDownload(episode.id))
+  const download = downloadAction(episode, useDownloadState(episode.id))
   const inPlayer = usePlayerValue((view) => view.episode?.id === episode.id)
   const local = isLocalEpisodeId(episode.id) ? localFileActions(episode) : []
   const extra: MenuItem[] = local.map((entry) => ({

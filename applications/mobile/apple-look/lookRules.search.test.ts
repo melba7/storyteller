@@ -29,6 +29,26 @@ describe("Podcasts Search", () => {
 })
 
 describe("New and Home", () => {
+  it("do not begin with the same episodes, and have one name for the newest", () => {
+    const home = SCREENS.get(join("podcasts", "Home.tsx")) ?? ""
+    const shelves = [...home.matchAll(/<SectionHeader\s+title="([^"]+)"/g)]
+    // `homeSections` has the newest episodes only while nothing is queued.
+    expect(shelves.map(([, title]) => title)).toEqual([
+      "On Your Phone",
+      "Up Next",
+      "Latest Episodes",
+      "Continue Playing",
+      "Your Top Shows",
+      "You Might Like",
+    ])
+    // The heading on New, the page behind it and Library's link say the same.
+    for (const file of ["LatestGrid", "Latest"]) {
+      expect(SCREENS.get(join("podcasts", `${file}.tsx`))).toContain(
+        'title="Latest Episodes"',
+      )
+    }
+  })
+
   it("have the charts on one of them only", () => {
     expect(filesWith(/<ChartShelves\b/)).toEqual([
       join("podcasts", "DiscoverBrowse.tsx"),

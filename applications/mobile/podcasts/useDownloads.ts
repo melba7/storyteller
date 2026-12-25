@@ -150,6 +150,13 @@ export function useDownload(episodeId: string): DownloadInfo | undefined {
   return useSyncExternalStore(subscribe, () => current[episodeId])
 }
 
+/** Only the state of one episode's download: draws again when it changes, not at a progress step. */
+export function useDownloadState(
+  episodeId: string,
+): DownloadInfo["state"] | undefined {
+  return useSyncExternalStore(subscribe, () => current[episodeId]?.state)
+}
+
 /**
  * Bytes taken by finished downloads, asked of Swift again whenever the set of finished
  * downloads changes. Null until the first answer, so a screen does not show a zero.

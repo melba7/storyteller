@@ -1,10 +1,13 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 //
-// Pure rules for Home: the order of the Up Next shelf and of "Your Top Shows".
+// Pure rules for Home: the cards of Up Next, the order of the started and new episodes and of
+// "Your Top Shows".
 import { type ChartShow } from "./charts"
 import { UP_NEXT_LIMIT } from "./homeSql"
+import type { UpNextItem } from "./index"
 import { type Show, type StoredEpisode } from "./library"
 import { LOCAL_SHOW_ID } from "./localFiles"
+import { episodeFromQueueItem } from "./playback"
 
 export type ShelfEntry = {
   episode: StoredEpisode
@@ -15,8 +18,47 @@ export type ShelfEntry = {
   kind: "resume" | "new" | "played"
 }
 
+/** What a big card shows: an episode of a shelf, or one that waits in Up Next. */
+export type CardEntry = ShelfEntry & {
+  /** Its place in Up Next. `stored` is false when the library has no page for it. */
+  queued?: { item: UpNextItem; stored: boolean }
+}
+
 const inProgress = (episode: StoredEpisode) =>
   !episode.played && episode.positionSeconds > 0
+
+/** How many of Up Next Home shows; its own page has all of it. */
+export const NEXT_LIMIT = 9
+
+/**
+ * Home's cards of Up Next: the first of the queue in its own order, which is Mo's. `rows` are the
+ * library's episodes. Until those are read a card shows what the queue knows of its episode, so it
+ * stands there at once and only its date comes later. An episode whose show is not in the library
+ * stays like that.
+ */
+export function nextCards(
+  queue: readonly UpNextItem[],
+  rows: readonly StoredEpisode[],
+  shows: ReadonlyMap<string, unknown>,
+  limit = NEXT_LIMIT,
+): CardEntry[] {
+  const byId = new Map(rows.map((episode) => [episode.id, episode]))
+  return queue.slice(0, limit).map((item) => {
+    const row = byId.get(item.id)
+    const episode = row ?? {
+      ...episodeFromQueueItem(item),
+      notes: item.notes ?? "",
+    }
+    return {
+      episode,
+      kind: episode.played ? "played" : inProgress(episode) ? "resume" : "new",
+      queued: {
+        item,
+        stored: row !== undefined || shows.has(item.showId ?? ""),
+      },
+    }
+  })
+}
 
 /** Larger first; a missing value last; ties by id so the order never jumps. */
 function newestFirst(

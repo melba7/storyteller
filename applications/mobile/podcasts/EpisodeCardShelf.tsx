@@ -4,18 +4,47 @@ import { FlatList, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { RADIUS } from "@/apple-look/look"
-import { type ShelfEntry } from "@/modules/podcasts/home"
-import { type Show } from "@/modules/podcasts/library"
+import { type CardEntry, NEXT_LIMIT, nextCards } from "@/modules/podcasts/home"
+import { type UpNextItem } from "@/modules/podcasts/index"
+import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
 import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 
 import { EpisodeCard } from "./EpisodeCard"
 import { ShelfRoom } from "./ShelfRoom"
+import { useEpisodesByIds } from "./hooks"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 
 /** A card draws again only when what it shows changes. */
 const Card = memo(EpisodeCard, sameProps)
+
+const NOT_READ: readonly StoredEpisode[] = []
+
+/**
+ * Up Next on Home: its first episodes as big cards, in the queue's own order. The queue is known at
+ * once, so the cards are there in the first frame, and what the library knows of them follows.
+ */
+export function NextCards({
+  queue,
+  showById,
+}: {
+  queue: readonly UpNextItem[]
+  showById: ReadonlyMap<string, Show>
+}) {
+  const ids = useMemo(
+    () => queue.slice(0, NEXT_LIMIT).map((item) => item.id),
+    [queue],
+  )
+  const rows = useEpisodesByIds(ids).data ?? NOT_READ
+  const entries = useMemo(
+    () => nextCards(queue, rows, showById),
+    [queue, rows, showById],
+  )
+  return (
+    <EpisodeCardShelf entries={entries} showById={showById} from="up-next" />
+  )
+}
 
 /**
  * A shelf of Home's big cards, which rests card by card with the next one looking in at the right.
@@ -27,17 +56,20 @@ export function EpisodeCardShelf({
   showById,
   from,
 }: {
-  entries: readonly ShelfEntry[]
+  entries: readonly CardEntry[]
   showById: ReadonlyMap<string, Show>
   from: ListSource
 }) {
   const { inside } = useShelfFrame()
   const { width, height, gap, step } = useShelfTile("card")
-  const row = useRestingCard<FlatList<ShelfEntry>>(step)
+  const row = useRestingCard<FlatList<CardEntry>>(step)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
   const now = minuteNow()
   const cards = useMemo(
-    () => entries.filter((entry) => showById.has(entry.episode.showId)),
+    () =>
+      entries.filter(
+        ({ episode, queued }) => queued || showById.has(episode.showId),
+      ),
     [entries, showById],
   )
   return (
@@ -63,7 +95,7 @@ export function EpisodeCardShelf({
         renderItem={({ item: entry }) => (
           <Card
             entry={entry}
-            show={showById.get(entry.episode.showId)!}
+            show={showById.get(entry.episode.showId) ?? null}
             width={width}
             height={height}
             now={now}

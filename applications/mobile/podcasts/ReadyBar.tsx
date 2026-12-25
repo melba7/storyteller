@@ -12,11 +12,18 @@ const LINE_AROUND = (BUTTON.touch - 18) / 2
 /**
  * One quiet line that says what of the playing episode and Up Next is on the phone ("2 episodes
  * ready · 1 h 52 min"), with the words "Fill for My Ride" at its end while there is a connection
- * and something left to save. Nothing when nothing is playing and nothing is queued.
+ * and something left to save. Nothing when nothing is playing and nothing is queued, and until the
+ * downloads are read: with `keepsPlace` an empty line stands there then, for what comes under it.
  */
-export function ReadyBar() {
+export function ReadyBar({ keepsPlace = false }: { keepsPlace?: boolean }) {
   const { line, plan, fill } = useReady()
-  if (line === "") return null
+  if (line === "") {
+    return keepsPlace ? (
+      <Text variant="caption" accessible={false}>
+        {" "}
+      </Text>
+    ) : null
+  }
   return (
     <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
       <Text

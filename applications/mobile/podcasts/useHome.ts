@@ -9,6 +9,7 @@ import {
   listUpNextShelf,
 } from "@/modules/podcasts/dbHome"
 import {
+  NEXT_LIMIT,
   type ShelfEntry,
   mightLike,
   rankTopShows,
@@ -27,9 +28,9 @@ import {
 } from "./hooks"
 import { useOffline } from "./useConnection"
 import { useFinishedDownloads } from "./useDownloads"
-import { useUpNext } from "./useUpNext"
+import { useUpNext, useUpNextLoaded } from "./useUpNext"
 
-/** What Home's first two shelves show: episodes in progress, then the newest unplayed of each show. */
+/** Episodes in progress ("Continue Playing"), then the newest unplayed one of each show. */
 export function useUpNextShelf(): Query<ShelfEntry[]> {
   return useLibraryQuery(listUpNextShelf, LIBRARY_KEYS.upNextShelf)
 }
@@ -64,8 +65,9 @@ export function useShowDates(): ReadonlyMap<string, number[]> | undefined {
 }
 
 /**
- * All that Home shows, and which of its sections there are (see `homeSections`). Without a
- * connection "On Your Phone" has every finished download, and the shelves under it leave those out.
+ * All that Home shows, and which of its sections there are (see `homeSections`). "Continue Playing"
+ * leaves out what the cards of Up Next show already. Without a connection "On Your Phone" has every
+ * finished download, and the library's shelves under it leave those out too.
  */
 export function useHome() {
   const shows = useShows()
@@ -74,6 +76,7 @@ export function useHome() {
   const dates = useShowDates()
   const suggested = useYouMightLike()
   const queue = useUpNext()
+  const queueRead = useUpNextLoaded()
   const offline = useOffline()
   // Only finished downloads: the whole of Home must not draw again at every progress step.
   const downloads = useFinishedDownloads()
@@ -90,7 +93,10 @@ export function useHome() {
   )
   const { onPhone, fresh, started } = useMemo(() => {
     const saved = onPhoneEntries(finished, downloaded ?? [], new Set())
-    const above = new Set(saved.map(({ episode }) => episode.id))
+    const above = new Set([
+      ...saved.map(({ episode }) => episode.id),
+      ...queue.slice(0, NEXT_LIMIT).map((item) => item.id),
+    ])
     const rest = (shelf.data ?? []).filter(
       ({ episode }) => !above.has(episode.id) && showById.has(episode.showId),
     )
@@ -99,7 +105,7 @@ export function useHome() {
       fresh: rest.filter((entry) => entry.kind === "new"),
       started: rest.filter((entry) => entry.kind === "resume"),
     }
-  }, [finished, downloaded, shelf.data, showById])
+  }, [finished, downloaded, shelf.data, showById, queue])
   // A library that could not be read is not an empty one.
   const empty =
     !shows.loading && !shows.error && (shows.data ?? []).length === 0
@@ -108,12 +114,14 @@ export function useHome() {
     !empty && !shows.error && (shows.loading || (!shelf.data && !shelf.error))
   const has = homeSections({
     offline,
+    loading,
     empty,
+    queueRead,
+    queue: queue.length,
     fresh: fresh.length,
     started: started.length,
     onPhone: onPhone.length,
     topShows: top.length,
-    queue: queue.length,
     mightLike: suggested.length,
   })
   return {
