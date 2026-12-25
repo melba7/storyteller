@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { spawn } from "node:child_process"
 import { once } from "node:events"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { test } from "node:test"
@@ -131,6 +131,41 @@ test("a page that ends the app gets one more try, and is then left out", async (
     "home--closed--dark",
   ])
   assert.deepEqual(taken(run), ["show open", "show closed"])
+})
+
+test("a busy simulator gets more than one try to start the app", async () => {
+  // oxlint-disable-next-line storyteller/no-tmpdir
+  const scratch = process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
+  const folder = mkdtempSync(join(scratch, "ui-checks-start-"))
+  const told = join(folder, "told")
+  // An xcrun that writes down what it is asked, and does not open a link the first time.
+  writeFileSync(
+    join(folder, "xcrun"),
+    `#!/usr/bin/env bash
+echo "$2" >> "${told}"
+[ "$2" = openurl ] && [ "$(grep -c openurl "${told}")" = 1 ] && exit 60
+[ "$2" = spawn ] && printf '77\\t0\\tUIKitApplication:app\\n'
+exit 0
+`,
+    { mode: 0o755 },
+  )
+  const path = process.env.PATH
+  process.env.PATH = `${folder}:${path}`
+  try {
+    const run = walkOn(["pages=home", "at=open"])
+    await run.walk.start()
+    assert.equal(run.walk.pid, 77)
+    assert.deepEqual(readFileSync(told, "utf8").trim().split("\n"), [
+      "terminate",
+      "openurl",
+      "terminate",
+      "openurl",
+      "spawn",
+    ])
+  } finally {
+    process.env.PATH = path
+    rmSync(folder, { recursive: true, force: true })
+  }
 })
 
 test("a crash report is read for this app's own end only", () => {

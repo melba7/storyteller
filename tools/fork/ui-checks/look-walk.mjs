@@ -68,9 +68,20 @@ export class Walk {
    * Books home then puts that page on top, with a Back button that a listener never sees.
    */
   async start() {
-    this.end()
     if (this.places[this.position].out) this.position = "open"
-    simctl("openurl", this.udid, link("?from=look"))
+    for (let left = 2; ; left -= 1) {
+      this.end()
+      try {
+        simctl("openurl", this.udid, link("?from=look"))
+        break
+      } catch (error) {
+        // A simulator that was just made is busy for minutes, and simctl gives up after one.
+        if (left === 0) throw error
+        this.say(
+          "The simulator did not open the app's link in time. Once more.",
+        )
+      }
+    }
     await until("The app's start", 30, () => (this.pid = this.running()) > 0)
     this.open = null
     await this.step({ first: 4000, quiet: 500 })
