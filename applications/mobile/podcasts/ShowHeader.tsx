@@ -52,6 +52,8 @@ interface Props {
   barHeight: number
   /** It stands in the left half of the open phone, where the picture melts to the right too. */
   beside?: boolean
+  /** The show's settings stand beside it, so nothing here leads to them. */
+  inSettings?: boolean
   /**
    * Called with how far down the page (counted from where the bar ends) the head ends. In light
    * mode the clock is white over it and dark over the list.
@@ -127,6 +129,7 @@ export function ShowHeader({
   waiting = false,
   barHeight,
   beside = false,
+  inSettings = false,
   onBottom,
 }: Props) {
   const room = useWindowFrame()
@@ -186,7 +189,7 @@ export function ShowHeader({
       ) : null}
     </View>
   )
-  const note = onFollow ? null : <AdsNote show={show} />
+  const note = onFollow || inSettings ? null : <AdsNote show={show} />
   return (
     <ToneProvider cover={page}>
       {/* The list's automatic inset puts the first row below the bar: pull the picture up under it. */}
