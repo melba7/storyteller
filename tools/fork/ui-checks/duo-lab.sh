@@ -34,7 +34,7 @@ TOUCH="$OUT/duo-touch"
 clang -fobjc-arc -framework Foundation -o "$TOUCH" "$HERE/duo-touch.m" || { echo "duo-touch would not build."; exit 2; }
 EYES="$OUT/duo-eyes.dylib"
 xcrun -sdk iphonesimulator clang -arch "$(uname -m)" -mios-simulator-version-min=17.0 -dynamiclib \
-  -fobjc-arc -framework Foundation -framework UIKit "$HERE/duo-eyes.m" -o "$EYES" &&
+  -fobjc-arc -framework Foundation -framework UIKit -framework CoreGraphics "$HERE/duo-eyes.m" -o "$EYES" &&
   codesign -f -s - "$EYES" || { echo "duo-eyes would not build."; exit 2; }
 
 APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")"
