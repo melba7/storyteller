@@ -1438,10 +1438,11 @@ extension EPUBView: EPUBNavigatorDelegate {
 
         // LOFI-FORK: two pages where one lies on each side of the fold, one page elsewhere, and the
         // place stays when the page gets another size (LofiReaderPage.swift).
+        // The semicolons end the statement above. Without them it called these functions and stopped.
         if traitCollection.userInterfaceIdiom == .phone {
-            scriptSource += "\n" + LofiReaderPage.pages
+            scriptSource += "\n;" + LofiReaderPage.pages
         }
-        scriptSource += "\n" + LofiReaderPage.keepPlace
+        scriptSource += "\n;" + LofiReaderPage.keepPlace
 
         // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and
         // a tap there did nothing: with the bars hidden there was no way out of the book.

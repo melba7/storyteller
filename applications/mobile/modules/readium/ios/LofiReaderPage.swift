@@ -8,29 +8,37 @@ enum LofiReaderPage {
     /// When a page gets another size (a fold, a turn, Split View) or its text another size, Readium
     /// keeps the distance from the chapter's start in points. Other words stand there then. This
     /// keeps the place itself: the last sentence the app went to, or after a turn of the page the
-    /// first letter on it. It goes back there in the same frame, so nobody sees the wrong page and
-    /// no wrong place is told to the app.
+    /// first letter on it. It goes back there in the same frame, so nobody sees the wrong page.
+    ///
+    /// The app is told the page as a part of the chapter and sends the page there again. That part is
+    /// another page once the size has changed, so such an echo does not move the place while the page
+    /// settles, and later only when the place is not on that page.
     static let keepPlace = #"""
         (function keepPlace() {
             const page = globalThis.readium;
             if (!page || page.isFixedLayout || typeof page.scrollToId !== "function") return;
 
-            const SETTLED_MS = 500;
+            const SETTLED_MS = 1000;
             const TURNED_MS = 150;
             const root = document.documentElement;
             const range = document.createRange();
-            // Goes back to the place. Null as long as there is none.
-            let goBack = null;
+            // `back` goes to the place, `isHere` says whether it is on the screen. Null: no place yet.
+            let place = null;
             // Runs while the page is being laid out anew: what scrolls then is not the reader.
             let settling = null;
             let turning = null;
             let texts = null;
+            // The parts of the chapter that this page has told the app or was sent to.
+            const known = new Set();
 
             const scrolls = () => root.style.getPropertyValue("--USER__view").trim() === "readium-scroll-on";
             const isLeftToRight = () => {
                 const style = getComputedStyle(root);
                 return style.direction !== "rtl" && !style.writingMode.startsWith("vertical");
             };
+            const isSeen = (rect) => Boolean(rect) && (scrolls()
+                ? rect.bottom > 0 && rect.top < window.innerHeight
+                : rect.right > 0 && rect.left < window.innerWidth);
             const textNodes = () => {
                 if (texts) return texts;
                 texts = [];
@@ -64,9 +72,9 @@ enum LofiReaderPage {
                 return low;
             };
 
-            // The first letter on the page that is on the screen, and the way back to it.
+            // The first letter on the page that is on the screen.
             const placeOfFirstLetter = () => {
-                if (!isLeftToRight()) return null;
+                if (!isLeftToRight() || !window.innerWidth) return null;
                 const nodes = textNodes();
                 const node = nodes[firstHere(nodes.length, (i) => lastRect(nodes[i], 0, nodes[i].length))];
                 if (!node) return null;
@@ -74,40 +82,59 @@ enum LofiReaderPage {
                     firstHere(node.length, (i) => lastRect(node, i, i + 1)),
                     node.length - 1,
                 );
-                const top = lastRect(node, letter, letter + 1)?.top ?? 0;
-                return () => {
-                    const rect = node.isConnected && lastRect(node, letter, letter + 1);
-                    if (!rect) return;
-                    const scroller = document.scrollingElement || root;
-                    if (scrolls()) scroller.scrollTop += rect.top - top;
-                    else {
+                const rectNow = () => (node.isConnected ? lastRect(node, letter, letter + 1) : undefined);
+                const top = rectNow()?.top ?? 0;
+                return {
+                    isHere: () => isSeen(rectNow()),
+                    back: () => {
+                        const rect = rectNow();
                         const width = window.innerWidth;
-                        scroller.scrollLeft = Math.floor((rect.left + window.scrollX + 1) / width) * width;
-                    }
+                        if (!rect || !width) return;
+                        const scroller = document.scrollingElement || root;
+                        if (scrolls()) scroller.scrollTop += rect.top - top;
+                        else scroller.scrollLeft = Math.floor((rect.left + window.scrollX + 1) / width) * width;
+                    },
                 };
             };
 
-            // The app goes to a sentence, to words, or to a part of the chapter.
-            const remember = (name, wayBack) => {
+            // The app goes to a sentence or to words.
+            const remember = (name, isHere) => {
                 const go = page[name];
                 page[name] = function (...args) {
                     const found = go.apply(this, args);
-                    if (found !== false) goBack = wayBack(() => go.apply(this, args), args);
+                    if (found !== false) {
+                        place = { back: () => go.apply(this, args), isHere: () => isHere(...args) };
+                    }
                     return found;
                 };
             };
-            remember("scrollToId", (again) => again);
-            remember("scrollToLocator", (again) => again);
-            // A part of the chapter is another place in a page of another size. Its start and its end
-            // stay what they are.
-            remember("scrollToPosition", (again, [part]) =>
-                Number(part) === 0 || Number(part) === 1 ? again : placeOfFirstLetter());
+            remember("scrollToId", (id) => isSeen(document.getElementById(id)?.getClientRects()[0]));
+            remember("scrollToLocator", () => false);
+
+            // The app goes to a part of the chapter.
+            const inShort = (part) => Number(part).toFixed(5);
+            const goToPart = page.scrollToPosition;
+            page.scrollToPosition = function (...args) {
+                if (settling && place && known.has(inShort(args[0]))) return place.back();
+                known.add(inShort(args[0]));
+                goToPart.apply(this, args);
+                if (place?.isHere()) return;
+                // The start and the end of a chapter stay what they are in a page of any size.
+                const isAnEnd = Number(args[0]) === 0 || Number(args[0]) === 1;
+                place = isAnEnd
+                    ? { back: () => goToPart.apply(this, args), isHere: () => false }
+                    : placeOfFirstLetter();
+            };
 
             window.addEventListener("scroll", () => {
+                const scroller = document.scrollingElement || root;
+                known.add(inShort(scrolls()
+                    ? window.scrollY / scroller.scrollHeight
+                    : Math.abs(window.scrollX / scroller.scrollWidth)));
                 if (settling) return;
                 clearTimeout(turning);
                 turning = setTimeout(() => {
-                    goBack = placeOfFirstLetter();
+                    if (!place?.isHere()) place = placeOfFirstLetter();
                 }, TURNED_MS);
             });
             // A finger on the page: from here on the reader moves it, not the fold.
@@ -118,19 +145,24 @@ enum LofiReaderPage {
 
             window.addEventListener("load", () => {
                 // Readium looks for the same change and answers in the next frame. This one was made
-                // after Readium's, so it has the last word in that frame.
+                // after Readium's, so it has the last word in that frame. The first call is no change.
+                let isFirst = true;
                 new ResizeObserver(() => {
+                    if (isFirst) {
+                        isFirst = false;
+                        return;
+                    }
                     clearTimeout(turning);
                     clearTimeout(settling);
                     settling = setTimeout(() => {
-                        if (goBack) goBack();
-                        else goBack = placeOfFirstLetter();
+                        if (place) place.back();
+                        else place = placeOfFirstLetter();
                         // The page tells of this move a moment later, and it is not the reader's.
                         settling = setTimeout(() => {
                             settling = null;
                         }, TURNED_MS);
                     }, SETTLED_MS);
-                    requestAnimationFrame(() => goBack?.());
+                    requestAnimationFrame(() => place?.back());
                 }).observe(document.body);
             });
         })();
