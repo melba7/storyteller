@@ -1,6 +1,9 @@
 // LOFI-FORK: the sizes the loading shapes share with the real content (see FORK.md).
 //
 // A loading shape and what replaces it take their sizes from here, so nothing jumps.
+import { ORDER_ROW, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
+
+import { BUTTON } from "./look"
 
 /** A book cover's height for its width, as the shelves' tiles have it. */
 const COVER_RATIO = 176 / 116
@@ -46,33 +49,31 @@ export function continueCardSize(roomWidth: number) {
   }
 }
 
-/** A loading episode row: a square for the picture and two bars beside it. */
+/** A loading row in an order: the cover and two bars beside it. */
 export const EPISODE_ROW = {
-  square: 56,
-  radius: 8,
-  gap: 12,
-  barHeight: 14,
+  square: ORDER_ROW.picture,
+  height: ORDER_ROW.height,
+  radius: 5,
+  gap: ORDER_ROW.gap,
+  barHeight: 12,
 } as const
 
-/**
- * A loading row in a list of episodes, laid out as `EpisodeRow`: 12 pt above and below, the
- * words beside the 96 pt artwork, then 8 pt and the row of the play capsule and the 44 pt "..."
- * button, and a 1 pt line under it.
- */
+/** The lines of a row with text, at the text size of the design: the date, a title, some text. */
+const LINES = { date: 16.1, title: 21.46, text: 19.67 } as const
+
+/** A loading row with text, laid out as `EpisodeRow`: two lines of title and two of text. */
 export const EPISODE_LIST_ROW = {
-  padding: 12,
-  artwork: 96,
-  radius: 8,
-  gap: 8,
-  buttons: 44,
-  capsule: { width: 88, height: 32 },
+  ...TEXT_ROW,
+  radius: 5,
+  pill: { width: 74, height: BUTTON.small },
   line: 1,
 } as const
 
-/** The height of a loading episode row, as a real one with a short title has it. */
-export function episodeListRowHeight() {
-  const { padding, artwork, gap, buttons, line } = EPISODE_LIST_ROW
-  return padding * 2 + artwork + gap + buttons + line
+/** The height of a loading row with text, as a real one has it at this text size. */
+export function episodeListRowHeight(textScale = 1) {
+  const { above, overPill, pill, below, line } = EPISODE_LIST_ROW
+  const words = LINES.date + 2 * LINES.title + 2 * LINES.text
+  return above + words * textScale + overPill + pill.height + below + line
 }
 
 /** An Up Next card's corner, inner padding, button side and the gap over its buttons. */
@@ -92,13 +93,10 @@ export function upNextControlsRoom() {
 const between = (least: number, most: number, value: number) =>
   Math.max(least, Math.min(most, value))
 
-/**
- * How many loading rows fill a window. A row is its square with 8 pt above and below, unless
- * its height is given.
- */
+/** How many loading rows fill a window. A row is one in an order, unless its height is given. */
 export function skeletonRowCount(
   windowHeight: number,
-  rowHeight: number = EPISODE_ROW.square + 16,
+  rowHeight: number = EPISODE_ROW.height,
 ) {
   return between(4, 12, Math.ceil(windowHeight / rowHeight))
 }

@@ -31,19 +31,22 @@ export function EpisodePill({
   const playing = status !== "idle"
   const word = playing ? "Pause" : "Play"
   return (
-    <SmallPill
-      label={look.label || word}
-      symbol={
-        playing
-          ? { name: "pause.fill", fallback: Pause, filled: true }
-          : { name: "play.fill", fallback: Play, filled: true }
-      }
-      {...(look.progress === null ? {} : { heard: look.progress })}
-      accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
-        .filter((part) => part !== "")
-        .join(", ")}
-      onPress={() => pressEpisode(episode, show, status)}
-    />
+    // The pill stands at its parent's start: this one lets a row put it in its middle.
+    <View>
+      <SmallPill
+        label={look.label || word}
+        symbol={
+          playing
+            ? { name: "pause.fill", fallback: Pause, filled: true }
+            : { name: "play.fill", fallback: Play, filled: true }
+        }
+        {...(look.progress === null ? {} : { heard: look.progress })}
+        accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
+          .filter((part) => part !== "")
+          .join(", ")}
+        onPress={() => pressEpisode(episode, show, status)}
+      />
+    </View>
   )
 }
 

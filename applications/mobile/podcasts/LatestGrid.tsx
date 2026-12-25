@@ -17,7 +17,7 @@ import { minuteNow } from "@/modules/podcasts/sameProps"
 import { EmptyState } from "./EmptyState"
 import { LatestGridSkeleton } from "./LatestGridSkeleton"
 import { LatestTile } from "./LatestTile"
-import { ShelfHeading } from "./ShelfHeading"
+import { SectionHeader } from "./SectionHeader"
 import { useLatest } from "./useEpisodeLists"
 import { useRefreshShows } from "./useRefreshShows"
 import { useGridFrame } from "./usePageFrame"
@@ -79,7 +79,7 @@ export function LatestGrid({
       scrollEventThrottle={100}
       initialNumToRender={4}
       windowSize={5}
-      contentContainerStyle={{ paddingBottom: SPACE.shelves }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
       ItemSeparatorComponent={() => <View style={{ height: GRID_ROW_GAP }} />}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={again} />
@@ -87,11 +87,10 @@ export function LatestGrid({
       ListHeaderComponent={
         <View>
           <SectionSwitch current="podcasts" />
-          <ShelfHeading
+          <SectionHeader
             first
             title="Latest Episodes"
-            line={problem}
-            alert
+            line={problem ?? undefined}
             onPress={() => pushOnce(router, latestHref(segments))}
           />
         </View>

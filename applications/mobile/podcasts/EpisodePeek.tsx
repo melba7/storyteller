@@ -11,8 +11,8 @@ import { type ListSource } from "@/modules/podcasts/listSource"
 import { episodeHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
+import { useEpisodeMenu } from "./EpisodeMenu"
 import { holdMenu } from "./holdMenu"
-import { useHoldMenu } from "./useHoldMenu"
 
 /** The peek's text grows with the system text size only this far, so it stays inside the card. */
 const MAX_SCALE = 1.2
@@ -103,7 +103,7 @@ export function EpisodePeek({
   children: ReactElement<AccessibilityProps>
 }) {
   const segments = useSegments()
-  const { layout, choose } = useHoldMenu(episode, show)
+  const menu = useEpisodeMenu(episode, show, { from })
   return (
     <SpokenTile tile={children}>
       <Link href={episodeHref(segments, episode.id, from)} asChild>
@@ -111,7 +111,7 @@ export function EpisodePeek({
         <Link.Preview style={peekSize(hasNotes(episode.notes))}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
         </Link.Preview>
-        <Link.Menu>{holdMenu(layout, choose)}</Link.Menu>
+        <Link.Menu>{holdMenu(menu.layout, menu.select)}</Link.Menu>
       </Link>
     </SpokenTile>
   )

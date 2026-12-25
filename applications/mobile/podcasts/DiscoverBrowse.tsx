@@ -18,7 +18,7 @@ import { ChartShelves } from "./ChartShelves"
 import { EmptyState } from "./EmptyState"
 import { FeaturedCards, FeaturedSkeleton } from "./FeaturedCards"
 import { LatestGrid } from "./LatestGrid"
-import { ShelfHeading } from "./ShelfHeading"
+import { SectionHeader } from "./SectionHeader"
 import { ShowShelf, ShowShelfSkeleton } from "./ShowShelf"
 import { useChart, useForYouState } from "./discoverHooks"
 import { useShows } from "./hooks"
@@ -87,7 +87,7 @@ export function DiscoverBrowse() {
 
           {topShows.length > 0 ? (
             <Arrive>
-              <ShelfHeading title="Top Shows" onPress={open(TOP_CHART)} />
+              <SectionHeader title="Top Shows" onPress={open(TOP_CHART)} />
               <ShowShelf
                 shows={topShows.slice(0, TOP_SHELF).map((show, index) => ({
                   key: show.appleId,
@@ -101,7 +101,7 @@ export function DiscoverBrowse() {
             </Arrive>
           ) : top.loading ? (
             <>
-              <ShelfHeading title="Top Shows" />
+              <SectionHeader title="Top Shows" />
               <ShowShelfSkeleton ranked />
             </>
           ) : top.error ? (
@@ -121,7 +121,7 @@ export function DiscoverBrowse() {
 
           {mine ? (
             <Arrive>
-              <ShelfHeading
+              <SectionHeader
                 title="For You"
                 line={`${mine.category.name}, because you follow ${mine.because}`}
                 onPress={open(mine.category.id)}
@@ -138,7 +138,7 @@ export function DiscoverBrowse() {
             </Arrive>
           ) : wanted && !forYou.loaded ? (
             <>
-              <ShelfHeading
+              <SectionHeader
                 title="For You"
                 line={`${wanted.category.name}, because you follow ${wanted.because}`}
               />
@@ -151,7 +151,7 @@ export function DiscoverBrowse() {
             states={charts.states}
           />
 
-          <ShelfHeading title="Categories" />
+          <SectionHeader title="Categories" />
           <CategoryTiles />
         </View>
       }

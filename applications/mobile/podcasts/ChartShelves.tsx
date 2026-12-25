@@ -12,7 +12,7 @@ import {
   EpisodeShelfRoom,
   EpisodeShelfSkeleton,
 } from "./EpisodeChartShelf"
-import { ShelfHeading } from "./ShelfHeading"
+import { SectionHeader } from "./SectionHeader"
 import { ShowShelf, ShowShelfRoom, ShowShelfSkeleton } from "./ShowShelf"
 import { type ChartListStates } from "./useChartLists"
 import { useShelfSteps } from "./useShelfSteps"
@@ -73,7 +73,7 @@ export function ChartShelves({
   return lists.map((list, position) =>
     states[list.id]?.status === "missing" ? null : (
       <View key={list.id}>
-        <ShelfHeading
+        <SectionHeader
           title={list.title}
           onPress={() => pushOnce(router, categoryHref(list.id, segments))}
         />

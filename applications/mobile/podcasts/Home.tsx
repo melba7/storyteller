@@ -1,11 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { CloudOff, Podcast } from "lucide-react-native"
+import { CloudOff, Podcast, WifiOff } from "lucide-react-native"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { SPACE } from "@/apple-look/look"
+import { BUTTON, SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
 import { updateCadence } from "@/modules/podcasts/homeLook"
 import { badgeCount } from "@/modules/podcasts/libraryView"
@@ -27,12 +27,16 @@ import { EpisodeCardShelf, EpisodeCardsSkeleton } from "./EpisodeCardShelf"
 import { QueueShelf } from "./QueueShelf"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
-import { ShelfHeading } from "./ShelfHeading"
+import { SectionHeader } from "./SectionHeader"
 import { ShowShelf, ShowShelfSkeleton } from "./ShowShelf"
 import { useShowActivity } from "./hooks"
 import { useHome } from "./useHome"
+import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useRefreshShows } from "./useRefreshShows"
+
+/** The line of what is ready is one line of words in a button's height: it moves up to its heading. */
+const READY_UP = 2 - SPACE.underHeading - (BUTTON.touch - 18) / 2
 
 /**
  * The Home tab, what is Mo's own: "New Episodes >" as big cards, "Continue Playing >", "Your Top
@@ -45,6 +49,7 @@ export function Home() {
   const router = useRouter()
   const segments = useSegments()
   const openPreview = useOpenPreview()
+  const { left, right } = usePageFrame()
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
   const { shows, showById, loading, has, ...home } = useHome()
@@ -59,7 +64,7 @@ export function Home() {
   const firstOne = headings.find((name) => name !== false)
   const heading = (name: string) =>
     name === firstOne
-      ? { first: true, line: problem ?? has.offlineLine, alert: true }
+      ? { first: true, line: problem ?? has.offlineLine ?? undefined }
       : {}
 
   return (
@@ -67,7 +72,7 @@ export function Home() {
       <ScrollView
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: SPACE.shelves }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -95,11 +100,19 @@ export function Home() {
               onPress: () => router.navigate(SEARCH_HREF),
             }}
           />
+        ) : firstOne === undefined && has.offlineLine ? (
+          // Nothing to say it above: no shelf has anything to show.
+          <EmptyState
+            icon={WifiOff}
+            title="You're offline"
+            body="Nothing is saved on this phone yet. New episodes appear here when you are back online."
+            action={{ label: "Try Again", onPress: () => void refresh() }}
+          />
         ) : null}
 
         {has.onPhone ? (
           <>
-            <ShelfHeading title="On Your Phone" {...heading("phone")} />
+            <SectionHeader title="On Your Phone" {...heading("phone")} />
             <EpisodeCardShelf
               entries={home.onPhone}
               showById={showById}
@@ -110,7 +123,7 @@ export function Home() {
 
         {loading || has.newEpisodes ? (
           <>
-            <ShelfHeading
+            <SectionHeader
               title="New Episodes"
               {...heading("new")}
               onPress={go(latestHref(segments))}
@@ -129,7 +142,7 @@ export function Home() {
 
         {loading || has.continuePlaying ? (
           <>
-            <ShelfHeading
+            <SectionHeader
               title="Continue Playing"
               {...heading("continue")}
               onPress={go(historyHref(segments))}
@@ -145,7 +158,7 @@ export function Home() {
         <BelowFirstScreen value={!loading}>
           {loading || has.topShows ? (
             <>
-              <ShelfHeading
+              <SectionHeader
                 title="Your Top Shows"
                 {...heading("top")}
                 onPress={go(showsHref(segments))}
@@ -176,19 +189,23 @@ export function Home() {
 
           {has.upNext ? (
             <>
-              <ShelfHeading title="Up Next" onPress={go(upNextHref(segments))}>
-                {/* Its button is 44 high around one line of words. */}
-                <View style={{ marginVertical: -12 }}>
-                  <ReadyBar />
-                </View>
-              </ShelfHeading>
+              <SectionHeader title="Up Next" onPress={go(upNextHref(segments))} />
+              <View
+                style={{
+                  paddingLeft: left,
+                  paddingRight: right,
+                  marginTop: READY_UP,
+                }}
+              >
+                <ReadyBar />
+              </View>
               <QueueShelf queue={home.queue} />
             </>
           ) : null}
 
           {has.mightLike ? (
             <>
-              <ShelfHeading
+              <SectionHeader
                 title="You Might Like"
                 onPress={() => router.navigate(NEW_HREF)}
               />

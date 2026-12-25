@@ -51,8 +51,8 @@ describe("New and Home", () => {
     // The entries and their order are `menuLayout`'s, and no page has a list of its own.
     const held = filesWith(/<Link\.Menu>/, /episodeHref\(/)
     expect(held).toEqual([join("podcasts", "EpisodePeek.tsx")])
-    expect(filesWith(/<Link\.Menu>\{holdMenu\(layout, choose\)\}/)).toEqual(
-      held,
-    )
+    expect(
+      filesWith(/<Link\.Menu>\{holdMenu\(menu\.layout, menu\.select\)\}/),
+    ).toEqual(held)
   })
 })
