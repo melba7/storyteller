@@ -7,6 +7,7 @@ import { SpokenTile } from "@/apple-look/SpokenTile"
 import { Text } from "@/components/ui/text"
 import { peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { type ListSource } from "@/modules/podcasts/listSource"
 import { episodeHref, type previewHref } from "@/modules/podcasts/routes"
 
@@ -121,7 +122,12 @@ export function MenuPeek({
   const ready = useAfterFirstFrame()
   return (
     <SpokenTile tile={children}>
-      <Link href={href ?? episodeHref(segments, episode.id, from)} asChild>
+      <Link
+        href={href ?? episodeHref(segments, episode.id, from)}
+        asChild
+        // The page opens with this episode instead of loading shapes, then reads it again.
+        {...(href ? {} : { onPress: () => handOverEpisode(episode) })}
+      >
         <Link.Trigger>{children}</Link.Trigger>
         <Link.Preview style={peekSize(episode.title, episode.notes)}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
