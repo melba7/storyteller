@@ -125,16 +125,20 @@ export function ShowEpisodeList({
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the show, the selection or the page's sides change.
   const renderItem = useCallback(
-    ({ item }: { item: ShowItem }) =>
-      item.kind === "header" ? (
-        <Text
-          variant="heading"
-          className="pt-5 pb-1"
-          style={{ color: tone.ink, paddingLeft: left, paddingRight: right }}
-        >
-          {item.title}
-        </Text>
-      ) : current ? (
+    ({ item }: { item: ShowItem }) => {
+      if (item.kind === "header")
+        return (
+          <Text
+            variant="heading"
+            className="pt-5 pb-1"
+            style={{ color: tone.ink, paddingLeft: left, paddingRight: right }}
+          >
+            {item.title}
+          </Text>
+        )
+      if (!current) return null
+      const spoken = item.kind === "found" ? item.spoken : null
+      return (
         <View style={{ paddingLeft: left, paddingRight: right }}>
           <EpisodeRow
             episode={item.episode}
@@ -142,18 +146,20 @@ export function ShowEpisodeList({
             here={HERE_SHOW}
             from={`show:${current.id}`}
             chosen={item.episode.id === chosen}
+            last={spoken !== null}
             {...(selection ? { selection } : {})}
             {...(onChoose ? { onChoose } : {})}
           />
-          {item.kind === "found" && item.spoken ? (
+          {spoken ? (
             <SpokenLines
               episode={item.episode}
               show={current}
-              spoken={item.spoken}
+              spoken={spoken}
             />
           ) : null}
         </View>
-      ) : null,
+      )
+    },
     [current, selection, chosen, onChoose, tone.ink, left, right],
   )
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {

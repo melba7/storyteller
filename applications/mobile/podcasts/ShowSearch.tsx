@@ -12,6 +12,7 @@ import { BUTTON } from "@/apple-look/look"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
+import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import type { SpokenEpisodeMatch } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -185,7 +186,10 @@ function spokenCount({ phrase, lines }: SpokenEpisodeMatch): string {
   return lines === 1 ? "Said once" : `Said ${lines} times`
 }
 
-/** "Said 12 times", then the first places it is said; a tap plays from there. */
+/**
+ * Under an episode that was found: "Said 12 times", then the first places it is said, as in Search. A
+ * tap plays from there. The line that ends the episode's row stands under them, not over them.
+ */
 export function SpokenLines({
   episode,
   show,
@@ -197,7 +201,13 @@ export function SpokenLines({
 }) {
   const tone = useTone()
   return (
-    <View className="pb-3">
+    <View
+      style={{
+        paddingBottom: 6,
+        borderBottomWidth: 1,
+        borderBottomColor: tone.line,
+      }}
+    >
       <Text variant="date" style={{ color: tone.quiet }}>
         {spokenCount(spoken)}
       </Text>
@@ -205,26 +215,34 @@ export function SpokenLines({
         <PressableScale
           key={hit.seconds}
           size="row"
+          style={{
+            flexDirection: "row",
+            alignItems: "baseline",
+            paddingVertical: 11,
+          }}
           accessibilityRole="button"
           accessibilityLabel={`Play ${episode.title} from ${spokenTime(hit.seconds)}`}
           onPress={() => playFrom(episode, show, hit.seconds)}
         >
-          <View className="min-h-11 flex-row items-center gap-3 py-1">
-            <Text
-              variant="pill"
-              style={{ color: tone.accent, fontVariant: ["tabular-nums"] }}
-            >
-              {spokenTime(hit.seconds)}
-            </Text>
-            <Text
-              variant="caption"
-              className="flex-1"
-              style={{ color: tone.ink }}
-              numberOfLines={2}
-            >
-              {hit.text}
-            </Text>
-          </View>
+          <Text
+            variant="time"
+            style={{
+              minWidth: ORDER_WORDS,
+              paddingRight: 6,
+              color: tone.accent,
+              fontVariant: ["tabular-nums"],
+            }}
+          >
+            {spokenTime(hit.seconds)}
+          </Text>
+          <Text
+            variant="second"
+            className="flex-1"
+            style={{ color: tone.ink }}
+            numberOfLines={2}
+          >
+            {hit.text}
+          </Text>
         </PressableScale>
       ))}
     </View>
