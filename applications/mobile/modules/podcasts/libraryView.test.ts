@@ -14,6 +14,7 @@ import {
   serializeLibraryView,
   showFacts,
   showLine,
+  smallLinks,
   sortShows,
 } from "./libraryView"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
@@ -277,6 +278,18 @@ describe("a Library's links", () => {
     expect(columns(OPEN, 1.235)).toBe(2)
     expect(columns(OPEN, 2)).toBe(1)
     expect(columns(UPRIGHT, 2)).toBe(1)
+  })
+
+  it("are a size smaller where the longest one would need two lines", () => {
+    // "Currently Reading" had two on a closed Duo on its side, and its capsule was the higher one.
+    const small = (room: Room, reader = flat) =>
+      smallLinks(linkFrame(room, TEXT, reader), TEXT)
+    expect([OPEN, CLOSED_SIDE].map((room) => small(room))).toEqual([true, true])
+    expect([UPRIGHT, IPHONE_SIDE].map((room) => small(room))).toEqual([
+      false,
+      false,
+    ])
+    expect(small(OPEN, { bigWords: false, bent: true })).toBe(false)
   })
 
   it("begin and end where the covers under them do", () => {

@@ -21,7 +21,7 @@ const LOOK = { column: 26, symbol: 21, arrow: 13, words: 43 }
 const BIG_LOOK = { column: 36, symbol: 30, arrow: 18, words: 53 }
 /** A capsule's own: what it keeps free at its ends, after the symbol, and before the count. */
 const CAPSULE = { left: 20, right: 20, after: 12, count: 12, before: 10 }
-/** One of three beside each other: its symbol stands in the middle of the round end. */
+/** A size smaller, where the page is narrow for it: its symbol stands in the middle of the round end. */
 const SMALL = { left: 15, right: 16, after: 9, count: 8, before: 8 }
 const SMALL_LOOK = { ...LOOK, column: 24, symbol: 19, arrow: 12 }
 
@@ -42,9 +42,9 @@ export interface LibraryLink {
 
 /**
  * One link: a purple symbol, the word, a quiet count and a chevron. `row` is a plain row with a line
- * under it that starts at the word. `capsule` is what stands in two columns where there is room for
- * them, and `small` in three. On the open phone the row of the list at the right is `chosen`: a quiet
- * ground lies behind it.
+ * under it that starts at the word. `capsule` is what stands beside others where there is room for
+ * them, and `small` is one a size smaller. On the open phone the row of the list at the right is
+ * `chosen`: a quiet ground lies behind it.
  */
 export function LibraryRow({
   symbol,
@@ -111,7 +111,7 @@ export function LibraryRow({
         {/* Two lines fit into a capsule without making it higher than the one beside it. */}
         <Text
           variant={type}
-          className={capsule ? "flex-1 py-1" : "flex-1 py-3"}
+          className={capsule ? "flex-1 py-[3px]" : "flex-1 py-3"}
           numberOfLines={2}
         >
           {title}

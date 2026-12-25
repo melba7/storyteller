@@ -7,8 +7,8 @@ import { SectionHeader } from "@/apple-look/SectionHeader"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON, SPACE } from "@/apple-look/look"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
-import { LINK_GAP, linkFrame } from "@/modules/podcasts/libraryView"
 import { Text } from "@/components/ui/text"
+import { LINK_GAP, linkFrame, smallLinks } from "@/modules/podcasts/libraryView"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 
 import { type LibraryLink, LibraryRow } from "./LibraryRow"
@@ -24,7 +24,8 @@ function useLinkFrame() {
   const { fontScale } = useWindowDimensions()
   const bigWords = useBigWords()
   const bent = useHalfFolded()
-  return linkFrame(useWindowFrame(), fontScale, { bigWords, bent })
+  const frame = linkFrame(useWindowFrame(), fontScale, { bigWords, bent })
+  return { ...frame, small: smallLinks(frame, fontScale) }
 }
 
 /**
@@ -78,12 +79,12 @@ export function LibraryLinks({
   return (
     <View style={{ gap: LINK_GAP }}>
       {chunkRows(links, frame.columns).map((row) => (
-        <GridRow key={row[0]?.id} grid={frame}>
+        <GridRow key={row[0]?.id} grid={frame} align="center">
           {row.map(({ id, ...link }) => (
             <LibraryRow
               key={id}
               {...link}
-              shape={frame.columns === 2 ? "capsule" : "small"}
+              shape={frame.small ? "small" : "capsule"}
               chosen={id === chosen}
             />
           ))}
