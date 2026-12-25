@@ -21,6 +21,7 @@ const fakes = vi.hoisted(() => ({
   player: new Set<() => void>(),
   dispatch: vi.fn(),
   playOnceOpen: vi.fn(),
+  skipOnceOpen: vi.fn(),
 }))
 
 vi.mock("react", () => ({
@@ -32,7 +33,10 @@ vi.mock("@/database/books", () => ({
       fakes.onPhone ? { readaloud: { downloadStatus: "DOWNLOADED" } } : null,
     ),
 }))
-vi.mock("@/lofi/playOnceOpen", () => ({ playOnceOpen: fakes.playOnceOpen }))
+vi.mock("@/lofi/playOnceOpen", () => ({
+  playOnceOpen: fakes.playOnceOpen,
+  skipOnceOpen: fakes.skipOnceOpen,
+}))
 vi.mock("@/logger", () => ({ logger: { error: vi.fn() } }))
 vi.mock("@/modules/podcasts/index", () => ({
   Podcasts: { widgetLinks: () => Promise.resolve(fakes.links) },
@@ -132,6 +136,23 @@ describe("what was played last", () => {
       type: "opened",
       payload: opened,
     })
+  })
+
+  it("a skip opens the book that is only remembered, once, and does not play it", async () => {
+    const { skipRemembered } = await start([bookLink])
+    const lamp = { uuid: BOOK, format: "readaloud" as const }
+    const opened = { bookUuid: BOOK, format: "readaloud" }
+    skipRemembered(lamp, 30, false)
+    skipRemembered(lamp, 30, true)
+    expect(fakes.skipOnceOpen.mock.calls).toEqual([
+      [opened, 30],
+      [opened, 30],
+    ])
+    expect(fakes.playOnceOpen).not.toHaveBeenCalled()
+    const openings = fakes.dispatch.mock.calls.filter(
+      ([action]) => (action as { type: string }).type === "opened",
+    )
+    expect(openings).toEqual([[{ type: "opened", payload: opened }]])
   })
 
   it("a book that is not on the phone any more is left out", async () => {

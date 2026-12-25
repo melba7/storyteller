@@ -82,6 +82,7 @@ function Content({
           items={PERIODS}
           chosen={shown}
           label="Time shown"
+          fill
           onChoose={setShown}
         />
       </View>

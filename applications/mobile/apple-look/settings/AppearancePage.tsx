@@ -39,6 +39,7 @@ export function AppearancePage() {
           items={LOOKS}
           chosen={look}
           label="Appearance"
+          fill
           onChoose={(next) => setChoice(withLook(choice, next))}
         />
       </View>

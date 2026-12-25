@@ -40,7 +40,8 @@ export function moveTo(place: SharedValue<number>, index: number): void {
  * where the page's content does, brings no sides of its own and is as wide as the content, up to
  * `CHOICE.most`. `place` is for a switch that is drawn on several pages at once and moves on all of
  * them (apple-look/SectionSwitch.tsx). `byWords` is for more words than equal parts have room for:
- * such a one is always as wide as what it stands in.
+ * such a one is always as wide as what it stands in. So is one that has `fill`, for a sheet's
+ * column, in which every group goes from edge to edge.
  */
 export function Segments<Id extends string>({
   items,
@@ -49,6 +50,7 @@ export function Segments<Id extends string>({
   label,
   place: shared,
   byWords = false,
+  fill = byWords,
 }: {
   items: readonly Segment<Id>[]
   chosen: Id
@@ -57,6 +59,7 @@ export function Segments<Id extends string>({
   label?: string
   place?: SharedValue<number>
   byWords?: boolean
+  fill?: boolean
 }) {
   const parts = byWords ? partsByWords(items.map((item) => item.label)) : null
   const tone = useTone()
@@ -84,7 +87,7 @@ export function Segments<Id extends string>({
       className="w-full flex-row"
       style={{
         height: CHOICE.height,
-        maxWidth: byWords ? undefined : CHOICE.most,
+        maxWidth: fill ? undefined : CHOICE.most,
       }}
       accessibilityLabel={label}
       accessibilityRole="tablist"

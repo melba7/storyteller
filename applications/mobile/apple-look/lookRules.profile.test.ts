@@ -25,6 +25,18 @@ describe("Profile's pages", () => {
       expect(setting(name), name).not.toMatch(/ActivityIndicator/)
   })
 
+  it("have a switch that is as wide as the groups under it", () => {
+    for (const name of ["StatsPage", "AppearancePage"])
+      expect(setting(name), name).toMatch(/<Segments\b[^>]*\bfill\b/)
+  })
+
+  it("have shapes that the colour of their own group does not hide", () => {
+    expect(code("RowsSkeleton").match(/onCard=\{card\}/g)).toHaveLength(3)
+    expect(SCREENS.get(join("apple-look", "Skeleton.tsx"))).toMatch(
+      /card === null \|\| onCard \? \{\} : \{ backgroundColor: card \}/,
+    )
+  })
+
   it("say what is missing or failed with an icon, not a lone grey line", () => {
     for (const page of [
       code("AdResults"),

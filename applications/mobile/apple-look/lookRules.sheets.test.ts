@@ -133,14 +133,23 @@ describe("the podcast player's sheets", () => {
     },
   )
 
-  it("closes a book's chapters with the lit button, under the book's own title", () => {
+  it("closes a book's chapters with the lit button, and has their length with the heading", () => {
     const player =
       SCREENS.get(join("apple-look", "bookPlayer", "BookPlayer.tsx")) ?? ""
-    expect(player).toMatch(/heading: "Chapters",[\s\S]*?underTitle: true/)
+    expect(player).toMatch(/heading: "Chapters",\s*facts:/)
     expect(player).not.toMatch(/"Done"/)
     expect(
       SCREENS.get(join("apple-look", "bookPlayer", "BookButtons.tsx")),
     ).toContain('chapters ? "Close Chapters" : "Chapters"')
+  })
+
+  it("names the open panel of both players alike where the words stand beside it", () => {
+    const panel =
+      SCREENS.get(join("apple-look", "player", "PlayerPanel.tsx")) ?? ""
+    expect(panel).toMatch(
+      /\{apart \? \(\s*<>\s*<View className="flex-1">\{heading\}<\/View>/,
+    )
+    expect(panel.match(/<HeadWords\b/g)).toHaveLength(1)
   })
 
   it("says that a book is missing or broken as every page does, with Close at its place", () => {

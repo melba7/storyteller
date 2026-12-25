@@ -68,7 +68,6 @@ const namesOf = (people: readonly PageLink[]) =>
  * of its own. Each name leads to its page, and more than one to a menu with all of them.
  */
 function People({ book }: { book: BookWithRelations }) {
-  const tone = useTone()
   const { width } = usePageFrame()
   const { fontScale } = useWindowDimensions()
   const { authors, narrators } = peopleLinks(book)
@@ -80,18 +79,15 @@ function People({ book }: { book: BookWithRelations }) {
       width,
       fontScale,
     )
+  // The dot belongs to the second name: beside the two, whose touch reaches over their line, it did
+  // not stand on that line. Nor may the row wrap: then they stood 11 too low.
   return (
-    <View className={oneLine ? "flex-row flex-wrap gap-x-[5px] pt-1" : "pt-1"}>
+    <View className={oneLine ? "flex-row gap-[5px] pt-1" : "pt-1"}>
       <Names people={authors} label="Open authors" lines={both ? 1 : 2} />
-      {oneLine ? (
-        <Text variant="second" style={{ color: tone.quiet }} aria-hidden>
-          ·
-        </Text>
-      ) : null}
       <Names
         people={narrators}
         label="Open narrators"
-        by="Read by "
+        by={oneLine ? "· Read by " : "Read by "}
         lines={both ? 1 : 2}
       />
     </View>
@@ -117,6 +113,7 @@ function Names({
       label={label}
       style={{
         alignSelf: "flex-start",
+        flexShrink: 1,
         paddingVertical: REACH,
         marginVertical: -REACH,
       }}

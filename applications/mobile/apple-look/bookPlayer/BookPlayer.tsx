@@ -182,7 +182,6 @@ export function BookPlayer({
               key: "chapters",
               heading: "Chapters",
               facts: ready ? length : null,
-              underTitle: true,
               children: <BookChapterList ready={ready} />,
             }
           : null

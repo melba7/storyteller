@@ -1,11 +1,11 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { useRef } from "react"
-import { ScrollView, type ScrollViewInstance, View } from "react-native"
+import { ScrollView, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { ChapterRow } from "@/apple-look/player/ChapterRow"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { PlayingBars } from "@/apple-look/player/PlayingBars"
+import { usePlayingInSight } from "@/apple-look/player/usePlayingInSight"
 import { Text } from "@/components/ui/text"
 import { SKIP_CHAPTER, chapterMenu } from "@/modules/podcasts/chapterMenu"
 import {
@@ -46,9 +46,7 @@ export function ChapterList({
   )
   const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
-  // The chapter playing is in sight when the list opens: on a short sheet it was cut in half below.
-  const list = useRef<ScrollViewInstance>(null)
-  const placed = useRef(false)
+  const { list, onList, onRow } = usePlayingInSight(playing, PANEL_FOOT)
 
   return (
     <View className="flex-1">
@@ -59,24 +57,13 @@ export function ChapterList({
       ) : null}
       <ScrollView
         ref={list}
+        onLayout={onList}
         contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
         showsVerticalScrollIndicator={false}
         onScrollBeginDrag={closeOpenRow}
       >
         {chapters.map((chapter, index) => (
-          <View
-            key={`${chapter.start}-${index}`}
-            onLayout={
-              index === playing
-                ? (event) => {
-                    if (placed.current) return
-                    placed.current = true
-                    const y = Math.max(0, event.nativeEvent.layout.y - 8)
-                    if (y > 0) list.current?.scrollTo({ y, animated: false })
-                  }
-                : undefined
-            }
-          >
+          <View key={`${chapter.start}-${index}`} onLayout={onRow(index)}>
             <Chapter
               chapter={chapter}
               now={index === playing}

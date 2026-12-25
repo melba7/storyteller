@@ -46,22 +46,25 @@ export function Skeleton({
   width,
   height,
   radius = 8,
+  onCard = false,
   className,
 }: {
   width?: DimensionValue
   height: DimensionValue
   radius?: number
+  /** It stands in a group, which has the shapes' own colour: it takes a tint of the text's. */
+  onCard?: boolean
   className?: string
 }) {
   const card = use(Card)
   return (
     <View
-      className={cn("bg-secondary", className)}
+      className={cn(onCard ? "bg-foreground/10" : "bg-secondary", className)}
       style={{
         width,
         height,
         borderRadius: radius,
-        ...(card === null ? {} : { backgroundColor: card }),
+        ...(card === null || onCard ? {} : { backgroundColor: card }),
       }}
     />
   )

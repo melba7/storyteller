@@ -22,7 +22,6 @@ interface Props {
   label: string
   onPress: () => void
   width?: number
-  disabled?: boolean
 }
 
 export interface SymbolProps extends Props {
@@ -85,15 +84,9 @@ function MiniWord({ text, ...props }: Props & { text: string }) {
 }
 
 /** The speed, or the moon and then what is left. The same menu as in the player opens out of it. */
-export function MiniSide({
-  look,
-  disabled = false,
-}: {
-  look: SideLook
-  disabled?: boolean
-}) {
+export function MiniSide({ look }: { look: SideLook }) {
   const { text, label, entries, onSelect } = look
-  const said = { label, width: 48, disabled, onPress: () => {} }
+  const said = { label, width: 48, onPress: () => {} }
   return (
     <TapMenu
       trigger={
@@ -119,7 +112,6 @@ function Press({
   label,
   onPress,
   width = BUTTON.touch,
-  disabled = false,
   children,
 }: Props & { children: React.ReactNode }) {
   return (
@@ -127,13 +119,11 @@ function Press({
       size="button"
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
       onPress={onPress}
     >
       <View
         className="items-center justify-center"
-        style={{ width, height: HEIGHT, opacity: disabled ? 0.4 : 1 }}
+        style={{ width, height: HEIGHT }}
       >
         {children}
       </View>

@@ -42,7 +42,12 @@ import { type UUID } from "@/uuid"
 import { MINI_SKIP, MiniButton, MiniSide } from "./MiniButton"
 import { MiniFrame, type MiniMenu, useMiniForm } from "./MiniFrame"
 import { type MiniBook } from "./miniRules"
-import { forgetBook, playRemembered, stopAndClose } from "./playedLast"
+import {
+  forgetBook,
+  playRemembered,
+  skipRemembered,
+  stopAndClose,
+} from "./playedLast"
 
 const BACK = 15
 const FORWARD = 30
@@ -74,7 +79,7 @@ function play(book: MiniBook, open: boolean, playing: boolean) {
 
 /**
  * The book that was played last. After the app was started again it is only remembered (`open` is
- * false): the first play opens it at its place.
+ * false): the first touch of any button opens it at its place, so none is grey.
  */
 export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   const { data: book, isSuccess } = useGetBookQuery({ uuid: uuid as UUID })
@@ -92,6 +97,10 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   if (!book) return null
 
   const params = { uuid, format }
+  const skip = (seconds: number) => {
+    if (open && !isLoading) void Storyteller.seekBy(seconds)
+    else skipRemembered({ uuid, format }, seconds, open)
+  }
   const menu: MiniMenu = {
     layout: MENU,
     select: (id) => {
@@ -124,14 +133,15 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
         fallback: RotateCw,
         badge: FORWARD,
         label: `Forward ${FORWARD} seconds`,
-        disabled: !open,
-        onPress: () => void Storyteller.seekBy(FORWARD),
+        onPress: () => {
+          skip(FORWARD)
+        },
       }}
       long={
         form === "long"
           ? {
-              before: <Before uuid={uuid} open={open} />,
-              sleep: <Sleep open={open} />,
+              before: <Before uuid={uuid} skip={skip} />,
+              sleep: <Sleep />,
               after: (
                 <After book={book} format={format} open={open} menu={menu} />
               ),
@@ -154,7 +164,13 @@ function Cover({ book, size }: { book: BookWithRelations; size: number }) {
 }
 
 /** Speed and back, at the left of play. */
-function Before({ uuid, open }: { uuid: string; open: boolean }) {
+function Before({
+  uuid,
+  skip,
+}: {
+  uuid: string
+  skip: (seconds: number) => void
+}) {
   const speed = useBookSpeedMenu(uuid as UUID)
   return (
     <>
@@ -166,16 +182,17 @@ function Before({ uuid, open }: { uuid: string; open: boolean }) {
         label={`Back ${BACK} seconds`}
         size={MINI_SKIP}
         width={48}
-        disabled={!open}
-        onPress={() => void Storyteller.seekBy(-BACK)}
+        onPress={() => {
+          skip(-BACK)
+        }}
       />
     </>
   )
 }
 
 /** Apart, so that only this draws each second while a timer runs. */
-function Sleep({ open }: { open: boolean }) {
-  return <MiniSide look={useBookSleepMenu()} disabled={!open} />
+function Sleep() {
+  return <MiniSide look={useBookSleepMenu()} />
 }
 
 /** "…", the way to the book's pages and its chapters. */
@@ -221,13 +238,19 @@ function After({
         fallback={List}
         label="Chapters"
         width={54}
-        disabled={!open}
-        onPress={() =>
-          pushOnce(router, {
-            pathname: "/navigation-menu/toc",
-            params: { ...params, mode: "audio" },
-          })
-        }
+        onPress={() => {
+          if (open)
+            pushOnce(router, {
+              pathname: "/navigation-menu/toc",
+              params: { ...params, mode: "audio" },
+            })
+          // The player opens the book, and it shows the same chapters.
+          else
+            router.navigate({
+              pathname: "/listen/[uuid]",
+              params: { ...params, panel: "chapters" },
+            })
+        }}
       />
     </>
   )

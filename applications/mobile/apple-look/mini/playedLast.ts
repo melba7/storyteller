@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react"
 
 import { getBook } from "@/database/books"
 import { formatOnPhone } from "@/lofi/formatOnPhone"
-import { playOnceOpen } from "@/lofi/playOnceOpen"
+import { playOnceOpen, skipOnceOpen } from "@/lofi/playOnceOpen"
 import { logger } from "@/logger"
 import { readContinueLink } from "@/modules/podcasts/continueLink"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -126,13 +126,27 @@ export function useHasMini(): boolean {
   return useSyncExternalStore(subscribe, () => shown !== null)
 }
 
-/** Plays a book that the app only remembers, from its place, without opening its page. */
-export function playRemembered({ uuid, format }: MiniBook): void {
-  const book = { bookUuid: uuid as UUID, format }
+/** Opens a book that the app only remembers, at its place, without its page. */
+function openRemembered({ uuid, format }: MiniBook): void {
   const { bookOpened, playbackSpeedContextChanged } = bookshelfSlice.actions
-  playOnceOpen(book)
   store.dispatch(playbackSpeedContextChanged({ context: "listening" }))
-  store.dispatch(bookOpened(book))
+  store.dispatch(bookOpened({ bookUuid: uuid as UUID, format }))
+}
+
+/** Plays a book that the app only remembers. */
+export function playRemembered(book: MiniBook): void {
+  playOnceOpen({ bookUuid: book.uuid as UUID, format: book.format })
+  openRemembered(book)
+}
+
+/** Skips in a book that is not open yet, or that is still being opened. It does not play it. */
+export function skipRemembered(
+  book: MiniBook,
+  seconds: number,
+  isOpening: boolean,
+): void {
+  skipOnceOpen({ bookUuid: book.uuid as UUID, format: book.format }, seconds)
+  if (!isOpening) openRemembered(book)
 }
 
 /** Stops the book and takes it out of the mini player. */

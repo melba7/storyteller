@@ -43,8 +43,6 @@ export function RowsSkeleton({
   const count = skeletonRowCount(window.height, rowHeight)
   const card = place === "card" || place === "group"
   const group = useGroupClass()
-  // A block has the group's own colour, so in a group it takes a tint of the text's.
-  const tint = card ? "bg-foreground/10" : ""
   const rows = Array.from({ length: count }, (_, index) =>
     episodes ? (
       <EpisodeRowShape key={index} height={rowHeight} />
@@ -58,19 +56,11 @@ export function RowsSkeleton({
           width={cover}
           height={cover}
           radius={EPISODE_ROW.radius}
-          className={tint}
+          onCard={card}
         />
         <View className="flex-1 gap-2">
-          <Skeleton
-            width="70%"
-            height={EPISODE_ROW.barHeight}
-            className={tint}
-          />
-          <Skeleton
-            width="35%"
-            height={EPISODE_ROW.barHeight}
-            className={tint}
-          />
+          <Skeleton width="70%" height={EPISODE_ROW.barHeight} onCard={card} />
+          <Skeleton width="35%" height={EPISODE_ROW.barHeight} onCard={card} />
         </View>
       </View>
     ),

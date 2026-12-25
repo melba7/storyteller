@@ -43,6 +43,15 @@ describe("Books lists", () => {
   })
 })
 
+describe("The people on a book's page", () => {
+  it("stand on one line without wrapping, which put names with a wider touch 11 too low", () => {
+    const words = SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx"))
+    expect(words).toMatch(/oneLine \? "flex-row gap-\[5px\] pt-1" : "pt-1"/)
+    expect(words).not.toMatch(/flex-wrap/)
+    expect(words).toContain('by={oneLine ? "· Read by " : "Read by "}')
+  })
+})
+
 describe("A book's tile", () => {
   const code = (...path: string[]) => SCREENS.get(join(...path)) ?? ""
   const TILE = code("apple-look", "books", "BookTile.tsx")
