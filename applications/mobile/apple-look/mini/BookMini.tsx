@@ -108,7 +108,9 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
       label={`Open the player, ${book.title}`}
       picture={(size) => <Cover book={book} size={size} />}
       title={book.title}
-      line={chapter ?? book.position?.locator?.title ?? firstAuthor(book)}
+      line={
+        chapter ?? book.position?.locator?.title ?? book.authors[0]?.name ?? ""
+      }
       menu={menu}
       onOpen={() => router.navigate({ pathname: "/listen/[uuid]", params })}
       play={{
@@ -138,9 +140,6 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
     />
   )
 }
-
-const firstAuthor = (book: BookWithRelations) =>
-  book.creators.find(({ role }) => role === "aut")?.name ?? ""
 
 function Cover({ book, size }: { book: BookWithRelations; size: number }) {
   return (

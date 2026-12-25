@@ -24,6 +24,8 @@ const NARROW_FIELD = 340
 export const HEAD = 48
 /** Under the status bar, and between the buttons and the words. */
 const GAP = 8
+/** Under the bar on a phone on its side, which has no height to give away. */
+const LOW_FOOT = 12
 /** Beside the words, with and without the strip of an iPhone Duo. */
 const SIDE = { strip: 20, plain: 32 } as const
 
@@ -80,7 +82,9 @@ export function transcriptFrame(
   const row = strip === null && !low
   const rowTop = insets.top + GAP
   const top = row ? rowTop + HEAD + GAP : 0
-  const barTop = height - plan.block.bottom - ROW.buttons
+  // On a phone on its side the player's block stands in the middle, but the bar at the foot.
+  const foot = low ? Math.max(LOW_FOOT, insets.bottom) : plan.block.bottom
+  const barTop = height - foot - ROW.buttons
   const end = standing ? height : fold !== null ? fold - 24 : barTop - 12
 
   const corner = plan.corner

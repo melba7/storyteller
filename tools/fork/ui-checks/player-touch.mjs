@@ -1,10 +1,11 @@
 // What both players do under a finger (see README.md), with a picture after each touch. It fills the
-// app the way look.sh does. Its parts, by name:
+// app the way look.sh does. The finger reaches only the open iPhone Duo's glass, so all touches are
+// there, and the phone is folded in between. Its parts, by name:
 //
-//   podcast  the menu, the queue with a row swiped away and the notice about it, a sleep timer, the
-//            note of a jump, and the chapters, which stay open while the phone is folded.
+//   podcast  the menu, the queue with a row swiped away and the notice about it, the queue through a
+//            fold, a sleep timer and the note of a jump.
 //   book     the menu, the chapters through a fold, a sleep timer.
-//   mini     the mini player held on the closed and on the open phone.
+//   mini     the mini player held.
 import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { argv, env, exit, stdout } from "node:process"
@@ -84,7 +85,6 @@ const finger = (...path) => ({ finger: { edge: 0, path } })
 const tap = (x, y) => finger([x, y, 0], [x, y, 0.08])
 const hold = (x, y) => finger([x, y, 0], [x, y, 1])
 const swipe = (x, y, toX, toY = y) => finger([x, y, 0], [toX, toY, 0.25])
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 walk.end()
 await walk.moveTo("open")
@@ -104,23 +104,30 @@ else {
   library.keep(HERE, ids)
 }
 
-/** Starts the app afresh on the closed phone and opens a page of look-pages.mjs in it. */
+/** Starts the app afresh on the open phone and opens a page of look-pages.mjs in it. */
 async function open(name) {
   walk.end()
-  await walk.moveTo("closed")
+  await walk.moveTo("open")
   await walk.start()
   const page = PAGES.find((one) => one.name === name)
   for (const link of wayTo(page, ids, null))
     await walk.go(link, { first: 2500, quiet: 600 })
 }
 
-/** The places of the player's buttons on the closed phone, which both players share. */
+/** The places of the player's buttons on the open phone, which both players share. */
 const AT = {
-  menu: [418, 258],
-  sleep: [318, 518],
-  third: [233, 634],
-  last: [317, 634],
-  empty: [40, 660],
+  menu: [903, 208],
+  sleep: [789, 347],
+  third: [710, 484],
+  last: [789, 484],
+  empty: [600, 620],
+}
+
+/** Folds the phone and opens it again, with a picture after each. */
+async function folded(name) {
+  await picture(`${name}-closed`, { position: "closed" })
+  await picture(`${name}-half-tall`, { position: "half-tall" })
+  await picture(`${name}-open-again`, { position: "open" })
 }
 
 const PARTS = {
@@ -130,43 +137,27 @@ const PARTS = {
     await walk.step(tap(...AT.empty))
     await picture("podcast-queue", tap(...AT.last))
     await picture("podcast-row-removed", {
-      ...swipe(300, 165, 30),
+      ...swipe(380, 133, 60),
       quiet: 300,
     })
-    await picture("podcast-queue-open", { position: "open" })
-    await picture("podcast-queue-closed", { position: "closed" })
+    await folded("podcast-queue")
     await walk.step({ ...tap(...AT.last), quiet: 600 })
     await picture("podcast-sleep", tap(...AT.sleep))
-    await picture("podcast-sleep-on", { ...tap(65, 530), quiet: 1200 })
+    await picture("podcast-sleep-on", { ...tap(266, 448), quiet: 1200 })
     await picture("podcast-jumped", { ...tap(...AT.third), quiet: 300 })
-    // The phone makes the chapters some time after the episode was opened.
-    await wait(20_000)
-    await walk.go("podcasts/player?panel=chapters", {
-      first: 1500,
-      quiet: 600,
-    })
-    await picture("podcast-chapters")
-    await picture("podcast-chapters-open", { position: "open" })
-    await picture("podcast-chapters-half-tall", { position: "half-tall" })
-    await picture("podcast-chapters-closed", { position: "closed" })
   },
   async book() {
     await open("books-player-playing")
     await picture("book-menu", tap(...AT.menu))
     await walk.step(tap(...AT.empty))
     await picture("book-chapters", tap(...AT.last))
-    await picture("book-chapters-open", { position: "open" })
-    await picture("book-chapters-half-tall", { position: "half-tall" })
-    await picture("book-chapters-closed", { position: "closed" })
+    await folded("book-chapters")
     await walk.step({ ...tap(...AT.last), quiet: 600 })
     await picture("book-sleep", tap(...AT.sleep))
   },
   async mini() {
     await open("home")
-    await picture("mini-held", hold(150, 630))
-    await walk.step(tap(230, 60))
-    await walk.moveTo("open")
-    await picture("mini-held-open", hold(430, 622))
+    await picture("mini-held", hold(430, 619))
   },
 }
 for (const part of parts) await PARTS[part]()
