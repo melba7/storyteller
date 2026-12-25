@@ -15,7 +15,7 @@ import teach_library
 import teach_segments as seg
 import teach_snap
 import teach_train
-from test_teach_snap import Base, segment
+from test_teach_snap import Base
 
 SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Sources")
 
@@ -23,11 +23,10 @@ SOURCES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "
 class SnappedLabelReaderTests(Base):
     def setUp(self):
         super().setUp()
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
+        self.two_ads_and_an_added_one()
         self.assertEqual(self.run_main(), 0)
         self.one = self.snapped()
-        self.moved, self.added = self.one["segments"]
+        self.moved, _, self.added = self.one["segments"]
         with open(self.folder.path("transcripts", self.id + ".txt"), encoding="utf-8") as handle:
             self.lines = seg.read_transcript(handle.read())
 
@@ -46,7 +45,7 @@ class SnappedLabelReaderTests(Base):
         self.assertTrue(teach_habits.valid(self.one))
         facts = teach_habits.facts_of(self.one)
         self.assertEqual(len(facts["blocks"]), 2)
-        self.assertAlmostEqual(facts["ad_seconds"], (62.12 - 33.48) + 30.0, places=2)
+        self.assertAlmostEqual(facts["ad_seconds"], (62.12 - 33.48) + 30.0 + 20.0, places=2)
 
     def test_the_library_leaves_the_added_stretch_out_but_can_use_the_moved_label(self):
         self.assertFalse(teach_library.usable(self.added, self.lines))

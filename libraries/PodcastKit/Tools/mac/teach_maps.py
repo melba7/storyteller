@@ -20,7 +20,7 @@ twentieth of a second, and in the same job it read the Mac's own copies fine.
 
 publish makes <to>/Podcasts/maps/<id>.json for each prepared copy that is an MP3 file, is in the
 iCloud copy now (teach_prepared_file.copies), has no map of that very file yet and whose own copy
-the Mac still has. The marks are
+the Mac still has. A map that is there gets the episode's marks when they changed. The marks are
 the ones ahead-ads.json tells with the copy (the snapped label when there is one), those Claude was
 sure of ("high" and "medium"); the others stay questions the phone finds by their words. It also
 removes the maps of copies that are gone: only files named <12 hex>.json in that folder.
@@ -64,15 +64,20 @@ def map_of(to, identifier):
     return os.path.join(to, SUBFOLDER, FOLDER_NAME, identifier + ".json")
 
 
-def made_for(path):
-    """The SHA-256 of the copy the map at `path` was made of, or None when there is no map there
-    that can be read."""
+def read_map(path):
+    """The map at `path`, or None when there is no map there that can be read."""
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
     except (OSError, ValueError):
         return None
-    sha = data.get("sha256") if isinstance(data, dict) and data.get("version") == 1 else None
+    return data if isinstance(data, dict) and data.get("version") == 1 else None
+
+
+def made_for(path):
+    """The SHA-256 of the copy the map at `path` was made of, or None when there is no map there
+    that can be read."""
+    sha = (read_map(path) or {}).get("sha256")
     return sha if isinstance(sha, str) else None
 
 
@@ -158,6 +163,22 @@ def make_one(folder, to, tool, item, copy, audio, run, say):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def renew_marks(folder, path, item, say):
+    """Puts the episode's marks as they are now into the map that is there, when they changed since
+    it was made: a second download moved a border, or a wrong mark was taken back. The frames stay,
+    so it needs neither the tool nor the audio. Returns None when it worked, else the reason."""
+    try:
+        data, marks = read_map(path), marks_of(folder, item["id"], say)
+        if data["marks"] == marks:
+            return None
+        data["marks"] = marks
+        write_atomically(path, json.dumps(data, separators=(",", ":")).encode("utf-8"))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return str(error)
+    say("New marks in the map of %s: %s." % (item["id"], item["title"]))
+    return None
+
+
 def publish(folder, to, tool, say, run=run_command):
     copies = teach_prepared_file.copies(folder, to)
     failed = clean(to, set(copies), say)
@@ -167,6 +188,10 @@ def publish(folder, to, tool, say, run=run_command):
         if not copy or not copy["file"].lower().endswith(".mp3"):
             continue
         if made_for(map_of(to, item["id"])) == copy["sha256"]:
+            reason = renew_marks(folder, map_of(to, item["id"]), item, say)
+            if reason:
+                say("The map of %s keeps its old marks: %s." % (item["id"], reason))
+                failed += 1
             continue
         audio = own_copy(folder, files, item["id"], copy["sha256"])
         if audio:

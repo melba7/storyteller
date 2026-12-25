@@ -29,7 +29,8 @@ public enum AdRules {
   public static let landBefore = 0.25
   /// It lands at most this long after the ad's last word. Where nobody speaks for longer, music
   /// brings the show back, or its host takes a breath: in the marked episodes the show began
-  /// again 0.3 to 4 seconds after the last word of the ad.
+  /// again 0.3 to 4 seconds after the last word of the ad. With more than twice as much music it
+  /// lands this long before the first word of the show.
   public static let landAfter = 4.5
   /// An ad whose first word starts within this many seconds of the episode's start begins at zero.
   public static let topOfEpisode = 6.0
@@ -55,15 +56,24 @@ public enum AdCleanup {
   /// lead-in begins (`AdEdgeCut`); overlapping answers (an ad across a cut) are joined into one,
   /// and so are sure ads of one break; when the ads are too much of the episode or one is too
   /// long, those with under two lines of evidence become unsure; edges land a quarter second
-  /// before the next word, or soon after the ad's last one when nobody speaks then (`AdLanding`);
+  /// before the next word, or in the music when nobody speaks for a while then (`AdLanding`);
   /// what is too short or too long is dropped.
-  public static func run(ranges: [AdRange], transcript: Transcript) -> [FoundAd] {
-    explain(ranges: ranges, transcript: transcript).map(\.ad)
+  ///
+  /// `weighed` says that the finder weighed every line, as the ad net does. Its first and its last
+  /// line stay then: the rules that mend a model's answers would let the listener hear the rest of
+  /// an ad that welcomes you to another show, and would skip an address of the show's own. Only
+  /// inside its last line the ad still ends where the words say the show is back.
+  public static func run(
+    ranges: [AdRange], transcript: Transcript, weighed: Bool = false
+  ) -> [FoundAd] {
+    explain(ranges: ranges, transcript: transcript, weighed: weighed).map(\.ad)
   }
 
   /// The same ads as `run`, each with how it came about: the model's lines, the lines trimmed
   /// and carried, the answers joined and the lines around each edge.
-  public static func explain(ranges: [AdRange], transcript: Transcript) -> [AdTrace] {
+  public static func explain(
+    ranges: [AdRange], transcript: Transcript, weighed: Bool = false
+  ) -> [AdTrace] {
     let lines = transcript.lines
     guard !lines.isEmpty else { return [] }
 
@@ -75,7 +85,9 @@ public enum AdCleanup {
       guard first >= 1, last <= lines.count else { continue }
       // An ad that ends with the show coming back is cut short and nothing is carried; an ad the
       // model is unsure of is never carried, and a sure one with no evidence is unsure.
-      var end = trimmedEnd(first: first, last: last, advertiser: range.advertiser, lines: lines)
+      var end =
+        weighed
+        ? last : trimmedEnd(first: first, last: last, advertiser: range.advertiser, lines: lines)
       let trimmed = last - end
       var confidence = range.confidence
       if confidence == .sure,
@@ -83,7 +95,7 @@ public enum AdCleanup {
       {
         confidence = .unsure
       }
-      if trimmed == 0, confidence == .sure {
+      if !weighed, trimmed == 0, confidence == .sure {
         end = carriedEnd(of: last, advertiser: range.advertiser, lines: lines)
       }
       // The ad ends before the show is back and starts at its lead-in, when its edge lines say so.
@@ -94,7 +106,7 @@ public enum AdCleanup {
       {
         stop = cut
       }
-      if confidence == .sure,
+      if !weighed, confidence == .sure,
         let cut = AdEdgeCut.start(of: lines[first - 1], advertiser: range.advertiser, words: words),
         cut < stop
       {

@@ -62,6 +62,10 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8)
 
+The phone alone to 90% of ad breaks (AG1 to AG6, Mo's ask 2026-12-25): the phone
+remembers what was said in earlier episodes; the reader that makes use of it is
+being taught.
+
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
 in Fork CI from a pushed branch (Mo's choice); `tools/fork/check.sh` runs them
@@ -3384,6 +3388,34 @@ episode rolls into the next one. How it works now is in
       night it read all 2,186 marked episodes, so the score took hours, and the
       Mac prepared no episode until it ended.
 
+### The phone alone to 90% of ad breaks (Mo's ask 2026-12-25)
+
+"I want my local model to pass 90% of the time. Then I wouldn't need Mac. Think
+of ideas, test them, if the work implement." How it works now is in
+`docs/PODCASTS-ADS-TEACHING.md` ("What was said before").
+
+- [x] AG1 A sealed test: 218 episodes of December that no model has learned from
+      or been tried on, with 679 breaks. The app as it was passes 507 of them
+      (75%) by the marks as they stand. By ear it is 595 (88%): pauses without
+      words, credits, unsure marks and sentences that the marks count now as an
+      ad and now as show count as neither.
+- [x] AG2 What a perfect finder would get: 33 episodes were marked twice,
+      because they came by two feeds. The second marks pass 93% of the breaks of
+      the first ones, and 95% by ear.
+- [x] AG3 The phone remembers for thirty days what was said (`SaidBefore`,
+      `SaidShelf`, `PodcastSaid`), and the ad reader is told how each line's
+      words stand in it. The Mac's lessons and its scorecard count alike
+      (`teach_said.py`, `ScoreSaid`).
+- [x] AG4 After long music the skip lands 4.5 seconds before the show speaks
+      again (`AdLanding.quietEnd`).
+- [x] AG7 The lines the net finds stay as they are: three rules that mended the
+      edges of Apple's model's answers cut the net's ads short (`AdCleanup`,
+      `weighed`).
+- [ ] AG5 The ad reader is taught with the new numbers and measured on the
+      sealed test.
+- [ ] AG6 The new reader is in the podcasts folder, and the app that can read it
+      is on Mo's phone.
+
 Tried and left out, because they did not make it better: common ads counting
 less, real silences at the edges, several small nets voting, moving every edge
 by a constant, joining skips that lie close, a loss over whole paths, sentences
@@ -3551,11 +3583,6 @@ same closing line of a show is an ad in one episode and credits in the next).
 - The same round, in the scorecard: when a new stretch joins a skip with no ad
   to a skip of an ad, "skips with no ad" falls by one although the same show
   time is cut. Read that number together with the breaks that start early.
-- The second-copy trial (2026-11-26), found and not fixed: `teach_snap.py` adds
-  every unmarked differing stretch of 10 to 300 s as a sponsor label, so an
-  episode whose second download is another version of it (The Daily
-  `b97026c08408` on the shelf, 86% differing) gets show content labelled as ads
-  in `labels-snapped`; it needs the same more-than-half guard.
 - Ad skipping to 95%, round B (2026-11-24), found and not fixed: at the `off`
   level a show still gets a whole-episode run of Apple's model (battery); skip
   the model at `off` but save the final file with the model version. A per-show

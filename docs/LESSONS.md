@@ -796,6 +796,14 @@ One line per lesson.
 - 2026-12-24: a new finder is measured alone before it is joined with the old
   ones. The word rules and the word model beside the ad net only added wrong
   skips, so they were left out where the net is there.
+- 2026-12-25: before chasing a number, find out what a perfect answer would get.
+  Mo asked for 90% of the ad breaks. The Mac's own second marks of the same
+  episode pass only 93% of its first ones by the strict count, and most of the
+  misses that were left could not be heard: music, credits, or a teaser such as
+  "After the break, ..." that is marked as an ad one day and not the next.
+- 2026-12-25: a lesson that uses all processor cores takes two to three times as
+  long while anything else runs, even with the lowest priority, because its
+  threads wait for the slowest of them. Tests and builds wait for its end.
 - 2026-12-24: `ReanimatedSwipeable` draws the buttons of both sides under the
   row all the time (since gesture-handler 3.1). Where they are wider than the
   row together, one side stands over the other: "Download" over "Play Last" in
@@ -811,6 +819,17 @@ One line per lesson.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.
   Time a slower finder in the whole nightly run, on the real number of episodes.
+- 2026-12-25: All 15 ads that `teach_snap.py` had added from second downloads
+  were the show itself, because two episodes of The Daily had been cut anew. The
+  fault had been seen on Nov 26 and only written down under "Later". Read what a
+  rule adds without a reader, and mend at once what can skip the show.
+- 2026-12-25: Mending those marks was not enough. The map of an episode carries
+  its own copy of them and was made only once, so the phone still got the wrong
+  ones that way. After mending data, look for every file that holds a copy.
+- 2026-12-25: The new ad reader passed three points more in the lab than in the
+  app with the same scores. Three edge rules from the time of Apple's model
+  still cut its ads. Measure a finder in the app's own code, and when a new one
+  takes over, try each old rule behind it alone.
 - 2026-12-25: A new file in `lofi/` clashed by name with one the unmerged
   redesign branch had made (`useBookSounds.ts`). Before adding files beside a
   big open branch, list its new files (`git diff --stat main...branch`).

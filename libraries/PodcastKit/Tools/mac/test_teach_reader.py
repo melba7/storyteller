@@ -17,6 +17,7 @@ import numpy as np
 import teach_net_file as net_file
 import teach_reader
 import teach_reader_lines as lines_
+import teach_said
 import test_teach_net
 from test_teach_train import Folder
 
@@ -72,12 +73,12 @@ class WindowTests(unittest.TestCase):
         self.assertEqual(of.tolist(), [0, 0, 2, 0])
 
 
-def made_reader(listed=LISTED, writtenAt=1):
+def made_reader(listed=LISTED, writtenAt=1, **more):
     """The file of a tiny reader that has learned nothing yet."""
     from teach_reader_model import Reader
     torch.manual_seed(1)
-    shape = {"word": 8, "hidden": 8, "inner": 16, "heads": 2, "layers": 1, "window": 32, "own": 4, "rows": 64,
-             "line": 8, "steps": [1, 2]}
+    shape = dict({"word": 8, "hidden": 8, "inner": 16, "heads": 2, "layers": 1, "window": 32, "own": 4,
+                  "rows": 64, "line": 8, "steps": [1, 2]}, **more)
     head = dict(shape, share=0.6, spans=SPANS)
     reader = Reader(dict(shape, pieces=len(listed), places=32))
     return teach_reader.contents(reader, head, {"list": listed}, {"writtenAt": writtenAt})
@@ -85,14 +86,18 @@ def made_reader(listed=LISTED, writtenAt=1):
 
 @unittest.skipUnless(torch, "torch or tokenizers is not installed")
 class ReaderTests(unittest.TestCase):
-    def test_it_gives_the_scores_the_phone_gives(self):
-        from teach_reader_lines import Episode, Pieces
-        from teach_reader_model import scores_of
-        with open(FIXTURE, encoding="utf-8") as f:
+    def fixture(self, name):
+        """What a fixture of the app's tests lists, by name, and the reader in it."""
+        with open(FIXTURE.replace("AdReaderFixture", name), encoding="utf-8") as f:
             swift = f.read()
         parts = dict(re.findall(r"static let (\w+): \[.*?\] = \[\n(.*?)\n  \]", swift, re.S))
         text = re.search(r'file = """\n(.*?)"""', swift, re.S).group(1)
-        head, found = net_file.tables_of(base64.b64decode("".join(text.split())))
+        return parts, *net_file.tables_of(base64.b64decode("".join(text.split())))
+
+    def test_it_gives_the_scores_the_phone_gives(self):
+        from teach_reader_lines import Episode, Pieces
+        from teach_reader_model import scores_of
+        parts, head, found = self.fixture("AdReaderFixture")
         lines = [(float(start), said) for start, said in re.findall(r'\(([\d.]+), "(.*)"\)', parts["lines"])]
         expected = json.loads("[" + parts["scores"].strip().rstrip(",") + "]")
         pieces = Pieces(found["list"])
@@ -101,19 +106,48 @@ class ReaderTests(unittest.TestCase):
                          json.loads("[" + parts["pieces"].strip().rstrip(",") + "]"))
         scores = scores_of(teach_reader.reader_of(head, found), one, pieces)
         np.testing.assert_allclose(scores, expected, atol=0.002)
+        # A reader that is also told how the words stand in the episodes heard before.
+        parts, head, found = self.fixture("AdReaderSaidFixture")
+        self.assertEqual(head["said"], teach_said.FACTS)
+        heard = [(show, json.loads(said)) for show, said in re.findall(r'\("(\w+)", (\[.*\])\)', parts["before"])]
+        self.assertEqual([show for show, _ in heard], ["river", "river", "tea"])
+        known = {}
+        memory = teach_said.Memory([teach_said.Said(said, show, 1, known) for show, said in heard])
+        one.said = [memory.facts(teach_said.Said([said for _, said in lines], "river", 2, known))]
+        scores = scores_of(teach_reader.reader_of(head, found), one, pieces)
+        np.testing.assert_allclose(scores, json.loads("[" + parts["scores"].strip().rstrip(",") + "]"), atol=0.002)
 
     def test_its_file_gives_the_same_reader_back(self):
-        head, found = net_file.tables_of(made_reader())
-        again = teach_reader.contents(teach_reader.reader_of(head, found), head, found, {"writtenAt": 1})
-        there, back = net_file.tables_of(again)
-        self.assertEqual({name: head[name] for name in head if name != "tables"},
-                         {name: there[name] for name in there if name != "tables"})
-        self.assertEqual(set(found), set(back))
-        for name, table in found.items():
-            if name == "list":
-                self.assertEqual(back[name], LISTED)
-            else:
-                np.testing.assert_allclose(back[name], table, atol=1e-3, err_msg=name)
+        for more in ({}, {"said": teach_said.FACTS}):
+            head, found = net_file.tables_of(made_reader(**more))
+            self.assertEqual(head.get("said"), more.get("said"))
+            again = teach_reader.contents(teach_reader.reader_of(head, found), head, found, {"writtenAt": 1})
+            there, back = net_file.tables_of(again)
+            self.assertEqual({name: head[name] for name in head if name != "tables"},
+                             {name: there[name] for name in there if name != "tables"})
+            self.assertEqual(set(found), set(back))
+            for name, table in found.items():
+                if name == "list":
+                    self.assertEqual(back[name], LISTED)
+                else:
+                    np.testing.assert_allclose(back[name], table, atol=1e-3, err_msg=name)
+
+    def test_a_lesson_tells_it_what_fuller_and_emptier_memories_know(self):
+        from teach_reader_learn import batch_of, lessons
+        from teach_reader_lines import FACTS, Episode, Pieces
+        pieces = Pieces(LISTED)
+        one = Episode("f", "the river", [(5.0 * k, "we walked by the river") for k in range(30)], 150.0, [], pieces)
+        self.assertEqual(one.said[0].max(), 0)
+        one.said = [np.full((30, teach_said.FACTS), value, np.float32) for value in (1, 2)]
+        seen = set()
+        for seed in range(12):
+            rng = np.random.default_rng(seed)
+            plan = lessons([one], 32, pieces, rng)
+            facts = batch_of(plan[0], {"window": 32, "rows": 64, "said": teach_said.FACTS}, pieces, rng)["facts"]
+            self.assertEqual(facts.shape[2], FACTS + teach_said.FACTS)
+            seen |= set(facts[..., FACTS:].unique().tolist())
+        self.assertEqual(seen, {0, 1, 2})
+        self.assertEqual(batch_of(plan[0], {"window": 32, "rows": 64}, pieces, rng)["facts"].shape[2], FACTS)
 
     def test_a_lesson_goes_over_every_line_once(self):
         from teach_reader_learn import TOGETHER, batch_of, lessons
@@ -236,6 +270,23 @@ class CommandTests(unittest.TestCase):
         self.assertEqual((trained["writtenAt"], trained["episodes"]), (100 * teach_reader.DAY, 7))
         self.assertEqual((trained["heldOut"]["episodes"], trained["heldOut"]["adSeconds"]), (1, 50))
         self.assertTrue(any("before the lesson" in line for line in said), said)
+
+    def test_a_reader_that_is_told_what_was_said_before_learns_with_it(self):
+        def lesson(reader, learning, shelved, *_):
+            seen.extend(learning + shelved)
+        for more, tables in ({}, 1), ({"said": teach_said.FACTS}, len(teach_said.SHARES)):
+            seen = []
+            net_file.write(self.folder.file("ad-reader.bin"), made_reader(**more))
+            with mock.patch.object(teach_reader, "chip", lambda: "cpu"), \
+                    mock.patch.object(teach_reader, "lesson", lesson):
+                self.assertEqual(run(self.folder)[0], 0)
+            self.assertEqual(len(seen), 8)
+            for one in seen:
+                self.assertEqual([table.shape for table in one.said], [(len(one), teach_said.FACTS)] * tables)
+        # The last episode knows of all the others, and phones that heard fewer of them know of fewer.
+        heard = [round(float(np.expm1(7 * table[0, 8]))) for table in max(seen, key=lambda one: one.words.at).said]
+        self.assertEqual(heard[0], 7)
+        self.assertEqual(sorted(heard, reverse=True), heard)
 
     def test_a_lesson_that_does_not_help_changes_nothing(self):
         with mock.patch.object(teach_reader, "chip", lambda: "cpu"), \

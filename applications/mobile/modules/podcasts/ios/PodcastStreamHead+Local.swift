@@ -25,7 +25,7 @@ extension PodcastStreamHead {
   ) -> (remembered: [FoundAd], found: (old: [FoundAd], own: [FoundAd])) {
     let started = Date()
     let teaching = PodcastTeaching.shared
-    let words = teaching.files.local
+    let words = PodcastSaid.finders(for: episodeId)
     let ranges = words.ranges(
       lines: AdChunker.number(lines), show: EpisodeShows.shared.show(for: episodeId),
       sponsors: sponsors, episodeDuration: episodeDuration)
