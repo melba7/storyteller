@@ -1,8 +1,9 @@
-// LOFI-FORK: what a book's sleep timer offers (see FORK.md).
+// LOFI-FORK: what the sleep timers offer, a book's and on the sheet of both (see FORK.md).
+import { CHIP } from "./player/chip"
 
 export type SleepTime = {
   id: string
-  /** What stands on its button: the minutes. */
+  /** What stands on its button, such as "5 min". */
   title: string
   /** What VoiceOver says, and a menu. */
   label: string
@@ -11,6 +12,16 @@ export type SleepTime = {
 
 /** The minutes on the sheet of both sleep timers, in two rows of four. */
 export const SLEEP_SHEET_MINUTES = [5, 10, 15, 30, 45, 60, 90, 120] as const
+
+/** What stands on their buttons. VoiceOver says "5 minutes". */
+export const minutesWord = (minutes: number) => `${minutes} min`
+
+/** The widest of them, "120 min", in the size it is written in. */
+const WIDEST = 54
+
+/** The least width of a button with minutes, so that its words stand on it whole. */
+export const minutesRoom = (fontScale: number) =>
+  Math.ceil(WIDEST * Math.min(CHIP.maxScale, fontScale)) + 2 * CHIP.sides
 
 /** The times of the sleep timer, shortest first. `dev` adds two short ones for tests. */
 export function bookSleepTimes(dev: boolean): SleepTime[] {
@@ -26,7 +37,7 @@ export function bookSleepTimes(dev: boolean): SleepTime[] {
     ...test,
     ...SLEEP_SHEET_MINUTES.map((minutes) => ({
       id: `${minutes}-min`,
-      title: `${minutes}`,
+      title: minutesWord(minutes),
       label: `${minutes} minutes`,
       ms: minutes * 60 * 1000,
     })),

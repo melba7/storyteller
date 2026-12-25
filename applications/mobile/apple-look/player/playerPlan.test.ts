@@ -4,6 +4,7 @@ import {
   HEADING_ROW,
   PAUSED,
   type PlayerContent,
+  type PlayerWindow,
   ROW,
   SKIP_AD,
   UNDER_HEAD,
@@ -224,6 +225,119 @@ describe("the player's plan", () => {
     expect(playerPlan(WINDOWS.openTall, PODCAST).corner).toBeNull()
     expect(playerPlan(WINDOWS.openTall, PODCAST).grabber).toBe(22)
     expect(playerPlan(WINDOWS.iphoneSide, PODCAST).corner?.menu).toBeNull()
+  })
+})
+
+describe("the cover beside the controls of the open phone", () => {
+  const BOOK = { ...PODCAST, shape: 2 / 3 }
+  /** Where the block begins and ends, from the top of the glass. */
+  function blockAt(window: PlayerWindow, content: PlayerContent) {
+    const plan = playerPlan(window, content)
+    const scale = Math.min(1.4, window.fontScale)
+    const lines = Math.min(plan.titleLines, content.titleLines)
+    const high =
+      (17.88 + 25.04 * lines + 25.04) * scale +
+      (ROW.track + ROW.times - ROW.timesOver) +
+      (plan.gaps.buttons + ROW.buttons) +
+      (content.middle ? plan.gaps.middle + ROW.middle : 0) +
+      (plan.gaps.row + ROW.last)
+    const foot = window.height - plan.block.bottom
+    return { plan, top: foot - high, foot }
+  }
+
+  it("stands over the words, 96 high, from the title's left edge", () => {
+    for (const name of ["open", "half"] as const) {
+      for (const [content, width] of [
+        [PODCAST, 96],
+        [BOOK, 64],
+      ] as const) {
+        const { plan, top } = blockAt(WINDOWS[name], content)
+        expect(plan.cover).toMatchObject({ left: plan.block.left, height: 96 })
+        expect(plan.cover?.width, name).toBeCloseTo(width, 5)
+        expect((plan.cover?.top ?? 0) + 96, name).toBeCloseTo(top - 16, 5)
+      }
+    }
+  })
+
+  it("and leaves the controls where they are without a panel, 28 under the middle", () => {
+    for (const name of ["open", "half"] as const) {
+      for (const titleLines of [1, 2]) {
+        const { plan, top, foot } = blockAt(WINDOWS[name], {
+          ...PODCAST,
+          titleLines,
+        })
+        const middle = plan.picture?.y ?? 0
+        expect(middle).toBe(669 / 2)
+        expect((top + foot) / 2, name).toBeCloseTo(middle + 28, 5)
+        // With the cover they are as far over it.
+        const cover = plan.cover?.top ?? 0
+        expect((cover + foot) / 2, name).toBeCloseTo(middle - 28, 5)
+      }
+    }
+  })
+
+  it("stays on the page with every title and text size, clear of the strip and of a message", () => {
+    // "Removed from Up Next · Undo" on two lines, 8 over the last row.
+    const message = 8 + 72
+    for (const name of ["open", "half"] as const) {
+      for (const fontScale of [0.8, 1, 1.118, 1.2, 1.4, 3]) {
+        for (const titleLines of [1, 2]) {
+          for (const shape of [1, 2 / 3]) {
+            const window = { ...WINDOWS[name], fontScale }
+            const at = `${name}, text ${fontScale}, ${titleLines} lines`
+            const { plan, foot } = blockAt(window, {
+              ...PODCAST,
+              titleLines,
+              shape,
+            })
+            const { cover, block } = plan
+            expect(cover?.height, at).toBe(96)
+            if (!cover) continue
+            expect(cover.top, at).toBeGreaterThanOrEqual(plan.panel.top)
+            expect(cover.left + cover.width, at).toBeLessThanOrEqual(
+              window.width - window.insets.right - 36,
+            )
+            expect(block.bottom, at).toBeGreaterThanOrEqual(36)
+            expect(cover.top + cover.height, at).toBeLessThan(
+              foot - ROW.last - message,
+            )
+          }
+        }
+      }
+    }
+  })
+
+  it("gets smaller where the height is short, and then gives way to the panel's head", () => {
+    const height = (high: number, fontScale: number, titleLines = 2) =>
+      playerPlan(
+        { ...WINDOWS.open, height: high, fontScale },
+        { ...PODCAST, titleLines },
+      )
+    const small = height(610, 1.118).cover
+    expect(small?.height).toBeGreaterThanOrEqual(72)
+    expect(small?.height).toBeLessThan(96)
+    expect(small?.top).toBeGreaterThanOrEqual(36)
+    // A longer title makes it no smaller.
+    expect(height(610, 1.118, 1).cover?.height).toBe(small?.height)
+    // Without it the block is in the middle again.
+    const none = height(600, 1.4)
+    expect(none.cover).toBeNull()
+    const { top, foot } = blockAt(
+      { ...WINDOWS.open, height: 600, fontScale: 1.4 },
+      PODCAST,
+    )
+    expect((top + foot) / 2).toBeCloseTo(300, 5)
+  })
+
+  it("is in the panel's head in every other window, where nothing has moved", () => {
+    for (const name of names) {
+      const { plan, top, foot } = blockAt(WINDOWS[name], PODCAST)
+      if (name === "open" || name === "half") continue
+      expect(plan.cover, name).toBeNull()
+      if (plan.beside) {
+        expect((top + foot) / 2, name).toBeCloseTo(plan.picture?.y ?? 0, 5)
+      }
+    }
   })
 })
 

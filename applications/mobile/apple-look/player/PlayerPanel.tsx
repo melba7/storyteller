@@ -7,16 +7,15 @@ import Animated, {
   FadeOut,
   ReduceMotion,
   type SharedValue,
-  useAnimatedStyle,
   useReducedMotion,
 } from "react-native-reanimated"
 
-import { MOVE, RADIUS } from "@/apple-look/look"
+import { MOVE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { PressableScale } from "@/podcasts/PressableScale"
 
 import { usePlayerColors } from "./PlayerGround"
 import { type PlayerSecondLine } from "./PlayerWords"
+import { SmallPicture } from "./SmallPicture"
 import {
   HEADING_ROW,
   HEAD_PICTURE,
@@ -55,7 +54,8 @@ const FADE_OUT = FadeOut.duration(150).reduceMotion(ReduceMotion.Never)
 /**
  * In one column its head says what plays: the small picture the big one shrank into, the title and
  * the show. Where the words keep standing (`apart`: beside it, or under the fold of a phone that is
- * half folded) the head is the panel's own name, so the title is on the page once.
+ * half folded) the head is the panel's own name, so the title is on the page once. On the open phone
+ * the small picture stands over those words, and the head has the name alone.
  */
 export function PlayerPanel({
   panel,
@@ -74,8 +74,8 @@ export function PlayerPanel({
   panel: PlayerPanelContent
   place: PlayerPlan["panel"]
   apart: boolean
-  /** Draws the small picture. */
-  picture: (width: number, height: number) => ReactNode
+  /** Draws the small picture, or null where the frame has it over the words. */
+  picture: ((width: number, height: number) => ReactNode) | null
   title: string
   second?: PlayerSecondLine | null | undefined
   menu?: ReactNode
@@ -90,10 +90,6 @@ export function PlayerPanel({
   onPicture: () => void
 }) {
   const reduceMotion = useReducedMotion()
-  // The small picture takes over from the big one as that arrives.
-  const arrive = useAnimatedStyle(() => ({
-    opacity: progress.get() > 0.97 ? 1 : 0,
-  }))
   const heading = (
     <PanelHeading heading={panel.heading} facts={panel.facts} big={apart} />
   )
@@ -113,23 +109,15 @@ export function PlayerPanel({
         className="flex-row items-center gap-3"
         style={{ height: head }}
       >
-        <Animated.View style={arrive}>
-          <PressableScale
-            accessibilityRole="button"
-            accessibilityLabel="Show the picture"
+        {picture ? (
+          <SmallPicture
+            height={HEAD_PICTURE}
+            progress={progress}
             onPress={onPicture}
           >
-            <View
-              style={{
-                height: HEAD_PICTURE,
-                borderRadius: RADIUS.cover,
-                overflow: "hidden",
-              }}
-            >
-              {picture(HEAD_PICTURE, HEAD_PICTURE)}
-            </View>
-          </PressableScale>
-        </Animated.View>
+            {picture(HEAD_PICTURE, HEAD_PICTURE)}
+          </SmallPicture>
+        ) : null}
         {apart ? (
           <>
             <View className="flex-1">{heading}</View>

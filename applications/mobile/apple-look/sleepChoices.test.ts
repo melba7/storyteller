@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest"
 import {
   SLEEP_SHEET_MINUTES,
   bookSleepTimes,
+  minutesRoom,
+  minutesWord,
   sleepClock,
   sleepSpoken,
 } from "./sleepChoices"
@@ -20,20 +22,41 @@ describe("the Books sleep timer's times", () => {
   it("are minutes, up to two hours", () => {
     const times = bookSleepTimes(false)
     expect(times.map((each) => each.title)).toEqual([
-      "5",
-      "10",
-      "15",
-      "30",
-      "45",
-      "60",
-      "90",
-      "120",
+      "5 min",
+      "10 min",
+      "15 min",
+      "30 min",
+      "45 min",
+      "60 min",
+      "90 min",
+      "120 min",
     ])
     expect(times[2]!.label).toBe("15 minutes")
   })
 })
 
 describe("the minutes on the sheet of both sleep timers", () => {
+  it("say what they are", () => {
+    expect(SLEEP_SHEET_MINUTES.map(minutesWord)).toEqual(
+      bookSleepTimes(false).map((each) => each.title),
+    )
+  })
+
+  it("stand four beside each other at the sheet's largest words, or two where it is narrow", () => {
+    /** What a row leaves for each of its buttons, 8 apart. */
+    const share = (row: number, count: number) =>
+      (row - 8 * (count - 1)) / count
+    // The rows are 418 wide on the closed iPhone Duo, 354 on an iPhone and 327 on a small one.
+    for (const fontScale of [0.82, 1, 1.118, 1.3, 3.1]) {
+      expect(minutesRoom(fontScale)).toBeLessThanOrEqual(share(418, 4))
+      expect(minutesRoom(fontScale)).toBeLessThanOrEqual(share(327, 2))
+    }
+    expect(minutesRoom(1)).toBeLessThanOrEqual(share(327, 4))
+    expect(minutesRoom(1.3)).toBeGreaterThan(share(327, 4))
+    // The words grow no further, and neither does their room.
+    expect(minutesRoom(3.1)).toBe(minutesRoom(1.3))
+  })
+
   it("fill two rows of four", () => {
     expect(SLEEP_SHEET_MINUTES).toHaveLength(8)
     expect(bookSleepTimes(false).map((each) => each.ms / 60_000)).toEqual([

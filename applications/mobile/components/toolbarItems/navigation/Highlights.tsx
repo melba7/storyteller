@@ -96,7 +96,7 @@ export function Highlights({
         <EmptyState
           icon={Highlighter}
           title="No Highlights"
-          body="Press and hold the text to select it, then pick a colour."
+          body="Press and hold the text to select it, then pick a color."
         />
       </ScrollView>
     )

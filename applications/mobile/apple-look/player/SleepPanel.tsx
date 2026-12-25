@@ -1,10 +1,11 @@
 // LOFI-FORK: what the sleep timer's sheet of both players holds (see docs/POLISH-DESIGN.md,
 // FORK.md).
 import { type ReactNode, useState } from "react"
-import { TextInput, View } from "react-native"
+import { TextInput, View, useWindowDimensions } from "react-native"
 
 import { WordButton } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
+import { minutesRoom } from "@/apple-look/sleepChoices"
 import { Text } from "@/components/ui/text"
 import {
   SLEEP_EXTRA_MINUTES,
@@ -26,15 +27,12 @@ export interface SleepItem {
   chosen: boolean
 }
 
-/** So many times stand beside each other. */
-const COLUMNS = 4
-
-function rowsOf<Item>(items: readonly Item[]): Item[][] {
-  const rows: Item[][] = []
-  for (let from = 0; from < items.length; from += COLUMNS) {
-    rows.push(items.slice(from, from + COLUMNS))
+function pairsOf<Item>(items: readonly Item[]): Item[][] {
+  const pairs: Item[][] = []
+  for (let from = 0; from < items.length; from += 2) {
+    pairs.push(items.slice(from, from + 2))
   }
-  return rows
+  return pairs
 }
 
 /**
@@ -70,6 +68,7 @@ export function SleepPanel({
   hint?: string | undefined
 }) {
   const [own, setOwn] = useState(other)
+  const { fontScale } = useWindowDimensions()
   if (own)
     return (
       <HalfSheet title={TITLE} onBack={other ? undefined : () => setOwn(false)}>
@@ -110,11 +109,18 @@ export function SleepPanel({
         {ends.length > 0 ? (
           <View className="flex-row gap-2">{ends.map(chip)}</View>
         ) : null}
-        {rowsOf(minutes).map((row) => (
-          <View key={row[0]!.id} className="flex-row gap-2">
-            {row.map(chip)}
-          </View>
-        ))}
+        {/* Four beside each other, or two where the words need more room than the sheet has. */}
+        <View className="flex-row flex-wrap gap-2">
+          {pairsOf(minutes).map((pair) => (
+            <View
+              key={pair[0]!.id}
+              className="grow basis-[40%] flex-row gap-2"
+              style={{ minWidth: 2 * minutesRoom(fontScale) + 8 }}
+            >
+              {pair.map(chip)}
+            </View>
+          ))}
+        </View>
         <View className="items-center">
           <WordButton
             label="Other Time…"

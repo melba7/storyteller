@@ -4,6 +4,7 @@ import { router } from "expo-router"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
 import {
   SLEEP_SHEET_MINUTES,
+  minutesWord,
   sleepClock,
   sleepSpoken,
 } from "@/apple-look/sleepChoices"
@@ -36,7 +37,7 @@ export function SleepTimerSheet({ other }: { other: boolean }) {
       ends={ends}
       minutes={SLEEP_SHEET_MINUTES.map((minutes) => ({
         id: String(minutes),
-        title: String(minutes),
+        title: minutesWord(minutes),
         label: minutesLabel(minutes),
         chosen: chosen === minutes,
       }))}

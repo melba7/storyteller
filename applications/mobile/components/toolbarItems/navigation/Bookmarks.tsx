@@ -123,7 +123,11 @@ export function Bookmarks({
         <EmptyState
           icon={Bookmark}
           title="No Bookmarks"
-          body="Tap the bookmark while you read, and the page is kept here."
+          body={
+            format === "audiobook"
+              ? "Tap the bookmark while you listen, and the place is kept here."
+              : "Tap the bookmark while you read, and the page is kept here."
+          }
         />
       </ScrollView>
     )
@@ -140,7 +144,8 @@ export function Bookmarks({
           key={bookmark.uuid}
           renderRightActions={() => (
             <Button
-              className="align-center h-full w-20 justify-center rounded-none sm:h-full sm:w-20"
+              // Red with a white bin, as behind every swiped row of the app.
+              className="align-center bg-destructive h-full w-20 justify-center rounded-none sm:h-full sm:w-20"
               variant="destructive"
               accessibilityLabel="Delete bookmark"
               onPress={() => {

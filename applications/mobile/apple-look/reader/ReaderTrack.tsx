@@ -15,8 +15,9 @@ export const TRACK_SIDES = 22
 const HIGH = { rest: 2, touched: 4 } as const
 
 /**
- * How far one is in the chapter. It lets every finger through to the bar, which is what one drags.
- * It is a slider of its own for VoiceOver.
+ * How far one is in the chapter, or in the whole book, where nothing moves it (MiniPlayer.tsx). It
+ * lets every finger through to the bar, which is what one drags. It is a slider of its own for
+ * VoiceOver.
  */
 export function ReaderTrack({
   share,
@@ -45,7 +46,7 @@ export function ReaderTrack({
       style={{ left: TRACK_SIDES, right: TRACK_SIDES }}
       pointerEvents="none"
       accessible
-      accessibilityLabel="Place in the chapter"
+      accessibilityLabel={onStep ? "Place in the chapter" : "Place in the book"}
       accessibilityRole={onStep ? "adjustable" : "progressbar"}
       accessibilityValue={{ text: spoken }}
       {...(onStep

@@ -10,26 +10,30 @@ import Animated, {
 
 import { COVER_SHADOW, MOVE, RADIUS } from "@/apple-look/look"
 
-import { HEAD_PICTURE, PAUSED, type PlayerPlan } from "./playerPlan"
+import { PAUSED, type PlayerPlan } from "./playerPlan"
 
 /** Settles without a bounce, and can be turned round at any moment. */
 const SPRING = { duration: MOVE.panel, dampingRatio: 1 } as const
 
 /**
  * The picture stands in the middle of its place, and is smaller while nothing plays. As a panel
- * opens (`progress` from 0 to 1) it shrinks into the panel's head. It is drawn once, in its full
- * size, and only moved and scaled. With Reduce Motion it keeps its size and only fades.
+ * opens (`progress` from 0 to 1) it shrinks into the place of the small one, in the panel's head or
+ * over the words. It is drawn once, in its full size, and only moved and scaled. With Reduce Motion
+ * it keeps its size and only fades.
  */
 export function PlayerPicture({
   place,
-  head,
+  small,
+  over,
   playing,
   progress,
   children,
 }: {
   place: NonNullable<PlayerPlan["picture"]>
-  /** The top left corner of the small picture at the head of a panel. */
-  head: { x: number; y: number }
+  /** The top left corner of the small picture, and its height. */
+  small: { left: number; top: number; height: number }
+  /** On its way there it passes over the words, and they do not lie on it. */
+  over: boolean
   playing: boolean
   progress: SharedValue<number>
   children: ReactNode
@@ -41,20 +45,20 @@ export function PlayerPicture({
   }, [playing, grown])
 
   const { x, y, width, height } = place
-  const small = HEAD_PICTURE / height
-  const toX = head.x + (width * small) / 2 - x
-  const toY = head.y + HEAD_PICTURE / 2 - y
+  const scale = small.height / height
+  const toX = small.left + (width * scale) / 2 - x
+  const toY = small.top + small.height / 2 - y
   const move = useAnimatedStyle(() => {
     const open = progress.get()
     if (reduceMotion) return { opacity: 1 - open, transform: [] }
     const rest = PAUSED + (1 - PAUSED) * grown.get()
     return {
-      // The head's own small copy has taken over by then.
+      // The small copy has taken over by then.
       opacity: open > 0.98 ? 0 : 1,
       transform: [
         { translateX: toX * open },
         { translateY: toY * open },
-        { scale: rest + (small - rest) * open },
+        { scale: rest + (scale - rest) * open },
       ],
     }
   })
@@ -66,7 +70,7 @@ export function PlayerPicture({
     return {
       borderRadius:
         (RADIUS.picture + (RADIUS.cover - RADIUS.picture) * open) /
-        (rest + (small - rest) * open),
+        (rest + (scale - rest) * open),
     }
   })
   return (
@@ -81,6 +85,7 @@ export function PlayerPicture({
           height,
           borderRadius: RADIUS.picture,
           boxShadow: COVER_SHADOW,
+          ...(over ? { zIndex: 1 } : {}),
         },
         move,
       ]}

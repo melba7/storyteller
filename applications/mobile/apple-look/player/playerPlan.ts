@@ -35,6 +35,11 @@ export interface PlayerPlan {
   apart: boolean
   /** The picture while it plays, by its middle. Paused it is `PAUSED` of that. */
   picture: { x: number; y: number; width: number; height: number } | null
+  /**
+   * The cover over the words while a panel stands at the other side of the fold, or null where the
+   * panel's head has the small picture.
+   */
+  cover: { left: number; top: number; width: number; height: number } | null
   /** The controls. In a column they stand on `bottom`, beside the picture in the middle. */
   block: { left: number; width: number; bottom: number }
   /** The space over the buttons, over what is in the middle and over the last row. */
@@ -65,6 +70,8 @@ export type ListRoom = { top: number; width: number; height: number }
 export const PAUSED = 0.73
 /** The small picture at the head of a panel. */
 export const HEAD_PICTURE = 56
+/** The one over the words of the open phone, how small it gets at most, and the space under it. */
+const COVER = { height: 96, least: 72, over: 16 } as const
 /** The row of a panel's name under that head, as high as a button and the space over it. */
 export const HEADING_ROW = 52
 /** Between that head and the list where the head has the panel's name itself. */
@@ -151,6 +158,14 @@ function fit(shape: number, width: number, height: number) {
   if (shape >= 1) return { width: square, height: square / shape }
   const tall = Math.min(height, width / shape, square * 1.2)
   return { width: tall * shape, height: tall }
+}
+
+/** How high the cover over the words is, by what the page has left beside two lines of title. */
+function coverHeight(spare: number) {
+  // The block gives way by a quarter of it (see `drop`), so three quarters of it need the half that
+  // is free over the block.
+  const height = Math.floor((spare * 2) / 3) - COVER.over
+  return height < COVER.least ? null : Math.min(COVER.height, height)
 }
 
 function cornerOf(window: PlayerWindow, low: boolean): PlayerPlan["corner"] {
@@ -243,6 +258,7 @@ function columnPlan(
       area < 96
         ? null
         : { x: left + blockWidth / 2, y: top + area / 2, ...size },
+    cover: null,
     block: { left, width: blockWidth, bottom },
     gaps,
     titleLines: 2,
@@ -294,15 +310,30 @@ function besidePlan(
   const words = wordsHeight(Math.min(titleLines, content.titleLines), fontScale)
   const total = words + controls
   const top = low ? 20 : side
+  // A panel at the other side of the fold leaves the words without their picture, so it stands over
+  // them there. The controls keep one place with a panel and without: with the cover they are as
+  // far over the middle as they are under it alone.
+  const over =
+    fold !== null
+      ? coverHeight(high - wordsHeight(2, fontScale) - controls)
+      : null
+  const drop = over !== null ? (over + COVER.over) / 4 : 0
+  const bottom = Math.max(8, height - (middleY + drop + total / 2))
+  const blockTop = height - bottom - total
   return {
     beside: true,
     apart: true,
     picture: { x: from + half / 2, y: middleY, ...size },
-    block: {
-      left,
-      width: to - left,
-      bottom: Math.max(8, height - (middleY + total / 2)),
-    },
+    cover:
+      over !== null
+        ? {
+            left,
+            top: blockTop - COVER.over - over,
+            width: over * content.shape,
+            height: over,
+          }
+        : null,
+    block: { left, width: to - left, bottom },
     gaps,
     titleLines,
     panel: {
@@ -314,7 +345,7 @@ function besidePlan(
     },
     corner: cornerOf(window, low),
     grabber: strip === null && !low ? 22 : null,
-    trackAt: (middleY - total / 2 + words + ROW.track / 2) / height,
+    trackAt: (blockTop + words + ROW.track / 2) / height,
   }
 }
 

@@ -78,7 +78,7 @@ describe("the podcast player's sheets", () => {
   it("has the sleep choices in the order they are used, after a timer that runs", () => {
     const panel = shared("SleepPanel")
     expect(panel).toMatch(
-      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*rowsOf\(minutes\)[\s\S]*label="Other Time…"[\s\S]*\{hint\}/,
+      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*pairsOf\(minutes\)[\s\S]*label="Other Time…"[\s\S]*\{hint\}/,
     )
     // "Start" comes with a number, and the return of a keyboard that has one does the same.
     expect(panel).toMatch(
