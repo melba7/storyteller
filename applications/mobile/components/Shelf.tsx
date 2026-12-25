@@ -3,7 +3,9 @@ import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
+import { useTone } from "@/apple-look/Tone"
 import { rowOfCovers } from "@/apple-look/books/bookSizes"
+import { type About } from "@/apple-look/books/tileWords"
 import { useBookTab } from "@/apple-look/books/useBookTab"
 import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
@@ -25,9 +27,11 @@ interface Props {
   label: string
   href?: string | HrefObject | undefined
   books: BookWithRelations[]
+  /** The author or the series that the heading names, which no line under a cover repeats. */
+  about?: About | undefined
 }
 
-export function Shelf({ label, href, books }: Props) {
+export function Shelf({ label, href, books, about }: Props) {
   const router = useRouter()
   const tab = useBookTab()
   const { left, right } = usePageFrame()
@@ -35,6 +39,8 @@ export function Shelf({ label, href, books }: Props) {
   const { width, gap, step } = useShelfTile("book")
   const shown = books.slice(0, MOST)
   const room = rowOfCovers(shown, width)
+  // On a page in a cover's colour the words take their colours from it.
+  const tone = useTone()
 
   if (!shown.length) return null
 
@@ -56,8 +62,8 @@ export function Shelf({ label, href, books }: Props) {
           horizontal
           showsHorizontalScrollIndicator={false}
           data={shown}
-          // A shelf draws its covers again when their size changes, or the room over them.
-          extraData={`${width} ${room}`}
+          // A shelf draws its covers again when their size changes, the room over them or the page.
+          extraData={`${width} ${room} ${tone.page}`}
           keyExtractor={(book) => book.uuid}
           contentContainerStyle={[
             inside,
@@ -72,7 +78,14 @@ export function Shelf({ label, href, books }: Props) {
             index,
           })}
           renderItem={({ item: book }) => (
-            <BookThumbnail book={book} width={width} room={room} tab={tab} />
+            <BookThumbnail
+              book={book}
+              width={width}
+              room={room}
+              tab={tab}
+              about={about}
+              tone={tone.kind === "cover" ? tone : undefined}
+            />
           )}
         />
       </ShelfRoom>

@@ -36,6 +36,7 @@ import { BookText } from "./BookText"
 import { BookWordsTop } from "./BookWordsTop"
 import { InfoColumns } from "./InfoColumns"
 import { LowWords } from "./LowWords"
+import { MoreShelves } from "./MoreShelves"
 import { PageLinks } from "./PageLinks"
 import { BESIDE, OVER_TITLE, infoRows, pageCover } from "./bookPage"
 import { coverKind } from "./bookSizes"
@@ -171,6 +172,7 @@ function Page({
               <BookPills book={book} available={available} act={act} />
             </Words>
           </LowWords>
+          <MoreShelves book={book} />
         </ScrollView>
         <TopShade page={colorOf(page)} shown={away} barHeight={barHeight} />
       </Halves>

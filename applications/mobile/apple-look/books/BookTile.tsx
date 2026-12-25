@@ -3,6 +3,7 @@ import { View } from "react-native"
 
 import { BookTileLink } from "@/apple-look/BookTileLink"
 import { SPACE } from "@/apple-look/look"
+import { type Tone } from "@/apple-look/tone"
 import { type BookWithRelations } from "@/database/books"
 import { PressableScale } from "@/podcasts/PressableScale"
 
@@ -24,6 +25,7 @@ export function BookTile({
   room,
   tab,
   about,
+  tone,
 }: {
   book: BookWithRelations
   width: number
@@ -31,6 +33,8 @@ export function BookTile({
   tab: readonly string[]
   /** What the page's title names already. */
   about?: About | undefined
+  /** The colours of the page, where that is not the app's own. */
+  tone?: Tone | undefined
 }) {
   const { words, now, part, link, said } = useBookFacts(book, tab, about)
   const height = coverHeight(width, coverKind(book))
@@ -41,7 +45,7 @@ export function BookTile({
         <PressableScale {...said} style={{ width }}>
           <BookCover book={book} width={width} />
           <View style={{ paddingTop: SPACE.underCover }}>
-            <BookWords title={book.title} words={words} />
+            <BookWords title={book.title} words={words} tone={tone} />
           </View>
         </PressableScale>
       </BookTileLink>
