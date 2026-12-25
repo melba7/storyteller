@@ -4,7 +4,7 @@ import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { type TranscriptLine } from "@/modules/podcasts/transcriptFormats"
-import { lineTimeLabel } from "@/modules/podcasts/transcriptLines"
+import { lineTimeLabel, partsOfLine } from "@/modules/podcasts/transcriptLines"
 
 import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
@@ -16,21 +16,22 @@ const READ_MAX_SCALE = 2
 /**
  * One line of the transcript, with its speaker's name over it where the speaker changes. The
  * spoken line is white and the others are quiet, in the same letters, so that nothing moves when
- * the next one is spoken. A line the search found lies on a wash, the one looked at on a stronger
- * one. A tap plays from the line.
+ * the next one is spoken. In a line the search found, the words themselves are white, and those of
+ * the line one looks at are marked as chosen words are. A tap plays from the line.
  */
 export const TranscriptRow = memo(function TranscriptRow({
   line,
   showSpeaker,
   active,
-  matched,
+  find,
   focused,
   onPress,
 }: {
   line: TranscriptLine
   showSpeaker: boolean
   active: boolean
-  matched: boolean
+  /** What the search found in this line, or nothing. */
+  find: string
   focused: boolean
   onPress: (line: TranscriptLine) => void | Promise<void>
 }) {
@@ -57,23 +58,32 @@ export const TranscriptRow = memo(function TranscriptRow({
         accessibilityState={{ selected: active }}
         onPress={() => void onPress(line)}
       >
-        <View
-          className="rounded-xl px-2.5 py-2"
-          style={
-            focused
-              ? { backgroundColor: `${sheet.ink}47` }
-              : matched
-                ? { backgroundColor: `${sheet.ink}1f` }
-                : null
-          }
-        >
+        <View className="px-2.5 py-2">
           <Text
             variant="headline"
             className="leading-[27px] font-semibold"
-            style={{ color: active || matched ? sheet.ink : sheet.tint }}
+            style={{ color: active ? sheet.ink : sheet.tint }}
             maxFontSizeMultiplier={READ_MAX_SCALE}
           >
-            {line.text}
+            {find === ""
+              ? line.text
+              : partsOfLine(line.text, find).map(({ text, found }, index) =>
+                  found ? (
+                    <Text
+                      key={index}
+                      style={{
+                        color: sheet.ink,
+                        ...(focused
+                          ? { backgroundColor: `${sheet.ink}4d` }
+                          : null),
+                      }}
+                    >
+                      {text}
+                    </Text>
+                  ) : (
+                    text
+                  ),
+                )}
           </Text>
         </View>
       </PressableScale>

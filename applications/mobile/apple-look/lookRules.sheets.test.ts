@@ -71,13 +71,19 @@ describe("the podcast player's sheets", () => {
   })
 
   // The queue's rows are the ones of the Up Next page (podcasts/QueueRowSwipe.tsx).
-  it.each(["ChapterList", "TranscriptRow", "PlayerPages"])(
+  it.each(["ChapterList", "TranscriptRow"])(
     "%s springs its rows and lights them while pressed",
     (name) => {
       expect(code(name)).toMatch(/<PressableScale[^>]*?size="row"/)
       expect(code(name)).toMatch(/rowPress\(sheet\.ink\)/)
     },
   )
+
+  it("draws the bookmarks with the rows of the Bookmarks page", () => {
+    for (const name of ["PlayerPages", "EpisodeBookmarks", "Bookmarks"]) {
+      expect(code(name)).toMatch(/<BookmarkRow\b/)
+    }
+  })
 
   it("shows six lines while the transcript loads", () => {
     const view = code("TranscriptView")

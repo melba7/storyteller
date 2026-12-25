@@ -55,6 +55,15 @@ export function TranscriptLines({
     () => searchLines(lines, find)[0] ?? null,
   )
   const [following, setFollowing] = useState(current === null)
+  // The field or the Search button ended the search: the next one begins with nothing.
+  const [searched, setSearched] = useState(searching)
+  if (searched !== searching) {
+    setSearched(searching)
+    if (!searching) {
+      setQuery("")
+      setCurrent(null)
+    }
+  }
   const topLine = useRef(current ?? 0)
   const matches = useMemo(() => searchLines(lines, query), [lines, query])
   // Only while this episode is the one loaded does the playing position mean anything here. Only
@@ -98,6 +107,7 @@ export function TranscriptLines({
           padBottom={frame.fade + 40}
           playing={playing}
           following={following}
+          query={query}
           matches={matches}
           current={current}
           getTop={() => topLine.current}
@@ -145,6 +155,7 @@ export function TranscriptLines({
       {searching ? (
         <TranscriptSearchRow
           place={frame.field}
+          ends={frame.overSearch}
           query={query}
           onQuery={(words) => {
             setQuery(words)
@@ -155,11 +166,7 @@ export function TranscriptLines({
           matches={matches}
           current={current}
           onStep={(direction) => show(stepMatch(matches, current, direction))}
-          onEnd={() => {
-            setQuery("")
-            setCurrent(null)
-            onSearchEnd()
-          }}
+          onEnd={onSearchEnd}
         />
       ) : null}
     </>

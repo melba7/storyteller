@@ -109,6 +109,12 @@ describe("Close, Search and the buttons", () => {
     }
   })
 
+  it("leave the title to the block where it stands under the fold", () => {
+    const { frame } = at(WINDOWS.halfTall)
+    expect(frame.block).toBe(true)
+    expect(frame.title).toBeNull()
+  })
+
   it("are in the corners of an iPhone on its side, beside the words", () => {
     const { close, search, text } = at(WINDOWS.iphoneSide).frame
     expect(close.x + HEAD / 2).toBeLessThan(text.left)
@@ -144,12 +150,28 @@ describe("the search field", () => {
     },
   )
 
-  it("has the count and the arrows on a second line where it is narrow", () => {
-    expect(searchOnTwoLines(620, 1)).toBe(false)
-    expect(searchOnTwoLines(420, 1)).toBe(false)
-    expect(searchOnTwoLines(419, 1)).toBe(true)
-    expect(at(WINDOWS.closed).frame.field.twoLines).toBe(true)
-    expect(at(WINDOWS.openTall).frame.field.twoLines).toBe(false)
+  it("is one line in every position of an iPhone Duo, two on a narrow iPhone", () => {
+    expect(searchOnTwoLines(340, 1)).toBe(false)
+    expect(searchOnTwoLines(339, 1)).toBe(true)
+    expect(at(WINDOWS.iphone).frame.field.twoLines).toBe(true)
+    for (const name of [
+      "closed",
+      "closedSide",
+      "open",
+      "openTall",
+      "half",
+      "halfTall",
+    ] as const) {
+      expect(at(WINDOWS[name]).frame.field.twoLines, name).toBe(false)
+    }
+  })
+
+  it("lies over the Search button only where the buttons stand in a row", () => {
+    expect(at(WINDOWS.iphone).frame.overSearch).toBe(true)
+    expect(at(WINDOWS.openTall).frame.overSearch).toBe(true)
+    expect(at(WINDOWS.closed).frame.overSearch).toBe(false)
+    expect(at(WINDOWS.open).frame.overSearch).toBe(false)
+    expect(at(WINDOWS.iphoneSide).frame.overSearch).toBe(false)
   })
 
   it("and with text larger than 1.3, however wide it is", () => {

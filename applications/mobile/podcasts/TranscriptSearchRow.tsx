@@ -13,11 +13,12 @@ import { HEAD, type TranscriptFrame } from "@/modules/podcasts/transcriptFrame"
 
 /**
  * The search field at the head of the words. While something is searched it says how many lines
- * have it, with an arrow to the one before and the one after. In a narrow column, or with large
+ * have it, with an arrow to the one before and the one after. On a narrow iPhone, or with large
  * text, these stand on a line of their own, so that the field keeps room for the words.
  */
 export function TranscriptSearchRow({
   place,
+  ends,
   query,
   onQuery,
   matches,
@@ -26,6 +27,8 @@ export function TranscriptSearchRow({
   onEnd,
 }: {
   place: TranscriptFrame["field"]
+  /** It has a button that ends the search. Elsewhere the lit Search button does. */
+  ends: boolean
   query: string
   onQuery: (query: string) => void
   /** The indexes of the matching lines, and the one being looked at. */
@@ -82,7 +85,7 @@ export function TranscriptSearchRow({
       style={{ left: place.left, top: place.top, width: place.width }}
     >
       <View
-        className="flex-row items-center gap-2 rounded-full pl-4"
+        className={`flex-row items-center gap-2 rounded-full pl-4 ${ends ? "" : "pr-1"}`}
         style={{ height: HEAD, backgroundColor: pillColor(colors) }}
       >
         <Icon as={Search} size={17} color={colors.tint} />
@@ -102,15 +105,17 @@ export function TranscriptSearchRow({
           accessibilityLabel="Search the transcript"
         />
         {place.twoLines ? null : controls}
-        <PlayerButton
-          label="End the search"
-          onPress={onEnd}
-          width={44}
-          disc={40}
-          haptic="pick"
-        >
-          <Icon as={X} size={17} color={colors.ink} weight="semibold" />
-        </PlayerButton>
+        {ends ? (
+          <PlayerButton
+            label="End the search"
+            onPress={onEnd}
+            width={44}
+            disc={40}
+            haptic="pick"
+          >
+            <Icon as={X} size={17} color={colors.ink} weight="semibold" />
+          </PlayerButton>
+        ) : null}
       </View>
       {place.twoLines ? (
         <View className="h-12 flex-row justify-end">{controls}</View>

@@ -39,6 +39,7 @@ export function TranscriptList({
   padBottom,
   playing,
   following,
+  query,
   matches,
   current,
   getTop,
@@ -56,7 +57,8 @@ export function TranscriptList({
   /** The spoken line, or -1. */
   playing: number
   following: boolean
-  /** The lines the search found, and the one looked at. */
+  /** The words that are looked for, the lines that have them, and the one looked at. */
+  query: string
   matches: readonly number[]
   current: number | null
   /** The line at the top: the next list begins there when this one is given up for its width. */
@@ -120,8 +122,8 @@ export function TranscriptList({
 
   const found = useMemo(() => new Set(matches), [matches])
   const extraData = useMemo(
-    () => ({ playing, current, found }),
-    [playing, current, found],
+    () => ({ playing, current, found, query }),
+    [playing, current, found, query],
   )
 
   return (
@@ -134,9 +136,10 @@ export function TranscriptList({
         <TranscriptRow
           line={item}
           showSpeaker={speakerChanges(lines, index)}
-          active={index === playing}
-          matched={found.has(index)}
-          focused={index === current && found.has(index)}
+          // While one looks for words, those are what is lit.
+          active={index === playing && found.size === 0}
+          find={found.has(index) ? query : ""}
+          focused={index === current}
           onPress={onLine}
         />
       )}
