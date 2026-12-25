@@ -12,7 +12,7 @@ export default function AuthorScreen() {
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
 
   const { data: books = EMPTY_BOOKS } = useListBooksQuery()
-  const { data: author } = useGetCreatorQuery({ uuid })
+  const { data: author, isLoading } = useGetCreatorQuery({ uuid })
 
   const booksByAuthor = useMemo(
     () =>
@@ -24,7 +24,11 @@ export default function AuthorScreen() {
     [author, books],
   )
 
-  if (!author) return null
-
-  return <BookGrid title={author.name} books={booksByAuthor} />
+  return (
+    <BookGrid
+      title={author?.name ?? ""}
+      books={booksByAuthor}
+      ready={!isLoading}
+    />
+  )
 }

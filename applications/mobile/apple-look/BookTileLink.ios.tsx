@@ -2,20 +2,17 @@
 import { Link } from "expo-router"
 import { type SFSymbol } from "sf-symbols-typescript"
 
-import { type MenuAction } from "@/components/ui/menu.types"
-
 import { SpokenTile } from "./SpokenTile"
 import { type BookTileLinkProps } from "./bookTileLink.types"
+import { type BookEntry, type Does } from "./books/bookMenu"
 
-function entry(action: MenuAction) {
-  const { title, attributes, subactions } = action
-  const id = action.id ?? title
-  const icon =
-    typeof action.image === "string" ? { icon: action.image as SFSymbol } : {}
-  if (subactions && subactions.length > 0) {
+function drawn(entry: BookEntry, onSelect: (does: Does) => void) {
+  const { id, title, on, destructive, disabled, does, entries } = entry
+  const icon = entry.icon ? { icon: entry.icon as SFSymbol } : {}
+  if (entries) {
     return (
       <Link.Menu key={id} title={title} {...icon}>
-        {subactions.map(entry)}
+        {entries.map((each) => drawn(each, onSelect))}
       </Link.Menu>
     )
   }
@@ -24,9 +21,12 @@ function entry(action: MenuAction) {
       key={id}
       title={title}
       {...icon}
-      destructive={attributes?.destructive === true}
-      disabled={attributes?.disabled === true}
-      onPress={() => action.onPress?.()}
+      isOn={on === true}
+      destructive={destructive === true}
+      disabled={disabled === true}
+      onPress={() => {
+        if (does) onSelect(does)
+      }}
     />
   )
 }
@@ -35,12 +35,17 @@ function entry(action: MenuAction) {
  * On iOS the menu is the link's own, which UIKit shows over the tile itself. A SwiftUI menu
  * around the tile would leave an empty place in the shelf once it closes (see `TapMenu`).
  */
-export function BookTileLink({ href, actions, children }: BookTileLinkProps) {
+export function BookTileLink({
+  href,
+  entries,
+  onSelect,
+  children,
+}: BookTileLinkProps) {
   return (
     <SpokenTile tile={children}>
       <Link asChild href={href}>
         <Link.Trigger>{children}</Link.Trigger>
-        <Link.Menu>{actions.map(entry)}</Link.Menu>
+        <Link.Menu>{entries.map((entry) => drawn(entry, onSelect))}</Link.Menu>
       </Link>
     </SpokenTile>
   )

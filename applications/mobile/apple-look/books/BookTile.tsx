@@ -1,0 +1,55 @@
+// LOFI-FORK: a book on a shelf or in a grid (see docs/POLISH-DESIGN.md, FORK.md).
+import { View } from "react-native"
+
+import { BookTileLink } from "@/apple-look/BookTileLink"
+import { SPACE } from "@/apple-look/look"
+import { type BookWithRelations } from "@/database/books"
+import { PressableScale } from "@/podcasts/PressableScale"
+
+import { BookCover } from "./BookCover"
+import { BookWords } from "./BookWords"
+import { CarryOnButton } from "./CarryOnButton"
+import { coverHeight, coverKind } from "./bookSizes"
+import { useBookFacts } from "./useBookFacts"
+
+/**
+ * One cover, its title and one quiet line. A tap opens the book, holding it opens its menu, and the
+ * button in the corner carries on the way the book was left. `room` is as high as the highest cover
+ * of its row, so that all covers stand on one line. `tab` comes from `useBookTab()`.
+ */
+export function BookTile({
+  book,
+  width,
+  room,
+  tab,
+}: {
+  book: BookWithRelations
+  width: number
+  room: number
+  tab: readonly string[]
+}) {
+  const { words, now, part, link, said } = useBookFacts(book, tab)
+  const height = coverHeight(width, coverKind(book))
+  const over = Math.max(0, room - height)
+  return (
+    <View style={{ width, paddingTop: over }}>
+      <BookTileLink {...link}>
+        <PressableScale {...said} style={{ width }}>
+          <BookCover book={book} width={width} />
+          <View style={{ paddingTop: SPACE.underCover }}>
+            <BookWords title={book.title} words={words} />
+          </View>
+        </PressableScale>
+      </BookTileLink>
+      {now ? (
+        <View
+          pointerEvents="box-none"
+          className="absolute left-0"
+          style={{ top: over, width, height }}
+        >
+          <CarryOnButton book={book} way={now} part={part} />
+        </View>
+      ) : null}
+    </View>
+  )
+}

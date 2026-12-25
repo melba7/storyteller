@@ -153,7 +153,6 @@ describe("the app's screens", () => {
     // it has followed, and its row waits meanwhile.
     expect(filesWith(/router\.push\(/)).toEqual([
       join("app", "(root)", "index.tsx"),
-      join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
       join("podcasts", "FollowLinkRow.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
@@ -163,6 +162,9 @@ describe("the app's screens", () => {
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
       join("apple-look", "GroupedList.tsx"),
       join("apple-look", "SectionHeader.tsx"),
+      join("apple-look", "books", "BigCard.tsx"),
+      join("apple-look", "books", "CarryOnButton.tsx"),
+      join("apple-look", "books", "PageLinks.tsx"),
       join("podcasts", "EpisodeRow.tsx"),
       join("podcasts", "PodcastEpisode.tsx"),
       join("podcasts", "PressableScale.tsx"),

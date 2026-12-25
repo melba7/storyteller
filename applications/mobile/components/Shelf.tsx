@@ -1,19 +1,25 @@
 import { type HrefObject, useRouter } from "expo-router"
+import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
-import { bookCoverSize } from "@/apple-look/skeletonSizes"
+import { rowOfCovers } from "@/apple-look/books/bookSizes"
+import { useBookTab } from "@/apple-look/books/useBookTab"
+import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { Arrive } from "@/podcasts/Arrive"
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
-import { useShelfFrame } from "@/podcasts/usePageFrame"
+import {
+  usePageFrame,
+  useShelfFrame,
+  useShelfTile,
+} from "@/podcasts/usePageFrame"
 
 import { BookThumbnail } from "./BookThumbnail"
-import { Stack } from "./ui/Stack"
 
-// A tile and the gap-3 after it.
-const TILE_STEP = bookCoverSize().width + 12
+/** How many books a shelf shows. The page behind its heading has them all. */
+const MOST = 25
 
 interface Props {
   label: string
@@ -23,44 +29,53 @@ interface Props {
 
 export function Shelf({ label, href, books }: Props) {
   const router = useRouter()
+  const tab = useBookTab()
+  const { left, right } = usePageFrame()
   const { inside } = useShelfFrame()
+  const { width, gap, step } = useShelfTile("book")
+  const shown = books.slice(0, MOST)
+  const room = rowOfCovers(shown, width)
 
-  if (!books.length) return null
+  if (!shown.length) return null
 
   return (
     <Arrive>
-    <Stack>
-      <SectionHeader
-        title={label}
-        // As far over the tiles as in the podcasts part, and 44 pt high for the finger.
-        className="px-safe-or-4 plus:px-safe-or-5 -mt-1 pt-1 pb-3"
-        {...(href
-          ? {
-              accessibilityLabel: `View all ${label} books`,
-              onPress: () => pushOnce(router, href),
-            }
-          : {})}
-      />
-
+      <View style={{ paddingLeft: left, paddingRight: right }}>
+        <SectionHeader
+          title={label}
+          {...(href
+            ? {
+                accessibilityLabel: `View all ${label} books`,
+                onPress: () => pushOnce(router, href),
+              }
+            : {})}
+        />
+      </View>
       <ShelfRoom>
         <FlatList
           horizontal
-          data={books.slice(0, 25)}
+          showsHorizontalScrollIndicator={false}
+          data={shown}
+          // A shelf draws its covers again when their size changes, or the room over them.
+          extraData={`${width} ${room}`}
           keyExtractor={(book) => book.uuid}
-          contentContainerClassName="gap-3"
-          contentContainerStyle={inside}
+          contentContainerStyle={[
+            inside,
+            { gap, paddingTop: SPACE.underHeading },
+          ]}
           initialNumToRender={4}
           windowSize={3}
           getItemLayout={(_, index) => ({
-            length: TILE_STEP,
+            length: step,
             // The cells begin after the list's own side room.
-            offset: inside.paddingLeft + TILE_STEP * index,
+            offset: inside.paddingLeft + step * index,
             index,
           })}
-          renderItem={({ item: book }) => <BookThumbnail book={book} />}
+          renderItem={({ item: book }) => (
+            <BookThumbnail book={book} width={width} room={room} tab={tab} />
+          )}
         />
       </ShelfRoom>
-    </Stack>
     </Arrive>
   )
 }
