@@ -1,10 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic } from "lucide-react-native"
-import { useMemo } from "react"
 
 import { Text } from "@/components/ui/text"
-import { fourCovers } from "@/modules/podcasts/playlistLook"
 import {
   PLAYLIST_PAGE_LIMIT,
   followedOnly,
@@ -16,7 +14,6 @@ import { playlistEditHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { EpisodeListScreen } from "./EpisodeListScreen"
 import { type Beside } from "./ListPage"
-import { PlaylistCover } from "./PlaylistCover"
 import { playAll } from "./playAll"
 import { useSmartEpisodes } from "./usePlaylists"
 import { useShowMap } from "./useShowMap"
@@ -33,15 +30,6 @@ export function PlaylistScreen({
   const segments = useSegments()
   const episodes = useSmartEpisodes(playlist)
   const shows = useShowMap()
-  const covers = useMemo(
-    () =>
-      fourCovers(
-        (episodes.data ?? []).map(
-          ({ showId }) => shows.get(showId)?.imageUrl ?? null,
-        ),
-      ),
-    [episodes.data, shows],
-  )
   function edit() {
     pushOnce(router, playlistEditHref(segments, playlist.id))
   }
@@ -58,7 +46,6 @@ export function PlaylistScreen({
       title={playlist.title}
       episodes={episodes}
       beside={beside}
-      picture={<PlaylistCover covers={covers} />}
       // A show unfollowed since is not counted in "3 shows".
       words={rulesUnderTitle(
         shows.size > 0

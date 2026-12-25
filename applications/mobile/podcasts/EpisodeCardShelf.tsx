@@ -3,8 +3,10 @@ import { memo, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { RADIUS } from "@/apple-look/look"
 import { type CardEntry, NEXT_LIMIT, nextCards } from "@/modules/podcasts/home"
+import { lyingCard } from "@/modules/podcasts/homeLook"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
@@ -20,6 +22,12 @@ import { useRestingCard } from "./useRestingCard"
 const Card = memo(EpisodeCard, sameProps)
 
 const NOT_READ: readonly StoredEpisode[] = []
+
+/** The size of a card: it stands, and lies on a phone on its side. */
+function useCardTile() {
+  const standing = useShelfTile("card")
+  return lyingCard(useWindowFrame(), standing.gap) ?? standing
+}
 
 /**
  * Up Next on Home: its first episodes as big cards, in the queue's own order. The queue is known at
@@ -61,7 +69,7 @@ export function EpisodeCardShelf({
   from: ListSource
 }) {
   const { inside } = useShelfFrame()
-  const { width, height, gap, step } = useShelfTile("card")
+  const { width, height, gap, step } = useCardTile()
   const row = useRestingCard<FlatList<CardEntry>>(step)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
   const now = minuteNow()
@@ -110,7 +118,7 @@ export function EpisodeCardShelf({
 /** The cards while they load: plain shapes of the same size. */
 export function EpisodeCardsSkeleton() {
   const { inside } = useShelfFrame()
-  const { width, height, gap } = useShelfTile("card")
+  const { width, height, gap } = useCardTile()
   return (
     <SkeletonGroup>
       <ShelfRoom>

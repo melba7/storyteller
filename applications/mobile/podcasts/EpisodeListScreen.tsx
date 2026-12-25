@@ -66,8 +66,7 @@ interface ListProps {
   }
   /** Plays the list through, for a list that one hears in order. */
   onPlay?: () => void
-  /** A playlist's picture, and what its rules take, beside the facts. */
-  picture?: ReactNode
+  /** What a playlist's rules take, under the facts. */
   words?: string | undefined
   /** What stands under the last row. */
   footer?: ReactNode
@@ -131,7 +130,6 @@ function EpisodeList({
   days = false,
   empty,
   onPlay,
-  picture,
   words,
   footer,
   beside,
@@ -212,7 +210,6 @@ function EpisodeList({
           title={title}
           facts={listFacts(list)}
           words={words}
-          picture={list.length > 0 ? picture : undefined}
           onPlay={list.length > 0 ? onPlay : undefined}
         />
       }

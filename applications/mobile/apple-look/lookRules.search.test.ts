@@ -20,6 +20,11 @@ describe("Podcasts Search", () => {
     expect(filesWith(/<SectionSwitch current="podcasts"/)).toContain(FILES[0])
   })
 
+  it("has the same words in its empty field in every position", () => {
+    // Two words: more of them are cut short where iOS puts the field into the bar.
+    expect(SCREENS.get(FILES[0]!)).toMatch(/\bplaceholder="Search Podcasts"/)
+  })
+
   it("has no row with the small corners of before", () => {
     const old = filesWith(/<Pressable\b[^<]*?rounded-md/)
     expect(FILES.filter((path) => old.includes(path))).toEqual([])
@@ -47,6 +52,17 @@ describe("New and Home", () => {
         'title="Latest Episodes"',
       )
     }
+  })
+
+  it("lead nowhere from a heading that has nothing under it", () => {
+    // Home and the charts leave such a heading out. New's first one stays over "No Episodes Yet".
+    const grid = SCREENS.get(join("podcasts", "LatestGrid.tsx")) ?? ""
+    expect(grid).toMatch(
+      /const nothing = rows\.length === 0 && !latest\.loading/,
+    )
+    expect(grid).toMatch(
+      /title="Latest Episodes"\s+line=[^\n]+\s+\{\.\.\.\(nothing\s+\? \{\}\s+: \{\s*onPress:/,
+    )
   })
 
   it("have the charts on one of them only", () => {

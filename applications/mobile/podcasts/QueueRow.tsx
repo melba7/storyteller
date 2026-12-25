@@ -46,7 +46,7 @@ export function storedEpisode(
 /** The colours of a row: the sheet's in the player, the theme's on the Up Next page. */
 export type QueueColors = RowColors
 
-/** The picture, the title on one line and the grey line under it. */
+/** The picture, the title and the grey line under it, with the sign of the download at its end. */
 export function QueueRowContent({
   item,
   episode,
@@ -64,7 +64,11 @@ export function QueueRowContent({
       uri={item.artworkUrl ?? null}
       title={item.title}
       text={queueMetaText(item, episode, speed, Date.now())}
-      sign={download ? <DownloadSign info={download} colors={colors} /> : null}
+      sign={
+        download ? (
+          <DownloadSign info={download} colors={colors} inLine />
+        ) : null
+      }
       colors={colors}
     />
   )

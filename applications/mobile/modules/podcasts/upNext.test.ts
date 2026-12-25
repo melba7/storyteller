@@ -84,6 +84,11 @@ describe("upNextSummary", () => {
   it("says the time left at the speed", () => {
     expect(upNextSummary([item("a")], () => 2)).toBe("1 episode · 5m left")
   })
+  it("is only the count over a line of the ride that says a time", () => {
+    const queue = [item("a"), item("b")]
+    expect(upNextSummary(queue, () => 1, true)).toBe("2 episodes")
+    expect(upNextSummary([], () => 1, true)).toBe("")
+  })
 })
 
 describe("orderAfterMove", () => {

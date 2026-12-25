@@ -13,23 +13,27 @@ import { SFIcon } from "./SFIcon"
 /**
  * How an episode's download stands: a round arrow before it, a ring while it waits and loads, an
  * exclamation mark after it failed and a filled arrow when it is on the phone. The four are of one
- * size, so nothing moves from one to the next. `colors` are for a sheet of an artwork's colour.
+ * size, so nothing moves from one to the next. `colors` are for a sheet of an artwork's colour,
+ * `inLine` for the small one at the end of a grey line.
  */
 export function DownloadSign({
   info,
   colors,
+  inLine = false,
 }: {
   info: DownloadInfo | undefined
   colors?: { muted: string; tint: string } | undefined
+  inLine?: boolean
 }) {
   const tone = useTone()
   const muted = colors?.muted ?? tone.quiet
+  const size = inLine ? DOWNLOAD.inLine : DOWNLOAD.size
   if (info?.state === "queued" || info?.state === "downloading") {
     return (
-      <View style={{ width: DOWNLOAD.size, height: DOWNLOAD.size }}>
+      <View style={{ width: size, height: size }}>
         <ProgressRing
           fraction={downloadFraction(info) ?? 0}
-          size={DOWNLOAD.size}
+          size={size}
           line={DOWNLOAD.line}
           color={colors?.tint ?? tone.accent}
           rest={muted}
@@ -48,7 +52,7 @@ export function DownloadSign({
             : "arrow.down.circle"
       }
       fallback={failed ? CircleAlert : CircleArrowDown}
-      size={DOWNLOAD.size}
+      size={size}
       color={muted}
     />
   )

@@ -88,6 +88,42 @@ describe("the Library and its lists", () => {
     expect(filesWith(/<BooksGrid\b/, /<Halves\b/)).toEqual([])
   })
 
+  it("begin in one way: quiet lines of one size, then the pill at the page's side", () => {
+    const head = code("ListHead")
+    expect(head.match(/<Text\b/g)).toHaveLength(2)
+    expect(head.match(/variant="second"/g)).toHaveLength(2)
+    expect(head.indexOf("{children}")).toBeLessThan(head.indexOf("<MainPill"))
+    // Up Next's second line, what is ready for the ride, is one of them.
+    expect(code("UpNext")).toMatch(
+      /<ReadyLine ready=\{ready\} variant="second" \/>/,
+    )
+    // It keeps its place until the downloads are read, so nothing under it moves.
+    expect(code("UpNext")).toMatch(/\{first \|\| ready\.line !== "" \? \(/)
+    expect(code("ReadyBar")).toMatch(
+      /if \(line === ""\) \{\s+return \(\s+<Text variant=\{variant\} accessible=\{false\}>/,
+    )
+    // Nothing stands beside the pill, so Play is at the same place on every list.
+    expect(head).not.toMatch(/picture/)
+    for (const name of ["Downloads", "EpisodeListScreen", "ManualPlaylist"]) {
+      expect(code(name), name).toMatch(/<ListHead\b/)
+      expect(code(name), name).not.toMatch(/picture=|<MainPill/)
+    }
+  })
+
+  it("keep 16 between the line of facts and the first cover", () => {
+    // The head has 8 under it; a row of Shows as a list has 8 over its cover, one of Bookmarks 4.
+    expect(code("ListHead")).toMatch(/<View className="pb-2">/)
+    expect(code("PodcastsHome")).toMatch(/isList \? 0 : SPACE\.underFacts - 8/)
+    expect(code("Bookmarks")).toMatch(/<View className="pb-1">\s+<ListHead\b/)
+  })
+
+  it("have the same room under a heading that stands between rows", () => {
+    for (const name of ["EpisodeListScreen", "ShowEpisodes", "UpNext"])
+      expect(code(name), name).toMatch(
+        /<Text\s+variant="heading"\s+className="(?:pt-\d )?pb-1"/,
+      )
+  })
+
   it("draw every list of episodes with the one row", () => {
     for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
       expect(code(name), name).toMatch(/<EpisodeRow\b/)

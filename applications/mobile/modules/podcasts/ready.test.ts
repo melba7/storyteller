@@ -6,6 +6,7 @@ import {
   type ReadyEntry,
   parseRideMinutes,
   readyLine,
+  readySeconds,
   ridePlan,
 } from "./ready"
 
@@ -23,6 +24,28 @@ function entry(
     downloadable,
   }
 }
+
+describe("readySeconds", () => {
+  it("is what is left of all that is on the phone, the playing episode counted once", () => {
+    const queue = [
+      entry("p", "finished", 30),
+      entry("a", "finished", 12),
+      entry("b", "none", 50),
+      entry("c", "downloading", 20),
+      entry("d", "finished", null),
+    ]
+    expect(readySeconds(entry("p", "finished", 30), queue)).toBe(42 * MIN)
+    expect(readySeconds(null, [entry("a", "none", 30)])).toBe(0)
+  })
+  it("is 0 exactly when the line says no time", () => {
+    for (const state of ["finished", "downloading", "none"] as const) {
+      const queue = [entry("a", state, 30)]
+      expect(readyLine(null, queue).includes("30m")).toBe(
+        readySeconds(null, queue) > 0,
+      )
+    }
+  })
+})
 
 describe("readyLine while offline", () => {
   it("leaves out saving, since nothing is saving", () => {

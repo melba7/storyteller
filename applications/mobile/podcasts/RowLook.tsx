@@ -12,7 +12,7 @@ import {
   ORDER_ROW,
   orderTitleLines,
 } from "@/modules/podcasts/episodeRowSize"
-import { orderRowHeight } from "@/modules/podcasts/playerFrame"
+import { orderRowHeight, orderRowRoom } from "@/modules/podcasts/playerFrame"
 
 import { Artwork } from "./Artwork"
 import { SFIcon } from "./SFIcon"
@@ -35,12 +35,11 @@ export function DateSign({ sign }: { sign: RowSign }) {
 }
 
 /**
- * A row in an order: the cover, the title on one line (two with very large text) and a quiet line
- * under it, then the sign of its download and `end` at the right. A list whose rows can have that
- * sign gives null for a row without one, which keeps its room, so no title changes when a download
- * begins. The line under the row starts at its words; a list that draws its own passes
- * `line={false}`. `spoken` is what the words are to VoiceOver, which reads them apart from the
- * button at the right.
+ * A row in an order: the cover, the title on up to two lines (three with very large text) and a
+ * quiet line under it, which ends with the small sign of its download. `end` stands at the right.
+ * The row is as high as its words ask for. The line under the row starts at its words; a list that
+ * draws its own passes `line={false}`. `spoken` is what the words are to VoiceOver, which reads
+ * them apart from the button at the right. Put it in a view whose children stand side by side.
  */
 export function OrderRowLook({
   uri,
@@ -65,9 +64,9 @@ export function OrderRowLook({
 }) {
   const tone = useTone()
   const { fontScale } = useWindowDimensions()
-  const lines = orderTitleLines(fontScale)
   const ink = titleColor ?? colors?.ink ?? tone.ink
   const muted = colors?.muted ?? tone.quiet
+  const room = orderRowRoom(fontScale)
   return (
     <View
       className="flex-1 flex-row items-center"
@@ -80,36 +79,36 @@ export function OrderRowLook({
           line ? { borderBottomWidth: 1, borderBottomColor: tone.line } : null
         }
       >
-        <View className="flex-1" {...spoken}>
+        <View
+          className="flex-1"
+          // The line under the row is one of the points that the words keep free.
+          style={{ paddingTop: room, paddingBottom: line ? room - 1 : room }}
+          {...spoken}
+        >
           <Text
             variant="queueTitle"
             style={{ color: ink }}
-            numberOfLines={lines}
+            numberOfLines={orderTitleLines(fontScale)}
             maxFontSizeMultiplier={1.5}
           >
             {title}
           </Text>
-          <Text
-            variant="caption"
-            style={{ color: muted }}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.5}
-          >
-            {text}
-          </Text>
-        </View>
-        {sign === undefined ? null : (
           <View
-            className="items-center"
-            style={{
-              width: DOWNLOAD.size,
-              marginLeft: ORDER_ROW.beforeSign,
-              marginRight: ORDER_ROW.afterSign,
-            }}
+            className="flex-row items-center"
+            style={{ columnGap: DOWNLOAD.afterWords }}
           >
+            <Text
+              variant="caption"
+              className="shrink"
+              style={{ color: muted }}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.5}
+            >
+              {text}
+            </Text>
             {sign}
           </View>
-        )}
+        </View>
         {end ? <View style={{ marginRight: -END_OUT }}>{end}</View> : null}
       </View>
     </View>

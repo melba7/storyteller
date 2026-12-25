@@ -46,6 +46,16 @@ describe("the rows of every list", () => {
     }
   })
 
+  it("say of a bookmark first where it is, then its title, then what was said there", () => {
+    const row = code("BookmarkRow")
+    expect(
+      [...row.matchAll(/<Text\s+variant="(\w+)"/g)].map(([, style]) => style),
+    ).toEqual(["date", "queueTitle", "second"])
+    expect(
+      row.indexOf("formatTime(bookmark.positionSeconds), context"),
+    ).toBeLessThan(row.indexOf("{bookmarkHeadline(bookmark)}"))
+  })
+
   it("have one small sign before the date and leave out the page's own", () => {
     const look = code("RowLook")
     const sign = look.slice(look.indexOf("export function DateSign"))
@@ -60,17 +70,49 @@ describe("the rows of every list", () => {
 
   it("draw a download's four signs in one size, so nothing moves from one to the next", () => {
     const signs = code("DownloadSign")
+    expect(signs).toMatch(
+      /const size = inLine \? DOWNLOAD\.inLine : DOWNLOAD\.size/,
+    )
     expect(signs.match(/\bsize=\{[^}]*\}/g)).toEqual([
-      "size={DOWNLOAD.size}",
-      "size={DOWNLOAD.size}",
+      "size={size}",
+      "size={size}",
     ])
-    expect(signs).toMatch(/width: DOWNLOAD\.size, height: DOWNLOAD\.size/)
+    expect(signs).toMatch(/width: size, height: size/)
     for (const name of [
       "arrow.down.circle",
       "exclamationmark.circle",
       "arrow.down.circle.fill",
     ]) {
       expect(signs, name).toContain(`"${name}"`)
+    }
+  })
+
+  it("say in an order at the end of the grey line what is on the phone", () => {
+    const look = code("RowLook")
+    const order = look.slice(look.indexOf("export function OrderRowLook"))
+    // One small sign right after the words, so that the title runs on to the grip or the dots.
+    expect(order).toMatch(/\{text\}\s*<\/Text>\s*\{sign\}\s*<\/View>/)
+    expect(order).toMatch(/numberOfLines=\{orderTitleLines\(fontScale\)\}/)
+    for (const name of ["QueueRow", "EpisodeRow"]) {
+      expect(code(name), name).toMatch(
+        /<DownloadSign info=\{download\}[^>]* inLine \/>/,
+      )
+    }
+  })
+
+  it("follow their words in height, in a list to drag too", () => {
+    const list = code("DragList")
+    expect(list).toMatch(/\{ minHeight: least \}/)
+    expect(list).toMatch(/onLayout=\{\(event\) => onHeight\(/)
+    expect(list).toMatch(
+      /dropPlace\(start\.current\.index, distance, start\.current\.heights\)/,
+    )
+    // A view of a set height, or one whose height is that of what stands around it, would cut them.
+    for (const name of ["DragList", "QueueRowSwipe", "ChosenGround"]) {
+      expect(code(name), name).not.toMatch(/\bh-full\b|\bheight: rowHeight/)
+    }
+    for (const name of ["SpokenResults", "Downloads"]) {
+      expect(code(name), name).not.toMatch(/height: orderRowHeight/)
     }
   })
 

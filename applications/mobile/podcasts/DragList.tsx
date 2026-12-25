@@ -11,7 +11,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets"
 
 import { useTone } from "@/apple-look/Tone"
-import { dropIndex, moveShow } from "@/modules/podcasts/arrange"
+import { dropPlace, moveShow } from "@/modules/podcasts/arrange"
 
 import { SFIcon } from "./SFIcon"
 import { usePageFrame } from "./usePageFrame"
@@ -22,6 +22,7 @@ export type RowAction = { name: string; label: string }
 
 interface ListProps {
   ids: string[]
+  /** The least height of a row. One with more words is as high as they are. */
   rowHeight: number
   onChange: (ids: string[]) => void
   /** The row's content, to the left of the drag handle. */
@@ -80,24 +81,39 @@ export function DragList({
   const { left, right } = usePageFrame()
   // On a sheet the list stands in a column that has its sides already.
   const sides = onSheet ? null : { paddingLeft: left, paddingRight: right }
-  // The row being dragged, where it started, and how far the finger has moved.
+  // How high each row is drawn: its words decide that, so nothing can work it out beforehand.
+  const heights = useRef(new Map<string, number>())
+  // The row being dragged, where it started among rows of which height, and how far the finger has
+  // moved.
   const [dragging, setDragging] = useState<string | null>(null)
-  const start = useRef(0)
+  const start = useRef<{ index: number; heights: number[] }>({
+    index: 0,
+    heights: [],
+  })
   const moved = useRef(false)
   const translation = useSharedValue(0)
   const latest = useRef(ids)
   latest.current = ids
-  // The order while a row is dragged; null otherwise, when the caller's order is shown.
-  const [dragOrder, setDragOrder] = useState<string[] | null>(null)
+  // The order while a row is dragged, and how far that row's place is from its first one; null
+  // otherwise, when the caller's order is shown.
+  const [drag, setDrag] = useState<{ ids: string[]; moved: number } | null>(
+    null,
+  )
   const dragged = useRef<string[] | null>(null)
-  const shown = dragOrder ?? ids
+  const shown = drag?.ids ?? ids
 
   function begin(id: string) {
-    const at = latest.current.indexOf(id)
-    if (at < 0) return
-    start.current = at
+    const index = latest.current.indexOf(id)
+    if (index < 0) return
+    start.current = {
+      index,
+      heights: latest.current.map(
+        (one) => heights.current.get(one) ?? rowHeight,
+      ),
+    }
     moved.current = false
     dragged.current = [...latest.current]
+    setDrag({ ids: dragged.current, moved: 0 })
     setDragging(id)
   }
 
@@ -106,11 +122,11 @@ export function DragList({
     if (order === null) return
     const from = order.indexOf(id)
     if (from < 0) return
-    const to = dropIndex(start.current, distance, rowHeight, order.length)
-    if (from !== to) {
+    const to = dropPlace(start.current.index, distance, start.current.heights)
+    if (from !== to.index) {
       moved.current = true
-      dragged.current = moveShow(order, from, to)
-      setDragOrder(dragged.current)
+      dragged.current = moveShow(order, from, to.index)
+      setDrag({ ids: dragged.current, moved: to.moved })
     }
   }
 
@@ -121,7 +137,7 @@ export function DragList({
     }
     moved.current = false
     dragged.current = null
-    setDragOrder(null)
+    setDrag(null)
     setDragging(null)
     translation.set(0)
   }
@@ -148,12 +164,13 @@ export function DragList({
         <DragRow
           key={id}
           index={index}
-          height={rowHeight}
+          least={rowHeight}
           label={label(id, index, shown.length)}
           actions={typeof actions === "function" ? actions(id) : actions}
           dragging={dragging === id}
-          shift={(index - start.current) * rowHeight}
+          shift={drag?.moved ?? 0}
           translation={translation}
+          onHeight={(height) => heights.current.set(id, height)}
           onBegin={() => begin(id)}
           onOver={(distance) => over(id, distance)}
           onEnd={end}
@@ -175,13 +192,14 @@ export function DragList({
 interface RowProps {
   children: ReactNode
   index: number
-  height: number
+  least: number
   label: string
   actions: RowAction[]
   dragging: boolean
   /** How far the row's place has moved from where the drag began, so it can stay under the finger. */
   shift: number
   translation: SharedValue<number>
+  onHeight: (height: number) => void
   onBegin: () => void
   onOver: (distance: number) => void
   onEnd: () => void
@@ -197,12 +215,13 @@ interface RowProps {
 
 function DragRow({
   children,
-  height,
+  least,
   label,
   actions,
   dragging,
   shift,
   translation,
+  onHeight,
   onBegin,
   onOver,
   onEnd,
@@ -237,9 +256,10 @@ function DragRow({
 
   return (
     <Animated.View
-      className={`flex-row items-center gap-3 ${dragging ? "shadow-lg" : ""}`}
+      className={`flex-row items-center ${dragging ? "shadow-lg" : ""}`}
+      onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
       style={[
-        { height },
+        { minHeight: least },
         sides,
         // A row that is moved lies over the others.
         dragging && !onSheet ? { backgroundColor: tone.card } : null,
@@ -259,7 +279,7 @@ function DragRow({
         else onAction(name)
       }}
     >
-      <View className="h-full flex-1 justify-center">{children}</View>
+      <View className="flex-1">{children}</View>
       <GestureDetector gesture={pan}>
         <View
           className="-mr-3 size-11 items-center justify-center"

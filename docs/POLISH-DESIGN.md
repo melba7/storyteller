@@ -151,12 +151,13 @@ all capitals. An alert's title does too and says in one form what went wrong:
 side. Beside a strip the page draws it (`PageTitle`), because iOS would put its
 own at the window's edge: it leaves with the page and no small title takes its
 place. With the bars at the top and bottom it is iOS's large title, and a page
-behind a heading has a small one in the middle of the bar.
+behind a heading has a small one in the middle of the bar. A heading with
+nothing under it yet has no chevron and leads nowhere.
 
 **At iOS's accessibility sizes** (above 1.5 times its normal size) a row's
 symbol and chevron grow with its words, the title of a row in an order (Up Next,
-Downloaded, playlists) has two lines, and a title over one half of the open
-phone gets smaller before it is cut off.
+Downloaded, playlists) may have three lines, and a title over one half of the
+open phone gets smaller before it is cut off.
 
 ## 5. Space, shape, motion
 
@@ -233,13 +234,16 @@ your categories, Categories. This is the only page with charts.
 **Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
 and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My
 Ride" at its end, then the queue's first nine episodes in its own order as big
-cards in the cover's colour. A show's cover is whole and stands in the middle,
-an episode's own picture runs from edge to edge. "Continue Playing ›" as rows
-with cover, title and a pill that shows how far it is, without what the cards
-show already. "Your Top Shows ›". "You Might Like ›". While nothing is queued
-the cards are the "Latest Episodes ›". Without a connection "On Your Phone"
-comes first. The charts and the category tiles leave Home; they are on New, the
-tiles also on Search.
+cards in the cover's colour. Where the page is wide enough the line stands at
+the end of the heading's row. On a phone on its side the cards lie, 340 by 152
+with the cover of 120 at the left, so that a title and its pill are over the
+mini player. A show's cover is whole and stands in the middle, an episode's own
+picture runs from edge to edge. "Continue Playing ›" as rows with cover, title
+and a pill that shows how far it is, without what the cards show already. "Your
+Top Shows ›". "You Might Like ›". While nothing is queued the cards are the
+"Latest Episodes ›". Without a connection "On Your Phone" comes first. The
+charts and the category tiles leave Home; they are on New, the tiles also on
+Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
 Saved, Downloaded, Latest Episodes, Up Next, History, Bookmarks. Then the
@@ -250,8 +254,9 @@ the chosen list at the right. "Recently Updated" is a heading of 22 there too,
 where "Episodes" stands on a show's page. A chosen list is a page of its own and
 has a title of 30.
 
-**Search.** One field, the switch, the category tiles. While typing: Podcasts |
-Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
+**Search.** One field ("Search Podcasts", in Books "Search Books", the same
+words in every position), the switch, the category tiles. While typing: Podcasts
+| Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
 first, then all episodes. Open: shows at the left, episodes at the right. The
 title and the field begin and end where the page does, beside a strip of buttons
 too.
@@ -290,15 +295,22 @@ at the right where the text matters (Latest, Saved, History, playlists by rules,
 a show's episodes), with a cover of 48 at the left where the order matters (Up
 Next, own playlists, Downloaded, Bookmarks), and with a cover of 68 for what one
 finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
-line under a row starts at its words, and the dots stand at the row's end. One
-line of facts under the title, then the pill, then the rows.
+line under a row starts at its words, and the dots stand at the row's end. A row
+in an order has its title on up to two lines and is as high as its words: 56
+with one line, 79 with two. The title runs up to 12 before the handle. Every
+list begins in one way: one or two quiet lines of 17 with 4 between them, then
+the pill at the page's side, then the rows. A playlist has no picture there. Up
+Next's second line is the ride's ("7 ready · 6h 42m"), and then the first one
+says only how many episodes there are. A bookmark says where it is in the small
+line over its title, as other rows say their date, and under the title what was
+said there.
 
 **A download has one place**, before the dots, on rows and on cards: a round
 arrow to tap, a ring while it waits and loads, an exclamation mark after it
 failed, and the arrow filled and quiet once the episode is on the phone. That
 last one is no button. All four are 16 across, so nothing moves. A row in an
-order has no arrow to tap (its swipe downloads), and Downloaded shows none for
-what is on the phone.
+order has the sign small, 13 across, at the end of its grey line, and no arrow
+to tap (its swipe downloads). Downloaded shows none for what is on the phone.
 
 **Before the date** stands one small sign at most: the check of a played
 episode, else the bookmark of a saved one, else the sign of a video. A list

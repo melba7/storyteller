@@ -9,25 +9,39 @@ import { useReady } from "./useReady"
 /** What a finger's room has over and under a line of these words. */
 const LINE_AROUND = (BUTTON.touch - 18) / 2
 
+/** The ride's line on Home, under "Up Next" or at the end of its row (`atEnd`). */
+export function ReadyBar({ atEnd = false }: { atEnd?: boolean }) {
+  return <ReadyLine ready={useReady()} variant="caption" atEnd={atEnd} />
+}
+
 /**
  * One quiet line that says what of the playing episode and Up Next is on the phone ("2 episodes
- * ready · 1 h 52 min"), with the words "Fill for My Ride" at its end while there is a connection
- * and something left to save. Nothing when nothing is playing and nothing is queued, and until the
- * downloads are read: with `keepsPlace` an empty line stands there then, for what comes under it.
+ * ready · 1h 52m"), with the words "Fill for My Ride" at its end while there is a connection and
+ * something left to save. Until the downloads are read it is empty and keeps its place, for what
+ * comes under it.
  */
-export function ReadyBar({ keepsPlace = false }: { keepsPlace?: boolean }) {
-  const { line, plan, fill } = useReady()
+export function ReadyLine({
+  ready: { line, plan, fill },
+  variant,
+  atEnd = false,
+}: {
+  ready: ReturnType<typeof useReady>
+  variant: "caption" | "second"
+  atEnd?: boolean
+}) {
   if (line === "") {
-    return keepsPlace ? (
-      <Text variant="caption" accessible={false}>
+    return (
+      <Text variant={variant} accessible={false}>
         {" "}
       </Text>
-    ) : null
+    )
   }
   return (
-    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+    <View
+      className={`flex-row flex-wrap items-center gap-x-3 gap-y-1 ${atEnd ? "justify-end" : ""}`}
+    >
       <Text
-        variant="caption"
+        variant={variant}
         className="text-muted-foreground shrink"
         style={{ fontVariant: ["tabular-nums"] }}
         numberOfLines={3}
@@ -45,7 +59,7 @@ export function ReadyBar({ keepsPlace = false }: { keepsPlace?: boolean }) {
           accessibilityHint="Saves your next episodes on the phone for a ride as long as you set in Settings."
           onPress={fill}
         >
-          <Text variant="pill" className="text-primary">
+          <Text variant={variant} className="text-primary font-semibold">
             Fill for My Ride
           </Text>
         </Pressable>

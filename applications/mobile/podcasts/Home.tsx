@@ -2,13 +2,18 @@
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { CloudOff, Podcast, WifiOff } from "lucide-react-native"
-import { RefreshControl, ScrollView, View } from "react-native"
+import {
+  RefreshControl,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
-import { updateCadence } from "@/modules/podcasts/homeLook"
+import { rideBesideHeading, updateCadence } from "@/modules/podcasts/homeLook"
 import { badgeCount } from "@/modules/podcasts/libraryView"
 import {
   NEW_HREF,
@@ -42,8 +47,8 @@ import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useRefreshShows } from "./useRefreshShows"
 
 /**
- * The Home tab, what is Mo's own: "Up Next >" as big cards, with what is ready for the ride over
- * them, "Continue Playing >", "Your Top Shows >" and "You Might Like >". The newest episodes are on
+ * The Home tab, what is Mo's own: "Up Next >" as big cards, with what is ready for the ride at the
+ * end of that row or under it, "Continue Playing >", "Your Top Shows >" and "You Might Like >". The newest episodes are on
  * New, which the app opens on; here they stand only while nothing is queued. Without a connection
  * "On Your Phone" comes first. Pull down to read the feeds again.
  */
@@ -52,7 +57,8 @@ export function Home() {
   const router = useRouter()
   const segments = useSegments()
   const hrefFor = useChartHref()
-  const { left, right } = usePageFrame()
+  const { left, right, width } = usePageFrame()
+  const { fontScale } = useWindowDimensions()
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
   const held = useHeldPlace()
@@ -72,6 +78,9 @@ export function Home() {
     name === firstOne
       ? { first: true, line: problem ?? has.offlineLine ?? undefined }
       : {}
+  // A line under the heading keeps the ride's own there too.
+  const rideAtEnd =
+    rideBesideHeading(width, fontScale) && !heading("queue").line
 
   return (
     <>
@@ -144,18 +153,21 @@ export function Home() {
               title="Up Next"
               {...heading("queue")}
               onPress={go(upNextHref(segments))}
+              {...(rideAtEnd ? { end: <ReadyBar atEnd /> } : {})}
             />
-            <View
-              style={{
-                paddingLeft: left,
-                paddingRight: right,
-                // It belongs to its heading and stands close under it.
-                marginTop: 2 - SPACE.underHeading,
-                marginBottom: SPACE.underHeading - 4,
-              }}
-            >
-              <ReadyBar keepsPlace />
-            </View>
+            {rideAtEnd ? null : (
+              <View
+                style={{
+                  paddingLeft: left,
+                  paddingRight: right,
+                  // It belongs to its heading and stands close under it.
+                  marginTop: 2 - SPACE.underHeading,
+                  marginBottom: SPACE.underHeading - 4,
+                }}
+              >
+                <ReadyBar />
+              </View>
+            )}
             {shows.loading || home.queue.length === 0 ? (
               <EpisodeCardsSkeleton />
             ) : (

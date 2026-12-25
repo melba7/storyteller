@@ -105,7 +105,7 @@ function HeldRow({
 }) {
   const row = (
     <Pressable
-      className="h-full"
+      className="flex-row"
       accessibilityRole="button"
       accessibilityLabel={title}
       disabled={!onPress && HOLDS}

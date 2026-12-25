@@ -217,7 +217,7 @@ function ShowList() {
             {refreshProblem ? (
               <Text
                 variant="second"
-                className="text-destructive pt-2"
+                className="text-destructive pt-1"
                 accessibilityRole="alert"
               >
                 {refreshProblem}

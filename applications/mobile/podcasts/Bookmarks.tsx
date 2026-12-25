@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Flag } from "lucide-react-native"
 import { useMemo } from "react"
-import { FlatList } from "react-native"
+import { FlatList, View } from "react-native"
 
 import { type Bookmark } from "@/modules/podcasts/bookmarks"
 import { bookmarkFacts } from "@/modules/podcasts/playlistLook"
@@ -68,10 +68,13 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
       {...place}
       extraData={beside?.chosen}
       ListHeaderComponent={
-        <ListHead
-          title="Bookmarks"
-          facts={bookmarkFacts(list.length, ids.length)}
-        />
+        // With what the head and a row keep free it is 16 to the first cover, as on Shows.
+        <View className="pb-1">
+          <ListHead
+            title="Bookmarks"
+            facts={bookmarkFacts(list.length, ids.length)}
+          />
+        </View>
       }
       ListEmptyComponent={
         bookmarks.loading ? (

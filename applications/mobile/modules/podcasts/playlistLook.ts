@@ -81,16 +81,6 @@ export function downloadLine(
   ])
 }
 
-/** The first four different covers of a list, for its picture. */
-export function fourCovers(covers: Iterable<string | null>): string[] {
-  const found = new Set<string>()
-  for (const cover of covers) {
-    if (cover !== null) found.add(cover)
-    if (found.size === 4) break
-  }
-  return [...found]
-}
-
 /** A playlist row's second line: "12 episodes · Unplayed · Starred". The count waits until known. */
 export function playlistLine(
   count: number | undefined,

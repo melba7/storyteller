@@ -10,10 +10,12 @@ import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { type CardEntry } from "@/modules/podcasts/home"
 import {
+  LYING_WORDS_TOP,
   OVER_CARD_PILL,
   cardLabel,
   cardLine,
   coverOnCard,
+  linesOnLyingCard,
   plainText,
 } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
@@ -75,7 +77,7 @@ function useCardMenu(
  * when it came, its title and the start of its notes, and the small pill that plays it with the
  * download arrow and "..." at the end. The picture and the words open the episode, and holding them
  * lifts its preview and menu. An episode of Up Next that the library does not have has no page, so
- * there they play it.
+ * there they play it. A card that is wider than high lies: the whole picture stands at the left.
  */
 export function EpisodeCard({
   entry,
@@ -109,9 +111,17 @@ export function EpisodeCard({
   const line = cardLine(entry, now)
   const download = useDownloadState(episode.id)
   const notes = plainText(episode.notes)
-  const lines = width >= WIDE ? 4 : 3
   const scale = Math.min(useTileScale(), WORDS_MAX_SCALE)
-  const alone = own ? null : coverOnCard({ width, height }, lines, scale)
+  const lies = width > height
+  const lines = lies ? linesOnLyingCard(scale) : width >= WIDE ? 4 : 3
+  const inside = SPACE.insideCard
+  const alone = lies
+    ? { side: height - 2 * inside, top: inside }
+    : own
+      ? null
+      : coverOnCard({ width, height }, lines, scale)
+  const wordsAt =
+    lies && alone ? inside + alone.side + SPACE.besidePicture : inside
   // A card that is narrow for its height: the picture is gone before it ends.
   const melted = Math.min(MELTS.to, width / height)
   const showTitle = show?.title ?? queued?.item.showTitle ?? ""
@@ -126,9 +136,10 @@ export function EpisodeCard({
     >
       {alone ? (
         <View
-          className="self-center"
+          className={lies ? "self-start" : "self-center"}
           style={{
             marginTop: alone.top,
+            marginLeft: lies ? inside : 0,
             borderRadius: RADIUS.cover,
             boxShadow: COVER_SHADOW,
           }}
@@ -148,13 +159,15 @@ export function EpisodeCard({
         </>
       )}
       <View
-        className="absolute inset-x-0"
-        style={{
-          paddingHorizontal: SPACE.insideCard,
-          bottom: SPACE.insideCard + BUTTON.small + OVER_CARD_PILL,
-        }}
+        className="absolute"
+        style={[
+          { left: wordsAt, right: inside },
+          lies
+            ? { top: LYING_WORDS_TOP }
+            : { bottom: inside + BUTTON.small + OVER_CARD_PILL },
+        ]}
       >
-        {own ? (
+        {own && !lies ? (
           <View style={{ marginBottom: 10 }}>
             <Artwork uri={show?.imageUrl ?? null} size={SHOW_COVER} />
           </View>
@@ -228,9 +241,9 @@ export function EpisodeCard({
           className="absolute flex-row items-center"
           pointerEvents="box-none"
           style={{
-            left: SPACE.insideCard,
-            right: SPACE.insideCard,
-            bottom: SPACE.insideCard - (BUTTON.touch - BUTTON.small) / 2,
+            left: wordsAt,
+            right: inside,
+            bottom: inside - (BUTTON.touch - BUTTON.small) / 2,
             height: BUTTON.touch,
           }}
         >

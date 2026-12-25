@@ -3,31 +3,26 @@ import { describe, expect, it } from "vitest"
 
 import { BUTTON } from "@/apple-look/look"
 
-import { DOWNLOAD, END_OUT, ORDER_ROW } from "./episodeRowSize"
+import { ORDER_ROW, ROW_END, orderTitleLines } from "./episodeRowSize"
 
-describe("the sign of a download", () => {
-  /** Where a row's words may end on the closed phone. */
+describe("the words of a row in an order", () => {
+  /** Where a row ends on the closed phone, and where its cover starts. */
   const end = 362
+  const start = 20
 
-  it("stands in one column in Up Next's rows and in the rows with text under them", () => {
-    // Before the dots, in the middle of a square for the finger.
-    const inText = end + END_OUT - BUTTON.touch - BUTTON.touch / 2
-    // Before the grip's square and the gap that every row of a list to drag has (`gap-3`).
-    const inQueue =
-      end +
-      END_OUT -
-      BUTTON.touch -
-      12 -
-      ORDER_ROW.afterSign -
-      DOWNLOAD.size / 2
-    expect(inText).toBe(308)
-    expect(inQueue).toBe(inText)
+  it("end where the square of the dots and of the grip begins, 12 before the symbol", () => {
+    const words = end - ROW_END
+    expect(words).toBe(330)
+    // The grip is about 18 wide, in the middle of its square.
+    const grip = words + BUTTON.touch / 2 - 18 / 2
+    expect(grip - words).toBeGreaterThanOrEqual(12)
+    expect(grip - words).toBeLessThan(14)
   })
 
-  it("leaves a title of Up Next room for more than half of the row", () => {
-    const grip = BUTTON.touch - END_OUT + 12
-    const sign = ORDER_ROW.beforeSign + DOWNLOAD.size + ORDER_ROW.afterSign
-    const title = end - 20 - ORDER_ROW.picture - ORDER_ROW.gap - grip - sign
-    expect(title).toBe(212)
+  it("have most of the row, on two lines, on three with very large text", () => {
+    const words = end - ROW_END - start - ORDER_ROW.picture - ORDER_ROW.gap
+    expect(words).toBe(250)
+    expect([1, 1.118, 1.5].map(orderTitleLines)).toEqual([2, 2, 2])
+    expect([1.6, 3.1].map(orderTitleLines)).toEqual([3, 3])
   })
 })

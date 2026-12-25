@@ -185,7 +185,7 @@ function EpisodeRowView({
     download === undefined ||
     (from === "downloads" && download.state === "downloaded")
       ? {}
-      : { sign: <DownloadSign info={download} /> }
+      : { sign: <DownloadSign info={download} inLine /> }
 
   const body =
     size === "order" ? (

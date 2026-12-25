@@ -196,8 +196,8 @@ kept for 14 days, and the summary is on the run's page.
   cannot be driven by Maestro: keep `smoke` and `scroll` and say so.
 - **The search field does not take the address.** A tap on the Search tab opens
   its page without the keyboard, so the flow then taps the field by its hint
-  "Shows, Episodes, and More". If that does not work, the first fix is a longer
-  wait or a tap on the field's own label in `flows/lib/follow-and-play.yaml`.
+  "Search Podcasts". If that does not work, the first fix is a longer wait or a
+  tap on the field's own label in `flows/lib/follow-and-play.yaml`.
 - **The app does not start on a simulator, or stops with a keychain error.** The
   simulator build is unsigned (`CODE_SIGNING_ALLOWED=NO`), like Fork CI's. If
   the keychain refuses an unsigned app, build with ad-hoc signing instead.

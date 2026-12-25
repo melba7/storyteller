@@ -8,10 +8,8 @@ import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
-import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { type FoundItem } from "@/modules/podcasts/searchList"
 import { type SpokenFound } from "@/modules/podcasts/spoken"
 import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
@@ -64,7 +62,6 @@ type Item =
  */
 export function Search() {
   const statusBarStyle = useStatusBarStyle()
-  const wide = useWindowFrame().width >= WIDE_FROM
   const beside = useStandingFold() !== null
   const [part, setPart] = useState<Part>("podcasts")
   const [term, setTerm] = useState("")
@@ -290,8 +287,9 @@ export function Search() {
           other iPhones an open search hides the whole bar. */}
       <ScreenBar large search title="Search" />
       <Stack.SearchBar
-        // On a wide window iOS puts the field into the bar, with room for two words.
-        placeholder={wide ? "Search Podcasts" : "Shows, Episodes, and More"}
+        // On a wide window iOS puts the field into the bar, with room for two words. They are the
+        // same in every position, so nothing changes when the phone is opened.
+        placeholder="Search Podcasts"
         autoCapitalize="none"
         hideWhenScrolling={false}
         onChangeText={(event) => {

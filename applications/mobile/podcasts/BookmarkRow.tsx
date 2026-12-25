@@ -42,10 +42,14 @@ export function playBookmark(
 }
 
 /**
- * Where the cover starts. A bookmark's words can take five lines: its cover and its "…" then stay
- * beside the first two, where they stand in a row of two lines.
+ * Where the cover or the symbol stands. A bookmark's words can take five lines: these and its "…"
+ * then stay beside the first two, where they stand in a row of two lines.
  */
-const PICTURE_TOP = (ORDER_ROW.height - ORDER_ROW.picture) / 2
+const PICTURE = {
+  marginTop: (ORDER_ROW.height - ORDER_ROW.picture) / 2,
+  height: ORDER_ROW.picture,
+  justifyContent: "center",
+} as const
 
 /** The same for a long press on the row and for its "…". */
 const MENU: MenuLayout = {
@@ -59,10 +63,10 @@ const MENU: MenuLayout = {
 }
 
 /**
- * One bookmark, a row in an order: its title or the words said there, and a quiet line with its
- * time (and its episode when `context` is given). With `imageUrl` its episode's cover stands at the
- * left, else the Library's symbol for bookmarks. Tap to play from there; the menu renames or
- * deletes it.
+ * One bookmark: a small quiet line with its time (and its episode when `context` is given), over
+ * its title or the words said there, and under a title those words. With `imageUrl` its episode's
+ * cover stands at the left, else the Library's symbol for bookmarks. Tap to play from there; the
+ * menu renames or deletes it.
  */
 export function BookmarkRow({
   bookmark,
@@ -127,19 +131,17 @@ export function BookmarkRow({
           onPlay()
         })}
       >
-        {imageUrl === undefined ? (
-          <View className="mt-2">
+        <View style={PICTURE}>
+          {imageUrl === undefined ? (
             <SFIcon name="flag" size={19} color={tone.accent} fallback={Flag} />
-          </View>
-        ) : (
-          <View style={{ marginTop: PICTURE_TOP }}>
+          ) : (
             <Artwork
               uri={imageUrl}
               size={ORDER_ROW.picture}
               className="rounded-[5px]"
             />
-          </View>
-        )}
+          )}
+        </View>
         <View
           className="flex-1 flex-row py-1.5"
           style={
@@ -156,6 +158,15 @@ export function BookmarkRow({
             accessibilityState={{ selected: chosen }}
           >
             <Text
+              variant="date"
+              style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+            >
+              {[formatTime(bookmark.positionSeconds), context]
+                .filter((part) => part !== undefined && part !== "")
+                .join(" \u00b7 ")}
+            </Text>
+            <Text
               variant="queueTitle"
               style={{ color: tone.ink }}
               numberOfLines={2}
@@ -164,22 +175,13 @@ export function BookmarkRow({
             </Text>
             {quote === "" ? null : (
               <Text
-                variant="caption"
+                variant="second"
                 style={{ color: tone.quiet }}
                 numberOfLines={2}
               >
                 {quote}
               </Text>
             )}
-            <Text
-              variant="caption"
-              style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
-              numberOfLines={1}
-            >
-              {[formatTime(bookmark.positionSeconds), context]
-                .filter((part) => part !== undefined && part !== "")
-                .join(" \u00b7 ")}
-            </Text>
           </View>
           <View style={{ marginRight: -END_OUT }}>
             <EpisodeMenuSurface
