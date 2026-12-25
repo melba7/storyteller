@@ -7,7 +7,6 @@ import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
 
-import { PaneTitle } from "@/apple-look/PaneTitle"
 import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import {
@@ -40,11 +39,11 @@ import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage } from "./ListPage"
+import { ListState } from "./ListState"
 import { PlayButton } from "./PlayButton"
 import { PlaylistCover } from "./PlaylistCover"
 import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
@@ -173,13 +172,11 @@ export function ManualPlaylist({
   }
 
   const content = entries.loading ? (
-    <BelowBar>
-      <PaneTitle>{playlist.title}</PaneTitle>
+    <ListState title={playlist.title}>
       <RowsSkeleton />
-    </BelowBar>
+    </ListState>
   ) : list.length === 0 ? (
-    <BelowBar>
-      <PaneTitle>{playlist.title}</PaneTitle>
+    <ListState title={playlist.title}>
       {entries.error ? (
         <EmptyState
           icon={ListMusic}
@@ -198,7 +195,7 @@ export function ManualPlaylist({
           }}
         />
       )}
-    </BelowBar>
+    </ListState>
   ) : (
     <DragList
       header={

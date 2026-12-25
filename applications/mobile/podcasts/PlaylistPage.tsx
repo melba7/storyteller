@@ -2,11 +2,11 @@
 import { useState } from "react"
 
 import { type Beside, ListPage } from "./ListPage"
+import { ListState } from "./ListState"
 import { ManualPlaylist } from "./ManualPlaylist"
 import { PlaylistMissing } from "./PlaylistMissing"
 import { PlaylistScreen } from "./PlaylistScreen"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { usePlaylist } from "./usePlaylists"
 
@@ -30,13 +30,13 @@ export function PlaylistPage({ id, beside }: { id: string; beside?: Beside }) {
     return <PlaylistScreen playlist={playlist.data} beside={beside} />
   }
   const waiting = (
-    <BelowBar>
+    <ListState title="Playlist">
       {playlist.loading ? (
         <RowsSkeleton episodes />
       ) : (
         <PlaylistMissing error={playlist.error} />
       )}
-    </BelowBar>
+    </ListState>
   )
   if (beside) return waiting
   return (

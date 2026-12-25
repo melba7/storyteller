@@ -1,5 +1,5 @@
 // LOFI-FORK: the page around a list (see docs/POLISH-DESIGN.md, FORK.md).
-import { Stack } from "expo-router"
+import { Stack, useSegments } from "expo-router"
 import { type ReactElement, type ReactNode } from "react"
 
 import { Halves } from "@/apple-look/Halves"
@@ -21,8 +21,8 @@ export interface Beside {
 
 /**
  * A list's own page: the list, its title and the "…" menu with what is needed rarely. On the open
- * phone the list stands in the right half and the Library's links in the left one, so another list
- * is one tap away.
+ * phone a list that was opened from Library stands in the right half and the Library's links in the
+ * left one, so another list is one tap away.
  */
 export function ListPage({
   source,
@@ -42,12 +42,19 @@ export function ListPage({
   buttons?: ReactNode
   children: ReactNode
 }) {
+  const inLibrary = useSegments().includes("(library)" as never)
+  // All shows of another tab's shelf have the whole page.
+  const whole = source === "shows" && !inLibrary
   return (
     <>
-      <Halves left={<LibraryPane chosen={source} />}>{children}</Halves>
+      {whole ? (
+        children
+      ) : (
+        <Halves left={<LibraryPane chosen={source} />}>{children}</Halves>
+      )}
       <ScreenBar
         large
-        halves
+        halves={!whole}
         title={title}
         right={
           <>

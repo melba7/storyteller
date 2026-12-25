@@ -4,7 +4,6 @@ import { ListEnd } from "lucide-react-native"
 import { useMemo } from "react"
 import { View, useWindowDimensions } from "react-native"
 
-import { PaneTitle } from "@/apple-look/PaneTitle"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -25,6 +24,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage } from "./ListPage"
+import { ListState } from "./ListState"
 import {
   QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
@@ -34,7 +34,6 @@ import {
 } from "./QueueRow"
 import { ReadyBar } from "./ReadyBar"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar } from "./ScreenBar"
 import { UpNextRow } from "./UpNextRow"
 import { pick } from "./haptics"
 import { useEpisodesByIds } from "./hooks"
@@ -146,27 +145,25 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
 
   if (Podcasts === null) {
     return (
-      <BelowBar>
+      <ListState title="Up Next">
         <EmptyState
           icon={ListEnd}
           title="Up Next needs the iOS app"
           body="This version of the app can't play podcasts."
         />
-      </BelowBar>
+      </ListState>
     )
   }
   if (!loaded && queue.length === 0) {
     return (
-      <BelowBar>
-        <PaneTitle>Up Next</PaneTitle>
+      <ListState title="Up Next">
         <RowsSkeleton />
-      </BelowBar>
+      </ListState>
     )
   }
   if (queue.length === 0 && shelf.length === 0) {
     return (
-      <BelowBar>
-        <PaneTitle>Up Next</PaneTitle>
+      <ListState title="Up Next">
         <EmptyState
           icon={ListEnd}
           title="Nothing in Up Next"
@@ -176,7 +173,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
             onPress: () => router.navigate(SEARCH_HREF),
           }}
         />
-      </BelowBar>
+      </ListState>
     )
   }
   const [first] = queue
