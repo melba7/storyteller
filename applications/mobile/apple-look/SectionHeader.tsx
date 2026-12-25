@@ -51,6 +51,7 @@ export function SectionHeader({
           <SFIcon
             name="chevron.right"
             size={14}
+            weight="semibold"
             color={tone.quiet}
             fallback={ChevronRight}
           />
