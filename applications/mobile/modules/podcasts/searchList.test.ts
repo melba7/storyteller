@@ -124,8 +124,6 @@ describe("foundPreview", () => {
 
 describe("resultLine", () => {
   it("leaves out what is not known", () => {
-    expect(resultLine("Another Show", "", "10 min")).toBe(
-      "Another Show · 10 min",
-    )
+    expect(resultLine("Another Show", "", "10m")).toBe("Another Show · 10m")
   })
 })

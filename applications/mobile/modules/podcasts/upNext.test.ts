@@ -39,12 +39,10 @@ describe("queueTimeLeft", () => {
         item("b", 3600, 1800),
         item("c", 1200),
       ]),
-    ).toBe("1 h 50 min left")
+    ).toBe("1h 50m left")
   })
   it("leaves out episodes of unknown length", () => {
-    expect(queueTimeLeft([item("a", null), item("b", 600, 0)])).toBe(
-      "10 min left",
-    )
+    expect(queueTimeLeft([item("a", null), item("b", 600, 0)])).toBe("10m left")
   })
   it("says nothing for an empty queue or no lengths", () => {
     expect(queueTimeLeft([])).toBe("")
@@ -53,12 +51,12 @@ describe("queueTimeLeft", () => {
   it("counts each episode at the speed it plays at", () => {
     const queue = [item("a", 3600, 0), item("b", 3600, 1800)]
     expect(queueTimeLeft(queue, ({ id }) => (id === "a" ? 2 : 1))).toBe(
-      "1 h left",
+      "1h left",
     )
   })
   it("never counts a place past the end as negative time", () => {
     expect(queueTimeLeft([item("a", 600, 900), item("b", 600)])).toBe(
-      "10 min left",
+      "10m left",
     )
   })
 })
@@ -76,15 +74,15 @@ describe("the count on the tab", () => {
 
 describe("upNextSummary", () => {
   it("reads as a count and the time left", () => {
-    expect(upNextSummary([item("a")])).toBe("1 episode · 10 min left")
+    expect(upNextSummary([item("a")])).toBe("1 episode · 10m left")
     expect(upNextSummary([item("a"), item("b", null)])).toBe(
-      "2 episodes · 10 min left",
+      "2 episodes · 10m left",
     )
     expect(upNextSummary([item("a", null)])).toBe("1 episode")
     expect(upNextSummary([])).toBe("")
   })
   it("says the time left at the speed", () => {
-    expect(upNextSummary([item("a")], () => 2)).toBe("1 episode · 5 min left")
+    expect(upNextSummary([item("a")], () => 2)).toBe("1 episode · 5m left")
   })
 })
 
@@ -133,10 +131,10 @@ describe("queued episodes", () => {
   })
   it("labels a row for VoiceOver", () => {
     expect(rowLabel(item("a", 3600, 600), 0, 2)).toBe(
-      "Episode a, The Show, 50 min left, place 1 of 2",
+      "Episode a, The Show, 50 minutes left, place 1 of 2",
     )
     expect(rowLabel(item("a", 3600, 600), 0, 2, 2)).toBe(
-      "Episode a, The Show, 25 min left, place 1 of 2",
+      "Episode a, The Show, 25 minutes left, place 1 of 2",
     )
   })
 })

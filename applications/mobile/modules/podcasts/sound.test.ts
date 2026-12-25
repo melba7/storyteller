@@ -33,8 +33,8 @@ describe("sound choices", () => {
   it("says how much time was saved", () => {
     expect(savedLabel(0)).toBe("Nothing saved yet")
     expect(savedLabel(0.4)).toBe("Nothing saved yet")
-    expect(savedLabel(40)).toBe("40 s saved")
-    expect(savedLabel(300)).toBe("5 min saved")
-    expect(savedLabel(3900)).toBe("1 h 5 min saved")
+    expect(savedLabel(40)).toBe("40s saved")
+    expect(savedLabel(300)).toBe("5m saved")
+    expect(savedLabel(3900)).toBe("1h 5m saved")
   })
 })

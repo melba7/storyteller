@@ -34,7 +34,7 @@ export function BooksNew() {
         header={
           <>
             <PageTitle account>New</PageTitle>
-            <View className="gap-4 pt-1">
+            <View className="gap-4">
               <SectionSwitch current="books" />
               {state === "reading" ? (
                 <CardSkeleton />

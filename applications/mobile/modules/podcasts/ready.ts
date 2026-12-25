@@ -3,7 +3,7 @@
 // Pure rules for "ready for the ride": the line that says what of the playing episode and
 // Up Next is on the phone, the plan that saves enough of it for a ride of a chosen length, and
 // the ride length setting's choices.
-import { formatDuration } from "./library"
+import { shortLength } from "./lengths"
 
 /** One episode of the playing episode and Up Next, as the rules need it. */
 export type ReadyEntry = {
@@ -29,7 +29,7 @@ const everyone = (
     : [...queue]
 
 /**
- * The line under Up Next: "3 ready, one in the player · 1 h 52 min" (every episode on
+ * The line under Up Next: "3 ready, one in the player · 1h 52m" (every episode on
  * the phone, not only the first ones, since with no signal the player jumps to the next downloaded
  * one). While others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is
  * ready yet.
@@ -69,7 +69,7 @@ export function readyLine(
       : `ready, ${ready.length === 1 ? "the one" : "one"} in the player`
   return [
     `${ready.length} ${what}`,
-    formatDuration(seconds),
+    shortLength(seconds),
     saving > 0 ? `saving ${saving} more` : "",
     short,
   ]

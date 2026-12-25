@@ -51,7 +51,7 @@ describe("the white pill", () => {
 
   it("says how much is left of one that is begun", () => {
     const begun = { fraction: 0.35, left: 21_600 }
-    expect(pillWords({ way: "listen" }, begun)).toBe("Resume · 6 h left")
+    expect(pillWords({ way: "listen" }, begun)).toBe("Resume · 6h left")
     expect(pillWords({ way: "listen" }, { fraction: 0.35 })).toBe(
       "Resume · 35%",
     )
@@ -125,11 +125,11 @@ describe("the facts and the information", () => {
   it("name the kind and the length", () => {
     expect(factsLine(book({ audiobook: AUDIO }))).toEqual([
       "Audiobook",
-      "11 hr 20 min",
+      "11h 20m",
     ])
     expect(
       factsLine(book({ audiobook: AUDIO, readaloud: { status: "ALIGNED" } })),
-    ).toEqual(["Readaloud", "11 hr 20 min"])
+    ).toEqual(["Readaloud", "11h 20m"])
   })
 
   it("lead to the series, the collections and the tags", () => {
@@ -150,7 +150,7 @@ describe("the facts and the information", () => {
       "Series: The River Books, Book 2.5",
       "Collection: Winter",
       "Tags: Sea, Fantasy",
-      "Length: 11 hr 20 min",
+      "Length: 11h 20m",
       "Format: Audiobook and Ebook",
       "Published: 2019",
     ])

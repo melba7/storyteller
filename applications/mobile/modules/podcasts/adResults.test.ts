@@ -98,7 +98,7 @@ describe("resultsFor", () => {
         line: "49 of 54",
       },
       { key: "skipped", label: "Ads Skipped", value: "51" },
-      { key: "saved", label: "Time Saved", value: "1 h 25 min" },
+      { key: "saved", label: "Time Saved", value: "1h 25m" },
       { key: "undone", label: "Skips You Took Back", value: "2" },
       { key: "missed", label: "Ads You Marked as Missed", value: "3" },
     ])

@@ -33,7 +33,7 @@ export function LibraryTop({ chosen }: { chosen?: string | undefined }) {
   const { left, right } = usePageFrame()
   const links = useLibraryLinks(chosen)
   return (
-    <View className="pt-1">
+    <View>
       <SectionSwitch current="podcasts" />
       <View className="pt-3" style={{ paddingLeft: left, paddingRight: right }}>
         <LibraryLinks links={links} chosen={chosen} />

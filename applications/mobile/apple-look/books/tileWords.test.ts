@@ -24,13 +24,16 @@ describe("tileWords", () => {
 
   it("says what is left of a book that is begun, in whole hours or in minutes", () => {
     expect(tileWords(book(), { fraction: 0.35, left: 43_000 }).text).toBe(
-      "12 h left",
+      "12h left",
     )
     expect(tileWords(book(), { fraction: 0.9, left: 2520 }).text).toBe(
-      "42 min left",
+      "42m left",
     )
-    expect(timeLeft(3570)).toBe("1 h left")
-    expect(timeLeft(61)).toBe("1 min left")
+    expect(tileWords(book(), { fraction: 0.35, left: 43_000 }).said).toBe(
+      "12 hours left",
+    )
+    expect(timeLeft(3570)).toBe("1h left")
+    expect(timeLeft(61)).toBe("1m left")
   })
 
   it("says the percent where the length is not known", () => {

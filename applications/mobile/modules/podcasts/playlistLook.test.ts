@@ -49,7 +49,7 @@ describe("the facts under a list's title", () => {
     const lengths = [3600, 1500, null, 0].map((durationSeconds) => ({
       durationSeconds,
     }))
-    expect(listFacts(lengths)).toBe("4 episodes · 1 h 25 min")
+    expect(listFacts(lengths)).toBe("4 episodes · 1h 25m")
     expect(listFacts([{ durationSeconds: null }])).toBe("1 episode")
     expect(listFacts([])).toBe("")
   })
@@ -133,7 +133,7 @@ describe("entryDetails", () => {
 describe("entryLabel", () => {
   it("reads title, show, details and place", () => {
     expect(entryLabel(entry("The Show", 600), 1, 4, NOW)).toBe(
-      "A talk, The Show, Today · 10m, place 2 of 4",
+      "A talk, The Show, Today · 10 minutes, place 2 of 4",
     )
   })
 })

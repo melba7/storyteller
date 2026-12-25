@@ -5,9 +5,9 @@ import { type SFSymbol } from "sf-symbols-typescript"
 
 import { MAC_MARKS, adsStatus } from "./ads"
 import { downloadLook } from "./downloads"
-import { shortLength } from "./episodeRowLook"
 import { type AdsInfo, type DownloadInfo, type TranscriptInfo } from "./index"
-import { type StoredEpisode, formatDuration } from "./library"
+import { shortLength, spokenLength } from "./lengths"
+import { type StoredEpisode } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import { type Playlist } from "./playlists"
 import { queueDateWords } from "./queueLook"
@@ -40,7 +40,7 @@ export function episodeCount(count: number): string {
 }
 
 /**
- * The line of facts under a list's title: "12 episodes · 8 h 5 min". Lengths that are not known are
+ * The line of facts under a list's title: "12 episodes · 8h 5m". Lengths that are not known are
  * left out, and so is the whole line of an empty list.
  */
 export function listFacts(
@@ -51,7 +51,7 @@ export function listFacts(
     (sum, { durationSeconds }) => sum + Math.max(0, durationSeconds ?? 0),
     0,
   )
-  return joined([episodeCount(episodes.length), formatDuration(seconds)])
+  return joined([episodeCount(episodes.length), shortLength(seconds)])
 }
 
 /** The same for the bookmarks: "7 bookmarks · 3 episodes". */
@@ -113,10 +113,14 @@ export function playlistLine(
 }
 
 /** What a row of a hand-filled playlist says under its title, as a row of Up Next does. */
-export function entryDetails({ episode }: PlaylistEntry, now: number): string {
+export function entryDetails(
+  { episode }: PlaylistEntry,
+  now: number,
+  write = shortLength,
+): string {
   return joined([
     queueDateWords(episode.publishedAt, now),
-    shortLength(episode.durationSeconds),
+    write(episode.durationSeconds),
   ])
 }
 
@@ -130,7 +134,7 @@ export function entryLabel(
   return [
     entry.episode.title,
     entry.show?.title ?? "",
-    entryDetails(entry, now),
+    entryDetails(entry, now, spokenLength),
     `place ${index + 1} of ${count}`,
   ]
     .filter((part) => part !== "")

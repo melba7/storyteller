@@ -292,7 +292,7 @@ describe("describeRules", () => {
           shorterThan: 30,
         }),
       ),
-    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30 min · Saved")
+    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30m · Saved")
   })
 })
 

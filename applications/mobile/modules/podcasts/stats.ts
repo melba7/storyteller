@@ -83,18 +83,6 @@ export function readStats(raw: unknown): Stats {
   }
 }
 
-/** "3 h 12 min", "45 min", "2 h", "under 1 min" or "0 min". */
-export function formatDuration(seconds: number): string {
-  const total = good(seconds)
-  if (total === 0) return "0 min"
-  if (total < 30) return "under 1 min"
-  const minutes = Math.round(total / 60)
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) return `${rest} min`
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
-}
-
 export function savedRows(stats: Stats): SavedRow[] {
   return [
     { key: "speed", label: "Speed", seconds: stats.savedBySpeed },

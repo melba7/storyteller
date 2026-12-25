@@ -167,9 +167,9 @@ describe("labels", () => {
     expect(skipLabel(90)).toBe("1 minute 30 seconds")
     expect([0, 45, 60, 90].map(shortSkipLabel)).toEqual([
       "Off",
-      "45 s",
-      "1 min",
-      "1 min 30 s",
+      "45s",
+      "1m",
+      "1m 30s",
     ])
     expect(upNextLabel("top")).toBe("Top")
     expect(upNextLabel("off")).toBe("Off")

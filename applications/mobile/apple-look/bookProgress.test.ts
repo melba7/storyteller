@@ -48,21 +48,21 @@ describe("bookProgress", () => {
   it("adds the time left from the audiobook's files", () => {
     expect(bookProgress(book({ at: 0.5, audiobook: [3600, 7200] }))).toEqual({
       fraction: 0.5,
-      line: "50% · 1 hr 30 min left",
+      line: "50% · 1h 30m left",
       left: 5400,
     })
   })
 
   it("adds the time left from the readaloud's files", () => {
     expect(bookProgress(book({ at: 0.75, readaloud: [2400] })).line).toBe(
-      "75% · 10 min left",
+      "75% · 10m left",
     )
   })
 
   it("counts the time left at the speed the book plays at, as its player does", () => {
     const halfway = book({ at: 0.5, audiobook: [3600, 7200] })
-    expect(bookProgress(halfway, 1.5).line).toBe("50% · 1 hr 0 min left")
-    expect(bookProgress(halfway, 0.5).line).toBe("50% · 3 hr 0 min left")
+    expect(bookProgress(halfway, 1.5).line).toBe("50% · 1h left")
+    expect(bookProgress(halfway, 0.5).line).toBe("50% · 3h left")
     // Less than a minute at that speed.
     expect(bookProgress(book({ at: 0.98, audiobook: [3600] }), 2).line).toBe(
       "98%",

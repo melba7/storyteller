@@ -2,6 +2,7 @@
 //
 // The choices and their words. The sound itself is made in Swift (PodcastPlayback's
 // BoostStrength and TrimStrength); these must match the names there.
+import { shortLength } from "./lengths"
 
 export const BOOST_CHOICES = ["off", "low", "medium", "high"] as const
 export type BoostStrength = (typeof BOOST_CHOICES)[number]
@@ -39,13 +40,10 @@ export function trimLabel(value: TrimStrength): string {
   return capital(value)
 }
 
-/** "1 h 5 min saved", "40 s saved", for the time trimming has saved. */
+/** "1h 5m saved", "40s saved", for the time trimming has saved. */
 export function savedLabel(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 1) return "Nothing saved yet"
-  const total = Math.round(seconds)
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-  if (hours > 0) return `${hours} h ${minutes} min saved`
-  if (minutes > 0) return `${minutes} min saved`
-  return `${total} s saved`
+  return seconds < 60
+    ? `${Math.round(seconds)}s saved`
+    : `${shortLength(seconds)} saved`
 }

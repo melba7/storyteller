@@ -83,7 +83,7 @@ describe("episodePill", () => {
     expect(episodePill(episode, false, 1).label).toBe("1h 9m")
     expect(
       episodePill({ ...episode, positionSeconds: 2040 }, false, 1),
-    ).toEqual({ label: "35m left", spoken: "Resume, 35m left" })
+    ).toEqual({ label: "35m left", spoken: "Resume, 35 minutes left" })
   })
 
   it("says what a tap does while it plays, after it was played, and without a length", () => {
@@ -128,7 +128,7 @@ describe("episodeFacts", () => {
       "The Harbour Log",
       "Gull Point Radio",
       "December 17, 2026",
-      "1 h 9 min",
+      "1h 9m",
       "Season 7, Episode 4",
       "48.3 MB",
     ])

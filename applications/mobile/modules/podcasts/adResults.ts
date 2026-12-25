@@ -3,8 +3,8 @@
 // The "Ad skipping results" page: what the phone skipped (totals, then a row for each show) and
 // what the Mac taught it. These are the rules for the words; Swift counts (`getAdTally`) and
 // keeps what is installed (`getTeachingState`). Nothing here needs the native module.
+import { summedLength } from "./lengths"
 import { isPreviewId } from "./preview"
-import { formatDuration } from "./stats"
 import type { TeachingState } from "./teaching"
 
 /** What the phone counted for one show. */
@@ -157,7 +157,7 @@ export function resultsFor(
       {
         key: "saved",
         label: "Time Saved",
-        value: formatDuration(sum((t) => t.seconds)),
+        value: summedLength(sum((t) => t.seconds)),
       },
       {
         key: "undone",

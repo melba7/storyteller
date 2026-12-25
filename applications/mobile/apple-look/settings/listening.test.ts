@@ -42,18 +42,18 @@ describe("the time listened", () => {
     ])
     expect(week.seconds).toBe(2 * HOUR)
     expect(week.before).toBe(1200)
-    expect(comparison(week)).toBe("1 h 40 min more than the 7 days before")
+    expect(comparison(week)).toBe("1h 40m more than the 7 days before")
   })
 
   it("says less, as much, or nothing at all", () => {
     const bars = periodOf({}, TODAY, 30).bars
     expect(comparison({ seconds: 60, before: 180, bars })).toBe(
-      "2 min less than the 30 days before",
+      "2m less than the 30 days before",
     )
     expect(comparison({ seconds: 600, before: 610, bars })).toBe(
       "As much as the 30 days before",
     )
-    // The first week: "6 h more than nothing" says nothing.
+    // The first week: "6h more than nothing" says nothing.
     expect(comparison({ seconds: 6 * HOUR, before: 0, bars })).toBeNull()
   })
 

@@ -3,6 +3,7 @@
 // Pure rules: what a smart playlist asks for, how that becomes a database query, how it is
 // sorted, what is filtered afterwards (what is on the phone is not in the database), and
 // how it reads in words. The database calls are in dbPlaylists.ts.
+import { shortLength } from "./lengths"
 
 export type PlayedState = "unplayed" | "inProgress" | "played"
 export type Release =
@@ -296,8 +297,10 @@ export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
   if (rules.release !== "any") {
     parts.push(RELEASE_CHOICES.find((c) => c.id === rules.release)?.title ?? "")
   }
-  if (rules.shorterThan !== null) parts.push(`Under ${rules.shorterThan} min`)
-  if (rules.longerThan !== null) parts.push(`Over ${rules.longerThan} min`)
+  if (rules.shorterThan !== null)
+    parts.push(`Under ${shortLength(rules.shorterThan * 60)}`)
+  if (rules.longerThan !== null)
+    parts.push(`Over ${shortLength(rules.longerThan * 60)}`)
   if (rules.downloaded !== "any") {
     parts.push(
       rules.downloaded === "downloaded" ? "Downloaded" : "Not downloaded",

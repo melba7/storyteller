@@ -1,7 +1,8 @@
 // LOFI-FORK: a page's title stands in the row of the bar's buttons, and comes back after a fold or
-// a turn (PageTitleGuard.swift, PageTopGuard.swift, see FORK.md). The guards reach into
-// react-native-screens and React Native, so newer ones have to be looked at again: do they know the
-// title in the buttons' row, and does a page at its top stay there by itself?
+// a turn, and a tab's first page changes at once (PageTitleGuard.swift, PageTopGuard.swift,
+// FirstPageGuard.swift, see FORK.md). The guards reach into react-native-screens and React Native,
+// so newer ones have to be looked at again: do they know the title in the buttons' row, does a page
+// at its top stay there by itself, and does a hidden tab change its first page without a move?
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
@@ -15,6 +16,7 @@ const read = (...parts: string[]) =>
 const bar = read(
   "node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm",
 )
+const stack = read("node_modules/react-native-screens/ios/RNSScreenStack.mm")
 const list = read(
   "node_modules/react-native/React/Fabric/Mounting/ComponentViews/ScrollView",
   "RCTEnhancedScrollView.mm",
@@ -86,10 +88,24 @@ describe("a page at its top", () => {
   })
 })
 
-describe("both guards", () => {
+describe("a tab that comes back with another first page", () => {
+  it("still needs the guard: the library asks for a moving change", () => {
+    expect(stack).toContain(
+      "[_controller setViewControllers:controllers animated:previousTop.view.window != nil]",
+    )
+    const guard = read("modules/podcasts/ios/FirstPageGuard.swift")
+    expect(guard).toContain(
+      "#selector(UINavigationController.setViewControllers(_:animated:))",
+    )
+    expect(guard).toContain("animated && !isNewFirstPage")
+  })
+})
+
+describe("the guards", () => {
   it("stand from the app's start", () => {
     const start = read("modules/podcasts/ios/PodcastsAppDelegate.swift")
     expect(start).toContain("PageTitleGuard.install()")
     expect(start).toContain("PageTopGuard.install()")
+    expect(start).toContain("FirstPageGuard.install()")
   })
 })

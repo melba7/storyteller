@@ -24,11 +24,11 @@ import { Text } from "@/components/ui/text"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { formatStorage } from "@/modules/podcasts/downloads"
+import { summedLength } from "@/modules/podcasts/lengths"
 import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { loadNotifyNew } from "@/modules/podcasts/notificationsNative"
 import { secondsLabel } from "@/modules/podcasts/playbackSettings"
 import { ACCOUNT_STATS_HREF, pushOnce } from "@/modules/podcasts/routes"
-import { formatDuration } from "@/modules/podcasts/stats"
 import { useEpisodes, useShows } from "@/podcasts/hooks"
 import { useStorageUsed } from "@/podcasts/useDownloads"
 import { usePlaybackSettings } from "@/podcasts/usePlaybackSettings"
@@ -88,7 +88,7 @@ export function StatsRow() {
       ),
     [listening],
   )
-  const time = week ? `${formatDuration(week.seconds)} in 7 days` : " "
+  const time = week ? `${summedLength(week.seconds)} in 7 days` : " "
   return (
     <GroupedRow
       title="Listening Stats"

@@ -25,7 +25,7 @@ import { GridSkeleton } from "./GridSkeleton"
 import { SHOW_ROW, ShowCell, ShowRow } from "./LibraryShows"
 import { ListHead } from "./ListHead"
 import { ListPage } from "./ListPage"
-import { ListState } from "./ListState"
+import { InTheRoom, ListState } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
@@ -219,15 +219,17 @@ function ShowList() {
         </View>
       }
       ListEmptyComponent={
-        <EmptyState
-          icon={Podcast}
-          title="No Podcasts Yet"
-          body="Search for a show, or paste its RSS or Apple Podcasts link."
-          action={{
-            label: "Find a Podcast",
-            onPress: () => router.navigate(SEARCH_HREF),
-          }}
-        />
+        <InTheRoom>
+          <EmptyState
+            icon={Podcast}
+            title="No Podcasts Yet"
+            body="Search for a show, or paste its RSS or Apple Podcasts link."
+            action={{
+              label: "Find a Podcast",
+              onPress: () => router.navigate(SEARCH_HREF),
+            }}
+          />
+        </InTheRoom>
       }
       renderItem={({ item: row }) => {
         const cells = row.map((show) => {

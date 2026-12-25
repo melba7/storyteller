@@ -2,6 +2,7 @@
 //
 // Pure rules, so that they can be tested without the app.
 import { type BookWithRelations } from "@/database/books"
+import { shortLength, spokenLength } from "@/modules/podcasts/lengths"
 
 type Book = Pick<
   BookWithRelations,
@@ -19,12 +20,14 @@ export interface TileWords {
   said?: string
 }
 
-/** How long a book goes on, for a line that has room for two words: "12 h left". */
-export function timeLeft(seconds: number): string {
-  const minutes = Math.max(1, Math.round(seconds / 60))
-  return minutes < 60
-    ? `${minutes} min left`
-    : `${Math.round(minutes / 60)} h left`
+/**
+ * How long a book goes on, for a line that has room for two words: "42m left", and in whole hours
+ * from an hour on, "12h left". `write` is `spokenLength` for VoiceOver.
+ */
+export function timeLeft(seconds: number, write = shortLength): string {
+  const minutes = Math.round(seconds / 60)
+  const about = minutes < 60 ? seconds : Math.round(minutes / 60) * 3600
+  return `${write(about)} left`
 }
 
 /** The download that is under way or waits, the running one first. */
@@ -57,7 +60,9 @@ export function tileWords(
   if (fetched) return fetched
   if (progress) {
     const { fraction, left } = progress
-    if (left !== undefined && left >= 60) return { text: timeLeft(left) }
+    if (left !== undefined && left >= 60) {
+      return { text: timeLeft(left), said: timeLeft(left, spokenLength) }
+    }
     const percent = `${Math.round(fraction * 100)}%`
     return { text: percent, said: `${percent} read` }
   }

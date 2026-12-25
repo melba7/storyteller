@@ -59,7 +59,7 @@ function Face({ book, now, other, room }: Props) {
   const { data, isLoading } = useGetBookQuery({ uuid: book.uuid })
   const whole = data ?? book
   const progress = useShownProgress(whole)
-  // "35% · 6 hr 2 min left": the time says it where the phone knows it.
+  // "35% · 6h 2m left": the time says it where the phone knows it.
   const [percent, left = `${percent} read`] = progress?.line.split(" · ") ?? []
   const facts = [
     chapterName(whole) ?? book.authors[0]?.name,

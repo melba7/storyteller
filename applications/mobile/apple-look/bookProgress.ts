@@ -1,6 +1,6 @@
 // LOFI-FORK: how far into a book one is, in words (see FORK.md).
 import { type BookWithRelations } from "@/database/books"
-import { formatTimeHuman } from "@/store/selectors/bookshelfSelectors"
+import { shortLength } from "@/modules/podcasts/lengths"
 
 type Book = Pick<BookWithRelations, "position" | "audiobook" | "readaloud">
 
@@ -29,7 +29,7 @@ export function bookLength(
 
 /**
  * The share of the book behind the listener (0 to 1, null when not known) and the line that
- * says it: "35%", with " · 6 hr 2 min left" when the phone has the audio's length. It never
+ * says it: "35%", with " · 6h 2m left" when the phone has the audio's length. It never
  * guesses, so the line is empty for a book with no place. `speed` is the one the book is listened
  * to at, as in its player.
  */
@@ -51,6 +51,6 @@ export function bookProgress(
   const left = length === null ? 0 : (length * (1 - fraction)) / speed
   const percent = `${Math.round(fraction * 100)}%`
   return left >= 60
-    ? { fraction, line: `${percent} · ${formatTimeHuman(left)} left`, left }
+    ? { fraction, line: `${percent} · ${shortLength(left)} left`, left }
     : { fraction, line: percent }
 }

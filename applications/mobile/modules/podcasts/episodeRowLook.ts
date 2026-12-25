@@ -4,6 +4,7 @@
 // its capsule, plain text from HTML notes, how often a show publishes, the line under a show's
 // description, and the show page's filter.
 import { cadenceWord } from "./cadence"
+import { shortLength, spokenLength } from "./lengths"
 import { type StoredEpisode } from "./library"
 import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
@@ -72,16 +73,6 @@ export function dateLineParts(
   ].filter((part) => part !== "")
 }
 
-/** "24m", "1h 5m", "2h": a length in the capsule's short form. Empty when unknown. */
-export function shortLength(seconds: number | null): string {
-  if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) return ""
-  const minutes = Math.max(1, Math.round(seconds / 60))
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) return `${minutes}m`
-  return rest === 0 ? `${hours}h` : `${hours}h ${rest}m`
-}
-
 /**
  * What the capsule on a row says: the length, or the time left at the speed for an episode that
  * was started (with its progress, 0 to 1). A played one starts over, so it has its length again;
@@ -93,7 +84,14 @@ export function capsuleLook(
     "durationSeconds" | "positionSeconds" | "played"
   >,
   speed = 1,
-): { label: string; progress: number | null; spoken: string } {
+): {
+  label: string
+  progress: number | null
+  /** The label where it stands alone: "12m left" for one that was started. */
+  words: string
+  /** The same for VoiceOver. */
+  spoken: string
+} {
   const { durationSeconds: duration, positionSeconds: position } = episode
   if (
     !episode.played &&
@@ -102,15 +100,17 @@ export function capsuleLook(
     position > 0 &&
     position < duration
   ) {
-    const label = shortLength(ownTime(duration - position, speed))
+    const left = ownTime(duration - position, speed)
+    const label = shortLength(left)
     return {
       label,
       progress: Math.min(1, position / duration),
-      spoken: `${label} left`,
+      words: `${label} left`,
+      spoken: `${spokenLength(left)} left`,
     }
   }
   const label = shortLength(duration)
-  return { label, progress: null, spoken: label }
+  return { label, progress: null, words: label, spoken: spokenLength(duration) }
 }
 
 const ENTITIES: Record<string, string> = {

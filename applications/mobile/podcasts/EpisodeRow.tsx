@@ -15,6 +15,7 @@ import { dateLineParts, stripHtml } from "@/modules/podcasts/episodeRowLook"
 import { CHOSEN, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
+import { spokenLength } from "@/modules/podcasts/lengths"
 import {
   type Show,
   type StoredEpisode,
@@ -105,7 +106,8 @@ function EpisodeRowView({
   const router = useRouter()
   const tone = useTone()
   const state = rowState(episode)
-  const length = formatEpisodeLength(episode, useEpisodeSpeed(episode, show))
+  const speed = useEpisodeSpeed(episode, show)
+  const length = formatEpisodeLength(episode, speed, spokenLength)
   const queued = useQueued(episode.id)
   const downloadInfo = useDownload(episode.id)
   const going = useEpisodeStatus(episode.id) !== "idle"

@@ -248,12 +248,12 @@ export function skipLabel(seconds: number): string {
   return parts.join(" ")
 }
 
-/** The same in few letters, for a row that also has a stepper: "Off", "30 s", "1 min 30 s". */
+/** The same in few letters, for a row that also has a stepper: "Off", "30s", "1m 30s". */
 export function shortSkipLabel(seconds: number): string {
   if (seconds <= 0) return "Off"
   const minutes = Math.floor(seconds / MINUTE)
   const rest = seconds % MINUTE
-  return [minutes > 0 && `${minutes} min`, rest > 0 && `${rest} s`]
+  return [minutes > 0 && `${minutes}m`, rest > 0 && `${rest}s`]
     .filter(Boolean)
     .join(" ")
 }

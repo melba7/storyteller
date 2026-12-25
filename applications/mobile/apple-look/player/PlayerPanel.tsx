@@ -24,7 +24,7 @@ export interface PlayerPanelContent {
   key: string
   /** "Playing Next", "Chapters". */
   heading: string
-  /** A few words behind the heading, such as "5 episodes, 3 hr". */
+  /** A few words behind the heading, such as "5 episodes · 3h". */
   facts?: string | null | undefined
   /** Clear or Done, at the right of the heading. */
   action?: ReactNode

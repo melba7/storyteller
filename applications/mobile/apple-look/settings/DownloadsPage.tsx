@@ -1,6 +1,7 @@
 // LOFI-FORK: Profile's page Downloads (see FORK.md).
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { formatStorage } from "@/modules/podcasts/downloads"
+import { shortLength } from "@/modules/podcasts/lengths"
 import { RIDE_CHOICES } from "@/modules/podcasts/ready"
 import { useStorageUsed } from "@/podcasts/useDownloads"
 import { updateRideMinutes, useRideMinutes } from "@/podcasts/useRide"
@@ -61,7 +62,7 @@ export function DownloadsPage() {
           title="Ride Length"
           value={rideMinutes}
           choices={RIDE_CHOICES}
-          label={(minutes) => `${minutes} min`}
+          label={(minutes) => shortLength(minutes * 60)}
           onChoose={updateRideMinutes}
         />
       </GroupedSection>

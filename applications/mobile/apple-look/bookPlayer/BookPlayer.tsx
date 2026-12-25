@@ -14,11 +14,11 @@ import { Menu } from "@/components/ui/menu"
 import { type BookWithRelations } from "@/database/books"
 import { useBookSounds } from "@/lofi/useBookSounds"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
+import { shortLength } from "@/modules/podcasts/lengths"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { PanelAction } from "@/podcasts/PlayerPages"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
-  formatTimeHuman,
   getBookDuration,
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
@@ -72,7 +72,7 @@ export function BookPlayer({
   const playing = useAppSelector(getIsPlaying)
   const trackCount = useAppSelector(getTrackCount)
   const length = useAppSelector((state) =>
-    formatTimeHuman(getBookDuration(state), getPlaybackRate(state)),
+    shortLength(getBookDuration(state) / getPlaybackRate(state)),
   )
   useRecapOffer(book, format, "audio", !loading && trackCount > 0)
 

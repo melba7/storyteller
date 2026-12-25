@@ -31,7 +31,7 @@ describe("readyLine while offline", () => {
       [entry("a", "finished", 30), entry("b", "downloading", 30)],
       { offline: true },
     )
-    expect(line).toBe("1 episode ready · 30 min")
+    expect(line).toBe("1 episode ready · 30m")
   })
 
   it("says nothing saved yet when only downloads are waiting", () => {
@@ -46,7 +46,7 @@ describe("readyLine against the ride", () => {
   it("says Up Next is shorter than the ride", () => {
     expect(
       readyLine(null, [entry("a", "finished", 20)], { rideSeconds: ride }),
-    ).toBe("1 episode ready · 20 min · Up Next is shorter than your ride")
+    ).toBe("1 episode ready · 20m · Up Next is shorter than your ride")
   })
 
   it("counts episodes that are not saved yet", () => {
@@ -58,7 +58,7 @@ describe("readyLine against the ride", () => {
   it("says nothing extra when the ride is covered", () => {
     expect(
       readyLine(null, [entry("a", "finished", 70)], { rideSeconds: ride }),
-    ).toBe("1 episode ready · 1 h 10 min")
+    ).toBe("1 episode ready · 1h 10m")
   })
 
   it("stays empty with nothing at all", () => {
@@ -78,24 +78,24 @@ describe("readyLine", () => {
         entry("b", "finished", 30),
         entry("c", "finished", 30),
       ]),
-    ).toBe("3 ready, one in the player · 1 h 52 min")
+    ).toBe("3 ready, one in the player · 1h 52m")
   })
 
   it("says so when only the one in the player is on the phone", () => {
     expect(
       readyLine(entry("p", "finished", 52), [entry("a", "none", 30)]),
-    ).toBe("1 ready, the one in the player · 52 min")
+    ).toBe("1 ready, the one in the player · 52m")
   })
 
   it("does not name the one in the player when it is not on the phone", () => {
     expect(
       readyLine(entry("p", "none", 52), [entry("a", "finished", 30)]),
-    ).toBe("1 episode ready · 30 min")
+    ).toBe("1 episode ready · 30m")
   })
 
   it("says one episode in the singular", () => {
     expect(readyLine(null, [entry("a", "finished", 24)])).toBe(
-      "1 episode ready · 24 min",
+      "1 episode ready · 24m",
     )
   })
 
@@ -106,7 +106,7 @@ describe("readyLine", () => {
         entry("b", "downloading", 30),
         entry("c", "downloading", 30),
       ]),
-    ).toBe("1 episode ready · 24 min · saving 2 more")
+    ).toBe("1 episode ready · 24m · saving 2 more")
   })
 
   it("says how many are saving when none is ready yet", () => {
@@ -132,19 +132,19 @@ describe("readyLine", () => {
         entry("a", "finished", null),
         entry("b", "finished", 5),
       ]),
-    ).toBe("2 episodes ready · 5 min")
+    ).toBe("2 episodes ready · 5m")
   })
 
   it("counts the playing episode once when Up Next still lists it", () => {
     const playing = entry("p", "finished", 30)
     expect(readyLine(playing, [entry("p", "finished", 30)])).toBe(
-      "1 ready, the one in the player · 30 min",
+      "1 ready, the one in the player · 30m",
     )
   })
 
   it("counts the playing episode when it is the only one", () => {
     expect(readyLine(entry("p", "finished", 10), [])).toBe(
-      "1 ready, the one in the player · 10 min",
+      "1 ready, the one in the player · 10m",
     )
   })
 })

@@ -1,6 +1,7 @@
 // LOFI-FORK: the time listened to podcasts and books, for Profile and its page Listening Stats (see
 // FORK.md). Swift counts the seconds by day; this adds the two halves up and finds the words.
-import { type DayBar, formatDuration, lastDays } from "@/modules/podcasts/stats"
+import { shortLength } from "@/modules/podcasts/lengths"
+import { type DayBar, lastDays } from "@/modules/podcasts/stats"
 
 /** Seconds by local day, "yyyy-MM-dd". */
 export type Days = Readonly<Record<string, number>>
@@ -36,13 +37,13 @@ export function periodOf(days: Days, today: Date, count: number): Period {
   }
 }
 
-/** "50 min more than the 7 days before", or null while there is nothing to compare with. */
+/** "50m more than the 7 days before", or null while there is nothing to compare with. */
 export function comparison({ seconds, before, bars }: Period): string | null {
   if (before < 60) return null
   const than = `the ${bars.length} days before`
   const minutes = Math.round((seconds - before) / 60)
   if (minutes === 0) return `As much as ${than}`
-  return `${formatDuration(Math.abs(minutes) * 60)} ${minutes > 0 ? "more" : "less"} than ${than}`
+  return `${shortLength(Math.abs(minutes) * 60)} ${minutes > 0 ? "more" : "less"} than ${than}`
 }
 
 const NAMES = [

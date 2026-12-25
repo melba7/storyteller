@@ -5,8 +5,8 @@
 // episode's download. The row itself is podcasts/QueueRow.tsx.
 import { downloadLook, type DownloadAction } from "./downloads"
 import { rowMeta } from "./episodeLook"
-import { shortLength } from "./episodeRowLook"
 import type { DownloadInfo, UpNextItem } from "./index"
+import { shortLength } from "./lengths"
 import { ownTime } from "./listenSpeed"
 import { isLocalEpisodeId } from "./localFiles"
 import { dateWords } from "./playerSheet"

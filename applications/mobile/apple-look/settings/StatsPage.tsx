@@ -7,7 +7,7 @@ import { Segments } from "@/apple-look/Segments"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
-import { formatDuration } from "@/modules/podcasts/stats"
+import { summedLength } from "@/modules/podcasts/lengths"
 import { EmptyState } from "@/podcasts/EmptyState"
 
 import { ListeningBars } from "./ListeningBars"
@@ -112,7 +112,7 @@ function TimeAndBars({ period }: { period: ReturnType<typeof periodOf> }) {
         adjustsFontSizeToFit
         accessibilityLiveRegion="polite"
       >
-        {formatDuration(chosen ? chosen.seconds : period.seconds)}
+        {summedLength(chosen ? chosen.seconds : period.seconds)}
       </Text>
       <Text variant="second" style={{ color: tone.quiet }} className="pt-0.5">
         {line ?? `In the last ${period.bars.length} days`}

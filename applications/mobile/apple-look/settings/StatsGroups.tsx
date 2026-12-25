@@ -9,8 +9,9 @@ import { type BookWithRelations } from "@/database/books"
 import { booksByTime } from "@/lofi/bookStats"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
+import { summedLength } from "@/modules/podcasts/lengths"
 import { showHref } from "@/modules/podcasts/routes"
-import { formatDuration, savedRows, totalSaved } from "@/modules/podcasts/stats"
+import { savedRows, totalSaved } from "@/modules/podcasts/stats"
 import { resetStats } from "@/modules/podcasts/statsNative"
 import { Artwork } from "@/podcasts/Artwork"
 import { useListBooksQuery } from "@/store/localApi"
@@ -36,8 +37,8 @@ export function Numbers({
   return (
     <>
       <GroupedSection title={title}>
-        <FactRow title="Podcasts" value={formatDuration(podcasts)} />
-        <FactRow title="Books" value={formatDuration(books)} />
+        <FactRow title="Podcasts" value={summedLength(podcasts)} />
+        <FactRow title="Books" value={summedLength(books)} />
       </GroupedSection>
       {savedTime ? <Saved listening={savedTime} /> : null}
     </>
@@ -58,9 +59,9 @@ function Saved({ listening: { podcasts, books } }: { listening: Listening }) {
     .sort((a, b) => b.seconds - a.seconds)
   return (
     <GroupedSection title="Time Saved">
-      <FactRow title="Altogether" value={formatDuration(altogether)} />
+      <FactRow title="Altogether" value={summedLength(altogether)} />
       {rows.map(({ key, label, seconds }) => (
-        <FactRow key={key} title={label} value={formatDuration(seconds)} />
+        <FactRow key={key} title={label} value={summedLength(seconds)} />
       ))}
     </GroupedSection>
   )
@@ -98,13 +99,13 @@ export function BooksHeard({ times }: { times: Record<string, number> }) {
         <PictureRow
           key={book.uuid}
           title={book.title}
-          line={formatDuration(seconds)}
+          line={summedLength(seconds)}
           picture={<BookPicture book={book} />}
           onPress={() => leave(bookHref(lastTabSegments(), book.uuid))}
         />
       ))}
       {gone > 0 ? (
-        <FactRow title="Books No Longer Here" value={formatDuration(gone)} />
+        <FactRow title="Books No Longer Here" value={summedLength(gone)} />
       ) : null}
     </GroupedSection>
   )

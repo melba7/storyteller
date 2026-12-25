@@ -4,7 +4,7 @@
 import { bookLength } from "@/apple-look/bookProgress"
 import { type BookGroup } from "@/apple-look/bookRoutes"
 import { type BookWithRelations } from "@/database/books"
-import { formatTimeHuman } from "@/store/selectors/bookshelfSelectors"
+import { shortLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
 
 import { type CoverKind } from "./bookSizes"
@@ -102,7 +102,7 @@ export function isReadaloud({
   )
 }
 
-/** The line of facts under the names: "Readaloud", "11 hr 20 min". */
+/** The line of facts under the names: "Readaloud", "11h 20m". */
 export function factsLine(
   book: Pick<BookWithRelations, "ebook" | "audiobook" | "readaloud">,
 ): string[] {
@@ -113,7 +113,7 @@ export function factsLine(
       : book.audiobook && !book.ebook
         ? ["Audiobook"]
         : []),
-    ...(length === null ? [] : [formatTimeHuman(length)]),
+    ...(length === null ? [] : [shortLength(length)]),
   ]
 }
 
@@ -195,9 +195,7 @@ export function infoRows(
       named("collection", book.collections),
     ),
     linked(book.tags.length > 1 ? "Tags" : "Tag", named("tag", book.tags)),
-    length === null
-      ? null
-      : { label: "Length", value: formatTimeHuman(length) },
+    length === null ? null : { label: "Length", value: shortLength(length) },
     formats.length ? { label: "Format", value: and(formats) } : null,
     year ? { label: "Published", value: year } : null,
   ].filter((row) => row !== null)

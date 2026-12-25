@@ -7,7 +7,6 @@ import {
   dateWords,
   filterEpisodes,
   seasonEpisode,
-  shortLength,
   showPlayTarget,
   stripHtml,
   updateFrequency,
@@ -61,19 +60,15 @@ describe("the date line", () => {
 })
 
 describe("the capsule", () => {
-  it("writes short lengths", () => {
-    expect(shortLength(24 * 60)).toBe("24m")
-    expect(shortLength(65 * 60)).toBe("1h 5m")
-    expect(shortLength(2 * 3600)).toBe("2h")
-    expect(shortLength(10)).toBe("1m")
-    expect(shortLength(null)).toBe("")
-    expect(shortLength(0)).toBe("")
-  })
-
   it("shows the length of an untouched episode", () => {
     expect(
       capsuleLook({ durationSeconds: 1500, positionSeconds: 0, played: false }),
-    ).toEqual({ label: "25m", progress: null, spoken: "25m" })
+    ).toEqual({
+      label: "25m",
+      progress: null,
+      words: "25m",
+      spoken: "25 minutes",
+    })
   })
 
   it("shows time left and progress for a started one", () => {
@@ -83,7 +78,12 @@ describe("the capsule", () => {
         positionSeconds: 500,
         played: false,
       }),
-    ).toEqual({ label: "25m", progress: 0.25, spoken: "25m left" })
+    ).toEqual({
+      label: "25m",
+      progress: 0.25,
+      words: "25m left",
+      spoken: "25 minutes left",
+    })
   })
 
   it("says the time left at the speed, and the length as it is", () => {
@@ -91,7 +91,8 @@ describe("the capsule", () => {
     expect(capsuleLook({ ...episode, positionSeconds: 1200 }, 2)).toEqual({
       label: "20m",
       progress: 1 / 3,
-      spoken: "20m left",
+      words: "20m left",
+      spoken: "20 minutes left",
     })
     expect(capsuleLook({ ...episode, positionSeconds: 0 }, 2).label).toBe("1h")
   })
@@ -103,7 +104,12 @@ describe("the capsule", () => {
         positionSeconds: 500,
         played: true,
       }),
-    ).toEqual({ label: "33m", progress: null, spoken: "33m" })
+    ).toEqual({
+      label: "33m",
+      progress: null,
+      words: "33m",
+      spoken: "33 minutes",
+    })
   })
 
   it("is empty for an unknown length", () => {

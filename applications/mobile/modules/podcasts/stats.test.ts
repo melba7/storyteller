@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest"
 import {
   type DayBar,
   dayKey,
-  formatDuration,
   lastDays,
   readStats,
   savedRows,
@@ -14,31 +13,6 @@ import {
 function day(days: DayBar[], index: number): DayBar {
   return days[index] as DayBar
 }
-
-describe("formatDuration", () => {
-  it("shows hours and minutes", () => {
-    expect(formatDuration(3 * 3600 + 12 * 60)).toBe("3 h 12 min")
-  })
-  it("shows only minutes under an hour", () => {
-    expect(formatDuration(45 * 60)).toBe("45 min")
-  })
-  it("leaves out zero minutes after hours", () => {
-    expect(formatDuration(2 * 3600)).toBe("2 h")
-  })
-  it("rounds to the nearest minute, carrying into the hour", () => {
-    expect(formatDuration(59 * 60 + 40)).toBe("1 h")
-    expect(formatDuration(90 + 1)).toBe("2 min")
-  })
-  it("says under a minute for a little time and 0 min for none", () => {
-    expect(formatDuration(20)).toBe("under 1 min")
-    expect(formatDuration(0)).toBe("0 min")
-  })
-  it("treats bad numbers as none", () => {
-    expect(formatDuration(Number.NaN)).toBe("0 min")
-    expect(formatDuration(-50)).toBe("0 min")
-    expect(formatDuration(Number.POSITIVE_INFINITY)).toBe("0 min")
-  })
-})
 
 describe("readStats", () => {
   it("reads what Swift sends", () => {

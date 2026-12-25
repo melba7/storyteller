@@ -6,12 +6,8 @@
 // what Swift last said.
 import { moveShow } from "./arrange"
 import type { UpNextItem } from "./index"
-import {
-  type Show,
-  type StoredEpisode,
-  formatDuration,
-  withFullText,
-} from "./library"
+import { shortLength, spokenLength } from "./lengths"
+import { type Show, type StoredEpisode, withFullText } from "./library"
 import { badgeLabel } from "./libraryView"
 import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
@@ -72,13 +68,13 @@ function timeLeft(item: UpNextItem, speed: number): number {
   return ownTime(Math.max(0, duration - Math.max(0, position)), speed)
 }
 
-/** "45 min left" of one item at a speed; empty when nothing is left or it is not known. */
+/** For VoiceOver, "45 minutes left" of one item at a speed; empty when it is not known. */
 export function itemTimeLeft(item: UpNextItem, speed = 1): string {
-  const text = formatDuration(timeLeft(item, speed))
+  const text = spokenLength(timeLeft(item, speed))
   return text === "" ? "" : `${text} left`
 }
 
-/** The time left over the whole queue, as the header reads it: "3 h 20 min left". */
+/** The time left over the whole queue, as the header reads it: "3h 20m left". */
 export function queueTimeLeft(
   items: readonly UpNextItem[],
   speedOf: ItemSpeed = () => 1,
@@ -87,7 +83,7 @@ export function queueTimeLeft(
     (sum, item) => sum + timeLeft(item, speedOf(item)),
     0,
   )
-  const text = formatDuration(total)
+  const text = shortLength(total)
   return text === "" ? "" : `${text} left`
 }
 
@@ -96,7 +92,7 @@ export function upNextBadge(items: readonly UpNextItem[]): string {
   return badgeLabel(items.length)
 }
 
-/** The header over the list: "3 episodes · 3 h 20 min left". */
+/** The header over the list: "3 episodes · 3h 20m left". */
 export function upNextSummary(
   items: readonly UpNextItem[],
   speedOf?: ItemSpeed,

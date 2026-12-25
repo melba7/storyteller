@@ -3,19 +3,20 @@
 // Pure helpers for a row of Apple's episode chart: its grey line and the preview episode its
 // "..." menu acts on.
 import { agoLabel } from "./homeLook"
-import { type Show, type StoredEpisode, formatDuration } from "./library"
+import { shortLength } from "./lengths"
+import { type Show, type StoredEpisode } from "./library"
 import { previewEpisodeId, previewShowId } from "./preview"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
 import { type ChartEpisode } from "./topEpisodes"
 
 /**
- * The grey line under a trending episode's title, as Apple writes it: "20h ago · 3 h 33 min".
+ * The grey line under a trending episode's title, as Apple writes it: "20h ago · 3h 33m".
  * With neither known it is the show's name, so the row still says something.
  */
 export function trendingLine(episode: ChartEpisode, now: number): string {
   const parts = [
     episode.publishedAt == null ? "" : agoLabel(episode.publishedAt, now),
-    formatDuration(episode.durationSeconds ?? null),
+    shortLength(episode.durationSeconds),
   ].filter((part) => part !== "")
   return parts.length > 0 ? parts.join(" · ") : episode.showName
 }

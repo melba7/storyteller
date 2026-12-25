@@ -65,10 +65,10 @@ describe("parsePlaybackSettings", () => {
 
 describe("labels", () => {
   it("reads naturally", () => {
-    expect(secondsLabel(5)).toBe("5 s")
-    expect(secondsLabel(60)).toBe("1 min")
+    expect(secondsLabel(5)).toBe("5s")
+    expect(secondsLabel(60)).toBe("1m")
     expect(markPlayedLabel(0)).toBe("Off")
-    expect(markPlayedLabel(30)).toBe("30 s")
+    expect(markPlayedLabel(30)).toBe("30s")
     expect(skipLabel("back", 15)).toBe("Back 15 seconds")
     expect(skipLabel("ahead", 45)).toBe("Ahead 45 seconds")
     expect(HEADPHONE_NEXT_CHOICES.map(headphoneNextLabel)).toEqual([

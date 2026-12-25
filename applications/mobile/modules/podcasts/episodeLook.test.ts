@@ -115,16 +115,16 @@ describe("splitNotes", () => {
 })
 
 describe("rowMeta", () => {
-  const base = { state: "unplayed" as const, length: "45 min", queued: "" }
+  const base = { state: "unplayed" as const, length: "45m", queued: "" }
 
   it("is just the length for a plain episode", () => {
     const meta = rowMeta(base)
     expect(meta).toEqual({
       glyph: "none",
       fraction: null,
-      length: "45 min",
+      length: "45m",
       queued: false,
-      spoken: ["45 min"],
+      spoken: ["45m"],
     })
   })
 
@@ -134,7 +134,7 @@ describe("rowMeta", () => {
       download: { episodeId: "e", state: "downloaded", updatedAt: 0 },
     })
     expect(meta.glyph).toBe("downloaded")
-    expect(meta.spoken).toEqual(["Downloaded", "45 min"])
+    expect(meta.spoken).toEqual(["Downloaded", "45m"])
   })
 
   it("says Downloading with the percent, and gives the ring's fraction", () => {
@@ -200,12 +200,12 @@ describe("rowMeta", () => {
   it("gives the time left, then Up Next in the visible line and in the words", () => {
     const meta = rowMeta({
       state: "inProgress",
-      length: "12 min left",
+      length: "12m left",
       queued: "Up Next, number 2",
     })
-    expect(meta.length).toBe("12 min left")
+    expect(meta.length).toBe("12m left")
     expect(meta.queued).toBe(true)
-    expect(meta.spoken).toEqual(["12 min left", "Up Next, number 2"])
+    expect(meta.spoken).toEqual(["12m left", "Up Next, number 2"])
   })
 
   it("has no words for an episode of unknown length", () => {
@@ -251,7 +251,7 @@ describe("playLabel", () => {
     expect(playLabel(episode(300, 600, true), false)).toBe("Play")
   })
   it("says Resume with the time left for one in progress", () => {
-    expect(playLabel(episode(1920, 3840), false)).toBe("Resume · 32 min left")
+    expect(playLabel(episode(1920, 3840), false)).toBe("Resume · 32m left")
   })
   it("says Resume alone when the length is unknown", () => {
     expect(playLabel(episode(120, null), false)).toBe("Resume")

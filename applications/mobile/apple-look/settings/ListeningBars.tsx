@@ -3,7 +3,8 @@ import { Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-import { type DayBar, formatDuration } from "@/modules/podcasts/stats"
+import { spokenLength } from "@/modules/podcasts/lengths"
+import { type DayBar } from "@/modules/podcasts/stats"
 import { pick } from "@/podcasts/haptics"
 
 import { dayWords, underBar } from "./listening"
@@ -36,7 +37,7 @@ export function ListeningBars({
             className="flex-1 items-center"
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            accessibilityLabel={`${dayWords(bar)}, ${formatDuration(bar.seconds)}`}
+            accessibilityLabel={`${dayWords(bar)}, ${spokenLength(bar.seconds) || "nothing"}`}
             onPress={() => {
               pick()
               onChoose(on ? null : bar.key)

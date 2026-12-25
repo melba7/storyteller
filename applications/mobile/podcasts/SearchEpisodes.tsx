@@ -11,10 +11,10 @@ import {
   type DirectoryEpisode,
   searchDirectoryEpisodes,
 } from "@/modules/podcasts/directory"
+import { shortLength } from "@/modules/podcasts/lengths"
 import {
   type Show,
   type StoredEpisode,
-  formatDuration,
   formatEpisodeDate,
   formatEpisodeLength,
 } from "@/modules/podcasts/library"
@@ -191,7 +191,7 @@ export function FoundEpisodeItem({
           title={found.title}
           line={resultLine(
             formatEpisodeDate(found.publishedAt),
-            formatDuration(found.durationSeconds),
+            shortLength(found.durationSeconds),
             found.showTitle,
           )}
           imageUrl={found.imageUrl}

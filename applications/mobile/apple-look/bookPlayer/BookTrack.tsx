@@ -10,6 +10,7 @@ import { PlayerNote } from "@/apple-look/player/PlayerNote"
 import { PlayerTrack } from "@/apple-look/player/PlayerTrack"
 import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
 import { Text } from "@/components/ui/text"
+import { shortLength } from "@/modules/podcasts/lengths"
 import {
   clearReturnPosition,
   playerPositionSeeked,
@@ -19,9 +20,9 @@ import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   getCurrentTrackDuration,
   getCurrentTrackIndex,
-  getHumanFormattedRemainingTime,
   getPlaybackRate,
   getPosition,
+  getRemainingTime,
   getReturnToPosition,
 } from "@/store/selectors/bookshelfSelectors"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
@@ -45,7 +46,7 @@ export function BookTrack({ uuid }: { uuid: UUID }) {
   const speed = useAppSelector(getPlaybackRate)
   const chapters = useAppSelector(getPlayingChapters)
   const file = useAppSelector(getCurrentTrackIndex)
-  const left = useAppSelector(getHumanFormattedRemainingTime)
+  const left = useAppSelector(getRemainingTime)
   const from = useAppSelector((state) => getReturnToPosition(state, uuid))
   const cuts = useMemo(
     () =>
@@ -57,7 +58,9 @@ export function BookTrack({ uuid }: { uuid: UUID }) {
     [chapters, file, duration],
   )
 
-  let middle: ReactNode = <QuietWords words={`${left} left`} />
+  let middle: ReactNode = (
+    <QuietWords words={`${shortLength(Math.max(1, left / speed))} left`} />
+  )
   if (from) {
     // After a jump to a bookmark, a highlight or something that was searched for.
     middle = (

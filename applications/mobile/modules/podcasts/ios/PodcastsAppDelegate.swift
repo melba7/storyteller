@@ -18,6 +18,7 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
     TabMarkGuard.install()
     if #available(iOS 17.0, *) { PageTitleGuard.install() }
     PageTopGuard.install()
+    FirstPageGuard.install()
     CoverCopyGuard.install()
     TextNoticeGuard.install()
     PodcastDownloader.shared.start()

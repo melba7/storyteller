@@ -3,13 +3,9 @@
 // New's top grid: the newest episodes of the followed shows, drawn as tiles with a long-press
 // preview.
 
-import {
-  capsuleLook,
-  dateWords,
-  shortLength,
-  stripHtml,
-} from "./episodeRowLook"
+import { capsuleLook, dateWords, stripHtml } from "./episodeRowLook"
 import { SHELF_GAP } from "./homeLook"
+import { shortLength } from "./lengths"
 import { type Show, type StoredEpisode } from "./library"
 
 /** How many episodes the grid holds; the Latest page has the rest. */
@@ -65,7 +61,7 @@ export function tileLine(
     dateWords(episode.publishedAt, now),
     started.progress === null
       ? shortLength(episode.durationSeconds)
-      : started.spoken,
+      : started.words,
   ]
     .filter((part) => part !== "")
     .join(" · ")

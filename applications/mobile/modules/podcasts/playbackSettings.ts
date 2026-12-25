@@ -109,12 +109,12 @@ export function parsePlaybackSettings(value: unknown): PlaybackSettings {
   }
 }
 
-/** "5 s", "1 min". */
+/** "5s", "1m". */
 export function secondsLabel(seconds: number): string {
-  return seconds === 60 ? "1 min" : `${seconds} s`
+  return seconds === 60 ? "1m" : `${seconds}s`
 }
 
-/** "Off", "10 s". */
+/** "Off", "10s". */
 export function markPlayedLabel(seconds: number): string {
   return seconds === 0 ? "Off" : secondsLabel(seconds)
 }

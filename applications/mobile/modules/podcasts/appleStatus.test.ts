@@ -58,7 +58,7 @@ describe("describeStatus", () => {
         { ...base, readAt: NOW - 5 * 60_000, shows: 64, followed: 3 },
         NOW,
       ),
-    ).toBe("64 shows found, 3 followed now, read 5 min ago")
+    ).toBe("64 shows found, 3 followed now, read 5m ago")
     expect(
       describeStatus(
         { ...base, readAt: NOW - 30_000, shows: 1, followed: 0 },
@@ -80,6 +80,6 @@ describe("describeStatus", () => {
         },
         NOW,
       ),
-    ).toBe("File not downloaded yet (last read 3 h ago)")
+    ).toBe("File not downloaded yet (last read 3h ago)")
   })
 })

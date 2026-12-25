@@ -3,7 +3,8 @@
 // Pure, so it is tested without a phone. The sizes are Apple Podcasts' on Mo's iPhone Duo.
 import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
-import { type StoredEpisode, formatDuration } from "./library"
+import { shortLength } from "./lengths"
+import { type StoredEpisode } from "./library"
 
 /** The picture beside a list and on the open phone upright, on other phones, and on their side. */
 const LARGE = 300
@@ -85,8 +86,8 @@ export function episodePill(
   const look = capsuleLook(episode, speed)
   if (look.label === "") return { label: "Play", spoken: "Play" }
   return look.progress === null
-    ? { label: look.label, spoken: `Play, ${look.label}` }
-    : { label: look.spoken, spoken: `Resume, ${look.spoken}` }
+    ? { label: look.label, spoken: `Play, ${look.spoken}` }
+    : { label: look.words, spoken: `Resume, ${look.spoken}` }
 }
 
 export type FactId =
@@ -130,7 +131,7 @@ export function episodeFacts(
     {
       id: "length",
       label: "Length",
-      value: formatDuration(episode.durationSeconds),
+      value: shortLength(episode.durationSeconds),
     },
     {
       id: "number",

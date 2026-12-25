@@ -4,6 +4,7 @@
 // refreshed feed into the stored episodes, sorting, and how dates and lengths read.
 // Nothing here touches the database (db.ts does) or the screen.
 import type { PodcastFeedEpisode, PodcastFunding, PodcastPerson } from "./index"
+import { shortLength } from "./lengths"
 import { ownTime } from "./listenSpeed"
 import { fundingFromJson, peopleFromJson, samePeople, toJson } from "./people"
 import { type ShowSettings, showSettingsFromRow } from "./showSettings"
@@ -213,19 +214,9 @@ export function formatEpisodeDate(publishedAt: number | null): string {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${date.getFullYear()}`
 }
 
-/** "42 min", "1 h 5 min", "2 h". Empty when the length is unknown. */
-export function formatDuration(seconds: number | null): string {
-  if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) return ""
-  const minutes = Math.max(1, Math.round(seconds / 60))
-  const hours = Math.floor(minutes / 60)
-  const rest = minutes % 60
-  if (hours === 0) return `${minutes} min`
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`
-}
-
 /**
  * What an episode row says about its length: "Played", the time left at the speed for one in
- * progress ("12 min left"), or the full length.
+ * progress ("12m left"), or the full length. `write` is `spokenLength` for VoiceOver.
  */
 export function formatEpisodeLength(
   episode: Pick<
@@ -233,14 +224,15 @@ export function formatEpisodeLength(
     "durationSeconds" | "positionSeconds" | "played"
   >,
   speed = 1,
+  write = shortLength,
 ): string {
   if (episode.played) return "Played"
   const { durationSeconds: duration, positionSeconds: position } = episode
   if (duration !== null && position > 0 && position < duration) {
-    const left = formatDuration(ownTime(duration - position, speed))
+    const left = write(ownTime(duration - position, speed))
     return left === "" ? "" : `${left} left`
   }
-  return formatDuration(duration)
+  return write(duration)
 }
 
 // MARK: Reading a feed

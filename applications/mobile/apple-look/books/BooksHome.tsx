@@ -62,7 +62,7 @@ export function BooksHome() {
         }
       >
         <PageTitle account>Home</PageTitle>
-        <View className="gap-4 pt-1 pb-6">
+        <View className="gap-4 pb-6">
           <SectionSwitch current="books" />
           <SignInAgainCard />
           {state === "reading" ? (
