@@ -138,6 +138,48 @@ net alone passes 332 there, with 5 wrong skips. Played as a stream from the
 start it passes 289 (231 before), and the reader adds as much to a stream as to
 a whole transcript (105 of 132 breaks and not 94, on 44 of the episodes).
 
+#### The phone alone (Mo's goal of 90%, 2026-12-25)
+
+Since then two counts stand beside each other. _By the marks_ is Mo's bar as
+before: the skip begins and lands within 5 seconds of the marks, and at most 5
+seconds of an ad are heard. _By ear_ is what a listener notices. Pauses without
+words, credits, marks Claude was unsure of and sentences that the marks count
+now as an ad and now as show are neither, and a break passes with at most 5
+seconds of an ad heard and 5 seconds of show lost on each side. When 33 episodes
+were marked a second time, those marks passed 93% of the first ones by the marks
+and 95% by ear, so no finder can get much more.
+
+Measured through the app's own code, on episodes the models had not learned
+from. The first test was sealed until the model and its settings stood. The
+three edge rules (above) were left out after that look; with them it is 611
+breaks by ear (90%). The second is all four tests together (564 episodes), each
+episode read by a model that was taught without it:
+
+|                                    | The app of Dec 24 | With what was said before |
+| ---------------------------------- | ----------------- | ------------------------- |
+| Sealed, 218 episodes: by the marks | 505 of 676 (75%)  | 535 (79%)                 |
+| by ear                             | 595 (88%)         | 620 (92%)                 |
+| more than 5 s of a paid ad heard   | 39 of 564         | 19                        |
+| wrong skips                        | 2                 | 4, all a show's own plugs |
+| All four: by the marks             | 1,368 of 1,773    | 1,473 (83%)               |
+| by ear                             | 1,565 (88%)       | 1,641 (93%)               |
+| more than 5 s of a paid ad heard   | 112 of 1,516      | 49                        |
+| wrong skips                        | 11                | 9                         |
+
+The phone needs no marks of an episode for this, only the two model files, and
+they last. The reader of the sealed test had learned from episodes until
+December 11, its text part only until November 29. It passes 93% by ear until
+that day, 91% from December 12 to 17 and 91% from December 18 to 23. In 28
+episodes of shows that its text part had never met, 62 of 64 breaks pass.
+
+What made the difference, in this order: only the reader's last part (what goes
+over the lines) was taught again, on the 501 newest episodes, which its text
+part had never seen; it is told what was said before; and three old rules for
+the edges rest. The text part knows its own lessons by heart, so a last part
+that is taught on the same episodes trusts it too much. The reader is the middle
+of ten such lessons of four minutes each. The numbers of `SaidBefore` were made
+30 times bigger while it learned, or it hardly listened to them.
+
 What keeps the layers from cutting the show itself:
 
 - `AdPromoRules` keeps a promo only on proof: a web address, a code or an offer

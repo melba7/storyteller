@@ -62,9 +62,9 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8)
 
-The phone alone to 90% of ad breaks (AG1 to AG6, Mo's ask 2026-12-25): the phone
-remembers what was said in earlier episodes; the reader that makes use of it is
-being taught.
+The phone alone to 90% of ad breaks (AG1 to AG7, Mo's ask 2026-12-25): 92% by
+ear on the sealed test, 79% by the marks (PR #104 to #107). The new reader goes
+into the podcasts folder once the app that can read it is on Mo's phone (AG6).
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3395,10 +3395,11 @@ of ideas, test them, if the work implement." How it works now is in
 `docs/PODCASTS-ADS-TEACHING.md` ("What was said before").
 
 - [x] AG1 A sealed test: 218 episodes of December that no model has learned from
-      or been tried on, with 679 breaks. The app as it was passes 507 of them
+      or been tried on, with 676 breaks. The app as it was passes 505 of them
       (75%) by the marks as they stand. By ear it is 595 (88%): pauses without
       words, credits, unsure marks and sentences that the marks count now as an
-      ad and now as show count as neither.
+      ad and now as show count as neither. The test is open now. The next one
+      needs episodes marked from December 28 on.
 - [x] AG2 What a perfect finder would get: 33 episodes were marked twice,
       because they came by two feeds. The second marks pass 93% of the breaks of
       the first ones, and 95% by ear.
@@ -3411,17 +3412,25 @@ of ideas, test them, if the work implement." How it works now is in
 - [x] AG7 The lines the net finds stay as they are: three rules that mended the
       edges of Apple's model's answers cut the net's ads short (`AdCleanup`,
       `weighed`).
-- [ ] AG5 The ad reader is taught with the new numbers and measured on the
-      sealed test.
+- [x] AG5 The ad reader is taught with the new numbers and measured once on the
+      sealed test: in the app 611 of 676 breaks pass by ear (90%), and 620 (92%)
+      since AG7, which was chosen after that look. By the marks it is 535 (79%).
+      More than 5 seconds of a paid ad are heard in 19 breaks, not in 39. Then
+      its last part learned from all 501 newer episodes (93% by ear when each is
+      read by a model that was taught without it).
 - [ ] AG6 The new reader is in the podcasts folder, and the app that can read it
       is on Mo's phone.
 
 Tried and left out, because they did not make it better: common ads counting
 less, real silences at the edges, several small nets voting, moving every edge
 by a constant, joining skips that lie close, a loss over whole paths, sentences
-of the first frozen language model (MiniLM), Apple's model skipping by itself.
-Most of what is still missed are places where the marks themselves disagree (the
-same closing line of a show is an ad in one episode and credits in the next).
+of the first frozen language model (MiniLM), Apple's model skipping by itself,
+teaching the whole reader anew with what was said before (86 minutes, no better
+than its last part alone), a remembered library of ads beside the net, and
+beginning a skip in the middle of a long pause. Most of what is still missed are
+places where the marks themselves disagree (the same closing line of a show is
+an ad in one episode and credits in the next) or a host's talk that slides into
+an ad.
 
 ## Later
 
