@@ -36,7 +36,6 @@ export function ListState({
   title: string
   children: ReactNode
 }) {
-  const { left, right } = useWindowFrame()
   return (
     <ScrollView
       className="bg-background flex-1"
@@ -44,9 +43,17 @@ export function ListState({
       contentContainerStyle={{ flexGrow: 1 }}
     >
       <PaneTitle>{title}</PaneTitle>
-      <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
-        {children}
-      </View>
+      <InTheRoom>{children}</InTheRoom>
     </ScrollView>
+  )
+}
+
+/** What a page says in the middle of its free room, clear of the strip. For a scroll view. */
+export function InTheRoom({ children }: { children: ReactNode }) {
+  const { left, right } = useWindowFrame()
+  return (
+    <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
+      {children}
+    </View>
   )
 }

@@ -23,7 +23,7 @@ import {
 import { tabBase } from "@/modules/podcasts/routes"
 
 import { ListPage } from "./ListPage"
-import { ListState } from "./ListState"
+import { InTheRoom } from "./ListState"
 import { type Lengths, PlaylistForm } from "./PlaylistForm"
 import { PlaylistMissing } from "./PlaylistMissing"
 import { RowsSkeleton } from "./RowsSkeleton"
@@ -73,25 +73,8 @@ export function PlaylistEditor({ id }: { id: string }) {
   const title = creating ? "New Playlist" : "Edit Playlist"
   const source = creating ? "new-playlist" : (`playlist:${id}` as const)
 
-  if (!draft) {
-    return (
-      <ListPage source={source} title={title}>
-        <ListState title={title}>
-          {(existing.loading || shows.loading) && !creating ? (
-            <RowsSkeleton />
-          ) : creating && problem === null ? null : (
-            <PlaylistMissing
-              error={problem ?? existing.error ?? shows.error}
-              {...(creating ? { title: "Couldn't Make the Playlist" } : {})}
-            />
-          )}
-        </ListState>
-      </ListPage>
-    )
-  }
-
   // The length boxes are text; they become the rules' numbers when saving.
-  const finished: Playlist = {
+  const finished: Playlist | null = draft && {
     ...draft,
     title: draft.title.trim(),
     rules: {
@@ -103,7 +86,7 @@ export function PlaylistEditor({ id }: { id: string }) {
 
   async function save() {
     // A second tap before the screen re-draws is ignored, so one playlist is made, not two.
-    if (saveStarted.current) return
+    if (saveStarted.current || !finished) return
     const trouble = playlistProblem(
       finished.title,
       finished.rules,
@@ -124,7 +107,7 @@ export function PlaylistEditor({ id }: { id: string }) {
 
   function confirmDelete() {
     Alert.alert(
-      `Delete ${finished.title || "this playlist"}?`,
+      `Delete ${finished?.title || "this playlist"}?`,
       "Only the playlist goes. Your episodes stay.",
       [
         { text: "Cancel", style: "cancel" },
@@ -151,7 +134,7 @@ export function PlaylistEditor({ id }: { id: string }) {
         <Stack.Toolbar.Button
           {...barWord("Save", "checkmark")}
           variant="done"
-          disabled={saving}
+          disabled={saving || !draft}
           accessibilityLabel="Save the playlist"
           onPress={save}
         />
@@ -160,21 +143,39 @@ export function PlaylistEditor({ id }: { id: string }) {
       <KeyboardAwareScrollView
         className={`${groupedScreenClass} flex-1`}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 48 }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 48 }}
         keyboardShouldPersistTaps="handled"
         mode="layout"
         disableScrollOnKeyboardHide
       >
         <PaneTitle>{title}</PaneTitle>
-        <PlaylistForm
-          draft={draft}
-          onDraft={setDraft}
-          lengths={lengths}
-          onLengths={setLengths}
-          shows={shows.data ?? []}
-          problem={problem}
-          onDelete={creating ? undefined : confirmDelete}
-        />
+        {/* One scroll view for all of it: iOS takes its band only off the page's first one. */}
+        {draft ? (
+          <PlaylistForm
+            draft={draft}
+            onDraft={setDraft}
+            lengths={lengths}
+            onLengths={setLengths}
+            shows={shows.data ?? []}
+            problem={problem}
+            onDelete={creating ? undefined : confirmDelete}
+          />
+        ) : (
+          <InTheRoom>
+            {creating ? (
+              problem && (
+                <PlaylistMissing
+                  error={problem}
+                  title="Couldn't Make the Playlist"
+                />
+              )
+            ) : existing.loading || shows.loading ? (
+              <RowsSkeleton place="card" />
+            ) : (
+              <PlaylistMissing error={existing.error ?? shows.error} />
+            )}
+          </InTheRoom>
+        )}
       </KeyboardAwareScrollView>
     </ListPage>
   )

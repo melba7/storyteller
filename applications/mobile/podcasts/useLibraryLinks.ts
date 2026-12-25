@@ -127,7 +127,7 @@ export function useLibraryLinks(chosen?: string): LibraryLink[] {
           fallback: own ? ListMusic : Radio,
         },
         title: playlist.title,
-        count,
+        count: count || null,
         label:
           count === undefined
             ? playlist.title
