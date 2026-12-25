@@ -26,8 +26,8 @@ export const NOTHING_CAME: Came = { files: 0, marks: 0, copies: 0 }
 export const NOTHING_MOVED =
   "Nothing has moved between your phone and your Mac yet."
 
-/** The same away from Settings, with the step that makes it move. */
-export const NEVER_EXCHANGED = `${NOTHING_MOVED} Link the LofiMusic folder in Settings.`
+/** The same away from the page Sounds, with the step that makes it move. */
+export const NEVER_EXCHANGED = `${NOTHING_MOVED} Link the LofiMusic folder under Sounds.`
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -176,4 +176,13 @@ export function exchangeLine(exchange: Exchange | null, now: number): string {
     `Came: ${cameParts.length > 0 ? joined(cameParts) : "nothing"}.`,
     `Went: ${wentParts.length > 0 ? joined(wentParts) : "nothing"}.`,
   ].join(" ")
+}
+
+/** The same for a row whose title is "Last Exchange with Your Mac": "Today 11:10 PM. Came: …". */
+export function exchangeDetail(exchange: Exchange | null, now: number): string {
+  const words = exchangeLine(exchange, now).replace(
+    "Last exchange with your Mac: ",
+    "",
+  )
+  return words.charAt(0).toUpperCase() + words.slice(1)
 }

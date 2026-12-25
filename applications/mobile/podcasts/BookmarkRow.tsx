@@ -100,7 +100,7 @@ export function BookmarkRow({
   }
   const quote = bookmarkQuote(bookmark)
   return (
-    <HoldMenu layout={MENU} onSelect={select} onOpen={onPlay} margin={12}>
+    <HoldMenu layout={MENU} onSelect={select} onOpen={onPlay} row>
       <Pressable
         accessible={false}
         className="flex-row items-center"

@@ -105,3 +105,31 @@ export function upNextOrder(
   const ordered = place === "next" ? [...ids].reverse() : [...ids]
   return ordered.map((id) => ({ id, place }))
 }
+
+/** What the short line says after a bulk action on `count` episodes. */
+export function bulkDone(action: BulkAction, count: number): string {
+  if (count === 0) {
+    return action === "download" ? "Nothing to download" : "Nothing to change"
+  }
+  const episodes = count === 1 ? "1 episode" : `${count} episodes`
+  switch (action) {
+    case "played":
+      return `${episodes} marked as played`
+    case "unplayed":
+      return `${episodes} marked as unplayed`
+    case "archive":
+      return `${episodes} archived`
+    case "unarchive":
+      return `${episodes} unarchived`
+    case "star":
+      return `${episodes} saved`
+    case "unstar":
+      return `${episodes} removed from Saved`
+    case "download":
+      return `Downloading ${episodes}`
+    case "queueNext":
+      return `Playing ${episodes} next`
+    case "queueLast":
+      return `Added ${episodes} to Up Next`
+  }
+}

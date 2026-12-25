@@ -4,7 +4,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
 /**
- * The account sheet's own stack: Profile, and Stats pushed inside it. The sheet is presented
+ * The account sheet's own stack: Profile, and the settings' pages pushed inside it. It is presented
  * as a modal by the section's layout; the screens use the same transparent native header as
  * the tabs.
  *
@@ -14,7 +14,7 @@ import { useCSSVariable } from "uniwind"
  */
 export default function AccountLayout() {
   const tint = useCSSVariable("--color-foreground") as string
-  const background = useCSSVariable("--color-background") as string
+  const background = useCSSVariable("--color-sheet") as string
   return (
     <SafeAreaProvider>
       <Stack

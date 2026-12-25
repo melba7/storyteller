@@ -169,7 +169,7 @@ export function Switch({
             onValueChange={onCheckedChange}
             disabled={disabled ?? false}
             accessibilityLabel={accessibilityLabel}
-            tintColorClassName="text-primary"
+            tintColorClassName="text-primary-fill"
             {...(testID ? { testID } : {})}
           />
         )}

@@ -93,13 +93,13 @@ describe("resultsFor", () => {
     expect(results.totals).toEqual([
       {
         key: "passed",
-        label: "Passed by your ears",
+        label: "Passed by Your Ears",
         value: "49 of 54 (91%)",
       },
-      { key: "skipped", label: "Ads skipped", value: "51" },
-      { key: "saved", label: "Time saved", value: "1 h 25 min" },
-      { key: "undone", label: "Skips you took back", value: "2" },
-      { key: "missed", label: "Ads you marked as missed", value: "3" },
+      { key: "skipped", label: "Ads Skipped", value: "51" },
+      { key: "saved", label: "Time Saved", value: "1 h 25 min" },
+      { key: "undone", label: "Skips You Took Back", value: "2" },
+      { key: "missed", label: "Ads You Marked as Missed", value: "3" },
     ])
   })
 
@@ -252,20 +252,20 @@ describe("macSection", () => {
     expect(section.lines).toEqual([
       {
         key: "model",
-        label: "Small model",
+        label: "Small Model",
         text: "From 312 episodes, 12 days ago. Right 93 times in 100 on episodes it never saw.",
       },
       {
         key: "library",
-        label: "Known ads",
+        label: "Known Ads",
         text: "41 ads it has heard before",
       },
       {
         key: "habits",
-        label: "How shows start",
+        label: "How Shows Start",
         text: "Knows how 12 shows usually start",
       },
-      { key: "sounds", label: "Ad sounds", text: "7 sounds it listens for" },
+      { key: "sounds", label: "Ad Sounds", text: "7 sounds it listens for" },
     ])
   })
 
@@ -274,8 +274,8 @@ describe("macSection", () => {
       JSON.stringify({ model: { episodes: 1, writtenAt: "x" }, sounds: 1 }),
     )
     expect(macSection(state, now).lines).toEqual([
-      { key: "model", label: "Small model", text: "From 1 episode." },
-      { key: "sounds", label: "Ad sounds", text: "1 sound it listens for" },
+      { key: "model", label: "Small Model", text: "From 1 episode." },
+      { key: "sounds", label: "Ad Sounds", text: "1 sound it listens for" },
     ])
   })
 
@@ -283,7 +283,7 @@ describe("macSection", () => {
     const section = macSection(parseTeachingState(null), now)
     expect(section.lines).toEqual([])
     expect(section.empty).toEqual({
-      title: "Nothing from your Mac yet",
+      title: "Nothing from Your Mac Yet",
       text: "Your phone still skips ads by itself.",
     })
   })

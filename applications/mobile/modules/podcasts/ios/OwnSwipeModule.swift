@@ -32,6 +32,9 @@ public class OwnSwipeModule: Module {
       Prop("holdMargin") { (view: OwnSwipeView, margin: Double?) in
         view.hold.margin = CGFloat(margin ?? 12)
       }
+      Prop("holdOver") { (view: OwnSwipeView, over: Double?) in
+        view.hold.over = CGFloat(over ?? 0)
+      }
       Prop("holdCorner") { (view: OwnSwipeView, corner: Double?) in
         view.hold.corner = CGFloat(corner ?? 20)
       }

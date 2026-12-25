@@ -37,6 +37,7 @@ type Which =
 export function ShowMenu({
   href,
   here = false,
+  row = false,
   style,
   children,
   ...which
@@ -45,6 +46,8 @@ export function ShowMenu({
   href: PodcastHref | ReturnType<typeof previewHref>
   /** The tile stands on the show's own page. */
   here?: boolean
+  /** It is a row of a list and not a tile. */
+  row?: boolean
   style?: StyleProp<ViewStyle>
   children: ReactNode
 }) {
@@ -92,6 +95,7 @@ export function ShowMenu({
       layout={layout}
       onSelect={(id) => handlers[id]?.()}
       onOpen={open}
+      row={row}
       style={style}
     >
       {children}
