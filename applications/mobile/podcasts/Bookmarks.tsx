@@ -9,7 +9,7 @@ import { bookmarkFacts } from "@/modules/podcasts/playlistLook"
 import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useEpisodesByIds } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
@@ -21,12 +21,16 @@ const bookmarkKey = (bookmark: Bookmark) => bookmark.id
 
 /** Library's Bookmarks: every bookmark, the newest first. Tap one to play from there. */
 export function Bookmarks({ beside }: { beside?: Beside }) {
-  const list = <BookmarkList beside={beside} />
-  return beside ? (
-    list
-  ) : (
-    <ListPage source="bookmarks" title="Bookmarks">
-      {list}
+  const bookmarks = useAllBookmarks()
+  const own = useOwnEpisode(bookmarks.data?.[0]?.episodeId)
+  if (beside) return <BookmarkList beside={beside} />
+  return (
+    <ListPage
+      source="bookmarks"
+      title="Bookmarks"
+      episode={own?.chosen ?? (bookmarks.loading ? undefined : null)}
+    >
+      <BookmarkList beside={own} />
     </ListPage>
   )
 }
@@ -93,9 +97,9 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
         return (
           <BookmarkRow
             bookmark={item}
-            context={[episode.title, show?.title ?? ""]
-              .filter((part) => part !== "")
-              .join(" · ")}
+            context={episode.title}
+            imageUrl={episode.imageUrl ?? show?.imageUrl ?? null}
+            chosen={episode.id === beside?.chosen}
             onPlay={() => {
               playBookmark(item, episode, show)
               // Beside an episode the bookmark's own one comes to stand at the left.

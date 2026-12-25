@@ -12,6 +12,11 @@ const SEEN_AT_TOP = 3
 const VIEW_POSITION = 0.3
 const MOST_TRIES = 4
 
+/** What `useStandingList` is for a `DragList`, which draws all its rows at once. Its `scroll`. */
+export function useDragPlace(source: ListSource) {
+  return useListPlace(useStandingFold() !== null ? source : `page:${source}`)
+}
+
 /**
  * The props for a list of episodes that stands on its own page and, on the open phone, beside the
  * episode that was opened from it: the second one stands where the first was left. When the phone is

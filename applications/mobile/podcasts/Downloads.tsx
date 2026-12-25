@@ -13,7 +13,7 @@ import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
@@ -37,22 +37,32 @@ import { useTranscript } from "./useTranscripts"
  * still-moving episodes, newest first. Each row's menu deletes the download.
  */
 export function Downloads({ beside }: { beside?: Beside }) {
-  const list = <DownloadList beside={beside} />
-  return beside ? (
-    list
-  ) : (
-    <ListPage source="downloads" title="Downloaded">
-      {list}
+  const map = useDownloadMap()
+  const loaded = useDownloadsLoaded()
+  const list = useMemo(() => sortDownloads(Object.values(map)), [map])
+  const own = useOwnEpisode(list[0]?.episodeId)
+  if (beside) return <DownloadList list={list} beside={beside} />
+  return (
+    <ListPage
+      source="downloads"
+      title="Downloaded"
+      episode={own?.chosen ?? (loaded ? null : undefined)}
+    >
+      <DownloadList list={list} beside={own} />
     </ListPage>
   )
 }
 
-function DownloadList({ beside }: { beside: Beside | undefined }) {
+function DownloadList({
+  list,
+  beside,
+}: {
+  list: DownloadInfo[]
+  beside: Beside | undefined
+}) {
   const { left, right } = usePageFrame()
-  const map = useDownloadMap()
   const storage = useStorageUsed()
   const loaded = useDownloadsLoaded()
-  const list = useMemo(() => sortDownloads(Object.values(map)), [map])
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
   const showById = useShowMap()

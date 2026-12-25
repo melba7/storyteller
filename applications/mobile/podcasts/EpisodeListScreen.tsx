@@ -14,7 +14,7 @@ import { minuteNow } from "@/modules/podcasts/sameProps"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useShows } from "./hooks"
@@ -70,13 +70,17 @@ export function EpisodeListScreen({
 }) {
   const selection = useSelection()
   const shows = useShowMap()
+  const { data } = list.episodes
+  const first = data?.find(({ showId }) => shows.has(showId))?.id
+  const own = useOwnEpisode(first)
   if (beside) return <EpisodeList {...list} beside={beside} />
-  const episodes = list.episodes.data ?? []
+  const episodes = data ?? []
   return (
     <>
       <ListPage
         source={list.source}
         title={list.title}
+        episode={own?.chosen ?? (list.episodes.loading ? undefined : null)}
         menu={[
           ...(episodes.length > 0
             ? [
@@ -92,7 +96,7 @@ export function EpisodeListScreen({
           ...menu,
         ]}
       >
-        <EpisodeList {...list} selection={selection} />
+        <EpisodeList {...list} beside={own} selection={selection} />
       </ListPage>
       {selection.on ? (
         <SelectionBar selection={selection} episodes={episodes} shows={shows} />
@@ -113,7 +117,7 @@ function EpisodeList({
   footer,
   beside,
   selection,
-}: ListProps & { beside?: Beside; selection?: Selection }) {
+}: ListProps & { beside?: Beside | undefined; selection?: Selection }) {
   const { left, right } = usePageFrame()
   const shows = useShowMap()
   const showsRead = !useShows().loading
@@ -182,16 +186,13 @@ function EpisodeList({
       scrollsToTop={!selection?.on}
       extraData={selection?.selected}
       ListHeaderComponent={
-        <>
-          {selection?.on ? <SelectionSpacer /> : null}
-          <ListHead
-            title={title}
-            facts={listFacts(list)}
-            words={words}
-            picture={list.length > 0 ? picture : undefined}
-            onPlay={list.length > 0 ? onPlay : undefined}
-          />
-        </>
+        <ListHead
+          title={title}
+          facts={listFacts(list)}
+          words={words}
+          picture={list.length > 0 ? picture : undefined}
+          onPlay={list.length > 0 ? onPlay : undefined}
+        />
       }
       ListEmptyComponent={
         episodes.loading || !showsRead ? (
@@ -209,7 +210,12 @@ function EpisodeList({
           />
         )
       }
-      ListFooterComponent={footer ? <>{footer}</> : undefined}
+      ListFooterComponent={
+        <>
+          {footer}
+          {selection?.on ? <SelectionSpacer /> : null}
+        </>
+      }
       renderItem={renderItem}
       strictMode
     />

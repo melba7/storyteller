@@ -2,52 +2,37 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import { Alert, View, useWindowDimensions } from "react-native"
-import Swipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable"
+import { Alert, useWindowDimensions } from "react-native"
 
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import {
   deletePlaylist,
-  removeFromPlaylist,
   saveItemOrder,
   savePlaylist,
 } from "@/modules/podcasts/dbPlaylists"
 import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
-import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import {
-  entryDetails,
   entryLabel,
   fourCovers,
   listFacts,
 } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
-import {
-  episodeHref,
-  latestHref,
-  previewHref,
-  tabBase,
-  pushOnce,
-} from "@/modules/podcasts/routes"
+import { latestHref, pushOnce, tabBase } from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
 
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { ListState } from "./ListState"
 import { PlaylistCover } from "./PlaylistCover"
-import { PressableScale } from "./PressableScale"
-import { OrderRowLook } from "./RowLook"
+import { PlaylistEntryRow, takeOut } from "./PlaylistEntryRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
-import { useSwipeRow } from "./useSwipeRow"
+import { useDragPlace } from "./useStandingList"
 
 const ACTIONS: RowAction[] = [{ name: "remove", label: "Remove" }]
 
@@ -82,6 +67,10 @@ export function ManualPlaylist({
   const byId = new Map(list.map((entry) => [entry.episode.id, entry]))
   const savedIds = list.map((entry) => entry.episode.id)
   const ids = order ?? savedIds
+  const place = useDragPlace(`playlist:${playlist.id}`)
+  // An episode of a show that is not followed has no page here.
+  const first = list.find(({ inLibrary }) => inLibrary)?.episode.id
+  const own = useOwnEpisode(first)
   // The save is done: the dragged order stays up until the list has been read again,
   // so the row doesn't jump back to its old place in between.
   const saved = useRef(false)
@@ -197,6 +186,7 @@ export function ManualPlaylist({
     </ListState>
   ) : (
     <DragList
+      scroll={place}
       header={
         <ListHead
           title={playlist.title}
@@ -223,12 +213,18 @@ export function ManualPlaylist({
       }}
       actions={ACTIONS}
       onAction={(id, name) => {
-        if (name === "remove") remove(playlist.id, id)
+        const entry = byId.get(id)
+        if (name === "remove" && entry) takeOut(playlist.id, entry, ids)
       }}
       renderContent={(id) => {
         const entry = byId.get(id)
         return entry ? (
-          <EntryRow playlistId={playlist.id} entry={entry} beside={beside} />
+          <PlaylistEntryRow
+            playlistId={playlist.id}
+            entry={entry}
+            beside={beside ?? own}
+            onRemove={() => takeOut(playlist.id, entry, ids)}
+          />
         ) : null
       }}
     />
@@ -238,6 +234,7 @@ export function ManualPlaylist({
     <ListPage
       source={`playlist:${playlist.id}`}
       title={playlist.title}
+      episode={own?.chosen ?? (entries.loading ? undefined : null)}
       menu={[
         <Stack.Toolbar.MenuAction key="rename" icon="pencil" onPress={rename}>
           Rename
@@ -254,90 +251,5 @@ export function ManualPlaylist({
     >
       {content}
     </ListPage>
-  )
-}
-
-function remove(playlistId: string, episodeId: string) {
-  removeFromPlaylist(playlistId, episodeId).catch((cause: unknown) =>
-    tell("Couldn't remove the episode", cause),
-  )
-}
-
-function EntryRow({
-  playlistId,
-  entry,
-  beside,
-}: {
-  playlistId: string
-  entry: PlaylistEntry
-  beside: Beside | undefined
-}) {
-  const router = useRouter()
-  const segments = useSegments()
-  const { ref, opened, closed } = useSwipeRow()
-  const { episode, show } = entry
-  const details = entryDetails(entry)
-
-  function open() {
-    if (entry.inLibrary) {
-      if (beside) beside.onChoose(episode.id)
-      else {
-        const from = `playlist:${playlistId}` as const
-        pushOnce(router, episodeHref(segments, episode.id, from))
-      }
-    } else if (show) {
-      pushOnce(
-        router,
-        previewHref(segments, show.feedUrl, {
-          guid: episode.guid,
-          audioUrl: episode.audioUrl,
-        }),
-      )
-    }
-  }
-
-  return (
-    <Swipeable
-      ref={ref}
-      onSwipeableWillOpen={opened}
-      onSwipeableWillClose={closed}
-      renderRightActions={(
-        _progress,
-        _translation,
-        methods: SwipeableMethods,
-      ) => (
-        <Button
-          variant="destructive"
-          className="h-full w-20 rounded-none px-1"
-          accessibilityLabel={`Remove ${episode.title} from the playlist`}
-          onPress={() => {
-            methods.close()
-            remove(playlistId, episode.id)
-          }}
-        >
-          <Text variant="date">Remove</Text>
-        </Button>
-      )}
-    >
-      {/* Solid, so that Remove doesn't show through the row. */}
-      <View className="bg-background h-full">
-        <PressableScale
-          size="row"
-          className="h-full"
-          style={{ flex: 1 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${episode.title}. ${details}`}
-          accessibilityState={{ selected: episode.id === beside?.chosen }}
-          disabled={!entry.inLibrary && !show}
-          onPress={open}
-        >
-          <OrderRowLook
-            uri={episode.imageUrl ?? show?.imageUrl ?? null}
-            title={episode.title}
-            text={details}
-          />
-        </PressableScale>
-      </View>
-    </Swipeable>
   )
 }

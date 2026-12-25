@@ -22,7 +22,7 @@ import { SEARCH_HREF, arrangeHref, showHref } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { GridSkeleton } from "./GridSkeleton"
-import { ShowCell, ShowRow } from "./LibraryShows"
+import { SHOW_ROW, ShowCell, ShowRow } from "./LibraryShows"
 import { ListHead } from "./ListHead"
 import { ListPage } from "./ListPage"
 import { ListState } from "./ListState"
@@ -137,7 +137,8 @@ function ShowList() {
   const { refreshing, problem: refreshProblem, refresh } = useRefreshShows()
   // The small covers stand as close as books do. The rows are laid out here, as one-column list
   // items, so a fold, an unfold or a new layout never remounts the list and its place stays.
-  const grid = useGridFrame(view?.layout === "small" ? "books" : "shows")
+  const gridKind = view?.layout === "small" ? "books" : "shows"
+  const grid = useGridFrame(gridKind)
   const isList = view?.layout === "list"
   const columns = isList ? 1 : grid.columns
 
@@ -165,7 +166,11 @@ function ShowList() {
   if (shows.loading || view === null) {
     return (
       <ListState title="Shows">
-        {isList ? <RowsSkeleton /> : <GridSkeleton columns={columns} />}
+        {isList ? (
+          <RowsSkeleton {...SHOW_ROW} />
+        ) : (
+          <GridSkeleton kind={gridKind} />
+        )}
       </ListState>
     )
   }
