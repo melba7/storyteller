@@ -463,11 +463,11 @@ once. It needs the folders of a Mac helper: `tools/COMMIT`, `code` and `apps`.
 opens a book, turns some pages with a finger, folds, opens and turns the phone,
 and takes a picture after each step, so the same words must be on all of them.
 Then it opens the reader's menus and the player by touch, folds and turns with a
-sheet open and with a word selected, gives the word a colour, shows the page and
-its sheets in Sepia, and starts the app with a font whose file name has a space
-in it, which used to end the app. It fills the app the way `look.sh` does. Its
-words are the parts to run: `places`, `touch`, `sheets`, `words`, `sepia`,
-`font`.
+sheet open and with a word selected, gives the word a colour, opens a footnote,
+shows the page and its sheets in Sepia, and starts the app with a font whose
+file name has a space in it, which used to end the app. It fills the app the way
+`look.sh` does. Its words are the parts to run: `places`, `touch`, `sheets`,
+`words`, `note`, `sepia`, `font`.
 
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
@@ -506,6 +506,7 @@ words are the parts to run: `places`, `touch`, `sheets`, `words`, `sepia`,
 - **What it does not show.** Apple's model does not answer in a simulator, so
   the recap in the reader says that it did not work, and no ads are found (the
   marks in the downloads are made up too). The sheet of a footnote has no
-  picture, because no link opens it. Nothing is played.
+  picture, because no link opens it; `reader-places.sh` taps on one. Nothing is
+  played.
 - **A new page of the app** needs a line in `look-pages.mjs`. A test compares
   the list with the app's routes and says which one is missing.

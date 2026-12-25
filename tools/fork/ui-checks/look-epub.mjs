@@ -28,6 +28,14 @@ const clock = (seconds) => {
   return `${Math.floor(seconds / 3600)}:${two((seconds / 60) % 60)}:${two(seconds % 60)}.000`
 }
 
+/** The one footnote, on the third chapter's third page. A finger opens it (reader-places.mjs). */
+const NOTE = {
+  after: "a small sound like somebody turning pages.",
+  link: '<sup><a epub:type="noteref" href="#note">1</a></sup>',
+  aside:
+    '<aside epub:type="footnote" id="note" hidden="hidden"><p>Gull Point was one of the last lights to be kept by hand. The wick was trimmed every four hours, and the keeper wrote the time of it in a book that nobody ever asked to see.</p></aside>',
+}
+
 /** The book's files by their path in the EPUB, but for its cover and the sound of its chapters. */
 export function epubFiles() {
   const files = {
@@ -45,7 +53,7 @@ export function epubFiles() {
     const body = paragraphs(index + 1)
       .map(
         (made) =>
-          `<p>${made.map((text) => `<span id="${name}-s${(count += 1)}">${xml(text)}</span>`).join(" ")}</p>`,
+          `<p>${made.map((text) => `<span id="${name}-s${(count += 1)}">${xml(text)}</span>${text.endsWith(NOTE.after) ? NOTE.link : ""}`).join(" ")}</p>`,
       )
       .join("\n")
     const long = (CHAPTER_SECONDS - BEGINS) / count
@@ -53,7 +61,7 @@ export function epubFiles() {
       `<par id="${id}-par"><text src="../text/${name}.xhtml#${id}"/><audio src="../audio/${name}.m4a" clipBegin="${from.toFixed(3)}s" clipEnd="${to.toFixed(3)}s"/></par>`
     files[`OEBPS/text/${name}.xhtml`] = page(
       title,
-      `<h1>${xml(title)}</h1>\n${body}\n<p><span id="${name}-end">* * *</span></p>`,
+      `<h1>${xml(title)}</h1>\n${body}\n<p><span id="${name}-end">* * *</span></p>${body.includes(NOTE.link) ? NOTE.aside : ""}`,
     )
     files[`OEBPS/smil/${name}.smil`] = `<?xml version="1.0" encoding="UTF-8"?>
 <smil xmlns="http://www.w3.org/ns/SMIL" xmlns:epub="http://www.idpf.org/2007/ops" version="3.0">

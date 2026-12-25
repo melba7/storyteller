@@ -8,6 +8,7 @@
 //   sheets  folds and turns the phone while the contents and the reading settings are open. The
 //           sheet has to stay, and the page under it too.
 //   words   selects a word, folds and opens the phone, and gives the word a colour.
+//   note    opens a footnote.
 //   sepia   the page and its sheets in another reading theme.
 //   font    a font whose file has a space in its name. The app has to live.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs"
@@ -42,7 +43,7 @@ if (!APP || !OUT || !existsSync(join(APP, "Info.plist"))) {
 const parts =
   argv.length > 2
     ? argv.slice(2)
-    : ["places", "touch", "sheets", "words", "sepia", "font"]
+    : ["places", "touch", "sheets", "words", "note", "sepia", "font"]
 const PORT = Number(env.LOOK_PORT ?? 8400)
 const CACHE = env.TMPDIR ?? "/tmp"
 const PICTURES = join(OUT, "pics")
@@ -253,6 +254,16 @@ const PARTS = {
     await picture("word-green")
     await tap(182, 171)
     await picture("word-its-menu")
+  },
+  async note() {
+    await openBook()
+    await turnPages(1)
+    await picture("page-with-a-note")
+    // In the third line of the left page.
+    await tap(342, 82)
+    await picture("note")
+    await picture("note-folded", "closed")
+    await picture("note-unfolded", "open")
   },
   async sepia() {
     await withPreferences(
