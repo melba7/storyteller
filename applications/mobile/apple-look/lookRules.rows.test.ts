@@ -46,6 +46,16 @@ describe("the rows of every list", () => {
     }
   })
 
+  it("say of a bookmark first where it is, then its title, then what was said there", () => {
+    const row = code("BookmarkRow")
+    expect(
+      [...row.matchAll(/<Text\s+variant="(\w+)"/g)].map(([, style]) => style),
+    ).toEqual(["date", "queueTitle", "second"])
+    expect(
+      row.indexOf("formatTime(bookmark.positionSeconds), context"),
+    ).toBeLessThan(row.indexOf("{bookmarkHeadline(bookmark)}"))
+  })
+
   it("have one small sign before the date and leave out the page's own", () => {
     const look = code("RowLook")
     const sign = look.slice(look.indexOf("export function DateSign"))
