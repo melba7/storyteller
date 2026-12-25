@@ -1,10 +1,13 @@
 # Plan
 
-**Handoff (2026-12-25):** the redesign AF1 to AF7 is being built on branch
-`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design and the
-order of the work. Next step: the first milestone of that section without a
-tick. Open question: none, Mo approved the plan, the merge and one TestFlight
-build beforehand.
+**Handoff (2026-12-25):** the redesign AF1 to AF7 is on branch
+`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design. All pages
+are built in the new look and in one app (AF2, AF3). AF4 is under way: every
+page was looked at in all eight positions, and what was found is being fixed by
+six agents (reader, players, books, show and episode, lists and tabs, settings).
+Next step: merge their branches, take a full new set of pictures
+(`tools/fork/ui-checks/look.sh`), then AF5. Open question: none, Mo approved the
+plan, the merge and one TestFlight build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3407,10 +3410,10 @@ other document has.
       N10 and Q5 still needed from a simulator), the two positions the tour
       lacked (half folded and Split View), tools that tap, fold and film, and
       the speed before the redesign (`tools/fork/ui-checks/speed.sh`).
-- [ ] **AF2. Shared parts.** Colours, type, buttons, symbols; the frame, the
+- [x] **AF2. Shared parts.** Colours, type, buttons, symbols; the frame, the
       fold and the bars; rows, menus, groups and empty pages; one tab bar and
       one mini player for Books and Podcasts; one player layout for both.
-- [ ] **AF3. The pages**, in groups: Podcasts Home, New and Search; Library and
+- [x] **AF3. The pages**, in groups: Podcasts Home, New and Search; Library and
       its lists; show, publisher and episode; both players and the transcript;
       Books' Home, New, Library, Search and the book page; the reader; settings.
 - [ ] **AF4. A second look** at a full new set of pictures, as if somebody else
