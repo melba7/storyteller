@@ -34,13 +34,10 @@ import { useChapterMoves, usePlayingChapter } from "./useChapterMoves"
 export function BookTransport({
   uuid,
   ready,
-  onOpen,
 }: {
   uuid: UUID
   /** Until then the player still has the book before, or none. */
   ready: boolean
-  /** Opens a book that did not open the first time. */
-  onOpen: () => void
 }) {
   const playing = useAppSelector(getIsPlaying)
   const loading = useAppSelector(getIsAudioLoading)
@@ -66,9 +63,8 @@ export function BookTransport({
       playing={ready && playing}
       buffering={loading}
       onPlay={() => {
-        if (loading) return
-        if (!ready) onOpen()
-        else if (playing) void Storyteller.pause()
+        if (!ready) return
+        if (playing) void Storyteller.pause()
         else void Storyteller.play(true)
       }}
       forward={{

@@ -1,5 +1,5 @@
 // LOFI-FORK: the Books player's track, apart so that only it draws at each tick (see FORK.md).
-import { TriangleAlert, Undo2 } from "lucide-react-native"
+import { Undo2 } from "lucide-react-native"
 import { type ReactNode, useMemo } from "react"
 
 import {
@@ -101,26 +101,6 @@ export function BookTrack({ uuid }: { uuid: UUID }) {
         )
         dispatch(playerPositionSeeked({ progress: seconds }))
       }}
-    />
-  )
-}
-
-/** For `track` when the book's files did not open. */
-export function NotOpened({ onAgain }: { onAgain: () => void }) {
-  return (
-    <PlayerTrack
-      position={0}
-      duration={null}
-      onSeek={() => {}}
-      middleWide
-      middle={
-        <PlayerNote
-          symbol="exclamationmark.triangle.fill"
-          fallback={TriangleAlert}
-          words="This book would not open"
-          actions={[{ label: "Try again", onPress: onAgain }]}
-        />
-      }
     />
   )
 }

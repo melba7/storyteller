@@ -31,7 +31,8 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 
 import { BookChapterBar, BookPlayerRow, BookTransport } from "./BookButtons"
 import { BookChapterList } from "./BookChapterList"
-import { BookTrack, NotOpened } from "./BookTrack"
+import { BookTrack } from "./BookTrack"
+import { TroubleWays, TroubleWords } from "./BookTrouble"
 import { chapterCount } from "./bookChapters"
 import { bookPlayerMenu } from "./bookPlayerMenu"
 import { playerCover, useBookPlayerColors } from "./playerCover"
@@ -68,6 +69,7 @@ export function BookPlayer({
   )
   // Until this book's audio is there, the store has the place of the one before, or none.
   const ready = here && !loading
+  const failed = opened && !here && !loading
   const playing = useAppSelector(getIsPlaying)
   const trackCount = useAppSelector(getTrackCount)
   const length = useAppSelector((state) =>
@@ -125,59 +127,68 @@ export function BookPlayer({
       track={
         ready ? (
           <BookTrack uuid={uuid} />
-        ) : opened && !loading ? (
-          <NotOpened
-            onAgain={() => {
-              dispatch(
-                bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }),
-              )
-            }}
-          />
+        ) : failed ? (
+          <TroubleWords words="This book would not open. Its files may be missing or damaged." />
         ) : (
           <TrackShape />
         )
       }
       transport={
-        <BookTransport
-          uuid={uuid}
-          ready={ready}
-          onOpen={() => {
-            dispatch(
-              bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }),
-            )
-          }}
-        />
+        failed ? (
+          <TroubleWays
+            main={{
+              label: "Try Again",
+              onPress: () => {
+                dispatch(
+                  bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }),
+                )
+              },
+            }}
+            other={{
+              label: "Go to Book",
+              onPress: () => leaveTo(bookHref([], uuid)),
+            }}
+          />
+        ) : (
+          <BookTransport uuid={uuid} ready={ready} />
+        )
       }
       middle={
-        <BookChapterBar
-          ready={ready}
-          open={chaptersOpen}
-          onChapters={showChapters}
-        />
+        failed ? (
+          <View />
+        ) : (
+          <BookChapterBar
+            ready={ready}
+            open={chaptersOpen}
+            onChapters={showChapters}
+          />
+        )
       }
       row={
-        <BookPlayerRow
-          title={title}
-          sounds={sounds}
-          chapters={chaptersOpen}
-          marked={bookmark.marked}
-          onRead={
-            hasText
-              ? () => {
-                  // Back to the reader when the player lies over it, or in the player's place.
-                  router.dismissTo({
-                    pathname: "/read/[uuid]",
-                    params: { uuid, format },
-                  })
-                }
-              : null
-          }
-          onBookmark={bookmark.toggle}
-          onChapters={showChapters}
-        />
+        failed ? null : (
+          <BookPlayerRow
+            title={title}
+            sounds={sounds}
+            chapters={chaptersOpen}
+            marked={bookmark.marked}
+            onRead={
+              hasText
+                ? () => {
+                    // Back to the reader when the player lies over it, or in the player's place.
+                    router.dismissTo({
+                      pathname: "/read/[uuid]",
+                      params: { uuid, format },
+                    })
+                  }
+                : null
+            }
+            onBookmark={bookmark.toggle}
+            onChapters={showChapters}
+          />
+        )
       }
       panel={
-        chaptersOpen
+        chaptersOpen && !failed
           ? {
               key: "chapters",
               heading: "Chapters",

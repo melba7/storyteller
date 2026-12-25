@@ -8,11 +8,12 @@ import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 
 import { type PlayerSpot } from "./PlayerGround"
-import { type PlayerColors, groundAt } from "./playerColors"
+import { type PlayerColors, groundAt, pillColor } from "./playerColors"
 import {
   type DrawnTitle,
   type PlayerPlan,
   type PlayerWindow,
+  ROW,
   playerPlan,
   titleLinesIn,
 } from "./playerPlan"
@@ -72,12 +73,14 @@ export function usePlayerPlan({
   const room = block.width - beside
   const titleLines = titleLinesIn(title, room, fontScale, drawn)
   const plan = playerPlan(window, { titleLines, shape, middle })
+  const underPill = plan.block.bottom + ROW.last + plan.gaps.row
   return {
     window,
     plan,
     spot: {
       width: plan.block.width,
       ground: groundAt(colors, plan.trackAt),
+      pill: pillColor(colors, 1 - (underPill + ROW.middle / 2) / height),
       bars: strip !== null ? "strip" : plan.corner !== null ? "corner" : "top",
     },
     onLines: (lines, length) => {

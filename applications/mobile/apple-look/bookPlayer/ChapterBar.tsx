@@ -9,8 +9,10 @@ import {
 } from "lucide-react-native"
 import { Pressable, View } from "react-native"
 
-import { usePlayerColors } from "@/apple-look/player/PlayerGround"
-import { pillColor } from "@/apple-look/player/playerColors"
+import {
+  usePlayerColors,
+  usePlayerSpot,
+} from "@/apple-look/player/PlayerGround"
 import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
@@ -34,13 +36,14 @@ export function ChapterBar({
   onOn: (() => void) | null
 }) {
   const colors = usePlayerColors()
+  const { pill } = usePlayerSpot()
   const chevron = open
     ? ({ name: "chevron.down", fallback: ChevronDown } as const)
     : ({ name: "chevron.up", fallback: ChevronUp } as const)
   return (
     <View
       className="flex-1 flex-row items-center rounded-full"
-      style={{ backgroundColor: pillColor(colors) }}
+      style={{ backgroundColor: pill }}
     >
       <End
         symbol="backward.end.fill"

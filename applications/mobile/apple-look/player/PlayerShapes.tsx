@@ -47,8 +47,7 @@ export function TrackShape() {
 
 /** For `transport`: five quiet discs where the buttons will stand. */
 export function TransportShape() {
-  const colors = usePlayerColors()
-  const { width } = usePlayerSpot()
+  const { width, pill } = usePlayerSpot()
   return (
     <PlacedRow places={transportPlaces(width)} height={ROW.buttons}>
       {SIZES.map((size, index) => (
@@ -58,7 +57,7 @@ export function TransportShape() {
           style={{
             width: size,
             height: size,
-            backgroundColor: pillColor(colors),
+            backgroundColor: pill,
           }}
         />
       ))}

@@ -3,8 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { type UUID } from "@/uuid"
 
-const phone = vi.hoisted(() => ({ plays: 0, alerts: 0 }))
+const phone = vi.hoisted(() => ({ plays: 0, alerts: 0, closePage: () => {} }))
 vi.mock("@/logger", () => ({ logger: { error() {} } }))
+// A page is a hook that runs once, and is closed by hand.
+vi.mock("react", () => ({
+  useEffect: (effect: () => () => void) => {
+    phone.closePage = effect()
+  },
+}))
 vi.mock("expo-router", () => ({ router: {} }))
 vi.mock("react-native", () => ({ Alert: { alert: () => phone.alerts++ } }))
 vi.mock("@/modules/readium", () => ({
@@ -20,6 +26,7 @@ vi.mock("@/store/slices/bookshelfSlice", () => ({
 }))
 
 import { endLoadingOnFailure } from "./bookOpenFailure"
+import { useBookPlayerPage } from "./bookPlayerPage"
 import { playOnceOpen } from "./playOnceOpen"
 
 type Book = {
@@ -117,6 +124,15 @@ describe("a book that is to play once it is open", () => {
     await open(lamp).ends()
     expect(phone.plays).toBe(0)
   })
+})
+
+it("a failure is told once: by the player's page while it is there, else by an alert", async () => {
+  useBookPlayerPage()
+  await open(lamp).fails()
+  expect(phone.alerts).toBe(0)
+  phone.closePage()
+  await open(lamp).fails()
+  expect(phone.alerts).toBe(1)
 })
 
 it("a book that is opened by hand stays quiet", async () => {

@@ -4,7 +4,7 @@ import { skipToken } from "@reduxjs/toolkit/query"
 import { useLocalSearchParams, useRouter } from "expo-router"
 import { BookOpen } from "lucide-react-native"
 import { type ReactNode, useEffect, useRef, useState } from "react"
-import { Pressable, View } from "react-native"
+import { View } from "react-native"
 
 import { toTheTabs } from "@/apple-look/goToSection"
 import { CloseButton } from "@/apple-look/player/PlayerBars"
@@ -16,8 +16,6 @@ import {
   TransportShape,
 } from "@/apple-look/player/PlayerShapes"
 import { pillColor, playerColors } from "@/apple-look/player/playerColors"
-import { ROW, WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
-import { Text } from "@/components/ui/text"
 import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { useAppDispatch } from "@/store/appState"
@@ -26,6 +24,7 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
 import { BookPlayer } from "./BookPlayer"
+import { TroubleWays, TroubleWords } from "./BookTrouble"
 import { type BookFormat } from "./playingBook"
 
 export function BookPlayerPage() {
@@ -96,10 +95,10 @@ export function BookPlayerPage() {
   }
   return (
     <Without
-      title="Book not found"
+      title="Book Not Found"
       picture={(width, height) => <NoBook width={width} height={height} />}
-      track={<Sentence words="It may have been removed from this phone." />}
-      transport={<GoBack onPress={close} />}
+      track={<TroubleWords words="It may have been removed from this phone." />}
+      transport={<TroubleWays main={{ label: "Go Back", onPress: close }} />}
       onClose={close}
     />
   )
@@ -155,44 +154,5 @@ function NoBook({ width, height }: { width: number; height: number }) {
         fallback={BookOpen}
       />
     </View>
-  )
-}
-
-function Sentence({ words }: { words: string }) {
-  const colors = usePlayerColors()
-  return (
-    // As high as the track, whose place it has.
-    <View
-      className="justify-center"
-      style={{ height: ROW.track + ROW.times - ROW.timesOver }}
-    >
-      <Text
-        variant="second"
-        style={{ color: colors.tint }}
-        maxFontSizeMultiplier={WORDS_MAX_SCALE}
-      >
-        {words}
-      </Text>
-    </View>
-  )
-}
-
-function GoBack({ onPress }: { onPress: () => void }) {
-  const colors = usePlayerColors()
-  return (
-    <Pressable
-      className="min-h-[50px] items-center justify-center self-start rounded-full px-8 active:opacity-60"
-      style={{ backgroundColor: colors.ink }}
-      accessibilityRole="button"
-      onPress={onPress}
-    >
-      <Text
-        variant="rowTitle"
-        style={{ color: colors.bottom }}
-        maxFontSizeMultiplier={WORDS_MAX_SCALE}
-      >
-        Go Back
-      </Text>
-    </Pressable>
   )
 }
