@@ -138,10 +138,9 @@ Files and folders that belong to the fork, which upstream never touches:
   (`docs/BOOKS-APPLE-DESIGN.md`). It also holds what both halves of the app
   share: the menus (`MenuView.tsx`), the frame that lets VoiceOver read a tile
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
-  light and the dark look (`themeColors.ts`, `cardColor.ts`), the Back button of
-  a book that takes long to open (`LateBackButton.tsx`) and the touches that
-  React Native 0.88.0 loses when the picture in a button changes under the
-  finger (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
+  light and the dark look (`themeColors.ts`), the reader's bars and its page while
+  a book opens (`reader/`) and the touches that React Native 0.88.0 loses when
+  the picture in a button changes under the finger (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
   fails when one goes back to what caused a bug before, such as a menu of
   SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route

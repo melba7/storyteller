@@ -1,0 +1,123 @@
+// LOFI-FORK: the reader before its book is there, and when it will not come (see
+// docs/POLISH-DESIGN.md, FORK.md).
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
+import { BookX, ChevronLeft } from "lucide-react-native"
+import { useEffect, useState } from "react"
+import { View, useWindowDimensions } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+
+import { EmptyState } from "@/podcasts/EmptyState"
+
+import { GlassCapsule } from "../GlassCapsule"
+import { Skeleton, SkeletonGroup } from "../Skeleton"
+import { BUTTON } from "../look"
+
+import { BarButton } from "./BarButton"
+import { leaveReader } from "./readerLinks"
+import { type ReaderPlace, readerPlace } from "./readerPlace"
+
+/** Most books are there sooner, and shapes that come and go at once only flicker. */
+const SHAPES_AFTER_MS = 400
+
+/** How far the lines of three paragraphs reach, in parts of the page's width. */
+const PARAGRAPHS = [
+  [100, 100, 100, 100, 62],
+  [100, 100, 100, 38],
+  [100, 100, 100, 100, 100, 74],
+]
+
+const PROBLEMS = {
+  missing: {
+    title: "This Book Is Not Here",
+    body: "It may have been removed from this phone or from your book server.",
+  },
+  broken: {
+    title: "This Book Would Not Open",
+    body: "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
+  },
+}
+export type ReaderProblem = keyof typeof PROBLEMS
+
+/** The words of a page as still, quiet lines. */
+function Lines() {
+  return (
+    <View className="flex-1 gap-6 overflow-hidden px-7 pt-14">
+      {PARAGRAPHS.map((lines, paragraph) => (
+        <View key={paragraph} className="gap-3.5">
+          {lines.map((width, line) => (
+            <Skeleton key={line} width={`${width}%`} height={11} radius={4} />
+          ))}
+        </View>
+      ))}
+    </View>
+  )
+}
+
+/** The way back at the reader's own place for it. No swipe leaves the reader. */
+function WayBack({ bar }: { bar: ReaderPlace["bar"] }) {
+  return (
+    <View
+      className="absolute"
+      style={
+        bar.kind === "row" || bar.side === "left"
+          ? { top: bar.top, left: bar.kind === "row" ? bar.left : 24 }
+          : { top: bar.top, right: 24 }
+      }
+    >
+      <GlassCapsule>
+        <BarButton
+          symbol={{ name: "chevron.backward", fallback: ChevronLeft }}
+          label="Back"
+          style={{ width: BUTTON.height, height: BUTTON.height }}
+          onPress={leaveReader}
+        />
+      </GlassCapsule>
+    </View>
+  )
+}
+
+/** The reading theme's paper, with quiet lines when the book takes long, or with what went wrong. */
+export function ReaderWaiting({
+  problem = null,
+}: {
+  problem?: ReaderProblem | null
+}) {
+  const { width, height } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
+  const place = readerPlace({ width, height }, insets, useVerticalBarEdgeIOS())
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), SHAPES_AFTER_MS)
+    return () => clearTimeout(timer)
+  }, [])
+  const { page, fold } = place
+  return (
+    <View className="bg-background flex-1">
+      <View
+        className="flex-1"
+        style={{
+          paddingLeft: page.left,
+          paddingRight: page.right,
+          paddingTop: page.top,
+          paddingBottom: page.bottom,
+        }}
+      >
+        {problem ? (
+          <View className="flex-1 justify-center">
+            <EmptyState
+              icon={BookX}
+              {...PROBLEMS[problem]}
+              action={{ label: "Go Back", onPress: leaveReader }}
+            />
+          </View>
+        ) : late ? (
+          <SkeletonGroup className="flex-1 flex-row">
+            <Lines />
+            {fold === null ? null : <Lines />}
+          </SkeletonGroup>
+        ) : null}
+      </View>
+      <WayBack bar={place.bar} />
+    </View>
+  )
+}

@@ -35,6 +35,8 @@ export interface ReaderPlace {
     | { kind: "row"; top: number; left: number; right: number }
   /** What the words of the book keep free. It is the same with and without the bars. */
   page: Insets
+  /** Where the fold stands between two pages, or null when there is one. */
+  fold: number | null
   /** The line with the cover, the chapter and the play button. */
   line: Low
   /** The track that goes through the chapter's pages. */
@@ -111,6 +113,7 @@ export function readerPlace(
     const [side, gap] = fold === null ? [SIDE, 12] : [FROM_FOLD, FROM_FOLD]
     return {
       bar,
+      fold,
       page: { left, right, top, bottom: bottom + BUTTON.height + 12 },
       track: {
         ...box,
@@ -125,6 +128,7 @@ export function readerPlace(
   const above = bottom + BUTTON.height + 2
   return {
     bar,
+    fold,
     page: { left, right, top, bottom: above + TRACK + 4 },
     track: {
       left: left + side,

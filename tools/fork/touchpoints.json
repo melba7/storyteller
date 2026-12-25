@@ -118,8 +118,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 5,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets. The loading view is asked for its spinner, not the settings pages' card shapes."
+      "markers": 8,
+      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
