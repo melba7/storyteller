@@ -13,7 +13,7 @@ import {
 } from "@/modules/podcasts/bookmarks"
 import { deleteBookmark, renameBookmark } from "@/modules/podcasts/dbBookmarks"
 import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
-import { CHOSEN, ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
+import { CHOSEN, END_OUT, ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { formatTime } from "@/modules/podcasts/playbackRules"
@@ -185,7 +185,7 @@ export function BookmarkRow({
                 .join(" \u00b7 ")}
             </Text>
           </View>
-          <View className="-mr-[9px]">
+          <View style={{ marginRight: -END_OUT }}>
             <EpisodeMenuSurface
               layout={MENU}
               label={`More for ${bookmark.title}`}

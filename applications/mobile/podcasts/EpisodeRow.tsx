@@ -12,7 +12,7 @@ import {
   showsRowDownload,
 } from "@/modules/podcasts/episodeLook"
 import { dateLineParts, stripHtml } from "@/modules/podcasts/episodeRowLook"
-import { CHOSEN, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
+import { CHOSEN, END_OUT, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { spokenLength } from "@/modules/podcasts/lengths"
@@ -246,7 +246,10 @@ function EpisodeRowView({
           <PlayCapsule episode={episode} show={show} />
           {picking ? null : (
             // The buttons are 44 to touch and 29 high in the row; the "…" ends 4 before the edge.
-            <View className="-my-2 -mr-[9px] flex-row items-center">
+            <View
+              className="-my-2 flex-row items-center"
+              style={{ marginRight: -END_OUT }}
+            >
               {Podcasts !== null &&
               showsRowDownload(episode.id, downloadInfo?.state) ? (
                 <DownloadButton episode={episode} size={44} quiet />

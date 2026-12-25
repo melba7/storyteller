@@ -30,5 +30,11 @@ export const ORDER_ROW = {
 /** Where the words of a row in an order start, and so the line under it. */
 export const ORDER_WORDS = ORDER_ROW.picture + ORDER_ROW.gap
 
+/**
+ * The dots, the grip or the bin at a row's end stand in a square of 44 for the finger, which reaches
+ * this far past the row: what one sees ends where the row does, at the same place in every list.
+ */
+export const END_OUT = 12
+
 /** How far a quiet ground behind a row goes past its words, and its corners. */
 export const CHOSEN = { margin: 12, corner: 14 } as const

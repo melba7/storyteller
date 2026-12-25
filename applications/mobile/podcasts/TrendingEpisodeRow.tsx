@@ -3,6 +3,7 @@ import { useRouter, useSegments } from "expo-router"
 import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { END_OUT } from "@/modules/podcasts/episodeRowSize"
 import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 import { chartPreview, trendingLine } from "@/modules/podcasts/trendingEpisode"
@@ -93,8 +94,7 @@ export function TrendingEpisodeRow({
         />
       </PressableScale>
       {preview ? (
-        // The dots end where the row ends; the area around them reaches past it.
-        <View style={{ marginRight: -12 }}>
+        <View style={{ marginRight: -END_OUT }}>
           <EpisodeMenu episode={preview.episode} show={preview.show} />
         </View>
       ) : null}
