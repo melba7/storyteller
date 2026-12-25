@@ -21,8 +21,10 @@ type OwnSwipeViewProps = ViewProps & {
   holdTint?: ColorValue | undefined
   /** What lies behind the row while it is lifted. A row has no ground of its own. */
   holdGround?: ColorValue | undefined
-  /** How far that ground goes past the row at the sides (12), and its corners (20). */
+  /** How far that ground goes past it at the sides (12) and over and under it (0). */
   holdMargin?: number
+  holdOver?: number
+  /** The ground's corners (20). */
   holdCorner?: number
   /** The id of the entry that was chosen, or "open" for a tap on what was lifted. */
   onHold?: (event: { nativeEvent: { id: string } }) => void
