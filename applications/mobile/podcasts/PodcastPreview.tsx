@@ -22,7 +22,6 @@ import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
-import { OVER_PICTURE } from "./PodcastShow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { shareContent } from "./ShareButton"
@@ -30,6 +29,7 @@ import { websiteItem } from "./ShowBarButtons"
 import { EpisodesHeading } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
 import { useBarOverPicture } from "./useBarOverPicture"
+import { useClearTop } from "./useClearTop"
 import { usePageFrame } from "./usePageFrame"
 import { usePreview } from "./usePreview"
 import { closeOpenRow } from "./useSwipeRow"
@@ -56,6 +56,7 @@ export function PodcastPreview({
     usePreview(feedUrl, episode)
   const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
   const beside = useStandingFold() !== null
+  const clearTop = useClearTop()
   const show = useMemo(() => {
     const read = preview?.show ?? nothingYet(feedUrl)
     // The picture that the page zoomed out of stays, or it would be swapped for its twin.
@@ -99,7 +100,7 @@ export function PodcastPreview({
           </Halves>
         </ToneProvider>
       )}
-      <Stack.Screen options={OVER_PICTURE} />
+      <Stack.Screen options={clearTop} />
       {/* White clock and battery while the coloured head is under them. */}
       {statusBarOnWash({
         focused: isFocused,
