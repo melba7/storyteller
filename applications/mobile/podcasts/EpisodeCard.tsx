@@ -26,8 +26,8 @@ import { MenuPeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { playQueued } from "./QueueRow"
 import { useDownloadState } from "./useDownloads"
-import { moveToEnd } from "./useUpNext"
 import { useTileScale } from "./useTileScale"
+import { moveToEnd } from "./useUpNext"
 
 /** The picture is whole down to here and gone from there, as parts of the card's height. */
 const MELTS = { from: 0.46, to: 0.62 }

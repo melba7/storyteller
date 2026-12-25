@@ -46,7 +46,7 @@ describe("a page's title", () => {
 
   it("is drawn by the page itself beside the strip, where the bar draws none", () => {
     expect(SCREENS.get(path.join("podcasts", "ScreenBar.tsx"))).toMatch(
-      /inPage = large && !inSheet && strip !== null && !overField/,
+      /inPage = large && strip !== null && !overField/,
     )
     // The bar of a tab's page and of a list. In a sheet iOS draws the title.
     const large = filesWith(/<(ScreenBar|LargeTitleBar)\s[^>]*?\blarge\b/)

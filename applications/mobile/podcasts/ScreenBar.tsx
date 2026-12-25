@@ -45,8 +45,6 @@ export interface ScreenBarProps {
   large?: boolean
   /** The page has iOS's search field (`Stack.SearchBar`). */
   search?: boolean
-  /** The page is in a sheet, where iOS always draws the title. */
-  inSheet?: boolean
   /**
    * The round account button at the right end of the title's row (a tab root's): it opens Profile
    * as a sheet.
@@ -116,7 +114,6 @@ export function ScreenBar({
   right,
   large = false,
   search = false,
-  inSheet = false,
   account = false,
   titleHidden = false,
 }: ScreenBarProps) {
@@ -126,7 +123,7 @@ export function ScreenBar({
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
   // Where the field has a row of its own under the title, the title stays iOS's.
   const overField = search && fieldUnderTitle(window)
-  const inPage = large && !inSheet && strip !== null && !overField
+  const inPage = large && strip !== null && !overField
   const clearTop = useClearTop()
   const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
@@ -159,7 +156,7 @@ export function ScreenBar({
       >
         {title}
       </Stack.Title>
-      {large && !inSheet && !search ? (
+      {large && !search ? (
         <>
           <Stack.Screen options={clearTop} />
           <PageTopShade />
