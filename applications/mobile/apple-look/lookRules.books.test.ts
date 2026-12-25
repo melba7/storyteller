@@ -44,11 +44,24 @@ describe("Books lists", () => {
 })
 
 describe("The people on a book's page", () => {
+  const words =
+    SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx")) ?? ""
+
   it("stand on one line without wrapping, which put names with a wider touch 11 too low", () => {
-    const words = SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx"))
-    expect(words).toMatch(/oneLine \? "flex-row gap-\[5px\] pt-1" : "pt-1"/)
+    expect(words).toMatch(/oneLine \? "flex-row pt-0\.5" : "pt-0\.5"/)
     expect(words).not.toMatch(/flex-wrap/)
-    expect(words).toContain('by={oneLine ? "· Read by " : "Read by "}')
+  })
+
+  it("read as one run of text: the dot and the spaces around it are letters of the second name's line", () => {
+    // A gap between the two was wider than a space, so the dot stood nearer to "Read by".
+    expect(words).toContain('by={oneLine ? " · Read by " : "Read by "}')
+    expect(words).not.toMatch(/oneLine \? "[^"]*\bgap-/)
+  })
+
+  it("keep their touch to themselves where each has a line of its own", () => {
+    // The lower half of the author's name opened the page of who read it.
+    expect(words).toContain("under={stacked ? 0 : REACH}")
+    expect(words).toContain("over={stacked ? 0 : REACH}")
   })
 })
 

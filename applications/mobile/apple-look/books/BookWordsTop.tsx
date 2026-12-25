@@ -14,7 +14,7 @@ import { type PageLink, factsLine, peopleLinks } from "./bookPage"
 import { type Format } from "./carryOn"
 import { fitsOneLine } from "./pageLayout"
 
-/** A line of names is 22 high. What a finger can touch goes this much further, up and down. */
+/** A line of names is 22 high. What a finger can touch goes this much further, where there is room. */
 const REACH = 11
 
 /** Title, subtitle, who wrote and read it, what it is about, and one quiet line of facts. */
@@ -64,8 +64,9 @@ const namesOf = (people: readonly PageLink[]) =>
   people.map(({ name }) => name).join(", ")
 
 /**
- * "Mara Ellison · Read by Theo Grant" in one line. Where that is too long, who read it has a line
- * of its own. Each name leads to its page, and more than one to a menu with all of them.
+ * "Mara Ellison · Read by Theo Grant" in one line, 2 under the title or the subtitle. Where that is
+ * too long, who read it has a line of its own. Each name leads to its page, and more than one to a
+ * menu with all of them.
  */
 function People({ book }: { book: BookWithRelations }) {
   const { width } = usePageFrame()
@@ -79,16 +80,27 @@ function People({ book }: { book: BookWithRelations }) {
       width,
       fontScale,
     )
-  // The dot belongs to the second name: beside the two, whose touch reaches over their line, it did
-  // not stand on that line. Nor may the row wrap: then they stood 11 too low.
+  const stacked = both && !oneLine
+  // It reads as one run of text and is two, because a finger needs 44 for a name and a link inside a
+  // text is only as high as its letters. So the dot and the spaces around it are letters too, of the
+  // second one. The row may not wrap: a wrapped row counted the wider touch, and the names stood 11
+  // too low, with the dot over them.
   return (
-    <View className={oneLine ? "flex-row gap-[5px] pt-1" : "pt-1"}>
-      <Names people={authors} label="Open authors" lines={both ? 1 : 2} />
+    <View className={oneLine ? "flex-row pt-0.5" : "pt-0.5"}>
+      <Names
+        people={authors}
+        label="Open authors"
+        lines={both ? 1 : 2}
+        over={REACH}
+        under={stacked ? 0 : REACH}
+      />
       <Names
         people={narrators}
         label="Open narrators"
-        by={oneLine ? "· Read by " : "Read by "}
+        by={oneLine ? " · Read by " : "Read by "}
         lines={both ? 1 : 2}
+        over={stacked ? 0 : REACH}
+        under={REACH}
       />
     </View>
   )
@@ -99,12 +111,17 @@ function Names({
   label,
   by = "",
   lines,
+  over,
+  under,
 }: {
   people: PageLink[]
   label: string
   /** The quiet words before the names. */
   by?: string
   lines: number
+  /** How far what a finger can touch goes over the line and under it. */
+  over: number
+  under: number
 }) {
   const tone = useTone()
   return (
@@ -114,8 +131,10 @@ function Names({
       style={{
         alignSelf: "flex-start",
         flexShrink: 1,
-        paddingVertical: REACH,
-        marginVertical: -REACH,
+        paddingTop: over,
+        marginTop: -over,
+        paddingBottom: under,
+        marginBottom: -under,
       }}
     >
       <Text
@@ -124,7 +143,7 @@ function Names({
         numberOfLines={lines}
       >
         {by}
-        <Text variant="second" style={{ color: tone.accent }}>
+        <Text variant="second" style={{ color: tone.ink }}>
           {namesOf(people)}
         </Text>
       </Text>
