@@ -55,7 +55,7 @@ export function PublisherRest({
   if (waiting !== null) return <Shapes heading={waiting} />
   if (error === null && !nothing) return null
   return (
-    <View style={{ paddingLeft: left, paddingRight: right, paddingTop: 20 }}>
+    <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
       {error === null ? (
         <EmptyState
           icon={Podcast}
@@ -66,7 +66,7 @@ export function PublisherRest({
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="Couldn't Load the Shows"
+          title="These Shows Couldn't Be Loaded"
           body={error}
           action={{ label: "Try Again", onPress: onRetry }}
         />

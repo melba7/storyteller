@@ -5,6 +5,7 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { SheetGroups, groupedScreenClass } from "@/apple-look/GroupedList"
 import { PageTitle } from "@/apple-look/PageTitle"
+import { useTone } from "@/apple-look/Tone"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
@@ -36,6 +37,7 @@ export function SettingsPage({
   inTab?: boolean
   children: ReactNode
 }) {
+  const tone = useTone()
   const sides = columnSides(usePageFrame())
   // The title stands where the page's text would begin, not over the column in the middle.
   const top = inTab ? (
@@ -53,6 +55,8 @@ export function SettingsPage({
     className: `flex-1 ${inTab ? groupedScreenClass : "bg-sheet"}`,
     contentContainerStyle: { ...sides, flexGrow: 1, paddingBottom: 48 },
     contentInsetAdjustmentBehavior: "automatic" as const,
+    // On a page in a cover's colour the groups stand on that.
+    style: tone.kind === "cover" ? { backgroundColor: tone.page } : undefined,
   }
   const content = (
     <>

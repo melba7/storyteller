@@ -3,13 +3,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { type DirectoryShow } from "./directory"
 import {
-  channelLine,
   foldName,
   forgetPublishers,
   heldPublisher,
   loadPublisher,
   publisherUrl,
   showsOf,
+  showCount,
   sortPublisher,
 } from "./publisher"
 
@@ -193,11 +193,11 @@ describe("sortPublisher", () => {
   })
 })
 
-describe("channelLine", () => {
-  it("counts the shows", () => {
-    expect(channelLine(0, false)).toBe("Channel")
-    expect(channelLine(1, false)).toBe("Channel · 1 Show")
-    expect(channelLine(12, false)).toBe("Channel · 12 Shows")
-    expect(channelLine(200, true)).toBe("Channel · 200+ Shows")
+describe("showCount", () => {
+  it("counts the shows, and says nothing while there are none", () => {
+    expect(showCount(0, false)).toBe("")
+    expect(showCount(1, false)).toBe("1 Show")
+    expect(showCount(12, false)).toBe("12 Shows")
+    expect(showCount(200, true)).toBe("200+ Shows")
   })
 })

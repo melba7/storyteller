@@ -17,10 +17,11 @@ export function EpisodeBookmarks({
   if (bookmarks.length === 0) return null
   return (
     <EpisodeSection title="Bookmarks">
-      {bookmarks.map((bookmark) => (
+      {bookmarks.map((bookmark, index) => (
         <BookmarkRow
           key={bookmark.id}
           bookmark={bookmark}
+          last={index === bookmarks.length - 1}
           onPlay={() => playBookmark(bookmark, episode, show)}
         />
       ))}

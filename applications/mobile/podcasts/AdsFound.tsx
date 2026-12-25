@@ -18,8 +18,8 @@ function state({ undone, unsure, skipped }: AdRow): string {
 }
 
 /**
- * The ads in this episode: from when to when each one is, what kind, who and its first words. A tap
- * plays from the ad's start, so the listener can check it. Nothing when no ads were found.
+ * The ads in this episode: who each one is for, what kind it is and from when to when, and its first
+ * words. A tap plays from the ad's start, so the listener can check it. Nothing when none were found.
  */
 export function AdsFound({
   episode,
@@ -53,9 +53,15 @@ export function AdsFound({
               <Text
                 variant="second"
                 className="font-medium"
-                style={{ color: tone.ink, fontVariant: ["tabular-nums"] }}
+                style={{ color: tone.ink }}
               >
-                {[`${row.time} to ${row.until}`, row.kind, row.advertiser]
+                {row.advertiser || row.kind}
+              </Text>
+              <Text
+                variant="caption"
+                style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
+              >
+                {[row.advertiser ? row.kind : "", `${row.time} to ${row.until}`]
                   .filter((part) => part !== "")
                   .join(" · ")}
               </Text>

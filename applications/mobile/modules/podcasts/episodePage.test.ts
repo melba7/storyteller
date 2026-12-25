@@ -2,12 +2,14 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  EPISODE_HEAD,
   episodeFacts,
   episodeLine,
   episodePill,
   episodeTop,
   initialsOf,
   longDate,
+  titleLines,
 } from "./episodePage"
 
 const NOW = new Date(2026, 11, 25, 9, 41).getTime()
@@ -17,33 +19,77 @@ const at = (year: number, month: number, day: number) =>
 describe("episodeTop", () => {
   const side = { height: 82, atSide: true }
   const over = { height: 98, atSide: false }
+  /** Every position: the room, whether a list stands beside it, the bar, and the mini player. */
+  const POSITIONS = {
+    closed: [{ width: 466, height: 678 }, false, side, 72],
+    open: [{ width: 475.5, height: 669 }, true, side, 72],
+    "open, upright": [{ width: 669, height: 951 }, false, over, 139],
+    "Split View": [{ width: 469, height: 669 }, false, side, 72],
+    iPhone: [{ width: 402, height: 874 }, false, over, 139],
+  } as const
+  /** Mo's text size. */
+  const scale = 1.118
 
-  it("has Apple's large picture in the left half and on the upright open phone", () => {
-    expect(episodeTop({ width: 475.5, height: 669 }, true, side)).toEqual({
-      side: 300,
-      top: 36,
-    })
-    expect(episodeTop({ width: 669, height: 951 }, false, over)).toEqual({
-      side: 300,
+  it("has a large picture beside a list and on the upright open phone", () => {
+    const { closed, open, iPhone } = POSITIONS
+    const upright = POSITIONS["open, upright"]
+    const words = { lines: 2, scale }
+    const place = (position: typeof open | typeof closed | typeof upright) =>
+      episodeTop(position[0], position[1], position[2], words)
+    expect(place(open)).toEqual({ side: 264, top: 36, across: false, gap: 36 })
+    expect(place(upright).side).toBe(300)
+    expect(place(closed)).toMatchObject({ side: 200, top: 36 })
+    expect(episodeTop(iPhone[0], iPhone[1], iPhone[2], words)).toMatchObject({
+      side: 200,
       top: 108,
     })
   })
 
-  it("has a smaller one on the closed phone, in Split View and on an iPhone", () => {
-    expect(episodeTop({ width: 466, height: 678 }, false, side)).toEqual({
-      side: 200,
-      top: 36,
-    })
-    expect(episodeTop({ width: 469, height: 669 }, false, side).side).toBe(200)
-    expect(episodeTop({ width: 402, height: 874 }, false, over)).toEqual({
-      side: 200,
-      top: 108,
-    })
+  it.each(Object.entries(POSITIONS))(
+    "keeps the main button over the mini player with a long title: %s",
+    (_, [room, beside, bar, mini]) => {
+      for (const lines of [1, 2, 3, 4, 5]) {
+        const place = episodeTop(room, beside, bar, { lines, scale })
+        const { underDate, underTitle, show, overButtons } = EPISODE_HEAD
+        const words =
+          20 + underDate + 36 * lines + underTitle + show + overButtons + 44
+        const under = place.top + place.side + place.gap + words
+        expect(under).toBeLessThanOrEqual(room.height - mini)
+        expect(place.side).toBeGreaterThanOrEqual(120)
+      }
+    },
+  )
+
+  it("puts the words beside the picture on a phone on its side", () => {
+    const words = { lines: 3, scale }
+    for (const [room, bar] of [
+      [{ width: 678, height: 466 }, side],
+      [{ width: 874, height: 402 }, over],
+    ] as const)
+      expect(episodeTop(room, false, bar, words)).toMatchObject({
+        side: 200,
+        top: 36,
+        across: true,
+      })
+  })
+})
+
+describe("titleLines", () => {
+  // The widths and the lines are read off pictures of the app at Mo's text size.
+  const scale = 1.118
+  it.each([
+    ["The boat that did not come", 340, 2],
+    ["The notary who signed twice", 340, 2],
+    ["One honest minister, ferries and the bridge that opened early", 340, 3],
+    ["Salt", 340, 1],
+  ])("counts the lines of %s", (title, width, lines) => {
+    expect(titleLines(title, width, scale)).toBe(lines)
   })
 
-  it("leaves room for the words on a phone on its side", () => {
-    expect(episodeTop({ width: 678, height: 466 }, false, side).side).toBe(160)
-    expect(episodeTop({ width: 874, height: 402 }, false, over).side).toBe(160)
+  it("takes more lines in larger text, and breaks a word that fits on none", () => {
+    expect(titleLines("The boat that did not come", 340, 2)).toBe(3)
+    expect(titleLines("W".repeat(40), 340, scale)).toBeGreaterThan(2)
+    expect(titleLines("", 340, scale)).toBe(1)
   })
 })
 

@@ -160,8 +160,8 @@ export function PodcastShow({ id }: { id: string }) {
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
-        title={current ? current.title : "Podcast"}
-        titleHidden={Boolean(current)}
+        title={current ? current.title : "Show"}
+        titleHidden
         right={
           current
             ? showBarItems({

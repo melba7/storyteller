@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useTheme } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { CloudOff } from "lucide-react-native"
+import { CloudOff, SearchX } from "lucide-react-native"
 import { type ReactNode, useCallback, useEffect, useMemo, useRef } from "react"
 import { FlatList, View } from "react-native"
 
@@ -11,6 +11,7 @@ import { colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
+import { FEED_GONE } from "@/modules/podcasts/nativeError"
 import {
   type EpisodeTarget,
   type Preview,
@@ -81,7 +82,7 @@ export function PodcastPreview({
       {error ? (
         <BelowBar>
           <EmptyState
-            icon={CloudOff}
+            icon={error === FEED_GONE ? SearchX : CloudOff}
             title="This Show Didn't Open"
             body={error}
             action={{ label: "Try Again", onPress: again }}
@@ -117,8 +118,8 @@ export function PodcastPreview({
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
-        title={preview?.show.title ?? "Podcast"}
-        titleHidden={!error}
+        title={preview?.show.title ?? "Show"}
+        titleHidden
         right={
           preview ? (
             <Stack.Toolbar.Menu

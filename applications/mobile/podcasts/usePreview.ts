@@ -60,6 +60,8 @@ export function usePreview(
         if (current) setPreview(previewFromFeed(feedUrl, feed))
       },
       (cause: unknown) => {
+        // The page says it in plain words. The server's own answer is only here.
+        console.warn("Couldn't read the feed", cause)
         if (current) setError(readableError(cause))
       },
     )
