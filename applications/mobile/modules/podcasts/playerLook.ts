@@ -116,24 +116,3 @@ export function sleepWords(
     text: left === null ? "End" : `${Math.max(1, Math.ceil(left / 60))}m`,
   }
 }
-
-/**
- * The background of a chip that is off, for the sheet's ink. It is see-through, because the
- * chips sit at the foot of the sheet's gradient, where a solid colour mixed from its top can be
- * the very colour behind it. White in both cases: it lightens a light sheet under black text.
- */
-export function chipRest(ink: "#ffffff" | "#000000"): string {
-  return ink === "#ffffff" ? "#ffffff24" : "#ffffff4d"
-}
-
-/**
- * What lies under the bar of a switch that is off, which iOS draws see-through. On a light phone
- * that bar is a dark grey: on a dark sheet it needs more light under it, or it has the very colour
- * of the row of the chapter that plays.
- */
-export function switchRest(
-  ink: "#ffffff" | "#000000",
-  lightPhone: boolean,
-): string {
-  return ink === "#ffffff" && lightPhone ? "#ffffff99" : chipRest(ink)
-}

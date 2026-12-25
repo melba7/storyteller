@@ -128,10 +128,18 @@ describe("the podcast player's sheets", () => {
     },
   )
 
-  it("keeps the Skip heading over the chapters while they scroll", () => {
+  it("draws the chapters of both players as the same plain rows, without switches", () => {
+    const books =
+      SCREENS.get(join("apple-look", "bookPlayer", "BookChapterList.tsx")) ?? ""
+    for (const list of [code("ChapterList"), books]) {
+      expect(list).toMatch(/<ChapterRow\b[\s\S]*?<Bars \/>/)
+      expect(list).not.toMatch(/<Switch\b/)
+    }
+    // Skipping is in the held menu, a swipe and an action of VoiceOver.
     expect(code("ChapterList")).toMatch(
-      />\s*Skip\s*<\/Text>[\s\S]*<ScrollView\b/,
+      /<EpisodeRowSwipe\b[\s\S]*?hold=[\s\S]*?accessibilityActions=/,
     )
-    expect(code("ChapterList")).toMatch(/trackColor=\{\{ false:/)
+    expect(shared("ChapterRow")).toMatch(/skipped \? \{ opacity: 0\.5 \}/)
+    expect(shared("PlayingBars")).toMatch(/!useReducedMotion\(\) && moving/)
   })
 })

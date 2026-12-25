@@ -1,14 +1,16 @@
 // LOFI-FORK: the chapters of a book in the picture's place (see FORK.md).
 import { useRef } from "react"
-import { ScrollView, type ScrollViewInstance, View } from "react-native"
+import { ScrollView, type ScrollViewInstance } from "react-native"
 
+import { ChapterRow } from "@/apple-look/player/ChapterRow"
 import { usePlayerColors } from "@/apple-look/player/PlayerGround"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
-import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
-import { Text } from "@/components/ui/text"
+import { PlayingBars } from "@/apple-look/player/PlayingBars"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { rowPress } from "@/podcasts/rowPress"
+import { useAppSelector } from "@/store/appState"
+import { getIsPlaying } from "@/store/selectors/bookshelfSelectors"
 
 import { useChapterMoves, usePlayingChapter } from "./useChapterMoves"
 
@@ -31,11 +33,8 @@ export function BookChapterList({ ready }: { ready: boolean }) {
     >
       {chapters.map((chapter, index) => {
         const now = index === playing
-        const words = [
-          chapter.title,
-          chapter.length === null ? null : formatTime(chapter.length),
-          now ? "playing" : null,
-        ].filter(Boolean)
+        const length = chapter.length === null ? "" : formatTime(chapter.length)
+        const words = [chapter.title, length, now ? "playing" : ""]
         return (
           <PressableScale
             key={`${chapter.file}-${chapter.start}-${index}`}
@@ -43,7 +42,7 @@ export function BookChapterList({ ready }: { ready: boolean }) {
             haptic="pick"
             className={rowPress(colors.ink)}
             accessibilityRole="button"
-            accessibilityLabel={words.join(", ")}
+            accessibilityLabel={words.filter(Boolean).join(", ")}
             accessibilityState={{ selected: now }}
             onLayout={
               now
@@ -57,34 +56,18 @@ export function BookChapterList({ ready }: { ready: boolean }) {
             }
             onPress={() => void play(chapter)}
           >
-            <View className="min-h-[52px] flex-row items-center gap-3 py-2">
-              <Text
-                variant="queueTitle"
-                className={now ? "flex-1 font-semibold" : "flex-1"}
-                style={{ color: colors.ink }}
-                numberOfLines={3}
-                maxFontSizeMultiplier={WORDS_MAX_SCALE}
-              >
-                {chapter.title}
-              </Text>
-              <Text
-                variant="caption"
-                style={{
-                  color: now ? colors.ink : colors.tint,
-                  fontVariant: ["tabular-nums"],
-                }}
-                maxFontSizeMultiplier={WORDS_MAX_SCALE}
-              >
-                {now
-                  ? "Playing"
-                  : chapter.length === null
-                    ? ""
-                    : formatTime(chapter.length)}
-              </Text>
-            </View>
+            <ChapterRow
+              title={chapter.title}
+              time={length}
+              bars={now ? <Bars /> : null}
+            />
           </PressableScale>
         )
       })}
     </ScrollView>
   )
+}
+
+function Bars() {
+  return <PlayingBars moving={useAppSelector(getIsPlaying)} />
 }

@@ -1,34 +1,37 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRef } from "react"
-import { ScrollView, type ScrollViewInstance, Switch, View } from "react-native"
-import { useUniwind } from "uniwind"
+import { ScrollView, type ScrollViewInstance, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { ChapterRow } from "@/apple-look/player/ChapterRow"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
+import { PlayingBars } from "@/apple-look/player/PlayingBars"
 import { Text } from "@/components/ui/text"
+import { SKIP_CHAPTER, chapterMenu } from "@/modules/podcasts/chapterMenu"
 import {
   chaptersMadeByPhone,
   currentChapterIndex,
   MADE_CHAPTERS_NOTE,
 } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
+import { HOLDS } from "@/modules/podcasts/ownSwipeView"
 import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { switchRest } from "@/modules/podcasts/playerLook"
-import { isDarkTheme } from "@/modules/podcasts/theme"
+import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
+import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { PressableScale } from "./PressableScale"
-import { pick } from "./haptics"
+import { openHeldMenu } from "./heldMenu"
 import { useSheet } from "./playerSheetContext"
 import { rowPress } from "./rowPress"
 import { chapterActions } from "./useChapters"
+import { closeOpenRow } from "./useSwipeRow"
 
 /**
- * The chapters of the episode: the one playing says so, a tap plays from the start of a chapter,
- * and each has a switch, under "Skip", to skip it. A skipped chapter is jumped over as ads are, but
- * one you tap or seek into plays.
+ * The chapters of the episode. A tap plays from the start of a chapter. A swipe to the left or the
+ * menu of a held row skips it: it is jumped over as ads are, but plays when tapped or sought into.
  */
 export function ChapterList({
   episodeId,
@@ -43,49 +46,26 @@ export function ChapterList({
   )
   const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
-  const switchOff = switchRest(sheet.ink, !isDarkTheme(useUniwind().theme))
   // The chapter playing is in sight when the list opens: on a short sheet it was cut in half below.
   const list = useRef<ScrollViewInstance>(null)
   const placed = useRef(false)
 
-  function play(chapter: PodcastChapter) {
-    pick()
-    void player.seekTo(chapter.start)
-    void player.play()
-  }
-
   return (
     <View className="flex-1">
-      {/* Above the list, so the switches keep their word while the chapters scroll. */}
-      <View className="flex-row items-end gap-3 pb-1">
-        <Text
-          variant="caption"
-          className="flex-1"
-          style={{ color: sheet.muted }}
-        >
-          {chaptersMadeByPhone(chapters) ? MADE_CHAPTERS_NOTE : ""}
+      {chaptersMadeByPhone(chapters) ? (
+        <Text variant="caption" className="pb-1" style={{ color: sheet.muted }}>
+          {MADE_CHAPTERS_NOTE}
         </Text>
-        {/* What the switches under it do. Each says it to VoiceOver itself. */}
-        <Text
-          variant="caption"
-          className="text-center"
-          style={{ color: sheet.muted, width: SWITCH_ROOM }}
-          maxFontSizeMultiplier={1.3}
-          accessibilityElementsHidden
-          importantForAccessibility="no"
-        >
-          Skip
-        </Text>
-      </View>
+      ) : null}
       <ScrollView
         ref={list}
         contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
         showsVerticalScrollIndicator={false}
+        onScrollBeginDrag={closeOpenRow}
       >
         {chapters.map((chapter, index) => (
           <View
             key={`${chapter.start}-${index}`}
-            className="flex-row items-center gap-3"
             onLayout={
               index === playing
                 ? (event) => {
@@ -97,61 +77,21 @@ export function ChapterList({
                 : undefined
             }
           >
-            <PressableScale
-              size="row"
-              // `play` ticks itself.
-              haptic={false}
-              className={`flex-1 ${rowPress(sheet.ink)}`}
-              accessibilityRole="button"
-              accessibilityLabel={`Play chapter ${chapter.title} from ${formatTime(chapter.start)}`}
-              accessibilityState={{ selected: index === playing }}
-              onPress={() => play(chapter)}
-            >
-              <View className="min-h-14 flex-row items-center gap-3 py-1.5">
-                {chapter.imageUrl ? (
-                  <Artwork
-                    uri={chapter.imageUrl}
-                    size={44}
-                    className="rounded-[5px] border-0"
-                  />
-                ) : null}
-                <View
-                  className={chapter.skipped ? "flex-1 opacity-50" : "flex-1"}
-                >
-                  <Text
-                    variant="queueTitle"
-                    className={index === playing ? "font-semibold" : ""}
-                    style={{ color: sheet.ink }}
-                    numberOfLines={3}
-                  >
-                    {chapter.title}
-                  </Text>
-                  <Text
-                    variant="caption"
-                    style={{
-                      color: index === playing ? sheet.quiet : sheet.muted,
-                    }}
-                  >
-                    {index === playing
-                      ? `${formatTime(chapter.start)} · Playing`
-                      : formatTime(chapter.start)}
-                  </Text>
-                </View>
-              </View>
-            </PressableScale>
-            <View className="items-center" style={{ width: SWITCH_ROOM }}>
-              <Switch
-                style={{ transform: [{ scale: 0.8 }] }}
-                // iOS draws its bar for a light page, which this one is not.
-                ios_backgroundColor={switchOff}
-                trackColor={{ false: switchOff }}
-                value={chapter.skipped}
-                accessibilityLabel={`Skip the chapter ${chapter.title}`}
-                onValueChange={(skipped) =>
-                  chapterActions.setSkipped(nativeId, chapter.start, skipped)
-                }
-              />
-            </View>
+            <Chapter
+              chapter={chapter}
+              now={index === playing}
+              onPlay={() => {
+                void player.seekTo(chapter.start)
+                void player.play()
+              }}
+              onSkip={() =>
+                chapterActions.setSkipped(
+                  nativeId,
+                  chapter.start,
+                  !chapter.skipped,
+                )
+              }
+            />
           </View>
         ))}
       </ScrollView>
@@ -159,17 +99,78 @@ export function ChapterList({
   )
 }
 
-/** The room of a switch, which its word stands over. */
-const SWITCH_ROOM = 56
+function Chapter({
+  chapter: { title, start, imageUrl, skipped },
+  now,
+  onPlay,
+  onSkip,
+}: {
+  chapter: PodcastChapter
+  now: boolean
+  onPlay: () => void
+  /** Skips it from now on, or no longer. */
+  onSkip: () => void
+}) {
+  const sheet = useSheet()
+  const { layout, swipe } = chapterMenu(skipped)
+  const time = formatTime(start)
+  const choose = (id: string) => (id === SKIP_CHAPTER ? onSkip() : onPlay())
+  return (
+    <EpisodeRowSwipe
+      actions={[swipe]}
+      enabled
+      onAction={onSkip}
+      hold={{ entries: layoutEntries(layout), onSelect: choose }}
+    >
+      <PressableScale
+        size="row"
+        haptic="pick"
+        className={rowPress(sheet.ink)}
+        accessibilityRole="button"
+        accessibilityLabel={`Play chapter ${title} from ${time}${skipped ? ", skipped" : ""}`}
+        accessibilityState={{ selected: now }}
+        accessibilityActions={[{ name: swipe.id, label: swipe.title }]}
+        onAccessibilityAction={onSkip}
+        onPress={onPlay}
+        {...(HOLDS
+          ? {}
+          : { onLongPress: () => openHeldMenu(title, layout, choose) })}
+      >
+        <ChapterRow
+          title={title}
+          time={time}
+          skipped={skipped}
+          bars={now ? <Bars /> : null}
+          picture={
+            imageUrl ? (
+              <Artwork
+                uri={imageUrl}
+                size={44}
+                className="rounded-[5px] border-0"
+              />
+            ) : null
+          }
+        />
+      </PressableScale>
+    </EpisodeRowSwipe>
+  )
+}
+
+function Bars() {
+  return <PlayingBars moving={usePlayerValue((v) => v.isPlaying)} />
+}
 
 const TITLE_WIDTHS = ["58%", "72%", "46%", "64%", "52%"] as const
 
 /** What stands there while the chapters are on their way: rows as high as theirs. */
 export function ChapterShapes() {
   return (
-    <SkeletonGroup className="flex-1 pt-7">
+    <SkeletonGroup className="flex-1">
       {TITLE_WIDTHS.map((title) => (
-        <View key={title} className="h-14 justify-center gap-2">
+        <View
+          key={title}
+          className="h-[52px] flex-row items-center justify-between"
+        >
           <Skeleton width={title} height={15} />
           <Skeleton width={44} height={10} />
         </View>
