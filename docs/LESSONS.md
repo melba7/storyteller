@@ -802,3 +802,8 @@ One line per lesson.
   Up Next, "Play Next" shining through "Played" in the lists of episodes. The
   second one was there since the swipes were built, because every picture was
   taken after the finger had let go. Take pictures while it still pulls.
+- `PressableScale` puts `style` on the scaled view inside its Pressable, and
+  `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
+  leaves the Pressable as wide as its fixed children, so a `flex: 1` text
+  column gets zero width. The Trending Episodes rows showed only covers and
+  "E" marks for that reason (TestFlight 81). Give it `className="flex-1"` too.
