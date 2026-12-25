@@ -21,8 +21,27 @@ export function readableError(cause: unknown): string {
 
 const OFFLINE = "No internet connection. Try again when you're online."
 
-/** iOS's and React Native's own network words, which mean little to a listener. */
+/**
+ * A server's answer in numbers and iOS's and React Native's own network words, which mean little to
+ * a listener: what happened, and what one can do.
+ */
 const PLAIN: [RegExp, string][] = [
+  [
+    /podcast's server answered with status (404|410)/i,
+    "This show's feed has moved or ended, so try searching for its name.",
+  ],
+  [
+    /podcast's server answered with status (401|402|403)/i,
+    "This feed is private, and its server doesn't let the app in.",
+  ],
+  [
+    /podcast's server answered with status/i,
+    "The podcast's server has a problem right now, so try again later.",
+  ],
+  [
+    /(directory|charts) answered with status/i,
+    "Apple's podcast directory has a problem right now, so try again later.",
+  ],
   [
     /cannot decode (raw|content) data|cannot parse response|bad server response/i,
     "The podcast's server sent something that can't be read. Try again later.",
