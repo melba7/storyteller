@@ -41,6 +41,11 @@ describe("Books lists", () => {
     expect(SEARCH).toContain('title="No Books Found"')
     expect(SEARCH).toMatch(/term\.trim\(\)/)
   })
+
+  it("has the same words in Search's field in every window", () => {
+    // On the open phone the field has 187 for them, so only a short line fits everywhere.
+    expect(SEARCH).toContain('placeholder="Search Books"')
+  })
 })
 
 describe("The names of Books' shelves", () => {

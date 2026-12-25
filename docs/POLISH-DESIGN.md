@@ -350,8 +350,9 @@ capsules in three columns, two while the phone is half folded, and the books six
 beside each other.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
-tags. Before anything is typed it shows the library's tags, the most used first,
-as the coloured tiles that Podcasts has for its categories.
+tags. The field says "Search Books" in every window. Before anything is typed it
+shows the library's tags, the most used first, as the coloured tiles that
+Podcasts has for its categories.
 
 **A book's tile** is one cover in its own shape, standing on one line with the
 others. Under it stand the title on up to two lines and a quiet line. Every tile
