@@ -16,8 +16,10 @@ import { execPath } from "node:process"
 
 import { bookData } from "./look-books.mjs"
 import { chartRows } from "./look-charts.mjs"
-import { LAMP, readingRows } from "./look-epub.mjs"
+import { readingRows } from "./look-epub.mjs"
 import { DOWNLOADED, idOf } from "./look-kept.mjs"
+import { LAMP } from "./look-lamp.mjs"
+import { ownThings } from "./look-own.mjs"
 import { run, simctl, until } from "./look-phone.mjs"
 import { showData } from "./look-shows.mjs"
 
@@ -75,11 +77,15 @@ export class Library {
     return join(this.data, "Library/Application Support/Podcasts")
   }
 
-  /** What tells this build from another: the JavaScript in it, and what Swift was built. */
+  /** What tells this build from another: its JavaScript and its program. */
   build(folder) {
-    return hashOf(
-      ["main.jsbundle", "Info.plist"].map((name) => join(folder, name)),
-    )
+    const plist = join(folder, "Info.plist")
+    const program = run("/usr/libexec/PlistBuddy", [
+      "-c",
+      "Print :CFBundleExecutable",
+      plist,
+    ]).trim()
+    return hashOf([plist, join(folder, "main.jsbundle"), join(folder, program)])
   }
 
   /** Puts this build into the simulator, on top of the one that is there or from nothing. */
@@ -196,7 +202,7 @@ export class Library {
 
     const { data, swift } = this
     clone(join(this.made, "books"), join(data, "Documents/books"))
-    add(this.books, books.sql)
+    add(this.books, `${books.sql}${ownThings(data, this.app, now)}`)
     add(this.podcasts, `DELETE FROM cache;\n${shows.sql}`)
     for (const [name, text] of Object.entries({
       ...shows.files,
@@ -210,16 +216,25 @@ export class Library {
     return { ...books.ids, ...shows.ids }
   }
 
-  /** Hands the running app the read-aloud book, the way Files or Mail does. Gives its id. */
+  /**
+   * Hands the running app the read-aloud book, the way Files or Mail does. Gives its id. Now and then
+   * the phone loses such a link, so it gets three tries.
+   */
   async takeBook() {
-    const { data, books } = this
-    const inbox = join(data, "Documents/Inbox")
-    mkdirSync(inbox, { recursive: true })
-    clone(join(this.made, "lamp.epub"), join(inbox, "lamp.epub"))
-    simctl("openurl", this.udid, `file://${join(inbox, "lamp.epub")}`)
-    const id = () => ask(books, `SELECT uuid FROM book WHERE title = '${LAMP}'`)
-    await until("The import of the read-aloud book", 90, () => id() !== "")
-    return id()
+    const inbox = join(this.data, "Documents/Inbox")
+    const id = () =>
+      ask(this.books, `SELECT uuid FROM book WHERE title = '${LAMP}' LIMIT 1`)
+    for (let left = 2; ; left -= 1) {
+      mkdirSync(inbox, { recursive: true })
+      clone(join(this.made, "lamp.epub"), join(inbox, "lamp.epub"))
+      simctl("openurl", this.udid, `file://${join(inbox, "lamp.epub")}`)
+      try {
+        await until("The import of the read-aloud book", 20, () => id() !== "")
+        return id()
+      } catch (error) {
+        if (left === 0) throw error
+      }
+    }
   }
 
   /** Where the listener is in that book, while the app is not running. */

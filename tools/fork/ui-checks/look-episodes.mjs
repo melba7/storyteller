@@ -145,6 +145,13 @@ const ABOUT = [
   "We thought this would take ten minutes.",
   "Some places look better in the rain. This one looks exactly the same.",
   "Short, honest and slightly out of breath.",
+  "The recording stops in the middle of a sentence, and that turned out to be the most useful part.",
+  "Nobody wanted to be named, so we have given everybody the name of a fish.",
+  "A story about waiting, with some very good soup in it.",
+  "She kept the receipt for eleven years. This week we found out why.",
+  "What was in the box was not what the label said, and the label was older than the box.",
+  "It starts at a bus stop, and it stays there longer than you would think.",
+  "One wall, two brothers and a colour that neither of them will call blue.",
 ]
 
 /** How many days ago the newest episode of each show came out, in the order of SHOWS. */
@@ -156,16 +163,16 @@ const NEWEST = [
 /** Every episode of a show, newest first. */
 export function episodesOf(show, now) {
   const { file, apart, count } = show
+  const place = SHOWS.indexOf(show)
   const [from, to] = show.minutes
   const next = chance(`episodes ${file}`)
   const seasons = ["cartographers", "bridge", "harbour", "trail"].includes(file)
     ? 10
     : 0
   return Array.from({ length: count }, (_, n) => {
-    const publishedAt = Math.round(
-      now - (NEWEST[SHOWS.indexOf(show)] + n * apart) * DAY,
-    )
-    const about = ABOUT[Math.floor(next() * ABOUT.length)]
+    const publishedAt = Math.round(now - (NEWEST[place] + n * apart) * DAY)
+    // In turn, so that no two rows next to each other say the same, in a show or in a list.
+    const about = ABOUT[(n * 7 + place * 4) % ABOUT.length]
     return {
       id: `look-${file}-${n}`,
       guid: `${file}-${count - n}`,

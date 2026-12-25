@@ -1,87 +1,11 @@
 // The read-aloud book of look.sh (see README.md): twenty-two chapters with a voice's worth of sound,
 // so that the reader, the player and the contents look as they do in a real book. The tour's own
-// book is three short pages. The words were written for this file.
-import { chance, xml } from "./look-draw.mjs"
+// book is three short pages. look-lamp.mjs has the words.
+import { xml } from "./look-draw.mjs"
+import { CHAPTERS, LAMP, paragraphs } from "./look-lamp.mjs"
 
-export const LAMP = "The Lamp at Gull Point"
 /** How long one chapter's sound is, in seconds. look.sh makes one silent sound for all of them. */
 export const CHAPTER_SECONDS = 1483
-
-const CHAPTERS = [
-  "The Light",
-  "Ice",
-  "The Letter",
-  "Forty-One Steps",
-  "What Peder Saw",
-  "The Woman from the Ridge",
-  "A Night Without It",
-  "Tins",
-  "The Second Mooring Post",
-  "Oil and Wicks",
-  "Everyone at the Hall",
-  "The Map of the Point",
-  "Nine Years",
-  "Low Water",
-  "The Supply Boat",
-  "Somebody Answered",
-  "The Argument About the Bell",
-  "Thaw",
-  "What Was Under It",
-  "The Keeper Before Her",
-  "Four O'Clock",
-  "The Lamp, Again",
-]
-
-// The page the reader opens on is read as a whole, so it hangs together.
-const OPENING = [
-  "The letter came on foot, over the ridge, in the pocket of a woman nobody knew.",
-  "She had walked from the railway, which was two days, and she had done it in town shoes.",
-  "Ada gave her the chair by the stove and the last of the good coffee, and asked nothing at all, because people who have walked that far will tell you when they are ready.",
-  "“It is for the keeper of the light,” the woman said, and held it out.",
-  "“That is a title,” said Ada. “It is not a name.”",
-  "“It is what they told me to say.”",
-  "The envelope had been opened once and closed again with a different glue.",
-  "Inside was a single sheet, folded in three, in a hand that leaned backwards as if it were walking into the wind.",
-  "It asked her to put the lamp out for one night.",
-  "It named the night, which was Thursday, and the hour, which was four in the morning, when the tide would be lowest and the fishermen would still be asleep.",
-  "It did not say why.",
-  "It was signed by somebody who had been dead for nine years.",
-  "Ada read it twice, first quickly and then as you read a chart, looking for the depth of the water.",
-  "Then she folded it along its old creases, put it under the lid of the tea tin, and went up to count the stairs.",
-]
-
-const STOCK = [
-  "The harbour lay so still that the boats seemed to have been painted there.",
-  "Nobody said anything about the ice, which was how she knew they had all seen it.",
-  "She counted out loud, as her mother had, and never once came to the same number.",
-  "There were ninety tins, and then there were eighty-eight.",
-  "Old Peder walked out ten paces, stopped, and came back without turning round.",
-  "The wind pushed at the glass like a hand that wanted to be let in.",
-  "“It has never done this in my time,” he said, “and my time has been long.”",
-  "Somebody had left a light on in the hall, and somebody else had gone to turn it off.",
-  "At the top of the stairs the brass was warm, although the fire below it had been out since noon.",
-  "She wrote it down in pencil, so that she could change her mind.",
-  "You could hear the sea talking to itself under the floor of the boathouse.",
-  "The children had written their names on the ice with sticks, and by evening the names had moved.",
-  "It was the kind of cold that makes a sound.",
-  "Marit from the post office brought bread, and news, and stayed until both were finished.",
-  "“If the boat were coming, it would have come,” said the harbour master, who had said the same on Tuesday.",
-  "Ada thought about the woman's shoes, drying by the stove, one of them already too small.",
-  "Far out, where there was nothing on the chart, something answered.",
-  "They had argued about the bell for so long that nobody remembered who had wanted it rung.",
-  "The goat, who had opinions about most things, had none about this.",
-  "He put his cap on the table, which in that house meant that he was going to tell the truth.",
-  "In the morning the tracks went out from the slipway and did not come back.",
-  "She had been given the light, the oil, eleven spare wicks, and no instructions.",
-  "It is hard to be afraid of a place where you know which stair creaks.",
-  "The map showed the point as it had been before the storm, with a road that was now under four feet of water.",
-  "“You could write back,” said Marit, and then heard what she had said.",
-  "By four the sky over the water had gone the colour of slate.",
-  "There is a silence that comes when an engine stops, and this was that silence, without the engine.",
-  "They stood in the doorway and let the warm air out, which is a thing you only do for good news or for bad.",
-  "Someone laughed, and it went across the ice and came back sounding like someone else.",
-  "She trimmed the wick by feel, with her eyes on the dark.",
-]
 
 const page = (title, body) => `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
@@ -89,31 +13,6 @@ const page = (title, body) => `<?xml version="1.0" encoding="UTF-8"?>
 <body>${body}</body>
 </html>
 `
-
-/** The sentences of a chapter, in paragraphs. */
-function paragraphs(index) {
-  const next = chance(`chapter ${index}`)
-  const made =
-    index === 2
-      ? [
-          OPENING.slice(0, 3),
-          OPENING.slice(3, 6),
-          OPENING.slice(6, 9),
-          OPENING.slice(9, 12),
-          OPENING.slice(12),
-        ]
-      : []
-  for (let n = 0; n < 18; n += 1) {
-    const left = [...STOCK]
-    made.push(
-      Array.from(
-        { length: 2 + Math.floor(next() * 4) },
-        () => left.splice(Math.floor(next() * left.length), 1)[0],
-      ),
-    )
-  }
-  return made
-}
 
 const clock = (seconds) => {
   const two = (n) => String(Math.floor(n)).padStart(2, "0")
@@ -134,7 +33,7 @@ export function epubFiles() {
   CHAPTERS.forEach((title, index) => {
     const name = names[index]
     let count = 0
-    const body = paragraphs(index)
+    const body = paragraphs(index + 1)
       .map(
         (made) =>
           `<p>${made.map((text) => `<span id="${name}-s${(count += 1)}">${xml(text)}</span>`).join(" ")}</p>`,
@@ -200,63 +99,50 @@ export const soundNames = () => CHAPTERS.map((_, index) => `ch${index + 1}.m4a`)
 
 /**
  * Where the listener is in it, and what they marked: rows for when the app has taken the book in.
- * `pages` are the addresses that the app gave to the chapters.
+ * `pages` are the addresses that the app gave to the chapters. The place is some pages into the
+ * third chapter, because the reader moves it to the start of the page that it opens on.
  */
 export function readingRows(book, pages, now) {
-  const place = (chapter, progression, highlight, sentence) => ({
-    href: pages[chapter - 1],
-    type: "application/xhtml+xml",
-    title: CHAPTERS[chapter - 1],
-    locations: {
-      ...(sentence && { fragments: [`ch${chapter}-s${sentence}`] }),
-      progression,
-      totalProgression: (chapter - 1 + progression) / CHAPTERS.length,
-    },
-    ...(highlight && { text: { highlight } }),
-  })
-  const quoted = (locator) =>
-    `'${JSON.stringify(locator).replaceAll("'", "''")}'`
+  const place = (chapter, sentence, more) => {
+    const before = (sentence - 1) / paragraphs(chapter).flat().length
+    return `'${JSON.stringify({
+      href: pages[chapter - 1],
+      type: "application/xhtml+xml",
+      title: CHAPTERS[chapter - 1],
+      locations: {
+        fragments: [`ch${chapter}-s${sentence}`],
+        progression: before,
+        totalProgression: (chapter - 1 + before) / CHAPTERS.length,
+      },
+      ...more,
+    }).replaceAll("'", "''")}'`
+  }
   const marks = [
-    [1, 0.2],
-    [3, 0],
-    [3, 0.12],
-    [7, 0.55],
-    [9, 0.31],
-    [12, 0.8],
+    [1, 12],
+    [3, 1],
+    [3, 24],
+    [7, 31],
+    [9, 20],
+    [12, 44],
   ]
   const lit = [
-    [1, 0.1, "It was the kind of cold that makes a sound.", "yellow"],
-    [
-      2,
-      0.4,
-      "There were ninety tins, and then there were eighty-eight.",
-      "green",
-    ],
-    [3, 0.02, OPENING[2], "blue"],
-    [3, 0.1, "It asked her to put the lamp out for one night.", "red"],
-    [
-      8,
-      0.6,
-      "He put his cap on the table, which in that house meant that he was going to tell the truth.",
-      "yellow",
-    ],
-    [
-      11,
-      0.3,
-      "“You could write back,” said Marit, and then heard what she had said.",
-      "magenta",
-    ],
+    [1, 7, "yellow"],
+    [2, 23, "green"],
+    [3, 22, "blue"],
+    [3, 28, "red"],
+    [8, 36, "yellow"],
+    [11, 18, "magenta"],
   ]
   return [
     `DELETE FROM position WHERE book_uuid = '${book}';`,
-    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${quoted(place(3, 0.06, null, 5))}, ${now});`,
+    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${place(3, 23)}, ${now});`,
     ...marks.map(
-      ([chapter, at], n) =>
-        `INSERT INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${quoted(place(chapter, at))});`,
+      ([chapter, sentence], n) =>
+        `INSERT INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${place(chapter, sentence)});`,
     ),
-    ...lit.map(
-      ([chapter, at, words, colour], n) =>
-        `INSERT INTO highlight (uuid, book_uuid, color, locator) VALUES ('look-light-${n}', '${book}', '${colour}', ${quoted(place(chapter, at, words))});`,
-    ),
+    ...lit.map(([chapter, sentence, colour], n) => {
+      const highlight = paragraphs(chapter).flat()[sentence - 1]
+      return `INSERT INTO highlight (uuid, book_uuid, color, locator) VALUES ('look-light-${n}', '${book}', '${colour}', ${place(chapter, sentence, { text: { highlight } })});`
+    }),
   ]
 }

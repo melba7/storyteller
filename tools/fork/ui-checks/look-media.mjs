@@ -26,6 +26,8 @@ const SOURCES = [
   "look-covers",
   "look-draw",
   "look-epub",
+  "look-flat",
+  "look-lamp",
   "look-media",
   "look-shows",
   "look-titles",

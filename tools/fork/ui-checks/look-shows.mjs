@@ -8,6 +8,7 @@ import { coverSvg } from "./look-covers.mjs"
 import { chance, xml } from "./look-draw.mjs"
 import { episodesOf, transcript } from "./look-episodes.mjs"
 import { idOf, keptFiles } from "./look-kept.mjs"
+import { bookmarkRows, playlistRows } from "./look-lists.mjs"
 import { CHART_SHOWS, SHOWS } from "./look-titles.mjs"
 import { sql } from "./made-books.mjs"
 
@@ -31,29 +32,6 @@ const list = (text) => text.split(",")
 const SAVED = list(
   "harbour 3,tea 4,moss 3,bridge 1,long 3,algorithm 3,odd 2,cartographers 1,bread 3,trail 3",
 )
-const PLAYLISTS = [
-  [
-    "look-drive",
-    "For the long drive",
-    list(
-      "cartographers 3,cartographers 2,cartographers 1,cartographers 0,long 3,bridge 1,tea 4,violin 1,odd 2,trail 3,harbour 1,algorithm 3",
-    ),
-  ],
-  [
-    "look-kitchen",
-    "Sunday kitchen",
-    list("bread 0,bread 1,bread 2,noon 1,planets 2"),
-  ],
-]
-const BOOKMARKS = [
-  ["harbour 0", 412, "The tins, counted twice"],
-  ["harbour 0", 1130, "What the woman from the ridge said"],
-  ["tea 4", 2210, "Bookmark at 36:50"],
-  ["long 3", 5400, "Yellow, and why it was always yellow"],
-  ["algorithm 2", 1980, "Nonna on passwords"],
-  ["bridge 0", 640, "Bookmark at 10:40"],
-  ["moss 3", 905, "Holding on with nothing"],
-]
 const CHAPTERS = [
   [0, "The empty mooring"],
   [185, "What the harbour master counted, and why he counted it twice"],
@@ -145,81 +123,6 @@ function episodeRow({ episode, show, key, isNew, base, now, next }) {
   }
 }
 
-/** An episode in a playlist keeps a copy of itself and its show, for when the show is let go. */
-function snapshotOf({ episode, show }, base) {
-  return JSON.stringify({
-    episode: {
-      id: episode.id,
-      showId: show.id,
-      guid: episode.guid,
-      title: episode.title,
-      publishedAt: episode.publishedAt,
-      durationSeconds: episode.seconds,
-      notes: episode.notes,
-      audioUrl: `${base}/${episode.guid}.m4a`,
-      audioType: "audio/x-m4a",
-      audioBytes: null,
-      imageUrl: null,
-      season: null,
-      number: null,
-      transcriptUrl: null,
-      transcriptType: null,
-      chaptersUrl: null,
-      people: [],
-    },
-    show: {
-      id: show.id,
-      feedUrl: show.feed_url,
-      title: show.title,
-      author: show.author,
-      imageUrl: show.image_url,
-      link: show.link,
-      language: "en",
-    },
-  })
-}
-
-/** Two playlists filled by hand and one by its rules, beside the three every library starts with. */
-function playlistRows(add, episodes, base, now) {
-  const rules = {
-    showIds: null,
-    played: ["unplayed"],
-    release: "any",
-    shorterThan: 20,
-    longerThan: null,
-    downloaded: "any",
-    starredOnly: false,
-  }
-  const row = { sort: "newest", created_at: now }
-  add("playlists", {
-    id: "look-short",
-    title: "Under twenty minutes",
-    position: 3,
-    rules: JSON.stringify(rules),
-    kind: "smart",
-    ...row,
-  })
-  PLAYLISTS.forEach(([id, title, keys], at) => {
-    add("playlists", {
-      id,
-      title,
-      position: 4 + at,
-      rules: "{}",
-      kind: "manual",
-      ...row,
-    })
-    keys.forEach((key, position) =>
-      add("playlist_items", {
-        playlist_id: id,
-        episode_id: idOf(key),
-        position,
-        snapshot: snapshotOf(episodes.get(key), base),
-        added_at: now,
-      }),
-    )
-  })
-}
-
 /**
  * Everything of the podcasts but the pictures: the rows (`sql`), the feeds to serve, the files
  * Swift keeps, and the ids that pages are opened with. `colours` is the main colour of each show's
@@ -283,19 +186,7 @@ export function showData({ base, now, colours, sound }) {
     }),
   })
   playlistRows(add, episodes, base, now)
-  BOOKMARKS.forEach(([key, at, title], n) =>
-    add("bookmarks", {
-      id: `look-bookmark-${n}`,
-      episode_id: idOf(key),
-      position_seconds: at,
-      title,
-      created_at: Math.round(now - (n * 2 + 0.2) * DAY),
-      words:
-        n % 3 === 2
-          ? null
-          : "There were ninety tins, and then there were eighty-eight, and nobody in the room looked at anybody else.",
-    }),
-  )
+  bookmarkRows(add, now)
   lines.push("COMMIT;")
   return {
     sql: `${lines.join("\n")}\n`,

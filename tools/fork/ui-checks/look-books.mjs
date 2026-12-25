@@ -2,7 +2,8 @@
 // of a real library, and one long read-aloud book to import. Everything is made at run time, on the
 // Mac, and none of it is ever committed.
 import { coverSvg } from "./look-covers.mjs"
-import { epubFiles, LAMP } from "./look-epub.mjs"
+import { epubFiles } from "./look-epub.mjs"
+import { LAMP } from "./look-lamp.mjs"
 import { BLURBS, BOOKS, TAGS } from "./look-titles.mjs"
 import { bookRows, bookStats, sql } from "./made-books.mjs"
 

@@ -1,7 +1,7 @@
 // The files that the Swift side of Podcasts keeps in its folder, for look.sh's made-up library (see
-// README.md): the downloads with their ad marks and transcripts, the queue, the time listened and
-// the skips.
-
+// README.md): the downloads with their ad marks and transcripts, the queue, the time listened, and
+// what was skipped.
+import { adMarks, skips, tally, taught } from "./look-ads.mjs"
 import { ownTranscript } from "./look-episodes.mjs"
 
 const HOUR = 3_600_000
@@ -16,72 +16,12 @@ const QUEUE =
     ",",
   )
 
-/** Where in the episode, how long, what it is, how sure the phone is, who pays and how it begins. */
-const ADS = `
-0.029 | 62 | ad      | sure   | Gull Paint            | This part of the show is paid for by Gull Paint, the paint that stays where you put it, in every weather there is.
-0.399 | 79 | ad      | sure   | Peder's Rope          | Rope is rope until you need it.
-0.665 | 35 | ownPlug | sure   |                       | If you like the show, you can buy us a tin.
-0.921 | 71 | promo   | unsure | The Unfinished Bridge | Next week on our other show
-`
-  .trim()
-  .split("\n")
-  .map((line) => line.split("|").map((word) => word.trim()))
-
 /** A day as the app names it, in the phone's own time. */
 function dayName(at) {
   const date = new Date(at)
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
     .map((part) => String(part).padStart(2, "0"))
     .join("-")
-}
-
-/** The marks of a copy that the Mac prepared: the app shows those as they are. */
-function adMarks(seconds, count, sha256) {
-  return {
-    version: 1,
-    sha256,
-    detector: "apple-on-device",
-    detectorVersion: "prepared",
-    prepared: true,
-    osVersion: "",
-    duration: seconds,
-    ads: ADS.slice(0, count).map(
-      ([share, long, kind, confidence, advertiser, firstWords]) => {
-        const start = Math.round(share * seconds)
-        return {
-          start,
-          end: start + Number(long),
-          kind,
-          advertiser,
-          firstWords,
-          confidence,
-        }
-      },
-    ),
-    undone: [],
-    asks: [],
-  }
-}
-
-/** The last skips, newest first: most were right, one in ten was taken back. */
-function skips(now) {
-  const outcomes =
-    "kept kept kept undone kept trimmed kept kept maybeMissed kept".split(" ")
-  return Array.from({ length: 34 }, (_, n) => {
-    const key = DOWNLOADED[n % DOWNLOADED.length]
-    const outcome = outcomes[n % outcomes.length]
-    return JSON.stringify({
-      time: (now - n * 7 * HOUR) / 1000,
-      episode: idOf(key),
-      show: `look-${key.split(" ")[0]}`,
-      start: 90 + n * 11,
-      end: 150 + n * 12,
-      kind: "ad",
-      confidence: n % 4 === 0 ? "unsure" : "sure",
-      outcome,
-      ...(outcome === "trimmed" && { outcomeSeconds: 6 }),
-    })
-  })
 }
 
 /** The id of an episode from its short name: "harbour 0" is the newest one of that show. */
@@ -153,11 +93,23 @@ export function keptFiles({ episodes, begun, base, now, sound }) {
       [`${idOf(key)}/${sound}.transcript.json`, JSON.stringify(words)],
     ]
   })
+  const showOf = (file) => `look-${file}`
+  const skipped = DOWNLOADED.map((key) => ({
+    episode: idOf(key),
+    show: showOf(key.split(" ")[0]),
+  }))
   return {
     "index.json": JSON.stringify({ version: 1, entries }),
     "up-next.json": JSON.stringify({ items }),
     "stats.json": JSON.stringify(stats),
-    "skip-log.jsonl": `${skips(now).join("\n")}\n`,
+    "skip-log.jsonl": `${skips(skipped, now).join("\n")}\n`,
+    "ad-tally.json": JSON.stringify(tally(now, showOf)),
+    ...Object.fromEntries(
+      Object.entries(taught(now, showOf)).map(([name, content]) => [
+        `teaching/${name}`,
+        JSON.stringify(content),
+      ]),
+    ),
     ...Object.fromEntries(beside),
   }
 }
