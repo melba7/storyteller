@@ -72,7 +72,7 @@ export function panelContent({
       ) : panel === "bookmarks" ? (
         <BookmarksPage episode={episode} show={show} />
       ) : (
-        <NotesPage notes={episode.notes} />
+        <NotesPage episode={episode} show={show} />
       ),
   }
 }

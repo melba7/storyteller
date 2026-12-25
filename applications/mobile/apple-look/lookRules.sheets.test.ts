@@ -36,6 +36,14 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("has the notes of the episode's page, whose times play from there", () => {
+    for (const name of ["EpisodeNotes", "PlayerPages"]) {
+      expect(code(name), name).toContain("<NotesText")
+    }
+    expect(code("NotesText")).toContain("playFrom(piece.seconds)")
+    expect(code("NotesText")).toContain('fontVariant: ["tabular-nums"]')
+  })
+
   it("leaves a sheet with a text field to iOS, which lifts it above the keyboard", () => {
     // A sheet of our own lay wholly behind the number pad.
     const sheets = [...SCREENS].filter(

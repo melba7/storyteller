@@ -9,7 +9,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 
 import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
-import { LinkedNotes } from "./LinkedNotes"
+import { NOTES_APART, NotesText } from "./NotesText"
 import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 import { useEpisodeBookmarks } from "./useBookmarks"
@@ -45,16 +45,26 @@ export function PanelAction({
   )
 }
 
-/** The episode's show notes, in place of the artwork. */
-export function NotesPage({ notes }: { notes: string }) {
+/** The episode's show notes, in place of the artwork: its links open, and its times jump there. */
+export function NotesPage({
+  episode,
+  show,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+}) {
   const sheet = useSheet()
   return (
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: PANEL_FOOT }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        gap: NOTES_APART,
+        paddingBottom: PANEL_FOOT,
+      }}
       showsVerticalScrollIndicator={false}
     >
-      {notes === "" ? (
+      {episode.notes.trim() === "" ? (
         <EmptyState
           icon={NotepadText}
           title="No Notes"
@@ -62,7 +72,13 @@ export function NotesPage({ notes }: { notes: string }) {
           colors={sheet}
         />
       ) : (
-        <LinkedNotes notes={notes} color={sheet.ink} linkColor={sheet.tint} />
+        <NotesText
+          episode={episode}
+          show={show}
+          variant="second"
+          ink={sheet.ink}
+          accent={sheet.tint}
+        />
       )}
     </ScrollView>
   )
