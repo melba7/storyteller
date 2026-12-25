@@ -79,7 +79,7 @@ export function sortShows(
     .map(({ show }) => show)
 }
 
-// MARK: The badge
+// MARK: Unplayed episodes
 
 /**
  * The unplayed episodes released since the show was followed, plus the newest episode when
@@ -96,6 +96,18 @@ export function badgeCount(
     activity.newestAt < addedAt &&
     !activity.newestPlayed
   return activity.unplayedSince + (oldNewest ? 1 : 0)
+}
+
+/** The quiet line under a show: "12 unplayed", or who makes it when nothing waits. */
+export function showLine(author: string | null, unplayed: number): string {
+  return unplayed > 0 ? `${unplayed} unplayed` : (author ?? "")
+}
+
+/** The line of facts over the shows: "18 shows · 142 unplayed". */
+export function showFacts(shows: number, unplayed: number): string {
+  if (shows === 0) return ""
+  const count = shows === 1 ? "1 show" : `${shows} shows`
+  return unplayed > 0 ? `${count} · ${unplayed} unplayed` : count
 }
 
 /** The badge's text: empty at 0, the number up to 99, then "99+". */
@@ -128,4 +140,20 @@ export function parseLibraryView(saved: string | null): LibraryView {
     layout: layout ?? DEFAULT_VIEW.layout,
     order: order ?? DEFAULT_VIEW.order,
   }
+}
+
+// MARK: The links at the top of a Library
+
+/** Between two capsules, beside and under each other. */
+export const LINK_GAP = 12
+
+/** What a capsule needs for its symbol, "Latest Episodes", a count and the chevron. */
+const CAPSULE_ROOM = 230
+
+/**
+ * Two columns of capsules where both hold their words, else one column of plain rows. `room` is
+ * how wide the content is; larger words need more of it.
+ */
+export function linkColumns(room: number, fontScale: number): 1 | 2 {
+  return (room - LINK_GAP) / 2 >= CAPSULE_ROOM * Math.max(1, fontScale) ? 2 : 1
 }

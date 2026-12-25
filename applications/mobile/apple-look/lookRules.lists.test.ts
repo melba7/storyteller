@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS } from "./lookRules"
+import { HOOKS, SCREENS } from "./lookRules"
 
 const code = (name: string) =>
   SCREENS.get(join("podcasts", `${name}.tsx`)) ?? ""
@@ -19,11 +19,13 @@ const FILES = [
   "Library",
   "LibraryRow",
   "LibraryShows",
+  "ListState",
   "ManualPlaylist",
   "PlaylistEditor",
   "PlaylistFields",
   "PlaylistPage",
   "PlaylistScreen",
+  "PodcastsHome",
   "UpNext",
 ]
 
@@ -35,16 +37,37 @@ describe("the Library and its lists", () => {
     }
   })
 
-  it("keep the Library's rooms in one card", () => {
-    expect(code("Library")).toMatch(
-      /bg-secondary overflow-hidden rounded-3xl[\s\S]*title="Shows"[\s\S]*title="Bookmarks"/,
-    )
+  it("keep the Library's links in Mo's order, without a box around them", () => {
+    const links = HOOKS.get(join("podcasts", "useLibraryLinks.ts")) ?? ""
+    const titles = [
+      ...links.matchAll(/^ +title: (?:"([^"]+)"|playlist\.title)/gm),
+    ]
+      .map(([, title]) => title ?? "the playlists")
+      .filter((title) => !/rules|myself/.test(title))
+    expect(titles).toEqual([
+      "Shows",
+      "Saved",
+      "Downloaded",
+      "Latest Episodes",
+      "Up Next",
+      "the playlists",
+      "New Playlist",
+      "History",
+      "Bookmarks",
+    ])
+    for (const name of ["Library", "LibraryLinks", "LibraryPane"]) {
+      expect(code(name), name).not.toBe("")
+      expect(code(name), name).not.toMatch(/overflow-hidden|bg-secondary/)
+    }
+  })
+
+  it("draw every list of episodes with the one row", () => {
+    for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
+      expect(code(name), name).toMatch(/<EpisodeRow\b/)
   })
 
   it("let the rows give way under a finger", () => {
     for (const name of [
-      "BookmarkRow",
-      "Downloads",
       "LibraryRow",
       "LibraryShows",
       "ManualPlaylist",
@@ -52,5 +75,10 @@ describe("the Library and its lists", () => {
       "UpNextRow",
     ])
       expect(code(name), name).toMatch(/<PressableScale\s+size="row"/)
+  })
+
+  it("keep the rows of the new look still, as Apple's are", () => {
+    for (const name of ["BookmarkRow", "EpisodeRow", "QueueRowSwipe"])
+      expect(code(name), name).not.toMatch(/PressableScale|active:/)
   })
 })

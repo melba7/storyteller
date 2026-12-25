@@ -108,6 +108,10 @@ export function ScreenBar({
   const rightItems = [
     // A tab's root has no way back, so its own buttons fit beside the tabs.
     ...(lowStrip && !account ? foldBarItems(ownItems) : ownItems),
+    // Without a strip they stand in one row, and the account's button has a circle of its own.
+    ...(account && strip === null && ownItems.length > 0
+      ? [<Stack.Toolbar.Spacer key="apart" width={12} />]
+      : []),
     ...(account
       ? [
           <Stack.Toolbar.View key="account">

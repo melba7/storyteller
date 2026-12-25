@@ -53,9 +53,12 @@ describe("the app's screens", () => {
         )
         .map(([path]) => path),
     ).toEqual(
-      ["EmptyState.tsx", "SectionMenu.tsx", "useBarWord.ts"].map((name) =>
-        join("podcasts", name),
-      ),
+      [
+        "EmptyState.tsx",
+        "SectionMenu.tsx",
+        "SelectionBar.tsx",
+        "useBarWord.ts",
+      ].map((name) => join("podcasts", name)),
     )
     expect(
       filesWith(
@@ -149,7 +152,6 @@ describe("the app's screens", () => {
       join("app", "(root)", "index.tsx"),
       join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
-      join("podcasts", "EpisodePeek.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
       join("podcasts", "PodcastsHome.tsx"),
       join("podcasts", "SearchShows.tsx"),
@@ -158,10 +160,14 @@ describe("the app's screens", () => {
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
       join("apple-look", "GroupedList.tsx"),
       join("apple-look", "SectionHeader.tsx"),
+      join("podcasts", "BookmarkRow.tsx"),
       join("podcasts", "EpisodeRow.tsx"),
       join("podcasts", "PodcastEpisode.tsx"),
       join("podcasts", "PressableScale.tsx"),
+      join("podcasts", "QueueRowSwipe.tsx"),
       join("podcasts", "SettingsGroup.tsx"),
+      join("podcasts", "ShowHeader.tsx"),
+      join("podcasts", "ShowWords.tsx"),
     ])
   })
 

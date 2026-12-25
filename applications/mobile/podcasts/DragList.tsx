@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Menu as ThreeLines } from "lucide-react-native"
-import { type ReactNode, useRef, useState } from "react"
-import { ScrollView, StyleSheet, View } from "react-native"
+import { type ComponentProps, type ReactNode, useRef, useState } from "react"
+import { ScrollView, View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
 import Animated, {
   type SharedValue,
@@ -9,11 +9,12 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
-import { useCSSVariable } from "uniwind"
 
+import { useTone } from "@/apple-look/Tone"
 import { dropIndex, moveShow } from "@/modules/podcasts/arrange"
 
 import { SFIcon } from "./SFIcon"
+import { usePageFrame } from "./usePageFrame"
 import { closeOpenRow } from "./useSwipeRow"
 
 /** An extra VoiceOver action on a row, besides Move up and Move down. */
@@ -43,10 +44,14 @@ interface ListProps {
    */
   onSheet?: { line: string; grip: string } | undefined
   /**
-   * Draws the line under a row as a hairline that starts this far in (where the words start),
-   * as in Apple's lists, in place of a line under the whole row.
+   * Starts the line under a row this far in (where the words start), as in Apple's lists, in place
+   * of under the whole row.
    */
   separatorInset?: number
+  /** The header and the footer go from side to side and keep clear of the edges by themselves. */
+  wide?: boolean
+  /** For the scroll view, for example what keeps its place (`ref`, `onScroll`, `contentOffset`). */
+  scroll?: Partial<ComponentProps<typeof ScrollView>>
 }
 
 /**
@@ -69,7 +74,12 @@ export function DragList({
   onDrop,
   onSheet,
   separatorInset,
+  wide = false,
+  scroll,
 }: ListProps) {
+  const { left, right } = usePageFrame()
+  // On a sheet the list stands in a column that has its sides already.
+  const sides = onSheet ? null : { paddingLeft: left, paddingRight: right }
   // The row being dragged, where it started, and how far the finger has moved.
   const [dragging, setDragging] = useState<string | null>(null)
   const start = useRef(0)
@@ -121,17 +131,19 @@ export function DragList({
     onChange(moveShow(latest.current, from, from + by))
   }
 
+  const beside = (part: ReactNode) =>
+    wide || !part ? part : <View style={sides}>{part}</View>
+
   return (
     <ScrollView
+      {...scroll}
       className={onSheet ? "flex-1" : "bg-background flex-1"}
       scrollEnabled={dragging === null}
       onScrollBeginDrag={closeOpenRow}
-      contentContainerClassName={
-        onSheet ? "pb-6" : "px-safe-or-4 plus:px-safe-or-5"
-      }
+      contentContainerClassName={onSheet ? "pb-6" : ""}
       contentInsetAdjustmentBehavior="automatic"
     >
-      {header}
+      {beside(header)}
       {shown.map((id, index) => (
         <DragRow
           key={id}
@@ -148,12 +160,14 @@ export function DragList({
           onStep={(by) => step(id, by)}
           onAction={(name) => onAction?.(id, name)}
           onSheet={onSheet}
-          separatorInset={separatorInset}
+          sides={sides}
+          last={index === shown.length - 1}
+          separatorInset={separatorInset ?? 0}
         >
           {renderContent(id, index)}
         </DragRow>
       ))}
-      {footer}
+      {beside(footer)}
     </ScrollView>
   )
 }
@@ -174,7 +188,11 @@ interface RowProps {
   onStep: (by: number) => void
   onAction: (name: string) => void
   onSheet?: { line: string; grip: string } | undefined
-  separatorInset: number | undefined
+  /** What the page keeps free beside the row. */
+  sides: { paddingLeft: number; paddingRight: number } | null
+  /** The last row has no line under it. */
+  last: boolean
+  separatorInset: number
 }
 
 function DragRow({
@@ -191,10 +209,11 @@ function DragRow({
   onStep,
   onAction,
   onSheet,
+  sides,
+  last,
   separatorInset,
 }: RowProps) {
-  const themeGrip = useCSSVariable("--color-muted-foreground") as string
-  const fullLine = separatorInset === undefined
+  const tone = useTone()
   const pan = Gesture.Pan()
     .onBegin(() => {
       "worklet"
@@ -218,12 +237,12 @@ function DragRow({
 
   return (
     <Animated.View
-      className={`flex-row items-center gap-3 ${fullLine ? "border-b" : ""} ${
-        onSheet ? "" : "border-border bg-background"
-      } ${dragging ? "shadow-lg" : ""}`}
+      className={`flex-row items-center gap-3 ${dragging ? "shadow-lg" : ""}`}
       style={[
         { height },
-        onSheet ? { borderBottomColor: onSheet.line } : null,
+        sides,
+        // A row that is moved lies over the others.
+        dragging && !onSheet ? { backgroundColor: tone.card } : null,
         style,
       ]}
       accessible
@@ -243,32 +262,27 @@ function DragRow({
       <View className="h-full flex-1 justify-center">{children}</View>
       <GestureDetector gesture={pan}>
         <View
-          className="size-11 items-center justify-center"
+          className="-mr-3 size-11 items-center justify-center"
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
           <SFIcon
             name="line.3.horizontal"
-            size={18}
-            color={onSheet ? onSheet.grip : themeGrip}
+            size={17}
+            color={onSheet ? onSheet.grip : tone.quiet}
             fallback={ThreeLines}
           />
         </View>
       </GestureDetector>
-      {fullLine ? null : (
+      {last || dragging ? null : (
         <View
           pointerEvents="none"
-          className={onSheet ? "" : "bg-border"}
-          style={[
-            {
-              position: "absolute",
-              left: separatorInset,
-              right: 0,
-              bottom: 0,
-              height: StyleSheet.hairlineWidth,
-            },
-            onSheet ? { backgroundColor: onSheet.line } : null,
-          ]}
+          className="absolute bottom-0 h-px"
+          style={{
+            left: (sides?.paddingLeft ?? 0) + separatorInset,
+            right: sides?.paddingRight ?? 0,
+            backgroundColor: onSheet ? onSheet.line : tone.line,
+          }}
         />
       )}
     </Animated.View>

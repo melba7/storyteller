@@ -8,7 +8,8 @@ import { restingBar } from "@/modules/podcasts/pageFrame"
 
 /**
  * For a list whose first row is a picture under the bar: the bar's height to lay that row out
- * with, and whether the picture has scrolled under the bar, which then shows the title.
+ * with, and whether that row has scrolled away under the bar (`headGone`). In light mode the clock
+ * is white over the picture and dark over the list.
  */
 export function useBarOverPicture() {
   const height = useHeaderHeight()
@@ -18,10 +19,10 @@ export function useBarOverPicture() {
   const bar = restingBar(kept, { height, width }, away)
   if (bar !== kept) setKept(bar)
 
-  const titleBottom = useRef<number | null>(null)
-  const [titleInBar, setTitleInBar] = useState(false)
-  const onTitleBottom = useCallback((bottom: number) => {
-    titleBottom.current = bottom
+  const headBottom = useRef<number | null>(null)
+  const [headGone, setHeadGone] = useState(false)
+  const onHeadBottom = useCallback((bottom: number) => {
+    headBottom.current = bottom
   }, [])
 
   // The list starts under the bar (its automatic inset is the bar's height), so at its top its
@@ -29,9 +30,9 @@ export function useBarOverPicture() {
   function onScroll({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) {
     const { y } = nativeEvent.contentOffset
     setAway(y + height > 1)
-    if (titleBottom.current === null) return
-    setTitleInBar(y + bar.height >= titleBottom.current)
+    if (headBottom.current === null) return
+    setHeadGone(y + bar.height >= headBottom.current)
   }
 
-  return { barHeight: bar.height, titleInBar, onTitleBottom, onScroll }
+  return { barHeight: bar.height, headGone, onHeadBottom, onScroll }
 }
