@@ -361,9 +361,9 @@ X is its Cancel. No sheet has the word "Done".
 Every page draws its bar and its title at once, then still, quiet shapes in the
 place of what comes. Empty and error pages have a quiet symbol 48 high, a title
 of 22, one or two lines of 17 at most 300 wide and one capsule 48 high, in the
-middle of the free room, and in the left half of a half folded phone. A second
-way on is a plain word under the capsule. `podcasts/EmptyState` draws all of
-them, the reader's too.
+middle of the free room, and off the fold of a half folded phone: in the left
+half, or in the lower one. A second way on is a plain word under the capsule.
+`podcasts/EmptyState` draws all of them, the reader's too.
 
 ## 8. What was decided on the way
 

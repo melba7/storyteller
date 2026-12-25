@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { offTheFold } from "./emptyPlace"
+import { offTheFold, underTheFold } from "./emptyPlace"
 import { halvesOf } from "./foldRules"
 import { SCREENS } from "./lookRules"
 
@@ -29,6 +29,24 @@ describe("what an empty page says on a half folded phone", () => {
     expect(
       offTheFold({ width: 669, height: 951, left: 0, right: 0 }, 669),
     ).toBe(0)
+  })
+})
+
+describe("what an empty page says on a phone that stands half folded", () => {
+  it("stands under the fold, above the mini player and the tab bar", () => {
+    const upright = { width: 669, height: 951, left: 0, right: 0 }
+    // The page's room ends at 812 there, so 336 above that begin under the fold at 475.5.
+    expect(underTheFold(upright)).toBe(336.5)
+  })
+
+  it("stays where it is in every other window", () => {
+    expect(underTheFold(open)).toBeNull()
+    expect(
+      underTheFold({ width: 466, height: 678, left: 0, right: 84 }),
+    ).toBeNull()
+    expect(
+      underTheFold({ width: 402, height: 874, left: 0, right: 0 }),
+    ).toBeNull()
   })
 })
 

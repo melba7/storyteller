@@ -7,7 +7,7 @@ import Animated, { FadeIn } from "react-native-reanimated"
 import { MainPill, WordButton } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { offTheFold } from "@/apple-look/emptyPlace"
+import { offTheFold, underTheFold } from "@/apple-look/emptyPlace"
 import { MOVE } from "@/apple-look/look"
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
@@ -31,9 +31,9 @@ interface Way {
  * What a page shows when it has nothing: a large quiet symbol, a title, a sentence of one or two
  * lines and, when there is a next step, one capsule for it. `second` is another way on, as a plain
  * word under the capsule. The same for an error (`tone="error"`) and without a network. It stands in
- * the middle of the free room, and on a half folded phone in the left half: in a page that scrolls
- * the room is given by `contentContainerStyle={{ flexGrow: 1 }}`, elsewhere by a parent with
- * `flex-1`.
+ * the middle of the free room, and on a half folded phone in the left half, or in the lower one: in
+ * a page that scrolls the room is given by `contentContainerStyle={{ flexGrow: 1 }}`, elsewhere by a
+ * parent with `flex-1`.
  * On a sheet of an artwork's colour pass its `colors`: the theme's own can't be read there.
  */
 export function EmptyState({
@@ -58,15 +58,21 @@ export function EmptyState({
   const [width, setWidth] = useState(0)
   // On a phone on its side the button would lie below the screen's edge.
   const low = fillsScreen(room)
+  const under = bent ? underTheFold(room) : null
   const quiet = colors?.tint ?? tone.quiet
   return (
     <Animated.View
       entering={FadeIn.duration(MOVE.quick)}
-      style={{ flexGrow: 1, paddingRight: bent ? offTheFold(room, width) : 0 }}
+      style={{
+        flexGrow: 1,
+        justifyContent: "flex-end",
+        paddingRight: bent ? offTheFold(room, width) : 0,
+      }}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <View
-        className={`grow items-center justify-center px-8 ${low ? "py-4" : "py-6"}`}
+        className={`items-center justify-center px-8 ${low ? "py-4" : "py-6"}`}
+        style={under === null ? { flexGrow: 1 } : { minHeight: under }}
       >
         <Icon as={icon} size={SYMBOL} strokeWidth={1.5} color={quiet} />
         <Text
