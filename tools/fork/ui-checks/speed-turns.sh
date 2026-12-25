@@ -7,7 +7,7 @@
 #
 #   with=LABEL  the other build, an app of the helper beside LOOK_APP
 #   STEP        tabs switch show row episode book player
-#   sample      also writes what the app's threads did in the two seconds around each touch
+#   sample      also writes what the app's threads did in the seconds around each touch
 #
 # The numbers are in LOOK_OUT/turns.txt, the samples in LOOK_OUT/samples.
 set -u
@@ -80,7 +80,8 @@ touched() {
   # shellcheck disable=SC2086
   set -- $all
   while [ $# -ge 5 ]; do
-    sample "$PID" 2 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > /dev/null 2>&1 &
+    # The finger needs a second or two until it touches, so the sample is longer than the page takes.
+    sample "$PID" 6 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > /dev/null 2>&1 &
     sleep 0.6
     finger tap "$2" "$3" wait "$5" > /dev/null 2>&1
     wait $!
@@ -107,7 +108,8 @@ step_switch() {
 step_show() {
   local show back
   tap_on "Library" && sleep 2 && tap_on "Shows" && sleep 3
-  show="$(at "The Harbour Log")" || return 1
+  # The first show of the grid, whatever its order.
+  show="$(at "^The [A-Z][a-z]+ [A-Z][a-z]+, ")" || return 1
   tap $show && sleep 3
   back="$(at "Back")" || return 1
   tap $back && sleep 2
@@ -118,7 +120,8 @@ step_row() {
   local row back
   link "podcasts/(tabs)/(library)/show/speed-show-01"
   sleep 4
-  row="$(at "^1. The")" || return 1
+  scroll_down 1 && sleep 2
+  row="$(at "^[0-9]+[.] The")" || return 1
   tap $row && sleep 3
   back="$(at "Back")" || return 1
   tap $back && sleep 2
