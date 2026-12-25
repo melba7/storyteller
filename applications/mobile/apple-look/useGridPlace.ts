@@ -6,13 +6,15 @@ import {
 import { useLayoutEffect, useRef } from "react"
 import { useWindowDimensions } from "react-native"
 
-import { bookToKeep } from "./gridPlace"
+import { bookToKeep, scrollWithHeader } from "./gridPlace"
 
 /**
  * Keeps the place in a LegendList when its columns change: an iPhone Duo opens or closes, or a
  * phone turns. The list forgets the height of every row then, and with it its place. What stands
  * in the middle of the window stays there, not what stands at its top: iOS opens the large title
- * over the page when a phone folds. Spread what this returns on the list.
+ * over the page when a phone folds. What stands over the grid can change its height then too, also
+ * while the columns stay, and on iOS the list does not make up for that. Spread what this returns on
+ * the list.
  */
 export function useGridPlace(columns: number) {
   const { height } = useWindowDimensions()
@@ -54,7 +56,13 @@ export function useGridPlace(columns: number) {
   return {
     ref,
     onMetricsChange: ({ headerSize }: LegendListMetrics) => {
+      const list = ref.current
+      const before = header.current
       header.current = headerSize
+      if (!list) return
+      const { scroll } = list.getState()
+      const offset = scrollWithHeader(scroll, before, headerSize)
+      if (offset !== null) void list.scrollToOffset({ offset, animated: false })
     },
   }
 }

@@ -1,7 +1,7 @@
 // LOFI-FORK: tests for the place in a grid of books when its columns change (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { bookToKeep } from "./gridPlace"
+import { bookToKeep, scrollWithHeader } from "./gridPlace"
 
 const ROW = 260
 const HEADER = 30
@@ -47,5 +47,23 @@ describe("the book that a grid keeps in the middle when its columns change", () 
 
   it("is in the last row at the end of the list", () => {
     expect(keep(5, 99_999)).toBe(70)
+  })
+})
+
+describe("a grid under something that gets another height", () => {
+  it("moves with it, so that the books in sight stay where they are", () => {
+    // Library's links take one row more while the phone is half folded, and one fewer after that.
+    expect(scrollWithHeader(1500, 361, 427)).toBe(1566)
+    expect(scrollWithHeader(1566, 427, 361)).toBe(1500)
+  })
+
+  it("stays where it is while one sees what stands over it", () => {
+    expect(scrollWithHeader(-82, 361, 427)).toBeNull()
+    expect(scrollWithHeader(200, 361, 427)).toBeNull()
+  })
+
+  it("does nothing when it is measured for the first time, or again", () => {
+    expect(scrollWithHeader(0, 0, 361)).toBeNull()
+    expect(scrollWithHeader(1500, 361, 361.3)).toBeNull()
   })
 })
