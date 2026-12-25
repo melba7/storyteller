@@ -143,6 +143,8 @@ type Place = {
   upNext?: boolean | undefined
   /** False for a queued episode that the library no longer has. */
   stored?: boolean | undefined
+  /** A row of a playlist: takes it out, and may give back what puts it in again. */
+  onRemove?: (() => void | (() => void)) | undefined
   /** The list the row stands in, so its episode's page can show the list beside it. */
   from?: ListSource | undefined
   /** Shows the episode in the other half in place of opening its page. */
@@ -157,7 +159,7 @@ type Place = {
 export function useEpisodeMenu(
   episode: StoredEpisode,
   show: Show | null,
-  { here, upNext = false, stored = true, from, onChoose }: Place = {},
+  { here, upNext = false, stored = true, onRemove, from, onChoose }: Place = {},
 ): EpisodeMenuState {
   const router = useRouter()
   const queued = useQueued(episode.id)
@@ -185,6 +187,7 @@ export function useEpisodeMenu(
     preview: isPreviewId(episode.id) || !stored,
     transcript: inPlayer,
     upNext,
+    playlist: onRemove !== undefined,
     ...(here ? { here } : {}),
     download: downloadEntry,
     extra,
@@ -211,6 +214,14 @@ export function useEpisodeMenu(
       showToast({
         text: "Removed from Up Next",
         symbol: { name: "minus.circle", fallback: CircleMinus },
+      })
+    },
+    "remove-listed": () => {
+      const undo = onRemove?.()
+      showToast({
+        text: "Removed from the Playlist",
+        symbol: { name: "minus.circle", fallback: CircleMinus },
+        ...(undo ? { undo } : {}),
       })
     },
     played: () => {

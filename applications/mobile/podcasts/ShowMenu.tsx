@@ -4,6 +4,7 @@ import { type ReactNode } from "react"
 import { type StyleProp, type ViewStyle } from "react-native"
 
 import { HoldMenu } from "@/apple-look/HoldMenu"
+import { getShow } from "@/modules/podcasts/db"
 import { showMenuLayout } from "@/modules/podcasts/episodeMenuModel"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -19,10 +20,14 @@ import { showShare } from "@/modules/podcasts/share"
 import { shareContent } from "./ShareButton"
 import { confirmUnfollow, followFeed, playShow } from "./followShow"
 
-/** A show of the library, or one from a chart or a search that is not followed. */
+/**
+ * A show of the library (itself, or its id where a tile knows no more), or one from a chart or a
+ * search that is not followed.
+ */
 type Which =
-  | { show: Show; title?: undefined; feedUrl?: undefined }
-  | { show?: undefined; title: string; feedUrl: string }
+  | { show: Show; showId?: undefined; title?: undefined; feedUrl?: undefined }
+  | { show?: undefined; showId: string; title?: string; feedUrl?: undefined }
+  | { show?: undefined; showId?: undefined; title: string; feedUrl: string }
 
 /**
  * Holding a show's tile opens the same menu wherever the tile stands: Unfollow or Follow and Share
@@ -44,39 +49,42 @@ export function ShowMenu({
   children: ReactNode
 }) {
   const router = useRouter()
-  const { show } = which
+  const { show, title = "", feedUrl = "" } = which
+  const id = show?.id ?? which.showId
+  const followed = id !== undefined
   const layout = showMenuLayout({
-    followed: show !== undefined,
+    followed,
     here,
-    latest: show !== undefined && Podcasts !== null,
-    settings: show !== undefined,
+    latest: followed && Podcasts !== null,
+    settings: followed,
   })
   const open = () => pushOnce(router, href)
+
+  /** Does something with the show of the library, which is read now when only its id is known. */
+  function withShow(act: (show: Show) => void) {
+    if (show) act(show)
+    else if (id !== undefined) {
+      getShow(id).then(
+        (found) => (found ? act(found) : undefined),
+        (cause: unknown) => console.warn("Couldn't read the show", cause),
+      )
+    }
+  }
+  const share = (one: Pick<Show, "title" | "feedUrl" | "link">) =>
+    void shareContent(() => showShare(one))
+
   const handlers: Record<string, () => void> = {
     show: open,
-    share: () =>
-      void shareContent(() =>
-        showShare(
-          show ?? {
-            title: which.title ?? "",
-            feedUrl: which.feedUrl ?? "",
-            link: null,
-          },
-        ),
-      ),
-    ...(show
+    ...(followed
       ? {
-          unfollow: () => confirmUnfollow(show),
-          latest: () => void playShow(show),
-          settings: () =>
-            pushOnce(router, settingsHref(lastTabSegments(), show.id)),
+          share: () => withShow(share),
+          unfollow: () => withShow((one) => confirmUnfollow(one)),
+          latest: () => withShow((one) => void playShow(one)),
+          settings: () => pushOnce(router, settingsHref(lastTabSegments(), id)),
         }
       : {
-          follow: () =>
-            followFeed({
-              title: which.title ?? "",
-              feedUrl: which.feedUrl ?? "",
-            }),
+          share: () => share({ title, feedUrl, link: null }),
+          follow: () => followFeed({ title, feedUrl }),
         }),
   }
   return (

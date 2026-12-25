@@ -1,16 +1,16 @@
-// LOFI-FORK: the podcasts section's Up Next rows (see FORK.md).
+// LOFI-FORK: the podcasts section's rows in an order that Mo makes (see FORK.md).
 import { type ReactNode } from "react"
 import { Pressable } from "react-native"
 
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
-import { type StoredEpisode } from "@/modules/podcasts/library"
+import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { HOLDS } from "@/modules/podcasts/ownSwipeView"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
 import { timedPress } from "@/modules/podcasts/routes"
 import { rowActions } from "@/modules/podcasts/rowSwipe"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
-import { useEpisodeMenu } from "./EpisodeMenu"
+import { type EpisodeMenuState, useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { playQueued } from "./QueueRow"
 import { openHeldMenu } from "./heldMenu"
@@ -34,8 +34,7 @@ export function QueueRowSwipe({
   onOpen?: (() => void) | undefined
   children: ReactNode
 }) {
-  const known = episode ?? episodeFromQueueItem(item)
-  const menu = useEpisodeMenu(known, null, {
+  const menu = useEpisodeMenu(episode ?? episodeFromQueueItem(item), null, {
     upNext: true,
     stored: episode !== null,
     here: { episode: onOpen === undefined },
@@ -44,19 +43,72 @@ export function QueueRowSwipe({
   function select(id: string) {
     if (id === "play") void playQueued(item)
     else if (id === "next" || id === "last") moveToEnd(item, id)
-    else if (id === "open") onOpen?.()
     else menu.select(id)
   }
+  return (
+    <HeldRow title={item.title} menu={{ ...menu, select }} onOpen={onOpen}>
+      {children}
+    </HeldRow>
+  )
+}
+
+/**
+ * Around the content of a row of a playlist that Mo filled: a swipe to the right plays the episode
+ * next, one to the left takes it out of the playlist, and holding the row opens the one episode
+ * menu, which starts with the same two. `onRemove` may give back what puts the episode in again,
+ * then the line at the bottom has Undo.
+ */
+export function PlaylistRowSwipe({
+  episode,
+  show,
+  inLibrary,
+  onOpen,
+  onRemove,
+  children,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+  /** False for an episode of a show that is not followed. */
+  inLibrary: boolean
+  /** Left out for an episode that has no page to open. */
+  onOpen?: (() => void) | undefined
+  onRemove: () => void | (() => void)
+  children: ReactNode
+}) {
+  const menu = useEpisodeMenu(episode, show, {
+    stored: inLibrary,
+    onChoose: onOpen,
+    onRemove,
+  })
+  return (
+    <HeldRow title={episode.title} menu={menu} onOpen={onOpen}>
+      {children}
+    </HeldRow>
+  )
+}
+
+/** A row with its two swipes, its held menu and a tap that opens it. */
+function HeldRow({
+  title,
+  menu,
+  onOpen,
+  children,
+}: {
+  title: string
+  menu: EpisodeMenuState
+  onOpen: (() => void) | undefined
+  children: ReactNode
+}) {
   const row = (
     <Pressable
       className="h-full"
       accessibilityRole="button"
-      accessibilityLabel={item.title}
+      accessibilityLabel={title}
       disabled={!onOpen && HOLDS}
       {...(onOpen ? { onPress: timedPress(onOpen) } : {})}
       {...(HOLDS
         ? {}
-        : { onLongPress: () => openHeldMenu(item.title, menu.layout, select) })}
+        : { onLongPress: () => openHeldMenu(title, menu.layout, menu.select) })}
     >
       {children}
     </Pressable>
@@ -64,15 +116,13 @@ export function QueueRowSwipe({
   if (Podcasts === null) return row
   return (
     <EpisodeRowSwipe
-      actions={rowActions({
-        played: known.played,
-        preview: false,
-        upNext: true,
-        download: menu.download,
-      })}
+      actions={rowActions(menu.layout)}
       enabled
-      onAction={(action) => select(action.id)}
-      hold={{ entries: layoutEntries(menu.layout), onSelect: select }}
+      onAction={(action) => menu.select(action.id)}
+      hold={{
+        entries: layoutEntries(menu.layout),
+        onSelect: (id) => (id === "open" ? onOpen?.() : menu.select(id)),
+      }}
     >
       {row}
     </EpisodeRowSwipe>
