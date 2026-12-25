@@ -1,6 +1,7 @@
 // LOFI-FORK: the sizes the loading shapes share with the real content (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { RADIUS } from "./look"
 import {
   CONTINUE_CARD,
   EPISODE_LIST_ROW,
