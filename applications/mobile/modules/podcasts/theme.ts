@@ -1,9 +1,9 @@
 // LOFI-FORK: the podcasts section's themes (see FORK.md).
 //
-// Pure rules for the Podcasts section's look: the list of themes, the saved choice and which
-// theme name the section uses for a choice. The colours themselves are in
-// podcasts/themes.css (and global.css for light and dark); the saving is in
-// podcasts/usePodcastsTheme.ts.
+// Pure rules for the app's look: the list of themes, the saved choice and which theme the app and
+// the reader have. The colours themselves are in podcasts/themes.css (and global.css for light
+// and dark); the saving is in podcasts/usePodcastsTheme.ts. The choice was made for the Podcasts
+// section at first, and holds for the whole app now (apple-look/AppTheme.tsx).
 
 export type Scheme = "light" | "dark"
 
@@ -22,7 +22,7 @@ export const THEMES: readonly PodcastTheme[] = [
     id: "light",
     name: "Light",
     dark: false,
-    swatch: { background: "#ffffff", accent: "#9b42f5" },
+    swatch: { background: "#ffffff", accent: "#7223d8" },
   },
   {
     id: "dark",
@@ -46,7 +46,7 @@ export const THEMES: readonly PodcastTheme[] = [
     id: "pod-paper",
     name: "Paper",
     dark: false,
-    swatch: { background: "#f4ecd8", accent: "#9a4a1a" },
+    swatch: { background: "#f4ecd8", accent: "#8a4013" },
   },
   {
     id: "pod-forest",
@@ -61,14 +61,21 @@ export const EXTRA_THEME_IDS: readonly string[] = THEMES.filter(
   (theme) => theme.id !== "light" && theme.id !== "dark",
 ).map((theme) => theme.id)
 
+/** The two themes of the reading page, which have the colours of the reading themes in use. */
+export const READER_THEMES = {
+  light: "reader-light",
+  dark: "reader-dark",
+} as const
+
 export function isDarkTheme(id: string): boolean {
+  if (id === READER_THEMES.dark) return true
   return THEMES.find((theme) => theme.id === id)?.dark ?? false
 }
 
 // MARK: The choice
 
 export type ThemeMode =
-  /** Whatever light or dark the rest of the app uses. */
+  /** Light or dark, as it is set for reading ("darkMode": on, off or like iOS). */
   | "app"
   /** One theme, always. */
   | "theme"
@@ -129,8 +136,8 @@ export function serializeChoice(choice: ThemeChoice): string {
 }
 
 /**
- * The Uniwind theme the Podcasts section uses. `appScheme` is what the rest of the app shows
- * now; `systemScheme` is iOS's own setting (null when iOS does not say).
+ * The Uniwind theme the app uses. `appScheme` is the look of its window (see `windowLook`);
+ * `systemScheme` is iOS's own setting (null when iOS does not say).
  */
 export function resolveThemeName(
   choice: ThemeChoice,
@@ -142,4 +149,30 @@ export function resolveThemeName(
   return (systemScheme ?? appScheme) === "dark"
     ? choice.darkTheme
     : choice.lightTheme
+}
+
+/** The listener's setting for reading: always dark, never, or as iOS is. */
+export type DarkMode = boolean | "auto"
+
+/**
+ * What iOS draws the app's window in: menus, the keyboard, questions. It is the look of the app's
+ * theme. Where the app or the reader follows iOS it stays iOS's own, because an app that has set
+ * a look of its own is not told any more when the phone turns dark.
+ */
+export function windowLook(
+  choice: ThemeChoice,
+  darkMode: DarkMode,
+): Scheme | "system" {
+  if (choice.mode === "ios" || darkMode === "auto") return "system"
+  const dark = choice.mode === "app" ? darkMode : isDarkTheme(choice.theme)
+  return dark ? "dark" : "light"
+}
+
+/** The theme of the reading page and its sheets, which has a setting of its own. */
+export function readerThemeName(
+  darkMode: DarkMode,
+  systemScheme: Scheme | null | undefined,
+): string {
+  const dark = darkMode === "auto" ? systemScheme === "dark" : darkMode
+  return dark ? READER_THEMES.dark : READER_THEMES.light
 }

@@ -4,7 +4,6 @@ import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
-import { inkFor } from "@/modules/podcasts/playerSheet"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { type SFIconProps } from "@/podcasts/sfIcon.types"
@@ -34,11 +33,13 @@ export function PillButton({
   className?: string
   testID?: string
 }) {
-  const primary = useCSSVariable("--color-primary") as string
-  // Not the theme's text on the accent: in dark, white on the light purple is hard to read.
+  const [primary, filled] = useCSSVariable([
+    "--color-primary",
+    "--color-primary-fill-foreground",
+  ]) as [string, string]
   const color =
     tone === "filled"
-      ? inkFor(primary)
+      ? filled
       : tone === "tinted"
         ? primary
         : (ink ?? "#111111")
@@ -53,7 +54,7 @@ export function PillButton({
       <View
         className={cn(
           "h-12 flex-row items-center justify-center gap-2 rounded-full px-4",
-          tone === "filled" && "bg-primary",
+          tone === "filled" && "bg-primary-fill",
           tone === "tinted" && "bg-primary/15",
           tone === "onColor" && "bg-white",
         )}
