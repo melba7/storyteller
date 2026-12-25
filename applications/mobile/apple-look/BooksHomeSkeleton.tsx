@@ -10,23 +10,56 @@ import {
 
 import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { useWindowFrame } from "./WindowFrame"
-import { cardHeight } from "./books/bookSizes"
+import { CARD_ROWS, cardHeight, coverHeight } from "./books/bookSizes"
+import { useCardCover } from "./books/useCardCover"
 import { useCardRoom } from "./books/useCardRoom"
+import { BESIDE_CARD } from "./continueCard"
 import { RADIUS, SPACE } from "./look"
-import { fillsScreen } from "./sheetFrame"
 
 const TILES = [0, 1, 2, 3, 4, 5, 6]
 
-/** The Continue card alone, in grey. On the open phone it stands in the left half. */
-export function CardSkeleton() {
+/** One of the books beside the card: its cover and two bars. */
+function RowSkeleton() {
+  return (
+    <View
+      className="flex-row items-center"
+      style={{ gap: SPACE.besidePicture }}
+    >
+      <Skeleton
+        width={CARD_ROWS.cover}
+        height={coverHeight(CARD_ROWS.cover, "text")}
+        radius={RADIUS.smallCover}
+      />
+      <View className="gap-2.5">
+        <Skeleton width={180} height={14} radius={4} />
+        <Skeleton width={60} height={12} radius={4} />
+      </View>
+    </View>
+  )
+}
+
+/** The Continue card in grey. On the open phone three books stand beside it. */
+function CardSkeleton() {
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
-  const width = half ?? room
-  const height = cardHeight(width, fillsScreen(useWindowFrame()))
+  const height = cardHeight(useCardCover())
   return (
-    <View style={{ paddingLeft: left, paddingRight: right }}>
-      <Skeleton width={width} height={height} radius={RADIUS.card} />
+    <View
+      className="flex-row"
+      style={{
+        paddingLeft: left,
+        paddingRight: right,
+        gap: 2 * CARD_ROWS.side,
+      }}
+    >
+      <Skeleton width={half ?? room} height={height} radius={RADIUS.card} />
+      {half === null ? null : (
+        <View className="justify-between">
+          {Array.from({ length: BESIDE_CARD }, (_, row) => (
+            <RowSkeleton key={row} />
+          ))}
+        </View>
+      )}
     </View>
   )
 }

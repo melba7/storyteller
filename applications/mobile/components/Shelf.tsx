@@ -29,9 +29,11 @@ interface Props {
   books: BookWithRelations[]
   /** The author or the series that the heading names, which no line under a cover repeats. */
   about?: About | undefined
+  /** The covers have the round button that goes on with the book (Home's "Currently Reading"). */
+  button?: boolean
 }
 
-export function Shelf({ label, href, books, about }: Props) {
+export function Shelf({ label, href, books, about, button = false }: Props) {
   const router = useRouter()
   const tab = useBookTab()
   const { left, right } = usePageFrame()
@@ -85,6 +87,7 @@ export function Shelf({ label, href, books, about }: Props) {
               tab={tab}
               about={about}
               tone={tone.kind === "cover" ? tone : undefined}
+              button={button}
             />
           )}
         />

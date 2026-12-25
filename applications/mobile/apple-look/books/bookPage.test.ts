@@ -5,19 +5,16 @@ import {
   downloadLook,
   factsLine,
   infoRows,
-  isReadaloud,
-  lowCover,
-  overTitle,
-  pageCover,
   peopleLinks,
   pillWords,
 } from "./bookPage"
-import { type Format } from "./carryOn"
+import { type Format, isReadaloud } from "./carryOn"
 
 // The real API pulls in React Native, which cannot load outside the app.
 vi.mock("@/store/localApi", () => ({ localApi: {} }))
 
 type Book = Parameters<typeof infoRows>[0]
+type FactsOf = Parameters<typeof factsLine>[0]
 type Files = Parameters<typeof downloadLook>[0]
 type State = "NONE" | "ERROR" | "QUEUED" | "DOWNLOADING" | "DOWNLOADED"
 
@@ -58,6 +55,20 @@ describe("the white pill", () => {
       "Resume · 35%",
     )
     expect(pillWords({ way: "read" }, begun)).toBe("Read · 35%")
+  })
+
+  it("says as much of it as a pill in the cover's column has room for", () => {
+    const begun = { fraction: 0.35, left: 43_000 }
+    const listen = { way: "listen" } as const
+    const inColumn = (width: number, scale = 1.118) =>
+      pillWords(listen, begun, { width, scale })
+    // Upright and open, on the closed phone's side, and with a pill that is alone in its column.
+    expect(inColumn(248 - 58)).toBe("Resume · 35%")
+    expect(inColumn(182 - 58)).toBe("Resume")
+    expect(inColumn(248)).toBe("Resume · 12h left")
+    // Large words need more room.
+    expect(inColumn(248 - 58, 2)).toBe("Resume")
+    expect(pillWords(listen, null, { width: 124, scale: 1 })).toBe("Listen")
   })
 })
 
@@ -130,21 +141,46 @@ describe("the facts and the information", () => {
   }
 
   it("say only what is known", () => {
-    expect(factsLine(book({ ebook: {} }))).toEqual([])
+    expect(factsLine(book() as FactsOf, [])).toEqual({ words: [] })
     expect(infoRows(book())).toEqual([])
     expect(infoRows(book({ ebook: {} }))).toEqual([
       { label: "Format", value: "Ebook" },
     ])
   })
 
-  it("name the kind and the length", () => {
-    expect(factsLine(book({ audiobook: AUDIO }))).toEqual([
+  it("name the kind, what is on the phone and how the book stands with Mo", () => {
+    const status = { uuid: "s1", name: "Reading" }
+    const here = { downloadStatus: "DOWNLOADED" }
+    const line = (more: object, available: Format[] = []) =>
+      factsLine(book({ status, ...more }) as FactsOf, available)
+    expect(line({ readaloud: here, audiobook: AUDIO }, ["readaloud"])).toEqual({
+      words: ["Readaloud", "On Phone", "Reading"],
+    })
+    expect(line({ audiobook: here }, ["audiobook"]).words).toEqual([
       "Audiobook",
-      "11h 20m",
+      "On Phone",
+      "Reading",
     ])
     expect(
-      factsLine(book({ audiobook: AUDIO, readaloud: { status: "ALIGNED" } })),
-    ).toEqual(["Readaloud", "11h 20m"])
+      line({ ebook: here, status: { uuid: "s2", name: "To read" } }, ["ebook"])
+        .words,
+    ).toEqual(["Ebook", "On Phone", "To Read"])
+  })
+
+  it("say how far a download is, unless the white pill does", () => {
+    const loads = { downloadStatus: "DOWNLOADING", downloadProgress: 42 }
+    const here = { downloadStatus: "DOWNLOADED" }
+    const line = (more: object) =>
+      factsLine(book(more) as FactsOf, ["ebook", "audiobook"])
+    expect(line({ ebook: here, audiobook: loads })).toEqual({
+      words: ["Audiobook", "Downloading 42%"],
+      part: expect.closeTo(0.42),
+    })
+    expect(
+      line({ ebook: here, audiobook: { downloadStatus: "QUEUED" } }),
+    ).toEqual({ words: ["Audiobook", "Waiting to Download"], part: 0 })
+    // Nothing of the book is here yet, so the pill fetches it and says so.
+    expect(line({ audiobook: loads })).toEqual({ words: ["Audiobook"] })
   })
 
   it("lead to the series, the collections and the tags", () => {
@@ -163,12 +199,18 @@ describe("the facts and the information", () => {
     )
     expect(rows.map(({ label, value }) => `${label}: ${value}`)).toEqual([
       "Series: The River Books, Book 2.5",
+      "Format: Audiobook",
+      "Length: 11h 20m",
+      "Published: 2019",
       "Collection: Winter",
       "Tags: Sea, Fantasy",
-      "Length: 11h 20m",
-      "Format: Audiobook and Ebook",
-      "Published: 2019",
     ])
+    // One word on the page. VoiceOver reads all that there is of the book.
+    expect(rows[1]?.said).toBe("Audiobook and Ebook")
+    // What can be many names has a row of its own.
+    expect(rows.filter(({ whole }) => whole).map(({ label }) => label)).toEqual(
+      ["Collection", "Tags"],
+    )
     expect(rows[0]?.links).toEqual([
       {
         group: "series",
@@ -177,7 +219,7 @@ describe("the facts and the information", () => {
         said: "Open series The River Books, book 2.5",
       },
     ])
-    expect(rows[2]?.links?.map(({ said }) => said)).toEqual([
+    expect(rows[5]?.links?.map(({ said }) => said)).toEqual([
       "Open tag Sea",
       "Open tag Fantasy",
     ])
@@ -198,38 +240,5 @@ describe("the facts and the information", () => {
       },
     ])
     expect(narrators).toEqual([])
-  })
-})
-
-describe("the cover at the top", () => {
-  it("has its own shape and leaves room for the words", () => {
-    const closed = { width: 342, height: 678 }
-    expect(pageCover(closed, "text", false)).toBe(180)
-    expect(pageCover(closed, "audio", false)).toBe(227)
-    // An iPhone, and the left half of the open phone.
-    expect(pageCover({ width: 362, height: 874 }, "text", false)).toBe(180)
-    expect(pageCover({ width: 403, height: 669 }, "text", true)).toBe(266)
-  })
-
-  it("fills what the bars leave in a low window, and is no poster there", () => {
-    // The closed Duo and an iPhone, both on their side, and a window that is lower still.
-    expect(lowCover(342, "text")).toBe(180)
-    expect(lowCover(342, "audio")).toBe(227)
-    expect(lowCover(180, "text")).toBe(120)
-    expect(lowCover(90, "text")).toBe(100)
-  })
-})
-
-describe("overTitle", () => {
-  it("puts all words under the fold of the half folded phone held upright", () => {
-    // The cover is 270 high and starts at 92, so its buttons end 45 over the fold.
-    const head = { top: 92, cover: 270 }
-    const buttonsEnd = 92 + 270 + 20 + 48
-    expect(buttonsEnd + overTitle(head, 475.5)).toBeCloseTo(487.5)
-    expect(overTitle(head, null)).toBe(18)
-  })
-
-  it("stays as it is where the buttons reach over the fold themselves", () => {
-    expect(overTitle({ top: 200, cover: 270 }, 475.5)).toBe(18)
   })
 })

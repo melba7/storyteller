@@ -19,14 +19,11 @@ import { useAppDispatch } from "@/store/appState"
 import { localApi, useListBooksQuery } from "@/store/localApi"
 
 import { BookTile } from "./BookTile"
-import { rowOfCovers } from "./bookSizes"
+import { coverHeight, rowOfCovers, underCover } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
 import { type About, countLine } from "./tileWords"
 import { useBookTab } from "./useBookTab"
 import { useRefreshBooks } from "./useRefreshBooks"
-
-/** How high the words under a cover are, so that the list knows about how far it reaches. */
-const WORDS = 70
 
 /**
  * What a page says when its books can't be read. A pull or a tap asks the phone once more. It has no
@@ -105,7 +102,7 @@ export function BooksGrid({
   /** The author or the series that the page is about, which no line under a cover repeats. */
   about?: About | undefined
 }) {
-  const { height } = useWindowDimensions()
+  const { height, fontScale } = useWindowDimensions()
   const { refreshing, refresh, problem } = useRefreshBooks()
   // The books on the phone are not read yet, so an empty list says nothing about them.
   const { isSuccess, isError } = useListBooksQuery()
@@ -148,8 +145,10 @@ export function BooksGrid({
       ListFooterComponentStyle={{ flexGrow: 1 }}
       data={books}
       numColumns={columns}
-      // How far the list reaches until it has measured its rows.
-      estimatedItemSize={Math.round(cell * 1.5) + WORDS}
+      // How far the list reaches until it has measured its rows: as high as one of books is.
+      estimatedItemSize={Math.round(
+        coverHeight(cell, "text") + underCover(fontScale) + SPACE.gridRows,
+      )}
       extraData={layout}
       keyExtractor={(book) => book.uuid}
       recycleItems

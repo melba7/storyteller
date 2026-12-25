@@ -43,6 +43,95 @@ describe("Books lists", () => {
   })
 })
 
+describe("A book's tile", () => {
+  const code = (...path: string[]) => SCREENS.get(join(...path)) ?? ""
+  const TILE = code("apple-look", "books", "BookTile.tsx")
+  const WORDS = code("apple-look", "books", "BookWords.tsx")
+
+  it("has one line for the title and one under it, so that a row ends on one line", () => {
+    expect(WORDS).toContain("numberOfLines={row ? 2 : 1}")
+    // An empty second line keeps its height.
+    expect(WORDS).toContain('{text || "\\u00a0"}')
+  })
+
+  it("has a button on its cover on one shelf only, Home's Currently Reading", () => {
+    expect(TILE).toMatch(/button = false/)
+    expect(filesWith(/<CarryOnButton\b/)).toEqual([
+      join("apple-look", "books", "BookRow.tsx"),
+      join("apple-look", "books", "BookTile.tsx"),
+    ])
+    expect(filesWith(/<Shelf\s[^>]*?\bbutton=/)).toEqual([
+      join("apple-look", "books", "BooksHome.tsx"),
+    ])
+    expect(code("apple-look", "books", "BooksGrid.tsx")).not.toMatch(
+      /<BookTile\s[^>]*?\bbutton\b/,
+    )
+    expect(code("apple-look", "books", "BooksHome.tsx")).toContain(
+      "button={shelf.id === reading.id}",
+    )
+  })
+
+  it("shows a small sign for sound where it has no button", () => {
+    expect(TILE).toContain("sound={!button && sound !== null}")
+  })
+})
+
+describe("A book that is gone", () => {
+  it("says so without a button, because the bar has Back, as a show's page does", () => {
+    const page = SCREENS.get(join("apple-look", "books", "BookPage.tsx")) ?? ""
+    const empty = /<EmptyState\b[^]*?\n\s*\/>/.exec(page)?.[0]
+    expect(empty).toMatch(/Book Not Found"/)
+    expect(empty).not.toMatch(/action/)
+    expect(page).toMatch(/<ScreenBar title="Book" titleHidden \/>/)
+  })
+})
+
+describe("Home on the open phone", () => {
+  const TOP = SCREENS.get(join("apple-look", "books", "HomeTop.tsx")) ?? ""
+
+  it("has its heading level with the switch and its rows level with the card", () => {
+    // Each of the two rows is as high as what stands in its left half, so the switch and the notes
+    // over the card may have any height, and no number here has to follow them.
+    expect(TOP).toMatch(
+      /<SectionSwitch current="books" \/>[\s\S]*<Heading\b[\s\S]*\{children\}[\s\S]*<Rows\b/,
+    )
+    expect(TOP).not.toMatch(/BUTTON|SWITCH/)
+  })
+
+  it("has the grey shape of the card where the card will be", () => {
+    // Both stand in the same place under the switch, so nothing moves when the books are read.
+    expect(SCREENS.get(join("apple-look", "books", "BooksHome.tsx"))).toMatch(
+      /<HomeTop\b[^]*?\{waits \? \(\s*<BooksHomeSkeleton \/>\s*\) : top\.card \? \(\s*<ContinueCard\b[^]*?<\/HomeTop>/,
+    )
+  })
+})
+
+describe("New", () => {
+  const books = SCREENS.get(join("apple-look", "books", "BooksNew.tsx")) ?? ""
+  const podcasts = SCREENS.get(join("podcasts", "LatestGrid.tsx")) ?? ""
+
+  it("begins with what is new and not with the card that Home has", () => {
+    expect(books).not.toMatch(/ContinueCard|CardSkeleton|BookRow/)
+  })
+
+  it("has its heading at the same place in both halves of the app", () => {
+    for (const [page, title] of [
+      [books, "Recently Added"],
+      [podcasts, "Latest Episodes"],
+    ] as const) {
+      // Right under the switch, with the same part that keeps the same air over it.
+      expect(page).toMatch(
+        new RegExp(
+          `<SectionSwitch current="\\w+" />\\s*(\\{[^<]*)?<SectionHeader\\s+first\\s+title="${title}"`,
+        ),
+      )
+      expect(page).toMatch(
+        /import \{ SectionHeader \} from "(@\/podcasts|\.)\/SectionHeader"/,
+      )
+    }
+  })
+})
+
 describe("Pages with two halves", () => {
   it("leaves the rooms of the halves to Halves", () => {
     // On the open phone the page around the halves knows the whole window. Handed to what stands in

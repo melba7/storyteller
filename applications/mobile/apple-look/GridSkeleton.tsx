@@ -1,15 +1,16 @@
 // LOFI-FORK: what stands in a grid of books while they are read (see FORK.md).
-import { View } from "react-native"
+import { View, useWindowDimensions } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { coverHeight } from "./books/bookSizes"
+import { coverHeight, underCover } from "./books/bookSizes"
 import { RADIUS, SPACE } from "./look"
 import { type GridFrame, cellStyle } from "./tileRules"
 
 const ROWS = 3
 
-/** A book's tile in grey: its cover, then a bar for the title and a shorter one for its author. */
+/** A book's tile in grey, as high as a real one: its cover, a bar for the title and a shorter one. */
 export function TileSkeleton({ width }: { width: number }) {
+  const { fontScale } = useWindowDimensions()
   return (
     <View style={{ width }}>
       <Skeleton
@@ -17,9 +18,12 @@ export function TileSkeleton({ width }: { width: number }) {
         height={coverHeight(width, "text")}
         radius={RADIUS.cover}
       />
-      <View className="gap-2" style={{ paddingTop: SPACE.underCover + 4 }}>
+      <View
+        className="justify-around"
+        style={{ height: underCover(fontScale), paddingTop: SPACE.underCover }}
+      >
         <Skeleton width="85%" height={12} radius={4} />
-        <Skeleton width="55%" height={12} radius={4} className="mb-1" />
+        <Skeleton width="55%" height={12} radius={4} />
       </View>
     </View>
   )

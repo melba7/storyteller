@@ -31,12 +31,18 @@ const GLYPHS = {
 
 const LINE = { play: 1.8, pause: 3.4, book: 0.8 } as const
 
-/** On a cover: a shade of it with a white symbol, so that the button never outshines the title. */
+/**
+ * On a cover: a shade of it with a white symbol, so that the button never outshines the title. Where
+ * no ring shows how far one is, a hair of white lets a finger find the disc on a dark cover.
+ */
 const ON_COVER = {
-  ground: "rgba(0,0,0,0.5)",
+  ground: "rgba(0,0,0,0.6)",
   track: "rgba(255,255,255,0.3)",
   accent: "#ffffff",
+  edge: "rgba(255,255,255,0.35)",
 } as const
+/** Half a point, in the units that the symbols are drawn in. */
+const HAIR = (0.5 * SQUARE) / FACE.cover
 
 /**
  * What the button looks like, in one drawing: a disc, a ring that shows how far one is, and the
@@ -70,9 +76,18 @@ export function CornerFace({
       pointerEvents="none"
     >
       <Circle cx={SQUARE / 2} cy={SQUARE / 2} r={SQUARE / 2} fill={ground} />
-      {part === null ? null : (
+      {part !== null ? (
         <Ring side={SQUARE} width={2} part={part} track={track} fill={accent} />
-      )}
+      ) : place === "cover" ? (
+        <Circle
+          cx={SQUARE / 2}
+          cy={SQUARE / 2}
+          r={(SQUARE - HAIR) / 2}
+          fill="none"
+          stroke={ON_COVER.edge}
+          strokeWidth={HAIR}
+        />
+      ) : null}
       {GLYPHS[glyph].map((shape) => (
         <Path
           key={shape}

@@ -6,7 +6,6 @@ import {
   continueCard,
   shownProgress,
   topOfHome,
-  withoutTop,
 } from "./continueCard"
 
 // The real API pulls in React Native, which cannot load outside the app.
@@ -138,31 +137,53 @@ describe("shownProgress", () => {
 })
 
 describe("the top of Books' Home", () => {
-  const books = ["a", "b", "c", "d", "e"].map((uuid, index) =>
+  const reading = ["a", "b", "c", "d", "e"].map((uuid, index) =>
     book({ uuid, at: 0.5, usedAt: 9 - index, downloaded: ["ebook"] }),
   )
   const names = (some: readonly Book[]) => some.map(({ uuid }) => uuid)
 
-  it("has three more books beside the card where there is room for them", () => {
-    const top = topOfHome(books, true)
+  it("has the next three of Currently Reading beside the card on the open phone", () => {
+    const top = topOfHome(reading, reading, true)
     expect(top.card?.book.uuid).toBe("a")
-    expect(names(top.others)).toEqual(["b", "c", "d"])
-    expect(topOfHome(books, false).others).toEqual([])
+    expect(names(top.beside)).toEqual(["b", "c", "d"])
+    // They stand under the heading of that shelf, which is not drawn a second time.
+    expect(top.shelf).toEqual([])
   })
 
-  it("has nothing beside a card that is not there", () => {
-    const away = [book({ uuid: "a", at: 0.5 })]
-    expect(topOfHome(away, true)).toEqual({ card: null, others: [] })
+  it("has the same books in the same order as a shelf on the closed one", () => {
+    const closed = topOfHome(reading, reading, false)
+    expect(closed.card?.book.uuid).toBe("a")
+    expect(closed.beside).toEqual([])
+    expect(names(closed.shelf)).toEqual(["b", "c", "d", "e"])
+    const open = topOfHome(reading, reading, true)
+    expect(names(closed.shelf).slice(0, 3)).toEqual(names(open.beside))
   })
 
-  it("leaves out of the shelf what stands over it", () => {
-    expect(names(withoutTop(books, topOfHome(books, true)))).toEqual(["e"])
-    expect(names(withoutTop(books, topOfHome(books, false)))).toEqual([
-      "b",
-      "c",
-      "d",
-      "e",
-    ])
-    expect(withoutTop(books, { card: null, others: [] })).toHaveLength(5)
+  it("leaves a book that nobody marked as Reading out of that list", () => {
+    const begun = book({
+      uuid: "f",
+      at: 0.2,
+      usedAt: 8.5,
+      status: "To read",
+      downloaded: ["ebook"],
+    })
+    const top = topOfHome([...reading, begun], reading, true)
+    expect(names(top.beside)).toEqual(["b", "c", "d"])
+  })
+
+  it("has fewer rows with fewer books, and none beside a card that is alone", () => {
+    const two = reading.slice(0, 2)
+    expect(names(topOfHome(two, two, true).beside)).toEqual(["b"])
+    const one = reading.slice(0, 1)
+    expect(topOfHome(one, one, true)).toMatchObject({ beside: [], shelf: [] })
+  })
+
+  it("keeps the shelf where there is no card to stand beside", () => {
+    // Begun, but no longer on the phone.
+    const away = [book({ uuid: "a", at: 0.5 }), book({ uuid: "b", at: 0.1 })]
+    const top = topOfHome(away, away, true)
+    expect(top.card).toBeNull()
+    expect(top.beside).toEqual([])
+    expect(names(top.shelf)).toEqual(["a", "b"])
   })
 })

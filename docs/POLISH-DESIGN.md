@@ -316,13 +316,17 @@ without the pill of the chapter, for almost five rows.
 
 ### 7.2 Books
 
-**Home.** Switch. The Continue card: cover, title, chapter and time left, a
-white pill "Resume" and a circle for the other way (read or listen). Then
-Currently Reading, Read, On This Device, Next Up, Start Reading, the
-collections. Open: the card at the left, the other books in progress as rows at
-the right.
+**Home.** Switch. The Continue card, laid out the same way in every window: a
+cover as large as those on the shelves, at its right the title, the chapter and
+the time left, and level with the cover's lower edge a white pill "Resume" and a
+circle for the other way (read or listen). Then Currently Reading, Read, On This
+Device, Next Up, Start Reading, the collections. Open: the card at the left, and
+at the right "Currently Reading ›" level with the switch, over the next three of
+these books as rows. What comes after them is behind the heading, and no shelf
+says the same again, so the order is the one of the closed phone.
 
-**New.** The Continue card, then "Recently Added" as a grid.
+**New.** "Recently Added" as a grid, with its heading where Podcasts has "Latest
+Episodes". The Continue card is only on Home.
 
 **Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
 Reading, Recently Added, with counts. Then the collections under a heading of
@@ -336,20 +340,28 @@ tags. Before anything is typed it shows the library's tags, the most used first,
 as the coloured tiles that Podcasts has for its categories.
 
 **A book's tile** is one cover in its own shape, standing on one line with the
-others, with one small button in its corner that carries on the way Mo last did,
-and a ring that shows how far. Under it the title and one quiet line, which
-never repeats the page's title: the author, what is left of a book that is
-begun, on an author's page the year, on a series' page which book it is. The
-other way is first in the menu that opens on holding.
+others. Under it stand two single lines, the title and a quiet one, which keeps
+its height when it is empty, so that every row of a grid ends on one line. The
+quiet line never repeats the page's title: the author, what is left of a book
+that is begun, on an author's page the year, on a series' page which book it is.
+A small headphones sign at its end marks a book that can be heard. Holding a
+cover opens the menu, which goes on with the book first, the way Mo last did,
+and then the other way. Only "Currently Reading" on Home has a round button on
+its covers, with a ring that shows how far: carrying on stays one tap there.
 
-**Book.** Like a show: the page in the cover's colour, the cover alone, white
-pill "Resume", a circle for the other way, title, author and narrator as links,
-the tag "Readaloud". Then quiet pills for the download, the reading status and
-the collections, the text, and "Information" with series, tags and collections.
-The page ends with the rest of the series and what else the author wrote. Open:
-two halves. In a low window, a phone on its side, the cover stands at the left
-and the words with the buttons beside it. Half folded and upright the words
-begin under the fold.
+**Book.** Like a show: the page in the cover's colour, the cover alone, right
+under it a white pill "Resume" and a circle for the other way. Then the title
+with its subtitle, one line "Mara Ellison · Read by Theo Grant" whose names are
+links, three lines of the text with "More", and one quiet line "Readaloud · On
+Phone · Reading", which also says how far a download is. The reading status and
+the downloads are in the "…" menu under Back. Then "Information": the kind, the
+length and the year beside each other, and the series, the collections and the
+tags in one line each, with a chevron right after the last word. The page ends
+with the rest of the series and what else the author wrote. Open: two halves. On
+every other page that is 600 wide or more, so upright and on a phone on its
+side, the cover with its buttons stands at the left of the words, and
+"Information" under both. There the pill is as wide as the cover and says only
+what fits. Half folded and upright the buttons begin under the fold.
 
 **Author, narrator, series, collection, tag, shelves:** title, count, grid. A
 series names its author after the count.
@@ -400,7 +412,9 @@ bar has Back, and only a page that could not be read offers "Try Again".
 - **The reading theme no longer colours the library.** Appearance does, for the
   whole app.
 - **Read and Listen on the covers become one button** (they were a choice of
-  Claude's, told to Mo). Carrying on stays one tap.
+  Claude's, told to Mo), and only Home's "Currently Reading" has it. Carrying on
+  stays one tap there. On every other cover it is first in the menu that opens
+  on holding.
 - **A long press opens the menu.** Selecting starts from the page's "…" menu.
 - **Search stays an ordinary tab** without a circle of its own, although Apple's
   guide shows one: Mo reported that circle as a bug.

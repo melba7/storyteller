@@ -6,6 +6,8 @@ import { type BookWithRelations } from "@/database/books"
 import { shortLength, spokenLength } from "@/modules/podcasts/lengths"
 import { type UUID } from "@/uuid"
 
+import { isReadaloud } from "./carryOn"
+
 type Book = Pick<
   BookWithRelations,
   "status" | "authors" | "ebook" | "audiobook" | "readaloud"
@@ -37,6 +39,17 @@ export function timeLeft(seconds: number, write = shortLength): string {
   const minutes = Math.round(seconds / 60)
   const about = minutes < 60 ? seconds : Math.round(minutes / 60) * 3600
   return `${write(about)} left`
+}
+
+/**
+ * What there is to hear of a book, or null for a plain ebook. A tile has a small sign for it, and
+ * VoiceOver says which of the two it is.
+ */
+export function soundOf(
+  book: Pick<Book, "audiobook" | "readaloud">,
+): "Readaloud" | "Audiobook" | null {
+  if (isReadaloud(book)) return "Readaloud"
+  return book.audiobook ? "Audiobook" : null
 }
 
 /** The download that is under way or waits, the running one first, or that failed. */

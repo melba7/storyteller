@@ -1,14 +1,20 @@
 // LOFI-FORK: how large a book's covers are (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { type Room, halvesOf, standingFold } from "@/apple-look/foldRules"
+import { shelfTile } from "@/apple-look/tileRules"
+import { pageFrame } from "@/modules/podcasts/pageFrame"
+
 import {
-  BEFORE_BUTTONS,
   CARD,
+  CARD_ROWS,
+  cardCover,
   cardHeight,
   cardPlan,
   coverHeight,
   coverKind,
   rowOfCovers,
+  underCover,
 } from "./bookSizes"
 
 type Book = Parameters<typeof coverKind>[0]
@@ -33,54 +39,115 @@ describe("a book's cover", () => {
   })
 })
 
+describe("the words under a cover", () => {
+  it("are 9 and two single lines high, at every text size", () => {
+    // Two lines of 20 at the text size of Mo's phone.
+    expect(underCover(1.118)).toBeCloseTo(49, 0)
+    expect(underCover(1)).toBeCloseTo(44.8, 1)
+    // They stop growing where the words do.
+    expect(underCover(3)).toBe(underCover(1.4))
+  })
+})
+
 describe("the Continue card", () => {
-  // A small iPhone, the closed Duo, an iPhone, half of the open Duo.
-  const NARROW = [343, 342, 370, 403]
-  // The closed Duo on its side, the open one upright, an iPhone on its side, the open Duo.
-  const WIDE = [554, 629, 711, 795]
+  const at = (width: number, height: number, left = 0, right = 0): Room => ({
+    width,
+    height,
+    left,
+    right,
+  })
+  const CLOSED = at(466, 678, 0, 84)
+  const OPEN = at(951, 669, 0, 84)
+  const UPRIGHT = at(669, 951)
+  const CLOSED_SIDE = at(678, 466, 84)
+  const SPLIT_LEFT = at(470, 669, 84)
+  const SMALL = at(375, 812)
+  const IPHONE = at(402, 874)
+  const IPHONE_SIDE = at(874, 402, 62, 62)
+  const ALL = [
+    CLOSED,
+    OPEN,
+    UPRIGHT,
+    CLOSED_SIDE,
+    SPLIT_LEFT,
+    SMALL,
+    IPHONE,
+    IPHONE_SIDE,
+  ]
 
-  /** What stands beside each other in the row with the buttons, and all that lies around it. */
-  function used(room: number, kind: "text" | "audio", buttons: 1 | 2) {
-    const { cover, pill, inLine } = cardPlan(room, { kind, buttons })
-    const row = pill + (buttons === 2 ? 10 + 48 : 0)
-    const words = inLine ? BEFORE_BUTTONS + 150 : 0
-    return 2 * CARD.padding + cover + CARD.gap + words + row
-  }
+  /** What the card has between its edges: on the open phone it stands in the left half. */
+  const widthIn = (room: Room) =>
+    pageFrame(standingFold(room) ? halvesOf(room, room.width / 2).left : room)
+      .width
 
-  it("keeps both buttons inside, up to its edge on a narrow card", () => {
-    for (const room of NARROW) {
-      expect(used(room, "text", 2)).toBeCloseTo(room)
-      expect(used(room, "text", 1)).toBeCloseTo(room)
-      // A book that is only heard has a square cover and one button.
-      expect(used(room, "audio", 1)).toBeCloseTo(room)
+  it("has a cover as large as those of the shelves under it, in every position", () => {
+    for (const room of ALL) {
+      for (const bent of [false, true]) {
+        const { width } = shelfTile("book", room, { bigWords: false, bent })
+        expect(cardCover(room, bent)).toBe(width)
+        expect(cardPlan(widthIn(room), width).cover).toBe(width)
+      }
     }
-    for (const room of WIDE) {
-      expect(used(room, "text", 2)).toBeLessThanOrEqual(room)
-      expect(used(room, "audio", 1)).toBeLessThanOrEqual(room)
+    expect(cardCover(CLOSED, false)).toBeCloseTo(110, 0)
+    expect(cardCover(OPEN, false)).toBeCloseTo(124.3, 0)
+    // Half folded the covers of the shelves move clear of the fold.
+    expect(cardCover(OPEN, true)).toBe(133)
+    expect(cardCover(UPRIGHT, false)).toBeCloseTo(134.3, 0)
+  })
+
+  it("is as high as that cover and 16 over and under it", () => {
+    const high = (room: Room) => cardHeight(cardCover(room, false))
+    expect(high(CLOSED)).toBe(165 + 32)
+    expect(high(OPEN)).toBe(187 + 32)
+    expect(high(UPRIGHT)).toBe(202 + 32)
+    // Two lines of the title, two of facts, 8 and the buttons, at the text size of Mo's phone.
+    const words = (2 * 25.04 + 2 * 17.88) * 1.118 + 2 * 2 + 8 + 48
+    for (const room of [CLOSED, OPEN, UPRIGHT, SPLIT_LEFT, SMALL, IPHONE]) {
+      expect(high(room)).toBeGreaterThanOrEqual(words + 32)
     }
   })
 
-  it("has a pill that its words fit in", () => {
-    for (const room of [...NARROW, ...WIDE]) {
-      expect(cardPlan(room).pill).toBeGreaterThanOrEqual(132)
-      expect(
-        cardPlan(room, { kind: "audio", buttons: 1 }).pill,
-      ).toBeGreaterThanOrEqual(132)
+  it("shows the square of an audiobook as high as that", () => {
+    const { cover } = cardPlan(342, 110, { kind: "audio", buttons: 1 })
+    expect(cover).toBe(165)
+  })
+
+  it("keeps both buttons inside, with a pill that its words fit in", () => {
+    for (const room of ALL) {
+      const card = widthIn(room)
+      for (const bent of [false, true]) {
+        const tile = cardCover(room, bent)
+        for (const plan of [
+          { kind: "text", buttons: 2 },
+          { kind: "text", buttons: 1 },
+          // A book that is only heard has one button.
+          { kind: "audio", buttons: 1 },
+        ] as const) {
+          const { cover, pill } = cardPlan(card, tile, plan)
+          const round = plan.buttons === 2 ? CARD.between + 48 : 0
+          expect(pill).toBeGreaterThanOrEqual(131)
+          // As wide as a page's main pill, and no wider.
+          expect(pill).toBeLessThanOrEqual(204)
+          expect(
+            2 * CARD.padding + cover + CARD.gap + pill + round,
+          ).toBeLessThanOrEqual(card + 0.01)
+        }
+      }
     }
   })
+})
 
-  it("is as high as its cover and the same space over and under it", () => {
-    // Two lines of the title, two of facts and the buttons are 152 high on Mo's phone.
-    expect(cardHeight(342)).toBe(2 * CARD.padding + 153)
-    expect(cardHeight(403)).toBe(2 * CARD.padding + 180)
-    expect(cardPlan(403).cover).toBe(120)
-    expect(cardPlan(403, { kind: "audio" }).cover).toBe(180)
-  })
-
-  it("is one low line where it is wide, lower still in a low window", () => {
-    expect(cardPlan(403).inLine).toBe(false)
-    expect(cardPlan(554).inLine).toBe(true)
-    expect(cardHeight(629)).toBe(164)
-    expect(cardHeight(554, true)).toBe(140)
+describe("the books beside the card on the open phone", () => {
+  it("are three rows of one height, as high together as the card", () => {
+    const { cover, gap } = CARD_ROWS
+    const row = coverHeight(cover, "text")
+    // Two lines of the title and one under them, at the text size of Mo's phone.
+    expect(row).toBeGreaterThanOrEqual((2 * 17.88 + 19.67) * 1.118 + 2)
+    const open: Room = { width: 951, height: 669, left: 0, right: 84 }
+    for (const bent of [false, true]) {
+      expect(3 * row + 2 * gap).toBeLessThanOrEqual(
+        cardHeight(cardCover(open, bent)),
+      )
+    }
   })
 })

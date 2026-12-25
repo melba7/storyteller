@@ -32,13 +32,13 @@ appId: ${APP_ID}
     below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
-    visible: "Open download options"
+    visible: "More for this book"
     timeout: 15000
 - repeat:
     times: 3
     commands:
       - evalScript: ${output.n = output.n + 1}
-      - tapOn: "Open download options"
+      - tapOn: "More for this book"
       - extendedWaitUntil:
           visible: "Remove readaloud"
           timeout: 10000
@@ -51,16 +51,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 15000
-- scrollUntilVisible:
-    element:
-      text: "Listen to The Lamp at Gull Point"
-      below: "View all On this device books"
-    direction: DOWN
-    visibilityPercentage: 60
-- tapOn:
-    text: "Listen to The Lamp at Gull Point"
-    below: "View all On this device books"
-    index: 0
+- runFlow: open-lamp-player.yaml
 - extendedWaitUntil:
     visible: "Play"
     timeout: 30000

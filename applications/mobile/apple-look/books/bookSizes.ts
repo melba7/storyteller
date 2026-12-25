@@ -1,7 +1,9 @@
 // LOFI-FORK: how large a book's covers are (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
-import { BUTTON } from "@/apple-look/look"
+import { type Room, WIDE_SIDE } from "@/apple-look/foldRules"
+import { BUTTON, SPACE } from "@/apple-look/look"
+import { shelfTile } from "@/apple-look/tileRules"
 import { type BookWithRelations } from "@/database/books"
 
 /** A book's cover is three high for two wide, an audiobook's is a square. */
@@ -34,60 +36,70 @@ export function rowOfCovers(
   )
 }
 
-/** The Continue card: what it keeps free inside, and what lies between the cover and the words. */
-export const CARD = { padding: 16, gap: 14 } as const
+/** How far the words under a cover grow with iOS's text size. */
+export const TILE_MOST = 1.4
+/** A line of them at the normal size (`coverName` and `caption` in apple-look/type.ts). */
+const TILE_LINE = 17.88
 
-/** From this width on cover, words and buttons stand in one line. */
-const IN_LINE_FROM = 480
-/** How high they are there, in a low window and in any other. */
-const LOW = 108
-const HIGH = 132
-/** The pill at the end of that line, and what lies before it. */
-const IN_LINE_PILL = 148
-export const BEFORE_BUTTONS = 20
+/**
+ * How high the words under a cover are, with the air over them: the title and the quiet line, one
+ * line each, also where the second one is empty. So every row of a grid ends on one line.
+ */
+export function underCover(fontScale: number): number {
+  return SPACE.underCover + 2 * TILE_LINE * Math.min(TILE_MOST, fontScale)
+}
+
+/** The Continue card: what it keeps free inside, beside its cover, and between its two buttons. */
+export const CARD = {
+  padding: SPACE.insideCard,
+  gap: SPACE.besidePicture,
+  between: 8,
+} as const
+
+/**
+ * The books beside the card on the open phone. The cover is as high as the words of a row can be, so
+ * that three rows are as high as the card and equally far apart, whatever their titles are.
+ */
+export const CARD_ROWS = { side: WIDE_SIDE, cover: 44, gap: 10 } as const
+
+/**
+ * How wide the card's cover is: as the covers on the shelves under it, whatever the window is.
+ * `window` is the whole one, also where the card stands in its left half. Very large text makes the
+ * shelves' covers larger. The card's stays, or its words would have no room beside it.
+ */
+export function cardCover(window: Room, bent: boolean): number {
+  return shelfTile("book", window, { bigWords: false, bent }).width
+}
 
 export interface CardPlan {
-  /** The buttons stand at the end of the line. On a narrow card they stand under the words. */
-  inLine: boolean
-  /** How high the cover is, and the least that stands beside it. */
-  inner: number
   /** The cover's width. */
   cover: number
-  /** The pill's width: what the other button leaves of the words' column. */
+  /** How high it is, and the least that stands beside it. */
+  inner: number
+  /** The main pill's width: what the other button leaves of the words' column. */
   pill: number
 }
 
 /**
- * How a card of this width is laid out. All of it is counted here and nothing left to the page: a
- * pill that once had its own width kept it when the phone was closed, and pushed the button beside
- * it out of the card.
+ * How a card that is `room` wide is laid out, with the cover of a text `tile` wide. An audiobook's
+ * square is as high as that. All of it is counted here and nothing left to the page: a pill that
+ * once had its own width kept it when the phone was closed, and pushed the button beside it out of
+ * the card.
  */
 export function cardPlan(
   room: number,
-  {
-    kind = "text",
-    buttons = 2,
-    low = false,
-  }: { kind?: CoverKind; buttons?: 1 | 2; low?: boolean } = {},
+  tile: number,
+  { kind = "text", buttons = 2 }: { kind?: CoverKind; buttons?: 1 | 2 } = {},
 ): CardPlan {
-  const inLine = room >= IN_LINE_FROM
-  const inner = inLine
-    ? low
-      ? LOW
-      : HIGH
-    : 3 * Math.floor(Math.min(180, Math.max(132, room * 0.45)) / 3)
-  const cover = kind === "text" ? inner / TEXT_SHAPE : inner
+  const inner = coverHeight(tile, "text")
+  const cover = kind === "text" ? tile : inner
   const column = room - 2 * CARD.padding - cover - CARD.gap
-  const beside = buttons === 2 ? BUTTON.between + BUTTON.height : 0
-  return {
-    inLine,
-    inner,
-    cover,
-    pill: inLine ? IN_LINE_PILL : Math.max(1, column - beside),
-  }
+  const beside = buttons === 2 ? CARD.between + BUTTON.height : 0
+  const pill = Math.min(BUTTON.pillWidth, column - beside)
+  return { cover, inner, pill: Math.max(1, pill) }
 }
 
 /** How high that card is, at the normal text size. */
-export function cardHeight(room: number, low = false): number {
-  return 2 * CARD.padding + cardPlan(room, { low }).inner
+export function cardHeight(tile: number): number {
+  return 2 * CARD.padding + coverHeight(tile, "text")
 }

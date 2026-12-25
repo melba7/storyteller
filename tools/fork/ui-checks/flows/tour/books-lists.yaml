@@ -13,7 +13,7 @@ appId: ${APP_ID}
     below: "View all On this device books"
     index: 0
 - extendedWaitUntil:
-    visible: "Open download options"
+    visible: "More for this book"
     timeout: 15000
 - scrollUntilVisible:
     element: "Open series The Tidewater Cycle.*"
@@ -27,21 +27,21 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - scrollUntilVisible:
-    element: "Open tag Fantasy"
-    direction: DOWN
-    centerElement: true
-- tapOn: "Open tag Fantasy"
-- waitForAnimationToEnd:
-    timeout: 5000
-- takeScreenshot: b41-tag
-- tapOn: "Go back"
-- waitForAnimationToEnd:
-    timeout: 5000
-- scrollUntilVisible:
     element: "Open collection Favourites"
     direction: DOWN
     centerElement: true
 - tapOn: "Open collection Favourites"
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: b42-collection
+- takeScreenshot: b41-collection
+- tapOn: "Go back"
+- waitForAnimationToEnd:
+    timeout: 5000
+- scrollUntilVisible:
+    element: "Open tag Fantasy"
+    direction: DOWN
+    centerElement: true
+- tapOn: "Open tag Fantasy"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: b42-tag

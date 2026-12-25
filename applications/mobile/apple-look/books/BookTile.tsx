@@ -15,9 +15,9 @@ import { type About } from "./tileWords"
 import { useBookFacts } from "./useBookFacts"
 
 /**
- * One cover, its title and one quiet line. A tap opens the book, holding it opens its menu, and the
- * button in the corner carries on the way the book was left. `room` is as high as the highest cover
- * of its row, so that all covers stand on one line. `tab` comes from `useBookTab()`.
+ * One cover, its title and one quiet line. A tap opens the book, and holding it opens its menu,
+ * which goes on with the book first. `room` is as high as the highest cover of its row, so that all
+ * covers stand on one line. `tab` comes from `useBookTab()`.
  */
 export function BookTile({
   book,
@@ -26,6 +26,7 @@ export function BookTile({
   tab,
   about,
   tone,
+  button = false,
 }: {
   book: BookWithRelations
   width: number
@@ -35,8 +36,13 @@ export function BookTile({
   about?: About | undefined
   /** The colours of the page, where that is not the app's own. */
   tone?: Tone | undefined
+  /**
+   * A round button in the cover's corner goes on the way the book was left. Only Home's "Currently
+   * Reading" has it, where that is what one does every day. Everywhere else a cover is only a cover.
+   */
+  button?: boolean
 }) {
-  const { words, now, part, link, said } = useBookFacts(book, tab, about)
+  const { words, sound, now, part, link, said } = useBookFacts(book, tab, about)
   const height = coverHeight(width, coverKind(book))
   const over = Math.max(0, room - height)
   return (
@@ -45,11 +51,16 @@ export function BookTile({
         <PressableScale {...said} style={{ width }}>
           <BookCover book={book} width={width} />
           <View style={{ paddingTop: SPACE.underCover }}>
-            <BookWords title={book.title} words={words} tone={tone} />
+            <BookWords
+              title={book.title}
+              words={words}
+              sound={!button && sound !== null}
+              tone={tone}
+            />
           </View>
         </PressableScale>
       </BookTileLink>
-      {now ? (
+      {button && now ? (
         <View
           pointerEvents="box-none"
           className="absolute left-0"
