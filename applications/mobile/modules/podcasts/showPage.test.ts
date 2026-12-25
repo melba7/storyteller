@@ -5,6 +5,7 @@ import {
   fieldWords,
   fitsTwoLines,
   melt,
+  pictureStart,
   rgbOf,
   coverBeside,
   showFacts,
@@ -63,6 +64,24 @@ describe("the top of a show's page", () => {
     near(showTop({ width: 475.5, height: 669 }).pill, 312)
     near(showTop({ width: 669, height: 951 }).pill, 468)
     near(showTop({ width: 430, height: 932 }).pill, 377)
+  })
+})
+
+describe("the picture beside a strip of buttons", () => {
+  it("lies under one at the right, as Apple's", () => {
+    expect(pictureStart("trailing", 20)).toBe(0)
+    expect(pictureStart(null, 16)).toBe(0)
+  })
+
+  it("starts after one at the left, where covers have their names", () => {
+    // The left half of Split View: iOS's buttons end 72 points from its edge, the words start at 104.
+    const start = pictureStart("leading", 104)
+    expect(start).toBeGreaterThanOrEqual(72)
+    const { side, to } = showTop({ width: 469 - start, height: 669 })
+    expect(start + side).toBe(469)
+    // The whole cover is there, and a name in it starts about where the words do.
+    expect(to).toBeLessThanOrEqual(side)
+    expect(Math.abs(start + side * 0.08 - 104)).toBeLessThan(4)
   })
 })
 

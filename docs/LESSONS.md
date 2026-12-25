@@ -862,3 +862,9 @@ One line per lesson.
   written. expo-router hands it on without a place, and react-native-screens
   puts it first, at the end of the bar, so "…" and the account shared one glass
   for weeks. `separateBackground` on a button parts it from its neighbours.
+- 2026-12-25: the tab bar was gone after a book was closed on the open phone.
+  The reader takes the tabs off the screen, and iOS tells them a new size while
+  their view still has the old one. Four repairs after the return did nothing or
+  came too late; the view had to have the size before iOS said it
+  (`TabBarGuard.swift`). Pictures of pages that a link opens did not show it: it
+  took a page over the tabs, a fold in it, and the way back.

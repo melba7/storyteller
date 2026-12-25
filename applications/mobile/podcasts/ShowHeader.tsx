@@ -15,6 +15,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import {
   HEAD_COLUMN,
   coverBeside,
+  pictureStart,
   showFacts,
   showTop,
 } from "@/modules/podcasts/showPage"
@@ -81,10 +82,15 @@ export function ShowHeader({
   onBottom,
 }: Props) {
   const room = useWindowFrame()
-  const atSide = useWhenSeen(useVerticalBarEdgeIOS()) !== null
+  const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const atSide = strip !== null
   const { left, right, width } = usePageFrame()
   const bent = useHalfFolded()
-  const top = showTop(room, bent ? lyingFold(room) : null)
+  const start = pictureStart(strip, left)
+  const top = showTop(
+    { width: room.width - start, height: room.height },
+    bent ? lyingFold(room) : null,
+  )
   // A phone on its side has the whole cover at the left of all the rest.
   const place = coverBeside(room, { height: barHeight, atSide })
   const column = place
@@ -179,6 +185,7 @@ export function ShowHeader({
                 title={show.title}
                 page={page}
                 top={top}
+                start={start}
                 beside={beside}
               />
             </View>

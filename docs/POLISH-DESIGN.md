@@ -252,7 +252,9 @@ has a title of 30.
 
 **Search.** One field, the switch, the category tiles. While typing: Podcasts |
 Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
-first, then all episodes. Open: shows at the left, episodes at the right.
+first, then all episodes. Open: shows at the left, episodes at the right. The
+title and the field begin and end where the page does, beside a strip of buttons
+too.
 
 **Show.** The whole page in the cover's colour. The picture runs from edge to
 edge and melts into it. White pill "Latest Episode" or "Resume" and one round
@@ -262,8 +264,10 @@ publisher is a link. The note "Ads skip by themselves on this show". Then
 show's name is not repeated under its cover; VoiceOver reads it, and it is
 written when there is no cover. Filter and sort stay in the bar, the rest is in
 "…". On a phone on its side the whole cover stands at the left, and the name,
-the buttons and the words at its right. Show Settings on the open phone: the
-show stays at the left, and the settings take the list's place.
+the buttons and the words at its right. In the left half of Split View the
+picture starts beside the strip of buttons, which would lie on the name in it.
+Show Settings on the open phone: the show stays at the left, and the settings
+take the list's place.
 
 **Publisher** (new, Mo's wish). The name as the page's title, in as many lines
 as it needs, how many shows, the shows Mo follows, and the others.

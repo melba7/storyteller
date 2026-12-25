@@ -47,6 +47,21 @@ export function showTop(
   }
 }
 
+/** How wide a picture melts at its left, beside a strip of buttons there. */
+export const MELT_LEFT = 32
+
+/**
+ * How far from the window's edge the picture starts. It lies under the clock and the buttons, but
+ * in the left half of Split View they stand at the left, where most covers have their name. There
+ * it starts beside them and melts into the page's colour on the way. `left` is where words start.
+ */
+export function pictureStart(
+  strip: "leading" | "trailing" | null,
+  left: number,
+): number {
+  return strip === "leading" ? left - MELT_LEFT : 0
+}
+
 /** The whole cover at the left of the words, on a phone on its side. */
 export interface CoverBeside {
   side: number

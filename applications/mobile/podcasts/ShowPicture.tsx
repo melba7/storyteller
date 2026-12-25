@@ -11,7 +11,7 @@ import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { artworkSources, nextSource } from "@/modules/podcasts/artworkSource"
 import { LOCAL_ARTWORK } from "@/modules/podcasts/localFiles"
-import { type ShowTop, melt } from "@/modules/podcasts/showPage"
+import { MELT_LEFT, type ShowTop, melt } from "@/modules/podcasts/showPage"
 
 import { usePageFrame } from "./usePageFrame"
 
@@ -28,12 +28,15 @@ export function ShowPicture({
   title,
   page,
   top,
+  start,
   beside,
 }: {
   picture: string | null
   title: string
   page: Rgb
   top: ShowTop
+  /** Beside a strip of buttons at the left it starts so far from the edge, and melts there. */
+  start: number
   beside: boolean
 }) {
   const { side, from, to } = top
@@ -51,7 +54,9 @@ export function ShowPicture({
   if (!source || count >= sources.length)
     return <NoPicture own={own} title={title} height={to} pill={top.pill} />
   return (
-    <View style={{ width: side, height: to, overflow: "hidden" }}>
+    <View
+      style={{ width: side, height: to, marginLeft: start, overflow: "hidden" }}
+    >
       <Link.AppleZoomTarget>
         <View style={{ width: side, height: side }}>
           <SizedImage
@@ -75,6 +80,19 @@ export function ShowPicture({
           backgroundImage: `linear-gradient(180deg, ${steps})`,
         }}
       />
+      {start > 0 ? (
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            bottom: 0,
+            width: MELT_LEFT,
+            backgroundImage: `linear-gradient(270deg, ${steps})`,
+          }}
+        />
+      ) : null}
       {beside ? (
         <View
           pointerEvents="none"
