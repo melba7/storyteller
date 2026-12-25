@@ -2,14 +2,13 @@
 
 **Handoff (2026-12-25):** the redesign AF1 to AF8 is on branch
 `claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
-what the design leads found, taken and left out). AF2 to AF4 and AF8 are done.
-AF5: two of three rounds are built (28 of 33 and 33 of 45 points), and a full
-new set of pictures was looked at. Next step: the third and last look, short,
-and beside it two bug checks by Opus (AF6); then the ad detection branch
-(`claude/phone-ads-ninety-179822035321016`) comes in through main, the look is
-frozen, Fable checks for bugs and speed, and AF7 ships both in one TestFlight
-build. Open question: none, Mo approved the plan, the merge and one TestFlight
-build beforehand.
+what the design leads found, taken and left out). AF1 to AF5 and AF8 are done,
+and main with the ad detection (PR #104) is merged in. AF6: four Opus agents
+found about 45 faults, all but the ones under "Later" are fixed. Next step:
+Fable's bug check with speed on a whole build of the branch, each fix checked by
+the other model, until a round finds nothing real; then AF7 ships it with #102
+to #104 in one TestFlight build. Open question: none, Mo approved the plan, the
+merge and one TestFlight build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3454,7 +3453,8 @@ other document has.
       Books' Home, New, Library, Search and the book page; the reader; settings.
 - [x] **AF4. A second look** at a full new set of pictures, as if somebody else
       had made it.
-- [ ] **AF5. A design lead's look** by a fresh Fable, at most three rounds.
+- [x] **AF5. A design lead's look** by a fresh Fable, three rounds: 89 points,
+      68 taken.
 - [ ] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
       fresh Opus, then Fable for what was missed and for speed, until a round
       finds nothing real.
@@ -3467,6 +3467,15 @@ other document has.
 
 ## Later
 
+- The redesign's bug check (2026-12-25), found and left: "8h 15m left" on Home
+  is reckoned from the text and the player's "8h 8m" from the sound; in the
+  light Appearance on a dark phone iOS's own buttons and menus stay dark,
+  because the reader has to know what the phone is set to (`windowLook`); a font
+  of one's own that is deleted stays set in books with their own text settings,
+  which then show the usual one; removing a book's text files stops its
+  audiobook; the order of "All Books" lasts until the app is ended; the reader's
+  bar, highlights and bookmarks know two levels of chapters (the player knows
+  all); a dragged row at the edge of a long list does not scroll it.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.
@@ -3514,10 +3523,9 @@ other document has.
   upstream). A contents entry that leads nowhere leaves the sheet open. The
   Books library keeps its undo journal in memory (`journal_mode = MEMORY`,
   upstream's choice), so a crash in the middle of a write could damage the file.
-- The same review, Podcasts: a row that is dragged to the edge of a list does
-  not scroll it; a feed's date without a comma after the weekday is not read; a
-  feed text with thousands of unclosed tags takes long; links in a show's own
-  description cannot be tapped (an episode's can).
+- The same review, Podcasts: a feed's date without a comma after the weekday is
+  not read; a feed text with thousands of unclosed tags takes long; links in a
+  show's own description cannot be tapped (an episode's can).
 - The same review, at the largest text sizes on the closed Duo: iOS draws the
   Books home's "…" menu partly off the left edge (its own menu, wider than the
   room it is given), and show names under tiles stop with "…" on one line.

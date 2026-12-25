@@ -894,3 +894,21 @@ One line per lesson.
   showed either: a sample of the main thread and a look at what each hook does
   while a page is drawn did. Whatever a page may need later is made when it is
   needed, or after the page stands, never while it is drawn.
+- 2026-12-25: a fault that turned the app's window the wrong way was made by our
+  own test tool. It laid a window of its own over the app for the marks in
+  films, in every walk, because a variable that is empty counts as set. Then iOS
+  no longer held a turn back until a page had slid away. Before mending the app,
+  try a fault once without what the tool adds.
+- 2026-12-25: a row that was dragged down fell after the first row it passed.
+  The order changed in React's tree while the finger was down, which can take
+  the touched view away. Move rows on the UI thread, and change the order once,
+  when the finger lets go. A quick finger on a busy phone comes as a beginning
+  and an end without a way between, so the end's place has to count too.
+- 2026-12-25: words beside a chevron ran out of a box that was as wide as its
+  words: nothing shrinks in such a box. It needs a largest width (`max-w-full`)
+  before `shrink` does anything.
+- 2026-12-25: a page that stays in memory keeps the mistakes that starting anew
+  used to wipe away. Since the reader's page stays while the app is away, a fold
+  meanwhile told the same place with a new time, which would have won over a
+  further place from another device. When something is kept that was thrown away
+  before, look at what its making anew did on the side.

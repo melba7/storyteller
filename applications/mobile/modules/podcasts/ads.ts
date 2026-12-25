@@ -352,7 +352,7 @@ export type AdRow = {
 /** What the "Ads found" list calls each sort. */
 const KIND_LABELS: Record<AdKind, string> = {
   ad: "Ad",
-  ownPlug: "Host plug",
+  ownPlug: "Host Plug",
   promo: "Promo",
   credits: "Credits",
 }

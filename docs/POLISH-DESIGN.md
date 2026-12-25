@@ -156,8 +156,8 @@ nothing under it yet has no chevron and leads nowhere.
 
 **At iOS's accessibility sizes** (above 1.5 times its normal size) a row's
 symbol and chevron grow with its words, the title of a row in an order (Up Next,
-own playlists) may have three lines, and a title over one half of the
-open phone gets smaller before it is cut off.
+own playlists) may have three lines, and a title over one half of the open phone
+gets smaller before it is cut off.
 
 ## 5. Space, shape, motion
 
@@ -288,9 +288,9 @@ follow the buttons. The notes as plain text. Then Chapters, Ads in This Episode
 ("3 ads · Found on your Mac"), Bookmarks, Hosts and Guests, Transcript,
 Information, each only when there is something. The size, and that there are no
 ads or no transcript, stand under Information. An ad begins with who it is for
-("Claude"), which the phone takes from the ad's own words when its finder gave no
-name; where nothing is sure it says "Ad". The purple pill is free as soon
-as the page opens: the cover gives way to a long title (`episodeTop`), and on a
+("Claude"), which the phone takes from the ad's own words when its finder gave
+no name; where nothing is sure it says "Ad". The purple pill is free as soon as
+the page opens: the cover gives way to a long title (`episodeTop`), and on a
 phone on its side it stands at the left of the words. While the open phone is
 half folded and upright the picture of a show and of an episode stands over the
 fold, and the buttons and words lie under it.
@@ -299,25 +299,28 @@ fold, and the buttons and words lie under it.
 at the right where the text matters (Latest, Saved, Downloaded, History,
 playlists by rules, a show's episodes), with a cover of 48 at the left where the
 order matters (Up Next, own playlists, Bookmarks), and with a cover of 68 for
-what one finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
-line under a row starts at its words, and the dots stand at the row's end. A row
-in an order has its title on up to two lines and is as high as its words: 56
-with one line, 79 with two. The title runs up to 12 before the handle. Every
-list begins in one way: one or two quiet lines of 17 with 4 between them, then
-the pill at the page's side, then the rows. A playlist has no picture there. Up
-Next's second line is the ride's ("7 ready · 6h 42m"), and then the first one
-says only how many episodes there are. A bookmark says where it is in the small
-line over its title, as other rows say their date, and under the title what was
-said there.
+what one finds (Search, the charts, Trending Episodes). The gap to the cover is
+12, the line under a row starts at its words, and the dots stand at the row's
+end. A row in an order has its title on up to two lines and is as high as its
+words: 56 with one line, 79 with two. The title runs up to 12 before the handle.
+While a row is dragged the others slide aside, and the order changes when the
+finger lets go. Every list begins in one way: one or two quiet lines of 17 with
+4 between them, then the pill at the page's side, then the rows. "Play" starts
+the first episode and puts the next ones, 49 at most, on top of Up Next; the
+short line says how many came and takes them out again. A playlist has no
+picture there. Up Next's second line is the ride's ("7 ready · 6h 42m"), and
+then the first one says only how many episodes there are. A bookmark says where
+it is in the small line over its title, as other rows say their date, and under
+the title what was said there.
 
 **A download has one place**, before the dots, on rows and on cards: a round
 arrow to tap, a ring while it waits and loads, an exclamation mark after it
 failed, and the arrow filled and quiet once the episode is on the phone. That
 last one is no button. All four are 16 across, so nothing moves. A row in an
 order has the sign small, 13 across, at the end of its grey line, and no arrow
-to tap (its swipe downloads). Downloaded shows none for what is on the phone: its
-grey line ends with the size, or with how far the download is, and its swipe to
-the left removes it.
+to tap (its swipe downloads). Downloaded shows none for what is on the phone:
+its grey line ends with the size, or with how far the download is, and its swipe
+to the left removes it.
 
 **Before the date** stands one small sign at most: the check of a played
 episode, else the bookmark of a saved one, else the sign of a video. A list
@@ -397,13 +400,14 @@ Podcasts has for its categories.
 others. Under it stand the title on up to two lines and a quiet line. Every tile
 keeps the room of all three, so that the rows of a grid are level. The quiet
 line never repeats the page's title: the author, what is left of a book that is
-begun, on an author's page the year, on a series' page which book it is. Only
-the exception has a mark: a small book after the words of a book that is a text
-alone, in a library where most books can be heard. Holding a cover opens the
-menu, which goes on with the book first, the way Mo last did, and then the other
-way. Only "Currently Reading" on Home has a round button, with a ring that shows
-how far: carrying on stays one tap there. As on New's episodes it ends the quiet
-line, which stands right under the cover there and over the title.
+begun, on an author's page the year, on a series' page which book it is. A book
+one has read says that first ("✓ Read · Rafael Quint"). Only the exception has a
+mark: a small book after the words of a book that is a text alone, in a library
+where most books can be heard. Holding a cover opens the menu, which goes on
+with the book first, the way Mo last did, and then the other way. Only
+"Currently Reading" on Home has a round button, with a ring that shows how far:
+carrying on stays one tap there. As on New's episodes it ends the quiet line,
+which stands right under the cover there and over the title.
 
 **Book.** Like a show: the page in the cover's colour, the cover alone, right
 under it a white pill "Resume" and a circle for the other way. Then the title
@@ -433,21 +437,22 @@ the way to the chapters, is lit while they show and closes them again. A book
 that is missing or did not open says so in the middle of the page, as every page
 does.
 
-**Reader.** The page of the book is not touched. Its bar holds Back, Contents,
-reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
-scrolling, search). At the bottom stands the app's mini player, in its place and
-its shape in every position: the chapter over the page one is on, and play; the
-long one of the open flat phone, and every bar that is 340 wide or more, also
-has one sentence back and on. The long one has the page at its right end. A tap
-opens the player. A thin track along the glass's lower edge goes through the
-chapter, and a sideways drag anywhere on the bar moves it. Open: two pages, one
-on each side of the fold; upright and closed: one. A highlight and the sentence
-that is read aloud lie behind the words, which keep the page's ink; in the list
-of highlights a bar at the side has the colour. The contents are built like the
-player's list of chapters: the name, and at the right end how long it is read
-aloud. "Reading Settings" is as high as its rows and does not dim the page,
-which shows each change at once. A tap on the page closes the sheet and does
-nothing else.
+**Reader.** The page of the book is not touched. A tap or a swipe beside it, at
+the wide sides of an open phone, turns it like one on its edge. Its bar holds
+Back, Contents, reading settings, bookmark and "…" (speed, sleep timer, sounds,
+pages or scrolling, search). At the bottom stands the app's mini player, in its
+place and its shape in every position: the chapter over the page one is on, and
+play; the long one of the open flat phone, and every bar that is 340 wide or
+more, also has one sentence back and on. The long one has the page at its right
+end. A tap opens the player. A thin track along the glass's lower edge goes
+through the chapter, and a sideways drag anywhere on the bar moves it. Open: two
+pages, one on each side of the fold; upright and closed: one. A highlight and
+the sentence that is read aloud lie behind the words, which keep the page's ink;
+in the list of highlights a bar at the side has the colour. The contents are
+built like the player's list of chapters: the name, and at the right end how
+long it is read aloud. "Reading Settings" is as high as its rows and does not
+dim the page, which shows each change at once. A tap on the page closes the
+sheet and does nothing else.
 
 ### 7.3 Settings, one place
 
@@ -558,6 +563,25 @@ set like a book. What was left out, and why:
 Found by hand after that round: with every choice of the sleep timer over the
 keyboard the sheet reached up to the clock of a closed phone. So "Other Time…"
 shows the field alone, with a way back.
+
+### The design lead's third and last round (Fable, 25 December)
+
+A fresh one looked at the 344 new pictures and had 11 points. Seven were taken:
+the cover stands over the words when a panel is beside the player, Downloaded
+has the row of the other lists, a book one has read says so in grids too, the
+page of something that is gone leads to the Library, the buttons of the sleep
+timer say "min", no loading lines under a hint in the reader's search, and every
+play circle can be touched 44 wide. What was left out, and why:
+
+- **The show's picture goes on under the strip of buttons.** In Mo's recording
+  of Apple's app it is as wide as the glass and lies behind the strip, and so it
+  is in the mockup.
+- **Library's links are capsules where they stand in columns.** Those are
+  Apple's own, measured in the same recording. In one column they are rows.
+- **Books and Podcasts keep the speeds each had to choose from.** People know
+  them, and any other speed is one tap further.
+- **The list stays in the right half, on every page.** Turned round for single
+  pages nobody would know where to look.
 
 ## 9. The order of the work
 

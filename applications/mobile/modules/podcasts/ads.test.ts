@@ -370,7 +370,7 @@ describe("adRows", () => {
       }),
     )
     const rows = adRows(file!, DEFAULT_AD_SKIP_SETTINGS)
-    expect(rows.map((row) => row.kind)).toEqual(["Host plug", "Ad", "Ad"])
+    expect(rows.map((row) => row.kind)).toEqual(["Host Plug", "Ad", "Ad"])
     const more = adRows(
       parseAdsFile(
         JSON.stringify({
