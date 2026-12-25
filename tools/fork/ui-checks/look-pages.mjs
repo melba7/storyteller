@@ -73,6 +73,8 @@ const LINKS = {
   search: [SEARCH],
   category: [`${SEARCH}/category/{genre}`],
   preview: [`${SEARCH}/preview?feed={preview}`],
+  publisher: [`${HOME}/publisher/Gull%20Point%20Radio`],
+  "publisher-none": [`${HOME}/publisher/Nobody%20of%20This%20Name%20Zxq`],
   player: [HOME, "podcasts/player"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
   profile: [HOME, PROFILE],
