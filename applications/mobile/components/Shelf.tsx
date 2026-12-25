@@ -7,6 +7,7 @@ import { useTone } from "@/apple-look/Tone"
 import { rowOfCovers } from "@/apple-look/books/bookSizes"
 import { type About } from "@/apple-look/books/tileWords"
 import { useBookTab } from "@/apple-look/books/useBookTab"
+import { useMarksTexts } from "@/apple-look/books/useMarksTexts"
 import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -36,6 +37,7 @@ interface Props {
 export function Shelf({ label, href, books, about, button = false }: Props) {
   const router = useRouter()
   const tab = useBookTab()
+  const marks = useMarksTexts()
   const { left, right } = usePageFrame()
   const { inside } = useShelfFrame()
   const { width, gap, step } = useShelfTile("book")
@@ -65,7 +67,7 @@ export function Shelf({ label, href, books, about, button = false }: Props) {
           showsHorizontalScrollIndicator={false}
           data={shown}
           // A shelf draws its covers again when their size changes, the room over them or the page.
-          extraData={`${width} ${room} ${tone.page}`}
+          extraData={`${width} ${room} ${tone.page} ${marks}`}
           keyExtractor={(book) => book.uuid}
           contentContainerStyle={[
             inside,
@@ -88,6 +90,7 @@ export function Shelf({ label, href, books, about, button = false }: Props) {
               about={about}
               tone={tone.kind === "cover" ? tone : undefined}
               button={button}
+              marks={marks}
             />
           )}
         />

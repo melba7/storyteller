@@ -67,6 +67,8 @@ function CardSkeleton() {
 /** The Continue card and the first shelf, as grey shapes of their sizes. */
 export function BooksHomeSkeleton() {
   const { left } = usePageFrame()
+  // On the open phone the books with buttons stand beside the card, and not on this shelf.
+  const button = useCardRoom().half === null
   const { inside } = useShelfFrame()
   const { width, gap } = useShelfTile("book")
   return (
@@ -85,7 +87,7 @@ export function BooksHomeSkeleton() {
               style={[inside, { gap }]}
             >
               {TILES.map((tile) => (
-                <TileSkeleton key={tile} width={width} />
+                <TileSkeleton key={tile} width={width} button={button} />
               ))}
             </View>
           </ShelfRoom>

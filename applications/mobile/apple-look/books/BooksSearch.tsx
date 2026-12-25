@@ -198,8 +198,8 @@ export function BooksSearch() {
       {/* No account button here, as in Podcasts' Search: an open search shows it twice. */}
       <ScreenBar large search title="Search" />
       <Stack.SearchBar
-        // The words that Podcasts' field has. On a wide window there is room for two.
-        placeholder={beside ? "Search Books" : "Books, Authors, and More"}
+        // Short enough for the field in the open phone's bar, so it says the same in every window.
+        placeholder="Search Books"
         autoCapitalize="none"
         hideWhenScrolling={false}
         onChangeText={(event) => setTerm(event.nativeEvent.text)}

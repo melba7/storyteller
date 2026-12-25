@@ -8,9 +8,19 @@ import { type GridFrame, cellStyle } from "./tileRules"
 
 const ROWS = 3
 
-/** A book's tile in grey, as high as a real one: its cover, a bar for the title and a shorter one. */
-export function TileSkeleton({ width }: { width: number }) {
+/**
+ * A book's tile in grey, as high as a real one: its cover, two bars for the title and one for the
+ * quiet line, which stands first on a shelf with round buttons.
+ */
+export function TileSkeleton({
+  width,
+  button = false,
+}: {
+  width: number
+  button?: boolean
+}) {
   const { fontScale } = useWindowDimensions()
+  const quiet = <Skeleton width="45%" height={12} radius={4} />
   return (
     <View style={{ width }}>
       <Skeleton
@@ -20,10 +30,15 @@ export function TileSkeleton({ width }: { width: number }) {
       />
       <View
         className="justify-around"
-        style={{ height: underCover(fontScale), paddingTop: SPACE.underCover }}
+        style={{
+          height: underCover(fontScale, button),
+          paddingTop: SPACE.underCover,
+        }}
       >
-        <Skeleton width="85%" height={12} radius={4} />
-        <Skeleton width="55%" height={12} radius={4} />
+        {button ? quiet : null}
+        <Skeleton width="90%" height={12} radius={4} />
+        <Skeleton width="60%" height={12} radius={4} />
+        {button ? null : quiet}
       </View>
     </View>
   )

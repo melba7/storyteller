@@ -3,7 +3,7 @@
 // Pure rules, so that they can be tested without the app.
 import { type Room, WIDE_SIDE } from "@/apple-look/foldRules"
 import { BUTTON, SPACE } from "@/apple-look/look"
-import { shelfTile } from "@/apple-look/tileRules"
+import { PLAY_LINE, shelfTile } from "@/apple-look/tileRules"
 import { type BookWithRelations } from "@/database/books"
 
 /** A book's cover is three high for two wide, an audiobook's is a square. */
@@ -42,11 +42,15 @@ export const TILE_MOST = 1.4
 const TILE_LINE = 17.88
 
 /**
- * How high the words under a cover are, with the air over them: the title and the quiet line, one
- * line each, also where the second one is empty. So every row of a grid ends on one line.
+ * How high the words under a cover are, with the air over them: two lines for the title and the
+ * quiet one, which is higher and stands first where it has a button at its end. Every tile keeps this
+ * room, also with a short title. So all rows of a grid are level, and a shelf does not grow when a
+ * longer title comes in from the side.
  */
-export function underCover(fontScale: number): number {
-  return SPACE.underCover + 2 * TILE_LINE * Math.min(TILE_MOST, fontScale)
+export function underCover(fontScale: number, button = false): number {
+  const line = TILE_LINE * Math.min(TILE_MOST, fontScale)
+  const quiet = button ? PLAY_LINE.height + PLAY_LINE.title : line
+  return SPACE.underCover + quiet + 2 * line
 }
 
 /** The Continue card: what it keeps free inside, beside its cover, and between its two buttons. */

@@ -67,6 +67,28 @@ export function tileLine(
     .join(" · ")
 }
 
+/** How wide a letter of that line is: 13 semibold with Bold Text, at the text size of Mo's phone. */
+const LETTER = { wide: 12.8, plain: 8.9, small: 5.6, thin: 3.6 } as const
+/** That size. */
+const STEP = 1.118
+
+function letterWidth(letter: string): number {
+  if (/[mMwW]/.test(letter)) return LETTER.wide
+  if (/[ l]/.test(letter)) return LETTER.thin
+  return /[·,.1ftr]/.test(letter) ? LETTER.small : LETTER.plain
+}
+
+/**
+ * That line where a round button stands at its end and leaves it `width`, at iOS's text size `scale`
+ * as far as the tile follows it. Where the whole line has no room it leaves out the length. It is
+ * never cut off.
+ */
+export function lineBeside(line: string, width: number, scale: number): string {
+  const wide = [...line].reduce((sum, letter) => sum + letterWidth(letter), 0)
+  if ((wide * scale) / STEP <= width) return line
+  return line.split(" · ")[0] ?? line
+}
+
 /** What the long-press preview card says about an episode. */
 export function tilePreview(
   episode: StoredEpisode,

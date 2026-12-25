@@ -1,12 +1,14 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pressable, View } from "react-native"
+import { PixelRatio, View } from "react-native"
 
-import { CornerFace } from "@/apple-look/books/CarryOnButton"
-import { BUTTON, SPACE } from "@/apple-look/look"
+import { PlayCircle } from "@/apple-look/PlayCircle"
+import { SPACE } from "@/apple-look/look"
+import { PLAY_LINE, playLineWords } from "@/apple-look/tileRules"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import {
   type LatestTile as Tile,
+  lineBeside,
   tileLine,
 } from "@/modules/podcasts/latestShelf"
 import { minuteNow } from "@/modules/podcasts/sameProps"
@@ -15,14 +17,15 @@ import { Artwork } from "./Artwork"
 import { EpisodePeek } from "./EpisodePeek"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
+import { tap } from "./haptics"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { TILE_MAX_SCALE } from "./useTileScale"
 
 /**
- * One episode of New's grid: its cover with a small play button in the corner, a ring around that
- * for what was heard, then when it came and how long it is and the title on up to three lines. The
- * cover says whose it is; the show's name is in the words for VoiceOver and in the preview. A played
- * one is dimmed. A tap opens the episode (EpisodePeek), holding lifts its preview.
+ * One episode of New's grid: its cover, a line that says when it came and how long it is and ends
+ * with a small play button, which has a ring for what was heard, and the title on up to three lines.
+ * The cover says whose it is; the show's name is in the words for VoiceOver and in the preview. A
+ * played one is dimmed. A tap opens the episode (EpisodePeek), holding lifts its preview.
  */
 export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
   const { episode, show, played } = tile
@@ -56,17 +59,21 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
           <View style={{ opacity: played ? 0.5 : 1 }}>
             <Artwork uri={tile.imageUrl} size={size} />
           </View>
-          <View style={{ marginTop: SPACE.underCover, gap: 1 }}>
-            {line ? (
+          <View style={{ marginTop: SPACE.underCover, gap: PLAY_LINE.title }}>
+            <View style={LINE}>
               <Text
                 variant="date"
                 className="text-muted-foreground"
                 numberOfLines={1}
                 maxFontSizeMultiplier={TILE_MAX_SCALE}
               >
-                {line}
+                {lineBeside(
+                  line,
+                  playLineWords(size),
+                  Math.min(TILE_MAX_SCALE, PixelRatio.getFontScale()),
+                )}
               </Text>
-            ) : null}
+            </View>
             <Text
               variant="coverName"
               className={title}
@@ -78,24 +85,24 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
           </View>
         </PressableScale>
       </EpisodePeek>
-      <Pressable
-        className="absolute items-center justify-center active:opacity-60"
-        style={{
-          left: size - BUTTON.touch,
-          top: size - BUTTON.touch,
-          width: BUTTON.touch,
-          height: BUTTON.touch,
-        }}
-        accessibilityRole="button"
+      <PlayCircle
+        under={size}
+        glyph={status === "idle" ? "play" : "pause"}
+        part={progress}
         // A loading one is paused by a tap, as the symbol says.
-        accessibilityLabel={`${status === "idle" ? "Play" : "Pause"} ${episode.title}`}
-        onPress={() => pressEpisode(episode, show, status)}
-      >
-        <CornerFace
-          glyph={status === "idle" ? "play" : "pause"}
-          part={progress}
-        />
-      </Pressable>
+        label={`${status === "idle" ? "Play" : "Pause"} ${episode.title}`}
+        onPress={() => {
+          tap()
+          pressEpisode(episode, show, status)
+        }}
+      />
     </View>
   )
 }
+
+/** The line under the cover, as high as the disc at its end. */
+const LINE = {
+  minHeight: PLAY_LINE.height,
+  justifyContent: "center",
+  paddingRight: PLAY_LINE.height + PLAY_LINE.gap,
+} as const

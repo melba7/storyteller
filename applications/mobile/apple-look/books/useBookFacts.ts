@@ -7,7 +7,7 @@ import { useListStatusesQuery } from "@/store/localApi"
 
 import { bookMenu } from "./bookMenu"
 import { carryOn } from "./carryOn"
-import { type About, soundOf, tileWords } from "./tileWords"
+import { type About, kindOf, tileWords } from "./tileWords"
 import { useBookActions } from "./useBookActions"
 
 /** `tab` comes from `useBookTab()`, `about` is what the page's title names. */
@@ -21,12 +21,12 @@ export function useBookFacts(
   const act = useBookActions(book)
   const progress = useShownProgress(book)
   const words = tileWords(book, progress, about)
-  const sound = soundOf(book)
-  const spoken = [words.said ?? words.text, sound].filter(Boolean).join(", ")
+  const kind = kindOf(book)
+  const spoken = [words.said ?? words.text, kind].filter(Boolean).join(", ")
   return {
     words,
-    /** What there is to hear of it, for the small sign on a tile. */
-    sound,
+    /** Whether it can be heard, for the small mark on a tile. */
+    kind,
     /** The way the button goes on. Without one the book is not on the phone. */
     now: carryOn(book)?.now,
     /** How much of the book is behind Mo, for the button's ring. */
@@ -37,7 +37,7 @@ export function useBookFacts(
       entries: bookMenu(book, { statuses, available }),
       onSelect: act,
     },
-    /** VoiceOver reads the title, the line under it and what the sign means as one. */
+    /** VoiceOver reads the title, the line under it and what the book is as one. */
     said: {
       accessibilityRole: "link" as const,
       accessibilityLabel: `Open details for ${book.title}`,

@@ -6,8 +6,9 @@ export function Ring({
   side,
   width,
   part,
-  track,
   fill,
+  track = fill,
+  faint = false,
 }: {
   /** The side of the square that the ring fills. */
   side: number
@@ -15,8 +16,10 @@ export function Ring({
   width: number
   /** 0 to 1. */
   part: number
-  track: string
   fill: string
+  /** The colour of the way that is still to come, or `faint` for a shade of `fill`. */
+  track?: string
+  faint?: boolean
 }) {
   const radius = (side - width) / 2
   const way = 2 * Math.PI * radius
@@ -30,7 +33,7 @@ export function Ring({
   }
   return (
     <>
-      <Circle {...line} stroke={track} />
+      <Circle {...line} stroke={track} strokeOpacity={faint ? 0.25 : 1} />
       {share > 0 ? (
         <Circle
           {...line}

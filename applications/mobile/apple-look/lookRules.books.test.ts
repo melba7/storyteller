@@ -41,14 +41,65 @@ describe("Books lists", () => {
     expect(SEARCH).toContain('title="No Books Found"')
     expect(SEARCH).toMatch(/term\.trim\(\)/)
   })
+
+  it("has the same words in Search's field in every window", () => {
+    // On the open phone the field has 187 for them, so only a short line fits everywhere.
+    expect(SEARCH).toContain('placeholder="Search Books"')
+  })
+})
+
+describe("The names of Books' shelves", () => {
+  const PAGE_OF_ONE = join("app", "(root)", "shelf", "[type].tsx")
+  /** The original app's own Home, which iOS doesn't show. */
+  const OLD_HOME = join("app", "(root)", "index.tsx")
+
+  it("are the words that the menus, the book's page and Podcasts have for the same state", () => {
+    const names = SCREENS.get(PAGE_OF_ONE) ?? ""
+    expect(names).toMatch(/"on-device": "Downloaded"/)
+    expect(names).toMatch(/"start-reading": "To Read"/)
+  })
+
+  it("leave no second word for either of them on any page", () => {
+    const others =
+      /["'>]\s*(On (This|this) Device|On this device|On Phone|Start Reading)\s*["'<]/
+    expect(
+      [...SCREENS]
+        .filter(([file, code]) => file !== OLD_HOME && others.test(code))
+        .map(([file]) => file),
+    ).toEqual([])
+  })
 })
 
 describe("The people on a book's page", () => {
+  const words =
+    SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx")) ?? ""
+
   it("stand on one line without wrapping, which put names with a wider touch 11 too low", () => {
-    const words = SCREENS.get(join("apple-look", "books", "BookWordsTop.tsx"))
-    expect(words).toMatch(/oneLine \? "flex-row gap-\[5px\] pt-1" : "pt-1"/)
+    expect(words).toMatch(/oneLine \? "flex-row pt-0\.5" : "pt-0\.5"/)
     expect(words).not.toMatch(/flex-wrap/)
-    expect(words).toContain('by={oneLine ? "· Read by " : "Read by "}')
+  })
+
+  it("read as one run of text: the dot and the spaces around it are letters of the second name's line", () => {
+    // A gap between the two was wider than a space, so the dot stood nearer to "Read by".
+    expect(words).toContain('by={oneLine ? " · Read by " : "Read by "}')
+    expect(words).not.toMatch(/oneLine \? "[^"]*\bgap-/)
+  })
+
+  it("keep their touch to themselves where each has a line of its own", () => {
+    // The lower half of the author's name opened the page of who read it.
+    expect(words).toContain("under={stacked ? 0 : REACH}")
+    expect(words).toContain("over={stacked ? 0 : REACH}")
+  })
+})
+
+describe("The words beside the cover of a book's page", () => {
+  const top = SCREENS.get(join("apple-look", "books", "BookTop.tsx")) ?? ""
+
+  it("have a width of their own, so that a text breaks its lines there after a turn too", () => {
+    // With only `flex` the text ran out of the glass, one line for each paragraph, when the open phone
+    // was turned upright: until then the words had stood in the right half.
+    expect(top).toMatch(/width: wide\.words,\s*marginLeft: COLUMN\.gap/)
+    expect(top).not.toMatch(/\bflex: 1\b/)
   })
 })
 
@@ -57,13 +108,32 @@ describe("A book's tile", () => {
   const TILE = code("apple-look", "books", "BookTile.tsx")
   const WORDS = code("apple-look", "books", "BookWords.tsx")
 
-  it("has one line for the title and one under it, so that a row ends on one line", () => {
-    expect(WORDS).toContain("numberOfLines={row ? 2 : 1}")
-    // An empty second line keeps its height.
-    expect(WORDS).toContain('{text || "\\u00a0"}')
+  it("keeps the room of a title of two lines and the quiet one, so that all rows are level", () => {
+    // Cut after one line nearly every title ended in "…", also the short ones.
+    expect(WORDS).toMatch(/variant=\{TITLES\[place\]\}[^]*?numberOfLines=\{2\}/)
+    expect(TILE).toMatch(/minHeight: underCover\(/)
+    expect(code("apple-look", "GridSkeleton.tsx")).toMatch(
+      /height: underCover\(fontScale, button\)/,
+    )
   })
 
-  it("has a button on its cover on one shelf only, Home's Currently Reading", () => {
+  it("has nothing on its cover, as New's episodes: the button ends the line under it", () => {
+    for (const tile of [TILE, code("podcasts", "LatestTile.tsx")]) {
+      // Under the cover, counted from its lower edge.
+      expect(tile).toMatch(/\bunder=\{(size|over \+ height)\}/)
+      expect(tile).not.toMatch(/\babsolute\b/)
+    }
+    const button = code("apple-look", "PlayCircle.tsx")
+    expect(button).toMatch(/top: under, paddingTop: SPACE\.underCover/)
+    // One look in both halves: a small pill's ground, and the purple of what can be tapped.
+    expect(button).toMatch(/"--color-accent",\s*"--color-primary"/)
+    expect(filesWith(/<PlayCircle\b/)).toEqual([
+      join("apple-look", "books", "CarryOnButton.tsx"),
+      join("podcasts", "LatestTile.tsx"),
+    ])
+  })
+
+  it("has a button on one shelf only, Home's Currently Reading", () => {
     expect(TILE).toMatch(/button = false/)
     expect(filesWith(/<CarryOnButton\b/)).toEqual([
       join("apple-look", "books", "BookRow.tsx"),
@@ -80,8 +150,13 @@ describe("A book's tile", () => {
     )
   })
 
-  it("shows a small sign for sound where it has no button", () => {
-    expect(TILE).toContain("sound={!button && sound !== null}")
+  it("marks a book that is only a text, and only where most books can be heard", () => {
+    expect(TILE).toContain('marked={marks && !button && kind === "Ebook"}')
+    for (const list of [
+      code("apple-look", "books", "BooksGrid.tsx"),
+      code("components", "Shelf.tsx"),
+    ])
+      expect(list).toMatch(/const marks = useMarksTexts\(\)[^]*marks=\{marks\}/)
   })
 })
 

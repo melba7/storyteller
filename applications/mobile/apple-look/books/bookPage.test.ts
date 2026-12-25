@@ -1,12 +1,16 @@
 // LOFI-FORK: what a book's page says (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
+import { spokenLength } from "@/modules/podcasts/lengths"
+
 import {
   downloadLook,
   factsLine,
+  howFar,
   infoRows,
   peopleLinks,
   pillWords,
+  wordsIn,
 } from "./bookPage"
 import { type Format, isReadaloud } from "./carryOn"
 
@@ -43,32 +47,42 @@ function book(more: object = {}): Book {
 }
 
 describe("the white pill", () => {
-  it("says what a tap does with a book that is not begun", () => {
-    expect(pillWords({ way: "listen" }, null)).toBe("Listen")
-    expect(pillWords({ way: "read" }, null)).toBe("Read")
+  it("says only what a tap does, so that it has one width in every window", () => {
+    expect(pillWords({ way: "listen" }, false)).toBe("Listen")
+    expect(pillWords({ way: "listen" }, true)).toBe("Resume")
+    expect(pillWords({ way: "read" }, false)).toBe("Read")
+    expect(pillWords({ way: "read" }, true)).toBe("Read")
   })
 
-  it("says how much is left of one that is begun", () => {
-    const begun = { fraction: 0.35, left: 21_600 }
-    expect(pillWords({ way: "listen" }, begun)).toBe("Resume · 6h left")
-    expect(pillWords({ way: "listen" }, { fraction: 0.35 })).toBe(
-      "Resume · 35%",
-    )
-    expect(pillWords({ way: "read" }, begun)).toBe("Read · 35%")
-  })
-
-  it("says as much of it as a pill in the cover's column has room for", () => {
-    const begun = { fraction: 0.35, left: 43_000 }
-    const listen = { way: "listen" } as const
+  it("says as much of a download as there is room for in the cover's column", () => {
+    const choices = ["Downloading · 42%", "42%"] as const
     const inColumn = (width: number, scale = 1.118) =>
-      pillWords(listen, begun, { width, scale })
-    // Upright and open, on the closed phone's side, and with a pill that is alone in its column.
-    expect(inColumn(248 - 58)).toBe("Resume · 35%")
-    expect(inColumn(182 - 58)).toBe("Resume")
-    expect(inColumn(248)).toBe("Resume · 12h left")
+      wordsIn({ width, scale }, choices)
+    expect(inColumn(248)).toBe("Downloading · 42%")
+    expect(inColumn(182)).toBe("42%")
     // Large words need more room.
-    expect(inColumn(248 - 58, 2)).toBe("Resume")
-    expect(pillWords(listen, null, { width: 124, scale: 1 })).toBe("Listen")
+    expect(inColumn(248, 2)).toBe("42%")
+  })
+})
+
+describe("how far one is", () => {
+  const begun = { fraction: 0.35, left: 29_700 }
+
+  it("is the time that is left where one listens, as Home's card says it", () => {
+    expect(howFar("listen", begun)).toBe("8h\u00a015m\u00a0left")
+    expect(howFar("listen", begun, spokenLength)).toBe(
+      "8\u00a0hours\u00a015\u00a0minutes\u00a0left",
+    )
+  })
+
+  it("is per cent where one reads, and where the phone doesn't know how long it goes on", () => {
+    expect(howFar("read", begun)).toBe("35%\u00a0read")
+    expect(howFar("listen", { fraction: 0.35 })).toBe("35%\u00a0read")
+    expect(howFar("listen", { fraction: 1, left: 20 })).toBe("100%\u00a0read")
+  })
+
+  it("is nothing for a book that is not begun or that is read", () => {
+    expect(howFar("listen", null)).toBeNull()
   })
 })
 
@@ -86,7 +100,7 @@ describe("the pill for the downloads", () => {
         "ebook",
         "audiobook",
       ]),
-    ).toEqual({ label: "On Phone", here: true })
+    ).toEqual({ label: "Downloaded", here: true })
   })
 
   it("offers another try after one that failed", () => {
@@ -99,7 +113,7 @@ describe("the pill for the downloads", () => {
         "ebook",
         "audiobook",
       ]),
-    ).toEqual({ label: "On Phone", here: true })
+    ).toEqual({ label: "Downloaded", here: true })
   })
 
   it("says how far the running one is, before one that waits", () => {
@@ -141,7 +155,7 @@ describe("the facts and the information", () => {
   }
 
   it("say only what is known", () => {
-    expect(factsLine(book() as FactsOf, [])).toEqual({ words: [] })
+    expect(factsLine(book() as FactsOf, [], null)).toEqual({ words: [] })
     expect(infoRows(book())).toEqual([])
     expect(infoRows(book({ ebook: {} }))).toEqual([
       { label: "Format", value: "Ebook" },
@@ -152,26 +166,54 @@ describe("the facts and the information", () => {
     const status = { uuid: "s1", name: "Reading" }
     const here = { downloadStatus: "DOWNLOADED" }
     const line = (more: object, available: Format[] = []) =>
-      factsLine(book({ status, ...more }) as FactsOf, available)
+      factsLine(book({ status, ...more }) as FactsOf, available, null)
     expect(line({ readaloud: here, audiobook: AUDIO }, ["readaloud"])).toEqual({
-      words: ["Readaloud", "On Phone", "Reading"],
+      words: ["Readaloud", "Downloaded", "Reading"],
     })
     expect(line({ audiobook: here }, ["audiobook"]).words).toEqual([
       "Audiobook",
-      "On Phone",
+      "Downloaded",
       "Reading",
     ])
     expect(
       line({ ebook: here, status: { uuid: "s2", name: "To read" } }, ["ebook"])
         .words,
-    ).toEqual(["Ebook", "On Phone", "To Read"])
+    ).toEqual(["Ebook", "Downloaded", "To Read"])
+  })
+
+  it("end with how far one is, which the white pill has no room for in any window", () => {
+    const here = { downloadStatus: "DOWNLOADED" }
+    const line = (more: object, status = "Reading") =>
+      factsLine(
+        book({ status: { uuid: "s1", name: status }, ...more }) as FactsOf,
+        ["readaloud", "ebook"],
+        { fraction: 0.27, left: 29_700 },
+      ).words
+    // "Reading" would say the same with less.
+    expect(line({ readaloud: here, audiobook: AUDIO })).toEqual([
+      "Readaloud",
+      "Downloaded",
+      "8h\u00a015m\u00a0left",
+    ])
+    expect(line({ ebook: here })).toEqual([
+      "Ebook",
+      "Downloaded",
+      "27%\u00a0read",
+    ])
+    // The reader has put it back there, so both are true.
+    expect(line({ ebook: here }, "To read")).toEqual([
+      "Ebook",
+      "Downloaded",
+      "To Read",
+      "27%\u00a0read",
+    ])
   })
 
   it("say how far a download is, unless the white pill does", () => {
     const loads = { downloadStatus: "DOWNLOADING", downloadProgress: 42 }
     const here = { downloadStatus: "DOWNLOADED" }
     const line = (more: object) =>
-      factsLine(book(more) as FactsOf, ["ebook", "audiobook"])
+      factsLine(book(more) as FactsOf, ["ebook", "audiobook"], null)
     expect(line({ ebook: here, audiobook: loads })).toEqual({
       words: ["Audiobook", "Downloading 42%"],
       part: expect.closeTo(0.42),

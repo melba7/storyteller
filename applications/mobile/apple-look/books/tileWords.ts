@@ -41,15 +41,30 @@ export function timeLeft(seconds: number, write = shortLength): string {
   return `${write(about)} left`
 }
 
-/**
- * What there is to hear of a book, or null for a plain ebook. A tile has a small sign for it, and
- * VoiceOver says which of the two it is.
- */
-export function soundOf(
-  book: Pick<Book, "audiobook" | "readaloud">,
-): "Readaloud" | "Audiobook" | null {
+/** What a book is, the most that it can do first. VoiceOver says it for every book. */
+export function kindOf(
+  book: Pick<Book, "ebook" | "audiobook" | "readaloud">,
+): "Readaloud" | "Audiobook" | "Ebook" | null {
   if (isReadaloud(book)) return "Readaloud"
-  return book.audiobook ? "Audiobook" : null
+  if (book.audiobook) return "Audiobook"
+  return book.ebook ? "Ebook" : null
+}
+
+type Library = readonly Parameters<typeof kindOf>[0][]
+
+/** The library that was asked last. Every list of a page asks for the same one. */
+let asked: { books: Library; most: boolean } | undefined
+
+/**
+ * Whether most books of the library can be heard. Only there a book that is a text alone is the
+ * exception and has a small mark: a mark on nearly every cover marks nothing.
+ */
+export function mostCanBeHeard(books: Library): boolean {
+  if (asked?.books !== books) {
+    const heard = books.filter((book) => book.audiobook || isReadaloud(book))
+    asked = { books, most: 2 * heard.length > books.length }
+  }
+  return asked.most
 }
 
 /** The download that is under way or waits, the running one first, or that failed. */

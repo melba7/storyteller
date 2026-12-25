@@ -85,9 +85,11 @@ describe("New and Home", () => {
     expect(words).toMatch(/numberOfLines=\{3\}/)
     // VoiceOver still hears whose it is, and so does who holds it (see `tilePreview`).
     expect(tile).toMatch(/tile\.title,\s*tile\.showTitle,\s*line,/)
-    // While it loads: the date and a title of two lines.
+    // While it loads: the line with the button's circle and a title of two lines.
     const loading = SCREENS.get(join("podcasts", "LatestGridSkeleton.tsx"))
-    expect(loading).toContain("const LINES = [16.1, 17.88, 17.88]\n")
+    expect(loading).toMatch(/height: PLAY_LINE\.height/)
+    expect(loading).toMatch(/width=\{PLAY_LINE\.height\}/)
+    expect(loading).toContain("const TITLE = 17.88\n")
   })
 
   it("give the words of a trending episode their width", () => {

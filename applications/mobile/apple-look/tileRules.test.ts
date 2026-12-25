@@ -8,9 +8,11 @@ import { type Room, halvesOf } from "./foldRules"
 import { BUTTON, SPACE } from "./look"
 import {
   type GridKind,
+  PLAY_LINE,
   type TileKind,
   cellStyle,
   gridFrame,
+  playLineWords,
   shelfTile,
 } from "./tileRules"
 
@@ -226,5 +228,25 @@ describe("a row that scrolls sideways", () => {
       expect(shelfTile("show", at, { bigWords: true }).width).toBeGreaterThan(
         shelfTile("show", at, { bigWords: false }).width,
       )
+  })
+})
+
+describe("the line under a cover with a round button at its end", () => {
+  /** What a line of 20 has over its capitals: letters of 15 at the text size of Mo's phone. */
+  const OVER_CAPITALS = 4.7
+
+  it("gives a finger 44 that end over the title's letters and leave the cover alone", () => {
+    const title = SPACE.underCover + PLAY_LINE.height + PLAY_LINE.title
+    expect(title + OVER_CAPITALS).toBeGreaterThan(BUTTON.touch - 0.5)
+    // The title stands about 10 lower than under a line without a button.
+    expect(title - (SPACE.underCover + 18 + 1)).toBeLessThanOrEqual(11)
+  })
+
+  it("keeps its words clear of the disc", () => {
+    expect(playLineWords(165)).toBe(129)
+    const covers = (at: Room, kind: TileKind) => shelfTile(kind, at, flat).width
+    // "12h left" and "Waiting" with its small ring are 54 and 71 wide.
+    for (const at of [CLOSED, OPEN, UPRIGHT, IPHONE, CLOSED_SIDE, SPLIT_LEFT])
+      expect(playLineWords(covers(at, "book"))).toBeGreaterThan(71)
   })
 })

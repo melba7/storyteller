@@ -1,7 +1,13 @@
 // LOFI-FORK: the one quiet line under a book's title (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { countLine, soundOf, tileWords, timeLeft } from "./tileWords"
+import {
+  countLine,
+  kindOf,
+  mostCanBeHeard,
+  tileWords,
+  timeLeft,
+} from "./tileWords"
 
 type Book = Parameters<typeof tileWords>[0]
 
@@ -103,20 +109,35 @@ describe("tileWords", () => {
   })
 })
 
-describe("the small sign of a book that can be heard", () => {
-  it("is there for a readaloud and an audiobook, and VoiceOver says which it is", () => {
-    expect(soundOf(book({ readaloud: { status: "ALIGNED" }, ebook: {} }))).toBe(
-      "Readaloud",
-    )
-    expect(soundOf(book({ audiobook: {}, ebook: {} }))).toBe("Audiobook")
+describe("what a book is", () => {
+  const readaloud = book({ readaloud: { status: "ALIGNED" }, ebook: {} })
+  const audiobook = book({ audiobook: {}, ebook: {} })
+  const text = book({ ebook: {} })
+
+  it("is said by VoiceOver for each of the three", () => {
+    expect(kindOf(readaloud)).toBe("Readaloud")
+    expect(kindOf(audiobook)).toBe("Audiobook")
+    expect(kindOf(text)).toBe("Ebook")
+    expect(kindOf(book())).toBeNull()
+    // The server is still at work on this one, so it can only be read.
+    expect(
+      kindOf(book({ ebook: {}, readaloud: { status: "PROCESSING" } })),
+    ).toBe("Ebook")
   })
 
-  it("is not there for a plain ebook", () => {
-    expect(soundOf(book({ ebook: {} }))).toBeNull()
-    // The server is still at work on this one.
-    expect(
-      soundOf(book({ ebook: {}, readaloud: { status: "PROCESSING" } })),
-    ).toBeNull()
+  it("has a mark on the exception alone: a text where most books can be heard", () => {
+    expect(mostCanBeHeard([readaloud, audiobook, text])).toBe(true)
+    // In a library of texts a mark on each of them would mark nothing.
+    expect(mostCanBeHeard([text, text, readaloud])).toBe(false)
+    expect(mostCanBeHeard([text, readaloud])).toBe(false)
+    expect(mostCanBeHeard([])).toBe(false)
+  })
+
+  it("asks a library once, and again when its books have changed", () => {
+    const books = [readaloud, audiobook, text]
+    expect(mostCanBeHeard(books)).toBe(true)
+    expect(mostCanBeHeard([text])).toBe(false)
+    expect(mostCanBeHeard(books)).toBe(true)
   })
 })
 

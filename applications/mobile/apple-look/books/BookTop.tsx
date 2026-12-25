@@ -90,7 +90,14 @@ export function BookTop({
       <View
         style={
           wide
-            ? { flex: 1, marginLeft: COLUMN.gap, marginTop: -TITLE_AIR }
+            ? {
+                // Not only `flex`. While the phone turns, the halves' sides stand in the new width
+                // for a moment. React Native kept how high the words were then, and took it for
+                // their width.
+                width: wide.words,
+                marginLeft: COLUMN.gap,
+                marginTop: -TITLE_AIR,
+              }
             : { marginTop: title }
         }
       >

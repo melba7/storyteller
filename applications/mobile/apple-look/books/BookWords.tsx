@@ -1,13 +1,13 @@
 // LOFI-FORK: a book's title and the one quiet line under it (see FORK.md).
-import { Check, CircleAlert, Headphones } from "lucide-react-native"
+import { BookOpen, Check, CircleAlert } from "lucide-react-native"
 import { View } from "react-native"
 import Svg from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
+import { PLAY_LINE } from "@/apple-look/tileRules"
 import { type Tone } from "@/apple-look/tone"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
-import { cn } from "@/lib/utils"
 
 import { Ring } from "./Ring"
 import { TILE_MOST } from "./bookSizes"
@@ -58,62 +58,80 @@ const TITLES = {
 } as const
 
 /**
- * Under a cover the title is small, and it and the line under it have one line each, so that all
- * rows of a grid are equally high (`underCover()`). In a `row` beside it, it is larger, and among the
+ * The title on up to two lines and the quiet line right under it. Under a cover both are small, and
+ * the tile keeps their room (`underCover()`). In a `row` beside it the title is larger, and among the
  * results of a search as light as those of Podcasts. `tone` is for a page in a cover's colour. It is
  * handed down because asking for it costs a little, and a grid has a hundred books.
  */
 export function BookWords({
   title,
   words: { text, sign },
-  sound = false,
+  marked = false,
+  button,
   place = "tile",
   tone,
 }: {
   title: string
   words: TileWords
-  /** A small sign at the end of the second line says that the book can be heard. */
-  sound?: boolean
+  /** A small book after the quiet words: this one is only a text, where most can be heard. */
+  marked?: boolean
+  /** On a shelf with round buttons the quiet line stands over the title. Whether this one has it. */
+  button?: boolean | undefined
   place?: keyof typeof TITLES
   tone?: Tone | undefined
 }) {
   const row = place !== "tile"
-  return (
-    <>
-      <Text
-        variant={TITLES[place]}
-        style={tone ? { color: tone.ink } : null}
-        numberOfLines={row ? 2 : 1}
-        maxFontSizeMultiplier={row ? 1.8 : TILE_MOST}
+  const most = row ? 1.8 : TILE_MOST
+  const first = button !== undefined
+  const name = (
+    <Text
+      variant={TITLES[place]}
+      style={tone ? { color: tone.ink } : null}
+      numberOfLines={2}
+      maxFontSizeMultiplier={most}
+    >
+      {title}
+    </Text>
+  )
+  const line =
+    text || marked || first ? (
+      <View
+        className="flex-row items-center gap-1"
+        style={first ? [LINE, button ? BUTTON_ROOM : null] : null}
       >
-        {title}
-      </Text>
-      {text || !row ? (
-        <View className="flex-row items-center gap-1">
-          {sign ? <Sign sign={sign} tone={tone} /> : null}
+        {sign ? <Sign sign={sign} tone={tone} /> : null}
+        {text ? (
           <Text
             variant={row ? "second" : "caption"}
-            className={cn("text-muted-foreground", sound ? "flex-1" : "shrink")}
+            className="text-muted-foreground shrink"
             style={[
               { fontVariant: ["tabular-nums"] },
               tone ? { color: tone.quiet } : null,
             ]}
             numberOfLines={1}
-            maxFontSizeMultiplier={row ? 1.8 : TILE_MOST}
+            maxFontSizeMultiplier={most}
           >
-            {/* An empty line keeps its height. */}
-            {text || "\u00a0"}
+            {text}
           </Text>
-          {sound ? (
-            <Icon
-              as={Headphones}
-              size={SIGN + 3}
-              className="text-muted-foreground"
-              {...(tone ? { color: tone.quiet } : {})}
-            />
-          ) : null}
-        </View>
-      ) : null}
+        ) : null}
+        {marked ? (
+          <Icon
+            as={BookOpen}
+            size={SIGN + 3}
+            className="text-muted-foreground"
+            {...(tone ? { color: tone.quiet } : {})}
+          />
+        ) : null}
+      </View>
+    ) : null
+  return (
+    <>
+      {first ? line : name}
+      {first ? name : line}
     </>
   )
 }
+
+/** The line that ends with a round button, right under the cover as on New's episodes. */
+const LINE = { minHeight: PLAY_LINE.height, marginBottom: PLAY_LINE.title }
+const BUTTON_ROOM = { paddingRight: PLAY_LINE.height + PLAY_LINE.gap }
