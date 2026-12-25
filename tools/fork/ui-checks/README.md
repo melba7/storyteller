@@ -349,3 +349,70 @@ Three things that cost a round of pictures each: the button the tab bar shrinks
 to while a page scrolls is called "Collapsed", a tap to close a menu must land
 on a place that is free on the closed Duo too, and what one flow leaves behind
 (the reader's bars hidden, a sheet open) is what the next one starts with.
+
+Three tours can run side by side on one Mac. `tour-lane.sh` starts the tour with
+plain words (`flows=duo-closed,books-home look=dark text=extra-large`), and
+`LOOK_APP`, `LOOK_OUT`, `LOOK_SIM` and `LOOK_PORT` say which app, where to, the
+name of its simulators and the first of its three ports. A simulator that is
+missing is made. Without those four the tour uses the simulators and the ports
+it always used.
+
+## Fast pictures of every page
+
+`look.sh` is for judging a design. It takes a picture of each page of the app in
+each position of the iPhone Duo, in about two seconds each. It opens the pages
+by the app's own links and taps nothing, so what a button does is still the
+tour's work.
+
+```
+LOOK_APP=Storyteller.app LOOK_OUT=~/look tools/fork/ui-checks/look.sh \
+  pages=home,show,player at=closed,open,split-left look=dark
+```
+
+It needs Node and Xcode 27.1 or newer. The folder `pics` gets a small JPEG of
+every picture, called `<page>--<position>--<look>.jpg`, and `pics.tar` holds all
+of them in one file. `look.json` says how long each one took and what looked
+wrong, and so does the end of the log ("Look at this"). A page's name never
+changes, so the pictures of two builds can be laid side by side.
+
+| word     | values                                                                                             | without it    |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------- |
+| `pages=` | names from `look-pages.mjs`, or `main` (the 14 that say most), `books`, `podcasts`, `empty`, `all` | `main`        |
+| `at=`    | positions, or `all`                                                                                | `closed,open` |
+| `look=`  | `dark`, `light` or `both`                                                                          | `dark`        |
+| `text=`  | `mo` (Bold Text and one step larger, like Mo's phone), `plain`, `huge`                             | `mo`          |
+| `phone=` | `duo` or `iphone` (the newest ordinary one)                                                        | `duo`         |
+| `scale=` | the size of the pictures, from 0.1 to 1                                                            | `0.5`         |
+| `fresh=` | `yes` fills the app again, also when the library of the last run could be used                     | `no`          |
+| `prove=` | `yes` looks at each page once more after 1.5 seconds and says what still changed                   | `no`          |
+
+- **The positions.** `closed` and `closed-side` are the closed phone, upright
+  and on its side. `open` is the unfolded phone, wider than high, and
+  `open-tall` the same phone turned. `half` and `half-tall` are those two with
+  the fold at 130 degrees. In `split-left` and `split-right` the app has one
+  half of the open phone. An ordinary iPhone has `phone` and `phone-side`.
+- **Split View is the real one.** A finger takes the app by the line at the
+  bottom of the open phone and puts it down at one side, as a person does
+  (`look-hands.m`). The other half then shows the Home Screen and no second app,
+  and it is not in the picture. The keyboard lies across both halves, so half of
+  it is missing.
+- **The library** is made up, and as large as a real one: thirty books, eighteen
+  shows with 1,300 episodes, playlists, downloads, bookmarks, and charts full of
+  shows that do not exist. The names are in `look-titles.mjs`, and
+  `look-covers.mjs` draws the covers. All of it is made at run time and none is
+  committed. A page called `empty-…` is looked at before anything is filled in.
+  The library stays in the simulator, and the next run with the same tools uses
+  it again for up to six hours, which saves half a minute.
+- **When a picture is taken.** `look-sim.m` reads the simulator's screen from
+  its memory. The page counts as finished when nothing on the screen has moved
+  for 0.3 seconds and the app's own threads have been at rest as long. A page
+  that never stands still is taken after 12 seconds, and the log says so.
+- **When the app ends by itself**, the log says why, in the words of the crash
+  report. The app is started again, the page gets one more try, and is then left
+  out.
+- **What it does not show.** Apple's model does not answer in a simulator, so
+  the recap in the reader says that it did not work, and no ads are found (the
+  marks in the downloads are made up too). The sheet of a footnote has no
+  picture, because no link opens it. Nothing is played.
+- **A new page of the app** needs a line in `look-pages.mjs`. A test compares
+  the list with the app's routes and says which one is missing.
