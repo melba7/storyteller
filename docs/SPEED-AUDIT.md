@@ -194,13 +194,17 @@ Found on the way:
 
 - Every show's page cut the notes of all its episodes into words while it was
   drawn, and again after each change of the library, for a search field that is
-  rarely used. It does so once something is typed.
-- The first search in Podcasts cut up every episode of the library in one go. It
-  begins when the field opens, and in stretches of 8 ms.
+  rarely used: 330 ms of the app's own thread for 600 episodes with 1,000 signs
+  of notes each. It does so once something is typed.
+- The first search in Podcasts cut up every episode of the library in one go:
+  2.3 seconds for 2,400 episodes, in which no tap was answered. It begins when
+  the field opens now, in stretches of 8 ms, and the titles answer before the
+  notes are done.
 - The reader's page was made anew on every return to the app. It stays while
   nothing plays.
 - The buttons of a book's player show play, pause and skips at the tap.
-- A read-along book's sentences went to the native side and all came back.
+- A read-along book's sentences went to the native side and all came back: 50 to
+  65 ms for 10,000 of them.
 
 What is left, by what it could bring:
 
@@ -214,4 +218,7 @@ What is left, by what it could bring:
    before the slide. It would take a change in react-native-screens.
 4. A tile on New still makes some fifteen native views for its held menu and its
    preview. They no longer stand out in a sample of the start.
-5. `useTone` reads nine style variables in each of eight to ten places of a row.
+5. Handing a read-along book's sentences to the native side takes 330 ms for
+   10,000 of them, before its first page can come. As one text instead of ten
+   thousand records it would be far less, which is a change in Swift.
+6. `useTone` reads nine style variables in each of eight to ten places of a row.
