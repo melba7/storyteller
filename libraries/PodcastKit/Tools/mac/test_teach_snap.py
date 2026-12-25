@@ -55,6 +55,12 @@ class Base(unittest.TestCase):
         text = HEADER + "".join("%s %s\n" % pair for pair in times)
         self.write("copies/%s.truth.txt" % (identifier or self.id), text)
 
+    def two_ads_and_an_added_one(self):
+        """Claude marked two ads. The borders of the first one move. The end of the second one moves
+        inward, so the rest of that ad is a stretch the labels don't cover any more: it is added."""
+        self.truth(("0:33.480", "1:02.120"), ("1:40.000", "2:10.000"), ("2:10.000", "2:30.000"))
+        return self.label([segment(7, 12, 30.0, 60.0), segment(21, 28, 100.0, 140.0)])
+
     def run_main(self, *extra):
         return snap.main(["--folder", self.folder.dir] + list(extra), say=self.say)
 
@@ -107,16 +113,15 @@ class SnapTests(Base):
         self.assertEqual([(s["start"], s["end"]) for s in found], [(100.0, 400.0)])
         self.assertIn("Stretches Claude had not marked: 0", self.text())
 
-    def test_a_stretch_without_a_label_of_10_s_or_more_is_added_as_a_sponsor(self):
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("3:20.000", "3:50.000"))
+    def test_a_stretch_the_moved_labels_no_longer_cover_is_added_as_a_sponsor(self):
+        self.two_ads_and_an_added_one()
         self.run_main()
         found = self.snapped()["segments"]
-        self.assertEqual([(s["start"], s["end"]) for s in found], [(30.0, 60.0), (200.0, 230.0)])
-        added = found[1]
+        self.assertEqual([(s["start"], s["end"]) for s in found], [(33.48, 62.12), (100.0, 130.0), (130.0, 150.0)])
+        added = found[2]
         self.assertEqual((added["sort"], added["confidence"], added["who"]), ("sponsor", "medium", ""))
         self.assertEqual(added["origin"], "copy")
-        self.assertEqual((added["first"], added["last"]), (41, 46))
+        self.assertEqual((added["first"], added["last"]), (27, 30))
         self.assertIn(added["delivery"], ("host", "spot", "unsure"))
         self.assertTrue(added["why"])
 
@@ -129,34 +134,33 @@ class SnapTests(Base):
         self.assertIn("under 10 s", self.text())
 
     def test_a_stretch_beyond_the_transcript_is_left_out_and_said(self):
-        self.label([])
-        self.truth(("12:00.000", "12:40.000"))
+        # The transcript ends at 600 s, and Claude's last label reaches beyond it.
+        self.label([segment(119, 120, 590.0, 612.0)])
+        self.truth(("9:50.000", "10:05.000"), ("10:05.000", "10:19.000"))
         self.run_main()
-        self.assertEqual(self.snapped()["segments"], [])
+        self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(590.0, 605.0)])
         self.assertIn("transcript does not reach", self.text())
 
     def test_added_stretches_keep_the_label_readable_for_the_training(self):
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
+        self.two_ads_and_an_added_one()
         self.run_main()
+        self.assertEqual(self.snapped()["segments"][2]["origin"], "copy")
         self.assertTrue(teach_train.valid_label(self.snapped()))
 
     def test_a_label_that_is_half_in_two_stretches_goes_to_the_earlier_one(self):
         self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:20.000", "0:45.000"), ("0:45.000", "1:20.000"))
+        self.truth(("0:20.000", "0:45.000"), ("0:45.000", "1:15.000"))
         self.run_main()
         found = self.snapped()["segments"]
         # The label grows to the start of the earlier stretch but is not cut back by 15 s at its end.
-        # The later stretch is only 15 s of its 35 s inside the label, so it was not marked.
-        self.assertEqual([(s["start"], s["end"], s.get("origin")) for s in found],
-                         [(20.0, 60.0, None), (45.0, 80.0, "copy")])
+        # The later stretch has half of its 30 s inside the label, so it was marked.
+        self.assertEqual([(s["start"], s["end"], s.get("origin")) for s in found], [(20.0, 60.0, None)])
 
     def test_the_figures_say_how_many_borders_moved_and_by_how_much(self):
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
+        self.two_ads_and_an_added_one()
         self.run_main()
         text = self.text()
-        self.assertIn("Borders moved: 2 (median 2.8 s)", text)
+        self.assertIn("Borders moved: 3 (median 3.5 s)", text)
         self.assertIn("Stretches Claude had not marked: 1 (1 added", text)
 
     def test_a_border_that_stays_put_is_not_counted(self):
@@ -240,11 +244,10 @@ class InwardTests(Base):
 class RuleTests(Base):
     def test_a_label_that_overlaps_a_stretch_by_40_percent_does_not_move(self):
         self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:48.000", "1:20.000"))  # 12 s of the label's 30 s
+        self.truth(("0:48.000", "1:12.000"))  # 12 s of the label's 30 s
         self.run_main()
         found = self.snapped()["segments"]
-        self.assertEqual([(s["start"], s["end"], s.get("origin")) for s in found],
-                         [(30.0, 60.0, None), (48.0, 80.0, "copy")])
+        self.assertEqual([(s["start"], s["end"], s.get("origin")) for s in found], [(30.0, 60.0, None)])
 
     def test_a_label_that_overlaps_a_stretch_by_exactly_half_moves(self):
         self.label([segment(7, 12, 30.0, 60.0)])
@@ -253,20 +256,21 @@ class RuleTests(Base):
         self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(15.0, 60.0)])
 
     def test_a_stretch_of_300_s_is_used_and_a_longer_one_is_left_out_and_said(self):
-        self.label([])
+        self.label([segment(42, 99, 205.0, 495.0)])
         self.truth(("3:20.000", "8:20.000"))
         self.run_main()
         self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(200.0, 500.0)])
         self.truth(("3:20.000", "8:21.000"))
         self.run_main()
-        self.assertEqual(self.snapped()["segments"], [])
+        self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(205.0, 495.0)])
         self.assertIn("over 300 s", self.text())
 
     def test_a_stretch_over_300_s_moves_no_label_either(self):
-        self.label([segment(25, 26, 120.0, 130.0)])
+        self.label([segment(25, 60, 120.0, 300.0)])
         self.truth(("1:40.000", "7:00.000"))
         self.run_main()
-        self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(120.0, 130.0)])
+        self.assertEqual([(s["start"], s["end"]) for s in self.snapped()["segments"]], [(120.0, 300.0)])
+        self.assertIn("over 300 s", self.text())
 
 
 if __name__ == "__main__":

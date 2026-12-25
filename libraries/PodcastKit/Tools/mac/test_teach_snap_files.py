@@ -49,6 +49,23 @@ class UnchangedTests(Base):
         self.assertEqual(self.raw("labels-snapped", self.id + ".json"), self.raw("labels", self.id + ".json"))
         self.assertIn("two mixes", self.text())
 
+    def test_two_versions_of_an_episode_add_no_ads_and_move_no_border(self):
+        # 2026-12: The Daily was cut anew between the two downloads. They differed in 21 places, and
+        # 23 minutes of the talk became sponsors, which the phone would have skipped.
+        self.label([segment(7, 12, 30.0, 60.0)])
+        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:30.000"))
+        self.assertEqual(self.run_main(), 0)
+        self.assertEqual(self.raw("labels-snapped", self.id + ".json"), self.raw("labels", self.id + ".json"))
+        self.assertIn(self.id, self.text())
+        self.assertIn("two versions", self.text())
+
+    def test_a_long_piece_that_claude_did_not_mark_is_another_version_too(self):
+        self.label([segment(7, 12, 30.0, 60.0)])
+        self.truth(("0:33.480", "1:02.120"), ("2:00.000", "8:00.000"))
+        self.run_main()
+        self.assertEqual(self.raw("labels-snapped", self.id + ".json"), self.raw("labels", self.id + ".json"))
+        self.assertIn("two versions", self.text())
+
     def test_a_label_that_cannot_be_read_is_copied_as_it_is_and_said(self):
         self.write("labels/%s.json" % self.id, "{broken")
         self.truth(("0:33.480", "1:02.120"))
@@ -69,19 +86,18 @@ class UnchangedTests(Base):
 
     def test_without_a_transcript_borders_move_but_lines_stay_and_nothing_is_added(self):
         os.remove(self.folder.path("transcripts", self.id + ".txt"))
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
+        self.two_ads_and_an_added_one()
         self.run_main()
         found = self.snapped()["segments"]
-        self.assertEqual([(s["first"], s["last"], s["start"], s["end"]) for s in found], [(7, 12, 33.48, 62.12)])
+        self.assertEqual([(s["first"], s["last"], s["start"], s["end"]) for s in found],
+                         [(7, 12, 33.48, 62.12), (21, 28, 100.0, 130.0)])
 
 
 class FolderTests(Base):
     def test_claudes_own_labels_are_never_changed(self):
-        self.label([segment(7, 12, 30.0, 60.0)])
+        self.two_ads_and_an_added_one()
         other = "%012x" % 2
         self.label([segment(1, 3, 0.0, 15.0)], identifier=other)
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
         before = {name: hashlib.sha256(self.raw("labels", name)).hexdigest() for name in os.listdir(self.folder.path("labels"))}
         self.assertEqual(self.run_main(), 0)
         after = {name: hashlib.sha256(self.raw("labels", name)).hexdigest() for name in os.listdir(self.folder.path("labels"))}
@@ -110,8 +126,7 @@ class FolderTests(Base):
         self.assertEqual(os.listdir(self.folder.path("labels-snapped")), [])
 
     def test_running_it_again_gives_the_same_files(self):
-        self.label([segment(7, 12, 30.0, 60.0)])
-        self.truth(("0:33.480", "1:02.120"), ("3:20.000", "3:50.000"))
+        self.two_ads_and_an_added_one()
         self.run_main()
         first = self.raw("labels-snapped", self.id + ".json")
         self.run_main()

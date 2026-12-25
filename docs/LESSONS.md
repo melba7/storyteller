@@ -819,3 +819,7 @@ One line per lesson.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.
   Time a slower finder in the whole nightly run, on the real number of episodes.
+- 2026-12-25: All 15 ads that `teach_snap.py` had added from second downloads
+  were the show itself, because two episodes of The Daily had been cut anew. The
+  fault had been seen on Nov 26 and only written down under "Later". Read what a
+  rule adds without a reader, and mend at once what can skip the show.
