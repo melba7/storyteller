@@ -6,8 +6,10 @@ import {
   type ShowActivity,
   badgeCount,
   badgeLabel,
+  linkColumns,
   parseLibraryView,
   serializeLibraryView,
+  showGrid,
   sortShows,
 } from "./libraryView"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
@@ -227,5 +229,47 @@ describe("parseLibraryView", () => {
     expect(parseLibraryView("42")).toEqual(fallback)
     expect(parseLibraryView("null")).toEqual(fallback)
     expect(parseLibraryView("[]")).toEqual(fallback)
+  })
+})
+
+// How wide the content is on Mo's phone, with its side strip and the page's own sides left out.
+const ROOM = {
+  closed: 342,
+  half: 319,
+  closedSide: 554,
+  openTall: 629,
+  open: 795,
+} as const
+/** Mo's text is one step larger. */
+const TEXT = 1.118
+
+describe("linkColumns", () => {
+  it("puts the links in two columns where both hold their words", () => {
+    expect(linkColumns(ROOM.openTall, TEXT)).toBe(2)
+    expect(linkColumns(ROOM.closedSide, TEXT)).toBe(2)
+  })
+
+  it("keeps one column on the closed phone, in a half, and with very large text", () => {
+    expect(linkColumns(ROOM.closed, TEXT)).toBe(1)
+    expect(linkColumns(403, TEXT)).toBe(1)
+    expect(linkColumns(ROOM.openTall, 2)).toBe(1)
+  })
+})
+
+describe("showGrid", () => {
+  it("has 2 columns closed and in a half, 3 upright and on its side, 4 open", () => {
+    expect(showGrid(ROOM.closed)).toEqual({ columns: 2, gap: 12, cell: 165 })
+    expect(showGrid(ROOM.half).columns).toBe(2)
+    expect(showGrid(ROOM.closedSide).columns).toBe(3)
+    expect(showGrid(ROOM.openTall)).toEqual({ columns: 3, gap: 12, cell: 201 })
+    expect(showGrid(ROOM.open)).toEqual({ columns: 4, gap: 16, cell: 186 })
+  })
+
+  it("never lays out more than fits", () => {
+    for (let room = 1; room < 1400; room += 7) {
+      const { columns, gap, cell } = showGrid(room)
+      if (cell > 1)
+        expect(columns * cell + gap * (columns - 1)).toBeLessThanOrEqual(room)
+    }
   })
 })
