@@ -56,7 +56,12 @@ export function SpeedPanel<Id extends string = string>({
   const fine = !fingerCanStep(range)
   return (
     <View className="gap-5 pt-1">
-      {tabs ? <Segments {...tabs} label="The speed for" /> : null}
+      {tabs ? (
+        // As wide as such a control gets, in the middle over the figures.
+        <View className="mx-auto w-full max-w-[404px]">
+          <Segments {...tabs} label="The speed for" />
+        </View>
+      ) : null}
       <Text
         variant="pageTitle"
         className="text-center"

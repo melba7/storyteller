@@ -82,7 +82,6 @@ export function BookPlayerPage() {
     <BookTrouble
       problem="missing"
       colors={playerColors(null)}
-      ways={{ action: { label: "Go Back", onPress: close } }}
       onClose={close}
     />
   )

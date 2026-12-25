@@ -37,8 +37,8 @@ export function BookTrouble({
 }: {
   problem: keyof typeof PROBLEMS
   colors: PlayerColors
-  /** The one in the capsule, and a plain word under it. */
-  ways: { action: Way; second?: Way }
+  /** The one in the capsule, and a plain word under it. What is gone has none: Close is there. */
+  ways?: { action: Way; second?: Way }
   onClose: () => void
 }) {
   const words = PROBLEMS[problem]
