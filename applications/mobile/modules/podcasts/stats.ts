@@ -100,14 +100,14 @@ export function savedRows(stats: Stats): SavedRow[] {
     { key: "speed", label: "Speed", seconds: stats.savedBySpeed },
     {
       key: "skipping",
-      label: "Intros and outros",
+      label: "Intros and Outros",
       seconds: stats.savedBySkipping,
     },
-    { key: "trim", label: "Trimmed silence", seconds: stats.savedByTrim },
-    { key: "ads", label: "Skipped ads", seconds: stats.savedByAds },
+    { key: "trim", label: "Trimmed Silence", seconds: stats.savedByTrim },
+    { key: "ads", label: "Skipped Ads", seconds: stats.savedByAds },
     {
       key: "chapters",
-      label: "Skipped chapters",
+      label: "Skipped Chapters",
       seconds: stats.savedByChapters,
     },
   ]

@@ -6,6 +6,7 @@ import {
   NEVER_EXCHANGED,
   NOTHING_CAME,
   countAheadMarks,
+  exchangeDetail,
   exchangeLine,
   exchangeToSave,
   parseExchange,
@@ -28,7 +29,7 @@ const exchange = (
 describe("exchangeLine", () => {
   it("says nothing has moved yet and names the step", () => {
     expect(exchangeLine(null, at(27, 12, 0))).toBe(NEVER_EXCHANGED)
-    expect(NEVER_EXCHANGED).toContain("Link the LofiMusic folder in Settings")
+    expect(NEVER_EXCHANGED).toContain("Link the LofiMusic folder under Sounds")
   })
 
   it("says what came and went today", () => {
@@ -39,6 +40,18 @@ describe("exchangeLine", () => {
     expect(line).toBe(
       "Last exchange with your Mac: today 11:10 PM. Came: marks for 7 episodes and 1 copy. Went: your list and notes.",
     )
+  })
+
+  it("leaves out what the row's title says already", () => {
+    expect(
+      exchangeDetail(
+        exchange(at(27, 23, 10), { files: 0, marks: 7, copies: 1 }),
+        at(27, 23, 40),
+      ),
+    ).toBe(
+      "Today 11:10 PM. Came: marks for 7 episodes and 1 copy. Went: your list and notes.",
+    )
+    expect(exchangeDetail(null, at(27, 12, 0))).toBe(NEVER_EXCHANGED)
   })
 
   it("says yesterday with the time, and the days when it is older than that", () => {

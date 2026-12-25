@@ -1,6 +1,6 @@
-// LOFI-FORK: the podcasts section's screen (see FORK.md).
-import { Stats } from "@/podcasts/Stats"
+// LOFI-FORK: a page of the account sheet (see FORK.md).
+import { StatsPage } from "@/apple-look/settings/StatsPage"
 
-export default function StatsScreen() {
-  return <Stats />
+export default function Screen() {
+  return <StatsPage />
 }

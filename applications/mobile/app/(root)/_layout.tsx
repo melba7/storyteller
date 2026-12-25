@@ -24,6 +24,14 @@ function javaScriptBackButton(fallback = "/") {
       }
 }
 
+/** The system's bar of a settings page in a sheet, which has its own title and buttons. */
+const sheetBar = {
+  headerShown: usesSystemHeader,
+  headerTransparent: true,
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: "minimal",
+} as const
+
 export default function ModalLayout() {
   const modalPresentation = Platform.OS === "android" ? "formSheet" : "modal"
   const reduceMotion = useReducedMotion()
@@ -127,6 +135,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -134,6 +143,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -141,6 +151,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -148,6 +159,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -155,6 +167,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
     </Stack>

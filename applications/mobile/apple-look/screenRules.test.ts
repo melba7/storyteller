@@ -166,9 +166,12 @@ describe("the app's screens", () => {
       join("apple-look", "books", "BigCard.tsx"),
       join("apple-look", "books", "CarryOnButton.tsx"),
       join("apple-look", "books", "PageLinks.tsx"),
+      join("apple-look", "settings", "PictureRow.tsx"),
       join("podcasts", "BookmarkRow.tsx"),
+      join("podcasts", "EpisodeBody.tsx"),
+      join("podcasts", "EpisodeInformation.tsx"),
       join("podcasts", "EpisodeRow.tsx"),
-      join("podcasts", "PodcastEpisode.tsx"),
+      join("podcasts", "EpisodeSection.tsx"),
       join("podcasts", "PressableScale.tsx"),
       join("podcasts", "QueueRowSwipe.tsx"),
       join("podcasts", "SettingsGroup.tsx"),
@@ -268,8 +271,12 @@ describe("the app's screens", () => {
           (found) => `${found[1]}.tsx`,
         ),
       )
+    const settings = [...SCREENS.keys()].filter((path) =>
+      path.startsWith(join("apple-look", "settings")),
+    )
     expect(pages.length).toBeGreaterThan(0)
-    for (const page of pages)
+    expect(settings.length).toBeGreaterThan(20)
+    for (const page of [...pages, ...settings])
       expect(SCREENS.get(page), page).not.toMatch(/\bp[xlr]-safe/)
   })
 

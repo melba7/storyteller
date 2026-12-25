@@ -4,7 +4,7 @@ import { View, useWindowDimensions } from "react-native"
 import { Text } from "@/components/ui/text"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { useStandingFold } from "./Halves"
+import { useHalf } from "./Halves"
 
 /** From the title's baseline to where iOS lets a page begin under its bar. */
 const ABOVE_PAGE = 24
@@ -15,15 +15,15 @@ const LINE = 32.2
 const MOST = 1.5
 
 /**
- * The title of a list in the right half. iOS draws a page's title at the left end of the glass,
- * over the other half, so on the open phone the bar's title is hidden (`ScreenBar` does it with
- * `halves`) and the list starts with this. It stands in the bar's row, on the line where iOS would
- * have the title, takes no room from the list and leaves with it. Everywhere else it is nothing.
+ * The title of a list in one half of the open phone. iOS draws a page's title at the left end of
+ * the glass, over the wrong list, so the bar's title is hidden there (`ScreenBar` does it with
+ * `halves`) and each list starts with this. It stands in the bar's row, on the line where iOS would
+ * have the title, takes no room from the list and leaves with it. Outside `Halves` it is nothing.
  */
 export function PaneTitle({ children }: { children: string }) {
   const { left, right } = usePageFrame()
   const { fontScale } = useWindowDimensions()
-  if (useStandingFold() === null) return null
+  if (useHalf() === null) return null
   const line = LINE * Math.min(MOST, fontScale)
   return (
     <View style={{ height: 0 }}>

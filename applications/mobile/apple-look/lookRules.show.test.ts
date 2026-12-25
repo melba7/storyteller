@@ -62,4 +62,30 @@ describe("the show and episode pages", () => {
     expect(code("PodcastPreview")).toMatch(/<EpisodesHeading\b/)
     expect(code("ShowEpisodes")).toMatch(/<EpisodesHeading\b/)
   })
+
+  it("has one pill for an episode, and no box around its notes", () => {
+    expect(code("EpisodeActions").match(/<MainPill\b/g)).toHaveLength(1)
+    expect(code("EpisodeBody")).not.toMatch(/bg-secondary|tone\.card/)
+    expect(code("EpisodeNotes")).not.toMatch(/bg-secondary|tone\.card/)
+  })
+
+  it("shows an episode beside the list it came from, and changes it in place", () => {
+    expect(code("PodcastEpisode")).toMatch(
+      /<Halves left=\{<EpisodeInPane \{\.\.\.page\} \/>\}>\s*\{beside \? \(\s*<ListBeside/,
+    )
+    expect(code("PodcastEpisode")).toMatch(
+      /router\.setParams\(\{ id: next \}\)/,
+    )
+  })
+
+  it("lets no scroll view of a left half reach up into the bar", () => {
+    // iOS lays a blurred band with a hard edge over it there.
+    expect(code("PaneScroll")).toMatch(
+      /marginTop: barHeight, overflow: "visible"/,
+    )
+    for (const name of ["ShowHeader", "EpisodePane"]) {
+      expect(code(name)).toMatch(/<PaneScroll\b/)
+      expect(code(name)).not.toMatch(/<ScrollView\b/)
+    }
+  })
 })

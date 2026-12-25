@@ -1,20 +1,25 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { View } from "react-native"
+import { Podcast } from "lucide-react-native"
+import { ScrollView } from "react-native"
 
-import { Text } from "@/components/ui/text"
+import { EmptyState } from "./EmptyState"
+import { ScreenBar } from "./ScreenBar"
 
-import { BelowBar, ScreenBar } from "./ScreenBar"
-
-/** Everything that one publisher makes: the shows that are followed, then all others. */
+/** Every show of one publisher (see docs/POLISH-DESIGN.md). */
 export function PublisherPage({ name }: { name: string }) {
   return (
     <>
-      <BelowBar>
-        <View className="px-5 pt-5">
-          <Text variant="pageTitle">{name}</Text>
-        </View>
-      </BelowBar>
-      <ScreenBar title={name} titleHidden />
+      <ScrollView
+        className="bg-background flex-1"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <EmptyState
+          icon={Podcast}
+          title="No Shows"
+          body="This publisher has no shows here."
+        />
+      </ScrollView>
+      <ScreenBar large title={name} />
     </>
   )
 }
