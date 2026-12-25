@@ -1,36 +1,41 @@
 // LOFI-FORK: the colours a page takes from a cover (see docs/POLISH-DESIGN.md, FORK.md).
-import { useMemo } from "react"
+import { useEffect, useMemo, useSyncExternalStore } from "react"
 
-import { gradientEnds } from "@/modules/podcasts/artworkTint"
+import { coverMemory, measureCover, showPicture } from "./coverMain"
+import {
+  type CoverColors,
+  type MainColor,
+  coverPalette,
+  mainOfAverage,
+} from "./coverPalette"
 
-import { type Rgb } from "./tone"
+export type { CoverColors } from "./coverPalette"
 
-export interface CoverColors {
-  /** A show's or a book's page, and the player's top. Dark enough for white words. */
-  page: Rgb
-  /** The player's bottom. */
-  deep: Rgb
-  /** A big card, livelier than a page. */
-  card: Rgb
-}
-
-const parse = (color: string): Rgb => {
-  const part = (from: number) => parseInt(color.slice(from, from + 2), 16)
-  return [part(1), part(3), part(5)]
+/** The main colour of a cover that was measured already, now or when that is done. */
+export function useMainColor(cover: string | null): MainColor | undefined {
+  return useSyncExternalStore(coverMemory.subscribe, () =>
+    cover === null ? undefined : coverMemory.get(cover),
+  )
 }
 
 /**
  * The colours of a cover, or null until they are known (the page then has the app's own colour).
  * `picture` is the cover's address, `saved` the average colour the library keeps for it, which
- * stands in until the picture is measured.
+ * stands in until the picture is measured. Shows that Mo follows are measured ahead of time
+ * (measureAhead.ts), so their pages have the right colour in the first frame.
  */
 export function useCoverColors(
   picture: string | null | undefined,
   saved?: string | null,
 ): CoverColors | null {
+  const main = useMainColor(picture ?? null)
+  const missing = !!picture && main === undefined
+  useEffect(() => {
+    if (missing) void measureCover(picture, () => showPicture(picture))
+  }, [missing, picture])
   return useMemo(() => {
-    if (!picture || !saved) return null
-    const [top, bottom] = gradientEnds(saved)
-    return { page: parse(top), deep: parse(bottom), card: parse(top) }
-  }, [picture, saved])
+    if (main) return coverPalette(main)
+    const average = picture && saved ? mainOfAverage(saved) : null
+    return average && coverPalette(average)
+  }, [main, picture, saved])
 }

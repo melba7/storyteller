@@ -1,12 +1,13 @@
 import { type VariantProps, cva } from "class-variance-authority"
 import { Platform, Pressable } from "react-native"
 
+import { TYPE } from "@/apple-look/type"
 import { TextClassContext } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   cn(
-    "group shrink-0 flex-row items-center justify-center gap-2 rounded-full shadow-none active:opacity-70",
+    "group shrink-0 flex-row items-center justify-center gap-2 rounded-full shadow-none active:opacity-50",
     Platform.select({
       web: "focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive whitespace-nowrap outline-none transition-all focus-visible:ring-[3px] disabled:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
     }),
@@ -19,9 +20,10 @@ const buttonVariants = cva(
           Platform.select({ web: "hover:bg-primary-fill/90" }),
         ),
         destructive: cn(
-          "bg-destructive",
+          // Red words on a quiet pill, as in iOS's alerts: white on red is hard to read
+          "bg-accent",
           Platform.select({
-            web: "hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+            web: "hover:bg-accent/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
           }),
         ),
         outline: cn(
@@ -31,8 +33,8 @@ const buttonVariants = cva(
           }),
         ),
         secondary: cn(
-          "bg-primary/15",
-          Platform.select({ web: "hover:bg-primary/20" }),
+          "bg-accent",
+          Platform.select({ web: "hover:bg-accent/90" }),
         ),
         ghost: Platform.select({
           web: "hover:bg-accent dark:hover:bg-accent/50",
@@ -48,7 +50,7 @@ const buttonVariants = cva(
           "min-h-[34px] gap-1.5 px-4 py-1",
           Platform.select({ web: "has-[>svg]:px-3" }),
         ),
-        lg: cn("h-[50px] px-6", Platform.select({ web: "has-[>svg]:px-5" })),
+        lg: cn("min-h-12 px-6", Platform.select({ web: "has-[>svg]:px-5" })),
         icon: "h-11 w-11",
         flex: "min-h-11 px-5 py-2",
       },
@@ -62,14 +64,15 @@ const buttonVariants = cva(
 
 const buttonTextVariants = cva(
   cn(
-    "text-foreground text-[17px] font-semibold",
+    "text-foreground",
+    TYPE.rowTitle,
     Platform.select({ web: "pointer-events-none transition-colors" }),
   ),
   {
     variants: {
       variant: {
         default: "text-primary-fill-foreground",
-        destructive: "text-white",
+        destructive: "text-destructive",
         outline: "text-foreground",
         secondary: "text-primary",
         ghost: "text-primary",
@@ -82,7 +85,7 @@ const buttonTextVariants = cva(
       },
       size: {
         default: "",
-        sm: "text-[15px]",
+        sm: TYPE.pill,
         lg: "",
         icon: "",
         flex: "",
