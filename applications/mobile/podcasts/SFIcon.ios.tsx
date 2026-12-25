@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Symbol } from "@/apple-look/Symbol"
+import { AppleSymbol } from "@/apple-look/AppleSymbol"
 
 import { type SFIconProps } from "./sfIcon.types"
 
@@ -9,7 +9,7 @@ import { type SFIconProps } from "./sfIcon.types"
  */
 export function SFIcon({ name, size, color, weight, moves }: SFIconProps) {
   return (
-    <Symbol
+    <AppleSymbol
       name={name}
       points={size}
       color={color}
