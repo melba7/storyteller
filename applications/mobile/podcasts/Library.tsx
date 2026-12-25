@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar"
 import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
+import { GridRow } from "@/apple-look/GridRow"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PaneTitle } from "@/apple-look/PaneTitle"
 import { SPACE } from "@/apple-look/look"
@@ -20,7 +21,7 @@ import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
 import { useRecentShows } from "./useEpisodeLists"
 import { NEW_PLAYLIST, useNewPlaylist } from "./useLibraryLinks"
-import { useShowGrid } from "./usePageRoom"
+import { useGridFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 type Cell = { show: Show; recent: RecentShow }
@@ -48,7 +49,8 @@ export function Library() {
 function LibraryPage() {
   const segments = useSegments()
   const halves = useStandingFold() !== null
-  const { columns, gap, cell, left, right } = useShowGrid()
+  const layout = useGridFrame("shows")
+  const { columns, cell } = layout
   const shows = useShows().data
   const recent = useRecentShows().data
   const grid = useMemo(() => {
@@ -84,25 +86,19 @@ function LibraryPage() {
         )
       }
       renderItem={({ item: row }) => (
-        <View
-          className="flex-row"
-          style={{
-            gap,
-            paddingLeft: left,
-            paddingRight: right,
-            marginBottom: SPACE.gridRows,
-          }}
-        >
-          {row.map(({ show, recent: entry }) => (
-            <RecentCell
-              key={show.id}
-              show={show}
-              recent={entry}
-              size={cell}
-              now={now}
-              href={showHref(segments, show.id)}
-            />
-          ))}
+        <View style={{ marginBottom: SPACE.gridRows }}>
+          <GridRow grid={layout}>
+            {row.map(({ show, recent: entry }) => (
+              <RecentCell
+                key={show.id}
+                show={show}
+                recent={entry}
+                size={cell}
+                now={now}
+                href={showHref(segments, show.id)}
+              />
+            ))}
+          </GridRow>
         </View>
       )}
     />
@@ -126,6 +122,7 @@ function LibraryBar() {
     <ScreenBar
       large
       account
+      halves
       title="Library"
       right={
         <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">

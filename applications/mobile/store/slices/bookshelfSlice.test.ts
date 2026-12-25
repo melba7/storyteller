@@ -125,7 +125,11 @@ test("an open that fails says so, and leads to the book's page", async () => {
   assert.equal(phone.alerts[0]?.title, "This book would not open")
   phone.alerts[0]?.buttons[0]?.onPress()
   assert.deepEqual(phone.went, [
-    { pathname: "/book/[uuid]", params: { uuid: book } },
+    // In the tab one was in: at the start that is Home.
+    {
+      pathname: "/podcasts/(tabs)/(home)/book/[uuid]",
+      params: { uuid: book },
+    },
   ])
 })
 

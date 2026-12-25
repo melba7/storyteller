@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { orderUpNextShelf, rankTopShows } from "./home"
+import { mightLike, orderUpNextShelf, rankTopShows } from "./home"
 import { SHOW_PLAYS_SQL, UP_NEXT_CANDIDATES_SQL } from "./homeSql"
 import { type Show, type StoredEpisode, episodeFromRow } from "./library"
 import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
@@ -81,6 +81,24 @@ describe("orderUpNextShelf", () => {
     )
     expect(orderUpNextShelf(many)).toHaveLength(20)
     expect(ids(orderUpNextShelf(many, 3))).toEqual(["e29", "e28", "e27"])
+  })
+
+  it("keeps half of the places for new episodes, however many were started", () => {
+    const started = Array.from({ length: 30 }, (_, i) =>
+      episode({ id: `r${i}`, positionSeconds: 5, lastPlayedAt: i }),
+    )
+    const fresh = Array.from({ length: 12 }, (_, i) =>
+      episode({ id: `n${i}`, showId: `show${i}`, publishedAt: i }),
+    )
+    const kinds = (list: ReturnType<typeof orderUpNextShelf>, kind: string) =>
+      list.filter((entry) => entry.kind === kind).length
+    const shelf = orderUpNextShelf([...started, ...fresh])
+    expect(shelf).toHaveLength(20)
+    expect(kinds(shelf, "new")).toBe(10)
+    // Fewer new ones leave their places to the started ones.
+    expect(
+      kinds(orderUpNextShelf([...started, ...fresh.slice(0, 2)]), "resume"),
+    ).toBe(18)
   })
 
   it("puts undated episodes after dated ones", () => {
@@ -213,5 +231,32 @@ describe("the plays SQL", () => {
     expect(db.prepare(SHOW_PLAYS_SQL).all()).toEqual([
       { show_id: "s1", last_at: 30 },
     ])
+  })
+})
+
+describe("mightLike", () => {
+  const show = (id: string) => ({
+    appleId: id,
+    title: id,
+    author: "",
+    feedUrl: `https://feeds.test/${id}`,
+    imageUrl: null,
+  })
+  const titles = (list: { title: string }[]) => list.map(({ title }) => title)
+
+  it("takes the categories in turn, and no show twice", () => {
+    const suggestions = [
+      { shows: ["n1", "n2", "n3"].map(show) },
+      { shows: ["c1", "n1", "c3"].map(show) },
+    ]
+    expect(titles(mightLike(suggestions))).toEqual([
+      "n1",
+      "c1",
+      "n2",
+      "n3",
+      "c3",
+    ])
+    expect(titles(mightLike(suggestions, 2))).toEqual(["n1", "c1"])
+    expect(mightLike([])).toEqual([])
   })
 })

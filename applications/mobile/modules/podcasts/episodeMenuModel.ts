@@ -10,6 +10,7 @@ export type MenuItemId =
   | "next"
   | "last"
   | "remove-queued"
+  | "remove-listed"
   | "played"
   | "play"
   | "episode"
@@ -47,6 +48,8 @@ export type MenuFacts = {
   here?: { episode?: boolean; show?: boolean }
   /** A row of Up Next. Its swipes are Download and Remove, and a tap does not play it. */
   upNext?: boolean
+  /** A row of a playlist that Mo filled. Its swipe to the left takes it out of the playlist. */
+  playlist?: boolean
   /** The download entry's title and whether it is destructive; null when there is none. */
   download: { title: string; destructive: boolean; icon: string } | null
   /** Extra entries for an added file, in their own group after Archive. */
@@ -66,6 +69,13 @@ const REMOVE_QUEUED: MenuItem = {
   destructive: true,
 }
 
+const REMOVE_LISTED: MenuItem = {
+  id: "remove-listed",
+  title: "Remove from Playlist",
+  icon: "minus.circle",
+  destructive: true,
+}
+
 function playedItem(played: boolean): MenuItem {
   return {
     id: "played",
@@ -74,13 +84,15 @@ function playedItem(played: boolean): MenuItem {
   }
 }
 
-/** What a row's swipes do, which is also what its menu starts with. */
-export function swipeItems({
+/** What a menu starts with, which is also what the row's swipes do (`rowActions`). */
+function topItems({
   played,
   preview,
-  upNext = false,
+  upNext,
+  playlist,
   download,
-}: Pick<MenuFacts, "played" | "preview" | "upNext" | "download">): MenuItem[] {
+}: MenuFacts): MenuItem[] {
+  if (playlist) return [PLAY_NEXT, REMOVE_LISTED]
   if (upNext) {
     return [
       ...(download ? [{ id: "download", ...download }] : []),
@@ -92,7 +104,7 @@ export function swipeItems({
 
 /** The menu for an episode. */
 export function menuLayout(facts: MenuFacts): MenuLayout {
-  const { preview, upNext = false } = facts
+  const { preview, upNext = false, playlist = false } = facts
   const queueing: MenuItem[] = [
     ...(upNext
       ? [{ id: "play", title: "Play Now", icon: "play" }, PLAY_NEXT]
@@ -103,7 +115,7 @@ export function menuLayout(facts: MenuFacts): MenuLayout {
       icon: "text.line.last.and.arrowtriangle.forward",
     },
     ...(facts.queued && !upNext ? [REMOVE_QUEUED] : []),
-    ...(upNext && !preview ? [playedItem(facts.played)] : []),
+    ...((upNext || playlist) && !preview ? [playedItem(facts.played)] : []),
   ]
   const keeping: MenuItem[] = [
     ...(preview
@@ -158,7 +170,7 @@ export function menuLayout(facts: MenuFacts): MenuLayout {
   const download: MenuItem[] =
     facts.download && !upNext ? [{ id: "download", ...facts.download }] : []
   return {
-    top: swipeItems(facts),
+    top: topItems(facts),
     groups: [queueing, keeping, pages, putAway, download].filter(
       (group) => group.length > 0,
     ),

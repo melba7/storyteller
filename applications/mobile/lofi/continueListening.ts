@@ -5,15 +5,15 @@
 import { router } from "expo-router"
 import { useEffect } from "react"
 
+import { toTheTabs } from "@/apple-look/goToSection"
+import { showSection } from "@/apple-look/section"
 import { getBook } from "@/database/books"
 import { logger } from "@/logger"
 import { type Continue } from "@/modules/podcasts/continueLink"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { Podcasts } from "@/modules/podcasts/index"
-import {
-  launchToContinue,
-  takeContinue,
-} from "@/modules/podcasts/launchSection"
+import { tabsAreInFront } from "@/modules/podcasts/lastTab"
+import { takeContinue } from "@/modules/podcasts/launchSection"
 import { openPlayer, playerIsUp } from "@/modules/podcasts/playerGate"
 import { player } from "@/modules/podcasts/playerInstance"
 import {
@@ -31,10 +31,7 @@ import { formatOnPhone } from "./formatOnPhone"
 import { bookIsOpen, playOnceOpen } from "./playOnceOpen"
 import "./tidyWidget"
 
-/** Whether Podcasts is open, so its player has the tabs to open over. */
-let podcastsAreOpen = false
-
-/** A player is lost when it opens while a sheet of the other section still slides away. */
+/** A player is lost when it opens while another sheet still slides away. */
 async function afterTheLastSheet() {
   await Podcasts?.sheetsGone()
 }
@@ -52,12 +49,13 @@ async function playBook(bookUuid: UUID, asked: "readaloud" | "audiobook") {
   const format = formatOnPhone(book, asked) ?? asked
   // The player's page opens the book when it is not open yet.
   if (!isOpen || !getIsPlaying(state)) playOnceOpen({ bookUuid, format })
-  // Its player opens over its own reader, or else over Books home: not over another book's reader,
-  // and not behind a sheet that is open in Podcasts.
-  const leavesPodcasts = podcastsAreOpen
-  const goesHome = leavesPodcasts || !isOpen
-  if (goesHome) router.dismissTo("/")
-  if (leavesPodcasts) await afterTheLastSheet()
+  // Its player opens over its own reader, or else over the tabs, with Books in them: not over
+  // another book's reader, and not behind a sheet that is open in the tabs.
+  const goesHome = !isOpen || tabsAreInFront()
+  if (goesHome) {
+    toTheTabs(router, "books")
+    await afterTheLastSheet()
+  }
   const page = {
     pathname: "/listen/[uuid]",
     params: { uuid: bookUuid, format },
@@ -82,30 +80,29 @@ export function continueListening(what: Continue) {
     void playBook(what.book as UUID, what.format)
     return
   }
-  if (!podcastsAreOpen) {
-    // Podcasts opens first, right on Books home as ever, and goes on from there (useContinue).
-    router.dismissTo("/")
-    router.navigate(launchToContinue(what))
-    return
-  }
-  playEpisode(what.episode).catch((error: unknown) => {
+  showTheEpisode(what.episode).catch((error: unknown) => {
     logger.error("The widget's episode did not start to play")
     logger.error(error)
   })
 }
 
-/** What the widget asked for is gone on to by the page that opens for it: Books home or Podcasts. */
-export function useContinue(page: "books" | "podcasts") {
+async function showTheEpisode(id: string) {
+  if (tabsAreInFront()) showSection("podcasts")
+  else {
+    // The player opens over the tabs, not over a book's reader.
+    toTheTabs(router, "podcasts")
+    await afterTheLastSheet()
+  }
+  await playEpisode(id)
+}
+
+/** What the widget asked for at the start is gone on to by the page that opens for it. */
+export function useContinue() {
   useEffect(() => {
-    if (page === "podcasts") podcastsAreOpen = true
-    const what = takeContinue(page)
-    if (what) {
-      void afterTheLastSheet().then(() => {
-        continueListening(what)
-      })
-    }
-    return () => {
-      if (page === "podcasts") podcastsAreOpen = false
-    }
-  }, [page])
+    const what = takeContinue()
+    if (!what) return
+    void afterTheLastSheet().then(() => {
+      continueListening(what)
+    })
+  }, [])
 }

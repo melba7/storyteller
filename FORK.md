@@ -179,14 +179,17 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `@import` only at the top of the file, where the upstream values after it
   would win.
 - `applications/mobile/metro.config.js` (1 marker): lists those six theme names
-  in `extraThemes`, so Uniwind builds their colours. `apple-look/AppTheme.tsx`
-  gives the whole app the theme chosen under Appearance, and
-  `apple-look/ReaderTheme.tsx` gives a book's page the colours of the reading
-  theme.
-- `applications/mobile/app/(root)/index.tsx` (14 markers): the Books | Podcasts
-  switch at the top of the Books screen, the Continue card under it and its
-  loading shapes. The first two rows are "Currently reading" and "Read", whose
-  shelf is in `app/(root)/shelf/[type].tsx` (4 markers). On Android the menu
+  in `extraThemes`, so Uniwind builds their colours.
+- `applications/mobile/app/_layout.tsx` (2 markers): the theme chosen under
+  Appearance around both halves of the app (`apple-look/AppTheme.tsx`). The
+  reader has the colours of the reading theme inside it
+  (`apple-look/ReaderTheme.tsx`).
+- `applications/mobile/app/(root)/index.tsx` (16 markers): on iOS Books is in the
+  tabs, beside Podcasts (`app/(root)/podcasts/(tabs)`), and this page only leads
+  there (`apple-look/ToTheTabs.tsx`). What follows is for Android: the
+  Books | Podcasts switch at the top of the Books screen, the Continue card under
+  it and its loading shapes. The first two rows are "Currently reading" and
+  "Read", whose shelf is in `app/(root)/shelf/[type].tsx` (4 markers). The menu
   button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch opens
   Podcasts once, and the card for an empty library waits until the books were
   read. The screen's bar stands in an iPhone Duo's strip.
@@ -214,8 +217,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `store/listeners/listBooksListener.ts` and
   `store/listeners/positionSyncListener.ts` (3). A book that is begun or
   finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`).
-- `applications/mobile/store/listeners/bookImportedListener.ts` (1 marker): a
-  book that another app opens goes back to the Books home that is there.
+- `applications/mobile/store/listeners/bookImportedListener.ts` (2 markers): a
+  book that another app opens leads into the tabs, with Books in them, and its
+  page opens there.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the

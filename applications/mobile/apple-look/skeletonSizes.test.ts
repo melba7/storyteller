@@ -1,22 +1,18 @@
 // LOFI-FORK: the sizes the loading shapes share with the real content (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { RADIUS } from "./look"
 import {
   CONTINUE_CARD,
   EPISODE_LIST_ROW,
   EPISODE_ROW,
-  UP_NEXT_CARD,
-  artworkCorner,
   bookCoverSize,
   bookPageCoverSize,
   bookTileCover,
   continueCardSize,
   episodeListRowHeight,
-  skeletonGridCells,
+  skeletonGridRows,
   skeletonRowCount,
   skeletonSides,
-  upNextControlsRoom,
 } from "./skeletonSizes"
 
 describe("bookCoverSize", () => {
@@ -83,17 +79,6 @@ describe("episodeListRowHeight", () => {
   })
 })
 
-describe("UP_NEXT_CARD", () => {
-  it("has a 22 pt corner and 44 pt buttons", () => {
-    expect(UP_NEXT_CARD.radius).toBe(22)
-    expect(UP_NEXT_CARD.button).toBe(44)
-  })
-
-  it("keeps room under the words for the buttons, their margin and a gap", () => {
-    expect(upNextControlsRoom()).toBe(70)
-  })
-})
-
 describe("skeletonRowCount", () => {
   it("fills the window with rows", () => {
     expect(skeletonRowCount(500)).toBe(9)
@@ -109,15 +94,15 @@ describe("skeletonRowCount", () => {
   })
 })
 
-describe("skeletonGridCells", () => {
-  it("is whole rows that fill the window", () => {
-    // Cells of 111 pt with 12 pt under each: 6 rows reach past 667 pt.
-    expect(skeletonGridCells(667, 111, 3)).toBe(18)
+describe("skeletonGridRows", () => {
+  it("fills the window with whole rows, whatever is under the covers", () => {
+    expect(skeletonGridRows(678, 160 + 65)).toBe(4)
+    expect(skeletonGridRows(669, 160 + 65)).toBe(3)
   })
 
-  it("is at least one row and at most 8", () => {
-    expect(skeletonGridCells(0, 111, 4)).toBe(4)
-    expect(skeletonGridCells(5000, 50, 2)).toBe(16)
+  it("is at least one and at most eight", () => {
+    expect(skeletonGridRows(0, 200)).toBe(1)
+    expect(skeletonGridRows(5000, 100)).toBe(8)
   })
 })
 
@@ -144,13 +129,5 @@ describe("skeletonSides", () => {
       paddingLeft: 0,
       paddingRight: 0,
     })
-  })
-})
-
-describe("artworkCorner", () => {
-  it("is the corner `Artwork` draws at that size", () => {
-    expect(artworkCorner(56)).toBe(RADIUS.smallCover)
-    expect(artworkCorner(111)).toBe(RADIUS.cover)
-    expect(artworkCorner(300)).toBe(RADIUS.picture)
   })
 })

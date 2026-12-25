@@ -1,0 +1,88 @@
+// LOFI-FORK: tests for the top of a show's page (see FORK.md).
+import { describe, expect, it } from "vitest"
+
+import { fitsTwoLines, melt, showFacts, showTop } from "./showPage"
+
+/** The windows a show's picture stands in: the left half is what the open Duo gives it. */
+const WINDOWS = {
+  closed: { width: 466, height: 678 },
+  "closed on its side": { width: 678, height: 466 },
+  "the left half of the open Duo": { width: 475.5, height: 669 },
+  "open and upright": { width: 669, height: 951 },
+  "one half of Split View": { width: 469, height: 669 },
+  iPhone: { width: 402, height: 874 },
+  "iPhone on its side": { width: 874, height: 402 },
+}
+
+describe("the top of a show's page", () => {
+  it.each(Object.entries(WINDOWS))(
+    "shows the pill and two lines of words at once: %s",
+    (_name, window) => {
+      const { pill } = showTop(window)
+      // The pill, the space under it, two lines and the line of facts.
+      expect(pill + 48 + 17 + 44 + 28).toBeLessThan(window.height)
+    },
+  )
+
+  it.each(Object.entries(WINDOWS))(
+    "melts the picture away before it ends, around the pill: %s",
+    (_name, window) => {
+      const { side, from, to, pill } = showTop(window)
+      expect(side).toBe(window.width)
+      expect(from).toBeGreaterThan(0)
+      expect(from).toBeLessThan(pill)
+      expect(to).toBeGreaterThan(pill)
+      expect(to).toBeLessThanOrEqual(side)
+    },
+  )
+
+  it("stands where Apple's does", () => {
+    // Measured: the left half of the open Duo 312, open and upright 468, an iPhone 377.
+    const near = (a: number, b: number) =>
+      expect(Math.abs(a - b)).toBeLessThan(20)
+    near(showTop({ width: 475.5, height: 669 }).pill, 312)
+    near(showTop({ width: 669, height: 951 }).pill, 468)
+    near(showTop({ width: 430, height: 932 }).pill, 377)
+  })
+})
+
+describe("the melting picture", () => {
+  it("starts with nothing and ends with the page, in the page's own colour", () => {
+    const stops = melt([1, 49, 98]).split(/, (?=rgba)/)
+    expect(stops[0]).toBe("rgba(1, 49, 98, 0.000)")
+    expect(stops.at(-1)).toBe("rgba(1, 49, 98, 1.000)")
+    expect(
+      new Set(stops.map((stop) => stop.replace(/, [\d.]+\)$/, ""))).size,
+    ).toBe(1)
+  })
+
+  it("leaves and arrives slowly", () => {
+    const cover = melt([0, 0, 0])
+      .split(/, (?=rgba)/)
+      .map((stop) => Number(/([\d.]+)\)$/.exec(stop)?.[1]))
+    const steps = cover.slice(1).map((value, i) => value - cover[i]!)
+    expect(steps.every((step) => step > 0)).toBe(true)
+    expect(steps[0]!).toBeLessThan(steps[5]! / 3)
+    expect(steps.at(-1)!).toBeLessThan(steps[5]! / 3)
+  })
+})
+
+describe("the line of facts", () => {
+  it("has the first category and how often the show comes", () => {
+    expect(showFacts(["Arts › Books", "Arts"], "Weekly")).toEqual([
+      "Arts",
+      "Weekly",
+    ])
+    expect(showFacts(["Arts › Books"], "")).toEqual(["Arts › Books"])
+    expect(showFacts([], "")).toEqual([])
+  })
+})
+
+describe("the two lines about a show", () => {
+  it("are guessed to be enough for a short text only", () => {
+    expect(fitsTwoLines("Facts.", 342)).toBe(true)
+    expect(fitsTwoLines("a".repeat(72), 342)).toBe(true)
+    expect(fitsTwoLines("a".repeat(90), 342)).toBe(false)
+    expect(fitsTwoLines("a".repeat(90), 629)).toBe(true)
+  })
+})

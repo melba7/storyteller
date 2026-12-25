@@ -49,12 +49,16 @@ describe("menuLayout", () => {
       { ...facts, upNext: true, queued: true },
       { ...facts, upNext: true, queued: true, download: removeDownload },
       { ...facts, upNext: true, queued: true, download: null },
+      { ...facts, playlist: true },
+      { ...facts, playlist: true, preview: true },
     ]) {
-      const swipes = rowActions(row)
-      expect(menuLayout(row).top.map((item) => item.id)).toEqual(
-        swipes.map((item) => item.id),
+      const layout = menuLayout(row)
+      const swipes = rowActions(layout)
+      expect(titles(swipes)).toEqual(titles(layout.top))
+      // One to each side at most, and the one to the right comes first.
+      expect(["right", "left", "right,left"]).toContain(
+        swipes.map((item) => item.side).join(","),
       )
-      expect(titles(menuLayout(row).top)).toEqual(titles(swipes))
     }
   })
 
@@ -79,6 +83,14 @@ describe("menuLayout", () => {
       "Play Last",
       "Mark as Played",
     ])
+    const all = everything(layout)
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it("begins with Play Next and Remove in a playlist, and offers each entry once", () => {
+    const layout = menuLayout({ ...facts, playlist: true })
+    expect(titles(layout.top)).toEqual(["Play Next", "Remove from Playlist"])
+    expect(titles(layout.groups[0]!)).toEqual(["Play Last", "Mark as Played"])
     const all = everything(layout)
     expect(new Set(all).size).toBe(all.length)
   })
