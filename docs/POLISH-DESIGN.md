@@ -200,7 +200,7 @@ what the list belongs to, or what was opened from it:
 
 - a show at the left, its episodes at the right; a tapped episode takes the
   show's place, the list does not move, Back brings the show back;
-- Library's links at the left, the chosen list at the right;
+- the links of Podcasts' Library at the left, the chosen list at the right;
 - Up Next, Latest, Saved, Downloaded, History, Bookmarks and playlists at the
   right, the chosen episode at the left;
 - a book's cover and buttons at the left, what it is about at the right;
@@ -208,8 +208,9 @@ what the list belongs to, or what was opened from it:
   chapters or transcript take the picture's place.
 
 Each of these is a real page of its own, so closing the phone simply shows that
-page alone, and Back does the same in every position. Home, New, Search and
-settings keep one column. Buttons, fields and menus never lie on the fold.
+page alone, and Back does the same in every position. Home, New, Search,
+settings and Books' Library keep one column. Buttons, fields and menus never lie
+on the fold.
 
 **Grids:** shows 2 closed, 4 open, 3 upright; books 3 closed, 6 open, 4 upright.
 Half folded the covers at the left start under the page's heading as always, and
@@ -299,8 +300,10 @@ the right.
 **New.** The Continue card, then "Recently Added" as a grid.
 
 **Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
-Reading, Recently Added and the collections, with counts. Then all books, sorted
-by title, author or date in "…", which also has Import Book.
+Reading, Recently Added and the collections, with counts. Then "All Books",
+sorted by title, author or date in "…", which also has Import Book. Open it is
+one page of the whole width: the links as capsules in three columns, two while
+the phone is half folded, and the books six beside each other.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
 tags. Before anything is typed it shows the library's tags, the most used first,

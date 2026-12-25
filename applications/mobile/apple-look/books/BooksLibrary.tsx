@@ -4,16 +4,12 @@ import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { LibraryBig } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
 
-import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
-import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { SPACE } from "@/apple-look/look"
-import { LibraryLinks } from "@/podcasts/LibraryLinks"
+import { LibraryHeading, LibraryLinks } from "@/podcasts/LibraryLinks"
 import { ScreenBar } from "@/podcasts/ScreenBar"
-import { usePageFrame } from "@/podcasts/usePageFrame"
 import { bookImported } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
 
@@ -23,28 +19,15 @@ import { useBookLinks } from "./useBookLinks"
 import { useBooks } from "./useBooks"
 
 /**
- * The Library tab in Books: links to every shelf, then all books. On the open phone the links stand
- * in the left half and the books in the right one.
+ * The Library tab in Books: links to every shelf, then all books. It is one page in every position,
+ * because Mo wants the books to use the whole width.
  */
 export function BooksLibrary() {
   // Kept for as long as the app runs. The page stays drawn in its tab.
   const [sort, setSort] = useState<BookSort>("title")
   return (
     <>
-      <Halves
-        left={
-          <ScrollView
-            className="bg-background flex-1"
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ paddingBottom: SPACE.gridRows }}
-          >
-            <PageTitle>Library</PageTitle>
-            <Links />
-          </ScrollView>
-        }
-      >
-        <AllBooks sort={sort} />
-      </Halves>
+      <AllBooks sort={sort} />
       <StatusBar verticalBarBehaviorIOS="automatic" />
       <LibraryBar sort={sort} onSort={setSort} />
     </>
@@ -64,8 +47,6 @@ function Links() {
 }
 
 function AllBooks({ sort }: { sort: BookSort }) {
-  const { left, right } = usePageFrame()
-  const beside = useStandingFold() !== null
   const { books, state } = useBooks()
   const sorted = useMemo(() => sortBooks(books, sort), [books, sort])
   const some = state === "reading" || books.length > 0
@@ -79,28 +60,11 @@ function AllBooks({ sort }: { sort: BookSort }) {
         body: "Import one from your files with the menu above, or connect your Storyteller server in your account.",
       }}
       header={
-        beside ? (
-          <View style={{ paddingBottom: SPACE.underHeading }}>
-            {some ? <PageTitle account>All Books</PageTitle> : null}
-          </View>
-        ) : (
-          <>
-            <PageTitle account>Library</PageTitle>
-            <Links />
-            {some ? (
-              <View
-                style={{
-                  paddingLeft: left,
-                  paddingRight: right,
-                  paddingTop: SPACE.underCard,
-                  paddingBottom: SPACE.underHeading,
-                }}
-              >
-                <SectionHeader title="All Books" />
-              </View>
-            ) : null}
-          </>
-        )
+        <>
+          <PageTitle account>Library</PageTitle>
+          <Links />
+          {some ? <LibraryHeading title="All Books" covers /> : null}
+        </>
       }
     />
   )

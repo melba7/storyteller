@@ -4,7 +4,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { HOOKS, SCREENS } from "./lookRules"
+import { HOOKS, SCREENS, filesWith } from "./lookRules"
 
 const code = (name: string) =>
   SCREENS.get(join("podcasts", `${name}.tsx`)) ?? ""
@@ -72,12 +72,19 @@ describe("the Library and its lists", () => {
       ].map(([, title]) => title)
     expect(heads(join("podcasts", "LibraryPane.tsx"))).toEqual(["Playlists"])
     expect(heads(join("podcasts", "Library.tsx"))).toEqual(["Recently Updated"])
+    expect(heads(join("apple-look", "books", "BooksLibrary.tsx"))).toEqual([
+      "All Books",
+    ])
   })
 
   it("give the half beside the links a heading, and no second title", () => {
     expect(code("Library")).toMatch(
       /<PageTitle account heading>\s+Recently Updated\s+<\/PageTitle>/,
     )
+  })
+
+  it("let the books fill the open phone, six covers beside each other", () => {
+    expect(filesWith(/<BooksGrid\b/, /<Halves\b/)).toEqual([])
   })
 
   it("draw every list of episodes with the one row", () => {
