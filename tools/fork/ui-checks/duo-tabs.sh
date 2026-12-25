@@ -43,13 +43,13 @@ walk() {
   is_not 02-first-page "^Back"
   step 03-shows tap_on "Shows"
   is 03-has-a-way-back "^Back"
-  step 04-show tap_on "The Harbour Log"
+  step 04-show tap_on "The Copper Hour"
   step 05-swiped-back swipe_back
-  is 05-is-shows "The Harbour Log"
+  is 05-is-shows "The Copper Hour"
   step 06-back tap_on "^Back"
   is_not 06-first-page "^Back"
   step 07-shows tap_on "Shows"
-  step 08-show tap_on "The Harbour Log"
+  step 08-show tap_on "The Copper Hour"
   step 09-chosen-tab tap_on "^Library"
   is_not 09-first-page "^Back"
   step 10-down swipe 160 420 160 200 0.4
@@ -79,13 +79,19 @@ walk() {
   step 21-played tap_on "^Play "
   sleep 3
   step 22-books tap_on "section-switch-books"
+  is_not 22-is-books "^Latest Episodes"
   step 23-player tap_on "podcasts-mini-player"
+  step 24-player-show tap_on "The Copper Hour"
   names | grep -v RCT | head -n 40
+  is 24-has-a-way-back "^Back"
 }
 
 uptime
 drive_phone "Storyteller tabs Duo" && drive_build "${LOOK_OUT:?}" && drive_install "${LOOK_APP:?}" || exit 2
 drive_library "$DRIVE_DIR/library" "${LOOK_PORT:-8490}" || exit 2
+# iOS asks before a link opens an app, unless the answer is already written down.
+xcrun simctl spawn "$UDID" defaults write com.apple.launchservices.schemeapproval \
+  "com.apple.CoreSimulator.CoreSimulatorBridge-->storyteller" -string "$APP_ID"
 trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
 "$HINGE" -d "$UDID" portrait > /dev/null
 for AT in closed open; do
