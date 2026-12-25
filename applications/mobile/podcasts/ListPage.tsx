@@ -31,7 +31,7 @@ export function ListPage({
   buttons,
   children,
 }: {
-  source: ListSource | "shows"
+  source: ListSource | "shows" | "new-playlist"
   title: string
   /**
    * The entries of the page's "…", each with a key; without any there is no such button. iOS's menu

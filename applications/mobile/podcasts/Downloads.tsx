@@ -4,17 +4,11 @@ import { memo, useCallback, useMemo } from "react"
 import { FlatList, Pressable } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
-import { adsStatus, withAds } from "@/modules/podcasts/ads"
-import {
-  downloadLook,
-  formatStorage,
-  sortDownloads,
-} from "@/modules/podcasts/downloads"
+import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
 import { dateWords } from "@/modules/podcasts/episodeRowLook"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { downloadFacts } from "@/modules/podcasts/playlistLook"
-import { withTranscript } from "@/modules/podcasts/transcripts"
+import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -160,18 +154,6 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
   )
 }
 
-/** What a download's line says after the date: how large it is, or how far it has come. */
-function useDownloadLine(info: DownloadInfo): string {
-  const transcript = useTranscript(info.episodeId)
-  const ads = useAdsInfo(info.episodeId)
-  const { status } = downloadLook(info, "")
-  if (info.state !== "downloaded") return status
-  // There is room for one more thing. What is known about the ads comes from the transcript.
-  return transcript?.state === "done" && adsStatus(ads) !== ""
-    ? withAds(status, ads)
-    : withTranscript(status, transcript)
-}
-
 const DownloadRow = memo(function DownloadRow({
   info,
   episode,
@@ -185,8 +167,14 @@ const DownloadRow = memo(function DownloadRow({
   chosen: boolean
   onChoose: ((episodeId: string) => void) | undefined
 }) {
-  const status = useDownloadLine(info)
-  if (!episode || !show) return <LeftOver info={info} status={status} />
+  const date = episode ? dateWords(episode.publishedAt, Date.now()) : ""
+  const line = downloadLine(
+    date,
+    info,
+    useTranscript(info.episodeId),
+    useAdsInfo(info.episodeId),
+  )
+  if (!episode || !show) return <LeftOver info={info} status={line} />
   return (
     <EpisodeRow
       size="order"
@@ -195,9 +183,7 @@ const DownloadRow = memo(function DownloadRow({
       from="downloads"
       chosen={chosen}
       {...(onChoose ? { onChoose } : {})}
-      line={[dateWords(episode.publishedAt, Date.now()), status]
-        .filter((part) => part !== "")
-        .join(" · ")}
+      line={line}
     />
   )
 })
