@@ -11,8 +11,8 @@ import {
 import { themeStore } from "@/modules/podcasts/themeInstance"
 
 /**
- * The Podcasts section's theme: the saved choice, the Uniwind theme name it comes to now and
- * `setChoice` to change it. The choice is kept in AsyncStorage under one key (themeStore.ts).
+ * The app's theme: the saved choice, the Uniwind theme name it comes to now and `setChoice` to
+ * change it. The choice is kept in AsyncStorage under one key (themeStore.ts).
  */
 export function usePodcastsTheme() {
   const choice = useSyncExternalStore(
@@ -20,9 +20,9 @@ export function usePodcastsTheme() {
     themeStore.getSnapshot,
     themeStore.getSnapshot,
   )
-  // The rest of the app's light or dark. Only meaningful above the section's wrapper, which is
-  // where the name is used; Profile below it only needs the choice.
-  const { theme: app } = useUniwind()
+  // The window's look, or that of the theme this stands in, which comes to the same: the app has
+  // its own light or dark only while it follows the window.
+  const { theme: around } = useUniwind()
   const system = useColorScheme()
 
   // The app start already reads the saved choice (warmUp.ts); this is the fallback.
@@ -37,13 +37,13 @@ export function usePodcastsTheme() {
 
   const name = resolveThemeName(
     choice,
-    app === "dark" ? "dark" : "light",
+    isDarkTheme(around) ? "dark" : "light",
     system === "dark" || system === "light" ? system : null,
   )
   return { choice, name, dark: isDarkTheme(name), setChoice }
 }
 
-/** The status bar text colour that reads on the Podcasts theme's background. */
+/** The status bar text colour that reads on the background of the theme around the page. */
 export function useStatusBarStyle(): "light" | "dark" {
-  return usePodcastsTheme().dark ? "light" : "dark"
+  return isDarkTheme(useUniwind().theme) ? "light" : "dark"
 }

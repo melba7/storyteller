@@ -6,8 +6,10 @@ import {
   useMemo,
 } from "react"
 import { Pressable, View } from "react-native"
+import { useUniwind } from "uniwind"
 
 import { cn } from "@/lib/utils"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 import { type ButtonProps } from "./button"
 import { TextClassContext } from "./text"
@@ -82,6 +84,7 @@ export function ButtonGroupButton<Value>({
 }: ButtonProps & { value: Value; neighbors?: "left" | "right" | "both" }) {
   const { onPress, currentValue } = useContext(ButtonGroupContext)
   const selected = currentValue === value
+  const dark = isDarkTheme(useUniwind().theme)
   return (
     <TextClassContext.Provider
       value={cn(
@@ -100,7 +103,8 @@ export function ButtonGroupButton<Value>({
         className={cn(
           "min-h-8 items-center justify-center rounded-full px-3",
           size === "sm" && "min-h-7 px-2.5",
-          selected && "bg-background dark:bg-ring shadow-sm shadow-black/15",
+          selected && "shadow-sm shadow-black/15",
+          selected && (dark ? "bg-ring" : "bg-background"),
           props.disabled && "opacity-50",
           className,
         )}
