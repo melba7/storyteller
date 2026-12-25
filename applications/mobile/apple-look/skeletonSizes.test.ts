@@ -1,6 +1,7 @@
 // LOFI-FORK: the sizes the loading shapes share with the real content (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { RADIUS } from "./look"
 import {
   CONTINUE_CARD,
   EPISODE_LIST_ROW,
@@ -148,8 +149,8 @@ describe("skeletonSides", () => {
 
 describe("artworkCorner", () => {
   it("is the corner `Artwork` draws at that size", () => {
-    expect(artworkCorner(56)).toBe(8)
-    expect(artworkCorner(111)).toBe(12)
-    expect(artworkCorner(180)).toBe(16)
+    expect(artworkCorner(56)).toBe(RADIUS.smallCover)
+    expect(artworkCorner(111)).toBe(RADIUS.cover)
+    expect(artworkCorner(300)).toBe(RADIUS.picture)
   })
 })

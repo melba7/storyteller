@@ -3,7 +3,7 @@
 // A loading shape and what replaces it take their sizes from here, so nothing jumps.
 import { ORDER_ROW, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 
-import { BUTTON } from "./look"
+import { coverRadius } from "./look"
 
 /** A book cover's height for its width, as the shelves' tiles have it. */
 const COVER_RATIO = 176 / 116
@@ -130,7 +130,5 @@ export function skeletonSides(
   }
 }
 
-/** A picture's corner at this side, the same as `Artwork`'s (rounded-lg, -xl, -2xl). */
-export function artworkCorner(size: number) {
-  return size <= 56 ? 8 : size <= 140 ? 12 : 16
-}
+/** A picture's corner at this side, the same as `Artwork`'s. */
+export const artworkCorner = coverRadius

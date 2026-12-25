@@ -309,6 +309,7 @@
     "applications/mobile/components/ui/input.tsx",
     "applications/mobile/components/ui/popover.tsx",
     "applications/mobile/components/ui/select.tsx",
+    "applications/mobile/components/ui/slider.tsx",
     "applications/mobile/components/ui/switch.tsx",
     "applications/mobile/components/ui/tabs.tsx",
     "applications/mobile/components/ui/text.tsx",
