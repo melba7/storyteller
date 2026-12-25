@@ -128,7 +128,7 @@ export function SpokenLine({
           {hit.after ? ` ${hit.after}` : ""}
         </Text>
       </PressableScale>
-      {last ? null : <ResultLine />}
+      {last ? null : <ResultLine from={ORDER_WORDS} />}
     </View>
   )
 }
