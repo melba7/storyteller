@@ -333,8 +333,9 @@ run("tar", ["-cf", join(OUT, "pics.tar"), "-C", OUT, "pics"], {
   env: { ...env, COPYFILE_DISABLE: "1" },
 })
 const all = pictures.map((picture) => picture.all).sort((a, b) => a - b)
+const middle = ((all[all.length >> 1] ?? 0) / 1000).toFixed(1)
 say(
-  `${readdirSync(PICTURES).length} pictures. Half of them took less than ${(all[all.length >> 1] / 1000).toFixed(1)} s.`,
+  `${readdirSync(PICTURES).length} pictures. Half of them took less than ${middle} s.`,
 )
 for (const problem of problems) say(`Look at this: ${problem}`)
 exit(0)

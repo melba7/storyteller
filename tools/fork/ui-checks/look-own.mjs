@@ -26,17 +26,17 @@ const LOG = `
 9:40:51 AM | WARN : The feed of "Soft Launch, Hard Landing" took 11 seconds.
 `
 
+/** Copies them the way the app does, which writes no space in a file's name. */
 function putFonts(documents) {
   const names = OWN_FONTS.filter((name) =>
     existsSync(join(FONTS, `${name}.ttf`)),
   )
   mkdirSync(join(documents, "fonts"), { recursive: true })
-  for (const name of names)
-    copyFileSync(
-      join(FONTS, `${name}.ttf`),
-      join(documents, "fonts", `${name}.ttf`),
-    )
-  return names.map((name) => ({ filename: `${name}.ttf`, name, type: "ttf" }))
+  return names.map((name) => {
+    const filename = `${name.replaceAll(" ", "_")}.ttf`
+    copyFileSync(join(FONTS, `${name}.ttf`), join(documents, "fonts", filename))
+    return { filename, name, type: "ttf" }
+  })
 }
 
 /** What React Native's AsyncStorage keeps, beside the values that the app has written itself. */
