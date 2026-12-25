@@ -100,14 +100,11 @@ let look = order.looks[0]
 let open = null
 const problems = []
 
-/** One step of look-sim, on the screen that is on in this position. */
-const step = (more) =>
-  hands.do({
-    screen: places[position].screen ?? onlyScreen,
-    pid,
-    limit: 12_000,
-    ...more,
-  })
+/** One step of look-sim, on the part of the phone that the app has in this position. */
+const step = (more) => {
+  const { screen = onlyScreen, part } = places[position]
+  return hands.do({ screen, part, pid, limit: 12_000, ...more })
+}
 
 const running = () =>
   Number(
@@ -131,21 +128,35 @@ function end() {
  */
 async function start() {
   end()
+  if (places[position].out) position = "open"
   simctl("openurl", udid, "storyteller:///?from=look")
   await until("The app's start", 30, () => (pid = running()) > 0)
   open = null
   await step({ first: 4000, quiet: 500 })
 }
 
+/** Folds and turns the phone, or takes the app into one half of it. The last step has `more`. */
 async function moveTo(next, more) {
-  const { hinge, turn } = places[next]
+  const { hinge, turn, into } = places[next]
   const from = places[position] ?? {}
-  position = next
-  return step({
+  if (from.out) await leaveHalf()
+  position = into ? "open" : next
+  const held = {
     ...(from.turn !== turn && { turn }),
     ...(from.hinge !== hinge && { hinge }),
-    ...more,
-  })
+  }
+  if (!into) return step({ ...held, ...more })
+  if (Object.keys(held).length > 0) await step(held)
+  const { gap, error } = await step({ finger: into, quiet: 600 })
+  if (!(gap > 0.85))
+    throw new Error(`${next}: ${error ?? "the app did not go there"}`)
+  position = next
+  return more ? step(more) : null
+}
+async function leaveHalf() {
+  const { out } = places[position]
+  position = "open"
+  await step({ finger: out, quiet: 600 })
 }
 
 // --- The walk ----------------------------------------------------------------------------------
@@ -206,8 +217,17 @@ async function lookAt(next, ids) {
 }
 
 async function walk(pages, ids) {
+  const closed = new Set()
   for (const next of stops(pages, order.at, order.looks)) {
-    await lookAt(next, ids)
+    if (closed.has(next.position)) continue
+    try {
+      await lookAt(next, ids)
+    } catch (error) {
+      // Without Split View the rest of its round would show the whole screen under a wrong name.
+      if (!places[next.position].into) throw error
+      closed.add(next.position)
+      problems.push(error.message)
+    }
     try {
       process.kill(pid, 0)
     } catch {
@@ -242,7 +262,8 @@ async function fill() {
 const empty = order.pages.filter(({ kind }) => kind === "empty")
 const full = order.pages.filter(({ kind }) => kind !== "empty")
 end()
-await moveTo(order.at[0])
+// An app can only go into one half of the phone when it is open.
+await moveTo(order.at.find((name) => !places[name].into) ?? "open")
 let ids = order.fresh || empty.length > 0 ? null : library.kept(HERE)
 serve(HERE, served, PORT)
 if (ids)
@@ -272,6 +293,7 @@ if (full.length > 0) {
   }
   await walk(full, ids)
 }
+if (places[position].out) await leaveHalf()
 end()
 if (full.length > 0) library.keepColours()
 await hands.end()

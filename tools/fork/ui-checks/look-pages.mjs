@@ -30,12 +30,12 @@ const LINKS = {
   collection: ["collection/{collection}"],
   tag: ["tag/{tag}"],
   settings: ["settings"],
-  server: ["server"],
-  "listening-stats": ["listening-stats"],
-  log: ["log"],
-  themes: ["custom-theme"],
-  "theme-new": ["custom-theme/new"],
-  fonts: ["custom-fonts"],
+  server: ["settings", "server"],
+  "listening-stats": ["settings", "listening-stats"],
+  log: ["settings", "log"],
+  themes: ["settings", "custom-theme"],
+  "theme-new": ["settings", "custom-theme", "custom-theme/new"],
+  fonts: ["settings", "custom-fonts"],
   "books-player": [PLAYER],
   speed: [PLAYER, "speed-menu?uuid={lamp}"],
   reader: [READER],
@@ -79,7 +79,7 @@ const LINKS = {
 
   "empty-books-home": [],
   "empty-books-search": ["search"],
-  "empty-listening-stats": ["listening-stats"],
+  "empty-listening-stats": ["settings", "listening-stats"],
   "empty-home": [HOME],
   "empty-new": [NEW],
   "empty-library": [LIBRARY],
@@ -114,17 +114,58 @@ const MAIN =
   )
 
 /**
+ * Split View, as a person makes it: a finger takes the app by the line at the bottom of the open
+ * phone and puts it down at one side, and iOS shows the Home Screen beside it. To get the whole
+ * screen back, the finger moves the handle between the two halves to the far edge. Places are
+ * points of the open phone (951 x 669), each with the seconds it takes to get there.
+ */
+const intoHalf = (side) => ({
+  // 4 is dtuhidd's number for the edge below the line.
+  edge: 4,
+  path: [
+    [475, 667, 0],
+    [475, 607, 0.35],
+    [475, 607, 0.5],
+    [side, 335, 0.9],
+    [side, 335, 0.8],
+  ],
+})
+const outOfHalf = (side) => ({
+  edge: 0,
+  path: [
+    [475, 335, 0],
+    [475, 335, 0.2],
+    [side, 335, 0.7],
+    [side, 335, 0.2],
+  ],
+})
+
+const OPEN = { hinge: 180, turn: "portrait", screen: "2007x2853" }
+/**
  * The phone's positions, in the order in which each takes one fold or one turn from the one before.
  * `hinge` is the fold's angle, `turn` how the phone is held, `screen` the size of the screen that
- * is on then. "phone" is an ordinary iPhone, which has no fold.
+ * is on then. In Split View the app has the `part` of the screen's width, and the other half is not
+ * in its pictures. "phone" is an ordinary iPhone, which has no fold.
  */
 export const POSITIONS = {
   closed: { hinge: 0, turn: "portrait", screen: "1398x2034" },
   half: { hinge: 130, turn: "portrait", screen: "2007x2853" },
-  open: { hinge: 180, turn: "portrait", screen: "2007x2853" },
-  "open-tall": { hinge: 180, turn: "landscape-left", screen: "2007x2853" },
+  open: OPEN,
+  "open-tall": { ...OPEN, turn: "landscape-left" },
   "half-tall": { hinge: 130, turn: "landscape-left", screen: "2007x2853" },
   "closed-side": { hinge: 0, turn: "landscape-left", screen: "1398x2034" },
+  "split-left": {
+    ...OPEN,
+    into: intoHalf(60),
+    out: outOfHalf(940),
+    part: [0, 470 / 951],
+  },
+  "split-right": {
+    ...OPEN,
+    into: intoHalf(891),
+    out: outOfHalf(11),
+    part: [481 / 951, 1],
+  },
 }
 export const PHONE_POSITIONS = {
   phone: { turn: "portrait" },
@@ -243,19 +284,30 @@ export function wayTo({ name, links }, ids, before) {
 }
 
 /**
- * The stops of a round: each page in every position and look, there and then back again, so that
- * the phone is folded and turned as little as possible. The first stop of a page opens it.
+ * The stops of a run: each page in every position and look, there and then back again, so that the
+ * phone is folded and turned as little as possible. The first stop of a page opens it. An app that
+ * is in one half of the screen stays there when a link opens, so each half has a round of its own at
+ * the end.
  */
 export function stops(pages, at, looks) {
-  const round = looks.flatMap((look, n) =>
-    (n % 2 ? [...at].reverse() : at).map((position) => ({ position, look })),
-  )
-  return pages.flatMap((page, n) =>
-    (n % 2 ? [...round].reverse() : round).map((stop, first) => ({
-      page,
-      ...stop,
-      opens: first === 0,
-    })),
+  const half = (position) => POSITIONS[position]?.into !== undefined
+  const whole = at.filter((position) => !half(position))
+  return [whole, ...at.filter(half).map((position) => [position])].flatMap(
+    (places) => {
+      const round = looks.flatMap((look, n) =>
+        (n % 2 ? [...places].reverse() : places).map((position) => ({
+          position,
+          look,
+        })),
+      )
+      return pages.flatMap((page, n) =>
+        (n % 2 ? [...round].reverse() : round).map((stop, first) => ({
+          page,
+          ...stop,
+          opens: first === 0,
+        })),
+      )
+    },
   )
 }
 

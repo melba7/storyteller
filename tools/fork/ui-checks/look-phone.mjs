@@ -118,9 +118,14 @@ export function allowLinks(udid, app) {
   )
 }
 
-/** Builds look-sim once for each state of its two files, in the folder for things that can be made again. */
+/** Builds look-sim once for each state of its files, in the folder for things that can be made again. */
 export function buildHands(here, cache) {
-  const files = ["look-sim.m", "duo-hinge.m"].map((name) => join(here, name))
+  const files = [
+    "look-sim.m",
+    "look-hands.m",
+    "look-eyes.m",
+    "duo-hinge.m",
+  ].map((name) => join(here, name))
   const mark = createHash("sha256")
     .update(files.map((file) => readFileSync(file, "utf8")).join(""))
     .digest("hex")
