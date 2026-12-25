@@ -16,7 +16,7 @@ import {
   TransportShape,
 } from "@/apple-look/player/PlayerShapes"
 import { pillColor, playerColors } from "@/apple-look/player/playerColors"
-import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
+import { ROW, WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
 import { Text } from "@/components/ui/text"
 import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
 import { SFIcon } from "@/podcasts/SFIcon"
@@ -54,10 +54,13 @@ export function BookPlayerPage() {
     const context = "listening"
     dispatch(bookshelfSlice.actions.playbackSpeedContextChanged({ context }))
   }, [dispatch])
+  // A book that is no longer on the phone is not opened: the page says so.
+  const isKnown = book !== undefined && book !== null
   useEffect(() => {
+    if (!isKnown) return
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
     setOpened(true)
-  }, [dispatch, format, uuid])
+  }, [dispatch, format, uuid, isKnown])
 
   // A second tap while the page slides away must not leave the page below as well.
   const closed = useRef(false)
@@ -82,7 +85,7 @@ export function BookPlayerPage() {
   if (isLoading || isUninitialized) {
     return (
       <Without
-        title=" "
+        title={null}
         picture={(width, height) => (
           <PictureShape width={width} height={height} />
         )}
@@ -111,7 +114,8 @@ function Without({
   transport,
   onClose,
 }: {
-  title: string
+  /** Null while the book is looked up: its lines keep their place. */
+  title: string | null
   picture: (width: number, height: number) => ReactNode
   track: ReactNode
   transport: ReactNode
@@ -123,9 +127,9 @@ function Without({
       colors={playerColors(null)}
       playing={false}
       picture={picture}
-      over=" "
-      title={title}
-      second={{ label: " " }}
+      over={title ? null : " "}
+      title={title ?? " "}
+      second={title ? null : { label: " " }}
       track={track}
       transport={transport}
       middle={{ height: CHAPTER_BAR_HEIGHT, content: null }}
@@ -158,13 +162,19 @@ function NoBook({ width, height }: { width: number; height: number }) {
 function Sentence({ words }: { words: string }) {
   const colors = usePlayerColors()
   return (
-    <Text
-      variant="second"
-      style={{ color: colors.tint }}
-      maxFontSizeMultiplier={WORDS_MAX_SCALE}
+    // As high as the track, whose place it has.
+    <View
+      className="justify-center"
+      style={{ height: ROW.track + ROW.times - ROW.timesOver }}
     >
-      {words}
-    </Text>
+      <Text
+        variant="second"
+        style={{ color: colors.tint }}
+        maxFontSizeMultiplier={WORDS_MAX_SCALE}
+      >
+        {words}
+      </Text>
+    </View>
   )
 }
 

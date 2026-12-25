@@ -1,7 +1,7 @@
 // LOFI-FORK: the Books player (see docs/POLISH-DESIGN.md, FORK.md).
 import { useRouter } from "expo-router"
 import { useEffect, useRef, useState } from "react"
-import { AccessibilityInfo } from "react-native"
+import { AccessibilityInfo, View } from "react-native"
 
 import { bookGroupHref, bookHref } from "@/apple-look/bookRoutes"
 import { CloseButton, MenuDots } from "@/apple-look/player/PlayerBars"
@@ -18,10 +18,13 @@ import { pushOnce } from "@/modules/podcasts/routes"
 import { tap } from "@/podcasts/haptics"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
+  formatTimeHuman,
+  getBookDuration,
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
   getIsAudioLoading,
   getIsPlaying,
+  getPlaybackRate,
   getTrackCount,
 } from "@/store/selectors/bookshelfSelectors"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
@@ -71,6 +74,9 @@ export function BookPlayer({
   const ready = here && !loading
   const playing = useAppSelector(getIsPlaying)
   const trackCount = useAppSelector(getTrackCount)
+  const length = useAppSelector((state) =>
+    formatTimeHuman(getBookDuration(state), getPlaybackRate(state)),
+  )
   useRecapOffer(book, format, "audio", !loading && trackCount > 0)
 
   const [chaptersOpen, setChaptersOpen] = useState(startsWithChapters)
@@ -102,7 +108,12 @@ export function BookPlayer({
       colors={colors}
       playing={ready && playing}
       shape={shape}
-      picture={() => <Cover book={book} />}
+      picture={(width, height) => (
+        // The small one at the head of the chapters gets a square to stand in.
+        <View style={{ width: Math.min(width, height * shape), height }}>
+          <Cover book={book} />
+        </View>
+      )}
       // The line keeps its place while the book is being opened.
       over={over ?? " "}
       title={title}
@@ -177,7 +188,7 @@ export function BookPlayer({
           ? {
               key: "chapters",
               heading: "Chapters",
-              facts: ready && over ? `${chapters.length}` : null,
+              facts: ready ? length : null,
               children: <BookChapterList ready={ready} />,
             }
           : null
