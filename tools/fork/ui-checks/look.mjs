@@ -106,6 +106,11 @@ let look = order.looks[0]
 /** The page that is open, or null on the Books home of a start. */
 let open = null
 const problems = []
+/**
+ * iOS takes away the line at the bottom of the screen some seconds after a fold: about 250 points of
+ * look-sim. A page that has changed by no more than that is right.
+ */
+const LINE = 300
 
 /** One step of look-sim, on the part of the phone that the app has in this position. */
 const step = (more) => {
@@ -218,7 +223,7 @@ async function lookAt(next, ids) {
   const wrong = [
     answer.error,
     answer.still === false && "it never stood still",
-    answer.late > 15 && `it changed later (${answer.late} points)`,
+    answer.late > LINE && `it changed later (${answer.late} points)`,
     answer.same && "its link changed nothing",
   ].filter(Boolean)
   if (wrong.length > 0) problems.push(`${name}: ${wrong.join(", ")}`)
