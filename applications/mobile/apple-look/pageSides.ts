@@ -7,7 +7,7 @@
  */
 export const PLUS_FROM = 414
 
-/** How far from the side iOS puts a page's large title. */
+/** How far from the side iOS puts a page's large title. The open Duo has its own (foldRules.ts). */
 export function pageSide(windowWidth: number): number {
   return windowWidth >= PLUS_FROM ? 20 : 16
 }
