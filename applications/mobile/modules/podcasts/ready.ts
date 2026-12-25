@@ -29,7 +29,7 @@ const everyone = (
     : [...queue]
 
 /**
- * The line under Up Next: "3 episodes ready, one in the player · 1 h 52 min" (every episode on
+ * The line under Up Next: "3 ready, one in the player · 1 h 52 min" (every episode on
  * the phone, not only the first ones, since with no signal the player jumps to the next downloaded
  * one). While others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is
  * ready yet.
@@ -60,17 +60,15 @@ export function readyLine(
       saving > 0 ? `Saving ${saving} of ${all.length}` : "Nothing saved yet"
     return [first, short].filter((part) => part !== "").join(" · ")
   }
-  const noun = ready.length === 1 ? "episode" : "episodes"
   const seconds = ready.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
-  // Up Next's own line counts only what is queued, so this one says what it counts besides.
-  const inPlayer =
+  // Up Next's own line counts only what is queued, so this one says what it counts besides. It then
+  // leaves out the word "episodes", to stay one line in half of the open phone.
+  const what =
     playing?.state !== "finished"
-      ? ""
-      : ready.length === 1
-        ? ", the one in the player"
-        : ", one in the player"
+      ? `${ready.length === 1 ? "episode" : "episodes"} ready`
+      : `ready, ${ready.length === 1 ? "the one" : "one"} in the player`
   return [
-    `${ready.length} ${noun} ready${inPlayer}`,
+    `${ready.length} ${what}`,
     formatDuration(seconds),
     saving > 0 ? `saving ${saving} more` : "",
     short,

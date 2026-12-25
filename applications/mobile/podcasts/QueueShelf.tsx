@@ -71,6 +71,7 @@ function NextRow({
 
   return (
     <HoldMenu
+      row
       layout={menu.layout}
       onSelect={select}
       onOpen={open}

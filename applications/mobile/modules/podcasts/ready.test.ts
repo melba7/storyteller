@@ -78,13 +78,13 @@ describe("readyLine", () => {
         entry("b", "finished", 30),
         entry("c", "finished", 30),
       ]),
-    ).toBe("3 episodes ready, one in the player · 1 h 52 min")
+    ).toBe("3 ready, one in the player · 1 h 52 min")
   })
 
   it("says so when only the one in the player is on the phone", () => {
     expect(
       readyLine(entry("p", "finished", 52), [entry("a", "none", 30)]),
-    ).toBe("1 episode ready, the one in the player · 52 min")
+    ).toBe("1 ready, the one in the player · 52 min")
   })
 
   it("does not name the one in the player when it is not on the phone", () => {
@@ -138,13 +138,13 @@ describe("readyLine", () => {
   it("counts the playing episode once when Up Next still lists it", () => {
     const playing = entry("p", "finished", 30)
     expect(readyLine(playing, [entry("p", "finished", 30)])).toBe(
-      "1 episode ready, the one in the player · 30 min",
+      "1 ready, the one in the player · 30 min",
     )
   })
 
   it("counts the playing episode when it is the only one", () => {
     expect(readyLine(entry("p", "finished", 10), [])).toBe(
-      "1 episode ready, the one in the player · 10 min",
+      "1 ready, the one in the player · 10 min",
     )
   })
 })
