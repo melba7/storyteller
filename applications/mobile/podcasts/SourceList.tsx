@@ -1,15 +1,43 @@
 // LOFI-FORK: a list beside the episode that was opened from it (see docs/POLISH-DESIGN.md, FORK.md).
 import { type ListSource } from "@/modules/podcasts/listSource"
 
-/**
- * The list named by `source`, for the right half of an episode's page. It is the same list with the
- * same rows, order, filter and place as on its own page. `chosen` is the episode at the left, whose
- * row is marked. A tap on another row calls `onChoose` and opens no page.
- */
-export function SourceList(_props: {
+import { Bookmarks } from "./Bookmarks"
+import { Downloads } from "./Downloads"
+import { History } from "./History"
+import { Latest } from "./Latest"
+import { PlaylistPage } from "./PlaylistPage"
+import { Saved } from "./Saved"
+import { UpNext } from "./UpNext"
+
+interface Props {
   source: ListSource
+  /** The episode at the left. Its row is marked. */
   chosen: string
+  /** Called with the episode of a tapped row. */
   onChoose: (episodeId: string) => void
-}) {
-  return null
+}
+
+/**
+ * On the open iPhone Duo an episode's page has the list it was opened from in its right half: the
+ * same rows, in the same order and at the same place as on the list's own page.
+ */
+export function SourceList({ source, ...beside }: Props) {
+  switch (source) {
+    case "latest":
+      return <Latest beside={beside} />
+    case "saved":
+      return <Saved beside={beside} />
+    case "history":
+      return <History beside={beside} />
+    case "downloads":
+      return <Downloads beside={beside} />
+    case "bookmarks":
+      return <Bookmarks beside={beside} />
+    case "up-next":
+      return <UpNext beside={beside} />
+  }
+  const id = source.slice(source.indexOf(":") + 1)
+  return source.startsWith("playlist:") ? (
+    <PlaylistPage id={id} beside={beside} />
+  ) : null
 }
