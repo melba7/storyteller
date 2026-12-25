@@ -18,10 +18,10 @@ import {
 import { ColorRow } from "./ColorRow"
 import { PagePreview } from "./PagePreview"
 import { SettingsPage } from "./SettingsPage"
+import { SliderRow } from "./SliderRow"
 import { type DarkMode, lookOf, withLook } from "./appearance"
 import { ACCOUNT_FONTS_HREF, ACCOUNT_THEMES_HREF } from "./places"
 import { fontNames } from "./reading"
-import { SliderRow } from "./SliderRow"
 import { ActionRow, LinkRow, MenuRow, SwitchRow } from "./rows"
 
 const DARK_MODES: readonly DarkMode[] = ["auto", false, true]
