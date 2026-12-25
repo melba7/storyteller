@@ -18,6 +18,11 @@
 # With "bold" in front of them (after all those) the phone has iOS's Bold Text on, which makes every
 # word wider.
 #
+# Several tours can run side by side, each on a lane of its own (see tour-lane.sh): LOOK_APP and
+# LOOK_OUT stand for --app and --results then, LOOK_SIM is the name of the lane's simulators
+# ("NAME iPhone" and "NAME Duo", made when they are not there), and the tour's three small servers
+# take LOOK_PORT and the two numbers after it.
+#
 # A text size is one of simctl's names, such as extra-large or accessibility-large. It exits 0
 # when every flow passed, 1 when one failed and 2 when it could not start. The pictures are in
 # DIR/tour-<appearance>, small ones in its folder "small", and on GitHub those are in the log too
@@ -30,12 +35,13 @@ export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 ALL_FLOWS="books-home books-home-taps books-shelf-menu books-page books-pages books-lists books-settings books-themes books-more books-reader books-reader-taps books-notes books-contents books-find books-recap books-broken books-player books-stats swipes-right books-menus-again podcasts-empty podcasts-follow podcasts-tabs podcasts-search podcasts-swipes podcasts-show podcasts-show-search podcasts-episode podcasts-ads podcasts-notice podcasts-player podcasts-speed podcasts-lists podcasts-profile podcasts-themes lock-screen home-widget widget-meets swipes-back settings-again text-fields on-its-side books-plain books-server"
 IMPORTED="The Lamp at Gull Point"
-APP=""
-RESULTS=""
+APP="${LOOK_APP:-}"
+RESULTS="${LOOK_OUT:-}"
+PORT="${LOOK_PORT:-8479}"
 FLOWS=""
 APPEARANCE="light"
 TEXT_SIZE=""
-SIM_NAME=""
+SIM_NAME="${LOOK_SIM:+$LOOK_SIM iPhone}"
 SIM_KIND='^iPhone \d+ Pro$'
 FOLD=""
 TURNED="upright"
@@ -64,7 +70,7 @@ case "$FLOWS " in
     FLOWS="${FLOWS#"$FOLD"}"
     FLOWS="${FLOWS# }"
     SIM_KIND='^iPhone Duo$'
-    [ -z "$SIM_NAME" ] || SIM_NAME="$SIM_NAME Duo"
+    [ -z "$SIM_NAME" ] || SIM_NAME="${SIM_NAME% iPhone} Duo"
     ;;
 esac
 case "$FLOWS " in
@@ -97,8 +103,12 @@ DIR="$RESULTS/tour-$APPEARANCE"
 mkdir -p "$DIR"
 APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP/Info.plist")"
 
-if [ -n "$FOLD" ] && [ -n "$SIM_NAME" ] && ! xcrun simctl list devices available | grep -q "^ *$SIM_NAME ("; then
+there() { xcrun simctl list devices available | grep -q "^ *$SIM_NAME ("; }
+if [ -n "$FOLD" ] && [ -n "$SIM_NAME" ] && ! there; then
   xcrun simctl create "$SIM_NAME" "iPhone Duo" || stop "This Mac cannot make an iPhone Duo simulator (it needs Xcode 27.1 or newer)."
+elif [ -n "${LOOK_SIM:-}" ] && ! there; then
+  NEWEST="$(xcrun simctl list devicetypes | sed -n 's/^\(iPhone [0-9]* Pro\) (.*/\1/p' | sort -t ' ' -k 2 -n | tail -n 1)"
+  xcrun simctl create "$SIM_NAME" "$NEWEST" || stop "This Mac cannot make an iPhone simulator."
 fi
 
 # The simulator called $SIM_NAME, or else the newest of its kind, with iOS 26 or newer.
@@ -177,7 +187,7 @@ pack epub "$EPUB" || stop "The EPUB could not be packed."
 
 # --- The made-up podcasts --------------------------------------------------------------------
 # podcasts-follow follows them, so it has to run before the other podcasts- flows.
-FEEDS="http://127.0.0.1:8479"
+FEEDS="http://127.0.0.1:$PORT"
 node "$HERE/tour-feeds.mjs" --out "$DIR/feeds" --base "$FEEDS" || stop "The podcasts could not be made."
 afconvert -f m4af -d aac "$DIR/feeds/tone.wav" "$DIR/feeds/tone.m4a" && rm -f "$DIR/feeds/tone.wav"
 node "$HERE/tour-server.mjs" "$DIR/feeds" "${FEEDS##*:}" > "$DIR/feeds.log" 2>&1 &
@@ -185,8 +195,8 @@ SERVER=$!
 trap 'kill "$SERVER" 2> /dev/null' EXIT
 
 # --- The made-up book server --------------------------------------------------------------------
-# Only books-server signs in to it. Its addresses are in that flow.
-node "$HERE/tour-book-server.mjs" 8480 8481 > "$DIR/book-server.log" 2>&1 &
+# Only books-server signs in to it, at its first address, and sees it move to the second one.
+node "$HERE/tour-book-server.mjs" $((PORT + 1)) $((PORT + 2)) > "$DIR/book-server.log" 2>&1 &
 BOOK_SERVER=$!
 trap 'kill "$SERVER" "$BOOK_SERVER" 2> /dev/null' EXIT
 
@@ -215,9 +225,11 @@ no_start() {
   stop "The app made no database in 90 seconds."
 }
 
-# The app's crash reports of the last three hours, copied beside the pictures. The Mac takes a while
-# to write one, so after a crash it is waited for.
-reports() { find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" "$@" 2> /dev/null; }
+# The app's crash reports of the last three hours on this simulator, copied beside the pictures. The
+# Mac takes a while to write one, so after a crash it is waited for.
+reports() {
+  find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" "$@" -exec grep -l "$UDID" {} + 2> /dev/null
+}
 crashes() {
   local tries=0
   echo "=== CRASHES"
@@ -340,6 +352,7 @@ fi
 run_flow() {
   maestro --device "$UDID" test -e APP_ID="$APP_ID" -e LAMP="$LAMP" -e FEED_ONE="$FEEDS/harbour.xml" \
     -e FEED_TWO="$FEEDS/long.xml" -e TURNED="$TURNED" -e TEXT="${TEXT_SIZE:-large}" \
+    -e SERVER="http://localhost:$((PORT + 1))" -e MOVED="http://127.0.0.1:$((PORT + 2))" \
     --test-output-dir "$DIR/$1" \
     --debug-output "$DIR/$1-debug" "$HERE/flows/tour/$1.yaml" > "$DIR/$1.txt" 2>&1 &
   local maestro=$!
