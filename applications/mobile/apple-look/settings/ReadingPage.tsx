@@ -21,11 +21,12 @@ import { SettingsPage } from "./SettingsPage"
 import { type DarkMode, lookOf, withLook } from "./appearance"
 import { ACCOUNT_FONTS_HREF, ACCOUNT_THEMES_HREF } from "./places"
 import { fontNames } from "./reading"
-import { ActionRow, LinkRow, MenuRow, StepperRow, SwitchRow } from "./rows"
+import { SliderRow } from "./SliderRow"
+import { ActionRow, LinkRow, MenuRow, SwitchRow } from "./rows"
 
 const DARK_MODES: readonly DarkMode[] = ["auto", false, true]
 const darkModeLabel = (mode: DarkMode) =>
-  mode === "auto" ? "Automatic" : mode ? "On" : "Off"
+  mode === "auto" ? "Automatic" : mode ? "Always" : "Never"
 
 export function ReadingPage() {
   const { data: preferences } = useGetGlobalPreferencesQuery()
@@ -33,8 +34,8 @@ export function ReadingPage() {
   return (
     <SettingsPage title="Reading">
       <PagePreview preferences={preferences} />
-      <Colors preferences={preferences} />
       <Words preferences={preferences} />
+      <Colors preferences={preferences} />
       <Layout preferences={preferences} />
       <Readalouds preferences={preferences} />
     </SettingsPage>
@@ -62,10 +63,10 @@ function Colors({ preferences }: Props) {
   return (
     <GroupedSection
       title="Page Colors"
-      footer="For the pages of your books. How the app looks is under Appearance."
+      footer="How the app itself looks is under Appearance."
     >
       <MenuRow
-        title="Dark Mode"
+        title="Dark Pages"
         value={preferences.darkMode}
         choices={DARK_MODES}
         label={darkModeLabel}
@@ -107,7 +108,7 @@ function Words({ preferences: { typography, customFonts } }: Props) {
         label={String}
         onChoose={(fontFamily) => change({ fontFamily })}
       />
-      <StepperRow
+      <SliderRow
         title="Text Size"
         value={typography.scale}
         text={`${Math.round(typography.scale * 100)}%`}
@@ -116,8 +117,8 @@ function Words({ preferences: { typography, customFonts } }: Props) {
         step={0.05}
         onChange={(scale) => change({ scale })}
       />
-      <StepperRow
-        title="Line Height"
+      <SliderRow
+        title="Line Spacing"
         value={typography.lineHeight}
         text={`${Math.round(typography.lineHeight * 100)}%`}
         min={1}
@@ -161,7 +162,7 @@ function Layout({ preferences: { layout, floatingToolbar } }: Props) {
         label={(scroll) => (scroll ? "Scroll" : "Pages")}
         onChoose={(scroll) => change({ scroll })}
       />
-      <StepperRow
+      <SliderRow
         title="Left Margin"
         value={left}
         text={String(left)}
@@ -170,7 +171,7 @@ function Layout({ preferences: { layout, floatingToolbar } }: Props) {
         step={1}
         onChange={(marginLeft) => change({ marginLeft })}
       />
-      <StepperRow
+      <SliderRow
         title="Right Margin"
         value={right}
         text={String(right)}
@@ -196,11 +197,11 @@ function Readalouds({
   const [update] = useUpdateGlobalPreferenceMutation()
   return (
     <GroupedSection
-      title="Readalouds"
+      title="Read Aloud"
       footer="How the sentence that is read aloud is marked."
     >
       <MenuRow
-        title="Decoration"
+        title="Mark"
         value={style ?? defaultPreferences.readaloudDecoratorStyle}
         choices={STYLES}
         label={(each) => (each === "highlight" ? "Highlight" : "Underline")}

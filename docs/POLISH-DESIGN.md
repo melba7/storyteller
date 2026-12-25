@@ -169,14 +169,14 @@ behind a heading has a small one in the middle of the bar.
 One layout that grows with the room. The only questions asked are: how much room
 is there, and is there a fold in it.
 
-| Position                       | Columns                                                                                                     | Bars                                       |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Closed (466 x 678)             | one                                                                                                         | in the strip at the side                   |
-| Closed on its side (678 x 466) | one                                                                                                         | in the strip                               |
-| Open (951 x 669)               | two halves that meet at x 475.5                                                                             | in the strip                               |
-| Open upright (669 x 951)       | one, grids with more columns                                                                                | top and bottom                             |
+| Position                       | Columns                                                                                              | Bars                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Closed (466 x 678)             | one                                                                                                  | in the strip at the side                   |
+| Closed on its side (678 x 466) | one                                                                                                  | in the strip                               |
+| Open (951 x 669)               | two halves that meet at x 475.5                                                                      | in the strip                               |
+| Open upright (669 x 951)       | one, grids with more columns                                                                         | top and bottom                             |
 | Half folded                    | as open; a wider gap between two covers lies on the fold, the player's halves lie above and below it | as open                                    |
-| Split View (about 470 x 669)   | one, as closed                                                                                              | in the strip, at the left in the left half |
+| Split View (about 470 x 669)   | one, as closed                                                                                       | in the strip, at the left in the left half |
 
 **The rule of the open phone: the list stays at the right.** The left half shows
 what the list belongs to, or what was opened from it:
@@ -297,12 +297,18 @@ pages, one on each side of the fold; upright and closed: one.
 
 ### 7.3 Settings, one place
 
-The account button opens Profile in both halves. It is a short list of rows,
-each with its present value: Listening Stats, Appearance, Reading, Podcasts
-Playback, Downloads, Ad Skipping, Notifications, Book Server, Sounds, Your
-Files, Import and Export, About. Each opens a page of rows with a grey value or
-a switch. An explanation stands under a group only when the words of the row do
-not say it. Nothing is lost; the page "Settings" of Books becomes these pages.
+The account button opens Profile in both halves. The week's listening stands
+first, as a number with its bars; it leads to Listening Stats. Then come three
+short groups of rows with their present values: Downloads, Playback, Ad Skipping
+and Notifications; Appearance, Reading and Sounds; Book Server, Import and
+Export (with the folder of your own files) and About. Each opens a page of rows
+with a grey value or a switch. An explanation stands under a group only when the
+words of the row do not say it. Nothing is lost; the page "Settings" of Books
+becomes these pages.
+
+Every page of a sheet has the same edges: its groups stand where iOS puts the
+sheet's title and its buttons, 16 from the edge, and the first one 8 under the
+bar.
 
 ### 7.4 Loading, empty and error
 

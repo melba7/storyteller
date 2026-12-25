@@ -50,15 +50,22 @@ export function FontsPage() {
     if (file.exists) file.delete()
   }
 
-  return (
-    <SettingsPage title="Custom Fonts">
-      {fonts?.length === 0 ? (
+  // iOS has the page's one button in its empty state.
+  if (fonts?.length === 0 && Platform.OS === "ios") {
+    return (
+      <SettingsPage title="Custom Fonts">
         <EmptyState
           icon={Type}
           title="No Fonts of Your Own Yet"
           body="Add a font file (.ttf or .otf) to read your books in it."
+          action={{ label: "Add Font", onPress: () => void addFont() }}
         />
-      ) : null}
+      </SettingsPage>
+    )
+  }
+
+  return (
+    <SettingsPage title="Custom Fonts">
       <GroupedSection
         footer={
           fonts?.length
