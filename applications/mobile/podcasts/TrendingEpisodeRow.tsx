@@ -76,6 +76,9 @@ export function TrendingEpisodeRow({
         ]
           .filter((part) => part !== "")
           .join(", ")}
+        // The class widens the press area itself; the style only reaches the scaled view inside
+        // it. Without the class the press area shrinks to the cover and the text gets no width.
+        className="flex-1"
         style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}
         onPress={() =>
           pushOnce(
