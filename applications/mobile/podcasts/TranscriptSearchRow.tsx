@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react-native"
+import { ChevronDown, ChevronUp, CircleX, Search } from "lucide-react-native"
 import { TextInput, View } from "react-native"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 
@@ -10,6 +10,8 @@ import { pillColor } from "@/apple-look/player/playerColors"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { HEAD, type TranscriptFrame } from "@/modules/podcasts/transcriptFrame"
+
+import { SFIcon } from "./SFIcon"
 
 /**
  * The search field at the head of the words. While something is searched it says how many lines
@@ -113,7 +115,14 @@ export function TranscriptSearchRow({
             disc={40}
             haptic="pick"
           >
-            <Icon as={X} size={17} color={colors.ink} weight="semibold" />
+            {/* Not the cross that closes the page beside it. */}
+            <SFIcon
+              name="xmark.circle.fill"
+              size={18}
+              color={colors.tint}
+              fallback={CircleX}
+              filled
+            />
           </PlayerButton>
         ) : null}
       </View>

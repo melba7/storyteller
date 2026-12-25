@@ -124,7 +124,7 @@ export function TranscriptLines({
           color={groundAt(colors, top / glass)}
         />
         <PanelFade height={frame.fade} color={groundAt(colors, end / glass)} />
-        {!following && playing >= 0 ? (
+        {!following && !searching && playing >= 0 ? (
           <View
             pointerEvents="box-none"
             className="absolute inset-x-0 items-center"

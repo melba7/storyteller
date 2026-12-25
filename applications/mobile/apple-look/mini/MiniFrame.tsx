@@ -17,11 +17,24 @@ import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 import { tap } from "@/podcasts/haptics"
 import { openHeldMenu } from "@/podcasts/heldMenu"
 
-import { MiniButton, type SymbolProps } from "./MiniButton"
+import { MINI_SKIP, MiniButton, type SymbolProps } from "./MiniButton"
 import { type MiniForm, firstWidth, miniForm } from "./miniRules"
 
 /** How far the letters grow: the glass is as high as iOS makes it. */
 const MAX_SCALE = 1.2
+
+/** Apple's sizes: all is smaller on the short glass, with air at its round ends. */
+const SHORT = { sides: { paddingRight: 14 }, before: 16, gap: 9, cover: 30 }
+const LONG = {
+  sides: { paddingLeft: 8, paddingRight: 5 },
+  before: 10,
+  gap: 11,
+  cover: 32,
+}
+const SYMBOLS = {
+  short: { play: 17, skip: 17 },
+  long: { play: 29, skip: MINI_SKIP },
+} as const
 
 /** The shape iOS gives the mini player at this moment. */
 export function useMiniForm(): {
@@ -98,6 +111,8 @@ export function MiniFrame({
   long: { before: ReactNode; sleep: ReactNode; after: ReactNode } | null
 }) {
   const isLong = form === "long" && long !== null
+  const sizes = isLong ? LONG : SHORT
+  const symbols = isLong ? SYMBOLS.long : SYMBOLS.short
   const controls = (
     <>
       <MiniButton
@@ -105,19 +120,19 @@ export function MiniFrame({
         fallback={play.playing ? Pause : Play}
         label={play.playing ? "Pause" : "Play"}
         width={isLong ? 48 : 44}
-        size={isLong ? 24 : 22}
+        size={symbols.play}
         busy={play.busy}
         onPress={play.onPress}
       />
       {form === "shrunk" ? null : (
-        <MiniButton {...forward} width={isLong ? 48 : 44} />
+        <MiniButton {...forward} size={symbols.skip} width={isLong ? 48 : 44} />
       )}
     </>
   )
   return (
     <View
       className="flex-1 flex-row items-center"
-      style={isLong ? { paddingLeft: 8, paddingRight: 5 } : { paddingRight: 4 }}
+      style={sizes.sides}
       onLayout={onLayout}
     >
       {isLong ? (
@@ -132,7 +147,7 @@ export function MiniFrame({
           <Pressable
             testID={testID}
             className="flex-1 flex-row items-center active:opacity-60"
-            style={{ paddingLeft: isLong ? 10 : 9, gap: isLong ? 11 : 10 }}
+            style={{ paddingLeft: sizes.before, gap: sizes.gap }}
             accessibilityRole="button"
             accessibilityLabel={label}
             onPress={() => {
@@ -143,7 +158,7 @@ export function MiniFrame({
           >
             {/* Not drawn while the note has the row, but kept, or it would load anew after it. */}
             <View className={note?.alone ? "hidden" : ""}>
-              {picture(isLong ? 32 : 30)}
+              {picture(sizes.cover)}
             </View>
             {note?.alone ? (
               <Text
@@ -184,6 +199,8 @@ function Words({
     <View className="flex-1">
       <Text
         variant={isLong ? "pill" : "date"}
+        // 13 and 12 points, 16 apart.
+        className={isLong ? "" : "leading-[14.32px]"}
         numberOfLines={1}
         maxFontSizeMultiplier={MAX_SCALE}
       >
@@ -192,7 +209,9 @@ function Words({
       {line ? (
         <Text
           variant={isLong ? "caption" : "date"}
-          className="font-normal"
+          className={
+            isLong ? "" : "text-[10.74px] leading-[14.32px] font-normal"
+          }
           numberOfLines={1}
           maxFontSizeMultiplier={MAX_SCALE}
         >

@@ -71,6 +71,9 @@ export const TranscriptRow = memo(function TranscriptRow({
                   found ? (
                     <Text
                       key={index}
+                      variant="headline"
+                      className="leading-[27px] font-semibold"
+                      maxFontSizeMultiplier={READ_MAX_SCALE}
                       style={{
                         color: sheet.ink,
                         ...(focused
