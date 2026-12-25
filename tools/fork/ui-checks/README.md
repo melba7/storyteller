@@ -435,7 +435,7 @@ changes, so the pictures of two builds can be laid side by side.
 
 | word     | values                                                                                             | without it    |
 | -------- | -------------------------------------------------------------------------------------------------- | ------------- |
-| `pages=` | names from `look-pages.mjs`, or `main` (the 14 that say most), `books`, `podcasts`, `empty`, `all` | `main`        |
+| `pages=` | names from `look-pages.mjs`, or `main` (the 16 that say most), `books`, `podcasts`, `empty`, `all` | `main`        |
 | `at=`    | positions, or `all`                                                                                | `closed,open` |
 | `look=`  | `dark`, `light` or `both`                                                                          | `dark`        |
 | `text=`  | `mo` (Bold Text and one step larger, like Mo's phone), `plain`, `huge`                             | `mo`          |

@@ -19,7 +19,10 @@ const inBook = "uuid={lamp}&format=readaloud&mode=text"
  * link can open: it shows the note one has tapped.
  */
 const LINKS = {
+  // Links to Books keep upstream's addresses, and the app leads them into its tabs.
   "books-home": [],
+  "books-new": [`${NEW}/books`],
+  "books-library": [`${LIBRARY}/books`],
   book: ["book/{book}"],
   "book-server": ["book/{bookServer}"],
   "book-long": ["book/{bookLong}"],
@@ -73,6 +76,7 @@ const LINKS = {
   search: [SEARCH],
   category: [`${SEARCH}/category/{genre}`],
   preview: [`${SEARCH}/preview?feed={preview}`],
+  publisher: [`${HOME}/publisher/Gull%20Point%20Radio`],
   player: [HOME, "podcasts/player"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
   profile: [HOME, PROFILE],
@@ -106,6 +110,7 @@ const REST = {
 const inPodcasts = ([first]) => first?.startsWith("podcasts/") ?? false
 const kindOf = (name, links) => {
   if (name.startsWith("empty-")) return "empty"
+  if (name.startsWith("books-")) return "books"
   return inPodcasts(links) ? "podcasts" : "books"
 }
 
@@ -118,7 +123,7 @@ export const PAGES = Object.entries(LINKS).map(([name, links]) => ({
 
 /** The pages that say most about the app's look, for a quick round. */
 const MAIN =
-  "books-home book shelf books-player reader settings home new library search show episode up-next player".split(
+  "books-home books-new books-library book shelf books-player reader settings home new library search show episode up-next player".split(
     " ",
   )
 
@@ -212,8 +217,8 @@ export function readOrder(words) {
 
 /**
  * The links that lead to the page, one after the other, with the ids of the made-up library in
- * them. The first one is always a place to start from: Books home, or the first page of a tab of
- * Podcasts. It puts away what the page before has left open, and gives the page its Back button.
+ * them. The first one is always a place to start from: Books' Home, or Podcasts' first page of a
+ * tab. It puts away what the page before has left open, and gives the page its Back button.
  * From a page of Books the way to Podcasts leads over Books home too: with a sheet of the reader
  * open, all of Podcasts would come up inside another sheet. And the reader is opened twice, because
  * it draws a book's highlights only when it has shown that book less than a minute before.
