@@ -60,7 +60,7 @@ film_stop() {
 # touched STEP "NAME X Y WAIT"... : the touches of one step, RUNS times over, in one film; and once
 # more under `sample` when asked.
 touched() {
-  local step="$1" all="" i=0 touch at=1
+  local step="$1" all="" i=0 touch at=1 waited
   shift
   : > "$FILMS/$step.names"
   for touch in "$@"; do
@@ -80,9 +80,13 @@ touched() {
   # shellcheck disable=SC2086
   set -- $all
   while [ $# -ge 5 ]; do
-    # The finger needs a second or two until it touches, so the sample is longer than the page takes.
-    sample "$PID" 6 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > /dev/null 2>&1 &
-    sleep 0.6
+    # A busy Mac takes seconds until it samples. It says so when it begins.
+    sample "$PID" 5 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > "$FILMS/sample.say" 2>&1 &
+    waited=0
+    while ! grep -q "Sampling process" "$FILMS/sample.say" && [ "$waited" -lt 80 ]; do
+      sleep 0.1
+      waited=$((waited + 1))
+    done
     finger tap "$2" "$3" wait "$5" > /dev/null 2>&1
     wait $!
     at=$((at + 1))
@@ -108,8 +112,8 @@ step_switch() {
 step_show() {
   local show back
   tap_on "Library" && sleep 2 && tap_on "Shows" && sleep 3
-  # The first show of the grid, whatever its order.
-  show="$(at "^The [A-Z][a-z]+ [A-Z][a-z]+, ")" || return 1
+  # One of the first shows of the grid, by its name or by its newest episode.
+  show="$(where_is "^The Copper Hour," 2> /dev/null || at "The Harbour Log")" || return 1
   tap $show && sleep 3
   back="$(at "Back")" || return 1
   tap $back && sleep 2
@@ -121,7 +125,7 @@ step_row() {
   link "podcasts/(tabs)/(library)/show/speed-show-01"
   sleep 4
   scroll_down 1 && sleep 2
-  row="$(at "^[0-9]+[.] The")" || return 1
+  row="$(where_is "^3. The" 2> /dev/null || at "^2. The")" || return 1
   tap $row && sleep 3
   back="$(at "Back")" || return 1
   tap $back && sleep 2
