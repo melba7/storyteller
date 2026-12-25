@@ -6,6 +6,7 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -37,6 +38,12 @@ const add = (file, rows) =>
     stdio: ["pipe", "pipe", "pipe"],
   })
 
+const hashOf = (files) => {
+  const hash = createHash("sha256")
+  for (const file of files) hash.update(readFileSync(file))
+  return hash.digest("hex")
+}
+
 /** The made-up podcasts on this Mac's own address, for as long as this program runs. */
 export function serve(here, folder, port) {
   const server = spawn(
@@ -63,8 +70,88 @@ export class Library {
   get podcasts() {
     return join(this.data, "Documents/SQLite/podcasts.db")
   }
-  get kept() {
+  /** Where Swift keeps the downloads, the queue and the times. */
+  get swift() {
     return join(this.data, "Library/Application Support/Podcasts")
+  }
+
+  /** What tells this build from another: the JavaScript in it, and what Swift was built. */
+  build(folder) {
+    return hashOf(
+      ["main.jsbundle", "Info.plist"].map((name) => join(folder, name)),
+    )
+  }
+
+  /** Puts this build into the simulator, on top of the one that is there or from nothing. */
+  install(folder, fresh) {
+    if (fresh) {
+      try {
+        simctl("uninstall", this.udid, this.app)
+      } catch {
+        // It was not there.
+      }
+    } else {
+      const there = simctl(
+        "get_app_container",
+        this.udid,
+        this.app,
+        "app",
+      ).trim()
+      if (this.build(there) === this.build(folder)) return
+    }
+    simctl("install", this.udid, folder)
+  }
+
+  /**
+   * The ids of the library that an earlier run left in the app, or null when it has to be filled:
+   * another program may have used this simulator since, or the files that make the library have
+   * changed. After some hours "2 h ago" would no longer be right.
+   */
+  kept(here) {
+    try {
+      const { mark, at, ids, counts } = JSON.parse(
+        readFileSync(this.note, "utf8"),
+      )
+      const same =
+        mark === this.mark(here) &&
+        counts === this.counts() &&
+        existsSync(join(this.served, "tone.m4a"))
+      return same && Date.now() - at < 6 * 3_600_000 ? ids : null
+    } catch {
+      return null
+    }
+  }
+  keep(here, ids) {
+    const note = {
+      mark: this.mark(here),
+      at: Date.now(),
+      ids,
+      counts: this.counts(),
+    }
+    writeFileSync(this.note, JSON.stringify(note))
+  }
+  get note() {
+    return join(this.data, "Documents/look-library.json")
+  }
+  mark(here) {
+    const files = readdirSync(here).filter((name) =>
+      /^(look|made)-(?!pages|phone)\w+\.mjs$/.test(name),
+    )
+    return `${this.base} ${hashOf(files.sort().map((name) => join(here, name)))}`
+  }
+  /** The app is not running when this is asked, so its files can be read the ordinary way. */
+  counts() {
+    const count = (file, table) =>
+      run("sqlite3", [
+        "-readonly",
+        file,
+        `SELECT count(*) FROM ${table}`,
+      ]).trim()
+    return [
+      count(this.books, "book"),
+      count(this.podcasts, "shows"),
+      count(this.podcasts, "episodes"),
+    ].join(" ")
   }
 
   /** Whether the app has made the tables of both its files. */
@@ -90,7 +177,7 @@ export class Library {
   fill() {
     const now = Date.now()
     const sound = join(this.made, "sound.m4a")
-    const hash = createHash("sha256").update(readFileSync(sound)).digest("hex")
+    const hash = hashOf([sound])
     const books = bookData(now)
     const shows = showData({
       base: this.base,
@@ -105,7 +192,7 @@ export class Library {
     for (const [name, text] of Object.entries(shows.feeds))
       writeFileSync(join(this.served, name), text)
 
-    const { data, kept } = this
+    const { data, swift } = this
     clone(join(this.made, "books"), join(data, "Documents/books"))
     add(this.books, books.sql)
     add(this.podcasts, `DELETE FROM cache;\n${shows.sql}`)
@@ -113,11 +200,11 @@ export class Library {
       ...shows.files,
       "book-stats.json": books.stats,
     })) {
-      mkdirSync(dirname(join(kept, name)), { recursive: true })
-      writeFileSync(join(kept, name), text)
+      mkdirSync(dirname(join(swift, name)), { recursive: true })
+      writeFileSync(join(swift, name), text)
     }
     for (const key of DOWNLOADED)
-      clone(sound, join(kept, idOf(key), `${hash}.m4a`))
+      clone(sound, join(swift, idOf(key), `${hash}.m4a`))
     return { ...books.ids, ...shows.ids }
   }
 

@@ -295,8 +295,9 @@ static NSDictionary *step(id device, NSDictionary *order) {
                 work += done;
                 askedAt = t;
             }
+            // iOS shows a black screen until the app has drawn itself for it. No page is that empty.
             double since = t - fmax(movedAt, busyAt);
-            if (since >= (changedAt ? quiet : first)) { ended = YES; break; }
+            if (since >= (changedAt ? quiet : first) && coloursIn(last) > 2) { ended = YES; break; }
             if (t >= end) break;
         }
         usleep(8000);

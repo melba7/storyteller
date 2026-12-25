@@ -1,5 +1,8 @@
 // The files that the Swift side of Podcasts keeps in its folder, for look.sh's made-up library (see
-// README.md): the downloads and their ad marks, the queue, the time listened and the skips.
+// README.md): the downloads with their ad marks and transcripts, the queue, the time listened and
+// the skips.
+
+import { ownTranscript } from "./look-episodes.mjs"
 
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -139,21 +142,22 @@ export function keptFiles({ episodes, begun, base, now, sound }) {
     adTooFar: 9,
     days: Object.fromEntries(days),
   }
-  const marks = DOWNLOADED.map((key, n) => [
-    `${idOf(key)}/${sound}.ads.apple-on-device.json`,
-    JSON.stringify(
-      adMarks(
-        episodes.get(key).episode.seconds,
-        n === 0 ? 4 : 1 + (n % 3),
-        sound,
-      ),
-    ),
-  ])
+  // A simulator can neither write down what is said nor find ads, and says so on every download.
+  // Mo's phone does both, so both are there already.
+  const beside = DOWNLOADED.flatMap((key, n) => {
+    const { seconds } = episodes.get(key).episode
+    const ads = adMarks(seconds, n === 0 ? 4 : 1 + (n % 3), sound)
+    const words = ownTranscript(seconds, sound)
+    return [
+      [`${idOf(key)}/${sound}.ads.apple-on-device.json`, JSON.stringify(ads)],
+      [`${idOf(key)}/${sound}.transcript.json`, JSON.stringify(words)],
+    ]
+  })
   return {
     "index.json": JSON.stringify({ version: 1, entries }),
     "up-next.json": JSON.stringify({ items }),
     "stats.json": JSON.stringify(stats),
     "skip-log.jsonl": `${skips(now).join("\n")}\n`,
-    ...Object.fromEntries(marks),
+    ...Object.fromEntries(beside),
   }
 }

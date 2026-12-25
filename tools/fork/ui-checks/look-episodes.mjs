@@ -518,3 +518,29 @@ export function transcript(seconds) {
   )
   return `WEBVTT\n\n${cues.join("\n")}`
 }
+
+/** The transcript that the phone itself makes of a downloaded episode (TranscriptModels.swift). */
+export function ownTranscript(seconds, sha256) {
+  const lines = Array.from({ length: Math.floor(seconds / 6) }, (_, n) => ({
+    start: n * 6,
+    end: n * 6 + 5.6,
+    text: SAID[n % SAID.length],
+  }))
+  const words = lines.flatMap(({ start, text }) => {
+    const all = text.split(" ")
+    const long = 5.6 / all.length
+    return all.map((word, n) => ({
+      text: word,
+      start: Number((start + n * long).toFixed(2)),
+      end: Number((start + (n + 1) * long).toFixed(2)),
+    }))
+  })
+  const identity = {
+    locale: "en-US",
+    recogniser: "apple-speech",
+    recogniserVersion: "1",
+    osVersion: "",
+    sha256,
+  }
+  return { version: 1, identity, duration: seconds, lines, words }
+}

@@ -160,7 +160,7 @@ export function readOrder(words) {
     text: "mo",
     phone: "duo",
     scale: "0.5",
-    keep: "no",
+    fresh: "no",
   }
   for (const word of words.filter(Boolean)) {
     const [name, value] = word.split(/=(.*)/s)
@@ -213,7 +213,7 @@ export function readOrder(words) {
     looks,
     text,
     scale,
-    keep: given.keep === "yes",
+    fresh: given.fresh === "yes",
   }
 }
 

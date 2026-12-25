@@ -61,6 +61,14 @@ function boot(udid) {
   simctl("bootstatus", udid, "-b")
 }
 
+/** The size of the screen of an ordinary iPhone, "1206x2622". */
+export function screenOf(udid) {
+  const size = /Pixel Size: \{(\d+), (\d+)\}/.exec(
+    simctl("io", udid, "enumerate"),
+  )
+  return size.slice(1).join("x")
+}
+
 /** Sets the letters, the look and the clock. iOS reads Bold Text only when it starts. */
 export function dress(udid, { bold, size }, look) {
   const letters = ["com.apple.Accessibility", "EnhancedTextLegibilityEnabled"]

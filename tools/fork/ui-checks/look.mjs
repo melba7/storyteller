@@ -9,8 +9,8 @@ import { Library, serve } from "./look-library.mjs"
 import { media } from "./look-media.mjs"
 import {
   linksOf,
-  pictureName,
   PHONE_POSITIONS,
+  pictureName,
   POSITIONS,
   readOrder,
   stops,
@@ -23,99 +23,99 @@ import {
   Hands,
   phoneOf,
   run,
+  screenOf,
   simctl,
+  until,
 } from "./look-phone.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const APP = env.LOOK_APP
-const OUT = env.LOOK_OUT
-const LANE = env.LOOK_SIM ?? "Storyteller look"
+const {
+  LOOK_APP: APP,
+  LOOK_OUT: OUT,
+  LOOK_SIM: LANE = "Storyteller look",
+} = env
 const PORT = Number(env.LOOK_PORT ?? 8400)
 const CACHE = env.TMPDIR ?? "/tmp"
+const PICTURES = join(OUT ?? CACHE, "pics")
 
-const say = (text) => stdout.write(`${text}\n`)
 const began = Date.now()
+const say = (text) =>
+  stdout.write(
+    `${((Date.now() - began) / 1000).toFixed(1).padStart(6)} s  ${text}\n`,
+  )
+function stop(message) {
+  stdout.write(`${message}\n`)
+  exit(2)
+}
+
+/** Does a part of the preparation and writes down how long it took. */
 const steps = []
 async function took(what, work) {
   const from = Date.now()
   const result = await work()
   steps.push({ what, ms: Date.now() - from })
-  say(
-    `${((Date.now() - began) / 1000).toFixed(1).padStart(6)} s  ${what} (${((Date.now() - from) / 1000).toFixed(1)} s)`,
-  )
+  say(`${what} (${((Date.now() - from) / 1000).toFixed(1)} s)`)
   return result
 }
 
-function stop(message) {
-  say(message)
-  exit(2)
+function orderOf(words) {
+  try {
+    return readOrder(words)
+  } catch (error) {
+    return stop(error.message)
+  }
 }
-
-let order
-try {
-  order = readOrder(argv.slice(2))
-} catch (error) {
-  stop(error.message)
-}
+const order = orderOf(argv.slice(2))
 if (!APP || !existsSync(join(APP, "Info.plist")))
   stop("Say which built app to look at: LOOK_APP=PATH")
 if (!OUT) stop("Say where the pictures go: LOOK_OUT=FOLDER")
-const PICTURES = join(OUT, "pics")
 mkdirSync(PICTURES, { recursive: true })
+
+// --- The phone and what is on it ---------------------------------------------------------------
 const id = run("/usr/libexec/PlistBuddy", [
   "-c",
   "Print :CFBundleIdentifier",
   join(APP, "Info.plist"),
 ]).trim()
-
-// --- The phone and what is on it ---------------------------------------------------------------
 const made = await took("covers and sounds", () => media(HERE, CACHE))
 const udid = await took("simulator", () => phoneOf(LANE, order.phone))
-await took("letters and look", () =>
-  dress(udid, TEXTS[order.text], order.looks[0]),
-)
+await took("letters", () => dress(udid, TEXTS[order.text], order.looks[0]))
 allowLinks(udid, id)
-const hands = new Hands(
-  await took("look-sim", () => buildHands(HERE, CACHE)),
-  udid,
-)
-const base = `http://127.0.0.1:${PORT}`
+const hands = new Hands(buildHands(HERE, CACHE), udid)
 const served = join(CACHE, `look-served-${PORT}`)
-serve(HERE, served, PORT)
-const library = new Library({ udid, app: id, made, served, base })
-
+const library = new Library({
+  udid,
+  app: id,
+  made,
+  served,
+  base: `http://127.0.0.1:${PORT}`,
+})
 const places = order.phone === "duo" ? POSITIONS : PHONE_POSITIONS
-const screenOf = (position) => places[position].screen ?? biggest
-const biggest =
-  order.phone === "duo"
-    ? null
-    : run("xcrun", ["simctl", "io", udid, "enumerate"])
-        .match(/Pixel Size: \{(\d+), (\d+)\}/)
-        ?.slice(1)
-        .join("x")
+const onlyScreen = order.phone === "duo" ? null : screenOf(udid)
 
 let pid = 0
 let position = null
 let look = order.looks[0]
 const problems = []
 
-const wait = (more) =>
+/** One step of look-sim, on the screen that is on in this position. */
+const step = (more) =>
   hands.do({
-    screen: screenOf(position),
+    screen: places[position].screen ?? onlyScreen,
     pid,
-    first: 1500,
-    quiet: 300,
     limit: 20_000,
     ...more,
   })
 
-/** Starts the app anew and waits until it has drawn its first page. */
-async function start() {
-  const said = simctl("launch", "--terminate-running-process", udid, id)
-  pid = Number(/: (\d+)/.exec(said)?.[1] ?? 0)
-  await wait({ first: 4000, quiet: 600 })
-}
-const end = () => {
+const running = () =>
+  Number(
+    /^(\d+)\s/m.exec(
+      simctl("spawn", udid, "launchctl", "list")
+        .split("\n")
+        .find((line) => line.includes(id)) ?? "",
+    )?.[1] ?? 0,
+  )
+function end() {
   try {
     simctl("terminate", udid, id)
   } catch {
@@ -123,11 +123,22 @@ const end = () => {
   }
 }
 
-async function moveTo(next, more = {}) {
+/**
+ * Starts the app on Books home. By its icon it opens on New, with nothing under it, and a link to
+ * Books home then puts that page on top, with a Back button that a listener never sees.
+ */
+async function start() {
+  end()
+  simctl("openurl", udid, "storyteller:///?from=look")
+  await until("The app's start", 30, () => (pid = running()) > 0)
+  await step({ first: 4000, quiet: 500 })
+}
+
+async function moveTo(next, more) {
   const { hinge, turn } = places[next]
   const from = places[position] ?? {}
   position = next
-  return wait({
+  return step({
     ...(from.turn !== turn && { turn }),
     ...(from.hinge !== hinge && { hinge }),
     ...more,
@@ -137,53 +148,55 @@ async function moveTo(next, more = {}) {
 // --- The walk ----------------------------------------------------------------------------------
 const pictures = []
 
-async function lookAt(stopAt, ids) {
-  const { page, opens } = stopAt
-  const name = pictureName(page.name, stopAt.position, stopAt.look)
-  const picture = { jpg: join(PICTURES, `${name}.jpg`), scale: order.scale }
-  let answer
-  const from = Date.now()
-  if (stopAt.look !== look) {
-    look = stopAt.look
-    const changed = wait({ first: 3000 })
-    simctl("ui", udid, "appearance", look)
-    answer = await changed
+/** Opens a page from Books home, or changes the position or the look of the one that is open. */
+async function arrive(next, ids, picture) {
+  if (next.look !== look) {
+    look = next.look
+    if (next.opens || next.position !== position) await step({ look })
+    else return step({ look, ...picture })
   }
-  if (opens) {
-    if (stopAt.position !== position) await moveTo(stopAt.position)
-    const links = ["", ...linksOf(page, ids)]
-    for (const [n, link] of links.entries()) {
-      const last = n === links.length - 1
-      answer = await wait({
-        open: `storyteller:///${link}`,
-        ...(n === 0 && !last && { first: 600, quiet: 150 }),
-        ...(last && picture),
-      })
-    }
-  } else
-    answer =
-      stopAt.position === position
-        ? await wait({ first: 1, ...picture })
-        : await moveTo(stopAt.position, picture)
+  if (!next.opens)
+    return next.position === position
+      ? step(picture)
+      : moveTo(next.position, picture)
+  if (next.position !== position) await moveTo(next.position)
+  const links = ["", ...linksOf(next.page, ids)]
+  let answer
+  for (const [n, link] of links.entries()) {
+    const last = n === links.length - 1
+    answer = await step({
+      open: `storyteller:///${link}`,
+      ...(last ? picture : { first: 500, quiet: 150 }),
+    })
+  }
+  return answer
+}
+
+async function lookAt(next, ids) {
+  const name = pictureName(next.page.name, next.position, next.look)
+  const from = Date.now()
+  const answer = await arrive(next, ids, {
+    jpg: join(PICTURES, `${name}.jpg`),
+    scale: order.scale,
+  })
   const ms = Date.now() - from
   pictures.push({
-    page: page.name,
-    position: stopAt.position,
-    look: stopAt.look,
-    ms,
+    page: next.page.name,
+    position: next.position,
+    look: next.look,
+    all: ms,
     ...answer,
   })
-  const wrong =
-    answer.error ??
-    (answer.still === false
-      ? "it never stood still"
-      : opens && answer.first === null && page.links.length > 0
-        ? "its link changed nothing"
-        : null)
-  if (wrong) problems.push(`${name}: ${wrong}`)
-  say(
-    `${((Date.now() - began) / 1000).toFixed(1).padStart(6)} s  ${name} ${(ms / 1000).toFixed(2)} s${wrong ? `  (${wrong})` : ""}`,
-  )
+  const wrong = [
+    answer.error,
+    answer.still === false && "it never stood still",
+    next.opens &&
+      answer.first === null &&
+      next.page.links.length > 0 &&
+      "its link changed nothing",
+  ].filter(Boolean)
+  if (wrong.length > 0) problems.push(`${name}: ${wrong.join(", ")}`)
+  say(`${name} (${(ms / 1000).toFixed(1)} s) ${wrong.join(", ")}`)
 }
 
 async function walk(pages, ids) {
@@ -198,60 +211,78 @@ async function walk(pages, ids) {
   }
 }
 
+/** The app from nothing, with its tables and with charts that name no real show. */
+async function begin() {
+  await took("the app from nothing", () => library.install(APP, true))
+  await took("its first start", async () => {
+    simctl("launch", udid, id)
+    await library.tables()
+    end()
+    library.charts()
+  })
+}
+
+async function fill() {
+  const ids = await took("the made-up library", () => library.fill())
+  await took("start", start)
+  ids.lamp = await took("the read-aloud book", () => library.takeBook())
+  await step({ first: 500 })
+  end()
+  library.read(ids.lamp)
+  library.keep(HERE, ids)
+  return ids
+}
+
 const empty = order.pages.filter(({ kind }) => kind === "empty")
 const full = order.pages.filter(({ kind }) => kind !== "empty")
-await moveTo(order.at[0])
 end()
-await took("the app itself", () => {
-  try {
-    simctl("uninstall", udid, id)
-  } catch {
-    // It was not there.
-  }
-  simctl("install", udid, APP)
-})
-await took("its first start", async () => {
-  await start()
-  await library.tables()
-  end()
-  library.charts()
-})
+await moveTo(order.at[0])
+let ids = order.fresh || empty.length > 0 ? null : library.kept(HERE)
+serve(HERE, served, PORT)
+if (ids)
+  await took("the app, with the library that was there", () =>
+    library.install(APP, false),
+  )
+else await begin()
 if (empty.length > 0) {
   await took("start", start)
   await walk(empty, { playlist: "starter-new-releases" })
   end()
 }
 if (full.length > 0) {
-  const ids = await took("the made-up library", () => library.fill())
+  ids ??= await fill()
   await took("start", start)
-  ids.lamp = await took("the read-aloud book", () => library.takeBook())
-  await wait({ first: 500 })
-  end()
-  library.read(ids.lamp)
-  await took("start", start)
+  // The Books mini player shows the book that was opened in the player since the app started.
   if (full.some(({ kind }) => kind === "books")) {
     await took("the book in the player", () =>
-      wait({
+      step({
         open: `storyteller:///listen/${ids.lamp}?format=readaloud`,
-        limit: 30_000,
+        first: 4000,
+        quiet: 600,
       }),
     )
   }
   await walk(full, ids)
-  library.keepColours()
 }
 end()
+if (full.length > 0) library.keepColours()
 await hands.end()
 
 // --- What the run leaves behind ----------------------------------------------------------------
-writeFileSync(
-  join(OUT, "look.json"),
-  `${JSON.stringify({ order: { ...order, pages: order.pages.map(({ name }) => name) }, app: APP.split("/").at(-2), steps, pictures, problems }, null, 1)}\n`,
-)
-run("tar", ["-cf", join(OUT, "pics.tar"), "-C", OUT, "pics"])
-const all = pictures.map(({ ms }) => ms).sort((a, b) => a - b)
+const report = {
+  app: APP.split("/").at(-2),
+  order: { ...order, pages: order.pages.map(({ name }) => name) },
+  steps,
+  pictures,
+  problems,
+}
+writeFileSync(join(OUT, "look.json"), `${JSON.stringify(report, null, 1)}\n`)
+run("tar", ["-cf", join(OUT, "pics.tar"), "-C", OUT, "pics"], {
+  env: { ...env, COPYFILE_DISABLE: "1" },
+})
+const all = pictures.map((picture) => picture.all).sort((a, b) => a - b)
 say(
-  `${readdirSync(PICTURES).length} pictures in ${((Date.now() - began) / 1000).toFixed(0)} s, a picture in ${(all[all.length >> 1] / 1000).toFixed(2)} s (half of them are quicker).`,
+  `${readdirSync(PICTURES).length} pictures. Half of them took less than ${(all[all.length >> 1] / 1000).toFixed(1)} s.`,
 )
 for (const problem of problems) say(`Look at this: ${problem}`)
 exit(0)
