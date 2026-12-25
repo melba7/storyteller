@@ -36,6 +36,32 @@ static void note(NSString *line) {
   [log writeData:[[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]];
 }
 
+// For a film (speed.sh): with DUO_EYES_MARK set, a small square in every corner of the screen
+// turns from black to white, or back, each time a finger comes down. The film then shows the
+// moment of the touch itself, whichever way the screen is turned.
+static void mark(UIWindow *from) {
+  static UIWindow *corners;
+  static BOOL white;
+  if (!getenv("DUO_EYES_MARK") || !from.windowScene) return;
+  CGRect all = from.windowScene.coordinateSpace.bounds;
+  if (!corners || corners.windowScene != from.windowScene) {
+    corners = [[UIWindow alloc] initWithWindowScene:from.windowScene];
+    corners.windowLevel = UIWindowLevelStatusBar + 50;
+    corners.userInteractionEnabled = NO;
+    corners.backgroundColor = UIColor.clearColor;
+    corners.hidden = NO;
+    for (int i = 0; i < 4; i++) [corners addSubview:[UIView new]];
+  }
+  corners.frame = all;
+  white = !white;
+  CGFloat side = 14;
+  for (int i = 0; i < 4; i++) {
+    UIView *square = corners.subviews[i];
+    square.frame = CGRectMake(i % 2 ? all.size.width - side : 0, i / 2 ? all.size.height - side : 0, side, side);
+    square.backgroundColor = white ? UIColor.whiteColor : UIColor.blackColor;
+  }
+}
+
 // Every touch passes here on its way into the app.
 static void (*sendBefore)(id, SEL, UIEvent *);
 static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
@@ -47,6 +73,7 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
                         : touch.phase == UITouchPhaseCancelled ? @"cancelled"
                                                                : nil;
       if (!phase || !window) continue;
+      if (touch.phase == UITouchPhaseBegan) mark(window);
       CGPoint at = [window convertPoint:[touch locationInView:nil]
                       toCoordinateSpace:window.screen.coordinateSpace];
       CGSize screen = window.screen.bounds.size;

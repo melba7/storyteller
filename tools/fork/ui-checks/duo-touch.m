@@ -18,9 +18,12 @@
 //   type TEXT                    the keys of a US keyboard, for the text field that has the cursor
 //   key return|delete|tab|escape|space|left|right|up|down
 //   wait SECONDS
+//   screen                       only prints the screen that is on: "inner 951 669 rot90 display 3"
 // X and Y are points of the screen as it is seen in that position: 951 x 669 on the open Duo,
-// 669 x 951 on the open Duo turned upright, 466 x 678 closed. Several steps in one call go over one
-// connection, which a double tap or a menu that fades needs. Each step prints the time it began.
+// 669 x 951 on the open Duo turned upright, 466 x 678 closed. Which screen is on and how it is
+// turned is asked of the simulator (xcrun devicectl) unless --screen and --turned say it. Several
+// steps in one call go over one connection, which a double tap or a menu that fades needs. Each
+// step prints the time it began.
 //
 // Build: clang -fobjc-arc -framework Foundation -o duo-touch duo-touch.m
 
@@ -54,6 +57,41 @@ static void toPanel(Screen s, double x, double y, double *px, double *py) {
     }
     *px = fmin(fmax(*px, 0), 1);
     *py = fmin(fmax(*py, 0), 1);
+}
+
+// What the simulator says about its screens: which one is on, its size and how it is turned.
+// Without --screen it is the one that is on (the inner one when both are).
+static BOOL askScreen(NSString *udid, NSString *which, Screen *s) {
+    NSString *file = [NSTemporaryDirectory() stringByAppendingPathComponent:
+        [NSString stringWithFormat:@"duo-touch-%d.json", getpid()]];
+    NSTask *task = [NSTask new];
+    task.executableURL = [NSURL fileURLWithPath:@"/usr/bin/xcrun"];
+    task.arguments = @[ @"devicectl", @"device", @"info", @"displays", @"--device", udid, @"--json-output", file ];
+    task.standardOutput = NSFileHandle.fileHandleWithNullDevice;
+    task.standardError = NSFileHandle.fileHandleWithNullDevice;
+    if (![task launchAndReturnError:nil]) return NO;
+    [task waitUntilExit];
+    NSData *data = [NSData dataWithContentsOfFile:file];
+    [NSFileManager.defaultManager removeItemAtPath:file error:nil];
+    id all = data ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
+    NSArray *displays = [all isKindOfClass:NSDictionary.class] ? all[@"result"][@"displays"] : nil;
+    if (![displays isKindOfClass:NSArray.class]) return NO;
+    NSDictionary *found = nil;
+    for (NSDictionary *d in displays) {
+        NSInteger number = [d[@"displayId"] integerValue];
+        if (number != 1 && number != 3) continue;
+        BOOL wanted = which ? [which isEqual:(number == 3 ? @"inner" : @"outer")] : [d[@"active"] boolValue];
+        if (wanted && (!found || number == 3)) found = d;
+    }
+    NSArray *size = found[@"nativeSize"];
+    double scale = [found[@"pointScale"] doubleValue];
+    NSString *turn = found[@"currentOrientation"];
+    if (!found || size.count != 2 || scale <= 0 || ![turn hasPrefix:@"rot"]) return NO;
+    s->target = [found[@"displayId"] unsignedLongLongValue];
+    s->w = [size[0] doubleValue] / scale;
+    s->h = [size[1] doubleValue] / scale;
+    s->turns = ([[turn substringFromIndex:3] intValue] / 90) % 4;
+    return YES;
 }
 
 static id findDevice(NSString *udid) {
@@ -166,7 +204,7 @@ int main(int argc, const char **argv) {
     @autoreleasepool {
         NSMutableArray<NSString *> *words = [NSMutableArray array];
         for (int i = 1; i < argc; i++) [words addObject:@(argv[i])];
-        NSString *udid = nil, *which = @"outer", *turned = nil;
+        NSString *udid = nil, *which = nil, *turned = nil;
         while (words.count >= 2 && [words[0] hasPrefix:@"-"]) {
             if ([words[0] isEqual:@"-d"]) udid = words[1];
             else if ([words[0] isEqual:@"--screen"]) which = words[1];
@@ -177,14 +215,21 @@ int main(int argc, const char **argv) {
         if (!udid || words.count == 0)
             stop(@"usage: duo-touch -d UDID [--screen inner|outer] [--turned rot0|rot90|rot180|rot270] "
                  "tap X Y | double X Y | press X Y SECONDS | swipe X1 Y1 X2 Y2 SECONDS | drag ... | "
-                 "type TEXT | key NAME | wait SECONDS ...");
+                 "type TEXT | key NAME | wait SECONDS ... | screen");
         BOOL inner = [which isEqual:@"inner"];
-        if (!inner && ![which isEqual:@"outer"]) stop(@"--screen is inner or outer.");
+        if (which && !inner && ![which isEqual:@"outer"]) stop(@"--screen is inner or outer.");
         Screen s = inner ? (Screen){3, 669, 951, 1} : (Screen){1, 466, 678, 0};
         NSArray *turns = @[ @"rot0", @"rot90", @"rot180", @"rot270" ];
-        if (turned) {
-            if (![turns containsObject:turned]) stop(@"--turned is rot0, rot90, rot180 or rot270.");
-            s.turns = (int)[turns indexOfObject:turned];
+        if (turned && ![turns containsObject:turned]) stop(@"--turned is rot0, rot90, rot180 or rot270.");
+        if (!(which && turned) && !askScreen(udid, which, &s))
+            fprintf(stderr, "The simulator did not say which screen is on, so the %s one is taken as it is built.\n",
+                    inner ? "inner" : "outer");
+        if (turned) s.turns = (int)[turns indexOfObject:turned];
+        if ([words[0] isEqual:@"screen"]) {
+            BOOL lying = s.turns % 2 == 1;
+            printf("%s %.0f %.0f rot%d display %llu\n", s.target == 3 ? "inner" : "outer",
+                   lying ? s.h : s.w, lying ? s.w : s.h, s.turns * 90, s.target);
+            return 0;
         }
 
         id device = findDevice(udid);
