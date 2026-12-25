@@ -1,8 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Pause, Play } from "lucide-react-native"
-import { ActivityIndicator, Pressable, View } from "react-native"
-import { useCSSVariable } from "uniwind"
+import { Pressable, View } from "react-native"
 
+import { CornerFace } from "@/apple-look/books/CarryOnButton"
 import { BUTTON, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
@@ -14,14 +13,10 @@ import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EpisodePeek } from "./EpisodePeek"
-import { ProgressRing, pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
-import { SFIcon } from "./SFIcon"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { TILE_MAX_SCALE } from "./useTileScale"
-
-/** The disc of the play button. Its touch area is 44 and ends at the cover's corner. */
-const DISC = 32
 
 /**
  * One episode of New's grid: its cover with a small play button in the corner, a ring around that
@@ -30,7 +25,6 @@ const DISC = 32
  */
 export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
   const { episode, show, played } = tile
-  const primary = useCSSVariable("--color-primary") as string
   const status = useEpisodeStatus(episode.id)
   const speed = useEpisodeSpeed(episode, show)
   const { progress } = capsuleLook(episode, speed)
@@ -47,6 +41,7 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
         from="latest"
       >
         <PressableScale
+          size="tile"
           accessibilityRole="button"
           accessibilityLabel={[
             tile.title,
@@ -58,11 +53,7 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
             .join(", ")}
         >
           <View style={{ opacity: played ? 0.5 : 1 }}>
-            <Artwork
-              uri={tile.imageUrl}
-              size={size}
-              className="rounded-[6px] border-0"
-            />
+            <Artwork uri={tile.imageUrl} size={size} />
           </View>
           <View style={{ marginTop: SPACE.underCover, gap: 1 }}>
             {line ? (
@@ -105,33 +96,14 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
           height: BUTTON.touch,
         }}
         accessibilityRole="button"
-        accessibilityLabel={`${status === "playing" ? "Pause" : "Play"} ${episode.title}`}
+        // A loading one is paused by a tap, as the symbol says.
+        accessibilityLabel={`${status === "idle" ? "Play" : "Pause"} ${episode.title}`}
         onPress={() => pressEpisode(episode, show, status)}
       >
-        {/* On a disc in the page's colour, so that it reads on any cover. */}
-        <View
-          className="bg-background/85 items-center justify-center rounded-full"
-          style={{ width: DISC, height: DISC }}
-        >
-          {progress === null ? null : (
-            <ProgressRing fraction={progress} size={DISC} color={primary} />
-          )}
-          {status === "buffering" ? (
-            <ActivityIndicator
-              size="small"
-              color={primary}
-              accessibilityLabel="Buffering"
-            />
-          ) : (
-            <SFIcon
-              name={status === "playing" ? "pause.fill" : "play.fill"}
-              size={13}
-              color={primary}
-              fallback={status === "playing" ? Pause : Play}
-              filled
-            />
-          )}
-        </View>
+        <CornerFace
+          glyph={status === "idle" ? "play" : "pause"}
+          part={progress}
+        />
       </Pressable>
     </View>
   )
