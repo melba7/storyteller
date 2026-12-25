@@ -9,6 +9,7 @@ import { type ListSource } from "@/modules/podcasts/listSource"
 import { EpisodePane } from "./EpisodePane"
 import { LibraryPane } from "./LibraryPane"
 import { ScreenBar } from "./ScreenBar"
+import { PageTopShade } from "./TopShade"
 import { useClearTop } from "./useClearTop"
 
 /**
@@ -89,6 +90,7 @@ export function ListPage({
   return (
     <>
       <Halves left={left}>{children}</Halves>
+      <PageTopShade />
       <Stack.Screen options={clearTop} />
       <ScreenBar
         large

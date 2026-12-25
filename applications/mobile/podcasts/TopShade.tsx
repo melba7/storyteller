@@ -1,6 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { getHinge } from "expo-hinge"
+import { useHeaderHeight } from "expo-router/react-navigation"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
+import { useState } from "react"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 
 import { useTone } from "@/apple-look/Tone"
@@ -45,4 +47,16 @@ export function TopShade({
       }}
     />
   )
+}
+
+/**
+ * The same shade for a page that has one colour from its top on, a list with a title. It is always
+ * there: over its own colour it cannot be seen, so nothing has to follow the scrolling. Its height
+ * is the bar's without the large title.
+ */
+export function PageTopShade() {
+  const height = useHeaderHeight()
+  const [least, setLeast] = useState(height)
+  if (height < least) setLeast(height)
+  return <TopShade page={null} shown barHeight={Math.min(height, least)} />
 }

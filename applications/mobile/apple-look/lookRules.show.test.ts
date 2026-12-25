@@ -96,7 +96,7 @@ describe("the show and episode pages", () => {
     )
     expect(clear.length).toBeGreaterThan(3)
     for (const [name, text] of clear) {
-      expect(text, name).toMatch(/<TopShade\b/)
+      expect(text, name).toMatch(/<(Page)?TopShade\b/)
     }
   })
 })
