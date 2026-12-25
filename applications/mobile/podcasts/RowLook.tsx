@@ -5,6 +5,7 @@ import { View, type ViewProps, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
+import { type RowSign } from "@/modules/podcasts/episodeRowLook"
 import {
   DOWNLOAD,
   END_OUT,
@@ -16,37 +17,21 @@ import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import { Artwork } from "./Artwork"
 import { SFIcon } from "./SFIcon"
 
-/** How big the signs of a grey line are. */
+/** How big the sign of a grey line is. */
 const SIGN = 12
 
 /** The colours of a row on a sheet of an artwork's colour; elsewhere they come from `useTone`. */
 export type RowColors = { ink: string; muted: string; tint: string }
 
-/** The small quiet signs before the date: what its words do not say. Null when there are none. */
-export function rowSigns({
-  played,
-  saved,
-  video,
-  color,
-}: {
-  played: boolean
-  saved: boolean
-  video: boolean
-  color: string
-}): ReactNode {
-  if (!played && !saved && !video) return null
-  const look = { size: SIGN, color }
-  return (
-    <>
-      {played ? <SFIcon name="checkmark" fallback={Check} {...look} /> : null}
-      {saved ? (
-        <SFIcon name="bookmark.fill" fallback={Bookmark} filled {...look} />
-      ) : null}
-      {video ? (
-        <SFIcon name="video.fill" fallback={Video} filled {...look} />
-      ) : null}
-    </>
-  )
+const DATE_SIGNS = {
+  played: { name: "checkmark", fallback: Check },
+  saved: { name: "bookmark.fill", fallback: Bookmark, filled: true },
+  video: { name: "video.fill", fallback: Video, filled: true },
+} as const
+
+/** The one small quiet sign before the date; see `rowSign`. The row's words say it to VoiceOver. */
+export function DateSign({ sign }: { sign: RowSign }) {
+  return <SFIcon {...DATE_SIGNS[sign]} size={SIGN} color={useTone().quiet} />
 }
 
 /**

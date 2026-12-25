@@ -5,6 +5,8 @@ import { type ReactElement, type ReactNode, useCallback, useMemo } from "react"
 import { FlatList } from "react-native"
 
 import { Text } from "@/components/ui/text"
+import { getPlaylist } from "@/modules/podcasts/dbPlaylists"
+import { ownSigns } from "@/modules/podcasts/episodeRowLook"
 import { groupByDay } from "@/modules/podcasts/history"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
@@ -18,7 +20,7 @@ import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { TRY_AGAIN, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
-import { type Query, useShows } from "./hooks"
+import { type Query, useLibraryQuery, useShows } from "./hooks"
 import { usePageFrame } from "./usePageFrame"
 import { type Selection, useSelection } from "./useSelection"
 import { useShowMap } from "./useShowMap"
@@ -27,6 +29,22 @@ import { closeOpenRow } from "./useSwipeRow"
 
 /** An episode, or the day over the episodes that were heard on it. */
 type Item = StoredEpisode | string
+
+const PLAYLIST = "playlist:"
+
+/**
+ * The signs this list is made of. A playlist's are in its rules, which its page has read already;
+ * for the other lists nothing is read.
+ */
+function useOwnSigns(source: ListSource) {
+  const id = source.startsWith(PLAYLIST) ? source.slice(PLAYLIST.length) : null
+  const { data } = useLibraryQuery(
+    async () => (id === null ? null : getPlaylist(id)),
+    `playlist:${id ?? ""}`,
+  )
+  const rules = data?.rules
+  return useMemo(() => ownSigns(source, rules), [source, rules])
+}
 
 /** The key function closes over nothing, so the list always gets the same one. */
 function itemKey(item: Item) {
@@ -128,6 +146,7 @@ function EpisodeList({
     () => (episodes.data ?? []).filter(({ showId }) => shows.has(showId)),
     [episodes.data, shows],
   )
+  const own = useOwnSigns(source)
   // To the minute, so "Today" turns into "Yesterday" though the same rows are read again.
   const now = days ? minuteNow() : 0
   const items = useMemo<Item[]>(
@@ -160,13 +179,14 @@ function EpisodeList({
           episode={item}
           show={show}
           from={source}
+          own={own}
           chosen={item.id === chosen}
           {...(onChoose ? { onChoose } : {})}
           {...(selection ? { selection } : {})}
         />
       ) : null
     },
-    [shows, selection, source, chosen, onChoose],
+    [shows, selection, source, own, chosen, onChoose],
   )
   return (
     <FlatList<Item>

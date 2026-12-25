@@ -6,12 +6,15 @@ import {
   dateLineParts,
   dateWords,
   filterEpisodes,
+  ownSigns,
+  rowSign,
   seasonEpisode,
   showPlayTarget,
   stripHtml,
   updateFrequency,
 } from "./episodeRowLook"
 import { type StoredEpisode } from "./library"
+import { DEFAULT_RULES } from "./playlistRules"
 
 const NOW = new Date(2026, 10, 17, 15, 0, 0).getTime()
 const HOUR = 3_600_000
@@ -56,6 +59,36 @@ describe("the date line", () => {
     ).toEqual([])
     expect(seasonEpisode(null, 7)).toBe("E7")
     expect(seasonEpisode(3, null)).toBe("S3")
+  })
+})
+
+describe("the sign before the date", () => {
+  const all = { played: true, saved: true, video: true }
+
+  it("is one at most: played, else saved, else video", () => {
+    expect(rowSign(all)).toBe("played")
+    expect(rowSign({ ...all, played: false })).toBe("saved")
+    expect(rowSign({ played: false, saved: false, video: true })).toBe("video")
+    expect(rowSign({ played: false, saved: false, video: false })).toBeNull()
+  })
+
+  it("is never the one that the row's page is made of", () => {
+    expect(rowSign({ ...all, played: false }, ownSigns("saved"))).toBe("video")
+    expect(rowSign(all, ownSigns("saved"))).toBe("played")
+    expect(rowSign(all, ownSigns("history"))).toBe("saved")
+    expect(ownSigns("latest")).toEqual([])
+    expect(ownSigns(undefined)).toEqual([])
+  })
+
+  it("leaves out in a playlist what its rules ask of every episode", () => {
+    const signs = (rules: Partial<typeof DEFAULT_RULES>) =>
+      ownSigns("playlist:a", { ...DEFAULT_RULES, ...rules })
+    expect(signs({ starredOnly: true })).toEqual(["saved"])
+    expect(signs({ played: ["played"] })).toEqual(["played"])
+    expect(signs({ played: ["inProgress", "played"] })).toEqual([])
+    expect(signs({})).toEqual([])
+    // Its rules are not read yet.
+    expect(ownSigns("playlist:a", undefined)).toEqual([])
   })
 })
 

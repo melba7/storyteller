@@ -46,6 +46,18 @@ describe("the rows of every list", () => {
     }
   })
 
+  it("have one small sign before the date and leave out the page's own", () => {
+    const look = code("RowLook")
+    const sign = look.slice(look.indexOf("export function DateSign"))
+    expect(sign.slice(0, sign.indexOf("\n}\n")).match(/<SFIcon/g)).toHaveLength(
+      1,
+    )
+    expect(code("EpisodeRow")).toMatch(
+      /rowSign\(\{ played, saved, video \}, own\)/,
+    )
+    expect(code("EpisodeListScreen")).toMatch(/own=\{own\}/)
+  })
+
   it("draw a download's four signs in one size, so nothing moves from one to the next", () => {
     const signs = code("DownloadSign")
     expect(signs.match(/\bsize=\{[^}]*\}/g)).toEqual([

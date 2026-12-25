@@ -280,6 +280,10 @@ last one is no button. All four are 16 across, so nothing moves. A row in an
 order has no arrow to tap (its swipe downloads), and Downloaded shows none for
 what is on the phone.
 
+**Before the date** stands one small sign at most: the check of a played
+episode, else the bookmark of a saved one, else the sign of a video. A list
+never shows the sign it is made of: Saved has no bookmarks, History no checks.
+
 **Player.** The cover's colour, darker towards the bottom. Picture 276 while
 playing and 201 when paused (closed). Cover, date, title, show. The track with
 chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,

@@ -6,8 +6,10 @@
 import { cadenceWord } from "./cadence"
 import { shortLength, spokenLength } from "./lengths"
 import { type StoredEpisode } from "./library"
+import { type ListSource } from "./listSource"
 import { ownTime } from "./listenSpeed"
 import { withoutLinks } from "./notesLinks"
+import type { PlaylistRules } from "./playlistRules"
 
 const MONTHS = [
   "Jan",
@@ -71,6 +73,38 @@ export function dateLineParts(
     dateWords(episode.publishedAt, now),
     seasonEpisode(episode.season, episode.number),
   ].filter((part) => part !== "")
+}
+
+/** What the small sign before the date can say. "Played" is also a word of that line. */
+export type RowSign = "played" | "saved" | "video"
+
+const SIGNS: readonly RowSign[] = ["played", "saved", "video"]
+
+/**
+ * The one sign before a row's date: the check of a played episode, else the bookmark of a saved one,
+ * else the sign of a video. `own` are the signs its page is made of (see `ownSigns`).
+ */
+export function rowSign(
+  has: Record<RowSign, boolean>,
+  own: readonly RowSign[] = [],
+): RowSign | null {
+  return SIGNS.find((sign) => has[sign] && !own.includes(sign)) ?? null
+}
+
+/**
+ * The signs a list is made of, which would say the same on every row: the bookmark in Saved, the
+ * check in History, and in a playlist what its rules ask of every episode.
+ */
+export function ownSigns(
+  source: ListSource | undefined,
+  rules?: Pick<PlaylistRules, "played" | "starredOnly"> | undefined,
+): RowSign[] {
+  if (source === "saved") return ["saved"]
+  if (source === "history") return ["played"]
+  const own: RowSign[] = []
+  if (rules?.starredOnly) own.push("saved")
+  if (rules?.played.join() === "played") own.push("played")
+  return own
 }
 
 /**

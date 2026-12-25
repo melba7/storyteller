@@ -7,7 +7,12 @@ import { Pressable, View } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { rowMeta, rowState } from "@/modules/podcasts/episodeLook"
-import { dateLineParts, stripHtml } from "@/modules/podcasts/episodeRowLook"
+import {
+  type RowSign,
+  dateLineParts,
+  rowSign,
+  stripHtml,
+} from "@/modules/podcasts/episodeRowLook"
 import { CHOSEN, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -33,7 +38,7 @@ import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
 import { EpisodeMenuButton, useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { useEpisodeStatus } from "./PlayButton"
-import { OrderRowLook, rowSigns } from "./RowLook"
+import { DateSign, OrderRowLook } from "./RowLook"
 import { SFIcon } from "./SFIcon"
 import { pick, tap } from "./haptics"
 import { openHeldMenu } from "./heldMenu"
@@ -64,6 +69,8 @@ interface Props {
   here?: { show?: boolean }
   /** The list it stands in, which the episode's page then shows beside it on the open phone. */
   from?: ListSource
+  /** The signs that list is made of, which its rows leave out (see `ownSigns`). */
+  own?: readonly RowSign[]
   /** Shows the episode in the other half in place of opening its page. */
   onChoose?: (episodeId: string) => void
   /** The grey line of a row in an order; the date and the length when left out. */
@@ -95,6 +102,7 @@ function EpisodeRowView({
   artwork = true,
   here,
   from,
+  own,
   onChoose,
   line,
   end,
@@ -155,7 +163,7 @@ function EpisodeRowView({
       ...(line === undefined ? dateParts : [line]),
       // "Played" is the first word of the date line.
       ...meta.spoken.filter((words) => words !== "Played"),
-      saved ? "Saved" : "",
+      saved && own?.includes("saved") !== true ? "Saved" : "",
       video ? "Video" : "",
       going ? "Playing" : "",
     ]
@@ -199,12 +207,7 @@ function EpisodeRowView({
         >
           <View className="flex-1">
             <DateLine
-              signs={rowSigns({
-                played,
-                saved,
-                video,
-                color: tone.quiet,
-              })}
+              sign={rowSign({ played, saved, video }, own)}
               words={dateParts.join(" \u00b7 ")}
               queued={queued !== ""}
             />
@@ -326,13 +329,13 @@ function saysMore(
   return episode.imageUrl !== null && episode.imageUrl !== show.imageUrl
 }
 
-/** The small line above the title: signs, "Played", the date, season and episode, "Up Next". */
+/** The small line above the title: a sign, "Played", the date, season and episode, "Up Next". */
 function DateLine({
-  signs,
+  sign,
   words,
   queued,
 }: {
-  signs: ReactNode
+  sign: RowSign | null
   words: string
   queued: boolean
 }) {
@@ -352,10 +355,10 @@ function DateLine({
       ) : null}
     </Text>
   )
-  if (signs === null) return text
+  if (sign === null) return text
   return (
     <View className="flex-row items-center gap-1">
-      {signs}
+      <DateSign sign={sign} />
       {text}
     </View>
   )
