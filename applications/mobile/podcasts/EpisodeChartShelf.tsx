@@ -1,16 +1,15 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { FlatList, View } from "react-native"
 
-import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { RADIUS, SPACE } from "@/apple-look/look"
+import { SkeletonGroup } from "@/apple-look/Skeleton"
 import { EPISODE_ROWS, pagesOfRows } from "@/modules/podcasts/homeLook"
 import { minuteNow } from "@/modules/podcasts/sameProps"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
 import { ShelfRoom } from "./ShelfRoom"
 import {
-  TRENDING_COVER,
   TrendingEpisodeRow,
+  TrendingShape,
   useTrendingRowHeight,
 } from "./TrendingEpisodeRow"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
@@ -88,21 +87,7 @@ export function EpisodeShelfSkeleton() {
           {[0, 1, 2].map((column) => (
             <View key={column} style={{ width }}>
               {Array.from({ length: EPISODE_ROWS }, (_, row) => (
-                <View
-                  key={row}
-                  className="flex-row items-center"
-                  style={{ height, gap: SPACE.besidePicture }}
-                >
-                  <Skeleton
-                    width={TRENDING_COVER}
-                    height={TRENDING_COVER}
-                    radius={RADIUS.smallCover}
-                  />
-                  <View className="flex-1 gap-2">
-                    <Skeleton width="80%" height={12} radius={6} />
-                    <Skeleton width="50%" height={10} radius={5} />
-                  </View>
-                </View>
+                <TrendingShape key={row} />
               ))}
             </View>
           ))}

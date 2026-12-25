@@ -1,211 +1,288 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { CloudOff, SearchX } from "lucide-react-native"
-import { useState } from "react"
-import { ActivityIndicator, FlatList, View } from "react-native"
+import { useMemo, useRef, useState } from "react"
+import { FlatList, ScrollView, View } from "react-native"
 
+import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { Segments } from "@/apple-look/Segments"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { Text } from "@/components/ui/text"
-import { type DirectoryShow } from "@/modules/podcasts/directory"
+import { SPACE } from "@/apple-look/look"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
+import { type FoundItem } from "@/modules/podcasts/searchList"
+import { type SpokenFound } from "@/modules/podcasts/spoken"
 import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
-import { EmptyState } from "./EmptyState"
-import { EpisodeRow } from "./EpisodeRow"
-import { RowsSkeleton } from "./RowsSkeleton"
+import { FollowLinkRow } from "./FollowLinkRow"
+import { ResultHeading, ResultsSkeleton, Sides } from "./ResultRow"
 import { ScreenBar } from "./ScreenBar"
+import { FoundEpisodeItem, useFoundEpisodes } from "./SearchEpisodes"
+import { FoundShowList, FoundShowShelf, useFoundShows } from "./SearchShows"
 import {
-  type EpisodeRowData,
-  ResultRow,
-  type Scope,
-  ScopeControl,
-  useEpisodeSearch,
-} from "./SearchEpisodes"
-import { FollowLinkRow, ShowResult, useShowSearch } from "./SearchShows"
-import { SectionHeader } from "./SectionHeader"
-import { SpokenGroup, SpokenNotes } from "./SpokenResults"
+  SearchFailed,
+  SearchNote,
+  SearchNothing,
+  SearchPart,
+} from "./SearchStates"
+import {
+  SpokenEpisodes,
+  SpokenGroup,
+  SpokenLine,
+  SpokenNothing,
+  useSpoken,
+} from "./SpokenResults"
 import { useShows } from "./hooks"
 import { useStatusBarStyle } from "./usePodcastsTheme"
-import { closeOpenRow } from "./useSwipeRow"
+
+const PARTS = [
+  { id: "podcasts", label: "Podcasts" },
+  { id: "transcripts", label: "Transcripts" },
+] as const
+type Part = (typeof PARTS)[number]["id"]
 
 type Item =
-  | { kind: "header"; key: string; title: string }
-  | { kind: "show"; key: string; show: DirectoryShow }
-  | { kind: "episode"; key: string; row: EpisodeRowData }
+  | FoundItem
   | { kind: "spoken"; key: string; group: SpokenResult }
+  | {
+      kind: "line"
+      key: string
+      group: SpokenResult
+      hit: SpokenFound
+      last: boolean
+    }
 
 /**
- * The Search tab (the system search tab, with the native search bar): the Books and Podcasts
- * switch and the categories while nothing is typed, then, under a scope control, shows and episodes from Apple's directory
- * ("All podcasts"), episodes of the shows you follow ("Your shows") or the words said in
- * downloaded episodes ("Spoken"). A pasted feed or Apple Podcasts link is followed.
+ * The Search tab, with iOS's own field: the Books and Podcasts switch and the categories while
+ * nothing is typed. Then "Podcasts" has the shows of Apple's directory and the episodes, those of
+ * Mo's own shows first, and "Transcripts" the words said in the episodes on this phone. On the open
+ * iPhone Duo the shows (or the episodes in which the words were said) stand in the left half. A
+ * pasted feed or Apple Podcasts link can be followed.
  */
 export function Search() {
   const statusBarStyle = useStatusBarStyle()
   const wide = useWindowFrame().width >= WIDE_FROM
-  const [scope, setScope] = useState<Scope>("all")
+  const beside = useStandingFold() !== null
+  const [part, setPart] = useState<Part>("podcasts")
   const [term, setTerm] = useState("")
-  const link = isFollowLink(term)
+  const [chosen, setChosen] = useState<string | null>(null)
   const typed = term.trim() !== ""
+  const link = isFollowLink(term)
   // A link is followed, not searched for, unless it is a bare dotted word such as "node.js".
-  const searched = link && !searchesToo(term) ? "" : term
-  const shows = useShowSearch(searched, scope === "all")
-  const episodes = useEpisodeSearch(scope, searched)
-  const state = episodes.state
-  const showById = new Map((useShows().data ?? []).map((s) => [s.id, s]))
+  const searched = link && !searchesToo(term) ? "" : term.trim()
+  const shows = useFoundShows(part === "podcasts" ? searched : "")
+  const episodes = useFoundEpisodes(part === "podcasts" ? searched : "")
+  const spoken = useSpoken(part === "transcripts" ? searched : "")
+  const library = useShows().data
+  const showById = useMemo(
+    () => new Map((library ?? []).map((show) => [show.id, show])),
+    [library],
+  )
 
-  const headed = (key: string, title: string, rest: Item[]): Item[] =>
-    rest.length > 0 ? [{ kind: "header", key, title }, ...rest] : []
-  const items: Item[] = [
-    ...headed(
-      "header:shows",
-      "Shows",
-      scope === "all"
-        ? shows.results.map((show) => ({
-            kind: "show" as const,
-            key: `show:${show.id}`,
-            show,
-          }))
-        : [],
-    ),
-    ...headed(
-      "header:mine",
-      "From your shows",
-      scope === "all"
-        ? episodes.mineRows.map((row) => ({
-            kind: "episode" as const,
-            key: `mine:${row.key}`,
-            row,
-          }))
-        : [],
-    ),
-    ...headed(
-      "header:episodes",
-      scope === "all" ? "All episodes" : "Episodes",
-      episodes.rows.map((row) => ({
-        kind: "episode" as const,
-        key: `episode:${row.key}`,
-        row,
-      })),
-    ),
-    ...(scope === "spoken"
-      ? episodes.spoken.map((group) => ({
-          kind: "spoken" as const,
-          key: `spoken:${group.episode.id}`,
-          group,
-        }))
-      : []),
-  ]
-  const searching = state.searching || (scope === "all" && shows.searching)
-  const failed = scope === "all" ? (shows.error ?? state.error) : state.error
+  // Other words or another part start at the top: a list that was scrolled is made anew.
+  const [round, setRound] = useState(0)
+  const top = useRef<number | null>(null)
+  const scrolled = useRef(false)
+  function fromTop() {
+    if (!scrolled.current) return
+    scrolled.current = false
+    top.current = null
+    setRound((old) => old + 1)
+  }
+
+  const found = shows.shows.length > 0
+  const group =
+    spoken.results.find(({ episode }) => episode.id === chosen) ??
+    spoken.results[0]
+  const items = ((): Item[] => {
+    if (!typed) return []
+    if (part === "podcasts") return episodes.items
+    if (!beside) {
+      return spoken.results.map((result) => ({
+        kind: "spoken",
+        key: `spoken:${result.episode.id}`,
+        group: result,
+      }))
+    }
+    return (group?.hits ?? []).map((hit, index, hits) => ({
+      kind: "line",
+      key: `line:${group!.episode.id}:${hit.seconds}`,
+      group: group!,
+      hit,
+      last: index === hits.length - 1,
+    }))
+  })()
+
+  const problem = shows.searching ? null : (shows.error ?? episodes.error)
+  function again() {
+    shows.retry()
+    episodes.retry()
+  }
+  const note =
+    part === "podcasts" && problem && items.length > 0 ? (
+      <SearchNote problem={problem} onRetry={again} />
+    ) : null
+
+  const control = (
+    <Sides>
+      <Segments
+        items={PARTS}
+        chosen={part}
+        label="What to search"
+        onChoose={(id) => {
+          fromTop()
+          setPart(id)
+        }}
+      />
+      {link && part === "podcasts" ? <FollowLinkRow term={term} /> : null}
+    </Sides>
+  )
+  const showsPart =
+    part !== "podcasts" ? null : found ? (
+      <>
+        <Sides>
+          <ResultHeading title="Shows" first busy={shows.searching} />
+          {beside ? <FoundShowList shows={shows.shows} /> : null}
+        </Sides>
+        {beside ? null : <FoundShowShelf shows={shows.shows} />}
+      </>
+    ) : shows.searching ? (
+      <Sides>
+        <ResultsSkeleton rows={beside ? 6 : 3} first />
+      </Sides>
+    ) : beside ? (
+      note
+    ) : null
+
+  function nothing() {
+    if (!typed || searched === "") return undefined
+    if (part === "transcripts") {
+      if (spoken.searching) return <SearchPart rows={5} first={beside} />
+      if (spoken.error) {
+        return <SearchFailed problem={spoken.error} onRetry={spoken.retry} />
+      }
+      return <SpokenNothing onPodcasts={() => setPart("podcasts")} />
+    }
+    if (episodes.searching) return <SearchPart rows={5} first={beside} />
+    if (problem) {
+      return (
+        <SearchFailed
+          problem={problem}
+          onRetry={again}
+          onTranscripts={() => setPart("transcripts")}
+        />
+      )
+    }
+    if (shows.searching) return undefined
+    return (
+      <SearchNothing
+        shows={found}
+        onTranscripts={() => setPart("transcripts")}
+      />
+    )
+  }
 
   return (
     <>
-      <FlatList<Item>
-        className="bg-background flex-1"
-        onScrollBeginDrag={closeOpenRow}
-        data={typed ? items : []}
-        initialNumToRender={6}
-        maxToRenderPerBatch={4}
-        windowSize={7}
-        keyExtractor={(item) => item.key}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerClassName="pb-6"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        ListHeaderComponent={
+      <Halves
+        left={
           typed ? (
-            <View className="px-safe-or-4 plus:px-safe-or-5 gap-3 pt-2 pb-1">
-              <ScopeControl scope={scope} onChange={setScope} />
-              {link ? <FollowLinkRow term={term} /> : null}
-              {/* With nothing found yet, the list below says how it stands. */}
-              {items.length === 0 ? null : searching ? (
-                <ActivityIndicator accessibilityLabel="Searching" />
-              ) : failed ? (
-                <Text
-                  className="text-destructive text-sm"
-                  accessibilityRole="alert"
-                >
-                  {failed}
-                </Text>
-              ) : null}
-              {scope === "spoken" ? (
-                <SpokenNotes
-                  results={episodes.spoken}
-                  typed={typed}
-                  waiting={state.searching || state.error !== null}
-                />
-              ) : null}
-            </View>
-          ) : (
-            <View>
-              <SectionSwitch current="podcasts" />
-              {/* The tiles pad themselves to the page frame: more padding here would not fit
-                  them. */}
-              <View className="pt-4">
-                <CategoryTiles />
-              </View>
-            </View>
-          )
-        }
-        ListEmptyComponent={
-          !typed ? undefined : searching ? (
-            <RowsSkeleton place="page" />
-          ) : failed ? (
-            <EmptyState
-              icon={CloudOff}
-              tone="error"
-              title="Search didn't work"
-              body={failed}
-            />
-          ) : !link && scope !== "spoken" ? (
-            <EmptyState
-              icon={SearchX}
-              title={
-                scope === "all" ? "No podcasts found" : "No episodes found"
-              }
-              body={
-                scope === "all"
-                  ? "Try fewer words, or paste the show's link."
-                  : "Only the shows you follow are searched here."
-              }
-            />
-          ) : undefined
-        }
-        renderItem={({ item }) => {
-          if (item.kind === "header") {
-            return <SectionHeader title={item.title} />
-          }
-          const libraryShow =
-            item.kind === "episode" && item.row.episode
-              ? showById.get(item.row.episode.showId)
-              : undefined
-          return (
-            <View className="px-safe-or-4 plus:px-safe-or-5 py-1.5">
-              {item.kind === "show" ? (
-                <ShowResult show={item.show} />
-              ) : item.kind === "episode" ? (
-                item.row.episode && libraryShow ? (
-                  <EpisodeRow episode={item.row.episode} show={libraryShow} />
-                ) : (
-                  <ResultRow
-                    title={item.row.title}
-                    line={item.row.line}
-                    imageUrl={item.row.imageUrl}
-                    onPress={item.row.open}
-                  />
-                )
+            <ScrollView
+              className="bg-background flex-1"
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={{ paddingBottom: SPACE.shelves }}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+            >
+              {control}
+              {part === "podcasts" ? (
+                showsPart
               ) : (
-                <SpokenGroup item={item.group} />
+                <Sides>
+                  <SpokenEpisodes
+                    items={spoken.results}
+                    chosen={group?.episode.id ?? null}
+                    onChoose={(id) => {
+                      fromTop()
+                      setChosen(id)
+                    }}
+                  />
+                </Sides>
               )}
-            </View>
-          )
-        }}
-      />
+            </ScrollView>
+          ) : null
+        }
+      >
+        <FlatList<Item>
+          key={round}
+          className="bg-background flex-1"
+          data={items}
+          initialNumToRender={8}
+          maxToRenderPerBatch={6}
+          windowSize={7}
+          keyExtractor={(item) => item.key}
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={{
+            flexGrow: 1,
+            paddingBottom: SPACE.shelves,
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScrollBeginDrag={({ nativeEvent }) => {
+            top.current ??= nativeEvent.contentOffset.y
+          }}
+          onScrollEndDrag={({ nativeEvent }) => {
+            scrolled.current = nativeEvent.contentOffset.y > (top.current ?? 0)
+          }}
+          ListHeaderComponent={
+            !typed ? (
+              <View>
+                <SectionSwitch current="podcasts" />
+                <View style={{ paddingTop: SPACE.gridRows }}>
+                  <CategoryTiles />
+                </View>
+              </View>
+            ) : beside ? undefined : (
+              <View>
+                {control}
+                {showsPart}
+              </View>
+            )
+          }
+          ListEmptyComponent={nothing()}
+          ListFooterComponent={
+            beside && !found ? undefined : (note ?? undefined)
+          }
+          renderItem={({ item, index }) => (
+            <Sides>
+              {item.kind === "spoken" ? (
+                <SpokenGroup item={item.group} />
+              ) : item.kind === "line" ? (
+                <>
+                  {index === 0 ? (
+                    <ResultHeading title={item.group.episode.title} first />
+                  ) : null}
+                  <SpokenLine
+                    item={item.group}
+                    hit={item.hit}
+                    last={item.last}
+                  />
+                </>
+              ) : (
+                <FoundEpisodeItem
+                  item={item}
+                  showById={showById}
+                  first={beside && index === 0}
+                  busy={index === 0 && episodes.searching}
+                  onMore={episodes.showMore}
+                />
+              )}
+            </Sides>
+          )}
+        />
+      </Halves>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       {/* No account button here: an open search on an iPhone Duo shows the button twice, and on
           other iPhones an open search hides the whole bar. */}
@@ -217,8 +294,15 @@ export function Search() {
         }
         autoCapitalize="none"
         hideWhenScrolling={false}
-        onChangeText={(event) => setTerm(event.nativeEvent.text)}
-        onCancelButtonPress={() => setTerm("")}
+        onChangeText={(event) => {
+          const { text } = event.nativeEvent
+          if (typed !== (text.trim() !== "")) fromTop()
+          setTerm(text)
+        }}
+        onCancelButtonPress={() => {
+          fromTop()
+          setTerm("")
+        }}
       />
     </>
   )

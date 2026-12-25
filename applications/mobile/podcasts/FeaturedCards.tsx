@@ -7,9 +7,10 @@ import { Text } from "@/components/ui/text"
 import { type FeaturedCard } from "@/modules/podcasts/featured"
 
 import { Artwork } from "./Artwork"
-import { useOpenPreview } from "./ChartRow"
+import { useChartHref } from "./ChartRow"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
+import { ShowLink } from "./ShowLink"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
@@ -26,56 +27,55 @@ function Card({
   width: number
   height: number
 }) {
-  const open = useOpenPreview()
+  const { onPress, ...link } = useChartHref()(show)
   return (
-    <PressableScale
-      style={{ width }}
-      accessibilityRole="button"
-      accessibilityLabel={[label, show.title, show.author]
-        .filter((part) => part !== "")
-        .join(", ")}
-      onPress={() => open(show.feedUrl)}
-    >
-      <Text
-        variant="date"
-        className="text-muted-foreground"
-        numberOfLines={1}
-        maxFontSizeMultiplier={TILE_MAX_SCALE}
+    <ShowLink show={{ title: show.title, ...link }}>
+      <PressableScale
+        size="tile"
+        style={{ width }}
+        accessibilityRole="button"
+        accessibilityLabel={[label, show.title, show.author]
+          .filter((part) => part !== "")
+          .join(", ")}
+        {...(onPress ? { onPress } : {})}
       >
-        {label}
-      </Text>
-      <Text
-        variant="headline"
-        numberOfLines={1}
-        maxFontSizeMultiplier={TILE_MAX_SCALE}
-      >
-        {show.title}
-      </Text>
-      <Text
-        variant="second"
-        className="text-muted-foreground"
-        numberOfLines={1}
-        maxFontSizeMultiplier={TILE_MAX_SCALE}
-      >
-        {show.author}
-      </Text>
-      {/* The cover fills the wide picture from edge to edge, cut above and below. */}
-      <View
-        className="items-center justify-center overflow-hidden"
-        style={{
-          width,
-          height,
-          marginTop: SPACE.underCover,
-          borderRadius: RADIUS.cover,
-        }}
-      >
-        <Artwork
-          uri={show.imageUrl}
-          size={width}
-          className="rounded-none border-0"
-        />
-      </View>
-    </PressableScale>
+        <Text
+          variant="date"
+          className="text-muted-foreground"
+          numberOfLines={1}
+          maxFontSizeMultiplier={TILE_MAX_SCALE}
+        >
+          {label}
+        </Text>
+        <Text
+          variant="headline"
+          numberOfLines={1}
+          maxFontSizeMultiplier={TILE_MAX_SCALE}
+        >
+          {show.title}
+        </Text>
+        <Text
+          variant="second"
+          className="text-muted-foreground"
+          numberOfLines={1}
+          maxFontSizeMultiplier={TILE_MAX_SCALE}
+        >
+          {show.author}
+        </Text>
+        {/* The cover fills the wide picture from edge to edge, cut above and below. */}
+        <View
+          className="items-center justify-center overflow-hidden"
+          style={{
+            width,
+            height,
+            marginTop: SPACE.underCover,
+            borderRadius: RADIUS.cover,
+          }}
+        >
+          <Artwork uri={show.imageUrl} size={width} className="rounded-none" />
+        </View>
+      </PressableScale>
+    </ShowLink>
   )
 }
 

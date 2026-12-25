@@ -66,11 +66,7 @@ function ContinueRow({
           accessibilityRole="button"
           accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}
         >
-          <Artwork
-            uri={picture}
-            size={COVER}
-            className="rounded-[5px] border-0"
-          />
+          <Artwork uri={picture} size={COVER} />
           <View className="flex-1">
             <Text
               variant="date"

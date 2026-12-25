@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Link, useSegments } from "expo-router"
-import { type ReactElement } from "react"
+import { type ReactElement, useEffect, useState } from "react"
 import { type AccessibilityProps, View } from "react-native"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/text"
 import { hasNotes, peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, type previewHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { useEpisodeMenu } from "./EpisodeMenu"
@@ -39,7 +39,7 @@ function PeekCard({
   return (
     <View className="bg-secondary flex-1 overflow-hidden p-4">
       <View className="flex-row items-center gap-3">
-        <Artwork uri={imageUrl} size={64} className="rounded-[5px] border-0" />
+        <Artwork uri={imageUrl} size={64} />
         <View className="flex-1 gap-0.5">
           {meta ? (
             <Text
@@ -85,6 +85,19 @@ function PeekCard({
 }
 
 /**
+ * False while a page draws its first frame. A menu is some fifteen native views, and a grid has up
+ * to thirty covers: they are made a moment later, long before a finger has held one.
+ */
+function useAfterFirstFrame(): boolean {
+  const [after, setAfter] = useState(false)
+  useEffect(() => {
+    const idle = requestIdleCallback(() => setAfter(true), { timeout: 500 })
+    return () => cancelIdleCallback(idle)
+  }, [])
+  return after
+}
+
+/**
  * Around an episode's cover. A tap opens the episode, and on the open phone the list `from` stands
  * beside it. Holding it lifts a card with the whole title and the start of the notes over the
  * episode's menu, the same as behind its row's "…". `children` is the cover with its words.
@@ -94,24 +107,30 @@ export function EpisodePeek({
   show,
   imageUrl,
   from,
+  href,
   children,
 }: {
   episode: StoredEpisode
   show: Show | null
   imageUrl: string | null
   from?: ListSource
+  /** Where a tap leads for an episode that is not in the library. */
+  href?: ReturnType<typeof previewHref>
   children: ReactElement<AccessibilityProps>
 }) {
   const segments = useSegments()
   const menu = useEpisodeMenu(episode, show, { from })
+  const ready = useAfterFirstFrame()
   return (
     <SpokenTile tile={children}>
-      <Link href={episodeHref(segments, episode.id, from)} asChild>
+      <Link href={href ?? episodeHref(segments, episode.id, from)} asChild>
         <Link.Trigger>{children}</Link.Trigger>
         <Link.Preview style={peekSize(hasNotes(episode.notes))}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
         </Link.Preview>
-        <Link.Menu>{holdMenu(menu.layout, menu.select)}</Link.Menu>
+        <Link.Menu>
+          {ready ? holdMenu(menu.layout, menu.select) : null}
+        </Link.Menu>
       </Link>
     </SpokenTile>
   )

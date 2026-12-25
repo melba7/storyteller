@@ -52,7 +52,9 @@ describe("New and Home", () => {
     const held = filesWith(/<Link\.Menu>/, /episodeHref\(/)
     expect(held).toEqual([join("podcasts", "EpisodePeek.tsx")])
     expect(
-      filesWith(/<Link\.Menu>\{holdMenu\(menu\.layout, menu\.select\)\}/),
+      filesWith(
+        /<Link\.Menu>\s*\{ready \? holdMenu\(menu\.layout, menu\.select\) : null\}/,
+      ),
     ).toEqual(held)
   })
 })
