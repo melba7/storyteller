@@ -116,7 +116,10 @@ export function Bookmarks({
 
   if (!bookmarks.length) {
     return (
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom }}
+      >
         <EmptyState
           icon={Bookmark}
           title="No Bookmarks"

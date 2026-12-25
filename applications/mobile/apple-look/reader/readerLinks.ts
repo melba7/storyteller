@@ -1,7 +1,7 @@
 // LOFI-FORK: what the reader's buttons open (see docs/POLISH-DESIGN.md, FORK.md).
 import { router } from "expo-router"
 
-import { bookHref } from "@/apple-look/bookRoutes"
+import { leaveForBook } from "@/apple-look/goToSection"
 import { getLastNavigationMenuTab } from "@/components/toolbarItems/navigation/navigationMenuSessionState"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { type UUID } from "@/uuid"
@@ -31,8 +31,9 @@ export function openPlayer(book: OpenBook) {
   pushOnce(router, { pathname: "/listen/[uuid]", params: { ...book } })
 }
 
-export function openBookDetails(segments: readonly string[], book: OpenBook) {
-  pushOnce(router, bookHref(segments, book.uuid))
+/** The book's page, in the tab the reader was opened from. */
+export function goToBook({ uuid }: OpenBook) {
+  leaveForBook(router, uuid)
 }
 
 /** To where the book was opened from. A link opens the reader with nothing behind it. */

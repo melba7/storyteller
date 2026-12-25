@@ -89,12 +89,16 @@ export function TableOfContents({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       {toc.map((link) => (
@@ -133,31 +137,30 @@ function TableOfContentsLink({
   const isCurrent = link === currentTocLink
 
   return (
-    <View
-      collapsable={false}
-      key={link.href}
-      ref={isCurrent ? ref : undefined}
-    >
-      <SheetRow
-        title={link.title}
-        current={isCurrent}
-        depth={depth}
-        onPress={async () => {
-          const locator = await findPlace(link)
-          if (!locator) return
+    <>
+      {/* Without the chapters inside this one: the list measures the row. */}
+      <View collapsable={false} ref={isCurrent ? ref : undefined}>
+        <SheetRow
+          title={link.title}
+          current={isCurrent}
+          depth={depth}
+          onPress={async () => {
+            const locator = await findPlace(link)
+            if (!locator) return
 
-          dispatch(
-            navItemPressed({
-              bookUuid: book.uuid,
-              locator,
-              timestamp: Date.now(),
-              currentLocator: book.position?.locator,
-            }),
-          )
+            dispatch(
+              navItemPressed({
+                bookUuid: book.uuid,
+                locator,
+                timestamp: Date.now(),
+                currentLocator: book.position?.locator,
+              }),
+            )
 
-          onPress?.()
-        }}
-      />
+            onPress?.()
+          }}
+        />
+      </View>
       {link.children?.map((child) => (
         <TableOfContentsLink
           key={child.href}
@@ -170,6 +173,6 @@ function TableOfContentsLink({
           onPress={onPress}
         />
       ))}
-    </View>
+    </>
   )
 }

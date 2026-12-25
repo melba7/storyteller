@@ -4,6 +4,7 @@ import { ReaderLine } from "@/apple-look/reader/ReaderLine"
 import { type ReaderPlace } from "@/apple-look/reader/readerPlace"
 import { type BookWithRelations } from "@/database/books"
 import { getHrefChapterTitle, positionToPageCount } from "@/links"
+import { shortLength, spokenLength } from "@/modules/podcasts/lengths"
 import {
   miniPlayerSliderChapterPositionChanged,
   playerPositionSeeked,
@@ -14,7 +15,6 @@ import {
   useGetBookPreferencesQuery,
 } from "@/store/localApi"
 import {
-  formatTimeHuman,
   getBookDuration,
   getBookPosition,
   getCurrentTrackDuration,
@@ -113,17 +113,17 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
     position,
   ])
 
-  const { title, formattedProgress } = useMemo(() => {
+  const { title, formattedProgress, spokenProgress } = useMemo(() => {
     if (bookPrefs?.detailView?.mode === "audio") {
-      if (bookPrefs.detailView.scope === "book") {
-        return {
-          title: book.title,
-          formattedProgress: `${formatTimeHuman(bookDuration - progress, rate)} left`,
-        }
-      }
+      const ofBook = bookPrefs.detailView.scope === "book"
+      const duration = ofBook ? bookDuration : trackDuration
+      const left = Math.max(1, (duration - progress) / rate)
       return {
-        title: `Track ${currentTrackIndex + 1} of ${trackCount}`,
-        formattedProgress: `${formatTimeHuman(trackDuration - progress, rate)} left`,
+        title: ofBook
+          ? book.title
+          : `Track ${currentTrackIndex + 1} of ${trackCount}`,
+        formattedProgress: `${shortLength(left)} left`,
+        spokenProgress: `${spokenLength(left)} left`,
       }
     }
     if (bookPrefs?.detailView?.scope === "book") {
@@ -178,6 +178,8 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
   if (!bookPrefs) return null
 
   const percent = Math.round((locator?.locations?.totalProgression ?? 0) * 100)
+  const withPercent = (progress: string) =>
+    [progress, `${percent}%`].filter(Boolean).join(" · ")
   return (
     <ReaderLine
       book={book}
@@ -185,9 +187,10 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
       place={place}
       hidden={hidden}
       title={title}
-      told={[formattedProgress, `${percent}%`].filter(Boolean).join(" · ")}
+      told={withPercent(formattedProgress)}
+      spoken={withPercent(spokenProgress ?? formattedProgress)}
       audio={audio}
-      progress={{ start: audio ? 0 : 1, stop: progressEnd ?? 0, now: progress }}
+      progress={{ stop: progressEnd ?? 0, now: progress }}
       onProgress={
         ofBook
           ? undefined
@@ -196,7 +199,8 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
                 dispatch(playerPositionSeeked({ progress: value }))
                 return
               }
-              const nextLocator = chapterPositions[value - 1]
+              // The track begins before the first page, so that this one counts.
+              const nextLocator = chapterPositions[Math.max(value, 1) - 1]
               if (nextLocator === undefined) return
               dispatch(
                 miniPlayerSliderChapterPositionChanged({

@@ -11,7 +11,7 @@ import { MOVE } from "./look"
 /** What is there sooner than this never shows a shape: it would only flicker. */
 const WAIT_MS = 300
 
-/** The shapes' colour on a page in a cover's colour; null on the app's own page. */
+/** The shapes' colour on what the page or the sheet around them has; null outside a group. */
 const Card = createContext<string | null>(null)
 
 /**
@@ -25,9 +25,9 @@ export function SkeletonGroup({
   children: ReactNode
   className?: string
 }) {
-  const { kind, card } = useTone()
+  const { card } = useTone()
   return (
-    <Card value={kind === "cover" ? card : null}>
+    <Card value={card}>
       <Animated.View
         entering={FadeIn.delay(WAIT_MS).duration(MOVE.quick)}
         exiting={FadeOut.duration(MOVE.quick)}

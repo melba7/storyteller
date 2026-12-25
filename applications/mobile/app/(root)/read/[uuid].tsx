@@ -11,6 +11,7 @@ import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
 import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
+import { useReaderPage } from "@/lofi/readerPage" // LOFI-FORK
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -38,18 +39,21 @@ export default function BookScreen() {
   const isAudioLoading = useAppSelector(
     (state) => state.bookshelf.isAudioLoading,
   )
+  // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
+  useReaderPage()
+  const [asked, setAsked] = useState(false)
+  const isPutAway =
+    useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) ===
+      null && asked
+
   const showEpub =
     !!book &&
     !!locator &&
+    !isPutAway && // LOFI-FORK
     drawn && // LOFI-FORK
     isNotBackground &&
     !isAudioLoading
   useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
-
-  // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
-  const [asked, setAsked] = useState(false)
-  const isPutAway =
-    useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) === null
 
   useEffect(() => {
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
@@ -80,13 +84,8 @@ export default function BookScreen() {
       <StatusBar verticalBarBehaviorIOS="automatic" />
       {!showEpub || !book || !locator ? (
         <ReaderWaiting
-          problem={
-            isSuccess && !book
-              ? "missing"
-              : asked && isPutAway
-                ? "broken"
-                : null
-          }
+          uuid={uuid}
+          problem={isSuccess && !book ? "missing" : isPutAway ? "broken" : null}
         />
       ) : (
         <Epub

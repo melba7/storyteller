@@ -324,7 +324,11 @@ Chapters.
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
 scrolling, search); a tap on the bar at the bottom opens the player. Open: two
-pages, one on each side of the fold; upright and closed: one.
+pages, one on each side of the fold; upright and closed: one. The track through
+the chapter stands right above the bar at the bottom and is as wide, beside two
+pages under the right one. A highlight and the sentence that is read aloud lie
+behind the words, which keep the page's ink; in the list of highlights a bar at
+the side has the colour.
 
 ### 7.3 Settings, one place
 

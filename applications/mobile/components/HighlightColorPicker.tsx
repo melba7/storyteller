@@ -1,10 +1,7 @@
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native"
 
-import {
-  type HighlightTint,
-  highlightTints,
-  highlightUnderlines,
-} from "@/colors"
+import { HIGHLIGHTS, highlightTint } from "@/apple-look/reader/markColors"
+import { type HighlightTint } from "@/colors"
 import { useColorTheme } from "@/hooks/useColorTheme"
 
 type Props = {
@@ -14,14 +11,10 @@ type Props = {
 }
 
 export function HighlightColorPicker({ style, value, onChange }: Props) {
-  const { foreground, dark } = useColorTheme()
+  const page = useColorTheme()
   return (
     <View style={[styles.container, style]}>
-      {(
-        Object.keys(
-          highlightTints[dark ? "dark" : "light"],
-        ) as Array<HighlightTint>
-      ).map((color) => (
+      {HIGHLIGHTS.map((color) => (
         <Pressable
           key={color}
           accessibilityLabel={`Highlight color ${color}`}
@@ -35,9 +28,8 @@ export function HighlightColorPicker({ style, value, onChange }: Props) {
             style={[
               styles.color,
               {
-                backgroundColor:
-                  highlightUnderlines[dark ? "dark" : "light"][color],
-                borderColor: value === color ? foreground : "transparent",
+                backgroundColor: highlightTint(color, page),
+                borderColor: value === color ? page.foreground : "transparent",
               },
             ]}
           />

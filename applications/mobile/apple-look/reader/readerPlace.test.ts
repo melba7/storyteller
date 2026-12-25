@@ -91,15 +91,27 @@ describe("the reader's page", () => {
 })
 
 describe("the line at the bottom", () => {
-  it("is never laid across the fold", () => {
-    const { line, track } = windows.open
-    expect(OPEN.width - track.right).toBeLessThan(OPEN.width / 2)
-    expect(line.left).toBeGreaterThan(OPEN.width / 2)
-    // The two are equally wide and stand in one row.
-    expect(OPEN.width - track.left - track.right).toBe(
-      OPEN.width - line.left - line.right,
-    )
-    expect(track.bottom).toBe(line.bottom)
+  it("is never laid across the fold, nor under both of two pages", () => {
+    expect(windows.open.line.left).toBeGreaterThan(OPEN.width / 2)
+    expect(windows.iphoneSide.line.left).toBeGreaterThan(874 / 2)
+  })
+
+  it("has the track right above the glass, as wide as it, in every window", () => {
+    for (const { line, track } of Object.values(windows)) {
+      expect(track).toMatchObject({ left: line.left, right: line.right })
+      expect(track.bottom + track.height / 2).toBe(
+        line.bottom + line.height + 10,
+      )
+    }
+  })
+
+  it("begins and ends with the words on two pages", () => {
+    // 28 is the gutter that LofiReaderPage.swift gives a page with two columns.
+    expect(windows.open.line).toMatchObject({
+      left: OPEN.width / 2 + 28,
+      right: 84 + 28,
+    })
+    expect(windows.iphoneSide.line.right).toBe(62 + 28)
   })
 
   it("is below the words in every window", () => {

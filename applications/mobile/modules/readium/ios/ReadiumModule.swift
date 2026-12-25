@@ -280,6 +280,11 @@ public class ReadiumModule: Module {
                 view.pendingProps.readaloudColor = Color(hex: prop)
             }
 
+            // LOFI-FORK: the colours of highlights and of the sentence that is read aloud (LofiMark.swift)
+            Prop("marks") { (view: EPUBView, prop: [String: [String: String]]) in
+                view.marks = LofiMark.marks(prop)
+            }
+
             Prop("readaloudDecoratorStyle") { (view: EPUBView, prop: String?) in
                 view.pendingProps.readaloudDecoratorStyle = prop
             }

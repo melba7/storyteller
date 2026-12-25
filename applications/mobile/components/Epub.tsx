@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { ReaderBar } from "@/apple-look/reader/ReaderBar"
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
+import { readerMarks } from "@/apple-look/reader/markColors"
 import { lineHasSentences, readerPlace } from "@/apple-look/reader/readerPlace"
 import {
   type ReaderMenu,
@@ -113,6 +114,11 @@ export function Epub({ book, format, locator, covered = false }: Props) {
   })
 
   const customFonts = preferences?.customFonts
+  const spokenColor = preferences?.readaloudColor
+  const marks = useMemo(
+    () => readerMarks(spokenColor, { foreground, background }),
+    [spokenColor, foreground, background],
+  )
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
 
@@ -165,7 +171,7 @@ export function Epub({ book, format, locator, covered = false }: Props) {
     return (
       <>
         {shouldKeepAwake && <EpubKeepAwake />}
-        <ReaderWaiting />
+        <ReaderWaiting uuid={book.uuid} />
       </>
     )
   }
@@ -208,7 +214,8 @@ export function Epub({ book, format, locator, covered = false }: Props) {
           fontFamily={preferences?.typography?.fontFamily}
           marginLeft={preferences?.layout.marginLeft}
           marginRight={preferences?.layout.marginRight}
-          readaloudColor={preferences?.readaloudColor}
+          readaloudColor={spokenColor}
+          marks={marks}
           readaloudDecoratorStyle={preferences?.readaloudDecoratorStyle}
           scrollMode={scrolls}
           colorTheme={{ foreground, background }}
@@ -304,6 +311,7 @@ export function Epub({ book, format, locator, covered = false }: Props) {
           y={menu.y + page.top}
           locator={menu.locator}
           existingHighlight={menu.highlight}
+          place={place}
           onClose={() => {
             setMenu(null)
           }}

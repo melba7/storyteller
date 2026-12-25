@@ -58,12 +58,16 @@ export default function NavigationMenuLayout() {
       overPages={params.mode !== "audio"}
     >
       {isRecap ? null : (
-        <View className="px-4 pb-2" style={{ marginRight: clock }}>
+        <View
+          className="px-4 pb-2"
+          style={clock > 0 && { paddingRight: clock }}
+        >
           <Segments
             items={contentsPages(params.format)}
             chosen={tab ?? "toc"}
             onChoose={show}
             label="Contents"
+            byWords
           />
         </View>
       )}

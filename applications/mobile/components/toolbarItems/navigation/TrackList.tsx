@@ -1,5 +1,5 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { type RefObject, useRef } from "react"
+import { Fragment, type RefObject, useRef } from "react"
 import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
@@ -83,12 +83,16 @@ export function TrackLisk({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       <Sublist
@@ -117,36 +121,39 @@ function Sublist({
   return (
     <>
       {listing.map((link) => (
-        <View
-          collapsable={false}
-          key={link.href}
-          {...(link === currentTocItem && {
-            ref: currentItemRef,
-          })}
-        >
-          <SheetRow
-            title={link.title}
-            current={link === currentTocItem}
-            onPress={async () => {
-              if (currentTocItem === link) return
-              const [relativeUri, startPositionString] = link.href.split("#t=")
-              const startPosition = parseFloat(startPositionString ?? "0")
-              dispatch(
-                playerTrackChanged({
-                  relativeUri: relativeUri!,
-                  position: startPosition,
-                }),
-              )
-              onClose?.()
-            }}
-          />
+        <Fragment key={link.href}>
+          {/* Without the tracks inside this one: the list measures the row. */}
+          <View
+            collapsable={false}
+            {...(link === currentTocItem && {
+              ref: currentItemRef,
+            })}
+          >
+            <SheetRow
+              title={link.title}
+              current={link === currentTocItem}
+              onPress={async () => {
+                if (currentTocItem === link) return
+                const [relativeUri, startPositionString] =
+                  link.href.split("#t=")
+                const startPosition = parseFloat(startPositionString ?? "0")
+                dispatch(
+                  playerTrackChanged({
+                    relativeUri: relativeUri!,
+                    position: startPosition,
+                  }),
+                )
+                onClose?.()
+              }}
+            />
+          </View>
           <Sublist
             listing={link.children ?? []}
             currentTocItem={currentTocItem}
             currentItemRef={currentItemRef}
             onClose={onClose}
           />
-        </View>
+        </Fragment>
       ))}
     </>
   )

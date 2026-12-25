@@ -33,7 +33,7 @@ export function ThemeChips({
         return (
           <Pressable
             key={theme.name}
-            className="w-20 items-center gap-1.5 active:opacity-60"
+            className="max-w-36 min-w-20 items-center gap-1.5 active:opacity-60"
             accessibilityRole="button"
             accessibilityLabel={`${theme.name} theme`}
             accessibilityState={{ selected: isChosen }}

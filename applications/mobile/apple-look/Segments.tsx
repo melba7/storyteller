@@ -5,6 +5,7 @@ import { Pressable, View } from "react-native"
 import Animated, {
   ReduceMotion,
   type SharedValue,
+  interpolate,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -12,10 +13,12 @@ import Animated, {
 } from "react-native-reanimated"
 
 import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/utils"
 import { pick } from "@/podcasts/haptics"
 
 import { useTone } from "./Tone"
 import { MOVE } from "./look"
+import { partsByWords } from "./segmentParts"
 
 /** How far the chosen part stands from the capsule's edge. */
 const INSET = 3
@@ -37,7 +40,8 @@ export function moveTo(place: SharedValue<number>, index: number): void {
 /**
  * A capsule 36 pt high, 44 to touch, with one part that moves to the word that is chosen. It is as
  * wide as what it stands in and brings no sides of its own. `place` is for a switch that is drawn
- * on several pages at once and moves on all of them (apple-look/SectionSwitch.tsx).
+ * on several pages at once and moves on all of them (apple-look/SectionSwitch.tsx). `byWords` for
+ * more words than equal parts have room for.
  */
 export function Segments<Id extends string>({
   items,
@@ -45,6 +49,7 @@ export function Segments<Id extends string>({
   onChoose,
   label,
   place: shared,
+  byWords = false,
 }: {
   items: readonly Segment<Id>[]
   chosen: Id
@@ -52,7 +57,9 @@ export function Segments<Id extends string>({
   /** What is chosen here, for VoiceOver. */
   label?: string
   place?: SharedValue<number>
+  byWords?: boolean
 }) {
+  const parts = byWords ? partsByWords(items.map((item) => item.label)) : null
   const tone = useTone()
   const reduceMotion = useReducedMotion()
   const index = Math.max(
@@ -82,8 +89,16 @@ export function Segments<Id extends string>({
         <View className="flex-1 flex-row">
           {reduceMotion ? (
             items.map(({ id }, at) => (
-              <FadingPart key={id} place={place} at={at} color={tone.pill} />
+              <FadingPart
+                key={id}
+                place={place}
+                at={at}
+                wide={parts?.[at]?.width ?? 1}
+                color={tone.pill}
+              />
             ))
+          ) : parts ? (
+            <StretchingPart place={place} parts={parts} color={tone.pill} />
           ) : (
             <MovingPart place={place} of={items.length} color={tone.pill} />
           )}
@@ -93,7 +108,11 @@ export function Segments<Id extends string>({
         <Pressable
           key={id}
           testID={testID}
-          className="flex-1 items-center justify-center px-3 active:opacity-70"
+          className={cn(
+            "items-center justify-center active:opacity-70",
+            parts ? "px-1" : "flex-1 px-3",
+          )}
+          style={parts && { width: `${parts[at]!.width}%` }}
           accessibilityRole="tab"
           accessibilityLabel={word}
           accessibilityState={{ selected: id === chosen }}
@@ -112,6 +131,8 @@ export function Segments<Id extends string>({
             style={{ color: tone.ink }}
             numberOfLines={1}
             maxFontSizeMultiplier={1.3}
+            adjustsFontSizeToFit={byWords}
+            minimumFontScale={0.8}
           >
             {word}
           </Text>
@@ -141,13 +162,41 @@ function MovingPart({
   )
 }
 
+/** The same where the parts are not equally wide. */
+function StretchingPart({
+  place,
+  parts,
+  color,
+}: {
+  place: SharedValue<number>
+  parts: { left: number; width: number }[]
+  color: string
+}) {
+  const steps = parts.map((_, at) => at)
+  const lefts = parts.map((part) => part.left)
+  const widths = parts.map((part) => part.width)
+  const moved = useAnimatedStyle(() => ({
+    left: `${interpolate(place.value, steps, lefts)}%`,
+    width: `${interpolate(place.value, steps, widths)}%`,
+  }))
+  return (
+    <Animated.View
+      className="absolute inset-y-0 rounded-full"
+      style={[{ backgroundColor: color }, moved]}
+    />
+  )
+}
+
 function FadingPart({
   place,
   at,
+  wide,
   color,
 }: {
   place: SharedValue<number>
   at: number
+  /** Its share of the row. */
+  wide: number
   color: string
 }) {
   const shown = useAnimatedStyle(() => ({
@@ -155,8 +204,8 @@ function FadingPart({
   }))
   return (
     <Animated.View
-      className="h-full flex-1 rounded-full"
-      style={[{ backgroundColor: color }, shown]}
+      className="h-full rounded-full"
+      style={[{ flex: wide, backgroundColor: color }, shown]}
     />
   )
 }

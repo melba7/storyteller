@@ -1,14 +1,15 @@
 // LOFI-FORK: "Previously", what happened in a book up to the listener's place (see FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
+import { CircleAlert, History } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
+import { EmptyState } from "@/podcasts/EmptyState"
 import { useGetBookQuery } from "@/store/localApi"
 import { type UUID } from "@/uuid"
 
@@ -60,56 +61,61 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
     }
   }, [uuid, format, pages, locator, turn])
 
+  if (recap !== null && "why" in recap) {
+    return (
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom }}
+      >
+        {recap.again ? (
+          <EmptyState
+            icon={CircleAlert}
+            title="Couldn't Make the Recap"
+            body={recap.why}
+            action={{
+              label: "Try Again",
+              onPress: () => {
+                setRecap(null)
+                setSofar([])
+                setTurn(turn + 1)
+              },
+            }}
+            tone="error"
+          />
+        ) : (
+          <EmptyState icon={History} title="No Recap" body={recap.why} />
+        )}
+      </ScrollView>
+    )
+  }
+
   return (
     <ScrollView
       className="flex-1"
       contentContainerClassName="gap-4 px-5 pt-3"
       contentContainerStyle={{ paddingBottom }}
     >
-      {recap !== null && "why" in recap ? (
-        <>
-          <Text variant="body" className="text-muted-foreground">
-            {recap.why}
+      {(recap?.told ?? sofar).map((paragraph, index) => (
+        <Text key={index} variant="body" selectable>
+          {paragraph}
+        </Text>
+      ))}
+      {recap === null ? (
+        <View className="gap-3">
+          <SkeletonGroup className="gap-2.5">
+            <Skeleton width="100%" height={17} />
+            <Skeleton width="92%" height={17} />
+            <Skeleton width="65%" height={17} />
+          </SkeletonGroup>
+          <Text variant="caption" className="text-muted-foreground">
+            Your iPhone is reading the pages before your place.
           </Text>
-          {recap.again && (
-            <Button
-              variant="secondary"
-              className="self-start"
-              onPress={() => {
-                setRecap(null)
-                setSofar([])
-                setTurn(turn + 1)
-              }}
-            >
-              <Text>Try Again</Text>
-            </Button>
-          )}
-        </>
+        </View>
       ) : (
-        <>
-          {(recap?.told ?? sofar).map((paragraph, index) => (
-            <Text key={index} variant="body" selectable>
-              {paragraph}
-            </Text>
-          ))}
-          {recap === null ? (
-            <View className="gap-3">
-              <SkeletonGroup className="gap-2.5">
-                <Skeleton width="100%" height={17} />
-                <Skeleton width="92%" height={17} />
-                <Skeleton width="65%" height={17} />
-              </SkeletonGroup>
-              <Text variant="caption" className="text-muted-foreground">
-                Your iPhone is reading the pages before your place.
-              </Text>
-            </View>
-          ) : (
-            <Text variant="caption" className="text-muted-foreground">
-              Told by your iPhone from the last quarter of an hour before your
-              place, and nothing after it. It can get things wrong.
-            </Text>
-          )}
-        </>
+        <Text variant="caption" className="text-muted-foreground">
+          Told by your iPhone from the last quarter of an hour before your
+          place, and nothing after it. It can get things wrong.
+        </Text>
       )}
     </ScrollView>
   )

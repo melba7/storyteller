@@ -1,4 +1,5 @@
 // LOFI-FORK: what Profile's page Reading shows (see FORK.md).
+import { readerMarks } from "@/apple-look/reader/markColors"
 import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 
 /**
@@ -38,8 +39,10 @@ export function pageTheme(
   )
 }
 
-/** The marked sentence's colour as the reader draws it: thin, so that the words stay readable. */
-export function markColor(color: string): string {
-  const hex = color === "yellow" ? "#FFFF00" : color
-  return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}4D` : hex
+/** What is behind the marked sentence, as the reader draws it on this page. */
+export function markColor(
+  color: string,
+  page: Pick<ColorTheme, "foreground" | "background"> | undefined,
+): string | undefined {
+  return page && readerMarks(color, page).spoken.ground
 }

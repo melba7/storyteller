@@ -5,6 +5,7 @@ import {
   type TextInputProps,
 } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { cn } from "@/lib/utils"
 
 function Input({
@@ -13,8 +14,10 @@ function Input({
   ...props
 }: TextInputProps &
   React.RefAttributes<TextInputInstance> & { placeholderClassName?: string }) {
+  const { accent } = useTone()
   return (
     <TextInput
+      selectionColor={accent}
       className={cn(
         "bg-input text-foreground flex min-h-11 w-full min-w-0 flex-row items-center rounded-[22px] px-4 py-1 text-[17px] leading-5",
         props.editable === false &&

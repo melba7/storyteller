@@ -50,9 +50,6 @@ export async function tellRecap(
     last = { key, told }
     return { told }
   } catch {
-    return {
-      why: "The recap did not work. Try again in a moment.",
-      again: true,
-    }
+    return { why: "Try again in a moment.", again: true }
   }
 }

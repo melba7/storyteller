@@ -8,10 +8,11 @@ import {
   View,
   useWindowDimensions,
 } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { useTone } from "@/apple-look/Tone"
+import { menuPlace } from "@/apple-look/reader/menuPlace"
+import { type ReaderPlace } from "@/apple-look/reader/readerPlace"
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import {
   useCreateHighlightMutation,
@@ -27,8 +28,6 @@ import { HighlightColorPicker } from "./HighlightColorPicker"
 /** Each button is as big as a finger needs it, and the capsule keeps a little air around them. */
 const BUTTON = 44
 const AIR = 4
-/** How far the capsule stands above the words. */
-const ABOVE = 8
 
 type Props = {
   bookUuid: UUID
@@ -36,6 +35,8 @@ type Props = {
   y: number
   locator: ReadiumLocator
   existingHighlight?: UUID | null
+  /** Where the page and its buttons stand. */
+  place: ReaderPlace
   onClose: () => void
 }
 
@@ -45,10 +46,10 @@ export function SelectionMenu({
   y,
   locator,
   existingHighlight: highlightUuid,
+  place,
   onClose,
 }: Props) {
-  const dimensions = useWindowDimensions()
-  const insets = useSafeAreaInsets()
+  const window = useWindowDimensions()
   const { ink } = useTone()
   const [createHighlight] = useCreateHighlightMutation()
   const [updateHighlight] = useUpdateHighlightMutation()
@@ -58,26 +59,14 @@ export function SelectionMenu({
   )
 
   const numIcons = existingHighlight ? 7 : 6
-  const panelWidth = numIcons * BUTTON + 1 + 2 * AIR
-  const leftOffset = Math.max(
-    16, // Minimum left padding
-    Math.min(x - panelWidth / 2, dimensions.width - panelWidth - 16), // Prevent overflow on the right side
-  )
+  const size = {
+    width: numIcons * BUTTON + 1 + 2 * AIR,
+    height: BUTTON + 2 * AIR,
+  }
 
   return (
     <>
-      <View
-        style={[
-          styles.menu,
-          {
-            top: Math.max(
-              y - BUTTON - 2 * AIR - ABOVE,
-              Math.max(insets.top, ABOVE),
-            ),
-            left: leftOffset,
-          },
-        ]}
-      >
+      <View style={[styles.menu, menuPlace({ x, y }, size, window, place)]}>
         <GlassCapsule
           className="flex-row items-center"
           style={{ padding: AIR }}

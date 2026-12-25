@@ -56,7 +56,7 @@ export function PagePreview({
           style={
             readaloudDecoratorStyle === "underline"
               ? { textDecorationLine: "underline" }
-              : { backgroundColor: markColor(readaloudColor) }
+              : { backgroundColor: markColor(readaloudColor, theme) }
           }
         >
           and of having nothing to do:

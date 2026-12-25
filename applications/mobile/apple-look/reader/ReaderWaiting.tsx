@@ -1,5 +1,6 @@
 // LOFI-FORK: the reader before its book is there, and when it will not come (see
 // docs/POLISH-DESIGN.md, FORK.md).
+import { router } from "expo-router"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { BookX, ChevronLeft } from "lucide-react-native"
 import { useEffect, useState } from "react"
@@ -8,8 +9,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { leaveForBook } from "@/apple-look/goToSection"
 import { BUTTON } from "@/apple-look/look"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { type UUID } from "@/uuid"
 
 import { BarButton } from "./BarButton"
 import { leaveReader } from "./readerLinks"
@@ -77,8 +80,10 @@ function WayBack({ bar }: { bar: ReaderPlace["bar"] }) {
 
 /** The reading theme's paper, with quiet lines when the book takes long, or with what went wrong. */
 export function ReaderWaiting({
+  uuid,
   problem = null,
 }: {
+  uuid: UUID
   problem?: ReaderProblem | null
 }) {
   const { width, height } = useWindowDimensions()
@@ -106,7 +111,14 @@ export function ReaderWaiting({
             <EmptyState
               icon={BookX}
               {...PROBLEMS[problem]}
-              action={{ label: "Go Back", onPress: leaveReader }}
+              action={
+                problem === "missing"
+                  ? { label: "Go Back", onPress: leaveReader }
+                  : {
+                      label: "Go to Book",
+                      onPress: () => leaveForBook(router, uuid),
+                    }
+              }
             />
           </View>
         ) : late ? (

@@ -35,11 +35,12 @@ interface Props {
   hidden: boolean
   /** The chapter, the track or the book. */
   title: string
-  /** "Page 3 of 12 · 45%" or "12 min left · 45%". */
+  /** "Page 3 of 12 · 45%" or "12m left · 45%", and the same as VoiceOver says it. */
   told: string
+  spoken: string
   /** Whether the line tells listening time and has the audiobook's cover. */
   audio: boolean
-  progress: { start: number; stop: number; now: number }
+  progress: { stop: number; now: number }
   onProgress?: ((next: number) => void) | undefined
 }
 
@@ -55,6 +56,7 @@ export function ReaderLine({
   hidden,
   title,
   told,
+  spoken,
   audio,
   progress,
   onProgress,
@@ -74,7 +76,6 @@ export function ReaderLine({
           trackClassName="h-1"
           fillClassName="bg-foreground/45"
           accessibilityLabel="Place in the chapter"
-          start={progress.start}
           stop={progress.stop}
           progress={progress.now}
           onProgressChange={onProgress}
@@ -89,7 +90,7 @@ export function ReaderLine({
             <Pressable
               className="flex-1 flex-row items-center gap-2.5 self-stretch pr-1 pl-3 active:opacity-60"
               accessibilityRole="button"
-              accessibilityLabel={`${title}, ${told}`}
+              accessibilityLabel={`${title}, ${spoken}`}
               accessibilityHint={
                 voice ? "Opens the player" : "Opens the contents"
               }
