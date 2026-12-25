@@ -3,6 +3,7 @@ import { dequal } from "dequal"
 import { useRouter } from "expo-router"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
+import { SizeRow } from "@/apple-look/reader/SizeButtons"
 import {
   type Preferences,
   type ReadaloudDecoratorStyle,
@@ -18,11 +19,10 @@ import {
 import { ColorRow } from "./ColorRow"
 import { PagePreview } from "./PagePreview"
 import { SettingsPage } from "./SettingsPage"
-import { SliderRow } from "./SliderRow"
 import { type DarkMode, lookOf, withLook } from "./appearance"
 import { ACCOUNT_FONTS_HREF, ACCOUNT_THEMES_HREF } from "./places"
 import { fontNames } from "./reading"
-import { ActionRow, LinkRow, MenuRow, SwitchRow } from "./rows"
+import { ActionRow, LinkRow, MenuRow, StepperRow, SwitchRow } from "./rows"
 
 const DARK_MODES: readonly DarkMode[] = ["auto", false, true]
 const darkModeLabel = (mode: DarkMode) =>
@@ -101,6 +101,10 @@ function Words({ preferences: { typography, customFonts } }: Props) {
     void update({ name: "typography", value: { ...typography, ...patch } })
   return (
     <GroupedSection title="Text">
+      <SizeRow
+        scale={typography.scale}
+        onChange={(scale) => change({ scale })}
+      />
       <MenuRow
         title="Font"
         value={typography.fontFamily}
@@ -108,16 +112,7 @@ function Words({ preferences: { typography, customFonts } }: Props) {
         label={String}
         onChoose={(fontFamily) => change({ fontFamily })}
       />
-      <SliderRow
-        title="Text Size"
-        value={typography.scale}
-        text={`${Math.round(typography.scale * 100)}%`}
-        min={0.7}
-        max={2}
-        step={0.05}
-        onChange={(scale) => change({ scale })}
-      />
-      <SliderRow
+      <StepperRow
         title="Line Spacing"
         value={typography.lineHeight}
         text={`${Math.round(typography.lineHeight * 100)}%`}
@@ -162,7 +157,7 @@ function Layout({ preferences: { layout, floatingToolbar } }: Props) {
         label={(scroll) => (scroll ? "Scroll" : "Pages")}
         onChoose={(scroll) => change({ scroll })}
       />
-      <SliderRow
+      <StepperRow
         title="Left Margin"
         value={left}
         text={String(left)}
@@ -171,7 +166,7 @@ function Layout({ preferences: { layout, floatingToolbar } }: Props) {
         step={1}
         onChange={(marginLeft) => change({ marginLeft })}
       />
-      <SliderRow
+      <StepperRow
         title="Right Margin"
         value={right}
         text={String(right)}

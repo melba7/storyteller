@@ -112,6 +112,21 @@ describe("the pages of the Settings sheet", () => {
     expect(filesWith(/<Choices\b/)).toEqual([])
   })
 
+  it("set the text of the books with the reader's own steppers, not with sliders", () => {
+    const reader = SCREENS.get(
+      join("apple-look", "reader", "ReadingPanel.tsx"),
+    )!
+    const page = setting("ReadingPage")
+    expect(page).toMatch(/<SizeRow\b/)
+    expect(reader).toMatch(/<SizeButtons\b/)
+    expect(page).not.toMatch(/Slider/)
+    for (const title of ["Line Spacing", "Left Margin", "Right Margin"])
+      for (const place of [page, reader])
+        expect(place, title).toMatch(
+          new RegExp(`<StepperRow\\s+title="${title}"`),
+        )
+  })
+
   it("light up a row of a group from side to side, as iOS's settings do", () => {
     expect(code("SettingsGroup")).not.toMatch(/PressableScale/)
     expect(code("SettingsGroup")).toMatch(/active:bg-foreground\/10 -mx-5/)

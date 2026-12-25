@@ -406,7 +406,8 @@ first, as a number with its bars; it leads to Listening Stats. Then come three
 short groups of rows with their present values: Downloads, Playback, Ad Skipping
 and Notifications; Appearance, Reading and Sounds; Book Server, Import and
 Export (with the folder of your own files) and About. Each opens a page of rows
-with a grey value or a switch. A switch that is on has iOS's own green: purple
+with a grey value, minus and plus, or a switch; the text of the books is set
+with the reader's own steppers. A switch that is on has iOS's own green: purple
 marks a check or what can be tapped. An explanation stands under a group only
 when the words of the row do not say it. Nothing is lost; the page "Settings" of
 Books becomes these pages.

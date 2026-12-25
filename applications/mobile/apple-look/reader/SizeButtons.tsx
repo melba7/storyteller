@@ -10,15 +10,22 @@ import { pick } from "@/podcasts/haptics"
 /** The steps of the text's size, as they were on the slider before. */
 const RANGE = { min: 0.7, max: 2, step: 0.05 }
 
-/** A small A, how large the words are now, and a large A. */
-export function SizeButtons({
-  scale,
-  onChange,
-}: {
+interface Props {
   scale: number
   onChange: (scale: number) => void
-}) {
-  const group = useGroupClass()
+}
+
+/** The row below in a box of its own. */
+export function SizeButtons(props: Props) {
+  return (
+    <View className={cn(useGroupClass(), "mt-2")}>
+      <SizeRow {...props} />
+    </View>
+  )
+}
+
+/** A small A, how large the words are now, and a large A, as a row of a group. */
+export function SizeRow({ scale, onChange }: Props) {
   const button = (direction: 1 | -1) => {
     const next = steppedValue(scale, direction, RANGE)
     const isEnd = next === scale
@@ -46,7 +53,7 @@ export function SizeButtons({
     )
   }
   return (
-    <View className={cn(group, "mt-2 flex-row items-center")}>
+    <View className="flex-row items-center">
       {button(-1)}
       <View className={cn("h-6 w-px", groupLineClass)} />
       <Text
