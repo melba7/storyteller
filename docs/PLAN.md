@@ -2,12 +2,13 @@
 
 **Handoff (2026-12-25):** the redesign AF1 to AF7 is on branch
 `claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design. All pages
-are built in the new look and in one app (AF2, AF3). AF4 is under way: every
-page was looked at in all eight positions, and what was found is being fixed by
-six agents (reader, players, books, show and episode, lists and tabs, settings).
-Next step: merge their branches, take a full new set of pictures
-(`tools/fork/ui-checks/look.sh`), then AF5. Open question: none, Mo approved the
-plan, the merge and one TestFlight build beforehand.
+are built (AF2, AF3), the second pass of six agents is merged and `main` is in
+it. AF4: a full new set of pictures was looked at and its small faults fixed;
+one agent finishes the odd positions (Split View, light, a regular iPhone, empty
+pages). AF5 has begun: two design leads (Fable) look at the pictures, one at
+Podcasts, one at Books. Next step: apply what they find, look again (three
+rounds at most), then freeze and AF6. Open question: none, Mo approved the plan,
+the merge and one TestFlight build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -69,9 +70,9 @@ fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
 own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
 itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
-podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip after
-the show's "We'll be right back" (AE7) goes into the next update | One calm app:
-the redesign (AF1 to AF7, Mo's ask 2026-12-25): being built
+podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
+after the show's "We'll be right back" (AE7) goes into the next update | One
+calm app: the redesign (AF1 to AF7, Mo's ask 2026-12-25): being built
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
