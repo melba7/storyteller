@@ -24,6 +24,10 @@ import { pushOnce, settingsHref, timedPress } from "@/modules/podcasts/routes"
 import { SFIcon } from "./SFIcon"
 import { useEffectiveAdSettings } from "./useAdSettings"
 
+/** The box of the round button's symbol, and the badge in it: its ring's width and its middle. */
+const SIGN = 24
+const BADGE = { side: 14, right: 9.3, up: 7.5 } as const
+
 /**
  * For a followed show whether its new episodes are downloaded by themselves, as in Apple's app. A tap
  * pauses that for this show, and starts it again. (Unfollowing is in the bar's "…".)
@@ -47,7 +51,7 @@ export function NewDownloads({
         ? "New Episodes Are Not Downloaded"
         : downloadNew
           ? "New Episodes Download by Themselves"
-          : "Turn On Downloads in Settings Too",
+          : "Downloads Are Off in Settings",
       symbol: { name: "arrow.down.circle", fallback: CircleArrowDown },
     })
   }
@@ -61,23 +65,32 @@ export function NewDownloads({
         )
       }}
     >
-      <View>
+      <View
+        className="items-center justify-center"
+        style={{ width: SIGN, height: SIGN }}
+      >
         <SFIcon
           name="arrow.down.circle"
           size={20}
-          weight="semibold"
+          weight="bold"
           color="#ffffff"
           fallback={CircleArrowDown}
         />
         {/* A tap pauses them. The badge cuts itself out of the circle's line. */}
         {on ? (
           <View
-            className="absolute -right-[5px] -bottom-[3px] size-[13px] items-center justify-center rounded-full"
-            style={{ backgroundColor: ground }}
+            className="absolute items-center justify-center rounded-full"
+            style={{
+              left: SIGN / 2 + BADGE.right - BADGE.side / 2,
+              top: SIGN / 2 - BADGE.up - BADGE.side / 2,
+              width: BADGE.side,
+              height: BADGE.side,
+              backgroundColor: ground,
+            }}
           >
             <SFIcon
-              name="pause.fill"
-              size={8}
+              name="pause.circle.fill"
+              size={10}
               color="#ffffff"
               fallback={Pause}
               filled
