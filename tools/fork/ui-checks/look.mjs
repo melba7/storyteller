@@ -1,10 +1,17 @@
 // Takes pictures of the app's pages on a simulator of its lane, quickly (see README.md). look.sh
 // starts it; look-pages.mjs knows the words of an order.
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs"
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs"
 import { dirname, join } from "node:path"
 import { argv, env, exit, stdout } from "node:process"
 import { fileURLToPath } from "node:url"
 
+import { crashOf } from "./look-crash.mjs"
 import { Library, serve } from "./look-library.mjs"
 import { media } from "./look-media.mjs"
 import {
@@ -162,44 +169,49 @@ async function leaveHalf() {
 // --- The walk ----------------------------------------------------------------------------------
 const pictures = []
 
-/** Opens a page from Books home, or changes the position or the look of the one that is open. */
-async function arrive(next, ids, picture) {
-  if (next.look !== look) {
-    look = next.look
-    if (next.opens || next.position !== position) await step({ look })
-    else return step({ look, ...picture })
+/** Opens the page if it is not open yet, in this position and look, and takes its picture. */
+async function arrive({ page, position: place, look: dress }, ids, picture) {
+  const opens = open !== page
+  const moves = place !== position
+  if (dress !== look) {
+    look = dress
+    if (!opens && !moves) return step({ look, ...picture })
+    await step({ look })
   }
-  if (!next.opens)
-    return next.position === position
-      ? step(picture)
-      : moveTo(next.position, picture)
-  if (next.position !== position) await moveTo(next.position)
-  const links = wayTo(next.page, ids, open)
-  open = next.page
-  let answer
-  for (const [n, link] of links.entries()) {
-    const last = n === links.length - 1
-    answer = await step({
-      open: `storyteller:///${link}`,
-      ...(last ? picture : { first: 500, quiet: 150 }),
-    })
-  }
-  return answer
+  if (!opens) return moves ? moveTo(place, picture) : step(picture)
+  if (moves) await moveTo(place)
+  const links = wayTo(page, ids, open)
+  open = page
+  for (const link of links.slice(0, -1))
+    await step({ open: `storyteller:///${link}`, first: 500, quiet: 150 })
+  const answer = await step({
+    open: `storyteller:///${links.at(-1)}`,
+    ...picture,
+  })
+  const same = answer.first === null && page.links.length > 0
+  return { ...answer, ...(same && { same }) }
 }
 
+/** Takes one picture and writes down what looked wrong. False when the app ended by itself. */
 async function lookAt(next, ids) {
   const name = pictureName(next.page.name, next.position, next.look)
+  const file = join(PICTURES, `${name}.jpg`)
   const from = Date.now()
   const answer = await arrive(next, ids, {
-    jpg: join(PICTURES, `${name}.jpg`),
+    jpg: file,
     scale: order.scale,
     ...(order.prove && { prove: 1500 }),
   })
   const ms = Date.now() - from
+  if (await ended(name)) {
+    rmSync(file, { force: true })
+    return false
+  }
+  const { page, position: at, look: dress } = next
   pictures.push({
-    page: next.page.name,
-    position: next.position,
-    look: next.look,
+    page: page.name,
+    position: at,
+    look: dress,
     all: ms,
     ...answer,
   })
@@ -207,32 +219,41 @@ async function lookAt(next, ids) {
     answer.error,
     answer.still === false && "it never stood still",
     answer.late > 15 && `it changed later (${answer.late} points)`,
-    next.opens &&
-      answer.first === null &&
-      next.page.links.length > 0 &&
-      "its link changed nothing",
+    answer.same && "its link changed nothing",
   ].filter(Boolean)
   if (wrong.length > 0) problems.push(`${name}: ${wrong.join(", ")}`)
   say(`${name} (${(ms / 1000).toFixed(1)} s) ${wrong.join(", ")}`)
+  return true
+}
+
+/** Whether the app has ended by itself. Then it says why, and starts the app again. */
+async function ended(during) {
+  try {
+    process.kill(pid, 0)
+    return false
+  } catch {
+    problems.push(`${during}: the app ended by itself`)
+  }
+  say(`${during}: the app ended by itself.`)
+  for (const line of await crashOf(pid, join(OUT, "crashes"))) say(`  ${line}`)
+  await hands.do({ flush: true })
+  await start()
+  return true
 }
 
 async function walk(pages, ids) {
-  const closed = new Set()
+  // Halves of the screen that the app does not go into, and pages that end it every time.
+  const left = new Set()
   for (const next of stops(pages, order.at, order.looks)) {
-    if (closed.has(next.position)) continue
+    if (left.has(next.position) || left.has(next.page.name)) continue
     try {
-      await lookAt(next, ids)
+      if (!((await lookAt(next, ids)) || (await lookAt(next, ids))))
+        left.add(next.page.name)
     } catch (error) {
       // Without Split View the rest of its round would show the whole screen under a wrong name.
       if (!places[next.position].into) throw error
-      closed.add(next.position)
+      left.add(next.position)
       problems.push(error.message)
-    }
-    try {
-      process.kill(pid, 0)
-    } catch {
-      problems.push(`${next.page.name}: the app ended by itself`)
-      await start()
     }
   }
 }
@@ -283,13 +304,14 @@ if (full.length > 0) {
   // the reader draws a book's highlights only when it opens it for the second time.
   if (full.some(({ kind }) => kind === "books")) {
     for (const page of ["listen", "read"])
-      await took(`the book on the page ${page}`, () =>
-        step({
+      await took(`the book on the page ${page}`, async () => {
+        await step({
           open: `storyteller:///${page}/${ids.lamp}?format=readaloud`,
           first: 4000,
           quiet: 600,
-        }),
-      )
+        })
+        await ended(page)
+      })
   }
   await walk(full, ids)
 }

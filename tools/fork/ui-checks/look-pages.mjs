@@ -285,9 +285,8 @@ export function wayTo({ name, links }, ids, before) {
 
 /**
  * The stops of a run: each page in every position and look, there and then back again, so that the
- * phone is folded and turned as little as possible. The first stop of a page opens it. An app that
- * is in one half of the screen stays there when a link opens, so each half has a round of its own at
- * the end.
+ * phone is folded and turned as little as possible. An app that is in one half of the screen stays
+ * there when a link opens, so each half has a round of its own at the end.
  */
 export function stops(pages, at, looks) {
   const half = (position) => POSITIONS[position]?.into !== undefined
@@ -301,10 +300,9 @@ export function stops(pages, at, looks) {
         })),
       )
       return pages.flatMap((page, n) =>
-        (n % 2 ? [...round].reverse() : round).map((stop, first) => ({
+        (n % 2 ? [...round].reverse() : round).map((stop) => ({
           page,
           ...stop,
-          opens: first === 0,
         })),
       )
     },
