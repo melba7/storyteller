@@ -155,9 +155,9 @@ describe("the app's screens", () => {
       join("app", "(root)", "index.tsx"),
       join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
+      join("podcasts", "FollowLinkRow.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
       join("podcasts", "PodcastsHome.tsx"),
-      join("podcasts", "SearchShows.tsx"),
     ])
     // It goes by the time between the two fingers too, which the buttons tell.
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([

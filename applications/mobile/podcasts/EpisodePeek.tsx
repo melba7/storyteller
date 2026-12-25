@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/text"
 import { hasNotes, peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
-import { episodeHref } from "@/modules/podcasts/routes"
+import { episodeHref, type previewHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { useEpisodeMenu } from "./EpisodeMenu"
@@ -94,19 +94,22 @@ export function EpisodePeek({
   show,
   imageUrl,
   from,
+  href,
   children,
 }: {
   episode: StoredEpisode
   show: Show | null
   imageUrl: string | null
   from?: ListSource
+  /** Where a tap leads for an episode that is not in the library. */
+  href?: ReturnType<typeof previewHref>
   children: ReactElement<AccessibilityProps>
 }) {
   const segments = useSegments()
   const menu = useEpisodeMenu(episode, show, { from })
   return (
     <SpokenTile tile={children}>
-      <Link href={episodeHref(segments, episode.id, from)} asChild>
+      <Link href={href ?? episodeHref(segments, episode.id, from)} asChild>
         <Link.Trigger>{children}</Link.Trigger>
         <Link.Preview style={peekSize(hasNotes(episode.notes))}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
