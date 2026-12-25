@@ -197,11 +197,11 @@ step 06-episode-pressed press_on "^2. The" 1.2
 where_is "Actions for the selected episodes" > /dev/null || { echo "FAILED: the long press did nothing"; FAILED="$FAILED press"; }
 step 07-press-closed tap_on "Done"
 step 08-episode-menu tap_on "^More for 2. The"
-names | grep -v RCT | grep -i -E "menu|action" | head -n 12
-MENU="$(names | grep -c -i "menu")"
+names | grep "_UIContextMenu" | head -n 12
+MENU="$(names | grep -c "_UIContextMenu")"
 [ "$MENU" -gt 0 ] || { echo "FAILED: no menu showed"; FAILED="$FAILED menu"; }
 step 09-menu-closed tap 40 300
-if [ "$(names | grep -c -i "menu")" -gt 0 ]; then echo "FAILED: the menu stayed"; FAILED="$FAILED menu-close"; fi
+if [ "$(names | grep -c "_UIContextMenu")" -gt 0 ]; then echo "FAILED: the menu stayed"; FAILED="$FAILED menu-close"; fi
 step 10-swiped-back swipe_back
 if where_is "^2. The" > /dev/null 2>&1; then echo "FAILED: the swipe did not go back"; FAILED="$FAILED back"; fi
 names | grep -v RCT | head -n 12
