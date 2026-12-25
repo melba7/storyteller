@@ -84,7 +84,7 @@ export function BookmarkRow({
   const tone = useTone()
   function rename() {
     Alert.prompt(
-      "Rename bookmark",
+      "Rename Bookmark",
       undefined,
       (title?: string) => {
         renameBookmark(bookmark, title ?? "").catch((cause: unknown) =>

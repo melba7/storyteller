@@ -34,16 +34,16 @@ import { useGridFrame, usePageFrame } from "./usePageFrame"
 import { useRefreshShows } from "./useRefreshShows"
 
 const LAYOUTS: { id: LibraryLayout; title: string }[] = [
-  { id: "large", title: "Large grid" },
-  { id: "small", title: "Small grid" },
+  { id: "large", title: "Large Grid" },
+  { id: "small", title: "Small Grid" },
   { id: "list", title: "List" },
 ]
 
 const ORDERS: { id: LibraryOrder; title: string }[] = [
   { id: "name", title: "Name" },
-  { id: "added", title: "Date added" },
-  { id: "newest", title: "Newest episode" },
-  { id: "own", title: "Your order" },
+  { id: "added", title: "Date Added" },
+  { id: "newest", title: "Newest Episode" },
+  { id: "own", title: "Your Order" },
 ]
 
 /** The "…" menu's native items: Layout, Sort By, Add Audio Files and Arrange Shows. */

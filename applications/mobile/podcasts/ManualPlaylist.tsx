@@ -122,7 +122,7 @@ export function ManualPlaylist({
 
   function rename() {
     Alert.prompt(
-      "Rename playlist",
+      "Rename Playlist",
       undefined,
       (name?: string) => {
         const title = name?.trim() ?? ""

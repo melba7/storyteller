@@ -42,30 +42,30 @@ export const DEFAULT_RULES: PlaylistRules = {
 
 export const PLAYED_CHOICES: { id: PlayedState; title: string }[] = [
   { id: "unplayed", title: "Unplayed" },
-  { id: "inProgress", title: "In progress" },
+  { id: "inProgress", title: "In Progress" },
   { id: "played", title: "Played" },
 ]
 
 export const RELEASE_CHOICES: { id: Release; title: string }[] = [
-  { id: "day", title: "Last 24 hours" },
-  { id: "threeDays", title: "Last 3 days" },
-  { id: "week", title: "Last week" },
-  { id: "twoWeeks", title: "Last 2 weeks" },
-  { id: "month", title: "Last month" },
-  { id: "any", title: "Any time" },
+  { id: "day", title: "Last 24 Hours" },
+  { id: "threeDays", title: "Last 3 Days" },
+  { id: "week", title: "Last Week" },
+  { id: "twoWeeks", title: "Last 2 Weeks" },
+  { id: "month", title: "Last Month" },
+  { id: "any", title: "Any Time" },
 ]
 
 export const DOWNLOADED_CHOICES: { id: DownloadedFilter; title: string }[] = [
   { id: "any", title: "Either" },
   { id: "downloaded", title: "Downloaded" },
-  { id: "notDownloaded", title: "Not downloaded" },
+  { id: "notDownloaded", title: "Not Downloaded" },
 ]
 
 export const SORT_CHOICES: { id: PlaylistSort; title: string }[] = [
-  { id: "newest", title: "Newest first" },
-  { id: "oldest", title: "Oldest first" },
-  { id: "shortest", title: "Shortest first" },
-  { id: "longest", title: "Longest first" },
+  { id: "newest", title: "Newest First" },
+  { id: "oldest", title: "Oldest First" },
+  { id: "shortest", title: "Shortest First" },
+  { id: "longest", title: "Longest First" },
 ]
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -280,6 +280,9 @@ export function followedOnly(
     : { ...rules, showIds: kept }
 }
 
+/** A choice's title among other words: "Last 2 Weeks" in a menu is "Last 2 weeks" in a line. */
+const inLine = (title: string) => title.charAt(0) + title.slice(1).toLowerCase()
+
 /** The same words, one for each rule, to show as pills; "Every episode" when there are none. */
 export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
   const parts: string[] = []
@@ -290,12 +293,14 @@ export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
   if (rules.played.length > 0 && rules.played.length < PLAYED_CHOICES.length) {
     parts.push(
       PLAYED_CHOICES.filter((c) => rules.played.includes(c.id))
-        .map((c) => c.title)
+        .map((c) => inLine(c.title))
         .join(" or "),
     )
   }
   if (rules.release !== "any") {
-    parts.push(RELEASE_CHOICES.find((c) => c.id === rules.release)?.title ?? "")
+    parts.push(
+      inLine(RELEASE_CHOICES.find((c) => c.id === rules.release)?.title ?? ""),
+    )
   }
   if (rules.shorterThan !== null)
     parts.push(`Under ${shortLength(rules.shorterThan * 60)}`)
