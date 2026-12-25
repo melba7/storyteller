@@ -11,6 +11,9 @@ export const PLAIN_PAGE: Rgb = [48, 48, 48]
 /** The column of words beside the list on the open phone. */
 export const HEAD_COLUMN = 340
 
+/** Where a list's heading starts in the right half of the open phone, from the glass's upper edge. */
+export const LIST_TOP = 33
+
 export interface ShowTop {
   /** The picture is this square, from the page's upper edge. */
   side: number
@@ -58,4 +61,12 @@ export function showFacts(categories: readonly string[], frequency: string) {
   const category =
     categories.find((name) => !name.includes("›")) ?? categories[0] ?? ""
   return [category, frequency].filter((part) => part !== "")
+}
+
+/** What a letter of the text under the picture is wide, with Bold Text and one step larger. */
+const LETTER = 8.6
+
+/** A guess whether a text needs no more than two lines of `width`, before it was laid out. */
+export function fitsTwoLines(words: string, width: number) {
+  return words.length <= Math.floor((width / LETTER) * 1.85)
 }

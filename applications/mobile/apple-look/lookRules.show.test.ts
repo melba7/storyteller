@@ -1,4 +1,5 @@
-// LOFI-FORK: the second look round on the show, preview and episode pages (see FORK.md).
+// LOFI-FORK: the look of the show, preview, publisher and episode pages (see
+// docs/POLISH-DESIGN.md, FORK.md).
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -18,33 +19,41 @@ describe("the show and episode pages", () => {
     },
   )
 
-  it.each(["ShowHeader", "EpisodeActions"])(
-    "%s springs its round buttons",
+  it.each(["PodcastShow", "PodcastPreview"])(
+    "%s is in the cover's colour, with two halves on the open phone",
     (name) => {
-      expect(code(name)).toMatch(/<PressableScale\b/)
-      expect(code(name)).not.toMatch(/active:opacity/)
+      expect(code(name)).toMatch(/useCoverColors\(/)
+      expect(code(name)).toMatch(
+        /<ToneProvider cover=\{dark \? page : null\}>\s*<Halves left=\{<ShowPane /,
+      )
     },
   )
 
-  it("springs an episode's row as a row, not a tile", () => {
-    expect(code("EpisodeRow")).toMatch(
-      /<PressableScale\s+size="row"[\s\S]*?active:bg-secondary[^"]*rounded-xl/,
+  it("melts the show's picture into the page, and blurs nothing", () => {
+    expect(code("ShowPicture")).toMatch(
+      /linear-gradient\(180deg, \$\{steps\}\)/,
     )
+    expect(code("ShowPicture")).not.toMatch(/blur/i)
   })
 
-  it("holds an episode's notes and people in one card", () => {
-    expect(code("PodcastEpisode")).toMatch(
-      /bg-secondary[^"]*rounded-3xl[\s\S]*<LinkedNotes\b[\s\S]*<EpisodePeople\b[\s\S]*?<\/View>\s*<EpisodeChapters\b/,
-    )
-  })
-
-  it("writes the show's name under its picture", () => {
+  it("has one main pill and one round button at the top", () => {
+    expect(code("ShowHeader").match(/<MainPill\b/g)).toHaveLength(1)
+    // Two in the code, for following and for followed, and one on the page.
     expect(code("ShowHeader")).toMatch(
-      /accessibilityRole="header"\s*>\s*\{show\.title\}\s*<\/Text>/,
+      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \(\s*<RoundButton\b/,
     )
   })
 
-  it("heads the preview's episodes as every page does", () => {
-    expect(code("PodcastPreview")).toMatch(/<SectionHeader title="Episodes"/)
+  it("writes the show's name only where there is no cover, and always says it", () => {
+    expect(code("ShowHeader")).not.toMatch(/>\s*\{show\.title\}\s*</)
+    expect(code("ShowHeader")).toMatch(
+      /accessibilityRole="header"\s+accessibilityLabel=\{show\.title\}/,
+    )
+    expect(code("ShowPicture")).toMatch(/<NoPicture\b/)
+  })
+
+  it("heads the preview's episodes like the show's", () => {
+    expect(code("PodcastPreview")).toMatch(/<EpisodesHeading\b/)
+    expect(code("ShowEpisodes")).toMatch(/<EpisodesHeading\b/)
   })
 })

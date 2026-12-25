@@ -1,7 +1,7 @@
 // LOFI-FORK: tests for the top of a show's page (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { melt, showFacts, showTop } from "./showPage"
+import { fitsTwoLines, melt, showFacts, showTop } from "./showPage"
 
 /** The windows a show's picture stands in: the left half is what the open Duo gives it. */
 const WINDOWS = {
@@ -51,9 +51,9 @@ describe("the melting picture", () => {
     const stops = melt([1, 49, 98]).split(/, (?=rgba)/)
     expect(stops[0]).toBe("rgba(1, 49, 98, 0.000)")
     expect(stops.at(-1)).toBe("rgba(1, 49, 98, 1.000)")
-    expect(new Set(stops.map((stop) => stop.replace(/, [\d.]+\)$/, ""))).size).toBe(
-      1,
-    )
+    expect(
+      new Set(stops.map((stop) => stop.replace(/, [\d.]+\)$/, ""))).size,
+    ).toBe(1)
   })
 
   it("leaves and arrives slowly", () => {
@@ -75,5 +75,14 @@ describe("the line of facts", () => {
     ])
     expect(showFacts(["Arts › Books"], "")).toEqual(["Arts › Books"])
     expect(showFacts([], "")).toEqual([])
+  })
+})
+
+describe("the two lines about a show", () => {
+  it("are guessed to be enough for a short text only", () => {
+    expect(fitsTwoLines("Facts.", 342)).toBe(true)
+    expect(fitsTwoLines("a".repeat(72), 342)).toBe(true)
+    expect(fitsTwoLines("a".repeat(90), 342)).toBe(false)
+    expect(fitsTwoLines("a".repeat(90), 629)).toBe(true)
   })
 })
