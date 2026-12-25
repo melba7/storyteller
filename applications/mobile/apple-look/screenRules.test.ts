@@ -163,8 +163,10 @@ describe("the app's screens", () => {
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
       join("apple-look", "GroupedList.tsx"),
       join("apple-look", "SectionHeader.tsx"),
+      join("podcasts", "EpisodeBody.tsx"),
+      join("podcasts", "EpisodeInformation.tsx"),
       join("podcasts", "EpisodeRow.tsx"),
-      join("podcasts", "PodcastEpisode.tsx"),
+      join("podcasts", "EpisodeSection.tsx"),
       join("podcasts", "PressableScale.tsx"),
       join("podcasts", "SettingsGroup.tsx"),
       join("podcasts", "ShowHeader.tsx"),
