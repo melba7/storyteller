@@ -20,6 +20,8 @@ const AROUND = 11
 const WORDS = 3 * 19.67
 /** The disc of the round button at a row's end. */
 export const RESULT_DISC = 30
+/** The room of a number before the cover, in a chart. */
+export const RESULT_RANK = 26
 
 /** How high a result is: all of them the same, so that a list of them never moves. */
 export function useResultHeight(): number {
@@ -126,7 +128,6 @@ export function ResultsSkeleton({
   rows: number
   first?: boolean
 }) {
-  const height = useResultHeight()
   return (
     <SkeletonGroup>
       <View style={{ paddingTop: first ? 14 : 24, paddingBottom: 2 }}>
@@ -135,24 +136,33 @@ export function ResultsSkeleton({
         </View>
       </View>
       {Array.from({ length: rows }, (_, row) => (
-        <View
-          key={row}
-          className="flex-row items-center"
-          style={{ height, gap: GAP }}
-        >
-          <Skeleton width={COVER} height={COVER} radius={RADIUS.smallCover} />
-          <View className="flex-1 gap-2.5">
-            <Skeleton width="75%" height={12} radius={6} />
-            <Skeleton width="45%" height={12} radius={6} />
-          </View>
-          <Skeleton
-            width={RESULT_DISC}
-            height={RESULT_DISC}
-            radius={RESULT_DISC / 2}
-          />
-        </View>
+        <ResultShape key={row} />
       ))}
     </SkeletonGroup>
+  )
+}
+
+/** The shape of one result, for a `SkeletonGroup`. */
+export function ResultShape({ ranked = false }: { ranked?: boolean }) {
+  const height = useResultHeight()
+  return (
+    <View className="flex-row items-center" style={{ height, gap: GAP }}>
+      {ranked ? (
+        <View style={{ width: RESULT_RANK }}>
+          <Skeleton width={16} height={14} radius={5} />
+        </View>
+      ) : null}
+      <Skeleton width={COVER} height={COVER} radius={RADIUS.smallCover} />
+      <View className="flex-1 gap-2.5">
+        <Skeleton width="75%" height={12} radius={6} />
+        <Skeleton width="45%" height={12} radius={6} />
+      </View>
+      <Skeleton
+        width={RESULT_DISC}
+        height={RESULT_DISC}
+        radius={RESULT_DISC / 2}
+      />
+    </View>
   )
 }
 

@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Looks at the pages that one scrolls, types on and holds things on: Podcasts' New and Home from top
+# to bottom, Search while something is typed, and what a held cover, card and result show. On the
+# closed Duo and then on the open one, with a picture after every step.
+#
+#   duo-discover.sh [closed] [open] [new] [home] [search] [keep]    (all parts without a word)
+#
+# The helper gives LOOK_APP, LOOK_OUT and LOOK_PORT. Search asks Apple's directory, so the Mac has
+# to be online for "All Episodes" and "Shows".
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+source "$HERE/duo.sh"
+source "$HERE/duo-drive.sh"
+export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
+WORDS=" $* "
+has() { case "$WORDS" in *" $1 "*) return 0 ;; esac; return 1; }
+has closed || has open || WORDS="$WORDS closed open "
+has new || has home || has search || WORDS="$WORDS new home search "
+FAILED=""
+AT=""
+step() {
+  local name="$AT-$1"
+  shift
+  if "$@"; then echo "ok: $name"; else echo "FAILED: $name"; FAILED="$FAILED $name"; fi
+  sleep 1.5
+  picture "$name"
+}
+# Down the page, a picture for each screen of it.
+page_down() {
+  local at=2
+  while [ "$at" -le "$2" ]; do
+    step "$1-$at" scroll_down 1
+    at=$((at + 1))
+  done
+}
+menu_shows() {
+  names | grep "_UIContextMenu\|UIMenu\|Play Next" | head -n 3
+  [ "$(names | grep -c "Play Next")" -gt 0 ]
+}
+hold() { press_on "$1" 1.2 && sleep 1 && menu_shows; }
+close_menu() { tap 30 330; sleep 1; }
+
+walk() {
+  drive_open 9 || return 1
+  echo "The screen is: $(seen_screen)"
+  if has new; then
+    step new-1 true
+    names | grep -v RCT | head -n 40
+    page_down new 7
+    scroll_up 9
+  fi
+  if has home; then
+    step home-1 tap_on "^Home"
+    step home-held hold "^$(names | grep -oE "[^\"]*New · [0-9]+[mhd] ago" | head -n 1 | cut -c 1-12)"
+    close_menu
+    page_down home 5
+  fi
+  if has search; then
+    step search-1 tap_on "^Search"
+    step search-field tap_on "episodes and words said" || tap_on "Search podcasts"
+    type_text "harbor"
+    sleep 4
+    step search-typed true
+    names | grep -v RCT | head -n 30
+    page_down search 3
+    scroll_up 3
+    step search-transcripts tap_on "^Transcripts"
+  fi
+}
+
+uptime
+drive_phone "Storyteller discover Duo" && drive_build "${LOOK_OUT:?}" && drive_install "${LOOK_APP:?}" || exit 2
+drive_library "$DRIVE_DIR/library" "${LOOK_PORT:-8490}" || exit 2
+trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
+"$HINGE" -d "$UDID" portrait > /dev/null
+for AT in closed open; do
+  has "$AT" || continue
+  fold "$AT" || exit 2
+  walk
+done
+xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+"$HINGE" -d "$UDID" closed > /dev/null
+has keep || xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+uptime
+[ -z "$FAILED" ] || { echo "Failed:$FAILED"; exit 1; }
+echo "Every step worked."
