@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { useRouter } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import {
   type ReactNode,
   useEffect,
@@ -33,7 +33,7 @@ import { Artwork } from "./Artwork"
 import { PlayerClose } from "./PlayerClose"
 import { PlayerMenu } from "./PlayerMenu"
 import { panelContent } from "./PlayerPanelPage"
-import { showPlayerPanel, usePlayerPanel } from "./playerPanel"
+import { panelFrom, showPlayerPanel, usePlayerPanel } from "./playerPanel"
 import { usePlayingBlock } from "./usePlayingBlock"
 import { usePlayingColors } from "./usePlayingColors"
 
@@ -49,10 +49,12 @@ export function PlayerScreen() {
     playerShown()
     return () => playerGone()
   }, [])
-  // A screen that opened the player may have asked for a page (the menu's "View Transcript").
+  // A screen that opened the player may have asked for a page (the menu's "View Transcript"), and
+  // so may a link.
+  const { panel } = useLocalSearchParams<{ panel?: string }>()
   const [requested] = useState(() => {
     const page = takePlayerPageRequest()
-    showPlayerPanel(page === "transcript" ? "art" : (page ?? "art"))
+    showPlayerPanel(panelFrom(page ?? panel))
     return page
   })
   // The transcript is its own page, pushed once this one is up: a modal pushed while it still

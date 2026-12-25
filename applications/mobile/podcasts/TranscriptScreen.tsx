@@ -11,8 +11,8 @@ import {
 } from "react"
 import { View } from "react-native"
 
-import { At, PlayerBlock } from "@/apple-look/player/PlayerBlock"
 import { RoundButton } from "@/apple-look/player/PlayerBars"
+import { At, PlayerBlock } from "@/apple-look/player/PlayerBlock"
 import {
   PlayerGround,
   PlayerSpotProvider,

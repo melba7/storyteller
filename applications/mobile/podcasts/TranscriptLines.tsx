@@ -2,10 +2,10 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 import { View } from "react-native"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { usePlayerColors } from "@/apple-look/player/PlayerGround"
 import { PanelFade } from "@/apple-look/player/PlayerPanel"
 import { groundAt } from "@/apple-look/player/playerColors"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Text } from "@/components/ui/text"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"

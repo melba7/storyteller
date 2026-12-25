@@ -4,6 +4,7 @@ import { type ReactNode } from "react"
 import { View } from "react-native"
 import { useAnimatedStyle } from "react-native-reanimated"
 
+import { ToastHost } from "@/apple-look/Toast"
 import { usePanelMorph } from "@/podcasts/usePanelMorph"
 
 import { At, PlayerBlock, type PlayerBlockContent } from "./PlayerBlock"
@@ -12,7 +13,7 @@ import { PlayerPanel, type PlayerPanelContent } from "./PlayerPanel"
 import { PlayerPicture } from "./PlayerPicture"
 import { PullDown } from "./PullDown"
 import { type PlayerColors, groundAt, groundImage } from "./playerColors"
-import { HEAD_PICTURE, headHeight } from "./playerPlan"
+import { HEAD_PICTURE, ROW, headHeight } from "./playerPlan"
 import { usePlayerPlan } from "./usePlayerPlan"
 
 export interface PlayerFrameProps extends PlayerBlockContent {
@@ -130,6 +131,15 @@ export function PlayerFrame(props: PlayerFrameProps) {
                 {close}
               </At>
             ) : null}
+
+            {/* "Removed from Up Next · Undo", over the last row and not over the words. */}
+            <View
+              pointerEvents="box-none"
+              className="absolute inset-y-0"
+              style={{ left: plan.block.left, width: plan.block.width }}
+            >
+              <ToastHost bottom={plan.block.bottom + ROW.last + 8} />
+            </View>
           </View>
         </PlayerSpotProvider>
       </PlayerGround>
