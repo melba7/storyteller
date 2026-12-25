@@ -5,6 +5,7 @@ import { spokenLength } from "@/modules/podcasts/lengths"
 
 import {
   downloadLook,
+  downloadWords,
   factsLine,
   howFar,
   infoRows,
@@ -52,6 +53,18 @@ describe("the white pill", () => {
     expect(pillWords({ way: "listen" }, true)).toBe("Resume")
     expect(pillWords({ way: "read" }, false)).toBe("Read")
     expect(pillWords({ way: "read" }, true)).toBe("Read")
+  })
+
+  it("says that it is downloading from the first moment on", () => {
+    // For a large book over a slow line "0%" alone stood there for seconds.
+    expect(downloadWords({ label: "0%", part: 0 })).toBe("Downloading · 0%")
+    expect(downloadWords({ label: "42%", part: 0.42 })).toBe(
+      "Downloading · 42%",
+    )
+    expect(downloadWords({ label: "Waiting", part: 0 })).toBe("Waiting")
+    expect(downloadWords({ label: "Try Again", failed: true })).toBe(
+      "Try Again",
+    )
   })
 
   it("says as much of a download as there is room for in the cover's column", () => {

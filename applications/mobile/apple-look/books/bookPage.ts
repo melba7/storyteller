@@ -72,6 +72,8 @@ type Files = Partial<
   >
 >
 
+const WAITING = "Waiting"
+
 export interface DownloadLook {
   label: string
   /** How far it is, 0 to 1, while it runs or waits. */
@@ -95,7 +97,7 @@ export function downloadLook(
     return { label: `${Math.round(part * 100)}%`, part }
   }
   if (files.some((file) => file?.downloadStatus === "QUEUED")) {
-    return { label: "Waiting", part: 0 }
+    return { label: WAITING, part: 0 }
   }
   if (files.some((file) => file?.downloadStatus === "DOWNLOADED")) {
     return { label: "Downloaded", here: true }
@@ -103,6 +105,12 @@ export function downloadLook(
   return files.some((file) => file?.downloadStatus === "ERROR")
     ? { label: "Try Again", failed: true }
     : { label: "Download" }
+}
+
+/** The same where there is room for it: "Downloading · 0%" from the first moment on. */
+export function downloadWords({ label, part }: DownloadLook): string {
+  const runs = part !== undefined && label !== WAITING
+  return runs ? `Downloading · ${label}` : label
 }
 
 /** What a book consists of, the most that it can do first. */

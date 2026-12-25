@@ -41,11 +41,14 @@ const onOff = (on: boolean | null | undefined) =>
 function ProfileRow({
   title,
   value,
+  label = title,
   symbol,
   href,
 }: {
   title: string
   value?: ReactNode
+  /** What VoiceOver reads in place of the title, where the value is more than words. */
+  label?: string | undefined
   symbol: Symbol
   href: string
 }) {
@@ -54,6 +57,7 @@ function ProfileRow({
     <LinkRow
       title={title}
       value={value}
+      label={label}
       symbol={symbol}
       onPress={() => pushOnce(router, href)}
     />
@@ -144,6 +148,8 @@ export function SoundsRow() {
   )
 }
 
+const SIGN_IN = "Sign In Again"
+
 export function ServerRow() {
   const { data: servers } = useListServersQuery()
   const refused = useRefusedServers()
@@ -151,10 +157,11 @@ export function ServerRow() {
   return (
     <ProfileRow
       title="Book Server"
+      label={refused.length > 0 ? `Book Server, ${SIGN_IN}` : undefined}
       value={
         refused.length > 0 ? (
           <Text variant="body" className="text-destructive">
-            Sign In Again
+            {SIGN_IN}
           </Text>
         ) : !servers ? undefined : !first ? (
           "Not Connected"

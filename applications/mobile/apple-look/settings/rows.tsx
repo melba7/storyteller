@@ -16,6 +16,7 @@ import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
 
 import { Stepper } from "./Stepper"
+import { rowWords } from "./rowWords"
 
 type Common = {
   title: string
@@ -93,7 +94,7 @@ export function MenuRow<T extends string | number | boolean | null>({
         subtitle={line}
         value={label(value)}
         disabled={disabled}
-        accessibilityLabel={`${title}, ${label(value)}`}
+        accessibilityLabel={rowWords(title, label(value), line)}
         trailing={
           <SFIcon
             name="chevron.up.chevron.down"
@@ -122,12 +123,10 @@ export function LinkRow({
   symbol?: Symbol
   /** Something else than a symbol at the left. */
   leading?: ReactNode
-  /** What VoiceOver reads, when it is not the title and the value. */
+  /** What VoiceOver reads in place of the title. */
   label?: string
   onPress: () => void
 }) {
-  const said =
-    label ?? (typeof value === "string" ? `${title}, ${value}` : title)
   return (
     <GroupedRow
       title={title}
@@ -135,7 +134,7 @@ export function LinkRow({
       value={value}
       leading={leading}
       disabled={disabled}
-      accessibilityLabel={said}
+      accessibilityLabel={rowWords(label ?? title, value, line)}
       onPress={onPress}
     />
   )
@@ -212,7 +211,7 @@ export function ActionRow({
       disabled={disabled || busy}
       hideChevron
       trailing={busy ? <ActivityIndicator /> : undefined}
-      accessibilityLabel={label ?? title}
+      accessibilityLabel={rowWords(label ?? title, line)}
       onPress={onPress}
     />
   )

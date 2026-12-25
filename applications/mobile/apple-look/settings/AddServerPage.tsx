@@ -1,7 +1,7 @@
 // LOFI-FORK: the page that connects a Storyteller server, by its address or its QR code (see
 // FORK.md).
 import { CameraView } from "expo-camera"
-import { useRouter } from "expo-router"
+import { useNavigation, useRouter } from "expo-router"
 import { QrCode, X } from "lucide-react-native"
 import { useState } from "react"
 import { View } from "react-native"
@@ -20,9 +20,14 @@ const whole = (address: string) => address.replaceAll("/", "/\u2060")
 
 export function AddServerPage() {
   const router = useRouter()
+  const navigation = useNavigation()
   const [url, setUrl] = useState("")
   const [problem, setProblem] = useState<string | null>(null)
-  const scan = useScanSignIn(() => router.back())
+  // A slow server may answer when one has gone back already: then another page would close.
+  const goBack = () => {
+    if (navigation.isFocused()) router.back()
+  }
+  const scan = useScanSignIn(goBack)
   return (
     <SettingsPage title="Add Server" form>
       <GroupedSection
@@ -50,7 +55,7 @@ export function AddServerPage() {
           serverUrl={url}
           as={SignInPill}
           onError={setProblem}
-          onDone={() => router.back()}
+          onDone={goBack}
         />
       </View>
       <GroupedSection

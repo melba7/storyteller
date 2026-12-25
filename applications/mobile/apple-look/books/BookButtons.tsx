@@ -12,7 +12,13 @@ import { type BookWithRelations } from "@/database/books"
 import { spokenLength } from "@/modules/podcasts/lengths"
 
 import { type Does, downloadEntries, entryOf } from "./bookMenu"
-import { downloadLook, howFar, pillWords, wordsIn } from "./bookPage"
+import {
+  downloadLook,
+  downloadWords,
+  howFar,
+  pillWords,
+  wordsIn,
+} from "./bookPage"
 import { type Format, carryOn } from "./carryOn"
 
 const LISTEN = { name: "headphones", fallback: Headphones } as const
@@ -82,7 +88,7 @@ function FetchPill({ book, available, act, width }: Props) {
   if (!look) return null
   const entries = downloadEntries(book, available)
   const { label, part, failed = false } = look
-  const whole = part ? `Downloading · ${label}` : label
+  const whole = downloadWords(look)
   const words =
     width === undefined ? whole : wordsIn({ width, scale }, [whole, label])
   const [only, ...more] = entries
