@@ -13,6 +13,7 @@ import {
 import { Provider } from "react-redux"
 import { Uniwind } from "uniwind"
 
+import { AppTheme } from "@/apple-look/AppTheme" // LOFI-FORK: one look around the whole app (see FORK.md)
 import { BookTransferFeedback } from "@/components/BookTransferFeedback"
 import { StorytellerProvider } from "@/components/StorytellerProvider"
 import { PortalHost } from "@/components/ui/portal-context"
@@ -95,10 +96,13 @@ function Layout() {
                   Uniwind.updateInsets(insets)
                 }}
               >
-                <PortalHost>
-                  <Slot />
-                  <BookTransferFeedback />
-                </PortalHost>
+                {/* LOFI-FORK: the app's theme, also for what opens in a portal. The reader has its own inside it */}
+                <AppTheme>
+                  <PortalHost>
+                    <Slot />
+                    <BookTransferFeedback />
+                  </PortalHost>
+                </AppTheme>
               </SafeAreaListener>
             </SafeAreaProvider>
           </StorytellerProvider>

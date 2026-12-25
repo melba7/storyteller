@@ -48,9 +48,14 @@
       "purpose": "One @import of podcasts/themes.css, which declares the extra themes (Extra Dark, Midnight, Paper, Forest) and the reader's two (reader-light, reader-dark) as Uniwind variants. A block at the end gives the app's own light and dark themes Apple's colours (docs/POLISH-DESIGN.md); it sits at the end because Uniwind allows @import only at the top, where the upstream values would override it."
     },
     {
+      "file": "applications/mobile/app/_layout.tsx",
+      "markers": 2,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx)."
+    },
+    {
       "file": "applications/mobile/app/(root)/index.tsx",
-      "markers": 15,
-      "purpose": "On iOS the page is apple-look/books/BooksHome.tsx, and what follows is only for systems without iOS's bars. Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
+      "markers": 16,
+      "purpose": "On iOS Books is in the tabs, beside Podcasts, and the page only leads there (apple-look/ToTheTabs.tsx). What follows is only for systems without iOS's bars. Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
     },
     {
       "file": "applications/mobile/metro.config.js",
@@ -94,8 +99,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookImportedListener.ts",
-      "markers": 1,
-      "purpose": "A book that another app opens goes back to the Books home that is there, instead of putting a second one over it."
+      "markers": 2,
+      "purpose": "A book that another app opens closes what lies over the tabs and shows Books in them (apple-look/goToSection.ts), instead of putting a second book list over the first. The imported book's page then opens in the tab one is in."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",

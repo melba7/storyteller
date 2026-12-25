@@ -1,80 +1,11 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
-import { Stack, ThemeProvider, useNavigation, useTheme } from "expo-router"
-import {
-  type ComponentProps,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-} from "react"
+import { Stack } from "expo-router"
 import { useReducedMotion } from "react-native-reanimated"
-import { ScopedTheme, Uniwind, useCSSVariable } from "uniwind"
+import { useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
 import { playerPresented } from "@/modules/podcasts/playerPresented"
-import { slideStarted } from "@/modules/podcasts/tabWarm"
 import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
-import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
-
-// The generated uniwind-types.d.ts only lists light and dark until Metro runs with the extra
-// themes from metro.config.js, so the name is cast.
-type ThemeName = ComponentProps<typeof ScopedTheme>["theme"]
-
-/**
- * The tabs, the account sheet (Profile), the player that slides up over the whole glass and is pulled
- * down again, and the transcript as a page over the whole display. Everything in the section, the sheets and
- * the mini player too, takes its colours from the listener's chosen theme (Profile > Appearance)
- * because the whole section sits inside one ScopedTheme. iOS draws the top bars itself, light or
- * dark by what the navigation theme says, so the section has one of its own: with the app's,
- * a dark theme in a light app got black titles on its dark pages.
- */
-export default function PodcastsLayout() {
-  const { name, dark } = usePodcastsTheme()
-  const app = useTheme()
-  const bars = useMemo(() => ({ ...app, dark }), [app, dark])
-  useColorsFollow(name)
-  useSlideTold()
-  return (
-    <ThemeProvider value={bars}>
-      <ScopedTheme theme={name as ThemeName}>
-        <ThemedStack />
-      </ScopedTheme>
-    </ThemeProvider>
-  )
-}
-
-/**
- * Tells the tabs when the section starts to slide in over Books, so the tab one sees draws its
- * page after the slide has begun (modules/podcasts/tabWarm.ts).
- */
-function useSlideTold() {
-  const navigation = useNavigation()
-  useEffect(
-    () =>
-      navigation.addListener(
-        "transitionStart" as never,
-        (event: { data?: { closing?: boolean } }) => {
-          if (!event.data?.closing) slideStarted()
-        },
-      ),
-    [navigation],
-  )
-}
-
-/**
- * Colours that are read as a value (useCSSVariable: the tab bar's icons, the top bars' titles and
- * buttons) kept those of the theme before, until the app was started again: Uniwind reads them
- * anew when a variable changes, but not when a ScopedTheme does. So a change of the theme, by the
- * listener or by the phone at sunset, is told as a change of its variables, of which there is none.
- */
-function useColorsFollow(theme: string) {
-  const shown = useRef(theme)
-  useLayoutEffect(() => {
-    if (shown.current === theme) return
-    shown.current = theme
-    Uniwind.updateCSSVariables(theme as ThemeName, {})
-  }, [theme])
-}
 
 /**
  * What the player's sheet tells the player gate (modules/podcasts/playerGate.ts): a swipe down
@@ -98,8 +29,13 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
-/** The stack, with the theme's background behind the screens while they slide. */
-function ThemedStack() {
+/**
+ * The tabs with Books and Podcasts, the account sheet (Profile) and the player as sheets that slide
+ * up over them and swipe down, and the transcript as a page over the whole display. The colours are
+ * those of the app's theme (apple-look/AppTheme.tsx, in app/_layout.tsx), with its background
+ * behind the screens while they slide.
+ */
+export default function PodcastsLayout() {
   const background = useCSSVariable("--color-background") as string
   const reduceMotion = useReducedMotion()
   return (

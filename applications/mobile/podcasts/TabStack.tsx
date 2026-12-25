@@ -2,6 +2,18 @@
 import { Stack } from "expo-router"
 import { useCSSVariable } from "uniwind"
 
+import { TabHalf } from "@/apple-look/TabHalf"
+
+/**
+ * A tab's first pages change places at once, without a slide. The one that waits behind the stack
+ * is told to be drawn but not shown, which react-native-screens takes for a mistake in a stack and
+ * stops the app, unless it is not told that the page is one of a stack's. iOS knows it anyway.
+ */
+const FIRST_PAGE = {
+  animation: "none",
+  unstable_nativeProps: { isNativeStack: false },
+} as const
+
 /**
  * A tab's own stack, so a show's page opened here keeps the tab bar. Every screen gets the
  * native iOS 26 header (transparent, no shadow, a back button without its label), which
@@ -9,12 +21,20 @@ import { useCSSVariable } from "uniwind"
  * root's `<StatusBar>`, not here: the native `statusBarStyle` option needs a setting that
  * Expo turns off. (On iOS 27 iOS picks the colour itself, see docs/ARCHITECTURE.md.) Every
  * screen, an episode's page too, is a plain push in this stack.
+ *
+ * A tab has two first pages, Podcasts' (`index`) and Books' (`books`): apple-look/TabHalf.tsx puts
+ * the right one at the bottom of the stack.
  */
 export function TabStack() {
   const tint = useCSSVariable("--color-foreground") as string
   const background = useCSSVariable("--color-background") as string
   return (
     <Stack
+      layout={({ state, navigation, children }) => (
+        <TabHalf state={state} navigation={navigation}>
+          {children}
+        </TabHalf>
+      )}
       screenOptions={{
         headerShown: true,
         // A tab not drawn yet (podcasts/useTabDrawn.ts) has no title of its own, and the bar would
@@ -28,6 +48,9 @@ export function TabStack() {
         // Nothing white behind a list while it loads or bounces.
         contentStyle: { backgroundColor: background },
       }}
-    />
+    >
+      <Stack.Screen name="index" options={FIRST_PAGE} />
+      <Stack.Screen name="books" options={FIRST_PAGE} />
+    </Stack>
   )
 }
