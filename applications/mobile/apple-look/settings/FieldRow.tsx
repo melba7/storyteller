@@ -20,7 +20,7 @@ export function FieldRow({
 }) {
   const { quiet, accent } = useTone()
   return (
-    <View className="justify-center px-4 py-1.5">
+    <View className="justify-center px-5 py-1.5">
       <TextInput
         className="text-foreground min-h-10 py-1 text-[16.99px] leading-[21.46px]"
         accessibilityLabel={label}

@@ -8,10 +8,9 @@ import { Alert, FlatList } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { EmptyState } from "@/podcasts/EmptyState"
-import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { groupedScreenClass } from "../GroupedList"
+import { SettingsBar } from "./SettingsBar"
 import { columnSides } from "./column"
 
 function todaysLog() {
@@ -70,8 +69,13 @@ export function LogPage() {
   return (
     <>
       <FlatList
-        className={`flex-1 ${groupedScreenClass}`}
-        contentContainerStyle={{ ...sides, paddingTop: 12, paddingBottom: 48 }}
+        className="bg-sheet flex-1"
+        contentContainerStyle={{
+          ...sides,
+          flexGrow: 1,
+          paddingTop: 12,
+          paddingBottom: 48,
+        }}
         contentInsetAdjustmentBehavior="automatic"
         data={lines ?? []}
         keyExtractor={(_, index) => String(index)}
@@ -91,7 +95,7 @@ export function LogPage() {
           </Text>
         )}
       />
-      <ScreenBar
+      <SettingsBar
         title="Today's Log"
         right={
           <>

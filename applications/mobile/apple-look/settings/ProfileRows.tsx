@@ -41,12 +41,12 @@ import { SmallBars } from "./ListeningBars"
 import { appearanceValue } from "./appearance"
 import { addDays, periodOf } from "./listening"
 import * as places from "./places"
-import { LinkRow, RowSymbol } from "./rows"
+import { AccentSymbol, LinkRow } from "./rows"
 import { useAdSettings, useSwitchState } from "./useAdSettings"
 import { useListening } from "./useListening"
 
 /** Where the words of the rows with a symbol start: the line between two rows starts there too. */
-export const PROFILE_INSET = 56
+export const PROFILE_INSET = 62
 
 const onOff = (on: boolean | null | undefined) =>
   on === null || on === undefined ? undefined : on ? "On" : "Off"
@@ -94,7 +94,7 @@ export function StatsRow() {
       line={time}
       label={`Listening Stats, ${time}`}
       leading={
-        <RowSymbol symbol={{ name: "chart.bar", fallback: ChartBar }} />
+        <AccentSymbol symbol={{ name: "chart.bar", fallback: ChartBar }} />
       }
       value={week ? <SmallBars bars={week.bars} /> : undefined}
       onPress={() => pushOnce(router, ACCOUNT_STATS_HREF)}

@@ -18,7 +18,8 @@ import { Artwork } from "@/podcasts/Artwork"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { GroupedSection } from "../GroupedList"
-import { ActionRow, FactRow, LinkRow } from "./rows"
+import { PICTURE, PICTURE_INSET, PictureRow } from "./PictureRow"
+import { ActionRow, FactRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"
 import { type Listening } from "./useListening"
 import { useShowsHeard } from "./useShowsHeard"
@@ -73,13 +74,13 @@ export function ShowsHeard({ days }: { days: number }) {
   const heard = useShowsHeard(days)
   if (heard.length === 0) return null
   return (
-    <GroupedSection title="Shows" separatorInset={72}>
+    <GroupedSection title="Shows" separatorInset={PICTURE_INSET}>
       {heard.map(({ show, episodes }) => (
-        <LinkRow
+        <PictureRow
           key={show.id}
           title={show.title}
-          value={`${episodes} ${episodes === 1 ? "Episode" : "Episodes"}`}
-          leading={<Artwork uri={show.imageUrl} size={44} />}
+          line={`${episodes} ${episodes === 1 ? "episode" : "episodes"}`}
+          picture={<Artwork uri={show.imageUrl} size={PICTURE} />}
           onPress={() => leave(showHref(lastTabSegments(), show.id))}
         />
       ))}
@@ -95,14 +96,13 @@ export function BooksHeard({ times }: { times: Record<string, number> }) {
   const { rows, gone } = booksByTime(times, library)
   if (rows.length === 0 && gone === 0) return null
   return (
-    <GroupedSection title="Books" separatorInset={72}>
+    <GroupedSection title="Books" separatorInset={PICTURE_INSET}>
       {rows.map(({ book, seconds }) => (
-        <LinkRow
+        <PictureRow
           key={book.uuid}
           title={book.title}
-          line={book.authors[0]?.name}
-          value={formatDuration(seconds)}
-          leading={<BookPicture book={book} />}
+          line={formatDuration(seconds)}
+          picture={<BookPicture book={book} />}
           onPress={() => leave(`/book/${book.uuid}`)}
         />
       ))}
@@ -119,7 +119,7 @@ function BookPicture({ book }: { book: BookWithRelations }) {
   return (
     <View
       className="bg-secondary overflow-hidden rounded-[5px]"
-      style={{ width: 44, height: hasText ? 66 : 44 }}
+      style={{ width: PICTURE, height: hasText ? PICTURE * 1.5 : PICTURE }}
     >
       {hasText ? <EbookCover book={book} /> : <AudiobookCover book={book} />}
     </View>

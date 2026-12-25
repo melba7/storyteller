@@ -3,11 +3,10 @@ import { type ReactNode } from "react"
 import { ScrollView } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
-import { cn } from "@/lib/utils"
-import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { groupedScreenClass } from "../GroupedList"
+import { SheetGroups } from "../GroupedList"
+import { SettingsBar } from "./SettingsBar"
 import { columnSides } from "./column"
 
 /**
@@ -26,7 +25,7 @@ export function SettingsPage({
   title: string
   /** A large title, for the sheet's first page. */
   large?: boolean
-  /** Buttons for the bar, as in `ScreenBar`. */
+  /** Buttons for the bar, as in `ScreenBar`. A sheet's first page has "Done" without them. */
   left?: ReactNode
   right?: ReactNode
   form?: boolean
@@ -34,12 +33,12 @@ export function SettingsPage({
 }) {
   const sides = columnSides(usePageFrame())
   const page = {
-    className: cn("flex-1", groupedScreenClass),
-    contentContainerStyle: { ...sides, paddingBottom: 48 },
+    className: "bg-sheet flex-1",
+    contentContainerStyle: { ...sides, flexGrow: 1, paddingBottom: 48 },
     contentInsetAdjustmentBehavior: "automatic" as const,
   }
   return (
-    <>
+    <SheetGroups>
       {form ? (
         <KeyboardAwareScrollView
           {...page}
@@ -55,7 +54,7 @@ export function SettingsPage({
           {children}
         </ScrollView>
       )}
-      <ScreenBar title={title} large={large} left={left} right={right} />
-    </>
+      <SettingsBar title={title} large={large} left={left} right={right} />
+    </SheetGroups>
   )
 }

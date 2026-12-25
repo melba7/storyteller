@@ -8,6 +8,7 @@ import { ActivityIndicator, View } from "react-native"
 
 import { Menu } from "@/components/ui/menu"
 import { Switch } from "@/components/ui/switch"
+import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
 
@@ -23,14 +24,9 @@ type Common = {
   disabled?: boolean | undefined
 }
 
-/** A symbol at the left of a row, in a column of its own so that all titles stand in one line. */
-export function RowSymbol({ symbol }: { symbol: Symbol }) {
-  const { accent } = useTone()
-  return (
-    <View className="w-7 items-center">
-      <SFIcon {...symbol} size={20} color={accent} />
-    </View>
-  )
+/** The symbol at the left of a row. The row keeps a column for it. */
+export function AccentSymbol({ symbol }: { symbol: Symbol }) {
+  return <SFIcon {...symbol} size={22} color={useTone().accent} />
 }
 
 /** Yes or no. The switch waits until `on` is known, and its row keeps its height meanwhile. */
@@ -115,7 +111,7 @@ export function LinkRow({
   line,
   value,
   symbol,
-  leading = symbol ? <RowSymbol symbol={symbol} /> : undefined,
+  leading = symbol ? <AccentSymbol symbol={symbol} /> : undefined,
   label,
   disabled,
   onPress,
@@ -208,7 +204,7 @@ export function ActionRow({
     <GroupedRow
       title={title}
       subtitle={line}
-      leading={symbol ? <RowSymbol symbol={symbol} /> : undefined}
+      leading={symbol ? <AccentSymbol symbol={symbol} /> : undefined}
       tinted={!destructive}
       destructive={destructive}
       disabled={disabled || busy}
@@ -246,6 +242,19 @@ export function CheckRow({
         onPress()
       }}
     />
+  )
+}
+
+/** What went wrong, in red, under the row it belongs to or under a group. */
+export function Problem({ children }: { children: ReactNode }) {
+  return (
+    <Text
+      variant="caption"
+      className="text-destructive"
+      accessibilityLiveRegion="polite"
+    >
+      {children}
+    </Text>
   )
 }
 

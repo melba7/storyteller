@@ -1,5 +1,4 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Stack, useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
@@ -20,7 +19,6 @@ import {
 } from "@/apple-look/settings/ProfileRows"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
 
-import { useBarWord } from "./useBarWord"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 /**
@@ -29,21 +27,9 @@ import { useStatusBarStyle } from "./usePodcastsTheme"
  */
 export function Profile() {
   const statusBarStyle = useStatusBarStyle()
-  const router = useRouter()
-  const barWord = useBarWord()
   return (
     <>
-      <SettingsPage
-        large
-        title="Profile"
-        right={
-          <Stack.Toolbar.Button
-            {...barWord("Done", "checkmark")}
-            accessibilityLabel="Done"
-            onPress={() => router.dismiss()}
-          />
-        }
-      >
+      <SettingsPage large title="Profile">
         <GroupedSection separatorInset={PROFILE_INSET}>
           <StatsRow />
         </GroupedSection>

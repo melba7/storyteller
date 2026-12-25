@@ -3,10 +3,9 @@
 import { Link, useRouter } from "expo-router"
 import { Plus, Server as ServerIcon } from "lucide-react-native"
 import { useState } from "react"
-import { Alert, View } from "react-native"
+import { Alert } from "react-native"
 
 import { LoginButton } from "@/components/LoginButton"
-import { Text } from "@/components/ui/text"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
@@ -19,7 +18,7 @@ import { GroupedRow, GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { SignInAgainRow, SignInRow } from "./SignInButtons"
 import { ACCOUNT_ADD_SERVER_HREF } from "./places"
-import { ActionRow, FactRow } from "./rows"
+import { ActionRow, FactRow, Problem } from "./rows"
 
 type Server = NonNullable<ReturnType<typeof useListServersQuery>["data"]>[number]
 
@@ -85,8 +84,16 @@ function ServerGroup({ server }: { server: Server }) {
   return (
     <GroupedSection
       footer={
-        problem ??
-        (refused ? undefined : "Your books, places and highlights come from here.")
+        problem ? (
+          <Problem>{problem}</Problem>
+        ) : refused ? (
+          <Problem>
+            The server no longer knows this phone. Until you sign in again, no
+            new books and covers arrive.
+          </Problem>
+        ) : (
+          "Your books, places and highlights come from here."
+        )
       }
     >
       <Link href={address} asChild>
@@ -100,14 +107,6 @@ function ServerGroup({ server }: { server: Server }) {
       </Link>
       {server.username ? (
         <FactRow title="Signed In As" value={server.username} />
-      ) : null}
-      {server.username && refused ? (
-        <View className="px-4 pt-3">
-          <Text variant="second" className="text-destructive">
-            The server no longer knows this phone. Until you sign in again, no
-            new books and covers arrive.
-          </Text>
-        </View>
       ) : null}
       {server.username ? (
         refused ? (

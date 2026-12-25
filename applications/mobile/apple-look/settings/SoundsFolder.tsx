@@ -134,7 +134,7 @@ export function SoundsFolder({
           />
         ) : null}
         {message || status.lastError ? (
-          <View className="px-4 py-3" accessibilityLiveRegion="polite">
+          <View className="px-5 py-3" accessibilityLiveRegion="polite">
             {message ? <Text variant="second">{message}</Text> : null}
             {status.lastError ? (
               <Text variant="second" className="text-destructive">

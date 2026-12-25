@@ -22,7 +22,10 @@ export function ThemesPage({ editor }: { editor: string }) {
   const router = useRouter()
   const { data: preferences } = useGetGlobalPreferencesQuery()
   const open = (name: string) =>
-    pushOnce(router, `${editor}/${encodeURIComponent(name)}` as Href & string)
+    pushOnce(router, { pathname: `${editor}/[name]`, params: { name } } as {
+      pathname: "/custom-theme/[name]"
+      params: { name: string }
+    })
   return (
     <SettingsPage title="Custom Themes">
       <GroupedSection footer="A theme has the colours of a book's page. Swipe one to the left to delete it.">
@@ -69,7 +72,7 @@ function Themes({
   }
 
   return (
-    <GroupedSection title={dark ? "Dark" : "Light"} separatorInset={64}>
+    <GroupedSection title={dark ? "Dark" : "Light"} separatorInset={62}>
       {themes.map((theme) => (
         <SwipeAway
           key={theme.name}
@@ -102,11 +105,11 @@ export function ThemeSwatch({
 }) {
   return (
     <View
-      className="border-foreground/20 h-9 w-9 items-center justify-center rounded-[10px] border"
+      className="border-foreground/20 h-[30px] w-[30px] items-center justify-center rounded-[8px] border"
       style={{ backgroundColor: background }}
     >
       <Text
-        variant="rowTitle"
+        variant="caption"
         allowFontScaling={false}
         style={{ color: foreground, fontFamily: "Literata_500Medium" }}
       >

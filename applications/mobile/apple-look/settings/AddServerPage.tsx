@@ -12,7 +12,7 @@ import { GroupedSection } from "../GroupedList"
 import { FieldRow } from "./FieldRow"
 import { SettingsPage } from "./SettingsPage"
 import { SignInPill } from "./SignInButtons"
-import { ActionRow } from "./rows"
+import { ActionRow, Problem } from "./rows"
 import { useScanSignIn } from "./useScanSignIn"
 
 export function AddServerPage() {
@@ -53,8 +53,11 @@ export function AddServerPage() {
       <GroupedSection
         title="Or with a QR Code"
         footer={
-          scan.problem ??
-          "Your server shows the code at /device/start, for example https://yourdomain.com/device/start."
+          scan.problem ? (
+            <Problem>{scan.problem}</Problem>
+          ) : (
+            "Your server shows the code at /device/start, for example https://yourdomain.com/device/start."
+          )
         }
       >
         {scan.scanning === "closed" ? (

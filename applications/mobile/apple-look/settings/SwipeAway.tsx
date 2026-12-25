@@ -33,7 +33,7 @@ export function SwipeAway({
         </Pressable>
       )}
     >
-      <View className="bg-card">{children}</View>
+      <View className="bg-sheet-group">{children}</View>
     </Swipeable>
   )
 }

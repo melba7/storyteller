@@ -48,7 +48,7 @@ export function ColorRow({
       />
       {open ? (
         <ColorPicker
-          className="gap-4 px-4 pt-1 pb-4"
+          className="gap-4 px-5 pt-1 pb-4"
           value={value}
           {...(onChange
             ? {

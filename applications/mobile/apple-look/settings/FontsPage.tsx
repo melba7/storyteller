@@ -85,7 +85,7 @@ export function FontsPage() {
 /** The font's name and a line of all its letters, both in the font itself. */
 function FontSample({ font: { name } }: { font: CustomFont }) {
   return (
-    <View className="gap-1 px-4 py-3" accessible>
+    <View className="gap-1 px-5 py-3" accessible>
       <Text variant="body" style={{ fontFamily: name }}>
         {name}
       </Text>
