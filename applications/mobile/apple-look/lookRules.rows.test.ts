@@ -82,6 +82,14 @@ describe("the rows of every list", () => {
     expect(code("EpisodeButtons")).toMatch(/pointerEvents="box-none"/)
   })
 
+  it("show in the same place what is on the phone while several are picked", () => {
+    // The buttons go then, and "Download" is one of the things to do with the picked ones.
+    const row = code("EpisodeRow")
+    expect(row).toMatch(
+      /picking \? \(\s*download \? \(\s*<View\b[^>]*marginRight: BUTTON\.touch - END_OUT[^>]*>\s*<DownloadSign info=\{download\} \/>/,
+    )
+  })
+
   it("take their colours from what they stand on", () => {
     for (const name of ["EpisodeRow", "RowLook", "BookmarkRow", "PlayButton"]) {
       expect(code(name), name).toMatch(/= useTone\(\)/)

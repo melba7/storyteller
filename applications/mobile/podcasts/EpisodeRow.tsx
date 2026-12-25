@@ -5,6 +5,7 @@ import { type ReactNode, memo, useMemo } from "react"
 import { Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { rowMeta, rowState } from "@/modules/podcasts/episodeLook"
 import {
@@ -13,7 +14,7 @@ import {
   rowSign,
   stripHtml,
 } from "@/modules/podcasts/episodeRowLook"
-import { CHOSEN, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
+import { CHOSEN, END_OUT, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { spokenLength } from "@/modules/podcasts/lengths"
@@ -244,7 +245,21 @@ function EpisodeRowView({
           pointerEvents={picking ? "none" : "auto"}
         >
           <EpisodePill episode={episode} show={show} />
-          {picking ? null : <EpisodeEnd episode={episode} menu={menu} />}
+          {picking ? (
+            download ? (
+              <View
+                className="items-center"
+                style={{
+                  width: BUTTON.touch,
+                  marginRight: BUTTON.touch - END_OUT,
+                }}
+              >
+                <DownloadSign info={download} />
+              </View>
+            ) : null
+          ) : (
+            <EpisodeEnd episode={episode} menu={menu} />
+          )}
         </View>
       </View>
     )
