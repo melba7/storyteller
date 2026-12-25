@@ -5,12 +5,14 @@ import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
 import { type StoredEpisode, formatDuration } from "./library"
 
-/** The picture beside a list and on the open phone upright, on the closed phone, and on its side. */
+/** The picture beside a list and on the open phone upright, on other phones, and on their side. */
 const LARGE = 300
 const MIDDLE = 200
 const SMALL = 160
 /** A window lower than this is a phone on its side. */
 const LOW = 500
+/** One as wide as this is the open phone's, upright. */
+const WIDE = 600
 
 /** Where the picture starts under the glass's upper edge when the bar's buttons stand at the side. */
 const TOP = 36
@@ -20,11 +22,13 @@ const UNDER_BAR = 10
 /** How large the episode's picture is, and how far from the window's upper edge it starts. */
 export function episodeTop(
   room: { width: number; height: number },
+  /** It stands in the left half of the open phone, beside a list. */
+  beside: boolean,
   bar: { height: number; atSide: boolean },
 ): { side: number; top: number } {
-  const wide = room.width >= 420 && room.height >= LOW
+  const large = beside || room.width >= WIDE
   return {
-    side: room.height < LOW ? SMALL : wide ? LARGE : MIDDLE,
+    side: room.height < LOW ? SMALL : large ? LARGE : MIDDLE,
     top: bar.atSide ? TOP : bar.height + UNDER_BAR,
   }
 }

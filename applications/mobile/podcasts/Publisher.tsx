@@ -1,6 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useSegments } from "expo-router"
-import { useHeaderHeight } from "expo-router/react-navigation"
 import { CloudOff, Podcast } from "lucide-react-native"
 import { useCallback, useMemo } from "react"
 import { FlatList, View } from "react-native"
@@ -26,8 +25,10 @@ import { EmptyState } from "./EmptyState"
 import { PressableScale } from "./PressableScale"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
+import { TopShade } from "./TopShade"
 import { ZoomLink } from "./ZoomLink"
 import { useShows } from "./hooks"
+import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { useGridFrame, usePageFrame } from "./usePageFrame"
 import { usePublisher } from "./usePublisher"
@@ -66,6 +67,8 @@ export function PublisherPage({ name }: { name: string }) {
   const { data, loading, error, retry } = usePublisher(name)
   const grid = useGridFrame("shows")
   const clearTop = useClearTop()
+  const { barHeight, away, headGone, onHeadBottom, onScroll } =
+    useBarOverPicture()
   const { mine, others } = useMemo(
     () => sortPublisher(name, followed ?? [], data?.shows ?? []),
     [name, followed, data],
@@ -137,6 +140,8 @@ export function PublisherPage({ name }: { name: string }) {
         style={{ backgroundColor: tone.page }}
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.gridRows }}
+        scrollEventThrottle={32}
+        onScroll={onScroll}
         data={rows}
         keyExtractor={rowKey}
         renderItem={renderItem}
@@ -145,6 +150,8 @@ export function PublisherPage({ name }: { name: string }) {
           <Head
             name={name}
             line={channelLine(mine.length + others.length, data?.more ?? false)}
+            barHeight={barHeight}
+            onBottom={onHeadBottom}
           />
         }
         ListFooterComponent={
@@ -158,6 +165,11 @@ export function PublisherPage({ name }: { name: string }) {
           />
         }
       />
+      <TopShade
+        page={headGone ? null : tone.card}
+        shown={away}
+        barHeight={barHeight}
+      />
       <Stack.Screen options={clearTop} />
       <ScreenBar title={name} titleHidden />
     </>
@@ -168,16 +180,31 @@ export function PublisherPage({ name }: { name: string }) {
 const HEAD = { over: 76, under: 40 } as const
 
 /** The name on a quiet ground of its own, with a hard edge under it. */
-function Head({ name, line }: { name: string; line: string }) {
+function Head({
+  name,
+  line,
+  barHeight,
+  onBottom,
+}: {
+  name: string
+  line: string
+  barHeight: number
+  /** Called with how far under the bar the head ends. */
+  onBottom: (bottom: number) => void
+}) {
   const tone = useTone()
   const { left, right } = usePageFrame()
-  const barHeight = useHeaderHeight()
   const { width } = useWindowFrame()
   const fold = useStandingFold()
   // While the phone is half folded the words stand in its left half, and none lies on the fold.
   const bent = useHalfFolded() && fold !== null
   return (
-    <View style={{ backgroundColor: tone.card, marginTop: -barHeight }}>
+    <View
+      style={{ backgroundColor: tone.card, marginTop: -barHeight }}
+      onLayout={({ nativeEvent: { layout } }) =>
+        onBottom(layout.height - barHeight)
+      }
+    >
       {/* Pulling the list down past its top shows the head's ground. */}
       <View
         pointerEvents="none"

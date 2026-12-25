@@ -7,6 +7,7 @@ import { FlatList, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { ToneProvider, useTone } from "@/apple-look/Tone"
+import { colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { statusBarOnWash } from "@/modules/podcasts/headerWash"
@@ -28,6 +29,7 @@ import { shareContent } from "./ShareButton"
 import { websiteItem } from "./ShowBarButtons"
 import { EpisodesHeading, HERE_SHOW } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
+import { TopShade } from "./TopShade"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { usePageFrame } from "./usePageFrame"
@@ -54,7 +56,8 @@ export function PodcastPreview({
   const { dark } = useTheme()
   const { preview, error, again, follow, following, problem, isFocused } =
     usePreview(feedUrl, episode)
-  const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
+  const { barHeight, away, headGone, onHeadBottom, onScroll } =
+    useBarOverPicture()
   const beside = useStandingFold() !== null
   const clearTop = useClearTop()
   const show = useMemo(() => {
@@ -98,6 +101,11 @@ export function PodcastPreview({
               }
             />
           </Halves>
+          <TopShade
+            page={dark || !headGone ? colorOf(page) : null}
+            shown={away}
+            barHeight={barHeight}
+          />
         </ToneProvider>
       )}
       <Stack.Screen options={clearTop} />

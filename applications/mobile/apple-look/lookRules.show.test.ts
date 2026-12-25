@@ -88,4 +88,15 @@ describe("the show and episode pages", () => {
       expect(code(name)).not.toMatch(/<ScrollView\b/)
     }
   })
+
+  it("shades the clock and the buttons where iOS's own shade is off", () => {
+    // `useClearTop` turns it off on an iPhone Duo, whose upright open screen has them on top.
+    const clear = [...SCREENS].filter(([, text]) =>
+      /useClearTop\(\)/.test(text),
+    )
+    expect(clear.length).toBeGreaterThan(3)
+    for (const [name, text] of clear) {
+      expect(text, name).toMatch(/<TopShade\b/)
+    }
+  })
 })

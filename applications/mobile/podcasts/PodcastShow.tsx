@@ -7,6 +7,7 @@ import { Alert } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { ToneProvider } from "@/apple-look/Tone"
+import { colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { unsubscribe } from "@/modules/podcasts/db"
@@ -24,6 +25,7 @@ import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowEpisodeList } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
+import { TopShade } from "./TopShade"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { useSelection } from "./useSelection"
@@ -48,7 +50,8 @@ export function PodcastShow({ id }: { id: string }) {
   const page = colors?.page ?? PLAIN_PAGE
   const selection = useSelection()
   const { start } = selection
-  const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
+  const { barHeight, away, headGone, onHeadBottom, onScroll } =
+    useBarOverPicture()
   const beside = useStandingFold() !== null
   const focused = useIsFocused()
   const clearTop = useClearTop()
@@ -131,6 +134,11 @@ export function PodcastShow({ id }: { id: string }) {
               }
             />
           </Halves>
+          <TopShade
+            page={dark || !headGone ? colorOf(page) : null}
+            shown={away}
+            barHeight={barHeight}
+          />
         </ToneProvider>
       )}
       <Stack.Screen options={clearTop} />

@@ -4,6 +4,7 @@ import { CloudOff, SearchX } from "lucide-react-native"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import Animated, { FadeIn } from "react-native-reanimated"
 
+import { useHalf } from "@/apple-look/Halves"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { MOVE } from "@/apple-look/look"
@@ -20,7 +21,8 @@ export function useEpisodeTop() {
   const room = useWindowFrame()
   const height = useHeaderHeight()
   const atSide = useWhenSeen(useVerticalBarEdgeIOS()) !== null
-  const { side, top } = episodeTop(room, { height, atSide })
+  const beside = useHalf() === "left"
+  const { side, top } = episodeTop(room, beside, { height, atSide })
   return { side, marginTop: top - height, barHeight: height }
 }
 

@@ -44,6 +44,15 @@ export function showTop({
   }
 }
 
+/** The parts of a page's colour as the themes and `colorOf` write it, "#0b1426" or "rgb(1, 49, 98)". */
+export function rgbOf(color: string): Rgb {
+  const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(color)
+  const [red = 0, green = 0, blue = 0] = hex
+    ? hex.slice(1).map((part) => Number.parseInt(part, 16))
+    : (color.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+  return [red, green, blue]
+}
+
 const MELT_STEPS = 10
 
 /**

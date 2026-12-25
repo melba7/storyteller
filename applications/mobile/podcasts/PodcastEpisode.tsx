@@ -18,7 +18,9 @@ import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ShowEpisodes } from "./ShowEpisodes"
 import { SourceList } from "./SourceList"
+import { TopShade } from "./TopShade"
 import { episodeBarItems } from "./episodeBarItems"
+import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { type EpisodeOnPage, useEpisodePage } from "./useEpisodePage"
 
@@ -105,21 +107,27 @@ function EpisodeAlone({
 }: EpisodeOnPage & { episode: StoredEpisode }) {
   const tone = useTone()
   const { side, marginTop } = useEpisodeTop()
+  const { barHeight, away, onScroll } = useBarOverPicture()
   return (
-    <ScrollView
-      className="flex-1"
-      style={{ backgroundColor: tone.page }}
-      contentInsetAdjustmentBehavior="automatic"
-    >
-      <View style={{ marginTop, paddingBottom: BOTTOM }}>
-        <EpisodeBody
-          episode={episode}
-          show={show}
-          side={side}
-          problem={problem}
-        />
-      </View>
-    </ScrollView>
+    <>
+      <ScrollView
+        className="flex-1"
+        style={{ backgroundColor: tone.page }}
+        contentInsetAdjustmentBehavior="automatic"
+        scrollEventThrottle={32}
+        onScroll={onScroll}
+      >
+        <View style={{ marginTop, paddingBottom: BOTTOM }}>
+          <EpisodeBody
+            episode={episode}
+            show={show}
+            side={side}
+            problem={problem}
+          />
+        </View>
+      </ScrollView>
+      <TopShade page={null} shown={away} barHeight={barHeight} />
+    </>
   )
 }
 
