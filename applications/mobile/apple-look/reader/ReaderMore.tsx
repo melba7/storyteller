@@ -3,11 +3,11 @@ import { Ellipsis } from "lucide-react-native"
 import { type ViewStyle } from "react-native"
 
 import { TapMenu } from "@/apple-look/TapMenu"
+import { speedWord } from "@/apple-look/player/speedSteps"
 import { type BookWithRelations } from "@/database/books"
 import { openSleep, useBookSleep } from "@/lofi/useBookSleep"
 import { type useBookSounds } from "@/lofi/useBookSounds"
 import { openBookSpeed, useBookSpeed } from "@/lofi/useBookSpeed"
-import { speedWords } from "@/modules/podcasts/playerLook"
 import { nextFragmentPressed, previousFragmentPressed } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
 import {
@@ -48,7 +48,7 @@ export function ReaderMore({
   const entries = moreEntries({
     voice: format === "readaloud",
     sentences,
-    speed: speedWords(speeds.reading).text,
+    speed: speedWord(speeds.reading),
     sleep: sleep.on,
     sounds: sounds.offered ? sounds.on : null,
     scrolls,

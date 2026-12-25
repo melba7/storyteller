@@ -74,6 +74,13 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
+  it("say a speed of 1.25 in the reader's menu as the speed sheet does", () => {
+    // `speedWords` has room for one digit only and made 1.3 of it.
+    const menu = code("apple-look/reader/ReaderMore.tsx")
+    expect(menu).toContain("speed: speedWord(speeds.reading)")
+    expect(menu).not.toContain("speedWords")
+  })
+
   it("keep their rows at most 480 wide in the middle of a wide sheet", () => {
     expect(code("apple-look/player/HalfSheet.tsx")).toMatch(
       /mx-auto w-full max-w-\[480px\]/,
