@@ -1,21 +1,18 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useEffect, useState } from "react"
-import { useCSSVariable } from "uniwind"
 
 import {
   ensureArtworkColor,
   keptArtworkColor,
 } from "@/modules/podcasts/artworkColor"
 import { saveArtworkColor } from "@/modules/podcasts/db"
-import { headerWash, washStyle } from "@/modules/podcasts/headerWash"
 import { Podcasts } from "@/modules/podcasts/index"
 import { type Show } from "@/modules/podcasts/library"
 
 /**
  * The show's artwork colour for its page. A show opened without one is measured here, and
  * saved when `persist` is on (a library show; a preview's show isn't in the database). The
- * colour is null until it is known, and then the page simply has no wash. A colour measured
- * before for the same picture is there at once.
+ * colour is null until it is known. A colour measured before for the same picture is there at once.
  */
 export function useArtworkColor(
   show: Pick<Show, "id" | "imageUrl" | "artworkColor"> | null,
@@ -56,15 +53,4 @@ export function useArtworkColor(
   if (measured && measured.id === id) return measured.color
   // A colour measured before for this picture is there on the first frame.
   return keptArtworkColor(imageUrl)
-}
-
-/**
- * The style of a wash view for this artwork colour in the current theme, or null when there
- * is no colour yet.
- */
-export function useWashStyle(color: string | null) {
-  const background = useCSSVariable("--color-background") as string
-  const foreground = useCSSVariable("--color-foreground") as string
-  if (!color) return null
-  return washStyle(color, headerWash(color, background, foreground), background)
 }

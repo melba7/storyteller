@@ -86,6 +86,11 @@ const LINKS = {
   search: [SEARCH],
   category: [`${SEARCH}/category/{genre}`],
   preview: [`${SEARCH}/preview?feed={preview}`],
+  // What a page shows when there is nothing: no picture and no episodes, or no such thing at all.
+  "preview-bare": [`${SEARCH}/preview?feed={previewBare}`],
+  "preview-gone": [`${SEARCH}/preview?feed={previewGone}`],
+  "show-gone": [`${HOME}/show/look-gone`],
+  "episode-gone": [`${HOME}/episode/look-gone`],
   publisher: [`${HOME}/publisher/Gull%20Point%20Radio`],
   "publisher-none": [`${HOME}/publisher/Nobody%20of%20This%20Name%20Zxq`],
   player: [HOME, "podcasts/player"],
@@ -273,7 +278,7 @@ export function wayTo({ name, links }, ids, before) {
         throw new Error(`The page "${name}" needs the id of "${key}".`)
       // The feed's address is itself an address inside a link, so it is written so twice.
       return encodeURIComponent(
-        key === "preview" ? encodeURIComponent(ids[key]) : ids[key],
+        key.startsWith("preview") ? encodeURIComponent(ids[key]) : ids[key],
       )
     }),
   )

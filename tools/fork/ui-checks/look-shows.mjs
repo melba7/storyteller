@@ -60,6 +60,13 @@ export function showMedia() {
   ])
 }
 
+/** A feed as bare as one can be: no picture, no episodes, no category. */
+const BARE_FEED = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>The Attic Weather Service</title>
+<description>Somebody has to look up. We begin as soon as the ladder is mended.</description>
+</channel></rss>
+`
+
 function feed(show, episodes, base) {
   const { file, title, author, categories, about } = show
   const season = (episode) =>
@@ -191,6 +198,7 @@ export function showData({ base, now, colours, sound }) {
     feeds[`${file}.xml`] = feed(made, all, base)
   })
   Object.assign(feeds, showsOfCharts(feed, base, now), {
+    "bare.xml": BARE_FEED,
     "transcript.vtt": transcript(SOUND_SECONDS),
     "chapters.json": JSON.stringify({
       version: "1.2.0",
@@ -213,6 +221,8 @@ export function showData({ base, now, colours, sound }) {
       playlist: "starter-new-releases",
       playlistOwn: "look-drive",
       preview: `${base}/chart-0.xml`,
+      previewBare: `${base}/bare.xml`,
+      previewGone: `${base}/not-there.xml`,
       genre: "1533",
     },
   }

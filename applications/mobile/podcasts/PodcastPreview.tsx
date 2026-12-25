@@ -10,7 +10,6 @@ import { ToneProvider, useTone } from "@/apple-look/Tone"
 import { colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
-import { statusBarOnWash } from "@/modules/podcasts/headerWash"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import {
   type EpisodeTarget,
@@ -19,7 +18,7 @@ import {
   previewFromFeed,
 } from "@/modules/podcasts/preview"
 import { showShare } from "@/modules/podcasts/share"
-import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
+import { PLAIN_PAGE, whiteClock } from "@/modules/podcasts/showPage"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -30,12 +29,12 @@ import { websiteItem } from "./ShowBarButtons"
 import { EpisodesHeading, HERE_SHOW } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
 import { TopShade } from "./TopShade"
+import { useArtworkColor } from "./useArtworkColor"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { usePageFrame } from "./usePageFrame"
 import { usePreview } from "./usePreview"
 import { closeOpenRow } from "./useSwipeRow"
-import { useArtworkColor } from "./useWash"
 
 /**
  * The page of a show that is not followed: the same as a followed one's, with "+" to follow. It is
@@ -110,10 +109,10 @@ export function PodcastPreview({
       )}
       <Stack.Screen options={clearTop} />
       {/* White clock and battery while the coloured head is under them. */}
-      {statusBarOnWash({
+      {whiteClock({
         focused: isFocused,
-        hasData: !error,
-        titleInBar: headGone || beside,
+        hasHead: !error,
+        headGone: headGone || beside,
       }) ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
