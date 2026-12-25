@@ -377,10 +377,11 @@ what fits. Half folded and upright the buttons begin under the fold.
 series names its author after the count.
 
 **Player.** The Podcasts player with the same sizes. The chapter stands where
-the date is. A pill with the chapter's name has the previous and next chapter at
-its ends and opens the chapters, which that pill and the lit button close again.
-The last row holds Read, AirPlay, Sounds, Chapters. A book that is missing or
-did not open says so in the middle of the page, as every page does.
+the date is. A pill has the chapter's name between the previous and the next
+chapter. The last row holds Read, AirPlay, Sounds, Chapters: that last button is
+the way to the chapters, is lit while they show and closes them again. A book
+that is missing or did not open says so in the middle of the page, as every page
+does.
 
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or

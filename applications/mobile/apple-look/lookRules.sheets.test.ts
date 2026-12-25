@@ -143,6 +143,14 @@ describe("the podcast player's sheets", () => {
     ).toContain('chapters ? "Close Chapters" : "Chapters"')
   })
 
+  it("has one way to a book's chapters that one can see: the button in the last row", () => {
+    const bar =
+      SCREENS.get(join("apple-look", "bookPlayer", "ChapterBar.tsx")) ?? ""
+    expect(bar).not.toMatch(/chevron/i)
+    // A tap on the name between "previous" and "next" still opens them.
+    expect(bar).toMatch(/onPress=\{\(\) => \{\s*pick\(\)\s*onChapters\(\)/)
+  })
+
   it("names the open panel of both players alike where the words stand beside it", () => {
     const panel =
       SCREENS.get(join("apple-look", "player", "PlayerPanel.tsx")) ?? ""
