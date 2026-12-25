@@ -8,9 +8,9 @@ import {
 } from "react-native-reanimated"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
+import { Segments } from "@/apple-look/Segments"
 import { ColorRow } from "@/apple-look/settings/ColorRow"
 import { FieldRow } from "@/apple-look/settings/FieldRow"
-import { Segments } from "@/apple-look/settings/Segments"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
 import { type ColorTheme } from "@/database/preferencesTypes"
 import { useBarWord } from "@/podcasts/useBarWord"

@@ -4,6 +4,7 @@ import { ScrollView } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { SheetGroups, groupedScreenClass } from "@/apple-look/GroupedList"
+import { SheetTone } from "@/apple-look/Tone"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
@@ -62,5 +63,10 @@ export function SettingsPage({
       <Bar title={title} large={large} left={left} right={right} />
     </>
   )
-  return inTab ? content : <SheetGroups>{content}</SheetGroups>
+  if (inTab) return content
+  return (
+    <SheetTone>
+      <SheetGroups>{content}</SheetGroups>
+    </SheetTone>
+  )
 }
