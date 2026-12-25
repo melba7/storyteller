@@ -128,6 +128,16 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("closes a book's chapters with the lit button, under the book's own title", () => {
+    const player =
+      SCREENS.get(join("apple-look", "bookPlayer", "BookPlayer.tsx")) ?? ""
+    expect(player).toMatch(/heading: "Chapters",[\s\S]*?underTitle: true/)
+    expect(player).not.toMatch(/"Done"/)
+    expect(
+      SCREENS.get(join("apple-look", "bookPlayer", "BookButtons.tsx")),
+    ).toContain('chapters ? "Close Chapters" : "Chapters"')
+  })
+
   it("draws the chapters of both players as the same plain rows, without switches", () => {
     const books =
       SCREENS.get(join("apple-look", "bookPlayer", "BookChapterList.tsx")) ?? ""

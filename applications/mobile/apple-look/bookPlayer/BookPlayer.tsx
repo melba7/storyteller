@@ -16,7 +16,6 @@ import { useBookSounds } from "@/lofi/useBookSounds"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
 import { shortLength } from "@/modules/podcasts/lengths"
 import { pushOnce } from "@/modules/podcasts/routes"
-import { PanelAction } from "@/podcasts/PlayerPages"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   getBookDuration,
@@ -193,13 +192,7 @@ export function BookPlayer({
               key: "chapters",
               heading: "Chapters",
               facts: ready ? length : null,
-              action: (
-                <PanelAction
-                  title="Done"
-                  accessibilityLabel="Close the chapters and show the cover"
-                  onPress={() => setChaptersOpen(false)}
-                />
-              ),
+              underTitle: true,
               children: <BookChapterList ready={ready} />,
             }
           : null

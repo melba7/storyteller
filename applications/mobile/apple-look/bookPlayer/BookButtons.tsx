@@ -157,7 +157,7 @@ export function BookPlayerRow({
           key: "chapters",
           symbol: "list.bullet",
           fallback: List,
-          label: "Chapters",
+          label: chapters ? "Close Chapters" : "Chapters",
           lit: chapters,
           onPress: onChapters,
         },
