@@ -64,10 +64,37 @@ describe("the podcast player's sheets", () => {
     expect(chip).toMatch(/selected: chosen/)
   })
 
-  it("leads the sleep choices with one's own minutes and ends with turning the timer off", () => {
-    expect(shared("SleepPanel")).toMatch(
-      /<OwnMinutes\b[\s\S]*rowsOf\(minutes[\s\S]*ends\.map[\s\S]*title="Turn Off"/,
+  it("has the sleep choices in the order they are used, after a timer that runs", () => {
+    const panel = shared("SleepPanel")
+    expect(panel).toMatch(
+      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*rowsOf\(minutes\)[\s\S]*<OtherTime\b[\s\S]*\{hint\}/,
     )
+    // "Start" comes with a number, and the return of a keyboard that has one does the same.
+    expect(panel).toMatch(
+      /minutes === null \? null : \(\s*<View[\s\S]*title="Start"/,
+    )
+    expect(panel).toMatch(/onSubmitEditing=\{start\}/)
+    // Both halves offer the same minutes.
+    for (const [path, minutes] of [
+      [join("podcasts", "SleepTimerSheet.tsx"), "SLEEP_SHEET_MINUTES.map"],
+      [join("lofi", "SleepSheet.tsx"), "minutes={minutes}"],
+    ] as const)
+      expect(SCREENS.get(path)).toContain(minutes)
+  })
+
+  it("comes from the menu's last entry with the field for another time open", () => {
+    for (const [route, sheet] of [
+      [join("app", "(root)", "podcasts", "sleep.tsx"), "SleepTimerSheet"],
+      [join("app", "(root)", "sleep.tsx"), "SleepSheet"],
+    ] as const)
+      expect(SCREENS.get(route)).toContain(
+        `<${sheet} other={other !== undefined} />`,
+      )
+    // A first tap must reach "Start" and not only put the keyboard away. On a phone on its side
+    // the keyboard would lie over the field.
+    const sheet = shared("HalfSheet")
+    expect(sheet).toContain('keyboardShouldPersistTaps="handled"')
+    expect(sheet).toContain("automaticallyAdjustKeyboardInsets={full}")
   })
 
   it("moves the speed by one step with VoiceOver, and with buttons only where a finger cannot", () => {
@@ -94,9 +121,12 @@ describe("the podcast player's sheets", () => {
     // Their last entry opens the sheet, which has all speeds and any number of minutes.
     for (const [menus, sheet] of [
       [join("podcasts", "usePlayerSpeed.ts"), /other: .*"\/podcasts\/speed"/],
-      [join("podcasts", "usePlayerSleep.ts"), /other: .*"\/podcasts\/sleep"/],
+      [
+        join("podcasts", "usePlayerSleep.ts"),
+        /other: .*"\/podcasts\/sleep\?other=yes"/,
+      ],
       [books, /other: .*openBookSpeed\(/],
-      [books, /other: openSleep/],
+      [books, /other: openOtherSleep/],
     ] as const) {
       expect(HOOKS.get(menus)).toMatch(sheet)
     }

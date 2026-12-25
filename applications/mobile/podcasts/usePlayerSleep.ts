@@ -96,7 +96,7 @@ export function useSleepMenu(): SideLook {
         add: () => sleep.addMinutes?.(),
         end: sleep.chooseEnd,
         minutes: sleep.startMinutes,
-        other: () => pushOnce(router, "/podcasts/sleep"),
+        other: () => pushOnce(router, "/podcasts/sleep?other=yes"),
       })
     },
   }

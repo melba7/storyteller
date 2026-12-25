@@ -61,6 +61,10 @@ function Sheet({
           paddingBottom: full ? bottomInset : readerFormSheetBottomPadding,
         }}
         alwaysBounceVertical={false}
+        // A first tap reaches a button beside a field, and does not only put the keyboard away.
+        keyboardShouldPersistTaps="handled"
+        // iOS lifts a sheet over the keyboard, but not one that fills a phone on its side.
+        automaticallyAdjustKeyboardInsets={full}
       >
         {/* On an open iPhone Duo the sheet is 651 wide: a value would stand far from its name. */}
         <View className="mx-auto w-full max-w-[480px]">

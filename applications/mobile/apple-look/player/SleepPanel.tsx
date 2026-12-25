@@ -3,10 +3,12 @@
 import { type ReactNode, useState } from "react"
 import { TextInput, View } from "react-native"
 
+import { WordButton } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import {
   SLEEP_EXTRA_MINUTES,
+  SLEEP_LONGEST_MINUTES,
   parseCustomMinutes,
 } from "@/modules/podcasts/sleepTimer"
 
@@ -21,27 +23,27 @@ export interface SleepItem {
   chosen: boolean
 }
 
-/** Six times stand in rows of three, eight in rows of four. */
-const columnsFor = (count: number) => (count % 4 === 0 ? 4 : 3)
+/** So many times stand beside each other. */
+const COLUMNS = 4
 
-function rowsOf<Item>(items: readonly Item[], columns: number): Item[][] {
+function rowsOf<Item>(items: readonly Item[]): Item[][] {
   const rows: Item[][] = []
-  for (let from = 0; from < items.length; from += columns) {
-    rows.push(items.slice(from, from + columns))
+  for (let from = 0; from < items.length; from += COLUMNS) {
+    rows.push(items.slice(from, from + COLUMNS))
   }
   return rows
 }
 
 /**
- * First a field for minutes of one's own, because the button's menu has the usual ones too. Then
- * these in rows of numbers, and the end of the chapter or the episode in one row. While a timer
- * runs, the time that is left stands above them in large figures, with "Add 5 Minutes" and "Turn
- * Off" below.
+ * The choices in the order they are used: the end of the chapter or the episode, the usual minutes,
+ * and a plain word that opens a field for any other number. While a timer runs, the time that is
+ * left stands above them in large figures, over "Add 5 Minutes" and "Turn Off".
  */
 export function SleepPanel({
   left,
   ends,
   minutes,
+  other,
   onChoose,
   onOwn,
   onAdd,
@@ -52,6 +54,8 @@ export function SleepPanel({
   left: ReactNode
   ends: readonly SleepItem[]
   minutes: readonly SleepItem[]
+  /** The field is open from the start: one comes from "Other Time…" of the button's menu. */
+  other: boolean
   onChoose: (id: string) => void
   /** Starts with any number of minutes, from 1 to 720. */
   onOwn: (minutes: number) => void
@@ -72,38 +76,38 @@ export function SleepPanel({
   )
   return (
     <View className="gap-2 pt-1">
-      {left === null ? null : <View className="pb-3">{left}</View>}
-      <OwnMinutes onStart={onOwn} />
-      <View className="gap-2 pt-3">
-        {rowsOf(minutes, columnsFor(minutes.length)).map((row) => (
-          <View key={row[0]!.id} className="flex-row gap-2">
-            {row.map(chip)}
-          </View>
-        ))}
-        {ends.length > 0 ? (
-          <View className="flex-row gap-2">{ends.map(chip)}</View>
-        ) : null}
-      </View>
       {left === null ? null : (
-        <View className="flex-row gap-2 pt-2">
-          {onAdd ? (
+        <View className="gap-4 pb-3">
+          {left}
+          <View className="flex-row gap-2">
+            {onAdd ? (
+              <SheetChip
+                title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
+                label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
+                onPress={onAdd}
+              />
+            ) : null}
             <SheetChip
-              title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
-              label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
-              onPress={onAdd}
+              title="Turn Off"
+              label="Turn off the sleep timer"
+              onPress={onOff}
             />
-          ) : null}
-          <SheetChip
-            title="Turn Off"
-            label="Turn off the sleep timer"
-            onPress={onOff}
-          />
+          </View>
         </View>
       )}
+      {ends.length > 0 ? (
+        <View className="flex-row gap-2">{ends.map(chip)}</View>
+      ) : null}
+      {rowsOf(minutes).map((row) => (
+        <View key={row[0]!.id} className="flex-row gap-2">
+          {row.map(chip)}
+        </View>
+      ))}
+      <OtherTime open={other} onStart={onOwn} />
       {hint ? (
         <Text
           variant="caption"
-          className="text-muted-foreground px-4 pt-2 text-center"
+          className="text-muted-foreground px-4 pt-1 text-center"
           // No single word on the last line.
           lineBreakStrategyIOS="push-out"
         >
@@ -114,37 +118,59 @@ export function SleepPanel({
   )
 }
 
-function OwnMinutes({ onStart }: { onStart: (minutes: number) => void }) {
+/** A word that becomes a field in its place. "Start" comes with a number that can be used. */
+function OtherTime({
+  open: openFirst,
+  onStart,
+}: {
+  open: boolean
+  onStart: (minutes: number) => void
+}) {
+  const [open, setOpen] = useState(openFirst)
   const [typed, setTyped] = useState("")
   const minutes = parseCustomMinutes(typed)
   const { accent, quiet } = useTone()
+  const start = () => {
+    if (minutes !== null) onStart(minutes)
+  }
+  if (!open)
+    return (
+      <View className="items-center">
+        <WordButton
+          label="Other Time…"
+          accessibilityLabel="Other Time…"
+          onPress={() => setOpen(true)}
+        />
+      </View>
+    )
   return (
     <View className="flex-row gap-2">
       <TextInput
         className="bg-sheet-group text-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
         maxFontSizeMultiplier={1.3}
-        placeholder="Your own minutes"
+        placeholder={`Minutes, 1 to ${SLEEP_LONGEST_MINUTES}`}
         // Left out, it has the colour of the field that iOS drew last, such as a cover's.
         placeholderTextColor={quiet}
         selectionColor={accent}
         keyboardType="number-pad"
+        autoFocus
         value={typed}
         onChangeText={setTyped}
-        maxLength={4}
-        accessibilityLabel="Your own time in minutes, 1 to 720"
+        // The number pad has no return key, but other keyboards do.
+        onSubmitEditing={start}
+        maxLength={3}
+        accessibilityLabel={`Your own time in minutes, 1 to ${SLEEP_LONGEST_MINUTES}`}
       />
-      <View
-        className="flex-1 flex-row"
-        style={{ opacity: minutes === null ? 0.4 : 1 }}
-        pointerEvents={minutes === null ? "none" : "auto"}
-      >
-        <SheetChip
-          title="Start"
-          label="Start with your own time"
-          chosen={minutes !== null}
-          onPress={() => minutes !== null && onStart(minutes)}
-        />
-      </View>
+      {minutes === null ? null : (
+        <View className="flex-1 flex-row">
+          <SheetChip
+            title="Start"
+            label="Start with your own time"
+            chosen
+            onPress={start}
+          />
+        </View>
+      )}
     </View>
   )
 }

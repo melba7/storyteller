@@ -3,7 +3,11 @@ import { type SideLook } from "@/apple-look/player/sideMenu"
 import { chooseSleep, sleepEntries } from "@/apple-look/player/sleepMenu"
 import { chooseSpeed, speedEntries } from "@/apple-look/player/speedMenu"
 import { speedWord } from "@/apple-look/player/speedSteps"
-import { openSleep, useBookSleep, useBookSleepWords } from "@/lofi/useBookSleep"
+import {
+  openOtherSleep,
+  useBookSleep,
+  useBookSleepWords,
+} from "@/lofi/useBookSleep"
 import { BOOK_SPEEDS, openBookSpeed, useBookSpeed } from "@/lofi/useBookSpeed"
 import { SLEEP_EXTRA_MINUTES } from "@/modules/podcasts/sleepTimer"
 import { type UUID } from "@/uuid"
@@ -51,7 +55,7 @@ export function useBookSleepMenu(): SideLook {
         add: () => sleep.addMinutes?.(SLEEP_EXTRA_MINUTES),
         end: sleep.choose,
         minutes: sleep.startMinutes,
-        other: openSleep,
+        other: openOtherSleep,
       })
     },
   }

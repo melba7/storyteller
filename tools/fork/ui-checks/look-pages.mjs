@@ -79,6 +79,8 @@ const LINKS = {
   "reader-playing": ["continue?book={lamp}&format=readaloud", HOME, READER],
   "reader-broken": ["read/{bookLong}?format=readaloud"],
   "reader-missing": ["read/no-such-book?format=readaloud"],
+  // From the menu's "Other Time…": the field is open, and the keyboard with it.
+  "sleep-other": [PLAYER, "sleep?other=yes"],
 
   home: [HOME],
   show: [`${HOME}/show/{show}`],

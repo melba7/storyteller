@@ -313,13 +313,16 @@ always kept free. A panel takes the picture's place and the lower half never
 moves. The line on how ad finding goes stands in the "…" menu's head and in the
 note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
-opens the sheet with every speed or any number of minutes. Chapters are plain
-rows, two moving bars mark the one that plays, and a held or swiped row skips
-one. In both players the list opens at its top, or with the row before the one
-that plays when that one is further down, so no row is cut there. Where the
-title keeps standing beside a panel, the panel's head is only its own name.
-"Clear Up Next" is the last entry of "…". On the closed phone Up Next does
-without the pill of the chapter, for almost five rows.
+opens the sheet with every speed or any number of minutes. The sheet of the
+sleep timer goes by use: the time that is left with "Turn Off" while one runs,
+the ends, eight times in two rows of four, and "Other Time…", which turns into a
+field; "Start" comes with the number. Chapters are plain rows, two moving bars
+mark the one that plays, and a held or swiped row skips one. In both players the
+list opens at its top, or with the row before the one that plays when that one
+is further down, so no row is cut there. Where the title keeps standing beside a
+panel, the panel's head is only its own name. "Clear Up Next" is the last entry
+of "…". On the closed phone Up Next does without the pill of the chapter, for
+almost five rows.
 
 **Mini player.** No button of it is ever grey. What was played last may not be
 open yet after a cold start: then a tap opens it first and does what it says.

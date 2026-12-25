@@ -31,6 +31,11 @@ export function openSleep() {
   pushOnce(router, "/sleep")
 }
 
+/** The same from "Other Time…" of the button's menu: the field for one's own number is open. */
+export function openOtherSleep() {
+  pushOnce(router, "/sleep?other=yes")
+}
+
 const CHAPTER_END = "chapter-end"
 
 /** What can be chosen, what is, and how to choose. It does not draw while the time runs. */

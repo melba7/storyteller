@@ -1,7 +1,12 @@
 // LOFI-FORK: the order and the words of a book's sleep times (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { bookSleepTimes, sleepClock, sleepSpoken } from "./sleepChoices"
+import {
+  SLEEP_SHEET_MINUTES,
+  bookSleepTimes,
+  sleepClock,
+  sleepSpoken,
+} from "./sleepChoices"
 
 describe("the Books sleep timer's times", () => {
   it("are listed shortest first", () => {
@@ -25,6 +30,15 @@ describe("the Books sleep timer's times", () => {
       "120",
     ])
     expect(times[2]!.label).toBe("15 minutes")
+  })
+})
+
+describe("the minutes on the sheet of both sleep timers", () => {
+  it("fill two rows of four", () => {
+    expect(SLEEP_SHEET_MINUTES).toHaveLength(8)
+    expect(bookSleepTimes(false).map((each) => each.ms / 60_000)).toEqual([
+      ...SLEEP_SHEET_MINUTES,
+    ])
   })
 })
 
