@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { Clock, CloudOff } from "lucide-react-native"
-import { type ReactNode, useMemo, useState } from "react"
+import { type ReactNode, useMemo } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
@@ -19,6 +19,7 @@ import { LatestGridSkeleton } from "./LatestGridSkeleton"
 import { LatestTile } from "./LatestTile"
 import { SectionHeader } from "./SectionHeader"
 import { useLatest } from "./useEpisodeLists"
+import { useHeldPlace } from "./useHeldPlace"
 import { useRefreshShows } from "./useRefreshShows"
 import { useGridFrame } from "./usePageFrame"
 
@@ -52,10 +53,7 @@ export function LatestGrid({
     () => chunkRows(tiles, grid.columns),
     [tiles, grid.columns],
   )
-  // True once the page is scrolled into the grid (0 is where the content's top passes under the
-  // transparent bar). The place is kept only then: at the top, new episodes must show first,
-  // and keeping the first row where it was would scroll them and the header out of view.
-  const [scrolled, setScrolled] = useState(false)
+  const held = useHeldPlace()
 
   function again() {
     void refresh()
@@ -68,15 +66,7 @@ export function LatestGrid({
       data={rows}
       keyExtractor={(row) => row[0]!.key}
       contentInsetAdjustmentBehavior="automatic"
-      // New rows that arrive above the place Mo has scrolled to push it down; keep it.
-      maintainVisibleContentPosition={
-        scrolled ? { minIndexForVisible: 0 } : undefined
-      }
-      onScroll={(event) => {
-        const down = event.nativeEvent.contentOffset.y > 0
-        if (down !== scrolled) setScrolled(down)
-      }}
-      scrollEventThrottle={100}
+      {...held}
       initialNumToRender={4}
       windowSize={5}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}

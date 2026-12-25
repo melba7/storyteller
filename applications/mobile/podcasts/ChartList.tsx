@@ -12,6 +12,7 @@ import { chunkRows } from "@/modules/podcasts/pageFrame"
 
 import { EmptyState } from "./EmptyState"
 import { ScreenBar } from "./ScreenBar"
+import { useHeldPlace } from "./useHeldPlace"
 import { useGridFrame } from "./usePageFrame"
 
 /**
@@ -50,9 +51,11 @@ export function ChartList<T>({
   const screen = useWindowFrame().height
   const { columns, cell } = grid
   const rows = useMemo(() => chunkRows(items ?? [], columns), [items, columns])
+  const held = useHeldPlace()
   return (
     <>
       <FlatList
+        {...held}
         className="bg-background flex-1"
         data={rows}
         keyExtractor={(row) => keyOf(row[0]!)}

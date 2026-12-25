@@ -30,6 +30,7 @@ import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { ShowShelf, ShowShelfSkeleton } from "./ShowShelf"
 import { useShowActivity } from "./hooks"
+import { useHeldPlace } from "./useHeldPlace"
 import { useHome } from "./useHome"
 import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
@@ -52,6 +53,7 @@ export function Home() {
   const { left, right } = usePageFrame()
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
+  const held = useHeldPlace()
   const { shows, showById, loading, has, ...home } = useHome()
   const go = (href: string) => () => pushOnce(router, href)
   // The first heading stands close under the switch, and what is wrong is said there.
@@ -70,6 +72,7 @@ export function Home() {
   return (
     <>
       <ScrollView
+        {...held}
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
