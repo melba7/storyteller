@@ -106,6 +106,8 @@ export function SleepPanel({
         <Text
           variant="caption"
           className="text-muted-foreground px-4 pt-2 text-center"
+          // No single word on the last line.
+          lineBreakStrategyIOS="push-out"
         >
           {hint}
         </Text>

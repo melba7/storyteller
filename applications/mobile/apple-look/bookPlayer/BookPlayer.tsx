@@ -7,13 +7,13 @@ import { bookGroupHref, bookHref } from "@/apple-look/bookRoutes"
 import { CloseButton, MenuDots } from "@/apple-look/player/PlayerBars"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
 import { TrackShape } from "@/apple-look/player/PlayerShapes"
+import { showSection } from "@/apple-look/section"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
 import { Menu } from "@/components/ui/menu"
 import { type BookWithRelations } from "@/database/books"
 import { useBookSounds } from "@/lofi/useBookSounds"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { PanelAction } from "@/podcasts/PlayerPages"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
@@ -87,14 +87,15 @@ export function BookPlayer({
   const hasText = format === "readaloud"
   const [author] = authors
 
-  /** The player is a page over the tabs, so what it leads to opens in the tab one came from. */
-  const leaveTo = (href: Parameters<typeof router.push>[0]) => {
-    onClose()
-    pushOnce(router, href)
+  /**
+   * The player lies over the tabs, and sometimes over the reader too. What it leads to opens down
+   * there, in the tab one came from: a link from up here would put a second set of tabs on top.
+   */
+  const leaveTo = (href: Parameters<typeof router.dismissTo>[0]) => {
+    showSection("books")
+    router.dismissTo(href)
   }
-  const goToAuthor = (id: string) => {
-    leaveTo(bookGroupHref(lastTabSegments(), "author", id))
-  }
+  const goToAuthor = (id: string) => leaveTo(bookGroupHref([], "author", id))
   const showChapters = () => setChaptersOpen((open) => !open)
   const over = ready ? chapterCount(index, chapters.length) : null
 
@@ -214,7 +215,7 @@ export function BookPlayer({
                   params: { uuid, format, mode: "audio" },
                 })
               },
-              goToBook: () => leaveTo(bookHref(lastTabSegments(), uuid)),
+              goToBook: () => leaveTo(bookHref([], uuid)),
               goToAuthor,
             },
           )}

@@ -182,7 +182,7 @@ function GoBack({ onPress }: { onPress: () => void }) {
   const colors = usePlayerColors()
   return (
     <Pressable
-      className="min-h-[50px] items-center justify-center self-center rounded-full px-8 active:opacity-60"
+      className="min-h-[50px] items-center justify-center self-start rounded-full px-8 active:opacity-60"
       style={{ backgroundColor: colors.ink }}
       accessibilityRole="button"
       onPress={onPress}
