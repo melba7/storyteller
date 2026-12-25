@@ -139,6 +139,13 @@ describe("the pages of the Settings sheet", () => {
     }
   })
 
+  it("give the quiet line of a picture's row all the room under the name and its number", () => {
+    // Beside a number the closed phone has 135 points for "148 skipped · 5 taken back, 4 missed".
+    expect(setting("PictureRow")).toMatch(
+      /<View className="flex-row items-baseline gap-3">[\s\S]*?\{title\}[\s\S]*?\{value\}\s*<\/Text>\s*\)\}\s*<\/View>\s*\{line === ""/,
+    )
+  })
+
   it("let a value go under its words when the words are large", () => {
     const list = SCREENS.get(join("apple-look", "GroupedList.tsx"))
     expect(list).toMatch(/return useWindowDimensions\(\)\.fontScale > 1\.5/)
