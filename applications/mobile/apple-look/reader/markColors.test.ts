@@ -52,8 +52,11 @@ describe("marked words", () => {
   it("take the colour that was chosen for reading aloud, and yellow before one is", () => {
     const [day] = THEMES
     expect(readerMarks("#00aaff", day!).spoken).toEqual(markOn("#00aaff", day!))
-    const { spoken, yellow } = readerMarks("yellow", day!)
-    expect(spoken.ground).toBe(yellow.ground)
+    // The first colour that was saved is a name. A name that is none of ours is taken as yellow too.
+    for (const saved of ["yellow", "tomato", undefined]) {
+      const { spoken, yellow } = readerMarks(saved, day!)
+      expect(spoken.ground).toBe(yellow.ground)
+    }
   })
 
   it("have a line only under the sentence that is read aloud", () => {

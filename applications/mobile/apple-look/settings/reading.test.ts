@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { defaultPreferences } from "@/database/preferencesTypes"
 
-import { fontNames, markColor, pageTheme } from "./reading"
+import { fontNames, pageTheme } from "./reading"
 
 describe("the page Reading", () => {
   it("shows the page as a book has it now", () => {
@@ -26,11 +26,5 @@ describe("the page Reading", () => {
         customFonts: [{ name: "Bookerly", filename: "b.ttf", type: "ttf" }],
       }),
     ).toEqual(["Literata", "OpenDyslexic", "Bookerly"])
-  })
-
-  it("marks a sentence with any saved colour, also the first one, which is a name", () => {
-    expect(markColor("yellow")).toBe("#FFFF004D")
-    expect(markColor("#aabbcc")).toBe("#aabbcc4D")
-    expect(markColor("tomato")).toBe("tomato")
   })
 })
