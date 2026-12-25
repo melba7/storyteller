@@ -32,3 +32,15 @@ const SKIPS_NOT = menuWith({
 export function chapterMenu(skipped: boolean) {
   return skipped ? SKIPS_NOT : SKIPS
 }
+
+/** The menu of the chapter's name under the track: a chapter back or on, and then all of them. */
+export const CHAPTER_NAME_MENU: MenuLayout = {
+  top: [],
+  groups: [
+    [
+      { id: "previous", title: "Previous Chapter", icon: "backward.end" },
+      { id: "next", title: "Next Chapter", icon: "forward.end" },
+    ],
+    [{ id: "chapters", title: "All Chapters", icon: "list.bullet" }],
+  ],
+}
