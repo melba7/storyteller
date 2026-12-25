@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { tap } from "@/podcasts/haptics"
 
+import { LIT } from "./PlayerBars"
 import { PlayerButton } from "./PlayerButton"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 import { PlacedRow } from "./PlayerTransport"
@@ -24,6 +25,7 @@ export interface RowSymbol {
   onPress: () => void
   /** Its panel is open: a filled circle with the symbol in the ground's colour. */
   lit?: boolean
+  testID?: string
 }
 
 /** Skip Ad: no symbol says it, because the one for it means "next" everywhere on an iPhone. */
@@ -45,7 +47,6 @@ export interface RowNode {
 
 /** The size of its symbols, which are semibold. */
 export const ROW_SYMBOL = 20
-const LIT = 38
 
 /** The outer ones stand under the speed and the sleep timer. */
 export function PlayerRow({
@@ -86,6 +87,7 @@ function Quiet({ item }: { item: RowSymbol }) {
       height={ROW.last}
       disc={LIT}
       selected={item.lit}
+      testID={item.testID}
       haptic={item.lit === undefined ? "tap" : "pick"}
     >
       <View

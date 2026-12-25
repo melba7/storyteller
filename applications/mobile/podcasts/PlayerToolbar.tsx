@@ -17,9 +17,9 @@ import { useAskNote } from "./useAskNote"
 import { pressSkipAd } from "./useMissedNote"
 
 /**
- * The player's last row: the transcript (its own page over the whole screen), AirPlay, Skip Ad and
- * Playing Next, which is lit while the queue shows. Skip Ad is always said in words, and as quiet as
- * the symbols beside it until an ad is being played: then it is amber.
+ * The player's last row: the transcript, AirPlay, Skip Ad and Playing Next. The transcript and the
+ * queue are lit while they show, and closed by the same button. Skip Ad is always said in words, and
+ * as quiet as the symbols beside it until an ad is being played: then it is amber.
  */
 export function PlayerToolbar({
   lit,
@@ -27,7 +27,7 @@ export function PlayerToolbar({
   onTranscript,
   marks,
 }: {
-  lit: PlayerPanel | "transcript"
+  lit: PlayerPanel
   onPanel: (panel: PlayerPanel) => void
   /** Opens the transcript, or closes it while it is there. */
   onTranscript: () => void
@@ -36,6 +36,7 @@ export function PlayerToolbar({
   const asked = useAskNote() !== null
   const inAd = usePlayerValue((v) => adPlaying(marks, v.position, v.duration))
   const queue = lit === "queue"
+  const transcript = lit === "transcript"
   return (
     <PlayerRow
       items={[
@@ -43,9 +44,10 @@ export function PlayerToolbar({
           key: "transcript",
           symbol: "quote.bubble",
           fallback: MessageSquareQuote,
-          label: "Transcript",
-          lit: lit === "transcript",
+          label: transcript ? "Close the transcript" : "Transcript",
+          lit: transcript,
           onPress: onTranscript,
+          ...(transcript ? { testID: "podcasts-transcript-close" } : {}),
         },
         ...(AirPlayView === null
           ? []

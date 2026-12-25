@@ -316,10 +316,19 @@ out of their buttons, in the long mini player too, and the menu's last entry
 opens the sheet with every speed or any number of minutes. Chapters are plain
 rows, two moving bars mark the one that plays, and a held or swiped row skips
 one. In both players the list opens at its top, or with the row before the one
-that plays when that one is further down, so no row is cut there. Where the
-title keeps standing beside a panel, the panel's head is only its own name.
-"Clear Up Next" is the last entry of "…". On the closed phone Up Next does
-without the pill of the chapter, for almost five rows.
+that plays when that one is further down, so no row is cut there. "Clear Up
+Next" is the last entry of "…".
+
+**The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
+where the player's words stay in sight beside it) have one head: the small
+cover, the panel's name, and at the right end its one own control, which is
+"Done" or the transcript's magnifier. The lists begin at one place under it.
+Close and "…" stay the player's own, and the lit button in the last row closes
+Up Next and the transcript. In one column the transcript is a page of its own.
+On the open phone a panel stands beside the player from the start: the one last
+used there, or Up Next the first time. Closing it is remembered too. Once the
+phone is folded, a panel that one opened by hand stays, and one that stood there
+because there was room makes way for the cover.
 
 **Mini player.** No button of it is ever grey. What was played last may not be
 open yet after a cold start: then a tap opens it first and does what it says.

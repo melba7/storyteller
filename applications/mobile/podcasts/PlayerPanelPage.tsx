@@ -1,53 +1,55 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { ChapterPill } from "@/apple-look/player/ChapterPill"
 import { type PlayerPanelContent } from "@/apple-look/player/PlayerPanel"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 
 import { ChapterList, ChapterShapes } from "./ChapterList"
-import { usePlayingChapter } from "./PlayerNowPlaying"
 import { BookmarksPage, NotesPage, PanelAction } from "./PlayerPages"
 import { PlayerQueue } from "./PlayerQueue"
+import { TranscriptPanel, TranscriptSearch } from "./TranscriptPanel"
 import { type PlayerPanel } from "./playerPanel"
+import { type Reading } from "./useReading"
 
 const HEADINGS = {
   queue: "Up Next",
   chapters: "Chapters",
   notes: "Notes",
   bookmarks: "Bookmarks",
+  transcript: "Transcript",
 } as const
 
 /**
- * What stands in the picture's place: the queue under the pill of the chapter that plays, the
- * chapters, the notes or the bookmarks. Null for the picture.
+ * What stands in the picture's place, or null for the picture. All of them have one head. The queue
+ * and the transcript are closed by their lit button in the last row, and the others by Done.
  */
 export function panelContent({
   panel,
   episode,
   show,
   chapters,
+  reading,
   onPanel,
 }: {
   panel: PlayerPanel
   episode: StoredEpisode
   show: Show | null
   chapters: readonly PodcastChapter[]
+  reading: Reading
   onPanel: (panel: PlayerPanel) => void
 }): PlayerPanelContent | null {
   if (panel === "art") return null
   const heading = HEADINGS[panel]
   if (panel === "queue") {
+    return { key: panel, heading, children: <PlayerQueue /> }
+  }
+  if (panel === "transcript") {
     return {
       key: panel,
       heading,
-      top:
-        chapters.length > 0 ? (
-          <PlayingChapter
-            chapters={chapters}
-            onPress={() => onPanel("chapters")}
-          />
-        ) : null,
-      children: <PlayerQueue />,
+      action: <TranscriptSearch reading={reading} />,
+      children: (
+        <TranscriptPanel key={episode.id} episode={episode} reading={reading} />
+      ),
     }
   }
   return {
@@ -73,16 +75,4 @@ export function panelContent({
         <NotesPage notes={episode.notes} />
       ),
   }
-}
-
-/** Drawn again only when another chapter begins. */
-function PlayingChapter({
-  chapters,
-  onPress,
-}: {
-  chapters: readonly PodcastChapter[]
-  onPress: () => void
-}) {
-  const title = usePlayingChapter(chapters)
-  return title === null ? null : <ChapterPill title={title} onPress={onPress} />
 }

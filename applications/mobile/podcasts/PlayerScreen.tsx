@@ -8,40 +8,35 @@ import {
   useSyncExternalStore,
 } from "react"
 
+import { useStandingFold } from "@/apple-look/Halves"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
 import {
   PictureShape,
   TrackShape,
   TransportShape,
 } from "@/apple-look/player/PlayerShapes"
+import { chosenBy } from "@/apple-look/player/panelBeside"
 import { playerColors } from "@/apple-look/player/playerColors"
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import {
   closePlayer,
   playerGone,
   playerShown,
 } from "@/modules/podcasts/playerGate"
-import { shownState } from "@/modules/podcasts/playback"
-import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
+import { player } from "@/modules/podcasts/playerInstance"
 import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
 import { whenPlayerPresented } from "@/modules/podcasts/playerPresented"
-import { isPreviewId } from "@/modules/podcasts/preview"
-import { previewHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 import { openTranscript } from "@/modules/podcasts/transcriptGate"
 
-import { Artwork } from "./Artwork"
 import { PlayerClose } from "./PlayerClose"
-import { PlayerMenu } from "./PlayerMenu"
-import { panelContent } from "./PlayerPanelPage"
-import { panelFrom, showPlayerPanel, usePlayerPanel } from "./playerPanel"
-import { usePlayingBlock } from "./usePlayingBlock"
-import { usePlayingColors } from "./usePlayingColors"
+import { Playing } from "./Playing"
+import { type PlayerPanel, panelFrom, showPlayerPanel } from "./playerPanel"
+import { useTranscriptInPanel } from "./useReading"
+import { useShownPanel } from "./useShownPanel"
 
 /**
- * The player: the frame both players share (apple-look/player/PlayerFrame.tsx) with what plays in
- * it. The queue, the chapters, the notes and the bookmarks take the picture's place. The transcript
- * is a page of its own over the whole screen (TranscriptScreen), opened from the last row.
+ * The player, with a panel beside it where there is room (useShownPanel.ts). In one column the
+ * transcript is a page of its own over it (TranscriptScreen), opened from the last row.
  */
 export function PlayerScreen() {
   const router = useRouter()
@@ -50,12 +45,14 @@ export function PlayerScreen() {
     playerShown()
     return () => playerGone()
   }, [])
+  const inPanel = useTranscriptInPanel()
   // A screen that opened the player may have asked for a page (the menu's "View Transcript"), and
   // so may a link.
   const { panel } = useLocalSearchParams<{ panel?: string }>()
-  const [requested] = useState(() => {
-    const page = takePlayerPageRequest()
-    showPlayerPanel(panelFrom(page ?? panel))
+  const [transcriptPage] = useState(() => {
+    const asked = panelFrom(takePlayerPageRequest() ?? panel)
+    const page = asked === "transcript" && !inPanel
+    showPlayerPanel(page ? null : asked)
     return page
   })
   // The transcript is its own page, pushed once this one is up: a modal pushed while it still
@@ -64,13 +61,13 @@ export function PlayerScreen() {
   // for instance after it was closed.
   const transcriptAsked = useRef(false)
   useEffect(() => {
-    if (requested !== "transcript" || transcriptAsked.current) return
+    if (!transcriptPage || transcriptAsked.current) return
     return whenPlayerPresented(() => {
       if (transcriptAsked.current) return
       transcriptAsked.current = true
       if (player.getView().episode) openTranscript(router)
     })
-  }, [requested, router])
+  }, [transcriptPage, router])
   // The episode and the show are read as they are, so a tick of the clock draws nothing here.
   const episode = useSyncExternalStore(
     player.subscribe,
@@ -90,95 +87,36 @@ export function PlayerScreen() {
     onClose: close,
   }
   if (!episode) return <NothingPlays {...closing} />
-  return <Playing {...closing} episode={episode} show={show ?? null} />
+  return <WithPanel {...closing} episode={episode} show={show ?? null} />
 }
 
 type Closing = { close: ReactNode; onClose: () => void }
 
-function Playing({
+function WithPanel({
   episode,
-  show,
-  close,
-  onClose,
+  ...rest
 }: Closing & {
   episode: StoredEpisode
   show: Show | null
 }) {
   const router = useRouter()
-  const colors = usePlayingColors(episode, show)
-  const playing = usePlayerValue((v) => shownState(v).playing)
-  const chosen = usePlayerPanel()
-  const { block, chapters, picture } = usePlayingBlock({
-    episode,
-    show,
-    lit: chosen,
-    onPanel: showPlayerPanel,
-    onTranscript: () => openTranscript(router),
-  })
-  // The chapters panel goes away with the chapters (a new episode without any).
-  const without = useStayedWithout(
-    chosen === "chapters" && chapters.length === 0,
-    episode.id,
-  )
-  const panel = without ? "art" : chosen
-
-  function goToShow(to: Show) {
-    // The player is a modal, so its own segments name no tab: use the tab you were in.
-    const segments = lastTabSegments()
-    onClose()
-    pushOnce(
-      router,
-      isPreviewId(episode.id)
-        ? previewHref(segments, to.feedUrl)
-        : showHref(segments, to.id),
-    )
-  }
-
+  const beside = useStandingFold() !== null
+  const inPanel = useTranscriptInPanel()
+  const panel = useShownPanel(episode, beside)
+  const onPanel = (next: PlayerPanel) => showPlayerPanel(chosenBy(next, beside))
   return (
-    <PlayerFrame
-      {...block}
-      testID="podcasts-player"
-      colors={colors}
-      playing={playing}
-      picture={(width) => (
-        <Artwork uri={picture} size={width} className="rounded-none border-0" />
-      )}
-      second={
-        show
-          ? {
-              label: show.title,
-              accessibilityLabel: `Go to the show ${show.title}`,
-              onPress: () => goToShow(show),
-            }
-          : null
-      }
-      panel={panelContent({
-        panel,
-        episode,
-        show,
-        chapters,
-        onPanel: showPlayerPanel,
-      })}
-      onPicture={() => showPlayerPanel("art")}
-      menu={<PlayerMenu onPanel={showPlayerPanel} />}
-      close={close}
-      onClose={onClose}
+    <Playing
+      {...rest}
+      episode={episode}
+      panel={panel}
+      onPanel={onPanel}
+      onTranscript={() => {
+        if (panel === "transcript") onPanel("art")
+        else if (inPanel) onPanel("transcript")
+        else openTranscript(router)
+      }}
     />
   )
-}
-
-/** The chapters come a moment after the episode. So long their panel waits for them. */
-const CHAPTERS_WAIT_MS = 6000
-
-/** Whether the chapters have not come although their panel waited for them. */
-function useStayedWithout(waiting: boolean, episodeId: string): boolean {
-  const [without, setWithout] = useState<string | null>(null)
-  useEffect(() => {
-    if (!waiting) return undefined
-    const timer = setTimeout(() => setWithout(episodeId), CHAPTERS_WAIT_MS)
-    return () => clearTimeout(timer)
-  }, [waiting, episodeId])
-  return waiting && without === episodeId
 }
 
 /** The same page with nothing in it. */

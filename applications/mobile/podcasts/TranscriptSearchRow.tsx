@@ -9,7 +9,7 @@ import { usePlayerColors } from "@/apple-look/player/PlayerGround"
 import { pillColor } from "@/apple-look/player/playerColors"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
-import { HEAD, type TranscriptFrame } from "@/modules/podcasts/transcriptFrame"
+import { HEAD, type TranscriptRoom } from "@/modules/podcasts/transcriptFrame"
 
 import { SFIcon } from "./SFIcon"
 
@@ -28,7 +28,7 @@ export function TranscriptSearchRow({
   onStep,
   onEnd,
 }: {
-  place: TranscriptFrame["field"]
+  place: TranscriptRoom["field"]
   /** It has a button that ends the search. Elsewhere the lit Search button does. */
   ends: boolean
   query: string

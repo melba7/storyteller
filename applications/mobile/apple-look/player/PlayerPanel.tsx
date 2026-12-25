@@ -11,7 +11,7 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated"
 
-import { MOVE, RADIUS, SPACE } from "@/apple-look/look"
+import { MOVE, RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { PressableScale } from "@/podcasts/PressableScale"
 
@@ -21,6 +21,7 @@ import {
   HEADING_ROW,
   HEAD_PICTURE,
   type PlayerPlan,
+  UNDER_HEAD,
   WORDS_MAX_SCALE,
 } from "./playerPlan"
 
@@ -31,10 +32,11 @@ export interface PlayerPanelContent {
   heading: string
   /** A few words with the heading, such as "9h 4m": behind it, or under it beside the picture. */
   facts?: string | null | undefined
-  /** Done, at the right of the heading. */
+  /**
+   * The panel's one own control, at the right end of the heading's row: Done where no button in the
+   * player's last row closes it, or the transcript's Search.
+   */
   action?: ReactNode
-  /** Over the heading, where there is room: the pill of the chapter that plays. */
-  top?: ReactNode
   /** The list. It scrolls by itself and leaves `PANEL_FOOT` free under its last row. */
   children: ReactNode
 }
@@ -66,6 +68,7 @@ export function PlayerPanel({
   progress,
   head,
   fadeTo,
+  listed,
   onPicture,
 }: {
   panel: PlayerPanelContent
@@ -81,6 +84,8 @@ export function PlayerPanel({
   head: number
   /** The ground's colour at the panel's foot. */
   fadeTo: string
+  /** Its list is drawn. A player that opens with a panel draws the head first. */
+  listed: boolean
   /** Brings the big picture back. */
   onPicture: () => void
 }) {
@@ -144,11 +149,8 @@ export function PlayerPanel({
         entering={reduceMotion ? FADE_IN : RISE}
         exiting={FADE_OUT}
       >
-        {panel.top && place.pill ? (
-          <View style={{ marginTop: SPACE.underHeading }}>{panel.top}</View>
-        ) : null}
         {apart ? (
-          <View className="h-3" />
+          <View style={{ height: UNDER_HEAD }} />
         ) : (
           <View
             className="flex-row items-center gap-3 pt-2"
@@ -159,7 +161,7 @@ export function PlayerPanel({
           </View>
         )}
         <View className="flex-1">
-          {panel.children}
+          {listed ? panel.children : null}
           <PanelFade height={place.fade} color={fadeTo} />
         </View>
       </Animated.View>

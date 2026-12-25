@@ -32,8 +32,11 @@ import { confirmClear, useUpNext } from "./useUpNext"
  */
 export function PlayerMenu({
   onPanel,
+  onClose,
 }: {
   onPanel: (panel: PlayerPanel) => void
+  /** Leaves the player. */
+  onClose: () => void
 }) {
   const router = useRouter()
   // The player is a modal, so its own segments name no tab: use the tab you were in.
@@ -64,7 +67,7 @@ export function PlayerMenu({
     if (!episode) return null
     // Leave the player, then open the page in the tab you were in before the player (see lastTab).
     function leaveTo(href: Parameters<typeof router.push>[0]) {
-      if (router.canGoBack()) router.back()
+      onClose()
       router.push(href)
     }
     return playerMenuActions({
@@ -133,6 +136,7 @@ export function PlayerMenu({
     router,
     segments,
     onPanel,
+    onClose,
   ])
 
   if (!actions) return null
