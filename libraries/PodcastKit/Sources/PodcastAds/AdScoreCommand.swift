@@ -86,9 +86,11 @@ public enum AdScoreCommand {
   }
 
   /// Runs the command. 0 it worked (also when nothing is labelled yet), 2 a set-up problem.
-  /// `extras` is what the caller adds for the rows that need audio or Apple's sentence embedding.
+  /// `extras` is what the caller adds for the rows that need audio or Apple's sentence embedding,
+  /// and `loadReader` reads the ad reader's file.
   public static func run(
     _ arguments: [String], now: Date = Date(), extras: ScoreExtras = ScoreExtras(),
+    loadReader: (URL) -> AdReader? = { AdReader.load(from: $0) },
     out: (String) -> Void, err: (String) -> Void
   ) -> Int32 {
     let options: Options
@@ -138,7 +140,10 @@ public enum AdScoreCommand {
 
     let model = options.noModel ? nil : AdWordModel.load(from: folder.appendingPathComponent("ad-model.json"))
     let net = options.noModel ? nil : AdNet.load(from: folder.appendingPathComponent(AdNet.fileName))
-    let reader = AdReader.load(from: folder.appendingPathComponent(AdReader.fileName))
+    let reader = loadReader(folder.appendingPathComponent(AdReader.fileName))
+    // Every row asks for the same episodes again, so what the reader made of them is kept. The 63
+    // episodes of the shelf are about 3,000 windows of 30 kilobytes, the 235 of the exam 7,000.
+    reader?.mostKept = 10_000
     let scoringShelf = options.exam || (!options.all && !shelf.isEmpty)
     let libraryRead =
       options.noLibrary
@@ -178,6 +183,11 @@ public enum AdScoreCommand {
     guard let last = detectors.last else { return 0 }
     let base: (TeachingEpisode, Transcript) -> [FoundAd] = { episode, transcript in
       find(episode, transcript, last.local, last.library)
+    }
+    // What the thousands of episodes that only teach are looked at with.
+    let quick = last.local.withoutReader
+    let teaching: (TeachingEpisode, Transcript) -> [FoundAd] = { episode, transcript in
+      find(episode, transcript, quick, last.library)
     }
 
     // The rows that stand on the finders: each adds one thing to the row before it.
@@ -230,7 +240,8 @@ public enum AdScoreCommand {
       folder: folder, tuning: tuning, onMarks: ahead != nil, standingOn: finalAds)
     // Own sounds and the repeat finders learn from the earlier episodes of a show. The shelf is one
     // episode of a show, so the labelled episodes that are not scored come first and only teach.
-    plan.teach(labelled.filter { episode in !chosen.contains { $0.id == episode.id } }, audio: audio, base: base)
+    plan.teach(
+      labelled.filter { episode in !chosen.contains { $0.id == episode.id } }, audio: audio, base: teaching)
     let layers = [plan.finders.baseRow] + plan.layers + [remembering(finalAds)]
     // Built step by step: as one long sum the type checker ran out of time on slower Macs.
     var allLayers: [AdScoreLayer] = layers
@@ -268,9 +279,7 @@ public enum AdScoreCommand {
     var after = AdScoreNotes.rowLines(rows) + plan.meaningLines()
     after += questions(
       last.local, episodes: chosen, finalAds: finalAds, from: plan.tuning?.askThreshold)
-    after += AdScoreNotes.habitLines(episodes: labelled, mac: habits, find: { episode, head in
-      base(episode, head)
-    })
+    after += AdScoreNotes.habitLines(episodes: labelled, mac: habits, find: teaching)
     text += "\n\n" + after.joined(separator: "\n")
     let bar = AdBarReport.lines(rows)
     if !bar.isEmpty { text += "\n\n" + bar.joined(separator: "\n") }

@@ -668,12 +668,15 @@ word model gave for the whole transcript (`LocalAds`, before any join). The
 scorecard hands that list to the joint rows, and the phone finds it again before
 it snaps. The learning rows (own sounds, repeats) first learn from the marked
 episodes that are not scored, then scan the scored ones, so each episode is
-judged only on what the earlier episodes of its show taught. The scorecard also
-prints how many questions the word model would ask (not the repeat finders' or
-the meaning model's), a note on habits and what was left out. The meaning model
-is published only when its row adds right seconds for host_ask and network_promo
-and at least 85% of the added seconds are right, and the scorecard is not older
-than the model.
+judged only on what the earlier episodes of its show taught. The ad reader reads
+only the scored episodes, and each of them once for all rows: it needs some
+seconds for an episode, and there are thousands of marked ones. So the episodes
+that only teach, and the note on habits, are looked at with the ad net alone
+(`LocalAds.withoutReader`). The scorecard also prints how many questions the
+word model would ask (not the repeat finders' or the meaning model's), a note on
+habits and what was left out. The meaning model is published only when its row
+adds right seconds for host_ask and network_promo and at least 85% of the added
+seconds are right, and the scorecard is not older than the model.
 
 ### The sealed exam
 

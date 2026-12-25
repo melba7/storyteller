@@ -44,7 +44,9 @@ public final class AdReader: @unchecked Sendable {
   private var kept: [[Int32]: [Float]] = [:]
   private var order: [[Int32]] = []
   private var readCount = 0
-  static let mostKept = 500
+  /// How many windows are kept. More only for a tool that asks for the same episodes many times;
+  /// to be set before the first one is read.
+  var mostKept = 500
   /// This many windows go through the text model together.
   private static let together = 8
 
@@ -133,7 +135,7 @@ public final class AdReader: @unchecked Sendable {
         lock.withLock {
           readCount += 1
           if kept.updateValue(lines, forKey: windows[at].pieces) == nil { order.append(windows[at].pieces) }
-          if order.count > Self.mostKept { kept[order.removeFirst()] = nil }
+          if order.count > mostKept { kept[order.removeFirst()] = nil }
         }
       }
     }

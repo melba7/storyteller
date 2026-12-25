@@ -28,6 +28,14 @@ public struct LocalAds: Sendable {
     self.layers = layers
   }
 
+  /// The same finders without the ad reader, which needs some seconds for an episode: for the
+  /// Mac's work on thousands of them, where the net's own answer will do.
+  var withoutReader: LocalAds {
+    var quick = self
+    quick.net?.reader = nil
+    return quick
+  }
+
   /// The runs of lines that are an ad, a promo, a plug or credits. `show` is the id of the show when
   /// it is known, and `episodeDuration` the length of the whole episode (the lines may be only its
   /// start).
