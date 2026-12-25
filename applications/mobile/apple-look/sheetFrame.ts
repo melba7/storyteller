@@ -17,6 +17,8 @@ const SHORT_WINDOW = 720
 const BAR_ROW = 24
 /** Room for a button that a finger can hit. */
 const BUTTON_ROW = 48
+/** The round Close with the title beside it: 16 from the corner, as iOS has it, and air below. */
+const TITLE_ROW = 16 + 44 + 8
 
 export function fillsScreen(window: {
   width: number
@@ -53,23 +55,33 @@ export function clearAround(
   return clearSides({ left: insets.left - own, right: insets.right - own })
 }
 
-/** `height` is the sheet's own, or undefined for one that is as high as what is in it. */
+/**
+ * `height` is the sheet's own, or undefined for one that is as high as what is in it. `titled` for a
+ * sheet with its title in the row at the top.
+ */
 export function sheetFrame<Height extends number | undefined>({
   window,
   insets,
   height,
+  titled = false,
 }: {
   window: { width: number; height: number }
   insets: { left: number; right: number }
   height: Height
+  titled?: boolean
 }) {
   return fillsScreen(window)
     ? {
         full: true,
         height: window.height,
         /** The row at the top, for what is below it. */
-        top: BUTTON_ROW,
+        top: titled ? TITLE_ROW : BUTTON_ROW,
         sides: clearSides(insets),
       }
-    : { full: false, height, top: BAR_ROW, sides: null }
+    : {
+        full: false,
+        height,
+        top: titled ? TITLE_ROW : BAR_ROW,
+        sides: null,
+      }
 }
