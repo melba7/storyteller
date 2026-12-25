@@ -15,6 +15,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
+import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useShows } from "./hooks"
@@ -203,8 +204,9 @@ function EpisodeList({
               ? {
                   icon: empty.icon,
                   tone: "error" as const,
-                  title: "Couldn't load the episodes",
+                  title: "Couldn't Load the Episodes",
                   body: episodes.error,
+                  action: TRY_AGAIN,
                 }
               : empty)}
           />

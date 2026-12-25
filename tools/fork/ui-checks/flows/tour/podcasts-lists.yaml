@@ -125,7 +125,7 @@ appId: ${APP_ID}
 - takeScreenshot: p93-playlist-name
 - tapOn: "Create"
 - extendedWaitUntil:
-    visible: "Nothing in this playlist yet"
+    visible: "Nothing in This Playlist Yet"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000

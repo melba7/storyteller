@@ -10,6 +10,7 @@ import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
+import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useEpisodesByIds } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
@@ -80,11 +81,12 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
             {...(bookmarks.error
               ? {
                   tone: "error" as const,
-                  title: "Couldn't load your bookmarks",
+                  title: "Couldn't Load Your Bookmarks",
                   body: bookmarks.error,
+                  action: TRY_AGAIN,
                 }
               : {
-                  title: "No bookmarks yet",
+                  title: "No Bookmarks Yet",
                   body: "In the player, tap the three dots and choose Bookmarks to mark a place.",
                 })}
           />

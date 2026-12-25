@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
+import { Podcast } from "lucide-react-native"
 import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
@@ -11,14 +12,24 @@ import { SPACE } from "@/apple-look/look"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 import { type RecentShow } from "@/modules/podcasts/rooms"
-import { arrangeHref, pushOnce, showHref } from "@/modules/podcasts/routes"
+import {
+  SEARCH_HREF,
+  arrangeHref,
+  pushOnce,
+  showHref,
+} from "@/modules/podcasts/routes"
 
+import { EmptyState } from "./EmptyState"
+import { GridSkeleton } from "./GridSkeleton"
 import { LibraryPane, LibraryTop } from "./LibraryPane"
+import { InTheRoom } from "./ListState"
 import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
+import { PageTopShade } from "./TopShade"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
+import { useClearTop } from "./useClearTop"
 import { useRecentShows } from "./useEpisodeLists"
 import { NEW_PLAYLIST, useNewPlaylist } from "./useLibraryLinks"
 import { useGridFrame } from "./usePageFrame"
@@ -35,11 +46,14 @@ const rowKey = (row: Cell[]) => row[0]!.show.id
  */
 export function Library() {
   const statusBarStyle = useStatusBarStyle()
+  const clearTop = useClearTop()
   return (
     <>
       <Halves left={<LibraryPane />}>
         <LibraryPage />
       </Halves>
+      <PageTopShade />
+      <Stack.Screen options={clearTop} />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <LibraryBar />
     </>
@@ -53,6 +67,7 @@ function LibraryPage() {
   const { columns, cell } = layout
   const shows = useShows().data
   const recent = useRecentShows().data
+  const loading = !shows || !recent
   const grid = useMemo(() => {
     const byId = new Map((shows ?? []).map((show) => [show.id, show]))
     return (recent ?? []).flatMap((entry): Cell[] => {
@@ -70,11 +85,11 @@ function LibraryPage() {
       data={rows}
       keyExtractor={rowKey}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ paddingBottom: 24 }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
       ListHeaderComponent={
         halves ? (
           <View style={{ paddingBottom: SPACE.underHeading }}>
-            {rows.length > 0 ? <PaneTitle>Recently Updated</PaneTitle> : null}
+            <PaneTitle>Recently Updated</PaneTitle>
           </View>
         ) : (
           <>
@@ -84,6 +99,12 @@ function LibraryPage() {
             ) : null}
           </>
         )
+      }
+      // In one column the links are there and say enough.
+      ListEmptyComponent={
+        halves ? (
+          <InTheRoom>{loading ? <GridSkeleton /> : <NoShows />}</InTheRoom>
+        ) : undefined
       }
       renderItem={({ item: row }) => (
         <View style={{ marginBottom: SPACE.gridRows }}>
@@ -101,6 +122,21 @@ function LibraryPage() {
           </GridRow>
         </View>
       )}
+    />
+  )
+}
+
+function NoShows() {
+  const router = useRouter()
+  return (
+    <EmptyState
+      icon={Podcast}
+      title="No Shows Yet"
+      body="The shows you follow stand here, the newest episode first."
+      action={{
+        label: "Find a Show",
+        onPress: () => router.navigate(SEARCH_HREF),
+      }}
     />
   )
 }

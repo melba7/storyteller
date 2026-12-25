@@ -3,6 +3,7 @@ import { Bookmark } from "lucide-react-native"
 
 import { EpisodeListScreen } from "./EpisodeListScreen"
 import { type Beside } from "./ListPage"
+import { useLatestAction } from "./ListState"
 import { useStarred } from "./useEpisodeLists"
 
 /** Library's Saved: the episodes you saved (starred), the one saved last first. */
@@ -15,8 +16,9 @@ export function Saved({ beside }: { beside?: Beside }) {
       beside={beside}
       empty={{
         icon: Bookmark,
-        title: "Nothing saved yet",
-        body: "Open an episode's menu and choose Save to keep it here.",
+        title: "Nothing Saved Yet",
+        body: "Hold an episode and choose Save to keep it here.",
+        action: useLatestAction(),
       }}
     />
   )

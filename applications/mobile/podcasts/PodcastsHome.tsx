@@ -157,7 +157,7 @@ function ShowList() {
       <ListState title="Shows">
         <EmptyState
           icon={Podcast}
-          title="Podcasts need the iOS app"
+          title="Podcasts Need the iOS App"
           body="This version of the app can't read podcast feeds."
         />
       </ListState>
@@ -180,9 +180,9 @@ function ShowList() {
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="The library couldn't be read"
+          title="The Library Couldn't Be Read"
           body={shows.error}
-          action={{ label: "Try again", onPress: () => void refresh() }}
+          action={{ label: "Try Again", onPress: () => void refresh() }}
         />
       </ListState>
     )
@@ -221,10 +221,10 @@ function ShowList() {
       ListEmptyComponent={
         <EmptyState
           icon={Podcast}
-          title="No podcasts yet"
+          title="No Podcasts Yet"
           body="Search for a show, or paste its RSS or Apple Podcasts link."
           action={{
-            label: "Find a podcast",
+            label: "Find a Podcast",
             onPress: () => router.navigate(SEARCH_HREF),
           }}
         />

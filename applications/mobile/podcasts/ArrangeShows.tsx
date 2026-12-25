@@ -68,9 +68,9 @@ export function ArrangeShows() {
           <EmptyState
             icon={Layers}
             tone="error"
-            title="Couldn't load your shows"
+            title="Couldn't Load Your Shows"
             body={shows.error}
-            action={{ label: "Go back", onPress: () => router.back() }}
+            action={{ label: "Back", onPress: () => router.back() }}
           />
         </BelowBar>
       ) : ids === null ? (

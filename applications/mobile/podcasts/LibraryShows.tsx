@@ -70,7 +70,7 @@ export const SHOW_ROW = { cover: 62, height: 78 } as const
 /** One show in the list: a small cover, its name and the same line, with a line under the words. */
 export function ShowRow({ show, count, href }: Props) {
   return (
-    <ShowMenu show={show} href={href}>
+    <ShowMenu show={show} href={href} row>
       <ZoomLink href={href}>
         <PressableScale
           size="row"

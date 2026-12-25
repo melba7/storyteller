@@ -14,6 +14,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
+import { TRY_AGAIN, useLatestAction } from "./ListState"
 import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
@@ -65,6 +66,7 @@ function DownloadList({
   const loaded = useDownloadsLoaded()
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
+  const latest = useLatestAction()
   const showById = useShowMap()
   const byId = useMemo(
     () =>
@@ -148,14 +150,16 @@ function DownloadList({
           <EmptyState
             icon={CloudOff}
             tone="error"
-            title="Couldn't read your downloads"
+            title="Couldn't Read Your Downloads"
             body={episodes.error}
+            action={TRY_AGAIN}
           />
         ) : (
           <EmptyState
             icon={Download}
-            title="No downloads yet"
-            body="Tap the three dots on an episode and choose Download to keep it on your phone."
+            title="No Downloads Yet"
+            body="Hold an episode and choose Download to keep it on your phone."
+            action={latest}
           />
         )
       }

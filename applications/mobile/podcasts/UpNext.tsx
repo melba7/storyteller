@@ -7,6 +7,7 @@ import { View, useWindowDimensions } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import {
   queueDateWords,
@@ -116,8 +117,14 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
   const router = useRouter()
   const segments = useSegments()
   const open = (id: string) => {
-    if (beside) beside.onChoose(id)
-    else pushOnce(router, episodeHref(segments, id, "up-next"))
+    if (beside) {
+      beside.onChoose(id)
+      return
+    }
+    // The page opens with this episode instead of a spinner, then reads it again.
+    const episode = stored(id)
+    if (episode) handOverEpisode(episode)
+    pushOnce(router, episodeHref(segments, id, "up-next"))
   }
 
   function actionsFor(id: string): RowAction[] {
@@ -157,7 +164,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
       <ListState title="Up Next">
         <EmptyState
           icon={ListEnd}
-          title="Up Next needs the iOS app"
+          title="Up Next Needs the iOS App"
           body="This version of the app can't play podcasts."
         />
       </ListState>
@@ -176,9 +183,9 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
         <EmptyState
           icon={ListEnd}
           title="Nothing in Up Next"
-          body="Swipe an episode to the right to play it next, or tap its three dots for more. The next episode then starts by itself when the current one ends."
+          body="Swipe an episode to the right to play it next. It starts by itself when the current one ends."
           action={{
-            label: "Find an episode",
+            label: "Find an Episode",
             onPress: () => router.navigate(SEARCH_HREF),
           }}
         />
@@ -196,7 +203,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
           words={
             first
               ? undefined
-              : "Nothing queued. Swipe an episode to the right to play it next, or tap its three dots."
+              : "Nothing queued. Swipe an episode to the right to play it next."
           }
           onPlay={first ? () => void playQueued(first) : undefined}
         >

@@ -68,7 +68,7 @@ export function PlaylistScreen({
       onPlay={play}
       empty={{
         icon: ListMusic,
-        title: "No episodes match",
+        title: "No Episodes Match",
         body: "Change what this playlist takes, or wait for new episodes.",
         action: { label: "Edit Playlist", onPress: edit },
       }}

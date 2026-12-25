@@ -7,6 +7,7 @@ import {
   removeFromPlaylist,
   saveItemOrder,
 } from "@/modules/podcasts/dbPlaylists"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { entryDetails } from "@/modules/podcasts/playlistLook"
@@ -62,6 +63,8 @@ export function PlaylistEntryRow({
     if (inLibrary) {
       if (beside) beside.onChoose(episode.id)
       else {
+        // The page opens with this episode instead of a spinner, then reads it again.
+        handOverEpisode(episode)
         const from = `playlist:${playlistId}` as const
         pushOnce(router, episodeHref(segments, episode.id, from))
       }

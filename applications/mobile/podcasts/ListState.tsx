@@ -1,9 +1,28 @@
 // LOFI-FORK: a list that has no rows to show (see docs/POLISH-DESIGN.md, FORK.md).
+import { useRouter, useSegments } from "expo-router"
 import { type ReactNode } from "react"
 import { ScrollView, View } from "react-native"
 
 import { PaneTitle } from "@/apple-look/PaneTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { notifyLibraryChanged } from "@/modules/podcasts/changes"
+import { latestHref, pushOnce } from "@/modules/podcasts/routes"
+
+/** The button of a list that could not be read: every open list reads again. */
+export const TRY_AGAIN = {
+  label: "Try Again",
+  onPress: () => notifyLibraryChanged(false),
+}
+
+/** The button of an empty list that one fills from others: the newest episodes. */
+export function useLatestAction() {
+  const router = useRouter()
+  const segments = useSegments()
+  return {
+    label: "Latest Episodes",
+    onPress: () => pushOnce(router, latestHref(segments)),
+  }
+}
 
 /**
  * A list while it is read, when it is empty or when it can't be read: its title in the half of the
@@ -17,7 +36,6 @@ export function ListState({
   title: string
   children: ReactNode
 }) {
-  const { left, right } = useWindowFrame()
   return (
     <ScrollView
       className="bg-background flex-1"
@@ -25,9 +43,17 @@ export function ListState({
       contentContainerStyle={{ flexGrow: 1 }}
     >
       <PaneTitle>{title}</PaneTitle>
-      <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
-        {children}
-      </View>
+      <InTheRoom>{children}</InTheRoom>
     </ScrollView>
+  )
+}
+
+/** What a page says in the middle of its free room, clear of the strip. For a scroll view. */
+export function InTheRoom({ children }: { children: ReactNode }) {
+  const { left, right } = useWindowFrame()
+  return (
+    <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
+      {children}
+    </View>
   )
 }
