@@ -246,7 +246,7 @@ export function SearchInBook({
               accessibilityLabel="Reading the book"
               className="w-full"
             >
-              <SkeletonGroup className="w-full gap-2.5">
+              <SkeletonGroup className="w-full gap-2.5" underWords>
                 {["90%", "100%", "70%", "95%", "60%"].map((line) => (
                   <Skeleton
                     key={line}

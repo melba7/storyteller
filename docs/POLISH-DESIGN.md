@@ -334,28 +334,33 @@ note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
 opens the sheet with every speed or any number of minutes. The sheet of the
 sleep timer goes by use: the time that is left with "Turn Off" while one runs,
-the ends, eight times in two rows of four, and "Other Time…", which shows a
-field alone, with a way back; "Start" comes with the number. Chapters are plain
-rows, three moving bars mark the one that plays, and a held or swiped row skips
-one. That the phone made them is said under the last one. In both players the
-list opens at its top, or with the row before the one that plays when that one
-is further down, so no row is cut there. "Add Bookmark" is the second entry of
-"…" and says what it did, with Undo beside it. "Clear Up Next" is the last one.
-The chapter's name between the two times is the way to the chapters; held, it
-goes a chapter back or on.
+the ends, eight times in two rows of four ("5 min"), and "Other Time…", which
+shows a field alone, with a way back; "Start" comes with the number. Chapters
+are plain rows, three moving bars mark the one that plays, and a held or swiped
+row skips one. That the phone made them is said under the last one. In both
+players the list opens at its top, or with the row before the one that plays
+when that one is further down, so no row is cut there. "Add Bookmark" is the
+second entry of "…" and says what it did, with Undo beside it. "Clear Up Next"
+is the last one. The chapter's name between the two times is the way to the
+chapters; held, it goes a chapter back or on.
 
 **The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
-where the player's words stay in sight beside it) have one head: the small
-cover, the panel's name, and at the right end its one own control, which is
-"Done" or the transcript's magnifier. The lists begin at one place under it.
-Close and "…" stay the player's own, and the lit button in the last row closes
-Up Next and the transcript. In one column the transcript is a page of its own.
-Its words are in a book's face, 22 with a pitch of 30, the spoken line white.
-While one searches the magnifier is lit, and a tap on it ends the search. On the
-open phone a panel stands beside the player from the start: the one last used
-there, or Up Next the first time, and in Books the chapters. Closing it is
-remembered too. Once the phone is folded, a panel that one opened by hand stays,
-and one that stood there because there was room makes way for the cover.
+where the player's words stay in sight beside it) have one head: the panel's
+name, and at the right end its one own control, which is "Done" or the
+transcript's magnifier. The lists begin at one place under it. The small cover
+belongs to the words: on the open phone it stands over the date and the title in
+the other half, 96 high, and in one column at the head of the panel, before the
+title. A tap on it brings the big one back. The controls keep one place with a
+panel and without: with the cover over them they are as far over the middle as
+they are under it alone. Close and "…" stay the player's own, and the lit button
+in the last row closes Up Next and the transcript. In one column the transcript
+is a page of its own. Its words are in a book's face, 22 with a pitch of 30, the
+spoken line white. While one searches the magnifier is lit, and a tap on it ends
+the search. On the open phone a panel stands beside the player from the start:
+the one last used there, or Up Next the first time, and in Books the chapters.
+Closing it is remembered too. Once the phone is folded, a panel that one opened
+by hand stays, and one that stood there because there was room makes way for the
+cover.
 
 **Mini player.** No button of it is ever grey. What was played last may not be
 open yet after a cold start: then a tap opens it first and does what it says.

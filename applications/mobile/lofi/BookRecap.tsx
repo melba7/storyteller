@@ -102,7 +102,7 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
       ))}
       {recap === null ? (
         <View className="gap-3">
-          <SkeletonGroup className="gap-2.5">
+          <SkeletonGroup className="gap-2.5" underWords>
             <Skeleton width="100%" height={17} />
             <Skeleton width="92%" height={17} />
             <Skeleton width="65%" height={17} />

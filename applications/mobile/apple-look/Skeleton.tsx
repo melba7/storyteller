@@ -1,15 +1,21 @@
 // LOFI-FORK: the shapes that stand where a page's content is loading (see FORK.md).
 import { type ReactNode, createContext, use } from "react"
 import { type DimensionValue, View } from "react-native"
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
+import Animated, {
+  ReduceMotion,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated"
 
 import { cn } from "@/lib/utils"
 
 import { useTone } from "./Tone"
 import { MOVE } from "./look"
+import { SHAPES_WAIT, shapesSeen } from "./skeletonFade"
 
-/** What is there sooner than this never shows a shape: it would only flicker. */
-const WAIT_MS = 300
+/** A fade, and no move, so it is there with Reduce Motion as well. */
+const FADE = { duration: MOVE.quick, reduceMotion: ReduceMotion.Never } as const
 
 /** The shapes' colour on what the page or the sheet around them has; null outside a group. */
 const Card = createContext<string | null>(null)
@@ -21,16 +27,43 @@ const Card = createContext<string | null>(null)
 export function SkeletonGroup({
   children,
   className,
+  underWords = false,
 }: {
   children: ReactNode
   className?: string
+  /** Words take their very place: they are gone at once, because nobody can read over a fade. */
+  underWords?: boolean
 }) {
   const { card } = useTone()
+  const began = useSharedValue<number | null>(null)
+  const come = () => {
+    "worklet"
+    began.set(Date.now())
+    return {
+      initialValues: { opacity: 0 },
+      animations: {
+        opacity: withDelay(
+          SHAPES_WAIT,
+          withTiming(1, FADE),
+          ReduceMotion.Never,
+        ),
+      },
+    }
+  }
+  // Reanimated's own FadeOut begins at 1. So shapes that nobody had seen yet flashed up for a moment
+  // over the content that came before them.
+  const leave = () => {
+    "worklet"
+    return {
+      initialValues: { opacity: shapesSeen(began.get(), Date.now()) },
+      animations: { opacity: withTiming(0, FADE) },
+    }
+  }
   return (
     <Card value={card}>
       <Animated.View
-        entering={FadeIn.delay(WAIT_MS).duration(MOVE.quick)}
-        exiting={FadeOut.duration(MOVE.quick)}
+        entering={come}
+        {...(underWords ? {} : { exiting: leave })}
         className={cn(className)}
         accessible
         accessibilityLabel="Loading"
