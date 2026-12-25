@@ -4,9 +4,9 @@
 // dark enough for white words. A card is livelier. All sums are done in OKLab, where the same
 // lightness looks as light in every hue. The main colour itself comes from the phone's own code
 // (modules/podcasts/ios/CoverMainColor.swift).
-import { luminanceOf } from "@/modules/podcasts/artworkTint"
+import { contrastBetween, luminanceOf } from "@/modules/podcasts/artworkTint"
 
-import { type Rgb } from "./tone"
+import { type Rgb, stepUp } from "./tone"
 
 /**
  * Lightness (0 to 1), chroma and hue (0 to 360). A chroma of 0 is a cover without a colour. Then the
@@ -99,6 +99,25 @@ export function coverPalette([lightness, chroma, hue]: MainColor): CoverColors {
         : rgbOf(Math.min(lightness, 0.46), Math.min(chroma, 0.2), hue),
     player: [stop(0), stop(1), stop(2), stop(3)],
   }
+}
+
+/** Small words need this much contrast. */
+const WORDS = 4.5
+
+const hexOf = (color: Rgb) =>
+  `#${color.map((part) => part.toString(16).padStart(2, "0")).join("")}`
+
+/**
+ * Quiet words on a card: its own colour, `by` lighter on every channel, as Apple's are. A card is
+ * livelier than a page, and on a strong red or purple such words can't be read, so there the step
+ * grows until they can.
+ */
+export function quietOnCard(card: Rgb, by: number): Rgb {
+  for (let step = by; step < 255; step += 3) {
+    const ink = stepUp(card, step)
+    if (contrastBetween(hexOf(ink), hexOf(card)) >= WORDS) return ink
+  }
+  return stepUp(card, 255)
 }
 
 /**

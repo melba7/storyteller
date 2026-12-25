@@ -8,6 +8,7 @@ import {
   coverPalette,
   mainOfAverage,
   needsHairline,
+  quietOnCard,
 } from "./coverPalette"
 import { type Rgb, STEP, coverTone, stepUp } from "./tone"
 
@@ -53,6 +54,35 @@ describe("the colours of a cover", () => {
             )
         }
     expect(faint).toEqual([])
+  })
+
+  it("have quiet words on every card that can be read", () => {
+    const faint: string[] = []
+    for (let hue = 0; hue < 360; hue += 5)
+      for (const chroma of [0, 0.02, 0.05, 0.1, 0.14, 0.2, 0.4])
+        for (let lightness = 0; lightness <= 1; lightness += 0.05) {
+          const { card } = coverPalette([lightness, chroma, hue])
+          for (const [what, step] of [
+            ["date", STEP.cardDate],
+            ["notes", STEP.facts],
+          ] as const) {
+            const ink = hex(quietOnCard(card, step))
+            const contrast = contrastBetween(ink, hex(card))
+            if (contrast < 4.5)
+              faint.push(`${what} on ${card.join()}: ${contrast.toFixed(2)}`)
+          }
+        }
+    expect(faint).toEqual([])
+  })
+
+  it("change the step on a card only where it can't be read", () => {
+    // Apple's blue card, and the red one of a strong red cover.
+    expect(quietOnCard([0, 90, 157], STEP.cardDate)).toEqual([138, 228, 255])
+    const onRed = quietOnCard([165, 0, 0], STEP.cardDate)
+    expect(onRed[1]).toBeGreaterThan(STEP.cardDate)
+    expect(onRed[1]).toBeLessThan(200)
+    // A ground that nothing can be read on gets white, not an endless search.
+    expect(quietOnCard([255, 255, 255], STEP.facts)).toEqual([255, 255, 255])
   })
 
   it("get darker towards the player's bottom", () => {

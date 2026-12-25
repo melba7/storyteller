@@ -3,8 +3,9 @@ import { View } from "react-native"
 
 import { HoldMenu } from "@/apple-look/HoldMenu"
 import { ToneProvider, useTone } from "@/apple-look/Tone"
+import { quietOnCard } from "@/apple-look/coverPalette"
 import { BUTTON, COVER_SHADOW, RADIUS, SPACE } from "@/apple-look/look"
-import { STEP, colorOf, stepUp } from "@/apple-look/tone"
+import { STEP, colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { type CardEntry } from "@/modules/podcasts/home"
@@ -163,7 +164,9 @@ export function EpisodeCard({
           numberOfLines={1}
           maxFontSizeMultiplier={WORDS_MAX_SCALE}
           style={{
-            color: cover ? colorOf(stepUp(cover, STEP.cardDate)) : theme.quiet,
+            color: cover
+              ? colorOf(quietOnCard(cover, STEP.cardDate))
+              : theme.quiet,
           }}
         >
           {line}
@@ -182,7 +185,9 @@ export function EpisodeCard({
               variant="caption"
               maxFontSizeMultiplier={WORDS_MAX_SCALE}
               style={{
-                color: cover ? colorOf(stepUp(cover, STEP.facts)) : theme.quiet,
+                color: cover
+                  ? colorOf(quietOnCard(cover, STEP.facts))
+                  : theme.quiet,
               }}
             >
               {`\n${notes}`}
