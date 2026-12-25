@@ -16,8 +16,6 @@ import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick, tap } from "@/podcasts/haptics"
 
-export const CHAPTER_BAR_HEIGHT = 48
-
 /** It stands where the podcast player has the volume. A tap on the name opens the chapters. */
 export function ChapterBar({
   title,

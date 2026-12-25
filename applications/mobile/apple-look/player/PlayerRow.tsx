@@ -35,6 +35,8 @@ export interface RowNode {
   node: ReactNode
 }
 
+/** The size of its symbols, which are semibold. */
+export const ROW_SYMBOL = 20
 const LIT = 38
 /** The capsule is no higher than the note above it. */
 const AD_HIGH = 32
@@ -87,7 +89,8 @@ function Quiet({ item }: { item: RowSymbol }) {
       >
         <SFIcon
           name={item.symbol}
-          size={item.ad ? 13 : (item.size ?? 20)}
+          size={item.ad ? 13 : (item.size ?? ROW_SYMBOL)}
+          weight="semibold"
           color={color}
           fallback={item.fallback}
         />

@@ -32,7 +32,6 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { BookChapterBar, BookPlayerRow, BookTransport } from "./BookButtons"
 import { BookChapterList } from "./BookChapterList"
 import { BookTrack, NotOpened } from "./BookTrack"
-import { CHAPTER_BAR_HEIGHT } from "./ChapterBar"
 import { chapterCount } from "./bookChapters"
 import { bookPlayerMenu } from "./bookPlayerMenu"
 import { playerCover, useBookPlayerColors } from "./playerCover"
@@ -149,16 +148,13 @@ export function BookPlayer({
           }}
         />
       }
-      middle={{
-        height: CHAPTER_BAR_HEIGHT,
-        content: (
-          <BookChapterBar
-            ready={ready}
-            open={chaptersOpen}
-            onChapters={showChapters}
-          />
-        ),
-      }}
+      middle={
+        <BookChapterBar
+          ready={ready}
+          open={chaptersOpen}
+          onChapters={showChapters}
+        />
+      }
       row={
         <BookPlayerRow
           title={title}

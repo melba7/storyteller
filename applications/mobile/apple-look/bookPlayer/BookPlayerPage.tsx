@@ -26,7 +26,6 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
 import { BookPlayer } from "./BookPlayer"
-import { CHAPTER_BAR_HEIGHT } from "./ChapterBar"
 import { type BookFormat } from "./playingBook"
 
 export function BookPlayerPage() {
@@ -132,7 +131,7 @@ function Without({
       second={title ? null : { label: " " }}
       track={track}
       transport={transport}
-      middle={{ height: CHAPTER_BAR_HEIGHT, content: null }}
+      middle={<View />}
       row={null}
       panel={null}
       onPicture={() => {}}

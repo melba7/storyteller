@@ -7,11 +7,12 @@ import {
   lastRowPlaces,
   playerPlan,
   titleLinesFor,
+  titleLinesIn,
   transportPlaces,
 } from "@/apple-look/player/playerPlan"
 import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
 
-const PODCAST: PlayerContent = { titleLines: 2, shape: 1, middle: ROW.volume }
+const PODCAST: PlayerContent = { titleLines: 2, shape: 1, middle: true }
 const names = Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]
 
 /** What the words and the controls take, from the top of the block to its foot. */
@@ -23,7 +24,7 @@ function blockHeight(name: keyof typeof WINDOWS, content = PODCAST) {
     (17.88 + 25.04 * lines + 25.04) * scale +
     (ROW.track + ROW.times - ROW.timesOver) +
     (plan.gaps.buttons + ROW.buttons) +
-    (content.middle > 0 ? plan.gaps.middle + content.middle : 0) +
+    (content.middle ? plan.gaps.middle + ROW.middle : 0) +
     (plan.gaps.row + ROW.last)
   )
 }
@@ -33,9 +34,9 @@ describe("the player's plan", () => {
     // Apple's title has one line.
     const one = { ...PODCAST, titleLines: 1 }
     const closed = playerPlan(WINDOWS.closed, one).picture
-    expect(closed?.width).toBeGreaterThan(284)
+    expect(closed?.width).toBeGreaterThan(270)
     expect(closed?.width).toBeLessThan(296)
-    expect((closed?.width ?? 0) * PAUSED).toBeGreaterThan(207)
+    expect((closed?.width ?? 0) * PAUSED).toBeGreaterThan(197)
     expect((closed?.width ?? 0) * PAUSED).toBeLessThan(217)
     const tall = playerPlan(WINDOWS.openTall, one).picture
     expect(tall?.width).toBeGreaterThan(470)
@@ -109,12 +110,50 @@ describe("the player's plan", () => {
     expect((picture?.y ?? 0) + (picture?.height ?? 0) / 2).toBeLessThan(460)
   })
 
+  it("and all that a finger has to hit under it, also with a panel open", () => {
+    for (const titleLines of [1, 2]) {
+      const window = WINDOWS.halfTall
+      const plan = playerPlan(window, { ...PODCAST, titleLines })
+      const high = blockHeight("halfTall", { ...PODCAST, titleLines })
+      expect(window.height - plan.block.bottom - high).toBeGreaterThan(495)
+      expect(plan.apart).toBe(true)
+      expect(plan.panel.top + plan.panel.height).toBeLessThan(456)
+    }
+    // Flat, a panel is as long as the room over the track, and its head says the words.
+    const flat = playerPlan(WINDOWS.openTall, PODCAST)
+    expect(flat.apart).toBe(false)
+    expect(flat.panel.height).toBeGreaterThan(500)
+  })
+
   it("does not move the block when a panel opens or the title gets longer", () => {
-    for (const name of ["closed", "openTall", "iphone"] as const) {
+    for (const name of ["closed", "openTall", "halfTall", "iphone"] as const) {
       const short = playerPlan(WINDOWS[name], { ...PODCAST, titleLines: 1 })
       const long = playerPlan(WINDOWS[name], PODCAST)
-      expect(short.block.bottom, name).toBe(long.block.bottom)
-      expect(short.block.left, name).toBe(long.block.left)
+      expect(short.block, name).toEqual(long.block)
+      expect(short.gaps, name).toEqual(long.gaps)
+    }
+  })
+
+  it("puts everything of a book where it is for an episode", () => {
+    for (const name of names) {
+      const episode = playerPlan(WINDOWS[name], PODCAST)
+      const book = playerPlan(WINDOWS[name], { ...PODCAST, shape: 2 / 3 })
+      expect(book.block, name).toEqual(episode.block)
+      expect(book.gaps, name).toEqual(episode.gaps)
+      expect(book.picture?.x, name).toBe(episode.picture?.x)
+      expect(book.picture?.y, name).toBe(episode.picture?.y)
+    }
+  })
+
+  it("has the last row of an iPhone Duo as near to the edge as Apple's", () => {
+    for (const name of [
+      "closed",
+      "openTall",
+      "halfTall",
+      "splitLeft",
+    ] as const) {
+      const { block } = playerPlan(WINDOWS[name], PODCAST)
+      expect(block.bottom + ROW.last / 2, name).toBe(44)
     }
   })
 
@@ -180,6 +219,31 @@ describe("the rows of the block", () => {
       expect(under.at(-1)).toBeCloseTo(over[4] ?? 0, 5)
     }
     expect(lastRowPlaces(342, 1)).toEqual([0])
+  })
+})
+
+describe("a title that was drawn", () => {
+  const drawn = {
+    title: "The boat that did not come",
+    fontScale: 1.118,
+    room: 342,
+    lines: 1,
+    length: 283,
+  }
+  const linesIn = (room: number) =>
+    titleLinesIn(drawn.title, room, drawn.fontScale, drawn)
+
+  it("keeps its one line in another width, which React Native does not tell", () => {
+    // By its letters alone it would be taken for two lines on the open phone.
+    expect(titleLinesFor(drawn.title, 319, 1.118)).toBe(2)
+    expect(linesIn(319)).toBe(1)
+    expect(linesIn(242)).toBe(2)
+  })
+
+  it("is guessed anew when it is another one, or the text size is", () => {
+    expect(titleLinesIn("Rye", 319, 1.118, drawn)).toBe(1)
+    expect(titleLinesIn(drawn.title, 319, 1.5, drawn)).toBe(2)
+    expect(titleLinesIn(drawn.title, 319, 1.118, null)).toBe(2)
   })
 })
 

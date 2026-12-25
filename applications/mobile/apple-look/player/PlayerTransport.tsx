@@ -73,8 +73,8 @@ export function PlayerTransport({
           <SideWords text={sleep.text} />
         ) : (
           <SFIcon
-            name="moon.zzz"
-            size={20}
+            name="moon.zzz.fill"
+            size={17}
             color={colors.muted}
             fallback={Moon}
           />
@@ -88,9 +88,9 @@ const SIDE_BOX = 56
 const SKIP_BOX = 48
 const PLAY_BOX = 56
 /** Apple's play is 37 points high, which is a symbol of this size. */
-const PLAY_SYMBOL = 36
+const PLAY_SYMBOL = 42
 /** Its round arrows are 29 wide with the number at iOS's own size. */
-const SKIP_SYMBOL = 27
+const SKIP_SYMBOL = 29
 
 /** The big plain symbol, or a spinner while the audio is not there yet. */
 export function PlayButton({

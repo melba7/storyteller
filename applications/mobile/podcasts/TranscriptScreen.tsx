@@ -138,7 +138,7 @@ function Reading({
   const { window, plan, spot, onLines } = usePlayerPlan({
     colors,
     title: episode.title,
-    middle: block.middle?.height ?? 0,
+    middle: !!block.middle,
     mark: !!block.mark,
     menu: true,
   })

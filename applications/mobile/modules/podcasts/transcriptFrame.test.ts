@@ -15,7 +15,7 @@ import {
   transcriptFrame,
 } from "./transcriptFrame"
 
-const PODCAST = { titleLines: 2, shape: 1, middle: ROW.volume }
+const PODCAST = { titleLines: 2, shape: 1, middle: true }
 
 function at(window: PlayerWindow) {
   const plan = playerPlan(window, PODCAST)

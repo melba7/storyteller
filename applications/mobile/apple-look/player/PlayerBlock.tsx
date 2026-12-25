@@ -17,8 +17,8 @@ export interface PlayerBlockContent {
   /** `PlayerTrack`, `PlayerTransport`, `PlayerVolume` (or a pill) and `PlayerRow`. */
   track: ReactNode
   transport: ReactNode
-  /** Between the buttons and the last row, and how high it is. */
-  middle?: { height: number; content: ReactNode } | null | undefined
+  /** Between the buttons and the last row, `ROW.middle` high: the volume, or a pill. */
+  middle?: ReactNode
   row: ReactNode
 }
 
@@ -34,7 +34,7 @@ export function PlayerBlock({
   plan: PlayerPlan
   content: PlayerBlockContent
   menu?: ReactNode
-  onLines: (lines: number) => void
+  onLines: (lines: number, length: number) => void
   /** The head of a panel says the words, so nobody can press or hear them here. */
   covered?: boolean
   /** How the words fade meanwhile. */
@@ -68,8 +68,8 @@ export function PlayerBlock({
         {content.transport}
       </View>
       {middle ? (
-        <View style={{ marginTop: plan.gaps.middle, height: middle.height }}>
-          {middle.content}
+        <View style={{ marginTop: plan.gaps.middle, height: ROW.middle }}>
+          {middle}
         </View>
       ) : null}
       <View style={{ marginTop: plan.gaps.row, height: ROW.last }}>
