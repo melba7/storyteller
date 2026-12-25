@@ -1,5 +1,5 @@
 // LOFI-FORK: a button in the tab bar's mini player (see FORK.md).
-import { type LucideIcon } from "lucide-react-native"
+import { type LucideIcon, Moon } from "lucide-react-native"
 import { ActivityIndicator, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
@@ -12,13 +12,14 @@ import { SFIcon } from "@/podcasts/SFIcon"
 /** As high as the mini player, so a finger never misses it there. */
 const HEIGHT = 48
 
+/** The size of back and forward in the long one. */
+export const MINI_SKIP = 19
+
 interface Props {
   /** What VoiceOver reads. */
   label: string
   onPress: () => void
   width?: number
-  /** Dimmer than the rest: speed, the sleep timer. */
-  quiet?: boolean
   disabled?: boolean
 }
 
@@ -50,9 +51,10 @@ export function MiniButton({
         <SFIcon
           name={symbol}
           size={size}
+          weight="semibold"
           // Left out, iOS would draw it in its own label colour, which is the wrong one under a
           // fixed dark or light Appearance.
-          color={props.quiet ? tone.quiet : tone.ink}
+          color={tone.ink}
           fallback={fallback}
           filled={symbol.endsWith(".fill")}
           moves={symbol === "play.fill" || symbol === "pause.fill"}
@@ -69,15 +71,26 @@ export function MiniWord({ text, ...props }: Props & { text: string }) {
   return (
     <Press {...props}>
       <Text
-        variant="caption"
-        className="font-medium"
-        style={{ color: props.quiet ? tone.quiet : tone.ink }}
+        variant="pill"
+        style={{ color: tone.ink, fontVariant: ["tabular-nums"] }}
         numberOfLines={1}
         maxFontSizeMultiplier={1.2}
       >
         {text}
       </Text>
     </Press>
+  )
+}
+
+/** The moon, or the minutes that are left while the timer runs, as in the player. */
+export function MiniSleep({
+  text,
+  ...props
+}: Props & { text?: string | undefined }) {
+  return text === undefined ? (
+    <MiniButton symbol="moon.zzz.fill" fallback={Moon} size={17} {...props} />
+  ) : (
+    <MiniWord text={text} {...props} />
   )
 }
 

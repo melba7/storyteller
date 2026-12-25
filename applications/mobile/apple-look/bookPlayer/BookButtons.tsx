@@ -11,8 +11,7 @@ import {
 import { PlayerRow } from "@/apple-look/player/PlayerRow"
 import { PlayerTransport } from "@/apple-look/player/PlayerTransport"
 import { speedWord } from "@/apple-look/player/speedSteps"
-import { sleepSpoken } from "@/apple-look/sleepChoices"
-import { openSleep, useBookSleepLeft } from "@/lofi/useBookSleep"
+import { openSleep, useBookSleepWords } from "@/lofi/useBookSleep"
 import { type useBookSounds } from "@/lofi/useBookSounds"
 import { openBookSpeed } from "@/lofi/useBookSpeed"
 import { AirPlayView } from "@/modules/podcasts/airPlayView"
@@ -34,18 +33,15 @@ import { useChapterMoves, usePlayingChapter } from "./useChapterMoves"
 export function BookTransport({
   uuid,
   ready,
-  onOpen,
 }: {
   uuid: UUID
   /** Until then the player still has the book before, or none. */
   ready: boolean
-  /** Opens a book that did not open the first time. */
-  onOpen: () => void
 }) {
   const playing = useAppSelector(getIsPlaying)
   const loading = useAppSelector(getIsAudioLoading)
   const speed = useAppSelector(getPlaybackRate)
-  const left = useBookSleepLeft()
+  const sleep = useBookSleepWords()
   const skip = (seconds: number) => () => {
     if (ready) void Storyteller.seekBy(seconds)
   }
@@ -66,9 +62,8 @@ export function BookTransport({
       playing={ready && playing}
       buffering={loading}
       onPlay={() => {
-        if (loading) return
-        if (!ready) onOpen()
-        else if (playing) void Storyteller.pause()
+        if (!ready) return
+        if (playing) void Storyteller.pause()
         else void Storyteller.play(true)
       }}
       forward={{
@@ -78,16 +73,7 @@ export function BookTransport({
         label: "Forward 30 seconds",
         onPress: skip(30),
       }}
-      sleep={{
-        // Whole minutes, as in Podcasts. The sheet has the seconds.
-        text:
-          left === null ? undefined : `${Math.max(1, Math.ceil(left / 60))}m`,
-        label:
-          left === null
-            ? "Sleep timer"
-            : `Sleep timer, ${sleepSpoken(left)} left`,
-        onPress: openSleep,
-      }}
+      sleep={{ ...sleep, onPress: openSleep }}
     />
   )
 }

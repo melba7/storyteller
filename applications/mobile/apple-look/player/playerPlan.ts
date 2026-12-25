@@ -24,13 +24,15 @@ export interface PlayerContent {
   titleLines: number
   /** The picture's width over its height: 1, and less for a book's cover. */
   shape: number
-  /** How high it is what stands between the buttons and the last row (the volume, a pill), or 0. */
-  middle: number
+  /** Something stands between the buttons and the last row: the volume, or the chapter's pill. */
+  middle: boolean
 }
 
 export interface PlayerPlan {
   /** One column, or the picture beside the controls. */
   beside: boolean
+  /** A panel leaves the words in sight: they stand beside it, or on the other side of the fold. */
+  apart: boolean
   /** The picture while it plays, by its middle. Paused it is `PAUSED` of that. */
   picture: { x: number; y: number; width: number; height: number } | null
   /** The controls. In a column they stand on `bottom`, beside the picture in the middle. */
@@ -68,7 +70,8 @@ export const ROW = {
   times: 43,
   timesOver: 12,
   buttons: 48,
-  volume: 40,
+  /** The volume or the chapter's pill. One height, so that both players have one layout. */
+  middle: 48,
   last: 44,
 } as const
 
@@ -86,8 +89,14 @@ export const isLow = ({ width, height }: { width: number; height: number }) =>
 /** The widest the controls get in one column. */
 const WIDEST = 513
 const SIDE = { strip: 20, plain: 32, half: 36 } as const
+/** Over the picture, where the clock stands beside it and not over it. */
+const TOP = 36
 /** Between the picture and the date. */
 const OVER_WORDS = 31
+/** What stays free beside a fold that is bent. */
+const OFF_FOLD = 24
+/** Under the last row of an iPhone Duo. Its symbols stand 44 over the edge, as in Apple's player. */
+const FOOT = 22
 /** From here on the strip begins with the closed phone's camera, which its clock stands under. */
 const CAMERA_FROM = 672
 /** How far the strip's buttons stand from the edge of the glass, by their middle. */
@@ -106,13 +115,13 @@ const wordsHeight = (lines: number, fontScale: number) =>
   (LINE.date + LINE.title * lines + LINE.second) * wordScale(fontScale)
 
 /** Everything under the words: track, times, buttons, middle and last row. */
-const controlsHeight = (gaps: PlayerPlan["gaps"], middle: number) =>
+const controlsHeight = (gaps: PlayerPlan["gaps"], middle: boolean) =>
   ROW.track +
   ROW.times -
   ROW.timesOver +
   gaps.buttons +
   ROW.buttons +
-  (middle > 0 ? gaps.middle + middle : 0) +
+  (middle ? gaps.middle + ROW.middle : 0) +
   gaps.row +
   ROW.last
 
@@ -170,21 +179,31 @@ function columnPlan(
   const room = width - insets.left - insets.right - 2 * side
   const blockWidth = Math.min(WIDEST, room)
   const left = insets.left + side + (room - blockWidth) / 2
-  const bottom =
-    insets.bottom > 30 ? insets.bottom + 12 : Math.max(21, insets.bottom)
+  const duo = strip !== null || fold !== null
+  const bottom = duo
+    ? FOOT
+    : insets.bottom > 30
+      ? insets.bottom + 12
+      : Math.max(FOOT, insets.bottom)
   const tall = height >= TALL_FROM
   const base = tall
-    ? { buttons: 0, middle: 24, row: 22 }
-    : { buttons: 0, middle: 16, row: 14 }
+    ? { buttons: 0, middle: 20, row: 20 }
+    : { buttons: 0, middle: 12, row: 10 }
 
-  const top = strip !== null ? 24 : fold !== null ? 82 : insets.top + 24
-  const words = wordsHeight(content.titleLines > 1 ? 2 : 1, fontScale)
+  const top = strip !== null ? TOP : fold !== null ? 82 : insets.top + 24
+  // Half folded, the picture lies over the fold and everything a finger has to hit under it.
+  const bend = bent ? fold : null
   const foot = (gaps: PlayerPlan["gaps"]) =>
     height - bottom - controlsHeight(gaps, content.middle)
-  const areaOf = (gaps: PlayerPlan["gaps"]) => foot(gaps) - words - OVER_WORDS
+  const over = (gaps: PlayerPlan["gaps"], lines: number) =>
+    foot(gaps) - wordsHeight(lines, fontScale)
 
   // What a long phone has left over goes between the rows, and the rest stays around the picture.
-  const spare = areaOf(base) - top - fit(content.shape, blockWidth, 9999).height
+  // It is counted with two lines of title and a square picture, so that no button moves when the
+  // title gets longer, and both players have theirs at the same places.
+  const spare =
+    over(base, 2) -
+    (bend === null ? OVER_WORDS + top + blockWidth : bend + OFF_FOLD)
   const more = Math.min(16, Math.max(0, spare / 5))
   const gaps = {
     buttons: base.buttons + more,
@@ -192,11 +211,14 @@ function columnPlan(
     row: base.row + more,
   }
   const end =
-    bent && fold !== null ? Math.min(areaOf(gaps), fold - 24) : areaOf(gaps)
+    bend === null
+      ? over(gaps, content.titleLines > 1 ? 2 : 1) - OVER_WORDS
+      : bend - OFF_FOLD
   const area = end - top
   const size = fit(content.shape, blockWidth, area)
   return {
     beside: false,
+    apart: bend !== null,
     picture:
       area < 96
         ? null
@@ -208,7 +230,7 @@ function columnPlan(
       left,
       top,
       width: blockWidth,
-      height: foot(gaps) - top,
+      height: (bend === null ? foot(gaps) : end) - top,
       fade: 40,
     },
     corner: cornerOf(window, false),
@@ -245,7 +267,7 @@ function besidePlan(
 
   const gaps = low
     ? { buttons: 0, middle: 10, row: 8 }
-    : { buttons: 6, middle: 20, row: 18 }
+    : { buttons: 8, middle: 22, row: 22 }
   const controls = controlsHeight(gaps, content.middle)
   const titleLines = wordsHeight(2, fontScale) + controls > high + 32 ? 1 : 2
   const left = fold !== null ? fold + side : from + half + gap
@@ -254,6 +276,7 @@ function besidePlan(
   const top = low ? 20 : side
   return {
     beside: true,
+    apart: true,
     picture: { x: from + half / 2, y: middleY, ...size },
     block: {
       left,
@@ -291,6 +314,34 @@ export function lastRowPlaces(width: number, count: number): number[] {
   return Array.from({ length: count }, (_, index) =>
     count < 2 ? 0 : -outer + (2 * outer * index) / (count - 1),
   )
+}
+
+/** A title as it was drawn: in how many lines, and how long they are one after the other. */
+export interface DrawnTitle {
+  title: string
+  fontScale: number
+  /** The width it had. */
+  room: number
+  lines: number
+  length: number
+}
+
+/**
+ * How many lines the title takes in this width. React Native tells the lines of a text only when
+ * they change, so after a fold nothing is told about a title that has one line in both widths. Its
+ * length is known by then.
+ */
+export function titleLinesIn(
+  title: string,
+  room: number,
+  fontScale: number,
+  drawn: DrawnTitle | null,
+): number {
+  if (drawn?.title !== title || drawn.fontScale !== fontScale) {
+    return titleLinesFor(title, room, fontScale)
+  }
+  if (drawn.room === room) return drawn.lines
+  return drawn.length <= room ? 1 : 2
 }
 
 /** About how many lines a title takes, before it was drawn: a semibold letter is .56 of its size. */

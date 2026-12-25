@@ -138,7 +138,7 @@ function Reading({
   const { window, plan, spot, onLines } = usePlayerPlan({
     colors,
     title: episode.title,
-    middle: block.middle?.height ?? 0,
+    middle: !!block.middle,
     mark: !!block.mark,
     menu: true,
   })
@@ -179,12 +179,12 @@ function Reading({
       <At x={frame.close.x} y={frame.close.y}>
         {close}
       </At>
-      {frame.title && searching ? null : (
+      {frame.overSearch && searching ? null : (
         <At x={frame.search.x} y={frame.search.y}>
           <RoundButton
             symbol="magnifyingglass"
             fallback={Search}
-            label="Search the transcript"
+            label={searching ? "End the search" : "Search the transcript"}
             selected={searching}
             onPress={() => setSearching(!searching)}
           />

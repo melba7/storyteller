@@ -61,7 +61,7 @@ describe("playerMenuActions", () => {
     const actions = playerMenuActions(input())
     expect(actions.every((a) => a.displayInline && a.title === "")).toBe(true)
     expect(actions.map((a) => topRows([a]).map((r) => r.title))).toEqual([
-      ["Save Episode", "Share", "Add to Playlist"],
+      ["Save", "Share", "Add to Playlist"],
       ["Go to Episode", "Go to Show"],
       ["Chapters", "Notes", "Bookmarks"],
       ["Mark as Played", "Show Settings"],
@@ -105,7 +105,7 @@ describe("playerMenuActions", () => {
     const actions = playerMenuActions(input({ saved: true, played: true }))
     const titles = JSON.stringify(actions)
     expect(titles).toContain("Share from Here")
-    expect(titles).toContain("Unsave Episode")
+    expect(titles).toContain("Unsave")
     expect(titles).toContain("Mark as Unplayed")
   })
 

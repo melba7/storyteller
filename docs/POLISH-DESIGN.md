@@ -259,8 +259,8 @@ finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
 line under a row starts at its words, and the dots stand at the row's end. One
 line of facts under the title, then the pill, then the rows.
 
-**Player.** The cover's colour, darker towards the bottom. Picture 290 while
-playing and 212 when paused (closed). Cover, date, title, show. The track with
+**Player.** The cover's colour, darker towards the bottom. Picture 276 while
+playing and 201 when paused (closed). Cover, date, title, show. The track with
 chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,
 AirPlay, Skip Ad, Up Next, all quiet. The note "Skipped a 33 s ad | Undo" has a
 place that is always kept free. A panel takes the picture's place and the lower

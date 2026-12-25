@@ -8,12 +8,14 @@ import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 
 import { type PlayerSpot } from "./PlayerGround"
-import { type PlayerColors, groundAt } from "./playerColors"
+import { type PlayerColors, groundAt, pillColor } from "./playerColors"
 import {
+  type DrawnTitle,
   type PlayerPlan,
   type PlayerWindow,
+  ROW,
   playerPlan,
-  titleLinesFor,
+  titleLinesIn,
 } from "./playerPlan"
 
 /** What the words beside the title take away from its width: "…", and the small picture. */
@@ -23,8 +25,8 @@ export interface LaidPlayer {
   window: PlayerWindow
   plan: PlayerPlan
   spot: PlayerSpot
-  /** For the title: how many lines it takes, told once it is drawn. */
-  onLines: (lines: number) => void
+  /** For the title: its lines and how long they are together, told when it is drawn anew. */
+  onLines: (lines: number, length: number) => void
 }
 
 /**
@@ -42,7 +44,7 @@ export function usePlayerPlan({
   colors: PlayerColors
   title: string
   shape?: number
-  middle: number
+  middle: boolean
   mark?: boolean
   menu?: boolean
 }): LaidPlayer {
@@ -51,7 +53,7 @@ export function usePlayerPlan({
   const strip = useVerticalBarEdgeIOS()
   const bent = useHalfFolded()
   const { fontScale } = useWindowDimensions()
-  const [drawn, setDrawn] = useState({ title: "", width: 0, lines: 1 })
+  const [drawn, setDrawn] = useState<DrawnTitle | null>(null)
   const window = useMemo(
     () => ({
       width,
@@ -69,27 +71,26 @@ export function usePlayerPlan({
     (menu && strip === null ? BESIDE_TITLE.menu : 0) +
     (mark ? BESIDE_TITLE.mark : 0)
   const room = block.width - beside
-  const titleLines =
-    drawn.title === title && drawn.width === room
-      ? drawn.lines
-      : titleLinesFor(title, room, fontScale)
+  const titleLines = titleLinesIn(title, room, fontScale, drawn)
   const plan = playerPlan(window, { titleLines, shape, middle })
+  const underPill = plan.block.bottom + ROW.last + plan.gaps.row
   return {
     window,
     plan,
     spot: {
       width: plan.block.width,
       ground: groundAt(colors, plan.trackAt),
-      beside: plan.beside,
+      pill: pillColor(colors, 1 - (underPill + ROW.middle / 2) / height),
       bars: strip !== null ? "strip" : plan.corner !== null ? "corner" : "top",
     },
-    onLines: (lines) => {
+    onLines: (lines, length) => {
       if (
-        drawn.title !== title ||
-        drawn.width !== room ||
+        drawn?.title !== title ||
+        drawn.fontScale !== fontScale ||
+        drawn.room !== room ||
         drawn.lines !== lines
       ) {
-        setDrawn({ title, width: room, lines })
+        setDrawn({ title, fontScale, room, lines, length })
       }
     },
   }

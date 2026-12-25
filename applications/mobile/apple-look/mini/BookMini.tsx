@@ -4,7 +4,6 @@ import {
   BookOpen,
   Ellipsis,
   List,
-  Moon,
   RotateCcw,
   RotateCw,
 } from "lucide-react-native"
@@ -22,7 +21,7 @@ import { RADIUS } from "@/apple-look/look"
 import { showSection } from "@/apple-look/section"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { type BookWithRelations } from "@/database/books"
-import { openSleep, useBookSleep } from "@/lofi/useBookSleep"
+import { openSleep, useBookSleepWords } from "@/lofi/useBookSleep"
 import { openBookSpeed, useBookSpeed } from "@/lofi/useBookSpeed"
 import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -39,7 +38,7 @@ import {
 } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
-import { MiniButton, MiniWord } from "./MiniButton"
+import { MINI_SKIP, MiniButton, MiniSleep, MiniWord } from "./MiniButton"
 import { MiniFrame, type MiniMenu, useMiniForm } from "./MiniFrame"
 import { type MiniBook } from "./miniRules"
 import { forgetBook, playRemembered, stopAndClose } from "./playedLast"
@@ -164,7 +163,6 @@ function Before({ uuid, open }: { uuid: string; open: boolean }) {
         text={speed.text}
         label={speed.accessibilityLabel}
         width={48}
-        quiet
         onPress={() => openBookSpeed(uuid as UUID)}
       />
       <MiniButton
@@ -172,6 +170,7 @@ function Before({ uuid, open }: { uuid: string; open: boolean }) {
         fallback={RotateCcw}
         badge={BACK}
         label={`Back ${BACK} seconds`}
+        size={MINI_SKIP}
         width={48}
         disabled={!open}
         onPress={() => void Storyteller.seekBy(-BACK)}
@@ -180,16 +179,12 @@ function Before({ uuid, open }: { uuid: string; open: boolean }) {
   )
 }
 
+/** Apart, so that only this draws each second while a timer runs. */
 function Sleep({ open }: { open: boolean }) {
-  const { on } = useBookSleep()
   return (
-    <MiniButton
-      symbol={on ? "moon.zzz.fill" : "moon.zzz"}
-      fallback={Moon}
-      label={on ? "Sleep timer, on" : "Sleep timer"}
+    <MiniSleep
+      {...useBookSleepWords()}
       width={48}
-      size={20}
-      quiet={!on}
       disabled={!open}
       onPress={openSleep}
     />

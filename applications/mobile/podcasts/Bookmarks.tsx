@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Bookmark as BookmarkIcon } from "lucide-react-native"
+import { Flag } from "lucide-react-native"
 import { useMemo } from "react"
 import { FlatList } from "react-native"
 
@@ -78,7 +78,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
           <RowsSkeleton place="padded" />
         ) : (
           <EmptyState
-            icon={BookmarkIcon}
+            icon={Flag}
             {...(bookmarks.error
               ? {
                   tone: "error" as const,

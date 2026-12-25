@@ -61,9 +61,9 @@ async function render(onAnswer = vi.fn()) {
 }
 
 describe("AskAdNoteView", () => {
-  it("asks Ad? Skip", async () => {
+  it("asks whether it is an ad", async () => {
     const { tree } = await render()
-    expect(tree.texts).toContain("Ad? Skip")
+    expect(tree.texts).toContain("Is this an ad?")
   })
 
   it("has the two buttons, Not an ad and then Skip (the main one last, as Undo is)", async () => {
@@ -76,7 +76,7 @@ describe("AskAdNoteView", () => {
     const labels = buttons.map(
       (button) => walk(button, { elements: [], texts: [] }).texts,
     )
-    expect(labels).toEqual([["Not an ad"], ["Skip"]])
+    expect(labels).toEqual([["Not an Ad"], ["Skip"]])
   })
 
   it("gives each button a label a screen reader can say", async () => {

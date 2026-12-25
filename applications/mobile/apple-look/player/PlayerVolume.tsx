@@ -9,7 +9,7 @@ import { usePlayerColors } from "./PlayerGround"
 import { ROW } from "./playerPlan"
 
 /** For the frame's `middle`: nothing where the phone has no such slider. */
-export const VOLUME_HEIGHT = VolumeView === null ? 0 : ROW.volume
+export const HAS_VOLUME = VolumeView !== null
 
 /** The phone's own volume slider between two quiet speakers. */
 export function PlayerVolume() {
@@ -28,7 +28,7 @@ export function PlayerVolume() {
         fill={colors.fill}
         track={colors.rest}
         label="Volume"
-        style={{ flex: 1, height: ROW.volume }}
+        style={{ flex: 1, height: ROW.middle }}
       />
       <SFIcon
         name="speaker.wave.3.fill"

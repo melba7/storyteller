@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { type PlayerBlockContent } from "@/apple-look/player/PlayerBlock"
-import { PlayerVolume, VOLUME_HEIGHT } from "@/apple-look/player/PlayerVolume"
+import { HAS_VOLUME, PlayerVolume } from "@/apple-look/player/PlayerVolume"
 import { chapterArtwork } from "@/modules/podcasts/chapters"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
@@ -66,10 +66,7 @@ export function usePlayingBlock({
       />
     ),
     transport: <PlayerTransport />,
-    middle:
-      VOLUME_HEIGHT > 0
-        ? { height: VOLUME_HEIGHT, content: <PlayerVolume /> }
-        : null,
+    middle: HAS_VOLUME ? <PlayerVolume /> : null,
     row: (
       <PlayerToolbar
         lit={lit}

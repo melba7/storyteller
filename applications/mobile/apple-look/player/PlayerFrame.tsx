@@ -50,13 +50,13 @@ export function PlayerFrame(props: PlayerFrameProps) {
     colors,
     title: props.title,
     shape: props.shape ?? 1,
-    middle: props.middle?.height ?? 0,
+    middle: !!props.middle,
     mark: !!props.mark,
     menu: !!props.menu,
   })
-  const { beside, picture, corner, grabber } = plan
+  const { apart, picture, corner, grabber } = plan
   const words = useAnimatedStyle(() => ({
-    opacity: beside ? 1 : Math.max(0, 1 - 2 * progress.get()),
+    opacity: apart ? 1 : Math.max(0, 1 - 2 * progress.get()),
   }))
   // In the strip, or in the row of the title.
   const inRow = spot.bars === "strip" ? null : props.menu
@@ -94,7 +94,7 @@ export function PlayerFrame(props: PlayerFrameProps) {
               <PlayerPanel
                 panel={panel}
                 place={plan.panel}
-                beside={beside}
+                apart={apart}
                 picture={props.picture}
                 title={props.title}
                 second={props.second}
@@ -111,7 +111,7 @@ export function PlayerFrame(props: PlayerFrameProps) {
               content={props}
               menu={inRow}
               onLines={onLines}
-              covered={panel !== null && !beside}
+              covered={panel !== null && !apart}
               words={words}
             />
 

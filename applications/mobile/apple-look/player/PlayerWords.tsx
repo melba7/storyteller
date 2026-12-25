@@ -15,6 +15,9 @@ export interface PlayerSecondLine {
   accessibilityLabel?: string | undefined
 }
 
+/** About what a space takes in the title. */
+const SPACE_WIDE = 6
+
 /** A long title takes two lines and ends in "…" (Mo's choice), or one where there is no room. */
 export function PlayerWords({
   over,
@@ -30,8 +33,8 @@ export function PlayerWords({
   title: string
   second?: PlayerSecondLine | null | undefined
   lines: 1 | 2
-  /** Told how many lines the title takes, once it is drawn. */
-  onLines: (count: number) => void
+  /** Told how many lines the title takes and how long they are together, once it is drawn. */
+  onLines: (count: number, length: number) => void
   /** A small picture at the left, such as the show's cover when the big one is the episode's. */
   picture?: ReactNode
   /** The "…", where it does not stand in the strip. */
@@ -57,7 +60,14 @@ export function PlayerWords({
           style={{ color: colors.ink }}
           numberOfLines={lines}
           maxFontSizeMultiplier={WORDS_MAX_SCALE}
-          onTextLayout={(event) => onLines(event.nativeEvent.lines.length)}
+          onTextLayout={({ nativeEvent: { lines: drawn } }) =>
+            onLines(
+              drawn.length,
+              // A space stood where one line went on to the next.
+              drawn.reduce((sum, line) => sum + line.width + SPACE_WIDE, 0) -
+                SPACE_WIDE,
+            )
+          }
         >
           {title}
         </Text>

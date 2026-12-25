@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Bookmark as BookmarkIcon } from "lucide-react-native"
+import { Flag } from "lucide-react-native"
 import { Alert, Pressable, View } from "react-native"
 
 import { HoldMenu } from "@/apple-look/HoldMenu"
@@ -61,7 +61,8 @@ const MENU: MenuLayout = {
 /**
  * One bookmark, a row in an order: its title or the words said there, and a quiet line with its
  * time (and its episode when `context` is given). With `imageUrl` its episode's cover stands at the
- * left, else a small bookmark. Tap to play from there; the menu renames or deletes it.
+ * left, else the Library's symbol for bookmarks. Tap to play from there; the menu renames or
+ * deletes it.
  */
 export function BookmarkRow({
   bookmark,
@@ -128,12 +129,7 @@ export function BookmarkRow({
       >
         {imageUrl === undefined ? (
           <View className="mt-2">
-            <SFIcon
-              name="bookmark"
-              size={20}
-              color={tone.accent}
-              fallback={BookmarkIcon}
-            />
+            <SFIcon name="flag" size={19} color={tone.accent} fallback={Flag} />
           </View>
         ) : (
           <View style={{ marginTop: PICTURE_TOP }}>

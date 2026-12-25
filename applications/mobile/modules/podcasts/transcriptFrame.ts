@@ -1,10 +1,10 @@
-import { lyingFold } from "@/apple-look/foldRules"
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 //
 // Where everything stands on the transcript, which takes the whole glass. The words are one column
 // that is easy to read, with back, play and forward at its foot. An open iPhone Duo has two halves:
 // there the words stand where the player has its picture, and the player's own words and buttons
 // stay exactly where they were. Pure, and based only on sizes, so it holds on every phone.
+import { lyingFold } from "@/apple-look/foldRules"
 import {
   type PlayerPlan,
   type PlayerWindow,
@@ -15,8 +15,11 @@ import {
 
 /** The widest the words run at the usual text size: the eye loses the start of longer lines. */
 export const COLUMN_WIDTH = 620
-/** A search row narrower than this has its count and arrows on a line of their own. */
-const NARROW_FIELD = 420
+/**
+ * A search field narrower than this has its count and arrows on a line of their own. Beside them
+ * the words one types keep about a third of it.
+ */
+const NARROW_FIELD = 340
 /** The round buttons and the search field are this high. */
 export const HEAD = 48
 /** Under the status bar, and between the buttons and the words. */
@@ -38,7 +41,9 @@ export interface TranscriptFrame {
   /** Close and Search, by their middles. */
   close: { x: number; y: number }
   search: { x: number; y: number }
-  /** The room for the title between the two, or null where they stand in the strip or a corner. */
+  /** The search field lies over the Search button, so the field has a button to end the search. */
+  overSearch: boolean
+  /** The room for the title between the two, or null where it has none or is in the block. */
   title: { left: number; width: number; top: number } | null
   /** The search field, while there is one. The words begin at `below` then. */
   field: {
@@ -91,21 +96,24 @@ export function transcriptFrame(
     ? { left: left + HEAD + GAP, top: rowTop, width: wide - HEAD - GAP }
     : { left, top: 20, width: wide }
   const twoLines = searchOnTwoLines(field.width, fontScale)
+  const block = standing || fold !== null
   return {
     text: { left, top, width: wide, height: end - top },
     padTop: row ? GAP : standing ? 36 : 28,
     fade: standing ? 64 : 36,
-    block: standing || fold !== null,
-    bar: standing || fold !== null ? null : { left, top: barTop, width: wide },
+    block,
+    bar: block ? null : { left, top: barTop, width: wide },
     close,
     search,
-    title: row
-      ? {
-          left: left + HEAD + GAP,
-          width: wide - 2 * (HEAD + GAP),
-          top: rowTop,
-        }
-      : null,
+    overSearch: row,
+    title:
+      row && !block
+        ? {
+            left: left + HEAD + GAP,
+            width: wide - 2 * (HEAD + GAP),
+            top: rowTop,
+          }
+        : null,
     field: {
       ...field,
       twoLines,

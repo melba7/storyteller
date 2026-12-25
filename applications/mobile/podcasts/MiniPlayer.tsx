@@ -4,7 +4,6 @@ import {
   Ellipsis,
   List,
   MessageSquareQuote,
-  Moon,
   RotateCcw,
   RotateCw,
 } from "lucide-react-native"
@@ -12,7 +11,12 @@ import { useSyncExternalStore } from "react"
 
 import { TapMenu } from "@/apple-look/TapMenu"
 import { BookMini } from "@/apple-look/mini/BookMini"
-import { MiniButton, MiniWord } from "@/apple-look/mini/MiniButton"
+import {
+  MINI_SKIP,
+  MiniButton,
+  MiniSleep,
+  MiniWord,
+} from "@/apple-look/mini/MiniButton"
 import {
   MiniFrame,
   type MiniMenu,
@@ -29,14 +33,13 @@ import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { skipSymbol, speedWords } from "@/modules/podcasts/playerLook"
 import { miniSubtitle, noteTakesRow } from "@/modules/podcasts/playerSheet"
 import { pushOnce } from "@/modules/podcasts/routes"
-import { sleepButtonLabel } from "@/modules/podcasts/sleepTimer"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
 import { useEpisodeMenu } from "./EpisodeMenu"
+import { useSleepWords } from "./SleepTimerSheet"
 import { usePlaybackSettings } from "./usePlaybackSettings"
 import { pressUndo, useSkipNote } from "./useSkipNote"
-import { useSleepTimer } from "./useSleepTimer"
 
 /**
  * What sits in the tab bar's accessory in both halves of the app: the book or the episode that was
@@ -157,7 +160,6 @@ function Before() {
         text={speed.text}
         label={speed.accessibilityLabel}
         width={48}
-        quiet
         onPress={() => pushOnce(router, "/podcasts/speed")}
       />
       <MiniButton
@@ -165,6 +167,7 @@ function Before() {
         fallback={RotateCcw}
         badge={skipBack}
         label={skipLabel("back", skipBack)}
+        size={MINI_SKIP}
         width={48}
         onPress={() => void player.skip(-skipBack)}
       />
@@ -172,18 +175,15 @@ function Before() {
   )
 }
 
+/** Apart, so that only this draws each second while a timer runs. */
 function Sleep() {
   const router = useRouter()
-  const state = useSleepTimer()
-  const on = state.kind !== "none"
+  const { text, accessibilityLabel } = useSleepWords()
   return (
-    <MiniButton
-      symbol={on ? "moon.zzz.fill" : "moon.zzz"}
-      fallback={Moon}
-      label={sleepButtonLabel(null, state)}
+    <MiniSleep
+      text={text}
+      label={accessibilityLabel}
       width={48}
-      size={20}
-      quiet={!on}
       onPress={() => pushOnce(router, "/podcasts/sleep")}
     />
   )

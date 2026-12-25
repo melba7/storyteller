@@ -115,7 +115,11 @@ function Playing({
     onTranscript: () => openTranscript(router),
   })
   // The chapters panel goes away with the chapters (a new episode without any).
-  const panel = chosen === "chapters" && chapters.length === 0 ? "art" : chosen
+  const without = useStayedWithout(
+    chosen === "chapters" && chapters.length === 0,
+    episode.id,
+  )
+  const panel = without ? "art" : chosen
 
   function goToShow(to: Show) {
     // The player is a modal, so its own segments name no tab: use the tab you were in.
@@ -162,6 +166,20 @@ function Playing({
   )
 }
 
+/** The chapters come a moment after the episode. So long their panel waits for them. */
+const CHAPTERS_WAIT_MS = 6000
+
+/** Whether the chapters have not come although their panel waited for them. */
+function useStayedWithout(waiting: boolean, episodeId: string): boolean {
+  const [without, setWithout] = useState<string | null>(null)
+  useEffect(() => {
+    if (!waiting) return undefined
+    const timer = setTimeout(() => setWithout(episodeId), CHAPTERS_WAIT_MS)
+    return () => clearTimeout(timer)
+  }, [waiting, episodeId])
+  return waiting && without === episodeId
+}
+
 /** The same page with nothing in it. */
 function NothingPlays({ close, onClose }: Closing) {
   return (
@@ -172,7 +190,7 @@ function NothingPlays({ close, onClose }: Closing) {
       picture={(width, height) => (
         <PictureShape width={width} height={height} />
       )}
-      title="Nothing is playing"
+      title="Nothing Is Playing"
       second={{ label: "Pick an episode to start." }}
       track={<TrackShape />}
       transport={<TransportShape />}

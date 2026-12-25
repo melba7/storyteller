@@ -45,7 +45,10 @@ describe("the podcast player's sheets", () => {
         /<TextInput\b/.test(text),
     )
     expect(sheets.map(([path]) => path)).toEqual([])
-    expect(code("SleepTimerSheet")).toMatch(/<HalfSheet\b[\s\S]*<TextInput\b/)
+    expect(code("SleepTimerSheet")).toMatch(
+      /<HalfSheet\b[\s\S]*<SleepPanel\b[\s\S]*onOwn=/,
+    )
+    expect(shared("SleepPanel")).toMatch(/<TextInput\b/)
     const layout =
       SCREENS.get(join("app", "(root)", "podcasts", "_layout.tsx")) ?? ""
     expect(layout).toMatch(/name="sleep" options=\{PLAYER_SHEET\}/)
@@ -66,18 +69,24 @@ describe("the podcast player's sheets", () => {
       /"End of Chapter"[\s\S]*"End of Episode"[\s\S]*SLEEP_PRESET_MINUTES\.map/,
     )
     expect(shared("SleepPanel")).toMatch(
-      /ends\.map[\s\S]*rowsOf\(minutes[\s\S]*\{children\}[\s\S]*title="Turn Off"/,
+      /ends\.map[\s\S]*rowsOf\(minutes[\s\S]*<OwnMinutes\b[\s\S]*title="Turn Off"/,
     )
   })
 
   // The queue's rows are the ones of the Up Next page (podcasts/QueueRowSwipe.tsx).
-  it.each(["ChapterList", "TranscriptRow", "PlayerPages"])(
+  it.each(["ChapterList", "TranscriptRow"])(
     "%s springs its rows and lights them while pressed",
     (name) => {
       expect(code(name)).toMatch(/<PressableScale[^>]*?size="row"/)
       expect(code(name)).toMatch(/rowPress\(sheet\.ink\)/)
     },
   )
+
+  it("draws the bookmarks with the rows of the Bookmarks page", () => {
+    for (const name of ["PlayerPages", "EpisodeBookmarks", "Bookmarks"]) {
+      expect(code(name)).toMatch(/<BookmarkRow\b/)
+    }
+  })
 
   it("shows six lines while the transcript loads", () => {
     const view = code("TranscriptView")

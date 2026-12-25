@@ -34,7 +34,8 @@ export type PlayerMenuInput = {
 
 /**
  * Four sections with a line between them. Only the first can have a title: how ad finding stands.
- * Empty ones are left out.
+ * Empty ones are left out. The words and symbols are those of an episode's menu everywhere else
+ * (episodeMenuModel.ts) and of the Library ("flag" for bookmarks, because Saved has the bookmark).
  */
 export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   const { preview, saved, played, on } = input
@@ -43,8 +44,8 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   if (!preview) {
     first.push({
       id: "save",
-      title: saved ? "Unsave Episode" : "Save Episode",
-      image: saved ? "bookmark.slash" : "plus.circle",
+      title: saved ? "Unsave" : "Save",
+      image: saved ? "bookmark.slash" : "bookmark",
       onPress: on.save,
     })
   }
@@ -89,7 +90,7 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
     places.push({
       id: "show",
       title: "Go to Show",
-      image: "square.stack",
+      image: "dot.radiowaves.up.forward",
       onPress: on.show,
     })
   }
@@ -132,18 +133,18 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
     inside.push({
       id: "bookmarks-menu",
       title: "Bookmarks",
-      image: "bookmark.fill",
+      image: "flag",
       subactions: [
         {
           id: "bookmark",
           title: "Add Bookmark",
-          image: "bookmark",
+          image: "flag",
           onPress: on.addBookmark,
         },
         {
           id: "bookmarks",
           title: "All Bookmarks",
-          image: "bookmark.fill",
+          image: "list.bullet",
           onPress: on.allBookmarks,
         },
       ],
@@ -155,14 +156,14 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
     last.push({
       id: "played",
       title: played ? "Mark as Unplayed" : "Mark as Played",
-      image: played ? "circle" : "checkmark.circle",
+      image: played ? "rectangle.badge.minus" : "rectangle.badge.checkmark",
       onPress: on.played,
     })
     if (input.hasShow) {
       last.push({
         id: "settings",
         title: "Show Settings",
-        image: "gearshape",
+        image: "gear",
         onPress: on.settings,
       })
     }

@@ -2,11 +2,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react"
 import { AccessibilityInfo, Pressable, View } from "react-native"
 import Animated, { FadeInDown, FadeOut } from "react-native-reanimated"
-import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 
+import { useTone } from "./Tone"
 import { BUTTON, MOVE } from "./look"
 import { toasts } from "./toastStore"
 
@@ -24,7 +24,7 @@ export function ToastHost({ bottom = 12 }: { bottom?: number }) {
   useEffect(() => toasts.addHost(id), [id])
   const note = useSyncExternalStore(toasts.subscribe, toasts.get)
   const mine = useSyncExternalStore(toasts.subscribe, () => toasts.top() === id)
-  const accent = useCSSVariable("--color-primary") as string
+  const tone = useTone()
   const text = note?.text
   const key = note?.key
   useEffect(() => {
@@ -46,12 +46,19 @@ export function ToastHost({ bottom = 12 }: { bottom?: number }) {
         style={{
           minHeight: BUTTON.height,
           boxShadow: "0px 4px 24px rgba(0, 0, 0, 0.25)",
+          // In a player it has the cover's colour like all else there.
+          ...(tone.kind === "cover" ? { backgroundColor: tone.pill } : null),
         }}
       >
         {note.symbol ? (
-          <SFIcon {...note.symbol} size={17} color={accent} />
+          <SFIcon {...note.symbol} size={17} color={tone.accent} />
         ) : null}
-        <Text variant="cardTitle" className="shrink" numberOfLines={2}>
+        <Text
+          variant="cardTitle"
+          className="shrink"
+          style={{ color: tone.ink }}
+          numberOfLines={2}
+        >
           {note.text}
         </Text>
         {note.undo ? (
@@ -63,7 +70,7 @@ export function ToastHost({ bottom = 12 }: { bottom?: number }) {
             accessibilityLabel={`Undo: ${note.text}`}
             onPress={toasts.undo}
           >
-            <Text variant="cardTitle" style={{ color: accent }}>
+            <Text variant="cardTitle" style={{ color: tone.accent }}>
               Undo
             </Text>
           </Pressable>

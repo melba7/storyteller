@@ -8,7 +8,7 @@ import {
   getAudioPlace,
   getPlayingChapters,
 } from "@/apple-look/bookPlayer/playingBook"
-import { bookSleepTimes } from "@/apple-look/sleepChoices"
+import { bookSleepTimes, sleepSpoken } from "@/apple-look/sleepChoices"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { pushOnce } from "@/modules/podcasts/routes"
 import {
@@ -111,4 +111,18 @@ export function useBookSleepLeft(): number | null {
   if (chapter !== null) return chapterLeft
   if (deadline === null) return null
   return Math.max(0, (deadline - now) / 1000)
+}
+
+/** What the button of the timer says: whole minutes, as in Podcasts. The sheet has the seconds. */
+export function useBookSleepWords(): {
+  text: string | undefined
+  label: string
+} {
+  const left = useBookSleepLeft()
+  return left === null
+    ? { text: undefined, label: "Sleep timer" }
+    : {
+        text: `${Math.max(1, Math.ceil(left / 60))}m`,
+        label: `Sleep timer, ${sleepSpoken(left)} left`,
+      }
 }

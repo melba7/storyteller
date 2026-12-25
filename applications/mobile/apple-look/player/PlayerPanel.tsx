@@ -47,12 +47,13 @@ const FADE_OUT = FadeOut.duration(150).reduceMotion(ReduceMotion.Never)
 
 /**
  * In one column its head says what plays: the small picture the big one shrank into, the title and
- * the show. On two halves the words keep standing beside it, so the head is the panel's own name.
+ * the show. Where the words keep standing (`apart`: beside it, or under the fold of a phone that is
+ * half folded) the head is the panel's own name.
  */
 export function PlayerPanel({
   panel,
   place,
-  beside,
+  apart,
   picture,
   title,
   second,
@@ -64,7 +65,7 @@ export function PlayerPanel({
 }: {
   panel: PlayerPanelContent
   place: PlayerPlan["panel"]
-  beside: boolean
+  apart: boolean
   /** Draws the small picture. */
   picture: (width: number, height: number) => ReactNode
   title: string
@@ -84,7 +85,7 @@ export function PlayerPanel({
     opacity: progress.get() > 0.97 ? 1 : 0,
   }))
   const heading = (
-    <PanelHeading heading={panel.heading} facts={panel.facts} big={beside} />
+    <PanelHeading heading={panel.heading} facts={panel.facts} big={apart} />
   )
   return (
     <View
@@ -119,7 +120,7 @@ export function PlayerPanel({
             </View>
           </PressableScale>
         </Animated.View>
-        {beside ? (
+        {apart ? (
           <>
             <View className="flex-1">{heading}</View>
             {panel.action}
@@ -141,7 +142,7 @@ export function PlayerPanel({
         {panel.top ? (
           <View style={{ marginTop: SPACE.underHeading }}>{panel.top}</View>
         ) : null}
-        {beside ? (
+        {apart ? (
           <View className="h-3" />
         ) : (
           <View className="min-h-11 flex-row items-center gap-3 pt-2">

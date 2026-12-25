@@ -1,15 +1,16 @@
 // LOFI-FORK: the podcast player's speed (see FORK.md).
 import { Alert } from "react-native"
 
+import { GroupedRow } from "@/apple-look/GroupedList"
 import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { SheetSection } from "@/apple-look/player/SheetSection"
 import { SpeedPanel } from "@/apple-look/player/SpeedPanel"
+import { Switch } from "@/components/ui/switch"
 import { saveShowSettings } from "@/modules/podcasts/dbSettings"
 import type { Show } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
-import { SwitchRow } from "./SettingsGroup"
 import { useShow } from "./hooks"
 
 /** The speeds the player can play at, and the usual ones. */
@@ -34,11 +35,16 @@ export function SpeedSheet() {
       <SpeedPanel {...SPEEDS} value={rate} onChange={change}>
         {show ? (
           <SheetSection className="mt-0">
-            <SwitchRow
+            <GroupedRow
               title="Only This Show"
-              body={`${show.title} always plays at this speed.`}
-              checked={own}
-              onChange={(on) => keep(show, on ? rate : null)}
+              subtitle={`${show.title} keeps this speed`}
+              trailing={
+                <Switch
+                  accessibilityLabel="Only This Show"
+                  checked={own}
+                  onCheckedChange={(on) => keep(show, on ? rate : null)}
+                />
+              }
             />
           </SheetSection>
         ) : null}

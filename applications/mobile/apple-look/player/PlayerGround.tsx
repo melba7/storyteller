@@ -32,8 +32,8 @@ export interface PlayerSpot {
   width: number
   /** The ground's colour behind the track: what cuts it into chapters. */
   ground: string
-  /** The picture stands beside the controls. */
-  beside: boolean
+  /** The colour of a pill between the buttons and the last row. */
+  pill: string
   /** Close and "…" are round buttons in the strip, a symbol in a corner, or a bar and a symbol. */
   bars: "strip" | "corner" | "top"
 }
@@ -41,7 +41,7 @@ export interface PlayerSpot {
 const Spot = createContext<PlayerSpot>({
   width: 342,
   ground: "#1f1f1f",
-  beside: false,
+  pill: "#373737",
   bars: "top",
 })
 

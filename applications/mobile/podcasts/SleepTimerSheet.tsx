@@ -1,21 +1,16 @@
 // LOFI-FORK: the podcast player's sleep timer (see FORK.md).
 import { router } from "expo-router"
-import { useState } from "react"
-import { TextInput, View } from "react-native"
 
 import { HalfSheet } from "@/apple-look/player/HalfSheet"
-import { SheetChip } from "@/apple-look/player/SheetChip"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
 import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import type { SleepTimerState } from "@/modules/podcasts/index"
 import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { sleepWords } from "@/modules/podcasts/playerLook"
 import {
-  SLEEP_EXTRA_MINUTES,
   SLEEP_PRESET_MINUTES,
   SLEEP_SHAKE_HINT,
   minutesLabel,
-  parseCustomMinutes,
   sleepSecondsLeft,
 } from "@/modules/podcasts/sleepTimer"
 
@@ -99,20 +94,15 @@ export function SleepTimerSheet() {
                 : () => start(Number(id)),
           )
         }
+        onOwn={(minutes) => choose(() => start(minutes))}
+        onAdd={
+          state.kind === "countdown"
+            ? () => choose(sleepTimer.addFiveMinutes)
+            : undefined
+        }
         onOff={() => choose(sleepTimer.cancel)}
         hint={`${SLEEP_SHAKE_HINT} while it counts down.`}
-      >
-        <OwnMinutes onStart={(minutes) => choose(() => start(minutes))} />
-        {state.kind === "countdown" ? (
-          <View className="flex-row">
-            <SheetChip
-              title={`Add ${SLEEP_EXTRA_MINUTES} Minutes`}
-              label={`Add ${SLEEP_EXTRA_MINUTES} minutes`}
-              onPress={() => choose(sleepTimer.addFiveMinutes)}
-            />
-          </View>
-        ) : null}
-      </SleepPanel>
+      />
     </HalfSheet>
   )
 }
@@ -123,37 +113,5 @@ function TimeLeft({ state }: { state: SleepTimerState }) {
   if (left === null) return null
   return (
     <SleepLeft time={sleepClock(left)} spoken={`${sleepSpoken(left)} left`} />
-  )
-}
-
-/** Any number of minutes up to twelve hours. */
-function OwnMinutes({ onStart }: { onStart: (minutes: number) => void }) {
-  const [typed, setTyped] = useState("")
-  const minutes = parseCustomMinutes(typed)
-  return (
-    <View className="flex-row gap-2">
-      <TextInput
-        className="bg-sheet-group text-foreground placeholder:text-muted-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
-        maxFontSizeMultiplier={1.3}
-        placeholder="Your own minutes"
-        keyboardType="number-pad"
-        value={typed}
-        onChangeText={setTyped}
-        maxLength={4}
-        accessibilityLabel="Your own time in minutes, 1 to 720"
-      />
-      <View
-        className="flex-1 flex-row"
-        style={{ opacity: minutes === null ? 0.4 : 1 }}
-        pointerEvents={minutes === null ? "none" : "auto"}
-      >
-        <SheetChip
-          title="Start"
-          label="Start with your own time"
-          chosen={minutes !== null}
-          onPress={() => minutes !== null && onStart(minutes)}
-        />
-      </View>
-    </View>
   )
 }

@@ -1,31 +1,39 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
+import { Radio } from "lucide-react-native"
 import { View } from "react-native"
 
+import { usePlayerColors } from "@/apple-look/player/PlayerGround"
+import { ROW_SYMBOL } from "@/apple-look/player/PlayerRow"
 import { AirPlayView } from "@/modules/podcasts/airPlayView"
 
-/** The native view draws its symbol 19 points wide, and the ones beside it are about 23. */
-const SCALE = 1.2
-/** iOS draws it white. As quiet as the symbols beside it, it is this much see-through. */
-const QUIET = 0.7
+import { SFIcon } from "./SFIcon"
 
-/** The AirPlay button in the player's last row: iOS's own list of speakers. */
+/** iOS hands no touch to what is fainter than .01. */
+const UNSEEN = 0.02
+
+/**
+ * The AirPlay button in the last row of both players. iOS's own button opens the list of speakers,
+ * but draws its symbol in white only. So the symbol is drawn here, like the ones beside it, and
+ * iOS's button lies over it unseen.
+ */
 export function AirPlayButton() {
+  const { tint } = usePlayerColors()
   if (AirPlayView === null) return null
   return (
-    <View
-      className="size-11 items-center justify-center"
-      style={{ opacity: QUIET }}
-    >
-      {/* As much smaller as it is drawn larger, so a finger still has 44 points. */}
-      <AirPlayView
-        label="AirPlay, choose a speaker or headphones"
-        light={false}
-        style={{
-          width: 44 / SCALE,
-          height: 44 / SCALE,
-          transform: [{ scale: SCALE }],
-        }}
+    <View className="size-11 items-center justify-center">
+      <SFIcon
+        name="airplay.audio"
+        size={ROW_SYMBOL}
+        weight="semibold"
+        color={tint}
+        fallback={Radio}
       />
+      <View className="absolute inset-0" style={{ opacity: UNSEEN }}>
+        <AirPlayView
+          label="AirPlay, choose a speaker or headphones"
+          style={{ flex: 1 }}
+        />
+      </View>
     </View>
   )
 }

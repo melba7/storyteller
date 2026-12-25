@@ -15,7 +15,7 @@ import {
 
 describe("the Skip ad button", () => {
   it("is labelled Skip ad and is a comfortable touch target", () => {
-    expect(SKIP_AD_LABEL).toBe("Skip ad")
+    expect(SKIP_AD_LABEL).toBe("Skip Ad")
     expect(ROW.last).toBeGreaterThanOrEqual(44)
     expect(AD_BOX).toBeGreaterThanOrEqual(76)
   })

@@ -70,25 +70,25 @@ export function playerColors(cover: CoverColors | null): PlayerColors {
   }
 }
 
-/** The ground's own colour at a height of the glass, 0 at its top and 1 at its bottom. */
-export function groundAt(
-  { ground }: Pick<PlayerColors, "ground">,
-  at: number,
-): string {
+function rgbAt({ ground }: Pick<PlayerColors, "ground">, at: number): Rgb {
   const place = Math.min(1, Math.max(0, at))
   const next = Math.max(
     1,
     STOPS.findIndex((stop) => place <= stop),
   )
   const [from, to] = [STOPS[next - 1] ?? 0, STOPS[next] ?? 1]
-  return hexOf(
-    between(
-      ground[next - 1] ?? ground[0],
-      ground[next] ?? ground[3],
-      (place - from) / (to - from),
-    ),
+  return between(
+    ground[next - 1] ?? ground[0],
+    ground[next] ?? ground[3],
+    (place - from) / (to - from),
   )
 }
+
+/** The ground's own colour at a height of the glass, 0 at its top and 1 at its bottom. */
+export const groundAt = (
+  colors: Pick<PlayerColors, "ground">,
+  at: number,
+): string => hexOf(rgbAt(colors, at))
 
 /** The whole ground, for `backgroundImage`. */
 export function groundImage({ ground }: Pick<PlayerColors, "ground">): string {
@@ -104,6 +104,9 @@ export const AD_FAINT = "#ffd16680"
 /** The words on something filled with `AD_COLOR`. */
 export const ON_AD = "#1c1400"
 
-/** A pill or a card on the ground, such as the one with the chapter that plays. */
-export const pillColor = ({ ground }: Pick<PlayerColors, "ground">) =>
-  hexOf(stepUp(ground[0], STEP.card))
+/**
+ * A pill or a card on the ground, such as the one with the chapter that plays. `at` is the height of
+ * the glass where it stands: further down the ground is darker, and so is what lies on it.
+ */
+export const pillColor = (colors: Pick<PlayerColors, "ground">, at = 0) =>
+  hexOf(stepUp(rgbAt(colors, at), STEP.card))
