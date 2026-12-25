@@ -24,6 +24,7 @@ import { useEpisode } from "./hooks"
 import { type PlayerPanel } from "./playerPanel"
 import { useAdFindingLine } from "./useAdFindingLine"
 import { chapterActions, useChapters } from "./useChapters"
+import { confirmClear, useUpNext } from "./useUpNext"
 
 /**
  * The "…" in the strip, or at the right of the title. The actions are built in playerMenuActions,
@@ -54,6 +55,7 @@ export function PlayerMenu({
   const saved = (stored?.starredAt ?? null) !== null
   const played = stored?.played ?? false
   const hasChapters = chapters.length > 0
+  const queued = useUpNext().length
   const adLine = useAdFindingLine({ id }, show)
 
   // The actions stay the same object until something they show changes, so the menu is not sent
@@ -72,6 +74,7 @@ export function PlayerMenu({
       played,
       hasChapters,
       hasShow: show !== null && show !== undefined,
+      hasQueue: queued > 0,
       on: {
         save: () => {
           setStarred([id], !saved).catch((cause: unknown) =>
@@ -114,6 +117,7 @@ export function PlayerMenu({
         settings: () => {
           if (show) leaveTo(settingsHref(segments, show.id))
         },
+        clearQueue: () => confirmClear(queued),
       },
     })
   }, [
@@ -125,6 +129,7 @@ export function PlayerMenu({
     saved,
     played,
     hasChapters,
+    queued,
     router,
     segments,
     onPanel,
@@ -133,7 +138,7 @@ export function PlayerMenu({
   if (!actions) return null
   return (
     <Menu actions={actions}>
-      <MenuDots accessibilityLabel="More: save, share, playlist, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings" />
+      <MenuDots accessibilityLabel="More: save, share, playlist, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings, clear Up Next" />
     </Menu>
   )
 }

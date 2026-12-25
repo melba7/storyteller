@@ -26,7 +26,7 @@ export interface PlayerPanelContent {
   heading: string
   /** A few words behind the heading, such as "5 episodes · 3h". */
   facts?: string | null | undefined
-  /** Clear or Done, at the right of the heading. */
+  /** Done, at the right of the heading. */
   action?: ReactNode
   /** Over the heading: the pill of the chapter that plays. */
   top?: ReactNode
