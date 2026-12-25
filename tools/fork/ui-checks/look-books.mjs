@@ -16,30 +16,31 @@ export function lookOf(words) {
   return { look, colours, font: font.join(" ") }
 }
 
+const list = (text) => text?.split(", ")
+
 /** The books as made-books.mjs takes them. */
-export const LIBRARY = BOOKS.map(
-  ([title, authors, read, here, cover, more], index) => {
-    const [status, progress] = /^(.*?)(?: ([\d.]+))?$/.exec(read).slice(1)
-    const forms = more.only ? [more.only] : ["readaloud", "ebook", "audiobook"]
-    const turned = [...TAGS.slice(index % TAGS.length), ...TAGS]
-    return {
-      title,
-      authors,
-      status,
-      ...(progress && { progress: Number(progress) }),
-      subtitle: more.subtitle,
-      description: BLURBS[index % BLURBS.length],
-      narrators: more.narrators,
-      formats: Object.fromEntries(
-        forms.map((form) => [form, form === here ? "DOWNLOADED" : "NONE"]),
-      ),
-      series: more.series && [more.series],
-      collections: more.in,
-      tags: turned.slice(0, more.tags ?? 3),
-      cover,
-    }
-  },
-)
+export const LIBRARY = BOOKS.map((book, index) => {
+  const [status, progress] = /^(.*?)(?: ([\d.]+))?$/.exec(book.read).slice(1)
+  const forms = book.only ? [book.only] : ["readaloud", "ebook", "audiobook"]
+  const turned = [...TAGS.slice(index % TAGS.length), ...TAGS]
+  const [series, number] = book.series?.split(" #") ?? []
+  return {
+    title: book.title,
+    authors: book.authors,
+    status,
+    ...(progress && { progress: Number(progress) }),
+    subtitle: book.subtitle,
+    description: BLURBS[index % BLURBS.length],
+    narrators: list(book.narrators),
+    formats: Object.fromEntries(
+      forms.map((form) => [form, form === book.here ? "DOWNLOADED" : "NONE"]),
+    ),
+    series: series && [[series, number ? Number(number) : null]],
+    collections: list(book.in),
+    tags: turned.slice(0, Number(book.tags ?? 3)),
+    cover: book.cover,
+  }
+})
 
 /**
  * The book server on this Mac, on which the phone is signed in, and what it answers when the app
@@ -92,7 +93,7 @@ export function bookData(now, address) {
     stats: JSON.stringify(bookStats(shares, uuids)),
     ids: {
       book: uuids.get("The Salt Road"),
-      bookLong: uuids.get(BOOKS.find(([title]) => title.length > 80)[0]),
+      bookLong: uuids.get(BOOKS.find(({ title }) => title.length > 80).title),
       bookServer: uuids.get("The Drowned Bell"),
       bookNoCover: uuids.get("No Cover at All"),
       author: of("creator", "Oskar Lind"),

@@ -71,11 +71,11 @@ export function showMedia() {
   const draw = (title, by, cover) =>
     coverSvg({ title, by, ...lookOf(cover), width: 1200, height: 1200 })
   return Object.fromEntries([
-    ...SHOWS.map(([file, title, author, , , , , , cover]) => [
+    ...SHOWS.map(({ file, title, author, cover }) => [
       `feeds/${file}.svg`,
       draw(title, author.length > 40 ? "" : author, cover),
     ]),
-    ...CHART_SHOWS.map(([title, author, , cover], n) => [
+    ...CHART_SHOWS.map(({ title, author, cover }, n) => [
       `feeds/chart-${n}.svg`,
       draw(title, author, cover),
     ]),
@@ -83,7 +83,7 @@ export function showMedia() {
 }
 
 function feed(show, episodes, base) {
-  const [file, title, author, categories, , , , , , about] = show
+  const { file, title, author, categories, about } = show
   const season = (episode) =>
     episode.season
       ? `<itunes:season>${episode.season}</itunes:season><itunes:episode>${episode.number}</itunes:episode>`
@@ -101,9 +101,7 @@ function feed(show, episodes, base) {
 <title>${xml(title)}</title><link>https://example.com/${file}</link>
 <description>${xml(about)}</description><language>en</language>
 <itunes:author>${xml(author)}</itunes:author><itunes:image href="${base}/${file}.jpg"/>
-${list(categories.replaceAll("|", ","))
-  .map((name) => `<itunes:category text="${xml(name)}"/>`)
-  .join("")}
+${categories.map((name) => `<itunes:category text="${xml(name)}"/>`).join("")}
 ${items.join("\n")}
 </channel></rss>
 `
@@ -236,7 +234,7 @@ export function showData({ base, now, colours, sound }) {
   const feeds = {}
   const episodes = new Map()
   SHOWS.forEach((made, at) => {
-    const [file, title, author, categories, , , , , , about] = made
+    const { file, title, author, categories, about } = made
     const all = episodesOf(made, now)
     const first = file === "harbour"
     if (first) all[0].seconds = SOUND_SECONDS
@@ -251,7 +249,7 @@ export function showData({ base, now, colours, sound }) {
       language: "en",
       added_at: now - (400 - at * 17) * DAY,
       refreshed_at: now,
-      categories: JSON.stringify(categories.split("|")),
+      categories: JSON.stringify(categories),
       artwork_color: colours[file],
       ...(first && {
         funding: `[{"url":"https://example.com/support","text":"Buy us a tin of paint"}]`,

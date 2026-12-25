@@ -44,16 +44,16 @@ function mixed(seed, first, others) {
 
 /** The rows of the charts: the top shows, the top of every category and the top episodes. */
 export function chartRows(base, now) {
-  const shows = CHART_SHOWS.map(([title, author], n) =>
+  const shows = CHART_SHOWS.map(({ title, author }, n) =>
     entry(`chart-${n}`, title, author, 990_000 + n, base),
   )
-  const own = SHOWS.map(([file, title, author], n) =>
+  const own = SHOWS.map(({ file, title, author }, n) =>
     entry(file, title, author, 980_000 + n, base),
   )
   const top = [shows[0], own[2], shows[14], shows[36], own[0], shows[4]]
   const rows = [["chart:top", mixed("top", top, shows)]]
   for (const genre of GENRES) {
-    const first = shows.filter((_, n) => String(CHART_SHOWS[n][2]) === genre)
+    const first = shows.filter((_, n) => CHART_SHOWS[n].genre === genre)
     rows.push([`chart:${genre}`, mixed(genre, first, shows)])
   }
   const next = chance("top episodes")
@@ -79,10 +79,13 @@ export function chartRows(base, now) {
 
 /** The feed of the first show in the charts, which is the one the preview page opens. */
 export function showsOfCharts(feed, base, now) {
-  const [title, author] = CHART_SHOWS[0]
-  const show = ["chart-0", title, author, "Society & Culture"]
-  show[9] =
-    "Somebody is always awake. Every week we take the calls that nobody else picks up, and stay on the line until morning. Two hosts, one telephone and no advice."
+  const show = {
+    ...CHART_SHOWS[0],
+    file: "chart-0",
+    categories: ["Society & Culture"],
+    about:
+      "Somebody is always awake. Every week we take the calls that nobody else picks up, and stay on the line until morning. Two hosts, one telephone and no advice.",
+  }
   const episodes = episodesOf(SHOWS[1], now)
     .slice(1, 40)
     .map((episode) => ({ ...episode, guid: `chart-0-${episode.guid}` }))
