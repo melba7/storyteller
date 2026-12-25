@@ -56,6 +56,7 @@ extension PodcastAdFinder {
       // Reading every download's files is kept off the main thread, so the app opens smoothly.
       Self.scanQueue.async { self?.scan() }
     }
+    Task.detached(priority: .utility) { PodcastSaid.rememberDownloads() }
   }
 
   /// Asks iOS for a turn. A new request replaces an earlier one; asking more

@@ -49,6 +49,39 @@ final class AdNetReaderTests: XCTestCase {
     }
   }
 
+  func testTheReaderIsToldWhatWasSaidBefore() throws {
+    let reader = try XCTUnwrap(AdReader(data: AdReaderSaidFixture.data))
+    var both = net
+    both.reader = reader
+    both.said = AdReaderTests.said
+    let mine = net.scores(lines: lines, show: AdReaderSaidFixture.show, duration: 150)
+    let its = try XCTUnwrap(
+      reader.scores(lines: lines, name: nil, duration: 150) {
+        AdReaderTests.said.facts(of: $0, show: AdReaderSaidFixture.show)
+      })
+    let found = both.probabilities(lines: lines, show: AdReaderSaidFixture.show, duration: 150)
+    for (row, expected) in zip(found, zip(mine, its).map(weighed)) {
+      for (a, b) in zip(row, expected) { XCTAssertEqual(a, b, accuracy: 0.0001) }
+    }
+    both.said = SaidBefore()
+    XCTAssertNotEqual(both.probabilities(lines: lines, show: AdReaderSaidFixture.show, duration: 150), found)
+  }
+
+  func testTheFindersAreToldOnlyWhenTheReaderMakesUseOfIt() {
+    var asked = 0
+    let said = { () -> SaidBefore in
+      asked += 1
+      return AdReaderTests.said
+    }
+    var local = LocalAds(net: both)
+    XCTAssertEqual(local.told(said).net?.said.episodes, [])
+    XCTAssertNil(LocalAds().told(said).net)
+    XCTAssertEqual(asked, 0)
+    local.net?.reader = AdReader(data: AdReaderSaidFixture.data)
+    XCTAssertEqual(local.told(said).net?.said.episodes, AdReaderTests.said.episodes)
+    XCTAssertEqual(asked, 1)
+  }
+
   func testTheScoresOfTheEndsAreWeighedToo() {
     let row = AdNetSpans.mix([1, 2, 3, 4, 5, 10, -10], [5, 4, 3, 2, 1, 0, 20], share: 0.25)
     XCTAssertEqual(row.count, 7)

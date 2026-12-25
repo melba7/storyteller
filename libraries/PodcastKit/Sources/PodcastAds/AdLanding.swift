@@ -5,8 +5,8 @@
 // is in the first seconds of an episode begins at zero (SponsorBlock's rule for a segment at the
 // start); one whose first word comes later (theme music or a cold open before it) does not.
 // When nobody speaks for a while after an ad, the show is back with its music and not with its next
-// word, so the skip ends soon after the ad's last word. And a break that begins with the show's own
-// farewell ("We'll be right back") is skipped from after those words.
+// word: some of the music is heard, the seconds before the show speaks. And a break that begins with
+// the show's own farewell ("We'll be right back") is skipped from after those words.
 import Foundation
 import PodcastTranscripts
 
@@ -20,6 +20,9 @@ enum AdLanding {
   /// A farewell before a break and the music after it are heard for at most this long. It is under
   /// the five seconds of a break that may be heard, for where the farewell counts as the break's.
   private static let longestFarewell = 4.75
+  /// No music between an ad and the show is longer than this. Where nobody speaks for longer, the
+  /// transcript may lack something the show said.
+  private static let longestMusic = 40.0
   /// The skip begins this long before the first ad's first word, with the ad's own music.
   private static let beforeFirstAd = 3.0
 
@@ -32,10 +35,14 @@ enum AdLanding {
   }
 
   /// The latest end of a skip that nobody speaks after: a while after the last word that starts
-  /// before `end`. Nil when there is no such word.
+  /// before `end`, or after more music, that while before the next word. Nil when there is no such
+  /// last word.
   static func quietEnd(_ end: Double, words: [TranscriptWord]) -> Double? {
     let at = firstIndex(startingAtOrAfter: end - endTolerance, in: words)
-    return at > 0 ? words[at - 1].end + AdRules.landAfter : nil
+    guard at > 0 else { return nil }
+    let last = words[at - 1].end
+    guard at < words.count, words[at].start - last <= longestMusic else { return last + AdRules.landAfter }
+    return max(last + AdRules.landAfter, words[at].start - AdRules.landAfter)
   }
 
   /// Where the skip of a break with these lines begins when the first of them only say that the
