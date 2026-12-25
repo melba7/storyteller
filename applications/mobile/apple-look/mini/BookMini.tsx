@@ -7,7 +7,6 @@ import {
   RotateCcw,
   RotateCw,
 } from "lucide-react-native"
-import { useEffect } from "react"
 import { View } from "react-native"
 
 import { TapMenu } from "@/apple-look/TapMenu"
@@ -46,12 +45,7 @@ import { type UUID } from "@/uuid"
 import { MINI_SKIP, MiniButton, MiniSide } from "./MiniButton"
 import { MiniFrame, type MiniMenu, useMiniForm } from "./MiniFrame"
 import { type MiniBook } from "./miniRules"
-import {
-  forgetBook,
-  playRemembered,
-  skipRemembered,
-  stopAndClose,
-} from "./playedLast"
+import { playRemembered, skipRemembered, stopAndClose } from "./playedLast"
 
 const BACK = 15
 const FORWARD = 30
@@ -80,7 +74,8 @@ function getChapterName(state: RootState): string | null {
  * false): the first touch of any button opens it at its place, so none is grey.
  */
 export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
-  const { data: book, isSuccess } = useGetBookQuery({ uuid: uuid as UUID })
+  // Only what was read of this very book: `data` is still the last one's while this one is read.
+  const { currentData: book } = useGetBookQuery({ uuid: uuid as UUID })
   const isPlaying = useShownPlaying() && open
   const isLoading = useAppSelector(getIsAudioLoading) && open
   const chapter = useAppSelector((state) =>
@@ -88,11 +83,7 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   )
   const { form, onLayout } = useMiniForm()
   const goBy = useBookSkip()
-  // It was removed from the phone since it played, or a link asked for a book that is not there.
-  const isGone = isSuccess && !book
-  useEffect(() => {
-    if (isGone) forgetBook(uuid)
-  }, [isGone, uuid])
+  // playedLast.ts names only a book that is there, so there is no capsule without content.
   if (!book) return null
 
   const params = { uuid, format }

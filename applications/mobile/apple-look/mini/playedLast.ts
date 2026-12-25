@@ -6,7 +6,6 @@
 // (lofi/continueBook.ts, modules/podcasts/continueEpisode.ts).
 import { useSyncExternalStore } from "react"
 
-import { getBook } from "@/database/books"
 import { formatOnPhone } from "@/lofi/formatOnPhone"
 import { playOnceOpen, skipOnceOpen } from "@/lofi/playOnceOpen"
 import { logger } from "@/logger"
@@ -26,6 +25,7 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { store } from "@/store/store"
 import { type UUID } from "@/uuid"
 
+import { bookLook, keepReading, readBook } from "./miniBooks"
 import {
   type MiniBook,
   type MiniKind,
@@ -40,8 +40,6 @@ let shown: MiniNow = null
 let plays = { book: false, episode: false }
 /** False only until the widget was asked. A mini player that changes at once would be seen. */
 let isKnown = false
-/** A book that was opened, by an old link for example, and is not on the phone. */
-let missing: string | null = null
 const listeners = new Set<() => void>()
 
 /** The book that is open and can be heard. */
@@ -49,16 +47,19 @@ function openBook(): MiniBook | null {
   const state = store.getState()
   const uuid = getCurrentlyPlayingBookUuid(state)
   const format = getCurrentlyPlayingFormat(state)
-  if (!uuid || uuid === missing || !format || format === "ebook") return null
+  if (!uuid || !format || format === "ebook") return null
   return { uuid, format }
+}
+
+/** A book that has something to draw. One that a link asked for, or that was removed, has not. */
+function ifThere(book: MiniBook | null): MiniBook | null {
+  return book && bookLook(book.uuid) === "there" ? book : null
 }
 
 /** Reads both players. It runs at every tick of a clock, so it only tells what has changed. */
 function read() {
   const { episode, isPlaying } = player.getView()
   const now = { book: getIsPlaying(store.getState()), episode: isPlaying }
-  // What plays is there.
-  if (now.book) missing = null
   const book = openBook()
   if (now.book && !plays.book && book) {
     last = "book"
@@ -67,10 +68,13 @@ function read() {
   if (now.episode && !plays.episode) last = "episode"
   plays = now
   if (!isKnown && last === null) return
+  keepReading([book, remembered].flatMap((one) => one?.uuid ?? []))
+  // What was shown stays until the store knows the book that is opened.
+  if (book && bookLook(book.uuid) === "waits") return
   const next = miniNow({
     last,
-    book,
-    remembered,
+    book: ifThere(book),
+    remembered: ifThere(remembered),
     hasEpisode: showsMiniPlayer(episode, null),
   })
   if (sameMini(shown, next)) return
@@ -98,8 +102,8 @@ async function restore() {
   }
   const book = [first, ...others].find((what) => "book" in what)
   if (book) {
-    const uuid = book.book as UUID
-    const format = formatOnPhone(await getBook(uuid), book.format)
+    const uuid = book.book
+    const format = formatOnPhone(await readBook(uuid), book.format)
     if (format) remembered ??= { uuid, format }
   }
   last ??= "book"
@@ -159,12 +163,5 @@ export function stopAndClose(): void {
   remembered = null
   last = null
   store.dispatch(bookshelfSlice.actions.miniPlayerWidgetSwiped())
-  read()
-}
-
-/** A book that is not on the phone, or not any more. */
-export function forgetBook(uuid: string): void {
-  missing = uuid
-  if (remembered?.uuid === uuid) remembered = null
   read()
 }

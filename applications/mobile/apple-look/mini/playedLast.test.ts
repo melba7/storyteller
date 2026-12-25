@@ -17,6 +17,8 @@ const fakes = vi.hoisted(() => ({
   view: { episode: null as object | null, isPlaying: false },
   links: [] as string[],
   onPhone: true,
+  /** What the store has read of a book. It is there unless a test says otherwise. */
+  looks: new Map<string, "waits" | "there" | "gone">(),
   store: new Set<() => void>(),
   player: new Set<() => void>(),
   dispatch: vi.fn(),
@@ -27,11 +29,13 @@ const fakes = vi.hoisted(() => ({
 vi.mock("react", () => ({
   useSyncExternalStore: (_: unknown, get: () => unknown) => get(),
 }))
-vi.mock("@/database/books", () => ({
-  getBook: () =>
+vi.mock("./miniBooks", () => ({
+  readBook: () =>
     Promise.resolve(
       fakes.onPhone ? { readaloud: { downloadStatus: "DOWNLOADED" } } : null,
     ),
+  keepReading: () => {},
+  bookLook: (uuid: string) => fakes.looks.get(uuid) ?? "there",
 }))
 vi.mock("@/lofi/playOnceOpen", () => ({
   playOnceOpen: fakes.playOnceOpen,
@@ -84,6 +88,12 @@ function book(state: Partial<Bookshelf>) {
   for (const listener of fakes.store) listener()
 }
 
+/** The store has read the book, or read it again. */
+function readsNow(uuid: string, look: "waits" | "there" | "gone") {
+  fakes.looks.set(uuid, look)
+  for (const listener of fakes.store) listener()
+}
+
 function podcasts(view: Partial<typeof fakes.view>) {
   fakes.view = { ...fakes.view, ...view }
   for (const listener of fakes.player) listener()
@@ -100,6 +110,7 @@ beforeEach(() => {
   fakes.bookshelf = { uuid: null, format: null, isPlaying: false }
   fakes.view = { episode: { id: "e1" }, isPlaying: false }
   fakes.onPhone = true
+  fakes.looks.clear()
 })
 
 describe("what was played last", () => {
@@ -177,15 +188,41 @@ describe("what was played last", () => {
   })
 
   it("a book that was opened and is not on the phone leaves what was there", async () => {
-    const { useMiniNow, forgetBook } = await start([bookLink])
+    const { useMiniNow } = await start([bookLink])
     await vi.waitFor(() => expect(isBook(useMiniNow())).toBe(BOOK))
+    fakes.looks.set(OTHER, "gone")
     book({ uuid: OTHER, format: "readaloud" })
-    forgetBook(OTHER)
     expect(useMiniNow()).toMatchObject({ uuid: BOOK, open: false })
 
     // It was downloaded again, and plays.
+    fakes.looks.set(OTHER, "there")
     book({ isPlaying: true })
     expect(useMiniNow()).toMatchObject({ uuid: OTHER, open: true })
+  })
+
+  it("a book is shown once it can be drawn, and what was there stays until then", async () => {
+    const { useMiniNow } = await start([])
+    fakes.view = { episode: null, isPlaying: false }
+    fakes.looks.set(BOOK, "waits")
+    book({ uuid: BOOK, format: "readaloud" })
+    expect(isBook(useMiniNow())).not.toBe(BOOK)
+    readsNow(BOOK, "there")
+    expect(useMiniNow()).toMatchObject({ uuid: BOOK, open: true })
+
+    fakes.looks.set(OTHER, "waits")
+    book({ uuid: OTHER })
+    expect(isBook(useMiniNow())).toBe(BOOK)
+    readsNow(OTHER, "there")
+    expect(isBook(useMiniNow())).toBe(OTHER)
+  })
+
+  it("a book that is removed while it is shown takes its capsule with it", async () => {
+    const { useMiniNow, useHasMini } = await start([bookLink])
+    podcasts({ episode: null })
+    await vi.waitFor(() => expect(isBook(useMiniNow())).toBe(BOOK))
+    readsNow(BOOK, "gone")
+    expect(useMiniNow()).toBeNull()
+    expect(useHasMini()).toBe(false)
   })
 
   it("keeps the book that was heard while an ebook is read", async () => {
