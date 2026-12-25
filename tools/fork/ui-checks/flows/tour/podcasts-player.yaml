@@ -59,6 +59,14 @@ appId: ${APP_ID}
 - tapOn: "More: save, share, .*"
 - waitForAnimationToEnd:
     timeout: 5000
+- tapOn: "Add Bookmark"
+- waitForAnimationToEnd:
+    timeout: 2000
+# "Bookmark at 0:12 · Undo" stands there for four seconds.
+- takeScreenshot: p64-player-bookmark-added
+- tapOn: "More: save, share, .*"
+- waitForAnimationToEnd:
+    timeout: 5000
 # With very large text the menu is longer than the closed iPhone Duo is high, and scrolls. On a
 # phone on its side it always is.
 - runFlow:
@@ -66,22 +74,6 @@ appId: ${APP_ID}
     env:
       ITEM: "Bookmarks"
 - tapOn: "Bookmarks"
-- tapOn: "Add Bookmark"
-- waitForAnimationToEnd:
-    timeout: 5000
-- tapOn: "More: save, share, .*"
-- waitForAnimationToEnd:
-    timeout: 5000
-- runFlow:
-    file: open-menu-to.yaml
-    env:
-      ITEM: "Bookmarks"
-- tapOn: "Bookmarks"
-- extendedWaitUntil:
-    visible: "All Bookmarks"
-    timeout: 10000
-- takeScreenshot: p64-player-submenu
-- tapOn: "All Bookmarks"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p65-player-bookmarks

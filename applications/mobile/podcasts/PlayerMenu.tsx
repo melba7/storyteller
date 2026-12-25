@@ -27,8 +27,8 @@ import { chapterActions, useChapters } from "./useChapters"
 import { confirmClear, useUpNext } from "./useUpNext"
 
 /**
- * The "…" in the strip, or at the right of the title. The actions are built in playerMenuActions,
- * short enough to never need scrolling. At their head stands what ad finding came to.
+ * The "…" in the strip, or at the right of the title. The actions are built in playerMenuActions.
+ * At their head stands what ad finding came to.
  */
 export function PlayerMenu({
   onPanel,
@@ -142,7 +142,7 @@ export function PlayerMenu({
   if (!actions) return null
   return (
     <Menu actions={actions}>
-      <MenuDots accessibilityLabel="More: save, share, playlist, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings, clear Up Next" />
+      <MenuDots accessibilityLabel="More: save, share, playlist, add a bookmark, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings, clear Up Next" />
     </Menu>
   )
 }

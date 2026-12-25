@@ -52,11 +52,19 @@ function allIds(actions: MenuAction[]): string[] {
 }
 
 describe("playerMenuActions", () => {
-  it("has at most 10 top-level rows with chapters and 9 without", () => {
-    expect(topRows(playerMenuActions(input())).length).toBeLessThanOrEqual(10)
+  it("has at most 11 top-level rows with chapters and 10 without", () => {
+    expect(topRows(playerMenuActions(input())).length).toBeLessThanOrEqual(11)
     expect(
       topRows(playerMenuActions(input({ hasChapters: false }))).length,
-    ).toBeLessThanOrEqual(9)
+    ).toBeLessThanOrEqual(10)
+  })
+
+  it("adds a bookmark with its second entry, not from inside another one", () => {
+    expect(topRows(playerMenuActions(input()))[1]).toMatchObject({
+      id: "bookmark",
+      title: "Add Bookmark",
+      image: "flag",
+    })
   })
 
   it("ends with Clear Up Next in red, only while something waits there", () => {
@@ -66,7 +74,7 @@ describe("playerMenuActions", () => {
       image: "trash",
       attributes: { destructive: true },
     })
-    expect(topRows(actions)).toHaveLength(11)
+    expect(topRows(actions)).toHaveLength(12)
     // By itself, away from the entries for this episode.
     expect(actions.at(-1)?.subactions).toHaveLength(1)
     expect(allIds(playerMenuActions(input()))).not.toContain("clear-queue")
@@ -76,7 +84,7 @@ describe("playerMenuActions", () => {
     const actions = playerMenuActions(input())
     expect(actions.every((a) => a.displayInline && a.title === "")).toBe(true)
     expect(actions.map((a) => topRows([a]).map((r) => r.title))).toEqual([
-      ["Save", "Share", "Add to Playlist"],
+      ["Save", "Add Bookmark", "Share", "Add to Playlist"],
       ["Go to Episode", "Go to Show"],
       ["Chapters", "Notes", "Bookmarks"],
       ["Mark as Played", "Show Settings"],

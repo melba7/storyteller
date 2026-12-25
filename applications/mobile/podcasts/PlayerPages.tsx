@@ -104,7 +104,7 @@ export function BookmarksPage({
         <EmptyState
           icon={Flag}
           title="No Bookmarks Yet"
-          body="Tap the three dots, then Bookmarks, to keep a place."
+          body="Tap the three dots, then Add Bookmark, to keep a place."
           colors={sheet}
         />
       ) : null}
