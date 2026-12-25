@@ -2,7 +2,7 @@ import { ActivityIndicator, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useCSSVariable } from "uniwind"
 
-import { groupedScreenClass } from "@/apple-look/GroupedList"
+import { groupedScreenClass, useGroupClass } from "@/apple-look/GroupedList"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useColorTheme } from "@/hooks/useColorTheme"
 
@@ -10,7 +10,7 @@ import { useColorTheme } from "@/hooks/useColorTheme"
 const CARD_ROWS = [3, 2, 4]
 
 /**
- * A settings page on its way: three cards of rows. `spinner` is for the reader, where a page of
+ * A settings page on its way: three groups of rows. `spinner` is for the reader, where a page of
  * a book arrives and not cards. `underBar` is for a page that already starts under a system
  * header while it loads.
  */
@@ -24,6 +24,7 @@ export function LoadingView({
   const { background } = useColorTheme()
   const primary = useCSSVariable("--color-primary") as string
   const insets = useSafeAreaInsets()
+  const group = useGroupClass()
 
   if (!spinner) {
     return (
@@ -38,11 +39,11 @@ export function LoadingView({
         >
           <SkeletonGroup>
             {CARD_ROWS.map((rows, card) => (
-              <View key={card} className="bg-card mt-6 rounded-3xl px-4">
+              <View key={card} className={`${group} mt-9 px-5`}>
                 {Array.from({ length: rows }, (_, row) => (
                   <View
                     key={row}
-                    className="h-11 flex-row items-center justify-between"
+                    className="h-[54px] flex-row items-center justify-between"
                   >
                     <Skeleton
                       width="45%"

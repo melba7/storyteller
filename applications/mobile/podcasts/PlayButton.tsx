@@ -1,16 +1,17 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Check, Pause, Play } from "lucide-react-native"
-import { ActivityIndicator, View } from "react-native"
+import { Pause, Play } from "lucide-react-native"
+import { ActivityIndicator, Pressable, View } from "react-native"
 import Svg, { Circle } from "react-native-svg"
-import { useCSSVariable } from "uniwind"
 
-import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
+import { SmallPill } from "@/apple-look/Buttons"
+import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
-import { PressableScale } from "./PressableScale"
+import { SFIcon } from "./SFIcon"
+import { tap } from "./haptics"
 import { useEpisodeSpeed } from "./useListenSpeed"
 
 /** What an episode's play button shows. */
@@ -38,23 +39,25 @@ export function pressEpisode(
 const RING_WIDTH = 3
 const RING_GAP = 2
 
-/** A ring around the button: a faint track and the listened part on top, from the top. */
+/** A ring: a faint track and the done part on top, from the top. `line` is how thick it is. */
 export function ProgressRing({
   fraction,
   size,
   color,
+  line = RING_WIDTH,
 }: {
   fraction: number
   size: number
   color: string
+  line?: number
 }) {
-  const radius = (size - RING_WIDTH) / 2
+  const radius = (size - line) / 2
   const circumference = 2 * Math.PI * radius
   const common = {
     cx: size / 2,
     cy: size / 2,
     r: radius,
-    strokeWidth: RING_WIDTH,
+    strokeWidth: line,
     fill: "none",
   }
   return (
@@ -88,87 +91,56 @@ interface Props {
   ring?: number | null
 }
 
+/** Play, or pause while the episode plays or loads: a tap on it does what it shows. */
+const PLAY = { name: "play.fill", fallback: Play, filled: true } as const
+const PAUSE = { name: "pause.fill", fallback: Pause, filled: true } as const
+
 /**
- * The round play or pause button on an episode row, with a progress ring when asked. The
- * face is 36 pt and its `hitSlop` keeps the touch target at 44 pt.
+ * The round play or pause button on a card or a row, with a progress ring when asked. It is `size`
+ * big and has 44 to touch.
  */
 export function PlayButton({ episode, show, size = 36, ring = null }: Props) {
   const status = useEpisodeStatus(episode.id)
-  const onPrimary = useCSSVariable("--color-primary-foreground") as string
-  const primary = useCSSVariable("--color-primary") as string
+  const { accent, pill } = useTone()
   // The room for the ring is kept even when there is none, so rows line up.
   const outer = size + 2 * (RING_WIDTH + RING_GAP)
+  const playing = status === "playing"
   return (
-    <View
-      className="items-center justify-center"
+    <Pressable
+      className="items-center justify-center active:opacity-60"
       style={{ width: outer, height: outer }}
+      hitSlop={Math.max(0, (BUTTON.touch - outer) / 2)}
+      accessibilityRole="button"
+      accessibilityLabel={`${playing ? "Pause" : "Play"} ${episode.title}`}
+      onPress={() => {
+        tap()
+        pressEpisode(episode, show, status)
+      }}
     >
       {ring === null ? null : (
-        <ProgressRing fraction={ring} size={outer} color={primary} />
+        <ProgressRing fraction={ring} size={outer} color={accent} />
       )}
-      <ButtonFace
-        episode={episode}
-        show={show}
-        size={size}
-        status={status}
-        onPrimary={onPrimary}
-        primary={primary}
-      />
-    </View>
-  )
-}
-
-function ButtonFace({
-  episode,
-  show,
-  size,
-  status,
-  onPrimary,
-  primary,
-}: {
-  episode: StoredEpisode
-  show: Show | null
-  size: number
-  status: Status
-  onPrimary: string
-  primary: string
-}) {
-  const filled = status !== "idle"
-  const glyph = filled ? onPrimary : primary
-  return (
-    <PressableScale
-      hitSlop={Math.max(0, (44 - size) / 2)}
-      accessibilityRole="button"
-      accessibilityLabel={
-        status === "playing"
-          ? `Pause ${episode.title}`
-          : `Play ${episode.title}`
-      }
-      onPress={() => pressEpisode(episode, show, status)}
-    >
       <View
-        className={`items-center justify-center rounded-full ${filled ? "bg-primary" : "bg-primary/15"}`}
-        style={{ width: size, height: size }}
+        className="items-center justify-center rounded-full"
+        style={{ width: size, height: size, backgroundColor: pill }}
       >
         {status === "buffering" ? (
-          <ActivityIndicator color={glyph} accessibilityLabel="Buffering" />
+          <ActivityIndicator color={accent} accessibilityLabel="Loading" />
         ) : (
-          <Icon
-            as={status === "playing" ? Pause : Play}
-            size={size / 2}
-            className={filled ? "text-primary-foreground" : "text-primary"}
-            fill={glyph}
+          <SFIcon
+            {...(playing ? PAUSE : PLAY)}
+            size={Math.round(size * 0.44)}
+            color={accent}
           />
         )}
       </View>
-    </PressableScale>
+    </Pressable>
   )
 }
 
 /**
- * Apple's capsule on a row: a light grey pill with a purple play (or pause) symbol and the
- * length or time left in bold purple, a short bar in it for a started episode, "Played" with a
- * check for a played one. Tapping plays or pauses.
+ * The small pill of a row: play with the episode's length, for a started one a short bar and the
+ * time left, and pause while it plays. Its words are read with the episode's title.
  */
 export function PlayCapsule({
   episode,
@@ -179,54 +151,20 @@ export function PlayCapsule({
 }) {
   const status = useEpisodeStatus(episode.id)
   const look = capsuleLook(episode, useEpisodeSpeed(episode, show))
-  const primary = useCSSVariable("--color-primary") as string
-  const secondary = useCSSVariable("--color-secondary") as string
-  const playing = status === "playing"
+  const going = status !== "idle"
+  const word = going ? "Pause" : "Play"
   return (
-    <PressableScale
-      style={{
-        minHeight: 32,
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        borderRadius: 999,
-        paddingHorizontal: 12,
-        paddingVertical: 4,
-        backgroundColor: secondary,
-      }}
-      hitSlop={6}
-      accessibilityRole="button"
-      accessibilityLabel={[
-        `${playing ? "Pause" : "Play"} ${episode.title}`,
-        look.spoken,
-      ]
+    <SmallPill
+      symbol={going ? PAUSE : PLAY}
+      label={look.label || word}
+      {...(look.progress === null ? {} : { heard: look.progress })}
+      accessibilityLabel={[`${word} ${episode.title}`, look.spoken]
         .filter((part) => part !== "")
         .join(", ")}
-      onPress={() => pressEpisode(episode, show, status)}
-    >
-      {status === "buffering" ? (
-        <ActivityIndicator color={primary} size="small" />
-      ) : episode.played && !playing ? (
-        <Icon as={Check} size={16} className="text-primary" />
-      ) : (
-        <Icon
-          as={playing ? Pause : Play}
-          size={16}
-          className="text-primary"
-          fill={primary}
-        />
-      )}
-      {look.progress === null ? null : (
-        <View className="bg-primary/25 h-1 w-8 overflow-hidden rounded-full">
-          <View
-            className="bg-primary h-1 rounded-full"
-            style={{ width: `${Math.round(look.progress * 100)}%` }}
-          />
-        </View>
-      )}
-      {look.label ? (
-        <Text className="text-primary text-[15px] font-bold">{look.label}</Text>
-      ) : null}
-    </PressableScale>
+      onPress={() => {
+        tap()
+        pressEpisode(episode, show, status)
+      }}
+    />
   )
 }

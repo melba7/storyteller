@@ -1,15 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import {
-  ArrowDownToLine,
-  Check,
-  CircleAlert,
-  CircleArrowDown,
-  Laptop,
-  X,
-} from "lucide-react-native"
+import { CircleAlert, CircleArrowDown, Laptop } from "lucide-react-native"
 import { ActivityIndicator, Pressable, View } from "react-native"
-import { useCSSVariable } from "uniwind"
 
+import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { adsToShow } from "@/modules/podcasts/adLine"
@@ -21,8 +15,8 @@ import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { withTranscript } from "@/modules/podcasts/transcripts"
 
 import { ProgressRing } from "./PlayButton"
-import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
+import { tap } from "./haptics"
 import { useAdsInfo } from "./useAds"
 import { pressDownload, useDownload } from "./useDownloads"
 import { useTranscript } from "./useTranscripts"
@@ -37,9 +31,9 @@ interface Props {
   tone?: "default" | "onColor"
   /** With "onColor": the ink to draw in instead of white (a card whose colour is light). */
   ink?: string
-  /** Springs smaller while pressed, with a tap (a button on a card). */
+  /** Kept for its callers: every button now dims while pressed and is felt. */
   springy?: boolean
-  /** A list row's button: a grey arrow in a circle and a small ring, in a box of `size`. */
+  /** A list row's button: a quiet arrow in a circle and a small ring, in a box of `size`. */
   quiet?: boolean
 }
 
@@ -66,7 +60,11 @@ export function useDownloadStatus(episode: Props["episode"]): string {
 export function DownloadStatusLine({ episode }: { episode: Props["episode"] }) {
   const status = useDownloadStatus(episode)
   if (!status) return null
-  const text = <Text className="text-muted-foreground text-sm">{status}</Text>
+  const text = (
+    <Text variant="caption" className="text-muted-foreground">
+      {status}
+    </Text>
+  )
   // The Mac's marks come with a laptop symbol.
   return status.includes(MAC_MARKS) ? (
     <View className="flex-row items-center gap-1">
@@ -80,121 +78,74 @@ export function DownloadStatusLine({ episode }: { episode: Props["episode"] }) {
 
 const WHITE = "#ffffff"
 
+/** A row's ring while an episode loads, and the thickness of its line. */
+const ROW_RING = 16
+const ROW_RING_LINE = 2
+
 /**
- * The download button: an arrow to download, a ring while downloading (tap to cancel), a
- * check mark when done (tap to delete) and an alert mark after a failure (tap to try
+ * The download button: a round arrow to download, a ring while it loads (tap to cancel), a filled
+ * arrow when the episode is on the phone (tap to delete) and an alert after a failure (tap to try
  * again). Nothing where the app can't download.
  */
 export function DownloadButton({
   episode,
   size = 36,
-  tone = "default",
+  tone: ground = "default",
   ink = WHITE,
-  springy = false,
   quiet = false,
 }: Props) {
   const info = useDownload(episode.id)
-  const themePrimary = useCSSVariable("--color-primary") as string
-  const muted = useCSSVariable("--color-muted-foreground") as string
-  const onColor = tone === "onColor"
-  const primary = onColor ? ink : themePrimary
-  const spinner = onColor ? ink : undefined
+  const tone = useTone()
   // An added file's download is its only copy: no button, so it can't be deleted from here.
   if (Podcasts === null || isLocalEpisodeId(episode.id)) return null
   const look = downloadLook(info, episode.title)
-  const inner = quiet ? 18 : Math.round(size / 2)
-  const Press = springy ? PressableScale : Pressable
+  const onColor = ground === "onColor"
+  const strong = onColor ? ink : tone.accent
+  const color = onColor ? ink : quiet ? tone.quiet : tone.accent
+  const symbol = quiet ? 19 : Math.round(size * 0.55)
+  const ring = quiet ? ROW_RING : Math.round(size * 0.55)
   return (
-    <View className="flex-row items-center gap-2">
-      <Press
-        {...(springy ? {} : { className: "active:opacity-60" })}
-        style={{
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-        accessibilityRole="button"
-        accessibilityLabel={look.label}
-        onPress={() => pressDownload(look.action, episode)}
-      >
-        {look.icon === "download" && quiet ? (
-          <SFIcon
-            name="arrow.down.circle"
-            size={22}
-            color={muted}
-            fallback={CircleArrowDown}
+    <Pressable
+      className="items-center justify-center active:opacity-60"
+      style={{ width: size, height: size }}
+      hitSlop={Math.max(0, (BUTTON.touch - size) / 2)}
+      accessibilityRole="button"
+      accessibilityLabel={look.label}
+      onPress={() => {
+        tap()
+        pressDownload(look.action, episode)
+      }}
+    >
+      {look.icon === "progress" && look.fraction !== null ? (
+        <View style={{ width: ring, height: ring }}>
+          <ProgressRing
+            fraction={look.fraction}
+            size={ring}
+            color={strong}
+            line={ROW_RING_LINE}
           />
-        ) : null}
-        {look.icon === "download" && !quiet ? (
-          <Icon
-            as={ArrowDownToLine}
-            size={inner + 2}
-            {...(onColor
-              ? { color: ink }
-              : { className: "text-muted-foreground" })}
-          />
-        ) : null}
-        {look.icon === "waiting" ? (
-          <ActivityIndicator
-            color={spinner}
-            accessibilityLabel="Waiting to download"
-          />
-        ) : null}
-        {look.icon === "progress" ? (
-          look.fraction === null ? (
-            <ActivityIndicator
-              color={spinner}
-              accessibilityLabel="Downloading"
-            />
-          ) : (
-            <View
-              className="items-center justify-center"
-              style={{
-                width: quiet ? 24 : size - 4,
-                height: quiet ? 24 : size - 4,
-              }}
-            >
-              <ProgressRing
-                fraction={look.fraction}
-                size={quiet ? 24 : size - 4}
-                color={primary}
-              />
-              <Icon
-                as={X}
-                size={quiet ? 12 : inner - 2}
-                {...(onColor ? { color: ink } : { className: "text-primary" })}
-              />
-            </View>
-          )
-        ) : null}
-        {look.icon === "done" ? (
-          <View
-            className={`items-center justify-center rounded-full ${onColor ? "border-2" : "bg-primary"}`}
-            style={{
-              width: inner + 6,
-              height: inner + 6,
-              borderColor: onColor ? ink : undefined,
-            }}
-          >
-            <Icon
-              as={Check}
-              size={inner - 2}
-              {...(onColor
-                ? { color: ink }
-                : { className: "text-primary-foreground" })}
-            />
-          </View>
-        ) : null}
-        {look.icon === "failed" ? (
-          <Icon
-            as={CircleAlert}
-            size={inner + 4}
-            {...(onColor ? { color: ink } : { className: "text-destructive" })}
-          />
-        ) : null}
-      </Press>
-    </View>
+        </View>
+      ) : look.icon === "waiting" || look.icon === "progress" ? (
+        <ActivityIndicator color={color} />
+      ) : look.icon === "failed" ? (
+        <SFIcon
+          name="exclamationmark.circle"
+          size={symbol}
+          color={color}
+          fallback={CircleAlert}
+        />
+      ) : (
+        <SFIcon
+          name={
+            look.icon === "done"
+              ? "arrow.down.circle.fill"
+              : "arrow.down.circle"
+          }
+          size={symbol}
+          color={color}
+          fallback={CircleArrowDown}
+        />
+      )}
+    </Pressable>
   )
 }
