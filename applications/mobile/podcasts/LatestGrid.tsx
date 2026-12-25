@@ -56,6 +56,8 @@ export function LatestGrid({
     [tiles, grid.columns],
   )
   const held = useHeldPlace()
+  // The page behind the heading has no more than the grid, so then the heading leads nowhere.
+  const nothing = rows.length === 0 && !latest.loading
 
   function again() {
     void refresh()
@@ -86,7 +88,9 @@ export function LatestGrid({
             first
             title="Latest Episodes"
             line={problem ?? undefined}
-            onPress={() => pushOnce(router, latestHref(segments))}
+            {...(nothing
+              ? {}
+              : { onPress: () => pushOnce(router, latestHref(segments)) })}
           />
         </View>
       }

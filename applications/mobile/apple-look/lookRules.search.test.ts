@@ -54,6 +54,17 @@ describe("New and Home", () => {
     }
   })
 
+  it("lead nowhere from a heading that has nothing under it", () => {
+    // Home and the charts leave such a heading out. New's first one stays over "No Episodes Yet".
+    const grid = SCREENS.get(join("podcasts", "LatestGrid.tsx")) ?? ""
+    expect(grid).toMatch(
+      /const nothing = rows\.length === 0 && !latest\.loading/,
+    )
+    expect(grid).toMatch(
+      /title="Latest Episodes"\s+line=[^\n]+\s+\{\.\.\.\(nothing\s+\? \{\}\s+: \{\s*onPress:/,
+    )
+  })
+
   it("have the charts on one of them only", () => {
     expect(filesWith(/<ChartShelves\b/)).toEqual([
       join("podcasts", "DiscoverBrowse.tsx"),
