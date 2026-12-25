@@ -1,0 +1,11 @@
+# Picture tour: opens Profile, the account sheet with every setting, from the Podcasts tabs.
+appId: ${APP_ID}
+---
+- runFlow: open-podcasts.yaml
+- tapOn: "Home"
+- tapOn: "Account and settings"
+- extendedWaitUntil:
+    visible: "Listening Stats.*"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000

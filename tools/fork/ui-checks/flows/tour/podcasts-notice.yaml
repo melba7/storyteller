@@ -2,20 +2,22 @@
 # and its Undo. Needs podcasts-episode's download, which has made-up ad marks by now.
 appId: ${APP_ID}
 ---
-- runFlow: open-podcasts.yaml
-- tapOn: "Home"
-- tapOn: "Account and settings"
+- runFlow: open-profile.yaml
 - scrollUntilVisible:
-    element: "Tell me on the lock screen"
+    element: "Notifications.*"
     direction: DOWN
     centerElement: true
     timeout: 60000
+- tapOn: "Notifications.*"
+- extendedWaitUntil:
+    visible: "Skipped Ad"
+    timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 # The words come first, the switch beside them second. It is on already on a phone that allowed
 # notifications before.
 - tapOn:
-    text: "Tell me on the lock screen"
+    text: "Skipped Ad"
     index: 1
     checked: false
     optional: true

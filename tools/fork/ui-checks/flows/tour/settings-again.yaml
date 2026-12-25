@@ -1,25 +1,21 @@
-# Picture tour, Books: Settings is opened again and again while every text measured has to wait for
+# Picture tour: Profile is opened again and again while every text measured has to wait for
 # the main thread. tour.sh starts the app for it, with freeze.m in it. Without TextNoticeGuard.swift
-# the app stops answering for good when Settings opens, and tour.sh writes down what every thread of
+# the app stops answering for good when Profile opens, and tour.sh writes down what every thread of
 # the app was doing.
 appId: ${APP_ID}
 ---
 - extendedWaitUntil:
     visible: "Library"
     timeout: 90000
-- tapOn: "Books"
-- extendedWaitUntil:
-    visible: "Search books"
-    timeout: 30000
+- tapOn: "Home"
 - repeat:
     times: 12
     commands:
-      - tapOn: "Open home menu"
-      - tapOn: "Settings"
+      - tapOn: "Account and settings"
       - extendedWaitUntil:
-          visible: "Add server"
+          visible: "Listening Stats.*"
           timeout: 15000
-      - tapOn: "Go back"
+      - tapOn: "Done"
       - extendedWaitUntil:
-          visible: "Search books"
+          visible: "Account and settings"
           timeout: 15000

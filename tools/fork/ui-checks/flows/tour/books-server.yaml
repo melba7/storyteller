@@ -4,15 +4,20 @@
 # wants a new sign-in. tour-book-server.mjs plays the server: first at SERVER, then at MOVED.
 appId: ${APP_ID}
 ---
-- runFlow: open-books.yaml
-- tapOn: "Open home menu"
-- tapOn: "Settings"
-- extendedWaitUntil:
-    visible: "Add server"
-    timeout: 15000
-- tapOn: "Add server"
-# The field by its empty text, because the words above it are its name too.
-- tapOn: "https://"
+- runFlow: open-profile.yaml
+- scrollUntilVisible:
+    element: "Book Server.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "Book Server.*"
+- scrollUntilVisible:
+    element: "Add Server"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "Add Server"
+- tapOn: "Server URL"
 - inputText: ${SERVER}
 - pressKey: Enter
 - waitForAnimationToEnd:
@@ -24,7 +29,7 @@ appId: ${APP_ID}
     timeout: 30000
 - tapOn: "Continue"
 - extendedWaitUntil:
-    visible: "Logged in as"
+    visible: "Signed In As"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
@@ -79,29 +84,29 @@ appId: ${APP_ID}
 - takeScreenshot: b185-login-refused
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in again"
+    visible: "Sign In Again"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b186-settings-login-refused
-- tapOn: "Log in to server"
+- tapOn: "Sign In Again"
 - extendedWaitUntil:
     visible: "Continue"
     timeout: 30000
 - tapOn: "Continue"
-# The sign-in page covers Settings for a moment.
+# The sign-in page covers the sheet for a moment.
 - waitForAnimationToEnd:
     timeout: 5000
 - extendedWaitUntil:
-    visible: "Logged in as"
+    visible: "Signed In As"
     timeout: 30000
 - extendedWaitUntil:
-    notVisible: "Sign in again"
+    notVisible: "Sign In Again"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b187-signed-in-again
-- tapOn: "Go back"
+- tapOn: "Done"
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 15000
