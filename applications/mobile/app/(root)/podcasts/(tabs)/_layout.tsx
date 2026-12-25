@@ -10,14 +10,17 @@ import { rememberTabFrom } from "@/modules/podcasts/lastTab"
 import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
 
 /**
- * The Podcasts section's tab bar (iOS 26's native one), which shrinks when a list scrolls
- * down. The mini player sits in the bar's accessory, above the tabs, once an episode is loaded. Each tab has its own stack (Home, New, Library and the system Search tab). The icons
- * and labels take the section's theme colours (the label colour when not selected, as in Apple Podcasts). iOS draws the glass itself, light or dark with the section's theme: NativeTabs has
- * no prop of its own for that, so it is handed to the native tab bar, and the menus and the keyboard over the tabs follow it too.
+ * The app's one tab bar (iOS 26's native one), for Books and for Podcasts. It shrinks when a list
+ * scrolls down. The mini player sits in the bar's accessory, above the tabs. Each tab (Home, New,
+ * Library and the system's Search) has a stack of its own, and the switch "Books | Podcasts"
+ * changes the first page of all four (podcasts/TabStack.tsx). The icons and labels take the theme's
+ * colours (the label colour when not selected, as in Apple Podcasts). iOS draws the glass itself,
+ * light or dark with the theme: NativeTabs has no prop of its own for that, so it is handed to the
+ * native tab bar, and the menus and the keyboard over the tabs follow it too.
  */
 export default function PodcastTabsLayout() {
   const hasMiniPlayer = useHasMiniPlayer()
-  useContinue("podcasts")
+  useContinue()
   const tint = useCSSVariable("--color-primary") as string
   const label = useCSSVariable("--color-foreground") as string
   const { dark } = useTheme()

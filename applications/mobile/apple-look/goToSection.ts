@@ -2,25 +2,60 @@
 import { type useRouter } from "expo-router"
 
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
-import { pushOnce, tabBase } from "@/modules/podcasts/routes"
-import { podcastsSwitchedTo } from "@/modules/podcasts/tabWarm"
+import { HAS_TABS, type TabGroup, tabBase } from "@/modules/podcasts/routes"
 
-export type Section = "books" | "podcasts"
+import { type Section, sectionNow, showSection } from "./section"
+import { TAB_ROOTS } from "./tabRoots"
 
-/** Goes from the section one is in to `target`. */
+type Router = ReturnType<typeof useRouter>
+
+/** The first page that a tab has in one of the halves. `segments` name the tab. */
+export function firstPage(
+  segments: readonly string[],
+  section: Section,
+): string {
+  const tab = tabBase(segments)
+  return section === "podcasts" ? tab : `${tab}/${TAB_ROOTS[section]}`
+}
+
+/** Whether the page with these segments is a tab's first page. */
+function isFirstPage(segments: readonly string[]): boolean {
+  const last = segments.at(-1) ?? ""
+  return last === TAB_ROOTS.books || last.startsWith("(")
+}
+
+/**
+ * The switch at the top of a tab: all four tabs show the other half. On the open phone it also
+ * stands beside a list; there the half one is in leads back to the tab's first page.
+ */
 export function goToSection(
-  router: Pick<ReturnType<typeof useRouter>, "push" | "dismissTo">,
-  current: Section,
+  router: Pick<Router, "dismissTo">,
+  segments: readonly string[],
   target: Section,
-) {
-  if (target === current) return
-  // Once for a fast double tap on the switch, or Podcasts lies on the stack twice.
-  // It opens in the tab one left it in.
-  // The tab it opens shows its bar and switch while it slides in, and draws its page after.
-  if (target === "podcasts") {
-    podcastsSwitchedTo()
-    pushOnce(router, tabBase(lastTabSegments()))
-  }
-  // Back to the Books home that is already at the bottom, without stacking another.
-  else router.dismissTo("/")
+): void {
+  if (target !== sectionNow()) showSection(target)
+  else if (!isFirstPage(segments))
+    router.dismissTo(firstPage(segments, target))
+}
+
+/** Opens a tab on its first page, in the half given ("Find a Podcast" leads to Podcasts' Search). */
+export function openTab(
+  router: Pick<Router, "navigate">,
+  tab: TabGroup,
+  section: Section,
+): void {
+  showSection(section)
+  router.navigate(firstPage([tab], section))
+}
+
+/**
+ * Closes whatever lies over the tabs, and shows the first page of the tab one was in, in the half
+ * given.
+ */
+export function toTheTabs(
+  router: Pick<Router, "dismissTo">,
+  section: Section,
+): void {
+  showSection(section)
+  router.dismissTo(HAS_TABS ? firstPage(lastTabSegments(), section) : "/")
 }

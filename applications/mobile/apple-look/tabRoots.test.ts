@@ -66,4 +66,14 @@ describe("rootsFor", () => {
       routes: [index, books],
     })
   })
+
+  it("closes what lies under a first page that a link opened once more", () => {
+    const again = { key: "again", name: "index" }
+    expect(
+      rootsFor({ index: 2, routes: [index, show, again] }, "podcasts"),
+    ).toEqual({ index: 0, routes: [index] })
+    expect(
+      rootsFor({ index: 3, routes: [index, show, again, book] }, "podcasts"),
+    ).toEqual({ index: 1, routes: [index, book] })
+  })
 })

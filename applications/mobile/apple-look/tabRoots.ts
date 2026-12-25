@@ -45,7 +45,8 @@ function halfOf(route: TabRoute): Section {
 /**
  * The index and the routes that a tab's stack should have while `section` is shown, or null when
  * it has them already. A half's first page is made when the half is first shown. A page that a
- * link opened alone gets its first page under it. Pages of the half one leaves are closed.
+ * link opened alone gets its first page under it. Pages of the half one leaves are closed, and so
+ * are the pages under a first page that a link opened once more.
  */
 export function rootsFor(
   state: TabState,
@@ -56,20 +57,16 @@ export function rootsFor(
   const [first, ...above] = open
   if (first?.name === wanted && !above.some(isRoot)) return null
 
-  const root = state.routes.find((route) => route.name === wanted) ?? {
-    name: wanted,
-  }
-  const other = state.routes.find(
-    (route) => isRoot(route) && route.name !== wanted,
-  )
-  // Opened alone by a link, a page of either half stays.
-  const leaves = first !== undefined && isRoot(first) && first.name !== wanted
-  const pages = open.filter(
-    (route) => !isRoot(route) && !(leaves && halfOf(route) !== section),
-  )
-  const ahead = state.routes
-    .slice(state.index + 1)
+  const all = [...state.routes]
+  const root = all.find((route) => route.name === wanted) ?? { name: wanted }
+  const other = all.find((route) => isRoot(route) && route.name !== wanted)
+  const last = open.findLastIndex((route) => route.name === wanted)
+  const leaves = last === -1 && first !== undefined && isRoot(first)
+  const pages = open
+    .slice(last + 1)
     .filter((route) => !isRoot(route))
+    .filter((route) => !leaves || halfOf(route) === section)
+  const ahead = all.slice(state.index + 1).filter((route) => !isRoot(route))
   return {
     index: pages.length,
     routes: [root, ...pages, ...(other ? [other] : []), ...ahead],
