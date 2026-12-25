@@ -5,7 +5,7 @@ import { useMemo } from "react"
 import { View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
-import { ToneProvider, useTone } from "@/apple-look/Tone"
+import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON } from "@/apple-look/look"
 import { type Rgb, colorOf } from "@/apple-look/tone"
@@ -31,7 +31,7 @@ import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { ShowBeside } from "./ShowBeside"
 import { ShowPicture } from "./ShowPicture"
 import { AdsNote, NewDownloads } from "./ShowSwitches"
-import { ShowFacts, ShowWords } from "./ShowWords"
+import { ShowFacts, ShowWords, WordsShape } from "./ShowWords"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { usePageFrame } from "./usePageFrame"
 
@@ -69,17 +69,21 @@ const UNDER_FACTS = 18
 /** Words are no wider than this on the upright open phone. */
 const WIDEST = 720
 
-/** The white pill: Latest Episode, Resume or Play. Dim until there is an episode. */
+/**
+ * The white pill: Latest Episode, Resume or Play. Dim when there is no episode, and while a feed is
+ * on its way. The phone's own episodes are read in a moment, and the pill must not blink for that.
+ */
 function PlayPill({
   show,
   episodes,
   preview,
 }: {
   show: Show
-  episodes: readonly StoredEpisode[]
+  /** Null while they are read. */
+  episodes: readonly StoredEpisode[] | null
   preview: boolean
 }) {
-  const target = useMemo(() => showPlayTarget(episodes), [episodes])
+  const target = useMemo(() => showPlayTarget(episodes ?? []), [episodes])
   const status = useEpisodeStatus(target?.episode.id ?? "")
   const speed = useEpisodeSpeed({ id: target?.episode.id ?? "" }, show)
   const playing = status !== "idle"
@@ -95,7 +99,7 @@ function PlayPill({
           : "Resume"
         : "Latest Episode"
   return (
-    <View style={{ opacity: target ? 1 : 0.6, flexShrink: 1 }}>
+    <View style={{ flexShrink: 1 }}>
       <MainPill
         label={label}
         symbol={
@@ -104,7 +108,7 @@ function PlayPill({
             : { name: "play.fill", fallback: Play, filled: true }
         }
         accessibilityLabel={`${label}, ${show.title}`}
-        disabled={!target}
+        disabled={!target && (preview || episodes !== null)}
         onPress={() =>
           target ? pressEpisode(target.episode, show, status) : undefined
         }
@@ -156,7 +160,11 @@ export function ShowHeader({
       className="flex-row items-center"
       style={{ gap: BUTTON.besidePill, maxWidth: "100%" }}
     >
-      <PlayPill show={show} episodes={list} preview={Boolean(onFollow)} />
+      <PlayPill
+        show={show}
+        episodes={episodes ?? null}
+        preview={Boolean(onFollow)}
+      />
       {onFollow ? (
         <RoundButton
           symbol={{ name: "plus", fallback: Plus }}
@@ -261,22 +269,6 @@ export function ShowHeader({
         )}
       </View>
     </ToneProvider>
-  )
-}
-
-/** Two lines of words and the facts under them, as high as the real ones. */
-function WordsShape() {
-  const { card } = useTone()
-  return (
-    <View className="gap-2.5 py-1" accessible accessibilityLabel="Loading">
-      {(["100%", "72%", "46%"] as const).map((long) => (
-        <View
-          key={long}
-          className="h-3 rounded-full"
-          style={{ width: long, backgroundColor: card }}
-        />
-      ))}
-    </View>
   )
 }
 

@@ -101,6 +101,22 @@ export function ShowWords({
   )
 }
 
+/** Two lines of words and the facts under them, as high as the real ones. */
+export function WordsShape() {
+  const { card } = useTone()
+  return (
+    <View className="gap-2.5 py-1" accessible accessibilityLabel="Loading">
+      {(["100%", "72%", "46%"] as const).map((long) => (
+        <View
+          key={long}
+          className="h-3 rounded-full"
+          style={{ width: long, backgroundColor: card }}
+        />
+      ))}
+    </View>
+  )
+}
+
 /** From this width on the publisher stands in one line with the other facts. */
 const ONE_LINE_FROM = 480
 
