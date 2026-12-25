@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
 import { Stack } from "expo-router"
+import { useReducedMotion } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
@@ -28,14 +29,24 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
+/** iOS's own half sheet, as high as what is in it, for the player's speed and sleep timer. */
+const PLAYER_SHEET = {
+  presentation: "formSheet",
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: false,
+  sheetLargestUndimmedDetentIndex: "none",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
+
 /**
- * The tabs with Books and Podcasts, the account sheet (Profile) and the player as sheets that slide
- * up over them and swipe down, and the transcript as a page over the whole display. The colours are
- * those of the app's theme (apple-look/AppTheme.tsx, in app/_layout.tsx), with its background
- * behind the screens while they slide.
+ * The tabs with Books and Podcasts, the account sheet (Profile), the player that slides up over the
+ * whole glass and is pulled down again, its two half sheets, and the transcript as a page over the
+ * whole display. The colours are those of the app's theme (apple-look/AppTheme.tsx, in
+ * app/_layout.tsx), with its background behind the screens while they slide.
  */
 export default function PodcastsLayout() {
   const background = useCSSVariable("--color-background") as string
+  const reduceMotion = useReducedMotion()
   return (
     <Stack
       screenOptions={{
@@ -48,9 +59,17 @@ export default function PodcastsLayout() {
       <Stack.Screen
         name="player"
         dangerouslySingular
-        options={{ presentation: "modal" }}
+        options={{
+          // It fills the glass of an open iPhone Duo, where a sheet is a card in the middle, and
+          // the page below shows while it is pulled down (apple-look/player/PullDown.tsx).
+          presentation: "transparentModal",
+          animation: reduceMotion ? "fade" : "slide_from_bottom",
+          contentStyle: { backgroundColor: "transparent" },
+        }}
         listeners={playerListeners}
       />
+      <Stack.Screen name="speed" options={PLAYER_SHEET} />
+      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
       {/* The transcript covers the whole display, folded or open, upright or turned, and fades in
           over the player. One page at a time, like the player (transcriptGate.ts guards the rest). */}
