@@ -17,6 +17,7 @@ import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { InTheRoom, useFreeHeight } from "@/podcasts/ListState"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 
 import { BooksUnread } from "./BooksGrid"
@@ -44,6 +45,9 @@ export function BooksHome() {
   const { books, state } = useBooks()
   const beside = useStandingFold() !== null
   const top = topOfHome(books, beside)
+  const room = useFreeHeight()
+  // Until the servers have answered there may be books on their way.
+  const waits = state === "reading" || (books.length === 0 && isLoading)
   const shelves = useShelves(books).map((shelf) =>
     shelf.id === "currently-reading"
       ? { ...shelf, books: withoutTop(shelf.books, top) }
@@ -57,25 +61,26 @@ export function BooksHome() {
         contentInsetAdjustmentBehavior="automatic"
         // The page's top is above the first shelf, where iOS lets no code scroll without this.
         scrollToOverflowEnabled
+        // What an empty page says stands in the middle of what the bars leave.
+        contentContainerStyle={{ minHeight: room }}
         refreshControl={
           <RefreshControl refreshing={isLoading} onRefresh={refetch} />
         }
       >
         <PageTitle account>Home</PageTitle>
-        <View className="gap-4 pb-6">
+        <View className="grow gap-4 pb-6">
           <SectionSwitch current="books" />
           <SignInAgainCard />
-          {state === "reading" ? (
+          {state === "failed" ? (
+            <InTheRoom>
+              <BooksUnread />
+            </InTheRoom>
+          ) : waits ? (
             <BooksHomeSkeleton />
-          ) : state === "failed" ? (
-            <BooksUnread />
           ) : books.length === 0 ? (
-            // Until the servers have answered there may be books on their way.
-            isLoading ? (
-              <BooksHomeSkeleton />
-            ) : (
+            <InTheRoom>
               <NoBooksYet />
-            )
+            </InTheRoom>
           ) : (
             <View style={{ gap: SPACE.shelves }}>
               <ContinueCard books={books} />
