@@ -27,6 +27,8 @@ export const ORDER_ROW = {
   gap: 12,
   /** From the words to the sign of the download before the dots or the grip. */
   beforeSign: 8,
+  /** After it: in Up Next it then stands over the signs of the rows with text. */
+  afterSign: 2,
 } as const
 
 /**

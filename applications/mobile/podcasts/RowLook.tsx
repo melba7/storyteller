@@ -101,7 +101,11 @@ export function OrderRowLook({
         {sign === undefined ? null : (
           <View
             className="items-center"
-            style={{ width: DOWNLOAD.size, marginLeft: ORDER_ROW.beforeSign }}
+            style={{
+              width: DOWNLOAD.size,
+              marginLeft: ORDER_ROW.beforeSign,
+              marginRight: ORDER_ROW.afterSign,
+            }}
           >
             {sign}
           </View>
