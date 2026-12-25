@@ -1,7 +1,7 @@
 // LOFI-FORK: a choice between a few words, one beside the other (see docs/POLISH-DESIGN.md,
 // FORK.md).
-import { useEffect, useRef } from "react"
-import { Pressable, View } from "react-native"
+import { useEffect, useMemo, useRef } from "react"
+import { Pressable, View, type ViewStyle } from "react-native"
 import Animated, {
   ReduceMotion,
   type SharedValue,
@@ -18,10 +18,8 @@ import { pick } from "@/podcasts/haptics"
 
 import { useTone } from "./Tone"
 import { MOVE } from "./look"
-import { partsByWords } from "./segmentParts"
-
-/** How far the chosen part stands from the capsule's edge. */
-const INSET = 3
+import { CHOICE, partsByWords } from "./segmentParts"
+import { choiceOn } from "./tone"
 
 export interface Segment<Id extends string> {
   id: Id
@@ -38,10 +36,11 @@ export function moveTo(place: SharedValue<number>, index: number): void {
 }
 
 /**
- * A capsule 36 pt high, 44 to touch, with one part that moves to the word that is chosen. It is as
- * wide as what it stands in and brings no sides of its own. `place` is for a switch that is drawn
- * on several pages at once and moves on all of them (apple-look/SectionSwitch.tsx). `byWords` for
- * more words than equal parts have room for.
+ * A capsule with one lighter part that moves to the word that is chosen, as iOS's own. It begins
+ * where the page's content does, brings no sides of its own and is as wide as the content, up to
+ * `CHOICE.most`. `place` is for a switch that is drawn on several pages at once and moves on all of
+ * them (apple-look/SectionSwitch.tsx). `byWords` is for more words than equal parts have room for:
+ * such a one is always as wide as what it stands in.
  */
 export function Segments<Id extends string>({
   items,
@@ -61,6 +60,11 @@ export function Segments<Id extends string>({
 }) {
   const parts = byWords ? partsByWords(items.map((item) => item.label)) : null
   const tone = useTone()
+  const look = useMemo(() => choiceOn(tone), [tone])
+  const partLook = {
+    backgroundColor: look.part,
+    ...(look.shadow ? { boxShadow: look.shadow } : {}),
+  }
   const reduceMotion = useReducedMotion()
   const index = Math.max(
     0,
@@ -77,14 +81,18 @@ export function Segments<Id extends string>({
   }, [index, own, shared])
   return (
     <View
-      className="h-11 w-full flex-row"
+      className="w-full flex-row"
+      style={{
+        height: CHOICE.height,
+        maxWidth: byWords ? undefined : CHOICE.most,
+      }}
       accessibilityLabel={label}
       accessibilityRole="tablist"
     >
       <View
         pointerEvents="none"
-        className="absolute inset-x-0 top-1 bottom-1 rounded-full"
-        style={{ backgroundColor: tone.card, padding: INSET }}
+        className="absolute inset-0 rounded-full"
+        style={{ backgroundColor: look.track, padding: CHOICE.inset }}
       >
         <View className="flex-1 flex-row">
           {reduceMotion ? (
@@ -94,13 +102,13 @@ export function Segments<Id extends string>({
                 place={place}
                 at={at}
                 wide={parts?.[at]?.width ?? 1}
-                color={tone.pill}
+                look={partLook}
               />
             ))
           ) : parts ? (
-            <StretchingPart place={place} parts={parts} color={tone.pill} />
+            <StretchingPart place={place} parts={parts} look={partLook} />
           ) : (
-            <MovingPart place={place} of={items.length} color={tone.pill} />
+            <MovingPart place={place} of={items.length} look={partLook} />
           )}
         </View>
       </View>
@@ -110,7 +118,7 @@ export function Segments<Id extends string>({
           testID={testID}
           className={cn(
             "items-center justify-center active:opacity-70",
-            parts ? "px-1" : "flex-1 px-3",
+            parts ? "px-0.5" : "flex-1 px-3",
           )}
           style={parts && { width: `${parts[at]!.width}%` }}
           accessibilityRole="tab"
@@ -126,9 +134,10 @@ export function Segments<Id extends string>({
             onChoose(id)
           }}
         >
+          {/* Each word has the middle of its own part, so none moves when the weight changes. */}
           <Text
-            variant="coverName"
-            style={{ color: tone.ink }}
+            variant={id === chosen ? "pill" : "caption"}
+            style={{ color: id === chosen ? look.ink : look.word }}
             numberOfLines={1}
             maxFontSizeMultiplier={1.3}
             adjustsFontSizeToFit={byWords}
@@ -145,11 +154,11 @@ export function Segments<Id extends string>({
 function MovingPart({
   place,
   of,
-  color,
+  look,
 }: {
   place: SharedValue<number>
   of: number
-  color: string
+  look: ViewStyle
 }) {
   const moved = useAnimatedStyle(() => ({
     transform: [{ translateX: `${place.value * 100}%` }],
@@ -157,7 +166,7 @@ function MovingPart({
   return (
     <Animated.View
       className="h-full rounded-full"
-      style={[{ width: `${100 / of}%`, backgroundColor: color }, moved]}
+      style={[look, { width: `${100 / of}%` }, moved]}
     />
   )
 }
@@ -166,11 +175,11 @@ function MovingPart({
 function StretchingPart({
   place,
   parts,
-  color,
+  look,
 }: {
   place: SharedValue<number>
   parts: { left: number; width: number }[]
-  color: string
+  look: ViewStyle
 }) {
   const steps = parts.map((_, at) => at)
   const lefts = parts.map((part) => part.left)
@@ -182,7 +191,7 @@ function StretchingPart({
   return (
     <Animated.View
       className="absolute inset-y-0 rounded-full"
-      style={[{ backgroundColor: color }, moved]}
+      style={[look, moved]}
     />
   )
 }
@@ -191,13 +200,13 @@ function FadingPart({
   place,
   at,
   wide,
-  color,
+  look,
 }: {
   place: SharedValue<number>
   at: number
   /** Its share of the row. */
   wide: number
-  color: string
+  look: ViewStyle
 }) {
   const shown = useAnimatedStyle(() => ({
     opacity: Math.max(0, 1 - Math.abs(place.value - at)),
@@ -205,7 +214,7 @@ function FadingPart({
   return (
     <Animated.View
       className="h-full rounded-full"
-      style={[{ flex: wide, backgroundColor: color }, shown]}
+      style={[look, { flex: wide }, shown]}
     />
   )
 }

@@ -39,16 +39,25 @@ const COLLECTION: LibraryLink["symbol"] = {
   fallback: GalleryVerticalEnd,
 }
 
-/** Books' own shelves in Mo's order, then the collections, each with how many books it has. */
-export function useBookLinks(): LibraryLink[] {
+/** Books' own shelves in Mo's order, and the collections, each with how many books it has. */
+export function useBookLinks(): {
+  shelves: LibraryLink[]
+  collections: LibraryLink[]
+} {
   const router = useRouter()
   const { books } = useBooks()
-  return useShelves(books, SHELVES).map(({ id, title, books: own, href }) => ({
-    id,
-    title,
-    symbol: SYMBOLS[id] ?? COLLECTION,
-    // Every book was added once, so that number says nothing.
-    count: id === "recently-added" ? null : own.length || null,
-    onPress: () => pushOnce(router, href),
-  }))
+  const links = useShelves(books, SHELVES).map(
+    ({ id, title, books: own, href }): LibraryLink => ({
+      id,
+      title,
+      symbol: SYMBOLS[id] ?? COLLECTION,
+      // Every book was added once, so that number says nothing.
+      count: id === "recently-added" ? null : own.length || null,
+      onPress: () => pushOnce(router, href),
+    }),
+  )
+  return {
+    shelves: links.slice(0, SHELVES.length),
+    collections: links.slice(SHELVES.length),
+  }
 }

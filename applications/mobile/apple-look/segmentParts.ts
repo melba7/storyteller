@@ -1,5 +1,13 @@
 // LOFI-FORK: how a row of words shares its room (see docs/POLISH-DESIGN.md, FORK.md). Pure, so it is
 // tested without a phone.
+import { BUTTON } from "./look"
+
+/**
+ * The capsule of a choice between a few words: how high it is, how far from its edge the chosen part
+ * stands, and how wide it is at most. On a wide page two words need no more than the left half of the
+ * open phone has, where it ends on one line with what stands under it.
+ */
+export const CHOICE = { height: BUTTON.touch, inset: 4, most: 403.5 } as const
 
 /** Letters that are about half and one and a half times as wide as the others in iOS's font. */
 const NARROW = "fIijlrt"

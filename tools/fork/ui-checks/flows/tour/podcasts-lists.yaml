@@ -49,7 +49,7 @@ appId: ${APP_ID}
 - tapOn: "Library"
 - waitForAnimationToEnd:
     timeout: 5000
-# On the closed iPhone Duo the small player lies over this row and the next until the page scrolls.
+# With very large text this row and the next are below the screen's end.
 - scrollUntilVisible:
     element: "History"
     direction: DOWN
@@ -99,8 +99,13 @@ appId: ${APP_ID}
 - takeScreenshot: p91-playlist-editor-typing
 - tapOn: "Save the playlist"
 - extendedWaitUntil:
-    visible: "Short ones.*"
+    visible: "More"
     timeout: 15000
+# The playlists stand under the other links, and a new one is the last of them.
+- scrollUntilVisible:
+    element: "Short ones.*"
+    direction: DOWN
+    centerElement: true
 - tapOn: "Short ones.*"
 - waitForAnimationToEnd:
     timeout: 5000

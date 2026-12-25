@@ -3,7 +3,11 @@
 // Pure functions for the Podcasts tab: how shows are ordered, what the unplayed badge
 // says, and how the chosen layout and order are saved. Nothing here touches the database
 // (db.ts does) or the screen.
+import { type Room } from "@/apple-look/foldRules"
+import { type GridFrame, type Reader, gridFrame } from "@/apple-look/tileRules"
+
 import { type Show } from "./library"
+import { pageFrame } from "./pageFrame"
 
 export type LibraryLayout = "large" | "small" | "list"
 export type LibraryOrder = "name" | "added" | "newest" | "own"
@@ -144,16 +148,56 @@ export function parseLibraryView(saved: string | null): LibraryView {
 
 // MARK: The links at the top of a Library
 
-/** Between two capsules, beside and under each other. */
+/** Between two capsules under each other. */
 export const LINK_GAP = 12
 
-/** What a capsule needs for its symbol, "Latest Episodes", a count and the chevron. */
-const CAPSULE_ROOM = 230
+/**
+ * What a capsule needs for "Currently Reading" and a count of two digits at iOS's normal text size,
+ * and for all that stands beside these words.
+ */
+const CAPSULE = { words: 162, beside: 108 } as const
+/** The same for one that is drawn a size smaller (LibraryRow). */
+const SMALL_CAPSULE = { words: 146, beside: 90 } as const
+/** From this width on two capsules stand beside each other. */
+const TWO = 230
+
+const holdsWords = (
+  { words, beside }: { words: number; beside: number },
+  width: number,
+  fontScale: number,
+) => width >= beside + words * Math.max(1, fontScale)
+
+/** How many links stand beside each other. `room` is how wide the content is. */
+function linkColumns(room: number, gap: number, fontScale: number): number {
+  const each = (count: number) => (room - gap * (count - 1)) / count
+  if (holdsWords(SMALL_CAPSULE, each(3), fontScale)) return 3
+  return each(2) >= TWO * Math.max(1, fontScale) ? 2 : 1
+}
+
+/** Whether these capsules are drawn a size smaller, so that the words of each stay on one line. */
+export function smallLinks({ cell }: GridFrame, fontScale: number): boolean {
+  return !holdsWords(CAPSULE, cell, fontScale)
+}
 
 /**
- * Two columns of capsules where both hold their words, else one column of plain rows. `room` is
- * how wide the content is; larger words need more of it.
+ * How a Library's links are laid out: plain rows in one column, or two or three columns of capsules
+ * where all of them hold their words. Draw it as a grid (apple-look/GridRow.tsx). The capsules begin
+ * and end where the covers of a grid of books do, so while the phone is half folded there are two,
+ * one on each side of the fold.
  */
-export function linkColumns(room: number, fontScale: number): 1 | 2 {
-  return (room - LINK_GAP) / 2 >= CAPSULE_ROOM * Math.max(1, fontScale) ? 2 : 1
+export function linkFrame(
+  room: Room,
+  fontScale: number,
+  reader: Reader,
+): GridFrame {
+  const { left, right, width, gap } = pageFrame(room)
+  const columns = linkColumns(width, gap, fontScale)
+  const covers = gridFrame("books", room, reader)
+  if (columns > 1 && covers.middle > covers.gap) {
+    const half = covers.columns / 2
+    const cell = half * covers.cell + (half - 1) * covers.gap
+    return { ...covers, columns: 2, cell }
+  }
+  const cell = Math.floor((3 * (width - gap * (columns - 1))) / columns) / 3
+  return { columns, cell, gap, middle: gap, left, right }
 }

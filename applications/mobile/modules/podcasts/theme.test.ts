@@ -5,7 +5,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { readingColors } from "@/apple-look/readingColors"
-import { sheetPill } from "@/apple-look/tone"
+import { choiceOn, colorHex, sheetPill } from "@/apple-look/tone"
 import { defaultPreferences } from "@/database/preferencesTypes"
 
 import { contrastBetween } from "./artworkTint"
@@ -270,6 +270,33 @@ describe("the style files", () => {
     expect(contrastBetween(value(id, "foreground"), pill)).toBeGreaterThan(4.5)
     // A symbol in the accent, for which 3 to 1 is enough
     expect(contrastBetween(value(id, "primary"), pill)).toBeGreaterThan(3)
+  })
+
+  it.each(all)("shows which word of a choice is chosen in %s", (id) => {
+    const [sheet, group] = [value(id, "sheet"), value(id, "sheet-group")]
+    const words = {
+      ink: value(id, "foreground"),
+      quiet: value(id, "muted-foreground"),
+    }
+    const page = {
+      page: value(id, "background"),
+      card: value(id, "secondary"),
+      pill: value(id, "accent"),
+    }
+    const inSheet = { page: sheet, card: group, pill: sheetPill(sheet, group) }
+    for (const ground of [page, inSheet]) {
+      const choice = choiceOn({ ...words, ...ground })
+      const [track, part] = [colorHex(choice.track), colorHex(choice.part)]
+      const chosen = colorHex(choice.ink)
+      expect(contrastBetween(colorHex(choice.word), track)).toBeGreaterThan(4.5)
+      expect(contrastBetween(chosen, part)).toBeGreaterThan(4.5)
+      // The part comes from under another word, so its own stands on the track for a moment.
+      expect(contrastBetween(chosen, track)).toBeGreaterThan(4.5)
+      // On a light page a white part has a shadow around it, as iOS's.
+      expect(contrastBetween(part, track)).toBeGreaterThan(
+        choice.shadow ? 1.1 : 1.5,
+      )
+    }
   })
 
   it("is pulled in by global.css and listed in the metro config", () => {

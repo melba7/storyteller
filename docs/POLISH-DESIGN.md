@@ -104,9 +104,11 @@ to 1. A test holds this for all themes.
 **On a coloured page** everything quiet is the page's own colour with the same
 step added to red, green and blue: card +24, line +43, pill +45, quiet words
 +141, the line of facts +152, quiet things in the player +115, the date on a big
-card +138. Black is just the case where the page is 0, 0, 0. So one row can be
-drawn on a black page and on a show's page by the same code: a `Tone` says what
-the ground is, and hands the row its ink, quiet, line and pill.
+card +138. A big card is livelier than a page: where words could not be read on
+it, the quiet ones take a larger step and the pill a smaller one, so on a teal
+card it is only +14. Black is just the case where the page is 0, 0, 0. So one
+row can be drawn on a black page and on a show's page by the same code: a `Tone`
+says what the ground is, and hands the row its ink, quiet, line and pill.
 
 **The colour of a page from its cover** is the cover's main hue, not its
 average. The picture is shrunk to 48 x 48, pixels with some colour are counted
@@ -170,6 +172,12 @@ phone gets smaller before it is cut off.
   (`0 2px 16px` black 15 %) under a cover that stands alone.
 - **Buttons:** big pill 48 high, circles 48, small pill 29 high with a touch
   area of 44. Nothing that can be tapped is smaller than 44.
+- **A choice between a few words** (Books | Podcasts, 7 Days | 30 Days): a
+  capsule 44 high, from the content's left edge, at most 403.5 wide, which is
+  what half of the open phone has between its sides. The chosen part stands 4
+  inside it in iOS's own tone, `#636366` on black, white with a small shadow in
+  the light, and the same step on a coloured page. Its word is semibold in full
+  ink, the others are regular and quiet (`choiceOn`).
 - **Symbols:** Apple's own (SF Symbols), in the weight of the words beside them.
 - **Motion:** iOS's push, sheet and zoom as they are. A press dims a button and
   does nothing to a cover or a row, because the page answers at once. Panels in
@@ -195,7 +203,7 @@ what the list belongs to, or what was opened from it:
 
 - a show at the left, its episodes at the right; a tapped episode takes the
   show's place, the list does not move, Back brings the show back;
-- Library's links at the left, the chosen list at the right;
+- the links of Podcasts' Library at the left, the chosen list at the right;
 - Up Next, Latest, Saved, Downloaded, History, Bookmarks and playlists at the
   right, the chosen episode at the left;
 - a book's cover and buttons at the left, what it is about at the right;
@@ -203,8 +211,9 @@ what the list belongs to, or what was opened from it:
   chapters or transcript take the picture's place.
 
 Each of these is a real page of its own, so closing the phone simply shows that
-page alone, and Back does the same in every position. Home, New, Search and
-settings keep one column. Buttons, fields and menus never lie on the fold.
+page alone, and Back does the same in every position. Home, New, Search,
+settings and Books' Library keep one column. Buttons, fields and menus never lie
+on the fold.
 
 **Grids:** shows 2 closed, 4 open, 3 upright; books 3 closed, 6 open, 4 upright.
 Half folded the covers at the left start under the page's heading as always, and
@@ -233,9 +242,13 @@ comes first. The charts and the category tiles leave Home; they are on New, the
 tiles also on Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
-Saved, Downloaded, Latest Episodes, Up Next, the playlists, History, Bookmarks.
-Two columns of capsules when the phone is upright. Then "Recently Updated".
-Open: links at the left, the updated shows or the chosen list at the right.
+Saved, Downloaded, Latest Episodes, Up Next, History, Bookmarks. Then the
+heading "Playlists" with a round "+" at its end, which makes a new one, and the
+playlists as links of the same kind. Two columns of capsules when the phone is
+upright. Then "Recently Updated". Open: links at the left, the updated shows or
+the chosen list at the right. "Recently Updated" is a heading of 22 there too,
+where "Episodes" stands on a show's page. A chosen list is a page of its own and
+has a title of 30.
 
 **Search.** One field, the switch, the category tiles. While typing: Podcasts |
 Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
@@ -312,8 +325,11 @@ the right.
 **New.** The Continue card, then "Recently Added" as a grid.
 
 **Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
-Reading, Recently Added and the collections, with counts. Then all books, sorted
-by title, author or date in "…", which also has Import Book.
+Reading, Recently Added, with counts. Then the collections under a heading of
+their own, when there are any, and "All Books", sorted by title, author or date
+in "…", which also has Import Book. Open it is one page of the whole width: the
+links as capsules in three columns, two while the phone is half folded, and the
+books six beside each other.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
 tags. Before anything is typed it shows the library's tags, the most used first,

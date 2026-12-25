@@ -11,12 +11,16 @@ import { fieldUnderTitle } from "./sheetFrame"
 import { useHalfFolded } from "./useHalfFolded"
 import { useWhenSeen } from "./useWhenSeen"
 
-/** From the title's baseline to where iOS lets a page begin under its bar. */
-const ABOVE_PAGE = 24
+/**
+ * The line of the `pageTitle` style (apple-look/type.ts), and how far its baseline is over the place
+ * where iOS lets a page begin under its bar.
+ */
+const TITLE = { own: 32.2, over: 24 }
+/** The same for the `heading` of a half, which stands where "Episodes" does on a show's page. */
+const HEADING = { own: 25.04, over: 27 }
 /** What lies under the baseline of a line of text, as a part of its height. */
 const UNDER_BASELINE = 0.2
-/** The line of the `pageTitle` style (apple-look/type.ts), and how far it may grow in the bar's row. */
-const LINE = 32.2
+/** How far the words may grow in the bar's row. */
 const MOST = 1.5
 /** The account button stands at the end of this row, a little into the page. */
 const ACCOUNT = 44
@@ -33,6 +37,7 @@ export function PageTitle({
   account = false,
   search = false,
   whole = false,
+  heading = false,
   children,
 }: {
   /** The account button is at the end of the row. */
@@ -45,6 +50,8 @@ export function PageTitle({
    * `titleHidden`.
    */
   whole?: boolean
+  /** The words head a part of the page at the left and are no page's title, so they are smaller. */
+  heading?: boolean
   children: string
 }) {
   const { left, right } = usePageFrame()
@@ -54,10 +61,11 @@ export function PageTitle({
   const half = useHalf()
   const fold = useStandingFold()
   const bent = useHalfFolded() && fold !== null
-  const line = LINE * Math.min(MOST, fontScale)
+  const { own, over } = heading ? HEADING : TITLE
+  const line = own * Math.min(MOST, fontScale)
   if (whole) {
     // The first line stands where a title of one line does, over the page's own beginning.
-    const above = strip === null ? 0 : ABOVE_PAGE + line * (1 - UNDER_BASELINE)
+    const above = strip === null ? 0 : over + line * (1 - UNDER_BASELINE)
     return (
       <View
         style={{
@@ -83,17 +91,17 @@ export function PageTitle({
     // VoiceOver reads the title of a whole page from the bar, which has it in no colour.
     <View style={{ height: 0 }} aria-hidden={half === null}>
       <Text
-        variant="pageTitle"
+        variant={heading ? "heading" : "pageTitle"}
         numberOfLines={1}
         maxFontSizeMultiplier={MOST}
-        // At the accessibility sizes half of the open phone is too narrow for "Recently Updated".
+        // At the accessibility sizes half of the open phone is too narrow for "Latest Episodes".
         adjustsFontSizeToFit={fontScale > MOST}
         minimumFontScale={0.7}
         style={{
           position: "absolute",
           left,
           right: account ? right + ACCOUNT : right,
-          bottom: ABOVE_PAGE - line * UNDER_BASELINE,
+          bottom: over - line * UNDER_BASELINE,
         }}
       >
         {children}

@@ -199,6 +199,17 @@ describe("the app's screens", () => {
     ).toEqual([])
   })
 
+  it("offer Cancel in place of Back where something is saved", () => {
+    const save = /barWord\("Save", "checkmark"\)/
+    expect(filesWith(save)).toContain(join("podcasts", "PlaylistEditor.tsx"))
+    expect(
+      filesWith(
+        save,
+        /\bleft=\{\s*<Stack\.Toolbar\.Button\s+\{\.\.\.barWord\("Cancel", "xmark"\)\}/,
+      ),
+    ).toEqual(filesWith(save))
+  })
+
   it("keep typed text in the middle of its field", () => {
     // Tailwind's text sizes bring a line height of their own. iOS draws typed text at the bottom
     // of a line that is taller than the text, so such a field needs a `leading-` class as well.

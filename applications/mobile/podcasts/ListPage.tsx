@@ -55,6 +55,7 @@ export function useOwnEpisode(
 export function ListPage({
   source,
   title,
+  left,
   menu,
   buttons,
   episode = null,
@@ -62,6 +63,8 @@ export function ListPage({
 }: {
   source: ListSource | "shows" | "new-playlist"
   title: string
+  /** Stands in place of Back: "Cancel" where the page saves something. */
+  left?: ReactNode
   /**
    * The entries of the page's "…", each with a key; without any there is no such button. iOS's menu
    * finds its entries in an array, but not in a fragment.
@@ -77,7 +80,7 @@ export function ListPage({
   children: ReactNode
 }) {
   const inLibrary = useInLibrary()
-  const left = inLibrary ? (
+  const beside = inLibrary ? (
     <LibraryPane chosen={source} />
   ) : episode === null ? null : episode === undefined ? (
     <View />
@@ -86,10 +89,11 @@ export function ListPage({
   )
   return (
     <>
-      <Halves left={left}>{children}</Halves>
+      <Halves left={beside}>{children}</Halves>
       <ScreenBar
         large
         title={title}
+        left={left}
         right={
           <>
             {buttons}

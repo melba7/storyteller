@@ -6,7 +6,6 @@ import { makeMutable } from "react-native-reanimated"
 
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { useStandingFold } from "./Halves"
 import { Segments, moveTo } from "./Segments"
 import { goToSection } from "./goToSection"
 import { type Section, sectionNow, useSection } from "./section"
@@ -32,26 +31,27 @@ function slideTo(section: Section) {
   moveTo(place, placeOf(section))
 }
 
+/** The air over and under the switch that every page gives it, beside its own. */
+export const SWITCH_AIR = 4
+
 /**
  * Changes what all four tabs show, in place. Put it first in the page's scroll view: it keeps the
- * page's own sides, and on the open phone it is as wide as the left half. `current` is the half
- * that the page belongs to.
+ * page's own sides. `current` is the half that the page belongs to.
  */
 export function SectionSwitch({ current }: { current: Section }) {
   const router = useRouter()
   const segments = useSegments()
   const section = useSection()
   const { left, right } = usePageFrame()
-  const fold = useStandingFold()
   // A link can change the half too.
   useEffect(() => slideTo(section), [section])
   return (
     <View
-      style={
-        fold === null
-          ? { paddingLeft: left, paddingRight: right }
-          : { marginLeft: left, width: fold - 2 * left }
-      }
+      style={{
+        paddingLeft: left,
+        paddingRight: right,
+        paddingVertical: SWITCH_AIR,
+      }}
     >
       <Segments
         items={SECTIONS}
