@@ -134,6 +134,13 @@ describe("Close, Search and the buttons", () => {
   )
 })
 
+it("on its side the closed phone has play at its foot, and the words have the height", () => {
+  const { bar, text } = at(WINDOWS.closedSide).frame
+  const { height, insets } = WINDOWS.closedSide
+  expect(bar?.top).toBe(height - insets.bottom - ROW.buttons)
+  expect(text.height).toBeGreaterThan(380)
+})
+
 describe("the search field", () => {
   it.each(EVERY)(
     "%s: covers no button, and the words begin under it",
