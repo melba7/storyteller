@@ -5,7 +5,7 @@ import { type BookWithRelations } from "@/database/books"
 
 export type Format = "ebook" | "audiobook" | "readaloud"
 
-type OnPhone = Partial<
+export type OnPhone = Partial<
   Record<
     Format,
     Pick<NonNullable<BookWithRelations["ebook"]>, "downloadStatus"> | null

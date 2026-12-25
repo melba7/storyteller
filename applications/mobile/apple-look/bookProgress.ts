@@ -17,6 +17,16 @@ function lengthOf(files: ReadingOrder): number | null {
   return total
 }
 
+/** How long the book is heard, in seconds, or null when the phone does not have its audio's lengths. */
+export function bookLength(
+  book: Pick<BookWithRelations, "audiobook" | "readaloud">,
+): number | null {
+  return (
+    lengthOf(book.audiobook?.manifest?.readingOrder) ??
+    lengthOf(book.readaloud?.audioManifest?.readingOrder)
+  )
+}
+
 /**
  * The share of the book behind the listener (0 to 1, null when not known) and the line that
  * says it: "35%", with " · 6 hr 2 min left" when the phone has the audio's length. It never
@@ -37,9 +47,7 @@ export function bookProgress(
     return { fraction: null, line: "" }
   }
   const fraction = Math.min(1, Math.max(0, total))
-  const length =
-    lengthOf(book.audiobook?.manifest?.readingOrder) ??
-    lengthOf(book.readaloud?.audioManifest?.readingOrder)
+  const length = bookLength(book)
   const left = length === null ? 0 : (length * (1 - fraction)) / speed
   const percent = `${Math.round(fraction * 100)}%`
   return left >= 60
