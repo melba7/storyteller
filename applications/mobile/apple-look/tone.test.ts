@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { contrastBetween } from "@/modules/podcasts/artworkTint"
 
+import { coverPalette } from "./coverPalette"
 import { type Rgb, choiceOn, colorHex as hex, coverTone, stepUp } from "./tone"
 
 /** The pages of real shows in Apple Podcasts, as measured. */
@@ -41,6 +42,36 @@ describe("the quiet things on a coloured page", () => {
       expect(contrastBetween("#ffffff", hex(tone.pill))).toBeGreaterThan(4.5)
     },
   )
+
+  it("can be read on every card a cover gives, and the words on its pill", () => {
+    const faint: string[] = []
+    for (let hue = 0; hue < 360; hue += 5)
+      for (const chroma of [0, 0.03, 0.08, 0.14, 0.3])
+        for (const lightness of [0.05, 0.3, 0.45, 0.6, 0.95]) {
+          const { card } = coverPalette([lightness, chroma, hue])
+          const { page, quiet, facts, pill, pillInk } = coverTone(card)
+          const pairs = { quiet: [quiet, page], facts: [facts, page] }
+          for (const [what, [words, ground]] of Object.entries({
+            ...pairs,
+            pill: [pillInk, pill],
+          })) {
+            const contrast = contrastBetween(hex(words!), hex(ground!))
+            if (contrast < 4.5)
+              faint.push(`${what} on ${page}: ${contrast.toFixed(2)}`)
+          }
+        }
+    expect(faint).toEqual([])
+  })
+
+  it("have another step on a card only where Apple's can't be read", () => {
+    // A dark blue card, and a teal one: its pill is nearer to the card, but can still be seen.
+    expect(coverTone([1, 0, 60])).toMatchObject({
+      quiet: "rgb(142, 141, 201)",
+      pill: "rgb(46, 45, 105)",
+    })
+    const teal = coverTone([0, 117, 113])
+    expect(contrastBetween(hex(teal.pill), hex(teal.page))).toBeGreaterThan(1.2)
+  })
 })
 
 describe("a choice between a few words", () => {

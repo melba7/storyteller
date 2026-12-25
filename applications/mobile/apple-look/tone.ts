@@ -78,17 +78,45 @@ export const colorHex = (color: string) =>
 export const stepUp = (page: Rgb, by: number): Rgb =>
   page.map((value) => channel(value + by)) as unknown as Rgb
 
-/** The colours on a dark page in a cover's colour. Its words are white. */
+/** Small words need this much contrast, and a little room for colours that are cut to whole steps. */
+const READABLE = 4.55
+
+/** The first of the steps from 0 to 1 whose colour can be read, or the last one. */
+function firstReadable(
+  colorAt: (share: number) => string,
+  beside: string,
+): string {
+  let color = colorAt(0)
+  for (let share = 0.05; share < 1; share += 0.05) {
+    if (contrastBetween(colorHex(color), colorHex(beside)) >= READABLE) break
+    color = colorAt(share)
+  }
+  return color
+}
+
+/**
+ * The colours on a dark page in a cover's colour. Its words are white. A big card is livelier than a
+ * page: where words could not be read on it, the quiet ones are lighter and the pill is nearer to
+ * the card.
+ */
 export function coverTone(page: Rgb): Tone {
   const white = "#ffffff"
+  const words = (by: number) =>
+    firstReadable(
+      (share) => colorOf(stepUp(page, by + (255 - by) * share)),
+      colorOf(page),
+    )
   return {
     kind: "cover",
     page: colorOf(page),
     ink: white,
-    quiet: colorOf(stepUp(page, STEP.quiet)),
-    facts: colorOf(stepUp(page, STEP.facts)),
+    quiet: words(STEP.quiet),
+    facts: words(STEP.facts),
     line: colorOf(stepUp(page, STEP.line)),
-    pill: colorOf(stepUp(page, STEP.pill)),
+    pill: firstReadable(
+      (share) => colorOf(stepUp(page, STEP.pill * (1 - share))),
+      white,
+    ),
     pillInk: white,
     card: colorOf(stepUp(page, STEP.card)),
     accent: white,
@@ -121,21 +149,6 @@ export interface Choice {
 
 /** From the track to iOS's chosen part: 99, 99, 102 on black. */
 const CHOSEN: Rgb = [71, 71, 72]
-/** Small words need this much contrast, and a little room for colours that are cut to whole steps. */
-const READABLE = 4.55
-
-/** The first of the steps from 0 to 1 whose colour can be read, or the last one. */
-function firstReadable(
-  colorAt: (share: number) => string,
-  beside: string,
-): string {
-  let color = colorAt(0)
-  for (let share = 0.05; share < 1; share += 0.05) {
-    if (contrastBetween(colorHex(color), colorHex(beside)) >= READABLE) break
-    color = colorAt(share)
-  }
-  return color
-}
 
 /**
  * A choice on this ground. In the dark the chosen part has iOS's own colour, which on a coloured

@@ -104,9 +104,11 @@ to 1. A test holds this for all themes.
 **On a coloured page** everything quiet is the page's own colour with the same
 step added to red, green and blue: card +24, line +43, pill +45, quiet words
 +141, the line of facts +152, quiet things in the player +115, the date on a big
-card +138. Black is just the case where the page is 0, 0, 0. So one row can be
-drawn on a black page and on a show's page by the same code: a `Tone` says what
-the ground is, and hands the row its ink, quiet, line and pill.
+card +138. A big card is livelier than a page: where words could not be read on
+it, the quiet ones take a larger step and the pill a smaller one, so on a teal
+card it is only +14. Black is just the case where the page is 0, 0, 0. So one
+row can be drawn on a black page and on a show's page by the same code: a `Tone`
+says what the ground is, and hands the row its ink, quiet, line and pill.
 
 **The colour of a page from its cover** is the cover's main hue, not its
 average. The picture is shrunk to 48 x 48, pixels with some colour are counted
