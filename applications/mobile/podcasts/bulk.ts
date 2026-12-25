@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Alert } from "react-native"
 
+import { showToast } from "@/apple-look/Toast"
 import { fullEpisode, getShow } from "@/modules/podcasts/db"
 import { setStarred } from "@/modules/podcasts/dbEpisodes"
 import {
@@ -13,14 +14,15 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { markPlayed } from "@/modules/podcasts/playerInstance"
 import {
   type BulkAction,
+  bulkDone,
   bulkTargets,
   upNextOrder,
 } from "@/modules/podcasts/selection"
 import { queueEpisode } from "@/modules/podcasts/upNextNative"
 
 /**
- * Does a bulk action on the picked episodes that it applies to (see bulkTargets). Tells the
- * listener when something fails; the ones before it stay done.
+ * Does a bulk action on the picked episodes that it applies to (see bulkTargets) and says in a short
+ * line what was done, or what failed; the ones before it stay done.
  */
 export async function runBulk(
   action: BulkAction,
@@ -40,19 +42,26 @@ export async function runBulk(
   )
   const byId = new Map(picked.map((episode) => [episode.id, episode]))
   try {
+    await run()
+    showToast({ text: bulkDone(action, ids.length) })
+  } catch (cause) {
+    Alert.alert("Couldn't finish that", readableError(cause))
+  }
+
+  async function run(): Promise<void> {
     switch (action) {
       case "played":
-        return await markPlayed(ids, true)
+        return markPlayed(ids, true)
       case "unplayed":
-        return await markPlayed(ids, false)
+        return markPlayed(ids, false)
       case "star":
-        return await setStarred(ids, true)
+        return setStarred(ids, true)
       case "unstar":
-        return await setStarred(ids, false)
+        return setStarred(ids, false)
       case "archive":
-        return await archiveEpisodes(ids)
+        return archiveEpisodes(ids)
       case "unarchive":
-        return await unarchiveEpisodes(ids)
+        return unarchiveEpisodes(ids)
       case "download":
         for (const id of ids) {
           const episode = byId.get(id)
@@ -87,7 +96,5 @@ export async function runBulk(
         }
         return
     }
-  } catch (cause) {
-    Alert.alert("Couldn't finish that", readableError(cause))
   }
 }
