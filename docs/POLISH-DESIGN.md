@@ -287,7 +287,9 @@ or after it went wrong ("12 of 49 MB", "Transcribing 40%"); at rest the notes
 follow the buttons. The notes as plain text. Then Chapters, Ads in This Episode
 ("3 ads · Found on your Mac"), Bookmarks, Hosts and Guests, Transcript,
 Information, each only when there is something. The size, and that there are no
-ads or no transcript, stand under Information. The purple pill is free as soon
+ads or no transcript, stand under Information. An ad begins with who it is for
+("Claude"), which the phone takes from the ad's own words when its finder gave no
+name; where nothing is sure it says "Ad". The purple pill is free as soon
 as the page opens: the cover gives way to a long title (`episodeTop`), and on a
 phone on its side it stands at the left of the words. While the open phone is
 half folded and upright the picture of a show and of an episode stands over the

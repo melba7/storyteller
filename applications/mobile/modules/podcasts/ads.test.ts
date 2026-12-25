@@ -340,6 +340,23 @@ describe("adRows", () => {
     expect(row?.label).toBe("Ad at 12:03, 1:05 long, Acme")
   })
 
+  it("says who an ad is for that was found without a name, and keeps a name it had", () => {
+    const file = parseAdsFile(
+      JSON.stringify({ ads: [ad(723, 788, { advertiser: "" }), ad(900, 960)] }),
+    )
+    const names = new Map([
+      [723, "Claude, Squarespace"],
+      [900, "Another"],
+    ])
+    const rows = adRows(file!, DEFAULT_AD_SKIP_SETTINGS, names)
+    expect(rows.map((row) => row.advertiser)).toEqual([
+      "Claude, Squarespace",
+      "Acme",
+    ])
+    expect(rows[0]?.label).toBe("Ad at 12:03, 1:05 long, Claude, Squarespace")
+    expect(adRows(file!, DEFAULT_AD_SKIP_SETTINGS)[0]?.advertiser).toBe("")
+  })
+
   it("marks the host's plugs, the unsure ones and the undone ones", () => {
     const file = parseAdsFile(
       JSON.stringify({

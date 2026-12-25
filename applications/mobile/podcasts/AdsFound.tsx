@@ -9,6 +9,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player } from "@/modules/podcasts/playerInstance"
 
 import { EpisodeLine, EpisodeSection } from "./EpisodeSection"
+import { useAdNames } from "./useAdNames"
 import { useEffectiveAdSettings } from "./useAdSettings"
 import { useAdsFile, useAdsInfo } from "./useAds"
 
@@ -33,7 +34,8 @@ export function AdsFound({
   const file = useAdsFile(episode.id)
   const info = useAdsInfo(episode.id)
   const settings = useEffectiveAdSettings(show)
-  const rows = file ? adRows(file, settings) : []
+  const names = useAdNames(episode.id, file, show)
+  const rows = file ? adRows(file, settings, names) : []
   if (rows.length === 0) return null
   return (
     <EpisodeSection

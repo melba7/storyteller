@@ -357,11 +357,18 @@ const KIND_LABELS: Record<AdKind, string> = {
   credits: "Credits",
 }
 
+const NO_NAMES: ReadonlyMap<number, string> = new Map()
+
 /**
  * The rows of the "Ads found" list, in order. Guesses are not listed. An unsure ad is listed
  * and skipped like a sure one. A kind the switches do not skip is listed as found, not skipped.
+ * `names` say who an ad is for that its finder gave no name, by its start (adNames.ts).
  */
-export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
+export function adRows(
+  file: AdsFile,
+  settings: AdSkipSettings,
+  names = NO_NAMES,
+): AdRow[] {
   return file.ads
     .filter((ad) => ad.confidence !== "guess")
     .map((ad) => {
@@ -371,6 +378,7 @@ export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
       const time = formatClock(ad.start)
       const length = formatClock(ad.end - ad.start)
       const kind = KIND_LABELS[ad.kind]
+      const advertiser = ad.advertiser || (names.get(ad.start) ?? "")
       return {
         key: String(ad.start),
         start: ad.start,
@@ -378,14 +386,14 @@ export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
         time,
         until: formatClock(ad.end),
         kind,
-        advertiser: ad.advertiser,
+        advertiser,
         firstWords: ad.firstWords,
         skipped: !undone && allowed(settings, ad.kind),
         unsure: ad.confidence === "unsure",
         undone,
         label: [
           `${kind} at ${time}, ${length} long`,
-          ad.advertiser,
+          advertiser,
           ad.confidence === "unsure" ? "not sure" : "",
         ]
           .filter((part) => part !== "")
