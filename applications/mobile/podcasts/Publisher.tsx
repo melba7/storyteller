@@ -9,8 +9,7 @@ import { useStandingFold } from "@/apple-look/Halves"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { SPACE } from "@/apple-look/look"
-import { artworkCorner } from "@/apple-look/skeletonSizes"
+import { SPACE, coverRadius } from "@/apple-look/look"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { Text } from "@/components/ui/text"
 import { chartShowHref } from "@/modules/podcasts/chartHref"
@@ -261,7 +260,7 @@ function Shapes({ heading }: { heading: string }) {
                   <Skeleton
                     width={grid.cell}
                     height={grid.cell}
-                    radius={artworkCorner(grid.cell)}
+                    radius={coverRadius(grid.cell)}
                   />
                   <Skeleton width="70%" height={12} />
                 </View>
