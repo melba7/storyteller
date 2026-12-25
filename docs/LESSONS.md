@@ -823,10 +823,10 @@ One line per lesson.
   were the show itself, because two episodes of The Daily had been cut anew. The
   fault had been seen on Nov 26 and only written down under "Later". Read what a
   rule adds without a reader, and mend at once what can skip the show.
+- 2026-12-25: Mending those marks was not enough. The map of an episode carries
+  its own copy of them and was made only once, so the phone still got the wrong
+  ones that way. After mending data, look for every file that holds a copy.
 - 2026-12-25: The new ad reader passed three points more in the lab than in the
   app with the same scores. Three edge rules from the time of Apple's model
   still cut its ads. Measure a finder in the app's own code, and when a new one
   takes over, try each old rule behind it alone.
-- 2026-12-25: Mending those marks was not enough. The map of an episode carries
-  its own copy of them and was made only once, so the phone still got the wrong
-  ones that way. After mending data, look for every file that holds a copy.
