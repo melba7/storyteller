@@ -18,7 +18,7 @@ export interface InfoFact {
 }
 
 /** From this width on there is room for three columns. */
-const THREE_FROM = 560
+const THREE_FROM = 480
 const GAP = { across: 16, down: 18 } as const
 
 /** Two columns, three on a wide page, and one with very large text. */
