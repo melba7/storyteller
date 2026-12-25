@@ -126,7 +126,8 @@ export function mainOfAverage(average: string): MainColor | null {
   const chroma = Math.hypot(a, b)
   if (chroma < COLOURLESS) return [lightness, 0, 0]
   const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360
-  return [lightness, Math.max(chroma * 1.4, 0.07), hue]
+  const stronger = Math.min(0.13, Math.max(0.07, chroma * 1.4))
+  return [lightness, Math.max(chroma, stronger), hue]
 }
 
 /**

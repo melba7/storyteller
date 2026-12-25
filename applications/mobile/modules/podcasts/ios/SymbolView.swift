@@ -55,14 +55,17 @@ final class SymbolView: ExpoView {
     }
   }
 
-  /// The symbol in this size and weight, or nil for a name iOS does not know.
-  static func image(_ name: String, _ points: CGFloat, _ weight: UIImage.SymbolWeight) -> UIImage? {
+  /// The symbol in this size and weight, or nil for a name iOS does not know. JavaScript asks for its
+  /// size from its own thread.
+  nonisolated static func image(
+    _ name: String, _ points: CGFloat, _ weight: UIImage.SymbolWeight
+  ) -> UIImage? {
     UIImage(
       systemName: name,
       withConfiguration: UIImage.SymbolConfiguration(pointSize: points, weight: weight))
   }
 
-  static func weight(_ name: String) -> UIImage.SymbolWeight {
+  nonisolated static func weight(_ name: String) -> UIImage.SymbolWeight {
     switch name {
     case "light": return .light
     case "medium": return .medium

@@ -74,6 +74,11 @@ describe("a colour that is only an average", () => {
     expect(hue).toBeCloseTo(337.94, 1)
   })
 
+  it("leaves a strong red as strong as it is", () => {
+    const [, chroma] = mainOfAverage("#a8402f")!
+    expect(chroma).toBeCloseTo(0.1406, 3)
+  })
+
   it("stays grey where it is grey", () => {
     expect(mainOfAverage("#808080")).toEqual([expect.closeTo(0.6, 3), 0, 0])
   })
