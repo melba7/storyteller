@@ -1,0 +1,72 @@
+// LOFI-FORK: what stands where at the top of a show's page (see docs/POLISH-DESIGN.md, FORK.md).
+//
+// Pure, so it is tested without a phone. The numbers are Apple Podcasts' on Mo's iPhone Duo and on
+// an iPhone: the pill stands a little over the middle of the window, and the picture, as wide as the
+// page, melts into the page's colour around it.
+import { type Rgb } from "@/apple-look/tone"
+
+/** The page's colour while the picture's is not known, and for a picture without one. */
+export const PLAIN_PAGE: Rgb = [48, 48, 48]
+
+/** The column of words beside the list on the open phone. */
+export const HEAD_COLUMN = 340
+
+/** Where a list's heading starts in the right half of the open phone, from the glass's upper edge. */
+export const LIST_TOP = 33
+
+export interface ShowTop {
+  /** The picture is this square, from the page's upper edge. */
+  side: number
+  /** Down to here it is whole. */
+  from: number
+  /** From here on there is only the page's colour. */
+  to: number
+  /** Where the white pill starts. */
+  pill: number
+}
+
+export function showTop({
+  width,
+  height,
+}: {
+  width: number
+  height: number
+}): ShowTop {
+  const pill = Math.round(Math.min(width * 0.877, height * 0.475))
+  return {
+    side: width,
+    from: Math.round(pill - width * 0.11),
+    to: Math.round(Math.min(width, pill + 85)),
+    pill,
+  }
+}
+
+const MELT_STEPS = 10
+
+/**
+ * The colours of a gradient that hides a picture under the page's colour along an S-curve, so that
+ * neither end of it can be seen. The page's own colour gets more solid with each step: a gradient
+ * from "transparent" would go by way of grey.
+ */
+export function melt(page: Rgb): string {
+  return Array.from({ length: MELT_STEPS + 1 }, (_, step) => {
+    const way = step / MELT_STEPS
+    const cover = way * way * (3 - 2 * way)
+    return `rgba(${page.map(Math.round).join(", ")}, ${cover.toFixed(3)})`
+  }).join(", ")
+}
+
+/** The line of facts: what the show is about and how often it comes. The publisher is a link. */
+export function showFacts(categories: readonly string[], frequency: string) {
+  const category =
+    categories.find((name) => !name.includes("›")) ?? categories[0] ?? ""
+  return [category, frequency].filter((part) => part !== "")
+}
+
+/** What a letter of the text under the picture is wide, with Bold Text and one step larger. */
+const LETTER = 8.6
+
+/** A guess whether a text needs no more than two lines of `width`, before it was laid out. */
+export function fitsTwoLines(words: string, width: number) {
+  return words.length <= Math.floor((width / LETTER) * 1.85)
+}
