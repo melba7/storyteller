@@ -7,7 +7,6 @@ import { type BookWithRelations } from "@/database/books"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { InfoColumns } from "./InfoColumns"
-import { PageLinks } from "./PageLinks"
 import { infoRows } from "./bookPage"
 
 /** What else is known of the book, over the page's whole width, or the half's. */
@@ -27,24 +26,7 @@ export function BookInformation({ book }: { book: BookWithRelations }) {
       {facts.length > 0 ? (
         <>
           <SectionHeader title="Information" />
-          <InfoColumns
-            facts={facts.map(({ label, value, links }) => ({
-              label,
-              value,
-              ...(links
-                ? {
-                    around: (fact) => (
-                      <PageLinks
-                        links={links}
-                        label={`Open ${label.toLowerCase()}`}
-                      >
-                        {fact}
-                      </PageLinks>
-                    ),
-                  }
-                : {}),
-            }))}
-          />
+          <InfoColumns facts={facts} />
         </>
       ) : null}
     </View>

@@ -1,4 +1,4 @@
-// LOFI-FORK: where the cover, the buttons and the words of a book's page stand (see
+// LOFI-FORK: where the cover, the buttons, the words and the facts of a book's page stand (see
 // docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
@@ -24,6 +24,7 @@ export function overButtons(end: number, fold: number | null): number {
     end + gap + BUTTON.height > fold - OFF_FOLD
   return onFold ? fold + OFF_FOLD - end : gap
 }
+
 /**
  * On the open phone, from the glass's upper edge: the cover and its buttons stand in the middle of
  * what the mini player leaves, and the title's capitals begin on the line of the cover's edge. The
@@ -89,4 +90,46 @@ export function wideTop(
   const column = Math.max(COLUMN.least, cover)
   const width = room.width - room.left - room.right - 2 * sideOf(room)
   return { cover, column, words: width - column - COLUMN.gap }
+}
+
+/** What a letter of the text is wide, with Bold Text and one step larger. */
+const LETTER = 8.6
+/** That step. */
+const STEP = 1.118
+/** The app's text grows no further than this (components/ui/text.tsx). */
+const MOST = 2
+
+/** A guess whether these words stand in one line of `width`, at iOS's text size `scale`. */
+export function fitsOneLine(words: string, width: number, scale: number) {
+  return (words.length * LETTER * Math.min(MOST, scale)) / STEP <= width
+}
+
+/** A guess whether a text needs more than `lines` lines of `width`, before it was laid out. */
+export function mayBeLonger(words: string, width: number, lines: number) {
+  return words.length > Math.floor((width / LETTER) * (lines - 0.15))
+}
+
+/** Between the facts under "Information", and a chevron with the air before it. */
+export const INFO = { across: 16, down: 18, chevron: 12, before: 5 } as const
+
+/**
+ * How wide a fact under "Information" is. Three stand beside each other where each is one line. One
+ * that needs more room, and one that can be many names (`whole`), has the row to itself.
+ */
+export function factWidth(
+  fact: {
+    label: string
+    value: string
+    links?: readonly unknown[] | undefined
+    whole?: boolean | undefined
+  },
+  { width, scale }: { width: number; scale: number },
+): number {
+  const third = Math.floor((width - 2 * INFO.across) / 3)
+  const words = fact.links ? third - INFO.chevron - INFO.before : third
+  return !fact.whole &&
+    fitsOneLine(fact.label, third, scale) &&
+    fitsOneLine(fact.value, words, scale)
+    ? third
+    : width
 }

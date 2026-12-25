@@ -316,8 +316,10 @@ under it a white pill "Resume" and a circle for the other way. Then the title
 with its subtitle, one line "Mara Ellison · Read by Theo Grant" whose names are
 links, three lines of the text with "More", and one quiet line "Readaloud · On
 Phone · Reading", which also says how far a download is. The reading status and
-the downloads are in the "…" menu under Back. Then "Information" and the page's
-end: the rest of the series and what else the author wrote. Open: two halves. On
+the downloads are in the "…" menu under Back. Then "Information": the kind, the
+length and the year beside each other, and the series, the collections and the
+tags in one line each, with a chevron right after the last word. The page ends
+with the rest of the series and what else the author wrote. Open: two halves. On
 every other page that is 600 wide or more, so upright and on a phone on its
 side, the cover with its buttons stands at the left of the words, and
 "Information" under both. There the pill is as wide as the cover and says only

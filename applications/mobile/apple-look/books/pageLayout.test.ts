@@ -1,7 +1,14 @@
 // LOFI-FORK: where the cover, the buttons and the words of a book's page stand (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { overButtons, pageCover, wideTop } from "./pageLayout"
+import {
+  INFO,
+  factWidth,
+  fitsOneLine,
+  overButtons,
+  pageCover,
+  wideTop,
+} from "./pageLayout"
 
 describe("the cover at the top", () => {
   it("has its own shape and leaves room for the words", () => {
@@ -85,5 +92,62 @@ describe("overButtons", () => {
   it("leaves them where they are when they end over the fold", () => {
     // An audiobook's square cover.
     expect(overButtons(92 + 248, 475.5)).toBe(20)
+  })
+})
+
+describe("the line of the people", () => {
+  it("is one line where both names fit beside each other", () => {
+    const line = "Mara Ellison · Read by Theo Grant"
+    // The closed phone, the words beside the cover, and half of the open phone.
+    for (const width of [342, 344, 353, 319])
+      expect(fitsOneLine(line, width, 1.118)).toBe(true)
+    expect(fitsOneLine(line, 342, 1.8)).toBe(false)
+    const long =
+      "Wilhelmina Featherstonehaugh-Cholmondeley · Read by Priya Nair, Theo Grant"
+    expect(fitsOneLine(long, 342, 1.118)).toBe(false)
+  })
+})
+
+describe("a fact under Information", () => {
+  // The closed phone, the right half of the open one, an iPhone, the open phone upright.
+  const WIDTHS = [342, 319.5, 370, 629]
+  const at = (width: number, scale = 1.118) => ({ width, scale })
+  const series = (value: string) => ({
+    label: "Series",
+    value,
+    links: [{}],
+  })
+
+  it("stands beside two others where it is one line", () => {
+    for (const width of WIDTHS) {
+      for (const fact of [
+        { label: "Format", value: "Readaloud" },
+        { label: "Length", value: "11h 20m" },
+        { label: "Published", value: "2019" },
+      ]) {
+        const own = factWidth(fact, at(width))
+        expect(own).toBeGreaterThan(90)
+        expect(3 * own + 2 * INFO.across).toBeLessThanOrEqual(width)
+      }
+    }
+    expect(factWidth(series("Dune, Book 1"), at(629))).toBeLessThan(629 / 3)
+  })
+
+  it("has the whole row where its words need more, so that no name is cut", () => {
+    for (const width of WIDTHS) {
+      const long = series("The Tidewater Cycle, Book 1")
+      expect(factWidth(long, at(width))).toBe(width)
+    }
+    // The chevron of a name that leads somewhere needs room as well.
+    const words = "Tidewater 1"
+    expect(factWidth({ label: "Series", value: words }, at(342))).toBe(103)
+    expect(factWidth(series(words), at(342))).toBe(342)
+  })
+
+  it("has it always where it can be many names, and with very large text", () => {
+    const tags = { label: "Tags", value: "Sea", whole: true }
+    expect(factWidth(tags, at(629))).toBe(629)
+    const format = { label: "Format", value: "Readaloud" }
+    expect(factWidth(format, at(342, 1.8))).toBe(342)
   })
 })

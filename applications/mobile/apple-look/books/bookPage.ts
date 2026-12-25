@@ -145,8 +145,12 @@ export interface PageLink {
 export interface InfoRow {
   label: string
   value: string
+  /** What VoiceOver reads, where that is more than `value`. */
+  said?: string
   /** The pages it opens: one at once, more by a menu. */
   links?: PageLink[]
+  /** It can be many names, so it has the whole row. */
+  whole?: boolean
 }
 
 const named = (
@@ -176,7 +180,10 @@ const and = (names: string[]) =>
     ? names.join("")
     : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
 
-/** What stands under "Information": only what is known of the book. */
+/**
+ * What stands under "Information": only what is known of the book. The short facts come first, and
+ * the kind of the book is one word, as in the page's quiet line.
+ */
 export function infoRows(
   book: Pick<
     BookWithRelations,
@@ -201,34 +208,33 @@ export function infoRows(
   const length = bookLength(book)
   const year = /^\d{4}/.exec(book.publicationDate ?? "")?.[0]
   const formats = formatsOf(book)
+  const [format] = formats
+  const collections = named("collection", book.collections)
+  const tags = named("tag", book.tags)
   return [
     linked("Series", series),
-    linked(
-      book.collections.length > 1 ? "Collections" : "Collection",
-      named("collection", book.collections),
-    ),
-    linked(book.tags.length > 1 ? "Tags" : "Tag", named("tag", book.tags)),
+    format
+      ? {
+          label: "Format",
+          value: format,
+          ...(formats.length > 1 ? { said: and(formats) } : {}),
+        }
+      : null,
     length === null ? null : { label: "Length", value: shortLength(length) },
-    formats.length ? { label: "Format", value: and(formats) } : null,
     year ? { label: "Published", value: year } : null,
+    linked(collections.length > 1 ? "Collections" : "Collection", collections, {
+      whole: true,
+    }),
+    linked(tags.length > 1 ? "Tags" : "Tag", tags, { whole: true }),
   ].filter((row) => row !== null)
 }
 
-function linked(label: string, links: PageLink[]): InfoRow | null {
-  return links.length ? { label, value: inOneLine(links), links } : null
-}
-
-/** What a letter of the text is wide, with Bold Text and one step larger. */
-const LETTER = 8.6
-/** That step. */
-const STEP = 1.118
-
-/** Whether the names of those who wrote and read the book stand in one line of `width`. */
-export function peopleInOneLine(words: string, width: number, scale: number) {
-  return (words.length * LETTER * scale) / STEP <= width
-}
-
-/** A guess whether a text needs more than `lines` lines of `width`, before it was laid out. */
-export function mayBeLonger(words: string, width: number, lines: number) {
-  return words.length > Math.floor((width / LETTER) * (lines - 0.15))
+function linked(
+  label: string,
+  links: PageLink[],
+  more: Pick<InfoRow, "whole"> = {},
+): InfoRow | null {
+  return links.length
+    ? { label, value: inOneLine(links), links, ...more }
+    : null
 }

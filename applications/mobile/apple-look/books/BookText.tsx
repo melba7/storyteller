@@ -8,7 +8,7 @@ import { DescriptionText } from "@/lofi/DescriptionText"
 import { descriptionBlocks } from "@/lofi/descriptionBlocks"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { mayBeLonger } from "./bookPage"
+import { mayBeLonger } from "./pageLayout"
 
 /** The first lines of the text. "More" at their end opens all of it, with its paragraphs. */
 export function BookText({

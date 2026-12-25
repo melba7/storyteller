@@ -5,7 +5,6 @@ import {
   downloadLook,
   factsLine,
   infoRows,
-  peopleInOneLine,
   peopleLinks,
   pillWords,
 } from "./bookPage"
@@ -200,12 +199,18 @@ describe("the facts and the information", () => {
     )
     expect(rows.map(({ label, value }) => `${label}: ${value}`)).toEqual([
       "Series: The River Books, Book 2.5",
+      "Format: Audiobook",
+      "Length: 11h 20m",
+      "Published: 2019",
       "Collection: Winter",
       "Tags: Sea, Fantasy",
-      "Length: 11h 20m",
-      "Format: Audiobook and Ebook",
-      "Published: 2019",
     ])
+    // One word on the page. VoiceOver reads all that there is of the book.
+    expect(rows[1]?.said).toBe("Audiobook and Ebook")
+    // What can be many names has a row of its own.
+    expect(rows.filter(({ whole }) => whole).map(({ label }) => label)).toEqual(
+      ["Collection", "Tags"],
+    )
     expect(rows[0]?.links).toEqual([
       {
         group: "series",
@@ -214,7 +219,7 @@ describe("the facts and the information", () => {
         said: "Open series The River Books, book 2.5",
       },
     ])
-    expect(rows[2]?.links?.map(({ said }) => said)).toEqual([
+    expect(rows[5]?.links?.map(({ said }) => said)).toEqual([
       "Open tag Sea",
       "Open tag Fantasy",
     ])
@@ -235,18 +240,5 @@ describe("the facts and the information", () => {
       },
     ])
     expect(narrators).toEqual([])
-  })
-})
-
-describe("the line of the people", () => {
-  it("is one line where both names fit beside each other", () => {
-    const line = "Mara Ellison · Read by Theo Grant"
-    // The closed phone, the words beside the cover, and half of the open phone.
-    for (const width of [342, 344, 353, 319])
-      expect(peopleInOneLine(line, width, 1.118)).toBe(true)
-    expect(peopleInOneLine(line, 342, 1.8)).toBe(false)
-    const long =
-      "Wilhelmina Featherstonehaugh-Cholmondeley · Read by Priya Nair, Theo Grant"
-    expect(peopleInOneLine(long, 342, 1.118)).toBe(false)
   })
 })

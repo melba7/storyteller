@@ -10,18 +10,12 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 import { BookText } from "./BookText"
 import { Sign } from "./BookWords"
 import { PageLinks } from "./PageLinks"
-import {
-  type PageLink,
-  factsLine,
-  peopleInOneLine,
-  peopleLinks,
-} from "./bookPage"
+import { type PageLink, factsLine, peopleLinks } from "./bookPage"
 import { type Format } from "./carryOn"
+import { fitsOneLine } from "./pageLayout"
 
 /** A line of names is 22 high. What a finger can touch goes this much further, up and down. */
 const REACH = 11
-/** The text of the app grows no further than this (components/ui/text.tsx). */
-const MOST_SCALE = 2
 
 /** Title, subtitle, who wrote and read it, what it is about, and one quiet line of facts. */
 export function BookWordsTop({
@@ -81,10 +75,10 @@ function People({ book }: { book: BookWithRelations }) {
   const both = authors.length > 0 && narrators.length > 0
   const oneLine =
     both &&
-    peopleInOneLine(
+    fitsOneLine(
       `${namesOf(authors)} · Read by ${namesOf(narrators)}`,
       width,
-      Math.min(MOST_SCALE, fontScale),
+      fontScale,
     )
   return (
     <View className={oneLine ? "flex-row flex-wrap gap-x-[5px] pt-1" : "pt-1"}>
