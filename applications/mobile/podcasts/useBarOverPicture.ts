@@ -8,8 +8,8 @@ import { restingBar } from "@/modules/podcasts/pageFrame"
 
 /**
  * For a list whose first row is a picture under the bar: the bar's height to lay that row out
- * with, and whether that row has scrolled away under the bar (`headGone`). In light mode the clock
- * is white over the picture and dark over the list.
+ * with, whether the list was scrolled at all (`away`), and whether that row has scrolled away under
+ * the bar (`headGone`). In light mode the clock is white over the picture and dark over the list.
  */
 export function useBarOverPicture() {
   const height = useHeaderHeight()
@@ -34,5 +34,5 @@ export function useBarOverPicture() {
     setHeadGone(y + bar.height >= headBottom.current)
   }
 
-  return { barHeight: bar.height, headGone, onHeadBottom, onScroll }
+  return { barHeight: bar.height, away, headGone, onHeadBottom, onScroll }
 }

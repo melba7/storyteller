@@ -4,7 +4,7 @@
 // first, each with the places its transcript says the words. The rules are showSearch.ts.
 import { CircleX, Search } from "lucide-react-native"
 import { type RefObject, useCallback, useMemo, useRef, useState } from "react"
-import { Alert, type FlatList, View } from "react-native"
+import { Alert, type FlatList, View, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
@@ -17,6 +17,7 @@ import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player } from "@/modules/podcasts/playerInstance"
 import { relatedWordsFor } from "@/modules/podcasts/relatedWordsNative"
+import { fieldWords } from "@/modules/podcasts/showPage"
 import { rankShowSearch, showDoc } from "@/modules/podcasts/showSearch"
 import { spokenTime } from "@/modules/podcasts/spoken"
 import { searchShowTranscripts } from "@/modules/podcasts/transcriptsNative"
@@ -97,6 +98,12 @@ export function useFieldUp<T>(
   }
 }
 
+/** Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge. */
+const MAX_SCALE = 1.5
+
+/** What the field's words cannot have of its width: the sides, the magnifier and its gap. */
+const BESIDE_WORDS = 54
+
 /** The search field above the show's episodes. */
 export function ShowSearchField({
   term,
@@ -114,7 +121,8 @@ export function ShowSearchField({
   onTop: (y: number) => void
 }) {
   const tone = useTone()
-  const { left, right } = usePageFrame()
+  const { left, right, width } = usePageFrame()
+  const scale = Math.min(useWindowDimensions().fontScale, MAX_SCALE)
   return (
     <View
       className="pb-2"
@@ -129,10 +137,9 @@ export function ShowSearchField({
         <Input
           className="min-h-11 flex-1 rounded-none bg-transparent px-0 dark:bg-transparent"
           style={{ color: tone.ink }}
-          placeholder="Search episodes and transcripts"
+          placeholder={fieldWords(width - BESIDE_WORDS, scale)}
           placeholderTextColor={tone.quiet}
-          // Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge.
-          maxFontSizeMultiplier={1.5}
+          maxFontSizeMultiplier={MAX_SCALE}
           value={term}
           onChangeText={onTerm}
           onFocus={onFocus}
@@ -154,7 +161,7 @@ export function ShowSearchField({
             </View>
           </PressableScale>
         ) : (
-          <View className="w-4" />
+          <View className="w-3" />
         )}
       </View>
     </View>

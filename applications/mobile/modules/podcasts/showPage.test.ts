@@ -1,7 +1,14 @@
 // LOFI-FORK: tests for the top of a show's page (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { fitsTwoLines, melt, showFacts, showTop } from "./showPage"
+import {
+  fieldWords,
+  fitsTwoLines,
+  melt,
+  rgbOf,
+  showFacts,
+  showTop,
+} from "./showPage"
 
 /** The windows a show's picture stands in: the left half is what the open Duo gives it. */
 const WINDOWS = {
@@ -84,5 +91,23 @@ describe("the two lines about a show", () => {
     expect(fitsTwoLines("a".repeat(72), 342)).toBe(true)
     expect(fitsTwoLines("a".repeat(90), 342)).toBe(false)
     expect(fitsTwoLines("a".repeat(90), 629)).toBe(true)
+  })
+})
+
+describe("rgbOf", () => {
+  it("reads a theme's colour and a cover's", () => {
+    expect(rgbOf("#0b1426")).toEqual([11, 20, 38])
+    expect(rgbOf("rgb(1, 49, 98)")).toEqual([1, 49, 98])
+    expect(rgbOf("black")).toEqual([0, 0, 0])
+  })
+})
+
+describe("the words in the search field", () => {
+  it("are all there where they fit, and never cut off", () => {
+    // Mo's text is one step larger than the design's: the closed phone, then the right half.
+    expect(fieldWords(287, 1.12)).toBe("Search episodes and transcripts")
+    expect(fieldWords(265, 1.12)).toBe("Episodes and transcripts")
+    expect(fieldWords(265, 1)).toBe("Search episodes and transcripts")
+    expect(fieldWords(265, 1.5)).toBe("Search")
   })
 })

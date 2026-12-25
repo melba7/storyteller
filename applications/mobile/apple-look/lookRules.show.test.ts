@@ -44,9 +44,9 @@ describe("the show and episode pages", () => {
 
   it("has one main pill and one round button at the top", () => {
     expect(code("ShowHeader").match(/<MainPill\b/g)).toHaveLength(1)
-    // Two in the code, for following and for followed, and one on the page.
+    // The plus to follow, and in its place the downloads of a followed show.
     expect(code("ShowHeader")).toMatch(
-      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \(\s*<RoundButton\b/,
+      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \S+ \? null : \(\s*<NewDownloads\b/,
     )
   })
 
@@ -86,6 +86,17 @@ describe("the show and episode pages", () => {
     for (const name of ["ShowHeader", "EpisodePane"]) {
       expect(code(name)).toMatch(/<PaneScroll\b/)
       expect(code(name)).not.toMatch(/<ScrollView\b/)
+    }
+  })
+
+  it("shades the clock and the buttons where iOS's own shade is off", () => {
+    // `useClearTop` turns it off on an iPhone Duo, whose upright open screen has them on top.
+    const clear = [...SCREENS].filter(([, text]) =>
+      /useClearTop\(\)/.test(text),
+    )
+    expect(clear.length).toBeGreaterThan(3)
+    for (const [name, text] of clear) {
+      expect(text, name).toMatch(/<(Page)?TopShade\b/)
     }
   })
 })
