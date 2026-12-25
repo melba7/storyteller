@@ -4,14 +4,17 @@ import { Stack } from "expo-router"
 import * as Sharing from "expo-sharing"
 import { ScrollText } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Alert, FlatList } from "react-native"
+import { Alert, FlatList, View } from "react-native"
 
+import { SheetGroups, useGroupClass } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/utils"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { SettingsBar } from "./SettingsBar"
 import { columnSides } from "./column"
+import { type LogEntry, logEntries } from "./logEntries"
 
 function todaysLog() {
   const today = new Date()
@@ -19,10 +22,10 @@ function todaysLog() {
   return { name, uri: `${FileSystem.documentDirectory}${name}` }
 }
 
-/** Today's log, read again every three seconds, the newest line at the end. */
+/** Today's log, read again every three seconds, the newest entry first. */
 export function LogPage() {
   const sides = columnSides(usePageFrame())
-  const [lines, setLines] = useState<string[] | null>(null)
+  const [entries, setEntries] = useState<LogEntry[] | null>(null)
 
   useEffect(() => {
     let live = true
@@ -31,7 +34,7 @@ export function LogPage() {
       // The day's file is made by its first line, so a quiet day has none.
       const { exists } = await FileSystem.getInfoAsync(uri)
       const text = exists ? await FileSystem.readAsStringAsync(uri) : ""
-      if (live) setLines(text.split("\n").filter((line) => line !== ""))
+      if (live) setEntries(logEntries(text))
     }
     const quietly = () => void read().catch(() => {})
     quietly()
@@ -50,7 +53,7 @@ export function LogPage() {
         style: "destructive",
         onPress: () => {
           void FileSystem.writeAsStringAsync(todaysLog().uri, "")
-          setLines([])
+          setEntries([])
         },
       },
     ])
@@ -65,23 +68,23 @@ export function LogPage() {
     })
   }
 
-  const empty = !lines?.length
+  const empty = !entries?.length
   return (
-    <>
+    <SheetGroups>
       <FlatList
         className="bg-sheet flex-1"
         contentContainerStyle={{
           ...sides,
           flexGrow: 1,
-          paddingTop: 12,
+          paddingTop: 28,
           paddingBottom: 48,
         }}
         contentInsetAdjustmentBehavior="automatic"
-        data={lines ?? []}
-        keyExtractor={(_, index) => String(index)}
+        data={entries ?? []}
+        keyExtractor={({ key }) => String(key)}
         ListEmptyComponent={
           // Not before the day's file is read, or the empty words would flash.
-          lines ? (
+          entries ? (
             <EmptyState
               icon={ScrollText}
               title="Nothing Was Logged Today"
@@ -89,10 +92,12 @@ export function LogPage() {
             />
           ) : undefined
         }
-        renderItem={({ item }) => (
-          <Text variant="caption" className="pb-1.5" selectable>
-            {item}
-          </Text>
+        renderItem={({ item, index }) => (
+          <Entry
+            entry={item}
+            first={index === 0}
+            last={index === (entries?.length ?? 0) - 1}
+          />
         )}
       />
       <SettingsBar
@@ -114,6 +119,47 @@ export function LogPage() {
           </>
         }
       />
-    </>
+    </SheetGroups>
+  )
+}
+
+/** One entry as a row of a group. A long log is a list, so each row brings its part of the box. */
+function Entry({
+  entry: { time, level, words },
+  first,
+  last,
+}: {
+  entry: LogEntry
+  first: boolean
+  last: boolean
+}) {
+  return (
+    <View
+      className={cn(
+        useGroupClass(),
+        !first && "rounded-t-none",
+        !last && "rounded-b-none",
+      )}
+    >
+      {first ? null : <View className="bg-border mx-5 h-px" />}
+      <View className="gap-0.5 px-5 py-3">
+        {time === null ? null : (
+          <Text variant="caption" className="text-muted-foreground">
+            {time} ·{" "}
+            <Text
+              variant="caption"
+              className={
+                level === "Error" ? "text-destructive" : "text-muted-foreground"
+              }
+            >
+              {level}
+            </Text>
+          </Text>
+        )}
+        <Text variant="second" selectable>
+          {words}
+        </Text>
+      </View>
+    </View>
   )
 }

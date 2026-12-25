@@ -1,56 +1,74 @@
-# Picture tour, Podcasts: the account sheet from top to bottom, the theme choices, Stats and the ad
-# skipping results with the keyboard up.
+# Picture tour, Podcasts: the account sheet from top to bottom, the theme choices, the ad skipping
+# results, the GitHub backup with the keyboard up, and the listening stats.
 appId: ${APP_ID}
 ---
-- runFlow: open-podcasts.yaml
-- tapOn: "Home"
-- tapOn: "Account and settings"
-- extendedWaitUntil:
-    visible: "Stats. Listened.*"
-    timeout: 15000
-- waitForAnimationToEnd:
-    timeout: 5000
+- runFlow: open-profile.yaml
 - takeScreenshot: p100-profile
 - swipe:
     start: 50%, 80%
     end: 50%, 25%
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: p101-profile-playback
-# With very large text the sheet is many screens long.
+- takeScreenshot: p101-profile-lower
+- runFlow: open-profile.yaml
 - scrollUntilVisible:
-    element: "One theme"
+    element: "Appearance.*"
     direction: DOWN
     centerElement: true
     timeout: 60000
-- tapOn: "One theme"
-# All of Podcasts takes the new colours first.
+- tapOn: "Appearance.*"
+- extendedWaitUntil:
+    visible: "Dark Theme"
+    timeout: 15000
+- tapOn: "Dark"
+# The whole app takes the new colours first.
 - extendedWaitUntil:
     visible: "Midnight theme"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p102-profile-themes
-- tapOn: "Like the app"
+- tapOn: "Automatic"
+- runFlow: open-profile.yaml
+- scrollUntilVisible:
+    element: "Ad Skipping.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "Ad Skipping.*"
 - scrollUntilVisible:
     element: "Send the skip log"
     direction: DOWN
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: p103-profile-bottom
-- tapOn: "Ad skipping results"
+- takeScreenshot: p103-profile-ads
+- tapOn: "Ad Skipping Results"
 # Below the totals, which are there once the ads flow has run.
 - scrollUntilVisible:
-    element: "What your Mac taught"
+    element: "What Your Mac Taught"
     direction: DOWN
     timeout: 60000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p104-ad-results
+- runFlow: open-profile.yaml
+- scrollUntilVisible:
+    element: "Ad Skipping.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "Ad Skipping.*"
+- scrollUntilVisible:
+    element: "GitHub Backup.*"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "GitHub Backup.*"
 - scrollUntilVisible:
     element: "Backup token"
     direction: DOWN
+    centerElement: true
     timeout: 60000
 - tapOn: "Backup token"
 # The keyboard of a password field is on no picture, but the page has to bring the field above it.
@@ -59,13 +77,11 @@ appId: ${APP_ID}
     visible: "The keyboard is up"
     timeout: 3000
     optional: true
-- takeScreenshot: p105-ad-results-typing
-- runFlow: open-podcasts.yaml
-- tapOn: "Home"
-- tapOn: "Account and settings"
-- tapOn: "Stats. Listened.*"
+- takeScreenshot: p105-backup-typing
+- runFlow: open-profile.yaml
+- tapOn: "Listening Stats.*"
 - extendedWaitUntil:
-    visible: "Last 30 days"
+    visible: "Last 7 Days"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000

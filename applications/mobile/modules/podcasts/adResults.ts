@@ -67,6 +67,9 @@ export function parseTally(text: string | null): Record<string, ShowTally> {
   return tally
 }
 
+/** A number as one reads it: 1,204. */
+const counted = (n: number) => n.toLocaleString("en-US")
+
 /** How often ad skipping passed: skips that stood, out of every skip and every missed ad. */
 export type PassRate = { passed: number; total: number; percent: number }
 
@@ -91,6 +94,8 @@ export type ResultTotal = {
   key: "passed" | "skipped" | "saved" | "undone" | "missed"
   label: string
   value: string
+  /** What the value was counted from. */
+  line?: string
 }
 
 export type ResultRow = { key: string; title: string; text: string }
@@ -140,13 +145,14 @@ export function resultsFor(
             {
               key: "passed" as const,
               label: "Passed by Your Ears",
-              value: `${pass.passed} of ${pass.total} (${pass.percent}%)`,
+              value: `${pass.percent}%`,
+              line: `${counted(pass.passed)} of ${counted(pass.total)}`,
             },
           ]),
       {
         key: "skipped",
         label: "Ads Skipped",
-        value: String(sum((t) => t.skipped)),
+        value: counted(sum((t) => t.skipped)),
       },
       {
         key: "saved",
@@ -156,12 +162,12 @@ export function resultsFor(
       {
         key: "undone",
         label: "Skips You Took Back",
-        value: String(sum((t) => t.undone)),
+        value: counted(sum((t) => t.undone)),
       },
       {
         key: "missed",
         label: "Ads You Marked as Missed",
-        value: String(sum((t) => t.missed)),
+        value: counted(sum((t) => t.missed)),
       },
     ],
     passNote: PASS_NOTE,

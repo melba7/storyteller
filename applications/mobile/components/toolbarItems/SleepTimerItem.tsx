@@ -1,34 +1,13 @@
-import { intervalToDuration, isFuture, isPast } from "date-fns"
 import { ClockFading, Moon } from "lucide-react-native"
-import { useEffect, useState } from "react"
-import { View } from "react-native"
 
 import { type ChipColors } from "@/apple-look/bookPlayerChips"
 import { PlayerChip } from "@/apple-look/PlayerChip"
-import { bookSleepChoices } from "@/apple-look/sleepChoices"
+import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
-import { Menu, type MenuAction } from "@/components/ui/menu"
 import { Text } from "@/components/ui/text"
-import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { cn } from "@/lib/utils"
-import { Podcasts } from "@/modules/podcasts/index"
-import { SLEEP_SHAKE_HINT } from "@/modules/podcasts/sleepTimer"
-import { useAppDispatch, useAppSelector } from "@/store/appState"
-import { getSleepTimer } from "@/store/selectors/sleepTimerSelectors"
-import { sleepTimerSlice } from "@/store/slices/sleepTimerSlice"
-
-function formatSleepTimer(sleepTimer: Date) {
-  const duration = intervalToDuration({
-    start: new Date(),
-    end: sleepTimer,
-  })
-  const minutes = String(
-    (duration.minutes ?? 0) + (duration.hours ? duration.hours * 60 : 0),
-  ).padStart(2, "0")
-  const seconds = String(duration.seconds ?? 0).padStart(2, "0")
-  return `${minutes}:${seconds}`
-}
+import { openSleep, useBookSleepLeft } from "@/lofi/useBookSleep"
 
 const MAX_FONT_SCALE = 1.75
 
@@ -43,111 +22,44 @@ export function SleepTimerItem({
   iconClassName = "text-foreground",
   chip,
 }: Props) {
-  const dispatch = useAppDispatch()
-  const sleepTimer = useAppSelector(getSleepTimer)
-  const isNotBackground = useIsNotBackground()
-
-  const [formattedSleepTimer, setFormattedSleepTimer] = useState<string | null>(
-    sleepTimer && isFuture(sleepTimer) ? formatSleepTimer(sleepTimer) : null,
-  )
-
-  const startSleepTimer = (duration: number) => {
-    dispatch(
-      sleepTimerSlice.actions.started({
-        deadline: Date.now() + duration,
-        duration,
-      }),
-    )
-  }
-
-  useEffect(() => {
-    if (!isNotBackground) return
-
-    if (sleepTimer) {
-      setFormattedSleepTimer(
-        isFuture(sleepTimer) ? formatSleepTimer(sleepTimer) : null,
-      )
-      const intervalId = setInterval(() => {
-        if (isPast(sleepTimer)) {
-          clearInterval(intervalId)
-          setFormattedSleepTimer(null)
-          return
-        }
-        setFormattedSleepTimer(formatSleepTimer(sleepTimer))
-      }, 500)
-      return () => clearInterval(intervalId)
-    } else {
-      setFormattedSleepTimer(null)
-    }
-    return () => {}
-  }, [isNotBackground, sleepTimer])
-
-  const choices: MenuAction[] = bookSleepChoices(__DEV__).map(
-    ({ id, title, ms }) => ({
-      id,
-      title,
-      onPress: () => {
-        if (ms === undefined) dispatch(sleepTimerSlice.actions.cancelled())
-        else startSleepTimer(ms)
-      },
-    }),
-  )
-  // The line above the choices; only the iOS app hears a shake (lofi/sleepShake.ts).
-  const menuActions: MenuAction[] = Podcasts
-    ? [
-        {
-          id: "shake",
-          title: SLEEP_SHAKE_HINT,
-          displayInline: true,
-          subactions: choices,
-        },
-      ]
-    : choices
-
-  const triggerLabel = formattedSleepTimer
-    ? `Sleep timer, ${formattedSleepTimer} remaining`
-    : "Open sleep timer menu"
+  const left = useBookSleepLeft()
+  const time = left === null ? null : sleepClock(left)
+  const label =
+    left === null ? "Sleep timer" : `Sleep timer, ${sleepSpoken(left)} left`
   if (chip) {
-    // The menu's own button lies over the chip and takes the touch.
     return (
-      <View className="flex-1">
-        <Menu actions={menuActions}>
-          <PlayerChip
-            {...chip}
-            className=""
-            {...(formattedSleepTimer
-              ? { big: formattedSleepTimer }
-              : { icon: { name: "moon.zzz.fill", fallback: Moon } })}
-            label="Sleep"
-            accessibilityLabel={triggerLabel}
-            onPress={() => {}}
-          />
-        </Menu>
-      </View>
+      <PlayerChip
+        {...chip}
+        {...(time
+          ? { big: time }
+          : { icon: { name: "moon.zzz.fill", fallback: Moon } })}
+        label="Sleep"
+        accessibilityLabel={label}
+        onPress={openSleep}
+      />
     )
   }
 
   return (
-    <Menu actions={menuActions}>
-      <Button
-        accessibilityLabel={triggerLabel}
-        variant="ghost"
-        size="icon"
-        className="h-10 w-auto min-w-10 rounded-full px-1 sm:min-w-12"
-      >
-        {formattedSleepTimer ? (
-          <Text
-            numberOfLines={1}
-            minimumFontScale={1}
-            maxFontSizeMultiplier={MAX_FONT_SCALE}
-            className={cn("text-[13px] font-semibold", iconClassName)}
-          >
-            {formattedSleepTimer}
-          </Text>
-        ) : (
-          <Icon as={ClockFading} size={24} className={iconClassName} />
-        )}
-      </Button>
-    </Menu>
+    <Button
+      accessibilityLabel={label}
+      variant="ghost"
+      size="icon"
+      className="h-10 w-auto min-w-10 rounded-full px-1 sm:min-w-12"
+      onPress={openSleep}
+    >
+      {time ? (
+        <Text
+          numberOfLines={1}
+          minimumFontScale={1}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          className={cn("text-[13px] font-semibold", iconClassName)}
+        >
+          {time}
+        </Text>
+      ) : (
+        <Icon as={ClockFading} size={24} className={iconClassName} />
+      )}
+    </Button>
   )
 }

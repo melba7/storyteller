@@ -93,7 +93,7 @@ function Counted({
   const facts = totals.filter(({ key }) => key !== "skipped" && key !== "saved")
   return (
     <>
-      <View className="px-1 pt-6" accessible>
+      <View className="px-5 pt-6" accessible>
         <Text variant="pageTitleTall">{value("skipped")}</Text>
         <Text variant="second" className="text-muted-foreground pt-0.5">
           {value("skipped") === "1" ? "ad" : "ads"} skipped, {value("saved")}{" "}
@@ -105,7 +105,12 @@ function Counted({
         footer={facts[0]?.key === "passed" ? passNote : undefined}
       >
         {facts.map((fact) => (
-          <FactRow key={fact.key} title={fact.label} value={fact.value} />
+          <FactRow
+            key={fact.key}
+            title={fact.label}
+            line={fact.line}
+            value={fact.value}
+          />
         ))}
       </GroupedSection>
       <GroupedSection title="Shows" separatorInset={PICTURE_INSET}>

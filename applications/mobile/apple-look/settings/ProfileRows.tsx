@@ -19,6 +19,7 @@ import {
 import { type ReactNode, useMemo } from "react"
 
 import { type Symbol } from "@/apple-look/Buttons"
+import { GroupedRow, RowChevron } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
@@ -89,14 +90,19 @@ export function StatsRow() {
   )
   const time = week ? `${formatDuration(week.seconds)} in 7 days` : " "
   return (
-    <LinkRow
+    <GroupedRow
       title="Listening Stats"
-      line={time}
-      label={`Listening Stats, ${time}`}
+      subtitle={time}
+      accessibilityLabel={`Listening Stats, ${time}`}
       leading={
         <AccentSymbol symbol={{ name: "chart.bar", fallback: ChartBar }} />
       }
-      value={week ? <SmallBars bars={week.bars} /> : undefined}
+      trailing={
+        <>
+          {week ? <SmallBars bars={week.bars} /> : null}
+          <RowChevron />
+        </>
+      }
       onPress={() => pushOnce(router, ACCOUNT_STATS_HREF)}
     />
   )
