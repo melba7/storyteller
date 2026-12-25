@@ -1,68 +1,57 @@
 // LOFI-FORK: the podcasts section's page sizes (see FORK.md).
-import { pageSide } from "@/apple-look/pageSides"
+import { type Room, sideOf } from "@/apple-look/foldRules"
+import { tileGap } from "@/apple-look/tileRules"
 
 /** The least space kept at each side of a page, which lines shelves up with the page's text. */
 export const GUTTER = 16
 
-/** What a page's content is laid out with: each side's padding and the width to size from. */
+/** What a page's content is laid out with. */
 export type PageFrame = {
+  /** What a page or a list pads its content with, the strip counted in. */
   left: number
   right: number
-  /**
-   * The width the sizing helpers expect: the window's, less what the insets take beyond the
-   * 16 pt gutters (the helpers subtract those 32 pt themselves). On a small iPhone it is the
-   * window's own width.
-   */
+  /** The width that the content has between them. */
   width: number
+  /** Between two tiles. */
+  gap: number
 }
 
 /**
- * The page frame for a window width and its side safe-area insets. Each side is at least the
- * gutter (16 pt, or 20 on a big iPhone), or its inset when that is larger (a phone in landscape,
- * or the folded Duo's strip on the trailing edge). It follows the measured window, so it follows
- * a fold or unfold.
+ * The page frame for a page's room: 16 pt at each side, 20 on a big iPhone and 36 on the open
+ * iPhone Duo, beside what iOS keeps for the notch or for the strip of buttons. It follows the
+ * measured room, so it follows a fold, a turn and a half of the page.
  */
-export function pageFrame(
-  windowWidth: number,
-  insets: { left: number; right: number },
-): PageFrame {
-  const side = pageSide(windowWidth)
-  const left = Math.max(side, insets.left)
-  const right = Math.max(side, insets.right)
+export function pageFrame(room: Room): PageFrame {
+  const side = sideOf(room)
+  const left = room.left + side
+  const right = room.right + side
   return {
     left,
     right,
-    width: Math.max(1, windowWidth - left - right + GUTTER * 2),
+    width: Math.max(1, room.width - left - right),
+    gap: tileGap(room),
   }
 }
 
-/** The side of the window where a closed iPhone Duo has its strip of buttons, or null. */
-export type StripSide = "leading" | "trailing" | null
-
-/** How wide the tiles of a row fade out beside the strip. */
-export const SHELF_FADE = 16
+/** What a row that scrolls sideways leaves free `outside`, and what it pads its tiles with `inside`. */
+export type ShelfFrame = {
+  width: number
+  outside: { marginLeft: number; marginRight: number }
+  inside: { paddingLeft: number; paddingRight: number }
+}
 
 /**
- * The frame of a row that scrolls sideways: what it leaves free `outside` and what it pads its
- * tiles with `inside`. It runs from one side of the window to the other, but ends where a closed
- * iPhone Duo's strip of buttons begins: the tiles slid under the clock and the tabs there. They
- * fade out in the last 16 pt before it, so the row's first or last tile rests clear of those.
+ * The frame of a row that scrolls sideways. It runs from one edge of the glass to the other, under
+ * the strip of an iPhone Duo as well, and its first and last tile rest where the page's text begins
+ * and ends. In the right half of an open page it begins at the fold.
  */
-export function shelfFrame(
-  { left, right, width }: PageFrame,
-  strip: StripSide,
-) {
-  const outside = {
-    marginLeft: strip === "leading" ? left - SHELF_FADE : 0,
-    marginRight: strip === "trailing" ? right - SHELF_FADE : 0,
-  }
+export function shelfFrame(room: Room): ShelfFrame {
+  const { left, right, width } = pageFrame(room)
+  const marginLeft = room.half === "right" ? room.left : 0
   return {
     width,
-    outside,
-    inside: {
-      paddingLeft: left - outside.marginLeft,
-      paddingRight: right - outside.marginRight,
-    },
+    outside: { marginLeft, marginRight: 0 },
+    inside: { paddingLeft: left - marginLeft, paddingRight: right },
   }
 }
 
@@ -140,9 +129,9 @@ export function upNextCardSize(layoutWidth: number, windowHeight = Infinity) {
 /** A category tile's width with its 12 pt gap: how many fit across at about 180 pt each. */
 const TILE_SLOT = 192
 
-/** The columns of the category tiles: two on a phone, more as the window widens. */
-export function categoryColumns(layoutWidth: number): number {
-  return Math.max(2, Math.floor((layoutWidth - GUTTER * 2 + 12) / TILE_SLOT))
+/** The columns of the category tiles: two on a phone, more as the content widens. */
+export function categoryColumns(contentWidth: number): number {
+  return Math.max(2, Math.floor((contentWidth + 12) / TILE_SLOT))
 }
 
 /** From this window width on, the grids of shows hold twice their usual columns. */
@@ -169,8 +158,8 @@ export function chunkRows<T>(items: readonly T[], size: number): T[][] {
 /** The space between the cells of a grid. */
 export const GRID_GAP = 12
 
-/** The side of a grid cell for a layout width and a column count, between the 16 pt gutters. */
-export function gridCellSize(layoutWidth: number, columns: number): number {
-  const room = layoutWidth - GUTTER * 2 - GRID_GAP * (columns - 1)
+/** The side of a grid cell for the content's width and a column count. */
+export function gridCellSize(contentWidth: number, columns: number): number {
+  const room = contentWidth - GRID_GAP * (columns - 1)
   return Math.max(1, Math.floor(room / columns))
 }
