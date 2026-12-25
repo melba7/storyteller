@@ -39,9 +39,12 @@ export function MainPill({
   ...said
 }: Common & { label: string; symbol?: Symbol; wide?: boolean }) {
   const tone = useTone()
-  const fill = useCSSVariable("--color-primary") as string
+  const [fill, words] = useCSSVariable([
+    "--color-primary-fill",
+    "--color-primary-fill-foreground",
+  ]) as [string, string]
   const onCover = tone.kind === "cover"
-  const ink = onCover ? tone.page : "#ffffff"
+  const ink = onCover ? tone.page : words
   return (
     <Pressable
       className={cn(
