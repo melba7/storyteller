@@ -1,8 +1,27 @@
 // LOFI-FORK: the podcasts section's playlists (see FORK.md).
 //
-// Pure words for the playlist screens.
+// Pure words and symbols for the playlist screens.
+import { type SFSymbol } from "sf-symbols-typescript"
+
 import { formatDuration } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
+import { type Playlist } from "./playlists"
+
+/** A playlist's symbol: a list for one filled by hand, else what its rules ask for first. */
+export function playlistSymbol({
+  kind,
+  rules,
+}: Pick<Playlist, "kind" | "rules">): SFSymbol {
+  if (kind === "manual") return "music.note.list"
+  if (rules.starredOnly) return "star"
+  if (rules.played.length === 1 && rules.played[0] === "inProgress") {
+    return "play.circle"
+  }
+  if (rules.shorterThan !== null) return "timer"
+  if (rules.longerThan !== null) return "hourglass"
+  if (rules.release !== "any") return "sparkles"
+  return "dot.radiowaves.right"
+}
 
 /** "1 episode", "3 episodes". */
 export function episodeCount(count: number): string {
