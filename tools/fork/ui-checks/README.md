@@ -442,6 +442,13 @@ name of its simulators and the first of its three ports. A simulator that is
 missing is made. Without those four the tour uses the simulators and the ports
 it always used.
 
+## The room the simulators take
+
+`sims.sh` names the simulators these checks have made on the Mac, with the room
+each of them takes. `sims.sh clear=lane-3,lane-4` throws away those whose names
+hold one of the words; a check that needs one makes it again. Simulators with
+other names are never touched.
+
 ## Fast pictures of every page
 
 `look.sh` is for judging a design. It takes a picture of each page of the app in
