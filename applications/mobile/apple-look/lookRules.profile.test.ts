@@ -36,19 +36,18 @@ describe("Profile's pages", () => {
   })
 
   it("spring under the finger", () => {
-    for (const name of [
-      "SettingsGroup",
-      "StatsCard",
-      "AppearanceSection",
-      "PlaybackSection",
-    ]) {
+    for (const name of ["StatsCard", "AppearanceSection", "PlaybackSection"]) {
       expect(imported(code(name), "react-native"), name).not.toContain(
         "Pressable",
       )
       expect(code(name), name).toMatch(/<PressableScale\b/)
     }
-    expect(code("SettingsGroup")).toMatch(/size="row"/)
     expect(code("AppearanceSection")).toMatch(/haptic="pick"/)
+  })
+
+  it("light up a row of a group from side to side, as iOS's settings do", () => {
+    expect(code("SettingsGroup")).not.toMatch(/PressableScale/)
+    expect(code("SettingsGroup")).toMatch(/active:bg-foreground\/10 -mx-5/)
   })
 
   it("let a total's value go under its label when the words are large", () => {

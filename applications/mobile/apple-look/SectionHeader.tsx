@@ -1,18 +1,21 @@
-// LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
+// LOFI-FORK: a section's heading, the same in both halves (see docs/POLISH-DESIGN.md, FORK.md).
 import { ChevronRight } from "lucide-react-native"
 import { type AccessibilityRole, Pressable, View } from "react-native"
 
-import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
+import { SFIcon } from "@/podcasts/SFIcon"
 
+import { useTone } from "./Tone"
 import { useWordsWidth } from "./useWordsWidth"
 
 interface Props {
   title: string
   /** Opens the list behind the heading. Without it the heading is plain, with no chevron. */
   onPress?: () => void
+  /** A quiet line under the heading, such as "3 episodes · 1h 52m". */
+  line?: string | undefined
   /** What VoiceOver reads for the pressable heading. */
   accessibilityLabel?: string
   accessibilityRole?: AccessibilityRole
@@ -20,47 +23,56 @@ interface Props {
 }
 
 /**
- * Apple's section heading, the same in both parts: the title in 22 bold. With `onPress` a muted
- * chevron follows it and the whole heading is a button.
+ * Apple's section heading: 22 semibold. One that opens a list has a chevron directly after its
+ * words, and no "See All". The whole heading is the button.
  */
 export function SectionHeader({
   title,
   onPress,
+  line,
   accessibilityLabel,
   accessibilityRole = "button",
   className,
 }: Props) {
-  const words = useWordsWidth(title)
+  const tone = useTone()
+  const { style: width, ...measured } = useWordsWidth(title)
   const content = (
     <>
-      <Text variant="h2" className="shrink leading-7" {...words}>
-        {title}
-      </Text>
-      {onPress ? (
-        <Icon
-          as={ChevronRight}
-          size={20}
-          strokeWidth={2.5}
-          className="text-muted-foreground mt-0.5"
-        />
+      <View className="flex-row items-center gap-[5px]">
+        <Text
+          variant="heading"
+          className="shrink"
+          style={[{ color: tone.ink }, width]}
+          {...measured}
+        >
+          {title}
+        </Text>
+        {onPress ? (
+          <SFIcon
+            name="chevron.right"
+            size={14}
+            weight="semibold"
+            color={tone.quiet}
+            fallback={ChevronRight}
+          />
+        ) : null}
+      </View>
+      {line ? (
+        <Text variant="second" style={{ color: tone.quiet }}>
+          {line}
+        </Text>
       ) : null}
     </>
   )
 
-  if (!onPress) {
-    return (
-      <View className={cn("flex-row items-center gap-1", className)}>
-        {content}
-      </View>
-    )
-  }
+  if (!onPress) return <View className={cn(className)}>{content}</View>
 
   return (
     <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole={accessibilityRole}
       onPress={timedPress(onPress)}
-      className={cn("flex-row items-center gap-1 active:opacity-70", className)}
+      className={cn("active:opacity-60", className)}
     >
       {content}
     </Pressable>

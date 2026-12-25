@@ -1,12 +1,17 @@
 // LOFI-FORK: the podcasts section's episode rows (see FORK.md).
 //
-// An episode's row swipes to the right for Play Next and to the left for Played. A short swipe
-// opens the button, as anywhere on iOS; pulled past the middle of the row, letting go does it.
+// A row swipes to the right for the first entry of its menu and to the left for the second: Play
+// Next and Mark as Played, in Up Next Download and Remove, in a playlist Play Next and Remove. A
+// short swipe opens the button, as anywhere on iOS; pulled past the middle of the row, letting go
+// does it.
+import { type MenuItem, type MenuLayout } from "./episodeMenuModel"
 
-/** How wide a swipe's button is. */
-export const SWIPE_BUTTON_WIDTH = 80
+/** The round button of a swipe, and what the row gives way for it: the button and its gap. */
+export const SWIPE_BUTTON = 48
+export const SWIPE_BUTTON_WIDTH = 64
 
-export type SwipeSide = "next" | "played"
+/** The side a row is pulled to. */
+export type SwipeSide = "right" | "left"
 
 /** How far a row must be pulled so that letting go does the action without a tap. */
 export function fullSwipeDistance(rowWidth: number): number {
@@ -23,39 +28,20 @@ export function swipedSide(
   if (rowWidth <= 0 || Math.abs(translation) < fullSwipeDistance(rowWidth)) {
     return null
   }
-  return translation > 0 ? "next" : "played"
+  return translation > 0 ? "right" : "left"
 }
 
-export type RowSwipeAction = {
-  name: SwipeSide
-  /** The words on the button. */
-  title: string
-  /** The words VoiceOver offers for the row. */
-  spoken: string
-}
+export type RowSwipeAction = MenuItem & { side: SwipeSide }
 
-/** The row's actions. An episode of a show that is not followed has no played mark. */
-export function rowActions({
-  played,
-  preview,
-}: {
-  played: boolean
-  preview: boolean
-}): RowSwipeAction[] {
-  const next: RowSwipeAction = {
-    name: "next",
-    title: "Play Next",
-    spoken: "Play Next",
-  }
-  if (preview) return [next]
-  return [
-    next,
-    {
-      name: "played",
-      title: played ? "Unplayed" : "Played",
-      spoken: played ? "Mark as Unplayed" : "Mark as Played",
-    },
-  ]
+/** The entry of the menu that goes to the left; every other one goes to the right. */
+const TO_THE_LEFT = new Set(["played", "remove-queued", "remove-listed"])
+
+/** The swipes of a row with this menu: what the menu starts with. */
+export function rowActions({ top }: Pick<MenuLayout, "top">): RowSwipeAction[] {
+  return top.map((item) => ({
+    ...item,
+    side: TO_THE_LEFT.has(item.id) ? "left" : "right",
+  }))
 }
 
 /** Knows the one row whose button is out, so that opening another row closes it. */

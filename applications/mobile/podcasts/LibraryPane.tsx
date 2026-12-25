@@ -7,7 +7,6 @@ import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { LibraryLinks } from "./LibraryLinks"
 import { useLibraryLinks } from "./useLibraryLinks"
 import { usePageFrame } from "./usePageFrame"
-import { usePageRoom } from "./usePageRoom"
 
 /**
  * The Library's links beside its "Recently Updated" or beside a list that was opened from it, which
@@ -34,7 +33,7 @@ export function LibraryTop({ chosen }: { chosen?: string | undefined }) {
     <View className="pt-1">
       <SectionSwitch current="podcasts" />
       <View className="pt-3" style={{ paddingLeft: left, paddingRight: right }}>
-        <LibraryLinks links={links} room={usePageRoom()} chosen={chosen} />
+        <LibraryLinks links={links} chosen={chosen} />
       </View>
     </View>
   )

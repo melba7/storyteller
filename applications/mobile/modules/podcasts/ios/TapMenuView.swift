@@ -8,35 +8,19 @@
 import ExpoModulesCore
 import UIKit
 
-/// One entry of a menu, as tapMenuEntries.ts writes it.
-struct TapMenuEntry: Decodable {
-  /// How the entries inside an entry are drawn: behind it, in place with a line around them, or
-  /// in place as a row of small buttons.
-  enum Drawn: String, Decodable { case menu, section, row }
-
-  let id: String
-  let title: String
-  /// The name of an SF Symbol.
-  let icon: String?
-  /// Whether the entry is ticked.
-  let on: Bool?
-  let destructive: Bool?
-  let disabled: Bool?
-  let entries: [TapMenuEntry]?
-  let drawn: Drawn?
-}
-
 final class TapMenuView: ExpoView {
   let onSelect = EventDispatcher()
   private let button = TapMenuButton(frame: .zero)
-  private var entries: [TapMenuEntry] = []
-  private var tint: UIColor?
+  private var list = TapMenuList()
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     button.showsMenuAsPrimaryAction = true
     // As written, also for a menu that opens upwards: iOS would turn it round.
     button.preferredMenuElementOrder = .fixed
+    button.makeMenu = { [weak self] in
+      self?.list.menu { [weak self] id in self?.onSelect(["id": id]) }
+    }
     addSubview(button)
   }
 
@@ -47,8 +31,8 @@ final class TapMenuView: ExpoView {
 
   /// The entries as JSON, a list of TapMenuEntry.
   func setEntries(_ json: String) {
-    entries = (try? JSONDecoder().decode([TapMenuEntry].self, from: Data(json.utf8))) ?? []
-    rebuild()
+    list.json = json
+    button.changed()
   }
 
   /// What VoiceOver says for the button.
@@ -62,49 +46,58 @@ final class TapMenuView: ExpoView {
 
   /// A colour for the entries' symbols, or nil for the system's.
   func setTint(_ color: UIColor?) {
-    tint = color
-    rebuild()
-  }
-
-  private func rebuild() {
-    button.menu = UIMenu(children: entries.map(element))
-  }
-
-  private func element(_ entry: TapMenuEntry) -> UIMenuElement {
-    var image = entry.icon.flatMap { UIImage(systemName: $0) }
-    if let tint, entry.destructive != true {
-      image = image?.withTintColor(tint, renderingMode: .alwaysOriginal)
-    }
-    if let inside = entry.entries {
-      let menu = UIMenu(
-        title: entry.title, image: image,
-        options: (entry.drawn ?? .menu) == .menu ? [] : .displayInline,
-        children: inside.map(element))
-      if entry.drawn == .row { menu.preferredElementSize = .medium }
-      return menu
-    }
-    var attributes: UIMenuElement.Attributes = []
-    if entry.destructive == true { attributes.insert(.destructive) }
-    if entry.disabled == true { attributes.insert(.disabled) }
-    let id = entry.id
-    return UIAction(
-      title: entry.title, image: image, attributes: attributes,
-      state: entry.on == true ? .on : .off
-    ) { [weak self] _ in
-      self?.onSelect(["id": id])
-    }
+    list.tint = color
+    button.changed()
   }
 }
 
-/// The button itself.
+/// The button itself. Its menu is made when it opens, and again when it changes while it is open.
 private final class TapMenuButton: UIButton {
+  var makeMenu: () -> UIMenu? = { nil }
+  private var isOpen = false
+
+  override init(frame: CGRect) {
+    super.init(frame: frame)
+    // An empty one, so that iOS knows that the button has a menu.
+    menu = UIMenu()
+  }
+
+  @available(*, unavailable)
+  required init?(coder: NSCoder) {
+    fatalError("not used")
+  }
+
+  func changed() {
+    if isOpen { menu = makeMenu() }
+  }
+
   override func contextMenuInteraction(
     _ interaction: UIContextMenuInteraction,
     configurationForMenuAtLocation location: CGPoint
   ) -> UIContextMenuConfiguration? {
     UIApplication.shared.sendAction(
       #selector(UIResponder.letGoOfKeyboard(_:)), to: nil, from: self, for: nil)
+    menu = makeMenu()
     return super.contextMenuInteraction(interaction, configurationForMenuAtLocation: location)
+  }
+
+  override func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
+    willDisplayMenuFor configuration: UIContextMenuConfiguration,
+    animator: UIContextMenuInteractionAnimating?
+  ) {
+    isOpen = true
+    super.contextMenuInteraction(
+      interaction, willDisplayMenuFor: configuration, animator: animator)
+  }
+
+  override func contextMenuInteraction(
+    _ interaction: UIContextMenuInteraction,
+    willEndFor configuration: UIContextMenuConfiguration,
+    animator: UIContextMenuInteractionAnimating?
+  ) {
+    isOpen = false
+    super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
   }
 }
 

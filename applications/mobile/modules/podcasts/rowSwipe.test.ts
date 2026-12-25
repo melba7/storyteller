@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's episode rows (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
+import { type MenuFacts, menuLayout } from "./episodeMenuModel"
 import {
   SWIPE_BUTTON_WIDTH,
   createOpenRow,
@@ -13,9 +14,9 @@ describe("how far a row is swiped", () => {
   it("opens the button first, and does it from the middle of the row on", () => {
     expect(swipedSide(SWIPE_BUTTON_WIDTH, 370)).toBeNull()
     expect(swipedSide(184, 370)).toBeNull()
-    expect(swipedSide(185, 370)).toBe("next")
+    expect(swipedSide(185, 370)).toBe("right")
     expect(swipedSide(-184, 370)).toBeNull()
-    expect(swipedSide(-185, 370)).toBe("played")
+    expect(swipedSide(-185, 370)).toBe("left")
   })
 
   it("never does it before the whole button is out, on a narrow row either", () => {
@@ -28,24 +29,54 @@ describe("how far a row is swiped", () => {
 })
 
 describe("what a row can do", () => {
-  const spoken = (episode: { played: boolean; preview: boolean }) =>
-    rowActions(episode).map((action) => [action.name, action.spoken])
+  const sides = (facts: Partial<MenuFacts>) =>
+    rowActions(
+      menuLayout({
+        starred: false,
+        played: false,
+        archived: false,
+        queued: false,
+        preview: false,
+        download: null,
+        ...facts,
+      }),
+    ).map((action) => [action.side, action.title])
+  const download = {
+    title: "Download",
+    destructive: false,
+    icon: "arrow.down.circle",
+  }
 
   it("plays the episode next or changes its played mark", () => {
-    expect(spoken({ played: false, preview: false })).toEqual([
-      ["next", "Play Next"],
-      ["played", "Mark as Played"],
+    expect(sides({ download })).toEqual([
+      ["right", "Play Next"],
+      ["left", "Mark as Played"],
     ])
-    expect(spoken({ played: true, preview: false })).toEqual([
-      ["next", "Play Next"],
-      ["played", "Mark as Unplayed"],
+    expect(sides({ played: true, download })).toEqual([
+      ["right", "Play Next"],
+      ["left", "Mark as Unplayed"],
     ])
   })
 
   it("has no played mark for an episode that is not in the library", () => {
-    expect(spoken({ played: false, preview: true })).toEqual([
-      ["next", "Play Next"],
+    expect(sides({ preview: true })).toEqual([["right", "Play Next"]])
+  })
+
+  it("downloads or removes an episode in Up Next", () => {
+    expect(sides({ upNext: true, download })).toEqual([
+      ["right", "Download"],
+      ["left", "Remove from Up Next"],
     ])
+    expect(sides({ upNext: true })).toEqual([["left", "Remove from Up Next"]])
+  })
+
+  it("plays an episode of a playlist next or takes it out", () => {
+    const row: [string, string][] = [
+      ["right", "Play Next"],
+      ["left", "Remove from Playlist"],
+    ]
+    expect(sides({ playlist: true, download })).toEqual(row)
+    expect(sides({ playlist: true, preview: true })).toEqual(row)
   })
 })
 

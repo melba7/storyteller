@@ -3,7 +3,7 @@
 // Pure words and symbols for the playlist screens.
 import { type SFSymbol } from "sf-symbols-typescript"
 
-import { formatDuration } from "./library"
+import { type StoredEpisode, formatDuration } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import { type Playlist } from "./playlists"
 
@@ -23,9 +23,53 @@ export function playlistSymbol({
   return "dot.radiowaves.right"
 }
 
+/** The parts that say something, with a dot between them. */
+function joined(parts: readonly string[]): string {
+  return parts.filter((part) => part !== "").join(" · ")
+}
+
 /** "1 episode", "3 episodes". */
 export function episodeCount(count: number): string {
   return count === 1 ? "1 episode" : `${count} episodes`
+}
+
+/**
+ * The line of facts under a list's title: "12 episodes · 8 h 5 min". Lengths that are not known are
+ * left out, and so is the whole line of an empty list.
+ */
+export function listFacts(
+  episodes: readonly Pick<StoredEpisode, "durationSeconds">[],
+): string {
+  if (episodes.length === 0) return ""
+  const seconds = episodes.reduce(
+    (sum, { durationSeconds }) => sum + Math.max(0, durationSeconds ?? 0),
+    0,
+  )
+  return joined([episodeCount(episodes.length), formatDuration(seconds)])
+}
+
+/** The same for the bookmarks: "7 bookmarks · 3 episodes". */
+export function bookmarkFacts(count: number, episodes: number): string {
+  if (count === 0) return ""
+  return joined([
+    count === 1 ? "1 bookmark" : `${count} bookmarks`,
+    episodeCount(episodes),
+  ])
+}
+
+/** The same for what is on the phone: "13 episodes · 713 MB". */
+export function downloadFacts(count: number, storage: string): string {
+  return count === 0 ? "" : joined([episodeCount(count), storage])
+}
+
+/** The first four different covers of a list, for its picture. */
+export function fourCovers(covers: Iterable<string | null>): string[] {
+  const found = new Set<string>()
+  for (const cover of covers) {
+    if (cover !== null) found.add(cover)
+    if (found.size === 4) break
+  }
+  return [...found]
 }
 
 /** A playlist row's second line: "12 episodes · Unplayed · Starred". The count waits until known. */
@@ -33,17 +77,13 @@ export function playlistLine(
   count: number | undefined,
   summary: string,
 ): string {
-  return [count === undefined ? "" : episodeCount(count), summary]
-    .filter((part) => part !== "")
-    .join(" · ")
+  return joined([count === undefined ? "" : episodeCount(count), summary])
 }
 
 /** What a row of a hand-filled playlist says under its title: the show and the length. */
 export function entryDetails(entry: PlaylistEntry): string {
   const { episode, show } = entry
-  return [show?.title ?? "", formatDuration(episode.durationSeconds)]
-    .filter((part) => part !== "")
-    .join(" · ")
+  return joined([show?.title ?? "", formatDuration(episode.durationSeconds)])
 }
 
 /** For VoiceOver on a playlist row. */

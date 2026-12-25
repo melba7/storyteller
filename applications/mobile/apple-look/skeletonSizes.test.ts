@@ -1,22 +1,18 @@
 // LOFI-FORK: the sizes the loading shapes share with the real content (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { RADIUS } from "./look"
 import {
   CONTINUE_CARD,
   EPISODE_LIST_ROW,
   EPISODE_ROW,
-  UP_NEXT_CARD,
-  artworkCorner,
   bookCoverSize,
   bookPageCoverSize,
   bookTileCover,
   continueCardSize,
   episodeListRowHeight,
-  skeletonGridCells,
+  skeletonGridRows,
   skeletonRowCount,
   skeletonSides,
-  upNextControlsRoom,
 } from "./skeletonSizes"
 
 describe("bookCoverSize", () => {
@@ -64,33 +60,28 @@ describe("continueCardSize", () => {
 })
 
 describe("EPISODE_ROW", () => {
-  it("has a 56 pt square", () => {
-    expect(EPISODE_ROW.square).toBe(56)
+  it("is a row in an order: a cover of 48 in 56", () => {
+    expect(EPISODE_ROW.square).toBe(48)
+    expect(EPISODE_ROW.height).toBe(56)
   })
 })
 
 describe("episodeListRowHeight", () => {
-  it("is as tall as an episode row with its 96 pt artwork and its buttons", () => {
-    // EpisodeRow: py-3, the artwork, gap-2, the 44 pt "..." button and the line under it.
-    expect(EPISODE_LIST_ROW.artwork).toBe(96)
-    expect(episodeListRowHeight()).toBe(12 + 96 + 8 + 44 + 12 + 1)
-  })
-})
-
-describe("UP_NEXT_CARD", () => {
-  it("has a 22 pt corner and 44 pt buttons", () => {
-    expect(UP_NEXT_CARD.radius).toBe(22)
-    expect(UP_NEXT_CARD.button).toBe(44)
+  it("is as tall as a row with text, 179 to 184 at the text size of Mo's phone", () => {
+    expect(EPISODE_LIST_ROW.picture).toBe(90)
+    // The date, two lines of title and two of text, with the pill of 29 under them.
+    expect(episodeListRowHeight(1.118)).toBeGreaterThanOrEqual(179)
+    expect(episodeListRowHeight(1.118)).toBeLessThanOrEqual(184)
   })
 
-  it("keeps room under the words for the buttons, their margin and a gap", () => {
-    expect(upNextControlsRoom()).toBe(70)
+  it("grows with the text", () => {
+    expect(episodeListRowHeight(2)).toBeGreaterThan(episodeListRowHeight(1))
   })
 })
 
 describe("skeletonRowCount", () => {
   it("fills the window with rows", () => {
-    expect(skeletonRowCount(667)).toBe(10)
+    expect(skeletonRowCount(500)).toBe(9)
   })
 
   it("takes a row's own height, so taller episode rows are fewer", () => {
@@ -103,15 +94,15 @@ describe("skeletonRowCount", () => {
   })
 })
 
-describe("skeletonGridCells", () => {
-  it("is whole rows that fill the window", () => {
-    // Cells of 111 pt with 12 pt under each: 6 rows reach past 667 pt.
-    expect(skeletonGridCells(667, 111, 3)).toBe(18)
+describe("skeletonGridRows", () => {
+  it("fills the window with whole rows, whatever is under the covers", () => {
+    expect(skeletonGridRows(678, 160 + 65)).toBe(4)
+    expect(skeletonGridRows(669, 160 + 65)).toBe(3)
   })
 
-  it("is at least one row and at most 8", () => {
-    expect(skeletonGridCells(0, 111, 4)).toBe(4)
-    expect(skeletonGridCells(5000, 50, 2)).toBe(16)
+  it("is at least one and at most eight", () => {
+    expect(skeletonGridRows(0, 200)).toBe(1)
+    expect(skeletonGridRows(5000, 100)).toBe(8)
   })
 })
 
@@ -138,13 +129,5 @@ describe("skeletonSides", () => {
       paddingLeft: 0,
       paddingRight: 0,
     })
-  })
-})
-
-describe("artworkCorner", () => {
-  it("is the corner `Artwork` draws at that size", () => {
-    expect(artworkCorner(56)).toBe(RADIUS.smallCover)
-    expect(artworkCorner(111)).toBe(RADIUS.cover)
-    expect(artworkCorner(300)).toBe(RADIUS.picture)
   })
 })

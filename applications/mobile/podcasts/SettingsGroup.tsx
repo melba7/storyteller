@@ -1,23 +1,28 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { ChevronRight, type LucideIcon } from "lucide-react-native"
+//
+// The groups of apple-look/GroupedList.tsx for rows that bring their own line (`ROW`). For new
+// pages use `GroupedSection` and `GroupedRow`, which draw the lines by themselves.
+import type { LucideIcon } from "lucide-react-native"
 import type { ReactNode } from "react"
-import { View } from "react-native"
+import { Pressable, View } from "react-native"
 
+import {
+  RowChevron,
+  RowSymbol,
+  groupTitleClass,
+  useGroupClass,
+} from "@/apple-look/GroupedList"
 import { Icon } from "@/components/ui/icon"
 import { Switch } from "@/components/ui/switch"
 import { Text } from "@/components/ui/text"
+import { timedPress } from "@/modules/podcasts/routes"
 
-import { PressableScale } from "./PressableScale"
-
-/**
- * The line under a row. It is `border-foreground/10` because in the Dark theme `--color-border`
- * equals the card's colour, so it would not show.
- */
-export const ROW = "border-foreground/10 border-b"
+/** The line under a row. */
+export const ROW = "border-border border-b"
 
 /**
- * A titled card of settings rows: a muted title-case header over a rounded card. Give each
- * row `ROW`; the inner `-mb-px` pushes the last row's line out of the card, where it is clipped.
+ * A titled group of settings rows. Give each row `ROW`; the inner `-mb-px` pushes the last row's
+ * line out of the box, where it is clipped.
  */
 export function SettingsGroup({
   title,
@@ -26,17 +31,33 @@ export function SettingsGroup({
   title: string
   children: ReactNode
 }) {
+  const group = useGroupClass()
   return (
-    <View className="pt-6">
+    <View className="pt-9">
       <Text
-        className="text-muted-foreground px-4 pb-2 text-sm font-semibold"
+        variant="cardTitle"
+        className={groupTitleClass}
         accessibilityRole="header"
       >
         {title}
       </Text>
-      <View className="bg-secondary overflow-hidden rounded-3xl px-4">
+      <View className={`${group} px-5`}>
         <View className="-mb-px">{children}</View>
       </View>
+    </View>
+  )
+}
+
+/** A row's words: the title, and a quiet line under it. */
+function Words({ title, body }: { title: string; body: string }) {
+  return (
+    <View className="flex-1">
+      <Text variant="body">{title}</Text>
+      {body === "" ? null : (
+        <Text variant="caption" className="text-muted-foreground mt-0.5">
+          {body}
+        </Text>
+      )}
     </View>
   )
 }
@@ -54,11 +75,8 @@ export function SwitchRow({
   onChange: (on: boolean) => void
 }) {
   return (
-    <View className={`${ROW} flex-row items-center gap-3 py-3`}>
-      <View className="flex-1">
-        <Text className="font-semibold">{title}</Text>
-        <Text className="text-muted-foreground text-sm">{body}</Text>
-      </View>
+    <View className={`${ROW} min-h-[54px] flex-row items-center gap-3 py-2.5`}>
+      <Words title={title} body={body} />
       {checked === null ? null : (
         <Switch
           accessibilityLabel={title}
@@ -70,7 +88,7 @@ export function SwitchRow({
   )
 }
 
-/** A row that opens another screen: an icon, a title, a line under it and a chevron. */
+/** A row that opens another screen: a symbol, a title, a line under it and a chevron. */
 export function LinkRow({
   icon,
   title,
@@ -85,22 +103,22 @@ export function LinkRow({
   onPress: () => void
 }) {
   return (
-    <PressableScale
-      size="row"
-      // Wider than the words by 8 pt on each side, so the highlight does not touch them.
-      className="active:bg-foreground/5 -mx-2 rounded-xl px-2"
+    <Pressable
+      // To the group's sides, so that the whole row answers.
+      className="active:bg-foreground/10 -mx-5 flex-row items-center gap-3 pl-5"
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={timedPress(onPress)}
     >
-      <View className={`${ROW} flex-row items-center gap-3 py-3`}>
+      <RowSymbol>
         <Icon as={icon} size={22} className="text-primary" />
-        <View className="flex-1">
-          <Text className="font-semibold">{title}</Text>
-          <Text className="text-muted-foreground text-sm">{body}</Text>
-        </View>
-        <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
+      </RowSymbol>
+      <View
+        className={`${ROW} min-h-[54px] flex-1 flex-row items-center gap-3 py-2.5 pr-5`}
+      >
+        <Words title={title} body={body} />
+        <RowChevron />
       </View>
-    </PressableScale>
+    </Pressable>
   )
 }

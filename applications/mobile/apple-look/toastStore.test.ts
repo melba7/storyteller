@@ -1,0 +1,58 @@
+// LOFI-FORK: the short line that says what was just done (see FORK.md).
+import { describe, expect, it, vi } from "vitest"
+
+import { TOAST_MS, UNDO_MS, createToasts } from "./toastStore"
+
+function setup() {
+  const waiting: { run: () => void; ms: number; off: boolean }[] = []
+  const toasts = createToasts((run, ms) => {
+    const one = { run, ms, off: false }
+    waiting.push(one)
+    return () => {
+      one.off = true
+    }
+  })
+  return { toasts, waiting }
+}
+
+describe("the line that says what was done", () => {
+  it("goes by itself, and later when it offers Undo", () => {
+    const { toasts, waiting } = setup()
+    toasts.show({ text: "Saved" })
+    expect(waiting[0]?.ms).toBe(TOAST_MS)
+    waiting[0]?.run()
+    expect(toasts.get()).toBeNull()
+    toasts.show({ text: "Archived", undo: () => {} })
+    expect(waiting[1]?.ms).toBe(UNDO_MS)
+  })
+
+  it("shows one at a time, and a new one stays its own time", () => {
+    const { toasts, waiting } = setup()
+    toasts.show({ text: "Saved" })
+    toasts.show({ text: "Added to Up Next" })
+    expect(toasts.get()?.text).toBe("Added to Up Next")
+    expect(waiting[0]?.off).toBe(true)
+    expect(waiting[1]?.off).toBe(false)
+  })
+
+  it("takes back what was done once, and is gone", () => {
+    const { toasts } = setup()
+    const undo = vi.fn()
+    toasts.show({ text: "Archived", undo })
+    toasts.undo()
+    toasts.undo()
+    expect(undo).toHaveBeenCalledTimes(1)
+    expect(toasts.get()).toBeNull()
+  })
+
+  it("is drawn in one place, the one on top", () => {
+    const { toasts } = setup()
+    const tabsGone = toasts.addHost(1)
+    const playerGone = toasts.addHost(2)
+    expect(toasts.top()).toBe(2)
+    playerGone()
+    expect(toasts.top()).toBe(1)
+    tabsGone()
+    expect(toasts.top()).toBeNull()
+  })
+})
