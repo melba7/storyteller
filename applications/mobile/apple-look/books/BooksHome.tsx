@@ -54,7 +54,9 @@ export function BooksHome() {
   const tile = useCardCover()
   const room = useFreeHeight()
   // Until the servers have answered there may be books on their way.
-  const waits = state === "reading" || (books.length === 0 && refreshing)
+  const waits =
+    state === "reading" ||
+    (state !== "failed" && books.length === 0 && refreshing)
   // The first shelf is always there, also without a book.
   const [reading, ...others] = useShelves(books) as [BookShelf, ...BookShelf[]]
   const shown = state === "failed" || waits ? NO_BOOKS : books
@@ -83,15 +85,17 @@ export function BooksHome() {
           >
             <SignInAgainCard />
             <PullProblem problem={problem} />
-            {top.card ? <ContinueCard books={books} tile={tile} /> : null}
+            {waits ? (
+              <BooksHomeSkeleton />
+            ) : top.card ? (
+              <ContinueCard books={books} tile={tile} />
+            ) : null}
           </HomeTop>
           {state === "failed" ? (
             <InTheRoom>
               <BooksUnread />
             </InTheRoom>
-          ) : waits ? (
-            <BooksHomeSkeleton />
-          ) : books.length === 0 ? (
+          ) : waits ? null : books.length === 0 ? (
             <InTheRoom>
               <NoBooksYet />
             </InTheRoom>

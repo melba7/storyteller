@@ -20,10 +20,10 @@ import { useBookTab } from "./useBookTab"
 import { useCardCover } from "./useCardCover"
 
 /**
- * The switch, and under it what `children` are: notes and the Continue card. On the open phone that
- * is the left half, and at its right the next books that are read (`beside`) stand as rows: their
- * heading in the switch's row, and they themselves from the upper edge of what is under the switch.
- * In every other window, and without such books, the left column is the whole page.
+ * The switch, and under it what `children` are: notes and the Continue card, or grey shapes. On the
+ * open phone that is the left half, and at its right the next books that are read (`beside`) stand
+ * as rows: their heading in the switch's row, and they themselves from the upper edge of what is
+ * under the switch. In every other window, and without such books, the left column is the whole page.
  */
 export function HomeTop({
   title,
@@ -58,11 +58,10 @@ export function HomeTop({
           </PaneFrame>
         ) : null}
       </View>
-      <View className="flex-row">
+      {/* The switch has a little air of its own under it. */}
+      <View className="flex-row pt-2">
         <PaneFrame room={left}>
           <View className="gap-4" style={column}>
-            {/* Keeps what follows away from the switch. Where nothing follows it takes no room. */}
-            <View />
             {children}
           </View>
         </PaneFrame>
@@ -115,21 +114,19 @@ function Rows({
   const { width } = usePageFrame()
   return (
     <Arrive>
-      <View className="pt-4" style={[besideFold, { width }]}>
-        <View
-          className={books.length === BESIDE_CARD ? "justify-between" : ""}
-          style={{ minHeight: height, gap: CARD_ROWS.gap }}
-        >
-          {books.map((book) => (
-            <BookRow
-              key={book.uuid}
-              book={book}
-              width={width}
-              cover={CARD_ROWS.cover}
-              tab={tab}
-            />
-          ))}
-        </View>
+      <View
+        className={books.length === BESIDE_CARD ? "justify-between" : ""}
+        style={[besideFold, { width, minHeight: height, gap: CARD_ROWS.gap }]}
+      >
+        {books.map((book) => (
+          <BookRow
+            key={book.uuid}
+            book={book}
+            width={width}
+            cover={CARD_ROWS.cover}
+            tab={tab}
+          />
+        ))}
       </View>
     </Arrive>
   )

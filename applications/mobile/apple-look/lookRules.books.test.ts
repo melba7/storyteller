@@ -97,6 +97,13 @@ describe("Home on the open phone", () => {
     )
     expect(TOP).not.toMatch(/BUTTON|SWITCH/)
   })
+
+  it("has the grey shape of the card where the card will be", () => {
+    // Both stand in the same place under the switch, so nothing moves when the books are read.
+    expect(SCREENS.get(join("apple-look", "books", "BooksHome.tsx"))).toMatch(
+      /<HomeTop\b[^]*?\{waits \? \(\s*<BooksHomeSkeleton \/>\s*\) : top\.card \? \(\s*<ContinueCard\b[^]*?<\/HomeTop>/,
+    )
+  })
 })
 
 describe("New", () => {
