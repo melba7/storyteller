@@ -39,9 +39,14 @@ hold() {
   HELD=""
   press_on "$1" 1.2 && sleep 1 && [ "$(names | grep -c "$2")" -gt 0 ] && HELD=yes
 }
-# Only when a menu is up: without one the tap would open what lies under it.
+# Only when a menu is up: without one the tap would open what lies under it. The strip between the
+# clock and the tabs is free in every position. What was held opens its page when it is tapped.
 close_menu() {
-  [ -n "$HELD" ] && tap 30 330 && sleep 1
+  local size w h
+  size="$(seen_screen)"
+  w="$(echo "$size" | cut -d ' ' -f 2)"
+  h="$(echo "$size" | cut -d ' ' -f 3)"
+  [ -n "$HELD" ] && tap $((w - 40)) $((h * 40 / 100)) && sleep 1
   HELD=""
 }
 # Down to what is called NAME, at most LAST screens.
