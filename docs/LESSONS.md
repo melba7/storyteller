@@ -830,3 +830,6 @@ One line per lesson.
   app with the same scores. Three edge rules from the time of Apple's model
   still cut its ads. Measure a finder in the app's own code, and when a new one
   takes over, try each old rule behind it alone.
+- 2026-12-25: A new file in `lofi/` clashed by name with one the unmerged
+  redesign branch had made (`useBookSounds.ts`). Before adding files beside a
+  big open branch, list its new files (`git diff --stat main...branch`).

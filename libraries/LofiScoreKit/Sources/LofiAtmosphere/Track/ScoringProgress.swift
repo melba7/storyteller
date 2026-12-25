@@ -20,6 +20,23 @@ public final class ScoringProgress: @unchecked Sendable {
     private var failed = 0
     /// Failures of the main pass: those scenes never arrive as entries.
     private var failedScenes = 0
+    private var stopSeen: StopReason?
+
+    /// Why every later request would fail the same way, so the run stops rather than spend
+    /// hours failing scene after scene; the next run carries on where it stopped.
+    public enum StopReason: Equatable, Sendable {
+        /// Claude is signed out, or its key was refused.
+        case signedOut
+        /// The Claude plan's usage limit (its 5-hour window) is used up.
+        case planLimit
+    }
+
+    /// The reason to stop, once a failure gave one.
+    public var stopReason: StopReason? {
+        lock.lock()
+        defer { lock.unlock() }
+        return stopSeen
+    }
 
     /// - Parameters:
     ///   - planned: the scenes of the main pass, counting the ones already there.
@@ -53,9 +70,19 @@ public final class ScoringProgress: @unchecked Sendable {
         failed += 1
         if mainPassEnded == nil, failedScenes < toScore { failedScenes += 1 }
         let count = failed
+        let stop = stopSeen == nil ? Self.stopReason(for: reason) : nil
+        if let stop { stopSeen = stop }
         lock.unlock()
-        guard count == 1 || count % 10 == 0 else { return nil }
         let short = reason.count > 160 ? String(reason.prefix(160)) + "…" : reason
+        switch stop {
+        case .signedOut:
+            return "  stopping: \(count) failed so far; Claude is signed out (authentication_error), so every request would fail; sign in again and the next run carries on: \(short)"
+        case .planLimit:
+            return "  stopping: \(count) failed so far; the Claude plan's usage limit is used up, so every request would fail until it resets; the next run carries on: \(short)"
+        case nil:
+            break
+        }
+        guard count == 1 || count % 10 == 0 else { return nil }
         return "  \(count) failed so far (they are skipped; run again without --rescore to retry them): \(short)"
     }
 
@@ -95,6 +122,13 @@ public final class ScoringProgress: @unchecked Sendable {
             text += "; done in at most \(Self.minutes(left)) (\(clock(now.addingTimeInterval(left))))"
         }
         return text
+    }
+
+    static func stopReason(for reason: String) -> StopReason? {
+        if reason.contains("authentication_error") || reason.contains("API key rejected") { return .signedOut }
+        // A short burst of 429s is retried by the transport; this is the plan's window.
+        if reason.contains("hour limit") || reason.contains("usage limit") { return .planLimit }
+        return nil
     }
 
     static func percent(_ part: Int, of whole: Int) -> String {
