@@ -147,12 +147,9 @@ test("each page is reached from a place that puts the page before it away", () =
     "",
     "podcasts/(tabs)/(home)",
   ])
-  // The reader draws a book's highlights only when it opens that book for the second time.
-  const reader = "read/id-of-lamp?format=readaloud"
-  assert.deepEqual(way("reader", "fonts"), ["", reader, "", reader])
   assert.deepEqual(way("reading-settings", "reader"), [
     "",
-    reader,
+    "read/id-of-lamp?format=readaloud",
     "reading-settings",
   ])
   assert.throws(

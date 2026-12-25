@@ -64,6 +64,13 @@ const LINKS = {
   "reader-search": [READER, `navigation-menu/search?${inBook}`],
   "reader-previously": [READER, `navigation-menu/previously?${inBook}`],
   "reading-settings": [READER, "reading-settings"],
+  "reader-speed": [READER, "speed-menu?uuid={lamp}"],
+  "reader-sleep": [READER, "sleep"],
+  "reader-sounds": [READER, "sounds"],
+  // The sentence that is read aloud is marked.
+  "reader-playing": ["continue?book={lamp}&format=readaloud", READER],
+  "reader-broken": ["read/{bookLong}?format=readaloud"],
+  "reader-missing": ["read/no-such-book?format=readaloud"],
 
   home: [HOME],
   show: [`${HOME}/show/{show}`],
@@ -272,15 +279,12 @@ export function readOrder(words) {
  * them. The first one is always a place to start from: Books' Home, or Podcasts' first page of a
  * tab. It puts away what the page before has left open, and gives the page its Back button.
  * From a page of Books the way to Podcasts leads over Books home too: with a sheet of the reader
- * open, all of Podcasts would come up inside another sheet. And the reader is opened twice, because
- * it draws a book's highlights only when it has shown that book less than a minute before.
+ * open, all of Podcasts would come up inside another sheet.
  */
 export function wayTo({ name, links }, ids, before) {
   const tab = /^podcasts\/\(tabs\)\/\(\w+\)/.exec(links[0] ?? "")?.[0] ?? ""
   const way = links[0] === tab ? [...links] : [tab, ...links]
   if (tab && before && !inPodcasts(before.links)) way.unshift("")
-  if (links[0] === READER && before?.links[0] !== READER)
-    way.unshift("", READER)
   return way.map((link) =>
     link.replaceAll(/\{(\w+)\}/g, (_, key) => {
       if (!ids[key])
