@@ -12,6 +12,8 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 import { lowCover } from "./bookPage"
 import { type CoverKind } from "./bookSizes"
 
+/** Between the bar's row and the cover, where the bar's buttons are not at the side. */
+const UNDER_BAR = 10
 /** The mini player at the bottom, and the same with the tabs under it where they are not at the side. */
 const UNDER = { strip: 72, tabs: 119 } as const
 /** Between the cover and the words. */
@@ -34,9 +36,10 @@ export function useLowCover(kind: CoverKind): {
 } | null {
   const window = useWindowFrame()
   const { left } = usePageFrame()
-  const { marginTop: top, barHeight } = useEpisodeTop()
+  const { marginTop, barHeight } = useEpisodeTop()
   const strip = useWhenSeen(useVerticalBarEdgeIOS()) !== null
   if (!fillsScreen(window)) return null
+  const top = strip ? marginTop : UNDER_BAR
   const under = strip ? UNDER.strip : UNDER.tabs
   const free = window.height - barHeight - top - under - SPACE.insideCard
   const cover = lowCover(free, kind)

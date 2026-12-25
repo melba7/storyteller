@@ -66,6 +66,7 @@ export function PullProblem({ problem }: { problem: string | null }) {
  */
 export function BooksGrid({
   title,
+  long = false,
   books,
   empty,
   header,
@@ -76,6 +77,8 @@ export function BooksGrid({
 }: {
   /** The page's title, unless the `header` brings it. */
   title?: string
+  /** Whether it needs more than one line (`useLongTitle()`). */
+  long?: boolean
   books: BookWithRelations[]
   /** What the page says when there are no books. */
   empty: ComponentProps<typeof EmptyState>
@@ -133,7 +136,7 @@ export function BooksGrid({
       ListHeaderComponent={
         <>
           <View style={{ marginLeft: -left, marginRight: -right }}>
-            {title ? <PageTitle>{title}</PageTitle> : null}
+            {title ? <PageTitle whole={long}>{title}</PageTitle> : null}
             {header}
             <PullProblem problem={problem} />
           </View>

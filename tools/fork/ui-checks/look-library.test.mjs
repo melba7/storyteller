@@ -97,12 +97,15 @@ ALTER TABLE book ADD COLUMN server_uuid;\n`,
       key,
     )
   for (const [key, id] of ids.filter((pair) => !ofBooks.includes(pair))) {
-    const table = ["author", "narrator"].includes(key) ? "creator" : key
+    const group = key.replace("Long", "")
+    const table = ["author", "narrator"].includes(group) ? "creator" : group
     const column = `${table}_uuid`
     const found = ask(
       `SELECT count(*) FROM book_to_${table} WHERE ${column} = '${id}'`,
     )
-    assert.ok(found[0][0] > 1, `${key}: a page with one book says little`)
+    // Only the author with the long name has a single book: a page can look like that, too.
+    const least = key === "authorLong" ? 1 : 2
+    assert.ok(found[0][0] >= least, `${key}: a page with one book says little`)
   }
 })
 

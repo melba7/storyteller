@@ -112,6 +112,9 @@ export function bookData(now, address) {
       bookAudio: uuids.get("Tin"),
       bookFailed: uuids.get("How to Fold a Map"),
       author: of("creator", "Oskar Lind"),
+      // Names that are longer than a line, one of them of an author with a single book.
+      authorLong: of("creator", "Wilhelmina Featherstonehaugh-Cholmondeley"),
+      seriesLong: of("series", "The Mill Town Mysteries"),
       narrator: of("creator", "Theo Grant"),
       series: of("series", "The River Books"),
       collection: of("collection", "Favourites"),

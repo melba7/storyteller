@@ -75,7 +75,11 @@ export function BookPageSkeleton() {
         contentInsetAdjustmentBehavior="automatic"
       >
         <View
-          style={{ marginTop: beside ? BESIDE.title - barHeight : marginTop }}
+          style={{
+            marginTop: beside
+              ? BESIDE.title - barHeight
+              : (low?.top ?? marginTop),
+          }}
         >
           <SkeletonGroup>
             {beside ? null : low ? (

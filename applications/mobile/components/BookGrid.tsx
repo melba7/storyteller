@@ -5,6 +5,7 @@ import { View } from "react-native"
 
 import { LargeTitleBar } from "@/apple-look/LargeTitleBar"
 import { BooksGrid } from "@/apple-look/books/BooksGrid"
+import { useLongTitle } from "@/apple-look/useLongTitle"
 import { type BookWithRelations } from "@/database/books"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 
@@ -40,9 +41,10 @@ export function BookGrid({
   ready = true,
   about,
 }: Props) {
+  const { long, bar } = useLongTitle(title)
   const grid = (
     <BooksGrid
-      {...(usesSystemHeader ? { title } : {})}
+      {...(usesSystemHeader ? { title, long } : {})}
       books={books}
       empty={empty}
       refreshable={refreshable}
@@ -60,7 +62,7 @@ export function BookGrid({
         {/* Header options rather than views, so that iOS is free to host the
             bar — and the back action in particular — in the iPhone Duo rail. */}
         <RouterStack.Header style={{ shadowColor: "transparent" }} />
-        <LargeTitleBar large title={title} />
+        <LargeTitleBar {...bar} title={title} />
         <ScreenBackButton />
         <MiniPlayerWidget />
       </>
