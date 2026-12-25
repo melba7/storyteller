@@ -9,9 +9,10 @@ import { BUTTON } from "@/apple-look/look"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
+import { spokenLength } from "@/modules/podcasts/lengths"
 
 import { type Does, downloadEntries, entryOf } from "./bookMenu"
-import { downloadLook, pillWords, wordsIn } from "./bookPage"
+import { downloadLook, howFar, pillWords, wordsIn } from "./bookPage"
 import { type Format, carryOn } from "./carryOn"
 
 const LISTEN = { name: "headphones", fallback: Headphones } as const
@@ -35,19 +36,15 @@ interface Props {
 export function BookButtons({ book, available, act, width }: Props) {
   const ways = carryOn(book)
   const progress = useShownProgress(book)
-  const scale = useWindowDimensions().fontScale
   if (!ways) {
     return (
       <FetchPill book={book} available={available} act={act} width={width} />
     )
   }
   const { now, other } = ways
-  const [, left] = pillWords(now, progress).split(" · ")
+  const far = howFar(now.way, progress, spokenLength)
   const inColumn = width !== undefined
   const gap = inColumn ? BUTTON.between : BUTTON.besidePill
-  const room = inColumn
-    ? { width: other ? width - gap - BUTTON.height : width, scale }
-    : undefined
   return (
     <View
       className="max-w-full flex-row items-center justify-center"
@@ -56,10 +53,10 @@ export function BookButtons({ book, available, act, width }: Props) {
       <View className={inColumn ? "flex-1" : "shrink"}>
         <MainPill
           wide={inColumn}
-          label={pillWords(now, progress, room)}
+          label={pillWords(now, progress !== null)}
           symbol={now.way === "listen" ? PLAY : READ}
           accessibilityLabel={`${now.way === "listen" ? "Listen to" : "Read"} ${book.title}`}
-          {...(left ? { accessibilityHint: left } : {})}
+          {...(far ? { accessibilityHint: far } : {})}
           onPress={() => act({ what: "carryOn", way: now })}
         />
       </View>

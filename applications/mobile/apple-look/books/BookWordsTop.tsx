@@ -3,6 +3,7 @@
 import { View, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { usePageFrame } from "@/podcasts/usePageFrame"
@@ -151,7 +152,9 @@ function Names({
   )
 }
 
-/** "Readaloud · Downloaded · Reading". While something is fetched a small ring stands before it. */
+/**
+ * "Readaloud · Downloaded · 8h 15m left". While something is fetched a small ring stands before it.
+ */
 function Facts({
   book,
   available,
@@ -160,7 +163,8 @@ function Facts({
   available: readonly Format[]
 }) {
   const tone = useTone()
-  const { words, part } = factsLine(book, available)
+  const progress = useShownProgress(book)
+  const { words, part } = factsLine(book, available, progress)
   if (words.length === 0) return null
   return (
     <View className="flex-row items-center gap-1.5 pt-3">

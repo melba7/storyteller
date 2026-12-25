@@ -9,7 +9,6 @@ import { type UUID } from "@/uuid"
 
 import { statusName } from "./bookMenu"
 import { type Format, type Way, carryOn, isReadaloud } from "./carryOn"
-import { timeLeft } from "./tileWords"
 
 /** A letter of a pill's words at the normal text size, and how far they grow and shrink there. */
 const PILL_LETTER = { width: 10, most: 1.4, least: 0.85 } as const
@@ -34,23 +33,33 @@ export function wordsIn(
 }
 
 /**
- * The words of the white pill: what a tap does, and how much is left of a book that is begun. In a
- * `room` that is narrow it says less.
+ * The words of the white pill: only what a tap does. With the time that is left it would be 275
+ * wide, where Apple's is 204, so in every window the quiet line says how far one is.
  */
-export function pillWords(
-  { way }: Pick<Way, "way">,
-  progress: { fraction: number; left?: number } | null,
-  room?: PillRoom,
-): string {
-  if (!progress) return way === "listen" ? "Listen" : "Read"
-  const { fraction, left } = progress
-  const verb = way === "listen" ? "Resume" : "Read"
-  const percent = `${verb} · ${Math.round(fraction * 100)}%`
-  const whole =
-    way === "listen" && left !== undefined && left >= 60
-      ? `${verb} · ${timeLeft(left)}`
-      : percent
-  return room ? wordsIn(room, [whole, percent, verb]) : whole
+export function pillWords({ way }: Pick<Way, "way">, begun: boolean): string {
+  if (way === "read") return "Read"
+  return begun ? "Resume" : "Listen"
+}
+
+type Progress = { fraction: number; left?: number } | null
+
+/**
+ * How far one is in a book that is begun: the time that is left of one that is listened to, as on
+ * Home's card, and how much is read of any other. It never breaks at the end of a line. `write` is
+ * `spokenLength` for VoiceOver.
+ */
+export function howFar(
+  way: Way["way"] | undefined,
+  progress: Progress,
+  write = shortLength,
+): string | null {
+  if (!progress) return null
+  const { fraction, left = 0 } = progress
+  const words =
+    way !== "read" && left >= 60
+      ? `${write(left)} left`
+      : `${Math.round(fraction * 100)}% read`
+  return words.replaceAll(" ", "\u00a0")
 }
 
 type Files = Partial<
@@ -109,8 +118,9 @@ function formatsOf(
 
 /**
  * The quiet line under the text: what the book is, whether it is on the phone and how it stands with
- * Mo ("Readaloud · Downloaded · Reading"). `part` is how far a download is, 0 to 1. While nothing of
- * the book is here the white pill fetches it and says all about that.
+ * Mo ("Readaloud · Downloaded · To Read"). It ends with how far one is, which says "Reading" too.
+ * `part` is how far a download is, 0 to 1. While nothing of the book is here the white pill fetches
+ * it and says all about that.
  */
 export function factsLine(
   book: Pick<
@@ -118,18 +128,22 @@ export function factsLine(
     "ebook" | "audiobook" | "readaloud" | "status" | "position"
   >,
   available: readonly Format[],
+  progress: Progress,
 ): { words: string[]; part?: number } {
-  const look = carryOn(book) ? downloadLook(book, available) : null
+  const ways = carryOn(book)
+  const look = ways ? downloadLook(book, available) : null
   const phone =
     look?.part === undefined
       ? look?.here && look.label
       : look.label === "Waiting"
         ? "Waiting to Download"
         : `Downloading ${look.label}`
+  const status = book.status && statusName(book.status.name)
   const words = [
     formatsOf(book)[0],
     phone,
-    book.status && statusName(book.status.name),
+    progress && status === "Reading" ? null : status,
+    howFar(ways?.now.way, progress),
   ].filter((word) => typeof word === "string")
   return look?.part === undefined ? { words } : { words, part: look.part }
 }

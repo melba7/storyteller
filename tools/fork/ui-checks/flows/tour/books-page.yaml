@@ -40,8 +40,8 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: b24-page-status-picked
-# The quiet line under the text says how the book stands.
-- assertVisible: "Readaloud · Downloaded · To Read"
+# The quiet line under the text says how the book stands, and ends with how far one is.
+- assertVisible: "Readaloud · Downloaded · To Read.*"
 - swipe:
     start: 50%, 80%
     end: 50%, 25%
