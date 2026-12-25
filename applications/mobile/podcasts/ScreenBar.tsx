@@ -5,18 +5,21 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { CircleUserRound } from "lucide-react-native"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
-import { Pressable, ScrollView, useWindowDimensions } from "react-native"
+import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
-import { useStandingFold } from "@/apple-look/Halves"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
+import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { SFIcon } from "./SFIcon"
+import { PageTopShade } from "./TopShade"
 import { dotsLast, foldBarItems } from "./foldBarItems"
+import { useClearTop } from "./useClearTop"
 
 export interface ScreenBarProps {
   title: string
@@ -30,8 +33,15 @@ export interface ScreenBarProps {
    * most three. A menu with the symbol "ellipsis" always stands last.
    */
   right?: ReactNode
-  /** A large title that leaves with the page; otherwise a small one that stays. */
+  /**
+   * A large title that leaves with the page; otherwise a small one that stays. With the strip at
+   * the side iOS draws none: what the page scrolls begins with a `PageTitle` (apple-look).
+   */
   large?: boolean
+  /** The page has iOS's search field (`Stack.SearchBar`). */
+  search?: boolean
+  /** The page is in a sheet, where iOS always draws the title. */
+  inSheet?: boolean
   /**
    * The round account button at the right end of the title's row (a tab root's): it opens Profile
    * as a sheet.
@@ -39,11 +49,6 @@ export interface ScreenBarProps {
   account?: boolean
   /** Keeps the title for VoiceOver and the back button but draws none. */
   titleHidden?: boolean
-  /**
-   * The page has two halves on the open phone (apple-look/Halves.tsx). iOS would draw the title
-   * over the left one, so the lists have a `PaneTitle` there and the bar draws none.
-   */
-  halves?: boolean
 }
 
 /**
@@ -94,15 +99,19 @@ export function ScreenBar({
   left,
   right,
   large = false,
+  search = false,
+  inSheet = false,
   account = false,
   titleHidden = false,
-  halves = false,
 }: ScreenBarProps) {
   const foreground = useCSSVariable("--color-foreground") as string
   const { fontScale } = useWindowDimensions()
   const window = useWindowFrame()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
-  const inHalves = useStandingFold() !== null && halves
+  // Where the field has a row of its own under the title, the title stays iOS's.
+  const overField = search && (window.width < WIDE_FROM || fillsScreen(window))
+  const inPage = large && !inSheet && strip !== null && !overField
+  const clearTop = useClearTop()
   const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
   const ownItems = dotsLast(toolbarItems(right))
@@ -124,7 +133,7 @@ export function ScreenBar({
   // A hidden title is drawn in no colour rather than swapped for a custom header title: options set
   // through Stack.Screen stay after it unmounts, so the title could never come back. VoiceOver
   // still reads it.
-  const color = titleHidden || inHalves ? "transparent" : foreground
+  const color = titleHidden || inPage ? "transparent" : foreground
   return (
     <>
       <Stack.Title
@@ -133,11 +142,17 @@ export function ScreenBar({
         largeStyle={{
           fontWeight: "700",
           fontSize: largeTitleSize(fontScale, strip !== null),
-          color: inHalves ? "transparent" : foreground,
+          color,
         }}
       >
         {title}
       </Stack.Title>
+      {large && !inSheet && !search ? (
+        <>
+          <Stack.Screen options={clearTop} />
+          <PageTopShade />
+        </>
+      ) : null}
       {leftItems.length > 0 ? (
         <Stack.Toolbar placement="left">{leftItems}</Stack.Toolbar>
       ) : null}
@@ -154,7 +169,14 @@ export function ScreenBar({
  * sides (the folded Duo's strip of buttons). It is as high as the room between the bars, so that
  * what stands in its middle stands in the middle of what Mo sees.
  */
-export function BelowBar({ children }: { children: ReactNode }) {
+export function BelowBar({
+  title,
+  children,
+}: {
+  /** The page's title, where its bar has a `large` one. */
+  title?: string
+  children: ReactNode
+}) {
   const { left, right, height } = useWindowFrame()
   const above = useHeaderHeight()
   // The mini player, and under it the tabs where they do not stand in a strip at the side.
@@ -163,13 +185,12 @@ export function BelowBar({ children }: { children: ReactNode }) {
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{
-        minHeight: height - above - below,
-        paddingLeft: left,
-        paddingRight: right,
-      }}
+      contentContainerStyle={{ minHeight: height - above - below }}
     >
-      {children}
+      {title ? <PageTitle>{title}</PageTitle> : null}
+      <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
+        {children}
+      </View>
     </ScrollView>
   )
 }

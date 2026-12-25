@@ -8,6 +8,7 @@ import { View } from "react-native"
 import { filterRecentlyAdded } from "@/app/(root)/shelf/[type]"
 import { CardSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
@@ -31,27 +32,30 @@ export function BooksNew() {
         books={newest}
         count={false}
         header={
-          <View className="gap-4 pt-1">
-            <SectionSwitch current="books" />
-            {state === "reading" ? (
-              <CardSkeleton />
-            ) : (
-              <ContinueCard books={books} />
-            )}
-            {state === "failed" ||
-            (state === "read" && !newest.length) ? null : (
-              <View
-                style={{
-                  paddingLeft: left,
-                  paddingRight: right,
-                  paddingTop: SPACE.underCard - 16,
-                  paddingBottom: SPACE.underHeading,
-                }}
-              >
-                <SectionHeader title="Recently Added" />
-              </View>
-            )}
-          </View>
+          <>
+            <PageTitle account>New</PageTitle>
+            <View className="gap-4 pt-1">
+              <SectionSwitch current="books" />
+              {state === "reading" ? (
+                <CardSkeleton />
+              ) : (
+                <ContinueCard books={books} />
+              )}
+              {state === "failed" ||
+              (state === "read" && !newest.length) ? null : (
+                <View
+                  style={{
+                    paddingLeft: left,
+                    paddingRight: right,
+                    paddingTop: SPACE.underCard - 16,
+                    paddingBottom: SPACE.underHeading,
+                  }}
+                >
+                  <SectionHeader title="Recently Added" />
+                </View>
+              )}
+            </View>
+          </>
         }
         empty={{
           icon: LibraryBig,

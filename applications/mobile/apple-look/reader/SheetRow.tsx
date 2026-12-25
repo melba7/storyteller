@@ -2,10 +2,9 @@
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
+import { groupLineClass } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
-
-import { groupLineClass } from "@/apple-look/GroupedList"
 
 /** How far a row's words stand from the sheet's side, and a part's from its chapter. */
 const SIDE = 20

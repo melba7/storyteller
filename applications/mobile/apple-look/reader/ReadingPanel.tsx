@@ -3,15 +3,6 @@ import { dequal } from "dequal"
 import { useRouter } from "expo-router"
 import { View } from "react-native"
 
-import { Text } from "@/components/ui/text"
-import {
-  type ReadaloudDecoratorStyle,
-  defaultPreferences,
-} from "@/database/preferencesTypes"
-import { pushOnce } from "@/modules/podcasts/routes"
-import { useSetBookPreferencesAsDefaultsMutation } from "@/store/localApi"
-import { type UUID } from "@/uuid"
-
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { ColorRow } from "@/apple-look/settings/ColorRow"
 import { type DarkMode } from "@/apple-look/settings/appearance"
@@ -22,6 +13,14 @@ import {
   MenuRow,
   StepperRow,
 } from "@/apple-look/settings/rows"
+import { Text } from "@/components/ui/text"
+import {
+  type ReadaloudDecoratorStyle,
+  defaultPreferences,
+} from "@/database/preferencesTypes"
+import { pushOnce } from "@/modules/podcasts/routes"
+import { useSetBookPreferencesAsDefaultsMutation } from "@/store/localApi"
+import { type UUID } from "@/uuid"
 
 import { SizeButtons } from "./SizeButtons"
 import { ThemeChips } from "./ThemeChips"

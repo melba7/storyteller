@@ -5,8 +5,8 @@ import { useEffect, useRef } from "react"
 import { Alert, View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
-import { MenuRow, StepperRow, SwitchRow } from "@/apple-look/settings/rows"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
+import { MenuRow, StepperRow, SwitchRow } from "@/apple-look/settings/rows"
 import { Text } from "@/components/ui/text"
 import { saveShowSettings } from "@/modules/podcasts/dbSettings"
 import type { Show } from "@/modules/podcasts/library"
@@ -39,8 +39,8 @@ import {
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
-import { useShow } from "./hooks"
 import { RowsSkeleton } from "./RowsSkeleton"
+import { useShow } from "./hooks"
 
 const TITLE = "Show Settings"
 const SPEEDS: readonly (number | null)[] = [

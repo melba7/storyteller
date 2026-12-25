@@ -4,7 +4,7 @@ import { type ReactNode } from "react"
 import { View } from "react-native"
 
 import { MainPill } from "@/apple-look/Buttons"
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { Text } from "@/components/ui/text"
 
 import { usePageFrame } from "./usePageFrame"
@@ -64,7 +64,7 @@ export function ListHead({
     <View className="pb-2">
       {/* The title brings the page's sides, which the list around it has already. */}
       <View style={{ marginLeft: -left, marginRight: -right }}>
-        <PaneTitle>{title}</PaneTitle>
+        <PageTitle>{title}</PageTitle>
       </View>
       {picture ? (
         <View className="flex-row gap-4 pt-2 pb-3">

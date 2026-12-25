@@ -9,8 +9,6 @@ import { type ListSource } from "@/modules/podcasts/listSource"
 import { EpisodePane } from "./EpisodePane"
 import { LibraryPane } from "./LibraryPane"
 import { ScreenBar } from "./ScreenBar"
-import { PageTopShade } from "./TopShade"
-import { useClearTop } from "./useClearTop"
 
 /**
  * What a list is told when it stands beside one of its episodes, in the right half of the open
@@ -79,7 +77,6 @@ export function ListPage({
   children: ReactNode
 }) {
   const inLibrary = useInLibrary()
-  const clearTop = useClearTop()
   const left = inLibrary ? (
     <LibraryPane chosen={source} />
   ) : episode === null ? null : episode === undefined ? (
@@ -90,11 +87,8 @@ export function ListPage({
   return (
     <>
       <Halves left={left}>{children}</Halves>
-      <PageTopShade />
-      <Stack.Screen options={clearTop} />
       <ScreenBar
         large
-        halves={left !== null}
         title={title}
         right={
           <>

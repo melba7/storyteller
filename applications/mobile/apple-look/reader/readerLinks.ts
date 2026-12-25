@@ -1,11 +1,10 @@
 // LOFI-FORK: what the reader's buttons open (see docs/POLISH-DESIGN.md, FORK.md).
 import { router } from "expo-router"
 
+import { bookHref } from "@/apple-look/bookRoutes"
 import { getLastNavigationMenuTab } from "@/components/toolbarItems/navigation/navigationMenuSessionState"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { type UUID } from "@/uuid"
-
-import { bookHref } from "@/apple-look/bookRoutes"
 
 export interface OpenBook {
   uuid: UUID

@@ -14,6 +14,7 @@ import { useMemo, useState } from "react"
 import { FlatList, ScrollView, StyleSheet, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
 import { SPACE } from "@/apple-look/look"
@@ -148,7 +149,12 @@ export function BooksSearch() {
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           ListHeaderComponent={
-            typed ? undefined : <SectionSwitch current="books" />
+            typed ? undefined : (
+              <View>
+                <PageTitle>Search</PageTitle>
+                <SectionSwitch current="books" />
+              </View>
+            )
           }
           ListEmptyComponent={
             !typed ? (
@@ -169,7 +175,7 @@ export function BooksSearch() {
       </Halves>
       <StatusBar verticalBarBehaviorIOS="automatic" />
       {/* No account button here, as in Podcasts' Search: an open search shows it twice. */}
-      <ScreenBar large title="Search" />
+      <ScreenBar large search title="Search" />
       <Stack.SearchBar
         placeholder={
           beside ? "Search books" : "Books, authors, series and tags"

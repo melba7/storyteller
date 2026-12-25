@@ -4,6 +4,12 @@ import deepmerge from "deepmerge"
 import { useMemo } from "react"
 import { useColorScheme } from "react-native"
 
+import {
+  type DarkMode,
+  lookOf,
+  withLook,
+} from "@/apple-look/settings/appearance"
+import { pageTheme } from "@/apple-look/settings/reading"
 import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 import {
@@ -13,13 +19,6 @@ import {
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 import { type UUID } from "@/uuid"
-
-import {
-  type DarkMode,
-  lookOf,
-  withLook,
-} from "@/apple-look/settings/appearance"
-import { pageTheme } from "@/apple-look/settings/reading"
 
 /** The settings of all books with the book's own on top, or null until they are read. */
 export function useReadingPreferences(bookUuid: UUID | undefined) {

@@ -6,7 +6,7 @@ import { Alert } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { groupedScreenClass } from "@/apple-look/GroupedList"
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import {
   deletePlaylist,
   nextPlaylistPosition,
@@ -148,7 +148,7 @@ export function PlaylistEditor({ id }: { id: string }) {
         mode="layout"
         disableScrollOnKeyboardHide
       >
-        <PaneTitle>{title}</PaneTitle>
+        <PageTitle>{title}</PageTitle>
         {/* One scroll view for all of it: iOS takes its band only off the page's first one. */}
         {draft ? (
           <PlaylistForm

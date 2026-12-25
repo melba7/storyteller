@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar"
 import { CloudOff, Podcast, WifiOff } from "lucide-react-native"
 import { RefreshControl, ScrollView, View } from "react-native"
 
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { BUTTON, SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
@@ -83,6 +84,7 @@ export function Home() {
           />
         }
       >
+        <PageTitle account>Home</PageTitle>
         <SectionSwitch current="podcasts" />
         {shows.error ? (
           // A library that could not be read is not an empty one.

@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar"
 import { type ReactNode } from "react"
 import { ScrollView } from "react-native"
 
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { type Section } from "@/apple-look/section"
 
@@ -39,6 +40,7 @@ export function TabWaiting({
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
       >
+        <PageTitle account>{title}</PageTitle>
         <SectionSwitch current={half} />
         {children}
       </ScrollView>

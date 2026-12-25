@@ -20,7 +20,8 @@ export function SettingsBar({ left, right, ...bar }: ScreenBarProps) {
   const alone = use(InOwnSheet)
   // By its key, not by the state's index: a page that has just come still sees the state before it.
   const first = alone || navigation.getState()?.routes[0]?.key === route.key
-  if (!first || left) return <ScreenBar {...bar} left={left} right={right} />
+  if (!first || left)
+    return <ScreenBar {...bar} inSheet left={left} right={right} />
   const done = (
     <Stack.Toolbar.Button
       {...word("Done", "checkmark")}
@@ -30,6 +31,11 @@ export function SettingsBar({ left, right, ...bar }: ScreenBarProps) {
     />
   )
   return (
-    <ScreenBar {...bar} left={right ? done : undefined} right={right ?? done} />
+    <ScreenBar
+      {...bar}
+      inSheet
+      left={right ? done : undefined}
+      right={right ?? done}
+    />
   )
 }

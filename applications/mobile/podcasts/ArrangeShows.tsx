@@ -4,6 +4,7 @@ import { Layers } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View, useWindowDimensions } from "react-native"
 
+import { PageTitle } from "@/apple-look/PageTitle"
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
 import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
@@ -14,11 +15,14 @@ import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
+import { Sides } from "./ResultRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
 import { useLibraryView } from "./useLibraryView"
+
+const TITLE = "Arrange Shows"
 
 /**
  * The screen for arranging shows by hand. It starts from the order the library shows now.
@@ -64,7 +68,7 @@ export function ArrangeShows() {
   return (
     <>
       {shows.error && ids === null ? (
-        <BelowBar>
+        <BelowBar title={TITLE}>
           <EmptyState
             icon={Layers}
             tone="error"
@@ -74,21 +78,27 @@ export function ArrangeShows() {
           />
         </BelowBar>
       ) : ids === null ? (
-        <BelowBar>
+        <BelowBar title={TITLE}>
           <RowsSkeleton />
         </BelowBar>
       ) : (
         <DragList
+          wide
           header={
-            problem ? (
-              <Text
-                variant="second"
-                className="text-destructive py-2"
-                accessibilityRole="alert"
-              >
-                {problem}
-              </Text>
-            ) : null
+            <>
+              <PageTitle>{TITLE}</PageTitle>
+              {problem ? (
+                <Sides>
+                  <Text
+                    variant="second"
+                    className="text-destructive py-2"
+                    accessibilityRole="alert"
+                  >
+                    {problem}
+                  </Text>
+                </Sides>
+              ) : null}
+            </>
           }
           ids={ids}
           rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
@@ -117,7 +127,8 @@ export function ArrangeShows() {
         />
       )}
       <ScreenBar
-        title="Arrange"
+        large
+        title={TITLE}
         left={
           <Stack.Toolbar.Button
             {...barWord("Cancel", "xmark")}

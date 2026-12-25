@@ -6,6 +6,7 @@ import { RefreshControl, View, useWindowDimensions } from "react-native"
 
 import { GridSkeleton } from "@/apple-look/GridSkeleton"
 import { useInTabs } from "@/apple-look/InTabs"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SPACE } from "@/apple-look/look"
 import { useGridPlace } from "@/apple-look/useGridPlace"
 import { Text } from "@/components/ui/text"
@@ -44,6 +45,7 @@ export function BooksUnread() {
  * shapes stand in their places. It is the page's first view and scrolls it.
  */
 export function BooksGrid({
+  title,
   books,
   empty,
   header,
@@ -51,6 +53,8 @@ export function BooksGrid({
   refreshable = true,
   ready = true,
 }: {
+  /** The page's title, unless the `header` brings it. */
+  title?: string
   books: BookWithRelations[]
   /** What the page says when there are no books. */
   empty: ComponentProps<typeof EmptyState>
@@ -105,11 +109,10 @@ export function BooksGrid({
       drawDistance={height}
       ListHeaderComponent={
         <>
-          {header ? (
-            <View style={{ marginLeft: -left, marginRight: -right }}>
-              {header}
-            </View>
-          ) : null}
+          <View style={{ marginLeft: -left, marginRight: -right }}>
+            {title ? <PageTitle>{title}</PageTitle> : null}
+            {header}
+          </View>
           {count && (reading || books.length > 0) ? (
             <Text
               variant="second"

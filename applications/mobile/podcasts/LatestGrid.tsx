@@ -5,6 +5,7 @@ import { type ReactNode, useMemo } from "react"
 import { FlatList, RefreshControl, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
@@ -20,8 +21,8 @@ import { LatestTile } from "./LatestTile"
 import { SectionHeader } from "./SectionHeader"
 import { useLatest } from "./useEpisodeLists"
 import { useHeldPlace } from "./useHeldPlace"
-import { useRefreshShows } from "./useRefreshShows"
 import { useGridFrame } from "./usePageFrame"
+import { useRefreshShows } from "./useRefreshShows"
 
 /**
  * New's scroll view: the switch, "Latest Episodes >" over a grid of the newest episodes of the
@@ -78,6 +79,7 @@ export function LatestGrid({
       }
       ListHeaderComponent={
         <View>
+          <PageTitle account>New</PageTitle>
           <SectionSwitch current="podcasts" />
           <SectionHeader
             first

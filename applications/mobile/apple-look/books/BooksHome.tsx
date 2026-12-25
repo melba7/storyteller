@@ -7,6 +7,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { useStandingFold } from "@/apple-look/Halves"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { topOfHome, withoutTop } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
@@ -60,6 +61,7 @@ export function BooksHome() {
           <RefreshControl refreshing={isLoading} onRefresh={refetch} />
         }
       >
+        <PageTitle account>Home</PageTitle>
         <View className="gap-4 pt-1 pb-6">
           <SectionSwitch current="books" />
           <SignInAgainCard />

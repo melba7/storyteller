@@ -3,7 +3,7 @@ import { useRouter, useSegments } from "expo-router"
 import { type ReactNode } from "react"
 import { ScrollView, View } from "react-native"
 
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { notifyLibraryChanged } from "@/modules/podcasts/changes"
 import { latestHref, pushOnce } from "@/modules/podcasts/routes"
@@ -42,7 +42,7 @@ export function ListState({
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ flexGrow: 1 }}
     >
-      <PaneTitle>{title}</PaneTitle>
+      <PageTitle>{title}</PageTitle>
       <InTheRoom>{children}</InTheRoom>
     </ScrollView>
   )

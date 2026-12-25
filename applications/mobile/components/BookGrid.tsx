@@ -39,6 +39,7 @@ export function BookGrid({
 }: Props) {
   const grid = (
     <BooksGrid
+      {...(usesSystemHeader ? { title } : {})}
       books={books}
       empty={empty}
       refreshable={refreshable}

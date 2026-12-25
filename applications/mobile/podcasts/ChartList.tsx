@@ -4,6 +4,7 @@ import { type ReactElement, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SkeletonGroup } from "@/apple-look/Skeleton"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
@@ -66,6 +67,7 @@ export function ChartList<T>({
           offset: index * height,
           index,
         })}
+        ListHeaderComponent={<PageTitle>{title}</PageTitle>}
         initialNumToRender={Math.ceil(screen / height)}
         windowSize={7}
         ListEmptyComponent={

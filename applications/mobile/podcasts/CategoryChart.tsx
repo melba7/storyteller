@@ -32,7 +32,7 @@ export function CategoryChart({ id }: { id: string }) {
     <ShowChart id={id} name={name} />
   ) : (
     <>
-      <BelowBar>
+      <BelowBar title="Category">
         <EmptyState
           icon={SearchX}
           title="No such category"

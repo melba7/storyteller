@@ -6,11 +6,10 @@ import { useEffect, useState } from "react"
 import { View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { EmptyState } from "@/podcasts/EmptyState"
-
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { BUTTON } from "@/apple-look/look"
+import { EmptyState } from "@/podcasts/EmptyState"
 
 import { BarButton } from "./BarButton"
 import { leaveReader } from "./readerLinks"

@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from "react"
 import { FlatList, ScrollView, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
@@ -239,6 +240,7 @@ export function Search() {
           ListHeaderComponent={
             !typed ? (
               <View>
+                <PageTitle>Search</PageTitle>
                 <SectionSwitch current="podcasts" />
                 <View style={{ paddingTop: SPACE.gridRows }}>
                   <CategoryTiles />
@@ -286,7 +288,7 @@ export function Search() {
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       {/* No account button here: an open search on an iPhone Duo shows the button twice, and on
           other iPhones an open search hides the whole bar. */}
-      <ScreenBar large title="Search" />
+      <ScreenBar large search title="Search" />
       <Stack.SearchBar
         // On a wide window iOS puts the field into the bar, with room for two words.
         placeholder={

@@ -2,14 +2,13 @@
 import { ALargeSmall, ChevronLeft, List } from "lucide-react-native"
 import { View, type ViewStyle } from "react-native"
 
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { BUTTON } from "@/apple-look/look"
 import { BookmarkItem } from "@/components/toolbarItems/BookmarkItem"
 import { HideableView } from "@/components/ui/HideableView"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { type useBookSounds } from "@/lofi/useBookSounds"
-
-import { GlassCapsule } from "@/apple-look/GlassCapsule"
-import { BUTTON } from "@/apple-look/look"
 
 import { BarButton } from "./BarButton"
 import { ReaderMore } from "./ReaderMore"

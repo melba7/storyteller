@@ -1,9 +1,10 @@
 // LOFI-FORK: the frame of every page of settings (see docs/POLISH-DESIGN.md, FORK.md).
 import { type ReactNode } from "react"
-import { ScrollView } from "react-native"
+import { ScrollView, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { SheetGroups, groupedScreenClass } from "@/apple-look/GroupedList"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
@@ -25,7 +26,7 @@ export function SettingsPage({
   children,
 }: {
   title: string
-  /** A large title, for the sheet's first page. */
+  /** A large title, for the sheet's first page. A page of a tab always has one. */
   large?: boolean
   /** Buttons for the bar, as in `ScreenBar`. A sheet's first page has "Done" without them. */
   left?: ReactNode
@@ -36,6 +37,17 @@ export function SettingsPage({
   children: ReactNode
 }) {
   const sides = columnSides(usePageFrame())
+  // The title stands where the page's text would begin, not over the column in the middle.
+  const top = inTab ? (
+    <View
+      style={{
+        marginLeft: -sides.paddingLeft,
+        marginRight: -sides.paddingRight,
+      }}
+    >
+      <PageTitle>{title}</PageTitle>
+    </View>
+  ) : null
   const Bar = inTab ? ScreenBar : SettingsBar
   const page = {
     className: `flex-1 ${inTab ? groupedScreenClass : "bg-sheet"}`,
@@ -52,14 +64,16 @@ export function SettingsPage({
           mode="layout"
           disableScrollOnKeyboardHide
         >
+          {top}
           {children}
         </KeyboardAwareScrollView>
       ) : (
         <ScrollView {...page} contentInsetAdjustmentBehavior="automatic">
+          {top}
           {children}
         </ScrollView>
       )}
-      <Bar title={title} large={large} left={left} right={right} />
+      <Bar title={title} large={large || inTab} left={left} right={right} />
     </>
   )
   if (inTab) return content

@@ -3,19 +3,18 @@ import { useSegments } from "expo-router"
 import { Ellipsis } from "lucide-react-native"
 import { type ViewStyle } from "react-native"
 
+import { TapMenu } from "@/apple-look/TapMenu"
 import { type BookWithRelations } from "@/database/books"
 import { openSleep, useBookSleep } from "@/lofi/useBookSleep"
 import { type useBookSounds } from "@/lofi/useBookSounds"
 import { openBookSpeed, useBookSpeed } from "@/lofi/useBookSpeed"
+import { speedWords } from "@/modules/podcasts/playerLook"
 import { nextFragmentPressed, previousFragmentPressed } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
 import {
   useGetBookPreferencesQuery,
   useUpdateBookPreferenceMutation,
 } from "@/store/localApi"
-
-import { TapMenu } from "@/apple-look/TapMenu"
-import { speedWords } from "@/modules/podcasts/playerLook"
 
 import { BarButton } from "./BarButton"
 import { moreEntries, toldBy } from "./moreMenu"

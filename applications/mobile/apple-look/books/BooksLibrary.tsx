@@ -7,7 +7,7 @@ import { useMemo, useState } from "react"
 import { ScrollView, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
@@ -38,7 +38,7 @@ export function BooksLibrary() {
             contentInsetAdjustmentBehavior="automatic"
             contentContainerStyle={{ paddingBottom: SPACE.gridRows }}
           >
-            <PaneTitle>Library</PaneTitle>
+            <PageTitle>Library</PageTitle>
             <Links />
           </ScrollView>
         }
@@ -82,10 +82,11 @@ function AllBooks({ sort }: { sort: BookSort }) {
       header={
         beside ? (
           <View style={{ paddingBottom: SPACE.underHeading }}>
-            {some ? <PaneTitle>All Books</PaneTitle> : null}
+            {some ? <PageTitle account>All Books</PageTitle> : null}
           </View>
         ) : (
           <>
+            <PageTitle account>Library</PageTitle>
             <Links />
             {some ? (
               <View
@@ -129,7 +130,6 @@ function LibraryBar({
     <ScreenBar
       large
       account
-      halves
       title="Library"
       right={
         <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">

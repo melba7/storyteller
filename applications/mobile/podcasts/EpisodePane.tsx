@@ -1,7 +1,7 @@
+import { useHeaderHeight } from "expo-router/react-navigation"
 // LOFI-FORK: an episode in the left half of the open phone (see docs/POLISH-DESIGN.md, FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { CloudOff, SearchX } from "lucide-react-native"
-import { useHeaderHeight } from "expo-router/react-navigation"
 import Animated, { FadeIn } from "react-native-reanimated"
 
 import { useHalf } from "@/apple-look/Halves"

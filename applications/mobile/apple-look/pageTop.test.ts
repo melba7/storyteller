@@ -7,6 +7,8 @@ import path from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { SCREENS, filesWith } from "./lookRules"
+
 const read = (...parts: string[]) =>
   readFileSync(path.join(__dirname, "..", ...parts), "utf8")
 
@@ -34,6 +36,27 @@ describe("a page's title", () => {
       'NSSelectorFromString("updateViewController:withConfig:animated:")',
     )
     expect(guard).toContain("fillsIn && mode == .always ? .inline : mode")
+  })
+
+  it("is drawn by the page itself beside the strip, where the bar draws none", () => {
+    expect(SCREENS.get(path.join("podcasts", "ScreenBar.tsx"))).toMatch(
+      /inPage = large && !inSheet && strip !== null && !overField/,
+    )
+    // The bar of a tab's page and of a list. In a sheet iOS draws the title.
+    const large = filesWith(/<(ScreenBar|LargeTitleBar)\s[^>]*?\blarge\b/)
+    expect(large).toContain(path.join("podcasts", "Home.tsx"))
+    // New's title is in the grid that the page scrolls, and a list's own page is given its list.
+    const inPart: Record<string, string> = {
+      "podcasts/Discover.tsx": "podcasts/LatestGrid.tsx",
+      "podcasts/ListPage.tsx": "podcasts/ListHead.tsx",
+      "components/BookGrid.tsx": "apple-look/books/BooksGrid.tsx",
+    }
+    for (const file of large) {
+      const part = inPart[file.split(path.sep).join("/")] ?? file
+      expect(SCREENS.get(path.normalize(part)), file).toMatch(
+        /<PageTitle\b|<BelowBar title=/,
+      )
+    }
   })
 })
 

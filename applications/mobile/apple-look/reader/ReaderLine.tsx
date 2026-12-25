@@ -7,6 +7,8 @@ import {
   useWindowDimensions,
 } from "react-native"
 
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { BUTTON, RADIUS } from "@/apple-look/look"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
 import { PlayPause } from "@/components/PlayPause"
@@ -16,9 +18,6 @@ import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { nextFragmentPressed, previousFragmentPressed } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
-
-import { GlassCapsule } from "@/apple-look/GlassCapsule"
-import { BUTTON, RADIUS } from "@/apple-look/look"
 
 import { BarButton } from "./BarButton"
 import { type OpenBook, openContents, openPlayer } from "./readerLinks"

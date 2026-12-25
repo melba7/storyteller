@@ -7,7 +7,7 @@ import { Alert, FlatList, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SPACE } from "@/apple-look/look"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
@@ -26,10 +26,8 @@ import { InTheRoom } from "./ListState"
 import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
-import { PageTopShade } from "./TopShade"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
-import { useClearTop } from "./useClearTop"
 import { useRecentShows } from "./useEpisodeLists"
 import { NEW_PLAYLIST, useNewPlaylist } from "./useLibraryLinks"
 import { useGridFrame } from "./usePageFrame"
@@ -46,14 +44,11 @@ const rowKey = (row: Cell[]) => row[0]!.show.id
  */
 export function Library() {
   const statusBarStyle = useStatusBarStyle()
-  const clearTop = useClearTop()
   return (
     <>
       <Halves left={<LibraryPane />}>
         <LibraryPage />
       </Halves>
-      <PageTopShade />
-      <Stack.Screen options={clearTop} />
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <LibraryBar />
     </>
@@ -89,10 +84,11 @@ function LibraryPage() {
       ListHeaderComponent={
         halves ? (
           <View style={{ paddingBottom: SPACE.underHeading }}>
-            <PaneTitle>Recently Updated</PaneTitle>
+            <PageTitle account>Recently Updated</PageTitle>
           </View>
         ) : (
           <>
+            <PageTitle account>Library</PageTitle>
             <LibraryTop />
             {rows.length > 0 ? (
               <SectionHeader title="Recently Updated" />
@@ -158,7 +154,6 @@ function LibraryBar() {
     <ScreenBar
       large
       account
-      halves
       title="Library"
       right={
         <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">

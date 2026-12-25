@@ -1,7 +1,7 @@
 // LOFI-FORK: Podcasts' Library in the left half of the open iPhone Duo (see FORK.md).
 import { ScrollView, View } from "react-native"
 
-import { PaneTitle } from "@/apple-look/PaneTitle"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { useListPlace } from "@/apple-look/useListPlace"
 
@@ -22,7 +22,7 @@ export function LibraryPane({ chosen }: { chosen?: string }) {
       {...place}
       contentContainerStyle={{ paddingBottom: 24 }}
     >
-      <PaneTitle>Library</PaneTitle>
+      <PageTitle>Library</PageTitle>
       <LibraryTop chosen={chosen} />
     </ScrollView>
   )
