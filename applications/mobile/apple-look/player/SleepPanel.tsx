@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react"
 import { TextInput, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import {
   SLEEP_EXTRA_MINUTES,
@@ -116,12 +117,16 @@ export function SleepPanel({
 function OwnMinutes({ onStart }: { onStart: (minutes: number) => void }) {
   const [typed, setTyped] = useState("")
   const minutes = parseCustomMinutes(typed)
+  const { accent, quiet } = useTone()
   return (
     <View className="flex-row gap-2">
       <TextInput
-        className="bg-sheet-group text-foreground placeholder:text-muted-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
+        className="bg-sheet-group text-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
         maxFontSizeMultiplier={1.3}
         placeholder="Your own minutes"
+        // Left out, it has the colour of the field that iOS drew last, such as a cover's.
+        placeholderTextColor={quiet}
+        selectionColor={accent}
         keyboardType="number-pad"
         value={typed}
         onChangeText={setTyped}
