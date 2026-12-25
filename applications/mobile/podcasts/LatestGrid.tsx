@@ -67,7 +67,9 @@ export function LatestGrid({
       keyExtractor={(row) => row[0]!.key}
       contentInsetAdjustmentBehavior="automatic"
       {...held}
-      initialNumToRender={4}
+      // The first screen has three rows on the upright open phone and two on the others.
+      initialNumToRender={3}
+      maxToRenderPerBatch={3}
       windowSize={5}
       contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
       ItemSeparatorComponent={() => <View style={{ height: GRID_ROW_GAP }} />}

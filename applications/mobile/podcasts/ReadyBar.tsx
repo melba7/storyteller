@@ -34,7 +34,7 @@ export function ReadyBar() {
           style={{ minHeight: BUTTON.touch }}
           accessibilityRole="button"
           accessibilityLabel="Fill for My Ride"
-          accessibilityHint="Saves your next episodes on the phone for the ride length in Profile."
+          accessibilityHint="Saves your next episodes on the phone for a ride as long as you set in Settings."
           onPress={fill}
         >
           <Text variant="pill" className="text-primary">
