@@ -8,6 +8,7 @@ import {
 import { Pressable, View } from "react-native"
 import { useUniwind } from "uniwind"
 
+import { TYPE } from "@/apple-look/type"
 import { cn } from "@/lib/utils"
 import { isDarkTheme } from "@/modules/podcasts/theme"
 
@@ -88,7 +89,7 @@ export function ButtonGroupButton<Value>({
   return (
     <TextClassContext.Provider
       value={cn(
-        "text-[13px] font-medium",
+        TYPE.coverName,
         selected ? "text-foreground" : "text-foreground/80",
       )}
     >

@@ -38,7 +38,8 @@ export function AppleSymbol({
               }
         }
       >
-        <Host matchContents>
+        {/* Without this SwiftUI pushes a symbol under the clock or the home bar out of its box. */}
+        <Host matchContents ignoreSafeArea="all">
           <Image
             systemName={name}
             modifiers={[font({ size: points, weight })]}
