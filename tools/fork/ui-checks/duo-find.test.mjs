@@ -41,6 +41,15 @@ test("find gives the middle, and #2 the second thing called so", () => {
   assert.equal(find(tree, "nothing"), null)
 })
 
+test("^ asks for the start of a name", () => {
+  const page = {
+    screen: { w: 400, h: 800 },
+    nodes: [node({ label: "Play 1. The boat", traits: 1, x: 10, y: 20 }), node({ label: "1. The boat, 5h ago", x: 10, y: 100 })],
+  }
+  assert.deepEqual(find(page, "1. The"), { x: 60, y: 40 })
+  assert.deepEqual(find(page, "^1. The"), { x: 60, y: 120 })
+})
+
 test("a button comes before words with the same name", () => {
   const page = {
     screen: { w: 400, h: 800 },

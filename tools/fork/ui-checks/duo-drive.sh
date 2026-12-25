@@ -14,7 +14,7 @@
 #   tap_on NAME, press_on NAME [SECONDS], wait_for NAME [SECONDS]
 #   picture NAME            a picture of the screen that is on, in DRIVE_DIR
 # X and Y are points of the screen as it is seen. A NAME is an accessibility label, a testID or
-# words on the screen, or a part of one; "NAME#2" is the second one called so.
+# words on the screen, or a part of one; "^NAME" is the start of one, "NAME#2" the second called so.
 #
 # Run by itself it is a check (the helper's tool=duo-drive.sh): on the open Duo it scrolls New
 # down, opens a show by a tap, presses long on an episode so its menu shows, closes the menu and
@@ -191,14 +191,15 @@ scroll_up 3
 step 03-library tap_on "Library"
 step 04-shows tap_on "Shows"
 step 05-show tap_on "The Harbour Log"
-step 06-episode-menu press_on "3. The" 1.2
+scroll_down 1
+step 06-episode-menu press_on "^2. The" 1.2
 names | grep -v RCT | head -n 30
 MENU="$(names | grep -c -E "_UIContextMenu|UIMenu")"
 [ "$MENU" -gt 0 ] || { echo "FAILED: no menu showed"; FAILED="$FAILED menu"; }
 step 07-menu-closed tap 120 400
 if names | grep -q -E "_UIContextMenu"; then echo "FAILED: the menu stayed"; FAILED="$FAILED menu-close"; fi
 step 08-swiped-back swipe_back
-if where_is "3. The" > /dev/null 2>&1; then echo "FAILED: the swipe did not go back"; FAILED="$FAILED back"; fi
+if where_is "^2. The" > /dev/null 2>&1; then echo "FAILED: the swipe did not go back"; FAILED="$FAILED back"; fi
 names | grep -v RCT | head -n 12
 echo "--- the touches the app saw"
 cat "$DATA/tmp/duo-eyes/touches.log" | cut -c 1-90

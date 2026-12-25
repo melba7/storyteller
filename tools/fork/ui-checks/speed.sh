@@ -161,42 +161,54 @@ NEW="$(where_is "New")" && LIBRARY="$(where_is "Library")" && SEARCH="$(where_is
   touched tabs "tab-New" $NEW 2.5 "tab-Library" $LIBRARY 2.5 "tab-Search" $SEARCH 2.5 "tab-Home" $HOME_TAB 2.5 ||
   echo "tabs: not measured, a tab was not found" | tee -a "$OUT/speed.txt"
 
-pages() {
+show() {
   tap_on "Library" && sleep 2 && tap_on "Shows" && sleep 3 || return 1
   SHOW="$(where_is "The Harbour Log")" || return 1
   tap $SHOW && sleep 3
-  EPISODE="$(where_is "3. The")" && BACK="$(where_is "Back")" || return 1
-  tap $EPISODE && sleep 3
-  BACK_TWO="$(where_is "Back")" || return 1
-  tap $BACK_TWO && sleep 2 && tap $BACK && sleep 2
-  touched pages "show" $SHOW 3 "episode" $EPISODE 3 "back-from-episode" $BACK_TWO 2 "back-from-show" $BACK 2
+  BACK="$(where_is "Back")" || return 1
+  tap $BACK && sleep 2
+  touched show "show" $SHOW 3 "back-from-show" $BACK 2
 }
-pages || echo "show and episode: not measured, something was not found" | tee -a "$OUT/speed.txt"
+show || echo "show: not measured, something was not found" | tee -a "$OUT/speed.txt"
+# The newest episodes are at the top of New in every position of the phone.
+episode() {
+  tap_on "New" && sleep 3 || return 1
+  EPISODE="$(where_is "^1. The")" || return 1
+  tap $EPISODE && sleep 3
+  picture episode-from-new
+  BACK="$(where_is "Back")" || return 1
+  tap $BACK && sleep 2
+  touched episode "episode" $EPISODE 3 "back-from-episode" $BACK 2
+}
+episode || echo "episode: not measured, something was not found" | tee -a "$OUT/speed.txt"
 
 # --- A long list ------------------------------------------------------------------------------------
 scroll() {
   [ -n "${SHOW:-}" ] || return 1
+  tap_on "Library" && sleep 2
   tap $SHOW && sleep 3
   film_start scroll
-  finger $(times "swipe $((W / 2 - 40)) $((H * 78 / 100)) $((W / 2 - 40)) $((H * 22 / 100)) 1.0 wait 2.0") > /dev/null 2>&1
+  finger $(times "swipe $((W / 2 - 40)) $((H * 78 / 100)) $((W / 2 - 40)) $((H * 22 / 100)) 1.5 wait 2.0") > /dev/null 2>&1
   film_stop scroll
-  node "$HERE/speed-read.mjs" scroll "$FILMS/scroll.txt" 1.4 > "$FILMS/scroll.ms"
-  number "scroll 60 episodes, pictures in 1.4 s" "" $(every 1 1 1 "$FILMS/scroll.ms")
+  node "$HERE/speed-read.mjs" scroll "$FILMS/scroll.txt" 1.5 > "$FILMS/scroll.ms"
+  number "scroll 60 episodes, pictures of 90" "" $(every 1 1 1 "$FILMS/scroll.ms")
   number "scroll 60 episodes, dropped" pictures $(every 1 1 2 "$FILMS/scroll.ms")
   number "scroll 60 episodes, longest gap" ms $(every 1 1 3 "$FILMS/scroll.ms")
 }
 scroll || echo "scroll: not measured" | tee -a "$OUT/speed.txt"
 if has hitches; then
   echo "=== Instruments' Animation Hitches"
-  xcrun xctrace record --template "Animation Hitches" --device "$UDID" --attach "$APP_ID" --time-limit 4s \
+  xcrun xctrace record --template "Animation Hitches" --device "$UDID" --attach Storyteller --time-limit 4s \
     --output "$OUT/hitches.trace" 2>&1 | tail -n 5
 fi
 
 book() {
   link "/"
   sleep 4
+  picture books-home
   BOOK="$(where_is "The Salt Road")" || return 1
   tap $BOOK && sleep 3
+  picture book
   BACK="$(where_is "Back")" || return 1
   tap $BACK && sleep 2
   touched book "book" $BOOK 3 "back-from-book" $BACK 2
@@ -210,12 +222,15 @@ if [ -n "$LAMP" ]; then changed "book player" 6 link "listen/$LAMP?format=readal
 else echo "book player: not measured, the read-aloud book was not imported" | tee -a "$OUT/speed.txt"; fi
 link "podcasts/(tabs)/(library)/episode/speed-episode-01-003"
 sleep 4
-if tap_on "Play 3. The"; then
+picture episode
+if tap_on "^Play"; then
   sleep 4
+  picture episode-playing
   leave
   changed "podcast player" 5 link "podcasts/player"
 else
   echo "podcast player: not measured, the episode's Play button was not found" | tee -a "$OUT/speed.txt"
+  names | grep -i play
 fi
 AFTER=""
 

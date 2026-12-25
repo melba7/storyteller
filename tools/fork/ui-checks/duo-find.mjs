@@ -5,14 +5,18 @@
 //   node duo-find.mjs TREE.json NAME     prints "X Y"; NAME#2 is the second one, in reading order
 //   node duo-find.mjs TREE.json --list   prints everything on the screen that has a name
 //
-// A whole name counts before a part of one, and what a touch would reach before what is covered.
+// "^NAME" finds only names that start so. A whole name counts before a part of one, and what a touch would reach before what is covered.
 // It exits 1 when nothing on the screen has that name, and prints the names that are there.
 
 import { readFileSync } from "node:fs"
 import { pathToFileURL } from "node:url"
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
-const holds = (a, b) => a.toLowerCase().includes(b.trim().toLowerCase())
+// "^words" asks for a name that starts with the words.
+const holds = (a, b) =>
+  b.startsWith("^")
+    ? a.trim().toLowerCase().startsWith(b.slice(1).trim().toLowerCase())
+    : a.toLowerCase().includes(b.trim().toLowerCase())
 const names = (node) => [node.id, node.label, node.text].filter(Boolean)
 
 export const middle = ({ x, y, w, h }) => ({
