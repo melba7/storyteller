@@ -29,6 +29,8 @@ export function bookProgress(
 ): {
   fraction: number | null
   line: string
+  /** The seconds that are left, when the phone has the audio's length. */
+  left?: number
 } {
   const total = book.position?.locator?.locations?.totalProgression
   if (total === undefined || !Number.isFinite(total)) {
@@ -40,8 +42,7 @@ export function bookProgress(
     lengthOf(book.readaloud?.audioManifest?.readingOrder)
   const left = length === null ? 0 : (length * (1 - fraction)) / speed
   const percent = `${Math.round(fraction * 100)}%`
-  return {
-    fraction,
-    line: left >= 60 ? `${percent} · ${formatTimeHuman(left)} left` : percent,
-  }
+  return left >= 60
+    ? { fraction, line: `${percent} · ${formatTimeHuman(left)} left`, left }
+    : { fraction, line: percent }
 }
