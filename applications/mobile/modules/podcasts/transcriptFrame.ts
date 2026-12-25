@@ -1,3 +1,4 @@
+import { lyingFold } from "@/apple-look/foldRules"
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 //
 // Where everything stands on the transcript, which takes the whole glass. The words are one column
@@ -11,7 +12,6 @@ import {
   isLow,
   wordScale,
 } from "@/apple-look/player/playerPlan"
-import { lyingFold } from "@/apple-look/foldRules"
 
 /** The widest the words run at the usual text size: the eye loses the start of longer lines. */
 export const COLUMN_WIDTH = 620

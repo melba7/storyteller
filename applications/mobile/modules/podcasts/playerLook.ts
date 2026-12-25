@@ -137,13 +137,3 @@ export function switchRest(
 ): string {
   return ink === "#ffffff" && lightPhone ? "#ffffff99" : chipRest(ink)
 }
-
-/**
- * The space left and right inside the bottom row, so it lines up with the controls above it: 32
- * points, but 16 at the left when the controls are a column beside the artwork (the row is
- * then much narrower than the window). `rowWidth` is null until the row is measured.
- */
-export function chipRowSides(rowWidth: number | null, windowWidth: number) {
-  const column = rowWidth !== null && rowWidth < windowWidth * 0.6
-  return { left: column ? 16 : 32, right: 32 }
-}

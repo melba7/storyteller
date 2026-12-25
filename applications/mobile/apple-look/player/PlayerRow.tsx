@@ -12,7 +12,7 @@ import { PlayerButton } from "./PlayerButton"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 import { PlacedRow } from "./PlayerTransport"
 import { AD_COLOR, ON_AD } from "./playerColors"
-import { ROW, lastRowPlaces } from "./playerPlan"
+import { AD_BOX, ROW, lastRowPlaces } from "./playerPlan"
 
 export interface RowSymbol {
   key: string
@@ -36,9 +36,8 @@ export interface RowNode {
 }
 
 const LIT = 38
-/** The capsule is no higher than the note above it, and its finger's room no less than a button's. */
+/** The capsule is no higher than the note above it. */
 const AD_HIGH = 32
-const AD_BOX = 92
 
 /** The outer ones stand under the speed and the sleep timer. */
 export function PlayerRow({

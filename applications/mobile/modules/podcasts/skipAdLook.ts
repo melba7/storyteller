@@ -17,13 +17,6 @@ export const SKIP_AD_LABEL = "Skip ad"
 export const SKIP_AD_ACCESSIBILITY =
   "Skip ad. Jumps past the ad that is playing."
 
-/** What a finger gets while the button is a filled capsule with its word. */
-export const SKIP_AD_BUTTON = {
-  height: 44,
-  minWidth: 76,
-  paddingX: 12,
-} as const
-
 /** What the note says when the phone knew no ad there and jumped ahead by itself. */
 export const MISSED_AD_NOTE = "Jumped 30 seconds. Noted as a missed ad."
 

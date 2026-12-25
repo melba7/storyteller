@@ -72,6 +72,9 @@ export const ROW = {
   last: 44,
 } as const
 
+/** How wide Skip Ad is for a finger while it is a filled capsule with its words. */
+export const AD_BOX = 92
+
 /** The line heights of date, title and second line as they are written (apple-look/type.ts). */
 const LINE = { date: 17.88, title: 25.04, second: 25.04 } as const
 
