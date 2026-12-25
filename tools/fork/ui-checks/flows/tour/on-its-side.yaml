@@ -72,10 +72,13 @@ appId: ${APP_ID}
 - tapOn: "Sleep timer.*"
 - waitForAnimationToEnd:
     timeout: 5000
-- takeScreenshot: s09-podcast-sleep
 - scrollUntilVisible:
-    element: "Your own time in minutes, 1 to 720"
+    element: "Other Time…"
     direction: DOWN
+- tapOn: "Other Time…"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: s09-podcast-sleep
 - tapOn: "Your own time in minutes, 1 to 720"
 - inputText: "25"
 - waitForAnimationToEnd:
@@ -88,14 +91,8 @@ appId: ${APP_ID}
 - tapOn: "Sleep timer.*"
 - waitForAnimationToEnd:
     timeout: 5000
-# The last row counts as visible while the list's edge still cuts it, and a tap misses it then.
-- swipe:
-    start: 50%, 80%
-    end: 50%, 25%
-- waitForAnimationToEnd:
-    timeout: 5000
 - takeScreenshot: s11-podcast-sleep-running
-- tapOn: "Turn off the timer"
+- tapOn: "Turn Off"
 - waitForAnimationToEnd:
     timeout: 5000
 - assertVisible: "Sleep timer, off"

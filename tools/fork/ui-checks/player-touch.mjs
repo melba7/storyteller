@@ -3,8 +3,8 @@
 // there, and the phone is folded in between. Its parts, by name:
 //
 //   podcast  the menu, the queue with a row swiped away and the notice about it, the queue through a
-//            fold, a sleep timer and the note of a jump.
-//   book     the menu, the chapters through a fold, a sleep timer.
+//            fold, the menu of the sleep timer and the note of a jump.
+//   book     the menu, the chapters through a fold, the menu of the sleep timer.
 //   mini     the mini player held.
 import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -143,7 +143,7 @@ const PARTS = {
     await folded("podcast-queue")
     await walk.step({ ...tap(...AT.last), quiet: 600 })
     await picture("podcast-sleep", tap(...AT.sleep))
-    await picture("podcast-sleep-on", { ...tap(266, 448), quiet: 1200 })
+    await walk.step(tap(...AT.empty))
     await picture("podcast-jumped", { ...tap(...AT.third), quiet: 300 })
   },
   async book() {

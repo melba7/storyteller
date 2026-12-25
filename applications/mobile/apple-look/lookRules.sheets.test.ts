@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS } from "./lookRules"
+import { HOOKS, SCREENS } from "./lookRules"
 
 function code(name: string) {
   return SCREENS.get(join("podcasts", `${name}.tsx`)) ?? ""
@@ -64,13 +64,37 @@ describe("the podcast player's sheets", () => {
     expect(chip).toMatch(/selected: chosen/)
   })
 
-  it("ends the sleep choices with turning the timer off", () => {
-    expect(code("SleepTimerSheet")).toMatch(
-      /"End of Chapter"[\s\S]*"End of Episode"[\s\S]*SLEEP_PRESET_MINUTES\.map/,
-    )
+  it("leads the sleep choices with one's own minutes and ends with turning the timer off", () => {
     expect(shared("SleepPanel")).toMatch(
-      /ends\.map[\s\S]*rowsOf\(minutes[\s\S]*<OwnMinutes\b[\s\S]*title="Turn Off"/,
+      /<OwnMinutes\b[\s\S]*rowsOf\(minutes[\s\S]*ends\.map[\s\S]*title="Turn Off"/,
     )
+  })
+
+  it("moves the speed by one step with VoiceOver, without buttons beside the slider", () => {
+    const panel = shared("SpeedPanel")
+    expect(panel).toMatch(
+      /accessibilityRole="adjustable"[\s\S]*speedAfter\([\s\S]*<Slider\b/,
+    )
+    expect(panel).not.toMatch(/"(plus|minus)"/)
+  })
+
+  it("opens the speed and the sleep timer as menus out of their buttons, in both players", () => {
+    expect(shared("PlayerTransport")).toMatch(
+      /<TapMenu\b[\s\S]*entries=\{entries\}/,
+    )
+    expect(
+      SCREENS.get(join("apple-look", "mini", "MiniButton.tsx")) ?? "",
+    ).toMatch(/<TapMenu\b[\s\S]*entries=\{entries\}/)
+    const books = join("apple-look", "bookPlayer", "useBookMenus.ts")
+    // Their last entry opens the sheet, which has all speeds and any number of minutes.
+    for (const [menus, sheet] of [
+      [join("podcasts", "usePlayerSpeed.ts"), /other: .*"\/podcasts\/speed"/],
+      [join("podcasts", "usePlayerSleep.ts"), /other: .*"\/podcasts\/sleep"/],
+      [books, /other: .*openBookSpeed\(/],
+      [books, /other: openSleep/],
+    ] as const) {
+      expect(HOOKS.get(menus)).toMatch(sheet)
+    }
   })
 
   // The queue's rows are the ones of the Up Next page (podcasts/QueueRowSwipe.tsx).

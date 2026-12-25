@@ -3,8 +3,10 @@ import { type LucideIcon, Moon } from "lucide-react-native"
 import { ActivityIndicator, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import { TapMenu } from "@/apple-look/TapMenu"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
+import { type SideLook } from "@/apple-look/player/sideMenu"
 import { Text } from "@/components/ui/text"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
@@ -65,8 +67,8 @@ export function MiniButton({
   )
 }
 
-/** A word to press: the speed. */
-export function MiniWord({ text, ...props }: Props & { text: string }) {
+/** A word to press. */
+function MiniWord({ text, ...props }: Props & { text: string }) {
   const tone = useTone()
   return (
     <Press {...props}>
@@ -82,15 +84,34 @@ export function MiniWord({ text, ...props }: Props & { text: string }) {
   )
 }
 
-/** The moon, or the minutes that are left while the timer runs, as in the player. */
-export function MiniSleep({
-  text,
-  ...props
-}: Props & { text?: string | undefined }) {
-  return text === undefined ? (
-    <MiniButton symbol="moon.zzz.fill" fallback={Moon} size={17} {...props} />
-  ) : (
-    <MiniWord text={text} {...props} />
+/** The speed, or the moon and then what is left. The same menu as in the player opens out of it. */
+export function MiniSide({
+  look,
+  disabled = false,
+}: {
+  look: SideLook
+  disabled?: boolean
+}) {
+  const { text, label, entries, onSelect } = look
+  const said = { label, width: 48, disabled, onPress: () => {} }
+  return (
+    <TapMenu
+      trigger={
+        text === undefined ? (
+          <MiniButton
+            symbol="moon.zzz.fill"
+            fallback={Moon}
+            size={17}
+            {...said}
+          />
+        ) : (
+          <MiniWord text={text} {...said} />
+        )
+      }
+      label={label}
+      entries={entries}
+      onSelect={onSelect}
+    />
   )
 }
 

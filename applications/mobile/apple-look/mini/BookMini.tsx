@@ -16,16 +16,17 @@ import {
   getAudioPlace,
   getPlayingChapters,
 } from "@/apple-look/bookPlayer/playingBook"
+import {
+  useBookSleepMenu,
+  useBookSpeedMenu,
+} from "@/apple-look/bookPlayer/useBookMenus"
 import { bookHref } from "@/apple-look/bookRoutes"
 import { RADIUS } from "@/apple-look/look"
 import { showSection } from "@/apple-look/section"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { type BookWithRelations } from "@/database/books"
-import { openSleep, useBookSleepWords } from "@/lofi/useBookSleep"
-import { openBookSpeed, useBookSpeed } from "@/lofi/useBookSpeed"
 import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
-import { speedWords } from "@/modules/podcasts/playerLook"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 import { AUDIOBOOK_TOC_LOOKAHEAD_SECONDS, Storyteller } from "@/modules/readium"
@@ -38,7 +39,7 @@ import {
 } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
-import { MINI_SKIP, MiniButton, MiniSleep, MiniWord } from "./MiniButton"
+import { MINI_SKIP, MiniButton, MiniSide } from "./MiniButton"
 import { MiniFrame, type MiniMenu, useMiniForm } from "./MiniFrame"
 import { type MiniBook } from "./miniRules"
 import { forgetBook, playRemembered, stopAndClose } from "./playedLast"
@@ -154,16 +155,10 @@ function Cover({ book, size }: { book: BookWithRelations; size: number }) {
 
 /** Speed and back, at the left of play. */
 function Before({ uuid, open }: { uuid: string; open: boolean }) {
-  const { speeds } = useBookSpeed(uuid as UUID)
-  const speed = speedWords(speeds.listening)
+  const speed = useBookSpeedMenu(uuid as UUID)
   return (
     <>
-      <MiniWord
-        text={speed.text}
-        label={speed.accessibilityLabel}
-        width={48}
-        onPress={() => openBookSpeed(uuid as UUID)}
-      />
+      <MiniSide look={speed} />
       <MiniButton
         symbol="gobackward.15"
         fallback={RotateCcw}
@@ -180,14 +175,7 @@ function Before({ uuid, open }: { uuid: string; open: boolean }) {
 
 /** Apart, so that only this draws each second while a timer runs. */
 function Sleep({ open }: { open: boolean }) {
-  return (
-    <MiniSleep
-      {...useBookSleepWords()}
-      width={48}
-      disabled={!open}
-      onPress={openSleep}
-    />
-  )
+  return <MiniSide look={useBookSleepMenu()} disabled={!open} />
 }
 
 /** "…", the way to the book's pages and its chapters. */

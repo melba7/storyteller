@@ -9,6 +9,7 @@ appId: ${APP_ID}
     visible: "Close the player"
     timeout: 15000
 - tapOn: "Playback speed.*"
+- tapOn: "Other Speed…"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w20-podcast-speed-open
@@ -27,6 +28,7 @@ appId: ${APP_ID}
 - takeScreenshot: w21-book-came
 # Over the book's player its speed sheet is open. The same book comes again, then the episode.
 - tapOn: "Playback speed.*"
+- tapOn: "Other Speed…"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: w22-book-speed-open

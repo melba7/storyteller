@@ -33,9 +33,10 @@ function rowsOf<Item>(items: readonly Item[], columns: number): Item[][] {
 }
 
 /**
- * The end of the chapter or the episode in one row, the minutes in rows of numbers and a field for
- * minutes of one's own. While a timer runs, the time that is left stands above them in large
- * figures, with "Add 5 Minutes" and "Turn Off" below.
+ * First a field for minutes of one's own, because the button's menu has the usual ones too. Then
+ * these in rows of numbers, and the end of the chapter or the episode in one row. While a timer
+ * runs, the time that is left stands above them in large figures, with "Add 5 Minutes" and "Turn
+ * Off" below.
  */
 export function SleepPanel({
   left,
@@ -72,18 +73,17 @@ export function SleepPanel({
   return (
     <View className="gap-2 pt-1">
       {left === null ? null : <View className="pb-3">{left}</View>}
-      {ends.length > 0 ? (
-        <View className="flex-row gap-2">{ends.map(chip)}</View>
-      ) : null}
-      <Text variant="caption" className="text-muted-foreground px-4 pt-2">
-        Minutes
-      </Text>
-      {rowsOf(minutes, columnsFor(minutes.length)).map((row) => (
-        <View key={row[0]!.id} className="flex-row gap-2">
-          {row.map(chip)}
-        </View>
-      ))}
       <OwnMinutes onStart={onOwn} />
+      <View className="gap-2 pt-3">
+        {rowsOf(minutes, columnsFor(minutes.length)).map((row) => (
+          <View key={row[0]!.id} className="flex-row gap-2">
+            {row.map(chip)}
+          </View>
+        ))}
+        {ends.length > 0 ? (
+          <View className="flex-row gap-2">{ends.map(chip)}</View>
+        ) : null}
+      </View>
       {left === null ? null : (
         <View className="flex-row gap-2 pt-2">
           {onAdd ? (

@@ -130,6 +130,10 @@ appId: ${APP_ID}
 - tapOn: "Playback speed .*"
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: p69-player-speed-menu
+- tapOn: "Other Speed…"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p69-player-speed
 - tapOn: "Close the speed choices"
 - waitForAnimationToEnd:
@@ -137,10 +141,11 @@ appId: ${APP_ID}
 - tapOn: "Sleep timer.*"
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: p70-player-sleep-menu
+- tapOn: "Other Time…"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p70-player-sleep
-- scrollUntilVisible:
-    element: "Your own time in minutes, 1 to 720"
-    direction: DOWN
 - tapOn: "Your own time in minutes, 1 to 720"
 - inputText: "25"
 # The first keyboard after a fresh start slides up a second or two after the typing, and moves

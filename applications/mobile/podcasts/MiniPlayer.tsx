@@ -11,12 +11,7 @@ import { useSyncExternalStore } from "react"
 
 import { TapMenu } from "@/apple-look/TapMenu"
 import { BookMini } from "@/apple-look/mini/BookMini"
-import {
-  MINI_SKIP,
-  MiniButton,
-  MiniSleep,
-  MiniWord,
-} from "@/apple-look/mini/MiniButton"
+import { MINI_SKIP, MiniButton, MiniSide } from "@/apple-look/mini/MiniButton"
 import {
   MiniFrame,
   type MiniMenu,
@@ -30,15 +25,15 @@ import { miniPlayerLabel } from "@/modules/podcasts/playbackRules"
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { openPlayer } from "@/modules/podcasts/playerGate"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { skipSymbol, speedWords } from "@/modules/podcasts/playerLook"
+import { skipSymbol } from "@/modules/podcasts/playerLook"
 import { miniSubtitle, noteTakesRow } from "@/modules/podcasts/playerSheet"
-import { pushOnce } from "@/modules/podcasts/routes"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
 import { useEpisodeMenu } from "./EpisodeMenu"
-import { useSleepWords } from "./SleepTimerSheet"
 import { usePlaybackSettings } from "./usePlaybackSettings"
+import { useSleepMenu } from "./usePlayerSleep"
+import { useSpeedMenu } from "./usePlayerSpeed"
 import { pressUndo, useSkipNote } from "./useSkipNote"
 
 /**
@@ -151,17 +146,11 @@ function EpisodeMini({
 
 /** Speed and back, at the left of play. */
 function Before() {
-  const router = useRouter()
-  const speed = speedWords(usePlayerValue((view) => view.rate))
+  const speed = useSpeedMenu()
   const { skipBack } = usePlaybackSettings()
   return (
     <>
-      <MiniWord
-        text={speed.text}
-        label={speed.accessibilityLabel}
-        width={48}
-        onPress={() => pushOnce(router, "/podcasts/speed")}
-      />
+      <MiniSide look={speed} />
       <MiniButton
         symbol={skipSymbol("back", skipBack)}
         fallback={RotateCcw}
@@ -177,16 +166,7 @@ function Before() {
 
 /** Apart, so that only this draws each second while a timer runs. */
 function Sleep() {
-  const router = useRouter()
-  const { text, accessibilityLabel } = useSleepWords()
-  return (
-    <MiniSleep
-      text={text}
-      label={accessibilityLabel}
-      width={48}
-      onPress={() => pushOnce(router, "/podcasts/sleep")}
-    />
-  )
+  return <MiniSide look={useSleepMenu()} />
 }
 
 /** "…", the transcript and Up Next. */

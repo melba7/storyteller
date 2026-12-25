@@ -4,12 +4,14 @@ import { type ReactNode } from "react"
 import { ActivityIndicator, View } from "react-native"
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import { TapMenu } from "@/apple-look/TapMenu"
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { PlayerButton } from "./PlayerButton"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 import { ROW, transportPlaces } from "./playerPlan"
+import { type SideLook } from "./sideMenu"
 
 export interface SkipLook {
   /** Apple's numbered arrow ("gobackward.15"), or another symbol. */
@@ -18,13 +20,6 @@ export interface SkipLook {
   /** The number for a phone without SF Symbols. */
   badge?: number
   /** What VoiceOver reads. */
-  label: string
-  onPress: () => void
-}
-
-export interface SideLook {
-  /** "1.2×", or what is left of the sleep timer ("24m"). */
-  text?: string | undefined
   label: string
   onPress: () => void
 }
@@ -47,39 +42,15 @@ export function PlayerTransport({
   forward: SkipLook
   sleep: SideLook
 }) {
-  const colors = usePlayerColors()
   const { width } = usePlayerSpot()
   const places = transportPlaces(width)
   return (
     <PlacedRow places={places} height={ROW.buttons}>
-      <PlayerButton
-        label={speed.label}
-        onPress={speed.onPress}
-        width={SIDE_BOX}
-        haptic="pick"
-      >
-        <SideWords text={speed.text ?? "1×"} />
-      </PlayerButton>
+      <SideButton look={speed} />
       <SkipButton {...back} />
       <PlayButton playing={playing} buffering={buffering} onPlay={onPlay} />
       <SkipButton {...forward} />
-      <PlayerButton
-        label={sleep.label}
-        onPress={sleep.onPress}
-        width={SIDE_BOX}
-        haptic="pick"
-      >
-        {sleep.text ? (
-          <SideWords text={sleep.text} />
-        ) : (
-          <SFIcon
-            name="moon.zzz.fill"
-            size={17}
-            color={colors.muted}
-            fallback={Moon}
-          />
-        )}
-      </PlayerButton>
+      <SideButton look={sleep} />
     </PlacedRow>
   )
 }
@@ -150,18 +121,41 @@ export function SkipButton({
   )
 }
 
-function SideWords({ text }: { text: string }) {
+/** The speed, or the moon and then what is left. iOS's own menu opens out of it. */
+function SideButton({ look }: { look: SideLook }) {
   const { muted } = usePlayerColors()
+  const { text, label, entries, onSelect } = look
   return (
-    <Text
-      variant="second"
-      className="font-semibold"
-      style={{ color: muted, fontVariant: ["tabular-nums"] }}
-      numberOfLines={1}
-      maxFontSizeMultiplier={1.15}
-    >
-      {text}
-    </Text>
+    <TapMenu
+      trigger={
+        <View
+          className="items-center justify-center"
+          style={{ width: SIDE_BOX, height: ROW.buttons }}
+        >
+          {text === undefined ? (
+            <SFIcon
+              name="moon.zzz.fill"
+              size={17}
+              color={muted}
+              fallback={Moon}
+            />
+          ) : (
+            <Text
+              variant="second"
+              className="font-semibold"
+              style={{ color: muted, fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+            >
+              {text}
+            </Text>
+          )}
+        </View>
+      }
+      label={label}
+      entries={entries}
+      onSelect={onSelect}
+    />
   )
 }
 
