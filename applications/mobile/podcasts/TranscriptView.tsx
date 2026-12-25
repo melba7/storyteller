@@ -18,11 +18,14 @@ const LINE_WIDTHS = ["92%", "78%", "85%", "64%", "88%", "52%"] as const
 export function TranscriptView({
   episode,
   frame,
+  find,
   searching,
   onSearchEnd,
 }: {
   episode: StoredEpisode
   frame: TranscriptFrame
+  /** The words the search begins with. */
+  find: string
   /** The search field is open. */
   searching: boolean
   onSearchEnd: () => void
@@ -36,6 +39,7 @@ export function TranscriptView({
         episode={episode}
         partial={state.partial ?? null}
         frame={frame}
+        find={find}
         searching={searching}
         onSearchEnd={onSearchEnd}
       />

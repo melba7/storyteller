@@ -70,7 +70,8 @@ describe("the podcast player's sheets", () => {
     )
   })
 
-  it.each(["ChapterList", "PlayerQueue", "TranscriptRow", "PlayerPages"])(
+  // The queue's rows are the ones of the Up Next page (podcasts/QueueRowSwipe.tsx).
+  it.each(["ChapterList", "TranscriptRow", "PlayerPages"])(
     "%s springs its rows and lights them while pressed",
     (name) => {
       expect(code(name)).toMatch(/<PressableScale[^>]*?size="row"/)

@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
-import { useRouter } from "expo-router"
+import { useLocalSearchParams, useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { Search, X } from "lucide-react-native"
 import {
@@ -121,7 +121,9 @@ function Reading({
   close: ReactNode
   onClose: () => void
 }) {
-  const [searching, setSearching] = useState(false)
+  // A link can bring the words to look for ("podcasts/transcript?find=fog").
+  const { find = "" } = useLocalSearchParams<{ find?: string }>()
+  const [searching, setSearching] = useState(find !== "")
   const { block } = usePlayingBlock({
     episode,
     show,
@@ -148,6 +150,7 @@ function Reading({
         key={episode.id}
         episode={episode}
         frame={frame}
+        find={find}
         searching={searching}
         onSearchEnd={() => setSearching(false)}
       />

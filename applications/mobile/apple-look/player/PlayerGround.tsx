@@ -17,7 +17,7 @@ export function PlayerGround({
 }) {
   return (
     <Colors value={colors}>
-      <ToneProvider cover={colors.page}>{children}</ToneProvider>
+      <ToneProvider cover={colors.ground[0]}>{children}</ToneProvider>
     </Colors>
   )
 }

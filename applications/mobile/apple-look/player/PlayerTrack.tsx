@@ -26,7 +26,7 @@ import {
 import { pick } from "@/podcasts/haptics"
 
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
-import { AD_COLOR, AD_FAINT, loadedColor } from "./playerColors"
+import { AD_COLOR, AD_FAINT } from "./playerColors"
 import { ROW, WORDS_MAX_SCALE } from "./playerPlan"
 
 /** A part of the track, as shares of its length. */
@@ -140,6 +140,7 @@ export function PlayerTrack({
         <View
           className="justify-center"
           style={{ height: ROW.track }}
+          accessible
           accessibilityRole="adjustable"
           accessibilityLabel="Seek bar"
           accessibilityValue={{
@@ -158,7 +159,7 @@ export function PlayerTrack({
             style={[bar, { backgroundColor: colors.rest }]}
           >
             {loaded !== null && loaded > fraction ? (
-              <Stretch left={0} width={loaded} color={loadedColor(colors)} />
+              <Stretch left={0} width={loaded} color={colors.loaded} />
             ) : null}
             <Stretch
               left={0}

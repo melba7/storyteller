@@ -1,19 +1,9 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { ListMusic, Trash2 } from "lucide-react-native"
+import { ListMusic } from "lucide-react-native"
 import { useMemo } from "react"
 import { ScrollView, View, useWindowDimensions } from "react-native"
-import Swipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable"
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-} from "react-native-reanimated"
 
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -26,27 +16,21 @@ import { moveBetween, rowLabel } from "@/modules/podcasts/upNext"
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { PanelAction } from "./PlayerPages"
-import { PressableScale } from "./PressableScale"
 import {
-  type DownloadChoice,
-  DownloadSwipeButton,
-  QUEUE_ACTION_WIDTH,
   QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
   QueueRowContent,
   downloadChoice,
-  openQueueMenu,
   playQueued,
   storedEpisode,
   useLeavePlayerForEpisode,
 } from "./QueueRow"
+import { QueueRowSwipe } from "./QueueRowSwipe"
 import { pick } from "./haptics"
 import { useEpisodesByIds } from "./hooks"
 import { useSheet } from "./playerSheetContext"
-import { rowPress } from "./rowPress"
 import { useDownloadStates } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
-import { useSwipeRow } from "./useSwipeRow"
 import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 /** What `DragList` keeps free under its rows by itself. */
@@ -66,9 +50,8 @@ export function ClearQueue() {
 }
 
 /**
- * "Up Next", in place of the artwork: the queue with its rows dragged by their handles, swiped
- * left to download or remove, and held for a menu. It shares its data and its rows' look with the
- * Up Next page.
+ * "Up Next", in place of the artwork: the queue with its rows dragged by their handles, swiped to
+ * download or remove, and held for a menu. It shares its data and its rows with the Up Next page.
  */
 export function PlayerQueue() {
   const { fontScale } = useWindowDimensions()
@@ -153,11 +136,6 @@ export function PlayerQueue() {
                   item={item}
                   speed={speedOf(item)}
                   episode={storedEpisode(episodes, id)}
-                  download={downloadChoice(
-                    item,
-                    stateOf(id),
-                    storedEpisode(episodes, id),
-                  )}
                 />
               ) : null
             }}
@@ -168,120 +146,34 @@ export function PlayerQueue() {
   )
 }
 
+/** A tap plays the episode. Its page is in the menu of a held row. */
 function QueueRow({
   item,
   speed,
   episode,
-  download,
 }: {
   item: UpNextItem
   speed: number
   episode: StoredEpisode | null | undefined
-  download: DownloadChoice | null
 }) {
   const sheet = useSheet()
   const leaveForEpisode = useLeavePlayerForEpisode()
-  const { ref, opened, closed } = useSwipeRow()
-  function remove(methods: SwipeableMethods) {
-    pick()
-    methods.close()
-    removeQueued(item.id)
-  }
   return (
-    <Swipeable
-      ref={ref}
-      onSwipeableWillOpen={opened}
-      onSwipeableWillClose={closed}
-      // Further than the buttons there is nothing to pull out beside them.
-      overshootRight={false}
-      renderRightActions={(_progress, translation, methods) => (
-        <RightActions
-          title={item.title}
-          download={download}
-          translation={translation}
-          onDownload={() => {
-            pick()
-            methods.close()
-            download?.run()
-          }}
-          onRemove={() => remove(methods)}
-        />
-      )}
+    <QueueRowSwipe
+      item={item}
+      episode={episode}
+      onOpen={episode ? () => leaveForEpisode(item.id) : undefined}
+      onPress={() => {
+        pick()
+        void playQueued(item)
+      }}
     >
-      <PressableScale
-        size="row"
-        // The press ticks itself.
-        haptic={false}
-        className={`h-full ${rowPress(sheet.ink)}`}
-        style={{ flex: 1 }}
-        accessibilityRole="button"
-        accessibilityLabel={`Play ${item.title} now`}
-        onPress={() => {
-          pick()
-          void playQueued(item)
-        }}
-        onLongPress={() =>
-          openQueueMenu(
-            item,
-            download,
-            episode ? () => leaveForEpisode(item.id) : undefined,
-          )
-        }
-      >
-        <QueueRowContent
-          item={item}
-          episode={episode}
-          speed={speed}
-          colors={{ ink: sheet.ink, muted: sheet.muted, tint: sheet.tint }}
-        />
-      </PressableScale>
-    </Swipeable>
-  )
-}
-
-/**
- * Download and Remove, just right of the row, and moving with it. A row has no background here
- * (the sheet's own colours show), so actions that lie still under the row would show through it.
- */
-function RightActions({
-  title,
-  download,
-  translation,
-  onDownload,
-  onRemove,
-}: {
-  title: string
-  download: DownloadChoice | null
-  translation: SharedValue<number>
-  onDownload: () => void
-  onRemove: () => void
-}) {
-  const sheet = useSheet()
-  const width = QUEUE_ACTION_WIDTH * (download ? 2 : 1)
-  const beside = useAnimatedStyle(() => ({
-    transform: [{ translateX: width + translation.get() }],
-  }))
-  return (
-    <Animated.View className="flex-row" style={[{ width }, beside]}>
-      {download ? (
-        <DownloadSwipeButton
-          choice={download}
-          title={title}
-          onPress={onDownload}
-          colors={{ fill: sheet.rest, ink: sheet.ink }}
-        />
-      ) : null}
-      <Button
-        variant="destructive"
-        className="h-full w-20 flex-col gap-1 rounded-none px-1"
-        accessibilityLabel={`Remove ${title} from Up Next`}
-        onPress={onRemove}
-      >
-        <Icon as={Trash2} size={20} className="text-white" />
-        <Text className="text-xs" maxFontSizeMultiplier={1.5}>
-          Remove
-        </Text>
-      </Button>
-    </Animated.View>
+      <QueueRowContent
+        item={item}
+        episode={episode}
+        speed={speed}
+        colors={{ ink: sheet.ink, muted: sheet.muted, tint: sheet.tint }}
+      />
+    </QueueRowSwipe>
   )
 }

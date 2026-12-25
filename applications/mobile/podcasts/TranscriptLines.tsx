@@ -34,6 +34,7 @@ export function TranscriptLines({
   episode,
   partial,
   frame,
+  find,
   searching,
   onSearchEnd,
 }: {
@@ -42,16 +43,19 @@ export function TranscriptLines({
   /** The transcript is still being made: its percent (null when not known). */
   partial: { percent: number | null } | null
   frame: TranscriptFrame
+  find: string
   searching: boolean
   onSearchEnd: () => void
 }) {
   const colors = usePlayerColors()
   const { height: glass } = useWindowFrame()
   const list = useRef<TranscriptListHandle>(null)
-  const topLine = useRef(0)
-  const [following, setFollowing] = useState(true)
-  const [query, setQuery] = useState("")
-  const [current, setCurrent] = useState<number | null>(null)
+  const [query, setQuery] = useState(find)
+  const [current, setCurrent] = useState(
+    () => searchLines(lines, find)[0] ?? null,
+  )
+  const [following, setFollowing] = useState(current === null)
+  const topLine = useRef(current ?? 0)
   const matches = useMemo(() => searchLines(lines, query), [lines, query])
   // Only while this episode is the one loaded does the playing position mean anything here. Only
   // the line is read, so the list draws again when the line changes, not on every tick.
