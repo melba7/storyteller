@@ -5,8 +5,8 @@ import { Pressable, View, useWindowDimensions } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 import { useCSSVariable } from "uniwind"
 
+import { SheetGroups } from "@/apple-look/GroupedList"
 import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
-import { SheetTone } from "@/apple-look/Tone"
 import {
   readerFormSheetBottomPadding,
   useReaderFormSheetBottomInset,
@@ -54,7 +54,7 @@ export function HalfSheet({
         }}
         alwaysBounceVertical={false}
       >
-        <SheetTone>{children}</SheetTone>
+        <SheetGroups>{children}</SheetGroups>
       </ScrollView>
     </View>
   )

@@ -23,8 +23,6 @@ type Props = {
   title?: string
   /** Muted explanatory text under the last group. */
   footer?: string
-  /** What draws a group: `SheetSection` on a sheet. */
-  section?: typeof GroupedSection
   /** More rows for the last group. */
   children?: ReactNode
 }
@@ -34,7 +32,6 @@ export function LofiAtmosphereControls({
   atmosphere,
   title,
   footer,
-  section: Section = GroupedSection,
   children,
 }: Props) {
   const quiet = useCSSVariable("--color-muted-foreground") as string
@@ -56,7 +53,7 @@ export function LofiAtmosphereControls({
 
   return (
     <>
-      <Section title={title}>
+      <GroupedSection title={title} className={title ? "" : "mt-1"}>
         <GroupedRow
           title="Atmosphere Sounds"
           subtitle={describeAtmosphere(status)}
@@ -108,8 +105,8 @@ export function LofiAtmosphereControls({
             />
           </View>
         </GroupedRow>
-      </Section>
-      <Section footer={footer}>
+      </GroupedSection>
+      <GroupedSection footer={footer}>
         <Menu
           actions={steps.map(({ value, label, chosen }) => ({
             id: String(value),
@@ -145,7 +142,7 @@ export function LofiAtmosphereControls({
           }
         />
         {children}
-      </Section>
+      </GroupedSection>
     </>
   )
 }
