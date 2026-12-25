@@ -81,7 +81,8 @@ appId: ${APP_ID}
     timeout: 5000
 - scrollUntilVisible:
     element: "In Progress.*"
-    direction: UP
+    direction: DOWN
+    centerElement: true
 - tapOn: "In Progress.*"
 - extendedWaitUntil:
     visible: "No Episodes Match"
