@@ -53,7 +53,7 @@ describe("the app's screens", () => {
         )
         .map(([path]) => path),
     ).toEqual(
-      ["EmptyState.tsx", "SectionMenu.tsx", "SelectionBar.tsx"].map((name) =>
+      ["SectionMenu.tsx", "SelectionBar.tsx"].map((name) =>
         join("podcasts", name),
       ),
     )

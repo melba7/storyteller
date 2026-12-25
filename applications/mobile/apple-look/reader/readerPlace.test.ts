@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { type Low, lineForm, lineWidth, readerPlace } from "./readerPlace"
+import {
+  type Low,
+  lineForm,
+  lineWidth,
+  messageRoom,
+  readerPlace,
+} from "./readerPlace"
 
 const none = { top: 0, bottom: 0, left: 0, right: 0 }
 const CLOSED = { width: 466, height: 678 }
@@ -82,6 +88,33 @@ describe("the reader's page", () => {
   it("keeps the strip free, also where iOS does not count it", () => {
     expect(windows.closed.page).toMatchObject({ left: 0, right: 84 })
     expect(windows.splitLeft.page).toMatchObject({ left: 84, right: 0 })
+  })
+})
+
+describe("what the reader says in place of a page", () => {
+  it("has the room beside the strip, as other pages have, and no bar below it", () => {
+    const strip = { ...none, right: 84, bottom: 21 }
+    // Two pages of a book are equally wide; a message stands in the middle of what one sees.
+    expect(messageRoom(OPEN, strip, "trailing")).toEqual({
+      left: 0,
+      right: 84,
+      top: 24,
+      bottom: 24,
+    })
+    expect(messageRoom(HALF, none, "leading")).toMatchObject({
+      left: 84,
+      right: 0,
+    })
+  })
+
+  it("begins under the row with Back where there is no strip", () => {
+    const iphone = { ...none, top: 62, bottom: 34 }
+    expect(messageRoom(IPHONE, iphone, null)).toEqual({
+      left: 0,
+      right: 0,
+      top: 126,
+      bottom: 34,
+    })
   })
 })
 

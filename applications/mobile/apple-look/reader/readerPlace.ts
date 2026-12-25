@@ -4,7 +4,12 @@
 // The reader draws its bars itself: a tap on the page shows and hides them, and the page must not
 // move then. They stand where iOS puts the buttons of all other pages (measured in Apple Podcasts on
 // Mo's iPhone Duo): in the strip at the side, which holds the clock too, or in a row on top.
-import { STRIP, lyingFold, standingFold } from "@/apple-look/foldRules"
+import {
+  STRIP,
+  besideStrip,
+  lyingFold,
+  standingFold,
+} from "@/apple-look/foldRules"
 import { BUTTON, SPACE } from "@/apple-look/look"
 import { miniForm } from "@/apple-look/mini/miniRules"
 import { fillsScreen } from "@/apple-look/sheetFrame"
@@ -147,6 +152,24 @@ export function readerPlace(
     fold,
     page: { left, right, top, bottom: line.bottom + line.height + ABOVE_LINE },
     line,
+  }
+}
+
+/**
+ * The room for what the reader says when there is no page to show: from the row with Back, or beside
+ * the strip, down to the edge, as there is no bar at the bottom then.
+ */
+export function messageRoom(
+  window: Size,
+  insets: Insets,
+  edge: "leading" | "trailing" | null,
+): Insets {
+  const { bar, page } = readerPlace(window, insets, edge)
+  const low = bar.kind === "strip" ? EDGE : 0
+  return {
+    ...besideStrip(insets, edge),
+    top: page.top,
+    bottom: Math.max(low, insets.bottom),
   }
 }
 

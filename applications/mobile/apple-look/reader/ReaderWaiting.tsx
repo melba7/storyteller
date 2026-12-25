@@ -4,7 +4,7 @@ import { router } from "expo-router"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { BookX, ChevronLeft } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { View, useWindowDimensions } from "react-native"
+import { ScrollView, View, useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
@@ -16,7 +16,7 @@ import { type UUID } from "@/uuid"
 
 import { BarButton } from "./BarButton"
 import { leaveReader } from "./readerLinks"
-import { type ReaderPlace, readerPlace } from "./readerPlace"
+import { type ReaderPlace, messageRoom, readerPlace } from "./readerPlace"
 
 /** Most books are there sooner, and shapes that come and go at once only flicker. */
 const SHAPES_AFTER_MS = 400
@@ -35,7 +35,7 @@ const PROBLEMS = {
   },
   broken: {
     title: "This Book Didn’t Open",
-    body: "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
+    body: "Its files may be damaged. Remove it on its page, then add it again.",
   },
 }
 export type ReaderProblem = keyof typeof PROBLEMS
@@ -78,6 +78,13 @@ function WayBack({ bar }: { bar: ReaderPlace["bar"] }) {
   )
 }
 
+const padding = (room: ReaderPlace["page"]) => ({
+  paddingTop: room.top,
+  paddingBottom: room.bottom,
+  paddingLeft: room.left,
+  paddingRight: room.right,
+})
+
 /** The reading theme's paper, with quiet lines when the book takes long, or with what went wrong. */
 export function ReaderWaiting({
   uuid,
@@ -88,7 +95,8 @@ export function ReaderWaiting({
 }) {
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const place = readerPlace({ width, height }, insets, useVerticalBarEdgeIOS())
+  const edge = useVerticalBarEdgeIOS()
+  const place = readerPlace({ width, height }, insets, edge)
   const [late, setLate] = useState(false)
   useEffect(() => {
     const timer = setTimeout(() => setLate(true), SHAPES_AFTER_MS)
@@ -97,37 +105,38 @@ export function ReaderWaiting({
   const { page, fold } = place
   return (
     <View className="bg-background flex-1">
-      <View
-        className="flex-1"
-        style={{
-          paddingLeft: page.left,
-          paddingRight: page.right,
-          paddingTop: page.top,
-          paddingBottom: page.bottom,
-        }}
-      >
-        {problem ? (
-          <View className="flex-1 justify-center">
-            <EmptyState
-              icon={BookX}
-              {...PROBLEMS[problem]}
-              action={
-                problem === "missing"
-                  ? { label: "Go Back", onPress: leaveReader }
-                  : {
-                      label: "Go to Book",
-                      onPress: () => leaveForBook(router, uuid),
-                    }
-              }
-            />
-          </View>
-        ) : late ? (
+      {problem ? (
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{
+            flexGrow: 1,
+            ...padding(messageRoom({ width, height }, insets, edge)),
+          }}
+          contentInsetAdjustmentBehavior="never"
+          alwaysBounceVertical={false}
+        >
+          <EmptyState
+            icon={BookX}
+            tone="error"
+            {...PROBLEMS[problem]}
+            action={
+              problem === "missing"
+                ? { label: "Go Back", onPress: leaveReader }
+                : {
+                    label: "Go to Book",
+                    onPress: () => leaveForBook(router, uuid),
+                  }
+            }
+          />
+        </ScrollView>
+      ) : late ? (
+        <View className="flex-1" style={padding(page)}>
           <SkeletonGroup className="flex-1 flex-row">
             <Lines />
             {fold === null ? null : <Lines />}
           </SkeletonGroup>
-        ) : null}
-      </View>
+        </View>
+      ) : null}
       <WayBack bar={place.bar} />
     </View>
   )
