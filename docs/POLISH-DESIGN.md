@@ -62,9 +62,9 @@ at the left.
 Seven rules carry it:
 
 1. **One tab bar for the whole app.** Home, New, Library and Search belong to
-   both halves. The switch "Books | Podcasts" under the title changes what they
-   show, in place. One mini player, in the tab bar, for whatever was played
-   last.
+   both halves. The switch "Books | Podcasts" under the title, or beside it on a
+   wide window, changes what they show, in place. One mini player, in the tab
+   bar, for whatever was played last.
 2. **The app has its own colours, the reader has the reader's.** The app is
    Apple's black or white, or one of the themes under Appearance. "Day",
    "Night", "Sepia" and Mo's own reading themes colour the reading page and its
@@ -169,14 +169,14 @@ behind a heading has a small one in the middle of the bar.
 One layout that grows with the room. The only questions asked are: how much room
 is there, and is there a fold in it.
 
-| Position                       | Columns                                                                                                     | Bars                                       |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Closed (466 x 678)             | one                                                                                                         | in the strip at the side                   |
-| Closed on its side (678 x 466) | one                                                                                                         | in the strip                               |
-| Open (951 x 669)               | two halves that meet at x 475.5                                                                             | in the strip                               |
-| Open upright (669 x 951)       | one, grids with more columns                                                                                | top and bottom                             |
+| Position                       | Columns                                                                                              | Bars                                       |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Closed (466 x 678)             | one                                                                                                  | in the strip at the side                   |
+| Closed on its side (678 x 466) | one                                                                                                  | in the strip                               |
+| Open (951 x 669)               | two halves that meet at x 475.5                                                                      | in the strip                               |
+| Open upright (669 x 951)       | one, grids with more columns                                                                         | top and bottom                             |
 | Half folded                    | as open; a wider gap between two covers lies on the fold, the player's halves lie above and below it | as open                                    |
-| Split View (about 470 x 669)   | one, as closed                                                                                              | in the strip, at the left in the left half |
+| Split View (about 470 x 669)   | one, as closed                                                                                       | in the strip, at the left in the left half |
 
 **The rule of the open phone: the list stays at the right.** The left half shows
 what the list belongs to, or what was opened from it:
@@ -203,17 +203,20 @@ the gap between two of them that lies on the fold is wider.
 ### 7.1 Podcasts
 
 **New** (the first page). Switch. "Latest Episodes ›" as a grid of covers with
-the date, the title and the show under them, a small play button with a ring in
-the cover's corner, played ones dimmed; holding one shows a preview and the
-menu. Then the featured shows with a wide picture, Top Shows, Trending Episodes,
-For You, Top in your categories, Categories. This is the only page with charts.
+the date, the title and the show under them, a small play button in a shade of
+the cover in its corner, with a ring once it was started, played ones dimmed;
+holding one shows a preview and the menu. Then the featured shows with their
+whole covers, Top Shows, Trending Episodes, For You, Top in your categories,
+Categories. This is the only page with charts.
 
-**Home.** Switch. "New Episodes ›" as big cards in the cover's colour. "Continue
-Playing ›" as rows with cover, title and a pill that shows how far it is. "Your
-Top Shows ›". "Up Next ›" with one line ("7 episodes ready · 6 h 42 min") and
-"Fill for My Ride" at its end, then the queue's next episodes as rows. "You
-Might Like ›". Without a connection "On Your Phone" comes first. The charts and
-the category tiles leave Home; they are on New, the tiles also on Search.
+**Home.** Switch. "New Episodes ›" as big cards in the cover's colour: a show's
+cover is whole and stands in the middle, an episode's own picture runs from edge
+to edge. "Up Next ›", second because Mo picks the next episode every day, with
+one line ("7 ready · 6h 42m") and "Fill for My Ride" at its end, then the
+queue's next episodes as rows. "Continue Playing ›" as rows with cover, title
+and a pill that shows how far it is. "Your Top Shows ›". "You Might Like ›".
+Without a connection "On Your Phone" comes first. The charts and the category
+tiles leave Home; they are on New, the tiles also on Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
 Saved, Downloaded, Latest Episodes, Up Next, the playlists, History, Bookmarks.
@@ -242,10 +245,13 @@ and "…" in the bar. The notes as plain text. Then Chapters, Ads in This Episod
 Bookmarks, Hosts and Guests, Transcript, Information, each only when there is
 something.
 
-**Up Next and all lists.** One row design in two sizes: with a picture of 90 at
-the right where the text matters (Latest, Saved, History, playlists by rules, a
-show's episodes) and with a cover of 48 at the left where the order matters (Up
-Next, own playlists, Downloaded, Bookmarks). One line of facts under the title.
+**Up Next and all lists.** One row design in three sizes: with a picture of 90
+at the right where the text matters (Latest, Saved, History, playlists by rules,
+a show's episodes), with a cover of 48 at the left where the order matters (Up
+Next, own playlists, Downloaded, Bookmarks), and with a cover of 68 for what one
+finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
+line under a row starts at its words, and the dots stand at the row's end. One
+line of facts under the title, then the pill, then the rows.
 
 **Player.** The cover's colour, darker towards the bottom. Picture 290 while
 playing and 212 when paused (closed). Cover, date, title, show. The track with
