@@ -97,7 +97,7 @@ export function cellStyle(
 
 /**
  * What stands in a row that scrolls sideways: a show's cover, a book's (as high as a show's), a big
- * card, the wide picture of a featured show, or a column of three rows.
+ * card, the large cover of a featured show, or a column of three rows.
  */
 export type TileKind = "show" | "book" | "card" | "feature" | "row"
 
@@ -114,8 +114,6 @@ export interface ShelfTile {
 const REST = 9
 /** The part of the room that one card takes where only one fits. */
 const ONE_CARD = 0.707
-/** The width of a featured show's picture for its height. */
-const FEATURE_SHAPE = 1.4936
 const CARD_SHAPE = 3 / 4
 const BOOK_SHAPE = 2 / 3
 
@@ -127,13 +125,29 @@ function cardIn(run: number, count: number, gap: number): number {
 }
 
 /**
+ * How wide a tile of about `width` is on the half folded phone, so that no tile lies on the fold
+ * while its row rests: one of the gaps does, with its middle.
+ */
+function clearOfFold(width: number, room: Room, most = false): number {
+  const fold = standingFold(room)
+  const left = room.left + sideOf(room)
+  if (fold === null || fold <= left) return width
+  const gap = tileGap(room)
+  const count = (fold - left + gap) / (width + gap)
+  const whole = Math.max(1, most ? Math.ceil(count) : Math.round(count))
+  return cut((fold - left + gap / 2) / whole - gap)
+}
+
+/**
  * A cover in a row is as wide as one in the grid of shows, within a few points of Apple's, so that
- * rows and grids of a page stand in the same columns. A wide picture and a column of rows take two.
+ * rows and grids of a page stand in the same columns. A column of rows takes two of them. A featured
+ * show has its whole cover, as wide as a big card. Half folded the tiles move clear of the fold, and
+ * a card keeps its height, so that what is under it stays where it is.
  */
 export function shelfTile(
   kind: TileKind,
   room: Room,
-  { bigWords }: Pick<Reader, "bigWords">,
+  { bigWords, bent = false }: Pick<Reader, "bigWords"> & Partial<Reader>,
 ): ShelfTile {
   const { columns, cell, gap } = gridFrame("shows", room, flat)
   // From the first tile to the strip or the edge of the glass.
@@ -148,22 +162,30 @@ export function shelfTile(
     gap,
     step: width + gap,
   })
+  const clear = (width: number, most = false) =>
+    bent ? clearOfFold(width, room, most) : width
 
-  if (kind === "card") {
+  if (kind === "card" || kind === "feature") {
     const cards = Math.max(1, Math.round(run / (280 + gap)))
     const most = Math.max(300, room.height * 0.53)
     const width = Math.min(cardIn(run, cards, gap), most * CARD_SHAPE)
     const whole = Math.max(1, Math.floor(width))
-    return tile(whole, Math.floor(whole / CARD_SHAPE))
+    if (kind === "card") {
+      return tile(clear(whole), Math.floor(whole / CARD_SHAPE))
+    }
+    const side = clear(whole, true)
+    return tile(side, side)
   }
-  if (kind === "feature" || kind === "row") {
-    const width = 2 * cover(cell) + gap
-    return tile(width, kind === "row" ? 0 : Math.round(width / FEATURE_SHAPE))
-  }
+  if (kind === "row") return tile(clear(2 * cover(cell) + gap), 0)
   const big = gridFrame("shows", room, { ...flat, bigWords: true })
   // The grid never has less than two covers beside each other, a row can.
   const wide =
     big.columns < columns ? big.cell : Math.floor((run - gap) * ONE_CARD)
   const side = cover(bigWords ? wide : cell)
-  return kind === "book" ? tile(cut(side * BOOK_SHAPE), side) : tile(side, side)
+  if (kind === "show") {
+    const own = clear(side)
+    return tile(own, own)
+  }
+  const book = clear(cut(side * BOOK_SHAPE))
+  return tile(book, bent ? cut(book / BOOK_SHAPE) : side)
 }
