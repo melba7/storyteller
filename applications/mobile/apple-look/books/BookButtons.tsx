@@ -1,5 +1,5 @@
 // LOFI-FORK: the buttons under the cover on a book's page (see docs/POLISH-DESIGN.md, FORK.md).
-import { ArrowDown, BookOpen, Headphones, Play, X } from "lucide-react-native"
+import { ArrowDown, BookOpen, Headphones, Play } from "lucide-react-native"
 import { View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
@@ -16,7 +16,6 @@ const LISTEN = { name: "headphones", fallback: Headphones } as const
 const READ = { name: "book", fallback: BookOpen } as const
 const PLAY = { name: "play.fill", fallback: Play, filled: true } as const
 const FETCH = { name: "arrow.down", fallback: ArrowDown } as const
-const STOP = { name: "xmark", fallback: X } as const
 
 interface Props {
   book: BookWithRelations
@@ -40,13 +39,15 @@ export function BookButtons({ book, available, act }: Props) {
       className="max-w-full flex-row items-center justify-center"
       style={{ gap: BUTTON.besidePill }}
     >
-      <MainPill
-        label={pillWords(now, progress)}
-        symbol={now.way === "listen" ? PLAY : READ}
-        accessibilityLabel={`${now.way === "listen" ? "Listen to" : "Read"} ${book.title}`}
-        {...(left ? { accessibilityHint: left } : {})}
-        onPress={() => act({ what: "carryOn", way: now })}
-      />
+      <View className="shrink">
+        <MainPill
+          label={pillWords(now, progress)}
+          symbol={now.way === "listen" ? PLAY : READ}
+          accessibilityLabel={`${now.way === "listen" ? "Listen to" : "Read"} ${book.title}`}
+          {...(left ? { accessibilityHint: left } : {})}
+          onPress={() => act({ what: "carryOn", way: now })}
+        />
+      </View>
       {other ? (
         <RoundButton
           symbol={other.way === "listen" ? LISTEN : READ}
@@ -58,40 +59,44 @@ export function BookButtons({ book, available, act }: Props) {
   )
 }
 
+/**
+ * Fetches the book, or shows how far it is. One thing to do is done at once. What can be chosen,
+ * and what would stop a download, stands in a menu.
+ */
 function FetchPill({ book, available, act }: Props) {
   const look = downloadLook(book, available)
   if (!look) return null
   const entries = downloadEntries(book, available)
+  const { label, part } = look
+  const words =
+    part === undefined
+      ? "Download"
+      : part > 0
+        ? `Downloading · ${label}`
+        : label
   const [only, ...more] = entries
-  const runs = look.part !== undefined
-  const label = !runs
-    ? "Download"
-    : look.part
-      ? `Downloading · ${look.label}`
-      : look.label
+  const does = only?.does
   const pill = (
     <MainPill
-      label={label}
-      symbol={runs && !more.length ? STOP : FETCH}
-      accessibilityLabel={
-        runs && !more.length
-          ? `Cancel download, ${look.label}`
-          : "Download book"
-      }
+      label={words}
+      symbol={FETCH}
+      busy={part === 0}
+      progress={part || null}
+      accessibilityLabel="Download book"
       onPress={() => {
-        if (only?.does && !more.length) act(only.does)
+        if (does) act(does)
       }}
     />
   )
-  if (!more.length) return pill
+  if (part === undefined && !more.length) return pill
   return (
     <TapMenu
       trigger={pill}
-      label={runs ? `Downloads, ${label}` : "Download book"}
+      label={part === undefined ? "Download book" : `Downloads, ${words}`}
       entries={entries}
       onSelect={(id) => {
-        const does = entryOf(entries, id)?.does
-        if (does) act(does)
+        const chosen = entryOf(entries, id)?.does
+        if (chosen) act(chosen)
       }}
     />
   )
