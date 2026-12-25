@@ -12,12 +12,6 @@ import { SettingsPage } from "./SettingsPage"
 import { ActionRow, LinkRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"
 
-/** "3 files", for the row that leads to them. */
-export function filesValue(count: number | undefined): string | undefined {
-  if (count === undefined) return undefined
-  return count === 0 ? "None" : `${count} ${count === 1 ? "File" : "Files"}`
-}
-
 export function FilesPage() {
   const leave = useLeaveSheet()
   const count = useEpisodes(LOCAL_SHOW_ID).data?.length ?? 0
