@@ -66,6 +66,15 @@ describe("the one pattern of empty and error pages", () => {
     expect(page).toMatch(/<MainPill\b[\s\S]*<WordButton\b/)
   })
 
+  it("has no button to go back in the reader, whose bar has Back", () => {
+    const reader = SCREENS.get(
+      join("apple-look", "reader", "ReaderWaiting.tsx"),
+    )!
+    expect(reader).not.toMatch(/label: "(?:Go )?Back"/)
+    expect(reader).toContain('label: "Go to Book"')
+    expect(reader).toMatch(/<WayBack\b/)
+  })
+
   it("is what the reader says too, in a room that scrolls when the words are very large", () => {
     const reader = SCREENS.get(
       join("apple-look", "reader", "ReaderWaiting.tsx"),

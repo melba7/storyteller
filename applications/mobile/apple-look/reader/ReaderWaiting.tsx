@@ -121,14 +121,15 @@ export function ReaderWaiting({
             icon={BookX}
             tone="error"
             {...PROBLEMS[problem]}
-            action={
-              problem === "missing"
-                ? { label: "Go Back", onPress: leaveReader }
-                : {
+            // A book that is gone has no next step, and the bar has Back.
+            {...(problem === "broken"
+              ? {
+                  action: {
                     label: "Go to Book",
                     onPress: () => leaveForBook(router, uuid),
-                  }
-            }
+                  },
+                }
+              : {})}
           />
         </ScrollView>
       ) : late ? (
