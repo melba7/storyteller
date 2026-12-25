@@ -53,49 +53,49 @@ walk() {
   drive_open 9 || return 1
   echo "The screen is: $(seen_screen)"
   step 01-new tab New
-  is_not 01-first-page "^Back"
+  is_not 01-first-page '^Back$'
   step 02-library tab Library
-  is_not 02-first-page "^Back"
+  is_not 02-first-page '^Back$'
   step 02b-books tap_on "section-switch-books"
   is_not 02b-are-books "^Latest Episodes"
   step 02c-podcasts tap_on "section-switch-podcasts"
   is 02c-are-podcasts "^Latest Episodes"
   step 03-shows tap_on "Shows"
-  is 03-has-a-way-back "^Back"
+  is 03-has-a-way-back '^Back$'
   step 04-show tap_on "The Copper Hour"
   step 05-swiped-back swipe_back
   is 05-is-shows "^The Copper Kitchen"
-  step 06-back tap_on "^Back"
-  is_not 06-first-page "^Back"
+  step 06-back tap_on '^Back$'
+  is_not 06-first-page '^Back$'
   step 07-shows tap_on "Shows"
   step 08-show tap_on "The Copper Hour"
   step 09-chosen-tab tab Library
-  is_not 09-first-page "^Back"
+  is_not 09-first-page '^Back$'
   local top
   top="$(where_is "section-switch-books" 2> /dev/null)"
   step 10-down swipe 160 420 160 200 0.4
   step 11-chosen-tab-again tab Library
   is_at 11-is-the-top "section-switch-books" "$top"
   step 12-home tab Home
-  is_not 12-first-page "^Back"
+  is_not 12-first-page '^Back$'
   step 13-search tab Search
-  is_not 13-first-page "^Back"
+  is_not 13-first-page '^Back$'
   step 14-link link "podcasts/(tabs)/(library)/saved"
-  is 14-has-a-way-back "^Back"
-  step 15-link-back tap_on "^Back"
-  is_not 15-first-page "^Back"
+  is 14-has-a-way-back '^Back$'
+  step 15-link-back tap_on '^Back$'
+  is_not 15-first-page '^Back$'
   # A page over the first page, then the other screen and back.
   step 16-new-again tab New
   step 17-latest tap_on "^Latest Episodes"
-  is 17-has-a-way-back "^Back"
+  is 17-has-a-way-back '^Back$'
   if [ "$AT" = closed ]; then fold open; else fold closed; fi
   step 18-latest-folded true
-  is 18-has-a-way-back "^Back"
-  step 19-back-folded tap_on "^Back"
-  is_not 19-first-page "^Back"
+  is 18-has-a-way-back '^Back$'
+  step 19-back-folded tap_on '^Back$'
+  is_not 19-first-page '^Back$'
   if [ "$AT" = closed ]; then fold closed; else fold open; fi
   step 20-first-page-folded true
-  is_not 20-first-page "^Back"
+  is_not 20-first-page '^Back$'
   # From the player to a show while Books is shown.
   step 21-played tap_on "^Play "
   sleep 3
@@ -104,7 +104,7 @@ walk() {
   step 23-player tap_on "podcasts-mini-player"
   step 24-player-show tap_on "The Copper Hour"
   names | grep -v RCT | head -n 40
-  is 24-has-a-way-back "^Back"
+  is 24-has-a-way-back '^Back$'
 }
 
 uptime
