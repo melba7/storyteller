@@ -287,6 +287,8 @@
     "applications/mobile/app/(root)/log.tsx",
     "applications/mobile/app/(root)/narrator/[uuid].tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
+    "applications/mobile/app/(root)/navigation-menu/bookmarks.tsx",
+    "applications/mobile/app/(root)/navigation-menu/highlights.tsx",
     "applications/mobile/app/(root)/navigation-menu/toc.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
