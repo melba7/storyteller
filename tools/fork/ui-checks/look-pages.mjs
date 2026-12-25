@@ -11,6 +11,12 @@ const PROFILE = "podcasts/account"
 const PLAYER = "listen/{lamp}?format=readaloud"
 const READER = "read/{lamp}?format=readaloud"
 const inBook = "uuid={lamp}&format=readaloud&mode=text"
+/** The way to a page of settings: the account sheet, and the pages one goes through in it. */
+const inProfile = (...pages) => [
+  HOME,
+  PROFILE,
+  ...pages.map((page) => `${PROFILE}/${page}`),
+]
 
 /**
  * Every page by its name, which never changes, so that two builds can be compared. The links are
@@ -40,6 +46,8 @@ const LINKS = {
   fonts: ["settings", "custom-fonts"],
   "books-player": [PLAYER],
   speed: [PLAYER, "speed-menu?uuid={lamp}"],
+  sleep: [PLAYER, "sleep"],
+  sounds: [PLAYER, "sounds"],
   reader: [READER],
   "reader-contents": [READER, `navigation-menu/toc?${inBook}`],
   "reader-bookmarks": [READER, `navigation-menu/bookmarks?${inBook}`],
@@ -73,11 +81,40 @@ const LINKS = {
   search: [SEARCH],
   category: [`${SEARCH}/category/{genre}`],
   preview: [`${SEARCH}/preview?feed={preview}`],
+  publisher: [`${HOME}/publisher/Gull%20Point%20Radio`],
+  "publisher-none": [`${HOME}/publisher/Nobody%20of%20This%20Name%20Zxq`],
   player: [HOME, "podcasts/player"],
+  // The Home Screen widget's link: it opens the player and plays.
+  "player-playing": [HOME, "continue?episode={episode}"],
+  "player-queue": [HOME, "podcasts/player?panel=queue"],
+  "player-chapters": [HOME, "podcasts/player?panel=chapters"],
+  "player-notes": [HOME, "podcasts/player?panel=notes"],
+  "player-bookmarks": [HOME, "podcasts/player?panel=bookmarks"],
+  "player-speed": [HOME, "podcasts/player", "podcasts/speed"],
+  "player-sleep": [HOME, "podcasts/player", "podcasts/sleep"],
   transcript: [HOME, "podcasts/player", "podcasts/transcript"],
   profile: [HOME, PROFILE],
   stats: [HOME, PROFILE, `${PROFILE}/stats`],
   "ad-results": [HOME, PROFILE, `${PROFILE}/ad-results`],
+  "settings-appearance": inProfile("appearance"),
+  "settings-reading": inProfile("reading"),
+  "settings-themes": inProfile("reading", "themes"),
+  "settings-theme-new": inProfile("reading", "themes", "theme/new"),
+  "settings-theme-edit": inProfile("reading", "themes", "theme/Sepia"),
+  "settings-fonts": inProfile("reading", "fonts"),
+  "settings-playback": inProfile("playback"),
+  "settings-downloads": inProfile("downloads"),
+  "settings-ads": inProfile("ads"),
+  "settings-backup": inProfile("ads", "backup"),
+  "settings-notifications": inProfile("notifications"),
+  "settings-sounds": inProfile("sounds"),
+  "settings-credits": inProfile("sounds", "credits"),
+  "settings-server": inProfile("server"),
+  "settings-add-server": inProfile("server", "add-server"),
+  "settings-files": inProfile("files"),
+  "settings-share": inProfile("import-export"),
+  "settings-about": inProfile("about"),
+  "settings-log": inProfile("about", "log"),
 
   "empty-books-home": [],
   "empty-books-search": ["search"],

@@ -1,5 +1,6 @@
 // LOFI-FORK: the podcasts section's screen (see FORK.md).
 import { Stack } from "expo-router"
+import { useReducedMotion } from "react-native-reanimated"
 import { useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
@@ -28,6 +29,14 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
+const PLAYER_SHEET = {
+  presentation: "formSheet",
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: false,
+  sheetLargestUndimmedDetentIndex: "none",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
+
 /**
  * The tabs with Books and Podcasts, the account sheet (Profile) and the player as sheets that slide
  * up over them and swipe down, and the transcript as a page over the whole display. The colours are
@@ -36,6 +45,7 @@ const playerListeners = {
  */
 export default function PodcastsLayout() {
   const background = useCSSVariable("--color-background") as string
+  const reduceMotion = useReducedMotion()
   return (
     <Stack
       screenOptions={{
@@ -48,7 +58,13 @@ export default function PodcastsLayout() {
       <Stack.Screen
         name="player"
         dangerouslySingular
-        options={{ presentation: "modal" }}
+        options={{
+          // It fills the glass of an open iPhone Duo, where a sheet is a card in the middle, and
+          // the page below shows while it is pulled down (apple-look/player/PullDown.tsx).
+          presentation: "transparentModal",
+          animation: reduceMotion ? "fade" : "slide_from_bottom",
+          contentStyle: { backgroundColor: "transparent" },
+        }}
         listeners={playerListeners}
       />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
@@ -59,6 +75,9 @@ export default function PodcastsLayout() {
         dangerouslySingular
         options={{ presentation: "fullScreenModal", animation: "fade" }}
       />
+      {/* The player's two sheets, as high as what is in them. */}
+      <Stack.Screen name="speed" options={PLAYER_SHEET} />
+      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
     </Stack>
   )
 }

@@ -2,7 +2,8 @@
 import { useRouter, useSegments } from "expo-router"
 import { StyleSheet, View } from "react-native"
 
-import { SPACE } from "@/apple-look/look"
+import { Skeleton } from "@/apple-look/Skeleton"
+import { RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
@@ -14,7 +15,7 @@ import { PressableScale } from "./PressableScale"
 import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
 /** The side of a row's cover. */
-export const TRENDING_COVER = 62
+const TRENDING_COVER = 62
 /** A title of two lines and the quiet line under it, as high as their text styles are. */
 const WORDS = 2 * 17.88 + 17.88 + 2
 /** What a row keeps free over and under itself. */
@@ -24,6 +25,27 @@ const AROUND = 11
 export function useTrendingRowHeight(): number {
   const words = WORDS * useTileScale()
   return Math.ceil(Math.max(TRENDING_COVER, words)) + 2 * AROUND
+}
+
+/** The shape of a row, for a `SkeletonGroup`. */
+export function TrendingShape() {
+  const height = useTrendingRowHeight()
+  return (
+    <View
+      className="flex-row items-center"
+      style={{ height, gap: SPACE.besidePicture }}
+    >
+      <Skeleton
+        width={TRENDING_COVER}
+        height={TRENDING_COVER}
+        radius={RADIUS.smallCover}
+      />
+      <View className="flex-1 gap-2">
+        <Skeleton width="80%" height={12} radius={6} />
+        <Skeleton width="50%" height={10} radius={5} />
+      </View>
+    </View>
+  )
 }
 
 /** Apple's small grey "E" for an explicit episode. */
@@ -100,11 +122,7 @@ export function TrendingEpisodeRow({
           )
         }
       >
-        <Artwork
-          uri={episode.imageUrl}
-          size={TRENDING_COVER}
-          className="rounded-[5px] border-0"
-        />
+        <Artwork uri={episode.imageUrl} size={TRENDING_COVER} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text
             variant="cardTitle"

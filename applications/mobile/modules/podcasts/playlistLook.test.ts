@@ -2,10 +2,12 @@
 import { describe, expect, it } from "vitest"
 
 import { type StoredEpisode } from "./library"
+import { type AdsInfo, type DownloadInfo, type TranscriptInfo } from "./index"
 import { type PlaylistEntry } from "./manualPlaylist"
 import {
   bookmarkFacts,
   downloadFacts,
+  downloadLine,
   entryDetails,
   entryLabel,
   episodeCount,
@@ -49,6 +51,51 @@ describe("the facts under a list's title", () => {
     expect(downloadFacts(13, "713 MB")).toBe("13 episodes · 713 MB")
     expect(downloadFacts(1, "")).toBe("1 episode")
     expect(downloadFacts(0, "")).toBe("")
+  })
+})
+
+describe("downloadLine", () => {
+  const done = { episodeId: "e", state: "done" } as const
+  const file = {
+    episodeId: "e",
+    state: "downloaded",
+    bytes: 49_000_000,
+    updatedAt: 0,
+  } as const
+  const line = (
+    transcript?: TranscriptInfo,
+    ads?: AdsInfo,
+    info: DownloadInfo = file,
+  ) => downloadLine("5h ago", info, transcript, ads)
+
+  it("says when it came out, how large it is and one thing more in short words", () => {
+    expect(line()).toBe("5h ago · 49 MB")
+    expect(line(done)).toBe("5h ago · 49 MB · Transcript")
+    expect(line(done, { episodeId: "e", state: "found", count: 2 })).toBe(
+      "5h ago · 49 MB · 2 ads found",
+    )
+    expect(line(done, { episodeId: "e", state: "found", prepared: true })).toBe(
+      "5h ago · 49 MB · Mac's marks",
+    )
+  })
+
+  it("leaves the date out while something is under way, so that it can be read", () => {
+    expect(line({ episodeId: "e", state: "transcribing", percent: 40 })).toBe(
+      "49 MB · Transcribing 40%",
+    )
+    expect(line(done, { episodeId: "e", state: "waiting" })).toBe(
+      "49 MB · Waiting to find ads",
+    )
+  })
+
+  it("says how far the download has come", () => {
+    expect(
+      line(undefined, undefined, {
+        episodeId: "e",
+        state: "queued",
+        updatedAt: 0,
+      }),
+    ).toBe("5h ago · Waiting to download")
   })
 })
 

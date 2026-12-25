@@ -7,6 +7,8 @@ import { type MenuAction } from "@/components/ui/menu"
  * rows, and the rarer actions sit in submenus.
  */
 export type PlayerMenuInput = {
+  /** What ad finding came to ("3 ads found", "Your Mac's marks"), the menu's first words. */
+  adLine?: string
   preview: boolean
   saved: boolean
   played: boolean
@@ -30,7 +32,10 @@ export type PlayerMenuInput = {
   }
 }
 
-/** Four sections with no title, which SwiftUI draws as plain separators. Empty ones are left out. */
+/**
+ * Four sections with a line between them. Only the first can have a title: how ad finding stands.
+ * Empty ones are left out.
+ */
 export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   const { preview, saved, played, on } = input
 
@@ -166,7 +171,7 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   return [first, places, inside, last]
     .map((subactions, index) => ({
       id: `section-${index + 1}`,
-      title: "",
+      title: index === 0 ? (input.adLine ?? "") : "",
       displayInline: true,
       subactions,
     }))

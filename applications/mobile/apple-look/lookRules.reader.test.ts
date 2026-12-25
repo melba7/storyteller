@@ -12,11 +12,13 @@ const sheet = (name: string) =>
   code(`components/toolbarItems/navigation/${name}.tsx`)
 
 describe("the reader's and the Books player's sheets", () => {
-  it("draw speed presets 44 points high, the unchosen ones not greyed out", () => {
-    const speed = code("components/toolbarItems/SpeedItem.tsx")
-    expect(speed).toContain("h-11 min-h-11 min-w-11 rounded-full")
-    expect(speed).toContain("bg-background dark:bg-secondary")
-    expect(speed).toContain('speed !== value && "text-foreground"')
+  it("draw the speeds and the sleep times 44 points high, none of them greyed out", () => {
+    const chip = code("apple-look/player/SheetChip.tsx")
+    expect(chip).toContain("min-h-11")
+    expect(chip).toContain('chosen ? "bg-primary-fill" : "bg-sheet-group"')
+    for (const panel of ["SpeedPanel", "SleepPanel"]) {
+      expect(code(`apple-look/player/${panel}.tsx`)).toContain("<SheetChip")
+    }
   })
 
   it("say that there are no bookmarks or highlights with an icon and words", () => {

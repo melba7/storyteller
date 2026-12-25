@@ -71,7 +71,7 @@ const UNREACHABLE =
  * keep the search spinning for the system's own 60 s limit. The one limit covers the answer's
  * headers and its body, so a body that stalls is cut off too.
  */
-async function directoryJson(
+export async function directoryJson(
   url: string,
   fetchFn: FetchFn,
   timeoutMs = FETCH_TIMEOUT_MS,

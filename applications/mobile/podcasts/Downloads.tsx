@@ -4,22 +4,16 @@ import { memo, useCallback, useMemo } from "react"
 import { FlatList, Pressable } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
-import { adsStatus, withAds } from "@/modules/podcasts/ads"
-import {
-  downloadLook,
-  formatStorage,
-  sortDownloads,
-} from "@/modules/podcasts/downloads"
+import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
 import { dateWords } from "@/modules/podcasts/episodeRowLook"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { downloadFacts } from "@/modules/podcasts/playlistLook"
-import { withTranscript } from "@/modules/podcasts/transcripts"
+import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
@@ -34,6 +28,7 @@ import {
 } from "./useDownloads"
 import { usePageFrame } from "./usePageFrame"
 import { useShowMap } from "./useShowMap"
+import { useStandingList } from "./useStandingList"
 import { closeOpenRow } from "./useSwipeRow"
 import { useTranscript } from "./useTranscripts"
 
@@ -42,22 +37,32 @@ import { useTranscript } from "./useTranscripts"
  * still-moving episodes, newest first. Each row's menu deletes the download.
  */
 export function Downloads({ beside }: { beside?: Beside }) {
-  const list = <DownloadList beside={beside} />
-  return beside ? (
-    list
-  ) : (
-    <ListPage source="downloads" title="Downloaded">
-      {list}
+  const map = useDownloadMap()
+  const loaded = useDownloadsLoaded()
+  const list = useMemo(() => sortDownloads(Object.values(map)), [map])
+  const own = useOwnEpisode(list[0]?.episodeId)
+  if (beside) return <DownloadList list={list} beside={beside} />
+  return (
+    <ListPage
+      source="downloads"
+      title="Downloaded"
+      episode={own?.chosen ?? (loaded ? null : undefined)}
+    >
+      <DownloadList list={list} beside={own} />
     </ListPage>
   )
 }
 
-function DownloadList({ beside }: { beside: Beside | undefined }) {
+function DownloadList({
+  list,
+  beside,
+}: {
+  list: DownloadInfo[]
+  beside: Beside | undefined
+}) {
   const { left, right } = usePageFrame()
-  const map = useDownloadMap()
   const storage = useStorageUsed()
   const loaded = useDownloadsLoaded()
-  const list = useMemo(() => sortDownloads(Object.values(map)), [map])
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
   const showById = useShowMap()
@@ -67,6 +72,13 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
     [episodes.data],
   )
   const { chosen, onChoose } = beside ?? {}
+  // Without the episodes every row would read as one that left the library.
+  const rows = episodes.data ? list : []
+  const place = useStandingList(
+    "downloads",
+    rows.length,
+    ids.indexOf(chosen ?? ""),
+  )
   const renderItem = useCallback(
     ({ item }: { item: DownloadInfo }) => {
       const episode = byId.get(item.episodeId)
@@ -104,13 +116,13 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
     <FlatList<DownloadInfo>
       className="bg-background flex-1"
       onScrollBeginDrag={closeOpenRow}
-      // Without the episodes every row would read as one that left the library.
-      data={episodes.error ? [] : list}
+      data={rows}
       initialNumToRender={6}
       maxToRenderPerBatch={4}
       windowSize={7}
       keyExtractor={(info) => info.episodeId}
       contentInsetAdjustmentBehavior="automatic"
+      {...place}
       contentContainerStyle={{
         flexGrow: 1,
         paddingLeft: left,
@@ -125,9 +137,7 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
             storage ? formatStorage(storage) : "",
           )}
           onPlay={
-            list.some(({ state }) => state === "downloaded") && !episodes.error
-              ? play
-              : undefined
+            rows.some(({ state }) => state === "downloaded") ? play : undefined
           }
         />
       }
@@ -154,18 +164,6 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
   )
 }
 
-/** What a download's line says after the date: how large it is, or how far it has come. */
-function useDownloadLine(info: DownloadInfo): string {
-  const transcript = useTranscript(info.episodeId)
-  const ads = useAdsInfo(info.episodeId)
-  const { status } = downloadLook(info, "")
-  if (info.state !== "downloaded") return status
-  // There is room for one more thing. What is known about the ads comes from the transcript.
-  return transcript?.state === "done" && adsStatus(ads) !== ""
-    ? withAds(status, ads)
-    : withTranscript(status, transcript)
-}
-
 const DownloadRow = memo(function DownloadRow({
   info,
   episode,
@@ -179,8 +177,14 @@ const DownloadRow = memo(function DownloadRow({
   chosen: boolean
   onChoose: ((episodeId: string) => void) | undefined
 }) {
-  const status = useDownloadLine(info)
-  if (!episode || !show) return <LeftOver info={info} status={status} />
+  const date = episode ? dateWords(episode.publishedAt, Date.now()) : ""
+  const line = downloadLine(
+    date,
+    info,
+    useTranscript(info.episodeId),
+    useAdsInfo(info.episodeId),
+  )
+  if (!episode || !show) return <LeftOver info={info} status={line} />
   return (
     <EpisodeRow
       size="order"
@@ -189,9 +193,7 @@ const DownloadRow = memo(function DownloadRow({
       from="downloads"
       chosen={chosen}
       {...(onChoose ? { onChoose } : {})}
-      line={[dateWords(episode.publishedAt, Date.now()), status]
-        .filter((part) => part !== "")
-        .join(" · ")}
+      line={line}
     />
   )
 })

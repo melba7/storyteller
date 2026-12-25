@@ -205,6 +205,8 @@ export function EpisodeRowSwipe({
         ? {
             hold: hold.entries,
             holdGround: card,
+            // Without the line under the row.
+            holdOver: -1,
             onHold: (event) => hold.onSelect(event.nativeEvent.id),
           }
         : {})}

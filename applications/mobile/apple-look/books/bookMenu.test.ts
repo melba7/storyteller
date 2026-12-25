@@ -1,0 +1,90 @@
+// LOFI-FORK: what the menus of a book offer (see FORK.md).
+import { describe, expect, it } from "vitest"
+
+import { type UUID } from "@/uuid"
+
+import { bookMenu, downloadEntries, entryOf, statusEntries } from "./bookMenu"
+import { type Format } from "./carryOn"
+
+type Book = Parameters<typeof bookMenu>[0]
+type State = "NONE" | "QUEUED" | "DOWNLOADING" | "DOWNLOADED"
+
+const STATUSES = [
+  { uuid: "s1" as UUID, name: "To read" },
+  { uuid: "s2" as UUID, name: "Reading" },
+]
+
+function book(states: Partial<Record<Format, State>>): Book {
+  const file = (format: Format) =>
+    states[format] ? { downloadStatus: states[format] } : null
+  return {
+    status: STATUSES[1],
+    position: null,
+    ebook: file("ebook"),
+    audiobook: file("audiobook"),
+    readaloud: file("readaloud"),
+  } as unknown as Book
+}
+
+const titles = (entries: { title: string }[]) =>
+  entries.map(({ title }) => title)
+
+describe("a book's menu", () => {
+  it("has the way that the button does not offer in the first place", () => {
+    const menu = bookMenu(book({ readaloud: "DOWNLOADED" }), {
+      statuses: STATUSES,
+      available: ["readaloud"],
+    })
+    expect(titles(menu)).toEqual(["Read", "Reading Status", "Remove Download"])
+    expect(menu[0]?.does).toEqual({
+      what: "carryOn",
+      way: { way: "read", format: "readaloud" },
+    })
+  })
+
+  it("has no way to go on for a book that is not on the phone", () => {
+    const menu = bookMenu(book({ readaloud: "NONE" }), {
+      statuses: STATUSES,
+      available: ["readaloud"],
+    })
+    expect(titles(menu)).toEqual(["Reading Status", "Download"])
+  })
+
+  it("puts several downloads into a menu of their own, by name", () => {
+    const several = book({
+      ebook: "DOWNLOADED",
+      audiobook: "DOWNLOADING",
+      readaloud: "NONE",
+    })
+    const available: Format[] = ["ebook", "audiobook", "readaloud"]
+    expect(titles(bookMenu(several, { statuses: [], available }))).toEqual([
+      "Downloads",
+    ])
+    expect(titles(downloadEntries(several, available))).toEqual([
+      "Remove Ebook",
+      "Cancel Audiobook",
+      "Download Readaloud",
+    ])
+  })
+
+  it("does not fetch the parts of a readaloud that is on the phone", () => {
+    const [ebook, readaloud] = downloadEntries(
+      book({ ebook: "NONE", readaloud: "DOWNLOADED" }),
+      ["ebook", "readaloud"],
+    )
+    expect(ebook?.disabled).toBe(true)
+    expect(readaloud).toMatchObject({ destructive: true })
+  })
+
+  it("ticks the status that the book has", () => {
+    const [first, second] = statusEntries(book({}), STATUSES)
+    expect(first?.on).toBeUndefined()
+    expect(second?.on).toBe(true)
+  })
+
+  it("finds an entry by its id, also inside another", () => {
+    const menu = bookMenu(book({}), { statuses: STATUSES, available: [] })
+    expect(entryOf(menu, "status-s1")?.title).toBe("To read")
+    expect(entryOf(menu, "nothing")).toBeUndefined()
+  })
+})

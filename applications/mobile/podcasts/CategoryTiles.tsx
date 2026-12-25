@@ -24,7 +24,7 @@ import {
 } from "lucide-react-native"
 import { View } from "react-native"
 
-import { type Symbol } from "@/apple-look/Buttons"
+import { type Symbol as TileSymbol } from "@/apple-look/Buttons"
 import { GridRow } from "@/apple-look/GridRow"
 import { RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
@@ -38,7 +38,7 @@ import { SFIcon } from "./SFIcon"
 import { useGridFrame } from "./usePageFrame"
 
 /** One symbol per Apple category id. A category without one gets the podcast symbol. */
-const SYMBOLS: Record<string, Symbol> = {
+const SYMBOLS: Record<string, TileSymbol> = {
   "1301": { name: "paintpalette.fill", fallback: Palette },
   "1321": { name: "briefcase.fill", fallback: Briefcase },
   "1303": { name: "theatermasks.fill", fallback: Laugh },
@@ -60,7 +60,7 @@ const SYMBOLS: Record<string, Symbol> = {
   "1309": { name: "film.fill", fallback: Clapperboard },
 }
 
-const PODCAST: Symbol = { name: "waveform", fallback: Podcast }
+const PODCAST: TileSymbol = { name: "waveform", fallback: Podcast }
 
 /** A tile's height for its width, and how large its symbol is. */
 const HEIGHT = 0.56
@@ -86,6 +86,7 @@ export function CategoryTiles() {
             const { from, to, symbol } = categoryColors(id)
             return (
               <PressableScale
+                size="tile"
                 key={id}
                 style={{
                   width: cell,

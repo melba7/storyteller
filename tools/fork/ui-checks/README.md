@@ -284,6 +284,14 @@ on an episode, opens and closes its menu and swipes back, with a picture after
 each step. These are private calls of Xcode 27.2 and may need an update with a
 later Xcode.
 
+`row-menus.sh` does to an episode's row what a finger does, on a simulator of
+its own ("Storyteller rows Duo"): it opens the menu of its "…", holds the row,
+swipes it to both sides and chooses several, with a picture after each step
+(`row-hold--closed--dark.jpg` and so on, all in `pics.tar`). The word `open`
+does it on the open Duo.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/row-menus.sh [open] [keep]
+
 ## How fast the app is
 
 `speed.sh` films the app on a simulator of its own ("Storyteller speed Duo")

@@ -1,23 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useRouter, useSegments } from "expo-router"
-import {
-  Check,
-  ChevronRight,
-  Pause,
-  Play,
-  Plus,
-  SkipForward,
-} from "lucide-react-native"
+import { Pause, Play, Plus } from "lucide-react-native"
 import { useMemo } from "react"
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native"
-import { useCSSVariable } from "uniwind"
+import { View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { ToneProvider, useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
+import { BUTTON } from "@/apple-look/look"
 import { type Rgb, colorOf } from "@/apple-look/tone"
-import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import {
   capsuleLook,
@@ -26,18 +16,14 @@ import {
   updateFrequency,
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { pushOnce, settingsHref, timedPress } from "@/modules/podcasts/routes"
-import {
-  HEAD_COLUMN,
-  PANE_BOTTOM,
-  showFacts,
-  showTop,
-} from "@/modules/podcasts/showPage"
+import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
+import { HEAD_COLUMN, showFacts, showTop } from "@/modules/podcasts/showPage"
 
+import { PaneScroll } from "./PaneScroll"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { ShowPicture } from "./ShowPicture"
+import { AdsNote, NewDownloads } from "./ShowSwitches"
 import { ShowFacts, ShowWords } from "./ShowWords"
-import { useEffectiveAdSettings } from "./useAdSettings"
 import { useEpisodeSpeed } from "./useListenSpeed"
 import { usePageFrame } from "./usePageFrame"
 
@@ -46,8 +32,6 @@ interface Props {
   /** The page's colour, made from the cover. */
   page: Rgb
   problem: string | null
-  /** Called when the listener taps the check (following); the screen asks to confirm. */
-  onUnfollow?: () => void
   /** For a show not in the library yet: the "+" follows. Also makes the pill say "Play". */
   onFollow?: () => void
   /** The follow is being saved. */
@@ -117,38 +101,6 @@ function PlayPill({
   )
 }
 
-/** The note that ads skip by themselves here. It opens the show's settings, which decide it. */
-function AdsNote({ show }: { show: Show }) {
-  const tone = useTone()
-  const router = useRouter()
-  const segments = useSegments()
-  const ad = useCSSVariable("--color-ad") as string
-  if (!useEffectiveAdSettings(show).skipAds) return null
-  return (
-    <Pressable
-      className="flex-row items-center gap-3 px-4 py-2.5 active:opacity-60"
-      style={{
-        minHeight: BUTTON.height,
-        marginTop: SPACE.gridRows,
-        borderRadius: RADIUS.note,
-        backgroundColor: tone.card,
-      }}
-      accessibilityRole="link"
-      accessibilityLabel="Ads skip by themselves on this show"
-      accessibilityHint="Opens the show's settings"
-      onPress={timedPress(() =>
-        pushOnce(router, settingsHref(segments, show.id)),
-      )}
-    >
-      <Icon as={SkipForward} size={18} color={ad} fill={ad} />
-      <Text variant="second" className="flex-1" style={{ color: tone.ink }}>
-        Ads skip by themselves here
-      </Text>
-      <Icon as={ChevronRight} size={16} strokeWidth={2.5} color={tone.quiet} />
-    </Pressable>
-  )
-}
-
 /**
  * The top of a show's page, as in Apple's app: the cover from edge to edge, melting into the page's
  * colour, on it a white pill and a round button, then two lines about the show and the facts. The
@@ -158,7 +110,6 @@ export function ShowHeader({
   show,
   page,
   problem,
-  onUnfollow,
   onFollow,
   busy = false,
   episodes = null,
@@ -231,18 +182,12 @@ export function ShowHeader({
               <RoundButton
                 symbol={{ name: "plus", fallback: Plus }}
                 accessibilityLabel={`Follow ${show.title}`}
+                busy={busy}
                 disabled={busy}
                 onPress={onFollow}
-              >
-                {busy ? <ActivityIndicator color="#ffffff" /> : undefined}
-              </RoundButton>
-            ) : (
-              <RoundButton
-                symbol={{ name: "checkmark", fallback: Check }}
-                on
-                accessibilityLabel={`Following ${show.title}. Tap to unfollow`}
-                {...(onUnfollow ? { onPress: onUnfollow } : {})}
               />
+            ) : isLocalFeedUrl(show.feedUrl) ? null : (
+              <NewDownloads show={show} page={page} />
             )}
           </View>
           <View
@@ -300,17 +245,8 @@ const PROBLEM = "#ffd0cc"
  */
 export function ShowPane(props: Omit<Props, "beside" | "onBottom">) {
   return (
-    <ScrollView
-      className="flex-1"
-      style={{ backgroundColor: colorOf(props.page) }}
-      // iOS's bars belong to the list in the other half. Here the glass's edge is the page's edge.
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingBottom: PANE_BOTTOM }}
-      alwaysBounceVertical={false}
-      // A tap on the clock takes the episodes to their top, which iOS does for one list only.
-      scrollsToTop={false}
-    >
-      <ShowHeader {...props} barHeight={0} beside />
-    </ScrollView>
+    <PaneScroll color={colorOf(props.page)} barHeight={props.barHeight}>
+      <ShowHeader {...props} beside />
+    </PaneScroll>
   )
 }

@@ -111,9 +111,7 @@ describe("the Library tab's lists", () => {
 
   it("never keeps a playlist's own read, whose editor seeds its draft from it", () => {
     rememberRead("playlist:p1", { id: "p1" })
-    rememberRead("playlist-entries:p1", [])
     expect(firstState("playlist:p1").loading).toBe(true)
-    expect(firstState("playlist-entries:p1").loading).toBe(true)
   })
 })
 
@@ -142,8 +140,25 @@ describe("the last shows' episode lists", () => {
   })
 
   it("does not take a list of another kind for an episode list", () => {
-    rememberRead("episodes-by-ids:x", ["x"])
-    expect(firstState("episodes-by-ids:x").loading).toBe(true)
+    rememberRead("episodes:s1", ["e1"])
+    for (const id of ["a", "b", "c", "d", "e", "f"]) {
+      rememberRead(`episodes-by-ids:${id}`, [id])
+    }
+    // Six other lists were read since, and the show's own is still there.
+    expect(firstState("episodes:s1").data).toEqual(["e1"])
+    expect(firstState("episodes-by-ids:a").loading).toBe(true)
+  })
+
+  it("keeps the lists that stand again beside one of their episodes", () => {
+    // Each has its rows in the first frame there, so the list does not blink and keeps its place.
+    for (const key of [
+      "smart:p1:{}:newest",
+      "playlist-entries:p2",
+      "episodes-by-ids:e1,e2",
+    ]) {
+      rememberRead(key, [key])
+      expect(firstState(key).data).toEqual([key])
+    }
   })
 })
 

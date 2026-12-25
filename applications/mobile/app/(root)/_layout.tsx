@@ -24,6 +24,14 @@ function javaScriptBackButton(fallback = "/") {
       }
 }
 
+/** The system's bar of a settings page in a sheet, which has its own title and buttons. */
+const sheetBar = {
+  headerShown: usesSystemHeader,
+  headerTransparent: true,
+  headerShadowVisible: false,
+  headerBackButtonDisplayMode: "minimal",
+} as const
+
 export default function ModalLayout() {
   const modalPresentation = Platform.OS === "android" ? "formSheet" : "modal"
   const reduceMotion = useReducedMotion()
@@ -83,6 +91,24 @@ export default function ModalLayout() {
         }}
       />
       <Stack.Screen
+        name="sleep"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: false,
+          sheetLargestUndimmedDetentIndex: "none",
+        }}
+      />
+      <Stack.Screen
+        name="sounds"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: "fitToContents",
+          sheetGrabberVisible: false,
+          sheetLargestUndimmedDetentIndex: "none",
+        }}
+      />
+      <Stack.Screen
         name="reading-settings"
         options={{
           presentation: "formSheet",
@@ -118,8 +144,9 @@ export default function ModalLayout() {
       <Stack.Screen
         name="listen/[uuid]"
         options={{
-          presentation: modalPresentation,
-          sheetShouldOverflowTopInset: true,
+          presentation: "transparentModal",
+          animation: reduceMotion ? "fade" : "slide_from_bottom",
+          contentStyle: { backgroundColor: "transparent" },
         }}
       />
       <Stack.Screen
@@ -127,6 +154,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -134,6 +162,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -141,6 +170,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -148,6 +178,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
       <Stack.Screen
@@ -155,6 +186,7 @@ export default function ModalLayout() {
         options={{
           presentation: modalPresentation,
           sheetShouldOverflowTopInset: true,
+          ...sheetBar,
         }}
       />
     </Stack>

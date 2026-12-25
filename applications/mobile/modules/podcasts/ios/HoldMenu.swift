@@ -14,8 +14,9 @@ final class HoldMenu: NSObject, UIContextMenuInteractionDelegate {
   var list = TapMenuList()
   /// What lies behind a row that was lifted: a row itself has no ground.
   var ground: UIColor?
-  /// How far that ground goes past the row, and its corners.
+  /// How far that ground goes past the row at its sides, over and under it, and its corners.
   var margin: CGFloat = 12
+  var over: CGFloat = 0
   var corner: CGFloat = 20
 
   private weak var view: UIView?
@@ -73,7 +74,7 @@ final class HoldMenu: NSObject, UIContextMenuInteractionDelegate {
     let look = UIPreviewParameters()
     look.backgroundColor = ground ?? .clear
     look.visiblePath = UIBezierPath(
-      roundedRect: view.bounds.insetBy(dx: -margin, dy: 0), cornerRadius: corner)
+      roundedRect: view.bounds.insetBy(dx: -margin, dy: -over), cornerRadius: corner)
     return UITargetedPreview(view: view, parameters: look)
   }
 }

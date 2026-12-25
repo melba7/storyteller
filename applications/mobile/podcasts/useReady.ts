@@ -181,7 +181,7 @@ export function useReady() {
     } else if (waiting) {
       Alert.alert(
         "Waiting for Wi-Fi",
-        '"Download only on Wi-Fi" is on, so these episodes will save when you\'re on Wi-Fi. You can turn it off in Profile.',
+        '"Download only on Wi-Fi" is on, so these episodes will save when you\'re on Wi-Fi. You can turn it off in Settings.',
       )
     } else {
       done()

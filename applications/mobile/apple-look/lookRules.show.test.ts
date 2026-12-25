@@ -44,9 +44,9 @@ describe("the show and episode pages", () => {
 
   it("has one main pill and one round button at the top", () => {
     expect(code("ShowHeader").match(/<MainPill\b/g)).toHaveLength(1)
-    // Two in the code, for following and for followed, and one on the page.
+    // The plus to follow, and in its place the downloads of a followed show.
     expect(code("ShowHeader")).toMatch(
-      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \(\s*<RoundButton\b/,
+      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \S+ \? null : \(\s*<NewDownloads\b/,
     )
   })
 
@@ -61,5 +61,42 @@ describe("the show and episode pages", () => {
   it("heads the preview's episodes like the show's", () => {
     expect(code("PodcastPreview")).toMatch(/<EpisodesHeading\b/)
     expect(code("ShowEpisodes")).toMatch(/<EpisodesHeading\b/)
+  })
+
+  it("has one pill for an episode, and no box around its notes", () => {
+    expect(code("EpisodeActions").match(/<MainPill\b/g)).toHaveLength(1)
+    expect(code("EpisodeBody")).not.toMatch(/bg-secondary|tone\.card/)
+    expect(code("EpisodeNotes")).not.toMatch(/bg-secondary|tone\.card/)
+  })
+
+  it("shows an episode beside the list it came from, and changes it in place", () => {
+    expect(code("PodcastEpisode")).toMatch(
+      /<Halves left=\{<EpisodeInPane \{\.\.\.page\} \/>\}>\s*\{beside \? \(\s*<ListBeside/,
+    )
+    expect(code("PodcastEpisode")).toMatch(
+      /router\.setParams\(\{ id: next \}\)/,
+    )
+  })
+
+  it("lets no scroll view of a left half reach up into the bar", () => {
+    // iOS lays a blurred band with a hard edge over it there.
+    expect(code("PaneScroll")).toMatch(
+      /marginTop: barHeight, overflow: "visible"/,
+    )
+    for (const name of ["ShowHeader", "EpisodePane"]) {
+      expect(code(name)).toMatch(/<PaneScroll\b/)
+      expect(code(name)).not.toMatch(/<ScrollView\b/)
+    }
+  })
+
+  it("shades the clock and the buttons where iOS's own shade is off", () => {
+    // `useClearTop` turns it off on an iPhone Duo, whose upright open screen has them on top.
+    const clear = [...SCREENS].filter(([, text]) =>
+      /useClearTop\(\)/.test(text),
+    )
+    expect(clear.length).toBeGreaterThan(3)
+    for (const [name, text] of clear) {
+      expect(text, name).toMatch(/<(Page)?TopShade\b/)
+    }
   })
 })

@@ -25,6 +25,7 @@ import { LIST_TOP } from "@/modules/podcasts/showPage"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { RowsSkeleton } from "./RowsSkeleton"
+import { SelectionSpacer } from "./SelectionBar"
 import { ShowSearchField, SpokenLines, useFieldUp } from "./ShowSearch"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { usePageFrame } from "./usePageFrame"
@@ -193,7 +194,9 @@ export function ShowEpisodeList({
         </>
       }
       ListEmptyComponent={<NoEpisodes list={list} />}
-      ListFooterComponent={field.footer}
+      ListFooterComponent={
+        field.footer ?? (selection?.on ? <SelectionSpacer /> : undefined)
+      }
       renderItem={renderItem}
       strictMode
     />
