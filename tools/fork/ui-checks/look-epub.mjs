@@ -6,6 +6,12 @@ import { CHAPTERS, LAMP, paragraphs } from "./look-lamp.mjs"
 
 /** How long one chapter's sound is, in seconds. look.sh makes one silent sound for all of them. */
 export const CHAPTER_SECONDS = 1483
+/**
+ * Where its first sentence is heard. The reader always comes back to a chapter's first page when the
+ * phone is folded, and the players should not stand at 0:00 then. What comes before belongs to the
+ * stars at the chapter's end, because the app adds up a chapter's length from the sounds it names.
+ */
+const BEGINS = 402
 
 const page = (title, body) => `<?xml version="1.0" encoding="UTF-8"?>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="en" xml:lang="en">
@@ -39,15 +45,18 @@ export function epubFiles() {
           `<p>${made.map((text) => `<span id="${name}-s${(count += 1)}">${xml(text)}</span>`).join(" ")}</p>`,
       )
       .join("\n")
-    const long = CHAPTER_SECONDS / count
+    const long = (CHAPTER_SECONDS - BEGINS) / count
+    const sound = (id, from, to) =>
+      `<par id="${id}-par"><text src="../text/${name}.xhtml#${id}"/><audio src="../audio/${name}.m4a" clipBegin="${from.toFixed(3)}s" clipEnd="${to.toFixed(3)}s"/></par>`
     files[`OEBPS/text/${name}.xhtml`] = page(
       title,
-      `<h1>${xml(title)}</h1>\n${body}`,
+      `<h1>${xml(title)}</h1>\n${body}\n<p><span id="${name}-end">* * *</span></p>`,
     )
     files[`OEBPS/smil/${name}.smil`] = `<?xml version="1.0" encoding="UTF-8"?>
 <smil xmlns="http://www.w3.org/ns/SMIL" xmlns:epub="http://www.idpf.org/2007/ops" version="3.0">
 <body><seq id="seq" epub:textref="../text/${name}.xhtml" epub:type="chapter">
-${Array.from({ length: count }, (_, n) => `<par id="par${n + 1}"><text src="../text/${name}.xhtml#${name}-s${n + 1}"/><audio src="../audio/${name}.m4a" clipBegin="${(n * long).toFixed(3)}s" clipEnd="${((n + 1) * long).toFixed(3)}s"/></par>`).join("\n")}
+${Array.from({ length: count }, (_, n) => sound(`${name}-s${n + 1}`, BEGINS + n * long, BEGINS + (n + 1) * long)).join("\n")}
+${sound(`${name}-end`, 0, BEGINS)}
 </seq></body>
 </smil>
 `
@@ -100,8 +109,8 @@ export const soundNames = () => CHAPTERS.map((_, index) => `ch${index + 1}.m4a`)
 /**
  * Where the listener is in it, and what they marked: rows for when the app has taken the book in, and
  * for each later run, because the walk through the pages can move the place.
- * `pages` are the addresses that the app gave to the chapters. The place is some pages into the
- * third chapter, because the reader moves it to the start of the page that it opens on.
+ * `pages` are the addresses that the app gave to the chapters. The place is the start of the third
+ * chapter: only a chapter's first page looks the same whatever way the phone was folded before.
  */
 export function readingRows(book, pages, now) {
   const place = (chapter, sentence, more) => {
@@ -129,14 +138,14 @@ export function readingRows(book, pages, now) {
   const lit = [
     [1, 7, "yellow"],
     [2, 23, "green"],
-    [3, 22, "blue"],
-    [3, 28, "red"],
+    [3, 2, "blue"],
+    [3, 6, "red"],
     [8, 36, "yellow"],
     [11, 18, "magenta"],
   ]
   return [
     `DELETE FROM position WHERE book_uuid = '${book}';`,
-    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${place(3, 23)}, ${now});`,
+    `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${place(3, 1)}, ${now});`,
     ...marks.map(
       ([chapter, sentence], n) =>
         `INSERT OR REPLACE INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${place(chapter, sentence)});`,

@@ -137,17 +137,15 @@ if (full.length > 0) {
   ids ??= await fill()
   library.read(ids.lamp)
   await took("start", () => walk.start())
-  // The Books mini player shows the book that was opened in the player since the app started, and
-  // the reader draws a book's highlights only when it opens it for the second time.
+  // The Books mini player shows the book that was opened in the player since the app started.
   if (full.some(({ kind }) => kind === "books"))
-    for (const page of ["listen", "read"])
-      await took(`the book on the page ${page}`, async () => {
-        await walk.go(`${page}/${ids.lamp}?format=readaloud`, {
-          first: 4000,
-          quiet: 600,
-        })
-        await walk.ended(page)
+    await took("the book in the player", async () => {
+      await walk.go(`listen/${ids.lamp}?format=readaloud`, {
+        first: 4000,
+        quiet: 600,
       })
+      await walk.ended("the book in the player")
+    })
   await walk.pass(full, ids)
 }
 await walk.leaveHalf()
@@ -160,6 +158,7 @@ const report = {
   app: APP.split("/").at(-2),
   order: { ...order, pages: order.pages.map(({ name }) => name) },
   steps,
+  starts: walk.starts,
   pictures: walk.pictures,
   problems: walk.problems,
 }

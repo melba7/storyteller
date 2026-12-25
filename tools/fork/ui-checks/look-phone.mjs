@@ -89,6 +89,17 @@ export function dress(udid, { bold, size }, look) {
     simctl("shutdown", udid)
     boot(udid)
   }
+  // iOS explains its keyboard once, over the page that has it.
+  simctl(
+    "spawn",
+    udid,
+    "defaults",
+    "write",
+    "com.apple.keyboard.preferences",
+    "DidShowContinuousPathIntroduction",
+    "-bool",
+    "true",
+  )
   simctl("ui", udid, "content_size", size)
   simctl("ui", udid, "appearance", look)
   simctl(

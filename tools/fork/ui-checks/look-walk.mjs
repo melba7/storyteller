@@ -35,6 +35,7 @@ export class Walk {
     this.open = null
     /** The last page that never stood still: it gets less time in the next positions. */
     this.restless = null
+    this.starts = []
     this.pictures = []
     this.problems = []
   }
@@ -52,11 +53,13 @@ export class Walk {
   }
 
   // --- The app and the phone ---------------------------------------------------------------------
+  /** The app's processes: one, or for a moment around a start none or two. */
   running() {
-    const line = simctl("spawn", this.udid, "launchctl", "list")
+    return simctl("spawn", this.udid, "launchctl", "list")
       .split("\n")
-      .find((one) => one.includes(this.app))
-    return Number(/^(\d+)\s/.exec(line ?? "")?.[1] ?? 0)
+      .filter((line) => /tion:([\w.-]+)/.exec(line)?.[1] === this.app)
+      .map((line) => Number.parseInt(line, 10))
+      .filter((pid) => pid > 0)
   }
 
   end() {
@@ -73,8 +76,11 @@ export class Walk {
    */
   async start() {
     if (this.places[this.position].out) this.position = "open"
+    let before = []
     for (let left = 2; ; left -= 1) {
       this.end()
+      // iOS can still name the app that has just ended.
+      before = this.running()
       try {
         simctl("openurl", this.udid, link("?from=look"))
         break
@@ -86,16 +92,20 @@ export class Walk {
         )
       }
     }
-    await until("The app's start", 30, () => (this.pid = this.running()) > 0)
+    await until("The app's start", 30, () => {
+      this.pid = this.running().find((pid) => !before.includes(pid)) ?? 0
+      return this.pid > 0
+    })
     this.open = null
     // Its start picture can stand still for seconds. A link that comes so early leads elsewhere.
-    const { still } = await this.step({
+    const answer = await this.step({
       start: true,
       first: 4000,
       quiet: 500,
       limit: 30_000,
     })
-    if (still === false)
+    this.starts.push({ pid: this.pid, ...answer })
+    if (answer.still === false)
       this.problems.push("The app's first page did not come in 30 seconds.")
   }
 
@@ -117,17 +127,21 @@ export class Walk {
 
   /** Folds and turns the phone, or takes the app into one half of it. The last step has `more`. */
   async moveTo(next, more) {
-    const { hinge, turn, into } = this.places[next]
+    const { hinge, turn, into, screen } = this.places[next]
     const from = this.places[this.position] ?? {}
     if (from.out) await this.leaveHalf()
+    // Only between half and fully open does a page stay as it is.
+    const changes =
+      this.position !== null && (from.turn !== turn || from.screen !== screen)
     this.position = into ? "open" : next
     const held = {
       ...(from.turn !== turn && { turn }),
       ...(from.hinge !== hinge && { hinge }),
+      ...(changes && { changes }),
     }
     if (!into) return this.step({ ...held, ...more })
     if (Object.keys(held).length > 0) await this.step(held)
-    const { gap, error } = await this.step({ finger: into, quiet: 600 })
+    const { gap, error } = await this.finger(into)
     if (!(gap > 0.85))
       throw new Error(`${next}: ${error ?? "the app did not go there"}`)
     this.position = next
@@ -139,7 +153,12 @@ export class Walk {
     const { out } = this.places[this.position]
     if (!out) return
     this.position = "open"
-    await this.step({ finger: out, quiet: 600 })
+    await this.finger(out)
+  }
+
+  /** Moves a finger over the open phone, which takes the app into a half of it or out again. */
+  finger(way) {
+    return this.step({ finger: way, changes: true, quiet: 600 })
   }
 
   // --- The pictures ------------------------------------------------------------------------------
@@ -149,8 +168,9 @@ export class Walk {
     const moves = position !== this.position
     if (look !== this.look) {
       this.look = look
-      if (!opens && !moves) return this.step({ look, ...picture })
-      await this.step({ look })
+      const turns = { look, changes: true }
+      if (!opens && !moves) return this.step({ ...turns, ...picture })
+      await this.step(turns)
     }
     if (!opens)
       return moves ? this.moveTo(position, picture) : this.step(picture)
@@ -159,7 +179,8 @@ export class Walk {
     this.open = page
     for (const path of links.slice(0, -1)) await this.go(path, onTheWay(path))
     const answer = await this.go(links.at(-1), picture)
-    const same = answer.first === null && page.links.length > 0
+    const { first, still } = answer
+    const same = first === null && still !== false && page.links.length > 0
     return { ...answer, ...(same && { same }) }
   }
 
@@ -180,11 +201,14 @@ export class Walk {
       rmSync(file, { force: true })
       return false
     }
-    if (answer.still === false) this.restless = page
+    const stuck = answer.still === false && answer.first === null
+    const restless = answer.still === false && !stuck
+    if (restless) this.restless = page
     this.pictures.push({ page: page.name, position, look, all, ...answer })
     const wrong = [
       answer.error,
-      answer.still === false && "it never stood still",
+      stuck && "nothing changed in time",
+      restless && "it never stood still",
       answer.late > LINE && `it changed later (${answer.late} points)`,
       answer.same && "its link changed nothing",
     ].filter(Boolean)

@@ -3,12 +3,14 @@
 // screen (Split View). simctl and devicectl have no word for any of the last two, and links lead to
 // the app wherever it is.
 //
-// Everything goes to dtuhidd, a program inside the simulator, as from Xcode's Device Hub.
+// Almost everything goes to dtuhidd, a program inside the simulator, as from Xcode's Device Hub.
 
 // The fold and the shape of its messages are duo-hinge's. Its own `main` is not needed here.
 #define main duo_hinge_main
 #include "duo-hinge.m"
 #undef main
+
+#include <mach/mach.h>
 
 #define FINGER "com.apple.coredevice.feature.remote.hid.digitizer"
 
@@ -58,6 +60,25 @@ static NSString *sendReading(id device, NSData *data) {
     if (taken(sensors, xpc_dictionary_create(NULL, NULL, 0))) return nil;
     sensors = nil;
     return @"the simulator did not take the fold";
+}
+
+// Turns an ordinary iPhone, which does not take the Duo's reading. This is the event that the
+// Simulator app sent for it: 108 bytes with the kind of event ("the phone was turned", from outside),
+// the length of what it says, and UIKit's number for how the phone is held now.
+static NSString *turnPhone(id device, NSString *held) {
+    NSError *err = nil;
+    mach_port_t port = ((mach_port_t (*)(id, SEL, NSString *, NSError **))objc_msgSend)(
+        device, NSSelectorFromString(@"lookup:error:"), @"PurpleWorkspacePort", &err);
+    if (port == MACH_PORT_NULL) return [NSString stringWithFormat:@"the simulator cannot be turned: %@", err.localizedDescription];
+    union { mach_msg_header_t head; uint32_t words[28]; } message = {0};
+    message.head.msgh_bits = MACH_MSGH_BITS(MACH_MSG_TYPE_COPY_SEND, 0);
+    message.head.msgh_size = 108;
+    message.head.msgh_remote_port = port;
+    message.head.msgh_id = 0x7B;
+    message.words[6] = 50 | 0x20000;
+    message.words[18] = 4;
+    message.words[19] = (uint32_t)[@[ @"", @"portrait", @"", @"landscape-left", @"landscape-right" ] indexOfObject:held];
+    return mach_msg_send(&message.head) == KERN_SUCCESS ? nil : @"the simulator did not take the turn";
 }
 
 // Turns the phone dark or light, as `simctl ui appearance` does.

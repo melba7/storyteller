@@ -78,10 +78,40 @@ test("a page is opened once, and then only folded", async () => {
 test("the reader gets time to draw its book before a sheet opens over it", async () => {
   const run = walkOn(["pages=reader-highlights", "at=open"])
   await run.go()
-  const [root, reader, sheet] = run.steps
+  const sheet = run.steps.at(-1)
+  const [root, reader] = run.steps.slice(-3)
   assert.match(reader.open, /\/read\//)
   assert.ok(reader.quiet > root.quiet)
   assert.ok(sheet.jpg)
+})
+
+test("a fold or a turn must show, but nothing moves between half and fully open", async () => {
+  const run = walkOn(["pages=home", "at=closed,half,open,open-tall"])
+  await run.go()
+  const moves = run.steps.filter(({ hinge, turn }) => hinge ?? turn)
+  assert.deepEqual(
+    moves.map(({ hinge, turn, changes }) => [hinge ?? turn, changes ?? false]),
+    [
+      [130, true],
+      [180, false],
+      ["landscape-left", true],
+    ],
+  )
+  const [first] = run.steps
+  assert.equal(first.hinge, 0)
+  assert.equal(first.changes, true)
+})
+
+test("a picture that was taken before anything moved is named", async () => {
+  const run = walkOn(["pages=home,show", "at=closed,open"], ({ hinge }) =>
+    hinge === 180 ? { still: false, first: null } : {},
+  )
+  await run.go()
+  assert.deepEqual(run.walk.problems, [
+    "home--open--dark: nothing changed in time",
+  ])
+  // Only a page that keeps moving gets less time in its next positions.
+  assert.ok(run.steps.every(({ limit }) => limit === 12_000))
 })
 
 test("what looks wrong is written down with the picture's name", async () => {
@@ -147,14 +177,18 @@ test("a busy simulator gets more than one try to start the app", async () => {
   const scratch = process.env["STORYTELLER_SCRATCH_DIR"] || tmpdir()
   const folder = mkdtempSync(join(scratch, "ui-checks-start-"))
   const told = join(folder, "told")
-  // An xcrun that writes down what it is asked, and does not open a link the first time.
+  // An xcrun that writes down what it is asked, and does not open a link the first time. The app
+  // that has ended is still in its list.
   writeFileSync(
     join(folder, "xcrun"),
     `#!/usr/bin/env bash
 echo "$2" >> "${told}"
-[ "$2" = openurl ] && [ "$(grep -c openurl "${told}")" = 1 ] && exit 60
-[ "$2" = spawn ] && printf '77\\t0\\tUIKitApplication:app\\n'
-exit 0
+opened="$(grep -c openurl "${told}")"
+[ "$2" = openurl ] && [ "$opened" = 1 ] && exit 60
+[ "$2" = spawn ] || exit 0
+printf '%s\\t0\\tUIKitApplication:app[1a2b][rb-legacy]\\n' 55
+[ "$opened" = 2 ] && printf '%s\\t0\\tUIKitApplication:app[3c4d][rb-legacy]\\n' 77
+printf '%s\\t0\\tUIKitApplication:app.other[5e6f][rb-legacy]\\n' 88
 `,
     { mode: 0o755 },
   )
@@ -169,8 +203,10 @@ exit 0
     ])
     assert.deepEqual(readFileSync(told, "utf8").trim().split("\n"), [
       "terminate",
+      "spawn",
       "openurl",
       "terminate",
+      "spawn",
       "openurl",
       "spawn",
     ])

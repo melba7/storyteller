@@ -7,7 +7,12 @@ import { test } from "node:test"
 
 import { bookData, bookMedia, LIBRARY } from "./look-books.mjs"
 import { chartRows } from "./look-charts.mjs"
-import { epubFiles, readingRows, soundNames } from "./look-epub.mjs"
+import {
+  CHAPTER_SECONDS,
+  epubFiles,
+  readingRows,
+  soundNames,
+} from "./look-epub.mjs"
 import { DOWNLOADED, idOf } from "./look-kept.mjs"
 import { CHAPTERS, paragraphs } from "./look-lamp.mjs"
 import { showData, showMedia } from "./look-shows.mjs"
@@ -184,20 +189,44 @@ test("in the read-aloud book every sound points at a sentence", () => {
   })
 })
 
-test("a highlight on the page in the pictures is found by its words", () => {
-  const text = paragraphs(3).flat()
-  const rows = readingRows(
+/** The places of the read-aloud book that go into this table of the app. */
+const placesIn = (table) =>
+  readingRows(
     "book",
     CHAPTERS.map((_, n) => `p${n}`),
     NOW,
   )
-  const lit = rows
-    .filter((row) => row.includes("INTO highlight "))
+    .filter((row) => row.includes(`INTO ${table} `))
     .map((row) => JSON.parse(/'(\{.*\})'/s.exec(row)[1].replaceAll("''", "'")))
-    .filter(({ href }) => href === "p2")
+
+test("a highlight on the page in the pictures is found by its words", () => {
+  const text = paragraphs(3).flat()
+  const lit = placesIn("highlight").filter(({ href }) => href === "p2")
   assert.equal(lit.length, 2)
-  for (const { text: marked } of lit)
+  for (const { text: marked } of lit) {
     assert.equal(text.filter((line) => line === marked.highlight).length, 1)
+    // The reader stands on the chapter's first page.
+    assert.ok(text.indexOf(marked.highlight) < 8, marked.highlight)
+  }
+})
+
+test("the reader is at the start of a chapter, and the players are not at 0:00", () => {
+  const [place] = placesIn("position")
+  assert.equal(place.locations.progression, 0)
+  const [fragment] = place.locations.fragments
+  const chapter = Number(/^ch(\d+)-s1$/.exec(fragment)[1])
+  const smil = epubFiles()[`OEBPS/smil/ch${chapter}.smil`]
+  const clip = /#([\w-]+)".* clipBegin="([\d.]+)s" clipEnd="([\d.]+)s"/g
+  const clips = [...smil.matchAll(clip)].map(([, id, from, to]) => ({
+    id,
+    from: Number(from),
+    to: Number(to),
+  }))
+  assert.equal(clips[0].id, fragment)
+  assert.ok(clips[0].from > 60, `${clips[0].from} seconds`)
+  // The app adds up the chapter's length from these.
+  const long = clips.reduce((sum, { from, to }) => sum + to - from, 0)
+  assert.ok(Math.abs(long - CHAPTER_SECONDS) < 0.1, `${long} seconds`)
 })
 
 test("two runs make the same library", () => {
