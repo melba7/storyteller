@@ -2,12 +2,17 @@
 import { View } from "react-native"
 
 import { ToneProvider, useTone } from "@/apple-look/Tone"
-import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
+import { BUTTON, COVER_SHADOW, RADIUS, SPACE } from "@/apple-look/look"
 import { STEP, colorOf, stepUp } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { Text } from "@/components/ui/text"
 import { type ShelfEntry } from "@/modules/podcasts/home"
-import { cardLine, plainText } from "@/modules/podcasts/homeLook"
+import {
+  OVER_CARD_PILL,
+  cardLine,
+  coverOnCard,
+  plainText,
+} from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
 
@@ -15,6 +20,7 @@ import { Artwork } from "./Artwork"
 import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
 import { EpisodePeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
+import { useTileScale } from "./useTileScale"
 
 /** The picture is whole down to here and gone from there, as parts of the card's height. */
 const MELTS = { from: 0.46, to: 0.62 }
@@ -26,7 +32,8 @@ const WORDS_MAX_SCALE = 1.3
 const WIDE = 277
 
 /**
- * One big card on Home: the episode's picture from edge to edge, melting into its own colour, then
+ * One big card on Home, as Apple's: the episode's own picture runs from edge to edge and melts into
+ * its colour. An episode without one has the show's whole cover, alone on the cover's colour. Then
  * when it came, its title and the start of its notes, and the small pill that plays it with the
  * download arrow and "..." at the end. The picture and the words open the episode, and holding them
  * lifts its preview and menu.
@@ -55,6 +62,11 @@ export function EpisodeCard({
   const clear = cover ? `rgba(${cover.join(", ")}, 0)` : `${theme.card}00`
   const line = cardLine(entry, now)
   const notes = plainText(episode.notes)
+  const lines = width >= WIDE ? 4 : 3
+  const scale = Math.min(useTileScale(), WORDS_MAX_SCALE)
+  const alone = own ? null : coverOnCard({ width, height }, lines, scale)
+  // A card that is narrow for its height: the picture is gone before it ends.
+  const melted = Math.min(MELTS.to, width / height)
   return (
     <ToneProvider cover={cover}>
       <View
@@ -78,19 +90,34 @@ export function EpisodeCard({
             accessibilityRole="button"
             accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}
           >
-            <Artwork uri={picture} size={width} className="rounded-none" />
-            <View
-              className="absolute inset-x-0 bottom-0"
-              style={{
-                top: Math.round(height * MELTS.from),
-                backgroundImage: `linear-gradient(180deg, ${clear}, ${ground} ${Math.round(((MELTS.to - MELTS.from) / (1 - MELTS.from)) * 100)}%)`,
-              }}
-            />
+            {alone ? (
+              <View
+                className="self-center"
+                style={{
+                  marginTop: alone.top,
+                  borderRadius: RADIUS.cover,
+                  boxShadow: COVER_SHADOW,
+                }}
+              >
+                <Artwork uri={picture} size={alone.side} />
+              </View>
+            ) : (
+              <>
+                <Artwork uri={picture} size={width} className="rounded-none" />
+                <View
+                  className="absolute inset-x-0 bottom-0"
+                  style={{
+                    top: Math.round(height * MELTS.from),
+                    backgroundImage: `linear-gradient(180deg, ${clear}, ${ground} ${Math.round(((melted - MELTS.from) / (1 - MELTS.from)) * 100)}%)`,
+                  }}
+                />
+              </>
+            )}
             <View
               className="absolute inset-x-0"
               style={{
                 paddingHorizontal: SPACE.insideCard,
-                bottom: SPACE.insideCard + BUTTON.small + 12,
+                bottom: SPACE.insideCard + BUTTON.small + OVER_CARD_PILL,
               }}
             >
               {own ? (
@@ -114,7 +141,7 @@ export function EpisodeCard({
               <Text
                 variant="cardTitle"
                 className="mt-0.5"
-                numberOfLines={width >= WIDE ? 4 : 3}
+                numberOfLines={lines}
                 maxFontSizeMultiplier={WORDS_MAX_SCALE}
                 style={{ color: cover ? "#ffffff" : theme.ink }}
               >
