@@ -868,3 +868,8 @@ One line per lesson.
   came too late; the view had to have the size before iOS said it
   (`TabBarGuard.swift`). Pictures of pages that a link opens did not show it: it
   took a page over the tabs, a fold in it, and the way back.
+- 2026-12-25: Search on the open iPhone Duo kept its results after the X beside
+  the field. react-native-screens hears only of the field's Cancel, and iOS
+  calls that on the closed phone alone. Every picture was right, because no
+  script had ended a search there. Whatever a finger can open or start, let a
+  walk close again in each position, not only on the closed phone.
