@@ -31,7 +31,12 @@ export function onScreen(tree) {
     .filter((node) => {
       const at = middle(node)
       return (
-        node.w > 0 && node.h > 0 && at.x >= 0 && at.y >= 0 && at.x <= w && at.y <= h
+        node.w > 0 &&
+        node.h > 0 &&
+        at.x >= 0 &&
+        at.y >= 0 &&
+        at.x <= w &&
+        at.y <= h
       )
     })
     .sort((a, b) => middle(a).y - middle(b).y || middle(a).x - middle(b).x)
@@ -46,7 +51,8 @@ export function called(tree, want) {
     const whole = names(node).some((name) => same(name, want))
     const part = whole || names(node).some((name) => holds(name, want))
     if (!part) return null
-    const button = (Number(node.traits) & 1) === 1 || /Button/.test(node.kind ?? "")
+    const button =
+      (Number(node.traits) & 1) === 1 || /Button/.test(node.kind ?? "")
     return (node.reached ? 0 : 4) + (whole ? 0 : 2) + (button ? 0 : 1)
   }
   return onScreen(tree)

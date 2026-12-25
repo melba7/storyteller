@@ -8,23 +8,61 @@
 // It writes DIR/podcasts.sql, DIR/show-NN.png and DIR/tone.wav.
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { argv, exit } from "node:process"
+import { argv, exit, stdout } from "node:process"
 import { pathToFileURL } from "node:url"
 
 import { cover, tones } from "./made-media.mjs"
 
-const FIRST = ["Harbour", "Lantern", "Salt", "Gull", "Winter", "Paper", "Quiet", "Copper"]
-const SECOND = ["Log", "Hour", "Road", "Letters", "Kitchen", "Signal", "Almanac", "Bench"]
-const THINGS = ["boat", "letter", "stove", "bridge", "garden", "ferry", "window", "orchard"]
-const DID = ["did not come", "was found again", "went missing", "stayed all winter", "came home"]
+const FIRST = [
+  "Harbour",
+  "Lantern",
+  "Salt",
+  "Gull",
+  "Winter",
+  "Paper",
+  "Quiet",
+  "Copper",
+]
+const SECOND = [
+  "Log",
+  "Hour",
+  "Road",
+  "Letters",
+  "Kitchen",
+  "Signal",
+  "Almanac",
+  "Bench",
+]
+const THINGS = [
+  "boat",
+  "letter",
+  "stove",
+  "bridge",
+  "garden",
+  "ferry",
+  "window",
+  "orchard",
+]
+const DID = [
+  "did not come",
+  "was found again",
+  "went missing",
+  "stayed all winter",
+  "came home",
+]
 
 const two = (n) => String(n).padStart(2, "0")
 const quote = (value) =>
-  value === null ? "NULL" : typeof value === "number" ? String(value) : `'${String(value).replaceAll("'", "''")}'`
+  value === null
+    ? "NULL"
+    : typeof value === "number"
+      ? String(value)
+      : `'${String(value).replaceAll("'", "''")}'`
 
 /** The id of show number `n` (from 1), and of its episode number `m` (1 is the newest). */
 export const showId = (n) => `speed-show-${two(n)}`
-export const episodeId = (n, m) => `speed-episode-${two(n)}-${String(m).padStart(3, "0")}`
+export const episodeId = (n, m) =>
+  `speed-episode-${two(n)}-${String(m).padStart(3, "0")}`
 
 /** The title of show number `n`. Every title is different and starts with "The". */
 export function showTitle(n) {
@@ -103,13 +141,24 @@ if (import.meta.url === pathToFileURL(argv[1] ?? "").href) {
   const base = flag("--base")
   const shows = Number(flag("--shows", "40"))
   const episodes = Number(flag("--episodes", "60"))
-  if (!out || !base || !(shows >= 1 && shows <= 64) || !(episodes >= 1 && episodes <= 999)) {
-    console.error("Say where the files go and who serves them: --out DIR --base URL [--shows 1-64] [--episodes 1-999]")
+  if (
+    !out ||
+    !base ||
+    !(shows >= 1 && shows <= 64) ||
+    !(episodes >= 1 && episodes <= 999)
+  ) {
+    console.error(
+      "Say where the files go and who serves them: --out DIR --base URL [--shows 1-64] [--episodes 1-999]",
+    )
     exit(2)
   }
   mkdirSync(out, { recursive: true })
-  writeFileSync(join(out, "podcasts.sql"), librarySql({ shows, episodes, base, now: Date.now() }))
-  for (let n = 1; n <= shows; n++) writeFileSync(join(out, `show-${two(n)}.png`), cover(600, 600, colourOf(n)))
+  writeFileSync(
+    join(out, "podcasts.sql"),
+    librarySql({ shows, episodes, base, now: Date.now() }),
+  )
+  for (let n = 1; n <= shows; n++)
+    writeFileSync(join(out, `show-${two(n)}.png`), cover(600, 600, colourOf(n)))
   writeFileSync(join(out, "tone.wav"), tones(24, 5))
-  console.log(`Made ${shows} shows with ${episodes} episodes each.`)
+  stdout.write(`Made ${shows} shows with ${episodes} episodes each.\n`)
 }

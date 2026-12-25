@@ -85,7 +85,8 @@ touched() {
 }
 
 # changed NAME SECONDS COMMAND...: films a step that is no touch, RUNS times, counted from the
-# first change of the screen. AFTER (a function, when set) puts things back between two runs.
+# first change of the screen, or with FROM=light from when the filmed screen came on. AFTER (a
+# function, when set) puts things back between two runs.
 changed() {
   local name="$1" seconds="$2" i=1 page="" still="" found
   shift 2
@@ -94,7 +95,7 @@ changed() {
     "$@" > /dev/null 2>&1
     sleep "$seconds"
     film_stop "$name-$i"
-    found="$(node "$HERE/speed-read.mjs" change "$FILMS/$name-$i.txt")"
+    found="$(node "$HERE/speed-read.mjs" "${FROM:-change}" "$FILMS/$name-$i.txt")"
     page="$page $(echo "$found" | cut -d ' ' -f 2)"
     still="$still $(echo "$found" | cut -d ' ' -f 3)"
     [ -z "${AFTER:-}" ] || "$AFTER"
@@ -198,7 +199,7 @@ scroll() {
 scroll || echo "scroll: not measured" | tee -a "$OUT/speed.txt"
 if has hitches; then
   echo "=== Instruments' Animation Hitches"
-  xcrun xctrace record --template "Animation Hitches" --device "$UDID" --attach Storyteller --time-limit 4s \
+  xcrun xctrace record --template "Animation Hitches" --device "$UDID" --attach "$(xcrun simctl spawn "$UDID" launchctl list | awk -v id="$APP_ID" 'index($3, id) { print $1; exit }')" --time-limit 4s \
     --output "$OUT/hitches.trace" 2>&1 | tail -n 5
 fi
 
@@ -206,7 +207,7 @@ book() {
   link "/"
   sleep 4
   picture books-home
-  BOOK="$(where_is "The Salt Road")" || return 1
+  BOOK="$(where_is "Orchard Hours")" || return 1
   tap $BOOK && sleep 3
   picture book
   BACK="$(where_is "Back")" || return 1
@@ -218,7 +219,7 @@ book || echo "book: not measured, it was not found" | tee -a "$OUT/speed.txt"
 # --- Both players ------------------------------------------------------------------------------------
 leave() { link "podcasts/(tabs)/(home)"; sleep 3; }
 AFTER=leave
-if [ -n "$LAMP" ]; then changed "book player" 6 link "listen/$LAMP?format=readaloud"
+if [ -n "$LAMP" ]; then changed "book player" 5 link "listen/$LAMP?format=readaloud"
 else echo "book player: not measured, the read-aloud book was not imported" | tee -a "$OUT/speed.txt"; fi
 link "podcasts/(tabs)/(library)/episode/speed-episode-01-003"
 sleep 4
@@ -239,15 +240,16 @@ AFTER=""
 sleep 6
 unfold() { "$HINGE" -d "$UDID" flat; }
 refold() { "$HINGE" -d "$UDID" closed; }
-shut() { refold > /dev/null; sleep 6; }
-unshut() { unfold > /dev/null; sleep 6; }
+shut() { refold > /dev/null; sleep 4; }
+unshut() { unfold > /dev/null; sleep 4; }
 FILM_SCREEN="$(screen_id "$UDID" "{2007, 2853}")"
 AFTER=shut
-changed "unfold" 6 unfold
+FROM=light
+changed "unfold" 5 unfold
 unshut
 FILM_SCREEN="$(screen_id "$UDID" "{1398, 2034}")"
 AFTER=unshut
-changed "fold" 6 refold
+changed "fold" 5 refold
 AFTER=""
 
 end_app

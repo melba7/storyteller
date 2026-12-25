@@ -247,6 +247,64 @@ angle the way Xcode's Device Hub does. It uses private Simulator calls and may
 need an update with a later Xcode. The UI checks workflow runs the tour after
 the flows and writes small copies of the pictures to its log.
 
+## A finger for the open iPhone Duo
+
+Maestro and XCTest cannot tap on the open Duo, on a half folded one or on one
+that lies on its side. `duo-touch.m` can: it sends touches and keys to the
+simulator the way Xcode's Device Hub does (the service
+`com.apple.coredevice.feature.remote.hid.digitizer` of `dtuhidd`).
+
+    clang -fobjc-arc -framework Foundation -o duo-touch duo-touch.m
+    duo-touch -d UDID tap 300 200
+    duo-touch -d UDID press 300 200 1.2
+    duo-touch -d UDID swipe 400 500 400 150 0.3
+    duo-touch -d UDID double 300 200
+    duo-touch -d UDID type "harbour" key return
+    duo-touch -d UDID screen
+
+X and Y are points of the screen as it is seen: 951 x 669 on the open Duo, 669 x
+951 when it is turned upright, 466 x 678 closed. It asks the simulator which
+screen is on and how it is turned (`xcrun devicectl device info displays`);
+`--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
+Several steps in one call go over one connection. Touches in the status bar's
+strip and closer than about 5 points to an edge do not reach the app.
+
+`duo-eyes.m` is put into the app at its start (`DYLD_INSERT_LIBRARIES`, as
+`freeze.m`). It writes down every touch the app gets and, when asked, everything
+on the screen that has a name, with its place in the same points. `duo-find.mjs`
+finds a name in that list. `duo-drive.sh` wraps all of it for other scripts:
+`source` it and use `tap`, `press`, `swipe`, `scroll_down`, `type_text`,
+`where_is NAME`, `tap_on NAME`, `press_on NAME`, `wait_for NAME`, `swipe_back`
+and `picture NAME`. A NAME is an accessibility label, a testID or words on the
+screen; `^NAME` is the start of one and `NAME#2` the second one called so.
+
+Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
+touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long
+on an episode, opens and closes its menu and swipes back, with a picture after
+each step. These are private calls of Xcode 27.2 and may need an update with a
+later Xcode.
+
+## How fast the app is
+
+`speed.sh` films the app on a simulator of its own ("Storyteller speed Duo")
+with a big made-up library (`speed-library.mjs`: 40 shows with 2,400 episodes,
+and the picture tour's books) and says how long each step took: a cold start,
+tab to tab, a show, an episode, a book, both players, unfolding and folding, and
+a scroll through a long list.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed.sh [runs=3] [open] [films] [hitches] [keep]
+
+The eyes mark every touch in the corners of the screen, so the film itself shows
+when the finger came down. `film-frames.m` reads the film and `speed-read.mjs`
+turns it into numbers: "page there" is the first picture from which no more than
+a tenth of the screen differs from the end, "standing still" the first from
+which nothing does. A cold start, a player opened by a link and a fold are
+counted from the first picture that changes. A scroll says how many of the 90
+pictures of a finger that moves for 1.5 seconds are missing. Every number is the
+median of the runs, with the lowest and highest and the Mac's load beside it.
+Compare two builds only with the same words and a like load: a busy Mac makes
+every number larger.
+
 ## The picture tour
 
 `tour.sh` takes pictures of nearly every screen of the app, Books and Podcasts,

@@ -4,10 +4,11 @@
 //
 //   node speed-read.mjs touches FRAMES.txt         one line per touch: "FIRST PAGE STILL" (ms)
 //   node speed-read.mjs change FRAMES.txt          the same, counted from the first change
+//   node speed-read.mjs light FRAMES.txt           the same, counted from when the screen came on
 //   node speed-read.mjs scroll FRAMES.txt SECONDS  one line per touch: "PICTURES DROPPED LONGEST"
 //   node speed-read.mjs median 410 380 455         "MEDIAN LOWEST HIGHEST"
 import { readFileSync } from "node:fs"
-import { argv, exit } from "node:process"
+import { argv, exit, stdout } from "node:process"
 import { pathToFileURL } from "node:url"
 
 /** A change smaller than this part of the screen is the film's grain, not the app. */
@@ -23,7 +24,12 @@ export function parse(text) {
     .split("\n")
     .map((line) => line.trim().split(/\s+/).map(Number))
     .filter((n) => n.length >= 4 && n.every(Number.isFinite))
-    .map(([t, changed, unlike, touch]) => ({ t, changed, unlike, touch: touch === 1 }))
+    .map(([t, changed, unlike, touch]) => ({
+      t,
+      changed,
+      unlike,
+      touch: touch === 1,
+    }))
     .sort((a, b) => a.t - b.t)
 }
 
@@ -49,16 +55,33 @@ export function settle(part, from = part[0]?.t ?? 0) {
   const moved = after.find((frame) => frame.changed > MOVES)
   const since = (limit) => {
     let at = null
-    for (let i = after.length - 1; i >= 0 && after[i].unlike <= limit; i--) at = after[i].t
+    for (let i = after.length - 1; i >= 0 && after[i].unlike <= limit; i--)
+      at = after[i].t
     return at === null ? null : ms(at - from)
   }
-  return { first: moved ? ms(moved.t - from) : null, page: since(PAGE), still: since(STILL) }
+  return {
+    first: moved ? ms(moved.t - from) : null,
+    page: since(PAGE),
+    still: since(STILL),
+  }
 }
 
 /** The same for a film without a touch: counted from the first picture in which the screen moved. */
 export function settleFromChange(frames) {
   const moved = frames.find((frame) => frame.changed > MOVES)
-  return moved ? settle(frames, moved.t) : { first: null, page: null, still: null }
+  return moved
+    ? settle(frames, moved.t)
+    : { first: null, page: null, still: null }
+}
+
+/**
+ * For a film of a screen that was off: a film has one picture from its start and no more until
+ * the screen comes on, so the time counts from the film's second picture, the light.
+ */
+export function settleFromLight(frames) {
+  return frames.length > 1
+    ? settle(frames, frames[1].t)
+    : { first: null, page: null, still: null }
 }
 
 /**
@@ -84,8 +107,15 @@ export function median(values) {
   const sorted = values.filter(Number.isFinite).sort((a, b) => a - b)
   if (sorted.length === 0) return null
   const half = Math.floor(sorted.length / 2)
-  const middle = sorted.length % 2 ? sorted[half] : Math.round((sorted[half - 1] + sorted[half]) / 2)
-  return { median: middle, lowest: sorted[0], highest: sorted[sorted.length - 1] }
+  const middle =
+    sorted.length % 2
+      ? sorted[half]
+      : Math.round((sorted[half - 1] + sorted[half]) / 2)
+  return {
+    median: middle,
+    lowest: sorted[0],
+    highest: sorted[sorted.length - 1],
+  }
 }
 
 const word = (value) => (value === null ? "never" : String(value))
@@ -94,7 +124,9 @@ if (import.meta.url === pathToFileURL(argv[1] ?? "").href) {
   const [what, ...rest] = argv.slice(2)
   if (what === "median") {
     const found = median(rest.map(Number))
-    console.log(found ? `${found.median} ${found.lowest} ${found.highest}` : "none none none")
+    stdout.write(
+      `${found ? `${found.median} ${found.lowest} ${found.highest}` : "none none none"}\n`,
+    )
     exit(0)
   }
   let frames
@@ -107,18 +139,19 @@ if (import.meta.url === pathToFileURL(argv[1] ?? "").href) {
   if (what === "touches") {
     for (const part of parts(frames)) {
       const { first, page, still } = settle(part)
-      console.log(`${word(first)} ${word(page)} ${word(still)}`)
+      stdout.write(`${word(first)} ${word(page)} ${word(still)}\n`)
     }
-  } else if (what === "change") {
-    const { first, page, still } = settleFromChange(frames)
-    console.log(`${word(first)} ${word(page)} ${word(still)}`)
+  } else if (what === "change" || what === "light") {
+    const { first, page, still } =
+      what === "change" ? settleFromChange(frames) : settleFromLight(frames)
+    stdout.write(`${word(first)} ${word(page)} ${word(still)}\n`)
   } else if (what === "scroll") {
     for (const part of parts(frames)) {
       const found = dropped(part, Number(rest[1]))
-      console.log(`${found.pictures} ${found.dropped} ${found.longest}`)
+      stdout.write(`${found.pictures} ${found.dropped} ${found.longest}\n`)
     }
   } else {
-    console.error("Say touches, change, scroll or median.")
+    console.error("Say touches, change, light, scroll or median.")
     exit(2)
   }
 }
