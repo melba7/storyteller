@@ -18,7 +18,7 @@ import { Text } from "@/components/ui/text"
 import { timedPress } from "@/modules/podcasts/routes"
 
 /** The line under a row. */
-export const ROW = "border-foreground/15 border-b"
+export const ROW = "border-border border-b"
 
 /**
  * A titled group of settings rows. Give each row `ROW`; the inner `-mb-px` pushes the last row's

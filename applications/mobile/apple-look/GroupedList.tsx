@@ -21,15 +21,21 @@ import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
 import { SFIcon } from "@/podcasts/SFIcon"
 
+import { SheetTone } from "./Tone"
+
 /** The ground of a page with groups: light grey in light mode, black in dark mode. */
 export const groupedScreenClass = "bg-grouped"
 
 /** Whether the groups stand in a sheet, which is lighter than a page in dark mode. */
 const OnSheet = createContext(false)
 
-/** Put it around the groups of a sheet: they take the sheet's colour for groups. */
+/** Put it around the groups of a sheet: they and what is in them take the sheet's colours. */
 export function SheetGroups({ children }: { children: ReactNode }) {
-  return <OnSheet value={true}>{children}</OnSheet>
+  return (
+    <OnSheet value={true}>
+      <SheetTone>{children}</SheetTone>
+    </OnSheet>
+  )
 }
 
 /**
@@ -59,7 +65,7 @@ export function useGroupClass() {
 export const groupTitleClass = "text-muted-foreground mb-2 px-5"
 
 /** Lines between rows, one point high. */
-export const groupLineClass = "bg-foreground/15"
+export const groupLineClass = "bg-border"
 
 /** How far rows keep from the group's sides, and where the words after a symbol start. */
 const SIDE = 20
@@ -169,6 +175,7 @@ export function RowChevron() {
     <SFIcon
       name="chevron.right"
       size={13}
+      weight="semibold"
       color={quiet}
       fallback={ChevronRight}
     />
