@@ -16,13 +16,13 @@ type ShelfType =
   | "start-reading"
   | "recently-added"
 
-const SHELF_TITLES: Record<ShelfType, string> = {
-  "on-device": "On this device",
-  "currently-reading": "Currently reading",
+export const SHELF_TITLES: Record<ShelfType, string> = {
+  "on-device": "On This Device",
+  "currently-reading": "Currently Reading",
   read: "Read", // LOFI-FORK
-  "next-up": "Next up",
-  "start-reading": "Start reading",
-  "recently-added": "Recently added",
+  "next-up": "Next Up",
+  "start-reading": "Start Reading",
+  "recently-added": "Recently Added",
 }
 
 export function filterOnDevice(books: BookWithRelations[]) {
@@ -104,7 +104,7 @@ export function filterRecentlyAdded(books: BookWithRelations[]) {
     )
 }
 
-const SHELF_FILTERS: Record<
+export const SHELF_FILTERS: Record<
   ShelfType,
   (books: BookWithRelations[]) => BookWithRelations[]
 > = {

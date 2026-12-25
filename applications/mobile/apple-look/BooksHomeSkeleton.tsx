@@ -1,50 +1,53 @@
-// LOFI-FORK: what stands on the Books home while the books are read (see FORK.md).
+// LOFI-FORK: what stands on Books' Home while the books are read (see FORK.md).
 import { View } from "react-native"
+
+import { ShelfRoom } from "@/podcasts/ShelfRoom"
+import {
+  usePageFrame,
+  useShelfFrame,
+  useShelfTile,
+} from "@/podcasts/usePageFrame"
 
 import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { CONTINUE_CARD, bookCoverSize, continueCardSize } from "./skeletonSizes"
+import { cardHeight } from "./books/bookSizes"
+import { useCardRoom } from "./books/useCardRoom"
+import { RADIUS, SPACE } from "./look"
 
-const TILES = [0, 1, 2]
+const TILES = [0, 1, 2, 3, 4, 5, 6]
+
+/** The Continue card alone, in grey. On the open phone it stands in the left half. */
+export function CardSkeleton() {
+  const { left, right } = usePageFrame()
+  const { room, half } = useCardRoom()
+  const width = half ?? room
+  return (
+    <View style={{ paddingLeft: left, paddingRight: right }}>
+      <Skeleton width={width} height={cardHeight(width)} radius={RADIUS.card} />
+    </View>
+  )
+}
 
 /** The Continue card and the first shelf, as grey shapes of their sizes. */
 export function BooksHomeSkeleton() {
-  const { cover, padding, radius, gap, buttonsHeight } = CONTINUE_CARD
-  const { height } = continueCardSize(0)
-  const tile = bookCoverSize().width
+  const { left } = usePageFrame()
+  const { inside } = useShelfFrame()
+  const { width, gap } = useShelfTile("book")
   return (
-    <SkeletonGroup className="w-full gap-7">
-      <View className="px-safe-or-4 plus:px-safe-or-5 w-full">
-        <View
-          className="border-border w-full border"
-          // The border is part of the card's height, so the padding gives its width up.
-          style={{
-            height,
-            borderRadius: radius,
-            padding: padding - 1,
-            gap,
-          }}
-        >
-          <View className="flex-row" style={{ gap }}>
-            <Skeleton width={cover.width} height={cover.height} radius={6} />
-            <View className="flex-1 gap-2.5 pt-1">
-              <Skeleton width="55%" height={10} />
-              <Skeleton width="90%" height={18} />
-              <Skeleton width="70%" height={12} />
-              <Skeleton width="100%" height={4} className="mt-1.5" />
-            </View>
+    <SkeletonGroup>
+      <View style={{ gap: SPACE.shelves }}>
+        <CardSkeleton />
+        <View style={{ gap: SPACE.underHeading }}>
+          <View style={{ height: 28, justifyContent: "center", marginLeft: left }}>
+            <Skeleton width={180} height={18} radius={5} />
           </View>
-          <Skeleton height={buttonsHeight} radius={buttonsHeight / 2} />
-        </View>
-      </View>
-      <View className="gap-3">
-        <View className="px-safe-or-4 plus:px-safe-or-5 h-7 justify-center">
-          <Skeleton width={170} height={20} />
-        </View>
-        <View className="px-safe-or-4 plus:px-safe-or-5 w-full flex-row gap-3 overflow-hidden">
-          {TILES.map((i) => (
-            <TileSkeleton key={i} width={tile} />
-          ))}
+          <ShelfRoom>
+            <View className="flex-row overflow-hidden" style={[inside, { gap }]}>
+              {TILES.map((tile) => (
+                <TileSkeleton key={tile} width={width} />
+              ))}
+            </View>
+          </ShelfRoom>
         </View>
       </View>
     </SkeletonGroup>

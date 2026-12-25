@@ -12,7 +12,7 @@ export default function SeriesScreen() {
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
 
   const { data: books = EMPTY_BOOKS } = useListBooksQuery()
-  const { data: series } = useGetSeriesQuery({ uuid })
+  const { data: series, isLoading } = useGetSeriesQuery({ uuid })
 
   const booksBySeries = useMemo(
     () =>
@@ -24,7 +24,11 @@ export default function SeriesScreen() {
     [series, books],
   )
 
-  if (!series) return null
-
-  return <BookGrid title={series.name} books={booksBySeries} />
+  return (
+    <BookGrid
+      title={series?.name ?? ""}
+      books={booksBySeries}
+      ready={!isLoading}
+    />
+  )
 }

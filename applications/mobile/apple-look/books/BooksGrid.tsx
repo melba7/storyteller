@@ -1,0 +1,158 @@
+// LOFI-FORK: a grid of books that a page scrolls (see docs/POLISH-DESIGN.md, FORK.md).
+import { LegendList } from "@legendapp/list/react-native"
+import { TriangleAlert } from "lucide-react-native"
+import { type ComponentProps, type ReactNode, useMemo } from "react"
+import { RefreshControl, View, useWindowDimensions } from "react-native"
+
+import { GridSkeleton } from "@/apple-look/GridSkeleton"
+import { SPACE } from "@/apple-look/look"
+import { useGridPlace } from "@/apple-look/useGridPlace"
+import { Text } from "@/components/ui/text"
+import { type BookWithRelations } from "@/database/books"
+import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
+import { usesSystemHeader } from "@/lib/nativeChrome"
+import { EmptyState } from "@/podcasts/EmptyState"
+import { useGridFrame } from "@/podcasts/usePageFrame"
+import { useListBooksQuery } from "@/store/localApi"
+
+import { BookTile } from "./BookTile"
+import { rowOfCovers } from "./bookSizes"
+import { cellShift, rowOf } from "./gridCells"
+import { useBookTab } from "./useBookTab"
+
+/** How high the words under a cover are, so that the list knows about how far it reaches. */
+const WORDS = 70
+
+/** What a page says when its books can't be read. A pull or a tap asks the phone once more. */
+export function BooksUnread() {
+  const { refetch } = useListBooksQuery()
+  return (
+    <EmptyState
+      icon={TriangleAlert}
+      title="Couldn’t Read Your Books"
+      body="They are still on this phone."
+      tone="error"
+      action={{ label: "Try Again", onPress: () => void refetch() }}
+    />
+  )
+}
+
+/**
+ * The books of a page as a grid of covers, all of a row on one line. Above them stands the page's
+ * `header`, which brings its own sides, and how many there are. While the books are read, still
+ * shapes stand in their places. It is the page's first view and scrolls it.
+ */
+export function BooksGrid({
+  books,
+  empty,
+  header,
+  count = true,
+  refreshable = true,
+  ready = true,
+}: {
+  books: BookWithRelations[]
+  /** What the page says when there are no books. */
+  empty: ComponentProps<typeof EmptyState>
+  header?: ReactNode
+  /** Whether it says how many books there are. */
+  count?: boolean
+  refreshable?: boolean
+  /** False while what the page is about is still read. */
+  ready?: boolean
+}) {
+  const { height } = useWindowDimensions()
+  const { isLoading, refetch } = useListAllServerBooks()
+  // The books on the phone are not read yet, so an empty list says nothing about them.
+  const { isSuccess, isError } = useListBooksQuery()
+  const reading = !isError && !(isSuccess && ready)
+  const tab = useBookTab()
+  const grid = useGridFrame("books")
+  const { columns, cell, middle, left, right } = grid
+  // Not a new list for the new columns: that one starts at its top.
+  const place = useGridPlace(columns)
+  // The list draws a book anew only when the book or this changes, not when it moves to another
+  // column because the order has changed.
+  const layout = useMemo(
+    () => ({ books, columns, cell, middle }),
+    [books, columns, cell, middle],
+  )
+  // Books that could not be read are not the same as no books. While the server's books are first
+  // fetched it says nothing, or "No Books Here" flashes under the refresh spinner.
+  const nothing =
+    refreshable && isLoading ? null : isError ? (
+      <BooksUnread />
+    ) : (
+      <EmptyState {...empty} />
+    )
+
+  return (
+    <LegendList
+      {...place}
+      style={{ flex: 1 }}
+      contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
+      contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
+      data={books}
+      numColumns={columns}
+      // How far the list reaches until it has measured its rows.
+      estimatedItemSize={Math.round(cell * 1.5) + WORDS}
+      extraData={layout}
+      keyExtractor={(book) => book.uuid}
+      recycleItems
+      drawDistance={height}
+      ListHeaderComponent={
+        <>
+          {header ? (
+            <View style={{ marginLeft: -left, marginRight: -right }}>
+              {header}
+            </View>
+          ) : null}
+          {count && (reading || books.length > 0) ? (
+            <Text
+              variant="second"
+              className="text-muted-foreground"
+              style={{ paddingBottom: SPACE.underHeading }}
+              aria-hidden={reading}
+            >
+              {/* The line keeps its room, so the grid does not move down when the count comes. */}
+              {reading
+                ? "\u00a0"
+                : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+            </Text>
+          ) : null}
+        </>
+      }
+      refreshControl={
+        refreshable ? (
+          <RefreshControl refreshing={isLoading} onRefresh={refetch} />
+        ) : undefined
+      }
+      renderItem={({ item: book, index }) => (
+        <View
+          style={{
+            width: cell,
+            marginLeft: cellShift(grid, index % columns),
+            paddingBottom: SPACE.gridRows,
+          }}
+        >
+          <BookTile
+            book={book}
+            width={cell}
+            room={rowOfCovers(books.slice(...rowOf(index, columns)), cell)}
+            tab={tab}
+          />
+        </View>
+      )}
+      ListFooterComponent={
+        <>
+          {reading ? (
+            <GridSkeleton grid={grid} />
+          ) : books.length === 0 ? (
+            nothing
+          ) : null}
+          {/* The room for the mini player. */}
+          <View className="h-40 w-full" />
+        </>
+      }
+    />
+  )
+}
