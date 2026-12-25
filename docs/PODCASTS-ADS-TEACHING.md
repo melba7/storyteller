@@ -104,6 +104,13 @@ line.
   (`AdLanding.afterFarewell`). Two downloads of an episode show that the ads are
   put in after those words and their music.
 - The opening lines and the filled holes (`CueAds`, below) rest beside the net.
+- The net's first and last line stay (`AdCleanup`, `weighed`). Three rules from
+  the time of Apple's model rest beside it, because the net weighs every line
+  and they did harm: an ad was cut short where it said "Welcome to ...", carried
+  on over the show's own web address, and begun in the middle of a first line
+  that held a lead-in. Without them 1,637 of 1,773 breaks pass by ear and not
+  1,621, and more than 5 seconds of a paid ad are heard in 48 breaks and not
+  in 57.
 
 Breaks that pass Mo's bar in episodes nothing was learned from, measured through
 the app's own code with the real pauses between the words (2026-12-24), with the
