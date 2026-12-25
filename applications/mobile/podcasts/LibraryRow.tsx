@@ -1,56 +1,125 @@
-// LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { ChevronRight, type LucideIcon } from "lucide-react-native"
+// LOFI-FORK: one link of a Library, in both halves of the app (see FORK.md).
+import { ChevronRight } from "lucide-react-native"
 import { View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
-import { Icon } from "@/components/ui/icon"
+import { type Symbol } from "@/apple-look/Buttons"
 import { Text } from "@/components/ui/text"
+import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
 
 import { PressableScale } from "./PressableScale"
-import { ROW } from "./SettingsGroup"
+import { SFIcon } from "./SFIcon"
+
+/** How high a link is. Larger words make it higher. */
+export const LINK_HEIGHT = 54
+
+/** Where a plain row's words start, and with them the line under it. */
+const WORDS_FROM = 43
+
+/** How far the ground of the chosen row reaches past its words, so that these stay in line. */
+const CHOSEN_REACH = 12
+
+export interface LibraryLink {
+  /** Its name, by which a page says which one is chosen. */
+  id: string
+  symbol: Symbol
+  title: string
+  /** Shown in grey before the chevron; nothing when it is null. */
+  count?: number | string | null | undefined
+  /** What VoiceOver reads; the title and the count when it is left out. */
+  label?: string | undefined
+  onPress?: () => void
+  /** A menu that opens in place of a page. */
+  menu?: { entries: TapMenuEntry[]; onSelect: (id: string) => void }
+}
 
 /**
- * One row of the Library's card: a purple icon, the name in large type, an optional grey count
- * and a chevron. The separator under it starts at the text.
+ * One link: a purple symbol, the word, a quiet count and a chevron. `row` is a plain row with a line
+ * under it that starts at the word. `capsule` is what stands in two columns where there is room for
+ * them. On the open phone the row of the list at the right is `chosen`: a quiet ground lies behind it.
  */
 export function LibraryRow({
-  icon,
+  symbol,
   title,
   count,
   label,
   onPress,
-}: {
-  icon: LucideIcon
-  title: string
-  /** Shown in grey before the chevron; nothing when it is null. */
-  count?: number | string | null | undefined
-  /** For VoiceOver; the title and the count when it is left out. */
-  label?: string
-  onPress: () => void
+  shape = "row",
+  chosen = false,
+  line = true,
+}: Omit<LibraryLink, "id" | "menu"> & {
+  shape?: "row" | "capsule"
+  chosen?: boolean
+  line?: boolean
 }) {
+  const [accent, quiet] = useCSSVariable([
+    "--color-primary",
+    "--color-muted-foreground",
+  ]) as string[]
   const shown = count === null || count === undefined ? "" : String(count)
+  const capsule = shape === "capsule"
   return (
     <PressableScale
       size="row"
-      className="active:bg-foreground/5 rounded-xl"
       accessibilityRole="button"
+      accessibilityState={{ selected: chosen }}
       accessibilityLabel={label ?? (shown ? `${title}, ${shown}` : title)}
-      onPress={onPress}
+      {...(onPress ? { onPress } : {})}
     >
-      <View className="flex-row items-center">
-        <View className="w-12 items-start">
-          <Icon as={icon} size={26} className="text-primary" />
-        </View>
+      <View
+        className="flex-row items-center"
+        style={{ minHeight: LINK_HEIGHT, paddingHorizontal: capsule ? 20 : 0 }}
+      >
+        {capsule || chosen ? (
+          <View
+            pointerEvents="none"
+            className="bg-secondary absolute rounded-full"
+            style={{
+              top: capsule ? 0 : 3,
+              bottom: capsule ? 0 : 3,
+              left: capsule ? 0 : -CHOSEN_REACH,
+              right: capsule ? 0 : -CHOSEN_REACH,
+            }}
+          />
+        ) : null}
         <View
-          className={`${ROW} min-h-14 flex-1 flex-row items-center gap-2 py-3`}
+          className="items-center"
+          style={{ width: 26, marginRight: capsule ? 12 : WORDS_FROM - 26 }}
         >
-          <Text className="flex-1 text-xl" numberOfLines={2}>
-            {title}
-          </Text>
-          {shown ? (
-            <Text className="text-muted-foreground text-xl">{shown}</Text>
-          ) : null}
-          <Icon as={ChevronRight} size={20} className="text-muted-foreground" />
+          <SFIcon {...symbol} size={21} color={accent} />
         </View>
+        {/* Two lines fit into a capsule without making it higher than the one beside it. */}
+        <Text
+          variant="body"
+          className={capsule ? "flex-1 py-1" : "flex-1 py-3"}
+          numberOfLines={2}
+        >
+          {title}
+        </Text>
+        {shown ? (
+          <Text
+            variant="body"
+            className="text-muted-foreground pl-3"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {shown}
+          </Text>
+        ) : null}
+        <View className="pl-2.5">
+          <SFIcon
+            name="chevron.right"
+            fallback={ChevronRight}
+            size={13}
+            color={quiet}
+          />
+        </View>
+        {line && !capsule ? (
+          <View
+            pointerEvents="none"
+            className="bg-border absolute right-0 bottom-0 h-px"
+            style={{ left: WORDS_FROM }}
+          />
+        ) : null}
       </View>
     </PressableScale>
   )

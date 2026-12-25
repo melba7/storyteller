@@ -6,8 +6,11 @@ import {
   type ShowActivity,
   badgeCount,
   badgeLabel,
+  linkColumns,
   parseLibraryView,
   serializeLibraryView,
+  showFacts,
+  showLine,
   sortShows,
 } from "./libraryView"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
@@ -227,5 +230,42 @@ describe("parseLibraryView", () => {
     expect(parseLibraryView("42")).toEqual(fallback)
     expect(parseLibraryView("null")).toEqual(fallback)
     expect(parseLibraryView("[]")).toEqual(fallback)
+  })
+})
+
+// How wide the content is on Mo's phone, with its side strip and the page's own sides left out.
+const ROOM = {
+  closed: 342,
+  leftHalf: 403,
+  closedSide: 554,
+  openTall: 629,
+} as const
+/** Mo's text is one step larger. */
+const TEXT = 1.118
+
+describe("linkColumns", () => {
+  it("puts the links in two columns where both hold their words", () => {
+    expect(linkColumns(ROOM.openTall, TEXT)).toBe(2)
+    expect(linkColumns(ROOM.closedSide, TEXT)).toBe(2)
+  })
+
+  it("keeps one column on the closed phone, in a half, and with very large text", () => {
+    expect(linkColumns(ROOM.closed, TEXT)).toBe(1)
+    expect(linkColumns(ROOM.leftHalf, TEXT)).toBe(1)
+    expect(linkColumns(ROOM.openTall, 2)).toBe(1)
+  })
+})
+
+describe("the words about shows", () => {
+  it("say how many episodes wait, else who makes the show", () => {
+    expect(showLine("Gull Point Radio", 12)).toBe("12 unplayed")
+    expect(showLine("Gull Point Radio", 0)).toBe("Gull Point Radio")
+    expect(showLine(null, 0)).toBe("")
+  })
+
+  it("count the shows and what waits in all of them", () => {
+    expect(showFacts(18, 142)).toBe("18 shows · 142 unplayed")
+    expect(showFacts(1, 0)).toBe("1 show")
+    expect(showFacts(0, 0)).toBe("")
   })
 })
