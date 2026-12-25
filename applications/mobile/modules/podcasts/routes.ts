@@ -68,6 +68,15 @@ export function playlistEditHref(
   return withId(segments, "playlist-edit", id)
 }
 
+/** Every show of one publisher, in the tab you are in. */
+export function publisherHref(segments: readonly string[], name: string) {
+  return {
+    pathname: `${tabBase(segments)}/publisher/[name]`,
+    // Encoded once more, as in `previewHref`: a "%" in a name would be read as code.
+    params: { name: encodeURIComponent(name) },
+  }
+}
+
 /** The pages without a parameter, in the tab you are in. */
 function page(name: string) {
   return (segments: readonly string[]): string => `${tabBase(segments)}/${name}`

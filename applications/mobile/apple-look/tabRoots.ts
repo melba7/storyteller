@@ -1,0 +1,77 @@
+// LOFI-FORK: the first page of each tab, one for each half (see docs/POLISH-DESIGN.md, FORK.md).
+//
+// Every tab has two first pages, Podcasts' ("index") and Books' ("books"). The one of the half
+// that is shown lies at the bottom of the tab's stack. The other one waits behind the stack, as
+// the router keeps a page that it has drawn ahead: iOS does not show it, but it stays drawn and
+// keeps its place.
+import { type Section } from "./section"
+
+/** The route of a half's first page in each tab. */
+export const TAB_ROOTS: Record<Section, "index" | "books"> = {
+  podcasts: "index",
+  books: "books",
+}
+
+/** The pages of a tab that belong to Books. All others are Podcasts'. */
+const BOOK_PAGES: ReadonlySet<string> = new Set([
+  "book/[uuid]",
+  "shelf/[type]",
+  "author/[uuid]",
+  "narrator/[uuid]",
+  "series/[uuid]",
+  "collection/[uuid]",
+  "tag/[uuid]",
+])
+
+interface TabRoute {
+  key?: string
+  name: string
+}
+
+/** A stack's state: the pages up to `index` are open, the ones after it only drawn ahead. */
+interface TabState {
+  index: number
+  routes: readonly TabRoute[]
+}
+
+function isRoot(route: TabRoute): boolean {
+  return route.name === TAB_ROOTS.podcasts || route.name === TAB_ROOTS.books
+}
+
+function halfOf(route: TabRoute): Section {
+  return BOOK_PAGES.has(route.name) ? "books" : "podcasts"
+}
+
+/**
+ * The index and the routes that a tab's stack should have while `section` is shown, or null when
+ * it has them already. A half's first page is made when the half is first shown. A page that a
+ * link opened alone gets its first page under it. Pages of the half one leaves are closed.
+ */
+export function rootsFor(
+  state: TabState,
+  section: Section,
+): { index: number; routes: TabRoute[] } | null {
+  const wanted = TAB_ROOTS[section]
+  const open = state.routes.slice(0, state.index + 1)
+  const [first, ...above] = open
+  if (first?.name === wanted && !above.some(isRoot)) return null
+
+  const root = state.routes.find((route) => route.name === wanted) ?? {
+    name: wanted,
+  }
+  const other = state.routes.find(
+    (route) => isRoot(route) && route.name !== wanted,
+  )
+  // Opened alone by a link, a page of either half stays.
+  const leaves = first !== undefined && isRoot(first) && first.name !== wanted
+  const pages = open.filter(
+    (route) => !isRoot(route) && !(leaves && halfOf(route) !== section),
+  )
+  const ahead = state.routes
+    .slice(state.index + 1)
+    .filter((route) => !isRoot(route))
+  return {
+    index: pages.length,
+    routes: [root, ...pages, ...(other ? [other] : []), ...ahead],
+  }
+}
