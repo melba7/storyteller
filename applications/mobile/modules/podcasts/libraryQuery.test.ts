@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StoredEpisode } from "./library"
 import {
@@ -10,8 +10,10 @@ import {
   forgetReads,
   handOverEpisode,
   queryForKey,
+  readAhead,
   rememberRead,
   smartCountKey,
+  takeAhead,
 } from "./libraryQuery"
 import { DEFAULT_RULES } from "./playlistRules"
 
@@ -185,6 +187,41 @@ describe("the episode a row hands over", () => {
   it("is dropped when the page did not open within a few seconds", () => {
     handOverEpisode(episode, 1000)
     expect(firstState("episode:e1", 1000 + 60_000).loading).toBe(true)
+  })
+})
+
+describe("the read that begins under the finger", () => {
+  const key = "episodes:s1"
+  const rows = [{ id: "e1" }]
+
+  it("is there when the page draws, and the page makes none of its own", async () => {
+    const load = vi.fn(() => Promise.resolve(rows))
+    readAhead(key, 7, load, 1000)
+    await vi.waitFor(() => expect(firstState(key).loading).toBe(false))
+    expect(firstState(key).data).toBe(rows)
+    await expect(takeAhead(key, 7, 1100)).resolves.toBe(rows)
+    expect(load).toHaveBeenCalledOnce()
+  })
+
+  it("is given once, so a later read of the page is a new one", () => {
+    readAhead(key, 7, () => Promise.resolve(rows), 1000)
+    expect(takeAhead(key, 7, 1100)).not.toBeNull()
+    expect(takeAhead(key, 7, 1100)).toBeNull()
+  })
+
+  it("is not taken for another page, another library or a page that opens later", () => {
+    const begin = () => readAhead(key, 7, () => Promise.resolve(rows), 1000)
+    begin()
+    expect(takeAhead("episodes:s2", 7, 1100)).toBeNull()
+    expect(takeAhead(key, 8, 1100)).toBeNull()
+    begin()
+    expect(takeAhead(key, 7, 1000 + 60_000)).toBeNull()
+  })
+
+  it("leaves a read that fails to the page", async () => {
+    readAhead(key, 7, () => Promise.reject(new Error("busy")), 1000)
+    await vi.waitFor(() => expect(takeAhead(key, 7, 1100)).toBeNull())
+    expect(firstState(key).loading).toBe(true)
   })
 })
 

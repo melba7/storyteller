@@ -22,6 +22,7 @@ import {
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import { LIST_TOP } from "@/modules/podcasts/showPage"
 
+import { usePageCame } from "./ComingPage"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { RowsSkeleton } from "./RowsSkeleton"
@@ -121,6 +122,7 @@ export function ShowEpisodeList({
   )
   const ref = place.ref as RefObject<FlatList<ShowItem> | null>
   const field = useFieldUp(ref, bar.barHeight, searching)
+  const came = usePageCame()
   const current = show.data
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the show, the selection or the page's sides change.
@@ -174,9 +176,11 @@ export function ShowEpisodeList({
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="on-drag"
       data={rows}
-      initialNumToRender={6}
+      // On a page of one column the show fills the first screen, so its page slides in with two rows
+      // and draws the others on the way.
+      initialNumToRender={half ? 6 : 2}
       maxToRenderPerBatch={4}
-      windowSize={7}
+      windowSize={came ? 7 : 1}
       keyExtractor={itemKey}
       contentInsetAdjustmentBehavior="automatic"
       {...place}

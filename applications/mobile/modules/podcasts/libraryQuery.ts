@@ -102,11 +102,60 @@ export function handOverEpisode(
   handedOver = { key: `episode:${episode.id}`, episode, at: now }
 }
 
+// The read of the page under the finger. It goes with the library it was made in: once that has
+// changed, the page reads for itself.
+const AHEAD_MS = 2000
+let ahead: {
+  key: string
+  version: number
+  at: number
+  read: Promise<unknown>
+} | null = null
+
+/**
+ * Begins a page's read while the finger is still on what opens it, so that the page has it in its
+ * first picture. It is the read the page makes anyway: `takeAhead` gives it to the page, which then
+ * makes none of its own.
+ */
+export function readAhead(
+  key: string,
+  version: number,
+  load: () => Promise<unknown>,
+  now: number = Date.now(),
+): void {
+  const read = load()
+  const begun = { key, version, at: now, read }
+  ahead = begun
+  read.then(
+    (data) => {
+      if (ahead === begun) rememberRead(key, data)
+    },
+    // The page reads for itself, and says what is wrong.
+    () => {
+      if (ahead === begun) ahead = null
+    },
+  )
+}
+
+/** The read that began under the finger, once, when it is this page's and still of this library. */
+export function takeAhead<T>(
+  key: string,
+  version: number,
+  now: number = Date.now(),
+): Promise<T> | null {
+  const begun = ahead
+  if (begun?.key !== key) return null
+  ahead = null
+  const fits = begun.version === version && now - begun.at <= AHEAD_MS
+  return fits ? (begun.read as Promise<T>) : null
+}
+
 /** For tests: forget every kept read. */
 export function forgetReads(): void {
   kept.clear()
   for (const { reads } of lastLists) reads.clear()
   handedOver = null
+  ahead = null
 }
 
 /** What a screen starts with: the kept read of this key, else loading. */

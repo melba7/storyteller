@@ -5,6 +5,7 @@ import {
   PlayerTransport as Transport,
   type SkipLook,
 } from "@/apple-look/player/PlayerTransport"
+import { shownState } from "@/modules/podcasts/playback"
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { skipSymbol } from "@/modules/podcasts/playerLook"
@@ -36,8 +37,8 @@ export function useSkipLooks(): { back: SkipLook; forward: SkipLook } {
 
 /** Speed, back, play, forward and the sleep timer of what plays. Both sides open a menu. */
 export function PlayerTransport() {
-  const playing = usePlayerValue((v) => v.isPlaying)
-  const buffering = usePlayerValue((v) => v.isBuffering)
+  const playing = usePlayerValue((v) => shownState(v).playing)
+  const buffering = usePlayerValue((v) => shownState(v).buffering)
   const looks = useSkipLooks()
   const speed = useSpeedMenu()
   const sleep = useSleepMenu()

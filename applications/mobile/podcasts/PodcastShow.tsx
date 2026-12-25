@@ -17,6 +17,7 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 import { PLAIN_PAGE, whiteClock } from "@/modules/podcasts/showPage"
 
+import { ComingPage } from "./ComingPage"
 import { EmptyState } from "./EmptyState"
 import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
@@ -105,7 +106,7 @@ export function PodcastShow({ id }: { id: string }) {
       }
     : null
   return (
-    <>
+    <ComingPage>
       {show.loading ? (
         <BelowBar>
           <RowsSkeleton episodes />
@@ -179,6 +180,6 @@ export function PodcastShow({ id }: { id: string }) {
             : undefined
         }
       />
-    </>
+    </ComingPage>
   )
 }

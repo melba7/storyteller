@@ -1,7 +1,8 @@
 // LOFI-FORK: Books and Podcasts in one tab (see docs/POLISH-DESIGN.md, FORK.md).
+import { useIsFocused } from "expo-router"
 import { type ReactNode, useLayoutEffect } from "react"
 
-import { showSection, useSection } from "./section"
+import { showSection, useTabSection } from "./section"
 import { openedHalf, rootsFor } from "./tabRoots"
 
 interface StackState {
@@ -12,8 +13,9 @@ interface StackState {
 
 /**
  * Stands around a tab's stack and keeps the first page of the half that is shown at its bottom
- * (apple-look/tabRoots.ts). The change goes out before the next picture is drawn, so all four
- * tabs show the other half at once.
+ * (apple-look/tabRoots.ts). The change goes out before the next picture is drawn. After a touch of
+ * the switch the tab one sees changes first and the hidden ones follow (apple-look/section.ts):
+ * iOS drew all four before it showed the one.
  */
 export function TabHalf({
   state,
@@ -30,7 +32,7 @@ export function TabHalf({
   }
   children: ReactNode
 }) {
-  const section = useSection()
+  const section = useTabSection(useIsFocused())
   useLayoutEffect(() => {
     const opened = openedHalf(state, section)
     if (opened) {

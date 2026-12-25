@@ -22,6 +22,7 @@ import { showSection } from "@/apple-look/section"
 import { skipNoteUndoLabel, skipNoteWords } from "@/modules/podcasts/ads"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { miniPlayerLabel } from "@/modules/podcasts/playbackRules"
+import { shownState } from "@/modules/podcasts/playback"
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { openPlayer } from "@/modules/podcasts/playerGate"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
@@ -75,8 +76,8 @@ function EpisodeMini({
     miniPlayerLabel(episode.title, view.position, view.duration, view.rate),
   )
   const error = usePlayerValue((view) => view.error)
-  const isPlaying = usePlayerValue((view) => view.isPlaying)
-  const isBuffering = usePlayerValue((view) => view.isBuffering)
+  const isPlaying = usePlayerValue((view) => shownState(view).playing)
+  const isBuffering = usePlayerValue((view) => shownState(view).buffering)
   const { form, width, onLayout } = useMiniForm()
   const { skipForward } = usePlaybackSettings()
   const note = useSkipNote()

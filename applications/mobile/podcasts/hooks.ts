@@ -27,6 +27,7 @@ import {
   firstState,
   queryForKey,
   rememberRead,
+  takeAhead,
 } from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -69,7 +70,9 @@ export function useLibraryQuery<T>(
 
   useEffect(() => {
     let current = true
-    load().then(
+    // The read may have begun while the finger was still on what opened this screen.
+    const read = takeAhead<T>(key, version) ?? load()
+    read.then(
       (data) => {
         // Only the newest read is kept: an older one finishing late must not replace it.
         if (!current) return

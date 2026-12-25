@@ -179,3 +179,13 @@ export function entryOf(
   }
   return undefined
 }
+
+/**
+ * The menu as iOS reads it (modules/podcasts/ios/TapMenuEntries.swift): only words, from which it
+ * makes the menu when it opens.
+ */
+export function heldEntries(entries: readonly BookEntry[]): string {
+  return JSON.stringify(entries, (key, value: unknown) =>
+    key === "does" ? undefined : value,
+  )
+}

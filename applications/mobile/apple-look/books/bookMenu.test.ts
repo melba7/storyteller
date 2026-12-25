@@ -1,4 +1,6 @@
 // LOFI-FORK: what the menus of a book offer (see FORK.md).
+import { readFileSync } from "node:fs"
+
 import { describe, expect, it } from "vitest"
 
 import { type UUID } from "@/uuid"
@@ -7,6 +9,7 @@ import {
   bookMenu,
   downloadEntries,
   entryOf,
+  heldEntries,
   pageMenu,
   statusEntries,
   statusName,
@@ -35,6 +38,36 @@ function book(states: Partial<Record<Format, State>>): Book {
 
 const titles = (entries: { title: string }[]) =>
   entries.map(({ title }) => title)
+
+describe("the menu that opens on holding a cover", () => {
+  const menu = bookMenu(book({ ebook: "DOWNLOADED", audiobook: "NONE" }), {
+    statuses: STATUSES,
+    available: ["ebook", "audiobook"],
+  })
+
+  it("goes to iOS as words, with what an entry does left out", () => {
+    const held = JSON.parse(heldEntries(menu)) as typeof menu
+    expect(titles(held)).toEqual(titles(menu))
+    expect(held.map(({ entries }) => entries && titles(entries))).toEqual(
+      menu.map(({ entries }) => entries && titles(entries)),
+    )
+    expect(heldEntries(menu)).not.toContain("does")
+    // iOS answers with the id, also of an entry behind another one.
+    const inside = held.flatMap(({ entries = [] }) => entries)
+    expect(inside.length).toBeGreaterThan(2)
+    for (const { id } of inside) expect(entryOf(menu, id)?.does).toBeDefined()
+  })
+
+  it("is made when it opens: a cover has one view for it and not one for each entry", () => {
+    // Expo Router's `Link.Menu` makes a native view of every entry: ten and more for each cover.
+    const tile = readFileSync(
+      new URL("../BookTileLink.ios.tsx", import.meta.url),
+      "utf8",
+    )
+    expect(tile).toContain("<OwnSwipeView")
+    expect(tile).not.toContain("<Link")
+  })
+})
 
 describe("a book's menu", () => {
   it("goes on with the book first, the way it was left, and then the other way", () => {
