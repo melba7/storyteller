@@ -11,10 +11,9 @@ import { SPACE } from "@/apple-look/look"
 import { useGridPlace } from "@/apple-look/useGridPlace"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
-import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { EmptyState } from "@/podcasts/EmptyState"
-import { useGridFrame } from "@/podcasts/usePageFrame"
+import { useGridFrame, usePageFrame } from "@/podcasts/usePageFrame"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { BookTile } from "./BookTile"
@@ -22,6 +21,7 @@ import { rowOfCovers } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
 import { type About, countLine } from "./tileWords"
 import { useBookTab } from "./useBookTab"
+import { useRefreshBooks } from "./useRefreshBooks"
 
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
 const WORDS = 70
@@ -38,6 +38,25 @@ export function BooksUnread() {
       action={{ label: "Try Again", onPress: () => void refetch() }}
     />
   )
+}
+
+/** The line under a page's title after a pull that did not reach the server. */
+export function PullProblem({ problem }: { problem: string | null }) {
+  const { left, right } = usePageFrame()
+  return problem ? (
+    <Text
+      variant="second"
+      className="text-destructive"
+      style={{
+        paddingLeft: left,
+        paddingRight: right,
+        paddingBottom: SPACE.underHeading,
+      }}
+      accessibilityRole="alert"
+    >
+      {problem}
+    </Text>
+  ) : null
 }
 
 /**
@@ -70,7 +89,7 @@ export function BooksGrid({
   about?: About | undefined
 }) {
   const { height } = useWindowDimensions()
-  const { isLoading, refetch } = useListAllServerBooks()
+  const { refreshing, refresh, problem } = useRefreshBooks()
   // The books on the phone are not read yet, so an empty list says nothing about them.
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
@@ -89,7 +108,7 @@ export function BooksGrid({
   // Books that could not be read are not the same as no books. While the server's books are first
   // fetched it says nothing, or "No Books Here" flashes under the refresh spinner.
   const nothing =
-    refreshable && isLoading ? null : isError ? (
+    refreshable && refreshing ? null : isError ? (
       <BooksUnread />
     ) : (
       <EmptyState {...empty} />
@@ -116,6 +135,7 @@ export function BooksGrid({
           <View style={{ marginLeft: -left, marginRight: -right }}>
             {title ? <PageTitle>{title}</PageTitle> : null}
             {header}
+            <PullProblem problem={problem} />
           </View>
           {count && (reading || books.length > 0) ? (
             <Text
@@ -132,7 +152,7 @@ export function BooksGrid({
       }
       refreshControl={
         refreshable ? (
-          <RefreshControl refreshing={isLoading} onRefresh={refetch} />
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} />
         ) : undefined
       }
       renderItem={({ item: book, index }) => (
