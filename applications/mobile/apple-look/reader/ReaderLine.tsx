@@ -161,6 +161,8 @@ function Buttons({
         width={button}
         busy={isLoading}
         onPress={() => {
+          // While the book still opens, a play would start at its front (see playOnceOpen.ts).
+          if (isLoading) return
           if (isPlaying) void Storyteller.pause()
           // From the sentence one sees, not from a little before it.
           else void Storyteller.play(false)
