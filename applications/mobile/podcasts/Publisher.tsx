@@ -1,15 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useSegments } from "expo-router"
-import { CloudOff, Podcast } from "lucide-react-native"
 import { useCallback, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
 import { useStandingFold } from "@/apple-look/Halves"
-import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { SPACE, coverRadius } from "@/apple-look/look"
+import { SPACE } from "@/apple-look/look"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { Text } from "@/components/ui/text"
 import { chartShowHref } from "@/modules/podcasts/chartHref"
@@ -20,12 +18,12 @@ import { channelLine, sortPublisher } from "@/modules/podcasts/publisher"
 import { showHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
-import { EmptyState } from "./EmptyState"
 import { PressableScale } from "./PressableScale"
+import { PublisherRest } from "./PublisherRest"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
+import { ShowLink } from "./ShowLink"
 import { TopShade } from "./TopShade"
-import { ZoomLink } from "./ZoomLink"
 import { useShows } from "./hooks"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
@@ -104,12 +102,20 @@ export function PublisherPage({ name }: { name: string }) {
         <View style={{ paddingBottom: item.last ? 0 : SPACE.gridRows }}>
           <GridRow grid={grid}>
             {item.tiles.map((tile) => (
-              <ZoomLink
+              <ShowLink
                 key={tile.key}
-                href={
+                show={
                   tile.own === null
-                    ? chartShowHref(segments, [], tile)
-                    : showHref(segments, tile.own)
+                    ? {
+                        title: tile.title,
+                        href: chartShowHref(segments, [], tile),
+                        feedUrl: tile.feedUrl,
+                      }
+                    : {
+                        title: tile.title,
+                        href: showHref(segments, tile.own),
+                        showId: tile.own,
+                      }
                 }
               >
                 <PressableScale
@@ -127,7 +133,7 @@ export function PublisherPage({ name }: { name: string }) {
                     {tile.title}
                   </Text>
                 </PressableScale>
-              </ZoomLink>
+              </ShowLink>
             ))}
           </GridRow>
         </View>
@@ -156,7 +162,7 @@ export function PublisherPage({ name }: { name: string }) {
           />
         }
         ListFooterComponent={
-          <Rest
+          <PublisherRest
             waiting={
               loading ? (mine.length > 0 ? "More Shows" : "All Shows") : null
             }
@@ -243,71 +249,6 @@ function Head({
           {line}
         </Text>
       </View>
-    </View>
-  )
-}
-
-/** Two rows of covers that are still on their way. */
-function Shapes({ heading }: { heading: string }) {
-  const grid = useGridFrame("shows")
-  return (
-    <View accessible accessibilityLabel="Loading">
-      <SectionHeader title={heading} />
-      <SkeletonGroup>
-        {[0, 1].map((row) => (
-          <View key={row} style={{ paddingBottom: SPACE.gridRows }}>
-            <GridRow grid={grid}>
-              {Array.from({ length: grid.columns }, (_, column) => (
-                <View key={column} className="gap-2.5">
-                  <Skeleton
-                    width={grid.cell}
-                    height={grid.cell}
-                    radius={coverRadius(grid.cell)}
-                  />
-                  <Skeleton width="70%" height={12} />
-                </View>
-              ))}
-            </GridRow>
-          </View>
-        ))}
-      </SkeletonGroup>
-    </View>
-  )
-}
-
-/** What stands under the shows that are there: shapes for the others, or why there are none. */
-function Rest({
-  waiting,
-  error,
-  nothing,
-  onRetry,
-}: {
-  /** The heading of the shows that are still on their way. */
-  waiting: string | null
-  error: string | null
-  nothing: boolean
-  onRetry: () => void
-}) {
-  const { left, right } = usePageFrame()
-  if (waiting !== null) return <Shapes heading={waiting} />
-  if (error === null && !nothing) return null
-  return (
-    <View style={{ paddingLeft: left, paddingRight: right, paddingTop: 20 }}>
-      {error === null ? (
-        <EmptyState
-          icon={Podcast}
-          title="No Shows Found"
-          body="Apple's directory has no shows by this publisher."
-        />
-      ) : (
-        <EmptyState
-          icon={CloudOff}
-          tone="error"
-          title="Couldn't Load the Shows"
-          body={error}
-          action={{ label: "Try Again", onPress: onRetry }}
-        />
-      )}
     </View>
   )
 }
