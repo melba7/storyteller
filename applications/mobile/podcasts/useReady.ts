@@ -175,13 +175,13 @@ export function useReady() {
     const result = await startAll(targets, startDownload)
     if (result.started === 0 && result.failed > 0) {
       Alert.alert(
-        "Couldn't save for the ride",
+        "The Episodes Couldn't Be Downloaded",
         readableError(result.firstError),
       )
     } else if (waiting) {
       Alert.alert(
         "Waiting for Wi-Fi",
-        '"Download only on Wi-Fi" is on, so these episodes will save when you\'re on Wi-Fi. You can turn it off in Settings.',
+        '"Download Only on Wi-Fi" is on, so these episodes download when you\'re on Wi-Fi. You can turn it off in Settings.',
       )
     } else {
       done()

@@ -58,7 +58,7 @@ export function SoundsFolder({
 
   function confirmRemove() {
     Alert.alert(
-      "Remove imported sounds?",
+      "Remove Imported Sounds?",
       "The sounds copied to this phone are deleted and the linked folder is forgotten. Picking the folder again copies them back.",
       [
         { text: "Cancel", style: "cancel" },

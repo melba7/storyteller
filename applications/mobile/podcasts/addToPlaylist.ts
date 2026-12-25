@@ -19,7 +19,7 @@ import { newPlaylist } from "@/modules/podcasts/playlists"
 const SYMBOL = { name: "text.badge.plus", fallback: ListPlus } as const
 
 function tell(cause: unknown) {
-  Alert.alert("Couldn't add to the playlist", readableError(cause))
+  Alert.alert("The Episode Couldn't Be Added", readableError(cause))
 }
 
 /** Asks for a name and makes an empty playlist to fill by hand; `then` gets its id and that name. */

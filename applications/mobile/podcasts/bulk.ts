@@ -45,7 +45,7 @@ export async function runBulk(
     await run()
     showToast({ text: bulkDone(action, ids.length) })
   } catch (cause) {
-    Alert.alert("Couldn't finish that", readableError(cause))
+    Alert.alert("Not Everything Was Changed", readableError(cause))
   }
 
   async function run(): Promise<void> {

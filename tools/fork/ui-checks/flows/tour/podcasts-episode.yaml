@@ -46,7 +46,7 @@ appId: ${APP_ID}
 # asks to delete the download.
 - runFlow:
     when:
-      visible: "Delete this download?"
+      visible: "Delete This Download?"
     commands:
       - tapOn: "Cancel"
       - waitForAnimationToEnd:

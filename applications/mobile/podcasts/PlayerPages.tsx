@@ -91,11 +91,11 @@ function tell(title: string, cause: unknown) {
 
 function rename(bookmark: Bookmark) {
   Alert.prompt(
-    "Rename bookmark",
+    "Rename Bookmark",
     undefined,
     (title?: string) => {
       renameBookmark(bookmark, title ?? "").catch((cause: unknown) =>
-        tell("Couldn't rename the bookmark", cause),
+        tell("The Bookmark Couldn't Be Renamed", cause),
       )
     },
     "plain-text",
@@ -179,7 +179,7 @@ export function BookmarksPage({
                   attributes: { destructive: true },
                   onPress: () => {
                     deleteBookmark(bookmark.id).catch((cause: unknown) =>
-                      tell("Couldn't delete the bookmark", cause),
+                      tell("The Bookmark Couldn't Be Deleted", cause),
                     )
                   },
                 },

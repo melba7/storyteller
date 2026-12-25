@@ -48,7 +48,7 @@ export function LogPage() {
   }, [])
 
   function clear() {
-    Alert.alert("Clear today's log?", undefined, [
+    Alert.alert("Clear Today's Log?", undefined, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Clear",

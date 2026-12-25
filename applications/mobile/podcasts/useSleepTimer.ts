@@ -64,7 +64,7 @@ export function useNow(running: boolean): number {
 
 function run(action: Promise<void> | undefined) {
   action?.catch((cause: unknown) =>
-    Alert.alert("Sleep timer", readableError(cause)),
+    Alert.alert("The Sleep Timer Couldn't Be Set", readableError(cause)),
   )
 }
 

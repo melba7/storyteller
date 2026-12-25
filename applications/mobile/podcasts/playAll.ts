@@ -28,6 +28,6 @@ export async function playAll(entries: readonly PlaylistEntry[]) {
       },
     })
   } catch (cause) {
-    Alert.alert("Couldn't play the playlist", readableError(cause))
+    Alert.alert("The Playlist Didn't Start", readableError(cause))
   }
 }

@@ -223,11 +223,13 @@ export function pressDownload(
               episode.imageUrl ?? null,
             ),
         )
-        .catch((cause: unknown) => tell("Couldn't download", cause))
+        .catch((cause: unknown) =>
+          tell("The Episode Couldn't Be Downloaded", cause),
+        )
       return
     case "cancel":
       cancelDownload(episode.id).catch((cause: unknown) =>
-        tell("Couldn't cancel", cause),
+        tell("The Download Couldn't Be Canceled", cause),
       )
       return
     case "delete":
@@ -239,7 +241,7 @@ export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
   // An added file's download is its only copy; "Delete file" in its menu is the way.
   if (isLocalEpisodeId(episode.id)) return
   Alert.alert(
-    "Delete this download?",
+    "Delete This Download?",
     `${episode.title} is removed from your phone. You can download it again later.`,
     [
       { text: "Cancel", style: "cancel" },
@@ -248,7 +250,7 @@ export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
         style: "destructive",
         onPress: () => {
           deleteDownload(episode.id).catch((cause: unknown) =>
-            tell("Couldn't delete", cause),
+            tell("The Download Couldn't Be Deleted", cause),
           )
         },
       },

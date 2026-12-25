@@ -114,7 +114,7 @@ export function ManualPlaylist({
         },
         (cause: unknown) => {
           setOrder(null)
-          tell("Couldn't move the episode", cause)
+          tell("The Episode Couldn't Be Moved", cause)
         },
       )
     }, 400)
@@ -128,7 +128,7 @@ export function ManualPlaylist({
         const title = name?.trim() ?? ""
         if (title === "") return
         savePlaylist({ ...playlist, title }).catch((cause: unknown) =>
-          tell("Couldn't rename the playlist", cause),
+          tell("The Playlist Couldn't Be Renamed", cause),
         )
       },
       "plain-text",
@@ -151,7 +151,7 @@ export function ManualPlaylist({
               () => router.dismissTo(tabBase(segments)),
               (cause: unknown) => {
                 onLeaving(false)
-                tell("Couldn't delete the playlist", cause)
+                tell("The Playlist Couldn't Be Deleted", cause)
               },
             )
           },

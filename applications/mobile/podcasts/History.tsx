@@ -13,7 +13,7 @@ import { useHistory } from "./useEpisodeLists"
 
 function confirmClear() {
   Alert.alert(
-    "Clear your listening history?",
+    "Clear Your Listening History?",
     "The list is emptied. Where you are in each episode, and what is played, stays.",
     [
       { text: "Cancel", style: "cancel" },
@@ -22,7 +22,10 @@ function confirmClear() {
         style: "destructive",
         onPress: () => {
           clearHistory().catch((cause: unknown) =>
-            Alert.alert("Couldn't clear the history", readableError(cause)),
+            Alert.alert(
+              "The History Couldn't Be Cleared",
+              readableError(cause),
+            ),
           )
         },
       },

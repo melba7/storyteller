@@ -18,6 +18,6 @@ export function usePlaybackSettings(): PlaybackSettings {
 /** Changes some settings; a failure to save shows a message and the old ones come back. */
 export function updatePlaybackSettings(patch: Partial<PlaybackSettings>) {
   changePlaybackSettings(patch).catch((cause: unknown) =>
-    Alert.alert("Couldn't save the setting", readableError(cause)),
+    Alert.alert("The Setting Couldn't Be Saved", readableError(cause)),
   )
 }

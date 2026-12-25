@@ -68,7 +68,7 @@ function ServerGroup({ server }: { server: Server }) {
 
   function confirmLogOut() {
     Alert.alert(
-      `Log out of ${hostname}?`,
+      `Log Out of ${hostname}?`,
       "Its books leave this phone, except the ones you have downloaded, bookmarked or highlighted.",
       [
         { text: "Cancel", style: "cancel" },

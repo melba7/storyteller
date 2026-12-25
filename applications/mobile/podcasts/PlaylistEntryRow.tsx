@@ -30,12 +30,12 @@ export function takeOut(
   const tell = (title: string) => (cause: unknown) =>
     Alert.alert(title, readableError(cause))
   removeFromPlaylist(playlistId, episode.id).catch(
-    tell("Couldn't remove the episode"),
+    tell("The Episode Couldn't Be Removed"),
   )
   return () => {
     addToPlaylist(playlistId, episode, show)
       .then(() => saveItemOrder(playlistId, order))
-      .catch(tell("Couldn't put the episode back"))
+      .catch(tell("The Episode Couldn't Be Put Back"))
   }
 }
 

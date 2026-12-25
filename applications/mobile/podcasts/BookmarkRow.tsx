@@ -38,7 +38,7 @@ export function playBookmark(
 ) {
   player
     .playFrom(episode, show, bookmark.positionSeconds)
-    .catch((cause: unknown) => tell("Couldn't play from the bookmark", cause))
+    .catch((cause: unknown) => tell("The Episode Didn't Start", cause))
 }
 
 /**
@@ -88,7 +88,7 @@ export function BookmarkRow({
       undefined,
       (title?: string) => {
         renameBookmark(bookmark, title ?? "").catch((cause: unknown) =>
-          tell("Couldn't rename the bookmark", cause),
+          tell("The Bookmark Couldn't Be Renamed", cause),
         )
       },
       "plain-text",
@@ -100,7 +100,7 @@ export function BookmarkRow({
     else if (id === "rename") rename()
     else if (id === "delete") {
       deleteBookmark(bookmark.id).catch((cause: unknown) =>
-        tell("Couldn't delete the bookmark", cause),
+        tell("The Bookmark Couldn't Be Deleted", cause),
       )
     }
   }

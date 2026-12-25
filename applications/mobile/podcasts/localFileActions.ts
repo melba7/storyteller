@@ -21,13 +21,13 @@ export function localFileActions(episode: StoredEpisode) {
       title: "Rename",
       onPress: () =>
         Alert.prompt(
-          "Rename file",
+          "Rename File",
           undefined,
           (text) => {
             const name = cleanName(text)
             if (name) {
               renameLocalEpisode(episode.id, name).catch(
-                report("Couldn't rename the file"),
+                report("The File Couldn't Be Renamed"),
               )
             }
           },
@@ -50,7 +50,7 @@ export function localFileActions(episode: StoredEpisode) {
               style: "destructive",
               onPress: () =>
                 deleteLocalEpisode(episode.id).catch(
-                  report("Couldn't delete the file"),
+                  report("The File Couldn't Be Deleted"),
                 ),
             },
           ],

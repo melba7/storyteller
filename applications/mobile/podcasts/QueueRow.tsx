@@ -104,7 +104,7 @@ export async function playQueued(item: UpNextItem) {
     const show = episode.showId ? await getShow(episode.showId) : null
     await player.playEpisode(episode, show)
   } catch (cause) {
-    Alert.alert("Couldn't play the episode", readableError(cause))
+    Alert.alert("The Episode Didn't Start", readableError(cause))
   }
 }
 
