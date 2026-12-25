@@ -3408,6 +3408,9 @@ of ideas, test them, if the work implement." How it works now is in
       (`teach_said.py`, `ScoreSaid`).
 - [x] AG4 After long music the skip lands 4.5 seconds before the show speaks
       again (`AdLanding.quietEnd`).
+- [x] AG7 The lines the net finds stay as they are: three rules that mended the
+      edges of Apple's model's answers cut the net's ads short (`AdCleanup`,
+      `weighed`).
 - [ ] AG5 The ad reader is taught with the new numbers and measured on the
       sealed test.
 - [ ] AG6 The new reader is in the podcasts folder, and the app that can read it

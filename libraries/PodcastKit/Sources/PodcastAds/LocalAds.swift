@@ -178,6 +178,6 @@ public struct LocalAds: Sendable {
     return AdCleanup.run(
       ranges: ranges(
         lines: lines, show: show, sponsors: sponsors, episodeDuration: episodeDuration),
-      transcript: transcript)
+      transcript: transcript, weighed: net != nil)
   }
 }
