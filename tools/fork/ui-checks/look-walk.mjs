@@ -190,9 +190,8 @@ export class Walk {
     const moves = position !== this.position
     if (look !== this.look) {
       this.look = look
-      const turns = { look, changes: true }
-      if (!opens && !moves) return this.step({ ...turns, ...picture })
-      await this.step(turns)
+      if (!opens && !moves) return this.step({ look, ...picture })
+      await this.step({ look })
     }
     if (!opens)
       return moves ? this.moveTo(position, picture) : this.step(picture)

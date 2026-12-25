@@ -21,8 +21,9 @@
 //
 // A screen that stands still is not always done, least of all on a busy Mac. So the app with this
 // `pid` must have been at rest for as long too: a page that is still being made shows nothing new, but
-// keeps the processor busy. When nothing changes at all, a link must at least have been heard by the
-// app, and with `changes` (the phone was turned, or folded to its other screen) the wait goes on.
+// keeps the processor busy. When nothing changes at all, the app must at least have heard of the link
+// or the new look, and with `changes` (the phone was turned, or folded to its other screen) the wait
+// goes on.
 // iOS itself can stop for a moment in the middle of a move, with the app at rest: when less than
 // `least` ms lie between the first change and the last, the screen must stand still for `first` ms.
 // With `sharp` the wait goes on while iOS blurs the page on one side of the hinge, after a fold.
@@ -44,7 +45,7 @@
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
 // An app that has used this much of a processor for its JavaScript, in ms, has begun to run it, and
-// one that has used this much since a link was opened has heard of it.
+// one that has used this much since a link was opened, or the look changed, has heard of it.
 #define BEGUN 50
 #define HEARD 2
 // Threads below this priority do not work for the screen. macOS gives 20 to what an app calls
@@ -174,7 +175,8 @@ static NSDictionary *step(id device, NSDictionary *order) {
             }
             double since = t - fmax(movedAt, busyAt), need = changedAt ? quiet : first;
             if (movedAt - changedAt < least) need = first;
-            if (!changedAt && (changes || (order[@"open"] && pid && script - unheard < HEARD))) need = limit;
+            BOOL unknown = (order[@"open"] || order[@"look"]) && pid && script - unheard < HEARD;
+            if (!changedAt && (changes || unknown)) need = limit;
             // iOS shows a black screen until the app has drawn itself for it. No page is that empty.
             BOOL rests = since >= need && movedAt >= beganAt && coloursIn(last) > 2;
             if (rests && !(sharp && blurred(edges, edgesIn(surface)))) { ended = YES; break; }

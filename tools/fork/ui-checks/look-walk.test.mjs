@@ -110,6 +110,15 @@ test("every fold and turn must show, but for the last half of opening it", async
   )
 })
 
+test("a change of look need not show", async () => {
+  // The players take their colours from the cover, and look the same in both.
+  const run = walkOn(["pages=home", "at=closed", "look=both"])
+  await run.go()
+  const [light] = run.steps.filter(({ look }) => look === "light")
+  assert.ok(light.jpg)
+  assert.equal(light.changes, undefined)
+})
+
 test("a page that slides in is not over as soon as it seems", async () => {
   const run = walkOn(["pages=books-home,settings,server", "at=open"])
   await run.go()
