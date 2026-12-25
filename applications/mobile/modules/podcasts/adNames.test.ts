@@ -20,6 +20,7 @@ describe("a name after the words that name a sponsor", () => {
     ["today's show is sponsored by Larkspur, the notebook that", "Larkspur"],
     ["Our sponsor today is Mint Mobile. I used to pay a lot.", "Mint Mobile"],
     ["Our sponsor is the Copper Kettle, and I love it", "Copper Kettle"],
+    ["Night Kitchen's sponsor is Harbor Bank.", "Harbor Bank"],
     ["This season is presented by Alder & Finch.", "Alder & Finch"],
     ["And now a word from our sponsor, Bramblewood.", "Bramblewood"],
     [
