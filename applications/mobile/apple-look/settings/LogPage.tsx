@@ -1,6 +1,7 @@
 // LOFI-FORK: what the app noted down today (see FORK.md).
 import * as FileSystem from "expo-file-system/legacy"
 import { Stack } from "expo-router"
+import { useHeaderHeight } from "expo-router/react-navigation"
 import * as Sharing from "expo-sharing"
 import { ScrollText } from "lucide-react-native"
 import { useEffect, useState } from "react"
@@ -24,7 +25,8 @@ function todaysLog() {
 
 /** Today's log, read again every three seconds, the newest entry first. */
 export function LogPage() {
-  const sides = sheetColumn(useWindowFrame())
+  const room = useWindowFrame()
+  const above = useHeaderHeight()
   const [entries, setEntries] = useState<LogEntry[] | null>(null)
 
   useEffect(() => {
@@ -74,8 +76,8 @@ export function LogPage() {
       <FlatList
         className="bg-sheet flex-1"
         contentContainerStyle={{
-          ...sides,
-          flexGrow: 1,
+          ...sheetColumn(room),
+          minHeight: room.height - above,
           paddingTop: 8,
           paddingBottom: 48,
         }}

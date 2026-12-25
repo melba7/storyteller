@@ -13,7 +13,7 @@ const SIZE = 17
  * Every change on the page Reading is seen here at once: colours, font, size, line height,
  * alignment, margins and the marked sentence. The editor of a theme passes its `colors`.
  *
- * The words are Dickens's. They are short, so that they stand evenly in justified lines too.
+ * The words are Lewis Carroll's. They are short, so that they stand evenly in justified lines too.
  */
 export function PagePreview({
   preferences,
@@ -50,7 +50,8 @@ export function PagePreview({
           textAlign: typography.alignment,
         }}
       >
-        It was the best of times,{" "}
+        Alice was beginning to get very tired of sitting by her sister on the
+        bank,{" "}
         <Text
           style={
             readaloudDecoratorStyle === "underline"
@@ -58,10 +59,9 @@ export function PagePreview({
               : { backgroundColor: markColor(readaloudColor) }
           }
         >
-          it was the worst of times,
+          and of having nothing to do:
         </Text>{" "}
-        it was the age of wisdom, it was the age of foolishness, it was the
-        spring of hope, it was the winter of despair.
+        once or twice she had peeped into the book her sister was reading.
       </Text>
     </View>
   )
