@@ -1,268 +1,156 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import {
-  Bookmark,
-  CircleArrowDown,
-  Clock,
-  Flag,
-  History,
-  Layers,
-  ListEnd,
-  ListMusic,
-  Radio,
-} from "lucide-react-native"
 import { useMemo } from "react"
 import { Alert, FlatList, View } from "react-native"
 
-import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { chunkRows, gridColumns } from "@/modules/podcasts/pageFrame"
-import { episodeCount } from "@/modules/podcasts/playlistLook"
-import { type Playlist } from "@/modules/podcasts/playlists"
-import {
-  arrangeHref,
-  bookmarksHref,
-  downloadsHref,
-  historyHref,
-  latestHref,
-  playlistEditHref,
-  playlistHref,
-  savedHref,
-  showHref,
-  showsHref,
-  upNextHref,
-  pushOnce,
-} from "@/modules/podcasts/routes"
+import { GridRow } from "@/apple-look/GridRow"
+import { Halves, useStandingFold } from "@/apple-look/Halves"
+import { PaneTitle } from "@/apple-look/PaneTitle"
+import { SPACE } from "@/apple-look/look"
+import { type Show } from "@/modules/podcasts/library"
+import { chunkRows } from "@/modules/podcasts/pageFrame"
+import { type RecentShow } from "@/modules/podcasts/rooms"
+import { arrangeHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 
-import { LibraryRow } from "./LibraryRow"
-import { RecentCell, recentCellSize } from "./RecentlyUpdated"
+import { LibraryPane, LibraryTop } from "./LibraryPane"
+import { RecentCell } from "./RecentlyUpdated"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { addAudioFiles } from "./addAudioFiles"
-import { askNewPlaylist } from "./addToPlaylist"
 import { useShows } from "./hooks"
-import { useDownloadCount } from "./useDownloads"
-import { useRecentShows, useStarred } from "./useEpisodeLists"
-import { usePageFrame } from "./usePageFrame"
-import { useItemCounts, usePlaylists } from "./usePlaylists"
+import { useRecentShows } from "./useEpisodeLists"
+import { NEW_PLAYLIST, useNewPlaylist } from "./useLibraryLinks"
+import { useGridFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
-import { useSmartCount } from "./useSmartCount"
-import { useUpNext } from "./useUpNext"
 
-/** One playlist as a row: a smart one is counted through its rules, a hand-filled one by its items. */
-function PlaylistRow({
-  playlist,
-  itemCount,
-  onPress,
-}: {
-  playlist: Playlist
-  /** How many items a hand-filled playlist holds, read once for all the rows. */
-  itemCount: number
-  onPress: () => void
-}) {
-  const manual = playlist.kind === "manual"
-  const smartCount = useSmartCount(manual ? null : playlist)
-  const count = manual ? itemCount : smartCount
+type Cell = { show: Show; recent: RecentShow }
+
+/** A row of the grid goes by its first show. */
+const rowKey = (row: Cell[]) => row[0]!.show.id
+
+/**
+ * The Library tab: links to every list, then "Recently Updated", the followed shows by their newest
+ * episode. On the open phone the links stand in the left half and the shows in the right one.
+ */
+export function Library() {
+  const statusBarStyle = useStatusBarStyle()
   return (
-    <LibraryRow
-      icon={manual ? ListMusic : Radio}
-      title={playlist.title}
-      count={count}
-      label={
-        count === undefined
-          ? playlist.title
-          : `${playlist.title}, ${episodeCount(count)}`
+    <>
+      <Halves left={<LibraryPane />}>
+        <LibraryPage />
+      </Halves>
+      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
+      <LibraryBar />
+    </>
+  )
+}
+
+function LibraryPage() {
+  const segments = useSegments()
+  const halves = useStandingFold() !== null
+  const layout = useGridFrame("shows")
+  const { columns, cell } = layout
+  const shows = useShows().data
+  const recent = useRecentShows().data
+  const grid = useMemo(() => {
+    const byId = new Map((shows ?? []).map((show) => [show.id, show]))
+    return (recent ?? []).flatMap((entry): Cell[] => {
+      const show = byId.get(entry.showId)
+      return show ? [{ show, recent: entry }] : []
+    })
+  }, [shows, recent])
+  // The rows are laid out here, as one-column list items, so a fold or unfold changes the columns
+  // without remounting the list.
+  const rows = useMemo(() => chunkRows(grid, columns), [grid, columns])
+  const now = Date.now()
+  return (
+    <FlatList
+      className="bg-background flex-1"
+      data={rows}
+      keyExtractor={rowKey}
+      contentInsetAdjustmentBehavior="automatic"
+      contentContainerStyle={{ paddingBottom: 24 }}
+      ListHeaderComponent={
+        halves ? (
+          <View style={{ paddingBottom: SPACE.underHeading }}>
+            {rows.length > 0 ? <PaneTitle>Recently Updated</PaneTitle> : null}
+          </View>
+        ) : (
+          <>
+            <LibraryTop />
+            {rows.length > 0 ? (
+              <SectionHeader title="Recently Updated" />
+            ) : null}
+          </>
+        )
       }
-      onPress={onPress}
+      renderItem={({ item: row }) => (
+        <View style={{ marginBottom: SPACE.gridRows }}>
+          <GridRow grid={layout}>
+            {row.map(({ show, recent: entry }) => (
+              <RecentCell
+                key={show.id}
+                show={show}
+                recent={entry}
+                size={cell}
+                now={now}
+                href={showHref(segments, show.id)}
+              />
+            ))}
+          </GridRow>
+        </View>
+      )}
     />
   )
 }
 
-/**
- * The Library tab: the rooms (Shows, Saved, Downloaded, Latest Episodes, Up Next), one row per
- * playlist, History and Bookmarks, then "Recently Updated", the followed shows by their newest
- * episode in a two-column grid. The "..." menu has New playlist, Add audio files and Arrange.
- */
-export function Library() {
-  const statusBarStyle = useStatusBarStyle()
+/** "Library", the account, and a menu with what has no place on the page. */
+function LibraryBar() {
   const router = useRouter()
   const segments = useSegments()
-  const frame = usePageFrame()
-  const shows = useShows()
-  const recent = useRecentShows()
-  const saved = useStarred()
-  const downloadCount = useDownloadCount()
-  const queue = useUpNext()
-  const playlists = usePlaylists()
-  const itemCounts = useItemCounts().data
-
-  const showById = useMemo(
-    () => new Map((shows.data ?? []).map((show) => [show.id, show])),
-    [shows.data],
-  )
-  const grid = useMemo(
-    () =>
-      (recent.data ?? []).flatMap((entry) => {
-        const show = showById.get(entry.showId)
-        return show ? [{ show, entry }] : []
-      }),
-    [recent.data, showById],
-  )
-  // Two columns on a phone, four on a wide window. The rows are laid out here, as one-column
-  // list items, so a fold or unfold changes the columns without remounting the list.
-  const columns = gridColumns(2, frame.width)
-  const size = recentCellSize(frame.width, columns)
-  const rows = useMemo(() => chunkRows(grid, columns), [grid, columns])
-  const now = Date.now()
-
-  function newSmart() {
-    pushOnce(router, playlistEditHref(segments, "new"))
-  }
-  function newManual() {
-    askNewPlaylist((id) => pushOnce(router, playlistHref(segments, id)))
-  }
-  function arrangeFirst() {
-    if ((shows.data ?? []).length === 0) {
+  const newPlaylist = useNewPlaylist()
+  const shows = useShows().data
+  function arrange() {
+    if ((shows ?? []).length === 0) {
       Alert.alert("No shows yet", "Follow a show first, then arrange them.")
       return
     }
     pushOnce(router, arrangeHref(segments))
   }
-
-  const header = (
-    <View>
-      {/* The same switch as on Home, so Library looks like the rest of the app. */}
-      <View className="pb-3">
-        <SectionSwitch current="podcasts" />
-      </View>
-      {/* The rooms in one card, as Settings groups its rows. */}
-      <View className="px-safe-or-4 plus:px-safe-or-5">
-        <View className="bg-secondary overflow-hidden rounded-3xl px-4">
-          {/* Pushes the last row's line out of the card, where it is clipped. */}
-          <View className="-mb-px">
-            <LibraryRow
-              icon={Layers}
-              title="Shows"
-              onPress={() => pushOnce(router, showsHref(segments))}
-            />
-            <LibraryRow
-              icon={Bookmark}
-              title="Saved"
-              count={saved.data?.length || null}
-              onPress={() => pushOnce(router, savedHref(segments))}
-            />
-            <LibraryRow
-              icon={CircleArrowDown}
-              title="Downloaded"
-              count={downloadCount || null}
-              onPress={() => pushOnce(router, downloadsHref(segments))}
-            />
-            <LibraryRow
-              icon={Clock}
-              title="Latest Episodes"
-              onPress={() => pushOnce(router, latestHref(segments))}
-            />
-            <LibraryRow
-              icon={ListEnd}
-              title="Up Next"
-              count={queue.length || null}
-              onPress={() => pushOnce(router, upNextHref(segments))}
-            />
-            {(playlists.data ?? []).map((playlist) => (
-              <PlaylistRow
-                key={playlist.id}
-                playlist={playlist}
-                itemCount={itemCounts?.get(playlist.id) ?? 0}
-                onPress={() =>
-                  pushOnce(router, playlistHref(segments, playlist.id))
-                }
-              />
-            ))}
-            <LibraryRow
-              icon={History}
-              title="History"
-              onPress={() => pushOnce(router, historyHref(segments))}
-            />
-            <LibraryRow
-              icon={Flag}
-              title="Bookmarks"
-              onPress={() => pushOnce(router, bookmarksHref(segments))}
-            />
-          </View>
-        </View>
-      </View>
-      {grid.length > 0 ? <SectionHeader title="Recently Updated" /> : null}
-    </View>
-  )
-
   return (
-    <>
-      <FlatList
-        className="bg-background flex-1"
-        data={rows}
-        keyExtractor={(row) => row[0]!.show.id}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 24 }}
-        ListHeaderComponent={header}
-        renderItem={({ item: row }) => (
-          <View
-            style={{
-              flexDirection: "row",
-              gap: 12,
-              paddingLeft: frame.left,
-              paddingRight: frame.right,
-              marginBottom: 20,
-            }}
-          >
-            {row.map((item) => (
-              <RecentCell
-                key={item.show.id}
-                show={item.show}
-                recent={item.entry}
-                size={size}
-                now={now}
-                href={showHref(segments, item.show.id)}
-              />
+    <ScreenBar
+      large
+      account
+      halves
+      title="Library"
+      right={
+        <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">
+          <Stack.Toolbar.Menu inline title="New playlist">
+            {NEW_PLAYLIST.map(({ id, title, icon }) => (
+              <Stack.Toolbar.MenuAction
+                key={id}
+                icon={icon}
+                onPress={() => newPlaylist(id)}
+              >
+                {title}
+              </Stack.Toolbar.MenuAction>
             ))}
-          </View>
-        )}
-      />
-      <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
-      <ScreenBar
-        large
-        account
-        title="Library"
-        right={
-          <Stack.Toolbar.Menu icon="ellipsis" accessibilityLabel="More">
-            <Stack.Toolbar.Menu inline title="New playlist">
-              <Stack.Toolbar.MenuAction
-                icon="wand.and.stars"
-                onPress={newSmart}
-              >
-                Smart playlist, from rules
-              </Stack.Toolbar.MenuAction>
-              <Stack.Toolbar.MenuAction
-                icon="music.note.list"
-                onPress={newManual}
-              >
-                Playlist I fill myself
-              </Stack.Toolbar.MenuAction>
-            </Stack.Toolbar.Menu>
-            <Stack.Toolbar.MenuAction
-              icon="doc.badge.plus"
-              onPress={() => void addAudioFiles()}
-            >
-              Add audio files
-            </Stack.Toolbar.MenuAction>
-            <Stack.Toolbar.MenuAction
-              icon="arrow.up.arrow.down"
-              onPress={arrangeFirst}
-            >
-              Arrange shows
-            </Stack.Toolbar.MenuAction>
           </Stack.Toolbar.Menu>
-        }
-      />
-    </>
+          <Stack.Toolbar.MenuAction
+            icon="doc.badge.plus"
+            onPress={() => void addAudioFiles()}
+          >
+            Add audio files
+          </Stack.Toolbar.MenuAction>
+          <Stack.Toolbar.MenuAction
+            icon="arrow.up.arrow.down"
+            onPress={arrange}
+          >
+            Arrange shows
+          </Stack.Toolbar.MenuAction>
+        </Stack.Toolbar.Menu>
+      }
+    />
   )
 }
