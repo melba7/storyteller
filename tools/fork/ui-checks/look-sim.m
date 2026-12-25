@@ -30,6 +30,8 @@
 
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
+// iOS takes at least this long to turn a page with the phone, in ms.
+#define TURNING 350
 // Threads below this priority do not work for the screen. macOS gives 20 to what an app calls
 // "utility", such as the look for ads after a start, and 31 or more to everything one waits for.
 #define FOR_THE_SCREEN 25
@@ -121,8 +123,10 @@ static NSDictionary *step(id device, NSDictionary *order) {
                 askedAt = t;
             }
             // iOS shows a black screen until the app has drawn itself for it. No page is that empty.
-            double since = t - fmax(movedAt, busyAt);
-            if (since >= (changedAt ? quiet : first) && coloursIn(last) > 2) { ended = YES; break; }
+            double since = t - fmax(movedAt, busyAt), need = changedAt ? quiet : first;
+            // When the app is late, its page lies on its side for a moment before iOS turns it.
+            if (order[@"turn"] && movedAt - changedAt < TURNING) need = first;
+            if (since >= need && coloursIn(last) > 2) { ended = YES; break; }
             if (t >= end) break;
         }
         usleep(8000);

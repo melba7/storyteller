@@ -178,7 +178,7 @@ test("a highlight on the page in the pictures is found by its words", () => {
     NOW,
   )
   const lit = rows
-    .filter((row) => row.startsWith("INSERT INTO highlight"))
+    .filter((row) => row.includes("INTO highlight "))
     .map((row) => JSON.parse(/'(\{.*\})'/s.exec(row)[1].replaceAll("''", "'")))
     .filter(({ href }) => href === "p2")
   assert.equal(lit.length, 2)

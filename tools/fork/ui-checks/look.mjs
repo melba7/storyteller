@@ -112,7 +112,6 @@ async function fill() {
   ids.lamp = await took("the read-aloud book", () => library.takeBook())
   await walk.step({ first: 500 })
   walk.end()
-  library.read(ids.lamp)
   library.keep(HERE, ids)
   return ids
 }
@@ -136,6 +135,7 @@ if (empty.length > 0) {
 }
 if (full.length > 0) {
   ids ??= await fill()
+  library.read(ids.lamp)
   await took("start", () => walk.start())
   // The Books mini player shows the book that was opened in the player since the app started, and
   // the reader draws a book's highlights only when it opens it for the second time.

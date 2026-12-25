@@ -98,7 +98,8 @@ ${names.map((name) => `<itemref idref="${name}"/>`).join("\n")}
 export const soundNames = () => CHAPTERS.map((_, index) => `ch${index + 1}.m4a`)
 
 /**
- * Where the listener is in it, and what they marked: rows for when the app has taken the book in.
+ * Where the listener is in it, and what they marked: rows for when the app has taken the book in, and
+ * for each later run, because the walk through the pages can move the place.
  * `pages` are the addresses that the app gave to the chapters. The place is some pages into the
  * third chapter, because the reader moves it to the start of the page that it opens on.
  */
@@ -138,11 +139,11 @@ export function readingRows(book, pages, now) {
     `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES ('look-place', '${book}', ${place(3, 23)}, ${now});`,
     ...marks.map(
       ([chapter, sentence], n) =>
-        `INSERT INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${place(chapter, sentence)});`,
+        `INSERT OR REPLACE INTO bookmark (uuid, book_uuid, locator) VALUES ('look-mark-${n}', '${book}', ${place(chapter, sentence)});`,
     ),
     ...lit.map(([chapter, sentence, colour], n) => {
       const highlight = paragraphs(chapter).flat()[sentence - 1]
-      return `INSERT INTO highlight (uuid, book_uuid, color, locator) VALUES ('look-light-${n}', '${book}', '${colour}', ${place(chapter, sentence, { text: { highlight } })});`
+      return `INSERT OR REPLACE INTO highlight (uuid, book_uuid, color, locator) VALUES ('look-light-${n}', '${book}', '${colour}', ${place(chapter, sentence, { text: { highlight } })});`
     }),
   ]
 }

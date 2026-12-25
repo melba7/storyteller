@@ -111,6 +111,13 @@ elif [ -n "${LOOK_SIM:-}" ] && ! there; then
   xcrun simctl create "$SIM_NAME" "$NEWEST" || stop "This Mac cannot make an iPhone simulator."
 fi
 
+# Only one of a lane's two phones runs at a time: six simulators are too many for one Mac.
+if [ -n "${LOOK_SIM:-}" ]; then
+  OTHER="$LOOK_SIM Duo"
+  [ -z "$FOLD" ] || OTHER="$LOOK_SIM iPhone"
+  xcrun simctl shutdown "$OTHER" > /dev/null 2>&1
+fi
+
 # The simulator called $SIM_NAME, or else the newest of its kind, with iOS 26 or newer.
 UDID="$(xcrun simctl list devices available --json | node -e '
   const { devices } = JSON.parse(require("fs").readFileSync(0, "utf8"))
