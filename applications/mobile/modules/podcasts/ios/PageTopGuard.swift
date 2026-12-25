@@ -9,7 +9,7 @@
 // A tap on the chosen tab brings its page to the top. The bar hides while a page is scrolled down
 // and comes back on the way up, and with it the top lies higher. react-native-screens went to the
 // top that it saw when it was asked, so the title was cut. Now the page goes on until it is there,
-// and in a page of two halves both go.
+// and in a page of two halves both go. The left one has no blurred band over it.
 
 import UIKit
 
@@ -89,6 +89,7 @@ enum PageTopGuard {
     } else if place.isMoving, place.list != list.bounds.size {
       settle(place)
     }
+    if place.list != list.bounds.size { clearEdge(of: list) }
     place.list = list.bounds.size
     // The finger has the last word.
     if list.isTracking {
@@ -107,6 +108,18 @@ enum PageTopGuard {
       place.isAsked = false
       if let list, place.isMoving { rest(list) }
     }
+  }
+
+  /// iOS lays a blurred band with a hard edge over a list that scrolls under a page's bar. On the
+  /// open iPhone Duo the bar's buttons stand in the strip at the right, so over the left half there
+  /// is nothing to set apart, and the band only cut through its rows.
+  private static func clearEdge(of list: UIScrollView) {
+    guard #available(iOS 26.0, *), let page = pageOf(list)?.view else { return }
+    let isLeftHalf =
+      list.bounds.width < page.bounds.width * 0.6
+      && list.convert(list.bounds, to: page).midX < page.bounds.midX
+    // A page can have hidden it itself, for a picture that begins at the glass's edge.
+    if isLeftHalf { list.topEdgeEffect.isHidden = true }
   }
 
   private static func settle(_ place: Place) {

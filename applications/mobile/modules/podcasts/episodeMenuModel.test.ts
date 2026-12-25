@@ -153,7 +153,7 @@ describe("menuLayout", () => {
         { id: "rename", title: "Rename", icon: "pencil" },
         {
           id: "delete-file",
-          title: "Delete file",
+          title: "Delete File",
           icon: "trash",
           destructive: true,
         },
@@ -162,7 +162,7 @@ describe("menuLayout", () => {
     expect(layout.groups.map(titles)).toContainEqual([
       "Archive",
       "Rename",
-      "Delete file",
+      "Delete File",
     ])
   })
 

@@ -101,6 +101,15 @@ describe("a tap on the chosen tab", () => {
   })
 })
 
+describe("the left half of a page", () => {
+  it("has no blurred band over its rows, and a page's own choice stays", () => {
+    const guard = read("modules/podcasts/ios/PageTopGuard.swift")
+    expect(guard).toContain(
+      "if isLeftHalf { list.topEdgeEffect.isHidden = true }",
+    )
+  })
+})
+
 describe("a tab that comes back with another first page", () => {
   it("still needs the guard: the library asks for a moving change", () => {
     expect(stack).toContain(

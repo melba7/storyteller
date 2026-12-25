@@ -15,13 +15,13 @@ export const SOUND_CHECK_ANSWERS: {
   label: string
   hint: string
 }[] = [
-  { value: "tooLoud", label: "Too loud", hint: "gets in the way of the voice" },
+  { value: "tooLoud", label: "Too Loud", hint: "gets in the way of the voice" },
   { value: "clear", label: "Clear", hint: "easy to hear with the voice" },
   { value: "faint", label: "Faint", hint: "only just there" },
-  { value: "cantHear", label: "Can't hear", hint: "not there at all" },
+  { value: "cantHear", label: "Can't Hear", hint: "not there at all" },
   {
     value: "wrongSound",
-    label: "Wrong sound",
+    label: "Wrong Sound",
     hint: "not what the story describes",
   },
 ]

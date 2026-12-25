@@ -37,7 +37,7 @@ export function localFileActions(episode: StoredEpisode) {
     },
     {
       id: "delete-file",
-      title: "Delete file",
+      title: "Delete File",
       attributes: { destructive: true },
       onPress: () =>
         Alert.alert(

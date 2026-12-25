@@ -128,7 +128,7 @@ export function BookPlayer({
         ready ? (
           <BookTrack uuid={uuid} />
         ) : failed ? (
-          <TroubleWords words="This book would not open. Its files may be missing or damaged." />
+          <TroubleWords words="This book didn't open. Its files may be missing or damaged." />
         ) : (
           <TrackShape />
         )

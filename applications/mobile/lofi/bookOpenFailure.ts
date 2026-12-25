@@ -31,7 +31,7 @@ function sayItWouldNotOpen(uuid: UUID) {
   // The reader says it on its own page, with the way out (apple-look/reader/ReaderWaiting.tsx).
   if (readerIsUp()) return
   Alert.alert(
-    "This book would not open",
+    "This Book Didn't Open",
     "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
     [
       {

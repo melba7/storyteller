@@ -238,7 +238,7 @@ export function pressDownload(
 }
 
 export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
-  // An added file's download is its only copy; "Delete file" in its menu is the way.
+  // An added file's download is its only copy; "Delete File" in its menu is the way.
   if (isLocalEpisodeId(episode.id)) return
   Alert.alert(
     "Delete This Download?",
