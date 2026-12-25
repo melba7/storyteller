@@ -1,5 +1,4 @@
 // LOFI-FORK: the frame both players are drawn in (see docs/POLISH-DESIGN.md, FORK.md).
-import { StatusBar } from "expo-status-bar"
 import { type ReactNode } from "react"
 import { View } from "react-native"
 import { useAnimatedStyle } from "react-native-reanimated"
@@ -7,12 +6,11 @@ import { useAnimatedStyle } from "react-native-reanimated"
 import { ToastHost } from "@/apple-look/Toast"
 import { usePanelMorph } from "@/podcasts/usePanelMorph"
 
-import { At, PlayerBlock, type PlayerBlockContent } from "./PlayerBlock"
-import { PlayerGround, PlayerSpotProvider } from "./PlayerGround"
+import { PlayerBlock, type PlayerBlockContent } from "./PlayerBlock"
 import { PlayerPanel, type PlayerPanelContent } from "./PlayerPanel"
 import { PlayerPicture } from "./PlayerPicture"
-import { PullDown } from "./PullDown"
-import { type PlayerColors, groundAt, groundImage } from "./playerColors"
+import { PlayerStage } from "./PlayerStage"
+import { type PlayerColors, groundAt } from "./playerColors"
 import { HEAD_PICTURE, ROW, headHeight } from "./playerPlan"
 import { usePlayerPlan } from "./usePlayerPlan"
 
@@ -44,9 +42,9 @@ export interface PlayerFrameProps extends PlayerBlockContent {
  * and a longer title grows upwards. Text follows the phone's text size up to `WORDS_MAX_SCALE`.
  */
 export function PlayerFrame(props: PlayerFrameProps) {
-  const { colors, panel, close } = props
+  const { colors, panel } = props
   const progress = usePanelMorph(panel !== null)
-  const { window, plan, spot, onLines } = usePlayerPlan({
+  const laid = usePlayerPlan({
     colors,
     title: props.title,
     shape: props.shape ?? 1,
@@ -54,7 +52,8 @@ export function PlayerFrame(props: PlayerFrameProps) {
     mark: !!props.mark,
     menu: !!props.menu,
   })
-  const { apart, picture, corner, grabber } = plan
+  const { window, plan, spot } = laid
+  const { apart, picture } = plan
   const words = useAnimatedStyle(() => ({
     opacity: apart ? 1 : Math.max(0, 1 - 2 * progress.get()),
   }))
@@ -64,85 +63,61 @@ export function PlayerFrame(props: PlayerFrameProps) {
   const footAt = (plan.panel.top + plan.panel.height) / window.height
 
   return (
-    <PullDown onClose={props.onClose}>
-      <StatusBar style="light" />
-      <PlayerGround colors={colors}>
-        <PlayerSpotProvider value={spot}>
-          <View
-            testID={props.testID}
-            className="flex-1"
-            style={{
-              backgroundColor: colors.bottom,
-              backgroundImage: groundImage(colors),
-            }}
-          >
-            {picture ? (
-              <PlayerPicture
-                place={picture}
-                head={{
-                  x: plan.panel.left,
-                  y: plan.panel.top + (head - HEAD_PICTURE) / 2,
-                }}
-                playing={props.playing}
-                progress={progress}
-              >
-                {props.picture(picture.width, picture.height)}
-              </PlayerPicture>
-            ) : null}
+    <PlayerStage
+      colors={colors}
+      laid={laid}
+      close={props.close}
+      menu={props.menu}
+      onClose={props.onClose}
+      testID={props.testID}
+    >
+      {picture ? (
+        <PlayerPicture
+          place={picture}
+          head={{
+            x: plan.panel.left,
+            y: plan.panel.top + (head - HEAD_PICTURE) / 2,
+          }}
+          playing={props.playing}
+          progress={progress}
+        >
+          {props.picture(picture.width, picture.height)}
+        </PlayerPicture>
+      ) : null}
 
-            {panel ? (
-              <PlayerPanel
-                panel={panel}
-                place={plan.panel}
-                apart={apart}
-                picture={props.picture}
-                title={props.title}
-                second={props.second}
-                menu={inRow}
-                progress={progress}
-                head={head}
-                fadeTo={groundAt(colors, footAt)}
-                onPicture={props.onPicture}
-              />
-            ) : null}
+      {panel ? (
+        <PlayerPanel
+          panel={panel}
+          place={plan.panel}
+          apart={apart}
+          picture={props.picture}
+          title={props.title}
+          second={props.second}
+          menu={inRow}
+          progress={progress}
+          head={head}
+          fadeTo={groundAt(colors, footAt)}
+          onPicture={props.onPicture}
+        />
+      ) : null}
 
-            <PlayerBlock
-              plan={plan}
-              content={props}
-              menu={inRow}
-              onLines={onLines}
-              covered={panel !== null && !apart}
-              words={words}
-            />
+      <PlayerBlock
+        plan={plan}
+        content={props}
+        menu={inRow}
+        onLines={laid.onLines}
+        covered={panel !== null && !apart}
+        words={words}
+      />
 
-            {corner ? (
-              <>
-                <At x={corner.x} y={corner.close}>
-                  {close}
-                </At>
-                {corner.menu !== null && props.menu ? (
-                  <At x={corner.x} y={corner.menu}>
-                    {props.menu}
-                  </At>
-                ) : null}
-              </>
-            ) : grabber !== null ? (
-              <At x={window.width / 2} y={grabber}>
-                {close}
-              </At>
-            ) : null}
-
-            {/* "Removed from Up Next · Undo", over the last row and not over the words. */}
-            <View
-              pointerEvents="box-none"
-              className="absolute inset-y-0"
-              style={{ left: plan.block.left, width: plan.block.width }}
-            >
-              <ToastHost bottom={plan.block.bottom + ROW.last + 8} />
-            </View>
-          </View>
-        </PlayerSpotProvider>
-      </PlayerGround>
-    </PullDown>
+      {/* "Removed from Up Next · Undo", over the last row and not over the words. */}
+      <View
+        pointerEvents="box-none"
+        className="absolute inset-y-0"
+        style={{ left: plan.block.left, width: plan.block.width }}
+      >
+        <ToastHost bottom={plan.block.bottom + ROW.last + 8} />
+      </View>
+    </PlayerStage>
   )
 }

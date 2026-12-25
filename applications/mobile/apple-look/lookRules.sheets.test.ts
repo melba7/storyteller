@@ -138,6 +138,16 @@ describe("the podcast player's sheets", () => {
     ).toContain('chapters ? "Close Chapters" : "Chapters"')
   })
 
+  it("says that a book is missing or broken as every page does, with Close at its place", () => {
+    const books = (name: string) =>
+      SCREENS.get(join("apple-look", "bookPlayer", `${name}.tsx`)) ?? ""
+    expect(books("BookTrouble")).toMatch(
+      /<PlayerStage\b[\s\S]*close=\{<CloseButton\b[\s\S]*<EmptyState\b/,
+    )
+    expect(books("BookPlayer")).toMatch(/<BookTrouble\s+problem="broken"/)
+    expect(books("BookPlayerPage")).toMatch(/<BookTrouble\s+problem="missing"/)
+  })
+
   it("draws the chapters of both players as the same plain rows, without switches", () => {
     const books =
       SCREENS.get(join("apple-look", "bookPlayer", "BookChapterList.tsx")) ?? ""

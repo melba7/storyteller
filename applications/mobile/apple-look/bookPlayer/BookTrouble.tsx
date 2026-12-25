@@ -1,52 +1,65 @@
-// LOFI-FORK: what the Books player says when it has nothing to play, with the ways on (see FORK.md).
+// LOFI-FORK: the Books player when it has nothing to play (see docs/POLISH-DESIGN.md, FORK.md).
+import { BookX } from "lucide-react-native"
 import { View } from "react-native"
 
-import { MainPill, WordButton } from "@/apple-look/Buttons"
-import { usePlayerColors } from "@/apple-look/player/PlayerGround"
-import { ROW, WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
-import { Text } from "@/components/ui/text"
+import { lyingFold } from "@/apple-look/foldRules"
+import { CloseButton } from "@/apple-look/player/PlayerBars"
+import { PlayerStage } from "@/apple-look/player/PlayerStage"
+import { type PlayerColors } from "@/apple-look/player/playerColors"
+import { usePlayerPlan } from "@/apple-look/player/usePlayerPlan"
+import { EmptyState } from "@/podcasts/EmptyState"
 
-/** For the frame's `track`: a sentence in the track's place, as high as that. */
-export function TroubleWords({ words }: { words: string }) {
-  const colors = usePlayerColors()
-  return (
-    <View
-      className="justify-center"
-      style={{ height: ROW.track + ROW.times - ROW.timesOver }}
-    >
-      <Text
-        variant="second"
-        style={{ color: colors.tint }}
-        maxFontSizeMultiplier={WORDS_MAX_SCALE}
-      >
-        {words}
-      </Text>
-    </View>
-  )
-}
+const PROBLEMS = {
+  missing: {
+    title: "Book Not Found",
+    body: "It may have been removed from this phone.",
+  },
+  broken: {
+    title: "This Book Didn’t Open",
+    body: "Its files may be missing or damaged.",
+  },
+} as const
 
 interface Way {
   label: string
   onPress: () => void
 }
 
-/** For the frame's `transport`: the main way on, and another one beside it. */
-export function TroubleWays({ main, other }: { main: Way; other?: Way }) {
+/**
+ * What is wrong and the ways on, in the middle of the free room, as on every page that has nothing.
+ * It stands on the player's own ground, with Close at its place.
+ */
+export function BookTrouble({
+  problem,
+  colors,
+  ways,
+  onClose,
+}: {
+  problem: keyof typeof PROBLEMS
+  colors: PlayerColors
+  /** The one in the capsule, and a plain word under it. */
+  ways: { action: Way; second?: Way }
+  onClose: () => void
+}) {
+  const words = PROBLEMS[problem]
+  const laid = usePlayerPlan({ colors, title: words.title, middle: false })
+  const { insets, bent } = laid.window
+  // Half folded and upright, a finger finds everything under the fold.
+  const fold = bent ? lyingFold(laid.window) : null
   return (
-    <View className="flex-row items-center gap-6">
-      <MainPill
-        label={main.label}
-        accessibilityLabel={main.label}
-        onPress={main.onPress}
-        snug
-      />
-      {other ? (
-        <WordButton
-          label={other.label}
-          accessibilityLabel={other.label}
-          onPress={other.onPress}
-        />
-      ) : null}
-    </View>
+    <PlayerStage
+      testID="books-player"
+      colors={colors}
+      laid={laid}
+      close={<CloseButton label="Close the player" onPress={onClose} />}
+      onClose={onClose}
+    >
+      <View
+        className="absolute justify-center"
+        style={{ ...insets, top: fold ?? insets.top }}
+      >
+        <EmptyState icon={BookX} {...words} {...ways} colors={colors} />
+      </View>
+    </PlayerStage>
   )
 }
