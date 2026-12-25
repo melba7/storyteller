@@ -253,8 +253,9 @@ the chosen list at the right. "Recently Updated" is a heading of 22 there too,
 where "Episodes" stands on a show's page. A chosen list is a page of its own and
 has a title of 30.
 
-**Search.** One field, the switch, the category tiles. While typing: Podcasts |
-Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
+**Search.** One field ("Search Podcasts", in Books "Search Books", the same
+words in every position), the switch, the category tiles. While typing: Podcasts
+| Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
 first, then all episodes. Open: shows at the left, episodes at the right. The
 title and the field begin and end where the page does, beside a strip of buttons
 too.

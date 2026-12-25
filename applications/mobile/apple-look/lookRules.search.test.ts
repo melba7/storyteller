@@ -20,6 +20,11 @@ describe("Podcasts Search", () => {
     expect(filesWith(/<SectionSwitch current="podcasts"/)).toContain(FILES[0])
   })
 
+  it("has the same words in its empty field in every position", () => {
+    // Two words: more of them are cut short where iOS puts the field into the bar.
+    expect(SCREENS.get(FILES[0]!)).toMatch(/\bplaceholder="Search Podcasts"/)
+  })
+
   it("has no row with the small corners of before", () => {
     const old = filesWith(/<Pressable\b[^<]*?rounded-md/)
     expect(FILES.filter((path) => old.includes(path))).toEqual([])
