@@ -60,7 +60,8 @@ drive_install() {
 # The app makes its tables at its first start. Then they take the made-up shows, and a server on
 # this Mac gives their pictures and sound. The server's id is in LIBRARY_SERVER, to end it.
 drive_library() {
-  local dir="$1" port="$2" db waited=0
+  local dir="$1" port db waited=0
+  port="$(node "$HERE/free-port.mjs" "$2")" || { echo "$port"; return 1; }
   node "$HERE/speed-library.mjs" --out "$dir" --base "http://127.0.0.1:$port" || return 1
   afconvert -f m4af -d aac "$dir/tone.wav" "$dir/tone.m4a" && rm -f "$dir/tone.wav"
   node "$HERE/tour-server.mjs" "$dir" "$port" > "$dir/server.log" 2>&1 &

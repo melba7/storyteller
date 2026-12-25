@@ -16,6 +16,7 @@ import { dirname, join } from "node:path"
 import { argv, env, exit, stdout } from "node:process"
 import { fileURLToPath } from "node:url"
 
+import { freePort } from "./free-port.mjs"
 import { Library, serve } from "./look-library.mjs"
 import { media } from "./look-media.mjs"
 import {
@@ -44,7 +45,7 @@ const parts =
   argv.length > 2
     ? argv.slice(2)
     : ["places", "touch", "sheets", "words", "note", "sepia", "font"]
-const PORT = Number(env.LOOK_PORT ?? 8400)
+const PORT = await freePort(Number(env.LOOK_PORT ?? 8400))
 const CACHE = env.TMPDIR ?? "/tmp"
 const PICTURES = join(OUT, "pics")
 mkdirSync(PICTURES, { recursive: true })
