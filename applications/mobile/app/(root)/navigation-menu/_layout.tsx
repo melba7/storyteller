@@ -64,6 +64,7 @@ export default function NavigationMenuLayout() {
             chosen={tab ?? "toc"}
             onChoose={show}
             label="Contents"
+            byWords
           />
         </View>
       )}
