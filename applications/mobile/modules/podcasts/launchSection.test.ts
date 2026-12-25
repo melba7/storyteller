@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const gone = vi.hoisted(() => [] as unknown[])
 vi.mock("@/lofi/continueListening", () => ({
-  continueListening: (what: unknown) => gone.push(what),
+  continueFromWidget: (what: unknown) => gone.push(what),
 }))
 
 import { redirectSystemPath } from "@/app/+native-intent"

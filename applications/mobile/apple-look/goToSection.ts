@@ -4,6 +4,7 @@ import { type useRouter } from "expo-router"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { HAS_TABS, type TabGroup, tabBase } from "@/modules/podcasts/routes"
 
+import { bookHref } from "./bookRoutes"
 import { type Section, sectionNow, showSection } from "./section"
 import { TAB_ROOTS } from "./tabRoots"
 
@@ -57,4 +58,16 @@ export function toTheTabs(
 ): void {
   showSection(section)
   router.dismissTo(HAS_TABS ? firstPage(lastTabSegments(), section) : "/")
+}
+
+/**
+ * From the reader or a player, which lie over the tabs, down to the tab one was in and on to the
+ * book's page there. A link from up there would put a second set of tabs on top.
+ */
+export function leaveForBook(
+  router: Pick<Router, "dismissTo">,
+  uuid: string,
+): void {
+  showSection("books")
+  router.dismissTo(bookHref([], uuid))
 }

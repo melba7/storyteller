@@ -1,7 +1,8 @@
-// LOFI-FORK: plays on what the Home Screen widget shows (see FORK.md).
+// LOFI-FORK: goes on with a book or an episode, from its place (see FORK.md).
 //
-// A tap on the widget opens the app with a link (modules/podcasts/continueLink.ts). The app shows
-// the player of the book or the episode and plays it from its place. What plays already goes on.
+// A page of the app asks for a book, and its player opens over that page. A tap on the Home Screen
+// widget opens the app with a link (modules/podcasts/continueLink.ts), and the player opens over the
+// tabs. What plays already goes on.
 import { router } from "expo-router"
 import { useEffect } from "react"
 
@@ -9,7 +10,10 @@ import { toTheTabs } from "@/apple-look/goToSection"
 import { showSection } from "@/apple-look/section"
 import { getBook } from "@/database/books"
 import { logger } from "@/logger"
-import { type Continue } from "@/modules/podcasts/continueLink"
+import {
+  type Continue,
+  type ContinueBook,
+} from "@/modules/podcasts/continueLink"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { Podcasts } from "@/modules/podcasts/index"
 import { tabsAreInFront } from "@/modules/podcasts/lastTab"
@@ -36,7 +40,13 @@ async function afterTheLastSheet() {
   await Podcasts?.sheetsGone()
 }
 
-async function playBook(bookUuid: UUID, asked: "readaloud" | "audiobook") {
+type FromWhere = "app" | "widget"
+
+async function playBook(
+  { book: uuid, format: asked }: ContinueBook,
+  from: FromWhere,
+) {
+  const bookUuid = uuid as UUID
   const state = store.getState()
   const isOpen =
     getCurrentlyPlayingBookUuid(state) === bookUuid &&
@@ -49,13 +59,12 @@ async function playBook(bookUuid: UUID, asked: "readaloud" | "audiobook") {
   const format = formatOnPhone(book, asked) ?? asked
   // The player's page opens the book when it is not open yet.
   if (!isOpen || !getIsPlaying(state)) playOnceOpen({ bookUuid, format })
-  // Its player opens over its own reader, or else over the tabs, with Books in them: not over
+  // From the app its player opens over the page one is on, and closing it leads back there. From
+  // the widget it opens over its own reader, or else over the tabs, with Books in them: not over
   // another book's reader, and not behind a sheet that is open in the tabs.
-  const goesHome = !isOpen || tabsAreInFront()
-  if (goesHome) {
-    toTheTabs(router, "books")
-    await afterTheLastSheet()
-  }
+  const goesHome = from === "widget" && (!isOpen || tabsAreInFront())
+  if (goesHome) toTheTabs(router, "books")
+  if (goesHome || from === "app") await afterTheLastSheet()
   const page = {
     pathname: "/listen/[uuid]",
     params: { uuid: bookUuid, format },
@@ -75,9 +84,15 @@ async function playEpisode(id: string) {
   await player.playEpisode(episode, show)
 }
 
-export function continueListening(what: Continue) {
+/** Plays a book on in its player, over the page one is on. */
+export function continueListening(book: ContinueBook) {
+  void playBook(book, "app")
+}
+
+/** Plays on what the widget shows, wherever one is in the app. */
+export function continueFromWidget(what: Continue) {
   if ("book" in what) {
-    void playBook(what.book as UUID, what.format)
+    void playBook(what, "widget")
     return
   }
   showTheEpisode(what.episode).catch((error: unknown) => {
@@ -102,7 +117,7 @@ export function useContinue() {
     const what = takeContinue()
     if (!what) return
     void afterTheLastSheet().then(() => {
-      continueListening(what)
+      continueFromWidget(what)
     })
   }, [])
 }

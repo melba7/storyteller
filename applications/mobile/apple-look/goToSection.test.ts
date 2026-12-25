@@ -3,7 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { rememberTabFrom, resetLastTab } from "@/modules/podcasts/lastTab"
 
-import { firstPage, goToSection, openTab, toTheTabs } from "./goToSection"
+import { bookHref } from "./bookRoutes"
+import {
+  firstPage,
+  goToSection,
+  leaveForBook,
+  openTab,
+  toTheTabs,
+} from "./goToSection"
 import { sectionNow, showSection } from "./section"
 
 const router = () => ({ navigate: vi.fn(), dismissTo: vi.fn() })
@@ -82,5 +89,18 @@ describe("toTheTabs", () => {
     toTheTabs(moves, "podcasts")
     expect(sectionNow()).toBe("podcasts")
     expect(moves.dismissTo).toHaveBeenLastCalledWith(LIBRARY)
+  })
+})
+
+describe("leaveForBook", () => {
+  it("leaves the reader and goes on to the book's page in the tab one was in", () => {
+    const moves = router()
+    rememberTabFrom(tab("(library)"))
+    leaveForBook(moves, "7")
+    expect(sectionNow()).toBe("books")
+    expect(moves.dismissTo).toHaveBeenCalledExactlyOnceWith(
+      bookHref(tab("(library)"), "7"),
+    )
+    expect(moves.navigate).not.toHaveBeenCalled()
   })
 })

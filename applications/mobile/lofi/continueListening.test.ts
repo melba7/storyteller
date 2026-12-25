@@ -92,7 +92,11 @@ import { launchToContinue } from "@/modules/podcasts/launchSection"
 import { type UUID } from "@/uuid"
 
 import { useBookPlayerPage } from "./bookPlayerPage"
-import { continueListening, useContinue } from "./continueListening"
+import {
+  continueFromWidget,
+  continueListening,
+  useContinue,
+} from "./continueListening"
 import { bookIsOpen } from "./playOnceOpen"
 
 const BOOKS = "back to /podcasts/(tabs)/(home)/books"
@@ -124,8 +128,8 @@ beforeEach(() => {
 })
 
 /** The tap on the widget, until the book's page is asked for. */
-async function tap(what: Parameters<typeof continueListening>[0]) {
-  continueListening(what)
+async function tap(what: Parameters<typeof continueFromWidget>[0]) {
+  continueFromWidget(what)
   await new Promise((resolve) => setTimeout(resolve, 0))
 }
 
@@ -140,17 +144,17 @@ describe("a book from the widget", () => {
 
   it("plays at once when it is open already, over its reader", () => {
     phone.shelf = open
-    continueListening(lamp)
+    continueFromWidget(lamp)
     expect(phone.did).toEqual(["show lamp readaloud", "play the book"])
   })
 
   it("is gone back to when its speed or its chapters lie over its player", () => {
     phone.shelf = { ...open, isPlaying: true }
     useBookPlayerPage()
-    continueListening(lamp)
+    continueFromWidget(lamp)
     expect(phone.did).toEqual(["back lamp readaloud"])
     phone.closePage()
-    continueListening(lamp)
+    continueFromWidget(lamp)
     expect(phone.did.at(-1)).toBe("show lamp readaloud")
   })
 
@@ -171,7 +175,7 @@ describe("a book from the widget", () => {
 
   it("goes on when it plays already", () => {
     phone.shelf = { ...open, isPlaying: true }
-    continueListening(lamp)
+    continueFromWidget(lamp)
     expect(phone.did).toEqual(["show lamp readaloud"])
   })
 
@@ -203,7 +207,7 @@ describe("a book from the widget", () => {
     })
     phone.shelf = open
     inTheTabs()
-    continueListening(lamp)
+    continueFromWidget(lamp)
     await new Promise((resolve) => setTimeout(resolve, 5))
     expect(phone.did).toEqual([BOOKS])
     gone()
@@ -213,11 +217,48 @@ describe("a book from the widget", () => {
   })
 })
 
+describe("a book from a page of the app", () => {
+  it("opens its player over the page one is on, so that closing it leads back there", async () => {
+    inTheTabs()
+    showSection("books")
+    continueListening(lamp)
+    await vi.waitFor(() => {
+      expect(phone.did).toEqual(["show lamp readaloud"])
+    })
+    lampIsOpen()
+    expect(phone.did.at(-1)).toBe("play the book")
+  })
+
+  it("goes on when it plays already, without a jump back", async () => {
+    phone.shelf = { ...open, isPlaying: true }
+    inTheTabs()
+    continueListening(lamp)
+    await vi.waitFor(() => {
+      expect(phone.did).toEqual(["show lamp readaloud"])
+    })
+  })
+
+  it("waits until the sheet it was chosen in is gone, or its player never opens", async () => {
+    let gone = () => {}
+    phone.sheetsGone = new Promise<void>((resolve) => {
+      gone = resolve
+    })
+    inTheTabs()
+    continueListening(lamp)
+    await new Promise((resolve) => setTimeout(resolve, 5))
+    expect(phone.did).toEqual([])
+    gone()
+    await vi.waitFor(() => {
+      expect(phone.did).toEqual(["show lamp readaloud"])
+    })
+  })
+})
+
 describe("an episode from the widget", () => {
   it("plays, with the player over the tabs", async () => {
     inTheTabs()
     showSection("books")
-    continueListening({ episode: "7" })
+    continueFromWidget({ episode: "7" })
     await vi.waitFor(() => {
       expect(phone.did).toEqual(["open the player", "play episode 7 of s"])
     })
@@ -229,7 +270,7 @@ describe("an episode from the widget", () => {
     phone.sheetsGone = new Promise<void>((resolve) => {
       gone = resolve
     })
-    continueListening({ episode: "7" })
+    continueFromWidget({ episode: "7" })
     await new Promise((resolve) => setTimeout(resolve, 5))
     expect(phone.did).toEqual(["back to /podcasts/(tabs)/(home)"])
     gone()
@@ -258,7 +299,7 @@ describe("an episode from the widget", () => {
   it("does not open the player a second time", async () => {
     phone.playerIsUp = true
     inTheTabs()
-    continueListening({ episode: "7" })
+    continueFromWidget({ episode: "7" })
     await vi.waitFor(() => {
       expect(phone.did).toEqual(["play episode 7 of s"])
     })
@@ -266,7 +307,7 @@ describe("an episode from the widget", () => {
 
   it("is left when its show was unfollowed", async () => {
     inTheTabs()
-    continueListening({ episode: "gone" })
+    continueFromWidget({ episode: "gone" })
     await new Promise((resolve) => setTimeout(resolve, 0))
     expect(phone.did).toEqual([])
   })

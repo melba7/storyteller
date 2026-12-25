@@ -9,8 +9,7 @@
 import { router } from "expo-router"
 import { Alert } from "react-native"
 
-import { bookHref } from "@/apple-look/bookRoutes"
-import { showSection } from "@/apple-look/section"
+import { leaveForBook } from "@/apple-look/goToSection"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
@@ -33,8 +32,7 @@ function sayItWouldNotOpen(uuid: UUID) {
       {
         text: "Go to its page",
         onPress: () => {
-          showSection("books")
-          router.dismissTo(bookHref([], uuid))
+          leaveForBook(router, uuid)
         },
       },
     ],
