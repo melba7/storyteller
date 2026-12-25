@@ -178,7 +178,7 @@ export function exchangeLine(exchange: Exchange | null, now: number): string {
   ].join(" ")
 }
 
-/** The same for a row whose title is "Last Exchange with Your Mac": "Today 11:10 PM. Came: …". */
+/** The same for a row whose title is "Last Exchange": "Today 11:10 PM. Came: …". */
 export function exchangeDetail(exchange: Exchange | null, now: number): string {
   const words = exchangeLine(exchange, now).replace(
     "Last exchange with your Mac: ",

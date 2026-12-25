@@ -145,7 +145,7 @@ export function SoundsFolder({
       </GroupedSection>
       <GroupedSection title="Your Mac">
         <FactRow
-          title="Last Exchange with Your Mac"
+          title="Last Exchange"
           line={
             exchange === null
               ? NOTHING_MOVED
