@@ -61,7 +61,12 @@ export function EpisodesHeading({
   return (
     <View
       style={{
-        marginTop: first ? LIST_TOP - barHeight : 10,
+        // In light mode the show's colour ends over it with an edge, which needs air under it.
+        marginTop: first
+          ? LIST_TOP - barHeight
+          : tone.kind === "cover"
+            ? 10
+            : 22,
         paddingLeft: left,
         paddingRight: right,
         paddingBottom: SPACE.underHeading,
