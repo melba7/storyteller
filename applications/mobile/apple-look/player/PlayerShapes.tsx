@@ -3,8 +3,8 @@ import { View } from "react-native"
 
 import { RADIUS } from "@/apple-look/look"
 
-import { PlacedRow } from "./PlayerTransport"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
+import { PlacedRow } from "./PlayerTransport"
 import { pillColor } from "./playerColors"
 import { ROW, transportPlaces } from "./playerPlan"
 

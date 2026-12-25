@@ -55,12 +55,8 @@ describe("the app's screens", () => {
     ).toEqual(
       [
         "EmptyState.tsx",
-        "PlayerClose.tsx",
-        "PlayerScreen.tsx",
-        "PlayerToolbar.tsx",
         "SectionMenu.tsx",
         "SelectionBar.tsx",
-        "TranscriptScreen.tsx",
         "useBarWord.ts",
       ].map((name) => join("podcasts", name)),
     )

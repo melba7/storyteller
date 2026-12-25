@@ -1,35 +1,62 @@
 // LOFI-FORK: Close and "…" of both players (see docs/POLISH-DESIGN.md, FORK.md).
+import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect"
 import { ChevronDown, Ellipsis } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
+import { BUTTON } from "@/apple-look/look"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { type SFIconProps } from "@/podcasts/sfIcon.types"
 
-import { GlassCapsule } from "@/apple-look/GlassCapsule"
-import { BUTTON } from "@/apple-look/look"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 
-type Symbol = Pick<SFIconProps, "name" | "fallback">
+const CIRCLE = {
+  position: "absolute",
+  width: BUTTON.height,
+  height: BUTTON.height,
+  borderRadius: BUTTON.height / 2,
+} as const
 
-/** A round glass button as iOS draws the ones in the strip, or a plain symbol elsewhere. */
-function BarSymbol({ name, fallback }: Symbol): ReactNode {
+/** Dark glass, because the ground of a player is dark in light mode too. */
+function Circle() {
+  const { rest } = usePlayerColors()
+  return isLiquidGlassAvailable() ? (
+    <GlassView glassEffectStyle="regular" colorScheme="dark" style={CIRCLE} />
+  ) : (
+    <View style={{ ...CIRCLE, backgroundColor: rest }} />
+  )
+}
+
+/**
+ * A round glass button as iOS draws the ones in the strip, or a plain symbol elsewhere. The symbol
+ * lies on the glass and not in it: in a glass that came later, after the phone was turned, it was
+ * not drawn.
+ */
+function BarSymbol({
+  name,
+  fallback,
+  round = false,
+}: Pick<SFIconProps, "name" | "fallback"> & {
+  /** On glass everywhere, not only in the strip. */
+  round?: boolean
+}): ReactNode {
   const { ink } = usePlayerColors()
   const { bars } = usePlayerSpot()
-  if (bars !== "strip") {
-    return (
-      <View className="size-11 items-center justify-center">
-        <SFIcon name={name} fallback={fallback} size={20} color={ink} />
-      </View>
-    )
-  }
+  const onGlass = round || bars === "strip"
   return (
-    <GlassCapsule
+    <View
       className="items-center justify-center"
       style={{ width: BUTTON.height, height: BUTTON.height }}
     >
-      <SFIcon name={name} fallback={fallback} size={19} color={ink} />
-    </GlassCapsule>
+      {onGlass ? <Circle /> : null}
+      <SFIcon
+        name={name}
+        fallback={fallback}
+        size={onGlass ? 19 : 20}
+        color={ink}
+        weight="medium"
+      />
+    </View>
   )
 }
 
@@ -73,9 +100,46 @@ export function MenuDots({
 }: {
   accessibilityLabel: string
 }) {
+  const { bars } = usePlayerSpot()
   return (
-    <View accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
+    <View
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      // Beside the title the dots end where the track does.
+      style={{ marginRight: bars === "strip" ? 0 : -13 }}
+    >
       <BarSymbol name="ellipsis" fallback={Ellipsis} />
     </View>
+  )
+}
+
+/** A round button over the words of the transcript: Close and Search. */
+export function RoundButton({
+  symbol,
+  fallback,
+  label,
+  selected,
+  onPress,
+  testID,
+}: {
+  symbol: SFIconProps["name"]
+  fallback: SFIconProps["fallback"]
+  /** What VoiceOver reads. */
+  label: string
+  selected?: boolean
+  onPress: () => void
+  testID?: string
+}) {
+  return (
+    <Pressable
+      className="active:opacity-60"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...(selected === undefined ? {} : { accessibilityState: { selected } })}
+      onPress={onPress}
+      {...(testID ? { testID } : {})}
+    >
+      <BarSymbol name={symbol} fallback={fallback} round />
+    </Pressable>
   )
 }

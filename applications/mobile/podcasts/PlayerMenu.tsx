@@ -1,10 +1,8 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRouter } from "expo-router"
-import { Ellipsis } from "lucide-react-native"
 import { useMemo, useSyncExternalStore } from "react"
-import { View } from "react-native"
 
-import { Icon } from "@/components/ui/icon"
+import { MenuDots } from "@/apple-look/player/PlayerBars"
 import { Menu } from "@/components/ui/menu"
 import { setStarred } from "@/modules/podcasts/dbEpisodes"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -19,24 +17,23 @@ import {
 } from "@/modules/podcasts/routes"
 import { episodeShare, placeShare } from "@/modules/podcasts/share"
 
-import { type PlayerPanel } from "./PlayerPages"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { addBookmarkHere } from "./bookmarkHere"
 import { useEpisode } from "./hooks"
-import { useSheet } from "./playerSheetContext"
+import { type PlayerPanel } from "./playerPanel"
+import { useAdFindingLine } from "./useAdFindingLine"
 import { chapterActions, useChapters } from "./useChapters"
 
 /**
- * The "..." at the right of the title. The actions are built in playerMenuActions, short enough
- * to never need scrolling.
+ * The "…" in the strip, or at the right of the title. The actions are built in playerMenuActions,
+ * short enough to never need scrolling. At their head stands what ad finding came to.
  */
 export function PlayerMenu({
   onPanel,
 }: {
   onPanel: (panel: PlayerPanel) => void
 }) {
-  const sheet = useSheet()
   const router = useRouter()
   // The player is a modal, so its own segments name no tab: use the tab you were in.
   const tab = lastTabSegments()[0]
@@ -57,6 +54,7 @@ export function PlayerMenu({
   const saved = (stored?.starredAt ?? null) !== null
   const played = stored?.played ?? false
   const hasChapters = chapters.length > 0
+  const adLine = useAdFindingLine({ id }, show)
 
   // The actions stay the same object until something they show changes, so the menu is not sent
   // to SwiftUI again on every tick. The time to share from is read when the action is chosen.
@@ -68,6 +66,7 @@ export function PlayerMenu({
       router.push(href)
     }
     return playerMenuActions({
+      adLine,
       preview,
       saved,
       played,
@@ -121,6 +120,7 @@ export function PlayerMenu({
     episode,
     show,
     id,
+    adLine,
     preview,
     saved,
     played,
@@ -133,13 +133,7 @@ export function PlayerMenu({
   if (!actions) return null
   return (
     <Menu actions={actions}>
-      <View
-        className="size-11 items-center justify-center"
-        accessibilityRole="button"
-        accessibilityLabel="More: save, share, playlist, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings"
-      >
-        <Icon as={Ellipsis} size={24} color={sheet.ink} />
-      </View>
+      <MenuDots accessibilityLabel="More: save, share, playlist, go to the episode or show, chapters, notes, bookmarks, mark as played, show settings" />
     </Menu>
   )
 }

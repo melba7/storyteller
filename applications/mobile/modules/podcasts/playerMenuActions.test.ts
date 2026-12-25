@@ -68,6 +68,12 @@ describe("playerMenuActions", () => {
     ])
   })
 
+  it("begins with how ad finding stands, when there is something to say", () => {
+    const [first, ...others] = playerMenuActions(input({ adLine: "3 ads" }))
+    expect(first?.title).toBe("3 ads")
+    expect(others.every((section) => section.title === "")).toBe(true)
+  })
+
   it("keeps every feature reachable", () => {
     const ids = allIds(playerMenuActions(input()))
     for (const id of [

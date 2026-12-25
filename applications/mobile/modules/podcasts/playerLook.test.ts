@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest"
 import {
   PLAYER_FALLBACK_BACKGROUND,
   barFraction,
+  chapterCuts,
   chipRest,
-  chipRowSides,
   playerBackground,
   positionAt,
   progressFraction,
@@ -66,6 +66,19 @@ describe("the seek bar", () => {
   })
 })
 
+describe("chapterCuts", () => {
+  it("cuts the track where chapters begin, but not at its ends", () => {
+    const chapters = [{ start: 0 }, { start: 300 }, { start: 900 }]
+    expect(chapterCuts(chapters, 1200)).toEqual([0.25, 0.75])
+    expect(chapterCuts([{ start: 2 }, { start: 1199 }], 1200)).toEqual([])
+  })
+
+  it("cuts nothing while the length is not known", () => {
+    expect(chapterCuts([{ start: 300 }], null)).toEqual([])
+    expect(chapterCuts([{ start: 300 }], 0)).toEqual([])
+  })
+})
+
 describe("skipSymbol", () => {
   it("is the numbered symbol for the lengths that have one", () => {
     expect(skipSymbol("back", 15)).toBe("gobackward.15")
@@ -120,15 +133,5 @@ describe("the player's buttons", () => {
     expect(switchRest("#ffffff", true)).toBe("#ffffff99")
     expect(switchRest("#ffffff", false)).toBe(chipRest("#ffffff"))
     expect(switchRest("#000000", true)).toBe(chipRest("#000000"))
-  })
-
-  it("line up with the controls above them", () => {
-    // Upright, and before the row is measured: the controls' 32 points each side.
-    expect(chipRowSides(null, 375)).toEqual({ left: 32, right: 32 })
-    expect(chipRowSides(375, 375)).toEqual({ left: 32, right: 32 })
-    // The folded Duo, whose strip takes room at the right.
-    expect(chipRowSides(414, 466)).toEqual({ left: 32, right: 32 })
-    // A column beside the artwork, whose left side is half as wide.
-    expect(chipRowSides(327, 653)).toEqual({ left: 16, right: 32 })
   })
 })

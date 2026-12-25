@@ -1,13 +1,9 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { useRef } from "react"
-import {
-  ScrollView,
-  type ScrollViewInstance,
-  Switch,
-  View,
-  useColorScheme,
-} from "react-native"
+import { ScrollView, type ScrollViewInstance, Switch, View } from "react-native"
+import { useUniwind } from "uniwind"
 
+import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { Text } from "@/components/ui/text"
 import {
   chaptersMadeByPhone,
@@ -19,6 +15,7 @@ import { nativeIdFor } from "@/modules/podcasts/playback"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { switchRest } from "@/modules/podcasts/playerLook"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
@@ -28,9 +25,9 @@ import { rowPress } from "./rowPress"
 import { chapterActions } from "./useChapters"
 
 /**
- * The chapters of the episode under the player's top bar: the one playing is highlighted, a
- * tap plays from the start of a chapter, and each has a switch, under "Skip", to skip it. A
- * skipped chapter is jumped over as ads are, but one you tap or seek into plays.
+ * The chapters of the episode: the one playing says so, a tap plays from the start of a chapter,
+ * and each has a switch, under "Skip", to skip it. A skipped chapter is jumped over as ads are, but
+ * one you tap or seek into plays.
  */
 export function ChapterList({
   episodeId,
@@ -45,7 +42,7 @@ export function ChapterList({
   )
   const nativeId = usePlayerValue((v) => nativeIdFor(v, episodeId))
   const sheet = useSheet()
-  const switchOff = switchRest(sheet.ink, useColorScheme() !== "dark")
+  const switchOff = switchRest(sheet.ink, !isDarkTheme(useUniwind().theme))
   // The chapter playing is in sight when the list opens: on a short sheet it was cut in half below.
   const list = useRef<ScrollViewInstance>(null)
   const placed = useRef(false)
@@ -59,14 +56,19 @@ export function ChapterList({
   return (
     <View className="flex-1">
       {/* Above the list, so the switches keep their word while the chapters scroll. */}
-      <View className="flex-row items-end gap-3 px-3 pb-1">
-        <Text className="flex-1 text-sm" style={{ color: sheet.muted }}>
+      <View className="flex-row items-end gap-3 pb-1">
+        <Text
+          variant="caption"
+          className="flex-1"
+          style={{ color: sheet.muted }}
+        >
           {chaptersMadeByPhone(chapters) ? MADE_CHAPTERS_NOTE : ""}
         </Text>
         {/* What the switches under it do. Each says it to VoiceOver itself. */}
         <Text
-          className="w-16 text-center text-sm font-semibold"
-          style={{ color: sheet.tint }}
+          variant="caption"
+          className="text-center"
+          style={{ color: sheet.muted, width: SWITCH_ROOM }}
           maxFontSizeMultiplier={1.3}
           accessibilityElementsHidden
           importantForAccessibility="no"
@@ -74,11 +76,15 @@ export function ChapterList({
           Skip
         </Text>
       </View>
-      <ScrollView ref={list} contentContainerClassName="px-1 pb-6 gap-1">
+      <ScrollView
+        ref={list}
+        contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
+        showsVerticalScrollIndicator={false}
+      >
         {chapters.map((chapter, index) => (
           <View
             key={`${chapter.start}-${index}`}
-            className="flex-row items-center gap-3 rounded-xl px-2 py-2"
+            className="flex-row items-center gap-3"
             onLayout={
               index === playing
                 ? (event) => {
@@ -88,9 +94,6 @@ export function ChapterList({
                     if (y > 0) list.current?.scrollTo({ y, animated: false })
                   }
                 : undefined
-            }
-            style={
-              index === playing ? { backgroundColor: sheet.rest } : undefined
             }
           >
             <PressableScale
@@ -103,50 +106,57 @@ export function ChapterList({
               accessibilityState={{ selected: index === playing }}
               onPress={() => play(chapter)}
             >
-              <View className="min-h-12 flex-row items-center gap-3">
+              <View className="min-h-14 flex-row items-center gap-3 py-1.5">
                 {chapter.imageUrl ? (
                   <Artwork
                     uri={chapter.imageUrl}
                     size={44}
-                    className="rounded-lg"
+                    className="rounded-[5px] border-0"
                   />
                 ) : null}
-                <View className="flex-1">
+                <View
+                  className={chapter.skipped ? "flex-1 opacity-50" : "flex-1"}
+                >
                   <Text
-                    className={`text-base ${
-                      index === playing ? "font-bold" : "font-medium"
-                    } ${chapter.skipped ? "opacity-50" : ""}`}
+                    variant="queueTitle"
+                    className={index === playing ? "font-semibold" : ""}
                     style={{ color: sheet.ink }}
-                    numberOfLines={4}
+                    numberOfLines={3}
                   >
                     {chapter.title}
                   </Text>
                   <Text
-                    className="text-sm"
+                    variant="caption"
                     style={{
                       color: index === playing ? sheet.quiet : sheet.muted,
                     }}
                   >
-                    {formatTime(chapter.start)}
+                    {index === playing
+                      ? `${formatTime(chapter.start)} · Playing`
+                      : formatTime(chapter.start)}
                   </Text>
                 </View>
               </View>
             </PressableScale>
-            <Switch
-              // React Native puts a switch at the top of its row, and iOS draws its bar for a
-              // light page, which this sheet is not.
-              style={{ alignSelf: "center" }}
-              ios_backgroundColor={switchOff}
-              trackColor={{ false: switchOff }}
-              value={chapter.skipped}
-              accessibilityLabel={`Skip the chapter ${chapter.title}`}
-              onValueChange={(skipped) =>
-                chapterActions.setSkipped(nativeId, chapter.start, skipped)
-              }
-            />
+            <View className="items-center" style={{ width: SWITCH_ROOM }}>
+              <Switch
+                style={{ transform: [{ scale: 0.8 }] }}
+                // iOS draws its bar for a light page, which this one is not.
+                ios_backgroundColor={switchOff}
+                trackColor={{ false: switchOff }}
+                value={chapter.skipped}
+                accessibilityLabel={`Skip the chapter ${chapter.title}`}
+                onValueChange={(skipped) =>
+                  chapterActions.setSkipped(nativeId, chapter.start, skipped)
+                }
+              />
+            </View>
           </View>
         ))}
       </ScrollView>
     </View>
   )
 }
+
+/** The room of a switch, which its word stands over. */
+const SWITCH_ROOM = 56
