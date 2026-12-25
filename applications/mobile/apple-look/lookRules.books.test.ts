@@ -92,6 +92,17 @@ describe("The people on a book's page", () => {
   })
 })
 
+describe("The words beside the cover of a book's page", () => {
+  const top = SCREENS.get(join("apple-look", "books", "BookTop.tsx")) ?? ""
+
+  it("have a width of their own, so that a text breaks its lines there after a turn too", () => {
+    // With only `flex` the text ran out of the glass, one line for each paragraph, when the open phone
+    // was turned upright: until then the words had stood in the right half.
+    expect(top).toMatch(/width: wide\.words,\s*marginLeft: COLUMN\.gap/)
+    expect(top).not.toMatch(/\bflex: 1\b/)
+  })
+})
+
 describe("A book's tile", () => {
   const code = (...path: string[]) => SCREENS.get(join(...path)) ?? ""
   const TILE = code("apple-look", "books", "BookTile.tsx")

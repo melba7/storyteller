@@ -90,7 +90,12 @@ export function BookTop({
       <View
         style={
           wide
-            ? { flex: 1, marginLeft: COLUMN.gap, marginTop: -TITLE_AIR }
+            ? {
+                // With only `flex` it was as wide as its longest line once the open phone was turned.
+                width: wide.words,
+                marginLeft: COLUMN.gap,
+                marginTop: -TITLE_AIR,
+              }
             : { marginTop: title }
         }
       >
