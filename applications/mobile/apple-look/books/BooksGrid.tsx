@@ -46,7 +46,7 @@ export function BooksUnread() {
   return (
     <EmptyState
       icon={TriangleAlert}
-      title="Your Books Couldn't Be Read"
+      title="Your Books Couldn’t Be Read"
       body="They are still on this phone."
       tone="error"
       action={{ label: "Try Again", onPress: again }}
@@ -165,7 +165,7 @@ export function BooksGrid({
             <Text
               variant="second"
               className="text-muted-foreground"
-              style={{ paddingBottom: SPACE.underHeading }}
+              style={{ paddingBottom: SPACE.underFacts }}
               aria-hidden={reading}
             >
               {/* The line keeps its room, so the grid does not move down when the count comes. */}

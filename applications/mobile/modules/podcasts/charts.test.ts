@@ -230,7 +230,7 @@ describe("loadChart", () => {
     expect(await loadChart("1321", { ...deps, fetchFn: offline })).toEqual(old)
     await expect(
       loadChart("1488", { ...deps, fetchFn: offline }),
-    ).rejects.toThrow("Couldn't reach Apple's charts")
+    ).rejects.toThrow("Couldn’t reach Apple’s charts")
   })
 
   it("says plainly when Apple can't be reached, answers badly or sends junk", async () => {
@@ -242,7 +242,7 @@ describe("loadChart", () => {
           throw new Error("offline")
         },
       }),
-    ).rejects.toThrow("Couldn't reach Apple's charts")
+    ).rejects.toThrow("Couldn’t reach Apple’s charts")
     await expect(
       loadChart("1321", { ...base, fetchFn: async () => answer({}, 503) }),
     ).rejects.toThrow("status 503")
@@ -251,7 +251,7 @@ describe("loadChart", () => {
         ...base,
         fetchFn: async () => new Response("<html>", { status: 200 }),
       }),
-    ).rejects.toThrow("couldn't be read")
+    ).rejects.toThrow("couldn’t be read")
   })
 
   it("gives an empty chart, and keeps nothing, when the answer has no shows", async () => {
@@ -322,7 +322,7 @@ describe("getJson's timeout", () => {
         (error: Error) => error.message,
       )
       await vi.advanceTimersByTimeAsync(13_000)
-      expect(await result).toMatch(/Couldn't reach Apple's charts/)
+      expect(await result).toMatch(/Couldn’t reach Apple’s charts/)
     } finally {
       vi.useRealTimers()
     }
@@ -342,7 +342,7 @@ describe("getJson's timeout", () => {
         (error: Error) => error.message,
       )
       await vi.advanceTimersByTimeAsync(13_000)
-      expect(await result).toMatch(/Couldn't reach Apple's charts/)
+      expect(await result).toMatch(/Couldn’t reach Apple’s charts/)
     } finally {
       vi.useRealTimers()
     }

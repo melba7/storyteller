@@ -30,7 +30,7 @@ export function TrendingEpisodes() {
       shape={<ResultShape end={false} />}
       problem={
         state?.status === "missing"
-          ? "Couldn't reach Apple's charts. Check your connection."
+          ? "Couldn’t reach Apple’s charts. Check your connection."
           : null
       }
       onRetry={retry}

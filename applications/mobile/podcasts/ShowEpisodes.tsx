@@ -228,17 +228,17 @@ function NoEpisodes({ list }: { list: ShowList }) {
         {...(searching
           ? {
               icon: SearchX,
-              title: found.error ? "Search Didn't Work" : "No Episodes Found",
+              title: found.error ? "Search Didn’t Work" : "No Episodes Found",
               body:
                 found.error ??
-                "Titles, notes and the words said in this show's downloaded episodes are searched.",
+                "Titles, notes and the words said in this show’s downloaded episodes are searched.",
               ...(found.error ? { tone: "error" as const } : {}),
             }
           : episodes.error
             ? {
                 icon: CloudOff,
                 tone: "error" as const,
-                title: "The Episodes Couldn't Be Read",
+                title: "The Episodes Couldn’t Be Read",
                 body: episodes.error,
                 action: { label: "Try Again", onPress: () => list.refresh() },
               }

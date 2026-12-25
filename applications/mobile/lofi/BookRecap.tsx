@@ -70,7 +70,7 @@ function Told({ book, format }: { book: BookWithRelations; format: Format }) {
         {recap.again ? (
           <EmptyState
             icon={CircleAlert}
-            title="Couldn't Make the Recap"
+            title="Couldn’t Make the Recap"
             body={recap.why}
             action={{
               label: "Try Again",

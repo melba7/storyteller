@@ -17,6 +17,6 @@ export function useRideMinutes(): number {
 /** Changes the ride length; a failure to save shows a message and the old one comes back. */
 export function updateRideMinutes(minutes: number) {
   changeRideMinutes(minutes).catch((cause: unknown) =>
-    Alert.alert("The Setting Couldn't Be Saved", readableError(cause)),
+    Alert.alert("The Setting Couldn’t Be Saved", readableError(cause)),
   )
 }

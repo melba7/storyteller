@@ -47,7 +47,7 @@ export function websiteItem({ link }: Pick<Show, "link">) {
       key="website"
       icon="safari"
       onPress={() => {
-        Linking.openURL(url).catch(() => Alert.alert("The Website Didn't Open"))
+        Linking.openURL(url).catch(() => Alert.alert("The Website Didn’t Open"))
       }}
     >
       Open Website

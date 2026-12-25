@@ -34,7 +34,7 @@ const PROBLEMS = {
     body: "It may have been removed from this phone or from your book server.",
   },
   broken: {
-    title: "This Book Didn't Open",
+    title: "This Book Didn’t Open",
     body: "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
   },
 }

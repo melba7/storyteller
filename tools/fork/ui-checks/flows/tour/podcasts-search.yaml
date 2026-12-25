@@ -25,7 +25,7 @@ appId: ${APP_ID}
 - takeScreenshot: p23-search-closed
 - openLink: "storyteller://podcasts/(tabs)/(search)/preview?feed=${FEED_ONE}-gone"
 - extendedWaitUntil:
-    visible: "This show didn't open"
+    visible: "This Show Didn’t Open"
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 5000

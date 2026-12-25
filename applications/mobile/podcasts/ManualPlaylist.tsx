@@ -114,7 +114,7 @@ export function ManualPlaylist({
         },
         (cause: unknown) => {
           setOrder(null)
-          tell("The Episode Couldn't Be Moved", cause)
+          tell("The Episode Couldn’t Be Moved", cause)
         },
       )
     }, 400)
@@ -128,7 +128,7 @@ export function ManualPlaylist({
         const title = name?.trim() ?? ""
         if (title === "") return
         savePlaylist({ ...playlist, title }).catch((cause: unknown) =>
-          tell("The Playlist Couldn't Be Renamed", cause),
+          tell("The Playlist Couldn’t Be Renamed", cause),
         )
       },
       "plain-text",
@@ -151,7 +151,7 @@ export function ManualPlaylist({
               () => router.dismissTo(tabBase(segments)),
               (cause: unknown) => {
                 onLeaving(false)
-                tell("The Playlist Couldn't Be Deleted", cause)
+                tell("The Playlist Couldn’t Be Deleted", cause)
               },
             )
           },
@@ -170,7 +170,7 @@ export function ManualPlaylist({
         <EmptyState
           icon={ListMusic}
           tone="error"
-          title="This Playlist Couldn't Be Read"
+          title="This Playlist Couldn’t Be Read"
           body={entries.error}
           action={TRY_AGAIN}
         />

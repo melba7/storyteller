@@ -19,7 +19,7 @@ export async function sendSkipLog(
   const address = await ways.copyLog()
   if (!address) return "empty"
   if (!(await ways.canShare())) {
-    throw new Error("Sharing isn't available on this device.")
+    throw new Error("Sharing isn’t available on this device.")
   }
   await ways.share(address)
   return "shared"

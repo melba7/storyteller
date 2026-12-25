@@ -132,7 +132,7 @@ export function ResetStats({
   onDone: () => void
 }) {
   function ask(title: string, clears: string, reset: () => Promise<void>) {
-    Alert.alert(title, `This clears ${clears}. It can't be undone.`, [
+    Alert.alert(title, `This clears ${clears}. It can’t be undone.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Reset",
@@ -140,7 +140,7 @@ export function ResetStats({
         onPress: () => {
           reset().then(onDone, () =>
             Alert.alert(
-              "The Stats Couldn't Be Reset",
+              "The Stats Couldn’t Be Reset",
               "Try again in a moment.",
             ),
           )

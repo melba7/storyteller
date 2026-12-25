@@ -98,7 +98,7 @@ export function ChartList<T>({
                 <EmptyState
                   icon={CloudOff}
                   tone="error"
-                  title="This Chart Couldn't Be Loaded"
+                  title="This Chart Couldn’t Be Loaded"
                   body={problem}
                   action={{ label: "Try Again", onPress: onRetry }}
                 />

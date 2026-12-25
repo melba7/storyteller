@@ -96,7 +96,7 @@ export function Home() {
             <EmptyState
               icon={CloudOff}
               tone="error"
-              title="Your Shows Couldn't Be Read"
+              title="Your Shows Couldn’t Be Read"
               body={shows.error}
               action={{ label: "Try Again", onPress: () => void refresh() }}
             />
@@ -118,7 +118,7 @@ export function Home() {
           <InTheRoom>
             <EmptyState
               icon={WifiOff}
-              title="You're Offline"
+              title="You’re Offline"
               body="Nothing is saved on this phone yet. New episodes appear when you are back online."
               action={{ label: "Try Again", onPress: () => void refresh() }}
             />

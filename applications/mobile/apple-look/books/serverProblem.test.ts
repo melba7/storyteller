@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { serverProblem } from "./serverProblem"
 
-const LINE = "Couldn't reach your server. Check your connection."
+const LINE = "Couldn’t reach your server. Check your connection."
 
 describe("serverProblem", () => {
   it("says nothing while every server answers", () => {

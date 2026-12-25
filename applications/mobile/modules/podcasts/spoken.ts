@@ -5,7 +5,7 @@
 import { formatTime } from "./playbackRules"
 
 export const SPOKEN_EMPTY_NOTE =
-  "Episodes are searchable once they're downloaded and transcribed."
+  "Episodes are searchable once they’re downloaded and transcribed."
 
 /** One place the words were said, as Swift reports it. */
 export type SpokenFound = {

@@ -4,7 +4,7 @@
 // connectionStore.ts) and what data each section has.
 
 /** The line under Home's first heading while there is no connection. */
-export const OFFLINE_LINE = "You're offline. Showing what's on your phone."
+export const OFFLINE_LINE = "You’re offline. Showing what’s on your phone."
 
 /** What Home has to show, as counts. */
 export type HomeData = {

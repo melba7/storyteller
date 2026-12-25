@@ -114,8 +114,8 @@ export function PodcastShow({ id }: { id: string }) {
           <EmptyState
             icon={show.error ? CloudOff : SearchX}
             {...(show.error ? { tone: "error" as const } : {})}
-            title={show.error ? "This Show Didn't Open" : "Show Not Found"}
-            body={show.error ?? "This show isn't in your library."}
+            title={show.error ? "This Show Didn’t Open" : "Show Not Found"}
+            body={show.error ?? "This show isn’t in your library."}
             action={{ label: "Back", onPress: goBack }}
           />
         </BelowBar>

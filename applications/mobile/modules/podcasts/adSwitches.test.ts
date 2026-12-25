@@ -8,7 +8,7 @@ describe("AD_SWITCHES", () => {
   it("has one row for each switch, in the order of the screen", () => {
     expect(AD_SWITCHES.map((row) => row.title)).toEqual([
       "Sponsor Ads",
-      "The Hosts' Own Plugs",
+      "The Hosts’ Own Plugs",
       "Promos",
       "Intros and Credits",
     ])

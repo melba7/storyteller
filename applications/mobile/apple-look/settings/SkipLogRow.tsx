@@ -21,7 +21,7 @@ export function SkipLogRow() {
         Alert.alert("Nothing to Send", "No ad has been skipped yet.")
       }
     } catch (cause) {
-      Alert.alert("The Skip Log Couldn't Be Sent", readableError(cause))
+      Alert.alert("The Skip Log Couldn’t Be Sent", readableError(cause))
     } finally {
       setBusy(false)
     }

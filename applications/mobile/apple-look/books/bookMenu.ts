@@ -93,6 +93,11 @@ export function downloadEntries(
   )
 }
 
+/** What the app calls a status: the server's own "To read" in title case, any other as it is. */
+export function statusName(name: string): string {
+  return name === "To read" ? "To Read" : name
+}
+
 /** The reading statuses, with a check at the book's. */
 export function statusEntries(
   book: Pick<Book, "status">,
@@ -100,7 +105,7 @@ export function statusEntries(
 ): BookEntry[] {
   return statuses.map(({ uuid, name }) => ({
     id: `status-${uuid}`,
-    title: name,
+    title: statusName(name),
     ...(uuid === book.status?.uuid ? { on: true } : {}),
     does: { what: "status", status: uuid },
   }))

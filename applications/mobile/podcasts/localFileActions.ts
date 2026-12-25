@@ -27,7 +27,7 @@ export function localFileActions(episode: StoredEpisode) {
             const name = cleanName(text)
             if (name) {
               renameLocalEpisode(episode.id, name).catch(
-                report("The File Couldn't Be Renamed"),
+                report("The File Couldn’t Be Renamed"),
               )
             }
           },
@@ -50,7 +50,7 @@ export function localFileActions(episode: StoredEpisode) {
               style: "destructive",
               onPress: () =>
                 deleteLocalEpisode(episode.id).catch(
-                  report("The File Couldn't Be Deleted"),
+                  report("The File Couldn’t Be Deleted"),
                 ),
             },
           ],

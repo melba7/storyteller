@@ -209,11 +209,11 @@ describe("playerAdLine", () => {
         ads: adsInfo,
       })
     expect(line(ads("found", { count: 2, prepared: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(
       line(ads("noAds", { prepared: true }), transcript("transcribing")),
-    ).toBe("Your Mac's marks")
+    ).toBe("Your Mac’s marks")
     expect(
       adsToShow(
         true,
@@ -232,7 +232,7 @@ describe("playerAdLine", () => {
         ads: adsInfo,
       })
     expect(line(ads("found", { count: 2, macMarks: true }), "downloaded")).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     // A stream whose episode has the marks says so instead of "without ad skipping".
     expect(
@@ -241,7 +241,7 @@ describe("playerAdLine", () => {
         download: undefined,
         ads: ads("waiting", { macMarks: true }),
       }),
-    ).toBe("Your Mac's marks")
+    ).toBe("Your Mac’s marks")
     // Nothing new without the marks.
     expect(line(ads("found", { count: 2 }), "downloaded")).toBe("2 ads found")
     expect(playerAdLine({ ...base, download: undefined })).toBe(
@@ -250,7 +250,7 @@ describe("playerAdLine", () => {
   })
 
   it("shows the Mac's marks on a stream when the player says its skips come from them", () => {
-    const marks = "Your Mac's marks"
+    const marks = "Your Mac’s marks"
     // No ads info for a stream (it is not in the table of downloads): the player's flag says it.
     expect(playerAdLine({ ...base, download: undefined, macMarks: true })).toBe(
       marks,
@@ -306,14 +306,14 @@ describe("playerAdLine", () => {
         transcript: transcript("transcribing", { percent: 10 }),
         ads: ads("unavailable", { reason: "Apple Intelligence is off" }),
       }),
-    ).toBe("Ads can't be found: Apple Intelligence is off")
+    ).toBe("Ads can’t be found: Apple Intelligence is off")
     expect(
       playerAdLine({
         ...base,
         download: download("downloaded"),
         ads: ads("unavailable"),
       }),
-    ).toBe("Ads can't be found")
+    ).toBe("Ads can’t be found")
   })
 
   it("a failure of this episode's search is one short line", () => {
@@ -328,7 +328,7 @@ describe("playerAdLine", () => {
       })
       expect(line).toBe("Ad check paused. Trying again soon")
       expect(line.length).toBeLessThanOrEqual(40)
-      expect(line).not.toContain("can't be found")
+      expect(line).not.toContain("can’t be found")
       // It does not repeat the reason, or any part of it.
       expect(line).not.toContain("Finding ads stopped")
       expect(line).not.toContain("model")
@@ -345,7 +345,7 @@ describe("playerAdLine", () => {
     ).toBe("Ad check paused. Trying again soon")
   })
 
-  it("keeps 'Ads can't be found' for the reasons that belong to the phone", () => {
+  it("keeps 'Ads can’t be found' for the reasons that belong to the phone", () => {
     for (const reason of [
       "Apple Intelligence is off",
       "The model is downloading",
@@ -360,7 +360,7 @@ describe("playerAdLine", () => {
           transcript: transcript("done"),
           ads: ads("unavailable", { reason }),
         }),
-      ).toBe(`Ads can't be found: ${reason}`)
+      ).toBe(`Ads can’t be found: ${reason}`)
     }
     // Any other reason that is not a failed search keeps its old words as well.
     expect(
@@ -369,7 +369,7 @@ describe("playerAdLine", () => {
         download: download("downloaded"),
         ads: ads("unavailable", { reason: "The transcript could not be read" }),
       }),
-    ).toBe("Ads can't be found: The transcript could not be read")
+    ).toBe("Ads can’t be found: The transcript could not be read")
   })
 
   it("says what was found, not a failure, when ads were found before it", () => {
@@ -392,14 +392,14 @@ describe("playerAdLine", () => {
         download: download("downloaded"),
         transcript: transcript("unsupported", { reason: "Needs iOS 26" }),
       }),
-    ).toBe("Ads can't be found: Needs iOS 26")
+    ).toBe("Ads can’t be found: Needs iOS 26")
     expect(
       playerAdLine({
         ...base,
         download: download("downloaded"),
         transcript: transcript("failed"),
       }),
-    ).toBe("Ads can't be found: Transcribing failed")
+    ).toBe("Ads can’t be found: Transcribing failed")
   })
 })
 

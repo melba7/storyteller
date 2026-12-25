@@ -25,7 +25,7 @@ export function nameProblem(
   fonts: readonly CustomFont[],
 ): string | null {
   if (name === "") return "The font needs a name."
-  if (/[/\\:]/.test(name)) return "A name can't have / \\ or : in it."
+  if (/[/\\:]/.test(name)) return "A name can’t have / \\ or : in it."
   const taken = [
     "Literata",
     "OpenDyslexic",

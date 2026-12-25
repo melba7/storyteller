@@ -148,7 +148,7 @@ function DownloadList({
           <EmptyState
             icon={CloudOff}
             tone="error"
-            title="Your Downloads Couldn't Be Read"
+            title="Your Downloads Couldn’t Be Read"
             body={episodes.error}
             action={TRY_AGAIN}
           />

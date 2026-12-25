@@ -62,7 +62,7 @@ export function problemFor(read: LinkedFileRead): string | null {
     case "notLinked":
       return NOT_LINKED
     case "folderGone":
-      return "The linked folder can't be opened"
+      return "The linked folder can’t be opened"
     case "missing":
       return "No Apple Podcasts file in the folder yet"
     case "notDownloaded":

@@ -19,6 +19,6 @@ function isDown(failure: Failure): boolean {
  */
 export function serverProblem(failures: readonly Failure[]): string | null {
   return failures.some(isDown)
-    ? "Couldn't reach your server. Check your connection."
+    ? "Couldn’t reach your server. Check your connection."
     : null
 }

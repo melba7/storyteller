@@ -8,7 +8,7 @@ describe("readableError", () => {
     const error = new Error(
       "Call to function 'Podcasts.fetchFeed' has been rejected.\n→ Caused by: This link isn't a podcast feed.",
     )
-    expect(readableError(error)).toBe("This link isn't a podcast feed.")
+    expect(readableError(error)).toBe("This link isn’t a podcast feed.")
   })
 
   it("keeps a plain message", () => {
@@ -28,13 +28,13 @@ describe("readableError", () => {
         `Call to function 'Podcasts.fetchFeed' has been rejected.\n→ Caused by: ${text}`,
       )
     expect(readableError(wrapped("cannot decode raw data"))).toBe(
-      "The podcast's server sent something that can't be read. Try again later.",
+      "The podcast’s server sent something that can’t be read. Try again later.",
     )
     expect(
       readableError(wrapped("The Internet connection appears to be offline.")),
-    ).toBe("No internet connection. Try again when you're online.")
+    ).toBe("No internet connection. Try again when you’re online.")
     expect(readableError(new TypeError("Network request failed"))).toBe(
-      "No internet connection. Try again when you're online.",
+      "No internet connection. Try again when you’re online.",
     )
     expect(readableError(wrapped("The request timed out."))).toBe(
       "The server took too long to answer. Try again later.",
@@ -43,7 +43,7 @@ describe("readableError", () => {
       readableError(
         wrapped("A server with the specified hostname could not be found."),
       ),
-    ).toBe("The server can't be reached right now.")
+    ).toBe("The server can’t be reached right now.")
   })
 
   it("says what a server's number means, and what one can do", () => {
@@ -54,20 +54,20 @@ describe("readableError", () => {
         ),
       )
     expect(podcasts(404)).toBe(
-      "This show's feed has moved or ended, so try searching for its name.",
+      "This show’s feed has moved or ended, so try searching for its name.",
     )
     expect(podcasts(410)).toBe(podcasts(404))
     expect(podcasts(403)).toBe(
-      "This feed is private, and its server doesn't let the app in.",
+      "This feed is private, and its server doesn’t let the app in.",
     )
     expect(podcasts(503)).toBe(
-      "The podcast's server has a problem right now, so try again later.",
+      "The podcast’s server has a problem right now, so try again later.",
     )
     for (const part of ["podcast directory", "charts"])
       expect(
         readableError(new Error(`Apple's ${part} answered with status 503.`)),
       ).toBe(
-        "Apple's podcast directory has a problem right now, so try again later.",
+        "Apple’s podcast directory has a problem right now, so try again later.",
       )
   })
 })

@@ -88,7 +88,7 @@ function ServerGroup({ server }: { server: Server }) {
         <GroupedSection footer={problem ? <Problem>{problem}</Problem> : null}>
           <View className="gap-1.5 px-5 pt-5 pb-6">
             <Text variant="headline" className="text-center">
-              {signedOut ? "You're Not Signed In" : "Your Sign-In Has Ended"}
+              {signedOut ? "You’re Not Signed In" : "Your Sign-In Has Ended"}
             </Text>
             <Text
               variant="second"

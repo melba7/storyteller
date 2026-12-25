@@ -122,7 +122,7 @@ export function playlistProblem(
     return "No episode is both longer and shorter than that."
   }
   if (autoDownload && rules.downloaded === "notDownloaded") {
-    return "Episodes that aren't downloaded can't be downloaded by themselves. Turn off Auto-download, or change Downloaded."
+    return "Episodes that aren’t downloaded can’t be downloaded by themselves. Turn off Auto-download, or change Downloaded."
   }
   return null
 }

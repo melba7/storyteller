@@ -3,7 +3,13 @@ import { describe, expect, it } from "vitest"
 
 import { type UUID } from "@/uuid"
 
-import { bookMenu, downloadEntries, entryOf, statusEntries } from "./bookMenu"
+import {
+  bookMenu,
+  downloadEntries,
+  entryOf,
+  statusEntries,
+  statusName,
+} from "./bookMenu"
 import { type Format } from "./carryOn"
 
 type Book = Parameters<typeof bookMenu>[0]
@@ -84,7 +90,13 @@ describe("a book's menu", () => {
 
   it("finds an entry by its id, also inside another", () => {
     const menu = bookMenu(book({}), { statuses: STATUSES, available: [] })
-    expect(entryOf(menu, "status-s1")?.title).toBe("To read")
+    expect(entryOf(menu, "status-s1")?.title).toBe("To Read")
     expect(entryOf(menu, "nothing")).toBeUndefined()
+  })
+
+  it("writes the server's own status like the app's other names, and no other", () => {
+    expect(statusName("To read")).toBe("To Read")
+    expect(statusName("Reading")).toBe("Reading")
+    expect(statusName("Lent to a friend")).toBe("Lent to a friend")
   })
 })

@@ -36,7 +36,7 @@ export function SearchNote({
           accessibilityRole="alert"
         >
           {offline
-            ? "You're offline. Only your own shows were searched."
+            ? "You’re offline. Only your own shows were searched."
             : problem}
         </Text>
         <WordButton
@@ -64,7 +64,7 @@ export function SearchFailed({
   return offline && onTranscripts ? (
     <EmptyState
       icon={WifiOff}
-      title="You're Offline"
+      title="You’re Offline"
       body="Nothing in your own shows matches. Transcripts can still be searched."
       action={{ label: "Search Transcripts", onPress: onTranscripts }}
     />
@@ -72,7 +72,7 @@ export function SearchFailed({
     <EmptyState
       icon={CloudOff}
       tone="error"
-      title="Search Didn't Work"
+      title="Search Didn’t Work"
       body={problem}
       action={{ label: "Try Again", onPress: onRetry }}
     />
@@ -94,7 +94,7 @@ export function SearchNothing({
       body={
         shows
           ? "There are shows with these words, but no episodes."
-          : "Try fewer words, or paste the show's link."
+          : "Try fewer words, or paste the show’s link."
       }
       action={{ label: "Search Transcripts", onPress: onTranscripts }}
     />

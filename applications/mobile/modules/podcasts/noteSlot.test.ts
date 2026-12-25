@@ -79,7 +79,7 @@ describe("adFindingMoves", () => {
       "",
       "3 ads found",
       "No ads found",
-      "Your Mac's marks",
+      "Your Mac’s marks",
       "Finding ads stopped",
     ]) {
       expect(adFindingMoves(line)).toBe(false)

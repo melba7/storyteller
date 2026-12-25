@@ -37,7 +37,7 @@ export function StatsPage() {
         <EmptyState
           icon={CircleAlert}
           tone="error"
-          title="Your Stats Couldn't Be Read"
+          title="Your Stats Couldn’t Be Read"
           body="Try again in a moment."
           action={{ label: "Try Again", onPress: load }}
         />

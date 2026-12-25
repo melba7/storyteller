@@ -14,6 +14,6 @@ export async function shareContent(build: () => ShareMessage | null) {
   try {
     await Share.share({ title: content.title, message: content.message })
   } catch (cause) {
-    Alert.alert("The Episode Couldn't Be Shared", readableError(cause))
+    Alert.alert("The Episode Couldn’t Be Shared", readableError(cause))
   }
 }

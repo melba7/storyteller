@@ -83,7 +83,7 @@ export function PodcastPreview({
         <BelowBar>
           <EmptyState
             icon={error === FEED_GONE ? SearchX : CloudOff}
-            title="This Show Didn't Open"
+            title="This Show Didn’t Open"
             body={error}
             action={{ label: "Try Again", onPress: again }}
           />

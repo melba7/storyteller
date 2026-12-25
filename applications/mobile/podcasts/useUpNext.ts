@@ -133,20 +133,20 @@ export function addToUpNext(
   place: "next" | "last",
 ) {
   queueWithSavedPlace(episode, show, place).catch((cause: unknown) =>
-    tell("The Episode Couldn't Be Added", cause),
+    tell("The Episode Couldn’t Be Added", cause),
   )
 }
 
 /** Moves a queued episode to the top or bottom. */
 export function moveToEnd(item: UpNextItem, place: "next" | "last") {
   requeue(item, place).catch((cause: unknown) =>
-    tell("The Episode Couldn't Be Moved", cause),
+    tell("The Episode Couldn’t Be Moved", cause),
   )
 }
 
 export function removeQueued(id: string) {
   removeFromUpNext(id).catch((cause: unknown) =>
-    tell("The Episode Couldn't Be Removed", cause),
+    tell("The Episode Couldn’t Be Removed", cause),
   )
 }
 
@@ -155,7 +155,7 @@ export function moveQueued(from: number, to: number) {
   publish(orderAfterMove(current, from, to))
   moveInUpNext(from, to).catch((cause: unknown) => {
     reread()
-    tell("The Episode Couldn't Be Moved", cause)
+    tell("The Episode Couldn’t Be Moved", cause)
   })
 }
 
@@ -171,7 +171,7 @@ export function confirmClear(count: number) {
         style: "destructive",
         onPress: () => {
           clearUpNext().catch((cause: unknown) =>
-            tell("Up Next Couldn't Be Cleared", cause),
+            tell("Up Next Couldn’t Be Cleared", cause),
           )
         },
       },

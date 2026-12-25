@@ -72,7 +72,7 @@ export function AboutPage() {
           }
         />
         <LinkRow
-          title="Today's Log"
+          title="Today’s Log"
           onPress={() => pushOnce(router, ACCOUNT_LOG_HREF)}
         />
       </GroupedSection>

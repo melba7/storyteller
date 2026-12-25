@@ -164,7 +164,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
         <EmptyState
           icon={ListEnd}
           title="Up Next Needs the iOS App"
-          body="This version of the app can't play podcasts."
+          body="This version of the app can’t play podcasts."
         />
       </ListState>
     )

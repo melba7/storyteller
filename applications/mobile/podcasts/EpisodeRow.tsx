@@ -184,10 +184,13 @@ function EpisodeRowView({
         titleColor={titleColor}
         text={line ?? [...dateParts, length].filter(Boolean).join(" \u00b7 ")}
         sign={
-          <DownloadSign
-            info={download}
-            colors={{ muted: tone.quiet, tint: tone.accent }}
-          />
+          // On the Downloaded page every row would have it.
+          from === "downloads" && download?.state === "downloaded" ? null : (
+            <DownloadSign
+              info={download}
+              colors={{ muted: tone.quiet, tint: tone.accent }}
+            />
+          )
         }
         line={!last && !chosen}
         end={end === undefined && !picking ? more : end}

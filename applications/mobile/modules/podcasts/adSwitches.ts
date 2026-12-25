@@ -17,7 +17,7 @@ export const AD_SWITCHES: readonly AdSwitchRow[] = [
   },
   {
     key: "skipOwnPlugs",
-    title: "The Hosts' Own Plugs",
+    title: "The Hosts’ Own Plugs",
     body: "Patreon, merch, a review",
   },
   {

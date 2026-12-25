@@ -60,7 +60,7 @@ export function AdResults() {
         <EmptyState
           icon={CircleAlert}
           tone="error"
-          title="The Results Couldn't Be Read"
+          title="The Results Couldn’t Be Read"
           body="Try again in a moment."
           action={{ label: "Try Again", onPress: load }}
         />

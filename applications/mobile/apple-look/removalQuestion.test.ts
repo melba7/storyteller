@@ -31,7 +31,12 @@ describe("removing a book's files", () => {
       audiobook: downloaded as unknown as Book["audiobook"],
     })
     expect(removalTakesBook(both, "ebook")).toBe(false)
-    expect(removalQuestion(both, "ebook").action).toBe("Remove")
+    expect(removalQuestion(both, "ebook")).toEqual({
+      title: "Remove Download?",
+      message:
+        "The ebook’s files go from this phone. The book stays in your library.",
+      action: "Remove",
+    })
   })
 
   it("only removes the files of a book that a server has", () => {

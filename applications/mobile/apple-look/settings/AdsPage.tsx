@@ -16,7 +16,7 @@ import { FactRow, LinkRow, SwitchRow } from "./rows"
 import { useAdSettings, useSwitchState } from "./useAdSettings"
 
 const HOW_IT_WORKS =
-  "Works while streaming too. Ads it isn't sure about are skipped as well: you can undo any skip."
+  "Works while streaming too. Ads it isn’t sure about are skipped as well: you can undo any skip."
 
 /** Whether the phone also reads the marks that GitHub makes while the Mac is closed. */
 const backupIsSet = () => loadBackup().then((saved) => saved !== null)
@@ -34,7 +34,7 @@ export function AdsPage() {
         footer={
           unavailable === null
             ? HOW_IT_WORKS
-            : `Ads can't be found right now: ${unavailable}`
+            : `Ads can’t be found right now: ${unavailable}`
         }
       >
         {AD_SWITCHES.map((row) => (

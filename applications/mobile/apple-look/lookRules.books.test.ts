@@ -27,7 +27,7 @@ describe("Books lists", () => {
       GRID.indexOf("export function BooksUnread"),
       GRID.indexOf("export function PullProblem"),
     )
-    expect(unread).toContain("Your Books Couldn't Be Read")
+    expect(unread).toContain("Your Books Couldn’t Be Read")
     expect(unread).not.toMatch(/\buse\w+Query\(/)
   })
 

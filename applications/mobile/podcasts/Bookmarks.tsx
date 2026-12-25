@@ -82,7 +82,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
             {...(bookmarks.error
               ? {
                   tone: "error" as const,
-                  title: "Your Bookmarks Couldn't Be Read",
+                  title: "Your Bookmarks Couldn’t Be Read",
                   body: bookmarks.error,
                   action: TRY_AGAIN,
                 }

@@ -58,7 +58,7 @@ export function EpisodeNotes({
     player
       .playFrom(episode, show, seconds)
       .catch((cause: unknown) =>
-        Alert.alert("The Episode Didn't Start", readableError(cause)),
+        Alert.alert("The Episode Didn’t Start", readableError(cause)),
       )
   }
   return (

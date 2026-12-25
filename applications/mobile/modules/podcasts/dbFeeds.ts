@@ -65,7 +65,7 @@ async function readMovedFeed(feedUrl: string): Promise<PodcastFeedData | null> {
 export async function fetchFeed(feedUrl: string): Promise<PodcastFeedData> {
   const feed = await readFeed(feedUrl, null)
   // Nothing was sent to compare with, so the phone cannot say "unchanged".
-  if (isUnchanged(feed)) throw new Error("The feed couldn't be read.")
+  if (isUnchanged(feed)) throw new Error("The feed couldn’t be read.")
   return feed
 }
 
@@ -195,7 +195,7 @@ async function follow(feedUrl: string): Promise<Show> {
   })
   notifyLibraryChanged()
   const show = await getShow(id)
-  if (!show) throw new Error("The show couldn't be saved.")
+  if (!show) throw new Error("The show couldn’t be saved.")
   return show
 }
 

@@ -56,7 +56,7 @@ export function SpeedSheet() {
 function keep(show: Show, speed: number | null) {
   saveShowSettings(show.id, { ...show.settings, speed }).catch(
     (cause: unknown) => {
-      Alert.alert("The Speed Couldn't Be Saved", readableError(cause))
+      Alert.alert("The Speed Couldn’t Be Saved", readableError(cause))
     },
   )
 }

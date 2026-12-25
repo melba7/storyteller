@@ -82,7 +82,7 @@ export function AdsNote({ show }: { show: Show }) {
       }}
       accessibilityRole="link"
       accessibilityLabel="Ads skip by themselves on this show"
-      accessibilityHint="Opens the show's settings"
+      accessibilityHint="Opens the show’s settings"
       onPress={timedPress(() =>
         pushOnce(router, settingsHref(segments, show.id)),
       )}

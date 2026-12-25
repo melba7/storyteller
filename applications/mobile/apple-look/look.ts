@@ -9,6 +9,8 @@ export const SPACE = {
   shelves: 40,
   /** Under a section's heading, before its tiles or rows. */
   underHeading: 13,
+  /** Under a page's grey line of facts, before its first row of covers. */
+  underFacts: 16,
   /** Between a cover and its first line. */
   underCover: 9,
   /** Between two rows of a grid of covers. */

@@ -159,7 +159,7 @@ function ShowList() {
         <EmptyState
           icon={Podcast}
           title="Podcasts Need the iOS App"
-          body="This version of the app can't read podcast feeds."
+          body="This version of the app can’t read podcast feeds."
         />
       </ListState>
     )
@@ -181,7 +181,7 @@ function ShowList() {
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="Your Shows Couldn't Be Read"
+          title="Your Shows Couldn’t Be Read"
           body={shows.error}
           action={{ label: "Try Again", onPress: () => void refresh() }}
         />
@@ -199,7 +199,14 @@ function ShowList() {
         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
       }
       ListHeaderComponent={
-        <View style={{ paddingLeft: left, paddingRight: right }}>
+        <View
+          style={{
+            paddingLeft: left,
+            paddingRight: right,
+            // The head keeps 8 free by itself, which is enough over rows with air of their own.
+            paddingBottom: isList ? 0 : SPACE.underFacts - 8,
+          }}
+        >
           <ListHead
             title="Shows"
             facts={showFacts(

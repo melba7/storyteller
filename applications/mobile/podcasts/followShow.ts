@@ -32,7 +32,7 @@ export function followFeed({
         symbol: { name: "plus.circle", fallback: CirclePlus },
       })
     },
-    (cause: unknown) => tell(`${title} Couldn't Be Followed`, cause),
+    (cause: unknown) => tell(`${title} Couldn’t Be Followed`, cause),
   )
 }
 
@@ -54,7 +54,7 @@ export function confirmUnfollow(
         style: "destructive",
         onPress: () => {
           unsubscribe(show.id).then(gone, (cause: unknown) =>
-            tell(`${show.title} Couldn't Be Unfollowed`, cause),
+            tell(`${show.title} Couldn’t Be Unfollowed`, cause),
           )
         },
       },
@@ -68,6 +68,6 @@ export async function playShow(show: Show) {
     const target = showPlayTarget(await listEpisodes(show.id))
     if (target) await player.playEpisode(target.episode, show)
   } catch (cause) {
-    tell("The Show Didn't Start", cause)
+    tell("The Show Didn’t Start", cause)
   }
 }

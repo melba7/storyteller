@@ -83,8 +83,8 @@ export function ShowSettingsScreen({ id }: { id: string }) {
         <EmptyState
           icon={show.error ? CircleAlert : Podcast}
           {...(show.error ? { tone: "error" as const } : {})}
-          title={show.error ? "This Show Didn't Open" : "Show Not Found"}
-          body={show.error ?? "This show isn't in your library."}
+          title={show.error ? "This Show Didn’t Open" : "Show Not Found"}
+          body={show.error ?? "This show isn’t in your library."}
           action={{ label: "Back", onPress: () => router.back() }}
         />
       </SettingsPage>
@@ -113,7 +113,7 @@ function Settings({ show }: { show: Show }) {
     saveShowSettings(show.id, next).catch((cause: unknown) => {
       pending.current = null
       console.warn("Couldn't save the show's settings", cause)
-      Alert.alert("The Setting Couldn't Be Saved", readableError(cause))
+      Alert.alert("The Setting Couldn’t Be Saved", readableError(cause))
     })
   }
 
@@ -204,7 +204,7 @@ function Settings({ show }: { show: Show }) {
               onChoose={(skipAds) => change({ skipAds })}
             />
             <MenuRow
-              title="The Hosts' Own Plugs"
+              title="The Hosts’ Own Plugs"
               value={settings.skipPlugs}
               choices={FOLLOW}
               label={followLabel}

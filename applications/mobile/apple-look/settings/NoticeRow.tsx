@@ -66,7 +66,7 @@ export function NoticeRow({
       await save(wanted)
     } catch {
       setOn(before)
-      Alert.alert("The Setting Couldn't Be Saved", "Try again in a moment.")
+      Alert.alert("The Setting Couldn’t Be Saved", "Try again in a moment.")
     }
   }
 

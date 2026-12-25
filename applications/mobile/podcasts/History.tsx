@@ -23,7 +23,7 @@ function confirmClear() {
         onPress: () => {
           clearHistory().catch((cause: unknown) =>
             Alert.alert(
-              "The History Couldn't Be Cleared",
+              "The History Couldn’t Be Cleared",
               readableError(cause),
             ),
           )

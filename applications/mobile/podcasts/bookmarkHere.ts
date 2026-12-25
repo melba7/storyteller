@@ -23,6 +23,6 @@ export function addBookmarkHere() {
       )
     },
     (cause: unknown) =>
-      Alert.alert("The Bookmark Couldn't Be Added", readableError(cause)),
+      Alert.alert("The Bookmark Couldn’t Be Added", readableError(cause)),
   )
 }

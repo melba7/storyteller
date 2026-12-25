@@ -8,6 +8,6 @@ export function passedOverNotice(count: number | undefined): string | null {
   if (!count || !Number.isFinite(count) || count < 1) return null
   const whole = Math.floor(count)
   return whole === 1
-    ? "1 episode isn't on your phone. It stays in Up Next."
-    : `${whole} episodes aren't on your phone. They stay in Up Next.`
+    ? "1 episode isn’t on your phone. It stays in Up Next."
+    : `${whole} episodes aren’t on your phone. They stay in Up Next.`
 }

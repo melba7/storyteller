@@ -9,7 +9,7 @@ appId: ${APP_ID}
 - inputText: "no cover"
 - tapOn: "Read No Cover at All"
 - extendedWaitUntil:
-    visible: "This Book Didn't Open"
+    visible: "This Book Didn’t Open"
     timeout: 20000
 # The spinner behind the message keeps this waiting, so the picture shows the late Back button too.
 - waitForAnimationToEnd:

@@ -18,7 +18,7 @@ export const SOUND_CHECK_ANSWERS: {
   { value: "tooLoud", label: "Too Loud", hint: "gets in the way of the voice" },
   { value: "clear", label: "Clear", hint: "easy to hear with the voice" },
   { value: "faint", label: "Faint", hint: "only just there" },
-  { value: "cantHear", label: "Can't Hear", hint: "not there at all" },
+  { value: "cantHear", label: "Can’t Hear", hint: "not there at all" },
   {
     value: "wrongSound",
     label: "Wrong Sound",

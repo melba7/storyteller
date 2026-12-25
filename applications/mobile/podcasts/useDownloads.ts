@@ -224,12 +224,12 @@ export function pressDownload(
             ),
         )
         .catch((cause: unknown) =>
-          tell("The Episode Couldn't Be Downloaded", cause),
+          tell("The Episode Couldn’t Be Downloaded", cause),
         )
       return
     case "cancel":
       cancelDownload(episode.id).catch((cause: unknown) =>
-        tell("The Download Couldn't Be Canceled", cause),
+        tell("The Download Couldn’t Be Canceled", cause),
       )
       return
     case "delete":
@@ -250,7 +250,7 @@ export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
         style: "destructive",
         onPress: () => {
           deleteDownload(episode.id).catch((cause: unknown) =>
-            tell("The Download Couldn't Be Deleted", cause),
+            tell("The Download Couldn’t Be Deleted", cause),
           )
         },
       },

@@ -35,7 +35,7 @@ describe("sendSkipLog", () => {
         canShare: async () => false,
         share,
       }),
-    ).rejects.toThrow("Sharing isn't available on this device.")
+    ).rejects.toThrow("Sharing isn’t available on this device.")
     expect(share).not.toHaveBeenCalled()
   })
 

@@ -75,7 +75,7 @@ function FollowButton({ show }: { show: AnyShow }) {
         symbol: { name: "checkmark", fallback: Check },
       })
     } catch (cause) {
-      Alert.alert(`${show.title} Couldn't Be Followed`, readableError(cause))
+      Alert.alert(`${show.title} Couldn’t Be Followed`, readableError(cause))
     } finally {
       setAdding(false)
     }

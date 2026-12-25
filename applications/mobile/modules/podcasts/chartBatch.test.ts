@@ -409,7 +409,7 @@ describe("startChartLoad", () => {
     chart: "top",
     data: undefined,
     loading: false,
-    error: "Couldn't reach Apple's charts.",
+    error: "Couldn’t reach Apple’s charts.",
   }
 
   it("keeps the error on screen when a quiet round starts", () => {

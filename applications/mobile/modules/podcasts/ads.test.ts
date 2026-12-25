@@ -46,10 +46,10 @@ describe("adsStatus", () => {
 
   it("says when some parts could not be checked", () => {
     expect(adsStatus(info("noAds", { unchecked: true }))).toBe(
-      "Couldn't check some parts for ads",
+      "Couldn’t check some parts for ads",
     )
     expect(adsStatus(info("found", { count: 2, unchecked: true }))).toBe(
-      "2 ads found. Couldn't check some parts",
+      "2 ads found. Couldn’t check some parts",
     )
     expect(adsStatus(info("found", { count: 1, unchecked: false }))).toBe(
       "1 ad found",
@@ -58,14 +58,14 @@ describe("adsStatus", () => {
 
   it("says a copy the Mac prepared is prepared, with ads or without", () => {
     expect(adsStatus(info("found", { count: 3, prepared: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("noAds", { prepared: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(
       withAds("Downloaded", info("found", { count: 1, prepared: true })),
-    ).toBe("Downloaded · Your Mac's marks")
+    ).toBe("Downloaded · Your Mac’s marks")
     // Not prepared, or not saying: the words are the ordinary ones.
     expect(adsStatus(info("found", { count: 3, prepared: false }))).toBe(
       "3 ads found",
@@ -75,10 +75,10 @@ describe("adsStatus", () => {
 
   it("says the Mac's marks when they are what skips on a publisher copy", () => {
     expect(adsStatus(info("found", { count: 2, macMarks: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("noAds", { macMarks: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("finding", { macMarks: true }))).toBe("Finding ads")
     expect(adsStatus(info("found", { count: 2, macMarks: false }))).toBe(
@@ -99,7 +99,7 @@ describe("adsStatus", () => {
     expect(
       adsStatus(info("unavailable", { reason: "Apple Intelligence is off" })),
     ).toBe("Apple Intelligence is off")
-    expect(adsStatus(info("unavailable"))).toBe("Can't find ads")
+    expect(adsStatus(info("unavailable"))).toBe("Can’t find ads")
   })
 
   it("shows one short line for a failure of this episode's own search", () => {

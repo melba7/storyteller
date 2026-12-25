@@ -15,6 +15,7 @@ import {
   downloadEntries,
   entryOf,
   statusEntries,
+  statusName,
 } from "./bookMenu"
 import { downloadLook } from "./bookPage"
 import { type Format, carryOn } from "./carryOn"
@@ -59,14 +60,14 @@ export function BookPills({
       ) : null}
       {status ? (
         <PillMenu
-          label={`Reading status, ${status.name}`}
+          label={`Reading status, ${statusName(status.name)}`}
           entries={statusEntries(book, statuses)}
           act={act}
         >
           <SmallPill
-            label={status.name}
+            label={statusName(status.name)}
             symbol={STATUS}
-            accessibilityLabel={status.name}
+            accessibilityLabel={statusName(status.name)}
           />
         </PillMenu>
       ) : null}

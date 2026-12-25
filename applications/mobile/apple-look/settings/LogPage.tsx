@@ -48,7 +48,7 @@ export function LogPage() {
   }, [])
 
   function clear() {
-    Alert.alert("Clear Today's Log?", undefined, [
+    Alert.alert("Clear Today’s Log?", undefined, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Clear",
@@ -103,18 +103,18 @@ export function LogPage() {
         )}
       />
       <SettingsBar
-        title="Today's Log"
+        title="Today’s Log"
         right={
           <>
             <Stack.Toolbar.Button
               icon="square.and.arrow.up"
-              accessibilityLabel="Share today's log"
+              accessibilityLabel="Share today’s log"
               disabled={empty}
               onPress={share}
             />
             <Stack.Toolbar.Button
               icon="trash"
-              accessibilityLabel="Clear today's log"
+              accessibilityLabel="Clear today’s log"
               disabled={empty}
               onPress={clear}
             />

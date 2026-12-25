@@ -173,7 +173,7 @@ function playFrom(episode: StoredEpisode, show: Show, seconds: number) {
   player
     .playFrom(episode, show, seconds)
     .catch((cause: unknown) =>
-      Alert.alert("The Episode Didn't Start", readableError(cause)),
+      Alert.alert("The Episode Didn’t Start", readableError(cause)),
     )
 }
 

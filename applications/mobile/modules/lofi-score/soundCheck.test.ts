@@ -68,7 +68,7 @@ describe("sound check wording", () => {
       "Too Loud",
       "Clear",
       "Faint",
-      "Can't Hear",
+      "Can’t Hear",
       "Wrong Sound",
     ])
     expect(SOUND_CHECK_ANSWERS.every((a) => a.hint.length > 0)).toBe(true)
@@ -131,7 +131,7 @@ describe("sound check results", () => {
         "    roomTone soft: fs123, gain +6 dB (at the gain cap)",
         "    missing: clock",
         "2. #300-320 water river.runningTap full: could not play",
-        "3. #405-411 oneOff doorKnock: Can't Hear",
+        "3. #405-411 oneOff doorKnock: Can’t Hear",
         "    (no sounds playing)",
         "    one-offs missing: doorKnock",
         "    (sounds volume changed to -4 dB)",

@@ -69,7 +69,7 @@ export const AD_CHECK_PAUSED = "Ad check paused. Trying again soon"
  * prepared by the Mac, or the Mac's marks of the night before are found again in the phone's own
  * copy. The screens draw a Mac symbol beside these words.
  */
-export const MAC_MARKS = "Your Mac's marks"
+export const MAC_MARKS = "Your Mac’s marks"
 
 export function adsStatus(info: AdsInfo | undefined): string {
   if (!info) return ""
@@ -87,15 +87,15 @@ export function adsStatus(info: AdsInfo | undefined): string {
       const count = Math.max(0, Math.floor(info.count ?? 0))
       const found = count === 1 ? "1 ad found" : `${count} ads found`
       return info.unchecked === true
-        ? `${found}. Couldn't check some parts`
+        ? `${found}. Couldn’t check some parts`
         : found
     }
     case "noAds":
       return info.unchecked === true
-        ? "Couldn't check some parts for ads"
+        ? "Couldn’t check some parts for ads"
         : "No ads found"
     case "unavailable": {
-      const reason = info.reason ?? "Can't find ads"
+      const reason = info.reason ?? "Can’t find ads"
       // The reasons that belong to the phone ("Apple Intelligence is off") keep their words.
       return reason.startsWith(SEARCH_STOPPED) ? AD_CHECK_PAUSED : reason
     }

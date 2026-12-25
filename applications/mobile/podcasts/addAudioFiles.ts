@@ -10,6 +10,6 @@ export async function addAudioFiles(): Promise<void> {
     const summary = await pickAndAddAudioFiles()
     if (summary) Alert.alert("Your Files", summary)
   } catch (cause) {
-    Alert.alert("The Files Couldn't Be Added", readableError(cause))
+    Alert.alert("The Files Couldn’t Be Added", readableError(cause))
   }
 }

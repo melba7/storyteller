@@ -78,7 +78,7 @@ export function BookPage({ uuid }: { uuid: UUID }) {
           <EmptyState
             icon={BookX}
             title="Book Not Found"
-            body="This book isn't in your library any more."
+            body="This book isn’t in your library any more."
             action={{ label: "Back", onPress: goBack }}
           />
         </BelowBar>

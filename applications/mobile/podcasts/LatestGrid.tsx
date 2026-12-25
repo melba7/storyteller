@@ -99,7 +99,7 @@ export function LatestGrid({
               <EmptyState
                 icon={CloudOff}
                 tone="error"
-                title="The New Episodes Couldn't Be Read"
+                title="The New Episodes Couldn’t Be Read"
                 body={latest.error}
                 action={{ label: "Try Again", onPress: again }}
               />

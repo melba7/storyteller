@@ -91,7 +91,7 @@ function BackupForm({ onSaved }: { onSaved: (repo: string) => void }) {
       </GroupedSection>
       <GroupedSection
         title="Token"
-        footer="It is kept in the phone's keychain and never shown again."
+        footer="It is kept in the phone’s keychain and never shown again."
       >
         <FieldRow
           label="Backup token"

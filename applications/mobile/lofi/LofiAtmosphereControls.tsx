@@ -76,7 +76,7 @@ export function LofiAtmosphereControls({
             isUsual ? undefined : (
               <WordButton
                 label="Reset"
-                accessibilityLabel="Reset the sounds' volume"
+                accessibilityLabel="Reset the sounds’ volume"
                 onPress={() => void atmosphere.setLevel(null)}
               />
             )
@@ -90,7 +90,7 @@ export function LofiAtmosphereControls({
               fallback={Volume1}
             />
             <Slider
-              accessibilityLabel="The sounds' volume under the voice"
+              accessibilityLabel="The sounds’ volume under the voice"
               disabled={!sounds.enabled}
               className="flex-1"
               start={quietest}

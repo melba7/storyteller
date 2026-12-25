@@ -205,7 +205,7 @@ function EpisodeList({
               ? {
                   icon: empty.icon,
                   tone: "error" as const,
-                  title: "The Episodes Couldn't Be Read",
+                  title: "The Episodes Couldn’t Be Read",
                   body: episodes.error,
                   action: TRY_AGAIN,
                 }

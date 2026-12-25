@@ -60,13 +60,13 @@ export function PublisherRest({
         <EmptyState
           icon={Podcast}
           title="No Shows Found"
-          body="Apple's directory has no shows by this publisher."
+          body="Apple’s directory has no shows by this publisher."
         />
       ) : (
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="These Shows Couldn't Be Loaded"
+          title="These Shows Couldn’t Be Loaded"
           body={error}
           action={{ label: "Try Again", onPress: onRetry }}
         />

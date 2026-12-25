@@ -301,7 +301,7 @@ function note({
   shown: number
   hidden: number
 }): string {
-  if (pages === 0) return "The words of this book can't be read."
+  if (pages === 0) return "The words of this book can’t be read."
   if (typed === "") {
     return "Type a few words and tap the place you were looking for. What comes later in the book stays hidden until you ask for it."
   }

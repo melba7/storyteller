@@ -43,7 +43,7 @@ export async function importOpmlFile(
   try {
     text = await FileSystem.readAsStringAsync(file.uri)
   } catch {
-    throw new OpmlError("The file couldn't be read.")
+    throw new OpmlError("The file couldn’t be read.")
   }
   const { feeds, ignored } = parseOpml(text)
   const followed = (await listShows()).map((show) => show.feedUrl)
@@ -56,7 +56,7 @@ export async function exportOpmlFile(): Promise<number> {
   const shows = feedShows(await listShows())
   if (shows.length === 0) return 0
   if (!(await Sharing.isAvailableAsync())) {
-    throw new Error("Sharing isn't available on this device.")
+    throw new Error("Sharing isn’t available on this device.")
   }
   const uri = `${FileSystem.cacheDirectory ?? ""}podcasts.opml`
   await FileSystem.writeAsStringAsync(uri, writeOpml(shows, new Date()))

@@ -62,8 +62,8 @@ export function PodcastEpisode({
             <EmptyState
               icon={problem ? CloudOff : SearchX}
               {...(problem ? { tone: "error" as const } : {})}
-              title={problem ? "This Episode Didn't Open" : "Episode Not Found"}
-              body={problem ?? "This episode isn't in your library."}
+              title={problem ? "This Episode Didn’t Open" : "Episode Not Found"}
+              body={problem ?? "This episode isn’t in your library."}
               action={{
                 label: "Back",
                 onPress: () => {

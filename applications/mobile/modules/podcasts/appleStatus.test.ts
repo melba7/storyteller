@@ -22,7 +22,7 @@ describe("problemFor", () => {
   it("says in plain words why there is nothing to read", () => {
     expect(problemFor({ status: "notLinked" })).toBe(NOT_LINKED)
     expect(problemFor({ status: "folderGone" })).toBe(
-      "The linked folder can't be opened",
+      "The linked folder can’t be opened",
     )
     expect(problemFor({ status: "missing" })).toBe(
       "No Apple Podcasts file in the folder yet",

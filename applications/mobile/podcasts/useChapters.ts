@@ -61,7 +61,7 @@ export function useChapters(episodeId: string): readonly PodcastChapter[] {
 
 function run(action: Promise<void> | undefined) {
   action?.catch((cause: unknown) =>
-    Alert.alert("The Chapter Didn't Start", readableError(cause)),
+    Alert.alert("The Chapter Didn’t Start", readableError(cause)),
   )
 }
 

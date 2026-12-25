@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's feed link reader (see FORK.md).
 
-const NOT_A_LINK = "That doesn't look like a web link."
+const NOT_A_LINK = "That doesn’t look like a web link."
 
 // scheme://[login@]host[:port][/path][?query][#fragment]
 const LINK = /^(https?):\/\/([^/?#\s]+)([/?][^\s#]*)?(#\S*)?$/i

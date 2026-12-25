@@ -14,7 +14,7 @@ export type ImportSummary = {
 }
 
 function reasonOf(cause: unknown): string {
-  return cause instanceof Error ? cause.message : "It couldn't be followed."
+  return cause instanceof Error ? cause.message : "It couldn’t be followed."
 }
 
 /**

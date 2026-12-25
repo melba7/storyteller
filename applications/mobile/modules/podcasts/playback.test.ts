@@ -183,7 +183,7 @@ describe("an episode that Swift starts from Up Next", () => {
     handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 2 })
     await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
     expect(playback.getView().notice).toBe(
-      "2 episodes aren't on your phone. They stay in Up Next.",
+      "2 episodes aren’t on your phone. They stay in Up Next.",
     )
   })
 

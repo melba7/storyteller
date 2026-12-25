@@ -26,7 +26,7 @@ describe("a font that is added", () => {
     expect(nameProblem("", fonts)).toBe("The font needs a name.")
     expect(nameProblem("bookerly", fonts)).toContain("already a font named")
     expect(nameProblem("Literata", [])).toContain("already a font named")
-    expect(nameProblem("a/b", fonts)).toContain("can't have")
+    expect(nameProblem("a/b", fonts)).toContain("can’t have")
     expect(nameProblem("Georgia", fonts)).toBeNull()
   })
 })

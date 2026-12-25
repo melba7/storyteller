@@ -80,7 +80,7 @@ describe("importFeeds", () => {
     expect(summary.failed).toEqual([
       {
         title: "mailto:me@example.com",
-        reason: "That doesn't look like a web link.",
+        reason: "That doesn’t look like a web link.",
       },
     ])
   })
