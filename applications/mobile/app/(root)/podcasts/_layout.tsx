@@ -7,6 +7,7 @@ import {
   useMemo,
   useRef,
 } from "react"
+import { useReducedMotion } from "react-native-reanimated"
 import { ScopedTheme, Uniwind, useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
@@ -20,8 +21,8 @@ import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 type ThemeName = ComponentProps<typeof ScopedTheme>["theme"]
 
 /**
- * The tabs, the account sheet (Profile) and the player as sheets that slides up over them and swipes down,
- * and the transcript as a page over the whole display. Everything in the section, the sheets and
+ * The tabs, the account sheet (Profile), the player that slides up over the whole glass and is pulled
+ * down again, and the transcript as a page over the whole display. Everything in the section, the sheets and
  * the mini player too, takes its colours from the listener's chosen theme (Profile > Appearance)
  * because the whole section sits inside one ScopedTheme. iOS draws the top bars itself, light or
  * dark by what the navigation theme says, so the section has one of its own: with the app's,
@@ -100,6 +101,7 @@ const playerListeners = {
 /** The stack, with the theme's background behind the screens while they slide. */
 function ThemedStack() {
   const background = useCSSVariable("--color-background") as string
+  const reduceMotion = useReducedMotion()
   return (
     <Stack
       screenOptions={{
@@ -112,7 +114,13 @@ function ThemedStack() {
       <Stack.Screen
         name="player"
         dangerouslySingular
-        options={{ presentation: "modal" }}
+        options={{
+          // It fills the glass of an open iPhone Duo, where a sheet is a card in the middle, and
+          // the page below shows while it is pulled down (apple-look/player/PullDown.tsx).
+          presentation: "transparentModal",
+          animation: reduceMotion ? "fade" : "slide_from_bottom",
+          contentStyle: { backgroundColor: "transparent" },
+        }}
         listeners={playerListeners}
       />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
