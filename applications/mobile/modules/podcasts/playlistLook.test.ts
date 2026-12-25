@@ -10,7 +10,6 @@ import {
   entryDetails,
   entryLabel,
   episodeCount,
-  fourCovers,
   listFacts,
   playlistLine,
   playlistSymbol,
@@ -80,18 +79,6 @@ describe("downloadLine", () => {
   it("says how far the download has come", () => {
     const queued = { episodeId: "e", state: "queued", updatedAt: 0 } as const
     expect(downloadLine(NOW, queued, NOW)).toBe("Today · Waiting to download")
-  })
-})
-
-describe("fourCovers", () => {
-  it("takes the first four different covers", () => {
-    expect(fourCovers(["a", "b", "a", null, "c", "d", "e"])).toEqual([
-      "a",
-      "b",
-      "c",
-      "d",
-    ])
-    expect(fourCovers([null])).toEqual([])
   })
 })
 

@@ -12,11 +12,7 @@ import {
 import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { orderRowHeight } from "@/modules/podcasts/playerFrame"
-import {
-  entryLabel,
-  fourCovers,
-  listFacts,
-} from "@/modules/podcasts/playlistLook"
+import { entryLabel, listFacts } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
 import { tabBase } from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
@@ -26,7 +22,6 @@ import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { ListState, TRY_AGAIN, useLatestAction } from "./ListState"
-import { PlaylistCover } from "./PlaylistCover"
 import { PlaylistEntryRow, takeOut } from "./PlaylistEntryRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useHeldWhileLeaving } from "./hooks"
@@ -190,15 +185,6 @@ export function ManualPlaylist({
         <ListHead
           title={playlist.title}
           facts={listFacts(list.map(({ episode }) => episode))}
-          picture={
-            <PlaylistCover
-              covers={fourCovers(
-                list.map(
-                  ({ episode, show }) => show?.imageUrl ?? episode.imageUrl,
-                ),
-              )}
-            />
-          }
           onPlay={() => void playAll(list)}
         />
       }

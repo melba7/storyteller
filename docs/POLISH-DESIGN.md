@@ -292,8 +292,9 @@ Next, own playlists, Downloaded, Bookmarks), and with a cover of 68 for what one
 finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
 line under a row starts at its words, and the dots stand at the row's end. A row
 in an order has its title on up to two lines and is as high as its words: 56
-with one line, 79 with two. The title runs up to 12 before the handle. One line
-of facts under the title, then the pill, then the rows.
+with one line, 79 with two. The title runs up to 12 before the handle. Every
+list begins in one way: one or two quiet lines of 17 with 4 between them, then
+the pill at the page's side, then the rows. A playlist has no picture there.
 
 **A download has one place**, before the dots, on rows and on cards: a round
 arrow to tap, a ring while it waits and loads, an exclamation mark after it

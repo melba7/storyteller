@@ -88,6 +88,19 @@ describe("the Library and its lists", () => {
     expect(filesWith(/<BooksGrid\b/, /<Halves\b/)).toEqual([])
   })
 
+  it("begin in one way: quiet lines of one size, then the pill at the page's side", () => {
+    const head = code("ListHead")
+    expect(head.match(/<Text\b/g)).toHaveLength(2)
+    expect(head.match(/variant="second"/g)).toHaveLength(2)
+    expect(head.indexOf("{children}")).toBeLessThan(head.indexOf("<MainPill"))
+    // Nothing stands beside the pill, so Play is at the same place on every list.
+    expect(head).not.toMatch(/picture/)
+    for (const name of ["Downloads", "EpisodeListScreen", "ManualPlaylist"]) {
+      expect(code(name), name).toMatch(/<ListHead\b/)
+      expect(code(name), name).not.toMatch(/picture=|<MainPill/)
+    }
+  })
+
   it("draw every list of episodes with the one row", () => {
     for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
       expect(code(name), name).toMatch(/<EpisodeRow\b/)
