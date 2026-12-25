@@ -39,19 +39,21 @@ export default function BookScreen() {
   const isAudioLoading = useAppSelector(
     (state) => state.bookshelf.isAudioLoading,
   )
-  const showEpub =
-    !!book &&
-    !!locator &&
-    drawn && // LOFI-FORK
-    isNotBackground &&
-    !isAudioLoading
-  useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
-
   // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
   useReaderPage()
   const [asked, setAsked] = useState(false)
   const isPutAway =
-    useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) === null
+    useAppSelector((state) => state.bookshelf.currentlyPlayingBookUuid) ===
+      null && asked
+
+  const showEpub =
+    !!book &&
+    !!locator &&
+    !isPutAway && // LOFI-FORK
+    drawn && // LOFI-FORK
+    isNotBackground &&
+    !isAudioLoading
+  useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
 
   useEffect(() => {
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
@@ -84,11 +86,7 @@ export default function BookScreen() {
         <ReaderWaiting
           uuid={uuid}
           problem={
-            isSuccess && !book
-              ? "missing"
-              : asked && isPutAway
-                ? "broken"
-                : null
+            isSuccess && !book ? "missing" : isPutAway ? "broken" : null
           }
         />
       ) : (

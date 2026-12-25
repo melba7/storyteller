@@ -126,8 +126,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 15,
-      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. While the player lies over it, the player has the say over speed, sounds and place. A book that would not open is said on the page alone, without an alert (lofi/bookPlayerPage.ts)."
+      "markers": 16,
+      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. While the player lies over it, the player has the say over speed, sounds and place. A book that would not open is said on the page alone, without an alert (lofi/bookPlayerPage.ts), also when it has a place: the page stood empty then."
     },
     {
       "file": "applications/mobile/components/BookTransferFeedback.tsx",
