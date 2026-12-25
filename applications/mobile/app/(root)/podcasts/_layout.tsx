@@ -78,9 +78,6 @@ export default function PodcastsLayout() {
         dangerouslySingular
         options={{ presentation: "fullScreenModal", animation: "fade" }}
       />
-      {/* The player's two sheets, as high as what is in them. */}
-      <Stack.Screen name="speed" options={PLAYER_SHEET} />
-      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
     </Stack>
   )
 }
