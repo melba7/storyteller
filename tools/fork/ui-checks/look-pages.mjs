@@ -40,6 +40,8 @@ const LINKS = {
   fonts: ["settings", "custom-fonts"],
   "books-player": [PLAYER],
   speed: [PLAYER, "speed-menu?uuid={lamp}"],
+  sleep: [PLAYER, "sleep"],
+  sounds: [PLAYER, "sounds"],
   reader: [READER],
   "reader-contents": [READER, `navigation-menu/toc?${inBook}`],
   "reader-bookmarks": [READER, `navigation-menu/bookmarks?${inBook}`],

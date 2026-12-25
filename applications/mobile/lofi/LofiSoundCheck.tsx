@@ -1,4 +1,4 @@
-// LOFI-FORK: the sound check in the atmosphere panel: plays a few spots of the
+// LOFI-FORK: the sound check behind a row of the sounds' sheet: plays a few spots of the
 // book already heard (or its opening) and asks how each one sounded (see
 // FORK.md).
 import AsyncStorage from "@react-native-async-storage/async-storage"
@@ -8,8 +8,9 @@ import { useKeepAwake } from "expo-keep-awake"
 import { useEffect, useRef, useState } from "react"
 import { AppState, Share, View } from "react-native"
 
-import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
-import { Button } from "@/components/ui/button"
+import { MainPill } from "@/apple-look/Buttons"
+import { GroupedRow } from "@/apple-look/GroupedList"
+import { SheetSection } from "@/apple-look/player/SheetSection"
 import { Text } from "@/components/ui/text"
 import { logger } from "@/logger"
 import { LofiScore } from "@/modules/lofi-score"
@@ -144,11 +145,12 @@ export function LofiSoundCheck({ atmosphere }: Props) {
 
   if (state && ["jumping", "listening", "asking"].includes(phase)) {
     const stop = state.stops[state.index]
+    const asking = phase === "asking" && stop !== undefined
     return (
       <>
         <KeepAwake />
-        <GroupedSection
-          title={`Sound check, ${state.index + 1} of ${state.stops.length}`}
+        <SheetSection
+          title={`Spot ${state.index + 1} of ${state.stops.length}`}
         >
           <GroupedRow
             title={
@@ -164,7 +166,7 @@ export function LofiSoundCheck({ atmosphere }: Props) {
             }
             subtitle={stop ? stopLabel(stop) : undefined}
           />
-          {phase === "asking" && stop
+          {asking
             ? SOUND_CHECK_ANSWERS.map(({ value, label, hint }) => (
                 <GroupedRow
                   key={value}
@@ -176,23 +178,23 @@ export function LofiSoundCheck({ atmosphere }: Props) {
                 />
               ))
             : null}
-          {phase === "asking" && stop ? (
-            <GroupedRow className="py-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onPress={() => void check.playAgain()}
-              >
-                <Text>Play it again</Text>
-              </Button>
-            </GroupedRow>
+        </SheetSection>
+        <SheetSection>
+          {asking ? (
+            <GroupedRow
+              title="Play It Again"
+              tinted
+              hideChevron
+              onPress={() => void check.playAgain()}
+            />
           ) : null}
-          <GroupedRow className="py-1">
-            <Button variant="ghost" size="sm" onPress={() => void check.stop()}>
-              <Text>Stop the sound check</Text>
-            </Button>
-          </GroupedRow>
-        </GroupedSection>
+          <GroupedRow
+            title="Stop the Sound Check"
+            tinted
+            hideChevron
+            onPress={() => void check.stop()}
+          />
+        </SheetSection>
       </>
     )
   }
@@ -201,65 +203,50 @@ export function LofiSoundCheck({ atmosphere }: Props) {
   const standIns =
     atmosphere.status?.atmosphere.source === "standIns" ||
     atmosphere.status?.atmosphere.source === "mixed"
-  const message = state?.message ?? reason
   const notes = [
+    phase === "done" ? "Thanks, that is the sound check done." : null,
     phase === "restoring" ? "Putting your place back…" : null,
-    message,
+    state?.message ?? reason,
     standIns && !reason
       ? "Some sounds are stand-ins, not recordings, so they may sound off."
       : null,
   ].filter((note): note is string => !!note)
   return (
-    <GroupedSection
-      footer={
-        notes.length > 0 ? (
-          <View className="gap-1">
-            {notes.map((note) => (
-              <Text key={note} className="text-muted-foreground text-[13px]">
-                {note}
-              </Text>
-            ))}
-          </View>
-        ) : undefined
-      }
-    >
-      <GroupedRow
-        title="Sound check"
-        subtitle="About 3 minutes: a few spots you have already heard, or from the book's opening if you are not far in, then a question for each. Your place is kept."
-        trailing={
-          <Button
-            accessibilityLabel="Start the sound check"
-            variant="secondary"
-            size="sm"
-            disabled={
-              phase === "starting" ||
-              phase === "restoring" ||
-              reason !== null ||
-              !bookUuid
-            }
-            onPress={() => {
-              if (bookUuid) void check.start(bookUuid)
-            }}
-          >
-            <Text>{phase === "starting" ? "Starting…" : "Start"}</Text>
-          </Button>
+    <View className="gap-4 pt-1">
+      <Text className="text-muted-foreground px-2 text-center" variant="body">
+        About 3 minutes: a few spots you have already heard, or from the book’s
+        opening if you are not far in, then a question for each. Your place is
+        kept.
+      </Text>
+      {notes.map((note) => (
+        <Text key={note} className="px-2 text-center" variant="body">
+          {note}
+        </Text>
+      ))}
+      <MainPill
+        wide
+        label={phase === "starting" ? "Starting…" : "Start"}
+        accessibilityLabel="Start the sound check"
+        disabled={
+          phase === "starting" ||
+          phase === "restoring" ||
+          reason !== null ||
+          !bookUuid
         }
+        onPress={() => {
+          if (bookUuid) void check.start(bookUuid)
+        }}
       />
-      {phase === "done" ? (
-        <GroupedRow title="Thanks, that's the sound check done." />
-      ) : null}
       {lastResults ? (
-        <GroupedRow className="py-1">
-          <Button
-            accessibilityLabel="Share the sound check results"
-            variant="ghost"
-            size="sm"
+        <SheetSection className="mt-0">
+          <GroupedRow
+            title="Share the Last Results"
+            tinted
+            hideChevron
             onPress={() => void Share.share({ message: lastResults })}
-          >
-            <Text>Share results</Text>
-          </Button>
-        </GroupedRow>
+          />
+        </SheetSection>
       ) : null}
-    </GroupedSection>
+    </View>
   )
 }

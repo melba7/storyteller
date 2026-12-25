@@ -1,19 +1,44 @@
-// LOFI-FORK: the order of the Books player's sleep times (see FORK.md).
+// LOFI-FORK: the order and the words of a book's sleep times (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { bookSleepChoices } from "./sleepChoices"
+import { bookSleepTimes, sleepClock, sleepSpoken } from "./sleepChoices"
 
-describe("the Books sleep timer's choices", () => {
-  it("list the times shortest first and Off last", () => {
+describe("the Books sleep timer's times", () => {
+  it("are listed shortest first", () => {
     for (const dev of [false, true]) {
-      const choices = bookSleepChoices(dev)
-      expect(choices.at(-1)).toEqual({ id: "off", title: "Off" })
-      const times = choices.slice(0, -1).map((each) => each.ms ?? 0)
+      const times = bookSleepTimes(dev).map((each) => each.ms)
       expect(times).toEqual([...times].sort((a, b) => a - b))
       expect(times.every((ms) => ms > 0)).toBe(true)
     }
-    expect(bookSleepChoices(false).map((each) => each.title)).toContain(
-      "15 min",
-    )
+  })
+
+  it("are minutes, up to two hours", () => {
+    const times = bookSleepTimes(false)
+    expect(times.map((each) => each.title)).toEqual([
+      "5",
+      "10",
+      "15",
+      "30",
+      "45",
+      "60",
+      "90",
+      "120",
+    ])
+    expect(times[2]!.label).toBe("15 minutes")
+  })
+})
+
+describe("the time left on the timer", () => {
+  it("counts minutes over an hour as an hour", () => {
+    expect(sleepClock(59.2)).toBe("1:00")
+    expect(sleepClock(725)).toBe("12:05")
+    expect(sleepClock(3725)).toBe("1:02:05")
+    expect(sleepClock(-3)).toBe("0:00")
+  })
+
+  it("is said in words", () => {
+    expect(sleepSpoken(725)).toBe("12 minutes")
+    expect(sleepSpoken(40)).toBe("40 seconds")
+    expect(sleepSpoken(61)).toBe("1 minute")
   })
 })

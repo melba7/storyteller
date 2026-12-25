@@ -10,6 +10,8 @@
     "applications/mobile/app/(root)/listening-stats.tsx",
     "applications/mobile/app/(root)/navigation-menu/previously.tsx",
     "applications/mobile/app/(root)/navigation-menu/search.tsx",
+    "applications/mobile/app/(root)/sleep.tsx",
+    "applications/mobile/app/(root)/sounds.tsx",
     "applications/mobile/app/+native-intent.tsx",
     "applications/mobile/apple-look/",
     "applications/mobile/fork.config.ts",
