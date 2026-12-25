@@ -42,7 +42,19 @@ function mixed(seed, first, others) {
   return [...first, ...rest.map(([, show]) => show)].slice(0, 24)
 }
 
-/** The rows of the charts: the top shows, the top of every category and the top episodes. */
+/** All that one publisher makes, as publisher.ts keeps it: the followed shows, and 13 others. */
+const publisher = (author, own, shows) => ({
+  more: false,
+  shows: [
+    ...own.filter((show) => show.author === author),
+    ...shows.slice(4, 17),
+  ].map(({ appleId, ...show }) => ({ ...show, id: appleId, author })),
+})
+
+/**
+ * The rows of the charts: the top shows, the top of every category, the top episodes, and one
+ * publisher's shows.
+ */
 export function chartRows(base, now) {
   const shows = CHART_SHOWS.map(({ title, author }, n) =>
     entry(`chart-${n}`, title, author, 990_000 + n, base),
@@ -71,6 +83,10 @@ export function chartRows(base, now) {
     audioUrl: `${base}/chart-${n}.m4a`,
   }))
   rows.push(["chart:top-episodes-2", episodes])
+  rows.push([
+    "publisher:gullpointradio",
+    publisher("Gull Point Radio", own, shows),
+  ])
   return rows.map(
     ([key, value]) =>
       `INSERT OR REPLACE INTO cache (key, value, saved_at) VALUES (${sql(key)}, ${sql(JSON.stringify(value))}, ${now});`,

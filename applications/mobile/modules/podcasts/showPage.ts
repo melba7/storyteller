@@ -44,6 +44,15 @@ export function showTop({
   }
 }
 
+/** The parts of a page's colour as the themes and `colorOf` write it, "#0b1426" or "rgb(1, 49, 98)". */
+export function rgbOf(color: string): Rgb {
+  const hex = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})/i.exec(color)
+  const [red = 0, green = 0, blue = 0] = hex
+    ? hex.slice(1).map((part) => Number.parseInt(part, 16))
+    : (color.match(/\d+(?:\.\d+)?/g) ?? []).map(Number)
+  return [red, green, blue]
+}
+
 const MELT_STEPS = 10
 
 /**
@@ -72,4 +81,20 @@ const LETTER = 8.6
 /** A guess whether a text needs no more than two lines of `width`, before it was laid out. */
 export function fitsTwoLines(words: string, width: number) {
   return words.length <= Math.floor((width / LETTER) * 1.85)
+}
+
+/** The field's words, the longest first. The last ones are for very large text. */
+const FIELD_WORDS = [
+  "Search episodes and transcripts",
+  "Episodes and transcripts",
+  "Search",
+] as const
+
+/** What a letter in the field is wide at the text size of the design, with Bold Text. */
+const FIELD_LETTER = 8.15
+
+/** The words for a field that has so much room for them: iOS cuts longer ones off in a letter. */
+export function fieldWords(room: number, textScale: number): string {
+  const letters = Math.floor(room / (FIELD_LETTER * textScale))
+  return FIELD_WORDS.find((words) => words.length <= letters) ?? "Search"
 }

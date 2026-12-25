@@ -19,26 +19,31 @@ describe("episodeTop", () => {
   const over = { height: 98, atSide: false }
 
   it("has Apple's large picture in the left half and on the upright open phone", () => {
-    expect(episodeTop({ width: 439, height: 618 }, side)).toEqual({
+    expect(episodeTop({ width: 475.5, height: 669 }, true, side)).toEqual({
       side: 300,
       top: 36,
     })
-    expect(episodeTop({ width: 620, height: 878 }, over)).toEqual({
+    expect(episodeTop({ width: 669, height: 951 }, false, over)).toEqual({
       side: 300,
       top: 108,
     })
   })
 
-  it("has a smaller one on the closed phone, and on an iPhone", () => {
-    expect(episodeTop({ width: 393, height: 660 }, side).side).toBe(200)
-    expect(episodeTop({ width: 393, height: 852 }, over)).toEqual({
+  it("has a smaller one on the closed phone, in Split View and on an iPhone", () => {
+    expect(episodeTop({ width: 466, height: 678 }, false, side)).toEqual({
+      side: 200,
+      top: 36,
+    })
+    expect(episodeTop({ width: 469, height: 669 }, false, side).side).toBe(200)
+    expect(episodeTop({ width: 402, height: 874 }, false, over)).toEqual({
       side: 200,
       top: 108,
     })
   })
 
   it("leaves room for the words on a phone on its side", () => {
-    expect(episodeTop({ width: 660, height: 393 }, side).side).toBe(160)
+    expect(episodeTop({ width: 678, height: 466 }, false, side).side).toBe(160)
+    expect(episodeTop({ width: 874, height: 402 }, false, over).side).toBe(160)
   })
 })
 

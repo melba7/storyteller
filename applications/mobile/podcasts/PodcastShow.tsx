@@ -7,6 +7,7 @@ import { Alert } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { ToneProvider } from "@/apple-look/Tone"
+import { colorOf } from "@/apple-look/tone"
 import { useCoverColors } from "@/apple-look/useCoverColors"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { unsubscribe } from "@/modules/podcasts/db"
@@ -24,6 +25,7 @@ import { SelectionBar } from "./SelectionBar"
 import { showBarItems } from "./ShowBarButtons"
 import { ShowEpisodeList } from "./ShowEpisodes"
 import { ShowHeader, ShowPane } from "./ShowHeader"
+import { TopShade } from "./TopShade"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
 import { useSelection } from "./useSelection"
@@ -48,7 +50,8 @@ export function PodcastShow({ id }: { id: string }) {
   const page = colors?.page ?? PLAIN_PAGE
   const selection = useSelection()
   const { start } = selection
-  const { barHeight, headGone, onHeadBottom, onScroll } = useBarOverPicture()
+  const { barHeight, away, headGone, onHeadBottom, onScroll } =
+    useBarOverPicture()
   const beside = useStandingFold() !== null
   const focused = useIsFocused()
   const clearTop = useClearTop()
@@ -57,17 +60,17 @@ export function PodcastShow({ id }: { id: string }) {
     [current],
   )
 
-  function confirmUnsubscribe(title: string) {
+  function confirmUnfollow(title: string) {
     const own = isLocalFeedUrl(current?.feedUrl ?? "")
     Alert.alert(
-      own ? `Delete ${title}?` : `Unsubscribe from ${title}?`,
+      own ? `Delete ${title}?` : `Unfollow ${title}?`,
       own
         ? "Every file you added is deleted from this phone. The originals in the Files app stay."
         : "The show and its episodes are removed from your library.",
       [
         { text: "Cancel", style: "cancel" },
         {
-          text: own ? "Delete" : "Unsubscribe",
+          text: own ? "Delete" : "Unfollow",
           style: "destructive",
           onPress: () => {
             setLeaving(true)
@@ -97,7 +100,6 @@ export function PodcastShow({ id }: { id: string }) {
         show: current,
         page,
         problem: list.problem,
-        onUnfollow: () => confirmUnsubscribe(current.title),
         episodes: episodes.data,
         barHeight,
       }
@@ -130,7 +132,23 @@ export function PodcastShow({ id }: { id: string }) {
                 beside ? null : <ShowHeader {...head} onBottom={onHeadBottom} />
               }
             />
+            {selection.on ? (
+              <SelectionBar
+                selection={selection}
+                episodes={
+                  searching
+                    ? found.results.map((hit) => hit.episode)
+                    : episodesInView(items)
+                }
+                shows={shows}
+              />
+            ) : null}
           </Halves>
+          <TopShade
+            page={dark || !headGone ? colorOf(page) : null}
+            shown={away}
+            barHeight={barHeight}
+          />
         </ToneProvider>
       )}
       <Stack.Screen options={clearTop} />
@@ -155,22 +173,11 @@ export function PodcastShow({ id }: { id: string }) {
                 onSelect: start,
                 onSettings: () =>
                   pushOnce(router, settingsHref(segments, current.id)),
-                onUnfollow: () => confirmUnsubscribe(current.title),
+                onUnfollow: () => confirmUnfollow(current.title),
               })
             : undefined
         }
       />
-      {selection.on ? (
-        <SelectionBar
-          selection={selection}
-          episodes={
-            searching
-              ? found.results.map((hit) => hit.episode)
-              : episodesInView(items)
-          }
-          shows={shows}
-        />
-      ) : null}
     </>
   )
 }
