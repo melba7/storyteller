@@ -26,6 +26,7 @@ import {
   useResultHeight,
 } from "./ResultRow"
 import { SFIcon } from "./SFIcon"
+import { ShowMenu } from "./ShowMenu"
 import { done, tap } from "./haptics"
 import { useShows } from "./hooks"
 
@@ -109,7 +110,7 @@ function FollowButton({ show }: { show: AnyShow }) {
 
 /**
  * One show with the round plus at its end, in Search and with its `rank` in a chart. A tap opens
- * its page, or its preview when Mo does not follow it yet.
+ * its page, or its preview when Mo does not follow it yet; holding it opens the show's menu.
  */
 export function ShowResult({
   show,
@@ -126,28 +127,30 @@ export function ShowResult({
   const segments = useSegments()
   const { quiet } = useTone()
   const height = useResultHeight()
+  const { ownId, feedUrl, title } = show
+  const href =
+    ownId === null
+      ? previewHref(segments, feedUrl, { image: show.imageUrl })
+      : showHref(segments, ownId)
   return (
-    <View style={{ width, height }}>
+    <ShowMenu
+      {...(ownId === null ? { title, feedUrl } : { title, showId: ownId })}
+      href={href}
+      style={{ width, height }}
+    >
       <PressableScale
         size="row"
         style={{ ...RESULT_WORDS, width: resultWords(width), height }}
         accessibilityRole="button"
         accessibilityLabel={[
           rank === undefined ? "" : `Number ${rank}`,
-          show.title,
+          title,
           show.author,
-          show.ownId ? "Following" : "",
+          ownId === null ? "" : "Following",
         ]
           .filter((part) => part !== "")
           .join(", ")}
-        onPress={() =>
-          pushOnce(
-            router,
-            show.ownId
-              ? showHref(segments, show.ownId)
-              : previewHref(segments, show.feedUrl, { image: show.imageUrl }),
-          )
-        }
+        onPress={() => pushOnce(router, href)}
       >
         {rank === undefined ? null : (
           <Text
@@ -161,11 +164,11 @@ export function ShowResult({
         )}
         <ResultWords
           imageUrl={show.imageUrl}
-          title={show.title}
+          title={title}
           line={show.author}
         />
       </PressableScale>
-      {show.ownId ? (
+      {ownId !== null ? (
         <ResultEnd>
           <SFIcon name="checkmark" size={15} color={quiet} fallback={Check} />
         </ResultEnd>
@@ -175,6 +178,6 @@ export function ShowResult({
         </ResultEnd>
       )}
       {last ? null : <ResultLine />}
-    </View>
+    </ShowMenu>
   )
 }

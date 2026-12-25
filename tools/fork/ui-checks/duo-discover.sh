@@ -25,20 +25,19 @@ step() {
   sleep 1.5
   picture "$name"
 }
-# Down the page, a picture for each screen of it.
+# Down the page to its screen number LAST, a picture for each screen of it: page_down NAME LAST [FIRST]
 page_down() {
-  local at=2
+  local at="${3:-2}"
   while [ "$at" -le "$2" ]; do
     step "$1-$at" scroll_down 1
     at=$((at + 1))
   done
 }
-menu_shows() {
-  names | grep "_UIContextMenu\|UIMenu\|Play Next" | head -n 3
-  [ "$(names | grep -c "Play Next")" -gt 0 ]
-}
-hold() { press_on "$1" 1.2 && sleep 1 && menu_shows; }
+# Holds what is called NAME, and looks whether its menu has the entry WORD.
+hold() { press_on "$1" 1.2 && sleep 1 && [ "$(names | grep -c "$2")" -gt 0 ]; }
 close_menu() { tap 30 330; sleep 1; }
+# The words in the empty field are cut short on the open phone.
+field() { tap_on "episodes and words said" || tap_on "Search podcasts"; }
 
 walk() {
   drive_open 9 || return 1
@@ -46,22 +45,28 @@ walk() {
   if has new; then
     step new-1 true
     names | grep -v RCT | head -n 40
-    page_down new 7
+    page_down new 2
+    wait_for "^Number 1" 3
+    step new-show-held hold "^Number 1" Share
+    close_menu
+    page_down new 7 3
     scroll_up 9
   fi
   if has home; then
     step home-1 tap_on "^Home"
-    step home-held hold "^$(names | grep -oE "[^\"]*New · [0-9]+[mhd] ago" | head -n 1 | cut -c 1-12)"
+    step home-held hold ". New ·" "Play Next"
     close_menu
     page_down home 5
   fi
   if has search; then
     step search-1 tap_on "^Search"
-    step search-field tap_on "episodes and words said" || tap_on "Search podcasts"
+    step search-field field
     type_text "harbor"
     sleep 4
     step search-typed true
     names | grep -v RCT | head -n 30
+    step search-held hold "harbor" Share
+    close_menu
     page_down search 3
     scroll_up 3
     step search-transcripts tap_on "^Transcripts"

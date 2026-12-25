@@ -4,27 +4,23 @@ import { FlatList, View } from "react-native"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { type PodcastHref, type previewHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
-import { ZoomLink } from "./ZoomLink"
+import { type LinkedShow, ShowLink } from "./ShowLink"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
-export type ShelfShow = {
+export type ShelfShow = LinkedShow & {
   key: string
   imageUrl: string | null
-  /** The line under the artwork. */
-  title: string
   /** The grey line under that; none when empty. */
   caption: string
   /** A chart position, above the title; none when absent. */
   rank?: number
-  /** The show's page or its preview: the tile zooms into it. Without one, `onPress` opens it. */
-  href?: PodcastHref | ReturnType<typeof previewHref>
+  /** Opens it while there is no `href` yet. */
   onPress?: () => void
 }
 
@@ -84,8 +80,8 @@ export function ShowShelf({
         initialNumToRender={3}
         maxToRenderPerBatch={3}
         windowSize={5}
-        renderItem={({ item: show }) => {
-          const tile = (
+        renderItem={({ item: show }) => (
+          <ShowLink show={show}>
             <PressableScale
               size="tile"
               style={{ width: size }}
@@ -135,9 +131,8 @@ export function ShowShelf({
                 ) : null}
               </View>
             </PressableScale>
-          )
-          return show.href ? <ZoomLink href={show.href}>{tile}</ZoomLink> : tile
-        }}
+          </ShowLink>
+        )}
       />
     </ShelfRoom>
   )
