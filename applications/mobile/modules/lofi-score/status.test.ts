@@ -134,11 +134,11 @@ describe("labels", () => {
   })
 
   it("says how much of the scene the intensity dial lets through", () => {
-    expect(intensityLabel(0)).toBe("Just the main sound")
+    expect(intensityLabel(0)).toBe("Just the Main Sound")
     expect(intensityLabel(0.25)).toBe("Sparse")
-    expect(intensityLabel(0.5)).toBe("Some of the scene")
-    expect(intensityLabel(0.75)).toBe("Most of the scene")
-    expect(intensityLabel(1)).toBe("The whole scene")
+    expect(intensityLabel(0.5)).toBe("Some of the Scene")
+    expect(intensityLabel(0.75)).toBe("Most of the Scene")
+    expect(intensityLabel(1)).toBe("The Whole Scene")
   })
 
   it("names sounds and their source", () => {

@@ -15,8 +15,8 @@ describe("how much is going on in the atmosphere", () => {
   })
 
   it("ticks the usual one, and the nearest to one set with the old slider", () => {
-    expect(chosen(0.75)).toEqual(["Most of the scene"])
+    expect(chosen(0.75)).toEqual(["Most of the Scene"])
     expect(chosen(0.35)).toEqual(["Sparse"])
-    expect(chosen(1)).toEqual(["The whole scene"])
+    expect(chosen(1)).toEqual(["The Whole Scene"])
   })
 })

@@ -110,11 +110,11 @@ export function atmosphereSourceLabel(
 
 /** How much is going on in the atmosphere, as the slider shows it. */
 export function intensityLabel(intensity: number): string {
-  if (intensity <= 0.05) return "Just the main sound"
+  if (intensity <= 0.05) return "Just the Main Sound"
   if (intensity < 0.35) return "Sparse"
-  if (intensity < 0.65) return "Some of the scene"
-  if (intensity < 0.95) return "Most of the scene"
-  return "The whole scene"
+  if (intensity < 0.65) return "Some of the Scene"
+  if (intensity < 0.95) return "Most of the Scene"
+  return "The Whole Scene"
 }
 
 /** The sounds' level, as the slider shows it. */

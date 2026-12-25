@@ -21,6 +21,8 @@ type Props = {
   atmosphere: LofiAtmosphere
   /** A muted heading above the first group. */
   title?: string
+  /** The room over the first group without a heading. In a sheet its bar brings some already. */
+  className?: string
   /** Muted explanatory text under the last group. */
   footer?: string
   /** More rows for the last group. */
@@ -31,6 +33,7 @@ type Props = {
 export function LofiAtmosphereControls({
   atmosphere,
   title,
+  className = "mt-1",
   footer,
   children,
 }: Props) {
@@ -53,7 +56,7 @@ export function LofiAtmosphereControls({
 
   return (
     <>
-      <GroupedSection title={title} className={title ? "" : "mt-1"}>
+      <GroupedSection title={title} className={title ? "" : className}>
         <GroupedRow
           title="Atmosphere Sounds"
           subtitle={describeAtmosphere(status)}
@@ -123,7 +126,7 @@ export function LofiAtmosphereControls({
             trailing={
               <SFIcon
                 name="chevron.up.chevron.down"
-                size={14}
+                size={12}
                 color={quiet}
                 fallback={ChevronDown}
               />
