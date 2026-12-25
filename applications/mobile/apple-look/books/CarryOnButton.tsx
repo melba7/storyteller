@@ -70,7 +70,7 @@ export function CornerFace({
 
 /**
  * The button itself. In the lower right corner of a cover the disc stands on the cover and the
- * finger has 44 points around it. In a row it stands in the middle of those.
+ * finger has 44 points around it. In a row the disc ends where the page's content does.
  */
 export function CarryOnButton({
   book,
@@ -91,7 +91,7 @@ export function CarryOnButton({
         "active:opacity-60",
         place === "cover"
           ? "absolute right-0 bottom-0 items-end justify-end"
-          : "items-center justify-center",
+          : "items-end justify-center",
       )}
       style={[
         { width: BUTTON.touch, height: BUTTON.touch },

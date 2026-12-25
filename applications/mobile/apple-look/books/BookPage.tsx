@@ -18,7 +18,9 @@ import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { BelowBar, ScreenBar } from "@/podcasts/ScreenBar"
+import { useClearTop } from "@/podcasts/useClearTop"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 import { useGetBookQuery, useListBooksQuery } from "@/store/localApi"
 import { useLazyGetBookQuery as useLazyGetServerBookQuery } from "@/store/serverApi"
@@ -32,17 +34,10 @@ import { BookText } from "./BookText"
 import { BookWordsTop } from "./BookWordsTop"
 import { InfoColumns } from "./InfoColumns"
 import { PageLinks } from "./PageLinks"
-import { infoRows, pageCover } from "./bookPage"
+import { BESIDE, OVER_TITLE, infoRows, pageCover } from "./bookPage"
 import { coverKind } from "./bookSizes"
 import { useBookActions } from "./useBookActions"
 import { useBookColors } from "./useBookColors"
-
-/** The page's colour begins at the glass's upper edge, so no band of blur lies over it. */
-const CLEAR_TOP = { scrollEdgeEffects: { top: "soft" } } as const
-/** Under the bar: the cover's edge where it stands over the words. */
-const OVER_COVER = 8
-/** In the open phone's left half the cover starts where the title's letters do at the right. */
-const BESIDE = { top: 40, underCover: 24, title: 9 } as const
 
 /** The book with this id. The library that is read already has it, so its page stands at once. */
 function useBook(uuid: UUID) {
@@ -58,6 +53,7 @@ function useBook(uuid: UUID) {
 
 export function BookPage({ uuid }: { uuid: UUID }) {
   const router = useRouter()
+  const clearTop = useClearTop()
   const { book, waits } = useBook(uuid)
   function goBack() {
     if (router.canGoBack()) router.back()
@@ -79,7 +75,7 @@ export function BookPage({ uuid }: { uuid: UUID }) {
           />
         </BelowBar>
       )}
-      <Stack.Screen options={CLEAR_TOP} />
+      <Stack.Screen options={clearTop} />
       <ScreenBar title={book?.title ?? "Book"} titleHidden />
     </>
   )
@@ -98,6 +94,8 @@ function Page({
 }) {
   const page = useBookColors(book)?.page ?? PLAIN_PAGE
   const beside = useStandingFold() !== null
+  // The cover starts where an episode's picture does.
+  const { marginTop, barHeight } = useEpisodeTop()
   const focused = useIsFocused()
   const available = useAvailableFormats(book)
   const { refetch } = useListAllServerBooks()
@@ -116,7 +114,10 @@ function Page({
     <ToneProvider cover={page}>
       <Halves
         left={
-          <View className="flex-1" style={[ground, { paddingTop: BESIDE.top }]}>
+          <View
+            className="flex-1"
+            style={[ground, { paddingTop: BESIDE.cover }]}
+          >
             <Head book={book} beside>
               {buttons}
             </Head>
@@ -140,11 +141,11 @@ function Page({
           }
         >
           {beside ? null : (
-            <View style={{ paddingTop: OVER_COVER }}>
+            <View style={{ marginTop }}>
               <Head book={book}>{buttons}</Head>
             </View>
           )}
-          <Words book={book} beside={beside}>
+          <Words book={book} over={beside ? BESIDE.title - barHeight : null}>
             <BookPills book={book} available={available} act={act} />
           </Words>
         </ScrollView>
@@ -192,11 +193,12 @@ function Head({
 /** Title and people, the quiet pills, what the book is about, and what else is known of it. */
 function Words({
   book,
-  beside,
+  over,
   children,
 }: {
   book: BookWithRelations
-  beside: boolean
+  /** Beside the cover: how far under the bar the title starts. Null under the cover. */
+  over: number | null
   children: ReactNode
 }) {
   const { left, right } = usePageFrame()
@@ -206,7 +208,7 @@ function Words({
       style={{
         paddingLeft: left,
         paddingRight: right,
-        paddingTop: beside ? BESIDE.title : 18,
+        marginTop: over ?? OVER_TITLE,
         paddingBottom: SPACE.shelves,
       }}
     >
@@ -219,7 +221,7 @@ function Words({
             <BookText
               key={book.uuid}
               description={book.description}
-              lines={beside ? 8 : 4}
+              lines={over === null ? 4 : 8}
             />
           </View>
         ) : null}

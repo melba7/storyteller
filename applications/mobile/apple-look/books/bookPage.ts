@@ -11,16 +11,25 @@ import { type CoverKind } from "./bookSizes"
 import { type Format, type OnPhone, type Way } from "./carryOn"
 import { timeLeft } from "./tileWords"
 
+/** Between the buttons and the title where they stand over each other. */
+export const OVER_TITLE = 18
 /**
- * How wide the cover at the top is. It has about a third of the page's height, and beside the words
- * on the open phone nearly all that is over the white pill and the mini player.
+ * On the open phone, from the glass's upper edge: the cover and its buttons stand in the middle of
+ * what the mini player leaves, and the title's capitals begin on the line of the cover's edge. The
+ * names under it can be touched there. Higher up iOS keeps every touch for its bar.
+ */
+export const BESIDE = { cover: 68, title: 62, underCover: 24 } as const
+
+/**
+ * How wide the cover at the top is. It has two fifths of the page's height, and beside the words on
+ * the open phone nearly all that is over the white pill and the mini player.
  */
 export function pageCover(
   room: { width: number; height: number },
   kind: CoverKind,
   beside: boolean,
 ): number {
-  const most = beside ? room.height * 0.6 : Math.min(270, room.height * 0.36)
+  const most = beside ? room.height * 0.6 : Math.min(270, room.height * 0.4)
   const height = Math.max(150, Math.floor(most / 3) * 3)
   // A square one of the same height would look twice as large as a book.
   return kind === "text"
