@@ -1,20 +1,62 @@
 // LOFI-FORK: the podcasts section's full-screen player (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { SKIP_NOTE_MS } from "./ads"
+import { AD_BOX, ROW } from "@/apple-look/player/playerPlan"
+
+import { SKIP_NOTE_MS, type SkipNote, skipNoteText } from "./ads"
 import {
   MISSED_AD_NOTE,
-  SKIP_AD_BUTTON,
   SKIP_AD_LABEL,
+  adPlaying,
   missedAdNote,
   missedAdNoteShown,
+  skipNoteLine,
 } from "./skipAdLook"
 
 describe("the Skip ad button", () => {
   it("is labelled Skip ad and is a comfortable touch target", () => {
     expect(SKIP_AD_LABEL).toBe("Skip ad")
-    expect(SKIP_AD_BUTTON.height).toBeGreaterThanOrEqual(44)
-    expect(SKIP_AD_BUTTON.minWidth).toBeGreaterThanOrEqual(44)
+    expect(ROW.last).toBeGreaterThanOrEqual(44)
+    expect(AD_BOX).toBeGreaterThanOrEqual(76)
+  })
+
+  it("is filled only while the playhead is in an ad", () => {
+    const marks = [
+      { left: 0.1, width: 0.05 },
+      { left: 0.5, width: 0.1 },
+    ]
+    expect(adPlaying(marks, 120, 1200)).toBe(true)
+    expect(adPlaying(marks, 179, 1200)).toBe(true)
+    // The end of an ad is no ad any more.
+    expect(adPlaying(marks, 181, 1200)).toBe(false)
+    expect(adPlaying(marks, 60, 1200)).toBe(false)
+    expect(adPlaying(marks, 120, null)).toBe(false)
+    expect(adPlaying([], 120, 1200)).toBe(false)
+  })
+})
+
+describe("skipNoteLine", () => {
+  const note: SkipNote = {
+    episodeId: "1",
+    start: 60,
+    length: 33,
+    kind: "ad",
+    shownAt: 0,
+  }
+
+  it("says how long the skipped ad was, in a line that fits between the times", () => {
+    expect(skipNoteLine(note)).toBe("Skipped a 33 s ad")
+    expect(skipNoteLine({ ...note, length: 90 })).toBe("Skipped a 1:30 ad")
+  })
+
+  it("keeps the longer words for what is no plain ad", () => {
+    const plug: SkipNote = { ...note, kind: "promo" }
+    expect(skipNoteLine(plug)).toBe(skipNoteText(plug))
+    const last: SkipNote = {
+      ...note,
+      ended: { episodeId: "0", showTitle: "A Show" },
+    }
+    expect(skipNoteLine(last)).toBe(skipNoteText(last))
   })
 })
 

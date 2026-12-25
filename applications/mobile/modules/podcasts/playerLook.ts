@@ -68,6 +68,17 @@ export function progressFraction(
   return Math.min(1, Math.max(0, position / duration))
 }
 
+/** Where chapters begin on the track, as shares of its length. The first one begins with it. */
+export function chapterCuts(
+  chapters: readonly { start: number }[],
+  duration: number | null,
+): number[] {
+  if (duration === null || !(duration > 0)) return []
+  return chapters
+    .map((chapter) => chapter.start / duration)
+    .filter((at) => at > 0.004 && at < 0.996)
+}
+
 /** The skip lengths that have a numbered SF Symbol ("gobackward.15"). */
 const NUMBERED_SKIPS = [5, 10, 15, 30, 45, 60, 75, 90]
 
@@ -125,14 +136,4 @@ export function switchRest(
   lightPhone: boolean,
 ): string {
   return ink === "#ffffff" && lightPhone ? "#ffffff99" : chipRest(ink)
-}
-
-/**
- * The space left and right inside the bottom row, so it lines up with the controls above it: 32
- * points, but 16 at the left when the controls are a column beside the artwork (the row is
- * then much narrower than the window). `rowWidth` is null until the row is measured.
- */
-export function chipRowSides(rowWidth: number | null, windowWidth: number) {
-  const column = rowWidth !== null && rowWidth < windowWidth * 0.6
-  return { left: column ? 16 : 32, right: 32 }
 }
