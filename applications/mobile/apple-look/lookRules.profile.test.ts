@@ -36,8 +36,9 @@ describe("the pages of the Settings sheet", () => {
   })
 
   it("have a switch that is as wide as the groups under it", () => {
-    for (const name of ["StatsPage", "AppearancePage"])
-      expect(setting(name), name).toMatch(/<Segments\b[^>]*\bfill\b/)
+    const speed = SCREENS.get(join("apple-look", "player", "SpeedPanel.tsx"))!
+    for (const page of [setting("StatsPage"), setting("AppearancePage"), speed])
+      expect(page).toMatch(/<Segments\b[^>]*\bfill\b/)
   })
 
   it("have shapes that the colour of their own group does not hide", () => {
