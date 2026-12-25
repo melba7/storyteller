@@ -4,20 +4,19 @@ import { useCallback, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
-import { useStandingFold } from "@/apple-look/Halves"
+import { PageTitle } from "@/apple-look/PageTitle"
 import { useTone } from "@/apple-look/Tone"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
-import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { Text } from "@/components/ui/text"
 import { chartShowHref } from "@/modules/podcasts/chartHref"
 import { type DirectoryShow } from "@/modules/podcasts/directory"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
-import { channelLine, sortPublisher } from "@/modules/podcasts/publisher"
+import { showCount, sortPublisher } from "@/modules/podcasts/publisher"
 import { showHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
+import { useFreeHeight } from "./ListState"
 import { PressableScale } from "./PressableScale"
 import { PublisherRest } from "./PublisherRest"
 import { ScreenBar } from "./ScreenBar"
@@ -55,7 +54,7 @@ const ofDirectory = (show: DirectoryShow): Tile => ({
 
 /**
  * Everything that one publisher makes, opened from a show's page: the name and how many shows there
- * are on a quiet ground, then the ones Mo follows, then all others.
+ * are, then the ones Mo follows, then all others.
  */
 export function PublisherPage({ name }: { name: string }) {
   const tone = useTone()
@@ -64,8 +63,8 @@ export function PublisherPage({ name }: { name: string }) {
   const { data, loading, error, retry } = usePublisher(name)
   const grid = useGridFrame("shows")
   const clearTop = useClearTop()
-  const { barHeight, away, headGone, onHeadBottom, onScroll } =
-    useBarOverPicture()
+  const { barHeight, away, onScroll } = useBarOverPicture()
+  const room = useFreeHeight()
   const { mine, others } = useMemo(
     () => sortPublisher(name, followed ?? [], data?.shows ?? []),
     [name, followed, data],
@@ -146,7 +145,10 @@ export function PublisherPage({ name }: { name: string }) {
         className="flex-1"
         style={{ backgroundColor: tone.page }}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.gridRows }}
+        contentContainerStyle={{
+          minHeight: room,
+          paddingBottom: SPACE.gridRows,
+        }}
         scrollEventThrottle={32}
         onScroll={onScroll}
         data={rows}
@@ -156,11 +158,10 @@ export function PublisherPage({ name }: { name: string }) {
         ListHeaderComponent={
           <Head
             name={name}
-            line={channelLine(mine.length + others.length, data?.more ?? false)}
-            barHeight={barHeight}
-            onBottom={onHeadBottom}
+            line={showCount(mine.length + others.length, data?.more ?? false)}
           />
         }
+        ListFooterComponentStyle={{ flexGrow: 1 }}
         ListFooterComponent={
           <PublisherRest
             waiting={
@@ -172,83 +173,28 @@ export function PublisherPage({ name }: { name: string }) {
           />
         }
       />
-      <TopShade
-        page={headGone ? null : tone.card}
-        shown={away}
-        barHeight={barHeight}
-      />
+      <TopShade page={null} shown={away} barHeight={barHeight} />
       <Stack.Screen options={clearTop} />
       <ScreenBar title={name} titleHidden />
     </>
   )
 }
 
-/** Over the name on the glass, and under the line. */
-const HEAD = { over: 76, under: 40 } as const
-
-/** The name on a quiet ground of its own, with a hard edge under it. */
-function Head({
-  name,
-  line,
-  barHeight,
-  onBottom,
-}: {
-  name: string
-  line: string
-  barHeight: number
-  /** Called with how far under the bar the head ends. */
-  onBottom: (bottom: number) => void
-}) {
+/** The name, and one quiet line that says how many shows there are, as at the top of a list. */
+function Head({ name, line }: { name: string; line: string }) {
   const tone = useTone()
   const { left, right } = usePageFrame()
-  const { width } = useWindowFrame()
-  const fold = useStandingFold()
-  // While the phone is half folded the words stand in its left half, and none lies on the fold.
-  const bent = useHalfFolded() && fold !== null
   return (
-    <View
-      style={{ backgroundColor: tone.card, marginTop: -barHeight }}
-      onLayout={({ nativeEvent: { layout } }) =>
-        onBottom(layout.height - barHeight)
-      }
-    >
-      {/* Pulling the list down past its top shows the head's ground. */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          top: -1200,
-          left: 0,
-          right: 0,
-          height: 1200,
-          backgroundColor: tone.card,
-        }}
-      />
-      <View
-        className="items-center gap-1"
-        style={{
-          paddingTop: Math.max(HEAD.over, barHeight),
-          paddingBottom: HEAD.under,
-          paddingLeft: left,
-          paddingRight: bent ? width - fold + left : right,
-        }}
-      >
-        <Text
-          variant="pageTitle"
-          className="text-center"
-          style={{ color: tone.ink }}
-          accessibilityRole="header"
-        >
-          {name}
-        </Text>
+    <>
+      <PageTitle whole>{name}</PageTitle>
+      {line ? (
         <Text
           variant="second"
-          className="text-center"
-          style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
+          style={{ color: tone.quiet, marginLeft: left, marginRight: right }}
         >
           {line}
         </Text>
-      </View>
-    </View>
+      ) : null}
+    </>
   )
 }

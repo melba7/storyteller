@@ -140,8 +140,8 @@ export function sortPublisher<
   }
 }
 
-/** The line under the name. */
-export function channelLine(count: number, more: boolean): string {
-  if (count === 0) return "Channel"
-  return `Channel · ${count}${more ? "+" : ""} ${count === 1 ? "Show" : "Shows"}`
+/** The line under the name, such as "14 Shows". Empty while none are known. */
+export function showCount(count: number, more: boolean): string {
+  if (count === 0) return ""
+  return `${count}${more ? "+" : ""} ${count === 1 ? "Show" : "Shows"}`
 }
