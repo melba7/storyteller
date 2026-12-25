@@ -19,8 +19,9 @@ public struct SaidBefore: Sendable {
   static let hole = 3
   /// More words than this in one go are no ad: an earlier piece of a show is played again.
   static let replay = 500
-  /// An episode with more than this share of the same passages is the same episode again. That is
-  /// only judged when there are at least `long` passages: the start of a stream can be all ads.
+  /// An episode with more than this share of the same passages is the same episode again, which came
+  /// by another feed. With fewer than `long` passages that is only so when no other episode has as
+  /// many of them: the start of a stream can be all ads, and those are in several episodes.
   static let twin = 0.7
   static let long = 1000
 
@@ -59,11 +60,12 @@ public struct SaidBefore: Sendable {
     }
     let places = SaidPassages.numbers(of: words).enumerated().map { (number: $1, at: $0) }
       .sorted { ($0.number, $0.at) < ($1.number, $1.at) }
+    let common = episodes.map { $0.passages.common(with: places) }
+    let alike = common.indices.filter { Double(common[$0].count) > Self.twin * Double(places.count) }
+    let again = places.count >= Self.long || alike.count == 1 ? alike : []
     var count = Count(lineOf: lineOf, lines: lines.count)
-    for episode in episodes {
-      let common = episode.passages.common(with: places)
-      if places.count >= Self.long, Double(common.count) > Self.twin * Double(places.count) { continue }
-      count.add(common, of: episode.show, isSame: episode.show == show)
+    for (at, episode) in episodes.enumerated() where !again.contains(at) {
+      count.add(common[at], of: episode.show, isSame: episode.show == show)
     }
     return count.facts()
   }

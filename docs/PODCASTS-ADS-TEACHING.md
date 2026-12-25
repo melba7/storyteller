@@ -78,12 +78,15 @@ line.
   reader gets ten numbers about every line: how much of it was said before, in
   how many episodes of the show and of other shows, how long the stretch is, and
   so on. A stretch of more than 500 words is an earlier piece of a show that is
-  played again and does not count. That needs no marks, and an ad that is new
-  this week is known from its second time on. Both sides count alike: change
-  `SaidBefore.swift` and `teach_said.py` only together. The head of a reader's
-  file says whether it was taught with these numbers (`said`). One from before
-  is not told them, and an app from before refuses the new file and keeps its
-  old one.
+  played again and does not count. An episode with more than 70% of the same
+  passages is the same one by another feed (one in ten has such a twin) and does
+  not count either; for the first minutes of a stream that holds only when no
+  other episode has them too, because those minutes can be all ads. That needs
+  no marks, and an ad that is new this week is known from its second time on.
+  Both sides count alike: change `SaidBefore.swift` and `teach_said.py` only
+  together. The head of a reader's file says whether it was taught with these
+  numbers (`said`). One from before is not told them, and an app from before
+  refuses the new file and keeps its old one.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
 - What the phone remembers of ads (`KnownAds`) counts only where the net found

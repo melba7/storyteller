@@ -14,8 +14,9 @@ FACTS = 10
 IN_A_ROW = 7       # so many words in a row have to be the same
 HOLE = 3           # up to so many other words between two such passages count too
 REPLAY = 500       # more words than this in one go: an earlier piece of a show that is played again
-TWIN = 0.7         # more than this share of the same passages: the same episode again ...
-LONG = 1000        # ... when there are at least so many passages to judge by
+TWIN = 0.7         # more than this share of the same passages: the same episode again, by another feed
+LONG = 1000        # with fewer passages than this only when no other episode has as many of them: the start of
+                   # a stream can be all ads, and those are in several episodes
 DAYS = 30          # how long an episode is remembered
 SHARES = (1.0, 0.5, 0.125)  # of the Mac's episodes that phones heard, for a lesson
 
@@ -86,8 +87,9 @@ class Memory:
             for owner in self.owners[first[at]:last[at]]:
                 if heard[owner]:
                     places.setdefault(owner, []).append(at)
-        for owner, common in list(places.items()):
-            if len(one.passages) >= LONG and len(common) > TWIN * len(one.passages):
+        alike = [owner for owner, common in places.items() if len(common) > TWIN * len(one.passages)]
+        if len(one.passages) >= LONG or len(alike) == 1:
+            for owner in alike:
                 heard[owner] = False
                 del places[owner]
         return facts(one, [(self.show[owner], common) for owner, common in sorted(places.items())],

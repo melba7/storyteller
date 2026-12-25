@@ -22,21 +22,23 @@ enum PodcastSaid {
   }
 
   /// Remembers what the episode said. Once for each episode: asking again costs next to nothing.
-  static func remember(_ episode: String, transcript: Transcript) {
+  static func remember(_ episode: String, transcript: Transcript, at time: Date = Date()) {
     shelf.remember(
       episode, show: EpisodeShows.shared.show(for: episode) ?? "",
-      lines: transcript.lines.map(\.text))
+      lines: transcript.lines.map(\.text), now: time)
   }
 
   /// Remembers the downloads whose transcript was made before the phone kept any of this, one
-  /// after another.
+  /// after another. A download that is kept for longer than the memory lasts is not remembered
+  /// again.
   static func rememberDownloads() {
     guard let downloads = PodcastDownloader.shared.store else { return }
-    for entry in downloads.entries() where !shelf.has(entry.episodeId) {
+    let first = Date(timeIntervalSinceNow: -SaidShelf.days * 86400)
+    for entry in downloads.entries() where entry.updatedAt > first && !shelf.has(entry.episodeId) {
       autoreleasepool {
         let stores = PodcastAdFinder.shared.stores(for: entry.episodeId, in: downloads)
         guard let transcript = stores?.1.loadTranscript() else { return }
-        remember(entry.episodeId, transcript: transcript)
+        remember(entry.episodeId, transcript: transcript, at: entry.updatedAt)
       }
     }
   }

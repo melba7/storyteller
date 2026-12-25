@@ -56,11 +56,11 @@ final class SaidBeforeTests: XCTestCase {
     let before = talk("ad", lines: 3)
     func heard(_ others: Int) -> [Float] {
       let other = (0..<others).map { "other\($0)" }.joined(separator: " ")
-      return facts(SaidBefore(episodes: [remembered("tea", before)]), [before[0], other, before[1] + " " + before[2]])
-        .map { $0[0] }
+      let lines = [before[0], other, before[1] + " " + before[2]] + talk("boat", lines: 3)
+      return facts(SaidBefore(episodes: [remembered("tea", before)]), lines).map { $0[0] }
     }
-    XCTAssertEqual(heard(3), [1, 1, 1])
-    XCTAssertEqual(heard(4), [1, 0, 1])
+    XCTAssertEqual(heard(3), [1, 1, 1, 0, 0, 0])
+    XCTAssertEqual(heard(4), [1, 0, 1, 0, 0, 0])
   }
 
   func testAPieceOfAShowThatIsPlayedAgainIsNoAd() {
@@ -70,7 +70,7 @@ final class SaidBeforeTests: XCTestCase {
     let found = facts(said, talk("new", lines: 80) + ad + talk("more", lines: 5) + piece)
     XCTAssertEqual(found.map { $0[0] }, [Float](repeating: 0, count: 80) + [Float](repeating: 1, count: 12) + [Float](repeating: 0, count: 56))
     // A shorter piece could be a long ad.
-    XCTAssertEqual(facts(said, piece.dropLast() + talk("new", lines: 9)).first?[0], 1)
+    XCTAssertEqual(facts(said, piece.dropLast() + talk("new", lines: 49)).first?[0], 1)
   }
 
   func testTheSameEpisodeAgainIsNotCounted() {
@@ -81,8 +81,20 @@ final class SaidBeforeTests: XCTestCase {
     let found = facts(said, again)
     XCTAssertEqual(found.map { $0[0] }.max(), 0)
     XCTAssertEqual(found[0][8], Float(log1p(1.0) / 7), accuracy: 0.0001)
-    // The first minutes of a stream can be all ads, so they are not judged like that.
-    XCTAssertEqual(facts(said, Array(again.prefix(60))).first?[0], 1)
+  }
+
+  func testTheStartOfTheSameEpisodeIsNotCountedAndAStartThatIsAllAdsIs() {
+    let start = talk("first", lines: 20)
+    let before = [remembered("tea", start + talk("tea", lines: 100)), remembered("boat", talk("boat", lines: 4))]
+    let found = facts(SaidBefore(episodes: before), start)
+    XCTAssertEqual(found.map { $0[0] }.max(), 0)
+    XCTAssertEqual(found[0][8], Float(log1p(1.0) / 7), accuracy: 0.0001)
+    // What two episodes begin with is an ad, and what is half of the start is no whole episode.
+    let ads = SaidBefore(episodes: before + [remembered("sea", start + talk("sea", lines: 9))])
+    XCTAssertEqual(facts(ads, start).map { $0[0] }.min(), 1)
+    XCTAssertEqual(
+      facts(SaidBefore(episodes: before), start + talk("new", lines: 20)).map { $0[0] },
+      [Float](repeating: 1, count: 20) + [Float](repeating: 0, count: 20))
   }
 
   func testThePassagesComeBackFromAFile() throws {
@@ -94,6 +106,6 @@ final class SaidBeforeTests: XCTestCase {
     // Also from a piece of a longer file, whose bytes begin anywhere.
     let piece = try XCTUnwrap(SaidPassages(data: (Data([1, 2, 3]) + passages.data).dropFirst(3)))
     let said = SaidBefore(episodes: [SaidBefore.Episode(show: "tea", passages: piece)])
-    XCTAssertEqual(facts(said, lines).map { $0[0] }, [1, 1])
+    XCTAssertEqual(facts(said, lines + talk("boat", lines: 2)).map { $0[0] }, [1, 1, 0, 0])
   }
 }

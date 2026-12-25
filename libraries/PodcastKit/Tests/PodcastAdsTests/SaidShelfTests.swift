@@ -20,7 +20,7 @@ final class SaidShelfTests: XCTestCase {
 
   /// Whether the memory knows the words of an episode by this name when it is asked for `episode`.
   private func knows(_ shelf: SaidShelf, _ name: String, in episode: String = "new") -> Bool {
-    shelf.said(before: episode).facts(of: lines(name), show: nil)[0] == 1
+    shelf.said(before: episode).facts(of: lines(name) + lines("else"), show: nil)[0] == 1
   }
 
   func testWhatWasSaidIsKeptForTheNextLaunch() throws {

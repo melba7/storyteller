@@ -96,7 +96,7 @@ final class AdScoreReaderTests: XCTestCase {
     local.net?.reader = AdReader(data: AdReaderSaidFixture.data)
     let told = try XCTUnwrap(said.told(local, scored).net?.said)
     XCTAssertEqual(told.episodes.map(\.show), ["fb", "fc"])
-    XCTAssertEqual(told.facts(of: [words], show: nil)[0], 1)
+    XCTAssertEqual(told.facts(of: [words, "and now the news of the day from all over the river"], show: nil)[0], 1)
     XCTAssertEqual(said.told(local, episode("g", day: nil, words)).net?.said.episodes, [])
     local.net?.reader = AdReader(data: AdReaderFixture.data)
     XCTAssertEqual(said.told(local, scored).net?.said.episodes, [], "the reader from before does not ask")
