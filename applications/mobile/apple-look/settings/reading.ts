@@ -1,9 +1,15 @@
 // LOFI-FORK: what Profile's page Reading shows (see FORK.md).
 import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 
-/** The face a font's name is drawn with. The app's own two have their weight in the name. */
+/**
+ * The face a font's name is drawn with. iOS knows a font of the app by the name in the font, Android
+ * by the name of its file.
+ */
 export function fontFace(name: string): string {
-  if (name === "Literata") return "Literata_500Medium"
+  if (name === "Literata")
+    return process.env.EXPO_OS === "ios"
+      ? "Literata-Medium"
+      : "Literata_500Medium"
   if (name === "OpenDyslexic") return "OpenDyslexic-Regular"
   return name
 }

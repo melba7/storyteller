@@ -8,10 +8,11 @@ import {
 } from "react-native-reanimated"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
-import { Segments } from "@/apple-look/Segments"
 import { ColorRow } from "@/apple-look/settings/ColorRow"
 import { FieldRow } from "@/apple-look/settings/FieldRow"
 import { SettingsPage } from "@/apple-look/settings/SettingsPage"
+import { fontFace } from "@/apple-look/settings/reading"
+import { MenuRow } from "@/apple-look/settings/rows"
 import { type ColorTheme } from "@/database/preferencesTypes"
 import { useBarWord } from "@/podcasts/useBarWord"
 
@@ -27,11 +28,6 @@ interface Props {
   existingNames: string[]
   onSave: (theme: ColorTheme) => void
 }
-
-const KINDS = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-] as const
 
 /** The sides come from the sheet the editor stands in, not from the window behind it. */
 export function CustomThemeEditor(props: Props) {
@@ -92,7 +88,7 @@ function Editor({ initialTheme, existingNames, onSave }: Props) {
           variant="body"
           style={{
             color: foreground,
-            fontFamily: "Literata_500Medium",
+            fontFamily: fontFace("Literata"),
             lineHeight: 26,
           }}
           maxFontSizeMultiplier={1.3}
@@ -126,19 +122,13 @@ function Editor({ initialTheme, existingNames, onSave }: Props) {
           value={background}
           onChange={setBackground}
         />
-      </GroupedSection>
-      <GroupedSection
-        title="Used As"
-        footer="A light theme is offered for light pages, a dark one for dark pages."
-      >
-        <View className="px-3 py-1.5">
-          <Segments
-            items={KINDS}
-            chosen={isDark ? "dark" : "light"}
-            label="Kind of theme"
-            onChoose={(kind) => setIsDark(kind === "dark")}
-          />
-        </View>
+        <MenuRow
+          title="Used For"
+          value={isDark}
+          choices={[false, true]}
+          label={(dark) => (dark ? "Dark Pages" : "Light Pages")}
+          onChoose={setIsDark}
+        />
       </GroupedSection>
     </SettingsPage>
   )

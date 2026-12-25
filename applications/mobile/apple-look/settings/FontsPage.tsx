@@ -54,7 +54,7 @@ export function FontsPage() {
       <GroupedSection
         footer={
           fonts?.length
-            ? "Choose the font for your books under Reading. Swipe one to the left to delete it."
+            ? "Your books get their font under Reading. Swipe one to the left to delete it."
             : undefined
         }
       >

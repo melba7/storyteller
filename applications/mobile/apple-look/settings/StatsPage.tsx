@@ -105,7 +105,7 @@ function TimeAndBars({ period }: { period: ReturnType<typeof periodOf> }) {
   const chosen = period.bars.find(({ key }) => key === day)
   const line = chosen ? dayWords(chosen) : comparison(period)
   return (
-    <View className="px-1 pt-7">
+    <View className="px-5 pt-7">
       <Text
         variant="pageTitleTall"
         numberOfLines={1}
