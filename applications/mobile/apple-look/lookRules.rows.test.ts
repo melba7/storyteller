@@ -3,9 +3,10 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS } from "./lookRules"
+import { HOOKS, SCREENS } from "./lookRules"
 
 const code = (name: string) => SCREENS.get(join("podcasts", `${name}.tsx`))!
+const dragOrder = HOOKS.get(join("podcasts", "useDragOrder.ts"))!
 
 describe("the rows of every list", () => {
   it("mount a swipe's buttons only when the row is pulled", () => {
@@ -101,19 +102,44 @@ describe("the rows of every list", () => {
   })
 
   it("follow their words in height, in a list to drag too", () => {
-    const list = code("DragList")
-    expect(list).toMatch(/\{ minHeight: least \}/)
-    expect(list).toMatch(/onLayout=\{\(event\) => onHeight\(/)
-    expect(list).toMatch(
-      /dropPlace\(start\.current\.index, distance, start\.current\.heights\)/,
+    const row = code("DragRow")
+    expect(row).toMatch(/\{ minHeight: least,/)
+    expect(row).toMatch(/onLayout=\{\(event\) => onHeight\(/)
+    // The rows give way by the heights that were drawn, not by the least one.
+    expect(code("DragList")).toMatch(
+      /heightOf: \(id\) => heights\.current\.get\(id\) \?\? rowHeight/,
+    )
+    expect(dragOrder).toMatch(
+      /heights: order\.map\(caller\.current\.heightOf\)/,
     )
     // A view of a set height, or one whose height is that of what stands around it, would cut them.
-    for (const name of ["DragList", "QueueRowSwipe", "ChosenGround"]) {
+    for (const name of [
+      "DragList",
+      "DragRow",
+      "QueueRowSwipe",
+      "ChosenGround",
+    ]) {
       expect(code(name), name).not.toMatch(/\bh-full\b|\bheight: rowHeight/)
     }
     for (const name of ["SpokenResults", "Downloads"]) {
       expect(code(name), name).not.toMatch(/height: orderRowHeight/)
     }
+  })
+
+  it("keep their order in the tree while a finger drags one of them", () => {
+    // iOS ends the touch of a view that is taken out and put in elsewhere.
+    expect(dragOrder).toMatch(
+      /if \(!held && !sameOrder\(tree\.seen, ids\)\) \{/,
+    )
+    expect(dragOrder.match(/\bsetTree\(/g)).toHaveLength(2)
+    expect(code("DragList")).toMatch(/\{order\.map\(\(id, index\) => \(/)
+  })
+
+  it("stand still while one is dragged, in a list that iOS still takes for one that scrolls", () => {
+    // Without `scrollEnabled` iOS gives the bar's room back, and the page jumps up by it.
+    const list = code("DragList")
+    expect(list).toMatch(/pointerEvents=\{held \? "none" : "auto"\}/)
+    expect(list).not.toMatch(/scrollEnabled=/)
   })
 
   it("leave a finger on the sign of an episode on the phone to the row or the card", () => {
