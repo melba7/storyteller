@@ -64,7 +64,7 @@ walk() {
   is 03-has-a-way-back "^Back"
   step 04-show tap_on "The Copper Hour"
   step 05-swiped-back swipe_back
-  is 05-is-shows "The Copper Hour"
+  is 05-is-shows "^The Copper Kitchen"
   step 06-back tap_on "^Back"
   is_not 06-first-page "^Back"
   step 07-shows tap_on "Shows"
