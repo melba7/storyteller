@@ -15,6 +15,9 @@ import { SignInPill } from "./SignInButtons"
 import { ActionRow, Problem } from "./rows"
 import { useScanSignIn } from "./useScanSignIn"
 
+/** iOS ends a line after a slash. The sign without a width after it keeps an address in one piece. */
+const whole = (address: string) => address.replaceAll("/", "/\u2060")
+
 export function AddServerPage() {
   const router = useRouter()
   const [url, setUrl] = useState("")
@@ -24,7 +27,7 @@ export function AddServerPage() {
     <SettingsPage title="Add Server" form>
       <GroupedSection
         title="Address"
-        footer="Of your Storyteller server, such as http://192.168.1.12:8001 or https://yourdomain.com."
+        footer={`Of your Storyteller server, such as ${whole("http://192.168.1.12:8001")} or ${whole("https://yourdomain.com")}.`}
       >
         <FieldRow
           label="Server URL"
@@ -56,7 +59,7 @@ export function AddServerPage() {
           scan.problem ? (
             <Problem>{scan.problem}</Problem>
           ) : (
-            "Your server shows it at https://yourdomain.com/device/start."
+            `Your server shows it at ${whole("https://yourdomain.com/device/start")}.`
           )
         }
       >
