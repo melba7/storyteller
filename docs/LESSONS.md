@@ -817,6 +817,9 @@ One line per lesson.
   a view `ignoreSafeArea="all"`.
 - `PressableScale` puts `style` on the scaled view inside its Pressable, and
   `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
+  leaves the Pressable as wide as its fixed children, so a `flex: 1` text column
+  gets zero width. The Trending Episodes rows showed only covers and "E" marks
+  for that reason (TestFlight 81). Give it `className="flex-1"` too.
 - 2026-12-25: a text's `onTextLayout` can come after the phone was unfolded and
   still tell the lines of the closed phone. `useWordsWidth` kept them under the
   new width, and "Latest Episodes" stood in two lines on the open phone. A text
@@ -843,3 +846,7 @@ One line per lesson.
   page went round between the failure and the still shapes without an end, and
   the app never got past its start picture. Such a part dispatches `initiate`
   when it is tapped. Only a planted fault showed it.
+- 2026-12-25: The scorecard with the ad reader was tried on a few episodes only.
+  In its first real night it also let the reader read the 2,123 episodes that
+  only teach. That took hours, and the Mac prepared no episode until it ended.
+  Time a slower finder in the whole nightly run, on the real number of episodes.
