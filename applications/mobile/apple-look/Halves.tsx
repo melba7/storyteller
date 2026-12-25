@@ -19,7 +19,8 @@ export function useHalf(): "left" | "right" | null {
 
 /**
  * On the open iPhone Duo: `children` (the page's list) in the right half and `left` in the left
- * half, meeting at the fold. In every other window only `children`, over the whole page.
+ * half, meeting at the fold. In every other window, and as long as `left` is null, only `children`,
+ * over the whole page.
  *
  * Put it at the top of the page, before the bar. The list stays the page's first view and stays
  * mounted, so iOS's bars go on working and the list keeps its place when the phone is folded: it is
@@ -35,7 +36,7 @@ export function Halves({
   children: ReactNode
 }) {
   const window = useWindowFrame()
-  const fold = window.half ? null : standingFold(window)
+  const fold = left === null || window.half ? null : standingFold(window)
   const rooms = useMemo(
     () => (fold === null ? null : halvesOf(window, fold)),
     [fold, window],
