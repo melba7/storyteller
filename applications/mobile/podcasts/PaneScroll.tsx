@@ -1,6 +1,6 @@
 // LOFI-FORK: the left half of a page on the open phone (see docs/POLISH-DESIGN.md, FORK.md).
 import { type ReactNode } from "react"
-import { ScrollView, type ScrollViewProps, View } from "react-native"
+import { ScrollView, View } from "react-native"
 
 import { PANE_BOTTOM } from "@/modules/podcasts/showPage"
 
@@ -14,13 +14,12 @@ export function PaneScroll({
   color,
   barHeight,
   children,
-  ...rest
 }: {
   /** The page's colour. */
   color: string
   barHeight: number
   children: ReactNode
-} & Omit<ScrollViewProps, "style" | "contentContainerStyle">) {
+}) {
   return (
     <View className="flex-1" style={{ backgroundColor: color }}>
       <ScrollView
@@ -31,7 +30,6 @@ export function PaneScroll({
         showsVerticalScrollIndicator={false}
         // A tap on the clock takes the list to its top, which iOS does for one list only.
         scrollsToTop={false}
-        {...rest}
       >
         {children}
       </ScrollView>
