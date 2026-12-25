@@ -33,20 +33,24 @@ describe("what an empty page says on a half folded phone", () => {
 })
 
 describe("what an empty page says on a phone that stands half folded", () => {
+  const upright = { width: 669, height: 951, left: 0, right: 0 }
+
   it("stands under the fold, above the mini player and the tab bar", () => {
-    const upright = { width: 669, height: 951, left: 0, right: 0 }
-    // The page's room ends at 812 there, so 336 above that begin under the fold at 475.5.
-    expect(underTheFold(upright)).toBe(336.5)
+    // The page's room goes from 100 to 812 there: 336 of it begin under the fold at 475.5.
+    expect(underTheFold(upright, 712)).toBe(336.5)
+  })
+
+  it("stands in the middle of a room that is under the fold already", () => {
+    // The players and the reader give it only that half, down to the edge.
+    expect(underTheFold(upright, 447)).toBeNull()
   })
 
   it("stays where it is in every other window", () => {
-    expect(underTheFold(open)).toBeNull()
-    expect(
-      underTheFold({ width: 466, height: 678, left: 0, right: 84 }),
-    ).toBeNull()
-    expect(
-      underTheFold({ width: 402, height: 874, left: 0, right: 0 }),
-    ).toBeNull()
+    const closed = { width: 466, height: 678, left: 0, right: 84 }
+    const iphone = { width: 402, height: 874, left: 0, right: 0 }
+    expect(underTheFold(open, 600)).toBeNull()
+    expect(underTheFold(closed, 600)).toBeNull()
+    expect(underTheFold(iphone, 700)).toBeNull()
   })
 })
 

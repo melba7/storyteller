@@ -22,9 +22,10 @@ export function offTheFold(room: Room, width: number): number {
 
 /**
  * How high the room under the fold is on a phone that stands half folded, where a finger finds the
- * message's button. It is the lowest part of the page. Null in every other window.
+ * message's button. It is the lowest part of the page. `height` is what the message has for itself.
+ * Null where it has only the lower half anyway, and in every other window.
  */
-export function underTheFold(room: Room): number | null {
+export function underTheFold(room: Room, height: number): number | null {
   const fold = lyingFold(room)
-  return fold === null ? null : room.height - fold - BARS
+  return fold === null || height <= fold ? null : room.height - fold - BARS
 }

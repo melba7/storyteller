@@ -55,10 +55,10 @@ export function EmptyState({
   const tone = useTone()
   const room = useWindowFrame()
   const bent = useHalfFolded()
-  const [width, setWidth] = useState(0)
+  const [{ width, height }, setSize] = useState({ width: 0, height: 0 })
   // On a phone on its side the button would lie below the screen's edge.
   const low = fillsScreen(room)
-  const under = bent ? underTheFold(room) : null
+  const under = bent ? underTheFold(room, height) : null
   const quiet = colors?.tint ?? tone.quiet
   return (
     <Animated.View
@@ -68,7 +68,7 @@ export function EmptyState({
         justifyContent: "flex-end",
         paddingRight: bent ? offTheFold(room, width) : 0,
       }}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => setSize(event.nativeEvent.layout)}
     >
       <View
         className={`items-center justify-center px-8 ${low ? "py-4" : "py-6"}`}
