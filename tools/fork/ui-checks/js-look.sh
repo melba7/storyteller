@@ -41,6 +41,21 @@ make_copy() {
   touch "$MINE/ready"
 }
 
+# What Metro keeps from one time to the next. Each lane has its own: Metro keeps the reader's
+# footnote with the lane's folder in its address, and in another lane that address leads nowhere.
+# It starts with what the lanes shared, without those addresses.
+CACHE="$TOP/js/cache-$LANE"
+own_cache() {
+  [ -d "$CACHE" ] && return 0
+  rm -rf "$CACHE.new"
+  mkdir -p "$CACHE.new" || return 1
+  if [ -d "$TOP/tmp/metro-cache" ]; then
+    cp -cR "$TOP/tmp/metro-cache" "$CACHE.new/metro-cache"
+    grep -rlE 'lane-[0-9]+/applications' "$CACHE.new/metro-cache" | tr '\n' '\0' | xargs -0 rm -f
+  fi
+  mv "$CACHE.new" "$CACHE"
+}
+
 # The app that has this commit's JavaScript, named after both. It is made only once.
 FROM="$(basename "$(dirname "$LOOK_APP")")"
 APP="$TOP/apps/js-$FROM-$(echo "$COMMIT" | cut -c1-10)"
@@ -51,7 +66,7 @@ make_app() {
   cd "$MINE" && git checkout -q -f --detach "$COMMIT" || return 1
   git log -1 --oneline
   cd applications/mobile || return 1
-  node node_modules/expo/bin/cli export:embed --platform ios --dev false --minify false \
+  TMPDIR="$CACHE/" node node_modules/expo/bin/cli export:embed --platform ios --dev false --minify false \
     --bytecode --max-workers 4 --entry-file index.ts \
     --bundle-output "$new/Storyteller.app/main.jsbundle" --assets-dest "$new/Storyteller.app" \
     > "$LOOK_OUT/javascript.log" 2>&1 || {
@@ -65,6 +80,7 @@ make_app() {
 BEGAN=$SECONDS
 if [ ! -d "$APP" ]; then
   make_copy || { echo "Could not make this lane's copy of the project."; exit 1; }
+  own_cache || { echo "Could not make this lane's cache."; exit 1; }
   echo "The copy of the project is there after $((SECONDS - BEGAN)) s."
   make_app || { echo "The JavaScript of $COMMIT could not be made."; exit 1; }
 fi
