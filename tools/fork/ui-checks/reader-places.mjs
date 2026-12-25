@@ -1,11 +1,14 @@
-// Whether the reader keeps its place (see README.md): opens the read-aloud book, turns some pages by
-// a finger, folds, opens and turns the phone, and takes a picture after each move. The words of the
-// first pictures have to be on the later ones too. Then it starts the app afresh, once as it is
-// (the highlights have to be there at the first look) and once with a font whose file has a space in
-// its name (the app has to live).
+// Whether the reader does what a person expects of it (see README.md). Its parts, by name:
+//
+//   places  opens the read-aloud book, turns some pages by a finger, folds, opens and turns the
+//           phone, and takes a picture after each move. The words of the first pictures have to be on
+//           the later ones too. Then it starts the app afresh: the highlights have to be there.
+//   touch   opens the menu "…", a highlight's menu and the player, and closes the player again.
+//   sepia   the page and its sheets in another reading theme.
+//   font    a font whose file has a space in its name. The app has to live.
 import { copyFileSync, existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
-import { env, exit, stdout } from "node:process"
+import { argv, env, exit, stdout } from "node:process"
 import { fileURLToPath } from "node:url"
 
 import { Library, serve } from "./look-library.mjs"
@@ -23,11 +26,17 @@ import { POSITIONS } from "./look-places.mjs"
 import { Walk } from "./look-walk.mjs"
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const { LOOK_APP: APP, LOOK_OUT: OUT, LOOK_SIM: LANE = "Storyteller look" } = env
+const {
+  LOOK_APP: APP,
+  LOOK_OUT: OUT,
+  LOOK_SIM: LANE = "Storyteller look",
+} = env
 if (!APP || !OUT || !existsSync(join(APP, "Info.plist"))) {
   stdout.write("Say LOOK_APP=PATH and LOOK_OUT=FOLDER\n")
   exit(2)
 }
+const parts =
+  argv.length > 2 ? argv.slice(2) : ["places", "touch", "sepia", "font"]
 const PORT = Number(env.LOOK_PORT ?? 8400)
 const CACHE = env.TMPDIR ?? "/tmp"
 const PICTURES = join(OUT, "pics")
@@ -107,60 +116,133 @@ else {
 library.read(ids.lamp)
 const reader = `read/${ids.lamp}?format=readaloud`
 
-await walk.start()
-await walk.go(reader, { first: 4000, quiet: 800 })
-await picture("first-opening")
-await turnPages(3)
-await picture("three-pages-on")
-for (const [name, position] of [
-  ["folded", "closed"],
-  ["unfolded", "open"],
-  ["half", "half"],
-  ["upright", "open-tall"],
-  ["back", "open"],
-  ["folded-again", "closed"],
-  ["on-its-side", "closed-side"],
-  ["folded-once-more", "closed"],
-  ["at-the-end", "open"],
-])
-  await picture(name, position)
-
-walk.end()
-await walk.start()
-await walk.go(reader, { first: 4000, quiet: 800 })
-await picture("started-again")
-
-walk.end()
-const fonts = join(library.data, "Documents/fonts")
-mkdirSync(fonts, { recursive: true })
-copyFileSync(
-  "/System/Library/Fonts/Supplemental/Courier New.ttf",
-  join(fonts, "Courier New.ttf"),
-)
-const font = { filename: "Courier New.ttf", name: "Courier New", type: "ttf" }
-const before = run("sqlite3", [
-  library.books,
-  "SELECT name, value FROM preferences WHERE name IN ('customFonts', 'typography')",
-])
-const set = (name, value) =>
-  run("sqlite3", [
-    library.books,
-    `UPDATE preferences SET value = '${value.replaceAll("'", "''")}' WHERE name = '${name}'`,
-  ])
-set("customFonts", JSON.stringify([font]))
-run("sqlite3", [
-  library.books,
-  "UPDATE preferences SET value = json_set(value, '$.fontFamily', 'Courier New') WHERE name = 'typography'",
-])
-await walk.start()
-await walk.go(reader, { first: 4000, quiet: 800 })
-await picture("font-with-a-space")
-walk.end()
-for (const line of before.trim().split("\n")) {
-  const cut = line.indexOf("|")
-  if (cut > 0) set(line.slice(0, cut), line.slice(cut + 1))
+/** Starts the app afresh and opens the book in it. */
+async function openBook() {
+  walk.end()
+  await walk.start()
+  await walk.go(reader, { first: 4000, quiet: 800 })
 }
+/** Changes rows of the app's preferences for `look`, and puts them back afterwards. */
+async function withPreferences(changes, look) {
+  walk.end()
+  const names = Object.keys(changes)
+  const before = names.map((name) => {
+    const query = `SELECT value FROM preferences WHERE name = '${name}'`
+    return [name, run("sqlite3", [library.books, query]).trim()]
+  })
+  const set = (name, value) =>
+    run("sqlite3", [
+      library.books,
+      `UPDATE preferences SET value = '${value.replaceAll("'", "''")}' WHERE name = '${name}'`,
+    ])
+  for (const [name, old] of before) {
+    const wanted = changes[name]
+    set(
+      name,
+      JSON.stringify(
+        typeof wanted === "function" ? wanted(JSON.parse(old)) : wanted,
+      ),
+    )
+  }
+  await openBook()
+  await look()
+  walk.end()
+  for (const [name, old] of before) set(name, old)
+}
+const tap = (x, y) =>
+  walk.step({
+    finger: {
+      edge: 0,
+      path: [
+        [x, y, 0],
+        [x, y, 0.08],
+      ],
+    },
+    quiet: 700,
+  })
 
+const PARTS = {
+  async places() {
+    await openBook()
+    await picture("first-opening")
+    await turnPages(3)
+    await picture("three-pages-on")
+    for (const [name, position] of [
+      ["folded", "closed"],
+      ["unfolded", "open"],
+      ["half", "half"],
+      ["upright", "open-tall"],
+      ["back", "open"],
+      ["folded-again", "closed"],
+      ["on-its-side", "closed-side"],
+      ["folded-once-more", "closed"],
+      ["at-the-end", "open"],
+    ])
+      await picture(name, position)
+    await openBook()
+    await picture("started-again")
+  },
+  async touch() {
+    await openBook()
+    // The last button of the strip on the open phone.
+    await tap(903, 366)
+    await picture("menu")
+    await tap(475, 60)
+    // A highlight of the made-up book is in the fourth line of the first page.
+    await tap(300, 218)
+    await picture("highlight")
+    await tap(475, 60)
+    // The line at the bottom, right of the fold.
+    await tap(620, 632)
+    await picture("player")
+    await walk.step({
+      finger: {
+        edge: 0,
+        path: [
+          [475, 60, 0],
+          [475, 620, 0.25],
+        ],
+      },
+      quiet: 700,
+    })
+    await picture("player-closed")
+  },
+  async sepia() {
+    await withPreferences(
+      { darkMode: false, lightTheme: "Sepia" },
+      async () => {
+        await picture("sepia")
+        for (const sheet of [
+          `navigation-menu/toc?uuid=${ids.lamp}&format=readaloud&mode=text`,
+          `reading-settings?uuid=${ids.lamp}`,
+        ]) {
+          await walk.go(sheet, { first: 1500, quiet: 800 })
+          await picture(`sepia-${sheet.split(/[?/]/)[0]}`)
+          await walk.go(reader, { first: 1500, quiet: 800 })
+        }
+      },
+    )
+  },
+  async font() {
+    const fonts = join(library.data, "Documents/fonts")
+    const filename = "Courier New.ttf"
+    mkdirSync(fonts, { recursive: true })
+    copyFileSync(
+      `/System/Library/Fonts/Supplemental/${filename}`,
+      join(fonts, filename),
+    )
+    await withPreferences(
+      {
+        customFonts: [{ filename, name: "Courier New", type: "ttf" }],
+        typography: (old) => ({ ...old, fontFamily: "Courier New" }),
+      },
+      () => picture("font-with-a-space"),
+    )
+  },
+}
+for (const part of parts) await PARTS[part]()
+
+walk.end()
 await hands.end()
 for (const problem of walk.problems) say(`Look at this: ${problem}`)
 run("tar", ["-cf", join(OUT, "pics.tar"), "-C", OUT, "pics"], {

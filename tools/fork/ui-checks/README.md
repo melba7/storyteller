@@ -454,9 +454,10 @@ once. It needs the folders of a Mac helper: `tools/COMMIT`, `code` and `apps`.
 `reader-places.sh` asks one question of the reader: does it keep its place? It
 opens a book, turns some pages with a finger, folds, opens and turns the phone,
 and takes a picture after each step, so the same words must be on all of them.
-At the end it starts the app again, and once more with a font whose file name
-has a space in it, which used to end the app. It fills the app the way
-`look.sh` does and takes no words.
+Then it opens the reader's menus and the player by touch, shows the page and its
+sheets in Sepia, and starts the app with a font whose file name has a space in
+it, which used to end the app. It fills the app the way `look.sh` does. Its
+words are the parts to run: `places`, `touch`, `sepia`, `font`.
 
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
