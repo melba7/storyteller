@@ -162,7 +162,7 @@ export function BooksSearch() {
             typed ? undefined : (
               <View>
                 <PageTitle search>Search</PageTitle>
-                <SectionSwitch current="books" search />
+                <SectionSwitch current="books" />
                 {tags.length > 0 ? (
                   <View style={{ paddingTop: SPACE.gridRows }}>
                     <TagTiles tags={tags} />
