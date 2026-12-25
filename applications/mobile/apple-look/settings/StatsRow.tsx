@@ -1,5 +1,5 @@
-// LOFI-FORK: Profile's first row: the week's listening, which leads to the page Listening Stats (see
-// FORK.md).
+// LOFI-FORK: the first row of Settings: the week's listening, which leads to the page Listening
+// Stats (see FORK.md).
 import { useRouter } from "expo-router"
 import { useMemo } from "react"
 import { Pressable, View } from "react-native"

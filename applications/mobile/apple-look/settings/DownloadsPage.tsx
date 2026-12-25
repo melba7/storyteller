@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Downloads (see FORK.md).
+// LOFI-FORK: the Settings page Downloads (see FORK.md).
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { formatStorage } from "@/modules/podcasts/downloads"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"

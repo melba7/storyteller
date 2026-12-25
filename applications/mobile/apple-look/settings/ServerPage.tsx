@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Book Server: where the books come from and who is signed in (see
+// LOFI-FORK: the Settings page Book Server: where the books come from and who is signed in (see
 // FORK.md).
 import { Link, useRouter } from "expo-router"
 import { Plus, Server as ServerIcon } from "lucide-react-native"

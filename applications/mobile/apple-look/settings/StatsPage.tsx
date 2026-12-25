@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Listening Stats, for podcasts and books together (see FORK.md).
+// LOFI-FORK: the Settings page Listening Stats, for podcasts and books together (see FORK.md).
 import { ChartBar, CircleAlert, Smartphone } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View } from "react-native"

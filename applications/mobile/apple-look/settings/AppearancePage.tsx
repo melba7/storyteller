@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Appearance: how the whole app looks (see FORK.md).
+// LOFI-FORK: the Settings page Appearance: how the whole app looks (see FORK.md).
 import { View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"

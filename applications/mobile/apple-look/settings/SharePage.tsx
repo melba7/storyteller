@@ -1,5 +1,5 @@
-// LOFI-FORK: Profile's page Import and Export: audio of one's own, and one's shows to and from other
-// apps (see FORK.md).
+// LOFI-FORK: the Settings page Import and Export: audio of one's own, and one's shows to and from
+// other apps (see FORK.md).
 import { Download, FolderPlus, Upload } from "lucide-react-native"
 import { useState } from "react"
 import { Alert, View } from "react-native"

@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Sounds: the atmosphere under readaloud books (see FORK.md).
+// LOFI-FORK: the Settings page Sounds: the atmosphere under readaloud books (see FORK.md).
 import { Smartphone } from "lucide-react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"

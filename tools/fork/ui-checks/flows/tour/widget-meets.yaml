@@ -59,7 +59,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Home"
-- tapOn: "Account and settings"
+- tapOn: "Settings"
 - waitForAnimationToEnd:
     timeout: 5000
 - pressKey: Home

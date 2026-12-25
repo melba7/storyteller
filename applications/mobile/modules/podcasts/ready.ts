@@ -99,7 +99,7 @@ export function ridePlan(
   return ids
 }
 
-/** The ride lengths Profile offers, in minutes. */
+/** The ride lengths Settings offers, in minutes. */
 export const RIDE_CHOICES: readonly number[] = [30, 45, 60, 90, 120]
 export const DEFAULT_RIDE_MINUTES = 60
 

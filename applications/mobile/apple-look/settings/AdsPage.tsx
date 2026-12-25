@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Ad Skipping (see FORK.md).
+// LOFI-FORK: the Settings page Ad Skipping (see FORK.md).
 import { useRouter } from "expo-router"
 
 import { GroupedSection } from "@/apple-look/GroupedList"

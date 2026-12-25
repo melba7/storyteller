@@ -152,7 +152,7 @@ export const SEARCH_HREF = "/podcasts/(tabs)/(search)"
  */
 export const TRANSCRIPT_HREF = "/podcasts/transcript"
 
-/** The account sheet (Profile) and the Stats page inside it. */
+/** The account sheet (Settings) and the Stats page inside it. */
 export const ACCOUNT_HREF = "/podcasts/account"
 export const ACCOUNT_STATS_HREF = "/podcasts/account/stats"
 /** The "Ad skipping results" page, also inside the account sheet. */

@@ -1,4 +1,4 @@
-# Picture tour: opens Profile from the Podcasts tabs and gives the app one theme, always.
+# Picture tour: opens Settings from the Podcasts tabs and gives the app one theme, always.
 # THEME is the name of the theme's picture, such as "Midnight theme", and LOOK the look it is for:
 # "Dark" or "Light".
 appId: ${APP_ID}

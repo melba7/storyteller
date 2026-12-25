@@ -9,7 +9,7 @@ import {
   subscribeRideMinutes,
 } from "@/modules/podcasts/rideSettings"
 
-/** The ride length in minutes, read again when Profile changes it. */
+/** The ride length in minutes, read again when Settings changes it. */
 export function useRideMinutes(): number {
   return useSyncExternalStore(subscribeRideMinutes, getRideMinutes)
 }

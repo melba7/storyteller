@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Reading: the pages of the books (see FORK.md).
+// LOFI-FORK: the Settings page Reading: the pages of the books (see FORK.md).
 import { dequal } from "dequal"
 import { useRouter } from "expo-router"
 

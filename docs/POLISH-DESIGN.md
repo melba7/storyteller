@@ -401,7 +401,7 @@ the page closes the sheet and does nothing else.
 
 ### 7.3 Settings, one place
 
-The account button opens Profile in both halves. The week's listening stands
+The account button opens Settings in both halves. The week's listening stands
 first, as a number with its bars; it leads to Listening Stats. Then come three
 short groups of rows with their present values: Downloads, Playback, Ad Skipping
 and Notifications; Appearance, Reading and Sounds; Book Server, Import and
@@ -413,7 +413,7 @@ Books becomes these pages.
 
 Every page of a sheet has the same edges: its groups stand where iOS puts the
 sheet's title and its buttons, 16 from the edge, and the first one 8 under the
-bar. The title is 19 semibold in the bar's row, on Profile too.
+bar. The title is 19 semibold in the bar's row, on the first page too.
 
 **A sheet closes in one way:** the round X at the leading top, which is the top
 of the strip on a closed phone. A page inside it has Back in that place, never

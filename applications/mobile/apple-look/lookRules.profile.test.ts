@@ -1,10 +1,10 @@
-// LOFI-FORK: rules for how Profile, its pages, Ad Skipping Results and Show Settings look (see
-// FORK.md).
+// LOFI-FORK: rules for how the Settings sheet, its pages, Ad Skipping Results and Show Settings look
+// (see FORK.md).
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS, filesWith } from "./lookRules"
+import { HOOKS, SCREENS, filesWith } from "./lookRules"
 
 const code = (name: string) => SCREENS.get(join("podcasts", `${name}.tsx`))!
 const SETTINGS = join("apple-look", "settings")
@@ -15,7 +15,17 @@ const PAGES = [...SCREENS.keys()]
   .map((path) => path.slice(SETTINGS.length + 1, -".tsx".length))
   .filter((name) => name !== "SettingsPage")
 
-describe("Profile's pages", () => {
+describe("the pages of the Settings sheet", () => {
+  it("are called Settings by the sheet, by its button and by the words that lead there", () => {
+    expect(code("Profile")).toContain('<SettingsPage title="Settings">')
+    expect(code("ScreenBar")).toContain('accessibilityLabel="Settings"')
+    // It was called Profile. In quotes and without a slash it is a word that one reads.
+    const named = [...SCREENS, ...HOOKS]
+      .filter(([, text]) => /"[^"/\n]*\bProfile\b[^"/\n]*"/.test(text))
+      .map(([path]) => path)
+    expect(named).toEqual([])
+  })
+
   it("show card shapes while loading, never a lone spinner", () => {
     for (const name of ["AdResults", "ShowSettingsScreen"]) {
       expect(code(name), name).toMatch(/<RowsSkeleton place="group" \/>/)

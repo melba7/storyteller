@@ -87,10 +87,10 @@ export function ListeningBars({
   )
 }
 
-/** How high the bars of Profile's row are. */
+/** How high the bars of the row in Settings are. */
 const SMALL = 36
 
-/** The week as seven small bars, for the row in Profile. */
+/** The week as seven small bars, for the row in Settings. */
 export function SmallBars({ bars }: { bars: readonly DayBar[] }) {
   const tone = useTone()
   return (

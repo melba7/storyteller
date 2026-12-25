@@ -10,7 +10,7 @@ import { done } from "./haptics"
 
 /**
  * Bookmarks the place playing now, titled by its time ("Bookmark at 12:34"); the title can be
- * changed in the player's Bookmarks or in Profile's Bookmarks.
+ * changed in the player's Bookmarks or on the Bookmarks page.
  */
 export function addBookmarkHere() {
   const { episode, position } = player.getView()

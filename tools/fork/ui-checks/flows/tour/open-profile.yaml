@@ -1,9 +1,9 @@
-# Picture tour: opens Profile, the account sheet with every setting, from the Podcasts tabs.
+# Picture tour: opens Settings, the account sheet with every setting, from the Podcasts tabs.
 appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
-- tapOn: "Account and settings"
+- tapOn: "Settings"
 - extendedWaitUntil:
     visible: "Listening Stats.*"
     timeout: 15000

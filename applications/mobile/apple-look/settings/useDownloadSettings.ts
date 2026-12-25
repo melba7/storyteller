@@ -1,4 +1,4 @@
-// LOFI-FORK: what Profile's page Downloads reads and saves (see FORK.md).
+// LOFI-FORK: what the Settings page Downloads reads and saves (see FORK.md).
 import { useEffect, useState } from "react"
 
 import {

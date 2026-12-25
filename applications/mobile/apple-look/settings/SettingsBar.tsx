@@ -10,7 +10,7 @@ import { InOwnSheet } from "./OwnSheet"
 
 /**
  * The title, 19 semibold in the bar's row, and the way out at the leading top: iOS's own way back,
- * or on the first page of a sheet the round X (Profile, and a page that is opened by itself, such as
+ * or on the first page of a sheet the round X (Settings, and a page that is opened by itself, such as
  * Custom Fonts from the reader). A closed iPhone Duo has it at the top of the strip.
  */
 export function SettingsBar({

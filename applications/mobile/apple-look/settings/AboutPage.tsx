@@ -1,4 +1,5 @@
-// LOFI-FORK: Profile's page About: the version, the log and Storyteller's own pages (see FORK.md).
+// LOFI-FORK: the Settings page About: the version, the log and Storyteller's own pages (see
+// FORK.md).
 import Constants from "expo-constants"
 import { Link, useRouter } from "expo-router"
 import { ArrowUpRight } from "lucide-react-native"

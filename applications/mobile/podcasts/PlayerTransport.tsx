@@ -14,7 +14,7 @@ import { usePlaybackSettings } from "./usePlaybackSettings"
 import { useSleepMenu } from "./usePlayerSleep"
 import { useSpeedMenu } from "./usePlayerSpeed"
 
-/** Back and ahead by the listener's own number of seconds (Profile > Playback). */
+/** Back and ahead by the listener's own number of seconds (Settings > Playback). */
 export function useSkipLooks(): { back: SkipLook; forward: SkipLook } {
   const { skipBack, skipForward } = usePlaybackSettings()
   return {
