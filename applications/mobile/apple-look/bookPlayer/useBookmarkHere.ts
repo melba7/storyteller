@@ -1,7 +1,9 @@
 // LOFI-FORK: a bookmark at the place of the book that plays (see FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
+import { Bookmark } from "lucide-react-native"
 import { shallowEqual, useStore } from "react-redux"
 
+import { showToast } from "@/apple-look/toastStore"
 import { type BookWithRelations } from "@/database/books"
 import { logger } from "@/logger"
 import {
@@ -9,6 +11,7 @@ import {
   buildAudiobookLocator,
   getAudiobookLocatorPosition,
 } from "@/modules/readium"
+import { tap } from "@/podcasts/haptics"
 import { type RootState, useAppSelector } from "@/store/appState"
 import {
   useCreateBookmarkMutation,
@@ -20,7 +23,7 @@ import {
   getPosition,
   getTracks,
 } from "@/store/selectors/bookshelfSelectors"
-import { randomUUID } from "@/uuid"
+import { type UUID, randomUUID } from "@/uuid"
 
 import { fileStarts } from "./bookChapters"
 import { type BookFormat, getAudioPlace } from "./playingBook"
@@ -66,33 +69,46 @@ export function useBookmarkHere(
     })
   }, shallowEqual)
 
+  const remove = (bookmarkUuids: UUID[]) => {
+    if (book) void deleteBookmarks({ bookUuid: book.uuid, bookmarkUuids })
+  }
+  const add = async () => {
+    if (!book) return
+    const state = store.getState()
+    const track = getCurrentTrack(state)
+    const locator =
+      format === "audiobook"
+        ? track &&
+          buildAudiobookLocator(getTracks(state), track, getPosition(state))
+        : saved
+    if (!locator) return
+    const uuid = randomUUID()
+    try {
+      await createBookmark({ uuid, bookUuid: book.uuid, locator }).unwrap()
+    } catch (error) {
+      logger.error(`The bookmark was not saved: ${String(error)}`)
+      return
+    }
+    showToast({
+      text: "Bookmark added",
+      symbol: { name: "bookmark.fill", fallback: Bookmark },
+      undo: () => remove([uuid]),
+    })
+  }
   return {
     marked: here.length > 0,
-    remove: () => {
-      if (!book) return
-      const bookmarkUuids = here.map(({ uuid }) => uuid)
-      void deleteBookmarks({ bookUuid: book.uuid, bookmarkUuids })
-    },
-    /** Answers with the way to take it back, or null when there is no place yet. */
-    add: async (): Promise<(() => void) | null> => {
-      if (!book) return null
-      const state = store.getState()
-      const track = getCurrentTrack(state)
-      const locator =
-        format === "audiobook"
-          ? track &&
-            buildAudiobookLocator(getTracks(state), track, getPosition(state))
-          : saved
-      if (!locator) return null
-      const uuid = randomUUID()
-      const bookUuid = book.uuid
-      try {
-        await createBookmark({ uuid, bookUuid, locator }).unwrap()
-      } catch (error) {
-        logger.error(`The bookmark was not saved: ${String(error)}`)
-        return null
+    /** Sets a bookmark here, or takes away those that are. */
+    toggle: () => {
+      tap()
+      if (here.length === 0) {
+        void add()
+        return
       }
-      return () => void deleteBookmarks({ bookUuid, bookmarkUuids: [uuid] })
+      remove(here.map(({ uuid }) => uuid))
+      showToast({
+        text: "Bookmark removed",
+        symbol: { name: "bookmark.slash", fallback: Bookmark },
+      })
     },
   }
 }

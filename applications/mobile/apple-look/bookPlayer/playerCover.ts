@@ -5,8 +5,7 @@ import {
   type PlayerColors,
   playerColors,
 } from "@/apple-look/player/playerColors"
-import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
-import { useCoverColors } from "@/apple-look/useCoverColors"
+import { useBookCoverColors } from "@/apple-look/useBookCoverColor"
 import { type BookWithRelations } from "@/database/books"
 
 /**
@@ -33,7 +32,6 @@ export function playerCover(
 }
 
 export function useBookPlayerColors(book: BookWithRelations): PlayerColors {
-  const color = useBookCoverColor(book, playerCover(book).kind)
-  const cover = useCoverColors(color ? book.uuid : null, color)
+  const cover = useBookCoverColors(book, playerCover(book).kind)
   return useMemo(() => playerColors(cover), [cover])
 }

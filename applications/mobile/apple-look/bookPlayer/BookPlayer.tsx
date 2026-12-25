@@ -1,7 +1,7 @@
 // LOFI-FORK: the Books player (see docs/POLISH-DESIGN.md, FORK.md).
 import { useRouter } from "expo-router"
-import { useEffect, useRef, useState } from "react"
-import { AccessibilityInfo, View } from "react-native"
+import { useState } from "react"
+import { View } from "react-native"
 
 import { bookGroupHref, bookHref } from "@/apple-look/bookRoutes"
 import { CloseButton, MenuDots } from "@/apple-look/player/PlayerBars"
@@ -15,7 +15,7 @@ import { useBookSounds } from "@/lofi/useBookSounds"
 import { useRecapOffer } from "@/lofi/useRecapOffer"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { pushOnce } from "@/modules/podcasts/routes"
-import { tap } from "@/podcasts/haptics"
+import { PanelAction } from "@/podcasts/PlayerPages"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   formatTimeHuman,
@@ -39,9 +39,6 @@ import { playerCover, useBookPlayerColors } from "./playerCover"
 import { type BookFormat } from "./playingBook"
 import { useBookmarkHere } from "./useBookmarkHere"
 import { usePlayingChapter } from "./useChapterMoves"
-
-/** How long "Bookmark added" offers its Undo. */
-const NOTE_MS = 6000
 
 const names = (people: readonly { name: string }[]) =>
   people.map(({ name }) => name).join(", ")
@@ -83,7 +80,6 @@ export function BookPlayer({
   const { chapters, index } = usePlayingChapter()
   const sounds = useBookSounds("audio")
   const bookmark = useBookmarkHere(book, format)
-  const { added, toggle } = useBookmarkNote(bookmark)
 
   const colors = useBookPlayerColors(book)
   const { kind, shape } = playerCover(book)
@@ -128,7 +124,7 @@ export function BookPlayer({
       }
       track={
         ready ? (
-          <BookTrack uuid={uuid} added={added} />
+          <BookTrack uuid={uuid} />
         ) : opened && !loading ? (
           <NotOpened
             onAgain={() => {
@@ -179,7 +175,7 @@ export function BookPlayer({
                 }
               : null
           }
-          onBookmark={toggle}
+          onBookmark={bookmark.toggle}
           onChapters={showChapters}
         />
       }
@@ -189,6 +185,13 @@ export function BookPlayer({
               key: "chapters",
               heading: "Chapters",
               facts: ready ? length : null,
+              action: (
+                <PanelAction
+                  title="Done"
+                  accessibilityLabel="Close the chapters and show the cover"
+                  onPress={() => setChaptersOpen(false)}
+                />
+              ),
               children: <BookChapterList ready={ready} />,
             }
           : null
@@ -204,7 +207,7 @@ export function BookPlayer({
               marked: bookmark.marked,
             },
             {
-              bookmark: toggle,
+              bookmark: bookmark.toggle,
               open: (page) => {
                 pushOnce(router, {
                   pathname: `/navigation-menu/${page}`,
@@ -225,42 +228,4 @@ export function BookPlayer({
       onClose={onClose}
     />
   )
-}
-
-/** Sets or removes the bookmark here. A new one is told between the times, with an Undo. */
-function useBookmarkNote({
-  marked,
-  add,
-  remove,
-}: ReturnType<typeof useBookmarkHere>) {
-  const [undo, setUndo] = useState<{ run: () => void } | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  const clear = () => {
-    clearTimeout(timer.current)
-    setUndo(null)
-  }
-  const toggle = async () => {
-    tap()
-    clear()
-    if (marked) {
-      remove()
-      AccessibilityInfo.announceForAccessibility("Bookmark removed")
-      return
-    }
-    const run = await add()
-    if (!run) return
-    AccessibilityInfo.announceForAccessibility("Bookmark added")
-    setUndo({ run })
-    timer.current = setTimeout(() => setUndo(null), NOTE_MS)
-  }
-  return {
-    added: undo
-      ? () => {
-          undo.run()
-          clear()
-        }
-      : null,
-    toggle: () => void toggle(),
-  }
 }

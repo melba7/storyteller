@@ -4,11 +4,7 @@ import { describe, expect, it, vi } from "vitest"
 import { playerCover } from "./playerCover"
 
 vi.mock("@/apple-look/useBookCoverColor", () => ({
-  useBookCoverColor: () => null,
-}))
-vi.mock("@/apple-look/useCoverColors", () => ({ useCoverColors: () => null }))
-vi.mock("@/apple-look/player/playerColors", () => ({
-  playerColors: () => null,
+  useBookCoverColors: () => null,
 }))
 
 type Book = Parameters<typeof playerCover>[0]

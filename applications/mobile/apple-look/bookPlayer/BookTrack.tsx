@@ -1,8 +1,11 @@
 // LOFI-FORK: the Books player's track, apart so that only it draws at each tick (see FORK.md).
-import { Bookmark, TriangleAlert, Undo2 } from "lucide-react-native"
+import { TriangleAlert, Undo2 } from "lucide-react-native"
 import { type ReactNode, useMemo } from "react"
 
-import { usePlayerColors } from "@/apple-look/player/PlayerGround"
+import {
+  usePlayerColors,
+  usePlayerSpot,
+} from "@/apple-look/player/PlayerGround"
 import { PlayerNote } from "@/apple-look/player/PlayerNote"
 import { PlayerTrack } from "@/apple-look/player/PlayerTrack"
 import { WORDS_MAX_SCALE } from "@/apple-look/player/playerPlan"
@@ -27,19 +30,16 @@ import { type UUID } from "@/uuid"
 import { chapterMarks } from "./bookChapters"
 import { getPlayingChapters } from "./playingBook"
 
+/** Narrower than this the way back needs the room of the times beside it, as in Podcasts. */
+const ROOM_FOR_ALL = 440
+
 /**
  * One file of the book, as before: a chapter, or the whole book where it is a single file. Its
  * chapters are cut into the track, and between the two times stands what is left of the book.
  */
-export function BookTrack({
-  uuid,
-  added,
-}: {
-  uuid: UUID
-  /** Takes the bookmark back that was just set, or null when there is none. */
-  added: (() => void) | null
-}) {
+export function BookTrack({ uuid }: { uuid: UUID }) {
   const dispatch = useAppDispatch()
+  const { width } = usePlayerSpot()
   const duration = useAppSelector(getCurrentTrackDuration)
   const position = useAppSelector(getPosition)
   const speed = useAppSelector(getPlaybackRate)
@@ -58,23 +58,8 @@ export function BookTrack({
   )
 
   let middle: ReactNode = <QuietWords words={`${left} left`} />
-  if (added) {
-    middle = (
-      <PlayerNote
-        symbol="bookmark.fill"
-        fallback={Bookmark}
-        words="Bookmark added"
-        actions={[
-          {
-            label: "Undo",
-            accessibilityLabel: "Remove this bookmark again",
-            onPress: added,
-          },
-        ]}
-      />
-    )
-  } else if (from) {
-    // After a jump by a chapter, a bookmark or a search.
+  if (from) {
+    // After a jump to a bookmark, a highlight or something that was searched for.
     middle = (
       <PlayerNote
         symbol="arrow.uturn.backward"
@@ -105,7 +90,7 @@ export function BookTrack({
       speed={speed}
       cuts={cuts}
       middle={middle}
-      middleWide={added !== null || from !== null}
+      middleWide={from !== null && width < ROOM_FOR_ALL}
       onSeek={(seconds) => {
         // The track stays where the finger left it. The player says so itself a moment later.
         dispatch(
