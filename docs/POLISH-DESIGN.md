@@ -155,8 +155,8 @@ behind a heading has a small one in the middle of the bar.
 
 **At iOS's accessibility sizes** (above 1.5 times its normal size) a row's
 symbol and chevron grow with its words, the title of a row in an order (Up Next,
-Downloaded, playlists) has two lines, and a title over one half of the open
-phone gets smaller before it is cut off.
+Downloaded, playlists) may have three lines, and a title over one half of the
+open phone gets smaller before it is cut off.
 
 ## 5. Space, shape, motion
 
@@ -290,15 +290,17 @@ at the right where the text matters (Latest, Saved, History, playlists by rules,
 a show's episodes), with a cover of 48 at the left where the order matters (Up
 Next, own playlists, Downloaded, Bookmarks), and with a cover of 68 for what one
 finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
-line under a row starts at its words, and the dots stand at the row's end. One
-line of facts under the title, then the pill, then the rows.
+line under a row starts at its words, and the dots stand at the row's end. A row
+in an order has its title on up to two lines and is as high as its words: 56
+with one line, 79 with two. The title runs up to 12 before the handle. One line
+of facts under the title, then the pill, then the rows.
 
 **A download has one place**, before the dots, on rows and on cards: a round
 arrow to tap, a ring while it waits and loads, an exclamation mark after it
 failed, and the arrow filled and quiet once the episode is on the phone. That
 last one is no button. All four are 16 across, so nothing moves. A row in an
-order has no arrow to tap (its swipe downloads), and Downloaded shows none for
-what is on the phone.
+order has the sign small, 13 across, at the end of its grey line, and no arrow
+to tap (its swipe downloads). Downloaded shows none for what is on the phone.
 
 **Before the date** stands one small sign at most: the check of a played
 episode, else the bookmark of a saved one, else the sign of a video. A list

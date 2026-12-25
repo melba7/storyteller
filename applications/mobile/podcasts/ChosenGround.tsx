@@ -4,10 +4,7 @@ import { type ReactNode } from "react"
 import { View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
-import { CHOSEN } from "@/modules/podcasts/episodeRowSize"
-
-/** From the end of a row's content to the page's side: the handle of `DragList`. */
-const HANDLE = 44
+import { CHOSEN, ROW_END } from "@/modules/podcasts/episodeRowSize"
 
 /**
  * Around the content of a row of `DragList`: when it is the chosen one, the quiet ground that every
@@ -22,13 +19,13 @@ export function ChosenGround({
 }) {
   const { card } = useTone()
   return (
-    <View className="h-full">
+    <View>
       {chosen ? (
         <View
           className="absolute inset-y-0"
           style={{
             left: -CHOSEN.margin,
-            right: -HANDLE - CHOSEN.margin,
+            right: -ROW_END - CHOSEN.margin,
             borderRadius: CHOSEN.corner,
             backgroundColor: card,
           }}

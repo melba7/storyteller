@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { CloudOff, Download, Trash2 } from "lucide-react-native"
 import { memo, useCallback, useMemo } from "react"
-import { FlatList, Pressable } from "react-native"
+import { FlatList, Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
@@ -199,22 +199,29 @@ function LeftOver({ info, status }: { info: DownloadInfo; status: string }) {
   const tone = useTone()
   const title = "An episode no longer in your library"
   return (
-    <OrderRowLook
-      uri={null}
-      title={title}
-      titleColor={tone.quiet}
-      text={status}
-      line
-      end={
-        <Pressable
-          className="size-11 items-center justify-center active:opacity-60"
-          accessibilityRole="button"
-          accessibilityLabel="Remove this download"
-          onPress={() => confirmDelete({ id: info.episodeId, title })}
-        >
-          <SFIcon name="trash" fallback={Trash2} size={17} color={tone.quiet} />
-        </Pressable>
-      }
-    />
+    <View className="flex-row">
+      <OrderRowLook
+        uri={null}
+        title={title}
+        titleColor={tone.quiet}
+        text={status}
+        line
+        end={
+          <Pressable
+            className="size-11 items-center justify-center active:opacity-60"
+            accessibilityRole="button"
+            accessibilityLabel="Remove this download"
+            onPress={() => confirmDelete({ id: info.episodeId, title })}
+          >
+            <SFIcon
+              name="trash"
+              fallback={Trash2}
+              size={17}
+              color={tone.quiet}
+            />
+          </Pressable>
+        }
+      />
+    </View>
   )
 }
