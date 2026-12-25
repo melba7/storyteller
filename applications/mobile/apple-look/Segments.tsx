@@ -37,10 +37,10 @@ export function moveTo(place: SharedValue<number>, index: number): void {
 
 /**
  * A capsule with one lighter part that moves to the word that is chosen, as iOS's own. It begins
- * where the page's content does, brings no sides of its own and is as wide as the content, at most
- * 400. `place` is for a switch that is drawn on several pages at once and moves on all of them
- * (apple-look/SectionSwitch.tsx). `byWords` is for more words than equal parts have room for: such a
- * one is always as wide as what it stands in.
+ * where the page's content does, brings no sides of its own and is as wide as the content, up to
+ * `CHOICE.most`. `place` is for a switch that is drawn on several pages at once and moves on all of
+ * them (apple-look/SectionSwitch.tsx). `byWords` is for more words than equal parts have room for:
+ * such a one is always as wide as what it stands in.
  */
 export function Segments<Id extends string>({
   items,

@@ -45,18 +45,19 @@ describe("a choice between a few words", () => {
     expect(CHOICE).toMatchObject({ height: 44, inset: 4 })
   })
 
-  it("is as wide as the page, and at most 400", () => {
+  it("is as wide as the page, and at most 403.5", () => {
     expect(wide({ width: 466, height: 678, left: 0, right: 84 })).toBe(342)
     expect(wide({ width: 402, height: 874, left: 0, right: 0 })).toBe(370)
-    expect(wide({ width: 669, height: 951, left: 0, right: 0 })).toBe(400)
-    expect(wide({ width: 678, height: 466, left: 0, right: 84 })).toBe(400)
+    expect(wide({ width: 669, height: 951, left: 0, right: 0 })).toBe(403.5)
+    expect(wide({ width: 678, height: 466, left: 0, right: 84 })).toBe(403.5)
   })
 
-  it("is the same over one page of the open phone and over its left half, clear of the fold", () => {
+  it("ends on one line with what stands under it in the left half of the open phone", () => {
     const fold = standingFold(OPEN)!
-    for (const room of [OPEN, halvesOf(OPEN, fold).left]) {
-      expect(wide(room)).toBe(400)
-      expect(pageFrame(room).left + wide(room)).toBeLessThan(fold - 16)
-    }
+    const { left } = halvesOf(OPEN, fold)
+    expect(wide(left)).toBe(pageFrame(left).width)
+    // It is the same over one page of the whole width, and clear of the fold.
+    expect(wide(OPEN)).toBe(wide(left))
+    expect(pageFrame(OPEN).left + wide(OPEN)).toBeLessThan(fold - 16)
   })
 })

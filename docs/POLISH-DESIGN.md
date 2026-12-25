@@ -171,10 +171,11 @@ phone gets smaller before it is cut off.
 - **Buttons:** big pill 48 high, circles 48, small pill 29 high with a touch
   area of 44. Nothing that can be tapped is smaller than 44.
 - **A choice between a few words** (Books | Podcasts, 7 Days | 30 Days): a
-  capsule 44 high and at most 400 wide, from the content's left edge. The chosen
-  part stands 4 inside it in iOS's own tone, `#636366` on black, white with a
-  small shadow in the light, and the same step on a coloured page. Its word is
-  semibold in full ink, the others are regular and quiet (`choiceOn`).
+  capsule 44 high, from the content's left edge, at most 403.5 wide, which is
+  what half of the open phone has between its sides. The chosen part stands 4
+  inside it in iOS's own tone, `#636366` on black, white with a small shadow in
+  the light, and the same step on a coloured page. Its word is semibold in full
+  ink, the others are regular and quiet (`choiceOn`).
 - **Symbols:** Apple's own (SF Symbols), in the weight of the words beside them.
 - **Motion:** iOS's push, sheet and zoom as they are. A press dims a button and
   does nothing to a cover or a row, because the page answers at once. Panels in
