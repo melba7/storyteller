@@ -4,11 +4,10 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { halvesOf } from "@/apple-look/foldRules"
 import { PLUS_FROM } from "@/apple-look/pageSides"
 
 import {
-  GUTTER,
-  SHELF_FADE,
   categoryColumns,
   chunkRows,
   gridCellSize,
@@ -21,77 +20,80 @@ import {
   upNextCardSize,
 } from "./pageFrame"
 
+const room = (width: number, height: number, left = 0, right = 0) => ({
+  width,
+  height,
+  left,
+  right,
+})
+
+/** The open Duo, with its strip at the right. */
+const OPEN = room(951, 669, 0, 84)
+
 describe("pageFrame", () => {
-  it("keeps the 16 pt gutters when there are no insets, as on a portrait iPhone", () => {
-    expect(pageFrame(390, { left: 0, right: 0 })).toEqual({
-      left: 16,
-      right: 16,
-      width: 390,
-    })
-    // A portrait iPhone's side insets are 0, so nothing changes there.
-    expect(pageFrame(390, { left: 0, right: 0 }).width).toBe(390)
-  })
+  // Apple Podcasts on the same phones: content from x to x, and how wide it is.
+  it.each([
+    ["the closed Duo", room(466, 678, 0, 84), 20, 362, 342, 12],
+    ["the open Duo", OPEN, 36, 831, 795, 16],
+    ["the open Duo held upright", room(669, 951), 20, 649, 629, 12],
+    ["a big iPhone", room(430, 932), 20, 410, 390, 12],
+    ["a small iPhone", room(390, 844), 16, 374, 358, 12],
+    ["the closed Duo on its side", room(678, 466, 84), 104, 658, 554, 12],
+    ["the left half of Split View", room(470, 669, 84), 104, 450, 346, 12],
+    ["the right half of Split View", room(470, 669, 0, 84), 20, 366, 346, 12],
+  ])(
+    "has the content of %s where Apple has it",
+    (_, at, from, to, width, gap) => {
+      const frame = pageFrame(at)
+      expect(frame.left).toBe(from)
+      expect(at.width - frame.right).toBe(to)
+      expect(frame.width).toBe(width)
+      expect(frame.gap).toBe(gap)
+    },
+  )
 
-  it("grows each side to its own inset and narrows the width by the extra", () => {
-    // A phone in landscape: 62 pt at the island side, 34 at the other.
-    expect(pageFrame(852, { left: 62, right: 34 })).toEqual({
-      left: 62,
-      right: 34,
-      width: 852 - 62 - 34 + 32,
+  it("has two halves on the open Duo that meet at the fold", () => {
+    const halves = halvesOf(OPEN, 475.5)
+    expect(pageFrame(halves.left)).toMatchObject({
+      left: 36,
+      right: 36,
+      width: 403.5,
     })
-  })
-
-  it("handles the folded Duo's one-sided strip", () => {
-    const frame = pageFrame(400, { left: 0, right: 60 })
-    expect(frame.left).toBe(GUTTER)
-    expect(frame.right).toBe(60)
-    // The width the helpers expect: what is left between the gutters, plus their 32 pt.
-    expect(frame.width - 32).toBe(400 - 16 - 60)
+    // The list is as wide as the window, and its content stands in the right half.
+    expect(pageFrame(halves.right)).toMatchObject({
+      left: 511.5,
+      right: 120,
+      width: 319.5,
+    })
   })
 
   it("never returns less than 1 pt of width", () => {
-    expect(pageFrame(40, { left: 100, right: 100 }).width).toBe(1)
+    expect(pageFrame(room(40, 800, 100, 100)).width).toBe(1)
   })
 
   it("starts 20 pt from the side where iOS puts the large title there", () => {
-    expect(pageFrame(PLUS_FROM - 1, { left: 0, right: 0 }).left).toBe(16)
-    expect(pageFrame(440, { left: 0, right: 0 })).toEqual({
-      left: 20,
-      right: 20,
-      width: 440 - 20 - 20 + 32,
-    })
-    // The closed Duo, with its strip of bars at the right.
-    expect(pageFrame(466, { left: 0, right: 85 })).toMatchObject({
-      left: 20,
-      right: 85,
-    })
+    expect(pageFrame(room(PLUS_FROM - 1, 800)).left).toBe(16)
+    expect(pageFrame(room(PLUS_FROM, 800)).left).toBe(20)
   })
 })
 
 describe("shelfFrame", () => {
-  it("runs from one side of the window to the other, and its tiles start at the page's text", () => {
-    const frame = pageFrame(402, { left: 0, right: 0 })
-    expect(shelfFrame(frame, null)).toEqual({
-      width: frame.width,
-      outside: { marginLeft: 0, marginRight: 0 },
-      inside: { paddingLeft: 16, paddingRight: 16 },
-    })
-    // Under the notch of a phone on its side, too.
-    expect(
-      shelfFrame(pageFrame(874, { left: 62, right: 62 }), null).outside,
-    ).toEqual({ marginLeft: 0, marginRight: 0 })
+  it("runs from edge to edge, and its tiles rest where the page's text begins and ends", () => {
+    for (const at of [room(402, 874), room(466, 678, 0, 84), OPEN]) {
+      const { left, right } = pageFrame(at)
+      expect(shelfFrame(at)).toMatchObject({
+        outside: { marginLeft: 0, marginRight: 0 },
+        inside: { paddingLeft: left, paddingRight: right },
+      })
+    }
   })
 
-  it("ends at a closed Duo's strip of buttons, on either side", () => {
-    // Its tiles fade out in the last 16 pt, which they keep free while the row rests at that end:
-    // the first one was half gone beside a strip at the left.
-    const right = shelfFrame(pageFrame(466, { left: 0, right: 85 }), "trailing")
-    expect(right.outside).toEqual({ marginLeft: 0, marginRight: 69 })
-    expect(right.inside).toEqual({ paddingLeft: 20, paddingRight: SHELF_FADE })
-    // On its side with the camera at the left.
-    const left = shelfFrame(pageFrame(678, { left: 85, right: 0 }), "leading")
-    expect(left.outside).toEqual({ marginLeft: 69, marginRight: 0 })
-    expect(left.inside).toEqual({ paddingLeft: SHELF_FADE, paddingRight: 20 })
+  it("begins at the fold in the right half, not under the left one", () => {
+    const { right } = halvesOf(OPEN, 475.5)
+    expect(shelfFrame(right)).toMatchObject({
+      outside: { marginLeft: 475.5, marginRight: 0 },
+      inside: { paddingLeft: 36, paddingRight: 120 },
+    })
   })
 })
 
@@ -227,15 +229,15 @@ describe("upNextCardSize", () => {
 
 describe("categoryColumns", () => {
   it("is two on every phone width in portrait", () => {
-    for (const width of [320, 375, 390, 430]) {
-      expect(categoryColumns(width)).toBe(2)
+    for (const content of [288, 343, 358, 390]) {
+      expect(categoryColumns(content)).toBe(2)
     }
   })
 
-  it("adds columns as the window gets wider", () => {
-    expect(categoryColumns(852)).toBe(4)
-    expect(categoryColumns(1024)).toBeGreaterThan(categoryColumns(626))
-    expect(categoryColumns(626)).toBeGreaterThanOrEqual(3)
+  it("adds columns as the content gets wider", () => {
+    expect(categoryColumns(820)).toBe(4)
+    expect(categoryColumns(992)).toBeGreaterThan(categoryColumns(594))
+    expect(categoryColumns(594)).toBeGreaterThanOrEqual(3)
   })
 })
 
@@ -266,10 +268,10 @@ describe("chunkRows", () => {
 })
 
 describe("gridCellSize", () => {
-  it("fits the columns between the 16 pt gutters with 12 pt between them", () => {
-    expect(gridCellSize(390, 2)).toBe(Math.floor((390 - 32 - 12) / 2))
-    expect(gridCellSize(390, 3)).toBe(Math.floor((390 - 32 - 24) / 3))
-    expect(gridCellSize(852, 8)).toBe(Math.floor((852 - 32 - 84) / 8))
+  it("fits the columns into the content with 12 pt between them", () => {
+    expect(gridCellSize(358, 2)).toBe(Math.floor((358 - 12) / 2))
+    expect(gridCellSize(358, 3)).toBe(Math.floor((358 - 24) / 3))
+    expect(gridCellSize(820, 8)).toBe(Math.floor((820 - 84) / 8))
   })
 
   it("is never below 1", () => {
