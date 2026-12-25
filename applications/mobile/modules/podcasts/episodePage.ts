@@ -1,15 +1,19 @@
 // LOFI-FORK: what an episode's page says and how it is laid out (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure, so it is tested without a phone. The sizes are Apple Podcasts' on Mo's iPhone Duo.
+import { BUTTON } from "@/apple-look/look"
+
 import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
 import { shortLength } from "./lengths"
 import { type StoredEpisode } from "./library"
 
-/** The picture beside a list and on the open phone upright, on other phones, and on their side. */
+/** The picture beside a list, on the open phone upright and on other phones. */
+const BESIDE = 264
 const LARGE = 300
 const MIDDLE = 200
-const SMALL = 160
+/** A long title takes room from the picture, down to this. */
+const LEAST = 120
 /** A window lower than this is a phone on its side. */
 const LOW = 500
 /** One as wide as this is the open phone's, upright. */
@@ -20,18 +24,115 @@ const TOP = 36
 /** And under the bar where they stand at the top. */
 const UNDER_BAR = 10
 
-/** How large the episode's picture is, and how far from the window's upper edge it starts. */
+/** What the mini player covers at the glass's lower edge, alone and with the tabs under it. */
+const MINI = { alone: 72, overTabs: 139 } as const
+/** Between the buttons and the mini player. */
+const OVER_MINI = 10
+
+/** The distances of the page's first part, in points. The page draws them, `episodeTop` counts them. */
+export const EPISODE_HEAD = {
+  /** Between the picture and the date, with the picture over the words and beside them. */
+  underPicture: 45,
+  besidePicture: 24,
+  underDate: 4,
+  underTitle: 12,
+  /** The show's small cover. */
+  show: 32,
+  overButtons: 24,
+} as const
+
+export interface EpisodeTop {
+  /** The picture is this square. */
+  side: number
+  /** It starts so far under the glass's upper edge. */
+  top: number
+  /** A phone on its side: the words and the buttons stand at the picture's right. */
+  across: boolean
+  /** Between the picture and the words. */
+  gap: number
+}
+
+/** How high the date, the title, the show and the main button are together. */
+function wordsHeight({ lines, scale }: { lines: number; scale: number }) {
+  const { underDate, underTitle, show, overButtons } = EPISODE_HEAD
+  const words = (17.88 + 32.2 * lines) * scale
+  const name = Math.max(show, 21.46 * scale)
+  return words + underDate + underTitle + name + overButtons + BUTTON.height
+}
+
+/**
+ * How large the episode's picture is, and where it stands. The page's main button has to be free
+ * when the page opens, so the picture gives way to a long title: what the mini player leaves, less
+ * the words and the button, is the picture's.
+ */
 export function episodeTop(
   room: { width: number; height: number },
   /** It stands in the left half of the open phone, beside a list. */
   beside: boolean,
   bar: { height: number; atSide: boolean },
-): { side: number; top: number } {
-  const large = beside || room.width >= WIDE
+  /** How many lines the title takes (`titleLines`), and how much iOS lets text grow. */
+  words = { lines: 1, scale: 1 },
+): EpisodeTop {
+  if (room.height < LOW)
+    return {
+      side: MIDDLE,
+      top: TOP,
+      across: true,
+      gap: EPISODE_HEAD.besidePicture,
+    }
+  const top = bar.atSide ? TOP : bar.height + UNDER_BAR
+  const gap = EPISODE_HEAD.underPicture - (beside ? 9 : 0)
+  const free =
+    room.height -
+    (bar.atSide ? MINI.alone : MINI.overTabs) -
+    OVER_MINI -
+    top -
+    gap -
+    wordsHeight(words)
+  const most = beside ? BESIDE : room.width >= WIDE ? LARGE : MIDDLE
   return {
-    side: room.height < LOW ? SMALL : large ? LARGE : MIDDLE,
-    top: bar.atSide ? TOP : bar.height + UNDER_BAR,
+    side: Math.min(most, Math.max(LEAST, Math.floor(free))),
+    top,
+    across: false,
+    gap,
   }
+}
+
+/** The size of the title's letters, before iOS lets them grow (`pageTitle` in apple-look/type.ts). */
+const TITLE_SIZE = 26.83
+
+/** How wide a letter of the title is, as a part of its size: iOS's bold with Bold Text on. */
+function letterWidth(letter: string): number {
+  if (/\s/.test(letter)) return 0.23
+  if (/[iljI.,:;'\u2019!|\u00b7]/.test(letter)) return 0.3
+  if (/[frt()[\]"\u201c\u201d\u2013/-]/.test(letter)) return 0.42
+  if (/[mwMW%@&\u2014]/.test(letter)) return 0.92
+  if (/[\p{Lu}\p{N}?]/u.test(letter)) return 0.72
+  // Chinese, Japanese and Korean letters and pictures are square.
+  return letter > "\u2e80" ? 1 : 0.62
+}
+
+/**
+ * How many lines a title takes in a column so wide, counted from its letters. Whatever is laid out
+ * around the title then has its place in the page's first frame.
+ */
+export function titleLines(title: string, width: number, scale: number) {
+  const room = width / (TITLE_SIZE * scale)
+  let lines = 1
+  let used = 0
+  for (const word of title.trim().split(/\s+/)) {
+    const long = [...word].reduce((sum, letter) => sum + letterWidth(letter), 0)
+    const longer = used === 0 ? long : used + letterWidth(" ") + long
+    if (longer <= room) {
+      used = longer
+      continue
+    }
+    // The word starts a line of its own. One that is longer than a line is broken.
+    const over = Math.ceil(long / room) - 1
+    lines += (used === 0 ? 0 : 1) + over
+    used = long - over * room
+  }
+  return lines
 }
 
 const MONTHS = [
