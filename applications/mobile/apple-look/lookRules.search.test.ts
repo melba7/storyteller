@@ -59,6 +59,21 @@ describe("New and Home", () => {
     ])
   })
 
+  it("have the date and the title under a new episode, and not the show its cover shows", () => {
+    const tile = SCREENS.get(join("podcasts", "LatestTile.tsx")) ?? ""
+    const words = tile.slice(tile.indexOf("<Artwork"))
+    expect(words.match(/variant="\w+"/g)).toEqual([
+      'variant="date"',
+      'variant="coverName"',
+    ])
+    expect(words).toMatch(/numberOfLines=\{3\}/)
+    // VoiceOver still hears whose it is, and so does who holds it (see `tilePreview`).
+    expect(tile).toMatch(/tile\.title,\s*tile\.showTitle,\s*line,/)
+    // While it loads: the date and a title of two lines.
+    const loading = SCREENS.get(join("podcasts", "LatestGridSkeleton.tsx"))
+    expect(loading).toContain("const LINES = [16.1, 17.88, 17.88]\n")
+  })
+
   it("give the words of a trending episode their width", () => {
     // PressableScale puts `style` on the view inside it. Without the class its press area shrank
     // to the cover, and on the phone the rows showed no words at all.

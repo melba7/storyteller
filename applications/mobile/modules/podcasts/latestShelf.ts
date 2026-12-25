@@ -31,7 +31,7 @@ export type LatestTile = {
   show: Show | null
   /** "17h ago · 42m": the date words and the length, whichever are known. */
   eyebrow: string
-  /** The show's name; empty when the show is not known. */
+  /** The show's name, for VoiceOver: the tile shows only the cover. Empty when it is not known. */
   showTitle: string
   played: boolean
 }

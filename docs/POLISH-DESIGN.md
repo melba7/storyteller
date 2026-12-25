@@ -215,11 +215,11 @@ the gap between two of them that lies on the fold is wider.
 ### 7.1 Podcasts
 
 **New** (the first page). Switch. "Latest Episodes ›" as a grid of covers with
-the date, the title and the show under them, a small play button in a shade of
-the cover in its corner, with a ring once it was started, played ones dimmed;
-holding one shows a preview and the menu. Then the featured shows with their
-whole covers, Top Shows, Trending Episodes, For You, Top in your categories,
-Categories. This is the only page with charts.
+the date and the title under them (the cover says whose it is), a small play
+button in a shade of the cover in its corner, with a ring once it was started,
+played ones dimmed; holding one shows a preview and the menu. Then the featured
+shows with their whole covers, Top Shows, Trending Episodes, For You, Top in
+your categories, Categories. This is the only page with charts.
 
 **Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
 and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My

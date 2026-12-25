@@ -9,9 +9,9 @@ import { GRID_ROW_GAP } from "@/modules/podcasts/latestShelf"
 
 import { useTileScale } from "./useTileScale"
 
-/** The lines under a cover, as high as their text styles are: the date, a title of two, the show. */
-const LINES = [16.1, 17.88, 17.88, 17.88]
-const WIDTHS = ["55%", "95%", "70%", "60%"] as const
+/** The lines under a cover, as high as their text styles are: the date and a title of two. */
+const LINES = [16.1, 17.88, 17.88]
+const WIDTHS = ["55%", "95%", "70%"] as const
 
 /**
  * New's grid while it loads: two rows of covers with their words, in the grid's own sizes, so that

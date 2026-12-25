@@ -20,8 +20,9 @@ import { TILE_MAX_SCALE } from "./useTileScale"
 
 /**
  * One episode of New's grid: its cover with a small play button in the corner, a ring around that
- * for what was heard, then when it came and how long it is, the title on up to three lines and the
- * show. A played one is dimmed. A tap opens the episode (EpisodePeek), holding lifts its preview.
+ * for what was heard, then when it came and how long it is and the title on up to three lines. The
+ * cover says whose it is; the show's name is in the words for VoiceOver and in the preview. A played
+ * one is dimmed. A tap opens the episode (EpisodePeek), holding lifts its preview.
  */
 export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
   const { episode, show, played } = tile
@@ -74,16 +75,6 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
             >
               {tile.title}
             </Text>
-            {tile.showTitle ? (
-              <Text
-                variant="caption"
-                className="text-muted-foreground"
-                numberOfLines={1}
-                maxFontSizeMultiplier={TILE_MAX_SCALE}
-              >
-                {tile.showTitle}
-              </Text>
-            ) : null}
           </View>
         </PressableScale>
       </EpisodePeek>
