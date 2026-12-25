@@ -1,30 +1,25 @@
 import { describe, expect, it } from "vitest"
 
-import { lineHasSentences, readerPlace } from "./readerPlace"
+import { type Low, lineForm, lineWidth, readerPlace } from "./readerPlace"
 
 const none = { top: 0, bottom: 0, left: 0, right: 0 }
 const CLOSED = { width: 466, height: 678 }
 const OPEN = { width: 951, height: 669 }
 const UPRIGHT = { width: 669, height: 951 }
 const HALF = { width: 470, height: 669 }
+const LYING = { width: 678, height: 466 }
+const IPHONE = { width: 402, height: 874 }
 
 /** Every window the reader can have, with what iOS says about it. */
 const windows = {
   closed: readerPlace(CLOSED, { ...none, right: 84 }, "trailing"),
-  closedSide: readerPlace(
-    { width: 678, height: 466 },
-    { ...none, left: 84 },
-    "leading",
-  ),
+  closedSide: readerPlace(LYING, { ...none, left: 84 }, "leading"),
   open: readerPlace(OPEN, { ...none, right: 84 }, "trailing"),
+  half: readerPlace(OPEN, { ...none, right: 84 }, "trailing", true),
   upright: readerPlace(UPRIGHT, { ...none, top: 76, bottom: 29 }, null),
   splitLeft: readerPlace(HALF, none, "leading"),
   splitRight: readerPlace(HALF, { ...none, right: 84 }, "trailing"),
-  iphone: readerPlace(
-    { width: 402, height: 874 },
-    { ...none, top: 62, bottom: 34 },
-    null,
-  ),
+  iphone: readerPlace(IPHONE, { ...none, top: 62, bottom: 34 }, null),
   iphoneSide: readerPlace(
     { width: 874, height: 402 },
     { top: 0, bottom: 20, left: 62, right: 62 },
@@ -90,57 +85,68 @@ describe("the reader's page", () => {
   })
 })
 
-describe("the line at the bottom", () => {
-  it("is never laid across the fold, nor under both of two pages", () => {
-    expect(windows.open.line.left).toBeGreaterThan(OPEN.width / 2)
-    expect(windows.iphoneSide.line.left).toBeGreaterThan(874 / 2)
+describe("the bar at the bottom", () => {
+  /** Where it begins and ends, and its upper and lower edge, as in a picture of the app. */
+  const box = (window: { width: number; height: number }, line: Low) => ({
+    x: [line.left, window.width - line.right],
+    y: [window.height - line.bottom - line.height, window.height - line.bottom],
   })
 
-  it("has the track right above the glass, as wide as it, in every window", () => {
-    for (const { line, track } of Object.values(windows)) {
-      expect(track).toMatchObject({ left: line.left, right: line.right })
-      expect(track.bottom + track.height / 2).toBe(
-        line.bottom + line.height + 10,
-      )
-    }
-  })
-
-  it("begins and ends with the words on two pages", () => {
-    // 28 is the gutter that LofiReaderPage.swift gives a page with two columns.
-    expect(windows.open.line).toMatchObject({
-      left: OPEN.width / 2 + 28,
-      right: 84 + 28,
+  it("stands where the app's own mini player does", () => {
+    // Measured in pictures of Home in the same position.
+    expect(box(CLOSED, windows.closed.line)).toEqual({
+      x: [50, 340],
+      y: [606, 654],
     })
-    expect(windows.iphoneSide.line.right).toBe(62 + 28)
+    expect(box(OPEN, windows.open.line)).toEqual({
+      x: [92.5, 782.5],
+      y: [597, 645],
+    })
+    expect(box(OPEN, windows.half.line)).toEqual({
+      x: [55, 401],
+      y: [597, 645],
+    })
+    expect(box(LYING, windows.closedSide.line)).toEqual({
+      x: [204, 550],
+      y: [394, 442],
+    })
+    expect(box(UPRIGHT, windows.upright.line).x).toEqual([134.5, 534.5])
+    expect(box(IPHONE, windows.iphone.line).x).toEqual([21, 381])
   })
 
-  it("is below the words in every window", () => {
-    for (const { page, line, track } of Object.values(windows)) {
-      expect(page.bottom).toBeGreaterThanOrEqual(line.bottom + line.height)
-      expect(page.bottom).toBeGreaterThanOrEqual(track.bottom + track.height)
+  it("stands in the same place in every narrow window, mirrored where the strip is", () => {
+    const right = box(HALF, windows.splitRight.line)
+    const left = box(HALF, windows.splitLeft.line)
+    expect(right.x).toEqual([50, 344])
+    expect(left.x).toEqual([470 - 344, 470 - 50])
+    expect(left.y).toEqual(right.y)
+  })
+
+  it("lies across the fold only while the phone is flat", () => {
+    expect(windows.half.line.right).toBeGreaterThan(OPEN.width / 2)
+    expect(windows.half.page).toEqual(windows.open.page)
+  })
+
+  it("has no words of the book under it in any window", () => {
+    for (const { page, line } of Object.values(windows)) {
+      expect(page.bottom).toBeGreaterThanOrEqual(line.bottom + line.height + 8)
+      // The page ended 94 above the window's edge while a track stood over the glass.
+      expect(page.bottom).toBeLessThan(94)
     }
   })
 
-  it("has room for a cover, a chapter's name and a button in every window", () => {
-    const sizes = {
-      closed: CLOSED,
-      open: OPEN,
-      upright: UPRIGHT,
-      splitLeft: HALF,
-      splitRight: HALF,
-      closedSide: { width: 678 },
-      iphone: { width: 402 },
-      iphoneSide: { width: 874 },
-    }
-    for (const [name, { width }] of Object.entries(sizes)) {
-      const { line } = windows[name as keyof typeof windows]
-      expect(width - line.left - line.right).toBeGreaterThanOrEqual(250)
-    }
-  })
-
-  it("has the buttons for sentences only on a wide page", () => {
-    expect(lineHasSentences(UPRIGHT, windows.upright.line)).toBe(true)
-    expect(lineHasSentences(CLOSED, windows.closed.line)).toBe(false)
-    expect(lineHasSentences(OPEN, windows.open.line)).toBe(false)
+  it("has the three buttons in front only when it is long", () => {
+    const form = (window: { width: number }, line: Low) =>
+      lineForm(lineWidth(window, line))
+    expect(form(OPEN, windows.open.line)).toBe("long")
+    // Half folded, on its side, upright and on an iPhone they stand after the words.
+    expect(form(OPEN, windows.half.line)).toBe("sentences")
+    expect(form(LYING, windows.closedSide.line)).toBe("sentences")
+    expect(form(UPRIGHT, windows.upright.line)).toBe("sentences")
+    expect(form(IPHONE, windows.iphone.line)).toBe("sentences")
+    // Here the words need the room, and the "…" menu has the two for sentences.
+    expect(form(CLOSED, windows.closed.line)).toBe("short")
+    expect(form(HALF, windows.splitLeft.line)).toBe("short")
+    expect(form(HALF, windows.splitRight.line)).toBe("short")
   })
 })

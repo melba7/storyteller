@@ -2,13 +2,13 @@
 // tested without a phone.
 import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
 
-/** What the line at the bottom tells: pages or listening time, of the chapter or of the book. */
+/** What the bar at the bottom tells: pages or listening time, of the chapter or of the book. */
 export type Told = { mode: "text" | "audio"; scope: "chapter" | "book" }
 
 export interface ReaderNow {
   /** The book is read aloud. Without a voice there is no speed, no sleep timer and no sentence. */
   voice: boolean
-  /** One sentence back and on, where the line at the bottom has no room for them. */
+  /** One sentence back and on, where the bar at the bottom has no room for them. */
   sentences: boolean
   speed: string
   /** Whether the sleep timer runs. */

@@ -323,12 +323,14 @@ Chapters.
 
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
-scrolling, search); a tap on the bar at the bottom opens the player. Open: two
-pages, one on each side of the fold; upright and closed: one. The track through
-the chapter stands right above the bar at the bottom and is as wide, beside two
-pages under the right one. A highlight and the sentence that is read aloud lie
-behind the words, which keep the page's ink; in the list of highlights a bar at
-the side has the colour.
+scrolling, search). At the bottom stands the app's mini player, in its place and
+its shape in every position: the chapter over the page one is on, and play; the
+long one of the open flat phone, and every bar that is 340 wide or more, also
+has one sentence back and on. A tap opens the player. A thin track along the
+glass's lower edge goes through the chapter, and a sideways drag anywhere on the
+bar moves it. Open: two pages, one on each side of the fold; upright and closed:
+one. A highlight and the sentence that is read aloud lie behind the words, which
+keep the page's ink; in the list of highlights a bar at the side has the colour.
 
 ### 7.3 Settings, one place
 
