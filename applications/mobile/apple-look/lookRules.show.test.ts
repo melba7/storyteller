@@ -70,6 +70,16 @@ describe("the show and episode pages", () => {
     expect(code("EpisodeNotes")).not.toMatch(/bg-secondary|tone\.card/)
   })
 
+  it("keeps an episode's buttons in one row, whatever the pill says", () => {
+    // "2h 41m left" is too wide beside three circles, so the pill gives way. Only very large text
+    // starts a second row.
+    expect(code("EpisodeActions")).toMatch(
+      /flexShrink: 1 \}\}>\s*<MainPill\s+snug\b/,
+    )
+    expect(code("EpisodeActions").match(/flex-wrap/g)).toHaveLength(1)
+    expect(code("EpisodeActions")).toMatch(/bigWords \? "flex-wrap" : ""/)
+  })
+
   it("shows an episode beside the list it came from, and changes it in place", () => {
     expect(code("PodcastEpisode")).toMatch(
       /<Halves left=\{<EpisodeInPane \{\.\.\.page\} \/>\}>\s*\{beside \? \(\s*<ListBeside/,
