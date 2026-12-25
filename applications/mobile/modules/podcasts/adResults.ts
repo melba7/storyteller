@@ -101,10 +101,10 @@ export type ResultTotal = {
 export type ResultRow = {
   key: string
   title: string
-  /** How many ads were skipped: "148". */
-  skipped: string
-  /** What the listener corrected: "5 taken back, 4 missed", or "" for nothing. */
-  corrected: string
+  /** What the list is ordered by: "9 wrong", or "" for none. */
+  wrong: string
+  /** What that was counted from: "148 skipped · 5 taken back, 4 missed". */
+  line: string
 }
 
 export type AdResults = {
@@ -116,11 +116,24 @@ export type AdResults = {
   empty: boolean
 }
 
+/** How many were wrong, as `PASS_NOTE` counts them. */
+const wrongs = (t: ShowTally) => t.undone + t.trimmed + t.missed
+
+/** "148 skipped · 5 taken back, 4 missed", or "71 skipped" for a show with nothing wrong. */
+function rowLine(t: ShowTally): string {
+  const parts = [
+    ...(t.undone > 0 ? [`${counted(t.undone)} taken back`] : []),
+    ...(t.trimmed > 0 ? [`${counted(t.trimmed)} trimmed`] : []),
+    ...(t.missed > 0 ? [`${counted(t.missed)} missed`] : []),
+  ].join(", ")
+  return [`${counted(t.skipped)} skipped`, parts].filter(Boolean).join(" · ")
+}
+
 /**
  * The totals and the rows. A show with nothing skipped, taken back or missed is left out.
- * The shows with the most missed and taken back come first, then the most skipped, then by
- * title. A show that is not in `shows` any more is "A show you no longer follow"; a previewed show and
- * the added files have their own names.
+ * The shows with the most wrong come first, then the most skipped, then by title. A show that is
+ * not in `shows` any more is "A show you no longer follow"; a previewed show and the added files
+ * have their own names.
  */
 export function resultsFor(
   tally: Readonly<Record<string, ShowTally>>,
@@ -132,7 +145,7 @@ export function resultsFor(
     .map(([id, t]) => ({ id, t, title: titles.get(id) ?? unfollowedName(id) }))
     .sort(
       (a, b) =>
-        b.t.missed + b.t.undone - (a.t.missed + a.t.undone) ||
+        wrongs(b.t) - wrongs(a.t) ||
         b.t.skipped - a.t.skipped ||
         a.title.localeCompare(b.title),
     )
@@ -181,11 +194,8 @@ export function resultsFor(
     rows: listed.map(({ id, t, title }) => ({
       key: id,
       title,
-      skipped: counted(t.skipped),
-      corrected: [
-        ...(t.undone > 0 ? [`${counted(t.undone)} taken back`] : []),
-        ...(t.missed > 0 ? [`${counted(t.missed)} missed`] : []),
-      ].join(", "),
+      wrong: wrongs(t) > 0 ? `${counted(wrongs(t))} wrong` : "",
+      line: rowLine(t),
     })),
     empty: listed.length === 0,
   }

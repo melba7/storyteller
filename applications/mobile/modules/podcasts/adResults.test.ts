@@ -79,9 +79,9 @@ describe("passRate", () => {
   })
 })
 
-/** A row as it is read: the show, how many were skipped, and what was corrected. */
-const words = ({ title, skipped, corrected }: ResultRow) =>
-  `${title}: ${[skipped, corrected].filter(Boolean).join(", ")}`
+/** A row as it is read: the show, how many were wrong, and the grey line. */
+const words = ({ title, wrong, line }: ResultRow) =>
+  `${title}: ${[wrong, line].filter(Boolean).join(", ")}`
 
 describe("resultsFor", () => {
   it("adds up the totals at the top", () => {
@@ -125,7 +125,7 @@ describe("resultsFor", () => {
     )
   })
 
-  it("writes one row for each show, the most missed and undone first", () => {
+  it("writes one row for each show, ordered by the number at its end", () => {
     const results = resultsFor(
       parseTally(
         tally({
@@ -137,9 +137,28 @@ describe("resultsFor", () => {
       SHOWS,
     )
     expect(results.rows.map(words)).toEqual([
-      "Gamma Show: 5, 4 taken back, 4 missed",
-      "Alpha Hour: 41, 2 taken back, 3 missed",
-      "Beta Talk: 90",
+      "Gamma Show: 8 wrong, 5 skipped · 4 taken back, 4 missed",
+      "Alpha Hour: 5 wrong, 41 skipped · 2 taken back, 3 missed",
+      "Beta Talk: 90 skipped",
+    ])
+  })
+
+  it("counts as wrong what the page's note says, a trimmed skip too", () => {
+    const results = resultsFor(
+      parseTally(
+        tally({
+          a: { skipped: 88, undone: 1, missed: 1 },
+          b: { skipped: 1200, undone: 1, trimmed: 1, missed: 1 },
+          c: { skipped: 35, trimmed: 1 },
+        }),
+      ),
+      SHOWS,
+    )
+    expect(results.passNote).toMatch(/took back or trimmed, .* missed, counts/)
+    expect(results.rows.map(words)).toEqual([
+      "Beta Talk: 3 wrong, 1,200 skipped · 1 taken back, 1 trimmed, 1 missed",
+      "Alpha Hour: 2 wrong, 88 skipped · 1 taken back, 1 missed",
+      "Gamma Show: 1 wrong, 35 skipped · 1 trimmed",
     ])
   })
 
@@ -168,7 +187,7 @@ describe("resultsFor", () => {
     )
     expect(NO_LONGER_FOLLOWED).toBe("A show you no longer follow")
     expect(results.rows.map(words)).toEqual([
-      "A show you no longer follow: 2, 1 missed",
+      "A show you no longer follow: 1 wrong, 2 skipped · 1 missed",
     ])
   })
 
@@ -183,8 +202,8 @@ describe("resultsFor", () => {
       SHOWS,
     )
     expect(results.rows.map(words)).toEqual([
-      "A show you previewed: 3",
-      "Your files: 2",
+      "A show you previewed: 3 skipped",
+      "Your files: 2 skipped",
     ])
   })
 
@@ -196,7 +215,7 @@ describe("resultsFor", () => {
       SHOWS,
     )
     expect(results.rows.map(words)).toEqual([
-      "Alpha Hour: 1, 1 taken back, 1 missed",
+      "Alpha Hour: 2 wrong, 1 skipped · 1 taken back, 1 missed",
     ])
   })
 
@@ -211,7 +230,9 @@ describe("resultsFor", () => {
   it("counts a missed ad alone as something to show", () => {
     const results = resultsFor(parseTally(tally({ a: { missed: 2 } })), SHOWS)
     expect(results.empty).toBe(false)
-    expect(results.rows.map(words)).toEqual(["Alpha Hour: 0, 2 missed"])
+    expect(results.rows.map(words)).toEqual([
+      "Alpha Hour: 2 wrong, 0 skipped · 2 missed",
+    ])
   })
 })
 

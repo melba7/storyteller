@@ -35,8 +35,7 @@ import { useShows } from "./hooks"
 
 /**
  * The "Ad Skipping Results" page: how many ads were skipped and what that saved, how many of the
- * skips were right, each show with the most missed and taken back first, and what the Mac taught
- * the phone.
+ * skips were right, each show with the most wrong first, and what the Mac taught the phone.
  */
 export function AdResults() {
   // Null until the first read ends.
@@ -114,15 +113,15 @@ function Counted({
         ))}
       </GroupedSection>
       <GroupedSection title="Shows" separatorInset={PICTURE_INSET}>
-        {rows.map(({ key, title, skipped, corrected }) => {
+        {rows.map(({ key, title, wrong, line }) => {
           const show = shows?.find(({ id }) => id === key)
           return (
             <PictureRow
               key={key}
               title={title}
-              line={corrected}
-              value={skipped}
-              label={[title, `${skipped} skipped`, corrected]
+              line={line}
+              {...(wrong === "" ? {} : { value: wrong })}
+              label={[title, wrong, line.replace(" · ", ", ")]
                 .filter(Boolean)
                 .join(", ")}
               picture={<Artwork uri={show?.imageUrl ?? null} size={PICTURE} />}
