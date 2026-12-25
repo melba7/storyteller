@@ -54,7 +54,7 @@ export function ListState({
  * The room between the bars, which iOS leaves out of what `flexGrow` fills: under the page's own
  * bar, and above the mini player with the tab bar, or beside the strip above the mini player.
  */
-function useFreeHeight(): number {
+export function useFreeHeight(): number {
   const { height, left, right } = useWindowFrame()
   const above = useHeaderHeight()
   return Math.max(0, height - above - (left + right > 0 ? 72 : 139))
