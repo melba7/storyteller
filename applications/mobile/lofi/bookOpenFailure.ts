@@ -10,7 +10,7 @@ import { router } from "expo-router"
 import { Alert } from "react-native"
 
 import { bookHref } from "@/apple-look/bookRoutes"
-import { toTheTabs } from "@/apple-look/goToSection"
+import { showSection } from "@/apple-look/section"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
@@ -33,8 +33,8 @@ function sayItWouldNotOpen(uuid: UUID) {
       {
         text: "Go to its page",
         onPress: () => {
-          toTheTabs(router, "books")
-          router.push(bookHref([], uuid))
+          showSection("books")
+          router.dismissTo(bookHref([], uuid))
         },
       },
     ],
