@@ -70,6 +70,15 @@ test("^ asks for the start of a name", () => {
   assert.deepEqual(find(page, "^1. The"), { x: 60, y: 120 })
 })
 
+test("^ and $ ask for the whole name", () => {
+  const player = node({ label: "Back 10 seconds", x: 10, y: 700 })
+  const page = { screen: { w: 400, h: 800 }, nodes: [player] }
+  assert.deepEqual(find(page, "^Back"), { x: 60, y: 720 })
+  assert.equal(find(page, "^Back$"), null)
+  page.nodes.push(node({ label: "Back", x: 10, y: 20 }))
+  assert.deepEqual(find(page, "^Back$"), { x: 60, y: 40 })
+})
+
 test("a button comes before words with the same name", () => {
   const page = {
     screen: { w: 400, h: 800 },
