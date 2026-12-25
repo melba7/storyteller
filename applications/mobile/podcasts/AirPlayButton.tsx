@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Airplay } from "lucide-react-native"
+import { Radio } from "lucide-react-native"
 import { View } from "react-native"
 
 import { usePlayerColors } from "@/apple-look/player/PlayerGround"
@@ -26,7 +26,7 @@ export function AirPlayButton() {
         size={ROW_SYMBOL}
         weight="semibold"
         color={tint}
-        fallback={Airplay}
+        fallback={Radio}
       />
       <View className="absolute inset-0" style={{ opacity: UNSEEN }}>
         <AirPlayView

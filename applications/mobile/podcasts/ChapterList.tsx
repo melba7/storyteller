@@ -3,6 +3,7 @@ import { useRef } from "react"
 import { ScrollView, type ScrollViewInstance, Switch, View } from "react-native"
 import { useUniwind } from "uniwind"
 
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { Text } from "@/components/ui/text"
 import {
@@ -160,3 +161,19 @@ export function ChapterList({
 
 /** The room of a switch, which its word stands over. */
 const SWITCH_ROOM = 56
+
+const TITLE_WIDTHS = ["58%", "72%", "46%", "64%", "52%"] as const
+
+/** What stands there while the chapters are on their way: rows as high as theirs. */
+export function ChapterShapes() {
+  return (
+    <SkeletonGroup className="flex-1 pt-7">
+      {TITLE_WIDTHS.map((title) => (
+        <View key={title} className="h-14 justify-center gap-2">
+          <Skeleton width={title} height={15} />
+          <Skeleton width={44} height={10} />
+        </View>
+      ))}
+    </SkeletonGroup>
+  )
+}

@@ -4,7 +4,7 @@ import { type PlayerPanelContent } from "@/apple-look/player/PlayerPanel"
 import type { PodcastChapter } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 
-import { ChapterList } from "./ChapterList"
+import { ChapterList, ChapterShapes } from "./ChapterList"
 import { usePlayingChapter } from "./PlayerNowPlaying"
 import { BookmarksPage, NotesPage, PanelAction } from "./PlayerPages"
 import { ClearQueue, PlayerQueue } from "./PlayerQueue"
@@ -63,7 +63,11 @@ export function panelContent({
     ),
     children:
       panel === "chapters" ? (
-        <ChapterList episodeId={episode.id} chapters={chapters} />
+        chapters.length === 0 ? (
+          <ChapterShapes />
+        ) : (
+          <ChapterList episodeId={episode.id} chapters={chapters} />
+        )
       ) : panel === "bookmarks" ? (
         <BookmarksPage episode={episode} show={show} />
       ) : (

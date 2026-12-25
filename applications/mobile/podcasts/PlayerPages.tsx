@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { Bookmark as BookmarkIcon, NotepadText } from "lucide-react-native"
+import { Flag, NotepadText } from "lucide-react-native"
 import { ScrollView, View } from "react-native"
 
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
@@ -86,7 +86,7 @@ export function BookmarksPage({
     >
       {bookmarks.length === 0 ? (
         <EmptyState
-          icon={BookmarkIcon}
+          icon={Flag}
           title="No Bookmarks Yet"
           body="Tap the three dots, then Bookmarks, to keep a place."
           colors={sheet}

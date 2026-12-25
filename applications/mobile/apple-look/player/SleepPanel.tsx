@@ -45,7 +45,6 @@ export function SleepPanel({
   onAdd,
   onOff,
   hint,
-  children,
 }: {
   /** The time that is left, or null without a timer. */
   left: ReactNode
@@ -53,13 +52,12 @@ export function SleepPanel({
   minutes: readonly SleepItem[]
   onChoose: (id: string) => void
   /** Starts with any number of minutes, from 1 to 720. */
-  onOwn?: ((minutes: number) => void) | undefined
+  onOwn: (minutes: number) => void
   /** Adds five minutes, while minutes count down. */
   onAdd?: (() => void) | undefined
   onOff: () => void
   /** The quiet line at the foot. */
   hint?: string | undefined
-  children?: ReactNode
 }) {
   const chip = ({ id, title, label = title, chosen }: SleepItem) => (
     <SheetChip
@@ -84,8 +82,7 @@ export function SleepPanel({
           {row.map(chip)}
         </View>
       ))}
-      {onOwn ? <OwnMinutes onStart={onOwn} /> : null}
-      {children}
+      <OwnMinutes onStart={onOwn} />
       {left === null ? null : (
         <View className="flex-row gap-2 pt-2">
           {onAdd ? (
@@ -122,7 +119,7 @@ function OwnMinutes({ onStart }: { onStart: (minutes: number) => void }) {
   return (
     <View className="flex-row gap-2">
       <TextInput
-        className="bg-sheet-group text-foreground placeholder:text-muted-foreground min-h-11 flex-[2] rounded-full px-4 text-[15px]"
+        className="bg-sheet-group text-foreground placeholder:text-muted-foreground min-h-11 flex-[2] rounded-full px-4 text-[15.2px]"
         maxFontSizeMultiplier={1.3}
         placeholder="Your own minutes"
         keyboardType="number-pad"
