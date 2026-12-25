@@ -15,6 +15,7 @@ import {
 
 import { SettingsPage } from "./SettingsPage"
 import { SwipeAway } from "./SwipeAway"
+import { fontFace } from "./reading"
 import { ActionRow, LinkRow } from "./rows"
 
 /** `editor` is the address of the editor, which differs between the account sheet and the reader. */
@@ -28,7 +29,7 @@ export function ThemesPage({ editor }: { editor: string }) {
     })
   return (
     <SettingsPage title="Custom Themes">
-      <GroupedSection footer="A theme has the colours of a book's page. Swipe one to the left to delete it.">
+      <GroupedSection footer="A theme has the colors of a book's page. Swipe one to the left to delete it.">
         <ActionRow
           title="New Theme"
           label="Create new custom theme"
@@ -111,7 +112,7 @@ export function ThemeSwatch({
       <Text
         variant="caption"
         allowFontScaling={false}
-        style={{ color: foreground, fontFamily: "Literata_500Medium" }}
+        style={{ color: foreground, fontFamily: fontFace("Literata") }}
       >
         Aa
       </Text>

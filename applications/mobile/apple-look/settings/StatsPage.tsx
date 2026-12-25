@@ -3,6 +3,7 @@ import { ChartBar, CircleAlert, Smartphone } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View } from "react-native"
 
+import { Segments } from "@/apple-look/Segments"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
@@ -10,7 +11,6 @@ import { formatDuration } from "@/modules/podcasts/stats"
 import { EmptyState } from "@/podcasts/EmptyState"
 
 import { ListeningBars } from "./ListeningBars"
-import { Segments } from "./Segments"
 import { SettingsPage } from "./SettingsPage"
 import { BooksHeard, Numbers, ResetStats, ShowsHeard } from "./StatsGroups"
 import { addDays, comparison, dayWords, periodOf } from "./listening"
@@ -105,7 +105,7 @@ function TimeAndBars({ period }: { period: ReturnType<typeof periodOf> }) {
   const chosen = period.bars.find(({ key }) => key === day)
   const line = chosen ? dayWords(chosen) : comparison(period)
   return (
-    <View className="px-1 pt-7">
+    <View className="px-5 pt-7">
       <Text
         variant="pageTitleTall"
         numberOfLines={1}

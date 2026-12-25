@@ -2,7 +2,7 @@
 //
 // A choice of a few is a row whose value opens a menu, a yes or no is a switch, a number has minus
 // and plus, and what leads on has a chevron. They all are the grouped lists' own row.
-import { Check, ChevronsUpDown } from "lucide-react-native"
+import { ChevronsUpDown } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { ActivityIndicator, View } from "react-native"
 
@@ -212,35 +212,6 @@ export function ActionRow({
       trailing={busy ? <ActivityIndicator /> : undefined}
       accessibilityLabel={label ?? title}
       onPress={onPress}
-    />
-  )
-}
-
-/** One of a list on a page of its own, with a check mark when it is the one. */
-export function CheckRow({
-  title,
-  line,
-  leading,
-  chosen,
-  onPress,
-}: Common & { leading?: ReactNode; chosen: boolean; onPress: () => void }) {
-  const { accent } = useTone()
-  return (
-    <GroupedRow
-      title={title}
-      subtitle={line}
-      leading={leading}
-      hideChevron
-      accessibilityLabel={chosen ? `${title}, chosen` : title}
-      trailing={
-        chosen ? (
-          <SFIcon name="checkmark" fallback={Check} size={17} color={accent} />
-        ) : undefined
-      }
-      onPress={() => {
-        pick()
-        onPress()
-      }}
     />
   )
 }

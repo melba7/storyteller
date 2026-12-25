@@ -607,8 +607,8 @@ One line per lesson.
 - 2026-12-23: the `px-safe` classes keep clear of the window's bars, also in a
   sheet. On an open iPhone Duo a sheet stands in the middle, away from the
   strip, and got an empty stripe on its right. A sheet's page has its own safe
-  area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
-  looked at on the open Duo as well.
+  area (`apple-look/settings/OwnSheet.tsx`), and a change to a page's bar or
+  sides is looked at on the open Duo as well.
 - 2026-12-23: after a double tap on a heading Back had to be tapped twice, which
   looked like a page opened twice. A picture after each step showed that iOS had
   given the second tap to a book on the page that had just come. Take the

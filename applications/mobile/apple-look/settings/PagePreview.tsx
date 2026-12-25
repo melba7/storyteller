@@ -26,13 +26,13 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
         borderRadius: RADIUS.group,
         paddingLeft: 20 + (layout.marginLeft ?? 0),
         paddingRight: 20 + (layout.marginRight ?? 0),
-        maxHeight: 220,
       }}
       accessible
       accessibilityLabel="How a page looks"
     >
       <Text
         allowFontScaling={false}
+        numberOfLines={7}
         style={{
           color: theme?.foreground,
           fontFamily: fontFace(typography.fontFamily),
@@ -41,8 +41,7 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
           textAlign: typography.alignment,
         }}
       >
-        It is a truth universally acknowledged, that a single man in possession
-        of a good fortune, must be in want of a wife.{" "}
+        It is a truth universally acknowledged,{" "}
         <Text
           style={
             readaloudDecoratorStyle === "underline"
@@ -50,10 +49,9 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
               : { backgroundColor: markColor(readaloudColor) }
           }
         >
-          However little known the feelings or views of such a man may be on his
-          first entering a neighbourhood,
+          that a single man in possession of a good fortune,
         </Text>{" "}
-        this truth is so well fixed in the minds of the surrounding families.
+        must be in want of a wife.
       </Text>
     </View>
   )
