@@ -63,16 +63,22 @@ describe("continueCardSize", () => {
 })
 
 describe("EPISODE_ROW", () => {
-  it("has a 56 pt square", () => {
-    expect(EPISODE_ROW.square).toBe(56)
+  it("is a row in an order: a cover of 48 in 56", () => {
+    expect(EPISODE_ROW.square).toBe(48)
+    expect(EPISODE_ROW.height).toBe(56)
   })
 })
 
 describe("episodeListRowHeight", () => {
-  it("is as tall as an episode row with its 96 pt artwork and its buttons", () => {
-    // EpisodeRow: py-3, the artwork, gap-2, the 44 pt "..." button and the line under it.
-    expect(EPISODE_LIST_ROW.artwork).toBe(96)
-    expect(episodeListRowHeight()).toBe(12 + 96 + 8 + 44 + 12 + 1)
+  it("is as tall as a row with text, 179 to 184 at the text size of Mo's phone", () => {
+    expect(EPISODE_LIST_ROW.picture).toBe(90)
+    // The date, two lines of title and two of text, with the pill of 29 under them.
+    expect(episodeListRowHeight(1.118)).toBeGreaterThanOrEqual(179)
+    expect(episodeListRowHeight(1.118)).toBeLessThanOrEqual(184)
+  })
+
+  it("grows with the text", () => {
+    expect(episodeListRowHeight(2)).toBeGreaterThan(episodeListRowHeight(1))
   })
 })
 
@@ -89,7 +95,7 @@ describe("UP_NEXT_CARD", () => {
 
 describe("skeletonRowCount", () => {
   it("fills the window with rows", () => {
-    expect(skeletonRowCount(667)).toBe(10)
+    expect(skeletonRowCount(500)).toBe(9)
   })
 
   it("takes a row's own height, so taller episode rows are fewer", () => {
