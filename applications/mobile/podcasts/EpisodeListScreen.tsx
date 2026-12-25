@@ -50,7 +50,7 @@ interface ListProps {
   onPlay?: () => void
   /** A playlist's picture, and what its rules take, beside the facts. */
   picture?: ReactNode
-  words?: string
+  words?: string | undefined
   /** What stands under the last row. */
   footer?: ReactNode
 }

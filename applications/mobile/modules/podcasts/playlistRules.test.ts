@@ -8,6 +8,7 @@ import {
   type PlaylistRules,
   type PlaylistSort,
   describeRules,
+  rulesUnderTitle,
   filterDownloaded,
   followedOnly,
   pageCapped,
@@ -273,6 +274,14 @@ describe("filterDownloaded", () => {
     expect(filterDownloaded(episodes, { downloaded: "any" }, onPhone)).toEqual(
       episodes,
     )
+  })
+})
+
+describe("rulesUnderTitle", () => {
+  it("does not say the title again", () => {
+    const rules = { ...DEFAULT_RULES, played: ["inProgress" as const] }
+    expect(rulesUnderTitle(rules, "In Progress")).toBeUndefined()
+    expect(rulesUnderTitle(rules, "For the bus")).toBe("In progress")
   })
 })
 

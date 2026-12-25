@@ -5,6 +5,11 @@
 // page kept a few points of the old bar's height: its title had become the small one or was gone,
 // and a light band lay across the top. Now a page that stood at its top goes back there until both
 // are done. One that Mo has scrolled, or has a finger on, is left alone.
+//
+// A tap on the chosen tab brings its page to the top. The bar hides while a page is scrolled down
+// and comes back on the way up, and with it the top lies higher. react-native-screens went to the
+// top that it saw when it was asked, so the title was cut. Now the page goes on until it is there,
+// and in a page of two halves both go.
 
 import UIKit
 
@@ -23,11 +28,17 @@ enum PageTopGuard {
     var isMoving = false
     var isAsked = false
     var settles: Task<Void, Never>?
+    /// The top that the list is on its way to, after a tap on the chosen tab.
+    var goal: CGFloat?
+    var hasOpenedTitle = false
+    var climb: Task<Void, Never>?
   }
 
   private static var key: UInt8 = 0
   /// So long after the last change of its size a page counts as settled.
   private static let settled: UInt64 = 700_000_000
+  /// So long after it was sent to a top a page still follows the bar to a higher one.
+  private static let climbs: UInt64 = 1_200_000_000
 
   /// Called once, while the app launches.
   static func install() {
@@ -52,6 +63,12 @@ enum PageTopGuard {
       class_replaceMethod(
         list, told, imp_implementationWithBlock(then), method_getTypeEncoding(method))
     }
+    // A tap on the chosen tab (react-native-screens, UIScrollView+RNScreens.mm).
+    let toTop = NSSelectorFromString("rnscreens_scrollToTop")
+    if let method = class_getInstanceMethod(UIScrollView.self, toTop) {
+      let go: @convention(block) (UIScrollView) -> Bool = { list in goUp(list) }
+      method_setImplementation(method, imp_implementationWithBlock(go))
+    }
   }
 
   private static func known(_ list: UIScrollView) -> Place {
@@ -74,7 +91,11 @@ enum PageTopGuard {
     }
     place.list = list.bounds.size
     // The finger has the last word.
-    if list.isTracking { place.isMoving = false }
+    if list.isTracking {
+      place.isMoving = false
+      place.goal = nil
+    }
+    if place.goal != nil { climb(list, place) }
     guard place.isMoving else {
       place.atTop = list.contentOffset.y <= 1 - list.adjustedContentInset.top
       return
@@ -96,6 +117,53 @@ enum PageTopGuard {
     }
   }
 
+  /// Brings all lists of the page to their top: the open phone has one in each half. Says whether
+  /// one of them was not there yet.
+  private static func goUp(_ list: UIScrollView) -> Bool {
+    var gone = false
+    for list in lists(in: pageOf(list)?.view ?? list) {
+      guard list.contentOffset.y > 1 - list.adjustedContentInset.top else { continue }
+      gone = true
+      let place = known(list)
+      place.goal = .infinity
+      place.hasOpenedTitle = false
+      climb(list, place)
+    }
+    return gone
+  }
+
+  /// Sends a list to the top that it has now, once for each top. When it is there, a title in a row
+  /// of its own opens, and that gives one more.
+  private static func climb(_ list: UIScrollView, _ place: Place) {
+    let top = -list.adjustedContentInset.top
+    if place.goal == top {
+      guard !place.hasOpenedTitle, list.contentOffset.y <= top, let bar = barOver(list),
+        bar.prefersLargeTitles
+      else { return }
+      place.hasOpenedTitle = true
+      Task { openTitle(of: bar) }
+      return
+    }
+    place.goal = top
+    place.climb?.cancel()
+    place.climb = Task {
+      try? await Task.sleep(nanoseconds: climbs)
+      if !Task.isCancelled { place.goal = nil }
+    }
+    list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top), animated: true)
+  }
+
+  /// Gives a title its own row again.
+  private static func openTitle(of bar: UINavigationBar) {
+    UIView.animate(withDuration: 0.25) { bar.sizeToFit() }
+  }
+
+  /// The page's own lists, not the shelves in them.
+  private static func lists(in view: UIView) -> [UIScrollView] {
+    if let list = view as? UIScrollView { return [list] }
+    return view.subviews.flatMap { lists(in: $0) }
+  }
+
   /// Puts a list to its top. A title in a row of its own opens there first.
   private static func rest(_ list: UIScrollView) {
     UIView.performWithoutAnimation {
@@ -107,11 +175,15 @@ enum PageTopGuard {
 
   /// The bar of the page that a list is in, while that page is the one in front.
   private static func barOver(_ list: UIScrollView) -> UINavigationBar? {
+    guard let page = pageOf(list), let pages = page.navigationController else { return nil }
+    return pages.topViewController === page ? pages.navigationBar : nil
+  }
+
+  /// The page of a tab's stack that a list is in.
+  private static func pageOf(_ list: UIScrollView) -> UIViewController? {
     var place: UIResponder? = list
     while let here = place {
-      if let page = here as? UIViewController, let pages = page.navigationController {
-        return pages.topViewController === page ? pages.navigationBar : nil
-      }
+      if let page = here as? UIViewController, page.navigationController != nil { return page }
       place = here.next
     }
     return nil

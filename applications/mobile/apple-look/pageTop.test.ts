@@ -2,7 +2,8 @@
 // a turn, and a tab's first page changes at once (PageTitleGuard.swift, PageTopGuard.swift,
 // FirstPageGuard.swift, see FORK.md). The guards reach into react-native-screens and React Native,
 // so newer ones have to be looked at again: do they know the title in the buttons' row, does a page
-// at its top stay there by itself, and does a hidden tab change its first page without a move?
+// at its top stay there by itself, does a tap on the chosen tab end at the top with the whole bar,
+// and does a hidden tab change its first page without a move?
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
@@ -17,6 +18,9 @@ const bar = read(
   "node_modules/react-native-screens/ios/RNSScreenStackHeaderConfig.mm",
 )
 const stack = read("node_modules/react-native-screens/ios/RNSScreenStack.mm")
+const scroller = read(
+  "node_modules/react-native-screens/ios/UIScrollView+RNScreens.mm",
+)
 const list = read(
   "node_modules/react-native/React/Fabric/Mounting/ComponentViews/ScrollView",
   "RCTEnhancedScrollView.mm",
@@ -85,6 +89,15 @@ describe("a page at its top", () => {
     const guard = read("modules/podcasts/ios/PageTopGuard.swift")
     expect(guard).toContain('NSClassFromString("RCTEnhancedScrollView")')
     expect(guard).toContain('NSSelectorFromString("scrollViewDidScroll:")')
+  })
+})
+
+describe("a tap on the chosen tab", () => {
+  it("still asks the page to go to its top the way that the guard follows", () => {
+    expect(scroller).toContain("- (BOOL)rnscreens_scrollToTop")
+    expect(stack).toContain("[scrollView rnscreens_scrollToTop]")
+    const guard = read("modules/podcasts/ios/PageTopGuard.swift")
+    expect(guard).toContain('NSSelectorFromString("rnscreens_scrollToTop")')
   })
 })
 

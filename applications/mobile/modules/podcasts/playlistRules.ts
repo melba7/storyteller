@@ -265,6 +265,15 @@ export function describeRules(
   return rulePills(rules, showCount).join(" · ")
 }
 
+/** The same under the playlist's title, or nothing where the title says just that ("In Progress"). */
+export function rulesUnderTitle(
+  rules: PlaylistRules,
+  title: string,
+): string | undefined {
+  const words = describeRules(rules)
+  return words.toLowerCase() === title.trim().toLowerCase() ? undefined : words
+}
+
 /**
  * The rules with only the shows still followed. Unfollowing a show does not edit the
  * playlists that picked it, so a playlist can name shows the library no longer has.
