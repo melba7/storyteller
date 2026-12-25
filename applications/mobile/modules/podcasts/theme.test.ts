@@ -4,15 +4,21 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
+import { readingColors } from "@/apple-look/readingColors"
+import { defaultPreferences } from "@/database/preferencesTypes"
+
 import { contrastBetween } from "./artworkTint"
 import {
   DEFAULT_CHOICE,
   EXTRA_THEME_IDS,
+  READER_THEMES,
   THEMES,
   isDarkTheme,
   parseChoice,
+  readerThemeName,
   resolveThemeName,
   serializeChoice,
+  windowLook,
 } from "./theme"
 
 const root = join(__dirname, "../..")
@@ -90,6 +96,37 @@ describe("resolveThemeName", () => {
   })
 })
 
+describe("windowLook", () => {
+  const paper = {
+    ...DEFAULT_CHOICE,
+    mode: "theme" as const,
+    theme: "pod-paper",
+  }
+
+  it("follows iOS wherever the app or the reader has to know what iOS says", () => {
+    expect(windowLook(DEFAULT_CHOICE, "auto")).toBe("system")
+    expect(windowLook({ ...DEFAULT_CHOICE, mode: "ios" }, true)).toBe("system")
+    expect(windowLook(paper, "auto")).toBe("system")
+  })
+
+  it("is the look of the app's theme otherwise, not the reader's", () => {
+    expect(windowLook(DEFAULT_CHOICE, true)).toBe("dark")
+    expect(windowLook(DEFAULT_CHOICE, false)).toBe("light")
+    expect(windowLook(paper, true)).toBe("light")
+    expect(windowLook({ ...paper, theme: "pod-forest" }, false)).toBe("dark")
+  })
+})
+
+describe("readerThemeName", () => {
+  it("goes by the setting for reading, and by iOS only when that says so", () => {
+    expect(readerThemeName(true, "light")).toBe("reader-dark")
+    expect(readerThemeName(false, "dark")).toBe("reader-light")
+    expect(readerThemeName("auto", "dark")).toBe("reader-dark")
+    expect(readerThemeName("auto", "light")).toBe("reader-light")
+    expect(readerThemeName("auto", null)).toBe("reader-light")
+  })
+})
+
 describe("the theme list", () => {
   it("knows which themes are dark", () => {
     expect(isDarkTheme("light")).toBe(false)
@@ -97,6 +134,8 @@ describe("the theme list", () => {
     expect(isDarkTheme("dark")).toBe(true)
     expect(isDarkTheme("pod-black")).toBe(true)
     expect(isDarkTheme("pod-forest")).toBe(true)
+    expect(isDarkTheme(READER_THEMES.dark)).toBe(true)
+    expect(isDarkTheme(READER_THEMES.light)).toBe(false)
   })
 
   it("has true black for Extra Dark", () => {
@@ -118,54 +157,110 @@ describe("the style files", () => {
   const css = readFileSync(join(root, "podcasts/themes.css"), "utf8")
   const global = readFileSync(join(root, "global.css"), "utf8")
   const metro = readFileSync(join(root, "metro.config.js"), "utf8")
+  const added = [...EXTRA_THEME_IDS, ...Object.values(READER_THEMES)]
+  const all = ["light", "dark", ...added]
 
-  /** The variable names inside `@variant <id> { ... }`. */
-  function variables(source: string, id: string): string[] {
-    const start = source.indexOf(`@variant ${id} {`)
-    expect(start).toBeGreaterThan(-1)
-    const end = source.indexOf("}", start)
-    return [...source.slice(start, end).matchAll(/(--[a-z-]+):/g)].map(
-      (match) => match[1]!,
+  /** The variables of a theme, from the last `@variant <id> { ... }`: the one that wins. */
+  function variables(id: string): Record<string, string> {
+    const source = added.includes(id) ? css : global
+    const start = source.lastIndexOf(`@variant ${id} {`)
+    expect(start, id).toBeGreaterThan(-1)
+    const block = source.slice(start, source.indexOf("}", start))
+    return Object.fromEntries(
+      [...block.matchAll(/(--[a-z-]+):\s*([^;]+);/g)].map((match) => [
+        match[1]!,
+        match[2]!,
+      ]),
     )
   }
+  const value = (id: string, name: string) =>
+    variables(id)[`--color-${name}`] ?? ""
 
-  it("declares every extra theme with the same variables as light and dark", () => {
-    const expected = variables(global, "dark").sort()
-    expect(expected.length).toBeGreaterThan(10)
-    expect(variables(global, "light").sort()).toEqual(expected)
-    for (const id of EXTRA_THEME_IDS) {
-      expect(variables(css, id).sort()).toEqual(expected)
-    }
+  it("declares every theme with the same variables", () => {
+    const expected = Object.keys(variables("dark")).sort()
+    expect(expected.length).toBeGreaterThan(25)
+    for (const id of all)
+      expect(Object.keys(variables(id)).sort(), id).toEqual(expected)
   })
-
-  /** A variable's value in the last `@variant <id> { ... }`, the one that wins. */
-  function value(id: string, name: string) {
-    const source = EXTRA_THEME_IDS.includes(id) ? css : global
-    const start = source.lastIndexOf(`@variant ${id} {`)
-    expect(start).toBeGreaterThan(-1)
-    const block = source.slice(start, source.indexOf("}", start))
-    return new RegExp(`${name}:\\s*(#[0-9a-f]{6})`).exec(block)?.[1] ?? ""
-  }
 
   it("draws each swatch in its theme's own background and accent", () => {
     for (const theme of THEMES) {
-      expect(value(theme.id, "--color-background")).toBe(
-        theme.swatch.background,
-      )
-      expect(value(theme.id, "--color-primary")).toBe(theme.swatch.accent)
+      expect(value(theme.id, "background")).toBe(theme.swatch.background)
+      expect(value(theme.id, "primary")).toBe(theme.swatch.accent)
     }
   })
 
-  it("keeps the words on a button in its theme's accent at 4.5:1", () => {
-    for (const { id } of THEMES) {
-      const accent = value(id, "--color-primary")
-      const words = value(id, "--color-primary-foreground")
-      expect(contrastBetween(words, accent), id).toBeGreaterThanOrEqual(4.5)
-    }
+  it("has Day's and Night's colours in the reader until the listener's own are there", () => {
+    const [day, night] = [
+      defaultPreferences.lightTheme,
+      defaultPreferences.darkTheme,
+    ].map((name) =>
+      defaultPreferences.colorThemes.find((theme) => theme.name === name),
+    )
+    expect(variables(READER_THEMES.light)).toEqual(readingColors(day!))
+    expect(variables(READER_THEMES.dark)).toEqual(readingColors(night!))
+  })
+
+  /** Everything small words stand on. */
+  const GROUNDS = [
+    "background",
+    "card",
+    "popover",
+    "secondary",
+    "accent",
+    "input",
+    "grouped",
+    "group",
+    "sheet",
+    "sheet-group",
+  ]
+  /** The words, with what they are drawn on. */
+  const WORDS: Record<string, string[]> = {
+    foreground: GROUNDS,
+    "muted-foreground": GROUNDS,
+    primary: GROUNDS,
+    link: GROUNDS,
+    destructive: GROUNDS,
+    ad: GROUNDS,
+    "accent-quiet": ["accent"],
+    "card-foreground": ["card"],
+    "popover-foreground": ["popover"],
+    "secondary-foreground": ["secondary"],
+    "accent-foreground": ["accent"],
+    "primary-foreground": ["primary"],
+    "primary-fill-foreground": ["primary-fill"],
+  }
+
+  it.each(all)(
+    "keeps all words of %s at 4.5 to 1 on what they stand on",
+    (id) => {
+      const colors = variables(id)
+      const faint = Object.entries(WORDS).flatMap(([words, grounds]) =>
+        grounds
+          .map((ground) => ({
+            pair: `${words} on ${ground}`,
+            contrast: contrastBetween(
+              colors[`--color-${words}`]!,
+              colors[`--color-${ground}`]!,
+            ),
+          }))
+          .filter(({ contrast }) => contrast < 4.5),
+      )
+      expect(faint).toEqual([])
+    },
+  )
+
+  const ownThemes = THEMES.map(({ id }) => id)
+  it.each(ownThemes)("lets the filled pill of %s stand out", (id) => {
+    for (const ground of ["background", "grouped", "sheet"])
+      expect(
+        contrastBetween(value(id, "primary-fill"), value(id, ground)),
+        ground,
+      ).toBeGreaterThanOrEqual(3)
   })
 
   it("is pulled in by global.css and listed in the metro config", () => {
     expect(global).toMatch(/@import "\.\/podcasts\/themes\.css";/)
-    for (const id of EXTRA_THEME_IDS) expect(metro).toContain(`"${id}"`)
+    for (const id of added) expect(metro).toContain(`"${id}"`)
   })
 })
