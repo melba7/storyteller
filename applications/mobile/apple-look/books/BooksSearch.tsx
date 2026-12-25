@@ -1,6 +1,236 @@
 // LOFI-FORK: Books' half of Search (see docs/POLISH-DESIGN.md, FORK.md).
-import SearchScreen from "@/app/(root)/search"
+import { Stack, useRouter } from "expo-router"
+import { StatusBar } from "expo-status-bar"
+import {
+  GalleryVerticalEnd,
+  LibraryBig,
+  MicVocal,
+  Search,
+  SearchX,
+  Tag,
+  User,
+} from "lucide-react-native"
+import { useMemo, useState } from "react"
+import { FlatList, ScrollView, StyleSheet, View } from "react-native"
 
+import { Halves, useStandingFold } from "@/apple-look/Halves"
+import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
+import { SPACE } from "@/apple-look/look"
+import { Text } from "@/components/ui/text"
+import { type BookWithRelations } from "@/database/books"
+import { pushOnce } from "@/modules/podcasts/routes"
+import { EmptyState } from "@/podcasts/EmptyState"
+import { type LibraryLink, LibraryRow } from "@/podcasts/LibraryRow"
+import { ScreenBar } from "@/podcasts/ScreenBar"
+import { usePageFrame } from "@/podcasts/usePageFrame"
+
+import { BookRow } from "./BookRow"
+import { type FoundGroup, searchLibrary } from "./bookSearch"
+import { useBookTab } from "./useBookTab"
+import { useBooks } from "./useBooks"
+
+/** A cover is as high as a show's among Podcasts' results. */
+const COVER = 45
+const AROUND = 11
+
+const GROUPS: Record<
+  BookGroup,
+  { title: string; symbol: LibraryLink["symbol"] }
+> = {
+  author: { title: "Authors", symbol: { name: "person", fallback: User } },
+  narrator: {
+    title: "Narrators",
+    symbol: { name: "waveform", fallback: MicVocal },
+  },
+  series: {
+    title: "Series",
+    symbol: { name: "books.vertical", fallback: LibraryBig },
+  },
+  collection: {
+    title: "Collections",
+    symbol: { name: "rectangle.stack", fallback: GalleryVerticalEnd },
+  },
+  tag: { title: "Tags", symbol: { name: "tag", fallback: Tag } },
+}
+
+type Item =
+  | { kind: "heading"; key: string; title: string; first: boolean }
+  | { kind: "book"; key: string; book: BookWithRelations; last: boolean }
+  | { kind: "group"; key: string; found: FoundGroup; last: boolean }
+
+function bookItems(books: BookWithRelations[]): Item[] {
+  return books.length === 0
+    ? []
+    : [
+        { kind: "heading", key: "books", title: "Books", first: true },
+        ...books.map((book, index) => ({
+          kind: "book" as const,
+          key: book.uuid,
+          book,
+          last: index === books.length - 1,
+        })),
+      ]
+}
+
+function groupItems(groups: FoundGroup[], first: boolean): Item[] {
+  return groups.flatMap((found, index): Item[] => {
+    const starts = groups[index - 1]?.group !== found.group
+    return [
+      ...(starts
+        ? [
+            {
+              kind: "heading" as const,
+              key: found.group,
+              title: GROUPS[found.group].title,
+              first: first && index === 0,
+            },
+          ]
+        : []),
+      {
+        kind: "group",
+        key: `${found.group}:${found.uuid}`,
+        found,
+        last: groups[index + 1]?.group !== found.group,
+      },
+    ]
+  })
+}
+
+/**
+ * The Search tab in Books, with iOS's own field as in Podcasts: the switch while nothing is typed,
+ * then the books that fit and the authors, series and tags that do. On the open phone the books
+ * stand in the left half.
+ */
 export function BooksSearch() {
-  return <SearchScreen />
+  const [term, setTerm] = useState("")
+  const typed = term.trim() !== ""
+  const beside = useStandingFold() !== null
+  const { books } = useBooks()
+  const { books: found, groups } = useMemo(
+    () => searchLibrary(books, term),
+    [books, term],
+  )
+  const nothing = found.length === 0 && groups.length === 0
+  // With only one kind of answer the page stays whole.
+  const halves = beside && found.length > 0 && groups.length > 0
+  const items = halves
+    ? groupItems(groups, true)
+    : [...bookItems(found), ...groupItems(groups, found.length === 0)]
+  return (
+    <>
+      <Halves
+        left={
+          halves ? (
+            <ScrollView
+              className="bg-background flex-1"
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={{ paddingBottom: SPACE.shelves }}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+            >
+              {bookItems(found).map((item) => (
+                <Row key={item.key} item={item} />
+              ))}
+            </ScrollView>
+          ) : null
+        }
+      >
+        <FlatList
+          className="bg-background flex-1"
+          data={typed ? items : []}
+          keyExtractor={({ key }) => key}
+          renderItem={({ item }) => <Row item={item} />}
+          initialNumToRender={8}
+          windowSize={7}
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={
+            typed ? undefined : <SectionSwitch current="books" />
+          }
+          ListEmptyComponent={
+            !typed ? (
+              <EmptyState
+                icon={Search}
+                title="Search Your Books"
+                body="Find them by title, author, narrator, series or tag."
+              />
+            ) : nothing ? (
+              <EmptyState
+                icon={SearchX}
+                title="No Books Found"
+                body="Try other or fewer words."
+              />
+            ) : undefined
+          }
+        />
+      </Halves>
+      <StatusBar verticalBarBehaviorIOS="automatic" />
+      {/* No account button here, as in Podcasts' Search: an open search shows it twice. */}
+      <ScreenBar large title="Search" />
+      <Stack.SearchBar
+        placeholder={
+          beside ? "Search books" : "Books, authors, series and tags"
+        }
+        autoCapitalize="none"
+        hideWhenScrolling={false}
+        onChangeText={(event) => setTerm(event.nativeEvent.text)}
+        onCancelButtonPress={() => setTerm("")}
+      />
+    </>
+  )
+}
+
+function Row({ item }: { item: Item }) {
+  const { left, right, width } = usePageFrame()
+  const tab = useBookTab()
+  return (
+    <View style={{ paddingLeft: left, paddingRight: right }}>
+      {item.kind === "heading" ? (
+        <Text
+          variant="pill"
+          className="text-muted-foreground"
+          style={{ paddingTop: item.first ? 14 : 24, paddingBottom: 2 }}
+          accessibilityRole="header"
+        >
+          {item.title}
+        </Text>
+      ) : item.kind === "book" ? (
+        <View style={{ paddingVertical: AROUND }}>
+          <BookRow book={item.book} width={width} cover={COVER} tab={tab} />
+          {item.last ? null : <Line />}
+        </View>
+      ) : (
+        <GroupRow found={item.found} last={item.last} />
+      )}
+    </View>
+  )
+}
+
+function Line() {
+  return (
+    <View
+      pointerEvents="none"
+      className="bg-border absolute right-0 bottom-0 left-0"
+      style={{ height: StyleSheet.hairlineWidth }}
+    />
+  )
+}
+
+function GroupRow({ found, last }: { found: FoundGroup; last: boolean }) {
+  const router = useRouter()
+  const tab = useBookTab()
+  const { group, uuid, name, count } = found
+  return (
+    <LibraryRow
+      symbol={GROUPS[group].symbol}
+      title={name}
+      count={count}
+      label={`Open ${group} ${name}`}
+      line={!last}
+      onPress={() => pushOnce(router, bookGroupHref(tab, group, uuid))}
+    />
+  )
 }

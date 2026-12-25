@@ -9,7 +9,8 @@ import { SCREENS, imported } from "./lookRules"
 const GRID = SCREENS.get(join("apple-look", "books", "BooksGrid.tsx")) ?? ""
 /** The page around it, which says what stands there without books. */
 const PAGE = SCREENS.get(join("components", "BookGrid.tsx")) ?? ""
-const SEARCH = SCREENS.get(join("app", "(root)", "search.tsx")) ?? ""
+const SEARCH =
+  SCREENS.get(join("apple-look", "books", "BooksSearch.tsx")) ?? ""
 
 describe("Books lists", () => {
   it("shows an empty grid as an icon, a title and a line under it", () => {
@@ -27,8 +28,8 @@ describe("Books lists", () => {
   })
 
   it("says what to do in Search before anything is typed", () => {
-    expect(SEARCH).toContain('title: "Search your books"')
-    expect(SEARCH).toContain('title: "No books found"')
-    expect(SEARCH).toMatch(/search\.trim\(\)/)
+    expect(SEARCH).toContain('title="Search Your Books"')
+    expect(SEARCH).toContain('title="No Books Found"')
+    expect(SEARCH).toMatch(/term\.trim\(\)/)
   })
 })

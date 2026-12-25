@@ -8,7 +8,6 @@ import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
-import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
@@ -82,12 +81,9 @@ export function BooksHome() {
             </View>
           )}
         </View>
-        {/* The room for the mini player. */}
-        <View className="h-32 w-full" />
       </ScrollView>
       <StatusBar verticalBarBehaviorIOS="automatic" />
       <ScreenBar large account title="Home" />
-      <MiniPlayerWidget />
     </>
   )
 }

@@ -11,7 +11,6 @@ import { ContinueCard } from "@/apple-look/ContinueCard"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
-import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
@@ -65,7 +64,6 @@ export function BooksNew() {
       />
       <StatusBar verticalBarBehaviorIOS="automatic" />
       <ScreenBar large account title="New" />
-      <MiniPlayerWidget />
     </>
   )
 }

@@ -9,6 +9,7 @@ import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { toTheTabs } from "@/apple-look/goToSection"
 import { SPACE } from "@/apple-look/look"
 import { colorOf } from "@/apple-look/tone"
 import { type BookWithRelations } from "@/database/books"
@@ -42,8 +43,6 @@ const CLEAR_TOP = { scrollEdgeEffects: { top: "soft" } } as const
 const OVER_COVER = 8
 /** In the open phone's left half the cover starts where the title's letters do at the right. */
 const BESIDE = { top: 40, underCover: 24, title: 9 } as const
-/** What the page keeps free under its end, for the mini player. */
-const PAGE_END = 120
 
 /** The book with this id. The library that is read already has it, so its page stands at once. */
 function useBook(uuid: UUID) {
@@ -62,7 +61,7 @@ export function BookPage({ uuid }: { uuid: UUID }) {
   const { book, waits } = useBook(uuid)
   function goBack() {
     if (router.canGoBack()) router.back()
-    else router.replace("/")
+    else toTheTabs(router, "books")
   }
   return (
     <>
@@ -208,7 +207,7 @@ function Words({
         paddingLeft: left,
         paddingRight: right,
         paddingTop: beside ? BESIDE.title : 18,
-        paddingBottom: PAGE_END,
+        paddingBottom: SPACE.shelves,
       }}
     >
       {/* On a wide upright page the lines stay short enough to read. */}

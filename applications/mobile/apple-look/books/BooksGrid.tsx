@@ -5,6 +5,7 @@ import { type ComponentProps, type ReactNode, useMemo } from "react"
 import { RefreshControl, View, useWindowDimensions } from "react-native"
 
 import { GridSkeleton } from "@/apple-look/GridSkeleton"
+import { useInTabs } from "@/apple-look/InTabs"
 import { SPACE } from "@/apple-look/look"
 import { useGridPlace } from "@/apple-look/useGridPlace"
 import { Text } from "@/components/ui/text"
@@ -66,6 +67,7 @@ export function BooksGrid({
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
   const tab = useBookTab()
+  const inTabs = useInTabs()
   const grid = useGridFrame("books")
   const { columns, cell, middle, left, right } = grid
   // Not a new list for the new columns: that one starts at its top.
@@ -149,8 +151,8 @@ export function BooksGrid({
           ) : books.length === 0 ? (
             nothing
           ) : null}
-          {/* The room for the mini player. */}
-          <View className="h-40 w-full" />
+          {/* The room for a page's own mini player, where no tab bar carries the app's. */}
+          {inTabs ? null : <View className="h-32 w-full" />}
         </>
       }
     />
