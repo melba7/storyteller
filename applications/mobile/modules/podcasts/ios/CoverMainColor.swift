@@ -18,7 +18,8 @@ enum CoverMainColor {
   private static let least = 0.12
 
   /// Lightness (0 to 1), chroma and hue (0 to 360) in OKLCH. The chroma is 0 for a cover without
-  /// colour. Nil when the picture can't be read.
+  /// colour. Then the lightness of the cover's edge, which says whether it can be told from the page
+  /// it lies on. Nil when the picture can't be read.
   static func measure(_ url: URL) async -> [Double]? {
     let picture: Data?
     if url.isFileURL {
@@ -32,8 +33,11 @@ enum CoverMainColor {
 
   private struct Spot {
     let lightness, a, b, hue: Double
-    let weight: Double
+    /// The edge of a cover is its ground, so it counts twice.
+    let edge: Bool
     let coloured: Bool
+
+    var weight: Double { edge ? 2 : 1 }
   }
 
   /// The picture in 48 x 48 spots of red, green, blue and one unused byte. iOS reads only as much of
@@ -64,7 +68,6 @@ enum CoverMainColor {
   }
 
   private static func strongest(_ pixels: [UInt8]) -> [Double] {
-    // The edge of a cover is its ground, so it counts twice.
     let rim = Int(Double(side) * 0.15)
     let inside = rim..<(side - rim)
     var spots: [Spot] = []
@@ -77,14 +80,15 @@ enum CoverMainColor {
         spots.append(
           Spot(
             lightness: lightness, a: a, b: b, hue: angle < 0 ? angle + 360 : angle,
-            weight: inside.contains(x) && inside.contains(y) ? 1 : 2,
+            edge: !inside.contains(x) || !inside.contains(y),
             coloured: (a * a + b * b).squareRoot() > coloured))
       }
     }
     let all = spots.reduce(0) { $0 + $1.weight }
     let bright = spots.filter(\.coloured)
+    let edge = median(spots.filter(\.edge), \.lightness)
     guard bright.reduce(0, { $0 + $1.weight }) / all >= least else {
-      return [spots.map(\.lightness).sorted()[spots.count / 2], 0, 0]
+      return [spots.map(\.lightness).sorted()[spots.count / 2], 0, 0, edge]
     }
     // The 30 degrees of hue with the most colour in them.
     var bins = [Double](repeating: 0, count: 36)
@@ -99,7 +103,9 @@ enum CoverMainColor {
     let a = median(near, \.a)
     let b = median(near, \.b)
     let hue = atan2(b, a) * 180 / .pi
-    return [median(near, \.lightness), (a * a + b * b).squareRoot(), hue < 0 ? hue + 360 : hue]
+    return [
+      median(near, \.lightness), (a * a + b * b).squareRoot(), hue < 0 ? hue + 360 : hue, edge,
+    ]
   }
 
   /// The value that has as much weight below it as above.

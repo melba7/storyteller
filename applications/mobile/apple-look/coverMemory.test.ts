@@ -23,13 +23,15 @@ describe("the memory of covers' colours", () => {
   it("has what was measured before the app was started again", async () => {
     const file = storage()
     const before = createCoverMemory(file)
-    before.put("https://a.example/1.jpg", [0.61234, 0.13, 250.5])
+    before.put("https://a.example/1.jpg", [0.61234, 0.13, 250.5, 0.2])
     await vi.advanceTimersByTimeAsync(5000)
 
     const after = createCoverMemory(file)
     expect(after.get("https://a.example/1.jpg")).toBeUndefined()
     await after.load()
-    expect(after.get("https://a.example/1.jpg")).toEqual([0.612, 0.13, 250.5])
+    expect(after.get("https://a.example/1.jpg")).toEqual([
+      0.612, 0.13, 250.5, 0.2,
+    ])
   })
 
   it("tells a page that waits, and writes many covers at once", async () => {

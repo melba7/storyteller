@@ -15,7 +15,9 @@ export const MOST_COVERS = 400
 const WRITE_AFTER = 1500
 
 const isColor = (value: unknown): value is MainColor =>
-  Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
+  Array.isArray(value) &&
+  (value.length === 3 || value.length === 4) &&
+  value.every(Number.isFinite)
 
 /** The saved covers with their colours. A file that can't be read is an empty one. */
 export function parseCovers(saved: string | null): [string, MainColor][] {
@@ -72,10 +74,10 @@ export function createCoverMemory(storage: Storage) {
 
     get: (cover: string): MainColor | undefined => colors.get(cover),
 
-    put(cover: string, [lightness, chroma, hue]: MainColor) {
-      const short = (value: number) => Math.round(value * 1000) / 1000
+    put(cover: string, color: MainColor) {
+      const short = color.map((part) => Math.round((part ?? 0) * 1000) / 1000)
       colors.delete(cover)
-      colors.set(cover, [short(lightness), short(chroma), short(hue)])
+      colors.set(cover, short as unknown as MainColor)
       for (const oldest of colors.keys()) {
         if (colors.size <= MOST_COVERS) break
         colors.delete(oldest)

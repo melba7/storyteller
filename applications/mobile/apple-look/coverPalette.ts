@@ -4,13 +4,19 @@
 // dark enough for white words. A card is livelier. All sums are done in OKLab, where the same
 // lightness looks as light in every hue. The main colour itself comes from the phone's own code
 // (modules/podcasts/ios/CoverMainColor.swift).
+import { luminanceOf } from "@/modules/podcasts/artworkTint"
+
 import { type Rgb } from "./tone"
 
-/** Lightness (0 to 1), chroma and hue (0 to 360). A chroma of 0 is a cover without a colour. */
+/**
+ * Lightness (0 to 1), chroma and hue (0 to 360). A chroma of 0 is a cover without a colour. Then the
+ * lightness of the cover's edge, when it was measured.
+ */
 export type MainColor = readonly [
   lightness: number,
   chroma: number,
   hue: number,
+  edge?: number,
 ]
 
 export interface CoverColors {
@@ -121,4 +127,14 @@ export function mainOfAverage(average: string): MainColor | null {
   if (chroma < COLOURLESS) return [lightness, 0, 0]
   const hue = ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360
   return [lightness, Math.max(chroma * 1.4, 0.07), hue]
+}
+
+/**
+ * Whether a cover with this edge would run into the page it lies on ("#rrggbb"), such as a black
+ * cover on black. It then gets a hairline. No other cover has a frame.
+ */
+export function needsHairline(edge: number, page: string): boolean {
+  // The cube of OKLab's lightness is about how much light a grey gives
+  const light = [edge ** 3, luminanceOf(page)]
+  return (Math.max(...light) + 0.05) / (Math.min(...light) + 0.05) < 1.25
 }

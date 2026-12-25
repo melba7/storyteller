@@ -3,7 +3,12 @@ import { describe, expect, it, test } from "vitest"
 
 import { contrastBetween } from "@/modules/podcasts/artworkTint"
 
-import { type MainColor, coverPalette, mainOfAverage } from "./coverPalette"
+import {
+  type MainColor,
+  coverPalette,
+  mainOfAverage,
+  needsHairline,
+} from "./coverPalette"
 import { type Rgb, STEP, coverTone, stepUp } from "./tone"
 
 const hex = (color: Rgb) =>
@@ -75,5 +80,19 @@ describe("a colour that is only an average", () => {
 
   it("is nothing when it can't be read", () => {
     expect(mainOfAverage("teal")).toBeNull()
+  })
+})
+
+describe("the hairline around a cover", () => {
+  it("is there only where the cover would run into the page", () => {
+    // Black, a dark grey and white covers, as lightness in OKLab
+    expect(needsHairline(0, "#000000")).toBe(true)
+    expect(needsHairline(0.19, "#000000")).toBe(true)
+    expect(needsHairline(0.35, "#000000")).toBe(false)
+    expect(needsHairline(1, "#000000")).toBe(false)
+    expect(needsHairline(1, "#ffffff")).toBe(true)
+    expect(needsHairline(0.96, "#ffffff")).toBe(true)
+    expect(needsHairline(0.85, "#ffffff")).toBe(false)
+    expect(needsHairline(0, "#ffffff")).toBe(false)
   })
 })

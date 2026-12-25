@@ -37,6 +37,12 @@ export const RADIUS = {
   smallCover: 5,
 } as const
 
+/** The corner of a cover this wide: small in a row, a little more on a shelf, more where it is alone. */
+export function coverRadius(width: number): number {
+  if (width <= 100) return RADIUS.smallCover
+  return width <= 240 ? RADIUS.cover : RADIUS.picture
+}
+
 /** Buttons, in points. */
 export const BUTTON = {
   /** The main pill and the round buttons beside it. */
