@@ -32,6 +32,17 @@ describe("the pages behind Settings", () => {
     expect(log).toMatch(/useState<LogEntry\[\] \| null>\(null\)/)
   })
 
+  it("leave a switch that is on in iOS's own green, everywhere", () => {
+    // Purple is for a check and for what can be tapped. iOS has a green for light and for dark.
+    expect(code("components", "ui", "switch.tsx")).not.toMatch(
+      /tintColorClassName=/,
+    )
+    for (const file of filesWith(/<Switch\b/)) {
+      const drawn = SCREENS.get(file)!.match(/<Switch\b[\s\S]*?\/>/g) ?? []
+      for (const one of drawn) expect(one, file).not.toMatch(/\btrue:|[tT]int/)
+    }
+  })
+
   it("draw the theme that is edited on a page of its own, and the rest in the app's colours", () => {
     const editor = code("components", "CustomThemeEditor.tsx")
     // Save is the bar's own button, which iOS dims.
