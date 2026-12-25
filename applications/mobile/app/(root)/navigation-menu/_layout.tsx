@@ -59,7 +59,7 @@ export default function NavigationMenuLayout() {
     >
       {isRecap ? null : (
         <View
-          className="px-4 pb-2"
+          className="px-4 pt-1 pb-3"
           style={clock > 0 && { paddingRight: clock }}
         >
           <Segments

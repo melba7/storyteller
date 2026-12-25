@@ -2,12 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { contrastBetween } from "@/modules/podcasts/artworkTint"
 
-import { type Rgb, coverTone, stepUp } from "./tone"
-
-const hex = (color: string) =>
-  `#${(color.match(/\d+/g) ?? [])
-    .map((part) => Number(part).toString(16).padStart(2, "0"))
-    .join("")}`
+import { type Rgb, choiceOn, colorHex as hex, coverTone, stepUp } from "./tone"
 
 /** The pages of real shows in Apple Podcasts, as measured. */
 const PAGES: Record<string, Rgb> = {
@@ -44,6 +39,44 @@ describe("the quiet things on a coloured page", () => {
         4.5,
       )
       expect(contrastBetween("#ffffff", hex(tone.pill))).toBeGreaterThan(4.5)
+    },
+  )
+})
+
+describe("a choice between a few words", () => {
+  it("has iOS's own colours on black and on white", () => {
+    const black = choiceOn({
+      page: "#000000",
+      card: "#1c1c1e",
+      pill: "#2c2c2e",
+      ink: "#ffffff",
+      quiet: "#939398",
+    })
+    expect(black).toMatchObject({
+      track: "#1c1c1e",
+      word: "#939398",
+      part: "rgb(99, 99, 102)",
+      ink: "#ffffff",
+    })
+    expect(black.shadow).toBeUndefined()
+    const white = choiceOn({
+      page: "#ffffff",
+      card: "#f2f2f7",
+      pill: "#ebebef",
+      ink: "#000000",
+      quiet: "#6a6a6e",
+    })
+    expect(white).toMatchObject({ track: "#ebebef", part: "#ffffff" })
+    expect(white.shadow).toBeDefined()
+  })
+
+  it.each(Object.entries(PAGES))(
+    "shows the chosen one on a %s page, in the page's own colour",
+    (_, page) => {
+      const { track, word, part, ink } = choiceOn(coverTone(page))
+      expect(contrastBetween(hex(ink), hex(part))).toBeGreaterThan(4.5)
+      expect(contrastBetween(hex(word), hex(track))).toBeGreaterThan(4.5)
+      expect(contrastBetween(hex(part), hex(track))).toBeGreaterThan(1.7)
     },
   )
 })
