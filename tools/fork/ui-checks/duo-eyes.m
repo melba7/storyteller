@@ -1,0 +1,198 @@
+// duo-drive.sh puts this into the app at its start (DYLD_INSERT_LIBRARIES), as tour.sh does with
+// freeze.m. It is the eyes of a script that drives the app with duo-touch: nothing else can read
+// the open iPhone Duo's screen in the points a touch is given in.
+//
+// It writes two files into the app's own folder for passing things (tmp/duo-eyes):
+//   touches.log  one line for every finger that comes down or goes up, where iOS says it was
+//   tree.json    everything on the screen that has a name, with its place, written each time the
+//                Mac sends the notice "duo.eyes.look" (xcrun simctl spawn UDID notifyutil -p ...)
+// Places are points of the screen as it is seen, the same that duo-touch takes.
+#import <UIKit/UIKit.h>
+#import <dlfcn.h>
+#import <notify.h>
+#import <objc/message.h>
+#import <objc/runtime.h>
+
+static NSString *folder(void) {
+  static NSString *path;
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    path = [NSTemporaryDirectory() stringByAppendingPathComponent:@"duo-eyes"];
+    [NSFileManager.defaultManager createDirectoryAtPath:path
+                            withIntermediateDirectories:YES
+                                             attributes:nil
+                                                  error:nil];
+  });
+  return path;
+}
+
+static void note(NSString *line) {
+  static NSFileHandle *log;
+  if (!log) {
+    NSString *path = [folder() stringByAppendingPathComponent:@"touches.log"];
+    [NSFileManager.defaultManager createFileAtPath:path contents:nil attributes:nil];
+    log = [NSFileHandle fileHandleForWritingAtPath:path];
+  }
+  [log writeData:[[line stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]];
+}
+
+// Every touch passes here on its way into the app.
+static void (*sendBefore)(id, SEL, UIEvent *);
+static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
+  if (event.type == UIEventTypeTouches) {
+    for (UITouch *touch in event.allTouches) {
+      UIWindow *window = touch.window;
+      NSString *phase = touch.phase == UITouchPhaseBegan       ? @"down"
+                        : touch.phase == UITouchPhaseEnded     ? @"up"
+                        : touch.phase == UITouchPhaseCancelled ? @"cancelled"
+                                                               : nil;
+      if (!phase || !window) continue;
+      CGPoint at = [window convertPoint:[touch locationInView:nil]
+                      toCoordinateSpace:window.screen.coordinateSpace];
+      CGSize screen = window.screen.bounds.size;
+      // "late" is how long the touch waited for the app's main thread, in milliseconds.
+      note([NSString stringWithFormat:@"%@ %.1f %.1f screen %.0fx%.0f window %.0fx%.0f time %.3f late %.0f",
+                                      phase, at.x, at.y, screen.width, screen.height,
+                                      window.bounds.size.width, window.bounds.size.height,
+                                      NSDate.date.timeIntervalSince1970,
+                                      (NSProcessInfo.processInfo.systemUptime - touch.timestamp) * 1000]);
+    }
+  }
+  sendBefore(app, _cmd, event);
+}
+
+static NSString *words(id value) {
+  if ([value isKindOfClass:NSString.class]) return value;
+  if ([value isKindOfClass:NSAttributedString.class]) return [value string];
+  return @"";
+}
+
+// The app's windows, lowest first. iOS keeps menus and the keyboard in windows of its own.
+static NSArray<UIWindow *> *windows(void) {
+  NSArray *all = nil;
+  SEL every = NSSelectorFromString(@"allWindowsIncludingInternalWindows:onlyVisibleWindows:");
+  if ([UIWindow respondsToSelector:every])
+    all = ((NSArray * (*)(id, SEL, BOOL, BOOL)) objc_msgSend)(UIWindow.class, every, YES, YES);
+  if (all.count == 0) {
+    NSMutableArray *found = [NSMutableArray array];
+    for (UIScene *scene in UIApplication.sharedApplication.connectedScenes)
+      if ([scene isKindOfClass:UIWindowScene.class])
+        [found addObjectsFromArray:((UIWindowScene *)scene).windows];
+    all = found;
+  }
+  return [all sortedArrayUsingComparator:^NSComparisonResult(UIWindow *a, UIWindow *b) {
+    return [@(a.windowLevel) compare:@(b.windowLevel)];
+  }];
+}
+
+// Whether a touch in the middle of this view would reach it (or what it lies in), and not
+// something that covers it, in its own window or in one above.
+static BOOL reached(UIView *view, UIWindow *window, NSArray<UIWindow *> *above) {
+  CGPoint middle = [view convertPoint:CGPointMake(CGRectGetMidX(view.bounds), CGRectGetMidY(view.bounds))
+                               toView:window];
+  for (UIWindow *other in above) {
+    if (other.isHidden || other.screen != window.screen) continue;
+    if ([other hitTest:[other convertPoint:middle fromWindow:window] withEvent:nil]) return NO;
+  }
+  UIView *top = [window hitTest:middle withEvent:nil];
+  return top && ([top isDescendantOfView:view] || [view isDescendantOfView:top]);
+}
+
+static void visit(id element, UIWindow *window, NSArray *above, NSMutableArray *out, NSHashTable *seen, int depth) {
+  if (!element || depth > 90 || out.count >= 6000 || [seen containsObject:element]) return;
+  [seen addObject:element];
+  UIView *view = [element isKindOfClass:UIView.class] ? element : nil;
+  if (view && (view.isHidden || view.alpha < 0.01)) return;
+  @try {
+    CGRect box = view ? [view convertRect:view.bounds toCoordinateSpace:window.screen.coordinateSpace]
+                      : [element accessibilityFrame];
+    NSString *label = words([element accessibilityLabel]);
+    NSString *name = [element respondsToSelector:@selector(accessibilityIdentifier)]
+                         ? words([element accessibilityIdentifier])
+                         : @"";
+    NSString *text = @"";
+    if ([element isKindOfClass:UILabel.class]) text = words([(UILabel *)element text]);
+    else if ([element isKindOfClass:UIButton.class]) text = words([(UIButton *)element currentTitle]);
+    else if ([element isKindOfClass:UITextView.class]) text = words([(UITextView *)element text]);
+    else if ([element isKindOfClass:UITextField.class]) {
+      UITextField *field = element;
+      text = words(field.text.length > 0 ? field.text : field.placeholder);
+    }
+    BOOL counts = [element isAccessibilityElement];
+    BOOL whole = isfinite(box.origin.x) && isfinite(box.origin.y) && isfinite(box.size.width) &&
+                 isfinite(box.size.height);
+    if (whole && (label.length > 0 || name.length > 0 || text.length > 0 || counts)) {
+      [out addObject:@{
+        @"label" : label,
+        @"id" : name,
+        @"text" : text,
+        @"value" : words([element accessibilityValue]),
+        @"kind" : NSStringFromClass([element class]),
+        @"traits" : @([element accessibilityTraits]),
+        @"element" : @(counts),
+        @"reached" : @(view ? reached(view, window, above) : YES),
+        @"depth" : @(depth),
+        @"x" : @(box.origin.x),
+        @"y" : @(box.origin.y),
+        @"w" : @(box.size.width),
+        @"h" : @(box.size.height),
+      }];
+    }
+    for (UIView *child in view.subviews) visit(child, window, above, out, seen, depth + 1);
+    NSArray *parts = [element respondsToSelector:@selector(accessibilityElements)] ? [element accessibilityElements] : nil;
+    for (id part in parts) visit(part, window, above, out, seen, depth + 1);
+  } @catch (NSException *problem) {
+    // A view that will not say what it is has no name for the script either.
+  }
+}
+
+static void look(void) {
+  static int looks;
+  NSMutableArray *nodes = [NSMutableArray array];
+  NSHashTable *seen = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
+  NSArray<UIWindow *> *all = windows();
+  NSMutableArray *list = [NSMutableArray array];
+  CGSize screen = CGSizeZero;
+  for (NSUInteger i = 0; i < all.count; i++) {
+    UIWindow *window = all[i];
+    if (window.isHidden || !window.screen) continue;
+    screen = window.screen.bounds.size;
+    NSArray *above = [all subarrayWithRange:NSMakeRange(i + 1, all.count - i - 1)];
+    NSUInteger before = nodes.count;
+    visit(window, window, above, nodes, seen, 0);
+    [list addObject:@{
+      @"kind" : NSStringFromClass(window.class),
+      @"level" : @(window.windowLevel),
+      @"w" : @(window.bounds.size.width),
+      @"h" : @(window.bounds.size.height),
+      @"nodes" : @(nodes.count - before),
+    }];
+  }
+  NSDictionary *page = @{
+    @"look" : @(++looks),
+    @"time" : @(NSDate.date.timeIntervalSince1970),
+    @"screen" : @{@"w" : @(screen.width), @"h" : @(screen.height)},
+    @"windows" : list,
+    @"nodes" : nodes,
+  };
+  @try {
+    NSData *data = [NSJSONSerialization dataWithJSONObject:page options:0 error:nil];
+    [data writeToFile:[folder() stringByAppendingPathComponent:@"tree.json"] atomically:YES];
+  } @catch (NSException *problem) {
+    note([NSString stringWithFormat:@"no page: %@", problem.reason]);
+  }
+}
+
+__attribute__((constructor)) static void begin(void) {
+  Method send = class_getInstanceMethod(UIApplication.class, @selector(sendEvent:));
+  sendBefore = (void (*)(id, SEL, UIEvent *))method_setImplementation(send, (IMP)sendAndNote);
+  static int token;
+  notify_register_dispatch("duo.eyes.look", &token, dispatch_get_main_queue(), ^(int t) {
+    look();
+  });
+  // iOS names its own buttons (Back, the tabs, a menu's rows) only when something asks for
+  // names. XCTest switches that on the same way.
+  void (*enable)(int) = dlsym(RTLD_DEFAULT, "_AXSSetAutomationEnabled");
+  if (enable && !getenv("DUO_EYES_PLAIN")) enable(1);
+  note([NSString stringWithFormat:@"start time %.3f names %d", NSDate.date.timeIntervalSince1970, enable != NULL]);
+}
