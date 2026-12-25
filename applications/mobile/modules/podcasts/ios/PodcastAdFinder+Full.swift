@@ -22,6 +22,7 @@ extension PodcastAdFinder {
       PodcastTimeline.mark(id, "full pass: the transcript could not be read")
       return fail(id, "The transcript could not be read")
     }
+    PodcastSaid.remember(id, transcript: transcript)
     let local = localAds(id, ads: ads, transcript: transcript)
     guard let model = askableDetector() else {
       PodcastTimeline.mark(id, "full pass without the model")

@@ -59,11 +59,23 @@ final class AdLandingTests: XCTestCase {
     return AdCleanup.run(ranges: ranges, transcript: transcript)
   }
 
-  func testAnAdFollowedByMusicEndsSoonAfterItsLastWord() {
-    // Nobody speaks from 60 to 80 s: the show is back with its music, not with its next word.
-    let music = ads(
-      words(seconds(0, 60) + seconds(80, 90)), lines: [(0, 30), (30, 60), (80, 90)], [range(2, 2, .unsure)])
-    XCTAssertEqual(music.map(\.end), [64.5])
+  func testAnAdFollowedByMusicEndsShortlyBeforeTheShowSpeaks() {
+    /// Where the ad ends whose last word ends at 60 when the next word is said at `next`.
+    func end(next: Int) -> [Double] {
+      ads(
+        words(seconds(0, 60) + seconds(next, next + 10)),
+        lines: [(0, 30), (30, 60), (Double(next), Double(next + 10))], [range(2, 2, .unsure)]
+      ).map(\.end)
+    }
+    // Some music: the show is back with it, soon after the ad's last word.
+    XCTAssertEqual(end(next: 66), [64.5])
+    XCTAssertEqual(end(next: 69), [64.5])
+    // More music: only its last seconds are heard.
+    XCTAssertEqual(end(next: 71), [66.5])
+    XCTAssertEqual(end(next: 80), [75.5])
+    XCTAssertEqual(end(next: 100), [95.5])
+    // Nobody speaks for so long that it may be something the transcript has no words for.
+    XCTAssertEqual(end(next: 101), [64.5])
     // A shorter silence belongs to the ad, up to the next word.
     let pause = ads(
       words(seconds(0, 60) + seconds(64, 90)), lines: [(0, 30), (30, 60), (64, 90)], [range(2, 2, .unsure)])
@@ -76,7 +88,7 @@ final class AdLandingTests: XCTestCase {
       lines: [(0, 30), (30, 60), (70, 100), (120, 130)],
       [range(2, 2, .unsure), range(3, 3, kind: .promo, .unsure)])
     XCTAssertEqual(found.map(\.start), [30, 69.75])
-    XCTAssertEqual(found.map(\.end), [69.75, 104.5])
+    XCTAssertEqual(found.map(\.end), [69.75, 115.5])
   }
 
   func testMusicBetweenAnAdAndTheShowsCreditsIsPlayed() {
@@ -84,7 +96,7 @@ final class AdLandingTests: XCTestCase {
       words(seconds(0, 60) + seconds(70, 100) + seconds(120, 130)),
       lines: [(0, 30), (30, 60), (70, 100), (120, 130)],
       [range(2, 2, .unsure), range(3, 3, kind: .credits, .unsure)])
-    XCTAssertEqual(found.map(\.end), [64.5, 104.5])
+    XCTAssertEqual(found.map(\.end), [65.5, 115.5])
   }
 
   func testAShortAdIsNotDroppedBecauseMusicFollowsIt() {

@@ -43,8 +43,8 @@ final class AdEdgeCutTests: XCTestCase {
   // MARK: The end
 
   func testTheAdEndsBeforeTheShowIsBackInItsLastLine() throws {
-    // "we're" starts at 57.0. Without the cut the end is 4.5 seconds after the last word, because
-    // nobody speaks until the next line at 70.
+    // "we're" starts at 57.0. Without the cut the end is 4.5 seconds after the last word or that long
+    // before the next line at 70, whichever is later, because nobody speaks between them.
     let found = try ad(ending: "that's acme dot com slash show and we're back with Dana")
     XCTAssertEqual(found.end, 56.75, accuracy: 0.001)
     XCTAssertEqual(found.start, 29.75, accuracy: 0.001)
@@ -63,14 +63,14 @@ final class AdEdgeCutTests: XCTestCase {
 
   func testFewerThanThreeWordsBeforeTheCueKeepTheWholeLine() throws {
     let found = try ad(ending: "acme.com we're back with Dana")
-    XCTAssertEqual(found.end, 54.5 + 4.5, accuracy: 0.001)
+    XCTAssertEqual(found.end, 70 - 4.5, accuracy: 0.001)
     let three = try ad(ending: "acme dot com we're back with Dana")
     XCTAssertEqual(three.end, 52.75, accuracy: 0.001)
   }
 
   func testALineWithNoCueIsNotCut() throws {
     let found = try ad(ending: "that's acme dot com slash show and that is all")
-    XCTAssertEqual(found.end, 59.5 + 4.5, accuracy: 0.001)
+    XCTAssertEqual(found.end, 70 - 4.5, accuracy: 0.001)
   }
 
   func testAnUnsureAdIsCutToo() throws {
@@ -87,7 +87,7 @@ final class AdEdgeCutTests: XCTestCase {
     ])
     made.words.removeAll { $0.start == 55 }  // the recogniser lost a word the line still has
     let found = try XCTUnwrap(AdCleanup.run(ranges: [range(2, 3)], transcript: made).first)
-    XCTAssertEqual(found.end, 60.5 + 4.5, accuracy: 0.001)
+    XCTAssertEqual(found.end, 70 - 4.5, accuracy: 0.001)
   }
 
   // MARK: The start

@@ -46,9 +46,10 @@ public struct AdNet: Sendable {
   }
 
   /// The reader that has a say beside the net, when the Mac gave one, and what it is told: the name
-  /// of a show by its id.
+  /// of a show by its id, and what was said in the episodes heard before.
   public var reader: AdReader?
   public var nameOf: @Sendable (String) -> String? = { _ in nil }
+  public var said = SaidBefore()
 
   private let file: AdNetFile
   private let head: Head
@@ -118,7 +119,9 @@ public struct AdNet: Sendable {
   ) -> (rows: [[Float]], settings: AdNetSpans.Settings) {
     let own = scores(lines: lines, show: show, duration: duration)
     guard let reader,
-      let read = reader.scores(lines: lines, name: show.flatMap(nameOf), duration: duration)
+      let read = reader.scores(
+        lines: lines, name: show.flatMap(nameOf), duration: duration,
+        said: { said.facts(of: $0, show: show) })
     else { return (own, head.spans) }
     return (zip(own, read).map { AdNetSpans.mix($0, $1, share: reader.share) }, reader.spans)
   }

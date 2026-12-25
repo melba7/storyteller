@@ -69,6 +69,24 @@ line.
   hour every second week and is replaced only when it then reads the shelf
   better. The phone keeps what it read of the last 500 windows, so a transcript
   that grows is not read twice.
+- **What was said before** (`SaidBefore`, `teach_said.py`; Mo's ask 2026-12-25,
+  so that the phone does not need the Mac). An ad is said word for word in many
+  episodes, and what a show talks about hardly ever is: of the lines of ads, 80%
+  were said in another episode of the thirty days before, of the show's lines
+  1.5%. The phone keeps a number for every seven words in a row of each whole
+  transcript, never the words (`SaidShelf`, thirty days, at most 48 MB). The
+  reader gets ten numbers about every line: how much of it was said before, in
+  how many episodes of the show and of other shows, how long the stretch is, and
+  so on. A stretch of more than 500 words is an earlier piece of a show that is
+  played again and does not count. An episode with more than 70% of the same
+  passages is the same one by another feed (one in ten has such a twin) and does
+  not count either; for the first minutes of a stream that holds only when no
+  other episode has them too, because those minutes can be all ads. That needs
+  no marks, and an ad that is new this week is known from its second time on.
+  Both sides count alike: change `SaidBefore.swift` and `teach_said.py` only
+  together. The head of a reader's file says whether it was taught with these
+  numbers (`said`). One from before is not told them, and an app from before
+  refuses the new file and keeps its old one.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
 - What the phone remembers of ads (`KnownAds`) counts only where the net found
@@ -78,6 +96,8 @@ line.
   does not find it in the whole transcript, except where Apple's model may skip.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
+  When the music is longer than twice that, up to 40 seconds, the skip lands 4.5
+  seconds before the show speaks again.
 - A break that begins with the show's own farewell ("We'll be right back", "More
   after this") is skipped from 3 seconds before the first ad speaks, but never
   before the farewell is said and never later than 4.75 seconds after it began
@@ -246,7 +266,8 @@ never seen they cost 20 of 1,097 breaks.
   episodes of 60 shows (12 MB in Caches) and hashes of repeated words (about 7
   MB). A show that skips nothing (every sort switched off) gets no new finder,
   joints, prints or questions.
-- **What the phone keeps.** In `Podcasts/` of Application Support:
+- **What the phone keeps.** In `Podcasts/` of Application Support: `said/` (what
+  was said in the last thirty days, a file for each episode),
   `own-ad-sounds.json` (the phone's own sound prints), `repeat-words.json`
   (hashes of repeated words), `finder-guard.json` (the guard's marks and
   answers) and `finder-learned.json` (which episodes already taught the phone,
@@ -672,11 +693,13 @@ judged only on what the earlier episodes of its show taught. The ad reader reads
 only the scored episodes, and each of them once for all rows: it needs some
 seconds for an episode, and there are thousands of marked ones. So the episodes
 that only teach, and the note on habits, are looked at with the ad net alone
-(`LocalAds.withoutReader`). The scorecard also prints how many questions the
-word model would ask (not the repeat finders' or the meaning model's), a note on
-habits and what was left out. The meaning model is published only when its row
-adds right seconds for host_ask and network_promo and at least 85% of the added
-seconds are right, and the scorecard is not older than the model.
+(`LocalAds.withoutReader`). A reader that wants to know what was said before is
+told what a phone would remember that had heard all the folder's episodes of the
+thirty days before (`ScoreSaid`). The scorecard also prints how many questions
+the word model would ask (not the repeat finders' or the meaning model's), a
+note on habits and what was left out. The meaning model is published only when
+its row adds right seconds for host_ask and network_promo and at least 85% of
+the added seconds are right, and the scorecard is not older than the model.
 
 ### The sealed exam
 
