@@ -4,73 +4,99 @@ import { useMemo } from "react"
 import { FlatList } from "react-native"
 
 import { type Bookmark } from "@/modules/podcasts/bookmarks"
+import { bookmarkFacts } from "@/modules/podcasts/playlistLook"
 
 import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
+import { ListHead } from "./ListHead"
+import { type Beside, ListPage } from "./ListPage"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
-import { useEpisodesByIds, useShows } from "./hooks"
+import { useEpisodesByIds } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
+import { usePageFrame } from "./usePageFrame"
+import { useShowMap } from "./useShowMap"
 
-/** Profile's Bookmarks: every bookmark, the newest first. Tap one to play from there. */
-export function Bookmarks() {
+const bookmarkKey = (bookmark: Bookmark) => bookmark.id
+
+/** Library's Bookmarks: every bookmark, the newest first. Tap one to play from there. */
+export function Bookmarks({ beside }: { beside?: Beside }) {
+  const list = <BookmarkList beside={beside} />
+  return beside ? (
+    list
+  ) : (
+    <ListPage source="bookmarks" title="Bookmarks">
+      {list}
+    </ListPage>
+  )
+}
+
+function BookmarkList({ beside }: { beside: Beside | undefined }) {
+  const { left, right } = usePageFrame()
   const bookmarks = useAllBookmarks()
   const list = bookmarks.data ?? []
-  const episodes = useEpisodesByIds([...new Set(list.map((b) => b.episodeId))])
-  const shows = useShows()
+  const ids = [...new Set(list.map(({ episodeId }) => episodeId))]
+  const episodes = useEpisodesByIds(ids)
+  const shows = useShowMap()
   const episodeById = useMemo(
     () => new Map((episodes.data ?? []).map((e) => [e.id, e])),
     [episodes.data],
   )
-  const showById = useMemo(
-    () => new Map((shows.data ?? []).map((s) => [s.id, s])),
-    [shows.data],
-  )
   return (
-    <>
-      {bookmarks.loading ? (
-        <BelowBar>
-          <RowsSkeleton />
-        </BelowBar>
-      ) : (
-        <FlatList<Bookmark>
-          className="bg-background flex-1"
-          data={list}
-          keyExtractor={(bookmark) => bookmark.id}
-          contentContainerClassName="px-safe-or-4 plus:px-safe-or-5"
-          contentInsetAdjustmentBehavior="automatic"
-          ListEmptyComponent={
-            <EmptyState
-              icon={BookmarkIcon}
-              {...(bookmarks.error
-                ? {
-                    tone: "error" as const,
-                    title: "Couldn't load your bookmarks",
-                    body: bookmarks.error,
-                  }
-                : {
-                    title: "No bookmarks yet",
-                    body: "In the player, tap the three dots and choose Bookmarks to mark a place.",
-                  })}
-            />
-          }
-          renderItem={({ item }) => {
-            const episode = episodeById.get(item.episodeId)
-            if (!episode) return null
-            const show = showById.get(episode.showId) ?? null
-            return (
-              <BookmarkRow
-                bookmark={item}
-                context={[episode.title, show?.title ?? ""]
-                  .filter((part) => part !== "")
-                  .join(" · ")}
-                onPlay={() => playBookmark(item, episode, show)}
-              />
-            )
-          }}
+    <FlatList<Bookmark>
+      className="bg-background flex-1"
+      data={list}
+      keyExtractor={bookmarkKey}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingLeft: left,
+        paddingRight: right,
+        paddingBottom: 24,
+      }}
+      contentInsetAdjustmentBehavior="automatic"
+      extraData={beside?.chosen}
+      ListHeaderComponent={
+        <ListHead
+          title="Bookmarks"
+          facts={bookmarkFacts(list.length, ids.length)}
         />
-      )}
-      <ScreenBar large title="Bookmarks" />
-    </>
+      }
+      ListEmptyComponent={
+        bookmarks.loading ? (
+          <RowsSkeleton place="padded" />
+        ) : (
+          <EmptyState
+            icon={BookmarkIcon}
+            {...(bookmarks.error
+              ? {
+                  tone: "error" as const,
+                  title: "Couldn't load your bookmarks",
+                  body: bookmarks.error,
+                }
+              : {
+                  title: "No bookmarks yet",
+                  body: "In the player, tap the three dots and choose Bookmarks to mark a place.",
+                })}
+          />
+        )
+      }
+      renderItem={({ item }) => {
+        const episode = episodeById.get(item.episodeId)
+        if (!episode) return null
+        const show = shows.get(episode.showId) ?? null
+        return (
+          <BookmarkRow
+            bookmark={item}
+            context={[episode.title, show?.title ?? ""]
+              .filter((part) => part !== "")
+              .join(" · ")}
+            onPlay={() => {
+              playBookmark(item, episode, show)
+              // Beside an episode the bookmark's own one comes to stand at the left.
+              beside?.onChoose(episode.id)
+            }}
+          />
+        )
+      }}
+    />
   )
 }

@@ -1,16 +1,23 @@
-// LOFI-FORK: how far a pressed tile or row gives way (see FORK.md).
+// LOFI-FORK: what a press looks like (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { pressLook } from "./pressScale"
+import { dims } from "./pressScale"
 
-describe("pressLook", () => {
-  it("shrinks a tile to 0.95 and a full-width row to 0.98", () => {
-    expect(pressLook("tile", false)).toEqual({ scale: 0.95, opacity: 1 })
-    expect(pressLook("row", false)).toEqual({ scale: 0.98, opacity: 1 })
+describe("what dims while it is pressed", () => {
+  it("is a button, and never a cover or a row", () => {
+    expect(dims("button", 400, 120)).toBe(true)
+    expect(dims("tile", 40, 40)).toBe(false)
+    expect(dims("row", 400, 44)).toBe(false)
   })
 
-  it("only dims with Reduce Motion on", () => {
-    expect(pressLook("tile", true)).toEqual({ scale: 1, opacity: 0.7 })
-    expect(pressLook("row", true)).toEqual({ scale: 1, opacity: 0.7 })
+  it("goes by the size where nothing else says what it is", () => {
+    // A round button, a wide pill, the player's play button
+    expect(dims(undefined, 48, 48)).toBe(true)
+    expect(dims(undefined, 390, 48)).toBe(true)
+    expect(dims(undefined, 84, 84)).toBe(true)
+    // A cover with its two lines, a big card, an episode's row
+    expect(dims(undefined, 150, 190)).toBe(false)
+    expect(dims(undefined, 390, 264)).toBe(false)
+    expect(dims(undefined, 390, 72)).toBe(false)
   })
 })

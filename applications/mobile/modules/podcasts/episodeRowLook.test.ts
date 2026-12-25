@@ -41,12 +41,12 @@ describe("dateWords", () => {
 })
 
 describe("the date line", () => {
-  it("adds the season and episode, and leaves Played to the capsule", () => {
+  it("begins with Played and ends with the season and episode", () => {
     const parts = dateLineParts(
       { publishedAt: NOW - 2 * HOUR, season: 2, number: 5, played: true },
       NOW,
     )
-    expect(parts).toEqual(["2h ago", "S2 E5"])
+    expect(parts).toEqual(["Played", "2h ago", "S2 E5"])
   })
 
   it("leaves out what is missing", () => {
@@ -97,11 +97,14 @@ describe("the capsule", () => {
     expect(capsuleLook({ ...episode, positionSeconds: 0 }, 2).label).toBe("1h")
   })
 
-  it("says Played for a played one", () => {
+  it("has the whole length again for a played one, which starts over", () => {
     expect(
-      capsuleLook({ durationSeconds: 2000, positionSeconds: 500, played: true })
-        .label,
-    ).toBe("Played")
+      capsuleLook({
+        durationSeconds: 2000,
+        positionSeconds: 500,
+        played: true,
+      }),
+    ).toEqual({ label: "33m", progress: null, spoken: "33m" })
   })
 
   it("is empty for an unknown length", () => {

@@ -1,14 +1,21 @@
-// LOFI-FORK: how far a pressed tile or row gives way (see FORK.md).
+// LOFI-FORK: what a press looks like (see docs/POLISH-DESIGN.md, section 5, and FORK.md).
 
-/** A tile, card or button, or a row as wide as the page. */
-export type PressSize = "tile" | "row"
+/** A button, a cover or card, or a row as wide as the page. */
+export type PressSize = "button" | "tile" | "row"
 
-// A full-width row moves far more points at the same scale, so it shrinks less.
-const PRESSED_SCALE: Record<PressSize, number> = { tile: 0.95, row: 0.98 }
+/** How a button dims under the finger, and how long that takes there and back (milliseconds). */
+export const PRESS = { opacity: 0.5, down: 100, up: 200 } as const
 
-/** The look while pressed. With Reduce Motion on nothing moves; it dims instead. */
-export function pressLook(size: PressSize, reduceMotion: boolean) {
-  return reduceMotion
-    ? { scale: 1, opacity: 0.7 }
-    : { scale: PRESSED_SCALE[size], opacity: 1 }
+/**
+ * Whether it dims while pressed. Only buttons do. A cover, a card and a row show nothing, as in
+ * Apple Podcasts, because the page they open starts at once. What does not say its `size` counts as
+ * a button when it is no larger than one.
+ */
+export function dims(
+  size: PressSize | undefined,
+  width: number,
+  height: number,
+): boolean {
+  if (size !== undefined) return size === "button"
+  return height <= 50 || (height <= 100 && width <= 200)
 }

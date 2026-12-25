@@ -1,18 +1,22 @@
 // LOFI-FORK: a page's size and what iOS keeps free at its sides, told together (see FORK.md).
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { type ReactNode, createContext, use } from "react"
 import {
   useSafeAreaFrame,
   useSafeAreaInsets,
 } from "react-native-safe-area-context"
 
-import { type Room } from "./foldRules"
+import { type Room, besideStrip } from "./foldRules"
 import { useWhenSeen } from "./useWhenSeen"
 
 const Window = createContext<Room | null>(null)
 
 function useOwnFrame(): Room {
   const { width, height } = useSafeAreaFrame()
-  const { left, right } = useSafeAreaInsets()
+  const { left, right } = besideStrip(
+    useSafeAreaInsets(),
+    useVerticalBarEdgeIOS(),
+  )
   return { width, height, left, right }
 }
 

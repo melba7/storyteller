@@ -4,19 +4,14 @@
 // episode's download entry, the menu a long press opens and playing a queued episode. The rules
 // behind the words are in modules/podcasts/queueLook.ts.
 import { useRouter } from "expo-router"
-import {
-  CircleAlert,
-  CircleArrowDown,
-  type LucideIcon,
-  X,
-} from "lucide-react-native"
-import { ActionSheetIOS, Alert, Platform, View } from "react-native"
+import { CircleArrowDown, type LucideIcon, X } from "lucide-react-native"
+import { ActionSheetIOS, Alert, Platform } from "react-native"
 
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
-import { downloadFraction } from "@/modules/podcasts/downloads"
+import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import {
   type DownloadInfo,
   Podcasts,
@@ -35,18 +30,15 @@ import {
 } from "@/modules/podcasts/queueLook"
 import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 
-import { Artwork } from "./Artwork"
 import { DOWNLOAD_TITLES } from "./EpisodeMenu"
-import { ProgressRing } from "./PlayButton"
-import { SFIcon } from "./SFIcon"
+import { DownloadSign, OrderRowLook, type RowColors } from "./RowLook"
 import { pick } from "./haptics"
 import { pressDownload, useDownload } from "./useDownloads"
 import { removeQueued } from "./useUpNext"
 
-export const QUEUE_ROW_HEIGHT = 64
-const ART = 48
+export const QUEUE_ROW_HEIGHT = ORDER_ROW.height
 /** Where a row's words start: the picture and the gap after it. The separators start there. */
-export const QUEUE_TEXT_INSET = ART + 12
+export const QUEUE_TEXT_INSET = ORDER_WORDS
 export const QUEUE_ACTION_WIDTH = 80
 
 /** The stored episode of each queue item: undefined while being read, null when there is none. */
@@ -58,40 +50,7 @@ export function storedEpisode(
 }
 
 /** The colours of a row: the sheet's in the player, the theme's on the Up Next page. */
-export type QueueColors = { ink: string; muted: string; tint: string }
-
-/** The download's state at the start of the grey line; nothing for an episode not downloaded. */
-function DownloadGlyph({
-  info,
-  colors,
-}: {
-  info: DownloadInfo | undefined
-  colors: QueueColors
-}) {
-  if (!info) return null
-  if (info.state === "downloaded") {
-    return (
-      <SFIcon
-        name="arrow.down.circle.fill"
-        size={13}
-        color={colors.muted}
-        fallback={CircleArrowDown}
-      />
-    )
-  }
-  if (info.state === "failed") {
-    return <Icon as={CircleAlert} size={13} color={colors.muted} />
-  }
-  return (
-    <View style={{ width: 13, height: 13 }}>
-      <ProgressRing
-        fraction={downloadFraction(info) ?? 0}
-        size={13}
-        color={colors.tint}
-      />
-    </View>
-  )
-}
+export type QueueColors = RowColors
 
 /** The picture, the title on one line and the grey line under it. */
 export function QueueRowContent({
@@ -105,37 +64,14 @@ export function QueueRowContent({
   speed: number
   colors: QueueColors
 }) {
-  const info = useDownload(item.id)
-  const line = queueMetaText(item, episode, speed, Date.now())
   return (
-    <View className="flex-1 flex-row items-center gap-3">
-      <Artwork
-        uri={item.artworkUrl ?? null}
-        size={ART}
-        className="rounded-[6px]"
-      />
-      <View className="flex-1 gap-0.5">
-        <Text
-          className="text-[17px] leading-[22px] font-semibold"
-          style={{ color: colors.ink }}
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.5}
-        >
-          {item.title}
-        </Text>
-        <View className="flex-row items-center gap-1">
-          <DownloadGlyph info={info} colors={colors} />
-          <Text
-            className="flex-shrink text-[15px] leading-5"
-            style={{ color: colors.muted }}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.5}
-          >
-            {line}
-          </Text>
-        </View>
-      </View>
-    </View>
+    <OrderRowLook
+      uri={item.artworkUrl ?? null}
+      title={item.title}
+      text={queueMetaText(item, episode, speed, Date.now())}
+      sign={<DownloadSign info={useDownload(item.id)} colors={colors} />}
+      colors={colors}
+    />
   )
 }
 

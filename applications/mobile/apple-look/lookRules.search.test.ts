@@ -1,5 +1,5 @@
-// LOFI-FORK: how Search and the category pages look (see FORK.md and
-// docs/MODERN-LOOK-2-DESIGN.md, N2).
+// LOFI-FORK: how Home, New, Search and the category pages look (see FORK.md and
+// docs/POLISH-DESIGN.md, 7.1).
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -25,5 +25,34 @@ describe("Podcasts Search", () => {
     expect(FILES.filter((path) => old.includes(path))).toEqual([])
     // A renamed file must not pass by not being there.
     expect(FILES.filter((path) => !SCREENS.has(path))).toEqual([])
+  })
+})
+
+describe("New and Home", () => {
+  it("have the charts on one of them only", () => {
+    expect(filesWith(/<ChartShelves\b/)).toEqual([
+      join("podcasts", "DiscoverBrowse.tsx"),
+    ])
+    expect(filesWith(/<CategoryTiles\b/)).toEqual([
+      join("podcasts", "DiscoverBrowse.tsx"),
+      join("podcasts", "Search.tsx"),
+    ])
+  })
+
+  it("give the words of a trending episode their width", () => {
+    // PressableScale puts `style` on the view inside it. Without the class its press area shrank
+    // to the cover, and on the phone the rows showed no words at all.
+    const row = SCREENS.get(join("podcasts", "TrendingEpisodeRow.tsx")) ?? ""
+    const press = /<PressableScale\b[^]*?>\n/.exec(row)?.[0]
+    expect(press).toContain('className="flex-1"')
+  })
+
+  it("open the same menu from a held cover as from an episode's row", () => {
+    // The entries and their order are `menuLayout`'s, and no page has a list of its own.
+    const held = filesWith(/<Link\.Menu>/, /episodeHref\(/)
+    expect(held).toEqual([join("podcasts", "EpisodePeek.tsx")])
+    expect(
+      filesWith(/<Link\.Menu>\{holdMenu\(menu\.layout, menu\.select\)\}/),
+    ).toEqual(held)
   })
 })

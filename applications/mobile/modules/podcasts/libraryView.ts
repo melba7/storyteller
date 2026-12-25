@@ -79,7 +79,7 @@ export function sortShows(
     .map(({ show }) => show)
 }
 
-// MARK: The badge
+// MARK: Unplayed episodes
 
 /**
  * The unplayed episodes released since the show was followed, plus the newest episode when
@@ -96,6 +96,18 @@ export function badgeCount(
     activity.newestAt < addedAt &&
     !activity.newestPlayed
   return activity.unplayedSince + (oldNewest ? 1 : 0)
+}
+
+/** The quiet line under a show: "12 unplayed", or who makes it when nothing waits. */
+export function showLine(author: string | null, unplayed: number): string {
+  return unplayed > 0 ? `${unplayed} unplayed` : (author ?? "")
+}
+
+/** The line of facts over the shows: "18 shows · 142 unplayed". */
+export function showFacts(shows: number, unplayed: number): string {
+  if (shows === 0) return ""
+  const count = shows === 1 ? "1 show" : `${shows} shows`
+  return unplayed > 0 ? `${count} · ${unplayed} unplayed` : count
 }
 
 /** The badge's text: empty at 0, the number up to 99, then "99+". */
@@ -144,24 +156,4 @@ const CAPSULE_ROOM = 230
  */
 export function linkColumns(room: number, fontScale: number): 1 | 2 {
   return (room - LINK_GAP) / 2 >= CAPSULE_ROOM * Math.max(1, fontScale) ? 2 : 1
-}
-
-// MARK: The grids of shows
-
-/** What a cover with its gap takes at least, before a grid has one more column. */
-const COVER_SLOT = 197
-
-/**
- * A grid of shows for how wide the content is: 2 columns on the closed iPhone Duo and in one half
- * of it, 3 when it is open and held upright or closed and on its side, 4 when it is open.
- */
-export function showGrid(room: number): {
-  columns: number
-  gap: number
-  cell: number
-} {
-  const columns = Math.max(2, Math.round((room + LINK_GAP) / COVER_SLOT))
-  const gap = columns > 3 ? 16 : LINK_GAP
-  const cell = Math.floor((room - gap * (columns - 1)) / columns)
-  return { columns, gap, cell: Math.max(1, cell) }
 }

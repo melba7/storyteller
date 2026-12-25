@@ -4,8 +4,7 @@ import { useLocalSearchParams } from "expo-router"
 import { oneParam } from "@/modules/podcasts/routes"
 import { PublisherPage } from "@/podcasts/Publisher"
 
-export default function PublisherScreen() {
+export default function PodcastPublisherScreen() {
   const params = useLocalSearchParams()
-  const name = oneParam(params["name"]) ?? ""
-  return <PublisherPage name={name} />
+  return <PublisherPage name={oneParam(params["name"]) ?? ""} />
 }

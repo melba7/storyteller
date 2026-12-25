@@ -6,6 +6,7 @@ import { View, useWindowDimensions } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
+import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { sortShows } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -18,8 +19,6 @@ import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
 import { useLibraryView } from "./useLibraryView"
-
-const ROW_HEIGHT = 64
 
 /**
  * The screen for arranging shows by hand. It starts from the order the library shows now.
@@ -82,11 +81,18 @@ export function ArrangeShows() {
         <DragList
           header={
             problem ? (
-              <Text className="text-destructive py-2 text-sm">{problem}</Text>
+              <Text
+                variant="second"
+                className="text-destructive py-2"
+                accessibilityRole="alert"
+              >
+                {problem}
+              </Text>
             ) : null
           }
           ids={ids}
-          rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
+          rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
+          separatorInset={ORDER_WORDS}
           onChange={setOrder}
           label={(id, index, count) =>
             `${byId.get(id)?.title ?? ""}, place ${index + 1} of ${count}`
@@ -96,10 +102,11 @@ export function ArrangeShows() {
             if (!show) return null
             return (
               <View className="flex-row items-center gap-3">
-                <Artwork uri={show.imageUrl} size={48} />
+                <Artwork uri={show.imageUrl} size={ORDER_ROW.picture} />
                 <Text
-                  className="flex-1 font-semibold"
-                  numberOfLines={2}
+                  variant="queueTitle"
+                  className="flex-1"
+                  numberOfLines={1}
                   maxFontSizeMultiplier={1.5}
                 >
                   {show.title}

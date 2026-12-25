@@ -1,13 +1,15 @@
 // LOFI-FORK: the book page's row of square buttons (see FORK.md).
 import { type ReactNode } from "react"
 import { View } from "react-native"
-import { AnimatedCircularProgress } from "react-native-circular-progress"
-import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { type SFIconProps } from "@/podcasts/sfIcon.types"
+
+import { Ring } from "./Ring"
+import { useTone } from "./Tone"
+import { RADIUS } from "./look"
 
 /**
  * An icon over a word, at least 64 pt high; squares in a row share its width.
@@ -34,34 +36,34 @@ export function SquareAction({
   testID?: string
   progress?: number | null
 }) {
-  const foreground = useCSSVariable("--color-foreground") as string
-  const primary = useCSSVariable("--color-primary") as string
+  const tone = useTone()
   const face = (
-    <View className="bg-secondary min-h-16 items-center justify-center gap-1 rounded-[16px] px-1 py-2">
+    <View
+      className="min-h-16 items-center justify-center gap-1 px-1 py-2"
+      style={{ borderRadius: RADIUS.card, backgroundColor: tone.card }}
+    >
       {/* One height with and without the ring, so the words of a row line up. */}
       <View className="h-[26px] items-center justify-center">
         {progress === null ? (
-          <SFIcon {...icon} size={22} color={foreground} />
+          <SFIcon {...icon} size={20} color={tone.accent} />
         ) : (
-          <View className="h-[26px] w-[26px]">
-            <View className="border-muted-foreground absolute inset-0 rounded-full border-[2.5px] opacity-30" />
-            <AnimatedCircularProgress
-              size={26}
-              width={2.5}
-              fill={progress}
-              rotation={0}
-              tintColor={primary}
-            >
-              {() => <SFIcon {...icon} size={10} color={primary} />}
-            </AnimatedCircularProgress>
-          </View>
+          <Ring
+            fraction={progress / 100}
+            size={26}
+            width={2.5}
+            color={tone.accent}
+            track={tone.line}
+          >
+            <SFIcon {...icon} size={10} weight="semibold" color={tone.accent} />
+          </Ring>
         )}
       </View>
       <Text
-        className="self-stretch text-center text-xs font-semibold"
-        style={{ fontVariant: ["tabular-nums"] }}
+        variant="date"
+        className="self-stretch text-center"
+        style={{ color: tone.ink, fontVariant: ["tabular-nums"] }}
         numberOfLines={1}
-        maxFontSizeMultiplier={1.3}
+        maxFontSizeMultiplier={1.4}
         adjustsFontSizeToFit
         minimumFontScale={0.8}
       >
@@ -72,6 +74,7 @@ export function SquareAction({
   if (onPress) {
     return (
       <PressableScale
+        size="button"
         className="flex-1"
         {...(testID ? { testID } : {})}
         accessibilityRole="button"

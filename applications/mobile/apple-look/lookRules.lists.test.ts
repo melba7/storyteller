@@ -19,11 +19,13 @@ const FILES = [
   "Library",
   "LibraryRow",
   "LibraryShows",
+  "ListState",
   "ManualPlaylist",
   "PlaylistEditor",
   "PlaylistFields",
   "PlaylistPage",
   "PlaylistScreen",
+  "PodcastsHome",
   "UpNext",
 ]
 
@@ -59,10 +61,14 @@ describe("the Library and its lists", () => {
     }
   })
 
+  it("draw every list of episodes with the one row", () => {
+    for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
+      expect(code(name), name).toMatch(/<EpisodeRow\b/)
+  })
+
   it("let the rows give way under a finger", () => {
     for (const name of [
       "BookmarkRow",
-      "Downloads",
       "LibraryRow",
       "LibraryShows",
       "ManualPlaylist",
