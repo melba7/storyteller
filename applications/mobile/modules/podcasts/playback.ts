@@ -828,8 +828,8 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   /**
-   * After a library change (a rename, a show's settings): the loaded episode's title and
-   * picture, and its show's settings, are read again.
+   * After a library change (a rename, a mark, a show's settings): the loaded episode's title,
+   * picture and marks, and its show's settings, are read again.
    */
   async function refreshEpisode() {
     const current = view.episode
@@ -844,6 +844,11 @@ export function createPlayback(deps: PlaybackDeps) {
       const renamed =
         fresh !== null &&
         (fresh.title !== loaded.title || fresh.imageUrl !== loaded.imageUrl)
+      // Saved or archived meanwhile: the mini player's menu says what it would do.
+      const marked =
+        fresh !== null &&
+        (fresh.starredAt !== loaded.starredAt ||
+          fresh.archived !== loaded.archived)
       const shown = view.show
       const settingsChanged =
         freshShow !== null &&
@@ -858,11 +863,14 @@ export function createPlayback(deps: PlaybackDeps) {
         !view.isPlaying &&
         !view.isBuffering
       if (playedElsewhere) markedPlayed = true
-      if (!renamed && !settingsChanged && !playedElsewhere) return
+      if (!renamed && !marked && !settingsChanged && !playedElsewhere) return
       set({
         episode: {
           ...loaded,
           ...(renamed ? { title: fresh.title, imageUrl: fresh.imageUrl } : {}),
+          ...(marked
+            ? { starredAt: fresh.starredAt, archived: fresh.archived }
+            : {}),
           ...(playedElsewhere ? { played: true } : {}),
         },
         show:

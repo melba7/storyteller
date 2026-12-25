@@ -25,7 +25,7 @@ import {
   queueDownloadTarget,
   queueMetaText,
 } from "@/modules/podcasts/queueLook"
-import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
+import { episodeHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 
 import { DownloadSign } from "./DownloadSign"
 import { DOWNLOAD_TITLES } from "./EpisodeMenu"
@@ -114,13 +114,16 @@ export async function playQueued(item: UpNextItem) {
   }
 }
 
-/** Opens a queued episode's page from the player, in the tab the listener was in. */
-export function useLeavePlayerForEpisode(): (id: string) => void {
+/** Opens a queued episode's page or its show's from the player, in the tab the listener was in. */
+export function useLeavePlayer(): Record<
+  "forEpisode" | "forShow",
+  (id: string) => void
+> {
   const router = useRouter()
-  return (id) => {
-    const tab = lastTabSegments()[0]
+  const leaveFor = (href: typeof showHref) => (id: string) => {
     // Through the gate, as the player's own "go to show" does, so it knows the sheet went.
     closePlayer(router)
-    pushOnce(router, episodeHref(tab ? [tab] : [], id))
+    pushOnce(router, href(lastTabSegments(), id))
   }
+  return { forEpisode: leaveFor(episodeHref), forShow: leaveFor(showHref) }
 }

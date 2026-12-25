@@ -1461,6 +1461,25 @@ describe("a renamed episode", () => {
     expect(playback.getView().episode?.title).toBe("Renamed")
   })
 
+  it("knows that it was saved or archived meanwhile, for the mini player's menu", async () => {
+    const { playback, deps } = setup()
+    await playback.playEpisode(episode(), show)
+    deps.getEpisode.mockResolvedValue(
+      episode({ starredAt: 1_700_000_000_000, archived: true }),
+    )
+    await playback.refreshEpisode()
+    expect(playback.getView().episode).toMatchObject({
+      starredAt: 1_700_000_000_000,
+      archived: true,
+    })
+    deps.getEpisode.mockResolvedValue(episode())
+    await playback.refreshEpisode()
+    expect(playback.getView().episode).toMatchObject({
+      starredAt: null,
+      archived: false,
+    })
+  })
+
   it("keeps an episode played that the Apple Podcasts sync marked while it was paused", async () => {
     const { playback, deps, state } = setup()
     await playback.playEpisode(episode(), show)

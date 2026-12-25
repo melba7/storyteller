@@ -6,6 +6,7 @@ import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { HOLDS } from "@/modules/podcasts/ownSwipeView"
 import { episodeFromQueueItem } from "@/modules/podcasts/playback"
+import { showFromQueueItem } from "@/modules/podcasts/preview"
 import { timedPress } from "@/modules/podcasts/routes"
 import { rowActions } from "@/modules/podcasts/rowSwipe"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
@@ -26,19 +27,26 @@ import { moveToEnd } from "./useUpNext"
 export function QueueRowSwipe({
   item,
   episode,
+  show,
   onOpen,
   onPress = onOpen,
+  onShow,
   children,
 }: {
   item: UpNextItem
   /** Undefined while it is read, null when the library no longer has it. */
   episode: StoredEpisode | null | undefined
+  /** The show in the library. Of one that is not followed the queue knows enough by itself. */
+  show: Show | undefined
   /** Left out for an episode that has no page to open. */
   onOpen?: (() => void) | undefined
   onPress?: (() => void) | undefined
+  /** Opens the show where that is more than a page in this tab: the player has to go first. */
+  onShow?: ((showId: string) => void) | undefined
   children: ReactNode
 }) {
-  const menu = useEpisodeMenu(episode ?? episodeFromQueueItem(item), null, {
+  const known = episode ?? episodeFromQueueItem(item)
+  const menu = useEpisodeMenu(known, show ?? showFromQueueItem(item), {
     upNext: true,
     stored: episode !== null,
     here: { episode: onOpen === undefined },
@@ -47,6 +55,7 @@ export function QueueRowSwipe({
   function select(id: string) {
     if (id === "play") void playQueued(item)
     else if (id === "next" || id === "last") moveToEnd(item, id)
+    else if (id === "show" && onShow) onShow(known.showId)
     else menu.select(id)
   }
   return (

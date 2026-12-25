@@ -10,6 +10,7 @@ import { useIsFocused } from "@/hooks/useIsFocused"
 import { followLink } from "@/modules/podcasts/followLink"
 import { Podcasts } from "@/modules/podcasts/index"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { adoptFollowedPreview } from "@/modules/podcasts/playerInstance"
 import { episodeHref, showHref } from "@/modules/podcasts/routes"
 
 import { PressableScale } from "./PressableScale"
@@ -51,6 +52,8 @@ export function FollowLinkRow({ term }: { term: string }) {
     setError(null)
     try {
       const { show, episodeId } = await followLink(asked)
+      // An episode of it that plays now has a library twin: its place is kept there.
+      await adoptFollowedPreview(show.id).catch(() => {})
       if (!mounted.current || !focused.current || latestTerm.current !== asked)
         return
       // Back from the show returns to Search.

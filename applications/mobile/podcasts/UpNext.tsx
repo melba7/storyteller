@@ -64,13 +64,16 @@ import {
 export function UpNext({ beside }: { beside?: Beside }) {
   const queue = useUpNext()
   const loaded = useUpNextLoaded()
-  const own = useOwnEpisode(queue[0]?.id)
+  const ids = useMemo(() => queue.map(({ id }) => id), [queue])
+  const episodes = useEpisodesByIds(ids)
+  // An episode of a show that is not followed has no page here.
+  const own = useOwnEpisode(ids.find((id) => storedEpisode(episodes.data, id)))
   if (beside) return <QueueList beside={beside} />
   return (
     <ListPage
       source="up-next"
       title="Up Next"
-      episode={own?.chosen ?? (loaded ? null : undefined)}
+      episode={own?.chosen ?? (loaded && !episodes.loading ? null : undefined)}
       menu={
         queue.length > 0
           ? [
@@ -265,6 +268,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
             <QueueRowSwipe
               item={item}
               episode={episode}
+              show={showById.get(item.showId ?? "")}
               // An episode that the library no longer has has no page to open.
               onOpen={episode ? () => open(id) : undefined}
             >

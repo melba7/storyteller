@@ -1,5 +1,5 @@
 // LOFI-FORK: the page around a list (see docs/POLISH-DESIGN.md, FORK.md).
-import { Stack, useSegments } from "expo-router"
+import { Stack } from "expo-router"
 import { type ReactElement, type ReactNode, useMemo, useState } from "react"
 import { View } from "react-native"
 
@@ -9,6 +9,7 @@ import { type ListSource } from "@/modules/podcasts/listSource"
 import { EpisodePane } from "./EpisodePane"
 import { LibraryPane } from "./LibraryPane"
 import { ScreenBar } from "./ScreenBar"
+import { useOwnTab } from "./ownTab"
 
 /**
  * What a list is told when it stands beside one of its episodes, in the right half of the open
@@ -22,7 +23,7 @@ export interface Beside {
 }
 
 function useInLibrary() {
-  return useSegments().includes("(library)" as never)
+  return useOwnTab() === "(library)"
 }
 
 /**

@@ -5,7 +5,7 @@ import { ScrollView, View, useWindowDimensions } from "react-native"
 
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { type UpNextItem } from "@/modules/podcasts/index"
-import { type StoredEpisode } from "@/modules/podcasts/library"
+import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
@@ -22,7 +22,7 @@ import {
   downloadChoice,
   playQueued,
   storedEpisode,
-  useLeavePlayerForEpisode,
+  useLeavePlayer,
 } from "./QueueRow"
 import { QueueRowSwipe } from "./QueueRowSwipe"
 import { pick } from "./haptics"
@@ -30,6 +30,7 @@ import { useEpisodesByIds } from "./hooks"
 import { useSheet } from "./playerSheetContext"
 import { useDownloadStates } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
+import { useShowMap } from "./useShowMap"
 import { moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 /** What `DragList` keeps free under its rows by itself. */
@@ -51,6 +52,7 @@ export function PlayerQueue() {
   )
   const ids = useMemo(() => queue.map((item) => item.id), [queue])
   const episodes = useEpisodesByIds(ids).data
+  const showById = useShowMap()
   const states = useDownloadStates(ids)
   const stateOf = (id: string) => states[ids.indexOf(id)]
 
@@ -126,6 +128,7 @@ export function PlayerQueue() {
                   item={item}
                   speed={speedOf(item)}
                   episode={storedEpisode(episodes, id)}
+                  show={showById.get(item.showId ?? "")}
                 />
               ) : null
             }}
@@ -141,25 +144,29 @@ function QueueRow({
   item,
   speed,
   episode,
+  show,
 }: {
   item: UpNextItem
   speed: number
   episode: StoredEpisode | null | undefined
+  show: Show | undefined
 }) {
   const sheet = useSheet()
-  const leaveForEpisode = useLeavePlayerForEpisode()
+  const leave = useLeavePlayer()
   return (
     <QueueRowSwipe
       item={item}
       episode={episode}
+      show={show}
       onOpen={
         episode
           ? () => {
               handOverEpisode(episode)
-              leaveForEpisode(item.id)
+              leave.forEpisode(item.id)
             }
           : undefined
       }
+      onShow={leave.forShow}
       onPress={() => {
         pick()
         void playQueued(item)

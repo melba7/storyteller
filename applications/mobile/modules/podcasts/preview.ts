@@ -2,7 +2,7 @@
 //
 // A preview reads a feed without saving it. The show and its episodes get temporary ids
 // that no library row has, so the player can play them while saving no place for them.
-import { type PodcastFeedData } from "./index"
+import { type PodcastFeedData, type UpNextItem } from "./index"
 import {
   type Show,
   type StoredEpisode,
@@ -73,6 +73,35 @@ export function previewFromFeed(
       settings: DEFAULT_SHOW_SETTINGS,
     },
     episodes: sortEpisodes(episodes),
+  }
+}
+
+/**
+ * The show of a queued episode that the library does not have, from what the queue knows of it. Of
+ * a show that was only tried its id says the feed. One that was unfollowed since has none here, and
+ * so no page to open.
+ */
+export function showFromQueueItem(
+  item: Pick<UpNextItem, "showId" | "showTitle" | "showLink" | "language">,
+): Show {
+  const id = item.showId ?? ""
+  return {
+    id,
+    feedUrl: isPreviewId(id) ? id.slice(PREVIEW_PREFIX.length) : "",
+    title: item.showTitle,
+    author: null,
+    description: "",
+    imageUrl: null,
+    link: item.showLink ?? null,
+    language: item.language ?? null,
+    addedAt: 0,
+    refreshedAt: 0,
+    artworkColor: null,
+    ownPosition: null,
+    categories: [],
+    funding: [],
+    people: [],
+    settings: DEFAULT_SHOW_SETTINGS,
   }
 }
 

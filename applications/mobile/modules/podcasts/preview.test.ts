@@ -7,6 +7,8 @@ import {
   isPreviewId,
   matchEpisodeId,
   previewFromFeed,
+  previewShowId,
+  showFromQueueItem,
 } from "./preview"
 
 const feed: PodcastFeedData = {
@@ -95,6 +97,26 @@ describe("previewFromFeed", () => {
 
   it("does not take a library id for a preview", () => {
     expect(isPreviewId("3f2a-uuid")).toBe(false)
+  })
+})
+
+describe("the show of a queued episode that is not in the library", () => {
+  it("keeps the feed of a show that was only tried, so its page opens again", () => {
+    const { show } = previewFromFeed("https://f.test/rss?a=1#b", feed)
+    expect(
+      showFromQueueItem({ showId: show.id, showTitle: show.title }),
+    ).toMatchObject({
+      id: previewShowId("https://f.test/rss?a=1#b"),
+      feedUrl: "https://f.test/rss?a=1#b",
+      title: "The Show",
+    })
+  })
+
+  it("has a name and no feed for a show that was unfollowed since", () => {
+    expect(
+      showFromQueueItem({ showId: "s1", showTitle: "The Show" }),
+    ).toMatchObject({ id: "s1", feedUrl: "", title: "The Show" })
+    expect(showFromQueueItem({ showTitle: "Old" })).toMatchObject({ id: "" })
   })
 })
 

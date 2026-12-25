@@ -12,6 +12,7 @@ import { findShowByFeed } from "@/modules/podcasts/applePodcasts"
 import { subscribe } from "@/modules/podcasts/dbFeeds"
 import { Podcasts } from "@/modules/podcasts/index"
 import { readableError } from "@/modules/podcasts/nativeError"
+import { adoptFollowedPreview } from "@/modules/podcasts/playerInstance"
 import { previewHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 
 import { PressableScale } from "./PressableScale"
@@ -68,7 +69,9 @@ function FollowButton({ show }: { show: AnyShow }) {
     tap()
     setAdding(true)
     try {
-      await subscribe(show.feedUrl)
+      const { id } = await subscribe(show.feedUrl)
+      // An episode of it that plays now has a library twin: its place is kept there.
+      await adoptFollowedPreview(id).catch(() => {})
       done()
       showToast({
         text: `Following ${show.title}`,

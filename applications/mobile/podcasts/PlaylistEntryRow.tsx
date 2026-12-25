@@ -85,7 +85,8 @@ export function PlaylistEntryRow({
         episode={episode}
         show={show}
         inLibrary={inLibrary}
-        onOpen={inLibrary || show ? open : undefined}
+        // A show that was unfollowed before it came in here has no feed to open.
+        onOpen={inLibrary || show?.feedUrl ? open : undefined}
         onRemove={onRemove}
       >
         <OrderRowLook

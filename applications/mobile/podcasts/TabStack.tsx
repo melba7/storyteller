@@ -1,11 +1,13 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Stack } from "expo-router"
+import { Stack, useRoute } from "expo-router"
 import { Dimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { TabHalf } from "@/apple-look/TabHalf"
 import { standingFold } from "@/apple-look/foldRules"
 import { MOVE } from "@/apple-look/look"
+
+import { OwnTab } from "./ownTab"
 
 /**
  * A tab's first pages change places at once, without a slide. The one that waits behind the stack
@@ -37,35 +39,38 @@ function pageMove() {
  * screen, an episode's page too, is a plain push in this stack.
  *
  * A tab has two first pages, Podcasts' (`index`) and Books' (`books`): apple-look/TabHalf.tsx puts
- * the right one at the bottom of the stack.
+ * the right one at the bottom of the stack. Its pages know from it which tab is theirs (ownTab.ts).
  */
 export function TabStack() {
   const tint = useCSSVariable("--color-foreground") as string
   const background = useCSSVariable("--color-background") as string
+  const { name } = useRoute()
   return (
-    <Stack
-      layout={({ state, navigation, children }) => (
-        <TabHalf state={state} navigation={navigation}>
-          {children}
-        </TabHalf>
-      )}
-      screenOptions={() => ({
-        ...pageMove(),
-        headerShown: true,
-        // A tab not drawn yet (podcasts/useTabDrawn.ts) has no title of its own, and the bar would
-        // show the route's name, "index", until it is.
-        title: "",
-        headerTransparent: true,
-        headerShadowVisible: false,
-        headerBackButtonDisplayMode: "minimal",
-        // The bar's glyphs are label-coloured, drawn in glass; purple is for in-content accents.
-        headerTintColor: tint,
-        // Nothing white behind a list while it loads or bounces.
-        contentStyle: { backgroundColor: background },
-      })}
-    >
-      <Stack.Screen name="index" options={FIRST_PAGE} />
-      <Stack.Screen name="books" options={FIRST_PAGE} />
-    </Stack>
+    <OwnTab value={name}>
+      <Stack
+        layout={({ state, navigation, children }) => (
+          <TabHalf state={state} navigation={navigation}>
+            {children}
+          </TabHalf>
+        )}
+        screenOptions={() => ({
+          ...pageMove(),
+          headerShown: true,
+          // A tab not drawn yet (podcasts/useTabDrawn.ts) has no title of its own, and the bar would
+          // show the route's name, "index", until it is.
+          title: "",
+          headerTransparent: true,
+          headerShadowVisible: false,
+          headerBackButtonDisplayMode: "minimal",
+          // The bar's glyphs are label-coloured, drawn in glass; purple is for in-content accents.
+          headerTintColor: tint,
+          // Nothing white behind a list while it loads or bounces.
+          contentStyle: { backgroundColor: background },
+        })}
+      >
+        <Stack.Screen name="index" options={FIRST_PAGE} />
+        <Stack.Screen name="books" options={FIRST_PAGE} />
+      </Stack>
+    </OwnTab>
   )
 }
