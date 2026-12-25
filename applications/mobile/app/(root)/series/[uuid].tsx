@@ -25,6 +25,7 @@ export default function SeriesScreen() {
       title={series?.name ?? ""}
       books={booksBySeries}
       ready={!isLoading}
+      about={{ group: "series", uuid }}
     />
   )
 }

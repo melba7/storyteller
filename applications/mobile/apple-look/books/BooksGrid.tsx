@@ -20,6 +20,7 @@ import { useListBooksQuery } from "@/store/localApi"
 import { BookTile } from "./BookTile"
 import { rowOfCovers } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
+import { type About } from "./tileWords"
 import { useBookTab } from "./useBookTab"
 
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
@@ -31,7 +32,7 @@ export function BooksUnread() {
   return (
     <EmptyState
       icon={TriangleAlert}
-      title="Couldn’t Read Your Books"
+      title="Your Books Couldn't Be Read"
       body="They are still on this phone."
       tone="error"
       action={{ label: "Try Again", onPress: () => void refetch() }}
@@ -52,6 +53,7 @@ export function BooksGrid({
   count = true,
   refreshable = true,
   ready = true,
+  about,
 }: {
   /** The page's title, unless the `header` brings it. */
   title?: string
@@ -64,6 +66,8 @@ export function BooksGrid({
   refreshable?: boolean
   /** False while what the page is about is still read. */
   ready?: boolean
+  /** The author or the series that the page is about, which no line under a cover repeats. */
+  about?: About | undefined
 }) {
   const { height } = useWindowDimensions()
   const { isLoading, refetch } = useListAllServerBooks()
@@ -146,6 +150,7 @@ export function BooksGrid({
             width={cell}
             room={rowOfCovers(books.slice(...rowOf(index, columns)), cell)}
             tab={tab}
+            about={about}
           />
         </View>
       )}

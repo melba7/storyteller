@@ -52,6 +52,26 @@ describe("tileWords", () => {
     })
   })
 
+  it("does not repeat the name that is the page's title", () => {
+    const written = book({ publicationDate: "2019-05-01T00:00:00.000Z" })
+    const author = { group: "author", uuid: "a-n-1-1-1" } as const
+    expect(tileWords(written, null, author)).toEqual({ text: "2019" })
+    expect(tileWords(book(), null, author)).toEqual({ text: "" })
+    expect(tileWords(book({ status: { name: "Read" } }), null, author)).toEqual(
+      { text: "Read", sign: "read", said: "Read" },
+    )
+  })
+
+  it("says which book of the series it is on the series' page", () => {
+    const series = { group: "series", uuid: "t-c-1-1-1" } as const
+    const inSeries = (position: number | null) =>
+      book({ series: [{ uuid: "t-c-1-1-1", name: "Tides", position }] })
+    expect(tileWords(inSeries(2), null, series)).toEqual({ text: "Book 2" })
+    // Without a number the author still says more than nothing.
+    expect(tileWords(inSeries(null), null, series).text).toBe("Ada North")
+    expect(tileWords(inSeries(2), null).text).toBe("Ada North")
+  })
+
   it("says how far a download is before anything else", () => {
     const files = {
       ebook: { downloadStatus: "QUEUED", downloadProgress: 0 },

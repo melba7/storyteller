@@ -1,13 +1,22 @@
 // LOFI-FORK: the one quiet line under a book's title (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
+import { type BookGroup } from "@/apple-look/bookRoutes"
 import { type BookWithRelations } from "@/database/books"
 import { shortLength, spokenLength } from "@/modules/podcasts/lengths"
+import { type UUID } from "@/uuid"
 
 type Book = Pick<
   BookWithRelations,
   "status" | "authors" | "ebook" | "audiobook" | "readaloud"
->
+> &
+  Partial<Pick<BookWithRelations, "series" | "publicationDate">>
+
+/** The author or the series whose page the book stands on. */
+export interface About {
+  group: BookGroup
+  uuid: UUID
+}
 
 export interface TileWords {
   text: string
@@ -49,12 +58,28 @@ function download(book: Book): TileWords | null {
 }
 
 /**
+ * Who wrote it. A page that has the author's name as its title says when the book came out instead,
+ * and a series' page which book it is.
+ */
+function ownLine({ authors, series, publicationDate }: Book, about?: About) {
+  if (about?.group === "author") {
+    return /^\d{4}/.exec(publicationDate ?? "")?.[0] ?? ""
+  }
+  const position =
+    about?.group === "series"
+      ? series?.find(({ uuid }) => uuid === about.uuid)?.position
+      : null
+  return position ? `Book ${position}` : (authors[0]?.name ?? "")
+}
+
+/**
  * What stands under the title: how far a download is, else how much of a book that is begun is
  * left, else who wrote it. A book that is read keeps its author, after a small check.
  */
 export function tileWords(
   book: Book,
   progress: { fraction: number; left?: number } | null,
+  about?: About,
 ): TileWords {
   const fetched = download(book)
   if (fetched) return fetched
@@ -66,11 +91,11 @@ export function tileWords(
     const percent = `${Math.round(fraction * 100)}%`
     return { text: percent, said: `${percent} read` }
   }
-  const author = book.authors[0]?.name ?? ""
-  if (book.status?.name !== "Read") return { text: author }
+  const line = ownLine(book, about)
+  if (book.status?.name !== "Read") return { text: line }
   return {
-    text: author || "Read",
+    text: line || "Read",
     sign: "read",
-    said: author ? `${author}, read` : "Read",
+    said: line ? `${line}, read` : "Read",
   }
 }

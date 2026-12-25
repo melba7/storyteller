@@ -10,6 +10,7 @@ import { BookCover } from "./BookCover"
 import { BookWords } from "./BookWords"
 import { CarryOnButton } from "./CarryOnButton"
 import { coverHeight, coverKind } from "./bookSizes"
+import { type About } from "./tileWords"
 import { useBookFacts } from "./useBookFacts"
 
 /**
@@ -22,13 +23,16 @@ export function BookTile({
   width,
   room,
   tab,
+  about,
 }: {
   book: BookWithRelations
   width: number
   room: number
   tab: readonly string[]
+  /** What the page's title names already. */
+  about?: About | undefined
 }) {
-  const { words, now, part, link, said } = useBookFacts(book, tab)
+  const { words, now, part, link, said } = useBookFacts(book, tab, about)
   const height = coverHeight(width, coverKind(book))
   const over = Math.max(0, room - height)
   return (

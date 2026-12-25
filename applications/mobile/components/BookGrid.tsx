@@ -23,6 +23,8 @@ interface Props {
   refreshable?: boolean
   /** False while the author, the series or whatever the books are of is still read. */
   ready?: boolean
+  /** The author or the series whose page this is (apple-look/books/tileWords.ts). */
+  about?: ComponentProps<typeof BooksGrid>["about"]
 }
 
 export function BookGrid({
@@ -36,6 +38,7 @@ export function BookGrid({
   header,
   refreshable = true,
   ready = true,
+  about,
 }: Props) {
   const grid = (
     <BooksGrid
@@ -44,6 +47,7 @@ export function BookGrid({
       empty={empty}
       refreshable={refreshable}
       ready={ready}
+      about={about}
       {...(header && usesSystemHeader ? { header } : {})}
     />
   )
