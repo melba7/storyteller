@@ -40,10 +40,10 @@ describe("a book's cover", () => {
 })
 
 describe("the words under a cover", () => {
-  it("are 9 and two single lines high, at every text size", () => {
-    // Two lines of 20 at the text size of Mo's phone.
-    expect(underCover(1.118)).toBeCloseTo(49, 0)
-    expect(underCover(1)).toBeCloseTo(44.8, 1)
+  it("are 9, two lines of a title and the quiet line high, at every text size", () => {
+    // Three lines of 20 at the text size of Mo's phone.
+    expect(underCover(1.118)).toBeCloseTo(69, 0)
+    expect(underCover(1)).toBeCloseTo(62.6, 1)
     // They stop growing where the words do.
     expect(underCover(3)).toBe(underCover(1.4))
   })

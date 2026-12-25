@@ -8,7 +8,7 @@ import { type GridFrame, cellStyle } from "./tileRules"
 
 const ROWS = 3
 
-/** A book's tile in grey, as high as a real one: its cover, a bar for the title and a shorter one. */
+/** A book's tile in grey, as high as a real one: its cover, two bars for the title and one more. */
 export function TileSkeleton({ width }: { width: number }) {
   const { fontScale } = useWindowDimensions()
   return (
@@ -22,8 +22,9 @@ export function TileSkeleton({ width }: { width: number }) {
         className="justify-around"
         style={{ height: underCover(fontScale), paddingTop: SPACE.underCover }}
       >
-        <Skeleton width="85%" height={12} radius={4} />
-        <Skeleton width="55%" height={12} radius={4} />
+        <Skeleton width="90%" height={12} radius={4} />
+        <Skeleton width="60%" height={12} radius={4} />
+        <Skeleton width="45%" height={12} radius={4} />
       </View>
     </View>
   )

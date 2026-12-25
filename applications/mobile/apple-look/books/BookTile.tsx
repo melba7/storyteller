@@ -1,5 +1,5 @@
 // LOFI-FORK: a book on a shelf or in a grid (see docs/POLISH-DESIGN.md, FORK.md).
-import { View } from "react-native"
+import { PixelRatio, View } from "react-native"
 
 import { BookTileLink } from "@/apple-look/BookTileLink"
 import { SPACE } from "@/apple-look/look"
@@ -10,12 +10,12 @@ import { PressableScale } from "@/podcasts/PressableScale"
 import { BookCover } from "./BookCover"
 import { BookWords } from "./BookWords"
 import { CarryOnButton } from "./CarryOnButton"
-import { coverHeight, coverKind } from "./bookSizes"
+import { coverHeight, coverKind, underCover } from "./bookSizes"
 import { type About } from "./tileWords"
 import { useBookFacts } from "./useBookFacts"
 
 /**
- * One cover, its title and one quiet line. A tap opens the book, and holding it opens its menu,
+ * One cover, its title on up to two lines and one quiet line. A tap opens the book, and holding it opens its menu,
  * which goes on with the book first. `room` is as high as the highest cover of its row, so that all
  * covers stand on one line. `tab` comes from `useBookTab()`.
  */
@@ -27,6 +27,7 @@ export function BookTile({
   about,
   tone,
   button = false,
+  marks = false,
 }: {
   book: BookWithRelations
   width: number
@@ -41,8 +42,10 @@ export function BookTile({
    * Reading" has it, where that is what one does every day. Everywhere else a cover is only a cover.
    */
   button?: boolean
+  /** Whether a book that is only a text has a small mark (`useMarksTexts()`). */
+  marks?: boolean
 }) {
-  const { words, sound, now, part, link, said } = useBookFacts(book, tab, about)
+  const { words, kind, now, part, link, said } = useBookFacts(book, tab, about)
   const height = coverHeight(width, coverKind(book))
   const over = Math.max(0, room - height)
   return (
@@ -50,11 +53,16 @@ export function BookTile({
       <BookTileLink {...link}>
         <PressableScale {...said} style={{ width }}>
           <BookCover book={book} width={width} />
-          <View style={{ paddingTop: SPACE.underCover }}>
+          <View
+            style={{
+              paddingTop: SPACE.underCover,
+              minHeight: underCover(PixelRatio.getFontScale()),
+            }}
+          >
             <BookWords
               title={book.title}
               words={words}
-              sound={!button && sound !== null}
+              marked={marks && !button && kind === "Ebook"}
               tone={tone}
             />
           </View>

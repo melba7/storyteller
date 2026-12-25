@@ -70,10 +70,13 @@ describe("A book's tile", () => {
   const TILE = code("apple-look", "books", "BookTile.tsx")
   const WORDS = code("apple-look", "books", "BookWords.tsx")
 
-  it("has one line for the title and one under it, so that a row ends on one line", () => {
-    expect(WORDS).toContain("numberOfLines={row ? 2 : 1}")
-    // An empty second line keeps its height.
-    expect(WORDS).toContain('{text || "\\u00a0"}')
+  it("keeps the room of a title of two lines and the quiet one, so that all rows are level", () => {
+    // Cut after one line nearly every title ended in "…", also the short ones.
+    expect(WORDS).toMatch(/variant=\{TITLES\[place\]\}[^]*?numberOfLines=\{2\}/)
+    expect(TILE).toMatch(/minHeight: underCover\(/)
+    expect(code("apple-look", "GridSkeleton.tsx")).toMatch(
+      /height: underCover\(fontScale\)/,
+    )
   })
 
   it("has a button on its cover on one shelf only, Home's Currently Reading", () => {
@@ -93,8 +96,13 @@ describe("A book's tile", () => {
     )
   })
 
-  it("shows a small sign for sound where it has no button", () => {
-    expect(TILE).toContain("sound={!button && sound !== null}")
+  it("marks a book that is only a text, and only where most books can be heard", () => {
+    expect(TILE).toContain('marked={marks && !button && kind === "Ebook"}')
+    for (const list of [
+      code("apple-look", "books", "BooksGrid.tsx"),
+      code("components", "Shelf.tsx"),
+    ])
+      expect(list).toMatch(/const marks = useMarksTexts\(\)[^]*marks=\{marks\}/)
   })
 })
 

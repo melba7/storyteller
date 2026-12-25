@@ -23,6 +23,7 @@ import { coverHeight, rowOfCovers, underCover } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
 import { type About, countLine } from "./tileWords"
 import { useBookTab } from "./useBookTab"
+import { useMarksTexts } from "./useMarksTexts"
 import { useRefreshBooks } from "./useRefreshBooks"
 
 /**
@@ -108,6 +109,7 @@ export function BooksGrid({
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
   const tab = useBookTab()
+  const marks = useMarksTexts()
   const inTabs = useInTabs()
   const room = useFreeHeight()
   const grid = useGridFrame("books")
@@ -117,8 +119,8 @@ export function BooksGrid({
   // The list draws a book anew only when the book or this changes, not when it moves to another
   // column because the order has changed.
   const layout = useMemo(
-    () => ({ books, columns, cell, middle }),
-    [books, columns, cell, middle],
+    () => ({ books, columns, cell, middle, marks, fontScale }),
+    [books, columns, cell, middle, marks, fontScale],
   )
   // Books that could not be read are not the same as no books. While the server's books are first
   // fetched it says nothing, or "No Books Here" flashes under the refresh spinner.
@@ -192,6 +194,7 @@ export function BooksGrid({
             room={rowOfCovers(books.slice(...rowOf(index, columns)), cell)}
             tab={tab}
             about={about}
+            marks={marks}
           />
         </View>
       )}
