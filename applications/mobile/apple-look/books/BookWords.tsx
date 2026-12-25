@@ -35,20 +35,30 @@ function Sign({ sign }: { sign: NonNullable<TileWords["sign"]> }) {
   )
 }
 
-/** Under a cover the title is small and has two lines. In a `row` beside it, it is larger. */
+const TITLES = {
+  tile: "coverName",
+  row: "cardTitle",
+  result: "second",
+} as const
+
+/**
+ * Under a cover the title is small. In a `row` beside it, it is larger, and among the results of a
+ * search as light as those of Podcasts.
+ */
 export function BookWords({
   title,
   words: { text, sign },
-  row = false,
+  place = "tile",
 }: {
   title: string
   words: TileWords
-  row?: boolean
+  place?: keyof typeof TITLES
 }) {
+  const row = place !== "tile"
   return (
     <>
       <Text
-        variant={row ? "cardTitle" : "coverName"}
+        variant={TITLES[place]}
         numberOfLines={2}
         maxFontSizeMultiplier={row ? 1.8 : 1.4}
       >

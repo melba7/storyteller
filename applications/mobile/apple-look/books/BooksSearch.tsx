@@ -199,7 +199,13 @@ function Row({ item }: { item: Item }) {
         </Text>
       ) : item.kind === "book" ? (
         <View style={{ paddingVertical: AROUND }}>
-          <BookRow book={item.book} width={width} cover={COVER} tab={tab} />
+          <BookRow
+            result
+            book={item.book}
+            width={width}
+            cover={COVER}
+            tab={tab}
+          />
           {item.last ? null : <Line />}
         </View>
       ) : (
