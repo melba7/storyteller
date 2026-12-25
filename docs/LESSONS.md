@@ -873,3 +873,9 @@ One line per lesson.
   calls that on the closed phone alone. Every picture was right, because no
   script had ended a search there. Whatever a finger can open or start, let a
   walk close again in each position, not only on the closed phone.
+- 2026-12-25: half a second of every start was iOS building its keyboard, for a
+  library that asks for it as soon as it is mounted, and every show's page read
+  all its notes for a search nobody had begun. No clock around our own code
+  showed either: a sample of the main thread and a look at what each hook does
+  while a page is drawn did. Whatever a page may need later is made when it is
+  needed, or after the page stands, never while it is drawn.
