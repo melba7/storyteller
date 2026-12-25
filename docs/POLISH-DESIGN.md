@@ -300,10 +300,11 @@ the right.
 **New.** The Continue card, then "Recently Added" as a grid.
 
 **Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
-Reading, Recently Added and the collections, with counts. Then "All Books",
-sorted by title, author or date in "…", which also has Import Book. Open it is
-one page of the whole width: the links as capsules in three columns, two while
-the phone is half folded, and the books six beside each other.
+Reading, Recently Added, with counts. Then the collections under a heading of
+their own, when there are any, and "All Books", sorted by title, author or date
+in "…", which also has Import Book. Open it is one page of the whole width: the
+links as capsules in three columns, two while the phone is half folded, and the
+books six beside each other.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
 tags. Before anything is typed it shows the library's tags, the most used first,

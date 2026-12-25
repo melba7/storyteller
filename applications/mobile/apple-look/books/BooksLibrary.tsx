@@ -19,8 +19,8 @@ import { useBookLinks } from "./useBookLinks"
 import { useBooks } from "./useBooks"
 
 /**
- * The Library tab in Books: links to every shelf, then all books. It is one page in every position,
- * because Mo wants the books to use the whole width.
+ * The Library tab in Books: links to every shelf, the collections, then all books. It is one page in
+ * every position, because Mo wants the books to use the whole width.
  */
 export function BooksLibrary() {
   // Kept for as long as the app runs. The page stays drawn in its tab.
@@ -34,14 +34,21 @@ export function BooksLibrary() {
   )
 }
 
-/** The switch between the halves of the app and the links under it. */
+/** The switch between the halves of the app, the links under it, and the collections. */
 function Links() {
+  const { shelves, collections } = useBookLinks()
   return (
     <View>
       <SectionSwitch current="books" />
       <View className="pt-3">
-        <LibraryLinks links={useBookLinks()} />
+        <LibraryLinks links={shelves} />
       </View>
+      {collections.length > 0 ? (
+        <>
+          <LibraryHeading title="Collections" />
+          <LibraryLinks links={collections} />
+        </>
+      ) : null}
     </View>
   )
 }

@@ -73,6 +73,7 @@ describe("the Library and its lists", () => {
     expect(heads(join("podcasts", "LibraryPane.tsx"))).toEqual(["Playlists"])
     expect(heads(join("podcasts", "Library.tsx"))).toEqual(["Recently Updated"])
     expect(heads(join("apple-look", "books", "BooksLibrary.tsx"))).toEqual([
+      "Collections",
       "All Books",
     ])
   })
