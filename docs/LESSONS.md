@@ -811,3 +811,6 @@ One line per lesson.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.
   Time a slower finder in the whole nightly run, on the real number of episodes.
+- 2026-12-25: A new file in `lofi/` clashed by name with one the unmerged
+  redesign branch had made (`useBookSounds.ts`). Before adding files beside a
+  big open branch, list its new files (`git diff --stat main...branch`).
