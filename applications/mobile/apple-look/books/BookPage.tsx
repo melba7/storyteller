@@ -69,7 +69,6 @@ export function BookPage({ uuid }: { uuid: UUID }) {
             icon={BookX}
             title="Book Not Found"
             body="This book isn’t in your library any more."
-            action={{ label: "Back", onPress: goBack }}
           />
         </BelowBar>
       )}

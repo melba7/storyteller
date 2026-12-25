@@ -285,10 +285,10 @@ and in the note's place while something is going on.
 cover as large as those on the shelves, at its right the title, the chapter and
 the time left, and level with the cover's lower edge a white pill "Resume" and a
 circle for the other way (read or listen). Then Currently Reading, Read, On This
-Device, Next Up, Start Reading, the collections. Open: the card at the left, and at the right "Currently Reading ›"
-level with the switch, over the next three of these books as rows. What comes
-after them is behind the heading, and no shelf says the same again, so the order
-is the one of the closed phone.
+Device, Next Up, Start Reading, the collections. Open: the card at the left, and
+at the right "Currently Reading ›" level with the switch, over the next three of
+these books as rows. What comes after them is behind the heading, and no shelf
+says the same again, so the order is the one of the closed phone.
 
 **New.** "Recently Added" as a grid, with its heading where Podcasts has "Latest
 Episodes". The Continue card is only on Home.
@@ -371,7 +371,9 @@ and one button, in the middle of the free room.
 - **The reading theme no longer colours the library.** Appearance does, for the
   whole app.
 - **Read and Listen on the covers become one button** (they were a choice of
-  Claude's, told to Mo). Carrying on stays one tap.
+  Claude's, told to Mo), and only Home's "Currently Reading" has it. Carrying on
+  stays one tap there. On every other cover it is first in the menu that opens
+  on holding.
 - **A long press opens the menu.** Selecting starts from the page's "…" menu.
 - **Search stays an ordinary tab** without a circle of its own, although Apple's
   guide shows one: Mo reported that circle as a bug.

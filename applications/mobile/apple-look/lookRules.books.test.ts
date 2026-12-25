@@ -76,6 +76,16 @@ describe("A book's tile", () => {
   })
 })
 
+describe("A book that is gone", () => {
+  it("says so without a button, because the bar has Back, as a show's page does", () => {
+    const page = SCREENS.get(join("apple-look", "books", "BookPage.tsx")) ?? ""
+    const empty = /<EmptyState\b[^]*?\n\s*\/>/.exec(page)?.[0]
+    expect(empty).toMatch(/Book Not Found"/)
+    expect(empty).not.toMatch(/action/)
+    expect(page).toMatch(/<ScreenBar title="Book" titleHidden \/>/)
+  })
+})
+
 describe("Home on the open phone", () => {
   const TOP = SCREENS.get(join("apple-look", "books", "HomeTop.tsx")) ?? ""
 
