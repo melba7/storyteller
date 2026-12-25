@@ -130,6 +130,13 @@ export function PlaylistEditor({ id }: { id: string }) {
     <ListPage
       source={source}
       title={title}
+      left={
+        <Stack.Toolbar.Button
+          {...barWord("Cancel", "xmark")}
+          accessibilityLabel="Cancel"
+          onPress={() => router.back()}
+        />
+      }
       buttons={
         <Stack.Toolbar.Button
           {...barWord("Save", "checkmark")}
