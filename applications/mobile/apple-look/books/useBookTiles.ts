@@ -1,6 +1,18 @@
 // LOFI-FORK: how large the covers of a page are and how many stand in a row (see FORK.md).
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
+import { useStandingFold } from "../Halves"
+import { WIDE_SIDE } from "../foldRules"
+
+/** How wide the page's content is, and on the open phone how wide a card in its left half is. */
+export function useCardRoom(): { room: number; half: number | null } {
+  const { width, left } = usePageFrame()
+  const fold = useStandingFold()
+  // The page's frame counts the two sides of 16 points in.
+  const room = width - 32
+  return { room, half: fold === null ? null : fold - left - WIDE_SIDE }
+}
+
 /** A row of covers that scrolls sideways. `step` is from one cover to the next. */
 export function useBookShelf() {
   const { width: page } = usePageFrame()

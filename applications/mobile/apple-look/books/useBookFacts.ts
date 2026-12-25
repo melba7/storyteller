@@ -1,0 +1,40 @@
+// LOFI-FORK: what a tile and a row of a book show and do (see FORK.md).
+import { type BookWithRelations } from "@/database/books"
+import { useAvailableFormats } from "@/hooks/useAvailableFormats"
+import { useListStatusesQuery } from "@/store/localApi"
+
+import { bookHref } from "../bookRoutes"
+import { useShownProgress } from "../useShownProgress"
+import { bookMenu } from "./bookMenu"
+import { carryOn } from "./carryOn"
+import { tileWords } from "./tileWords"
+import { useBookActions } from "./useBookActions"
+
+/** `tab` comes from `useBookTab()`. */
+export function useBookFacts(book: BookWithRelations, tab: readonly string[]) {
+  const { data: statuses = [] } = useListStatusesQuery()
+  const available = useAvailableFormats(book)
+  const act = useBookActions(book)
+  const progress = useShownProgress(book)
+  const words = tileWords(book, progress)
+  const spoken = words.said ?? words.text
+  return {
+    words,
+    /** The way the button goes on. Without one the book is not on the phone. */
+    now: carryOn(book)?.now,
+    /** How much of the book is behind Mo, for the button's ring. */
+    part: progress?.fraction ?? null,
+    /** The page that a tap opens, and the menu that opens on holding. */
+    link: {
+      href: bookHref(tab, book.uuid),
+      entries: bookMenu(book, { statuses, available }),
+      onSelect: act,
+    },
+    /** VoiceOver reads the title and the line under it as one. */
+    said: {
+      accessibilityRole: "link" as const,
+      accessibilityLabel: `Open details for ${book.title}`,
+      ...(spoken ? { accessibilityValue: { text: spoken } } : {}),
+    },
+  }
+}

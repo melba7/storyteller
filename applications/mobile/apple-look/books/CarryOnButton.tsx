@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
 import { type BookWithRelations } from "@/database/books"
+import { cn } from "@/lib/utils"
 import { timedPress } from "@/modules/podcasts/routes"
 import { tap } from "@/podcasts/haptics"
 
@@ -68,29 +69,36 @@ export function CornerFace({
 }
 
 /**
- * The button itself, in the lower right corner of the view around it. A finger has 44 points, and
- * the disc of 32 stands in the part of them that lies on the cover.
+ * The button itself. In the lower right corner of a cover the disc stands on the cover and the
+ * finger has 44 points around it. In a row it stands in the middle of those.
  */
 export function CarryOnButton({
   book,
   way,
   part,
+  place = "cover",
 }: {
   book: BookWithRelations
   way: Way
   part: number | null
+  place?: "cover" | "row"
 }) {
   const carryOn = useCarryOn()
   const listens = way.way === "listen"
   return (
     <Pressable
-      className="absolute right-0 bottom-0 items-end justify-end active:opacity-60"
-      style={{
-        width: BUTTON.touch,
-        height: BUTTON.touch,
-        paddingRight: FROM_EDGE,
-        paddingBottom: FROM_EDGE,
-      }}
+      className={cn(
+        "active:opacity-60",
+        place === "cover"
+          ? "absolute right-0 bottom-0 items-end justify-end"
+          : "items-center justify-center",
+      )}
+      style={[
+        { width: BUTTON.touch, height: BUTTON.touch },
+        place === "cover"
+          ? { paddingRight: FROM_EDGE, paddingBottom: FROM_EDGE }
+          : null,
+      ]}
       accessibilityRole="button"
       accessibilityLabel={`${listens ? "Listen to" : "Read"} ${book.title}`}
       onPress={timedPress(() => {

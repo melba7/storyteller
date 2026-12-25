@@ -1,7 +1,14 @@
 // LOFI-FORK: how large a book's covers are (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { coverHeight, coverKind, rowOfCovers } from "./bookSizes"
+import {
+  CARD,
+  cardCover,
+  cardHeight,
+  coverHeight,
+  coverKind,
+  rowOfCovers,
+} from "./bookSizes"
 
 type Book = Parameters<typeof coverKind>[0]
 
@@ -22,5 +29,15 @@ describe("a book's cover", () => {
     expect(rowOfCovers([audio, text, audio], 108)).toBe(162)
     expect(rowOfCovers([audio, audio], 108)).toBe(108)
     expect(rowOfCovers([], 108)).toBe(108)
+  })
+})
+
+describe("the Continue card", () => {
+  it("has a cover that grows with the card, and is as high as that cover", () => {
+    expect(cardCover(342)).toBe(99)
+    expect(cardCover(403)).toBe(117)
+    expect(cardCover(800)).toBe(120)
+    expect(cardCover(250)).toBe(88)
+    expect(cardHeight(342)).toBe(2 * CARD.padding + 149)
   })
 })
