@@ -8,6 +8,7 @@ import { Alert, FlatList, View } from "react-native"
 import { GridRow } from "@/apple-look/GridRow"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
+import { SWITCH_AIR } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
@@ -85,8 +86,11 @@ function LibraryPage() {
       contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       ListHeaderComponent={
         halves ? (
-          <View style={{ paddingBottom: SPACE.underHeading }}>
-            <PageTitle account>Recently Updated</PageTitle>
+          // The covers begin on one line with the switch at the left.
+          <View style={{ paddingBottom: SWITCH_AIR }}>
+            <PageTitle account heading>
+              Recently Updated
+            </PageTitle>
           </View>
         ) : (
           <>

@@ -74,6 +74,12 @@ describe("the Library and its lists", () => {
     expect(heads(join("podcasts", "Library.tsx"))).toEqual(["Recently Updated"])
   })
 
+  it("give the half beside the links a heading, and no second title", () => {
+    expect(code("Library")).toMatch(
+      /<PageTitle account heading>\s+Recently Updated\s+<\/PageTitle>/,
+    )
+  })
+
   it("draw every list of episodes with the one row", () => {
     for (const name of ["Downloads", "EpisodeListScreen", "UpNext"])
       expect(code(name), name).toMatch(/<EpisodeRow\b/)

@@ -240,7 +240,9 @@ Saved, Downloaded, Latest Episodes, Up Next, History, Bookmarks. Then the
 heading "Playlists" with a round "+" at its end, which makes a new one, and the
 playlists as links of the same kind. Two columns of capsules when the phone is
 upright. Then "Recently Updated". Open: links at the left, the updated shows or
-the chosen list at the right.
+the chosen list at the right. "Recently Updated" is a heading of 22 there too,
+where "Episodes" stands on a show's page. A chosen list is a page of its own and
+has a title of 30.
 
 **Search.** One field, the switch, the category tiles. While typing: Podcasts |
 Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows

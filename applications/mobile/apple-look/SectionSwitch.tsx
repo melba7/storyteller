@@ -32,7 +32,7 @@ function slideTo(section: Section) {
 }
 
 /** The air over and under the switch that every page gives it, beside its own. */
-const AROUND = 4
+export const SWITCH_AIR = 4
 
 /**
  * Changes what all four tabs show, in place. Put it first in the page's scroll view: it keeps the
@@ -50,7 +50,7 @@ export function SectionSwitch({ current }: { current: Section }) {
       style={{
         paddingLeft: left,
         paddingRight: right,
-        paddingVertical: AROUND,
+        paddingVertical: SWITCH_AIR,
       }}
     >
       <Segments
