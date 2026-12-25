@@ -49,8 +49,8 @@
     },
     {
       "file": "applications/mobile/app/_layout.tsx",
-      "markers": 2,
-      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx)."
+      "markers": 5,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx)."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
