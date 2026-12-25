@@ -119,7 +119,7 @@ scroll_up() { scroll_by up "${1:-1}"; }
 swipe_back() {
   local h
   h="$(seen_screen | cut -d ' ' -f 3)"
-  swipe 1 $((h / 2)) 320 $((h / 2)) 0.3
+  swipe 6 $((h / 2)) 320 $((h / 2)) 0.3
 }
 
 # look: asks the eyes for the page and waits for it. It is then in $DRIVE_DIR/page.json.
@@ -187,17 +187,19 @@ drive_open 10 || exit 2
 echo "The screen is: $(seen_screen)"
 step 01-new tap_on "New"
 step 02-new-scrolled scroll_down 2
-names | head -n 40
 scroll_up 3
 step 03-library tap_on "Library"
-names | head -n 60
-step 04-show tap_on "The Harbour Log"
-step 05-episode-menu press_on "3. The" 1.2
+step 04-shows tap_on "Shows"
+step 05-show tap_on "The Harbour Log"
+step 06-episode-menu press_on "3. The" 1.2
 names | grep -v RCT | head -n 30
-step 06-menu-closed tap 300 40
-step 07-swiped-back swipe_back
+MENU="$(names | grep -c -E "_UIContextMenu|UIMenu")"
+[ "$MENU" -gt 0 ] || { echo "FAILED: no menu showed"; FAILED="$FAILED menu"; }
+step 07-menu-closed tap 120 400
+if names | grep -q -E "_UIContextMenu"; then echo "FAILED: the menu stayed"; FAILED="$FAILED menu-close"; fi
+step 08-swiped-back swipe_back
 if where_is "3. The" > /dev/null 2>&1; then echo "FAILED: the swipe did not go back"; FAILED="$FAILED back"; fi
-names | head -n 12
+names | grep -v RCT | head -n 12
 echo "--- the touches the app saw"
 cat "$DATA/tmp/duo-eyes/touches.log" | cut -c 1-90
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1

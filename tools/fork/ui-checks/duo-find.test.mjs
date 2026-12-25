@@ -40,3 +40,11 @@ test("find gives the middle, and #2 the second thing called so", () => {
   assert.equal(find(tree, "Library#3"), null)
   assert.equal(find(tree, "nothing"), null)
 })
+
+test("a button comes before words with the same name", () => {
+  const page = {
+    screen: { w: 400, h: 800 },
+    nodes: [node({ text: "New", x: 10, y: 20 }), node({ label: "New", kind: "_UITabButton", x: 300, y: 700 })],
+  }
+  assert.deepEqual(find(page, "New"), { x: 350, y: 720 })
+})

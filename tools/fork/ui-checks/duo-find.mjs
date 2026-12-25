@@ -33,13 +33,17 @@ export function onScreen(tree) {
     .sort((a, b) => middle(a).y - middle(b).y || middle(a).x - middle(b).x)
 }
 
-/** Everything called `want`, best first: reached before covered, a whole name before a part. */
+/**
+ * Everything called `want`, best first: reached before covered, a whole name before a part, and a
+ * button before words (a tab before the title of its page).
+ */
 export function called(tree, want) {
   const rank = (node) => {
     const whole = names(node).some((name) => same(name, want))
     const part = whole || names(node).some((name) => holds(name, want))
     if (!part) return null
-    return (node.reached ? 0 : 2) + (whole ? 0 : 1)
+    const button = (Number(node.traits) & 1) === 1 || /Button/.test(node.kind ?? "")
+    return (node.reached ? 0 : 4) + (whole ? 0 : 2) + (button ? 0 : 1)
   }
   return onScreen(tree)
     .map((node) => ({ node, rank: rank(node) }))
@@ -66,6 +70,8 @@ const line = (node) => {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [, , file, want] = process.argv
+  // A reader that has seen enough (head) is no error.
+  process.stdout.on("error", () => process.exit(0))
   if (!file || !want) {
     process.stderr.write("duo-find.mjs TREE.json NAME | --list\n")
     process.exit(2)
