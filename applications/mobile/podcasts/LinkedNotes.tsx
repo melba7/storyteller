@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Linking } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { splitNotes } from "@/modules/podcasts/episodeLook"
 
@@ -22,18 +23,15 @@ export function LinkedNotes({
   color?: string
   linkColor?: string
 }) {
+  const tone = useTone()
   return (
-    <Text
-      selectable
-      className="text-base leading-6"
-      style={color ? { color } : undefined}
-    >
+    <Text selectable variant="second" style={{ color: color ?? tone.ink }}>
       {splitNotes(notes).map((part, index) =>
         part.type === "link" ? (
           <Text
             key={index}
-            className="text-primary text-base leading-6 underline"
-            style={linkColor ? { color: linkColor } : undefined}
+            variant="second"
+            style={{ color: linkColor ?? tone.accent }}
             accessibilityRole="link"
             onPress={() => open(part.url)}
           >
