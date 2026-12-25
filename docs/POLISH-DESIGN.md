@@ -289,7 +289,8 @@ level with the switch, over the next three of these books as rows. What comes
 after them is behind the heading, and no shelf says the same again, so the order
 is the one of the closed phone.
 
-**New.** The Continue card, then "Recently Added" as a grid.
+**New.** "Recently Added" as a grid, with its heading where Podcasts has "Latest
+Episodes". The Continue card is only on Home.
 
 **Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
 Reading, Recently Added and the collections, with counts. Then all books, sorted

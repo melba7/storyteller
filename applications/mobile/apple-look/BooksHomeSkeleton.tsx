@@ -40,7 +40,7 @@ function RowSkeleton() {
 }
 
 /** The Continue card in grey. On the open phone three books stand beside it. */
-export function CardSkeleton() {
+function CardSkeleton() {
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
   const width = half ?? room

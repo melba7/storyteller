@@ -76,6 +76,32 @@ describe("A book's tile", () => {
   })
 })
 
+describe("New", () => {
+  const books = SCREENS.get(join("apple-look", "books", "BooksNew.tsx")) ?? ""
+  const podcasts = SCREENS.get(join("podcasts", "LatestGrid.tsx")) ?? ""
+
+  it("begins with what is new and not with the card that Home has", () => {
+    expect(books).not.toMatch(/ContinueCard|CardSkeleton|BookRow/)
+  })
+
+  it("has its heading at the same place in both halves of the app", () => {
+    for (const [page, title] of [
+      [books, "Recently Added"],
+      [podcasts, "Latest Episodes"],
+    ] as const) {
+      // Right under the switch, with the same part that keeps the same air over it.
+      expect(page).toMatch(
+        new RegExp(
+          `<SectionSwitch current="\\w+" />\\s*(\\{[^<]*)?<SectionHeader\\s+first\\s+title="${title}"`,
+        ),
+      )
+      expect(page).toMatch(
+        /import \{ SectionHeader \} from "(@\/podcasts|\.)\/SectionHeader"/,
+      )
+    }
+  })
+})
+
 describe("Pages with two halves", () => {
   it("leaves the rooms of the halves to Halves", () => {
     // On the open phone the page around the halves knows the whole window. Handed to what stands in
