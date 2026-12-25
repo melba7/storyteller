@@ -4,12 +4,13 @@ import { View } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { type AdRow, adRows } from "@/modules/podcasts/ads"
+import { adsFoundLine } from "@/modules/podcasts/episodeStatus"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player } from "@/modules/podcasts/playerInstance"
 
 import { EpisodeLine, EpisodeSection } from "./EpisodeSection"
 import { useEffectiveAdSettings } from "./useAdSettings"
-import { useAdsFile } from "./useAds"
+import { useAdsFile, useAdsInfo } from "./useAds"
 
 /** What stands at the right of an ad. Amber is only for ads that are skipped. */
 function state({ undone, unsure, skipped }: AdRow): string {
@@ -18,7 +19,7 @@ function state({ undone, unsure, skipped }: AdRow): string {
 }
 
 /**
- * The ads in this episode: who each one is for, what kind it is and from when to when, and its first
+ * The ads in this episode, how many there are and who found them: who each one is for, what kind it is and from when to when, and its first
  * words. A tap plays from the ad's start, so the listener can check it. Nothing when none were found.
  */
 export function AdsFound({
@@ -30,13 +31,14 @@ export function AdsFound({
 }) {
   const tone = useTone()
   const file = useAdsFile(episode.id)
+  const info = useAdsInfo(episode.id)
   const settings = useEffectiveAdSettings(show)
   const rows = file ? adRows(file, settings) : []
   if (rows.length === 0) return null
   return (
     <EpisodeSection
       title="Ads in This Episode"
-      line={rows.length === 1 ? "1 ad found" : `${rows.length} ads found`}
+      line={adsFoundLine(rows.length, info)}
     >
       {rows.map((row, index) => {
         const said = state(row)

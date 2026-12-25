@@ -6,7 +6,6 @@ import {
   applyTranscriptChange,
   transcriptMapFromList,
   transcriptStatus,
-  withTranscript,
 } from "./transcripts"
 
 const info = (
@@ -43,16 +42,6 @@ describe("transcriptStatus", () => {
     expect(transcriptStatus(info("transcribing", { percent: 42.9 }))).toBe(
       "Transcribing 42%",
     )
-  })
-})
-
-describe("withTranscript", () => {
-  it("puts the transcript after the download's line", () => {
-    expect(withTranscript("340 MB", info("done"))).toBe(
-      "340 MB · Transcript ready",
-    )
-    expect(withTranscript("", info("done"))).toBe("Transcript ready")
-    expect(withTranscript("340 MB", undefined)).toBe("340 MB")
   })
 })
 

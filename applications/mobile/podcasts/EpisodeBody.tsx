@@ -18,7 +18,6 @@ import { pushOnce, showHref, timedPress } from "@/modules/podcasts/routes"
 
 import { AdsFound } from "./AdsFound"
 import { Artwork } from "./Artwork"
-import { DownloadStatusLine } from "./DownloadButton"
 import { EpisodeActions } from "./EpisodeActions"
 import { EpisodeBookmarks } from "./EpisodeBookmarks"
 import { EpisodeChapters } from "./EpisodeChapters"
@@ -26,11 +25,12 @@ import { EpisodeInformation } from "./EpisodeInformation"
 import { EpisodeNotes } from "./EpisodeNotes"
 import { EpisodePeople } from "./EpisodePeople"
 import { useEpisodeColumn } from "./EpisodeSection"
+import { EpisodeStatusLine } from "./EpisodeStatusLine"
 import { EpisodeTranscript } from "./EpisodeTranscript"
 import { SFIcon } from "./SFIcon"
 import { usePageFrame } from "./usePageFrame"
 
-/** Between the buttons and the line about the download. */
+/** Between the buttons and the line that is there while something happens to the episode. */
 const UNDER_HEAD = 10
 
 /** The show's small cover and its name. They open the show. */
@@ -157,7 +157,7 @@ export function EpisodeBody({
               </View>
             </View>
           </View>
-          <DownloadStatusLine episode={episode} />
+          <EpisodeStatusLine episodeId={episode.id} />
         </View>
         <EpisodeNotes episode={episode} show={show} problem={problem} />
         <EpisodeChapters episodeId={episode.id} />

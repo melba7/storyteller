@@ -10,8 +10,10 @@ import {
   type FactId,
   episodeFacts,
 } from "@/modules/podcasts/episodePage"
+import { settledFacts } from "@/modules/podcasts/episodeStatus"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
+import { isLocalEpisodeId, isLocalFeedUrl } from "@/modules/podcasts/localFiles"
+import { usePlayerValue } from "@/modules/podcasts/playerInstance"
 import {
   publisherHref,
   pushOnce,
@@ -21,14 +23,19 @@ import {
 
 import { EpisodeSection, useEpisodeColumn } from "./EpisodeSection"
 import { SFIcon } from "./SFIcon"
+import { useAdsInfo } from "./useAds"
 import { useBigWords } from "./useBigWords"
 import { useDownload } from "./useDownloads"
+import { useTranscript } from "./useTranscripts"
 
 /** From this width on there is room for three columns. */
 const THREE_FROM = 480
 const GAP = { across: 16, down: 18 } as const
 
-/** What the feed says about the episode, in columns. The show and its publisher are links. */
+/**
+ * What the feed says about the episode, in columns, and what is settled about its transcript and its
+ * ads when no section says it. The show and its publisher are links.
+ */
 export function EpisodeInformation({
   episode,
   show,
@@ -41,11 +48,26 @@ export function EpisodeInformation({
   const column = useEpisodeColumn()
   const bigWords = useBigWords()
   const download = useDownload(episode.id)
-  const facts = episodeFacts(
-    episode,
-    show,
-    download?.state === "downloaded" ? download.bytes : undefined,
-  )
+  const transcript = useTranscript(episode.id)
+  const ads = useAdsInfo(episode.id)
+  const inPlayer = usePlayerValue((view) => view.episode?.id === episode.id)
+  const facts = [
+    ...episodeFacts(
+      episode,
+      show,
+      download?.state === "downloaded" ? download.bytes : undefined,
+    ),
+    // Nothing is looked for in an added file.
+    ...(isLocalEpisodeId(episode.id)
+      ? []
+      : settledFacts({
+          download,
+          transcript,
+          ads,
+          transcriptUrl: episode.transcriptUrl,
+          inPlayer,
+        })),
+  ]
   if (facts.length === 0) return null
   const own = isLocalFeedUrl(show?.feedUrl ?? "")
   const opens: Partial<Record<FactId, () => void>> = {

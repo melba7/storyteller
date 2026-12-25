@@ -25,7 +25,6 @@ import {
   skipNoteShown,
   skipNoteText,
   skipNoteWords,
-  withAds,
 } from "./ads"
 import type { AdsInfo } from "./index"
 
@@ -63,9 +62,6 @@ describe("adsStatus", () => {
     expect(adsStatus(info("noAds", { prepared: true }))).toBe(
       "Your Mac’s marks",
     )
-    expect(
-      withAds("Downloaded", info("found", { count: 1, prepared: true })),
-    ).toBe("Downloaded · Your Mac’s marks")
     // Not prepared, or not saying: the words are the ordinary ones.
     expect(adsStatus(info("found", { count: 3, prepared: false }))).toBe(
       "3 ads found",
@@ -116,9 +112,6 @@ describe("adsStatus", () => {
         }),
       ),
     ).toBe("Ad check paused. Trying again soon")
-    expect(withAds("340 MB", info("unavailable", { reason }))).toBe(
-      "340 MB · Ad check paused. Trying again soon",
-    )
   })
 
   it("keeps the words of a reason that belongs to the phone", () => {
@@ -132,14 +125,6 @@ describe("adsStatus", () => {
     ]) {
       expect(adsStatus(info("unavailable", { reason }))).toBe(reason)
     }
-  })
-
-  it("puts the ads after the download and transcript lines", () => {
-    expect(
-      withAds("340 MB · Transcript ready", info("found", { count: 2 })),
-    ).toBe("340 MB · Transcript ready · 2 ads found")
-    expect(withAds("", info("noAds"))).toBe("No ads found")
-    expect(withAds("340 MB", undefined)).toBe("340 MB")
   })
 })
 

@@ -197,6 +197,8 @@ export type FactId =
   | "length"
   | "number"
   | "size"
+  | "transcript"
+  | "ads"
 
 export interface EpisodeFact {
   id: FactId

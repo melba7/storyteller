@@ -129,11 +129,6 @@ export function unavailableReason(map: AdsMap): string | null {
   return null
 }
 
-/** The line so far (the download's, then the transcript's) followed by the ads'. */
-export function withAds(line: string, info: AdsInfo | undefined): string {
-  return [line, adsStatus(info)].filter((part) => part !== "").join(" · ")
-}
-
 // MARK: The saved ads
 
 /** The four sorts: sponsor ads, the hosts' own plugs, promos for other things, intros and credits. */

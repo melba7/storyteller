@@ -18,7 +18,7 @@ const LETTERS = 420
 const LINES = 5
 
 /**
- * The first lines of the transcript that the phone made. For the episode in the player the heading
+ * That the phone made a transcript, and its first lines. For the episode in the player the heading
  * opens it there, where its words follow the voice. Nothing when there is none.
  */
 export function EpisodeTranscript({ episode }: { episode: StoredEpisode }) {
@@ -27,7 +27,8 @@ export function EpisodeTranscript({ episode }: { episode: StoredEpisode }) {
   const device = useTranscript(episode.id)
   const inPlayer = usePlayerValue((view) => view.episode?.id === episode.id)
   const made = device?.state === "done"
-  const [start, setStart] = useState("")
+  // Null until the lines were read, empty when they could not be.
+  const [start, setStart] = useState<string | null>(null)
   useEffect(() => {
     if (!made) return
     let live = true
@@ -40,15 +41,17 @@ export function EpisodeTranscript({ episode }: { episode: StoredEpisode }) {
         device,
       }).then(
         ({ lines }) => {
-          if (!live || !lines) return
+          if (!live) return
           let words = ""
-          for (const line of lines) {
+          for (const line of lines ?? []) {
             if (words.length > LETTERS) break
             words += `${line.text} `
           }
           setStart(words.trim())
         },
-        () => {},
+        () => {
+          if (live) setStart("")
+        },
       )
     }, MOVE.panel * 2)
     return () => {
@@ -56,14 +59,15 @@ export function EpisodeTranscript({ episode }: { episode: StoredEpisode }) {
       clearTimeout(timer)
     }
   }, [episode.id, made, device])
-  if (!start && !(inPlayer && (made || episode.transcriptUrl))) return null
+  const read = made && start !== null
+  if (!read && !(inPlayer && (made || episode.transcriptUrl))) return null
   return (
     <EpisodeSection
       title="Transcript"
       line={made ? "Made on this iPhone" : "From the show"}
       onPress={inPlayer ? () => openPlayer(router, "transcript") : undefined}
     >
-      {start ? (
+      {made && start ? (
         <Text
           variant="body"
           style={{ color: tone.ink, fontFamily: "ui-serif" }}

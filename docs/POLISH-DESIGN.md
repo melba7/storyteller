@@ -257,13 +257,16 @@ as it needs, how many shows, the shows Mo follows, and the others.
 
 **Episode.** Black page. Cover, date, title, the show as a link, a purple pill
 with the time that is left, and three circles: download, save, Up Next. Share
-and "…" in the bar. The notes as plain text. Then Chapters, Ads in This Episode,
-Bookmarks, Hosts and Guests, Transcript, Information, each only when there is
-something. The purple pill is free as soon as the page opens: the cover gives
-way to a long title (`episodeTop`), and on a phone on its side it stands at the
-left of the words. While the open phone is half folded and upright the picture
-of a show and of an episode stands over the fold, and the buttons and words lie
-under it.
+and "…" in the bar. A line stands under the buttons only while something happens
+or after it went wrong ("12 of 49 MB", "Transcribing 40%"); at rest the notes
+follow the buttons. The notes as plain text. Then Chapters, Ads in This Episode
+("3 ads · Found on your Mac"), Bookmarks, Hosts and Guests, Transcript,
+Information, each only when there is something. The size, and that there are no
+ads or no transcript, stand under Information. The purple pill is free as soon
+as the page opens: the cover gives way to a long title (`episodeTop`), and on a
+phone on its side it stands at the left of the words. While the open phone is
+half folded and upright the picture of a show and of an episode stands over the
+fold, and the buttons and words lie under it.
 
 **Up Next and all lists.** One row design in three sizes: with a picture of 90
 at the right where the text matters (Latest, Saved, History, playlists by rules,
