@@ -96,12 +96,14 @@ export function useChart(chart: string): Query<ChartShow[]> & {
 /**
  * "For you": suggestions from the categories of the followed shows. Empty while loading, and
  * when nothing is followed or no chart could be read (Discover then shows only the charts).
- * `loaded` is true once the answer is in, so a page can tell "none yet" from "none".
+ * `loaded` is true once the answer is in, so a page can tell "none yet" from "none". Without any,
+ * as after a first start with no network, coming back to the screen asks again, and so does `retry`.
  */
 export function useForYouState(): {
   suggestions: ForYouSuggestion[]
   picks: ForYouPick[]
   loaded: boolean
+  retry: () => void
 } {
   const shows = useShows().data
   const picks = useMemo(() => pickForYou(shows ?? []), [shows])
@@ -114,8 +116,13 @@ export function useForYouState(): {
       ? (buildFromHeld(picks, shows, keptNow) ?? lastForYou(key))
       : null,
   )
-  const latest = useRef({ shows, picks })
-  latest.current = { shows, picks }
+  const latest = useRef({ shows, picks, none: false })
+  latest.current = { shows, picks, none: done?.length === 0 }
+  const [round, setRound] = useState(0)
+  const retry = useCallback(() => {
+    if (latest.current.none) setRound((n) => n + 1)
+  }, [])
+  useFocusEffect(retry)
 
   useEffect(() => {
     const { shows: followed, picks: wanted } = latest.current
@@ -154,10 +161,10 @@ export function useForYouState(): {
     return () => {
       current = false
     }
-  }, [key])
+  }, [key, round])
 
   const ready = shows !== undefined && (picks.length === 0 || done !== null)
-  return { suggestions: done ?? [], picks, loaded: ready }
+  return { suggestions: done ?? [], picks, loaded: ready, retry }
 }
 
 export function useForYou(): ForYouSuggestion[] {

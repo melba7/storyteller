@@ -232,10 +232,13 @@ function Held({
   title: string
   children: (onLongPress: (() => void) | undefined) => ReactNode
 }) {
+  const { card } = useTone()
   return (
     <OwnSwipeView
       style={{ flex: 1, alignSelf: "stretch" }}
       swipes={false}
+      // iOS lifts the words off the glass, over whatever the page has there.
+      holdGround={card}
       holdMargin={0}
       holdCorner={24}
       {...(menu && HOLDS

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import { type Show, type StoredEpisode } from "./library"
 import {
+  PLAY_ALL_MOST,
   playAllPlan,
   parseSnapshot,
   runPlayAll,
@@ -170,6 +171,14 @@ describe("playAllPlan", () => {
         { id: "b", place: "next" },
       ],
     })
+  })
+
+  it("puts no more than the start of a long list into Up Next", () => {
+    const ids = Array.from({ length: 500 }, (_, index) => `e${index}`)
+    const { play, queue } = playAllPlan(ids)
+    expect(play).toBe("e0")
+    expect(queue).toHaveLength(PLAY_ALL_MOST - 1)
+    expect(queue.at(-1)?.id).toBe("e1")
   })
 
   it("has nothing to play for an empty playlist, and queues nothing for one episode", () => {

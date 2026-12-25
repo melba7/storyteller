@@ -187,6 +187,7 @@ export function useEpisodeMenu(
     queued: queued !== "",
     preview: isPreviewId(episode.id) || !stored,
     transcript: inPlayer,
+    inPlayer,
     upNext,
     playlist: onRemove !== undefined,
     downloads: from === "downloads",

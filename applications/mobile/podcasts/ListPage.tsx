@@ -29,7 +29,8 @@ function useInLibrary() {
 /**
  * For a list's own page on the open phone in another tab than Library: one of its episodes stands
  * at the left, the one that was tapped last or else `first`, the list's first one. Everywhere else
- * this is undefined, and a tap on a row opens the episode's page.
+ * this is undefined, and a tap on a row opens the episode's page. The first one stays while the
+ * list changes: Play in Up Next takes the episode out of the queue, not away from the left half.
  */
 export function useOwnEpisode(
   first: string | null | undefined,
@@ -38,13 +39,14 @@ export function useOwnEpisode(
   const open = useStandingFold() !== null
   const inHalf = useHalf() !== null
   const [picked, onChoose] = useState<string | null>(null)
-  const chosen = picked ?? first
+  const [opened, setOpened] = useState<string | null>(null)
+  const beside = open && !inHalf && !inLibrary
+  const kept = beside ? (opened ?? first ?? null) : null
+  if (kept !== opened) setOpened(kept)
+  const chosen = picked ?? kept
   return useMemo(
-    () =>
-      open && !inHalf && !inLibrary && chosen
-        ? { chosen, onChoose }
-        : undefined,
-    [open, inHalf, inLibrary, chosen],
+    () => (beside && chosen ? { chosen, onChoose } : undefined),
+    [beside, chosen],
   )
 }
 

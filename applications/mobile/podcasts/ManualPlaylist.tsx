@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { ListMusic } from "lucide-react-native"
+import { ListMusic, ListStart } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
 import { Alert, useWindowDimensions } from "react-native"
 
+import { showToast } from "@/apple-look/Toast"
 import {
   deletePlaylist,
   saveItemOrder,
@@ -28,8 +29,12 @@ import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
 import { useDragPlace } from "./useStandingList"
+import { addToUpNext } from "./useUpNext"
 
-const ACTIONS: RowAction[] = [{ name: "remove", label: "Remove" }]
+const ACTIONS: RowAction[] = [
+  { name: "next", label: "Play Next" },
+  { name: "remove", label: "Remove" },
+]
 
 function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
@@ -199,7 +204,18 @@ export function ManualPlaylist({
       actions={ACTIONS}
       onAction={(id, name) => {
         const entry = byId.get(id)
-        if (name === "remove" && entry) takeOut(playlist.id, entry, ids)
+        if (!entry) return
+        if (name === "remove") takeOut(playlist.id, entry, ids)
+        if (name === "next") {
+          addToUpNext(entry.episode, entry.show, "next")
+          showToast({
+            text: "Playing Next",
+            symbol: {
+              name: "text.line.first.and.arrowtriangle.forward",
+              fallback: ListStart,
+            },
+          })
+        }
       }}
       renderContent={(id) => {
         const entry = byId.get(id)

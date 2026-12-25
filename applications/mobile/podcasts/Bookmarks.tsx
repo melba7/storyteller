@@ -91,7 +91,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
                 }
               : {
                   title: "No Bookmarks Yet",
-                  body: "In the player, tap the three dots and choose Bookmarks to mark a place.",
+                  body: "In the player, tap the three dots and choose Add Bookmark to mark a place.",
                 })}
           />
         )

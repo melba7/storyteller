@@ -151,7 +151,11 @@ function EpisodeRowView({
   /** What the words say to VoiceOver. The buttons beside them speak for themselves. */
   const spoken = {
     accessible: true,
-    accessibilityRole: picking ? ("checkbox" as const) : ("button" as const),
+    accessibilityRole: picking
+      ? ("checkbox" as const)
+      : canOpen
+        ? ("button" as const)
+        : undefined,
     accessibilityState: picking ? { checked: picked } : { selected: chosen },
     accessibilityLabel: [
       episode.title,

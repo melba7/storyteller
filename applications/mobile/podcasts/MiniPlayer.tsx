@@ -32,6 +32,7 @@ import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
 import { useEpisodeMenu } from "./EpisodeMenu"
+import { useEpisode } from "./hooks"
 import { usePlaybackSettings } from "./usePlaybackSettings"
 import { useSleepMenu } from "./usePlayerSleep"
 import { useSpeedMenu } from "./usePlayerSpeed"
@@ -82,7 +83,12 @@ function EpisodeMini({
   const { skipForward } = usePlaybackSettings()
   const note = useSkipNote()
   const words = note ? skipNoteWords(note) : null
-  const entries = useEpisodeMenu(episode, show)
+  // The player's own copy does not hear of Save, Archive or the place since it was loaded. Null is
+  // an episode that the library does not have, such as one of a show that was unfollowed.
+  const stored = useEpisode(episode.id).data
+  const entries = useEpisodeMenu(stored ?? episode, show, {
+    stored: stored !== null,
+  })
   const menu: MiniMenu = {
     layout: entries.layout,
     select: (id) => {

@@ -8,7 +8,7 @@ import { SFIcon } from "@/podcasts/SFIcon"
 
 import { useTone } from "./Tone"
 import { BUTTON, MOVE } from "./look"
-import { toasts } from "./toastStore"
+import { UNDO_SPOKEN_MS, toasts } from "./toastStore"
 
 export { type ToastNote, showToast } from "./toastStore"
 
@@ -27,9 +27,17 @@ export function ToastHost({ bottom = 12 }: { bottom?: number }) {
   const tone = useTone()
   const text = note?.text
   const key = note?.key
+  const undoable = note?.undo !== undefined
   useEffect(() => {
-    if (mine && text) AccessibilityInfo.announceForAccessibility(text)
-  }, [mine, text, key])
+    if (!mine || !text || key === undefined) return
+    AccessibilityInfo.announceForAccessibility(
+      undoable ? `${text}. Undo is at the bottom of the screen.` : text,
+    )
+    if (!undoable) return
+    void AccessibilityInfo.isScreenReaderEnabled().then((on) => {
+      if (on) toasts.stay(key, UNDO_SPOKEN_MS)
+    })
+  }, [mine, text, key, undoable])
   if (!note || !mine) return null
   return (
     <View

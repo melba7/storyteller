@@ -1,6 +1,8 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { ListStart } from "lucide-react-native"
 import { Alert } from "react-native"
 
+import { showToast } from "@/apple-look/toastStore"
 import {
   type PlaylistEntry,
   playAllPlan,
@@ -8,13 +10,21 @@ import {
 } from "@/modules/podcasts/manualPlaylist"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player } from "@/modules/podcasts/playerInstance"
-import { queueEpisode } from "@/modules/podcasts/upNextNative"
+import {
+  listUpNext,
+  queueEpisode,
+  removeManyFromUpNext,
+} from "@/modules/podcasts/upNextNative"
 
-/** Plays the first episode of a playlist and puts the rest in Up Next, in order, after it. */
+/**
+ * Plays the first episode of a list and puts the ones after it in Up Next, in order, over what is
+ * queued already. The short line says how many came, and takes them out again.
+ */
 export async function playAll(entries: readonly PlaylistEntry[]) {
   const plan = playAllPlan(entries.map((entry) => entry.episode.id))
   const byId = new Map(entries.map((entry) => [entry.episode.id, entry]))
   try {
+    const queued = new Set((await listUpNext()).map(({ id }) => id))
     // The first plays before the rest are queued: starting it queues what was playing, and
     // the rest must land ahead of that.
     await runPlayAll(plan, {
@@ -25,6 +35,20 @@ export async function playAll(entries: readonly PlaylistEntry[]) {
       queue: async (id, place) => {
         const entry = byId.get(id)
         if (entry) await queueEpisode(entry.episode, entry.show, place)
+      },
+    })
+    const added = plan.queue.flatMap(({ id }) => (queued.has(id) ? [] : [id]))
+    if (added.length === 0) return
+    showToast({
+      text: `${added.length} ${added.length === 1 ? "Episode" : "Episodes"} Added to Up Next`,
+      symbol: {
+        name: "text.line.first.and.arrowtriangle.forward",
+        fallback: ListStart,
+      },
+      undo: () => {
+        removeManyFromUpNext(added).catch((cause: unknown) => {
+          Alert.alert("The Episodes Couldn’t Be Removed", readableError(cause))
+        })
       },
     })
   } catch (cause) {

@@ -44,6 +44,8 @@ export type MenuFacts = {
   preview: boolean
   /** The player has this episode loaded, so it has a transcript to open. Default false. */
   transcript?: boolean
+  /** The player has this episode, and Swift never queues that one: no Play Next, no Play Last. */
+  inPlayer?: boolean
   /** The page the menu is on: its own "Go to" entry is left out. */
   here?: { episode?: boolean; show?: boolean }
   /** A row of Up Next. Its swipes are Download and Remove, and a tap does not play it. */
@@ -78,6 +80,14 @@ const REMOVE_LISTED: MenuItem = {
   destructive: true,
 }
 
+function saveItem(starred: boolean): MenuItem {
+  return {
+    id: "save",
+    title: starred ? "Unsave" : "Save",
+    icon: starred ? "bookmark.slash" : "bookmark",
+  }
+}
+
 function playedItem(played: boolean): MenuItem {
   return {
     id: "played",
@@ -88,51 +98,52 @@ function playedItem(played: boolean): MenuItem {
 
 /** What a menu starts with, which is also what the row's swipes do (`rowActions`). */
 function topItems({
+  starred,
   played,
   preview,
+  inPlayer,
   upNext,
   playlist,
   downloads,
   download,
 }: MenuFacts): MenuItem[] {
-  if (playlist) return [PLAY_NEXT, REMOVE_LISTED]
-  if (downloads && download) return [PLAY_NEXT, { id: "download", ...download }]
   if (upNext) {
     return [
       ...(download ? [{ id: "download", ...download }] : []),
       REMOVE_QUEUED,
     ]
   }
-  return preview ? [PLAY_NEXT] : [PLAY_NEXT, playedItem(played)]
+  const first = inPlayer && !preview ? saveItem(starred) : PLAY_NEXT
+  if (playlist) return [first, REMOVE_LISTED]
+  if (downloads && download) return [first, { id: "download", ...download }]
+  return preview ? [first] : [first, playedItem(played)]
 }
 
 /** The menu for an episode. */
 export function menuLayout(facts: MenuFacts): MenuLayout {
-  const { preview, upNext = false } = facts
+  const { preview, upNext = false, playlist = false } = facts
   const top = topItems(facts)
   const isOnTop = (id: string) => top.some((item) => item.id === id)
   const queueing: MenuItem[] = [
-    ...(upNext
-      ? [{ id: "play", title: "Play Now", icon: "play" }, PLAY_NEXT]
+    // These two lists' rows have no play button.
+    ...(upNext || playlist
+      ? [{ id: "play", title: "Play Now", icon: "play" }]
       : []),
-    {
-      id: "last",
-      title: "Play Last",
-      icon: "text.line.last.and.arrowtriangle.forward",
-    },
+    ...(upNext ? [PLAY_NEXT] : []),
+    ...(facts.inPlayer
+      ? []
+      : [
+          {
+            id: "last",
+            title: "Play Last",
+            icon: "text.line.last.and.arrowtriangle.forward",
+          },
+        ]),
     ...(facts.queued && !upNext ? [REMOVE_QUEUED] : []),
     ...(preview || isOnTop("played") ? [] : [playedItem(facts.played)]),
   ]
   const keeping: MenuItem[] = [
-    ...(preview
-      ? []
-      : [
-          {
-            id: "save",
-            title: facts.starred ? "Unsave" : "Save",
-            icon: facts.starred ? "bookmark.slash" : "bookmark",
-          },
-        ]),
+    ...(preview || isOnTop("save") ? [] : [saveItem(facts.starred)]),
     { id: "playlist", title: "Add to Playlist", icon: "text.badge.plus" },
     { id: "share", title: "Share", icon: "square.and.arrow.up" },
   ]

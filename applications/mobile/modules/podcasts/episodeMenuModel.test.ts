@@ -90,8 +90,25 @@ describe("menuLayout", () => {
   it("begins with Play Next and Remove in a playlist, and offers each entry once", () => {
     const layout = menuLayout({ ...facts, playlist: true })
     expect(titles(layout.top)).toEqual(["Play Next", "Remove from Playlist"])
-    expect(titles(layout.groups[0]!)).toEqual(["Play Last", "Mark as Played"])
+    expect(titles(layout.groups[0]!)).toEqual([
+      "Play Now",
+      "Play Last",
+      "Mark as Played",
+    ])
     const all = everything(layout)
+    expect(new Set(all).size).toBe(all.length)
+  })
+
+  it("does not offer to queue the episode that the player has", () => {
+    const layout = menuLayout({ ...facts, inPlayer: true })
+    expect(titles(layout.top)).toEqual(["Save", "Mark as Played"])
+    expect(rowActions(layout).map(({ side }) => side)).toEqual([
+      "right",
+      "left",
+    ])
+    const all = everything(layout)
+    expect(all).not.toContain("Play Next")
+    expect(all).not.toContain("Play Last")
     expect(new Set(all).size).toBe(all.length)
   })
 

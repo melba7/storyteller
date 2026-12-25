@@ -59,7 +59,7 @@ export function EpisodeTranscript({ episode }: { episode: StoredEpisode }) {
       clearTimeout(timer)
     }
   }, [episode.id, made, device])
-  const read = made && start !== null
+  const read = made && !!start
   if (!read && !(inPlayer && (made || episode.transcriptUrl))) return null
   return (
     <EpisodeSection

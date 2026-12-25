@@ -125,7 +125,7 @@ export function Bookmarks({
           title="No Bookmarks"
           body={
             format === "audiobook"
-              ? "Tap the bookmark while you listen, and the place is kept here."
+              ? "Choose Add Bookmark in the player’s menu, and the place is kept here."
               : "Tap the bookmark while you read, and the page is kept here."
           }
         />

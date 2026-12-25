@@ -30,6 +30,20 @@ describe("the app's screens", () => {
     ).toEqual([join("apple-look", "SizedImage.tsx")])
   })
 
+  it("keep the place of what plays wherever a show can be followed", () => {
+    // An episode of a show that is not followed has an id of its own, under which nothing is saved.
+    // Once the show is followed only `adoptFollowedPreview` makes it the library's episode.
+    const follow = [...SCREENS, ...HOOKS].filter(([, code]) =>
+      imported(code, "@/modules/podcasts/dbFeeds").includes("subscribe"),
+    )
+    expect(follow.length).toBeGreaterThan(1)
+    expect(
+      follow
+        .filter(([, code]) => !code.includes("await adoptFollowedPreview("))
+        .map(([path]) => path),
+    ).toEqual([])
+  })
+
   it("lay out a page in one step when an iPhone Duo opens, and the one in front first", () => {
     // React Native has the window's new size up to half a second before what iOS keeps free at its
     // sides, so a page that reads both itself is laid out twice, the first time under the strip of

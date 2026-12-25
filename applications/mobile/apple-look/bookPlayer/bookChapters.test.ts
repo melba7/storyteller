@@ -49,6 +49,34 @@ describe("the chapters of a book", () => {
     })
   })
 
+  it("are found however deep they stand, as in several books in one", () => {
+    const books = [
+      {
+        href: "a.mp3#t=0",
+        title: "Book One",
+        children: [
+          {
+            href: "a.mp3#t=0",
+            title: "Part One",
+            children: [
+              { href: "a.mp3#t=0", title: "Chapter 1" },
+              { href: "a.mp3#t=100", title: "Chapter 2" },
+            ],
+          },
+        ],
+      },
+      { href: "b.mp3#t=0", title: "Book Two" },
+    ]
+    const deep = bookChapters({ toc: books, readingOrder, tracks })
+    expect(deep.map(({ title, length }) => [title, length])).toEqual([
+      ["Book One", null],
+      ["Part One", null],
+      ["Chapter 1", 100],
+      ["Chapter 2", 200],
+      ["Book Two", 100],
+    ])
+  })
+
   it("are known to be there before the audio is loaded", () => {
     expect(hasChapters({ toc, readingOrder })).toBe(true)
     expect(hasChapters({ toc: toc.slice(0, 1), readingOrder })).toBe(false)

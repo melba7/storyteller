@@ -138,7 +138,10 @@ export function Search() {
           setPart(id)
         }}
       />
-      {link && part === "podcasts" ? <FollowLinkRow term={term} /> : null}
+      {/* A link is never searched for, so it can be followed from either part. */}
+      {link && (part === "podcasts" || searched === "") ? (
+        <FollowLinkRow term={term} />
+      ) : null}
     </Sides>
   )
   const showsPart =
@@ -301,7 +304,7 @@ export function Search() {
         onFocus={readSearchAhead}
         onChangeText={(event) => {
           const { text } = event.nativeEvent
-          if (typed !== (text.trim() !== "")) fromTop()
+          if (text.trim() !== term.trim()) fromTop()
           setTerm(text)
         }}
         onCancelButtonPress={() => {

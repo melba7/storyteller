@@ -12,6 +12,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { PageSides } from "@/apple-look/reader/PageSides"
 import { ReaderBar } from "@/apple-look/reader/ReaderBar"
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
 import { readerMarks } from "@/apple-look/reader/markColors"
@@ -302,6 +303,14 @@ export function Epub({
           }}
           isPlaying={isPlaying}
         />
+        {scrolls || menu ? null : (
+          <PageSides
+            left={page.left}
+            right={page.right}
+            onBack={() => epubViewRef.current?.goBackward()}
+            onNext={() => epubViewRef.current?.goForward()}
+          />
+        )}
       </View>
       <ReaderBar
         book={book}

@@ -92,14 +92,15 @@ export function PlaylistEditor({ id }: { id: string }) {
       finished.rules,
       finished.autoDownload,
     )
-    if (trouble) return setProblem(trouble)
+    // An alert, because the button is there wherever the form is scrolled to.
+    if (trouble) return Alert.alert("The Playlist Isn’t Ready", trouble)
     saveStarted.current = true
     setSaving(true)
     try {
       await savePlaylist(finished)
       router.back()
     } catch (cause) {
-      setProblem(readableError(cause))
+      Alert.alert("The Playlist Couldn’t Be Saved", readableError(cause))
       setSaving(false)
       saveStarted.current = false
     }
@@ -118,7 +119,11 @@ export function PlaylistEditor({ id }: { id: string }) {
             deletePlaylist(draft?.id ?? "").then(
               // Back past the playlist's own page, which is gone now.
               () => router.dismissTo(tabBase(segments)),
-              (cause: unknown) => setProblem(readableError(cause)),
+              (cause: unknown) =>
+                Alert.alert(
+                  "The Playlist Couldn’t Be Deleted",
+                  readableError(cause),
+                ),
             )
           },
         },
@@ -164,7 +169,6 @@ export function PlaylistEditor({ id }: { id: string }) {
             lengths={lengths}
             onLengths={setLengths}
             shows={shows.data ?? []}
-            problem={problem}
             onDelete={creating ? undefined : confirmDelete}
           />
         ) : (

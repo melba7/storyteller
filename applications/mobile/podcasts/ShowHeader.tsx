@@ -210,7 +210,7 @@ export function ShowHeader({
 }
 
 /** What went wrong, on any cover's colour: iOS's red is not to be read on a dark blue. */
-const PROBLEM = "#ffd0cc"
+export const PROBLEM = "#ffd0cc"
 
 /**
  * The same in the left half of the open phone, beside the episodes. It stands still, and scrolls by

@@ -264,3 +264,15 @@ describe("the place in a book when the phone folds or turns", () => {
     expect(chapter.first()).toBeLessThan(500)
   })
 })
+
+describe("a page that got another size", () => {
+  it("does not tell the place it still has as a new one", () => {
+    // It would get a new time, and with that win over a further place from another device.
+    expect(VIEW).toMatch(
+      /frame\.size != bounds\.size \{ resizedAt = Date\(\) \}/,
+    )
+    expect(VIEW).toMatch(
+      /emitCurrentLocator\(suppressIfPropLocatorVisible: Date\(\)\.timeIntervalSince\(resizedAt\) < \d\)/,
+    )
+  })
+})

@@ -11,7 +11,7 @@ import {
   User,
 } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { FlatList, ScrollView, StyleSheet, View } from "react-native"
+import { FlatList, StyleSheet, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
@@ -130,17 +130,18 @@ export function BooksSearch() {
       <Halves
         left={
           halves ? (
-            <ScrollView
+            <FlatList
               className="bg-background flex-1"
+              data={bookItems(found)}
+              keyExtractor={({ key }) => key}
+              renderItem={({ item }) => <Row item={item} />}
+              initialNumToRender={8}
+              windowSize={7}
               contentInsetAdjustmentBehavior="automatic"
               contentContainerStyle={{ paddingBottom: SPACE.shelves }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
-            >
-              {bookItems(found).map((item) => (
-                <Row key={item.key} item={item} />
-              ))}
-            </ScrollView>
+            />
           ) : null
         }
       >

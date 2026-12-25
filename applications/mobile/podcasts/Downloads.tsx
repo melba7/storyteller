@@ -18,7 +18,7 @@ import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { TRY_AGAIN, useFreeHeight, useLatestAction } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
-import { useEpisodesByIds } from "./hooks"
+import { useEpisodesByIds, useShows } from "./hooks"
 import { playAll } from "./playAll"
 import {
   confirmDelete,
@@ -73,8 +73,10 @@ function DownloadList({
     [episodes.data],
   )
   const { chosen, onChoose } = beside ?? {}
-  // Without the episodes every row would read as one that left the library.
-  const rows = episodes.data ? list : []
+  // Without the episodes and the shows every row would read as one that left the library.
+  const shows = useShows()
+  const rows = episodes.data && shows.data ? list : []
+  const problem = episodes.error ?? shows.error
   const place = useStandingList(
     "downloads",
     rows.length,
@@ -143,14 +145,15 @@ function DownloadList({
         />
       }
       ListEmptyComponent={
-        !loaded ? undefined : episodes.loading && ids.length > 0 ? (
+        !loaded ? undefined : (episodes.loading || shows.loading) &&
+          ids.length > 0 ? (
           <RowsSkeleton place="padded" episodes />
-        ) : episodes.error ? (
+        ) : problem ? (
           <EmptyState
             icon={CloudOff}
             tone="error"
             title="Your Downloads Couldn’t Be Read"
-            body={episodes.error}
+            body={problem}
             action={TRY_AGAIN}
           />
         ) : (

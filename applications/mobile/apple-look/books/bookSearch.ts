@@ -38,6 +38,25 @@ const wordsOf = (text: string) =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word !== "")
 
+const cutNames = new Map<string, string[]>()
+
+/**
+ * The words of a name, and those with a sign in them in one piece too: "Ender's" is found by
+ * "enders", "J. K." by "jk" and "Spider-Man" by "spiderman". Every name is cut only once, because
+ * the search runs at each letter.
+ */
+function wordsIn(name: string): string[] {
+  const before = cutNames.get(name)
+  if (before) return before
+  const words = plain(name)
+    .replace(/\b(\p{L})\.\s*(?=\p{L}\.)/gu, "$1")
+    .split(/\s+/)
+    .map((word) => word.replace(/[^\p{L}\p{N}]+/gu, ""))
+  const all = [...wordsOf(name), ...words]
+  cutNames.set(name, all)
+  return all
+}
+
 /** How well a word that was typed fits the words of a name: whole, its beginning, or inside. */
 function fits(term: string, words: readonly string[]): number {
   let best = 0
@@ -50,12 +69,12 @@ function fits(term: string, words: readonly string[]): number {
 }
 
 const names = (things: readonly { name: string }[]) =>
-  things.flatMap(({ name }) => wordsOf(name))
+  things.flatMap(({ name }) => wordsIn(name))
 
 /** Every word has to fit somewhere. A title counts more than who wrote it, and that more than a tag. */
 function scoreOf(book: Book, terms: readonly string[]): number {
   const places = [
-    [3, wordsOf(`${book.title} ${book.subtitle ?? ""}`)],
+    [3, wordsIn(`${book.title} ${book.subtitle ?? ""}`)],
     [2, names(book.authors)],
     [1.5, names(book.series)],
     [1.2, names(book.narrators)],
@@ -99,7 +118,7 @@ export function searchLibrary<T extends Book>(
       for (const { uuid, name } of book[field]) {
         const known = byUuid.get(uuid)
         if (known) known.count += 1
-        else if (terms.every((term) => fits(term, wordsOf(name)) > 0)) {
+        else if (terms.every((term) => fits(term, wordsIn(name)) > 0)) {
           byUuid.set(uuid, { group, uuid, name, count: 1 })
         }
       }

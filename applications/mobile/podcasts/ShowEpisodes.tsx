@@ -27,6 +27,7 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionSpacer } from "./SelectionBar"
+import { PROBLEM } from "./ShowHeader"
 import { ShowSearchField, SpokenLines, useFieldUp } from "./ShowSearch"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { usePageFrame } from "./usePageFrame"
@@ -50,10 +51,13 @@ export function EpisodesHeading({
   title = "Episodes",
   filter = "all",
   barHeight,
+  problem = null,
 }: {
   title?: string
   filter?: EpisodeFilter
   barHeight: number
+  /** Why the show could not be read again, where its page does not stand beside the list to say it. */
+  problem?: string | null
 }) {
   const tone = useTone()
   const { left, right } = usePageFrame()
@@ -84,6 +88,16 @@ export function EpisodesHeading({
           </Text>
         </View>
       )}
+      {problem ? (
+        <Text
+          variant="second"
+          className={tone.kind === "cover" ? "" : "text-destructive"}
+          style={tone.kind === "cover" ? { color: PROBLEM } : undefined}
+          accessibilityRole="alert"
+        >
+          {problem}
+        </Text>
+      ) : null}
     </View>
   )
 }
@@ -200,6 +214,8 @@ export function ShowEpisodeList({
             title={searching ? "Best Matches" : "Episodes"}
             filter={searching ? "all" : filter}
             barHeight={bar.barHeight}
+            // Beside an episode. The show's own page says it in its head.
+            problem={chosen === undefined ? null : list.problem}
           />
           <ShowSearchField
             term={list.term}

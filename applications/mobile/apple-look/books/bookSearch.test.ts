@@ -38,6 +38,29 @@ const titles = (query: string) =>
   searchLibrary(BOOKS, query).books.map(({ title }) => title)
 
 describe("searchLibrary", () => {
+  it("finds names with signs in them however they are typed", () => {
+    const books = [
+      book("Ender’s Game", { authors: ["Orson Scott Card"] }),
+      book("The Handmaid's Tale", { authors: ["Margaret Atwood"] }),
+      book("The Hobbit", { authors: ["J.R.R. Tolkien"] }),
+      book("The Two Towers", { authors: ["J. R. R. Tolkien"] }),
+      book("Spider-Man", { authors: ["Stan Lee"] }),
+    ]
+    const find = (query: string) =>
+      searchLibrary(books, query).books.map(({ title }) => title)
+    expect(find("enders game")).toEqual(["Ender’s Game"])
+    expect(find("ender's")).toEqual(["Ender’s Game"])
+    expect(find("handmaids")).toEqual(["The Handmaid's Tale"])
+    expect(find("jrr tolkien")).toEqual(["The Hobbit", "The Two Towers"])
+    expect(find("j.r.r. tolkien")).toEqual(["The Hobbit", "The Two Towers"])
+    expect(find("spiderman")).toEqual(["Spider-Man"])
+    expect(find("spider man")).toEqual(["Spider-Man"])
+    expect(searchLibrary(books, "jrr").groups.map(({ name }) => name)).toEqual([
+      "J.R.R. Tolkien",
+      "J. R. R. Tolkien",
+    ])
+  })
+
   it("finds nothing for nothing", () => {
     expect(searchLibrary(BOOKS, "  ")).toEqual({ books: [], groups: [] })
     expect(searchLibrary(BOOKS, "!?")).toEqual({ books: [], groups: [] })

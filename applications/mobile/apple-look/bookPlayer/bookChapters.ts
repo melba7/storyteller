@@ -35,6 +35,11 @@ type Contents = {
   >[]
 }
 
+/** The entries of a list of contents as they stand under each other, with their parts. */
+export function inOrder(links: readonly ReadiumLink[] = []): ReadiumLink[] {
+  return links.flatMap((link) => [link, ...inOrder(link.children)])
+}
+
 /** Every chapter with its place and length. Those of a part ("Part One") follow the part. */
 export function bookChapters({
   toc,
@@ -42,7 +47,7 @@ export function bookChapters({
   tracks,
 }: Contents): BookChapter[] {
   const links: { href: string; title?: string | undefined }[] = toc
-    ? toc.flatMap((link) => [link, ...(link.children ?? [])])
+    ? inOrder(toc)
     : tracks.map(({ relativeUri, title }) => ({ href: relativeUri, title }))
   const files = new Map(
     (readingOrder ?? tracks.map(({ relativeUri: href }) => ({ href }))).map(

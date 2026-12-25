@@ -1,6 +1,6 @@
 // LOFI-FORK: the GitHub backup of the Mac's ad finding (see FORK.md).
 import { useEffect, useState } from "react"
-import { View } from "react-native"
+import { Alert, View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
 import {
@@ -52,13 +52,29 @@ export function BackupPage() {
           <ActionRow
             title="Disconnect"
             destructive
-            onPress={() => void clearBackup().then(() => setConnected(null))}
+            onPress={() => askToDisconnect(() => setConnected(null))}
           />
         </GroupedSection>
       ) : connected === null ? (
         <BackupForm onSaved={setConnected} />
       ) : null}
     </SettingsPage>
+  )
+}
+
+/** The token is gone with it, and GitHub shows a token only once. */
+function askToDisconnect(onDone: () => void) {
+  Alert.alert(
+    "Disconnect GitHub?",
+    "The phone forgets the repository and its token. To connect again you need a token once more.",
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Disconnect",
+        style: "destructive",
+        onPress: () => void clearBackup().then(onDone),
+      },
+    ],
   )
 }
 

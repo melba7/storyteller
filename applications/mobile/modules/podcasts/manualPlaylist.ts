@@ -159,10 +159,16 @@ export async function runPlayAll(
   for (const step of plan.queue) await ops.queue(step.id, step.place)
 }
 
+/**
+ * So many of a long list go to Up Next at most. A smart playlist can have hundreds, Up Next draws
+ * each of its rows, and the listener's own queue would lie under all of them.
+ */
+export const PLAY_ALL_MOST = 50
+
 export function playAllPlan(ids: readonly string[]): {
   play: string | null
   queue: { id: string; place: "next" | "last" }[]
 } {
-  const [first, ...rest] = ids
+  const [first, ...rest] = ids.slice(0, PLAY_ALL_MOST)
   return { play: first ?? null, queue: upNextOrder(rest, "next") }
 }

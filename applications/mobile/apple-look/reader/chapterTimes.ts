@@ -1,15 +1,10 @@
 // LOFI-FORK: the times beside the chapters in the reader's contents (see FORK.md).
-import { bookChapters } from "@/apple-look/bookPlayer/bookChapters"
+import { bookChapters, inOrder } from "@/apple-look/bookPlayer/bookChapters"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import {
   type ReadiumLink,
   type ReadiumManifest,
 } from "@/modules/readium/src/Readium.types"
-
-/** The entries as they stand under each other, with their parts. */
-function inOrder(links: readonly ReadiumLink[] = []): ReadiumLink[] {
-  return links.flatMap((link) => [link, ...inOrder(link.children)])
-}
 
 /**
  * How long each entry of the contents is heard, as the player's list says it. The audio's own

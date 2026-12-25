@@ -148,10 +148,10 @@ export function MoreReading({ bookUuid }: { bookUuid: UUID | undefined }) {
         )}
       </GroupedSection>
       {bookUuid ? (
-        <GroupedSection>
+        <GroupedSection footer="Books whose settings you have changed keep their own.">
           <ActionRow
-            title="Use for All Books"
-            label="Use these settings for all books"
+            title="Use as the Default"
+            label="Use these settings for the books that have none of their own"
             disabled={dequal(all, preferences)}
             onPress={() => {
               void setAsDefaults({ bookUuid })

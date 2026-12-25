@@ -33,6 +33,7 @@ import { TopShade } from "./TopShade"
 import { useArtworkColor } from "./useArtworkColor"
 import { useBarOverPicture } from "./useBarOverPicture"
 import { useClearTop } from "./useClearTop"
+import { useHeldPlace } from "./useHeldPlace"
 import { usePageFrame } from "./usePageFrame"
 import { usePreview } from "./usePreview"
 import { closeOpenRow } from "./useSwipeRow"
@@ -168,6 +169,8 @@ function PreviewList({
 } & Pick<ReturnType<typeof useBarOverPicture>, "barHeight" | "onScroll">) {
   const tone = useTone()
   const { left, right } = usePageFrame()
+  // The head comes and goes above the rows when the phone is folded.
+  const held = useHeldPlace()
   const list = useRef<FlatList<StoredEpisode>>(null)
   const scrolled = useRef(false)
   const target = useMemo(
@@ -237,7 +240,11 @@ function PreviewList({
       keyExtractor={episodeKey}
       contentInsetAdjustmentBehavior="automatic"
       scrollEventThrottle={32}
-      onScroll={onScroll}
+      onScroll={(event) => {
+        held.onScroll(event)
+        onScroll(event)
+      }}
+      maintainVisibleContentPosition={held.maintainVisibleContentPosition}
       ListHeaderComponent={
         <>
           {head}

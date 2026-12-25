@@ -3,7 +3,6 @@ import { View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
 import { ActionRow, MenuRow, SwitchRow } from "@/apple-look/settings/rows"
-import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
 import {
   AUTO_DOWNLOAD_LIMIT,
@@ -47,7 +46,6 @@ export function PlaylistForm({
   lengths,
   onLengths,
   shows,
-  problem,
   onDelete,
 }: {
   draft: Playlist
@@ -55,7 +53,6 @@ export function PlaylistForm({
   lengths: Lengths
   onLengths: (lengths: Lengths) => void
   shows: readonly Show[]
-  problem: string | null
   /** Asks and then deletes; a playlist that is being made has none. */
   onDelete?: (() => void) | undefined
 }) {
@@ -65,15 +62,6 @@ export function PlaylistForm({
     onDraft({ ...draft, rules: { ...rules, ...patch } })
   return (
     <View style={{ paddingLeft: left, paddingRight: right }}>
-      {problem ? (
-        <Text
-          variant="second"
-          className="text-destructive px-5 pt-3"
-          accessibilityRole="alert"
-        >
-          {problem}
-        </Text>
-      ) : null}
       <GroupedSection title="Name" className="mt-3">
         <NameRow
           value={draft.title}

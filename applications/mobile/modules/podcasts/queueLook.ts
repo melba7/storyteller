@@ -67,8 +67,8 @@ export function queueDateWords(
 }
 
 /**
- * How long the episode takes at its speed: "13m", or "8m left" once it has been started. Empty
- * when the length is not known or nothing is left.
+ * How long the episode is ("13m"), or once it has been started what is left of it at its speed
+ * ("8m left"). Empty when the length is not known or nothing is left.
  */
 export function queueTimeWords(item: UpNextItem, speed = 1): string {
   const { duration, position } = item
@@ -76,8 +76,9 @@ export function queueTimeWords(item: UpNextItem, speed = 1): string {
   const started = position > 0
   const left = started ? duration - position : duration
   if (left <= 0) return ""
+  if (!started) return shortLength(left)
   const text = shortLength(ownTime(left, speed))
-  return text === "" || !started ? text : `${text} left`
+  return text === "" ? "" : `${text} left`
 }
 
 /**

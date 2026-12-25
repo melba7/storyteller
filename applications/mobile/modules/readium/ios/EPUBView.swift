@@ -302,6 +302,7 @@ class EPUBView: ExpoView {
     private let pagedLayoutBehavior = PagedEPUBLayoutBehavior()
     private let scrollLayoutBehavior = ScrollEPUBLayoutBehavior()
     private var initialLocatorEmissionInProgress = false
+    private var resizedAt = Date.distantPast // LOFI-FORK
 
     private func javascriptStringLiteral(_ value: String) -> String {
         guard let data = try? JSONEncoder().encode(value),
@@ -1023,6 +1024,8 @@ class EPUBView: ExpoView {
             return
         }
 
+        // LOFI-FORK: see `locationDidChange`
+        if navigatorView.frame.size != bounds.size { resizedAt = Date() }
         navigatorView.frame = bounds
     }
 
@@ -1508,7 +1511,9 @@ extension EPUBView: EPUBNavigatorDelegate {
                 return
             }
 
-            await self.emitCurrentLocator()
+            // LOFI-FORK: a page that only got another size stands at the same place. Told anew, the
+            // place got a new time, and with it won over a further one from another device.
+            await self.emitCurrentLocator(suppressIfPropLocatorVisible: Date().timeIntervalSince(resizedAt) < 3)
         }
     }
 

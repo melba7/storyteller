@@ -1,7 +1,7 @@
 // LOFI-FORK: the short line that says what was just done (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
-import { TOAST_MS, UNDO_MS, createToasts } from "./toastStore"
+import { TOAST_MS, UNDO_MS, UNDO_SPOKEN_MS, createToasts } from "./toastStore"
 
 function setup() {
   const waiting: { run: () => void; ms: number; off: boolean }[] = []
@@ -43,6 +43,21 @@ describe("the line that says what was done", () => {
     toasts.undo()
     expect(undo).toHaveBeenCalledTimes(1)
     expect(toasts.get()).toBeNull()
+  })
+
+  it("waits longer for somebody who has to find its Undo by ear", () => {
+    const { toasts, waiting } = setup()
+    toasts.show({ text: "Archived", undo: () => {} })
+    const { key } = toasts.get()!
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    expect(waiting.map(({ ms, off }) => [ms, off])).toEqual([
+      [UNDO_MS, true],
+      [UNDO_SPOKEN_MS, false],
+    ])
+    // The answer about VoiceOver came late: another line is there by then.
+    toasts.show({ text: "Saved" })
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    expect(waiting.at(-1)).toMatchObject({ ms: TOAST_MS, off: false })
   })
 
   it("is drawn in one place, the one on top", () => {

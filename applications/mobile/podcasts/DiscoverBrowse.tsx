@@ -64,6 +64,7 @@ export function DiscoverBrowse() {
   function again() {
     charts.retry()
     top.retry()
+    forYou.retry()
   }
 
   return (

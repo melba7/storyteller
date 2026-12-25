@@ -59,7 +59,7 @@ export function LofiAtmosphereControls({
   const [quietest = -40, loudest = 0] = sounds.levelRange
   const level = Math.min(loudest, Math.max(quietest, sounds.levelDB))
   const isUsual = Math.round(level) === Math.round(sounds.defaultLevelDB)
-  const steps = soundSteps(sounds.intensity)
+  const steps = soundSteps(sounds.intensity, sounds.defaultIntensity)
   const step = steps.find((each) => each.chosen)?.label
   const without = ofBook ? soundlessBook(status) : null
   const still = !sounds.enabled || without !== null
@@ -150,9 +150,9 @@ export function LofiAtmosphereControls({
           howMuch
         ) : (
           <Menu
-            actions={steps.map(({ value, label, chosen }) => ({
+            actions={steps.map(({ value, label, chosen, usual }) => ({
               id: String(value),
-              title: label,
+              title: usual ? `${label} (Usual)` : label,
               state: chosen ? "on" : "off",
               onPress: () => void atmosphere.setIntensity(value),
             }))}

@@ -125,11 +125,32 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
+  it("do not promise a book's settings for all books, as the others may have their own", () => {
+    // setBookPreferencesAsDefaults writes what books without settings of their own use, nothing more.
+    expect(code("apple-look/reader/ReadingPanel.tsx")).not.toContain(
+      "Use for All Books",
+    )
+  })
+
+  it("tell a listener how a place is kept, who has no page with a bookmark to tap", () => {
+    expect(sheet("Bookmarks")).toMatch(
+      /format === "audiobook"\s+\? "Choose Add Bookmark/,
+    )
+    expect(sheet("Highlights")).not.toContain("colour")
+  })
+
   it("say a speed of 1.25 in the reader's menu as the speed sheet does", () => {
     // `speedWords` has room for one digit only and made 1.3 of it.
     const menu = code("apple-look/reader/ReaderMore.tsx")
     expect(menu).toContain("speed: speedWord(speeds.reading)")
     expect(menu).not.toContain("speedWords")
+  })
+
+  it("leave no side of the page dead: a tap or a swipe beside the words turns it too", () => {
+    // An open phone keeps 84 free at both sides, where the thumbs are, and the page has no touch there.
+    expect(code("components/Epub.tsx")).toMatch(
+      /<PageSides\s+left=\{page\.left\}\s+right=\{page\.right\}/,
+    )
   })
 
   it("keep their rows at most 480 wide in the middle of a wide sheet", () => {
