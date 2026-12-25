@@ -138,10 +138,13 @@ Files and folders that belong to the fork, which upstream never touches:
   (`docs/BOOKS-APPLE-DESIGN.md`). It also holds what both halves of the app
   share: the menus (`MenuView.tsx`), the frame that lets VoiceOver read a tile
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
-  light and the dark look (`themeColors.ts`, `cardColor.ts`), the Back button of
-  a book that takes long to open (`LateBackButton.tsx`) and the touches that
-  React Native 0.88.0 loses when the picture in a button changes under the
-  finger (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
+  app and of the reader (`AppTheme.tsx`, `ReaderTheme.tsx`, `themeColors.ts`,
+  `readingColors.ts`), a cover's main colour (`coverMain.ts`,
+  `coverPalette.ts`), Apple's symbols (`AppleSymbol.ios.tsx`,
+  `symbolNames.ts`), the buttons (`Buttons.tsx`), the Back button of a book that
+  takes long to open (`LateBackButton.tsx`) and the touches that React Native
+  0.88.0 loses when the picture in a button changes under the finger
+  (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
   fails when one goes back to what caused a bug before, such as a menu of
   SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
@@ -166,13 +169,17 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   listening screens. It opens a panel with on and off, the sounds' volume, how
   much is going on and the car setting.
 - `applications/mobile/global.css` (2 markers): one `@import` of
-  `podcasts/themes.css`, which declares the Podcasts section's extra themes
-  (Extra Dark, Midnight, Paper, Forest) as Uniwind variants, and a block at the
-  end that gives the app's own light and dark themes Apple's colours. The block
-  sits at the end because Uniwind allows `@import` only at the top of the file,
-  where the upstream values after it would win.
-- `applications/mobile/metro.config.js` (1 marker): lists those four theme names
-  in `extraThemes`, so Uniwind builds their colours.
+  `podcasts/themes.css`, which declares the app's extra themes (Extra Dark,
+  Midnight, Paper, Forest) and the reader's two (`reader-light`, `reader-dark`)
+  as Uniwind variants, and a block at the end that gives the app's own light and
+  dark themes Apple's colours. The block sits at the end because Uniwind allows
+  `@import` only at the top of the file, where the upstream values after it
+  would win.
+- `applications/mobile/metro.config.js` (1 marker): lists those six theme names
+  in `extraThemes`, so Uniwind builds their colours. `apple-look/AppTheme.tsx`
+  gives the whole app the theme chosen under Appearance, and
+  `apple-look/ReaderTheme.tsx` gives a book's page the colours of the reading
+  theme.
 - `applications/mobile/app/_layout.tsx` (2 markers): the app's theme around both
   halves (`apple-look/AppTheme.tsx`). The reader has its own inside it.
 - `applications/mobile/app/(root)/index.tsx` (16 markers): on iOS Books is in the
@@ -273,9 +280,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   stopped download ends instead of hanging, and a sync no longer stops at one
   odd book. The download queue is upstream's from 2.13 with this version's
   downloader, so take upstream's file when 2.13 is merged.
-- Light and dark: `store/listeners/themeListener.ts` (4 markers) gives cards a
-  colour that can be seen on the page and gives both looks the colours of their
-  chosen theme. `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
+- Light and dark: `store/listeners/themeListener.ts` (2 markers) gives the
+  reader's two themes the colours of the chosen reading themes, which no longer
+  colour the rest of the app, and sets the look of the app's window.
+  `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
   theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
   starts a new theme as the look on the screen.
 - Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
@@ -284,7 +292,8 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `components/LoginButton.tsx` answers an incomplete address,
   `components/FontLoader.tsx` (1) no longer leaves an empty box,
   `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,
-  `components/ui/icon.tsx` (1) fills an icon with its own colour and
+  `components/ui/icon.tsx` (2) draws Apple's symbol for each icon on iOS
+  (`apple-look/symbolNames.ts`) and fills an icon with its own colour, and
   `store/selectors/bookshelfSelectors.ts` (2) says "under 1 min" and never
   counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in

@@ -16,7 +16,7 @@ function Input({
   return (
     <TextInput
       className={cn(
-        "bg-input text-foreground flex min-h-10 w-full min-w-0 flex-row items-center rounded-xl px-3 py-1 text-[17px] leading-5",
+        "bg-input text-foreground flex min-h-11 w-full min-w-0 flex-row items-center rounded-[22px] px-4 py-1 text-[17px] leading-5",
         props.editable === false &&
           cn(
             "opacity-50",
