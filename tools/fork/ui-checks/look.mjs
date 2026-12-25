@@ -105,7 +105,7 @@ const step = (more) =>
   hands.do({
     screen: places[position].screen ?? onlyScreen,
     pid,
-    limit: 20_000,
+    limit: 12_000,
     ...more,
   })
 
@@ -258,15 +258,17 @@ if (empty.length > 0) {
 if (full.length > 0) {
   ids ??= await fill()
   await took("start", start)
-  // The Books mini player shows the book that was opened in the player since the app started.
+  // The Books mini player shows the book that was opened in the player since the app started, and
+  // the reader draws a book's highlights only when it opens it for the second time.
   if (full.some(({ kind }) => kind === "books")) {
-    await took("the book in the player", () =>
-      step({
-        open: `storyteller:///listen/${ids.lamp}?format=readaloud`,
-        first: 4000,
-        quiet: 600,
-      }),
-    )
+    for (const page of ["listen", "read"])
+      await took(`the book on the page ${page}`, () =>
+        step({
+          open: `storyteller:///${page}/${ids.lamp}?format=readaloud`,
+          first: 4000,
+          quiet: 600,
+        }),
+      )
   }
   await walk(full, ids)
 }
