@@ -6,7 +6,7 @@ import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { type ShelfEntry } from "@/modules/podcasts/home"
-import { agoLabel } from "@/modules/podcasts/homeLook"
+import { agoLabel, cardLabel } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
 import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
 
@@ -16,6 +16,7 @@ import { useEpisodeMenu } from "./EpisodeMenu"
 import { MenuPeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
+import { useDownloadState } from "./useDownloads"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 import { useTileScale } from "./useTileScale"
@@ -53,6 +54,7 @@ function ContinueRow({
   const picture = episode.imageUrl ?? show.imageUrl
   const heard = episode.lastPlayedAt ?? episode.publishedAt
   const line = heard === null ? show.title : agoLabel(heard, now)
+  const download = useDownloadState(episode.id)
   const left = COVER + GAP
   return (
     <View style={{ width, height }}>
@@ -67,7 +69,12 @@ function ContinueRow({
           size="row"
           style={{ width, height, flexDirection: "row", gap: GAP }}
           accessibilityRole="button"
-          accessibilityLabel={`${episode.title}, ${show.title}. ${line}`}
+          accessibilityLabel={cardLabel(
+            episode.title,
+            show.title,
+            line,
+            download,
+          )}
         >
           <Artwork uri={picture} size={COVER} />
           <View className="flex-1">

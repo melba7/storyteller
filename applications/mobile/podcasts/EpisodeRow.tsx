@@ -6,13 +6,9 @@ import { Pressable, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-import {
-  rowMeta,
-  rowState,
-  showsRowDownload,
-} from "@/modules/podcasts/episodeLook"
+import { rowMeta, rowState } from "@/modules/podcasts/episodeLook"
 import { dateLineParts, stripHtml } from "@/modules/podcasts/episodeRowLook"
-import { CHOSEN, END_OUT, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
+import { CHOSEN, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { spokenLength } from "@/modules/podcasts/lengths"
@@ -32,12 +28,12 @@ import { sameRowProps } from "@/modules/podcasts/sameProps"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { Artwork } from "./Artwork"
-import { DownloadButton } from "./DownloadButton"
-import { EpisodePill } from "./EpisodeButtons"
+import { DownloadSign } from "./DownloadSign"
+import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
 import { EpisodeMenuButton, useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeRowSwipe } from "./EpisodeRowSwipe"
 import { useEpisodeStatus } from "./PlayButton"
-import { DownloadSign, OrderRowLook, rowSigns } from "./RowLook"
+import { OrderRowLook, rowSigns } from "./RowLook"
 import { SFIcon } from "./SFIcon"
 import { pick, tap } from "./haptics"
 import { openHeldMenu } from "./heldMenu"
@@ -175,6 +171,12 @@ function EpisodeRowView({
     Podcasts === null ? null : (
       <EpisodeMenuButton menu={menu} title={episode.title} />
     )
+  // On the Downloaded page every row would say that it is on the phone.
+  const sign =
+    download === undefined ||
+    (from === "downloads" && download.state === "downloaded")
+      ? {}
+      : { sign: <DownloadSign info={download} /> }
 
   const body =
     size === "order" ? (
@@ -183,15 +185,7 @@ function EpisodeRowView({
         title={episode.title}
         titleColor={titleColor}
         text={line ?? [...dateParts, length].filter(Boolean).join(" \u00b7 ")}
-        sign={
-          // On the Downloaded page every row would have it.
-          from === "downloads" && download?.state === "downloaded" ? null : (
-            <DownloadSign
-              info={download}
-              colors={{ muted: tone.quiet, tint: tone.accent }}
-            />
-          )
-        }
+        {...sign}
         line={!last && !chosen}
         end={end === undefined && !picking ? more : end}
         spoken={spoken}
@@ -208,7 +202,6 @@ function EpisodeRowView({
               signs={rowSigns({
                 played,
                 saved,
-                downloaded: download?.state === "downloaded",
                 video,
                 color: tone.quiet,
               })}
@@ -248,19 +241,7 @@ function EpisodeRowView({
           pointerEvents={picking ? "none" : "auto"}
         >
           <EpisodePill episode={episode} show={show} />
-          {picking ? null : (
-            // The buttons are 44 to touch and 29 high in the row; the "…" ends 4 before the edge.
-            <View
-              className="-my-2 flex-row items-center"
-              style={{ marginRight: -END_OUT }}
-            >
-              {Podcasts !== null &&
-              showsRowDownload(episode.id, downloadInfo?.state) ? (
-                <DownloadButton episode={episode} size={44} quiet />
-              ) : null}
-              {more}
-            </View>
-          )}
+          {picking ? null : <EpisodeEnd episode={episode} menu={menu} />}
         </View>
       </View>
     )

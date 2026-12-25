@@ -273,6 +273,13 @@ finds (Search, the charts, Trending Episodes). The gap to the cover is 12, the
 line under a row starts at its words, and the dots stand at the row's end. One
 line of facts under the title, then the pill, then the rows.
 
+**A download has one place**, before the dots, on rows and on cards: a round
+arrow to tap, a ring while it waits and loads, an exclamation mark after it
+failed, and the arrow filled and quiet once the episode is on the phone. That
+last one is no button. All four are 16 across, so nothing moves. A row in an
+order has no arrow to tap (its swipe downloads), and Downloaded shows none for
+what is on the phone.
+
 **Player.** The cover's colour, darker towards the bottom. Picture 276 while
 playing and 201 when paused (closed). Cover, date, title, show. The track with
 chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,

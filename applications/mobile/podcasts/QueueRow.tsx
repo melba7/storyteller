@@ -27,8 +27,9 @@ import {
 } from "@/modules/podcasts/queueLook"
 import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 
+import { DownloadSign } from "./DownloadSign"
 import { DOWNLOAD_TITLES } from "./EpisodeMenu"
-import { DownloadSign, OrderRowLook, type RowColors } from "./RowLook"
+import { OrderRowLook, type RowColors } from "./RowLook"
 import { pressDownload, useDownload } from "./useDownloads"
 
 /** Where a row's words start: the picture and the gap after it. The separators start there. */
@@ -57,12 +58,13 @@ export function QueueRowContent({
   speed: number
   colors: QueueColors
 }) {
+  const download = useDownload(item.id)
   return (
     <OrderRowLook
       uri={item.artworkUrl ?? null}
       title={item.title}
       text={queueMetaText(item, episode, speed, Date.now())}
-      sign={<DownloadSign info={useDownload(item.id)} colors={colors} />}
+      sign={download ? <DownloadSign info={download} colors={colors} /> : null}
       colors={colors}
     />
   )

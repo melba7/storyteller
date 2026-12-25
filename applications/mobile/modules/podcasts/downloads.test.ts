@@ -12,6 +12,7 @@ import {
   notFailedIdsReader,
   downloadsSummary,
   downloadMenuTitle,
+  downloadPressWords,
   formatStorage,
   mapFromList,
   shouldDownloadOnPlay,
@@ -86,6 +87,19 @@ describe("downloadFraction", () => {
         }),
       ),
     ).toBe(1)
+  })
+})
+
+describe("downloadPressWords", () => {
+  it("says only what a tap does: the row's words say how the download stands", () => {
+    expect(downloadPressWords("download", "Ep 1")).toBe("Download Ep 1")
+    expect(downloadPressWords("cancel", "Ep 1")).toBe(
+      "Cancel the download of Ep 1",
+    )
+    expect(downloadPressWords("retry", "Ep 1")).toBe("Download Ep 1 again")
+    expect(downloadPressWords("delete", "Ep 1")).toBe(
+      "Remove the download of Ep 1",
+    )
   })
 })
 

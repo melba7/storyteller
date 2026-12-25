@@ -36,16 +36,21 @@ export function pressEpisode(
 const RING_WIDTH = 3
 const RING_GAP = 2
 
-/** A ring: a faint track and the done part on top, from the top. `line` is how thick it is. */
+/**
+ * A ring: a faint track and the done part on top, from the top. `line` is how thick it is. A small
+ * ring that is seen before anything is done gets a track of its own colour, `rest`.
+ */
 export function ProgressRing({
   fraction,
   size,
   color,
+  rest,
   line = RING_WIDTH,
 }: {
   fraction: number
   size: number
   color: string
+  rest?: string
   line?: number
 }) {
   const radius = (size - line) / 2
@@ -64,7 +69,11 @@ export function ProgressRing({
       style={{ position: "absolute" }}
       pointerEvents="none"
     >
-      <Circle {...common} stroke={color} strokeOpacity={0.2} />
+      <Circle
+        {...common}
+        stroke={rest ?? color}
+        strokeOpacity={rest === undefined ? 0.2 : 0.6}
+      />
       {fraction > 0 ? (
         <Circle
           {...common}

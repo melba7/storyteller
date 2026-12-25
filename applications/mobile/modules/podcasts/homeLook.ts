@@ -6,8 +6,10 @@ import { BUTTON, SPACE } from "@/apple-look/look"
 
 import { cadenceWord } from "./cadence"
 import { type ShelfEntry } from "./home"
+import type { DownloadInfo } from "./index"
 import { formatEpisodeDate } from "./library"
 import { withoutLinks } from "./notesLinks"
+import { queueDownloadWords } from "./queueLook"
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -37,6 +39,22 @@ export function cardLine(entry: ShelfEntry, now: number): string {
       ? episode.publishedAt
       : (episode.lastPlayedAt ?? episode.publishedAt)
   return at === null ? word : `${word} · ${agoLabel(at, now)}`
+}
+
+/**
+ * A card to VoiceOver: its title, its show, its line and how its download stands. The sign of the
+ * download has no words of its own.
+ */
+export function cardLabel(
+  title: string,
+  show: string,
+  line: string,
+  download: DownloadInfo["state"] | undefined,
+): string {
+  const words = [line, queueDownloadWords(download)].filter(
+    (part) => part !== "",
+  )
+  return `${title}, ${show}. ${words.join(", ")}`
 }
 
 const ENTITIES: Record<string, string> = {

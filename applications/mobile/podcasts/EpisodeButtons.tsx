@@ -3,20 +3,14 @@ import { Pause, Play } from "lucide-react-native"
 import { View } from "react-native"
 
 import { SmallPill } from "@/apple-look/Buttons"
-import { useTone } from "@/apple-look/Tone"
-import { BUTTON } from "@/apple-look/look"
-import { downloadLook } from "@/modules/podcasts/downloads"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import { END_OUT } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
-import { isPreviewId } from "@/modules/podcasts/preview"
 
 import { DownloadButton } from "./DownloadButton"
 import { EpisodeMenuButton, type EpisodeMenuState } from "./EpisodeMenu"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
-import { useDownload } from "./useDownloads"
 import { useEpisodeSpeed } from "./useListenSpeed"
 
 /** The play button of a card or a row: what is left of it, with a short bar once it was started. */
@@ -57,7 +51,7 @@ export function EpisodePill({
   )
 }
 
-/** The dots that open an episode's menu, and the download arrow until it is on the phone. */
+/** What a row and a card end with: how the episode's download stands, and the dots of its menu. */
 export function EpisodeEnd({
   episode,
   menu,
@@ -65,26 +59,14 @@ export function EpisodeEnd({
   episode: StoredEpisode
   menu: EpisodeMenuState
 }) {
-  const { quiet, kind } = useTone()
-  const look = downloadLook(useDownload(episode.id), episode.title)
-  const canDownload =
-    !isLocalEpisodeId(episode.id) &&
-    !isPreviewId(episode.id) &&
-    look.icon !== "done"
   return (
-    // The dots end where the words do; the areas to touch reach past them.
+    // The dots end where the words do; the areas to touch reach past them, and past the line.
     <View
-      className="ml-auto flex-row items-center"
+      className="-my-2 ml-auto flex-row items-center"
       style={{ marginRight: -END_OUT }}
+      pointerEvents="box-none"
     >
-      {canDownload ? (
-        <DownloadButton
-          episode={episode}
-          size={BUTTON.touch}
-          quiet
-          {...(kind === "cover" ? { tone: "onColor", ink: quiet } : {})}
-        />
-      ) : null}
+      <DownloadButton episode={episode} />
       {Podcasts === null ? null : (
         <EpisodeMenuButton menu={menu} title={episode.title} />
       )}

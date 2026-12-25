@@ -191,6 +191,23 @@ export function downloadMenuTitle(action: DownloadAction): string {
   }
 }
 
+/** A download button to VoiceOver where the words beside it say how the download stands. */
+export function downloadPressWords(
+  action: DownloadAction,
+  title: string,
+): string {
+  switch (action) {
+    case "download":
+      return `Download ${title}`
+    case "retry":
+      return `Download ${title} again`
+    case "cancel":
+      return `Cancel the download of ${title}`
+    case "delete":
+      return `Remove the download of ${title}`
+  }
+}
+
 const UNITS = ["bytes", "KB", "MB", "GB", "TB"]
 
 /** A size the way the phone's settings write it: "340 MB", "1.2 GB" (thousands, not 1024s). */

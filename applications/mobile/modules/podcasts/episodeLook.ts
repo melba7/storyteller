@@ -94,14 +94,16 @@ export function rowMeta({
 }
 
 /**
- * Whether a row has its own download button: for a feed episode that is not on the phone yet.
- * A preview episode and an added file have nothing to download.
+ * What stands in a row's or a card's place for the download, before its dots: a button until the
+ * episode is on the phone, then only the sign that it is. A preview episode and an added file have
+ * nothing to download.
  */
-export function showsRowDownload(
+export function downloadPlace(
   id: string,
   state: DownloadInfo["state"] | undefined,
-): boolean {
-  return !isPreviewId(id) && !isLocalEpisodeId(id) && state !== "downloaded"
+): "button" | "sign" | null {
+  if (isPreviewId(id) || isLocalEpisodeId(id)) return null
+  return state === "downloaded" ? "sign" : "button"
 }
 
 /** A show page's meta line: its first top-level category and its episode count. */

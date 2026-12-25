@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text"
 import { type CardEntry } from "@/modules/podcasts/home"
 import {
   OVER_CARD_PILL,
+  cardLabel,
   cardLine,
   coverOnCard,
   plainText,
@@ -23,6 +24,7 @@ import { type EpisodeMenuState, useEpisodeMenu } from "./EpisodeMenu"
 import { MenuPeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { playQueued } from "./QueueRow"
+import { useDownloadState } from "./useDownloads"
 import { moveToEnd } from "./useUpNext"
 import { useTileScale } from "./useTileScale"
 
@@ -104,6 +106,7 @@ export function EpisodeCard({
   const ground = cover ? colorOf(cover) : theme.card
   const clear = cover ? `rgba(${cover.join(", ")}, 0)` : `${theme.card}00`
   const line = cardLine(entry, now)
+  const download = useDownloadState(episode.id)
   const notes = plainText(episode.notes)
   const lines = width >= WIDE ? 4 : 3
   const scale = Math.min(useTileScale(), WORDS_MAX_SCALE)
@@ -117,7 +120,7 @@ export function EpisodeCard({
       size="tile"
       style={{ width, height }}
       accessibilityRole="button"
-      accessibilityLabel={`${episode.title}, ${showTitle}. ${line}`}
+      accessibilityLabel={cardLabel(episode.title, showTitle, line, download)}
       {...(noPage && play ? { onPress: play } : {})}
     >
       {alone ? (

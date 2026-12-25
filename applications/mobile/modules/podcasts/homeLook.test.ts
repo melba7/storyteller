@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import { type ShelfEntry } from "./home"
 import {
   agoLabel,
+  cardLabel,
   cardLine,
   coverOnCard,
   pagesOfRows,
@@ -18,6 +19,21 @@ import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
 const now = new Date(2026, 10, 17, 12, 0).getTime()
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
+
+describe("cardLabel", () => {
+  it("says once how the download stands, after the card's own words", () => {
+    const words = ["The Boat", "Sea Stories", "New · 5h ago"] as const
+    expect(cardLabel(...words, undefined)).toBe(
+      "The Boat, Sea Stories. New · 5h ago",
+    )
+    expect(cardLabel(...words, "downloaded")).toBe(
+      "The Boat, Sea Stories. New · 5h ago, Downloaded",
+    )
+    expect(cardLabel(...words, "failed")).toBe(
+      "The Boat, Sea Stories. New · 5h ago, Download failed",
+    )
+  })
+})
 
 describe("agoLabel", () => {
   it("reads minutes, hours and days", () => {

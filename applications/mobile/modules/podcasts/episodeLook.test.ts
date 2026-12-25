@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  downloadPlace,
   playLabel,
   rowMeta,
   rowState,
   showMeta,
-  showsRowDownload,
   splitNotes,
 } from "./episodeLook"
 
@@ -213,16 +213,18 @@ describe("rowMeta", () => {
   })
 })
 
-describe("showsRowDownload", () => {
-  it("is there until the episode is on the phone", () => {
-    expect(showsRowDownload("a", undefined)).toBe(true)
-    expect(showsRowDownload("a", "downloading")).toBe(true)
-    expect(showsRowDownload("a", "failed")).toBe(true)
-    expect(showsRowDownload("a", "downloaded")).toBe(false)
+describe("downloadPlace", () => {
+  it("is a button until the episode is on the phone, then only the sign", () => {
+    expect(downloadPlace("a", undefined)).toBe("button")
+    expect(downloadPlace("a", "queued")).toBe("button")
+    expect(downloadPlace("a", "downloading")).toBe("button")
+    expect(downloadPlace("a", "failed")).toBe("button")
+    expect(downloadPlace("a", "downloaded")).toBe("sign")
   })
-  it("is left off a preview episode and an added file", () => {
-    expect(showsRowDownload("preview:a", undefined)).toBe(false)
-    expect(showsRowDownload("file-a", undefined)).toBe(false)
+  it("is empty for a preview episode and an added file", () => {
+    expect(downloadPlace("preview:a", undefined)).toBeNull()
+    expect(downloadPlace("file-a", undefined)).toBeNull()
+    expect(downloadPlace("file-a", "downloaded")).toBeNull()
   })
 })
 

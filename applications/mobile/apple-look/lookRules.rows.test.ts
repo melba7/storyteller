@@ -29,6 +29,47 @@ describe("the rows of every list", () => {
     expect(row).not.toMatch(/selection\.(?:begin|start)/)
   })
 
+  it("show a download in one place, before the dots, on rows and on cards", () => {
+    const end = code("EpisodeButtons")
+    expect(end.match(/<DownloadButton episode=\{episode\} \/>/g)).toHaveLength(
+      1,
+    )
+    expect(end.indexOf("<DownloadButton")).toBeLessThan(
+      end.indexOf("<EpisodeMenuButton"),
+    )
+    for (const name of ["EpisodeRow", "EpisodeCard", "ContinueShelf"]) {
+      expect(code(name), name).toMatch(
+        /<EpisodeEnd episode=\{episode\} menu=\{menu\} \/>/,
+      )
+      // Not before the date as well.
+      expect(code(name), name).not.toMatch(/arrow\.down|<DownloadButton/)
+    }
+  })
+
+  it("draw a download's four signs in one size, so nothing moves from one to the next", () => {
+    const signs = code("DownloadSign")
+    expect(signs.match(/\bsize=\{[^}]*\}/g)).toEqual([
+      "size={DOWNLOAD.size}",
+      "size={DOWNLOAD.size}",
+    ])
+    expect(signs).toMatch(/width: DOWNLOAD\.size, height: DOWNLOAD\.size/)
+    for (const name of [
+      "arrow.down.circle",
+      "exclamationmark.circle",
+      "arrow.down.circle.fill",
+    ]) {
+      expect(signs, name).toContain(`"${name}"`)
+    }
+  })
+
+  it("leave a finger on the sign of an episode on the phone to the row or the card", () => {
+    const button = code("DownloadButton")
+    expect(button).toMatch(/place === "sign"/)
+    expect(button).toMatch(/pointerEvents="none"/)
+    // The card's press lies under these buttons.
+    expect(code("EpisodeButtons")).toMatch(/pointerEvents="box-none"/)
+  })
+
   it("take their colours from what they stand on", () => {
     for (const name of ["EpisodeRow", "RowLook", "BookmarkRow", "PlayButton"]) {
       expect(code(name), name).toMatch(/= useTone\(\)/)

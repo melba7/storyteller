@@ -25,6 +25,8 @@ export const ORDER_ROW = {
   height: 56,
   picture: 48,
   gap: 12,
+  /** From the words to the sign of the download before the dots or the grip. */
+  beforeSign: 8,
 } as const
 
 /**
@@ -37,6 +39,9 @@ export function orderTitleLines(fontScale: number): 1 | 2 {
 
 /** Where the words of a row in an order start, and so the line under it. */
 export const ORDER_WORDS = ORDER_ROW.picture + ORDER_ROW.gap
+
+/** The signs of a download, all of one size, and how thick the line of the ring is. */
+export const DOWNLOAD = { size: 16, line: 2 } as const
 
 /**
  * The dots, the grip or the bin at a row's end stand in a square of 44 for the finger, which reaches
