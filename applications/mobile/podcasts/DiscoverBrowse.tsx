@@ -108,7 +108,7 @@ export function DiscoverBrowse() {
             <EmptyState
               icon={CloudOff}
               tone="error"
-              title="Couldn't load the charts"
+              title="The Charts Couldn't Be Loaded"
               body={top.error}
               action={{ label: "Try Again", onPress: again }}
             />

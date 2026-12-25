@@ -14,11 +14,12 @@ import { Ring } from "./Ring"
 import { type Way } from "./carryOn"
 import { useCarryOn } from "./useCarryOn"
 
-/** How large the round button is drawn, and how far from the cover's edges it stands. */
-const FACE = 32
+/** How large the round button is drawn on a cover and in a row, and how far from a cover's edges. */
+const FACE = { cover: 28, row: 32 } as const
 const FROM_EDGE = 6
 
-/** The symbols in a square of 32. Each stands in its middle as the eye sees it. */
+/** The square that the symbols are drawn in. Each stands in its middle as the eye sees it. */
+const SQUARE = 32
 const GLYPHS = {
   play: ["M13 11.2v9.6l8-4.8z"],
   pause: ["M12.6 11.4v9.2", "M19.4 11.4v9.2"],
@@ -30,9 +31,16 @@ const GLYPHS = {
 
 const LINE = { play: 1.8, pause: 3.4, book: 0.8 } as const
 
+/** On a cover: a shade of it with a white symbol, so that the button never outshines the title. */
+const ON_COVER = {
+  ground: "rgba(0,0,0,0.5)",
+  track: "rgba(255,255,255,0.3)",
+  accent: "#ffffff",
+} as const
+
 /**
  * What the button looks like, in one drawing: a disc, a ring that shows how far one is, and the
- * symbol of what a tap does. On a cover the disc has the page's colour, in a row a quiet grey.
+ * symbol of what a tap does. On a cover it is a shade of the picture, in a row a quiet grey.
  */
 export function CornerFace({
   glyph,
@@ -44,16 +52,26 @@ export function CornerFace({
   part: number | null
   place?: "cover" | "row"
 }) {
-  const [ground, track, accent] = useCSSVariable([
-    place === "cover" ? "--color-background" : "--color-secondary",
+  const inRow = useCSSVariable([
+    "--color-secondary",
     "--color-accent",
     "--color-primary",
   ]) as [string, string, string]
+  const [ground, track, accent] =
+    place === "cover"
+      ? [ON_COVER.ground, ON_COVER.track, ON_COVER.accent]
+      : inRow
+  const side = FACE[place]
   return (
-    <Svg width={FACE} height={FACE} pointerEvents="none">
-      <Circle cx={FACE / 2} cy={FACE / 2} r={FACE / 2} fill={ground} />
+    <Svg
+      width={side}
+      height={side}
+      viewBox={`0 0 ${SQUARE} ${SQUARE}`}
+      pointerEvents="none"
+    >
+      <Circle cx={SQUARE / 2} cy={SQUARE / 2} r={SQUARE / 2} fill={ground} />
       {part === null ? null : (
-        <Ring side={FACE} width={2} part={part} track={track} fill={accent} />
+        <Ring side={SQUARE} width={2} part={part} track={track} fill={accent} />
       )}
       {GLYPHS[glyph].map((shape) => (
         <Path

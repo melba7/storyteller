@@ -3,7 +3,7 @@ import { memo, useMemo } from "react"
 import { FlatList, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { BUTTON, RADIUS } from "@/apple-look/look"
+import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { type ShelfEntry } from "@/modules/podcasts/home"
 import { agoLabel } from "@/modules/podcasts/homeLook"
@@ -21,7 +21,7 @@ import { useTileScale } from "./useTileScale"
 
 /** The side of the cover, and how far the words stand from it. */
 const COVER = 90
-const GAP = 11
+const GAP = SPACE.besidePicture
 /** The date, a title of two lines and what lies between them and the pill, at the plain size. */
 const WORDS = 16.1 + 2 * 21.46 + 9
 

@@ -6,12 +6,9 @@ import { EPISODE_ROWS, pagesOfRows } from "@/modules/podcasts/homeLook"
 import { minuteNow } from "@/modules/podcasts/sameProps"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
+import { ResultShape, useResultHeight } from "./ResultRow"
 import { ShelfRoom } from "./ShelfRoom"
-import {
-  TrendingEpisodeRow,
-  TrendingShape,
-  useTrendingRowHeight,
-} from "./TrendingEpisodeRow"
+import { TrendingEpisodeRow } from "./TrendingEpisodeRow"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 
@@ -69,14 +66,14 @@ export function EpisodeChartShelf({
 
 /** The room of that shelf while it is not drawn yet. */
 export function EpisodeShelfRoom() {
-  return <View style={{ height: EPISODE_ROWS * useTrendingRowHeight() }} />
+  return <View style={{ height: EPISODE_ROWS * useResultHeight() }} />
 }
 
 /** The shelf while it loads: rows of the real ones' size. */
 export function EpisodeShelfSkeleton() {
   const { inside } = useShelfFrame()
   const { width, gap } = useShelfTile("row")
-  const height = useTrendingRowHeight()
+  const height = useResultHeight()
   return (
     <SkeletonGroup>
       <ShelfRoom>
@@ -87,7 +84,7 @@ export function EpisodeShelfSkeleton() {
           {[0, 1, 2].map((column) => (
             <View key={column} style={{ width }}>
               {Array.from({ length: EPISODE_ROWS }, (_, row) => (
-                <TrendingShape key={row} />
+                <ResultShape key={row} end={false} />
               ))}
             </View>
           ))}

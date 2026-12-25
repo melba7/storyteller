@@ -10,7 +10,7 @@ import { BookmarkRow, playBookmark } from "./BookmarkRow"
 import { EmptyState } from "./EmptyState"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
-import { TRY_AGAIN } from "./ListState"
+import { TRY_AGAIN, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useEpisodesByIds } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
@@ -38,6 +38,7 @@ export function Bookmarks({ beside }: { beside?: Beside }) {
 
 function BookmarkList({ beside }: { beside: Beside | undefined }) {
   const { left, right } = usePageFrame()
+  const room = useFreeHeight()
   const bookmarks = useAllBookmarks()
   const list = bookmarks.data ?? []
   const ids = [...new Set(list.map(({ episodeId }) => episodeId))]
@@ -58,7 +59,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
       data={list}
       keyExtractor={bookmarkKey}
       contentContainerStyle={{
-        flexGrow: 1,
+        minHeight: room,
         paddingLeft: left,
         paddingRight: right,
         paddingBottom: 24,
@@ -81,7 +82,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
             {...(bookmarks.error
               ? {
                   tone: "error" as const,
-                  title: "Couldn't Load Your Bookmarks",
+                  title: "Your Bookmarks Couldn't Be Read",
                   body: bookmarks.error,
                   action: TRY_AGAIN,
                 }

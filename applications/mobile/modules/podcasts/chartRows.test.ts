@@ -23,12 +23,14 @@ describe("rowGrid", () => {
     }
   })
 
-  it("is two columns on the open phone, each as wide as two covers of the grid", () => {
+  it("is two columns on the open phone, as wide as the grid of covers and well apart", () => {
     const grid = gridFrame("shows", open, flat)
     const rows = rowGrid(grid)
     expect(rows.columns).toBe(2)
-    expect(rows.cell).toBeCloseTo(2 * grid.cell + grid.gap, 5)
-    expect(rows.middle).toBe(grid.middle)
+    expect(rows.middle).toBe(40)
+    const covers = 4 * grid.cell + 2 * grid.gap + grid.middle
+    expect(2 * rows.cell + rows.middle).toBeCloseTo(covers, 5)
+    expect(rows.left).toBe(grid.left)
   })
 
   it("keeps both columns off the fold while the phone is half folded", () => {

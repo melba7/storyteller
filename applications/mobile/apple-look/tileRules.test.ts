@@ -128,7 +128,6 @@ describe("a row that scrolls sideways", () => {
     ["show", 8, [162, 193.8, 205, 186.3]],
     ["book", 5, [108, 129, 137, 124]],
     ["card", 2.5, [247.3, 263.5, 277.6, 283]],
-    ["feature", 15, [336, 404, 422.4, 384.3]],
     ["row", 15, [336, 404, 422, 384.3]],
   ] as const)("has tiles of about Apple's width: %s", (kind, off, widths) => {
     phones.forEach((at, index) => {
@@ -141,8 +140,38 @@ describe("a row that scrolls sideways", () => {
       const { cell, gap } = gridFrame("shows", at, flat)
       expect(width("show", at)).toBe(cell)
       expect(width("row", at)).toBe(2 * cell + gap)
-      expect(width("feature", at)).toBe(2 * cell + gap)
     }
+  })
+
+  it("shows the whole cover of a featured show, as wide as a big card", () => {
+    for (const at of [...phones, SPLIT_LEFT, CLOSED_SIDE]) {
+      const feature = shelfTile("feature", at, { bigWords: false })
+      expect(feature.height).toBe(feature.width)
+      expect(feature.width).toBe(width("card", at))
+    }
+  })
+
+  it("lets no tile lie on the fold while the phone is half folded", () => {
+    // The strip is at the left when the open phone is turned to its other side.
+    for (const at of [OPEN, room(951, 669, 84)])
+      for (const kind of ["show", "book", "card", "feature", "row"] as const) {
+        const bent = shelfTile(kind, at, { bigWords: false, bent: true })
+        // The fold is in the middle of a gap, so of every gap that stands there at rest.
+        const tiles = (475.5 - (at.left + 36) + bent.gap / 2) / bent.step
+        expect(Math.abs(tiles - Math.round(tiles)) * bent.step).toBeLessThan(1)
+      }
+    // What is under the cards does not move.
+    const card = (bent: boolean) =>
+      shelfTile("card", OPEN, { bigWords: false, bent })
+    expect(card(true).height).toBe(card(false).height)
+  })
+
+  it("stays as it is where the fold does not run through it", () => {
+    for (const at of [CLOSED, UPRIGHT, IPHONE, HALVES.left, HALVES.right])
+      for (const kind of ["show", "book", "card", "feature", "row"] as const)
+        expect(shelfTile(kind, at, { bigWords: false, bent: true }).step).toBe(
+          shelfTile(kind, at, { bigWords: false }).step,
+        )
   })
 
   it("has books as high as the shows of the other half", () => {

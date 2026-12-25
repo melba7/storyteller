@@ -7,6 +7,7 @@ import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
 import { downloadLook } from "@/modules/podcasts/downloads"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
+import { END_OUT } from "@/modules/podcasts/episodeRowSize"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { isPreviewId } from "@/modules/podcasts/preview"
@@ -68,7 +69,7 @@ export function EpisodeEnd({
     // The dots end where the words do; the areas to touch reach past them.
     <View
       className="ml-auto flex-row items-center"
-      style={{ marginRight: -12 }}
+      style={{ marginRight: -END_OUT }}
     >
       {canDownload ? (
         <DownloadButton

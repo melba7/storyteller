@@ -6,6 +6,9 @@ import { Text } from "@/components/ui/text"
 
 import { useReady } from "./useReady"
 
+/** What a finger's room has over and under a line of these words. */
+const LINE_AROUND = (BUTTON.touch - 18) / 2
+
 /**
  * One quiet line that says what of the playing episode and Up Next is on the phone ("2 episodes
  * ready · 1 h 52 min"), with the words "Fill for My Ride" at its end while there is a connection
@@ -15,10 +18,7 @@ export function ReadyBar() {
   const { line, plan, fill } = useReady()
   if (line === "") return null
   return (
-    <View
-      className="flex-row flex-wrap items-center gap-x-3"
-      style={{ minHeight: BUTTON.touch }}
-    >
+    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
       <Text
         variant="caption"
         className="text-muted-foreground shrink"
@@ -31,7 +31,8 @@ export function ReadyBar() {
       {plan.length === 0 ? null : (
         <Pressable
           className="justify-center active:opacity-60"
-          style={{ minHeight: BUTTON.touch }}
+          // Room for a finger over and under its line, which stays one line of words high.
+          style={{ height: BUTTON.touch, marginVertical: -LINE_AROUND }}
           accessibilityRole="button"
           accessibilityLabel="Fill for My Ride"
           accessibilityHint="Saves your next episodes on the phone for a ride as long as you set in Settings."

@@ -17,7 +17,7 @@ appId: ${APP_ID}
     timeout: 5000
 - takeScreenshot: p04-search
 - tapOn:
-    text: "Shows, episodes and words said|Search podcasts"
+    text: "Shows, Episodes, and More|Search Podcasts"
     optional: true
 - inputText: ${FEED_ONE}
 - extendedWaitUntil:
@@ -36,7 +36,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Search"
 - tapOn:
-    text: "Shows, episodes and words said|Search podcasts"
+    text: "Shows, Episodes, and More|Search Podcasts"
     optional: true
 - inputText: ${FEED_TWO}
 - extendedWaitUntil:

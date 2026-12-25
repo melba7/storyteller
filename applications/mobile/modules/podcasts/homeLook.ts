@@ -2,6 +2,8 @@
 //
 // Pure rules for how Home's cards and shelves read: the line over a card's title, the
 // description without markup and how often a show updates.
+import { BUTTON, SPACE } from "@/apple-look/look"
+
 import { cadenceWord } from "./cadence"
 import { type ShelfEntry } from "./home"
 import { formatEpisodeDate } from "./library"
@@ -71,6 +73,34 @@ export function plainText(html: string): string {
 export function updateCadence(dates: readonly number[], now: number): string {
   const word = cadenceWord(dates, now)
   return word ? `Updated ${word}` : ""
+}
+
+/** The words of a card at the plain text size: its date, and one line of its title or notes. */
+const CARD_DATE = 16.1 + 2
+const CARD_LINE = 17.89
+/** From a card's words to its pill. */
+export const OVER_CARD_PILL = 12
+/** What the show's cover keeps free on a card: over itself and at its sides, and to the words. */
+const AROUND_COVER = 32
+const UNDER_COVER = 14
+
+/**
+ * The show's cover on the card of an episode without a picture of its own. It is never cut: it is
+ * as large as the room over the words allows, and stands in the middle of that. `lines` is how many
+ * lines the title and the notes have, `scale` how much larger than plain they are written.
+ */
+export function coverOnCard(
+  { width, height }: { width: number; height: number },
+  lines: number,
+  scale: number,
+): { side: number; top: number } {
+  const words = (CARD_DATE + lines * CARD_LINE) * scale
+  const under = SPACE.insideCard + BUTTON.small + OVER_CARD_PILL + words
+  const room = height - under - UNDER_COVER
+  const side = Math.floor(
+    Math.min(width - 2 * AROUND_COVER, room - AROUND_COVER),
+  )
+  return { side, top: Math.round((room - side + AROUND_COVER) / 2) }
 }
 
 /** The space between neighbouring shelf tiles. */

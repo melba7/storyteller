@@ -54,7 +54,7 @@ down_to() {
   done
 }
 # The words in the empty field are cut short on the open phone.
-field() { tap_on "episodes and words said" || tap_on "Search podcasts"; }
+field() { tap_on "Shows, Episodes, and More" || tap_on "Search Podcasts"; }
 # The first show found, whose row has the button "Follow NAME".
 found_show() { names | sed -n 's/.*"Follow \([^"]*\)".*/\1/p' | head -n 1; }
 

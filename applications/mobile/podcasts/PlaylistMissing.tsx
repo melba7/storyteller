@@ -7,7 +7,7 @@ import { EmptyState } from "./EmptyState"
 /** What a playlist's page shows when the playlist is gone, or `error` kept it from being read. */
 export function PlaylistMissing({
   error,
-  title = "Couldn't Open the Playlist",
+  title = "This Playlist Couldn't Be Read",
 }: {
   error: string | null | undefined
   /** The title over the error. */
@@ -26,7 +26,7 @@ export function PlaylistMissing({
   ) : (
     <EmptyState
       icon={ListMusic}
-      title="This Playlist Isn't There"
+      title="Playlist Not Found"
       body="It may have been deleted."
       action={action}
     />

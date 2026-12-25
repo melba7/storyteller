@@ -35,8 +35,8 @@ export function CategoryChart({ id }: { id: string }) {
       <BelowBar title="Category">
         <EmptyState
           icon={SearchX}
-          title="No such category"
-          body="This category isn't in the list."
+          title="Category Not Found"
+          body="Apple Podcasts has no category like this."
         />
       </BelowBar>
       <ScreenBar large title="Category" />

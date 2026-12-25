@@ -5,7 +5,6 @@ import { FlatList, Pressable } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
-import { dateWords } from "@/modules/podcasts/episodeRowLook"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
@@ -14,13 +13,12 @@ import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
-import { TRY_AGAIN, useLatestAction } from "./ListState"
+import { TRY_AGAIN, useFreeHeight, useLatestAction } from "./ListState"
 import { OrderRowLook } from "./RowLook"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SFIcon } from "./SFIcon"
 import { useEpisodesByIds } from "./hooks"
 import { playAll } from "./playAll"
-import { useAdsInfo } from "./useAds"
 import {
   confirmDelete,
   useDownloadMap,
@@ -31,7 +29,6 @@ import { usePageFrame } from "./usePageFrame"
 import { useShowMap } from "./useShowMap"
 import { useStandingList } from "./useStandingList"
 import { closeOpenRow } from "./useSwipeRow"
-import { useTranscript } from "./useTranscripts"
 
 /**
  * The Downloaded page: what is on the phone and how much room it takes, then the downloaded and
@@ -62,6 +59,7 @@ function DownloadList({
   beside: Beside | undefined
 }) {
   const { left, right } = usePageFrame()
+  const room = useFreeHeight()
   const storage = useStorageUsed()
   const loaded = useDownloadsLoaded()
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
@@ -126,7 +124,7 @@ function DownloadList({
       contentInsetAdjustmentBehavior="automatic"
       {...place}
       contentContainerStyle={{
-        flexGrow: 1,
+        minHeight: room,
         paddingLeft: left,
         paddingRight: right,
         paddingBottom: 24,
@@ -150,7 +148,7 @@ function DownloadList({
           <EmptyState
             icon={CloudOff}
             tone="error"
-            title="Couldn't Read Your Downloads"
+            title="Your Downloads Couldn't Be Read"
             body={episodes.error}
             action={TRY_AGAIN}
           />
@@ -181,13 +179,7 @@ const DownloadRow = memo(function DownloadRow({
   chosen: boolean
   onChoose: ((episodeId: string) => void) | undefined
 }) {
-  const date = episode ? dateWords(episode.publishedAt, Date.now()) : ""
-  const line = downloadLine(
-    date,
-    info,
-    useTranscript(info.episodeId),
-    useAdsInfo(info.episodeId),
-  )
+  const line = downloadLine(episode?.publishedAt ?? null, info, Date.now())
   if (!episode || !show) return <LeftOver info={info} status={line} />
   return (
     <EpisodeRow

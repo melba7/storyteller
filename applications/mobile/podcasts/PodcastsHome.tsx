@@ -25,7 +25,7 @@ import { GridSkeleton } from "./GridSkeleton"
 import { SHOW_ROW, ShowCell, ShowRow } from "./LibraryShows"
 import { ListHead } from "./ListHead"
 import { ListPage } from "./ListPage"
-import { InTheRoom, ListState } from "./ListState"
+import { InTheRoom, ListState, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { addAudioFiles } from "./addAudioFiles"
 import { useShowActivity, useShows } from "./hooks"
@@ -34,16 +34,16 @@ import { useGridFrame, usePageFrame } from "./usePageFrame"
 import { useRefreshShows } from "./useRefreshShows"
 
 const LAYOUTS: { id: LibraryLayout; title: string }[] = [
-  { id: "large", title: "Large grid" },
-  { id: "small", title: "Small grid" },
+  { id: "large", title: "Large Grid" },
+  { id: "small", title: "Small Grid" },
   { id: "list", title: "List" },
 ]
 
 const ORDERS: { id: LibraryOrder; title: string }[] = [
   { id: "name", title: "Name" },
-  { id: "added", title: "Date added" },
-  { id: "newest", title: "Newest episode" },
-  { id: "own", title: "Your order" },
+  { id: "added", title: "Date Added" },
+  { id: "newest", title: "Newest Episode" },
+  { id: "own", title: "Your Order" },
 ]
 
 /** The "…" menu's native items: Layout, Sort By, Add Audio Files and Arrange Shows. */
@@ -131,6 +131,7 @@ function ShowList() {
   const router = useRouter()
   const segments = useSegments()
   const { left, right } = usePageFrame()
+  const room = useFreeHeight()
   const shows = useShows()
   const activity = useShowActivity()
   const { view } = useLibraryView()
@@ -180,7 +181,7 @@ function ShowList() {
         <EmptyState
           icon={CloudOff}
           tone="error"
-          title="The Library Couldn't Be Read"
+          title="Your Shows Couldn't Be Read"
           body={shows.error}
           action={{ label: "Try Again", onPress: () => void refresh() }}
         />
@@ -193,7 +194,7 @@ function ShowList() {
       data={rows}
       keyExtractor={rowKey}
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+      contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
       }
@@ -222,10 +223,10 @@ function ShowList() {
         <InTheRoom>
           <EmptyState
             icon={Podcast}
-            title="No Podcasts Yet"
+            title="No Shows Yet"
             body="Search for a show, or paste its RSS or Apple Podcasts link."
             action={{
-              label: "Find a Podcast",
+              label: "Find a Show",
               onPress: () => router.navigate(SEARCH_HREF),
             }}
           />

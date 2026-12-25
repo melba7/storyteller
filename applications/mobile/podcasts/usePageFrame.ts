@@ -45,9 +45,13 @@ export function useGridFrame(kind: GridKind): GridFrame {
   return gridFrame(kind, room, { bigWords, bent })
 }
 
-/** How large what stands in a row that scrolls sideways is, and how far it is to the next one. */
+/**
+ * How large what stands in a row that scrolls sideways is, and how far it is to the next one. While
+ * the phone is half folded no tile of a resting row lies on the fold.
+ */
 export function useShelfTile(kind: TileKind): ShelfTile {
   const room = useWindowFrame()
   const bigWords = useBigWords()
-  return shelfTile(kind, room, { bigWords })
+  const bent = useHalfFolded()
+  return shelfTile(kind, room, { bigWords, bent })
 }

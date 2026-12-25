@@ -6,11 +6,8 @@ import {
 } from "@/modules/podcasts/topEpisodes"
 
 import { ChartList } from "./ChartList"
-import {
-  TrendingEpisodeRow,
-  TrendingShape,
-  useTrendingRowHeight,
-} from "./TrendingEpisodeRow"
+import { ResultShape, useResultHeight } from "./ResultRow"
+import { TrendingEpisodeRow } from "./TrendingEpisodeRow"
 import { useChartLists } from "./useChartLists"
 
 const IDS = [EPISODES_CHART]
@@ -29,8 +26,8 @@ export function TrendingEpisodes() {
       title="Trending Episodes"
       items={state?.status === "ready" ? state.episodes : undefined}
       keyOf={(episode) => episode.episodeId}
-      height={useTrendingRowHeight()}
-      shape={<TrendingShape />}
+      height={useResultHeight()}
+      shape={<ResultShape end={false} />}
       problem={
         state?.status === "missing"
           ? "Couldn't reach Apple's charts. Check your connection."

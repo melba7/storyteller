@@ -72,7 +72,7 @@ export function ArrangeShows() {
           <EmptyState
             icon={Layers}
             tone="error"
-            title="Couldn't Load Your Shows"
+            title="Your Shows Couldn't Be Read"
             body={shows.error}
             action={{ label: "Back", onPress: () => router.back() }}
           />

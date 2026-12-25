@@ -5,6 +5,7 @@ import { type ShelfEntry } from "./home"
 import {
   agoLabel,
   cardLine,
+  coverOnCard,
   pagesOfRows,
   plainText,
   restingAt,
@@ -60,6 +61,30 @@ describe("cardLine", () => {
   })
   it("has no time for an undated episode", () => {
     expect(cardLine(entry("new", {}), now)).toBe("New")
+  })
+})
+
+describe("the show's cover on a card", () => {
+  // Apple's own are 142 on the closed Duo and 163 on the open one.
+  it("is about as large as Apple's", () => {
+    const scale = 1.118
+    const closed = coverOnCard({ width: 247, height: 329 }, 3, scale)
+    const open = coverOnCard({ width: 263, height: 351 }, 3, scale)
+    expect(Math.abs(closed.side - 142)).toBeLessThan(6)
+    expect(Math.abs(open.side - 163)).toBeLessThan(6)
+  })
+  it("is never cut and never touches the words", () => {
+    for (const width of [208, 225, 247, 264, 285])
+      for (const scale of [0.82, 1, 1.118, 1.3]) {
+        const lines = width >= 277 ? 4 : 3
+        const height = Math.max(300, Math.floor(width / 0.75))
+        const { side, top } = coverOnCard({ width, height }, lines, scale)
+        const words = (18.1 + lines * 17.89) * scale
+        expect(side).toBeGreaterThan(90)
+        expect(side).toBeLessThanOrEqual(width - 64)
+        expect(top).toBeGreaterThanOrEqual(32)
+        expect(top + side).toBeLessThan(height - 57 - words)
+      }
   })
 })
 

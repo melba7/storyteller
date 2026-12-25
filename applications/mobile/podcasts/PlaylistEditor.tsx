@@ -166,7 +166,7 @@ export function PlaylistEditor({ id }: { id: string }) {
               problem && (
                 <PlaylistMissing
                   error={problem}
-                  title="Couldn't Make the Playlist"
+                  title="The Playlist Couldn't Be Made"
                 />
               )
             ) : existing.loading || shows.loading ? (

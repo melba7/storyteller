@@ -2,7 +2,7 @@
 import { ScrollView, type ScrollViewInstance, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { RADIUS, SPACE } from "@/apple-look/look"
+import { SPACE, coverRadius } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { type FeaturedCard } from "@/modules/podcasts/featured"
 
@@ -15,17 +15,15 @@ import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
-/** The words over a picture: what it is, the show in large words, who makes it. */
+/** The words over a cover: what it is, the show in large words, who makes it. */
 const WORDS = 16.1 + 25.04 + 19.67
 
 function Card({
   card: { label, show },
   width,
-  height,
 }: {
   card: FeaturedCard
   width: number
-  height: number
 }) {
   const { onPress, ...link } = useChartHref()(show)
   return (
@@ -62,17 +60,8 @@ function Card({
         >
           {show.author}
         </Text>
-        {/* The cover fills the wide picture from edge to edge, cut above and below. */}
-        <View
-          className="items-center justify-center overflow-hidden"
-          style={{
-            width,
-            height,
-            marginTop: SPACE.underCover,
-            borderRadius: RADIUS.cover,
-          }}
-        >
-          <Artwork uri={show.imageUrl} size={width} className="rounded-none" />
+        <View style={{ marginTop: SPACE.underCover }}>
+          <Artwork uri={show.imageUrl} size={width} />
         </View>
       </PressableScale>
     </ShowLink>
@@ -81,12 +70,12 @@ function Card({
 
 /**
  * New's featured shows: the first of the top chart and one for each category Mo follows. Over each
- * wide picture stands what it is, the show's name in large thin words and who makes it. The next
- * one looks in at the right.
+ * large cover, which is whole, stands what it is, the show's name in large thin words and who makes
+ * it. The next one looks in at the right.
  */
 export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
   const { inside } = useShelfFrame()
-  const { width, height, gap, step } = useShelfTile("feature")
+  const { width, gap, step } = useShelfTile("feature")
   const row = useRestingCard<ScrollViewInstance>(step)
   return (
     <ShelfRoom>
@@ -99,12 +88,7 @@ export function FeaturedCards({ cards }: { cards: readonly FeaturedCard[] }) {
         contentContainerStyle={{ ...inside, gap }}
       >
         {cards.map((card) => (
-          <Card
-            key={card.show.appleId}
-            card={card}
-            width={width}
-            height={height}
-          />
+          <Card key={card.show.appleId} card={card} width={width} />
         ))}
       </ScrollView>
     </ShelfRoom>
@@ -135,7 +119,7 @@ export function FeaturedSkeleton() {
                 <Skeleton width="45%" height={12} radius={6} />
               </View>
               <View style={{ marginTop: SPACE.underCover }}>
-                <Skeleton height={height} radius={RADIUS.cover} />
+                <Skeleton height={height} radius={coverRadius(width)} />
               </View>
             </View>
           ))}
