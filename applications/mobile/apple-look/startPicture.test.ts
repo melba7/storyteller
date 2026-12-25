@@ -71,6 +71,39 @@ describe("the start picture", () => {
   })
 })
 
+describe("what the first page does not show", () => {
+  const read = (file: string) =>
+    readFileSync(path.join(__dirname, "..", file), "utf8")
+
+  it("comes when the start picture has gone, and at once after that", async () => {
+    vi.resetModules()
+    const start = await import("./startPicture")
+    const came: string[] = []
+    start.afterStart(() => came.push("below"))
+    const takeBack = start.afterStart(() => came.push("a page that went"))
+    start.leaveStartPicture()
+    expect(start.startIsOver()).toBe(false)
+    frame()
+    frame()
+    takeBack()
+    expect(came).toEqual([])
+    frame()
+    expect(start.startIsOver()).toBe(true)
+    expect(came).toEqual(["below"])
+    start.afterStart(() => came.push("later"))
+    expect(came).toEqual(["below", "later"])
+  })
+
+  it("is New below its newest episodes, and the categories of Search behind it", () => {
+    expect(read("podcasts/LatestGrid.tsx")).toMatch(
+      /<AfterStart>\{footer\}<\/AfterStart>/,
+    )
+    expect(read("podcasts/Search.tsx")).toMatch(
+      /<AfterStart>\s*<CategoryTiles \/>\s*<\/AfterStart>/,
+    )
+  })
+})
+
 describe("the first page", () => {
   it("knows what iOS keeps free at the sides before it is drawn", () => {
     const sides = provider.search(
