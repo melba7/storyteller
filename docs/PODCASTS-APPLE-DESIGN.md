@@ -98,7 +98,7 @@ with a card's "…" menu open, 05 a show's episode list scrolled, 06 a show page
   the show title in bold and a grey line under it (a dot for new episodes).
   Shows opens today's grid with its layouts, orders and Arrange.
 - **Search** (03): the large title and account button, a rounded grey search
-  field ("Shows, episodes and words said") and, while it is empty, a two-column
+  field ("Shows, Episodes, and More") and, while it is empty, a two-column
   grid of category tiles: rounded rectangles in a gradient of the category's
   colour, the name in bold white at the bottom left, and a large SF Symbol in a
   lighter shade at the top right. Typing shows scopes (All podcasts, Your shows,

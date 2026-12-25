@@ -12,7 +12,7 @@ import { View, type ViewProps } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { downloadFraction } from "@/modules/podcasts/downloads"
-import { ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
+import { END_OUT, ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 
 import { Artwork } from "./Artwork"
@@ -157,7 +157,7 @@ export function OrderRowLook({
             </Text>
           </View>
         </View>
-        {end}
+        {end ? <View style={{ marginRight: -END_OUT }}>{end}</View> : null}
       </View>
     </View>
   )

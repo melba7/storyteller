@@ -1,10 +1,14 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+//
+// What one finds: the shows and episodes of Search, of the charts and of "Trending Episodes". They
+// are one family with the rows of an order (RowLook.tsx): the same words, the same gap to the cover
+// and the line under the words, with a larger cover, because a cover is what one knows a show by.
 import { type ReactNode } from "react"
 import { ActivityIndicator, StyleSheet, View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useTone } from "@/apple-look/Tone"
-import { BUTTON, RADIUS } from "@/apple-look/look"
+import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 
 import { Artwork } from "./Artwork"
@@ -13,11 +17,11 @@ import { TILE_MAX_SCALE, useTileScale } from "./useTileScale"
 
 /** The side of a result's cover, and how far its words stand from it. */
 const COVER = 68
-const GAP = 11
+const GAP = SPACE.besidePicture
 /** What a row keeps free over and under itself. */
 const AROUND = 11
-/** A name of two lines and the quiet line, as high as their text style is. */
-const WORDS = 3 * 19.67
+/** A name of two lines and the quiet line, as high as their text styles are. */
+const WORDS = 2 * 20.57 + 17.88
 /** The disc of the round button at a row's end. */
 export const RESULT_DISC = 30
 /** The room of a number before the cover, in a chart. */
@@ -32,37 +36,41 @@ export function useResultHeight(): number {
 export const resultWords = (width: number) =>
   width - (BUTTON.touch + RESULT_DISC) / 2
 
-/** A result's cover and words: the name on up to two lines and a quiet line. */
+/** A result's cover and words: the name on up to two lines and a quiet line, which can end in a mark. */
 export function ResultWords({
   imageUrl,
   title,
   line,
+  mark,
 }: {
   imageUrl: string | null
   title: string
   line: string
+  mark?: ReactNode
 }) {
   return (
     <>
       <Artwork uri={imageUrl} size={COVER} />
       <View className="flex-1">
         <Text
-          variant="second"
-          className="text-foreground"
+          variant="queueTitle"
           numberOfLines={2}
           maxFontSizeMultiplier={TILE_MAX_SCALE}
         >
           {title}
         </Text>
-        {line ? (
-          <Text
-            variant="second"
-            className="text-muted-foreground"
-            numberOfLines={1}
-            maxFontSizeMultiplier={TILE_MAX_SCALE}
-          >
-            {line}
-          </Text>
+        {line || mark ? (
+          <View className="flex-row items-center gap-1.5">
+            <Text
+              variant="caption"
+              className="text-muted-foreground shrink"
+              numberOfLines={1}
+              maxFontSizeMultiplier={TILE_MAX_SCALE}
+            >
+              {line}
+            </Text>
+            {mark}
+          </View>
         ) : null}
       </View>
     </>
@@ -76,13 +84,20 @@ export const RESULT_WORDS = {
   gap: GAP,
 } as const
 
-/** The faint line under a result, over its whole width. */
-export function ResultLine() {
+/** Where a result's words start, without and with a chart's number before the cover. */
+const WORDS_AT = COVER + GAP
+export const RANKED_WORDS_AT = RESULT_RANK + GAP + WORDS_AT
+
+/** The faint line under a result. It starts where the words do. */
+export function ResultLine({ from = WORDS_AT }: { from?: number }) {
   return (
     <View
       pointerEvents="none"
-      className="bg-border absolute right-0 bottom-0 left-0"
-      style={{ height: StyleSheet.hairlineWidth }}
+      className="bg-border absolute right-0 bottom-0"
+      style={{
+        left: from,
+        height: StyleSheet.hairlineWidth,
+      }}
     />
   )
 }
@@ -142,8 +157,14 @@ export function ResultsSkeleton({
   )
 }
 
-/** The shape of one result, for a `SkeletonGroup`. */
-export function ResultShape({ ranked = false }: { ranked?: boolean }) {
+/** The shape of one result, for a `SkeletonGroup`. `end` is the round button at its end. */
+export function ResultShape({
+  ranked = false,
+  end = true,
+}: {
+  ranked?: boolean
+  end?: boolean
+}) {
   const height = useResultHeight()
   return (
     <View className="flex-row items-center" style={{ height, gap: GAP }}>
@@ -157,11 +178,13 @@ export function ResultShape({ ranked = false }: { ranked?: boolean }) {
         <Skeleton width="75%" height={12} radius={6} />
         <Skeleton width="45%" height={12} radius={6} />
       </View>
-      <Skeleton
-        width={RESULT_DISC}
-        height={RESULT_DISC}
-        radius={RESULT_DISC / 2}
-      />
+      {end ? (
+        <Skeleton
+          width={RESULT_DISC}
+          height={RESULT_DISC}
+          radius={RESULT_DISC / 2}
+        />
+      ) : null}
     </View>
   )
 }

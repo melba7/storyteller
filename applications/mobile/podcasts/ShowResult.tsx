@@ -16,6 +16,7 @@ import { previewHref, pushOnce, showHref } from "@/modules/podcasts/routes"
 
 import { PressableScale } from "./PressableScale"
 import {
+  RANKED_WORDS_AT,
   RESULT_DISC,
   RESULT_RANK,
   RESULT_WORDS,
@@ -178,7 +179,11 @@ export function ShowResult({
           <FollowButton show={show} />
         </ResultEnd>
       )}
-      {last ? null : <ResultLine />}
+      {last ? null : (
+        <ResultLine
+          {...(rank === undefined ? {} : { from: RANKED_WORDS_AT })}
+        />
+      )}
     </ShowMenu>
   )
 }

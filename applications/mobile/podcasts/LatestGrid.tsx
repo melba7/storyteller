@@ -18,6 +18,7 @@ import { minuteNow } from "@/modules/podcasts/sameProps"
 import { EmptyState } from "./EmptyState"
 import { LatestGridSkeleton } from "./LatestGridSkeleton"
 import { LatestTile } from "./LatestTile"
+import { InTheRoom } from "./ListState"
 import { SectionHeader } from "./SectionHeader"
 import { useLatest } from "./useEpisodeLists"
 import { useHeldPlace } from "./useHeldPlace"
@@ -92,24 +93,28 @@ export function LatestGrid({
       ListEmptyComponent={
         latest.loading ? (
           <LatestGridSkeleton grid={grid} />
-        ) : latest.error ? (
-          <EmptyState
-            icon={CloudOff}
-            tone="error"
-            title="Couldn't read the new episodes"
-            body={latest.error}
-            action={{ label: "Try Again", onPress: again }}
-          />
         ) : (
-          <EmptyState
-            icon={Clock}
-            title="No episodes yet"
-            body="Follow a show and its newest episodes appear here."
-            action={{
-              label: "Find a Show",
-              onPress: () => router.navigate(SEARCH_HREF),
-            }}
-          />
+          <InTheRoom>
+            {latest.error ? (
+              <EmptyState
+                icon={CloudOff}
+                tone="error"
+                title="The New Episodes Couldn't Be Read"
+                body={latest.error}
+                action={{ label: "Try Again", onPress: again }}
+              />
+            ) : (
+              <EmptyState
+                icon={Clock}
+                title="No Episodes Yet"
+                body="Follow a show and its newest episodes appear here."
+                action={{
+                  label: "Find a Show",
+                  onPress: () => router.navigate(SEARCH_HREF),
+                }}
+              />
+            )}
+          </InTheRoom>
         )
       }
       ListFooterComponent={

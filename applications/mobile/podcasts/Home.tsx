@@ -6,7 +6,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { BUTTON, SPACE } from "@/apple-look/look"
+import { SPACE } from "@/apple-look/look"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
 import { updateCadence } from "@/modules/podcasts/homeLook"
 import { badgeCount } from "@/modules/podcasts/libraryView"
@@ -25,6 +25,7 @@ import { useChartHref } from "./ChartRow"
 import { ContinueShelf, ContinueSkeleton } from "./ContinueShelf"
 import { EmptyState } from "./EmptyState"
 import { EpisodeCardShelf, EpisodeCardsSkeleton } from "./EpisodeCardShelf"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { QueueShelf } from "./QueueShelf"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
@@ -37,13 +38,11 @@ import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useRefreshShows } from "./useRefreshShows"
 
-/** The line of what is ready is one line of words in a button's height: it moves up to its heading. */
-const READY_UP = 2 - SPACE.underHeading - (BUTTON.touch - 18) / 2
-
 /**
- * The Home tab, what is Mo's own: "New Episodes >" as big cards, "Continue Playing >", "Your Top
- * Shows >", "Up Next >" with what is ready for the ride, and "You Might Like >". Without a
- * connection "On Your Phone" comes first. The charts and the categories are on New. Pull down to
+ * The Home tab, what is Mo's own: "New Episodes >" as big cards, "Up Next >" with what is ready for
+ * the ride, "Continue Playing >", "Your Top Shows >" and "You Might Like >". Up Next stands second,
+ * because the next episode is what Mo picks every day. Without a connection "On Your Phone" comes
+ * first. The charts and the categories are on New. Pull down to
  * read the feeds again.
  */
 export function Home() {
@@ -55,12 +54,14 @@ export function Home() {
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
   const held = useHeldPlace()
+  const room = useFreeHeight()
   const { shows, showById, loading, has, ...home } = useHome()
   const go = (href: string) => () => pushOnce(router, href)
   // The first heading stands close under the switch, and what is wrong is said there.
   const headings = [
     has.onPhone && "phone",
     (loading || has.newEpisodes) && "new",
+    has.upNext && "queue",
     has.continuePlaying && "continue",
     has.topShows && "top",
   ]
@@ -76,7 +77,10 @@ export function Home() {
         {...held}
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
+        contentContainerStyle={{
+          minHeight: room,
+          paddingBottom: SPACE.shelves,
+        }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -88,31 +92,37 @@ export function Home() {
         <SectionSwitch current="podcasts" />
         {shows.error ? (
           // A library that could not be read is not an empty one.
-          <EmptyState
-            icon={CloudOff}
-            tone="error"
-            title="Couldn't read your shows"
-            body={shows.error}
-            action={{ label: "Try Again", onPress: () => void refresh() }}
-          />
+          <InTheRoom>
+            <EmptyState
+              icon={CloudOff}
+              tone="error"
+              title="Your Shows Couldn't Be Read"
+              body={shows.error}
+              action={{ label: "Try Again", onPress: () => void refresh() }}
+            />
+          </InTheRoom>
         ) : has.emptyState ? (
-          <EmptyState
-            icon={Podcast}
-            title="No podcasts yet"
-            body="Search for a show, or paste its RSS or Apple Podcasts link."
-            action={{
-              label: "Find a Podcast",
-              onPress: () => router.navigate(SEARCH_HREF),
-            }}
-          />
+          <InTheRoom>
+            <EmptyState
+              icon={Podcast}
+              title="No Shows Yet"
+              body="Search for a show, or paste its RSS or Apple Podcasts link."
+              action={{
+                label: "Find a Show",
+                onPress: () => router.navigate(SEARCH_HREF),
+              }}
+            />
+          </InTheRoom>
         ) : firstOne === undefined && has.offlineLine ? (
           // Nothing to say it above: no shelf has anything to show.
-          <EmptyState
-            icon={WifiOff}
-            title="You're offline"
-            body="Nothing is saved on this phone yet. New episodes appear here when you are back online."
-            action={{ label: "Try Again", onPress: () => void refresh() }}
-          />
+          <InTheRoom>
+            <EmptyState
+              icon={WifiOff}
+              title="You're Offline"
+              body="Nothing is saved on this phone yet. New episodes appear when you are back online."
+              action={{ label: "Try Again", onPress: () => void refresh() }}
+            />
+          </InTheRoom>
         ) : null}
 
         {has.onPhone ? (
@@ -145,22 +155,44 @@ export function Home() {
           </>
         ) : null}
 
-        {loading || has.continuePlaying ? (
+        {has.upNext ? (
           <>
             <SectionHeader
-              title="Continue Playing"
-              {...heading("continue")}
-              onPress={go(historyHref(segments))}
+              title="Up Next"
+              {...heading("queue")}
+              onPress={go(upNextHref(segments))}
             />
-            {loading ? (
-              <ContinueSkeleton />
-            ) : (
-              <ContinueShelf entries={home.started} showById={showById} />
-            )}
+            <View
+              style={{
+                paddingLeft: left,
+                paddingRight: right,
+                // It belongs to its heading and stands close under it.
+                marginTop: 2 - SPACE.underHeading,
+                marginBottom: SPACE.underHeading - 4,
+              }}
+            >
+              <ReadyBar />
+            </View>
+            <QueueShelf queue={home.queue} />
           </>
         ) : null}
 
         <BelowFirstScreen value={!loading}>
+          {loading || has.continuePlaying ? (
+            <>
+              <SectionHeader
+                title="Continue Playing"
+                {...heading("continue")}
+                onPress={go(historyHref(segments))}
+              />
+              {loading ? (
+                <ContinueSkeleton />
+              ) : (
+                <ContinueShelf entries={home.started} showById={showById} />
+              )}
+            </>
+          ) : null}
+
           {loading || has.topShows ? (
             <>
               <SectionHeader
@@ -190,25 +222,6 @@ export function Home() {
                   })}
                 />
               )}
-            </>
-          ) : null}
-
-          {has.upNext ? (
-            <>
-              <SectionHeader
-                title="Up Next"
-                onPress={go(upNextHref(segments))}
-              />
-              <View
-                style={{
-                  paddingLeft: left,
-                  paddingRight: right,
-                  marginTop: READY_UP,
-                }}
-              >
-                <ReadyBar />
-              </View>
-              <QueueShelf queue={home.queue} />
             </>
           ) : null}
 

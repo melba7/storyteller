@@ -12,6 +12,7 @@ import { rowGrid } from "@/modules/podcasts/chartRows"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 
 import { EmptyState } from "./EmptyState"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { ScreenBar } from "./ScreenBar"
 import { useHeldPlace } from "./useHeldPlace"
 import { useGridFrame } from "./usePageFrame"
@@ -53,6 +54,7 @@ export function ChartList<T>({
   const { columns, cell } = grid
   const rows = useMemo(() => chunkRows(items ?? [], columns), [items, columns])
   const held = useHeldPlace()
+  const room = useFreeHeight()
   return (
     <>
       <FlatList
@@ -61,7 +63,10 @@ export function ChartList<T>({
         data={rows}
         keyExtractor={(row) => keyOf(row[0]!)}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
+        contentContainerStyle={{
+          minHeight: room,
+          paddingBottom: SPACE.shelves,
+        }}
         getItemLayout={(_, index) => ({
           length: height,
           offset: index * height,
@@ -81,20 +86,24 @@ export function ChartList<T>({
                 </GridRow>
               ))}
             </SkeletonGroup>
-          ) : problem === null ? (
-            <EmptyState
-              icon={ListX}
-              title="Nothing here yet"
-              body="Nothing is on this chart right now."
-            />
           ) : (
-            <EmptyState
-              icon={CloudOff}
-              tone="error"
-              title="No chart right now"
-              body={problem}
-              action={{ label: "Try Again", onPress: onRetry }}
-            />
+            <InTheRoom>
+              {problem === null ? (
+                <EmptyState
+                  icon={ListX}
+                  title="Nothing Here Yet"
+                  body="This chart is empty right now."
+                />
+              ) : (
+                <EmptyState
+                  icon={CloudOff}
+                  tone="error"
+                  title="This Chart Couldn't Be Loaded"
+                  body={problem}
+                  action={{ label: "Try Again", onPress: onRetry }}
+                />
+              )}
+            </InTheRoom>
           )
         }
         renderItem={({ item: row, index }) => (

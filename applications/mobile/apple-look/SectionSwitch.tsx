@@ -1,5 +1,6 @@
-// LOFI-FORK: the Books | Podcasts switch under the title of each tab (see FORK.md).
+// LOFI-FORK: the Books | Podcasts switch beside or under the title of each tab (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { useEffect } from "react"
 import { View } from "react-native"
 import { makeMutable } from "react-native-reanimated"
@@ -8,8 +9,11 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { useStandingFold } from "./Halves"
 import { Segments, moveTo } from "./Segments"
+import { useWindowFrame } from "./WindowFrame"
 import { goToSection } from "./goToSection"
 import { type Section, sectionNow, useSection } from "./section"
+import { switchPlace } from "./switchPlace"
+import { useWhenSeen } from "./useWhenSeen"
 
 const SECTIONS = [
   { id: "books", label: "Books", testID: "section-switch-books" },
@@ -33,35 +37,43 @@ function slideTo(section: Section) {
 }
 
 /**
- * Changes what all four tabs show, in place. Put it first in the page's scroll view: it keeps the
- * page's own sides, and on the open phone it is as wide as the left half. `current` is the half
- * that the page belongs to.
+ * Changes what all four tabs show, in place. Put it after the `PageTitle`, first in the page's
+ * scroll view. Where the title's row has room it stands there and takes none from the page, like
+ * the title itself; otherwise it has a row of its own and keeps the page's sides. `current` is the
+ * half that the page belongs to, and `search` is for a page with iOS's search field.
  */
-export function SectionSwitch({ current }: { current: Section }) {
+export function SectionSwitch({
+  current,
+  search = false,
+}: {
+  current: Section
+  search?: boolean
+}) {
   const router = useRouter()
   const segments = useSegments()
   const section = useSection()
   const { left, right } = usePageFrame()
+  const { width, height } = useWindowFrame()
   const fold = useStandingFold()
+  const strip = useWhenSeen(useVerticalBarEdgeIOS()) !== null
+  const inRow = switchPlace({ width, height, fold, left, right, strip, search })
   // A link can change the half too.
   useEffect(() => slideTo(section), [section])
   return (
     <View
-      style={
-        fold === null
-          ? { paddingLeft: left, paddingRight: right }
-          : { marginLeft: left, width: fold - 2 * left }
-      }
+      style={inRow ? { height: 0 } : { paddingLeft: left, paddingRight: right }}
     >
-      <Segments
-        items={SECTIONS}
-        chosen={current}
-        place={place}
-        onChoose={(id) => {
-          slideTo(id)
-          goToSection(router, segments, id)
-        }}
-      />
+      <View style={inRow ? { position: "absolute", ...inRow } : null}>
+        <Segments
+          items={SECTIONS}
+          chosen={current}
+          place={place}
+          onChoose={(id) => {
+            slideTo(id)
+            goToSection(router, segments, id)
+          }}
+        />
+      </View>
     </View>
   )
 }
