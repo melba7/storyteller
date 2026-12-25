@@ -232,19 +232,21 @@ no_start() {
   stop "The app made no database in 90 seconds."
 }
 
-# The app's crash reports of the last three hours on this simulator, copied beside the pictures. The
-# Mac takes a while to write one, so after a crash it is waited for.
+# The app's crash reports of the last three hours on this simulator, copied beside the pictures. A
+# lane's simulator has had other runs in that time, so there only the ones of this tour count. The Mac
+# takes a while to write one, so after a crash it is waited for.
 reports() {
   find "$HOME/Library/Logs/DiagnosticReports" -name "Storyteller*" "$@" -exec grep -l "$UDID" {} + 2> /dev/null
 }
 crashes() {
-  local tries=0
+  local tries=0 since=-mmin time=-180
+  [ -z "${LOOK_SIM:-}" ] || { since=-newer; time="$MADE/seed.sql"; }
   echo "=== CRASHES"
   while [ -n "${ENDED:-}" ] && [ -z "$(reports -newer "$MADE/seed.sql")" ] && [ "$tries" -lt 30 ]; do
     tries=$((tries + 1))
     sleep 2
   done
-  reports -mmin -180 |
+  reports "$since" "$time" |
     while read -r report; do
       mkdir -p "$DIR/crashes" && cp "$report" "$DIR/crashes/" && echo "$(basename "$report")"
     done
