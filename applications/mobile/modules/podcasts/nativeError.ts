@@ -21,15 +21,16 @@ export function readableError(cause: unknown): string {
 
 const OFFLINE = "No internet connection. Try again when you're online."
 
+/** What `readableError` says when a feed's address leads nowhere. Another try would not help. */
+export const FEED_GONE =
+  "This show's feed has moved or ended, so try searching for its name."
+
 /**
  * A server's answer in numbers and iOS's and React Native's own network words, which mean little to
  * a listener: what happened, and what one can do.
  */
 const PLAIN: [RegExp, string][] = [
-  [
-    /podcast's server answered with status (404|410)/i,
-    "This show's feed has moved or ended, so try searching for its name.",
-  ],
+  [/podcast's server answered with status (404|410)/i, FEED_GONE],
   [
     /podcast's server answered with status (401|402|403)/i,
     "This feed is private, and its server doesn't let the app in.",

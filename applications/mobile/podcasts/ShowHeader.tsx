@@ -1,24 +1,15 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
-import { Pause, Play, Plus } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
 
-import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { BUTTON } from "@/apple-look/look"
 import { type Rgb, colorOf } from "@/apple-look/tone"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
-import {
-  capsuleLook,
-  showPlayTarget,
-  stripHtml,
-  updateFrequency,
-} from "@/modules/podcasts/episodeRowLook"
+import { stripHtml, updateFrequency } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
 import {
   HEAD_COLUMN,
   showBeside,
@@ -27,12 +18,11 @@ import {
 } from "@/modules/podcasts/showPage"
 
 import { PaneScroll } from "./PaneScroll"
-import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { ShowBeside } from "./ShowBeside"
+import { ShowHeadButtons } from "./ShowHeadButtons"
 import { ShowPicture } from "./ShowPicture"
-import { AdsNote, NewDownloads } from "./ShowSwitches"
+import { AdsNote } from "./ShowSwitches"
 import { ShowFacts, ShowWords, WordsShape } from "./ShowWords"
-import { useEpisodeSpeed } from "./useListenSpeed"
 import { usePageFrame } from "./usePageFrame"
 
 interface Props {
@@ -68,54 +58,6 @@ const UNDER_WORDS = 8
 const UNDER_FACTS = 18
 /** Words are no wider than this on the upright open phone. */
 const WIDEST = 720
-
-/**
- * The white pill: Latest Episode, Resume or Play. Dim when there is no episode, and while a feed is
- * on its way. The phone's own episodes are read in a moment, and the pill must not blink for that.
- */
-function PlayPill({
-  show,
-  episodes,
-  preview,
-}: {
-  show: Show
-  /** Null while they are read. */
-  episodes: readonly StoredEpisode[] | null
-  preview: boolean
-}) {
-  const target = useMemo(() => showPlayTarget(episodes ?? []), [episodes])
-  const status = useEpisodeStatus(target?.episode.id ?? "")
-  const speed = useEpisodeSpeed({ id: target?.episode.id ?? "" }, show)
-  const playing = status !== "idle"
-  const left =
-    target?.kind === "resume" ? capsuleLook(target.episode, speed) : null
-  const label = playing
-    ? "Pause"
-    : preview
-      ? "Play"
-      : left
-        ? left.label
-          ? `Resume · ${left.label} left`
-          : "Resume"
-        : "Latest Episode"
-  return (
-    <View style={{ flexShrink: 1 }}>
-      <MainPill
-        label={label}
-        symbol={
-          playing
-            ? { name: "pause.fill", fallback: Pause, filled: true }
-            : { name: "play.fill", fallback: Play, filled: true }
-        }
-        accessibilityLabel={`${label}, ${show.title}`}
-        disabled={!target && (preview || episodes !== null)}
-        onPress={() =>
-          target ? pressEpisode(target.episode, show, status) : undefined
-        }
-      />
-    </View>
-  )
-}
 
 /**
  * The top of a show's page, as in Apple's app: the cover from edge to edge, melting into the page's
@@ -156,27 +98,12 @@ export function ShowHeader({
   )
   const color = colorOf(page)
   const buttons = (
-    <View
-      className="flex-row items-center"
-      style={{ gap: BUTTON.besidePill, maxWidth: "100%" }}
-    >
-      <PlayPill
-        show={show}
-        episodes={episodes ?? null}
-        preview={Boolean(onFollow)}
-      />
-      {onFollow ? (
-        <RoundButton
-          symbol={{ name: "plus", fallback: Plus }}
-          accessibilityLabel={`Follow ${show.title}`}
-          busy={busy}
-          disabled={busy}
-          onPress={onFollow}
-        />
-      ) : isLocalFeedUrl(show.feedUrl) ? null : (
-        <NewDownloads show={show} />
-      )}
-    </View>
+    <ShowHeadButtons
+      show={show}
+      episodes={episodes}
+      onFollow={onFollow}
+      busy={busy}
+    />
   )
   const about = (
     <View style={{ width: column, paddingTop: UNDER_PILL }}>
