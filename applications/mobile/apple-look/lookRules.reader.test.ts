@@ -61,6 +61,25 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("show the reading settings on the page itself, with all of them in sight", () => {
+    const sheet = code("app/(root)/reading-settings.tsx")
+    // As high as its rows, like Speed. A share of the window cut its last row off when open.
+    expect(sheet).toContain("<HalfSheet")
+    expect(sheet).not.toContain("height=")
+    // The page is the sample.
+    const panel = code("apple-look/reader/ReadingPanel.tsx")
+    expect(panel).not.toMatch(/<Text\b/)
+    expect(code("components/Epub.tsx")).toMatch(
+      /\{\(showingFootnote \|\| sheetCloses\) && \(\s*<TouchableOpacity\s+className="absolute inset-0"/,
+    )
+  })
+
+  it("keep their rows at most 480 wide in the middle of a wide sheet", () => {
+    expect(code("apple-look/player/HalfSheet.tsx")).toMatch(
+      /mx-auto w-full max-w-\[480px\]/,
+    )
+  })
+
   it("open a menu in the order it is written, also upwards", () => {
     const menu = readFileSync(
       resolve(__dirname, "../modules/podcasts/ios/TapMenuView.swift"),

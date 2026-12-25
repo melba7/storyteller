@@ -118,7 +118,8 @@ export default function ModalLayout() {
           presentation: "formSheet",
           sheetAllowedDetents: "fitToContents",
           sheetGrabberVisible: false,
-          sheetLargestUndimmedDetentIndex: "none",
+          // The page itself shows what a setting does.
+          sheetLargestUndimmedDetentIndex: "last",
         }}
       />
       <Stack.Screen

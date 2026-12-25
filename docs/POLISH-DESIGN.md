@@ -331,6 +331,8 @@ glass's lower edge goes through the chapter, and a sideways drag anywhere on the
 bar moves it. Open: two pages, one on each side of the fold; upright and closed:
 one. A highlight and the sentence that is read aloud lie behind the words, which
 keep the page's ink; in the list of highlights a bar at the side has the colour.
+"Reading Settings" is as high as its rows and does not dim the page, which shows
+each change at once. A tap on the page closes the sheet and does nothing else.
 
 ### 7.3 Settings, one place
 

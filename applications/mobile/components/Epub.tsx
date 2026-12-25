@@ -60,6 +60,8 @@ type Props = {
   locator: ReadiumLocator
   /** The player lies over the page and has the say. */
   covered?: boolean
+  /** A sheet stands in front of the page without dimming it: a tap on the page only closes it. */
+  sheetCloses?: boolean
 }
 
 const forwardNavKeyCodes = [93, 117]
@@ -70,7 +72,13 @@ function EpubKeepAwake() {
   return null
 }
 
-export function Epub({ book, format, locator, covered = false }: Props) {
+export function Epub({
+  book,
+  format,
+  locator,
+  covered = false,
+  sheetCloses = false,
+}: Props) {
   const shouldKeepAwake = useAppSelector(getShouldKeepReaderAwake)
 
   const { foreground, background } = useColorTheme()
@@ -327,9 +335,10 @@ export function Epub({ book, format, locator, covered = false }: Props) {
           }}
         />
       )}
-      {showingFootnote && (
+      {(showingFootnote || sheetCloses) && (
         <TouchableOpacity
           className="absolute inset-0"
+          accessibilityLabel="Close"
           onPress={() => {
             router.dismiss()
           }}
