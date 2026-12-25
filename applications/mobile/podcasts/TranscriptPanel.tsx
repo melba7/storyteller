@@ -42,8 +42,8 @@ export function TranscriptSearch({
 }) {
   const colors = usePlayerColors()
   return (
-    // The symbol ends where "Done" does, and only its circle stands out.
-    <View style={{ marginRight: (ROW_SYMBOL - TOUCH) / 2 }}>
+    // Its circle ends where the search field under it does.
+    <View style={{ marginRight: (LIT - TOUCH) / 2 }}>
       <PlayerButton
         label={searching ? "End the search" : "Search the transcript"}
         selected={searching}

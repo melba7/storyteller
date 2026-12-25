@@ -24,8 +24,10 @@ import { type Reading } from "./useReading"
 
 /** How much of the words' upper end fades: under the edge of the glass, or under the buttons. */
 const TOP_FADE = 24
-/** The same under a panel's head or the search field, where the words begin closer to it. */
-const NEAR_FADE = 8
+/** The same under a panel's head or the search field: down to where the first line begins. */
+const NEAR_FADE = 16
+/** What the first line keeps free over itself there, besides its own room for a finger. */
+const NEAR_PAD = 8
 
 /**
  * The words with the spoken line about a third from the top. A tap on a line plays from there,
@@ -104,7 +106,7 @@ export function TranscriptLines({
           lines={lines}
           width={room.text.width}
           height={end - top}
-          padTop={searching ? NEAR_FADE : room.padTop}
+          padTop={searching ? NEAR_PAD : room.padTop}
           padBottom={(room.fade || PANEL_FOOT) + 40}
           playing={playing}
           following={following}
