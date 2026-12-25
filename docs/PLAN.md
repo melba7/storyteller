@@ -3,11 +3,11 @@
 **Handoff (2026-12-25):** the redesign AF1 to AF7 is on branch
 `claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
 what the design leads found, taken and left out). AF2 to AF4 are done. AF5: the
-first of three rounds is built by five agents and merged (b44e00c0). Next step:
-build it on Mo's Mac, take pictures of every page, fix what is off, then give
-the new pictures to two fresh design leads (round 2), then freeze and AF6. Open
-question: none, Mo approved the plan, the merge and one TestFlight build
-beforehand.
+first of three rounds is built, 532 new pictures of it were looked at and ten
+small faults fixed; two fresh design leads look at them now (round 2). Next
+step: build what they find, a third round only if more than nitpicks are left,
+then freeze and AF6. Open question: none, Mo approved the plan, the merge and
+one TestFlight build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3421,7 +3421,7 @@ other document has.
 - [x] **AF3. The pages**, in groups: Podcasts Home, New and Search; Library and
       its lists; show, publisher and episode; both players and the transcript;
       Books' Home, New, Library, Search and the book page; the reader; settings.
-- [ ] **AF4. A second look** at a full new set of pictures, as if somebody else
+- [x] **AF4. A second look** at a full new set of pictures, as if somebody else
       had made it.
 - [ ] **AF5. A design lead's look** by a fresh Fable, at most three rounds.
 - [ ] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
