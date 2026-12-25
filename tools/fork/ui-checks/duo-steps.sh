@@ -14,6 +14,7 @@
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
+#   shot                      a picture, also after "quiet"
 #   twice=NAME  double=X,Y    two quick taps on one place
 #   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
@@ -110,6 +111,7 @@ one() {
     is) where_is "$(spaced "$value")" > /dev/null ;;
     not) not_there "$(spaced "$value")" ;;
     quiet) PICTURES="" ;;
+    shot) ;;
     *) echo "There is no step called $word."; return 1 ;;
   esac
 }
@@ -133,7 +135,7 @@ for STEP in "$@"; do
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
   case "$STEP" in is=* | not=* | names | touches | quiet | rest=*) continue ;; esac
-  [ -n "$PICTURES" ] || continue
+  [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
   # What had which place, to read beside the picture.
