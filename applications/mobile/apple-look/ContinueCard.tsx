@@ -7,6 +7,7 @@ import { Arrive } from "@/podcasts/Arrive"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { BigCard } from "./books/BigCard"
+import { useCardCover } from "./books/useCardCover"
 import { continueCard } from "./continueCard"
 
 /**
@@ -15,17 +16,21 @@ import { continueCard } from "./continueCard"
  */
 export function ContinueCard({
   books,
+  tile,
 }: {
   /** All the books there are. */
   books: readonly BookWithRelations[]
+  /** `useCardCover()` of the page, for a card in one half of it, which knows only its own room. */
+  tile?: number
 }) {
   const { left, right, width } = usePageFrame()
+  const own = useCardCover()
   const picked = continueCard(books)
   if (!picked) return null
   return (
     <View style={{ paddingLeft: left, paddingRight: right }}>
       <Arrive key={picked.book.uuid}>
-        <BigCard {...picked} room={width} />
+        <BigCard {...picked} room={width} tile={tile ?? own} />
       </Arrive>
     </View>
   )

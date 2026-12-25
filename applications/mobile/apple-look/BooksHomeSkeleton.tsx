@@ -10,12 +10,11 @@ import {
 
 import { TileSkeleton } from "./GridSkeleton"
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { useWindowFrame } from "./WindowFrame"
 import { CARD_ROWS, cardHeight, coverHeight } from "./books/bookSizes"
+import { useCardCover } from "./books/useCardCover"
 import { useCardRoom } from "./books/useCardRoom"
 import { BESIDE_CARD } from "./continueCard"
 import { RADIUS, SPACE } from "./look"
-import { fillsScreen } from "./sheetFrame"
 
 const TILES = [0, 1, 2, 3, 4, 5, 6]
 
@@ -43,8 +42,7 @@ function RowSkeleton() {
 function CardSkeleton() {
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
-  const width = half ?? room
-  const height = cardHeight(width, fillsScreen(useWindowFrame()))
+  const height = cardHeight(useCardCover())
   return (
     <View
       className="flex-row"
@@ -54,7 +52,7 @@ function CardSkeleton() {
         gap: 2 * CARD_ROWS.side,
       }}
     >
-      <Skeleton width={width} height={height} radius={RADIUS.card} />
+      <Skeleton width={half ?? room} height={height} radius={RADIUS.card} />
       {half === null ? null : (
         <View className="justify-between">
           {Array.from({ length: BESIDE_CARD }, (_, row) => (

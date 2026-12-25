@@ -22,6 +22,7 @@ import { ScreenBar } from "@/podcasts/ScreenBar"
 import { BooksUnread, PullProblem } from "./BooksGrid"
 import { HomeTop } from "./HomeTop"
 import { type BookShelf, useBooks, useShelves } from "./useBooks"
+import { useCardCover } from "./useCardCover"
 import { useRefreshBooks } from "./useRefreshBooks"
 
 const NO_BOOKS: BookWithRelations[] = []
@@ -50,6 +51,7 @@ export function BooksHome() {
   const { refreshing, refresh, problem } = useRefreshBooks()
   const { books, state } = useBooks()
   const isOpen = useStandingFold() !== null
+  const tile = useCardCover()
   const room = useFreeHeight()
   // Until the servers have answered there may be books on their way.
   const waits = state === "reading" || (books.length === 0 && refreshing)
@@ -81,7 +83,7 @@ export function BooksHome() {
           >
             <SignInAgainCard />
             <PullProblem problem={problem} />
-            {top.card ? <ContinueCard books={books} /> : null}
+            {top.card ? <ContinueCard books={books} tile={tile} /> : null}
           </HomeTop>
           {state === "failed" ? (
             <InTheRoom>

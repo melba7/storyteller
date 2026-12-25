@@ -18,6 +18,7 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 import { BookRow } from "./BookRow"
 import { CARD_ROWS, cardHeight } from "./bookSizes"
 import { useBookTab } from "./useBookTab"
+import { useCardCover } from "./useCardCover"
 
 /**
  * The switch, and under it what `children` are: notes and the Continue card. On the open phone that
@@ -39,6 +40,7 @@ export function HomeTop({
 }) {
   const window = useWindowFrame()
   const fold = useStandingFold()
+  const height = cardHeight(useCardCover())
   const halves =
     fold !== null && beside.length > 0 ? halvesOf(window, fold) : null
   return (
@@ -51,7 +53,7 @@ export function HomeTop({
       </PaneFrame>
       {halves ? (
         <PaneFrame room={halves.right}>
-          <Rows title={title} href={href} books={beside} />
+          <Rows title={title} href={href} books={beside} height={height} />
         </PaneFrame>
       ) : null}
     </View>
@@ -62,10 +64,13 @@ function Rows({
   title,
   href,
   books,
+  height,
 }: {
   title: string
   href: HrefObject | string
   books: readonly BookWithRelations[]
+  /** How high the card is that they stand beside. */
+  height: number
 }) {
   const router = useRouter()
   const tab = useBookTab()
@@ -83,7 +88,7 @@ function Rows({
         </View>
         <View
           className={books.length === BESIDE_CARD ? "justify-between" : ""}
-          style={{ minHeight: cardHeight(width), gap: CARD_ROWS.gap }}
+          style={{ minHeight: height, gap: CARD_ROWS.gap }}
         >
           {books.map((book) => (
             <BookRow

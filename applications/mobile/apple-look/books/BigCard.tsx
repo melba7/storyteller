@@ -5,10 +5,8 @@ import { Pressable, View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { ToneProvider, useTone } from "@/apple-look/Tone"
-import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { bookHref } from "@/apple-look/bookRoutes"
-import { BUTTON, RADIUS } from "@/apple-look/look"
-import { fillsScreen } from "@/apple-look/sheetFrame"
+import { RADIUS } from "@/apple-look/look"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -16,7 +14,7 @@ import { pushOnce, timedPress } from "@/modules/podcasts/routes"
 import { useGetBookQuery } from "@/store/localApi"
 
 import { BookCover } from "./BookCover"
-import { BEFORE_BUTTONS, CARD, cardPlan, coverKind } from "./bookSizes"
+import { CARD, cardPlan, coverKind } from "./bookSizes"
 import { type Way } from "./carryOn"
 import { chapterName } from "./chapterName"
 import { useBookColors } from "./useBookColors"
@@ -30,6 +28,8 @@ interface Props {
   other?: Way
   /** How wide the card is. */
   room: number
+  /** How wide the covers of the page's shelves are. The card's is as large. */
+  tile: number
 }
 
 const LISTEN = { name: "headphones", fallback: Headphones } as const
@@ -37,8 +37,9 @@ const READ = { name: "book", fallback: BookOpen } as const
 const PLAY = { name: "play.fill", fallback: Play, filled: true } as const
 
 /**
- * A book in its cover's colour. A tap on the card opens the book's page, the white pill carries on
- * the way it was left and the circle opens it the other way.
+ * A book in its cover's colour, laid out the same way in every window: the cover, at its right the
+ * words, and under them the buttons, level with the cover's lower edge. A tap on the card opens the
+ * book's page, the white pill carries on the way it was left and the circle opens it the other way.
  */
 export function BigCard(props: Props) {
   const colors = useBookColors(props.book)
@@ -49,7 +50,7 @@ export function BigCard(props: Props) {
   )
 }
 
-function Face({ book, now, other, room }: Props) {
+function Face({ book, now, other, room, tile }: Props) {
   const router = useRouter()
   const tab = useBookTab()
   const carryOn = useCarryOn()
@@ -67,10 +68,9 @@ function Face({ book, now, other, room }: Props) {
   ].filter((fact) => fact != null)
 
   const press = (way: Way) => () => carryOn(book, way)
-  const { inLine, cover, inner, pill } = cardPlan(room, {
+  const { cover, inner, pill } = cardPlan(room, tile, {
     kind: coverKind(book),
     buttons: other ? 2 : 1,
-    low: fillsScreen(useWindowFrame()),
   })
   return (
     <View
@@ -96,23 +96,17 @@ function Face({ book, now, other, room }: Props) {
       </View>
       <View
         pointerEvents="box-none"
-        className="min-w-0 flex-1 justify-between"
-        style={{
-          minHeight: inner,
-          flexDirection: inLine ? "row" : "column",
-          alignItems: inLine ? "center" : "stretch",
-          gap: inLine ? BEFORE_BUTTONS : 8,
-        }}
+        className="min-w-0 flex-1 justify-between gap-2"
+        style={{ minHeight: inner }}
       >
         <View
           pointerEvents="none"
           className="gap-0.5"
-          style={{ flexGrow: inLine ? 1 : 0, flexShrink: 1 }}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
           <Text
-            variant="rowTitle"
+            variant="heading"
             style={{ color: tone.ink }}
             numberOfLines={2}
             maxFontSizeMultiplier={1.6}
@@ -134,7 +128,7 @@ function Face({ book, now, other, room }: Props) {
         <View
           pointerEvents="box-none"
           className="flex-row items-center"
-          style={{ gap: BUTTON.between }}
+          style={{ gap: CARD.between }}
         >
           <View style={{ width: pill }}>
             <MainPill

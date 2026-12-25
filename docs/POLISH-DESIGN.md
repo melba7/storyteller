@@ -281,10 +281,11 @@ and in the note's place while something is going on.
 
 ### 7.2 Books
 
-**Home.** Switch. The Continue card: cover, title, chapter and time left, a
-white pill "Resume" and a circle for the other way (read or listen). Then
-Currently Reading, Read, On This Device, Next Up, Start Reading, the
-collections. Open: the card at the left, and at the right "Currently Reading ›"
+**Home.** Switch. The Continue card, laid out the same way in every window: a
+cover as large as those on the shelves, at its right the title, the chapter and
+the time left, and level with the cover's lower edge a white pill "Resume" and a
+circle for the other way (read or listen). Then Currently Reading, Read, On This
+Device, Next Up, Start Reading, the collections. Open: the card at the left, and at the right "Currently Reading ›"
 level with the switch, over the next three of these books as rows. What comes
 after them is behind the heading, and no shelf says the same again, so the order
 is the one of the closed phone.
