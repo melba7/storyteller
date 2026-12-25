@@ -86,6 +86,9 @@ export function PageTitle({
         variant="pageTitle"
         numberOfLines={1}
         maxFontSizeMultiplier={MOST}
+        // At the accessibility sizes half of the open phone is too narrow for "Recently Updated".
+        adjustsFontSizeToFit={fontScale > MOST}
+        minimumFontScale={0.7}
         style={{
           position: "absolute",
           left,
