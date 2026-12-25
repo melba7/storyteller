@@ -22,7 +22,7 @@ import { SEARCH_HREF, arrangeHref, showHref } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { GridSkeleton } from "./GridSkeleton"
-import { ShowCell, ShowRow } from "./LibraryShows"
+import { SHOW_ROW, ShowCell, ShowRow } from "./LibraryShows"
 import { ListHead } from "./ListHead"
 import { ListPage } from "./ListPage"
 import { ListState } from "./ListState"
@@ -46,7 +46,7 @@ const ORDERS: { id: LibraryOrder; title: string }[] = [
   { id: "own", title: "Your order" },
 ]
 
-/** The "…" menu's native items: Layout, Sort by, Add audio files and Arrange shows. */
+/** The "…" menu's native items: Layout, Sort By, Add Audio Files and Arrange Shows. */
 function menuItems(
   view: LibraryView,
   change: (patch: Partial<LibraryView>) => void,
@@ -65,7 +65,7 @@ function menuItems(
         </Stack.Toolbar.MenuAction>
       ))}
     </Stack.Toolbar.Menu>,
-    <Stack.Toolbar.Menu key="order" inline title="Sort by">
+    <Stack.Toolbar.Menu key="order" inline title="Sort By">
       {ORDERS.map((order) => (
         <Stack.Toolbar.MenuAction
           key={order.id}
@@ -86,14 +86,14 @@ function menuItems(
       icon="doc.badge.plus"
       onPress={() => void addAudioFiles()}
     >
-      Add audio files
+      Add Audio Files
     </Stack.Toolbar.MenuAction>,
     <Stack.Toolbar.MenuAction
       key="arrange"
       icon="arrow.up.arrow.down"
       onPress={arrange}
     >
-      Arrange shows
+      Arrange Shows
     </Stack.Toolbar.MenuAction>,
   ]
 }
@@ -137,7 +137,8 @@ function ShowList() {
   const { refreshing, problem: refreshProblem, refresh } = useRefreshShows()
   // The small covers stand as close as books do. The rows are laid out here, as one-column list
   // items, so a fold, an unfold or a new layout never remounts the list and its place stays.
-  const grid = useGridFrame(view?.layout === "small" ? "books" : "shows")
+  const gridKind = view?.layout === "small" ? "books" : "shows"
+  const grid = useGridFrame(gridKind)
   const isList = view?.layout === "list"
   const columns = isList ? 1 : grid.columns
 
@@ -165,7 +166,11 @@ function ShowList() {
   if (shows.loading || view === null) {
     return (
       <ListState title="Shows">
-        {isList ? <RowsSkeleton /> : <GridSkeleton columns={columns} />}
+        {isList ? (
+          <RowsSkeleton {...SHOW_ROW} />
+        ) : (
+          <GridSkeleton kind={gridKind} />
+        )}
       </ListState>
     )
   }

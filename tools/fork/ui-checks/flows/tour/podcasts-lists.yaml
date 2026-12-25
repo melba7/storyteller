@@ -6,12 +6,12 @@ appId: ${APP_ID}
 - tapOn: "Library"
 - tapOn: "Shows"
 - extendedWaitUntil:
-    visible: "Layout and order"
+    visible: "More for Shows"
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p80-shows
-- tapOn: "Layout and order"
+- tapOn: "More for Shows"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p81-shows-menu
@@ -40,7 +40,9 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p85-latest
-- tapOn: "Select episodes"
+# Selecting is in the page's "…", with everything else that is needed rarely.
+- tapOn: "More for Latest Episodes"
+- tapOn: "Select Episodes"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p86-latest-selecting
@@ -74,7 +76,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "More"
-- tapOn: "Smart playlist, from rules"
+- tapOn: "Smart Playlist, from Rules"
 - extendedWaitUntil:
     visible: "Playlist name"
     timeout: 15000
@@ -109,7 +111,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "More"
-- tapOn: "Playlist I fill myself"
+- tapOn: "Playlist I Fill Myself"
 - extendedWaitUntil:
     visible: "What should it be called?"
     timeout: 10000
@@ -132,7 +134,7 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "More"
-- tapOn: "Arrange shows"
+- tapOn: "Arrange Shows"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p95-arrange

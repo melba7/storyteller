@@ -3,6 +3,7 @@ import { ScrollView, View } from "react-native"
 
 import { PaneTitle } from "@/apple-look/PaneTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { useListPlace } from "@/apple-look/useListPlace"
 
 import { LibraryLinks } from "./LibraryLinks"
 import { useLibraryLinks } from "./useLibraryLinks"
@@ -13,10 +14,12 @@ import { usePageFrame } from "./usePageFrame"
  * `chosen` names. Both draw the same half, so only the right one changes when a link is tapped.
  */
 export function LibraryPane({ chosen }: { chosen?: string }) {
+  const place = useListPlace("library-links")
   return (
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
+      {...place}
       contentContainerStyle={{ paddingBottom: 24 }}
     >
       <PaneTitle>Library</PaneTitle>

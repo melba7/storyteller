@@ -67,7 +67,7 @@ export function ListHead({
         <PaneTitle>{title}</PaneTitle>
       </View>
       {picture ? (
-        <View className="flex-row gap-4 pt-1 pb-3">
+        <View className="flex-row gap-4 pt-2 pb-3">
           {picture}
           <View className="flex-1">{lines}</View>
         </View>

@@ -8,14 +8,14 @@ import { PlaylistMissing } from "./PlaylistMissing"
 import { PlaylistScreen } from "./PlaylistScreen"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { useHeldWhileLeaving } from "./hooks"
-import { usePlaylist } from "./usePlaylists"
+import { usePagePlaylist } from "./usePlaylists"
 
 /** A playlist's page: its rules and episodes if it is smart, its own list if it is by hand. */
 export function PlaylistPage({ id, beside }: { id: string; beside?: Beside }) {
   // Set while a hand-filled playlist is being deleted: the page keeps what it shows until it
   // has slid away.
   const [leaving, setLeaving] = useState(false)
-  const playlist = useHeldWhileLeaving(usePlaylist(id), leaving)
+  const playlist = useHeldWhileLeaving(usePagePlaylist(id), leaving)
   if (playlist.data?.kind === "manual") {
     return (
       <ManualPlaylist
