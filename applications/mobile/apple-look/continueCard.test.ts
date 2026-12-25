@@ -1,7 +1,7 @@
 // LOFI-FORK: which book the Continue card shows, and what it says (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
-import { continueCard, shownProgress, tileLine } from "./continueCard"
+import { begunBooks, continueCard, shownProgress } from "./continueCard"
 
 // The real API pulls in React Native, which cannot load outside the app.
 vi.mock("@/store/localApi", () => ({ localApi: {} }))
@@ -82,34 +82,33 @@ describe("continueCard", () => {
     ).toBeNull()
   })
 
-  it("listens and reads a readaloud as a readaloud", () => {
-    expect(continueCard([book({ downloaded: ["readaloud"] })])).toMatchObject({
-      kind: "Readaloud",
-      listen: "readaloud",
-      read: "readaloud",
-    })
+  it("says how the book goes on, and the other way where the phone has both", () => {
+    const picked = (...downloaded: ("ebook" | "audiobook" | "readaloud")[]) => {
+      const { now, other } = continueCard([book({ downloaded })])!
+      return [now, other]
+    }
+    const listen = { way: "listen", format: "audiobook" }
+    const read = { way: "read", format: "ebook" }
+    expect(picked("audiobook")).toEqual([listen, undefined])
+    expect(picked("ebook")).toEqual([read, undefined])
+    expect(picked("ebook", "audiobook")).toEqual([listen, read])
+    expect(picked("readaloud")).toEqual([
+      { way: "listen", format: "readaloud" },
+      { way: "read", format: "readaloud" },
+    ])
   })
+})
 
-  it("only listens to an audiobook", () => {
-    expect(continueCard([book({ downloaded: ["audiobook"] })])).toMatchObject({
-      kind: "Audiobook",
-      listen: "audiobook",
-      read: null,
-    })
-  })
-
-  it("only reads an ebook", () => {
-    expect(continueCard([book({ downloaded: ["ebook"] })])).toMatchObject({
-      kind: "Ebook",
-      listen: null,
-      read: "ebook",
-    })
-  })
-
-  it("listens and reads when both halves are there", () => {
-    expect(
-      continueCard([book({ downloaded: ["ebook", "audiobook"] })]),
-    ).toMatchObject({ kind: "Audiobook", listen: "audiobook", read: "ebook" })
+describe("begunBooks", () => {
+  it("has every book that is begun, the one used last first, on the phone or not", () => {
+    const books = [
+      book({ uuid: "a", at: 0.6, usedAt: 5 }),
+      book({ uuid: "b", at: 0.2, usedAt: 9, downloaded: ["ebook"] }),
+      book({ uuid: "c", at: 0.9, usedAt: 7, status: "Read" }),
+      book({ uuid: "d", status: "To read" }),
+      book({ uuid: "e", usedAt: 1 }),
+    ]
+    expect(begunBooks(books).map(({ uuid }) => uuid)).toEqual(["b", "a", "e"])
   })
 })
 
@@ -129,21 +128,5 @@ describe("shownProgress", () => {
       fraction: 0.35,
       line: "35%",
     })
-  })
-})
-
-describe("tileLine", () => {
-  const nbsp = "\u00a0"
-
-  it("shortens the time and lets it wrap only after the dot", () => {
-    expect(tileLine("35% · 6 hr 2 min left")).toBe(
-      `35%${nbsp}· 6h${nbsp}2m${nbsp}left`,
-    )
-    expect(tileLine("50% · 2 hr 0 min left")).toBe(`50%${nbsp}· 2h${nbsp}left`)
-    expect(tileLine("75% · 10 min left")).toBe(`75%${nbsp}· 10m${nbsp}left`)
-    expect(tileLine("99% · under 1 min left")).toBe(
-      `99%${nbsp}· under${nbsp}1m${nbsp}left`,
-    )
-    expect(tileLine("35%")).toBe("35%")
   })
 })
