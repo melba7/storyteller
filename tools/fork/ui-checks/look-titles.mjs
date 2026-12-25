@@ -21,8 +21,8 @@ const named = (text) =>
 
 /**
  * The books, oldest first: title, authors, status and how far, what is on the phone, cover, more. On
- * the phone can be "readaloud", "ebook", "audiobook" or nothing; the server has every form unless
- * `only` says which one.
+ * the phone can be "readaloud", "ebook", "audiobook", "failed" (a download that didn't finish) or
+ * nothing; the server has every form unless `only` says which one.
  */
 export const BOOKS = table(`
 Nobody Signed This One | | To read | ebook | letter sand Georgia | only: ebook; series: Loose Ends
@@ -32,7 +32,7 @@ The Second Crossing | Ines Duarte | To read | | water sea Didot | series: The Ri
 Under the Copper Roof | Oskar Lind | To read | | city rust Futura | series: The Mill Town Mysteries #2; narrators: Theo Grant
 A Short Winter Between | Ines Duarte | To read | | woods ice Didot | series: The River Books #2.5
 The Patience of Stones | Rafael Quint | To read | | peaks clay Optima | in: Winter evenings
-How to Fold a Map | Juno Achterberg | To read | | tiles cobalt Futura | subtitle: And eleven other things nobody shows you; narrators: Juno Achterberg
+How to Fold a Map | Juno Achterberg | To read | failed | tiles cobalt Futura | subtitle: And eleven other things nobody shows you; narrators: Juno Achterberg
 The Last Bus to Harrow End | Oskar Lind | To read | | lights night Futura | series: The Mill Town Mysteries #3; narrators: Theo Grant
 Everything Grows Sideways | Priya Raman | To read | | leaves mint Baskerville | in: For the train
 The Weir | Ines Duarte | To read | | water plum Didot | series: The River Books #3

@@ -29,7 +29,7 @@ export function ColorTile({
 }: {
   name: string
   symbol?: TileSymbol | undefined
-  /** From `categoryColors()` or `tagColors()`. */
+  /** From `categoryColors()`. */
   colors: { from: string; to: string; symbol: string }
   width: number
   /** What VoiceOver reads. */

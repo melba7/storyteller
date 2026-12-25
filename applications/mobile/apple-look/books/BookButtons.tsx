@@ -105,7 +105,7 @@ function FetchPill({ book, available, act }: Props) {
     <View className="items-center gap-2">
       {button}
       <Text variant="caption" style={{ color: tone.quiet }}>
-        The last download didn't finish.
+        {"The last download didn't finish."}
       </Text>
     </View>
   )

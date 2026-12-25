@@ -87,14 +87,16 @@ ALTER TABLE book ADD COLUMN server_uuid;\n`,
   assert.deepEqual(ask("SELECT count(*) FROM book_to_status"), [
     [LIBRARY.length],
   ])
-  const { book, bookLong, bookServer, bookNoCover, ...others } = books.ids
-  for (const id of [book, bookLong, bookServer, bookNoCover])
+  const ids = Object.entries(books.ids)
+  const ofBooks = ids.filter(([key]) => key.startsWith("book"))
+  assert.ok(ofBooks.length > 3)
+  for (const [key, id] of ofBooks)
     assert.equal(
       ask(`SELECT title FROM book WHERE uuid = '${id}'`).length,
       1,
-      id,
+      key,
     )
-  for (const [key, id] of Object.entries(others)) {
+  for (const [key, id] of ids.filter((pair) => !ofBooks.includes(pair))) {
     const table = ["author", "narrator"].includes(key) ? "creator" : key
     const column = `${table}_uuid`
     const found = ask(

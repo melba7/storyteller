@@ -11,9 +11,10 @@ export function sql(value) {
 /**
  * The lines of SQL for the books, oldest first, and the id of each title. A book has `title`,
  * `authors`, `status`, `formats` (each form's download state) and, if it likes, `subtitle`,
- * `description`, `narrators`, `series`, `tags`, `collections` and `progress`. `coversOf(book, uuid,
- * index)` makes its covers and returns their paths as `{ e, a }`, `addedAt(index)` says when it was
- * added and `readAt(book)` when it was last read, in milliseconds. The ids are the same in every run.
+ * `description`, `published`, `narrators`, `series`, `tags`, `collections` and `progress`.
+ * `coversOf(book, uuid, index)` makes its covers and returns their paths as `{ e, a }`,
+ * `addedAt(index)` says when it was added and `readAt(book)` when it was last read, in milliseconds.
+ * The ids are the same in every run.
  */
 export function bookRows(books, { coversOf, addedAt, readAt }) {
   let ids = 0
@@ -42,12 +43,13 @@ export function bookRows(books, { coversOf, addedAt, readAt }) {
     uuids.set(book.title, uuid)
     const covers = coversOf(book, uuid, index)
     lines.push(
-      `INSERT INTO book (uuid, title, subtitle, description, language, ebook_cover_url, audiobook_cover_url, created_at) VALUES (${[
+      `INSERT INTO book (uuid, title, subtitle, description, language, publication_date, ebook_cover_url, audiobook_cover_url, created_at) VALUES (${[
         uuid,
         book.title,
         book.subtitle,
         book.description,
         "en",
+        book.published,
         covers.e,
         covers.a,
         new Date(addedAt(index)).toISOString(),
