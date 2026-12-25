@@ -21,6 +21,12 @@
 #      /api/v2/books/<id>/lofi-score), when the server is the fork's, so the
 #      phone also gets the score with the book itself.
 #
+# All along it keeps "LofiMusic/Books/status.json" (book_status.py) in both
+# copies of the sounds folder: every book with its state (ready, being made and
+# how far, waiting, stuck), and the Mac's own problem in plain words, so the
+# app can show it. Books the app asks for ("Books/phone-requests.json", written
+# by the phone) are downloaded like the ones in Books/wanted.txt.
+#
 # One run at a time; a run stopped part way carries on next time, and scenes
 # that failed (on the plan's usage limit, say) are retried by the next runs.
 # Each step is capped per book at API list prices, so a run that goes wrong
@@ -78,7 +84,8 @@ if ! mkdir "$LOCK" 2>/dev/null; then
     exit 0
   fi
 fi
-trap 'rmdir "$LOCK" 2>/dev/null' EXIT
+UPDATER=""
+trap '[ -n "$UPDATER" ] && kill "$UPDATER" 2>/dev/null; rmdir "$LOCK" 2>/dev/null' EXIT
 
 # A sound fetch (fetch-sounds.sh, hours long) fills the same folders and uses the
 # same Freesound quota, and a book scored before it ends would miss the new
@@ -96,8 +103,20 @@ if sound_fetch_running; then
 fi
 
 [ -d "$PKG" ] || { say "no tools at $TOOLS"; exit 1; }
+
+# The status the app reads. A copy that can't be written (macOS keeping this job
+# out of iCloud Drive) is skipped; the iCloud copy step below says why.
+PROBLEMS=()
+write_status() {
+  python3 -I "$MAC/book_status.py" write --root "$ROOT" --out "$MUSIC" --out "$ICLOUD" \
+    --requests "$ICLOUD" --requests "$MUSIC" "$@" 2>> "$LOGS/sync.log" || true
+}
+problem_text() { local IFS=" "; echo "${PROBLEMS[*]-}"; }
+mkdir -p "$MUSIC/Books"
+
 if ! command -v claude > /dev/null; then
   say "Claude Code isn't installed (or not on the PATH). Install it, run 'claude' once in Terminal and sign in."
+  write_status --checked --problem "Claude Code isn't installed on your Mac (or can't be found). Install it, then run claude once in Terminal and sign in."
   exit 1
 fi
 if [ "$PULL" = 1 ] && [ -d "$TOOLS/.git" ]; then
@@ -110,8 +129,18 @@ if [ -f "$ROOT/server.json" ]; then
   say "looking for newly synced books on the server"
   while IFS=$'\t' read -r uuid file; do
     [ -n "$file" ] && { FETCHED+=("$file"); say "downloaded $file"; }
-  done < <("$MAC/fetch-books.sh" 2>&1 | tee -a "$LOGS/fetch-books.log" | grep -E $'^[0-9a-f-]{36}\t')
+  done < <("$MAC/fetch-books.sh" > "$LOGS/.fetch-books.out" 2>&1; echo "$?" > "$LOGS/.fetch-books.status"
+            cat "$LOGS/.fetch-books.out" >> "$LOGS/fetch-books.log"
+            grep -E $'^[0-9a-f-]{36}\t' "$LOGS/.fetch-books.out")
+  fetch_status="$(cat "$LOGS/.fetch-books.status" 2>/dev/null)"
+  # A failed fetch used to show only as "nothing new to score": say why, here and in the app.
+  if [ -n "$fetch_status" ] && [ "$fetch_status" != 0 ] && [ "$fetch_status" != 3 ]; then
+    why="$(grep -vE $'^[0-9a-f-]{36}\t' "$LOGS/.fetch-books.out" | tail -n 1)"
+    PROBLEMS+=("Your Mac could not get books from your Storyteller server. ${why:-See fetch-books.log on the Mac.}")
+    say "could not fetch books: ${why:-see fetch-books.log}"
+  fi
 fi
+write_status
 
 # 2. Score what has no score yet, then retry the books whose last run left scenes
 # unscored (they keep a "<book>.retry" marker; see below). A file changed in the
@@ -159,6 +188,8 @@ note_failed_scenes() {
   case "$tries" in ''|*[!0-9]*) tries=0 ;; esac
   if grep -q "rate_limit_error" "$log"; then
     say "$name: scored, but $failed scenes failed on the plan's usage limit; the next runs retry them"
+  elif grep -q "authentication_error" "$log"; then
+    say "$name: scored, but $failed scenes failed because Claude is signed out; the next runs retry them once it is signed in again (claude auth login)"
   elif [ "$tries" -ge "$MAX_RETRIES" ]; then
     rm -f "$TRACKS/$name.retry"
     say "$name: scored, but $failed scenes failed again; giving up on them after $MAX_RETRIES retries (see $log)"
@@ -185,11 +216,17 @@ else
       [ -s "$TRACKS/$name.track.json" ] || { say "$name: no mood track was made (see $LOGS/scoring.log); the atmosphere waits"; continue; }
     fi
     say "scoring $name: the atmosphere"
+    # How far it got, for the app, every minute while it scores.
+    write_status --making "$name"
+    ( while sleep 60; do write_status --making "$name"; done ) &
+    UPDATER=$!
     if [ "$INTERACTIVE" = 1 ]; then
       "$MAC/make-atmosphere.sh" --via plan --cap "$ATMOSPHERE_CAP_PER_BOOK" "$book"
     else
       "$MAC/make-atmosphere.sh" --via plan --cap "$ATMOSPHERE_CAP_PER_BOOK" "$book" >> "$LOGS/scoring.log" 2>&1
     fi
+    kill "$UPDATER" 2>/dev/null
+    UPDATER=""
     if [ -s "$TRACKS/$name.score.json" ]; then
       note_failed_scenes "$name"
     else
@@ -207,8 +244,10 @@ if [ -d "$ICLOUD" ] && [ -d "$MUSIC" ]; then
     # has Full Disk Access; a double-clicked .command runs inside Terminal,
     # which has it, so the installer's own copy step is unaffected.
     say "could not update the iCloud copy: macOS blocks this background job from iCloud Drive. Once: System Settings > Privacy & Security > Full Disk Access > +, press Cmd-Shift-G, type /bin/bash, add it and switch it on."
+    PROBLEMS+=("Your Mac can't copy new sounds to iCloud Drive. On the Mac: System Settings > Privacy & Security > Full Disk Access > +, press Cmd-Shift-G, type /bin/bash, add it and switch it on.")
   else
     say "could not update the iCloud copy (see $LOGS/sync.log)"
+    PROBLEMS+=("Your Mac could not copy new sounds to iCloud Drive (see sync.log on the Mac).")
   fi
 fi
 
@@ -217,4 +256,5 @@ fi
 if [ -f "$ROOT/server.json" ] && [ -f "$BOOKS_DIR/.synced.json" ]; then
   "$MAC/push-scores.sh" 2>&1 | while read -r line; do say "$line"; done
 fi
+write_status --checked --problem "$(problem_text)"
 say "done"

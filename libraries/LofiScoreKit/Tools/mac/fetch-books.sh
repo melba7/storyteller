@@ -16,6 +16,9 @@
 # Older books to score anyway go in "Books/wanted.txt", one per line: part of
 # the title is enough, case doesn't matter, lines starting with # are ignored.
 #
+# Books the app asked for (the phone's "Books/phone-requests.json" in the sounds
+# folder, read by book_status.py) are taken like the ones in wanted.txt.
+#
 # Prints one line per book downloaded, "<uuid><tab><file>", and keeps
 # "Books/.synced.json" (uuid, file, the server's readaloud date). Exit 3 when
 # there is no server.json, so callers can tell "not set up" from a failure.
@@ -81,8 +84,10 @@ LIST="$(curl -sS -f -H "Authorization: Bearer $TOKEN" "$URL/api/v2/books?mediaFi
 # Which books are new or re-made, as "<uuid><tab><safe title><tab><readaloud date>".
 # With "since", a book not downloaded before is taken only when its read-aloud
 # version was made from then on, or its title is listed in Books/wanted.txt.
+ICLOUD_MUSIC="$HOME/Library/Mobile Documents/com~apple~CloudDocs/Storyteller Lofi/LofiMusic"
+REQUESTED="$(python3 -I "$(dirname "$0")/book_status.py" requests "$ICLOUD_MUSIC" "$ROOT/LofiMusic" 2>/dev/null)"
 TODO_FILE="$(mktemp)"
-LIST="$LIST" SINCE="$SINCE" python3 -I - "$STATE" > "$TODO_FILE" <<'PY'
+LIST="$LIST" SINCE="$SINCE" REQUESTED="$REQUESTED" python3 -I - "$STATE" > "$TODO_FILE" <<'PY'
 import json, os, re, sys
 books = json.loads(os.environ["LIST"])
 state_path = sys.argv[1]
@@ -107,6 +112,7 @@ def stamp(value):
     return str(value or "").strip().replace(" ", "T")[:19]
 
 since = stamp(os.environ.get("SINCE", ""))
+requested = set(os.environ.get("REQUESTED", "").split())
 for book in books:
     ra = book.get("readaloud")
     if not ra or ra.get("missing"):
@@ -118,7 +124,7 @@ for book in books:
     if known and known.get("updatedAt") == date and os.path.exists(os.path.join(books_dir, known.get("file", ""))):
         continue
     if not known and since:
-        listed = any(w in title.casefold() for w in wanted)
+        listed = uuid in requested or any(w in title.casefold() for w in wanted)
         if not listed and stamp(ra.get("createdAt") or date) < since:
             continue
     safe = re.sub(r"[/:\\\x00-\x1f]", "_", title).strip().strip(".") or uuid

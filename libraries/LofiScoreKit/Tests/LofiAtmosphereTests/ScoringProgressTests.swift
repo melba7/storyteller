@@ -55,4 +55,13 @@ final class ScoringProgressTests: XCTestCase {
         let check = try XCTUnwrap(progress.line(added: 11, now: start.addingTimeInterval(70)))
         XCTAssertTrue(check.contains("main pass over (2 scenes failed); in-between check 1 of at most 10"), check)
     }
+
+    func testASignedOutClaudeStopsTheRunAtOnce() throws {
+        let progress = progress(planned: 12, probes: 10)
+        _ = progress.failure("ch0:s2: HTTP 429 You've hit your 5-hour limit")
+        XCTAssertFalse(progress.signedOut)
+        let line = try XCTUnwrap(progress.failure("ch0:s3 (#3): unavailable: API key rejected (401): authentication_error: Failed to authenticate"))
+        XCTAssertTrue(progress.signedOut)
+        XCTAssertTrue(line.contains("signed out"), line)
+    }
 }

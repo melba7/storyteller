@@ -36,6 +36,19 @@ track (`make-tracks.sh`, Claude Opus, prompt 3) is only made with
 `--with-mood-tracks` or `LOFI_MOOD_TRACKS=1`; see `shelved/lofi-music/README.md`
 at the repository root.
 
+The app and the Mac talk through two small files in `LofiMusic/Books/`, so
+nobody has to look in iCloud Drive to see what happened. `book_status.py`
+(run by `lofi-sync.sh` at the start and end of each run, and every minute while
+a book is being scored) writes `status.json`: every book the Mac knows with its
+state (ready, being made and how far, waiting, stuck with the reason in plain
+words) and the Mac's own last check and problem (the server can't be reached,
+Claude is signed out, iCloud Drive is blocked). The phone writes
+`phone-requests.json` when the listener taps "Add Scene Sounds" on a book;
+`fetch-books.sh` downloads those books on the next run, like the titles in
+`Books/wanted.txt`. A scoring run whose Claude is signed out stops at the first
+refused request (instead of failing every scene for an hour) and writes no
+score; the next run after `claude auth login` carries on.
+
 The rest: `make-atmosphere.sh` and `make-tracks.sh` (one book at a time, with
 `--dry-run` cost estimates), `claude-check.sh`, and `run-mood-eval.sh`,
 `try-recipes.sh` and `finetune.sh` for the mood-model work (see

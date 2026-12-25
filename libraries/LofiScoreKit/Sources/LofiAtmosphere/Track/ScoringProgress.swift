@@ -20,6 +20,16 @@ public final class ScoringProgress: @unchecked Sendable {
     private var failed = 0
     /// Failures of the main pass: those scenes never arrive as entries.
     private var failedScenes = 0
+    private var signedOutSeen = false
+
+    /// Whether a request failed because Claude is signed out (or its key was refused).
+    /// Every later request would fail the same way, so the run should stop rather than
+    /// spend an hour failing scene after scene.
+    public var signedOut: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return signedOutSeen
+    }
 
     /// - Parameters:
     ///   - planned: the scenes of the main pass, counting the ones already there.
@@ -53,9 +63,14 @@ public final class ScoringProgress: @unchecked Sendable {
         failed += 1
         if mainPassEnded == nil, failedScenes < toScore { failedScenes += 1 }
         let count = failed
+        let firstSignOut = !signedOutSeen && Self.isSignedOut(reason)
+        if firstSignOut { signedOutSeen = true }
         lock.unlock()
-        guard count == 1 || count % 10 == 0 else { return nil }
         let short = reason.count > 160 ? String(reason.prefix(160)) + "…" : reason
+        if firstSignOut {
+            return "  stopping: Claude is signed out (authentication_error), so every request would fail; sign in again and the next run carries on: \(short)"
+        }
+        guard count == 1 || count % 10 == 0 else { return nil }
         return "  \(count) failed so far (they are skipped; run again without --rescore to retry them): \(short)"
     }
 
@@ -95,6 +110,10 @@ public final class ScoringProgress: @unchecked Sendable {
             text += "; done in at most \(Self.minutes(left)) (\(clock(now.addingTimeInterval(left))))"
         }
         return text
+    }
+
+    static func isSignedOut(_ reason: String) -> Bool {
+        reason.contains("authentication_error") || reason.contains("API key rejected")
     }
 
     static func percent(_ part: Int, of whole: Int) -> String {
