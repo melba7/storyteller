@@ -11,18 +11,13 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated"
 
+import { MOVE, RADIUS, SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { PressableScale } from "@/podcasts/PressableScale"
 
-import { MOVE, RADIUS, SPACE } from "@/apple-look/look"
 import { usePlayerColors } from "./PlayerGround"
 import { type PlayerSecondLine } from "./PlayerWords"
-import {
-  HEAD_PICTURE,
-  type PlayerPlan,
-  WORDS_MAX_SCALE,
-  wordScale,
-} from "./playerPlan"
+import { HEAD_PICTURE, type PlayerPlan, WORDS_MAX_SCALE } from "./playerPlan"
 
 export interface PlayerPanelContent {
   /** Which panel it is. Another one fades in. */
@@ -63,7 +58,7 @@ export function PlayerPanel({
   second,
   menu,
   progress,
-  fontScale,
+  head,
   fadeTo,
   onPicture,
 }: {
@@ -76,7 +71,8 @@ export function PlayerPanel({
   second?: PlayerSecondLine | null | undefined
   menu?: ReactNode
   progress: SharedValue<number>
-  fontScale: number
+  /** How high the head is. */
+  head: number
   /** The ground's colour at the panel's foot. */
   fadeTo: string
   /** Brings the big picture back. */
@@ -104,7 +100,7 @@ export function PlayerPanel({
         entering={FADE_IN}
         exiting={FADE_OUT}
         className="flex-row items-center gap-3"
-        style={{ height: headHeight(fontScale) }}
+        style={{ height: head }}
       >
         <Animated.View style={arrive}>
           <PressableScale
@@ -161,9 +157,6 @@ export function PlayerPanel({
     </View>
   )
 }
-
-const headHeight = (fontScale: number) =>
-  Math.max(HEAD_PICTURE, 46 * wordScale(fontScale))
 
 function PanelHeading({
   heading,
@@ -241,22 +234,26 @@ function HeadWords({
   )
 }
 
-/** The lower end of a list fades into the ground. It is not cut off in the middle of a row. */
+/** The end of a list fades into the ground. It is not cut off in the middle of a row. */
 export function PanelFade({
   height,
   color,
+  edge = "bottom",
 }: {
   height: number
   /** The ground's "#rrggbb" there. */
   color: string
+  edge?: "top" | "bottom"
 }) {
+  const foot = edge === "bottom"
   return (
     <View
       pointerEvents="none"
-      className="absolute inset-x-0 bottom-0"
+      className="absolute inset-x-0"
       style={{
         height,
-        backgroundImage: `linear-gradient(180deg, ${color}00, ${color})`,
+        ...(foot ? { bottom: 0 } : { top: 0 }),
+        backgroundImage: `linear-gradient(${foot ? 180 : 0}deg, ${color}00, ${color})`,
       }}
     />
   )

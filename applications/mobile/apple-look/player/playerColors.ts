@@ -1,12 +1,11 @@
+import { type Rgb, STEP, stepUp } from "@/apple-look/tone"
+import { type CoverColors } from "@/apple-look/useCoverColors"
 // LOFI-FORK: the colours of both players (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // The ground is the cover's colour, darker towards the bottom, and everything quiet on it is that
 // colour with the same step on red, green and blue (apple-look/tone.ts). Words are always white.
 // Pure, and in "#rrggbb", which the native parts (the volume, the symbols) ask for.
 import { type SheetColors } from "@/modules/podcasts/playerSheet"
-
-import { type Rgb, STEP, stepUp } from "@/apple-look/tone"
-import { type CoverColors } from "@/apple-look/useCoverColors"
 
 export interface PlayerColors extends SheetColors {
   /** The page's colour as numbers, for `ToneProvider`. */

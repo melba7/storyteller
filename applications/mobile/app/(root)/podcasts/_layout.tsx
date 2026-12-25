@@ -29,6 +29,14 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
+const PLAYER_SHEET = {
+  presentation: "formSheet",
+  sheetAllowedDetents: "fitToContents",
+  sheetGrabberVisible: false,
+  sheetLargestUndimmedDetentIndex: "none",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
+
 /**
  * The tabs with Books and Podcasts, the account sheet (Profile) and the player as sheets that slide
  * up over them and swipe down, and the transcript as a page over the whole display. The colours are
@@ -67,6 +75,9 @@ export default function PodcastsLayout() {
         dangerouslySingular
         options={{ presentation: "fullScreenModal", animation: "fade" }}
       />
+      {/* The player's two sheets, as high as what is in them. */}
+      <Stack.Screen name="speed" options={PLAYER_SHEET} />
+      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
     </Stack>
   )
 }

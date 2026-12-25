@@ -10,6 +10,7 @@ import Animated, {
   useAnimatedStyle,
 } from "react-native-reanimated"
 
+import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -24,7 +25,7 @@ import { moveBetween, rowLabel } from "@/modules/podcasts/upNext"
 
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
-import { PANEL_TITLE_MAX_SCALE, PanelTitle } from "./PlayerPages"
+import { PanelAction } from "./PlayerPages"
 import { PressableScale } from "./PressableScale"
 import {
   type DownloadChoice,
@@ -48,10 +49,26 @@ import { useQueueSpeed } from "./useListenSpeed"
 import { useSwipeRow } from "./useSwipeRow"
 import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
+/** What `DragList` keeps free under its rows by itself. */
+const LIST_FOOT = 24
+
+/** Clear, beside the panel's name. Nothing while the queue is empty. */
+export function ClearQueue() {
+  const count = useUpNext().length
+  if (count === 0) return null
+  return (
+    <PanelAction
+      title="Clear"
+      accessibilityLabel="Clear Up Next"
+      onPress={() => confirmClear(count)}
+    />
+  )
+}
+
 /**
  * "Up Next", in place of the artwork: the queue with its rows dragged by their handles, swiped
- * left to download or remove, held for a menu, and a Clear button. It shares its data and its
- * rows' look with the Up Next page.
+ * left to download or remove, and held for a menu. It shares its data and its rows' look with the
+ * Up Next page.
  */
 export function PlayerQueue() {
   const { fontScale } = useWindowDimensions()
@@ -74,28 +91,6 @@ export function PlayerQueue() {
 
   return (
     <View className="flex-1">
-      <PanelTitle
-        title="Up Next"
-        right={
-          queue.length === 0 ? undefined : (
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Clear Up Next"
-              onPress={() => confirmClear(queue.length)}
-            >
-              <View className="min-h-11 justify-center px-2">
-                <Text
-                  className="font-semibold"
-                  style={{ color: sheet.tint }}
-                  maxFontSizeMultiplier={PANEL_TITLE_MAX_SCALE}
-                >
-                  Clear
-                </Text>
-              </View>
-            </PressableScale>
-          )
-        }
-      />
       {queue.length === 0 ? (
         <ScrollView showsVerticalScrollIndicator={false}>
           <EmptyState
@@ -115,6 +110,7 @@ export function PlayerQueue() {
             onChange={reorder}
             onDrop={pick}
             separatorInset={QUEUE_TEXT_INSET}
+            footer={<View style={{ height: PANEL_FOOT - LIST_FOOT }} />}
             label={(id, index, count) => {
               const item = byId.get(id)
               if (!item) return ""

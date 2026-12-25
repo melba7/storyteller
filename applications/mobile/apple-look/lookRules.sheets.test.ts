@@ -9,12 +9,16 @@ function code(name: string) {
   return SCREENS.get(join("podcasts", `${name}.tsx`)) ?? ""
 }
 
+/** What both players share. */
+function shared(name: string) {
+  return SCREENS.get(join("apple-look", "player", `${name}.tsx`)) ?? ""
+}
+
 describe("the podcast player's sheets", () => {
   it.each([
-    "SpeedPanel",
+    "SpeedSheet",
     "SleepTimerSheet",
     "ChapterList",
-    "ChapterBar",
     "PlayerQueue",
     "PlayerPages",
     "TranscriptView",
@@ -25,40 +29,44 @@ describe("the podcast player's sheets", () => {
     expect(code(name)).not.toMatch(/active:opacity/)
   })
 
-  it.each(["SpeedPanel", "SleepTimerSheet"])(
+  it.each(["SpeedPanel", "SleepPanel"])(
     "%s offers its choices as chips",
     (name) => {
-      expect(code(name)).toMatch(/<ChoiceChip\b[\s\S]*?chosen=/)
+      expect(shared(name)).toMatch(/<SheetChip\b[\s\S]*?chosen=/)
     },
   )
 
-  it("lifts a sheet with a text field above the keyboard", () => {
-    // A short sheet lies wholly behind the number pad: scrolling inside it never shows the field.
+  it("leaves a sheet with a text field to iOS, which lifts it above the keyboard", () => {
+    // A sheet of our own lay wholly behind the number pad.
     const sheets = [...SCREENS].filter(
       ([path, text]) =>
         path.startsWith("podcasts") &&
         /<Modal\b/.test(text) &&
         /<TextInput\b/.test(text),
     )
-    expect(sheets.length).toBeGreaterThan(0)
-    for (const [path, text] of sheets) {
-      expect(text, path).toMatch(/useKeyboardState\(/)
-      expect(text, path).not.toMatch(/automaticallyAdjustKeyboardInsets/)
-    }
+    expect(sheets.map(([path]) => path)).toEqual([])
+    expect(code("SleepTimerSheet")).toMatch(/<HalfSheet\b[\s\S]*<TextInput\b/)
+    const layout =
+      SCREENS.get(join("app", "(root)", "podcasts", "_layout.tsx")) ?? ""
+    expect(layout).toMatch(/name="sleep" options=\{PLAYER_SHEET\}/)
+    expect(layout).toMatch(/PLAYER_SHEET = \{\s*presentation: "formSheet"/)
   })
 
   it("fills the chosen chip, keeps the others in full ink, and ticks", () => {
-    const chip = code("ChoiceChip")
-    expect(chip).toMatch(/haptic="pick"/)
-    expect(chip).toMatch(/bg-primary/)
-    expect(chip).toMatch(/bg-secondary/)
+    const chip = shared("SheetChip")
+    expect(chip).toMatch(/\bpick\(\)/)
+    expect(chip).toMatch(/bg-primary-fill/)
+    expect(chip).toMatch(/bg-sheet-group/)
     expect(chip).not.toMatch(/muted/)
     expect(chip).toMatch(/selected: chosen/)
   })
 
   it("ends the sleep choices with turning the timer off", () => {
     expect(code("SleepTimerSheet")).toMatch(
-      /SLEEP_PRESET_MINUTES\.map[\s\S]*"End of chapter"[\s\S]*"End of episode"[\s\S]*"Turn off the timer"[\s\S]*?<\/ScrollView>/,
+      /"End of Chapter"[\s\S]*"End of Episode"[\s\S]*SLEEP_PRESET_MINUTES\.map/,
+    )
+    expect(shared("SleepPanel")).toMatch(
+      /ends\.map[\s\S]*rowsOf\(minutes[\s\S]*\{children\}[\s\S]*title="Turn Off"/,
     )
   })
 

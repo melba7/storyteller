@@ -23,7 +23,7 @@ const babel: any = require("@babel/core")
 const parser: any = require("@babel/parser")
 
 const ROOT = resolve(__dirname, "../..")
-const FOLDERS = ["podcasts", "modules/podcasts"]
+const FOLDERS = ["podcasts", "modules/podcasts", "apple-look/player"]
 const PARSE = { sourceType: "module", plugins: ["typescript", "jsx"] }
 
 // Walks any AST (or plain object) and calls `visit` on every node.
@@ -190,7 +190,7 @@ describe("worklets call only worklets", () => {
   }
 
   // Any existing file will do: the plugin only reads it for the source location.
-  const here = join(ROOT, "podcasts", "SeekBar.tsx")
+  const here = join(ROOT, "apple-look", "player", "PlayerTrack.tsx")
   const wrap = (body: string) =>
     `import { Gesture } from "react-native-gesture-handler"
      import { scheduleOnRN } from "react-native-worklets"
