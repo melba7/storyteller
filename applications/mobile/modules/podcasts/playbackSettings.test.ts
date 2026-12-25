@@ -72,10 +72,10 @@ describe("labels", () => {
     expect(skipLabel("back", 15)).toBe("Back 15 seconds")
     expect(skipLabel("ahead", 45)).toBe("Ahead 45 seconds")
     expect(HEADPHONE_NEXT_CHOICES.map(headphoneNextLabel)).toEqual([
-      "Skip ahead",
+      "Skip Ahead",
       "Next in Up Next",
-      "Next chapter",
-      "Add a bookmark",
+      "Next Chapter",
+      "Add a Bookmark",
     ])
   })
 })

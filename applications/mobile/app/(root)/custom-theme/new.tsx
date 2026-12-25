@@ -1,24 +1,27 @@
 import { useRouter } from "expo-router"
+import { useColorScheme } from "react-native"
 
+import { pageTheme } from "@/apple-look/settings/reading"
 import { CustomThemeEditor } from "@/components/CustomThemeEditor"
-import { useColorTheme } from "@/hooks/useColorTheme"
 import {
   useGetGlobalPreferencesQuery,
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 
 export default function NewCustomThemeScreen() {
-  // LOFI-FORK: it starts with the colours on the screen, so also as their kind, light or dark
-  const { foreground, background, dark } = useColorTheme()
-
+  const systemIsDark = useColorScheme() === "dark"
   const router = useRouter()
 
   const { data: preferences } = useGetGlobalPreferencesQuery()
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
 
+  // LOFI-FORK: it starts as the theme that books have now, so also as its kind, light or dark
+  const now = preferences && pageTheme(preferences, systemIsDark)
+  if (!now) return null
+
   return (
     <CustomThemeEditor
-      initialTheme={{ name: "", foreground, background, isDark: dark }}
+      initialTheme={{ ...now, name: "" }}
       existingNames={(preferences?.colorThemes ?? []).map(
         (theme) => theme.name,
       )}
