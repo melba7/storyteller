@@ -1,5 +1,11 @@
 # Plan
 
+**Handoff (2026-12-25):** the redesign AF1 to AF7 is being built on branch
+`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design and the
+order of the work. Next step: the first milestone of that section without a
+tick. Open question: none, Mo approved the plan, the merge and one TestFlight
+build beforehand.
+
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
 Mo's first try, the Apple Podcasts redesign (A1 to A6) and a second bug check
@@ -60,7 +66,8 @@ fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
 own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
 itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98), the models are in the podcasts folder; the
-skip after the show's "We'll be right back" (AE7) goes into the next update
+skip after the show's "We'll be right back" (AE7) goes into the next update |
+One calm app: the redesign (AF1 to AF7, Mo's ask 2026-12-25): being built
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3386,6 +3393,33 @@ by a constant, joining skips that lie close, a loss over whole paths, sentences
 of the first frozen language model (MiniLM), Apple's model skipping by itself.
 Most of what is still missed are places where the marks themselves disagree (the
 same closing line of a show is an ad in one episode and credits in the next).
+
+## One calm app: the redesign (Mo's ask 2026-12-25)
+
+Mo: "Give my Storyteller app a top-tier look: clean, calm and polished enough to
+sit next to Apple Podcasts and Apple Books." The mockup of the same day is the
+starting point. docs/POLISH-DESIGN.md has the ranked problems, the design, what
+every page shows in each position of the iPhone Duo, and Mo's words that no
+other document has.
+
+- [x] **AF1. Look at everything first.** 856 pictures of 74 pages in every
+      position of the Duo, in light and dark (this also covers the pictures that
+      N10 and Q5 still needed from a simulator), the two positions the tour
+      lacked (half folded and Split View), tools that tap, fold and film, and
+      the speed before the redesign (`tools/fork/ui-checks/speed.sh`).
+- [ ] **AF2. Shared parts.** Colours, type, buttons, symbols; the frame, the
+      fold and the bars; rows, menus, groups and empty pages; one tab bar and
+      one mini player for Books and Podcasts; one player layout for both.
+- [ ] **AF3. The pages**, in groups: Podcasts Home, New and Search; Library and
+      its lists; show, publisher and episode; both players and the transcript;
+      Books' Home, New, Library, Search and the book page; the reader; settings.
+- [ ] **AF4. A second look** at a full new set of pictures, as if somebody else
+      had made it.
+- [ ] **AF5. A design lead's look** by a fresh Fable, at most three rounds.
+- [ ] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
+      fresh Opus, then Fable for what was missed and for speed, until a round
+      finds nothing real.
+- [ ] **AF7. Ship.** One pull request, merge, one TestFlight build.
 
 ## Later
 

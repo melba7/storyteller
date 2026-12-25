@@ -1,0 +1,362 @@
+# One calm app: the redesign of December 2026
+
+Mo asked on 2026-12-25 for a top-tier look: "clean, calm and polished enough to
+sit next to Apple Podcasts and Apple Books". This document says what is wrong
+today, what the app becomes, and in which order it is built. The mockup Mo liked
+is the starting point (the canvas "Apple Podcasts look mockup"). The sizes come
+from Mo's own recordings of Apple Podcasts on the iPhone Duo, measured frame by
+frame. Sizes are given as they look on Mo's phone, which has text one step
+larger. In code they are divided by 1.118, because React Native grows them
+again.
+
+The rules for look, Duo and work are Mo's message; the newest words of Mo that
+no other document has are at the end of this one.
+
+## 1. What separates the app from Apple's today
+
+Found in 856 pictures of 74 pages in every position of the Duo, in light and
+dark. Ranked by how much it hurts times how often Mo sees it.
+
+1. **Two apps in one.** Podcasts has a tab bar, Books has none. Podcasts is a
+   page that slides over Books. Each half has its own mini player, in another
+   place and another shape. "Home" exists twice.
+2. **Grey on grey.** The reader's "Night" theme paints the whole app blue-grey
+   (`#212529`), with grey cards on it. Most small grey words miss 4.5 to 1.
+3. **The open phone shows the same thing, only bigger.** Buttons 690 pt wide,
+   lines of text 750 pt long, a show's picture alone in the middle of a wide
+   band of colour, a player that uses two thirds of the glass.
+4. **Everything is bold.** Titles, rows, captions and buttons all weigh the
+   same, in 18 sizes, so nothing leads the eye.
+5. **The show page has hard edges.** A square picture stands in a band of an
+   averaged colour that is often the wrong hue, and the list below is a grey
+   page that starts with a hard line.
+6. **Books' tiles are the busiest thing in the app.** Two crossed covers, two
+   floating dark buttons, a mark, a bar and up to five lines of words each.
+7. **The episode page has eight buttons before its first sentence**, and the
+   notes stand in a box.
+8. **The player's picture is small and its parts are spread out**, with a white
+   "Skip ad" pill louder than play.
+9. **Home and New say the same things twice.** Home has up to 14 shelves and 19
+   coloured tiles, most of them also on New.
+10. **Six designs for an episode in a list**, three looks for a swipe, and a
+    long press that starts selecting instead of opening the menu.
+11. **Settings live in two places that do not know each other**, in three
+    styles, with a paragraph under nearly every switch and 33 chips on one page.
+12. **The reader's bar is a column of eight purple icons**, most of which are
+    used once a week. The speed sheet has 28 round buttons.
+13. **Bugs seen on the way:** the reader goes back to the chapter's first page
+    with every fold, the tab bar sometimes stands 24 pt too far right after
+    unfolding, in the left half of Split View pages leave room on the wrong
+    side, a half folded player has its controls cut off, five pages are blank
+    until they are loaded, and a failed read leaves Books' Home empty without a
+    word.
+
+## 2. The direction
+
+**One app, black and quiet.** Content first. iOS draws the bars. One purple for
+what can be tapped. A cover's colour only where one thing is the subject: a
+show, a book, the two players and the big cards. On the open phone the list
+stays at the right, and what it belongs to, or what was opened from it, stands
+at the left.
+
+Seven rules carry it:
+
+1. **One tab bar for the whole app.** Home, New, Library and Search belong to
+   both halves. The switch "Books | Podcasts" under the title changes what they
+   show, in place. One mini player, in the tab bar, for whatever was played
+   last.
+2. **The app has its own colours, the reader has the reader's.** The app is
+   Apple's black or white, or one of the themes under Appearance. "Day",
+   "Night", "Sepia" and Mo's own reading themes colour the reading page and its
+   sheets, as in Apple Books.
+3. **Three weights of attention.** The one main action is a filled pill. Other
+   actions are quiet circles. Everything else is in the "…" menu.
+4. **Bold is for page titles.** Headings and row titles are semibold, all else
+   is regular. Thirteen text styles, no others.
+5. **No boxes around content.** Space and alignment group things. Boxes are for
+   settings and for one kind of note.
+6. **One row, one menu.** Every episode row, wherever it stands, has the same
+   swipes, the same long press and the same "…" menu, and the swipes are the
+   menu's first two items.
+7. **Two panes meet at the fold.** Nothing is ever laid across it that a finger
+   has to hit.
+
+## 3. Colour
+
+| Role                                         | Dark                                             | Light                                 |
+| -------------------------------------------- | ------------------------------------------------ | ------------------------------------- |
+| Page                                         | `#000000`                                        | `#FFFFFF`                             |
+| Page of settings and sheets with groups      | `#000000` (a sheet: `#1C1C1E`)                   | `#F2F2F7`                             |
+| Card, group, search field                    | `#1C1C1E` (in a sheet: `#2C2C2E`)                | `#FFFFFF` on grey, `#F2F2F7` on white |
+| Small pill, quiet round button               | `#2C2C2E`                                        | `#EBEBEF`                             |
+| Line                                         | `#2B2B2B`                                        | `#E3E3E5`                             |
+| Words                                        | `#FFFFFF`                                        | `#000000`                             |
+| Quiet words                                  | `#8E8E93` on black and cards, `#A1A1A6` on pills | `#6C6C70`, `#636366` on pills         |
+| Purple for words and symbols                 | `#B57BFF`                                        | `#7223D8`                             |
+| Purple of the filled pill, white words on it | `#8E4BEA`                                        | `#7223D8`                             |
+| Amber, only for ads                          | `#FFD166`                                        | `#8A5A00`                             |
+| Red, only for deleting                       | `#FF6961`                                        | `#C4281C`                             |
+
+Every pair of words and ground has at least 4.5 to 1, large words at least 3
+to 1. A test holds this for all themes.
+
+**On a coloured page** everything quiet is the page's own colour with the same
+step added to red, green and blue: card +24, line +43, pill +45, quiet words
++141, the line of facts +152, quiet things in the player +115, the date on a big
+card +138. Black is just the case where the page is 0, 0, 0. So one row can be
+drawn on a black page and on a show's page by the same code: a `Tone` says what
+the ground is, and hands the row its ink, quiet, line and pill.
+
+**The colour of a page from its cover** is the cover's main hue, not its
+average. The picture is shrunk to 48 x 48, pixels with some colour are counted
+by hue, the outer edge counts twice, and the strongest 30 degrees give the hue.
+The page is dark (OKLab lightness at most .30, chroma at most .125), a card
+livelier (at most .46 and .20). A cover without colour gives `#303030`. The
+averages saved in the library stay as they are; the new colour is kept in a
+small file of its own and measured again when it is missing.
+
+## 4. Type
+
+System font. Written sizes are the seen sizes divided by 1.118.
+
+| Style        | Seen size, weight                     | Where                                    |
+| ------------ | ------------------------------------- | ---------------------------------------- |
+| `pageTitle`  | 30 bold (36 upright and on an iPhone) | titles of tabs and lists                 |
+| `headline`   | 24 regular                            | featured show on New                     |
+| `heading`    | 22 semibold                           | shelves, "Episodes", names in the player |
+| `rowTitle`   | 19 semibold                           | rows, big pills, bar titles              |
+| `body`       | 19 regular                            | running text, settings rows, menus       |
+| `queueTitle` | 18 regular                            | Up Next rows                             |
+| `cardTitle`  | 17 semibold                           | big cards                                |
+| `second`     | 17 regular                            | a row's text, the line under a heading   |
+| `pill`       | 15 semibold                           | small pills                              |
+| `coverName`  | 15 medium                             | first line under a cover                 |
+| `caption`    | 15 regular                            | second line under a cover                |
+| `time`       | 14 medium                             | times in the player                      |
+| `date`       | 13 semibold                           | date lines                               |
+
+Headings use title case everywhere, also in Books and in settings. No word is in
+all capitals.
+
+## 5. Space, shape, motion
+
+- **Sides:** 20 (16 on a small iPhone), 36 on the open phone, always beside what
+  iOS keeps for the strip. Text ends there. Sideways rows run on under the
+  strip.
+- **Between shelves** 40, under a heading 13, under a cover 9, between rows of a
+  grid 20, between tiles 12 (16 on the open phone).
+- **Corners:** covers 6, big cards and category tiles 14, the picture in a
+  player 10, row pictures 5, notes 12, settings groups 26, pills and fields
+  full. What stands inside something rounded has the outer radius less the gap.
+- **Covers** have no shadow and no frame on shelves. One soft shadow
+  (`0 2px 16px` black 15 %) under a cover that stands alone.
+- **Buttons:** big pill 48 high, circles 48, small pill 29 high with a touch
+  area of 44. Nothing that can be tapped is smaller than 44.
+- **Symbols:** Apple's own (SF Symbols), in the weight of the words beside them.
+- **Motion:** iOS's push, sheet and zoom as they are. A press dims a button and
+  does nothing to a cover or a row, because the page answers at once. Panels in
+  the player change in 0.33 s and can be turned round half way. Loading shapes
+  stand still and fade out. Reduce Motion turns every move into a short fade.
+
+## 6. The iPhone Duo
+
+One layout that grows with the room. The only questions asked are: how much room
+is there, and is there a fold in it.
+
+| Position                       | Columns                                                                                                     | Bars                                       |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Closed (466 x 678)             | one                                                                                                         | in the strip at the side                   |
+| Closed on its side (678 x 466) | one                                                                                                         | in the strip                               |
+| Open (951 x 669)               | two halves that meet at x 475.5                                                                             | in the strip                               |
+| Open upright (669 x 951)       | one, grids with more columns                                                                                | top and bottom                             |
+| Half folded                    | as open; grids are centred on the fold so that a gap lies on it, the player's halves lie above and below it | as open                                    |
+| Split View (about 470 x 669)   | one, as closed                                                                                              | in the strip, at the left in the left half |
+
+**The rule of the open phone: the list stays at the right.** The left half shows
+what the list belongs to, or what was opened from it:
+
+- a show at the left, its episodes at the right; a tapped episode takes the
+  show's place, the list does not move, Back brings the show back;
+- Library's links at the left, the chosen list at the right;
+- Up Next, Latest, Saved, Downloaded, History, Bookmarks and playlists at the
+  right, the chosen episode at the left;
+- a book's cover and buttons at the left, what it is about at the right;
+- a player's controls at the right, its picture at the left, and Up Next,
+  chapters or transcript take the picture's place.
+
+Each of these is a real page of its own, so closing the phone simply shows that
+page alone, and Back does the same in every position. Home, New, Search and
+settings keep one column. Buttons, fields and menus never lie on the fold.
+
+**Grids:** shows 2 closed, 4 open, 3 upright; books 3 closed, 6 open, 4 upright.
+Half folded the grid is centred on the fold.
+
+## 7. The pages
+
+### 7.1 Podcasts
+
+**New** (the first page). Switch. "Latest Episodes ›" as a grid of covers with
+the date, the title and the show under them, a small play button with a ring in
+the cover's corner, played ones dimmed; holding one shows a preview and the
+menu. Then the featured shows with a wide picture, Top Shows, Trending Episodes,
+For You, Top in your categories, Categories. This is the only page with charts.
+
+**Home.** Switch. "New Episodes ›" as big cards in the cover's colour. "Continue
+Playing ›" as rows with cover, title and a pill that shows how far it is. "Your
+Top Shows ›". "Up Next ›" with one line ("7 episodes ready · 6 h 42 min") and
+"Fill for My Ride" at its end, then the queue's next episodes as rows. "You
+Might Like ›". Without a connection "On Your Phone" comes first. The charts and
+the category tiles leave Home; they are on New, the tiles also on Search.
+
+**Library.** The links as plain rows with purple symbols and a count: Shows,
+Saved, Downloaded, Latest Episodes, Up Next, the playlists, History, Bookmarks.
+Two columns of capsules when the phone is upright. Then "Recently Updated".
+Open: links at the left, the updated shows or the chosen list at the right.
+
+**Search.** One field, the switch, the category tiles. While typing: Podcasts |
+Transcripts. "Podcasts" has the shows, the best episodes of Mo's own shows
+first, then all episodes. Open: shows at the left, episodes at the right.
+
+**Show.** The whole page in the cover's colour. The picture runs from edge to
+edge and melts into it. White pill "Latest Episode" or "Resume" and one round
+button. Two lines about it with MORE as "More". One line of facts, whose
+publisher is a link. The note "Ads skip by themselves on this show". Then
+"Episodes ›" with the field "Search episodes and transcripts" and the rows. The
+show's name is not repeated under its cover; VoiceOver reads it, and it is
+written when there is no cover. Filter and sort stay in the bar, the rest is in
+"…".
+
+**Publisher** (new, Mo's wish). The name, how many shows, the shows Mo follows,
+and the others.
+
+**Episode.** Black page. Cover, date, title, the show as a link, a purple pill
+with the time that is left, and three circles: download, save, Up Next. Share
+and "…" in the bar. The notes as plain text. Then Chapters, Ads in This Episode,
+Bookmarks, Hosts and Guests, Transcript, Information, each only when there is
+something.
+
+**Up Next and all lists.** One row design in two sizes: with a picture of 90 at
+the right where the text matters (Latest, Saved, History, playlists by rules, a
+show's episodes) and with a cover of 48 at the left where the order matters (Up
+Next, own playlists, Downloaded, Bookmarks). One line of facts under the title.
+
+**Player.** The cover's colour, darker towards the bottom. Picture 290 while
+playing and 212 when paused (closed). Cover, date, title, show. The track with
+chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,
+AirPlay, Skip Ad, Up Next, all quiet. The note "Skipped a 33 s ad | Undo" has a
+place that is always kept free. A panel takes the picture's place and the lower
+half never moves. The line on how ad finding goes stands in the "…" menu's head
+and in the note's place while something is going on.
+
+### 7.2 Books
+
+**Home.** Switch. The Continue card: cover, title, chapter and time left, a
+white pill "Resume" and a circle for the other way (read or listen). Then
+Currently Reading, Read, On This Device, Next Up, Start Reading, the
+collections. Open: the card at the left, the other books in progress as rows at
+the right.
+
+**New.** The Continue card, then "Recently Added" as a grid.
+
+**Library.** Links: Currently Reading, Read, On This Device, Next Up, Start
+Reading, Recently Added and the collections, with counts. Then all books, sorted
+by title, author or date in "…", which also has Import Book.
+
+**Search.** The same field and page as Podcasts, over titles, authors, series,
+tags.
+
+**A book's tile** is one cover in its own shape, standing on one line with the
+others, with one small button in its corner that carries on the way Mo last did,
+and a ring that shows how far. Under it the title and one quiet line. The other
+way is first in the menu that opens on holding.
+
+**Book.** Like a show: the page in the cover's colour, the cover alone, white
+pill "Resume", a circle for the other way, title, author and narrator as links,
+the tag "Readaloud". Then quiet pills for the download, the reading status and
+the collections, the text, and "Information" with series, tags and collections.
+Open: two halves.
+
+**Author, narrator, series, collection, tag, shelves:** title, count, grid.
+
+**Player.** The Podcasts player with the same sizes. The chapter stands where
+the date is. A pill with the chapter's name has the previous and next chapter at
+its ends and opens the chapters. The last row holds Read, AirPlay, Sounds,
+Chapters.
+
+**Reader.** The page of the book is not touched. Its bar holds Back, Contents,
+reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
+scrolling, search); a tap on the bar at the bottom opens the player. Open: two
+pages, one on each side of the fold; upright and closed: one.
+
+### 7.3 Settings, one place
+
+The account button opens Profile in both halves. It is a short list of rows,
+each with its present value: Listening Stats, Appearance, Reading, Podcasts
+Playback, Downloads, Ad Skipping, Notifications, Book Server, Sounds, Your
+Files, Import and Export, About. Each opens a page of rows with a grey value or
+a switch. An explanation stands under a group only when the words of the row do
+not say it. Nothing is lost; the page "Settings" of Books becomes these pages.
+
+### 7.4 Loading, empty and error
+
+Every page draws its bar and its title at once, then still, quiet shapes in the
+place of what comes. Empty and error pages have a symbol, one line, one sentence
+and one button, in the middle of the free room.
+
+## 8. What was decided on the way
+
+- **Apple's names for Home's shelves.** "Up Next" means only the queue. The
+  cards of new episodes are "New Episodes", the started ones "Continue Playing".
+- **Fewer of the same.** Charts and category tiles leave Home.
+- **The reading theme no longer colours the library.** Appearance does, for the
+  whole app.
+- **Read and Listen on the covers become one button** (they were a choice of
+  Claude's, told to Mo). Carrying on stays one tap.
+- **A long press opens the menu.** Selecting starts from the page's "…" menu.
+- **Search stays an ordinary tab** without a circle of its own, although Apple's
+  guide shows one: Mo reported that circle as a bug.
+- **Left out because our data cannot say it:** ratings, channel logos, "Report a
+  Concern", "Ask Siri".
+- **Left out on purpose:** a zoom from a book's tile (its page would close when
+  pulled down) and a zoom out of the mini player (it belongs to iOS's tab bar).
+  Both were tried and dropped before.
+- **Two panes are two React views.** expo-router's split view cannot stand
+  inside our tabs, and the one of react-native-screens is marked experimental.
+
+## 9. The order of the work
+
+1. **Shared parts, side by side:** colours, type, buttons and symbols; the
+   frame, the fold and the bars; rows, menus, groups and empty pages; the one
+   tab bar; the player's layout.
+2. **The pages, side by side, in eight groups:** Podcasts Home, New and Search;
+   Library and its lists; show, publisher and episode; the podcast player and
+   transcript; Books' Home, Library and book page; Books' player; the reader;
+   settings.
+3. **A second look** at a full new set of pictures.
+4. **A design lead's look** by Fable, at most three rounds.
+5. **The look is frozen.** Bug checks by Opus, then Fable, with speed against
+   the numbers from before (`tools/fork/ui-checks/speed.sh`), until a round
+   finds nothing real.
+6. **One pull request, merge, one TestFlight build.**
+
+## 10. Mo's words of 25 December that no other document has
+
+- "Top part should be more smooth and rest of page should match the colors. Look
+  at podcast app screenshots I sent. I want the same everywhere."
+- "Have it match the podcast app as much as possible. Exact font and look and
+  functionality. … Should work in all orientations. Go thoroughly", "while
+  keeping the extra stuff I added".
+- "The icons look cheap and generally a lack of detailed polish".
+- The publisher "should be a clickable link like podcast app".
+- "New should use design language of this new but should have functionality of
+  the new page I have. I like seeing and opening to the new page to see what's
+  new".
+- "Did you implement long press stuff?" Holding a show works wherever its tile
+  stands.
+- "Make sure search podcast is still there"; a search scope "Library": "Don't
+  need this".
+- "Picture of cover are here is not sized right": small covers show the whole
+  cover.
+- "The 45 is too big for that button": the number in the round skip arrow.
+- "Where is the book part so I can switch to books from podcast?": the switch
+  stands under the title in every position.

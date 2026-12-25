@@ -444,6 +444,13 @@ changes, so the pictures of two builds can be laid side by side.
 | `fresh=` | `yes` fills the app again, also when the library of the last run could be used                     | `no`          |
 | `prove=` | `yes` looks at each page once more after 1.5 seconds and says what still changed                   | `no`          |
 
+`js-look.sh` is the same in one order for a commit that changed only JavaScript.
+It takes the app the order names, gives a copy of it the commit's own JavaScript
+(about a minute, and only once for each commit) and starts `look.sh` with it, or
+another script of this folder with `with=duo-drive.sh` as its first word. Each
+lane has its own copy of the project, so several commits can be made ready at
+once. It needs the folders of a Mac helper: `tools/COMMIT`, `code` and `apps`.
+
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
   `open-tall` the same phone turned. `half` and `half-tall` are those two with

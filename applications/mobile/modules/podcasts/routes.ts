@@ -5,6 +5,8 @@
 // one stays in the tab you are in, and the link names that tab's group. The account sheet is a
 // separate stack over the tabs.
 
+import { type ListSource } from "./listSource"
+
 export type TabGroup = "(home)" | "(new)" | "(library)" | "(search)"
 
 const TABS: readonly TabGroup[] = ["(home)", "(new)", "(library)", "(search)"]
@@ -17,7 +19,7 @@ export function tabBase(segments: readonly string[]): string {
 
 export type PodcastHref = {
   pathname: string
-  params: { id: string }
+  params: { id: string; from?: string }
 }
 
 function withId(
@@ -40,11 +42,14 @@ export function settingsHref(
   return withId(segments, "show-settings", id)
 }
 
+/** An episode's page. `from` is the list it is opened from, which the open phone shows beside it. */
 export function episodeHref(
   segments: readonly string[],
   id: string,
+  from?: ListSource,
 ): PodcastHref {
-  return withId(segments, "episode", id)
+  const { pathname } = withId(segments, "episode", id)
+  return { pathname, params: from === undefined ? { id } : { id, from } }
 }
 
 /** A playlist's page (smart or hand-filled), in the tab you are in. */

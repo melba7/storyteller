@@ -17,6 +17,7 @@ import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton" // LOFI-FORK: loading shapes (see FORK.md)
 import { ContinueCard } from "@/apple-look/ContinueCard" // LOFI-FORK: the Continue card (see FORK.md)
 import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
+import { BooksHome } from "@/apple-look/books/BooksHome" // LOFI-FORK: Books' Home on iOS (see FORK.md)
 import { useLargeBarHeight } from "@/apple-look/useLargeBarHeight"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
@@ -63,9 +64,14 @@ async function pickBookFile() {
   return result.assets[0].uri
 }
 
-export default function Home() {
-  // LOFI-FORK: opens Podcasts once per launch on a plain open (see FORK.md)
+// LOFI-FORK: with iOS's own bars this page is the fork's own, and it opens Podcasts once per
+// launch on a plain open (see FORK.md)
+export default function Index() {
   useOpenPodcastsAtLaunch()
+  return usesSystemHeader ? <BooksHome /> : <Home />
+}
+
+function Home() {
   const router = useRouter()
   const dispatch = useAppDispatch()
 
