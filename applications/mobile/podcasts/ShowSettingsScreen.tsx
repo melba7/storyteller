@@ -177,7 +177,7 @@ function Settings({ show }: { show: Show }) {
             footer="They only download while Download New Episodes is on in Profile too."
           >
             <SwitchRow
-              title="Download New Episodes"
+              title="Download"
               on={settings.autoDownload}
               onChange={(autoDownload) => change({ autoDownload })}
             />
@@ -189,7 +189,7 @@ function Settings({ show }: { show: Show }) {
               onChoose={(autoUpNext) => change({ autoUpNext })}
             />
             <SwitchRow
-              title="Notify About New Episodes"
+              title="Notify Me"
               on={settings.notify}
               onChange={(notify) => change({ notify })}
             />

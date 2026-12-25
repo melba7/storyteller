@@ -190,7 +190,13 @@ function Head({ name, line }: { name: string; line: string }) {
       {line ? (
         <Text
           variant="second"
-          style={{ color: tone.quiet, marginLeft: left, marginRight: right }}
+          style={{
+            color: tone.quiet,
+            marginLeft: left,
+            marginRight: right,
+            // The first heading under it brings most of the room between them.
+            marginBottom: 8,
+          }}
         >
           {line}
         </Text>
