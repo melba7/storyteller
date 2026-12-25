@@ -127,10 +127,12 @@ function SideButton({ look }: { look: SideLook }) {
   const { text, label, entries, onSelect } = look
   return (
     <TapMenu
+      // A place in the row has no width, so without its own the menu could not be touched.
+      style={{ width: SIDE_BOX }}
       trigger={
         <View
           className="items-center justify-center"
-          style={{ width: SIDE_BOX, height: ROW.buttons }}
+          style={{ height: ROW.buttons }}
         >
           {text === undefined ? (
             <SFIcon

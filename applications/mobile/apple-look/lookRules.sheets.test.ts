@@ -86,6 +86,10 @@ describe("the podcast player's sheets", () => {
     expect(
       SCREENS.get(join("apple-look", "mini", "MiniButton.tsx")) ?? "",
     ).toMatch(/<TapMenu\b[\s\S]*entries=\{entries\}/)
+    // Its place in the row has no width: without one of its own it is drawn, but not touched.
+    expect(shared("PlayerTransport")).toMatch(
+      /<TapMenu\b[^>]*style=\{\{ width: SIDE_BOX \}\}/,
+    )
     const books = join("apple-look", "bookPlayer", "useBookMenus.ts")
     // Their last entry opens the sheet, which has all speeds and any number of minutes.
     for (const [menus, sheet] of [
