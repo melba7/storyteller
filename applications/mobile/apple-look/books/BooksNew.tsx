@@ -39,7 +39,7 @@ export function BooksNew() {
         empty={{
           icon: LibraryBig,
           title: "No Books Yet",
-          body: "They come from your Storyteller server. Library can also import a book from your files.",
+          body: "Connect your Storyteller server, or import a book in Library.",
           action: {
             label: "Connect a Server",
             onPress: () => pushOnce(router, ACCOUNT_SERVER_HREF),
