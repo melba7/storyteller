@@ -153,7 +153,7 @@ export function Home() {
               title="Up Next"
               {...heading("queue")}
               onPress={go(upNextHref(segments))}
-              {...(rideAtEnd ? { end: <ReadyBar keepsPlace atEnd /> } : {})}
+              {...(rideAtEnd ? { end: <ReadyBar atEnd /> } : {})}
             />
             {rideAtEnd ? null : (
               <View
@@ -165,7 +165,7 @@ export function Home() {
                   marginBottom: SPACE.underHeading - 4,
                 }}
               >
-                <ReadyBar keepsPlace />
+                <ReadyBar />
               </View>
             )}
             {shows.loading || home.queue.length === 0 ? (

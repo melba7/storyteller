@@ -28,6 +28,20 @@ const everyone = (
     ? [playing, ...queue.filter((item) => item.id !== playing.id)]
     : [...queue]
 
+const onPhone = (entries: readonly ReadyEntry[]) =>
+  entries.filter((item) => item.state === "finished")
+
+const secondsOf = (entries: readonly ReadyEntry[]) =>
+  entries.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
+
+/** How long one can listen to what is on the phone: the time that `readyLine` says, 0 for none. */
+export function readySeconds(
+  playing: ReadyEntry | null,
+  queue: readonly ReadyEntry[],
+): number {
+  return secondsOf(onPhone(everyone(playing, queue)))
+}
+
 /**
  * The line under Up Next: "3 ready, one in the player · 1h 52m" (every episode on
  * the phone, not only the first ones, since with no signal the player jumps to the next downloaded
@@ -45,7 +59,7 @@ export function readyLine(
 ): string {
   const all = everyone(playing, queue)
   if (all.length === 0) return ""
-  const ready = all.filter((item) => item.state === "finished")
+  const ready = onPhone(all)
   const saving = options.offline
     ? 0
     : all.filter((item) => item.state === "downloading").length
@@ -60,7 +74,6 @@ export function readyLine(
       saving > 0 ? `Saving ${saving} of ${all.length}` : "Nothing saved yet"
     return [first, short].filter((part) => part !== "").join(" · ")
   }
-  const seconds = ready.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
   // Up Next's own line counts only what is queued, so this one says what it counts besides. It then
   // leaves out the word "episodes", to stay one line in half of the open phone.
   const what =
@@ -69,7 +82,7 @@ export function readyLine(
       : `ready, ${ready.length === 1 ? "the one" : "one"} in the player`
   return [
     `${ready.length} ${what}`,
-    shortLength(seconds),
+    shortLength(secondsOf(ready)),
     saving > 0 ? `saving ${saving} more` : "",
     short,
   ]

@@ -6,7 +6,7 @@ import { View, useWindowDimensions } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-import { Podcasts } from "@/modules/podcasts/index"
+import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
 import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 import {
@@ -36,13 +36,14 @@ import {
   storedEpisode,
 } from "./QueueRow"
 import { QueueRowSwipe } from "./QueueRowSwipe"
-import { ReadyBar } from "./ReadyBar"
+import { ReadyLine } from "./ReadyBar"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { pick } from "./haptics"
 import { useEpisodesByIds } from "./hooks"
 import { useDownloadStates } from "./useDownloads"
 import { useUpNextShelf } from "./useHome"
 import { useQueueSpeed } from "./useListenSpeed"
+import { useReady } from "./useReady"
 import { useShowMap } from "./useShowMap"
 import { useDragPlace } from "./useStandingList"
 import {
@@ -87,6 +88,27 @@ export function UpNext({ beside }: { beside?: Beside }) {
     >
       <QueueList beside={own} />
     </ListPage>
+  )
+}
+
+/** The page's head. The ride's line says a time, so the line over it does not say one as well. */
+function QueueHead({ queue }: { queue: readonly UpNextItem[] }) {
+  const speedOf = useQueueSpeed()
+  const ready = useReady()
+  const [first] = queue
+  return (
+    <ListHead
+      title="Up Next"
+      facts={upNextSummary(queue, speedOf, ready.timed)}
+      words={
+        first
+          ? undefined
+          : "Nothing queued. Swipe an episode to the right to play it next."
+      }
+      onPlay={first ? () => void playQueued(first) : undefined}
+    >
+      {ready.line === "" ? null : <ReadyLine ready={ready} variant="second" />}
+    </ListHead>
   )
 }
 
@@ -191,24 +213,10 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
       </ListState>
     )
   }
-  const [first] = queue
   return (
     <DragList
       scroll={place}
-      header={
-        <ListHead
-          title="Up Next"
-          facts={upNextSummary(queue, speedOf)}
-          words={
-            first
-              ? undefined
-              : "Nothing queued. Swipe an episode to the right to play it next."
-          }
-          onPlay={first ? () => void playQueued(first) : undefined}
-        >
-          <ReadyBar />
-        </ListHead>
-      }
+      header={<QueueHead queue={queue} />}
       footer={
         shelf.length > 0 ? (
           <View className="py-6">

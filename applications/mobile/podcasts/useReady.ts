@@ -14,7 +14,12 @@ import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { type ReadyEntry, readyLine, ridePlan } from "@/modules/podcasts/ready"
+import {
+  type ReadyEntry,
+  readyLine,
+  readySeconds,
+  ridePlan,
+} from "@/modules/podcasts/ready"
 import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 
 import { done } from "./haptics"
@@ -61,8 +66,8 @@ async function waitingForWiFi(): Promise<boolean> {
 }
 
 /**
- * The "ready for the ride" line for the playing episode and Up Next, the ids "Fill for my ride"
- * would download, and the button's action. Nothing is offered with no connection.
+ * The "ready for the ride" line for the playing episode and Up Next, whether it says a time, the ids
+ * "Fill for my ride" would download, and the button's action. Nothing is offered with no connection.
  */
 export function useReady() {
   const queue = useUpNext()
@@ -188,5 +193,6 @@ export function useReady() {
     }
   }
 
-  return { line, plan, fill }
+  const timed = downloadsLoaded && readySeconds(playing, entries) > 0
+  return { line, timed, plan, fill }
 }

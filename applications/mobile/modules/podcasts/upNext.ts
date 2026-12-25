@@ -92,14 +92,18 @@ export function upNextBadge(items: readonly UpNextItem[]): string {
   return badgeLabel(items.length)
 }
 
-/** The header over the list: "3 episodes · 3h 20m left". */
+/**
+ * The header over the list: "3 episodes · 3h 20m left", or only "3 episodes" over a line that says a
+ * time itself (`short`).
+ */
 export function upNextSummary(
   items: readonly UpNextItem[],
   speedOf?: ItemSpeed,
+  short = false,
 ): string {
   if (items.length === 0) return ""
   const noun = items.length === 1 ? "episode" : "episodes"
-  return [`${items.length} ${noun}`, queueTimeLeft(items, speedOf)]
+  return [`${items.length} ${noun}`, short ? "" : queueTimeLeft(items, speedOf)]
     .filter((part) => part !== "")
     .join(" · ")
 }

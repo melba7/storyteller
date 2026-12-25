@@ -93,6 +93,10 @@ describe("the Library and its lists", () => {
     expect(head.match(/<Text\b/g)).toHaveLength(2)
     expect(head.match(/variant="second"/g)).toHaveLength(2)
     expect(head.indexOf("{children}")).toBeLessThan(head.indexOf("<MainPill"))
+    // Up Next's second line, what is ready for the ride, is one of them.
+    expect(code("UpNext")).toMatch(
+      /<ReadyLine ready=\{ready\} variant="second" \/>/,
+    )
     // Nothing stands beside the pill, so Play is at the same place on every list.
     expect(head).not.toMatch(/picture/)
     for (const name of ["Downloads", "EpisodeListScreen", "ManualPlaylist"]) {
