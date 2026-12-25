@@ -78,6 +78,9 @@ describe("the rows of every list", () => {
     const button = code("DownloadButton")
     expect(button).toMatch(/place === "sign"/)
     expect(button).toMatch(/pointerEvents="none"/)
+    // A long pill beside it takes room from its square, never from the dots or the pill.
+    expect(button).toMatch(/flexShrink: 1,\s*minWidth: DOWNLOAD\.size/)
+    expect(code("EpisodeButtons")).toMatch(/className="-my-2 ml-auto shrink /)
     // The card's press lies under these buttons.
     expect(code("EpisodeButtons")).toMatch(/pointerEvents="box-none"/)
   })

@@ -4,6 +4,7 @@ import { Pressable, View } from "react-native"
 import { BUTTON } from "@/apple-look/look"
 import { downloadLook, downloadPressWords } from "@/modules/podcasts/downloads"
 import { downloadPlace } from "@/modules/podcasts/episodeLook"
+import { DOWNLOAD } from "@/modules/podcasts/episodeRowSize"
 import { Podcasts } from "@/modules/podcasts/index"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 
@@ -18,6 +19,14 @@ interface Props {
   >
 }
 
+/** Beside a long pill with large letters the square gets narrower, not the sign in its middle. */
+const PLACE = {
+  width: BUTTON.touch,
+  height: BUTTON.touch,
+  flexShrink: 1,
+  minWidth: DOWNLOAD.size,
+} as const
+
 /**
  * The place of a row's or a card's download, before its dots. Until the episode is on the phone it
  * is a button: a tap downloads, cancels or tries again. Then it is only the sign, and a finger there
@@ -28,12 +37,11 @@ export function DownloadButton({ episode }: Props) {
   const place =
     Podcasts === null ? null : downloadPlace(episode.id, info?.state)
   if (place === null) return null
-  const box = { width: BUTTON.touch, height: BUTTON.touch }
   if (place === "sign") {
     return (
       <View
         className="items-center justify-center"
-        style={box}
+        style={PLACE}
         pointerEvents="none"
       >
         <DownloadSign info={info} />
@@ -44,7 +52,7 @@ export function DownloadButton({ episode }: Props) {
   return (
     <Pressable
       className="items-center justify-center active:opacity-60"
-      style={box}
+      style={PLACE}
       accessibilityRole="button"
       accessibilityLabel={downloadPressWords(action, episode.title)}
       onPress={() => {

@@ -62,7 +62,7 @@ export function EpisodeEnd({
   return (
     // The dots end where the words do; the areas to touch reach past them, and past the line.
     <View
-      className="-my-2 ml-auto flex-row items-center"
+      className="-my-2 ml-auto shrink flex-row items-center"
       style={{ marginRight: -END_OUT }}
       pointerEvents="box-none"
     >

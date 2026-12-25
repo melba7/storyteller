@@ -2,7 +2,10 @@
 // apple-look/tileRules.ts, FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { DOWNLOAD, END_OUT } from "@/modules/podcasts/episodeRowSize"
+
 import { type Room, halvesOf } from "./foldRules"
+import { BUTTON, SPACE } from "./look"
 import {
   type GridKind,
   type TileKind,
@@ -190,6 +193,21 @@ describe("a row that scrolls sideways", () => {
         // The last whole tile ends before the edge of the glass, and another one follows.
         expect(run % step).toBeGreaterThan(0)
       }
+  })
+
+  it("has room at an episode's foot for the pill, the download's sign and the dots", () => {
+    // The widest usual pill, with Mo's larger bold letters: the symbol, the bar and "2h 41m".
+    const pill = 9.5 + 14.4 + 6.5 + 24 + 6.5 + 55 + 12
+    const dots = BUTTON.touch - END_OUT
+    const free = (at: Room) => [
+      width("card", at) - 2 * SPACE.insideCard - pill - dots,
+      width("row", at) - 90 - SPACE.besidePicture - pill - dots,
+    ]
+    for (const at of [...phones, HALVES.left, HALVES.right])
+      for (const left of free(at)) expect(left).toBeGreaterThan(BUTTON.touch)
+    // On a phone that lies a card is narrower: the sign's square gives way there, not the sign.
+    for (const at of [CLOSED_SIDE, IPHONE_SIDE])
+      for (const left of free(at)) expect(left).toBeGreaterThan(DOWNLOAD.size)
   })
 
   it("stays low on a phone that lies", () => {
