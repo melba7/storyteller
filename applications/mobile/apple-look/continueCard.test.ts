@@ -1,7 +1,13 @@
 // LOFI-FORK: which book the Continue card shows, and what it says (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
-import { begunBooks, continueCard, shownProgress } from "./continueCard"
+import {
+  begunBooks,
+  continueCard,
+  shownProgress,
+  topOfHome,
+  withoutTop,
+} from "./continueCard"
 
 // The real API pulls in React Native, which cannot load outside the app.
 vi.mock("@/store/localApi", () => ({ localApi: {} }))
@@ -128,5 +134,35 @@ describe("shownProgress", () => {
       fraction: 0.35,
       line: "35%",
     })
+  })
+})
+
+describe("the top of Books' Home", () => {
+  const books = ["a", "b", "c", "d", "e"].map((uuid, index) =>
+    book({ uuid, at: 0.5, usedAt: 9 - index, downloaded: ["ebook"] }),
+  )
+  const names = (some: readonly Book[]) => some.map(({ uuid }) => uuid)
+
+  it("has three more books beside the card where there is room for them", () => {
+    const top = topOfHome(books, true)
+    expect(top.card?.book.uuid).toBe("a")
+    expect(names(top.others)).toEqual(["b", "c", "d"])
+    expect(topOfHome(books, false).others).toEqual([])
+  })
+
+  it("has nothing beside a card that is not there", () => {
+    const away = [book({ uuid: "a", at: 0.5 })]
+    expect(topOfHome(away, true)).toEqual({ card: null, others: [] })
+  })
+
+  it("leaves out of the shelf what stands over it", () => {
+    expect(names(withoutTop(books, topOfHome(books, true)))).toEqual(["e"])
+    expect(names(withoutTop(books, topOfHome(books, false)))).toEqual([
+      "b",
+      "c",
+      "d",
+      "e",
+    ])
+    expect(withoutTop(books, { card: null, others: [] })).toHaveLength(5)
   })
 })

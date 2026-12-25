@@ -38,11 +38,16 @@ export function BooksHomeSkeleton() {
       <View style={{ gap: SPACE.shelves }}>
         <CardSkeleton />
         <View style={{ gap: SPACE.underHeading }}>
-          <View style={{ height: 28, justifyContent: "center", marginLeft: left }}>
+          <View
+            style={{ height: 28, justifyContent: "center", marginLeft: left }}
+          >
             <Skeleton width={180} height={18} radius={5} />
           </View>
           <ShelfRoom>
-            <View className="flex-row overflow-hidden" style={[inside, { gap }]}>
+            <View
+              className="flex-row overflow-hidden"
+              style={[inside, { gap }]}
+            >
               {TILES.map((tile) => (
                 <TileSkeleton key={tile} width={width} />
               ))}

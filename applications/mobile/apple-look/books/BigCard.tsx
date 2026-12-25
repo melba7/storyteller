@@ -11,6 +11,7 @@ import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce, timedPress } from "@/modules/podcasts/routes"
+import { useGetBookQuery } from "@/store/localApi"
 
 import { BookCover } from "./BookCover"
 import { CARD, cardCover } from "./bookSizes"
@@ -54,12 +55,16 @@ function Face({ book, now, other, room }: Props) {
   const tab = useBookTab()
   const carryOn = useCarryOn()
   const tone = useTone()
-  const progress = useShownProgress(book)
+  // The library's list knows no chapters and no lengths, so the one book on the card is read whole.
+  const { data, isLoading } = useGetBookQuery({ uuid: book.uuid })
+  const whole = data ?? book
+  const progress = useShownProgress(whole)
   // "35% · 6 hr 2 min left": the time says it where the phone knows it.
   const [percent, left = `${percent} read`] = progress?.line.split(" · ") ?? []
   const facts = [
-    chapterName(book) ?? book.authors[0]?.name,
-    progress ? left : null,
+    chapterName(whole) ?? book.authors[0]?.name,
+    // Its place stays free until the time is known, or "9% read" would turn into it.
+    progress ? (isLoading ? "\u00a0" : left) : null,
   ].filter((fact) => fact != null)
 
   const press = (way: Way) => () => carryOn(book, way)

@@ -6,9 +6,11 @@ import { RefreshControl, ScrollView, View } from "react-native"
 
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
+import { useStandingFold } from "@/apple-look/Halves"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { topOfHome, withoutTop } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
-import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
+import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { Shelf } from "@/components/Shelf"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
@@ -29,7 +31,7 @@ export function NoBooksYet() {
       body="They come from your Storyteller server. Library can also import a book from your files."
       action={{
         label: "Connect a Server",
-        onPress: () => pushOnce(router, "/server"),
+        onPress: () => pushOnce(router, ACCOUNT_SERVER_HREF),
       }}
     />
   )
@@ -39,7 +41,13 @@ export function NoBooksYet() {
 export function BooksHome() {
   const { isLoading, refetch } = useListAllServerBooks()
   const { books, state } = useBooks()
-  const shelves = useShelves(books)
+  const beside = useStandingFold() !== null
+  const top = topOfHome(books, beside)
+  const shelves = useShelves(books).map((shelf) =>
+    shelf.id === "currently-reading"
+      ? { ...shelf, books: withoutTop(shelf.books, top) }
+      : shelf,
+  )
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
@@ -82,12 +90,9 @@ export function BooksHome() {
             </View>
           )}
         </View>
-        {/* The room for the mini player. */}
-        <View className="h-32 w-full" />
       </ScrollView>
       <StatusBar verticalBarBehaviorIOS="automatic" />
       <ScreenBar large account title="Home" />
-      <MiniPlayerWidget />
     </>
   )
 }

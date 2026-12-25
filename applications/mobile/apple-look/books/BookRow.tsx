@@ -13,18 +13,21 @@ import { useBookFacts } from "./useBookFacts"
 
 /**
  * It opens the book, holds its menu and has the button that carries on, as the book's tile. `width`
- * is the row's own: the link around it takes none by itself. `cover` is the cover's width.
+ * is the row's own: the link around it takes none by itself. `cover` is the cover's width. `result`
+ * is a row among what a search found.
  */
 export function BookRow({
   book,
   width,
   cover,
   tab,
+  result = false,
 }: {
   book: BookWithRelations
   width: number
   cover: number
   tab: readonly string[]
+  result?: boolean
 }) {
   const { words, now, part, link, said } = useBookFacts(book, tab)
   return (
@@ -42,7 +45,11 @@ export function BookRow({
         >
           <BookCover book={book} width={cover} />
           <View className="min-w-0 flex-1 gap-0.5 pr-2">
-            <BookWords row title={book.title} words={words} />
+            <BookWords
+              place={result ? "result" : "row"}
+              title={book.title}
+              words={words}
+            />
           </View>
         </PressableScale>
       </BookTileLink>

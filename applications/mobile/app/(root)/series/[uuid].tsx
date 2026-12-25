@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router"
 import { useMemo } from "react"
 
+import { inSeriesOrder } from "@/apple-look/books/seriesOrder"
 import { BookGrid } from "@/components/BookGrid"
 import { type BookWithRelations } from "@/database/books"
 import { useGetSeriesQuery, useListBooksQuery } from "@/store/localApi"
@@ -15,12 +16,7 @@ export default function SeriesScreen() {
   const { data: series, isLoading } = useGetSeriesQuery({ uuid })
 
   const booksBySeries = useMemo(
-    () =>
-      series
-        ? books.filter((book) =>
-            book.series.some((s) => s.uuid === series.uuid),
-          )
-        : [],
+    () => (series ? inSeriesOrder(books, series.uuid) : []),
     [series, books],
   )
 

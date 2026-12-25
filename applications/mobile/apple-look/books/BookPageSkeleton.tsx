@@ -1,44 +1,89 @@
 // LOFI-FORK: the shapes of a book's page while the book is read (see FORK.md).
-import { View } from "react-native"
+import { ScrollView, View } from "react-native"
 
-import { useStandingFold } from "@/apple-look/Halves"
+import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
-import { BelowBar } from "@/podcasts/ScreenBar"
+import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { pageCover } from "./bookPage"
+import { BESIDE, OVER_TITLE, pageCover } from "./bookPage"
+
+/** The cover and the pill, in grey. */
+function Head({ beside = false }: { beside?: boolean }) {
+  const { height } = useWindowFrame()
+  const { left, right, width } = usePageFrame()
+  const cover = pageCover({ width, height }, "text", beside)
+  return (
+    <View
+      className="items-center"
+      style={{
+        paddingLeft: left,
+        paddingRight: right,
+        gap: beside ? BESIDE.underCover : SPACE.gridRows,
+      }}
+    >
+      <Skeleton width={cover} height={(cover * 3) / 2} radius={RADIUS.cover} />
+      <Skeleton
+        width={BUTTON.pillWidth}
+        height={BUTTON.height}
+        radius={BUTTON.height / 2}
+      />
+    </View>
+  )
+}
+
+/** The title, the names and the first lines of the text, in grey. */
+function Words() {
+  const { left, right } = usePageFrame()
+  return (
+    <View
+      className="gap-3 pt-1.5"
+      style={{ paddingLeft: left, paddingRight: right }}
+    >
+      <Skeleton height={18} width="60%" />
+      <Skeleton height={12} width="40%" />
+      <Skeleton height={12} width="100%" />
+      <Skeleton height={12} width="100%" />
+    </View>
+  )
+}
 
 /** Seen only when a book is opened from outside, before the library is read. They stand still. */
 export function BookPageSkeleton() {
-  const { height } = useWindowFrame()
-  const { width } = usePageFrame()
   const beside = useStandingFold() !== null
-  const cover = pageCover({ width, height }, "text", false)
-  if (beside) return <BelowBar>{null}</BelowBar>
+  const { marginTop, barHeight } = useEpisodeTop()
   return (
-    <BelowBar>
-      <SkeletonGroup className="w-full pt-2">
-        <View className="items-center" style={{ gap: SPACE.gridRows }}>
-          <Skeleton
-            width={cover}
-            height={(cover * 3) / 2}
-            radius={RADIUS.cover}
-          />
-          <Skeleton
-            width={BUTTON.pillWidth}
-            height={BUTTON.height}
-            radius={BUTTON.height / 2}
-          />
+    <Halves
+      left={
+        <View
+          className="bg-background flex-1"
+          style={{ paddingTop: BESIDE.cover }}
+        >
+          <SkeletonGroup>
+            <Head beside />
+          </SkeletonGroup>
         </View>
-        <View className="gap-3 px-5 pt-6">
-          <Skeleton height={18} width="60%" />
-          <Skeleton height={12} width="40%" />
-          <Skeleton height={12} width="100%" />
-          <Skeleton height={12} width="100%" />
+      }
+    >
+      <ScrollView
+        className="bg-background flex-1"
+        contentInsetAdjustmentBehavior="automatic"
+      >
+        <View
+          style={{ marginTop: beside ? BESIDE.title - barHeight : marginTop }}
+        >
+          <SkeletonGroup>
+            {beside ? null : (
+              <View style={{ paddingBottom: OVER_TITLE }}>
+                <Head />
+              </View>
+            )}
+            <Words />
+          </SkeletonGroup>
         </View>
-      </SkeletonGroup>
-    </BelowBar>
+      </ScrollView>
+    </Halves>
   )
 }

@@ -18,12 +18,22 @@ export interface InfoFact {
 }
 
 /** From this width on there is room for three columns. */
-const THREE_FROM = 560
+const THREE_FROM = 480
 const GAP = { across: 16, down: 18 } as const
 
-/** Two columns, three on a wide page, and one with very large text. */
-export function InfoColumns({ facts }: { facts: readonly InfoFact[] }) {
-  const { width } = usePageFrame()
+/**
+ * Two columns, three on a wide page, and one with very large text. `width` is the column that they
+ * stand in, where that is not the page's or the half's whole width.
+ */
+export function InfoColumns({
+  facts,
+  width: own,
+}: {
+  facts: readonly InfoFact[]
+  width?: number
+}) {
+  const frame = usePageFrame()
+  const width = own ?? frame.width
   const bigWords = useBigWords()
   const columns = bigWords ? 1 : width >= THREE_FROM ? 3 : 2
   const cell = Math.floor((width - GAP.across * (columns - 1)) / columns)

@@ -189,12 +189,12 @@ describe("the facts and the information", () => {
 describe("the cover at the top", () => {
   it("has its own shape and leaves room for the words", () => {
     const closed = { width: 342, height: 678 }
-    expect(pageCover(closed, "text", false)).toBe(162)
-    expect(pageCover(closed, "audio", false)).toBe(204)
+    expect(pageCover(closed, "text", false)).toBe(180)
+    expect(pageCover(closed, "audio", false)).toBe(227)
     // An iPhone, and the left half of the open phone.
     expect(pageCover({ width: 362, height: 874 }, "text", false)).toBe(180)
     expect(pageCover({ width: 403, height: 669 }, "text", true)).toBe(266)
     // A phone on its side.
-    expect(pageCover({ width: 700, height: 402 }, "text", false)).toBe(100)
+    expect(pageCover({ width: 700, height: 402 }, "text", false)).toBe(106)
   })
 })

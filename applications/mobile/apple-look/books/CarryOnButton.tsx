@@ -31,19 +31,21 @@ const GLYPHS = {
 const LINE = { play: 1.8, pause: 3.4, book: 0.8 } as const
 
 /**
- * What the button looks like, in one drawing: a disc in the page's colour, a ring that shows how
- * far one is, and the symbol of what a tap does.
+ * What the button looks like, in one drawing: a disc, a ring that shows how far one is, and the
+ * symbol of what a tap does. On a cover the disc has the page's colour, in a row a quiet grey.
  */
 export function CornerFace({
   glyph,
   part,
+  place = "cover",
 }: {
   glyph: keyof typeof GLYPHS
   /** How far one is, 0 to 1, or null for no ring. */
   part: number | null
+  place?: "cover" | "row"
 }) {
   const [ground, track, accent] = useCSSVariable([
-    "--color-background",
+    place === "cover" ? "--color-background" : "--color-secondary",
     "--color-accent",
     "--color-primary",
   ]) as [string, string, string]
@@ -70,7 +72,7 @@ export function CornerFace({
 
 /**
  * The button itself. In the lower right corner of a cover the disc stands on the cover and the
- * finger has 44 points around it. In a row it stands in the middle of those.
+ * finger has 44 points around it. In a row the disc ends where the page's content does.
  */
 export function CarryOnButton({
   book,
@@ -91,7 +93,7 @@ export function CarryOnButton({
         "active:opacity-60",
         place === "cover"
           ? "absolute right-0 bottom-0 items-end justify-end"
-          : "items-center justify-center",
+          : "items-end justify-center",
       )}
       style={[
         { width: BUTTON.touch, height: BUTTON.touch },
@@ -106,7 +108,7 @@ export function CarryOnButton({
         carryOn(book, way)
       })}
     >
-      <CornerFace glyph={listens ? "play" : "book"} part={part} />
+      <CornerFace glyph={listens ? "play" : "book"} part={part} place={place} />
     </Pressable>
   )
 }
