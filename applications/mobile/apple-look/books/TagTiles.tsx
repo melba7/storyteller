@@ -20,11 +20,9 @@ export function TagTiles({ tags }: { tags: readonly TagTile[] }) {
   const tab = useBookTab()
   const grid = useGridFrame("tiles")
   const { columns, cell, gap } = grid
-  // A last row with gaps in it is left out, unless it is all there is.
-  const whole = tags.length - (tags.length % columns)
   return (
     <View style={{ gap }}>
-      {chunkRows(tags.slice(0, whole || tags.length), columns).map((row) => (
+      {chunkRows(tags, columns).map((row) => (
         <GridRow key={row[0]!.uuid} grid={grid}>
           {row.map(({ uuid, name, count, color, symbol }) => (
             <ColorTile

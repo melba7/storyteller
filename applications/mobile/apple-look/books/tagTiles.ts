@@ -27,9 +27,15 @@ export interface TagTile {
  */
 const KNOWN: readonly (readonly [RegExp, SFSymbol, string])[] = [
   [/science fiction|sci-?fi|space|speculative/, "moon.stars.fill", "1318"],
-  [/fantas|magic|myth|fairy|dragon/, "wand.and.stars", "1483"],
+  [/litrpg|gamelit|gaming|\bgames?\b/, "gamecontroller.fill", "1533"],
+  [/fantas|magic|myth|fairy|dragon|witch/, "wand.and.stars", "1483"],
   [/myster|crime|detective|thriller|suspense|noir/, "magnifyingglass", "1488"],
   [/horror|gothic|ghost|haunt/, "moon.fill", "1309"],
+  [/slow burn/, "flame.fill", "1487"],
+  [/epic|sword|knight/, "shield.fill", "1511"],
+  [/action/, "bolt.fill", "1324"],
+  [/dystop|urban|\bcity/, "building.2.fill", "1511"],
+  [/school|academ|learn/, "graduationcap.fill", "1304"],
   [/famil|home/, "house.fill", "1303"],
   [/child|kids|young adult|\bya\b/, "teddybear.fill", "1305"],
   [/romance|romantic|love/, "heart.fill", "1310"],
@@ -54,7 +60,9 @@ const KNOWN: readonly (readonly [RegExp, SFSymbol, string])[] = [
   [/science|physic|biolog|\bmath/, "atom", "1533"],
   [/read ?aloud|audio|narrat/, "waveform", "1304"],
   [/club|friends/, "person.2.fill", "1321"],
-  [/fiction|novel/, "book.fill", "1483"],
+  [/short|anthology|series/, "books.vertical.fill", "1502"],
+  [/politic|society|econom/, "building.columns.fill", "1511"],
+  [/fiction|novel|literar|book/, "book.fill", "1483"],
 ]
 
 /** The colours, in an order in which neighbours do not look alike. */

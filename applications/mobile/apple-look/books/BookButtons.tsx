@@ -4,8 +4,10 @@ import { View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { TapMenu } from "@/apple-look/TapMenu"
+import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
 import { useShownProgress } from "@/apple-look/useShownProgress"
+import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 
 import { type Does, downloadEntries, entryOf } from "./bookMenu"
@@ -64,16 +66,12 @@ export function BookButtons({ book, available, act }: Props) {
  * and what would stop a download, stands in a menu.
  */
 function FetchPill({ book, available, act }: Props) {
+  const tone = useTone()
   const look = downloadLook(book, available)
   if (!look) return null
   const entries = downloadEntries(book, available)
-  const { label, part } = look
-  const words =
-    part === undefined
-      ? "Download"
-      : part > 0
-        ? `Downloading · ${label}`
-        : label
+  const { label, part, failed = false } = look
+  const words = part ? `Downloading · ${label}` : label
   const [only, ...more] = entries
   const does = only?.does
   const pill = (
@@ -88,16 +86,27 @@ function FetchPill({ book, available, act }: Props) {
       }}
     />
   )
-  if (part === undefined && !more.length) return pill
+  const button =
+    part === undefined && !more.length ? (
+      pill
+    ) : (
+      <TapMenu
+        trigger={pill}
+        label={part === undefined ? "Download book" : `Downloads, ${words}`}
+        entries={entries}
+        onSelect={(id) => {
+          const chosen = entryOf(entries, id)?.does
+          if (chosen) act(chosen)
+        }}
+      />
+    )
+  if (!failed) return button
   return (
-    <TapMenu
-      trigger={pill}
-      label={part === undefined ? "Download book" : `Downloads, ${words}`}
-      entries={entries}
-      onSelect={(id) => {
-        const chosen = entryOf(entries, id)?.does
-        if (chosen) act(chosen)
-      }}
-    />
+    <View className="items-center gap-2">
+      {button}
+      <Text variant="caption" style={{ color: tone.quiet }}>
+        The last download didn't finish.
+      </Text>
+    </View>
   )
 }

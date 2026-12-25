@@ -66,11 +66,24 @@ describe("the pill for the downloads", () => {
   })
 
   it("says whether something is on the phone", () => {
-    expect(downloadLook(files({ ebook: "ERROR" }), ["ebook"])).toEqual({
+    expect(downloadLook(files({ ebook: "NONE" }), ["ebook"])).toEqual({
       label: "Download",
     })
     expect(
       downloadLook(files({ ebook: "DOWNLOADED", audiobook: "NONE" }), [
+        "ebook",
+        "audiobook",
+      ]),
+    ).toEqual({ label: "On Phone", here: true })
+  })
+
+  it("offers another try after one that failed", () => {
+    expect(downloadLook(files({ ebook: "ERROR" }), ["ebook"])).toEqual({
+      label: "Try Again",
+      failed: true,
+    })
+    expect(
+      downloadLook(files({ ebook: "ERROR", audiobook: "DOWNLOADED" }), [
         "ebook",
         "audiobook",
       ]),

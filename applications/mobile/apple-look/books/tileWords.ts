@@ -21,10 +21,10 @@ export interface About {
 export interface TileWords {
   text: string
   /**
-   * The small sign before the words: a ring that fills while the book is fetched (0 to 1), or a
-   * check for a book that is read.
+   * The small sign before the words: a ring that fills while the book is fetched (0 to 1), a mark
+   * for a download that failed, or a check for a book that is read.
    */
-  sign?: { ring: number } | "read"
+  sign?: { ring: number } | "failed" | "read"
   /** What VoiceOver reads, where the words alone say too little. */
   said?: string
 }
@@ -39,7 +39,7 @@ export function timeLeft(seconds: number, write = shortLength): string {
   return `${write(about)} left`
 }
 
-/** The download that is under way or waits, the running one first. */
+/** The download that is under way or waits, the running one first, or that failed. */
 function download(book: Book): TileWords | null {
   const files = [book.readaloud, book.audiobook, book.ebook]
   const running = files.find((file) => file?.downloadStatus === "DOWNLOADING")
@@ -52,8 +52,14 @@ function download(book: Book): TileWords | null {
       said: `Downloading, ${percent}`,
     }
   }
-  return files.some((file) => file?.downloadStatus === "QUEUED")
-    ? { text: "Waiting", sign: { ring: 0 }, said: "Waiting to download" }
+  const some = (status: string) =>
+    files.some((file) => file?.downloadStatus === status)
+  if (some("QUEUED")) {
+    return { text: "Waiting", sign: { ring: 0 }, said: "Waiting to download" }
+  }
+  // Nothing is missing where the book can be opened another way.
+  return some("ERROR") && !some("DOWNLOADED")
+    ? { text: "Failed", sign: "failed", said: "The download failed" }
     : null
 }
 

@@ -1,5 +1,5 @@
 // LOFI-FORK: a book's title and the one quiet line under it (see FORK.md).
-import { Check } from "lucide-react-native"
+import { Check, CircleAlert } from "lucide-react-native"
 import { View } from "react-native"
 import Svg from "react-native-svg"
 import { useCSSVariable } from "uniwind"
@@ -12,18 +12,18 @@ import { type TileWords } from "./tileWords"
 
 const SIGN = 12
 
-/** The ring of a download, or the check of a book that is read. */
+/** The ring of a download, the mark of one that failed, or the check of a book that is read. */
 function Sign({ sign }: { sign: NonNullable<TileWords["sign"]> }) {
   const [track, fill] = useCSSVariable([
     "--color-border",
     "--color-primary",
   ]) as [string, string]
-  if (sign === "read") {
+  if (sign === "read" || sign === "failed") {
     return (
       <Icon
-        as={Check}
+        as={sign === "read" ? Check : CircleAlert}
         size={SIGN + 1}
-        strokeWidth={3}
+        strokeWidth={sign === "read" ? 3 : 2.5}
         className="text-muted-foreground"
       />
     )

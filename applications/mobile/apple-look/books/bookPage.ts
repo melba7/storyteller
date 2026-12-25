@@ -75,6 +75,8 @@ export interface DownloadLook {
   part?: number
   /** Whether something of the book is on the phone. */
   here?: true
+  /** The last try did not get to its end, and nothing of the book is here. */
+  failed?: true
 }
 
 /** What the pill for the downloads says, or null for a book that has nothing to download. */
@@ -92,8 +94,11 @@ export function downloadLook(
   if (files.some((file) => file?.downloadStatus === "QUEUED")) {
     return { label: "Waiting", part: 0 }
   }
-  return files.some((file) => file?.downloadStatus === "DOWNLOADED")
-    ? { label: "On Phone", here: true }
+  if (files.some((file) => file?.downloadStatus === "DOWNLOADED")) {
+    return { label: "On Phone", here: true }
+  }
+  return files.some((file) => file?.downloadStatus === "ERROR")
+    ? { label: "Try Again", failed: true }
     : { label: "Download" }
 }
 

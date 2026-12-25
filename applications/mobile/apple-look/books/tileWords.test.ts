@@ -88,4 +88,17 @@ describe("tileWords", () => {
       said: "Waiting to download",
     })
   })
+
+  it("says that a download failed, where nothing else of the book is there", () => {
+    const failed = { downloadStatus: "ERROR", downloadProgress: 12 }
+    const here = { downloadStatus: "DOWNLOADED", downloadProgress: 100 }
+    expect(tileWords(book({ audiobook: failed }), null)).toEqual({
+      text: "Failed",
+      sign: "failed",
+      said: "The download failed",
+    })
+    expect(tileWords(book({ audiobook: failed, ebook: here }), null).text).toBe(
+      "Ada North",
+    )
+  })
 })
