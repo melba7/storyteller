@@ -88,7 +88,8 @@ function Layout() {
       {/* Flip false to true to suppress expo dev-client's built-in keep awake
           in order to test sleep timers */}
       {false && <DisableExpoDevKeepAwake />}
-      <KeyboardProvider>
+      {/* LOFI-FORK: iOS built its keyboard while the first page came (apple-look/useKeyboardAhead.ts) */}
+      <KeyboardProvider preload={false}>
         <Provider store={store}>
           <StorytellerProvider>
             <SafeAreaProvider initialMetrics={initialWindowMetrics}>

@@ -10,6 +10,7 @@ import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
+import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { type FoundItem } from "@/modules/podcasts/searchList"
@@ -64,6 +65,7 @@ type Item =
  */
 export function Search() {
   const statusBarStyle = useStatusBarStyle()
+  useKeyboardAhead()
   const wide = useWindowFrame().width >= WIDE_FROM
   const beside = useStandingFold() !== null
   const [part, setPart] = useState<Part>("podcasts")

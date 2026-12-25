@@ -51,8 +51,8 @@
     },
     {
       "file": "applications/mobile/app/_layout.tsx",
-      "markers": 5,
-      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx)."
+      "markers": 6,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx). iOS does not build its keyboard while the app starts (apple-look/useKeyboardAhead.ts)."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",

@@ -18,6 +18,7 @@ import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
 import { SPACE } from "@/apple-look/look"
+import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -107,6 +108,7 @@ function groupItems(groups: FoundGroup[], first: boolean): Item[] {
  * open phone the books stand in the left half.
  */
 export function BooksSearch() {
+  useKeyboardAhead()
   const [term, setTerm] = useState("")
   const typed = term.trim() !== ""
   const beside = useStandingFold() !== null
