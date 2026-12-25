@@ -11,7 +11,7 @@ import {
 } from "./ads"
 
 /** The word beside the symbol while an ad is being played. Otherwise the symbol stands alone. */
-export const SKIP_AD_LABEL = "Skip ad"
+export const SKIP_AD_LABEL = "Skip Ad"
 
 /** What a screen reader says for the button. */
 export const SKIP_AD_ACCESSIBILITY =

@@ -15,9 +15,9 @@ import { NOTE_MAX_SCALE } from "@/modules/podcasts/noteSlot"
 import type { SheetColors } from "@/modules/podcasts/playerSheet"
 
 /**
- * "Ad? Skip" with Skip (it is an ad) and Not an ad, while the playhead is in a stretch the phone
+ * "Is this an ad?" with Skip (it is one) and Not an Ad, while the playhead is in a stretch the phone
  * is not sure about. In the look of the player's other notes (apple-look/player/PlayerNote.tsx).
- * `onAnswer` gets true for Skip and false for Not an ad.
+ * `onAnswer` gets true for Skip and false for Not an Ad.
  */
 export function AskAdNoteView({
   sheet,

@@ -467,6 +467,11 @@ sheets in Sepia, and starts the app with a font whose file name has a space in
 it, which used to end the app. It fills the app the way `look.sh` does. Its
 words are the parts to run: `places`, `touch`, `sepia`, `font`.
 
+`player-touch.sh` does the same for the players: it opens their menus, removes a
+row of the queue, starts a sleep timer, opens the chapters and folds the phone
+with them, and holds the mini player, with a picture after each touch. Its words
+are `podcast`, `book` and `mini`.
+
 - **The positions.** `closed` and `closed-side` are the closed phone, upright
   and on its side. `open` is the unfolded phone, wider than high, and
   `open-tall` the same phone turned. `half` and `half-tall` are those two with

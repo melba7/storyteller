@@ -120,7 +120,7 @@ describe("the player's buttons", () => {
   })
 
   it("have the words Skip ad", () => {
-    expect(SKIP_AD_LABEL).toBe("Skip ad")
+    expect(SKIP_AD_LABEL).toBe("Skip Ad")
     expect(SKIP_AD_ACCESSIBILITY).toMatch(/^Skip ad\./)
   })
 

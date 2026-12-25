@@ -1,15 +1,15 @@
 // LOFI-FORK: the podcasts section's question note (see FORK.md).
 //
 // The phone is not sure that a stretch is an ad, so when the playhead enters it the player says
-// so (`onAdAsk`) and the screen shows "Ad? Skip" with two answers. This is the rule of when the
+// so (`onAdAsk`) and the screen shows "Is this an ad?" with two answers. This is the rule of when the
 // note is there and the store that holds it. Pure (the answer to the player is handed in), so it
 // is tested without a screen or the native module.
 import type { AdAsk } from "./index"
 
-export const ASK_NOTE_TEXT = "Ad? Skip"
+export const ASK_NOTE_TEXT = "Is this an ad?"
 export const ASK_YES_LABEL = "Skip"
 export const ASK_YES_ACCESSIBILITY = "Skip it, it is an ad"
-export const ASK_NO_LABEL = "Not an ad"
+export const ASK_NO_LABEL = "Not an Ad"
 export const ASK_NO_ACCESSIBILITY = "Not an ad, play it and do not ask again"
 
 /**

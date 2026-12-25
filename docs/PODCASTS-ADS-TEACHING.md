@@ -224,7 +224,7 @@ never seen they cost 20 of 1,097 breaks.
   its last words have arrived.
 - **Questions.** A guess that is not sure enough to skip becomes a question,
   from whole-transcript passes only, at most three in an episode (answered ones
-  count). The phone shows "Ad? Skip" with two answers while the stretch plays
+  count). The phone shows "Is this an ad?" with two answers while the stretch plays
   (`answerAdQuestion`, event `onAdAsk`). A yes skips the stretch like any skip,
   with Undo, and is kept inside the question (`AdsFile.asks`) so that a join
   cannot lose it; a no goes to `AdsFile.denied`, never to `undone`. Ads that are
@@ -606,7 +606,7 @@ Native module `Podcasts` (`modules/podcasts/ios/PodcastsModule.swift`):
 - The `onAdSkipped` event also carries `"kind"`. `onAdsChange` is also sent
   after a trim.
 - The `onAdAsk` event (`{episodeId, start, end, kind}`) is sent once for each
-  question when the playhead enters the stretch. The app shows "Ad? Skip" until
+  question when the playhead enters the stretch. The app shows "Is this an ad?" until
   the stretch ends. `answerAdQuestion` with `isAd` true skips the stretch like
   any skip (note, Undo); with false it says the stretch is not an ad. Neither
   needs the Skip ads switch, because the listener asked for it.
