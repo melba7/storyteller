@@ -49,13 +49,13 @@
     },
     {
       "file": "applications/mobile/app/_layout.tsx",
-      "markers": 2,
-      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx)."
+      "markers": 5,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx)."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
       "markers": 16,
-      "purpose": "On iOS Books is in the tabs, beside Podcasts, and the page only leads there (apple-look/ToTheTabs.tsx). What follows is only for systems without iOS's bars. Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
+      "purpose": "On iOS Books is in the tabs, beside Podcasts, and the page only leads there (apple-look/ToTheTabs.tsx). What follows is only for systems without iOS's bars. Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
     },
     {
       "file": "applications/mobile/metro.config.js",
@@ -126,6 +126,11 @@
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
       "markers": 5,
       "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets. The loading view is asked for its spinner, not the settings pages' card shapes."
+    },
+    {
+      "file": "applications/mobile/components/BookTransferFeedback.tsx",
+      "markers": 2,
+      "purpose": "The message about an import stands above the tab bar and the mini player (apple-look/overTabs.ts), not on them."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -280,7 +285,6 @@
     "applications/mobile/components/BookDescription.tsx",
     "applications/mobile/components/BookGrid.tsx",
     "applications/mobile/components/BookThumbnail.tsx",
-    "applications/mobile/components/BookTransferFeedback.tsx",
     "applications/mobile/components/ColorPickerDialog.tsx",
     "applications/mobile/components/CustomThemeEditor.tsx",
     "applications/mobile/components/DownloadingIndicator.tsx",

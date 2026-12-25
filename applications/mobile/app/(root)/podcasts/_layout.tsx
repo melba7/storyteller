@@ -29,6 +29,7 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
+/** iOS's own half sheet, as high as what is in it, for the player's speed and sleep timer. */
 const PLAYER_SHEET = {
   presentation: "formSheet",
   sheetAllowedDetents: "fitToContents",
@@ -38,10 +39,10 @@ const PLAYER_SHEET = {
 } as const
 
 /**
- * The tabs with Books and Podcasts, the account sheet (Profile) and the player as sheets that slide
- * up over them and swipe down, and the transcript as a page over the whole display. The colours are
- * those of the app's theme (apple-look/AppTheme.tsx, in app/_layout.tsx), with its background
- * behind the screens while they slide.
+ * The tabs with Books and Podcasts, the account sheet (Profile), the player that slides up over the
+ * whole glass and is pulled down again, its two half sheets, and the transcript as a page over the
+ * whole display. The colours are those of the app's theme (apple-look/AppTheme.tsx, in
+ * app/_layout.tsx), with its background behind the screens while they slide.
  */
 export default function PodcastsLayout() {
   const background = useCSSVariable("--color-background") as string
@@ -67,6 +68,8 @@ export default function PodcastsLayout() {
         }}
         listeners={playerListeners}
       />
+      <Stack.Screen name="speed" options={PLAYER_SHEET} />
+      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
       {/* The transcript covers the whole display, folded or open, upright or turned, and fades in
           over the player. One page at a time, like the player (transcriptGate.ts guards the rest). */}
@@ -75,9 +78,6 @@ export default function PodcastsLayout() {
         dangerouslySingular
         options={{ presentation: "fullScreenModal", animation: "fade" }}
       />
-      {/* The player's two sheets, as high as what is in them. */}
-      <Stack.Screen name="speed" options={PLAYER_SHEET} />
-      <Stack.Screen name="sleep" options={PLAYER_SHEET} />
     </Stack>
   )
 }

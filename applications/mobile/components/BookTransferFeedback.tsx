@@ -1,6 +1,7 @@
 import { BookOpen, TriangleAlert } from "lucide-react-native"
 import { View, type ViewStyle } from "react-native"
 
+import { useAboveTabs } from "@/apple-look/overTabs" // LOFI-FORK
 import { plainReason } from "@/lofi/plainReason"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -51,13 +52,14 @@ export function BookTransferFeedback() {
     (state) => state.transferFeedback.importStage,
   )
   const failure = useAppSelector((state) => state.transferFeedback.failure)
+  const paddingBottom = useAboveTabs() // LOFI-FORK: not on the tab bar and the mini player
 
   if (!importStage && !failure) return null
 
   return (
     <View
       pointerEvents="box-none"
-      style={OVERLAY_STYLE}
+      style={[OVERLAY_STYLE, { paddingBottom }]}
       accessibilityLiveRegion="polite"
     >
       {importStage && (

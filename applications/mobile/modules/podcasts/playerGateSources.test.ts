@@ -61,6 +61,8 @@ describe("who may open the player", () => {
     expect(mini).toContain("openPlayer(router)")
     expect(mini).not.toMatch(/\busePlayer\(/)
     expect(mini).toContain('testID="podcasts-mini-player"')
-    expect(mini).toContain("active:opacity-60")
+    // How it looks is shared with the book's (apple-look/mini).
+    const frame = read("apple-look/mini/MiniFrame.tsx")
+    expect(frame).toContain("active:opacity-60")
   })
 })

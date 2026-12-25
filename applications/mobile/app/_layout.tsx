@@ -14,6 +14,7 @@ import { Provider } from "react-redux"
 import { Uniwind } from "uniwind"
 
 import { AppTheme } from "@/apple-look/AppTheme" // LOFI-FORK: one look around the whole app (see FORK.md)
+import { StripInsets, safeInsets } from "@/apple-look/StripInsets" // LOFI-FORK: the strip of an open iPhone Duo
 import { BookTransferFeedback } from "@/components/BookTransferFeedback"
 import { StorytellerProvider } from "@/components/StorytellerProvider"
 import { PortalHost } from "@/components/ui/portal-context"
@@ -93,9 +94,11 @@ function Layout() {
             <SafeAreaProvider initialMetrics={initialWindowMetrics}>
               <SafeAreaListener
                 onChange={({ insets }) => {
-                  Uniwind.updateInsets(insets)
+                  Uniwind.updateInsets(safeInsets(insets)) // LOFI-FORK: with the strip
                 }}
               >
+                {/* LOFI-FORK: tells it when the strip changes its side */}
+                <StripInsets />
                 {/* LOFI-FORK: the app's theme, also for what opens in a portal. The reader has its own inside it */}
                 <AppTheme>
                   <PortalHost>

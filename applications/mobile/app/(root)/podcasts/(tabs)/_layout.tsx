@@ -5,14 +5,17 @@ import { useEffect } from "react"
 import { useCSSVariable } from "uniwind"
 
 import { InTabs } from "@/apple-look/InTabs"
+import { TabsToast } from "@/apple-look/TabsToast"
 import { WindowFrame } from "@/apple-look/WindowFrame"
+import { useMiniNow } from "@/apple-look/mini/playedLast"
 import { useContinue } from "@/lofi/continueListening"
 import { rememberTabFrom } from "@/modules/podcasts/lastTab"
-import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
+import { MiniPlayerContent } from "@/podcasts/MiniPlayer"
 
 /**
  * The app's one tab bar (iOS 26's native one), for Books and for Podcasts. It shrinks when a list
- * scrolls down. The mini player sits in the bar's accessory, above the tabs. Each tab (Home, New,
+ * scrolls down. The one mini player, with the book or the episode that was played last, sits in the
+ * bar's accessory, above the tabs. Each tab (Home, New,
  * Library and the system's Search) has a stack of its own, and the switch "Books | Podcasts"
  * changes the first page of all four (podcasts/TabStack.tsx). The icons and labels take the theme's
  * colours (the label colour when not selected, as in Apple Podcasts). iOS draws the glass itself,
@@ -20,7 +23,7 @@ import { MiniPlayerContent, useHasMiniPlayer } from "@/podcasts/MiniPlayer"
  * native tab bar, and the menus and the keyboard over the tabs follow it too.
  */
 export default function PodcastTabsLayout() {
-  const hasMiniPlayer = useHasMiniPlayer()
+  const mini = useMiniNow()
   useContinue()
   const tint = useCSSVariable("--color-primary") as string
   const label = useCSSVariable("--color-foreground") as string
@@ -60,13 +63,14 @@ export default function PodcastTabsLayout() {
             <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="magnifyingglass" />
           </NativeTabs.Trigger>
-          {hasMiniPlayer ? (
+          {mini ? (
             <NativeTabs.BottomAccessory>
-              <MiniPlayerContent />
+              <MiniPlayerContent now={mini} />
             </NativeTabs.BottomAccessory>
           ) : null}
         </NativeTabs>
       </WindowFrame>
+      <TabsToast />
     </InTabs>
   )
 }

@@ -13,12 +13,10 @@ import {
   View,
 } from "react-native"
 
-import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton" // LOFI-FORK: loading shapes (see FORK.md)
 import { ContinueCard } from "@/apple-look/ContinueCard" // LOFI-FORK: the Continue card (see FORK.md)
 import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
 import { ToTheTabs } from "@/apple-look/ToTheTabs" // LOFI-FORK: Books is in the tabs on iOS (see FORK.md)
-import { useLargeBarHeight } from "@/apple-look/useLargeBarHeight"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
 import { Group } from "@/components/ui/Group"
@@ -145,7 +143,6 @@ function Home() {
   )
 
   const scrollViewRef = useRef<ScrollViewInstance>(null)
-  const barHeight = useLargeBarHeight()
 
   async function importBook() {
     const uri = await pickBookFile()
@@ -256,24 +253,6 @@ function Home() {
       <View className="h-40 w-full" />
     </ScrollView>
   )
-
-  if (usesSystemHeader) {
-    // The list comes first so that iOS can shrink the large title as it scrolls.
-    return (
-      <>
-        {shelves}
-        <StatusBar verticalBarBehaviorIOS="automatic" />
-        <BooksHomeBar
-          onImportBook={importBook}
-          onOpenSettings={openSettings}
-          onScrollToTop={() => {
-            scrollViewRef.current?.scrollTo({ y: -barHeight, animated: true })
-          }}
-        />
-        <MiniPlayerWidget />
-      </>
-    )
-  }
 
   return (
     <View className="pt-safe flex-1 items-center gap-2 bg-transparent">

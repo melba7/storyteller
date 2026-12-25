@@ -1,8 +1,11 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
+import { Dimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { TabHalf } from "@/apple-look/TabHalf"
+import { standingFold } from "@/apple-look/foldRules"
+import { MOVE } from "@/apple-look/look"
 
 /**
  * A tab's first pages change places at once, without a slide. The one that waits behind the stack
@@ -13,6 +16,17 @@ const FIRST_PAGE = {
   animation: "none",
   unstable_nativeProps: { isNativeStack: false },
 } as const
+
+/**
+ * How a page comes and goes. On the open phone it has two halves, and a page that slides in from
+ * the side would take both away: there it fades, so what stays the same stands still. The window
+ * is read when a page comes or goes. Following it would draw all bars anew at every fold.
+ */
+function pageMove() {
+  return standingFold(Dimensions.get("window")) === null
+    ? ({} as const)
+    : ({ animation: "fade", animationDuration: MOVE.quick } as const)
+}
 
 /**
  * A tab's own stack, so a show's page opened here keeps the tab bar. Every screen gets the
@@ -35,7 +49,8 @@ export function TabStack() {
           {children}
         </TabHalf>
       )}
-      screenOptions={{
+      screenOptions={() => ({
+        ...pageMove(),
         headerShown: true,
         // A tab not drawn yet (podcasts/useTabDrawn.ts) has no title of its own, and the bar would
         // show the route's name, "index", until it is.
@@ -47,7 +62,7 @@ export function TabStack() {
         headerTintColor: tint,
         // Nothing white behind a list while it loads or bounces.
         contentStyle: { backgroundColor: background },
-      }}
+      })}
     >
       <Stack.Screen name="index" options={FIRST_PAGE} />
       <Stack.Screen name="books" options={FIRST_PAGE} />

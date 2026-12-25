@@ -27,8 +27,8 @@ export function redirectSystemPath({
   const what = readContinueLink(path)
   if (what === null) return lead(launchPath(path, initial))
   if (initial) return lead(launchToContinue(what))
-  void import("@/lofi/continueListening").then(({ continueListening }) => {
-    continueListening(what)
+  void import("@/lofi/continueListening").then(({ continueFromWidget }) => {
+    continueFromWidget(what)
   })
   return ""
 }

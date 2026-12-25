@@ -43,6 +43,22 @@ function halfOf(route: TabRoute): Section {
 }
 
 /**
+ * The other half, when one of its pages was opened over this one's first page: "Go to Show" in the
+ * mini player's menu while the tabs show Books. The whole app goes there with it, so that no way
+ * back leads from Podcasts to Books.
+ */
+export function openedHalf(
+  { index, routes }: TabState,
+  section: Section,
+): Section | null {
+  const top = routes[index]
+  const isSettled = routes[0]?.name === TAB_ROOTS[section]
+  if (!top || !isSettled || isRoot(top)) return null
+  const half = halfOf(top)
+  return half === section ? null : half
+}
+
+/**
  * The index and the routes that a tab's stack should have while `section` is shown, or null when
  * it has them already. A half's first page is made when the half is first shown. A page that a
  * link opened alone gets its first page under it. Pages of the half one leaves are closed, and so

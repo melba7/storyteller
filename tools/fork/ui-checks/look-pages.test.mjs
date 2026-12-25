@@ -61,10 +61,18 @@ test("every link leads to a page of the app, and no page of the app is forgotten
       assert.ok(route !== undefined, `${page.name}: there is no page ${path}`)
       seen.add(route.replace(/\((home|new|library|search)\)/, "(tab)"))
     }
+  // A link to one of upstream's book pages leads to the same page in the tabs, which is the one in
+  // the picture (apple-look/links.ts).
+  const upstreams = (route) => route.replace("podcasts/(tabs)/(tab)/", "")
   const missing = new Set(
     all
       .map((route) => route.replace(/\((home|new|library|search)\)/, "(tab)"))
-      .filter((route) => !seen.has(route) && !LEFT_OUT.includes(route)),
+      .filter(
+        (route) =>
+          !seen.has(route) &&
+          !seen.has(upstreams(route)) &&
+          !LEFT_OUT.includes(route),
+      ),
   )
   assert.deepEqual(
     [...missing],
