@@ -41,7 +41,7 @@ export interface ScreenBarProps {
   titleHidden?: boolean
   /**
    * The page has two halves on the open phone (apple-look/Halves.tsx). iOS would draw the title
-   * over the left one, so the list has a `PaneTitle` there and the bar draws none.
+   * over the left one, so the lists have a `PaneTitle` there and the bar draws none.
    */
   halves?: boolean
 }
