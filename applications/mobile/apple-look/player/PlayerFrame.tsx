@@ -21,7 +21,7 @@ import {
   titleLinesFor,
   wordScale,
 } from "./playerPlan"
-import { useHalfFolded } from "./useHalfFolded"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 
 export interface PlayerFrameProps {
   /** `playerColors(useCoverColors(cover, savedColour))`. */

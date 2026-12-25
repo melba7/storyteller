@@ -2,7 +2,6 @@
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
-import { timedPress } from "@/modules/podcasts/routes"
 import { pick, tap } from "@/podcasts/haptics"
 
 import { usePlayerColors } from "./PlayerGround"
@@ -41,11 +40,11 @@ export function PlayerButton({
       accessibilityLabel={label}
       {...(selected === undefined ? {} : { accessibilityState: { selected } })}
       {...(testID ? { testID } : {})}
-      onPress={timedPress(() => {
+      onPress={() => {
         if (haptic === "tap") tap()
         else if (haptic === "pick") pick()
         onPress()
-      })}
+      }}
       style={{ width, height, alignItems: "center", justifyContent: "center" }}
     >
       {({ pressed }) => (
