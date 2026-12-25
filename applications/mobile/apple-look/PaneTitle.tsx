@@ -13,6 +13,8 @@ const UNDER_BASELINE = 0.2
 /** The line of the `pageTitle` style (apple-look/type.ts), and how far it may grow in the bar's row. */
 const LINE = 32.2
 const MOST = 1.5
+/** The account button stands at the end of this row, a little into the page. */
+const ACCOUNT = 44
 
 /**
  * The title of a list in one half of the open phone. iOS draws a page's title at the left end of
@@ -23,7 +25,8 @@ const MOST = 1.5
 export function PaneTitle({ children }: { children: string }) {
   const { left, right } = usePageFrame()
   const { fontScale } = useWindowDimensions()
-  if (useHalf() === null) return null
+  const half = useHalf()
+  if (half === null) return null
   const line = LINE * Math.min(MOST, fontScale)
   return (
     <View style={{ height: 0 }}>
@@ -34,7 +37,7 @@ export function PaneTitle({ children }: { children: string }) {
         style={{
           position: "absolute",
           left,
-          right,
+          right: half === "right" ? right + ACCOUNT : right,
           bottom: ABOVE_PAGE - line * UNDER_BASELINE,
         }}
       >
