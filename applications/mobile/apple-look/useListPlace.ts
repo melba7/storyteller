@@ -22,6 +22,8 @@ type Scrolled = NativeSyntheticEvent<NativeScrollEvent>
 
 /** A pixel, far too little to see. */
 const NUDGE = 1 / 3
+/** The row that is first on the glass stays there when the rows get another width or a new head. */
+const HELD = { minIndexForVisible: 0 } as const
 
 /**
  * The props for a list that two pages show, like the episodes in the right half of the open phone:
@@ -30,6 +32,9 @@ const NUDGE = 1 / 3
  * stands where the other was left. `key` names what the list shows; for another one give the list
  * itself a new `key` too. Both lists need the same rows at the same width, and the rows have to be
  * there when the list is drawn first. `count` is the number of rows (a `ScrollView` needs none).
+ *
+ * The same rows stay in sight when the phone is folded or turned, unless the list stands at its top,
+ * where it stays then (modules/podcasts/ios/PageTopGuard.swift).
  */
 export function useListPlace(key: string, count = 0) {
   const navigation = useNavigation()
@@ -38,6 +43,7 @@ export function useListPlace(key: string, count = 0) {
     const place = placeOf(key)
     return place && { ...place, rows: rowsUntil(place, count) }
   })
+  const [away, setAway] = useState(start !== null)
 
   const [list, handlers] = useMemo(() => {
     const list: PlacedList = {
@@ -50,9 +56,10 @@ export function useListPlace(key: string, count = 0) {
       },
     }
     const note = ({ nativeEvent }: Scrolled) => {
+      const { contentOffset, contentSize, layoutMeasurement } = nativeEvent
+      setAway(contentOffset.y > 0)
       // A list under the page in front only follows.
       if (!navigation.isFocused()) return false
-      const { contentOffset, contentSize, layoutMeasurement } = nativeEvent
       const seen = contentOffset.y + layoutMeasurement.height
       const share = contentSize.height > 0 ? seen / contentSize.height : 1
       keepPlace(key, { y: contentOffset.y, share: Math.min(1, share) })
@@ -84,6 +91,7 @@ export function useListPlace(key: string, count = 0) {
     scrollEventThrottle: 16,
     // The top lies above 0 when iOS keeps room for a bar.
     scrollToOverflowEnabled: true,
+    ...(away && { maintainVisibleContentPosition: HELD }),
     ...(start && {
       contentOffset: { x: 0, y: start.y },
       initialNumToRender: start.rows,
