@@ -15,6 +15,7 @@ import { useEpisodesByIds } from "./hooks"
 import { useAllBookmarks } from "./useBookmarks"
 import { usePageFrame } from "./usePageFrame"
 import { useShowMap } from "./useShowMap"
+import { useStandingList } from "./useStandingList"
 
 const bookmarkKey = (bookmark: Bookmark) => bookmark.id
 
@@ -41,6 +42,11 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
     () => new Map((episodes.data ?? []).map((e) => [e.id, e])),
     [episodes.data],
   )
+  const place = useStandingList(
+    "bookmarks",
+    list.length,
+    list.findIndex(({ episodeId }) => episodeId === beside?.chosen),
+  )
   return (
     <FlatList<Bookmark>
       className="bg-background flex-1"
@@ -53,6 +59,7 @@ function BookmarkList({ beside }: { beside: Beside | undefined }) {
         paddingBottom: 24,
       }}
       contentInsetAdjustmentBehavior="automatic"
+      {...place}
       extraData={beside?.chosen}
       ListHeaderComponent={
         <ListHead

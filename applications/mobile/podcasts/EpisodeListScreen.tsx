@@ -17,10 +17,11 @@ import { ListHead } from "./ListHead"
 import { type Beside, ListPage } from "./ListPage"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
-import { type Query } from "./hooks"
+import { type Query, useShows } from "./hooks"
 import { usePageFrame } from "./usePageFrame"
 import { type Selection, useSelection } from "./useSelection"
 import { useShowMap } from "./useShowMap"
+import { useStandingList } from "./useStandingList"
 import { closeOpenRow } from "./useSwipeRow"
 
 /** An episode, or the day over the episodes that were heard on it. */
@@ -115,6 +116,7 @@ function EpisodeList({
 }: ListProps & { beside?: Beside; selection?: Selection }) {
   const { left, right } = usePageFrame()
   const shows = useShowMap()
+  const showsRead = !useShows().loading
   // Episodes whose show is no longer followed are left out.
   const list = useMemo(
     () => (episodes.data ?? []).filter(({ showId }) => shows.has(showId)),
@@ -130,6 +132,11 @@ function EpisodeList({
     [list, days, now],
   )
   const { chosen, onChoose } = beside ?? {}
+  const place = useStandingList(
+    source,
+    items.length,
+    items.findIndex((item) => typeof item !== "string" && item.id === chosen),
+  )
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the shows, the selection or the episode beside it change.
   const renderItem = useCallback(
@@ -171,6 +178,7 @@ function EpisodeList({
         paddingBottom: 24,
       }}
       contentInsetAdjustmentBehavior="automatic"
+      {...place}
       scrollsToTop={!selection?.on}
       extraData={selection?.selected}
       ListHeaderComponent={
@@ -186,7 +194,7 @@ function EpisodeList({
         </>
       }
       ListEmptyComponent={
-        episodes.loading ? (
+        episodes.loading || !showsRead ? (
           <RowsSkeleton place="padded" episodes />
         ) : (
           <EmptyState

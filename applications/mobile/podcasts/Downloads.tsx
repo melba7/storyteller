@@ -34,6 +34,7 @@ import {
 } from "./useDownloads"
 import { usePageFrame } from "./usePageFrame"
 import { useShowMap } from "./useShowMap"
+import { useStandingList } from "./useStandingList"
 import { closeOpenRow } from "./useSwipeRow"
 import { useTranscript } from "./useTranscripts"
 
@@ -67,6 +68,13 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
     [episodes.data],
   )
   const { chosen, onChoose } = beside ?? {}
+  // Without the episodes every row would read as one that left the library.
+  const rows = episodes.data ? list : []
+  const place = useStandingList(
+    "downloads",
+    rows.length,
+    ids.indexOf(chosen ?? ""),
+  )
   const renderItem = useCallback(
     ({ item }: { item: DownloadInfo }) => {
       const episode = byId.get(item.episodeId)
@@ -104,13 +112,13 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
     <FlatList<DownloadInfo>
       className="bg-background flex-1"
       onScrollBeginDrag={closeOpenRow}
-      // Without the episodes every row would read as one that left the library.
-      data={episodes.error ? [] : list}
+      data={rows}
       initialNumToRender={6}
       maxToRenderPerBatch={4}
       windowSize={7}
       keyExtractor={(info) => info.episodeId}
       contentInsetAdjustmentBehavior="automatic"
+      {...place}
       contentContainerStyle={{
         flexGrow: 1,
         paddingLeft: left,
@@ -125,9 +133,7 @@ function DownloadList({ beside }: { beside: Beside | undefined }) {
             storage ? formatStorage(storage) : "",
           )}
           onPlay={
-            list.some(({ state }) => state === "downloaded") && !episodes.error
-              ? play
-              : undefined
+            rows.some(({ state }) => state === "downloaded") ? play : undefined
           }
         />
       }
