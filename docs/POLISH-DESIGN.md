@@ -151,7 +151,8 @@ all capitals. An alert's title does too and says in one form what went wrong:
 side. Beside a strip the page draws it (`PageTitle`), because iOS would put its
 own at the window's edge: it leaves with the page and no small title takes its
 place. With the bars at the top and bottom it is iOS's large title, and a page
-behind a heading has a small one in the middle of the bar.
+behind a heading has a small one in the middle of the bar. A heading with
+nothing under it yet has no chevron and leads nowhere.
 
 **At iOS's accessibility sizes** (above 1.5 times its normal size) a row's
 symbol and chevron grow with its words, the title of a row in an order (Up Next,
@@ -228,8 +229,7 @@ the date and the title under them (the cover says whose it is), a small play
 button in a shade of the cover in its corner, with a ring once it was started,
 played ones dimmed; holding one shows a preview and the menu. Then the featured
 shows with their whole covers, Top Shows, Trending Episodes, For You, Top in
-your categories, Categories. This is the only page with charts. Before a show is
-followed "Latest Episodes" has no chevron and leads nowhere.
+your categories, Categories. This is the only page with charts.
 
 **Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
 and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My
