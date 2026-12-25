@@ -110,6 +110,20 @@ describe("the left half of a page", () => {
   })
 })
 
+describe("a page that grew out of a cover", () => {
+  it("still needs the guard: its stack takes every swipe from the edge too", () => {
+    // The page has a swipe back of its own (podcasts/ZoomLink.tsx). Where the library answers for
+    // the stack's, it never looks at that one, so both began and the page could stay.
+    expect(stack).toMatch(
+      /\/\/ _UIParallaxTransitionPanGestureRecognizer \(other\.\.\.\)\s*\[self cancelTouchesInParent\];\s*return YES;/,
+    )
+    expect(stack).not.toContain("preferredTransition")
+    const guard = read("modules/podcasts/ios/PageSwipeGuard.swift")
+    expect(guard).toContain("stack.interactivePopGestureRecognizer")
+    expect(guard).toContain("edge.require(toFail: own)")
+  })
+})
+
 describe("a tab that comes back with another first page", () => {
   it("still needs the guard: the library asks for a moving change", () => {
     expect(stack).toContain(

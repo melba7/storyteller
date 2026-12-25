@@ -4,6 +4,11 @@
 // have to be told. react-native-screens does that for the ordinary way back, but nobody does for a
 // page that grew out of a cover and shrinks back into it (podcasts/ZoomLink.tsx): a swipe back that
 // started on an episode went back and then opened that episode.
+//
+// Such a page has a swipe back of its own, and the stack it lies in has one for its left edge. iOS
+// lets only one of them begin, but react-native-screens answers for the stack and says yes to every
+// touch. Both took the same finger at the same moment, and now and then the one called off what the
+// other had begun: the page stayed. The stack's waits now until the page's own has failed.
 
 import UIKit
 
@@ -15,6 +20,30 @@ final class PageSwipeGuard: NSObject {
   static func watch(around view: UIView) {
     // iOS takes no notice of a target that a gesture already has.
     for swipe in swipes(around: view) { swipe.addTarget(shared, action: #selector(changed)) }
+    leaveOneWayBack(around: view)
+  }
+
+  /// The pages' own swipes that their stacks already wait for.
+  private static let first = NSHashTable<UIGestureRecognizer>.weakObjects()
+
+  /// Lets the stacks of pages around a view wait for the swipe that the page in front has itself.
+  private static func leaveOneWayBack(around view: UIView) {
+    var place: UIResponder? = view
+    while let here = place {
+      if let stack = here as? UINavigationController,
+        let edge = stack.interactivePopGestureRecognizer,
+        let page = stack.topViewController?.viewIfLoaded
+      {
+        for own in page.gestureRecognizers ?? []
+        where NSStringFromClass(type(of: own)).contains("ContentSwipeDismiss")
+          && !first.contains(own)
+        {
+          first.add(own)
+          edge.require(toFail: own)
+        }
+      }
+      place = here.next
+    }
   }
 
   /// The gestures that move one of the pages around a view. iOS keeps them on the page itself, or
