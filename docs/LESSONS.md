@@ -802,6 +802,14 @@ One line per lesson.
   Up Next, "Play Next" shining through "Played" in the lists of episodes. The
   second one was there since the swipes were built, because every picture was
   taken after the finger had let go. Take pictures while it still pulls.
+- 2026-12-25: no component or import may be called `Symbol`. The React Compiler's
+  code calls JavaScript's own `Symbol.for` in every file, so each page ended
+  with "undefined is not a function". Types and tests were green: a change that
+  every page draws is looked at once before others get it.
+- 2026-12-25: a SwiftUI view inside React Native (`Host`) moves out of the way of
+  the clock and the home bar by itself. A symbol there slid out of its small box
+  and was gone, only in the bar at the top of an open iPhone Duo. Give such a
+  view `ignoreSafeArea="all"`.
 - `PressableScale` puts `style` on the scaled view inside its Pressable, and
   `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
   leaves the Pressable as wide as its fixed children, so a `flex: 1` text
