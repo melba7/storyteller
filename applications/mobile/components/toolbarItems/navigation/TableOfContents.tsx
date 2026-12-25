@@ -137,27 +137,30 @@ function TableOfContentsLink({
   const isCurrent = link === currentTocLink
 
   return (
-    <View collapsable={false} key={link.href} ref={isCurrent ? ref : undefined}>
-      <SheetRow
-        title={link.title}
-        current={isCurrent}
-        depth={depth}
-        onPress={async () => {
-          const locator = await findPlace(link)
-          if (!locator) return
+    <>
+      {/* Without the chapters inside this one: the list measures the row. */}
+      <View collapsable={false} ref={isCurrent ? ref : undefined}>
+        <SheetRow
+          title={link.title}
+          current={isCurrent}
+          depth={depth}
+          onPress={async () => {
+            const locator = await findPlace(link)
+            if (!locator) return
 
-          dispatch(
-            navItemPressed({
-              bookUuid: book.uuid,
-              locator,
-              timestamp: Date.now(),
-              currentLocator: book.position?.locator,
-            }),
-          )
+            dispatch(
+              navItemPressed({
+                bookUuid: book.uuid,
+                locator,
+                timestamp: Date.now(),
+                currentLocator: book.position?.locator,
+              }),
+            )
 
-          onPress?.()
-        }}
-      />
+            onPress?.()
+          }}
+        />
+      </View>
       {link.children?.map((child) => (
         <TableOfContentsLink
           key={child.href}
@@ -170,6 +173,6 @@ function TableOfContentsLink({
           onPress={onPress}
         />
       ))}
-    </View>
+    </>
   )
 }
