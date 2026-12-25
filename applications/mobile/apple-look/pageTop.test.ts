@@ -88,9 +88,24 @@ describe("a search field under the title", () => {
     expect(
       read("node_modules/react-native-screens/ios/RNSNavigationBar.mm"),
     ).toMatch(/- \(void\)layoutSubviews\n\{\n\s*\[super layoutSubviews\];/)
-    expect(guard).toContain("bar.topItem?.searchController != nil")
+    expect(guard).toContain("let search = bar.topItem?.searchController")
     expect(read("modules/podcasts/ios/PodcastsAppDelegate.swift")).toContain(
       "SearchFieldGuard.install()",
+    )
+  })
+
+  it("tells the page when its X has emptied it, on the open iPhone Duo as well", () => {
+    // iOS ends the search there without calling the library, which hears only of a Cancel.
+    const guard = read("modules/podcasts/ios/SearchFieldGuard.swift")
+    expect(guard).toContain("func didDismissSearchController(")
+    expect(guard).toContain('bar.delegate?.searchBar?(bar, textDidChange: "")')
+    const library = read(
+      "node_modules/react-native-screens/ios/RNSSearchBar.mm",
+    )
+    expect(library).toContain("_controller.searchBar.delegate = self;")
+    expect(library).not.toContain("_controller.delegate")
+    expect(library).toMatch(
+      /textDidChange:\(NSString \*\)searchText\n\{\n\s*\[self emitOnChangeTextEventWithText:_controller\.searchBar\.text\];/,
     )
   })
 })
