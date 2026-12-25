@@ -64,7 +64,7 @@ function AllBooks({ sort }: { sort: BookSort }) {
       empty={{
         icon: LibraryBig,
         title: "No Books Yet",
-        body: "Import one from your files with the menu above, or connect your Storyteller server in your account.",
+        body: "Connect your Storyteller server, or import a book in the menu above.",
       }}
       header={
         <>
