@@ -28,8 +28,11 @@ describe("the reader's and the Books player's sheets", () => {
   })
 
   it("highlight a chapter's row under a finger", () => {
+    expect(code("apple-look/reader/SheetRow.tsx")).toContain(
+      "active:bg-sheet-group",
+    )
     for (const name of ["TableOfContents", "TrackList"]) {
-      expect(sheet(name), name).toContain("active:bg-secondary")
+      expect(sheet(name), name).toContain("<SheetRow")
     }
   })
 

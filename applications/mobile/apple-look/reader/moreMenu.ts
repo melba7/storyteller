@@ -22,7 +22,12 @@ export interface ReaderNow {
 const TOLD: readonly (Told & { title: string; voice?: true })[] = [
   { mode: "text", scope: "chapter", title: "Page in the Chapter" },
   { mode: "text", scope: "book", title: "Page in the Book" },
-  { mode: "audio", scope: "chapter", title: "Time Left in the Track", voice: true },
+  {
+    mode: "audio",
+    scope: "chapter",
+    title: "Time Left in the Track",
+    voice: true,
+  },
   { mode: "audio", scope: "book", title: "Time Left in the Book", voice: true },
 ]
 

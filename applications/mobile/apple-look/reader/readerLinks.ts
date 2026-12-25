@@ -13,7 +13,10 @@ export interface OpenBook {
 }
 
 /** The chapters, bookmarks, highlights or the search, whichever was open last. */
-export function openContents(book: OpenBook, page = getLastNavigationMenuTab()) {
+export function openContents(
+  book: OpenBook,
+  page = getLastNavigationMenuTab(),
+) {
   pushOnce(router, {
     pathname: `/navigation-menu/${page}`,
     params: { ...book, mode: "text" },

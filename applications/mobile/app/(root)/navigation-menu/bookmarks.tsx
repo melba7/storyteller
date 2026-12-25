@@ -13,7 +13,7 @@ export default function BookmarksScreen() {
   const { uuid, format } = useGlobalSearchParams<NavigationMenuParams>()
 
   return (
-    <View className="bg-background flex-1">
+    <View className="flex-1">
       <Bookmarks
         bookUuid={uuid}
         format={format}

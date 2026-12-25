@@ -34,7 +34,11 @@ const windows = {
 
 describe("the reader's buttons", () => {
   it("stand in the strip where iOS puts those of other pages", () => {
-    expect(windows.closed.bar).toEqual({ kind: "strip", side: "right", top: 174 })
+    expect(windows.closed.bar).toEqual({
+      kind: "strip",
+      side: "right",
+      top: 174,
+    })
     expect(windows.open.bar).toEqual({ kind: "strip", side: "right", top: 124 })
     expect(windows.splitRight.bar).toEqual({
       kind: "strip",

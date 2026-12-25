@@ -2,12 +2,11 @@ import { skipToken } from "@reduxjs/toolkit/query"
 import deepmerge from "deepmerge"
 import { Highlighter } from "lucide-react-native"
 import { useMemo } from "react"
-import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { highlightTints, highlightUnderlines } from "@/colors"
+import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
 import { Text } from "@/components/ui/text"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { getHrefChapterTitle } from "@/links"
@@ -111,7 +110,7 @@ export function Highlights({
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
         <EmptyState
           icon={Highlighter}
-          title="No highlights yet"
+          title="No Highlights"
           body="Press and hold the text to select it, then pick a colour."
         />
       </ScrollView>
@@ -125,50 +124,38 @@ export function Highlights({
       contentContainerStyle={{ paddingBottom }}
     >
       {highlights.map((highlight, index) => (
-        <View key={highlight.uuid}>
-          <Button
-            onPress={async () => {
-              dispatch(
-                bookmarkPressed({
-                  bookUuid,
-                  locator: highlight.locator,
-                  timestamp: Date.now(),
-                  currentLocator: book?.position?.locator,
-                }),
-              )
-              onClose?.()
-            }}
-            variant="ghost"
-            className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
-          >
-            <Text className="text-foreground text-[17px] font-normal">
-              {highlightTitles[index]}
+        <SheetRow
+          key={highlight.uuid}
+          title={highlightTitles[index]}
+          line={highlightPages[index] ? `Page ${highlightPages[index]}` : null}
+          onPress={() => {
+            dispatch(
+              bookmarkPressed({
+                bookUuid,
+                locator: highlight.locator,
+                timestamp: Date.now(),
+                currentLocator: book?.position?.locator,
+              }),
+            )
+            onClose?.()
+          }}
+        >
+          {highlight.locator.text?.highlight && (
+            <Text
+              variant="second"
+              className="mt-1 underline decoration-solid"
+              style={{
+                fontFamily: preferences?.typography?.fontFamily,
+                backgroundColor:
+                  highlightTints[dark ? "dark" : "light"][highlight.color],
+                textDecorationColor:
+                  highlightUnderlines[dark ? "dark" : "light"][highlight.color],
+              }}
+            >
+              {highlight.locator.text.highlight}
             </Text>
-            {highlightPages[index] && (
-              <Text className="text-muted-foreground my-1 text-[15px]">
-                Page {highlightPages[index]}
-              </Text>
-            )}
-            {highlight.locator.text?.highlight && (
-              <Text
-                className="text-foreground text-justify text-[15px] underline decoration-solid"
-                style={{
-                  fontFamily: preferences?.typography?.fontFamily,
-                  textAlign: "left",
-                  backgroundColor:
-                    highlightTints[dark ? "dark" : "light"][highlight.color],
-                  textDecorationColor:
-                    highlightUnderlines[dark ? "dark" : "light"][
-                      highlight.color
-                    ],
-                }}
-              >
-                {highlight.locator.text.highlight}
-              </Text>
-            )}
-          </Button>
-          <View className="bg-border ml-4 h-px" />
-        </View>
+          )}
+        </SheetRow>
       ))}
     </ScrollView>
   )

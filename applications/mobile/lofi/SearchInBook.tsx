@@ -7,6 +7,7 @@ import { FlatList } from "react-native-gesture-handler"
 import { useKeyboardState } from "react-native-keyboard-controller"
 
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
@@ -204,26 +205,27 @@ export function SearchInBook({
         return (
           <View>
             {later && index === before.length && (
-              <Text className="text-muted-foreground px-4 pt-5 text-[13px]">
-                Later in the book
+              <Text
+                variant="caption"
+                className="text-muted-foreground px-5 pt-5"
+              >
+                Later in the Book
               </Text>
             )}
             {isFirst && title ? (
-              <Text className="px-4 pt-3 pb-1 text-[15px] font-semibold">
+              <Text variant="cardTitle" className="px-5 pt-4 pb-1">
                 {title}
               </Text>
             ) : null}
-            <Button
-              variant="ghost"
-              className="active:bg-secondary h-auto min-h-11 justify-start rounded-none px-4 py-2.5 sm:h-auto"
+            <SheetRow
               onPress={() => {
                 void open(item)
               }}
             >
-              <Text className="text-muted-foreground flex-1 text-[15px] font-normal">
+              <Text variant="second" className="text-muted-foreground">
                 {foundParts(chapters![item.chapter]!, item).map((part, i) =>
                   part.found ? (
-                    <Text key={i} className="text-[15px] font-semibold">
+                    <Text key={i} variant="cardTitle">
                       {part.text}
                     </Text>
                   ) : (
@@ -231,8 +233,7 @@ export function SearchInBook({
                   ),
                 )}
               </Text>
-            </Button>
-            <View className="bg-border ml-4 h-px" />
+            </SheetRow>
           </View>
         )
       }}
@@ -256,7 +257,10 @@ export function SearchInBook({
               </SkeletonGroup>
             </View>
           ) : (
-            <Text className="text-muted-foreground text-center text-[15px]">
+            <Text
+              variant="caption"
+              className="text-muted-foreground text-center"
+            >
               {note({
                 pages: chapters.length,
                 typed: typed.trim(),
@@ -272,7 +276,7 @@ export function SearchInBook({
                 setLater(true)
               }}
             >
-              <Text className="text-primary text-[17px]">
+              <Text variant="rowTitle" className="text-primary">
                 {hidden === 1
                   ? "Show 1 from later in the book"
                   : `Show ${hidden} from later in the book`}

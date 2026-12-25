@@ -1,6 +1,11 @@
 // LOFI-FORK: the line under the reader's page (see docs/POLISH-DESIGN.md, FORK.md).
 import { FastForward, Rewind } from "lucide-react-native"
-import { Pressable, View, type ViewStyle, useWindowDimensions } from "react-native"
+import {
+  Pressable,
+  View,
+  type ViewStyle,
+  useWindowDimensions,
+} from "react-native"
 
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
@@ -58,7 +63,8 @@ export function ReaderLine({
   const dispatch = useAppDispatch()
   const { line, track } = place
   const voice = format === "readaloud"
-  const sentences = voice && lineHasSentences(useWindowDimensions(), line)
+  const fits = lineHasSentences(useWindowDimensions(), line)
+  const sentences = voice && fits
   const open: OpenBook = { uuid: book.uuid, format }
   return (
     <>
@@ -85,9 +91,13 @@ export function ReaderLine({
               className="flex-1 flex-row items-center gap-2.5 self-stretch pr-1 pl-3 active:opacity-60"
               accessibilityRole="button"
               accessibilityLabel={`${title}, ${told}`}
-              accessibilityHint={voice ? "Opens the player" : "Opens the contents"}
+              accessibilityHint={
+                voice ? "Opens the player" : "Opens the contents"
+              }
               testID="reader-line"
-              onPress={() => (voice ? openPlayer(open) : openContents(open, "toc"))}
+              onPress={() =>
+                voice ? openPlayer(open) : openContents(open, "toc")
+              }
             >
               <View
                 className="overflow-hidden"
@@ -123,7 +133,11 @@ export function ReaderLine({
             </Pressable>
             {sentences ? (
               <BarButton
-                symbol={{ name: "backward.fill", fallback: Rewind, filled: true }}
+                symbol={{
+                  name: "backward.fill",
+                  fallback: Rewind,
+                  filled: true,
+                }}
                 size={16}
                 label="Previous sentence"
                 style={BOX}

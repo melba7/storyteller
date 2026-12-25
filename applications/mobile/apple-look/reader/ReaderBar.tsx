@@ -56,7 +56,9 @@ export function ReaderBar({
   return (
     <HideableView
       hidden={hidden}
-      className={inStrip ? "absolute gap-3" : "absolute flex-row justify-between"}
+      className={
+        inStrip ? "absolute gap-3" : "absolute flex-row justify-between"
+      }
       style={
         inStrip
           ? {

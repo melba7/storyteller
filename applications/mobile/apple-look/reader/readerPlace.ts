@@ -75,8 +75,7 @@ function barOf(
   insets: Insets,
   strip: "left" | "right" | null,
 ): ReaderPlace["bar"] {
-  if (strip)
-    return { kind: "strip", side: strip, top: stripTop(window, strip) }
+  if (strip) return { kind: "strip", side: strip, top: stripTop(window, strip) }
   // The clock of an open phone that stands is in the same row.
   if (lyingFold(window) !== null)
     return { kind: "row", top: EDGE, left: SIDE, right: CLOCK }
