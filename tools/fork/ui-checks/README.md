@@ -292,7 +292,7 @@ and the picture tour's books) and says how long each step took: a cold start,
 tab to tab, a show, an episode, a book, both players, unfolding and folding, and
 a scroll through a long list.
 
-    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed.sh [runs=3] [open] [films] [hitches] [keep]
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed.sh [runs=3] [open] [films] [keep]
 
 The eyes mark every touch in the corners of the screen, so the film itself shows
 when the finger came down. `film-frames.m` reads the film and `speed-read.mjs`

@@ -6,10 +6,10 @@
 # how many pictures a scroll dropped. Each number is the median of the runs, with the lowest and
 # highest and the Mac's load beside it. The numbers are in LOOK_OUT/speed.txt.
 #
-#   speed.sh [runs=3] [open] [films] [hitches] [keep]    (the helper gives LOOK_APP, LOOK_OUT, LOOK_PORT)
+#   speed.sh [runs=3] [open] [films] [keep]    (the helper gives LOOK_APP, LOOK_OUT, LOOK_PORT)
 #
-# "open" measures on the open Duo instead of the closed one. "films" keeps the films. "hitches"
-# also tries Instruments' Animation Hitches once. "keep" leaves the simulator running.
+# "open" measures on the open Duo instead of the closed one. "films" keeps the films. "keep"
+# leaves the simulator running.
 # The app's own pages ask nothing of the internet here, but the New page reads Apple's charts when
 # the Mac is online. Compare two builds only with the same words and a like load.
 set -u
@@ -86,7 +86,7 @@ touched() {
 
 # changed NAME SECONDS COMMAND...: films a step that is no touch, RUNS times, counted from the
 # first change of the screen, or with FROM=light from when the filmed screen came on. AFTER (a
-# function, when set) puts things back between two runs.
+# function, when set) puts things back between two runs, and READY waits for a slow step's end.
 changed() {
   local name="$1" seconds="$2" i=1 page="" still="" found
   shift 2
@@ -94,6 +94,7 @@ changed() {
     film_start "$name-$i"
     "$@" > /dev/null 2>&1
     sleep "$seconds"
+    [ -z "${READY:-}" ] || "$READY"
     film_stop "$name-$i"
     found="$(node "$HERE/speed-read.mjs" "${FROM:-change}" "$FILMS/$name-$i.txt")"
     page="$page $(echo "$found" | cut -d ' ' -f 2)"
@@ -151,9 +152,20 @@ echo "Set up in $(($(date +%s) - STARTED)) seconds. The screen is: $SIZE" | tee 
 link "podcasts/(tabs)/(home)"
 sleep 3
 end_app
+# A busy Mac takes long to start the app, so the film goes on until the page has its names.
+started() {
+  local waited=0
+  while [ "$(names 2> /dev/null | wc -l)" -lt 12 ] && [ "$waited" -lt 30 ]; do
+    sleep 1
+    waited=$((waited + 1))
+  done
+  sleep 3
+}
 AFTER=end_app
-changed "cold start" 8 start_app
+READY=started
+changed "cold start" 3 start_app
 AFTER=""
+READY=""
 
 # --- Tab to tab, a show, an episode, a book --------------------------------------------------------
 drive_open 8
@@ -197,12 +209,6 @@ scroll() {
   number "scroll 60 episodes, longest gap" ms $(every 1 1 3 "$FILMS/scroll.ms")
 }
 scroll || echo "scroll: not measured" | tee -a "$OUT/speed.txt"
-if has hitches; then
-  echo "=== Instruments' Animation Hitches"
-  xcrun xctrace record --template "Animation Hitches" --device "$UDID" --attach "$(xcrun simctl spawn "$UDID" launchctl list | awk -v id="$APP_ID" 'index($3, id) { print $1; exit }')" --time-limit 4s \
-    --output "$OUT/hitches.trace" 2>&1 | tail -n 5
-fi
-
 book() {
   link "/"
   sleep 4
