@@ -850,8 +850,11 @@ One line per lesson.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.
   Time a slower finder in the whole nightly run, on the real number of episodes.
-- 2026-12-25: `check-fork.mjs` passed here and failed on GitHub. This copy of the
-  repository is shallow, so it finds no upstream release in its history, says
-  "Skipped the upstream footprint check" and passes. Fetch the tag once and name
-  it: `git fetch origin refs/tags/mobile-v2.12.0:refs/tags/mobile-v2.12.0`, then
-  `node tools/fork/check-fork.mjs --base mobile-v2.12.0`.
+- 2026-12-25: `check-fork.mjs` passed here and failed on GitHub. This copy of
+  the repository is shallow, so it finds no upstream release in its history,
+  says "Skipped the upstream footprint check" and passes. Fetch the tag once and
+  name it: `git fetch origin refs/tags/mobile-v2.12.0:refs/tags/mobile-v2.12.0`,
+  then `node tools/fork/check-fork.mjs --base mobile-v2.12.0`.
+- 2026-12-25: Reading Settings took two thirds of the window, whatever was in
+  it: its last row was cut off on the closed and on the open phone. A sheet is
+  as high as its rows (`HalfSheet`); only a long page gets a part of the window.
