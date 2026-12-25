@@ -19,12 +19,15 @@ import { moveToEnd } from "./useUpNext"
 /**
  * Around the content of a row of Up Next, on its page and in the player: a swipe to the right
  * downloads the episode (or removes its download), one to the left takes it out of Up Next, and
- * holding the row opens the one episode menu, which starts with the same two. A tap calls `onOpen`.
+ * holding the row opens the one episode menu, which starts with the same two. A tap calls `onOpen`,
+ * or `onPress` where a tap does something else than the menu's "Go to Episode" (the player's queue
+ * plays it).
  */
 export function QueueRowSwipe({
   item,
   episode,
   onOpen,
+  onPress = onOpen,
   children,
 }: {
   item: UpNextItem
@@ -32,6 +35,7 @@ export function QueueRowSwipe({
   episode: StoredEpisode | null | undefined
   /** Left out for an episode that has no page to open. */
   onOpen?: (() => void) | undefined
+  onPress?: (() => void) | undefined
   children: ReactNode
 }) {
   const menu = useEpisodeMenu(episode ?? episodeFromQueueItem(item), null, {
@@ -46,7 +50,7 @@ export function QueueRowSwipe({
     else menu.select(id)
   }
   return (
-    <HeldRow title={item.title} menu={{ ...menu, select }} onOpen={onOpen}>
+    <HeldRow title={item.title} menu={{ ...menu, select }} onPress={onPress}>
       {children}
     </HeldRow>
   )
@@ -81,22 +85,22 @@ export function PlaylistRowSwipe({
     onRemove,
   })
   return (
-    <HeldRow title={episode.title} menu={menu} onOpen={onOpen}>
+    <HeldRow title={episode.title} menu={menu} onPress={onOpen}>
       {children}
     </HeldRow>
   )
 }
 
-/** A row with its two swipes, its held menu and a tap that opens it. */
+/** A row with its two swipes, its held menu and what a tap does, also a tap on the lifted row. */
 function HeldRow({
   title,
   menu,
-  onOpen,
+  onPress,
   children,
 }: {
   title: string
   menu: EpisodeMenuState
-  onOpen: (() => void) | undefined
+  onPress: (() => void) | undefined
   children: ReactNode
 }) {
   const row = (
@@ -104,8 +108,8 @@ function HeldRow({
       className="h-full"
       accessibilityRole="button"
       accessibilityLabel={title}
-      disabled={!onOpen && HOLDS}
-      {...(onOpen ? { onPress: timedPress(onOpen) } : {})}
+      disabled={!onPress && HOLDS}
+      {...(onPress ? { onPress: timedPress(onPress) } : {})}
       {...(HOLDS
         ? {}
         : { onLongPress: () => openHeldMenu(title, menu.layout, menu.select) })}
@@ -121,7 +125,7 @@ function HeldRow({
       onAction={(action) => menu.select(action.id)}
       hold={{
         entries: layoutEntries(menu.layout),
-        onSelect: (id) => (id === "open" ? onOpen?.() : menu.select(id)),
+        onSelect: (id) => (id === "open" ? onPress?.() : menu.select(id)),
       }}
     >
       {row}

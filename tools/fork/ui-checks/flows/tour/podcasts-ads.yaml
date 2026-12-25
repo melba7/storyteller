@@ -57,17 +57,19 @@ appId: ${APP_ID}
     timeout: 3000
 - takeScreenshot: p116-plug-undone
 - assertNotVisible: "Undo the ad skip"
-- runFlow: open-podcasts.yaml
-- tapOn: "Home"
-- tapOn: "Account and settings"
-# The account page is long on a closed Duo, and with very large text a minute of scrolling is too
-# short.
+- runFlow: open-profile.yaml
 - scrollUntilVisible:
-    element: "Ad skipping results"
+    element: "Ad Skipping.*"
     direction: DOWN
-    timeout: 150000
     centerElement: true
-- tapOn: "Ad skipping results"
+    timeout: 60000
+- tapOn: "Ad Skipping.*"
+- scrollUntilVisible:
+    element: "Ad Skipping Results"
+    direction: DOWN
+    centerElement: true
+    timeout: 60000
+- tapOn: "Ad Skipping Results"
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p117-ad-results-filled

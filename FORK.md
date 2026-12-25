@@ -179,11 +179,12 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `@import` only at the top of the file, where the upstream values after it
   would win.
 - `applications/mobile/metro.config.js` (1 marker): lists those six theme names
-  in `extraThemes`, so Uniwind builds their colours. `apple-look/ReaderTheme.tsx`
-  gives a book's page the colours of the reading theme.
+  in `extraThemes`, so Uniwind builds their colours. `apple-look/AppTheme.tsx`
+  gives the whole app the theme chosen under Appearance, and
+  `apple-look/ReaderTheme.tsx` gives a book's page the colours of the reading
+  theme.
 - `applications/mobile/app/_layout.tsx` (2 markers): the app's theme around both
-  halves (`apple-look/AppTheme.tsx`), as chosen under Appearance. The reader has
-  its own inside it.
+  halves (`apple-look/AppTheme.tsx`). The reader has its own inside it.
 - `applications/mobile/app/(root)/index.tsx` (16 markers): on iOS Books is in the
   tabs, beside Podcasts (`app/(root)/podcasts/(tabs)`), and this page only leads
   there (`apple-look/ToTheTabs.tsx`). What follows is for Android: the

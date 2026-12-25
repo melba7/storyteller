@@ -7,6 +7,15 @@ import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 
 import { useTone } from "./Tone"
+import { RADIUS } from "./look"
+
+/** The ground behind a lifted tile goes past it on all sides, with a corner around its cover's. */
+const MARGIN = 10
+const TILE = {
+  holdMargin: MARGIN,
+  holdOver: MARGIN,
+  holdCorner: RADIUS.cover + MARGIN,
+}
 
 /**
  * Opens a menu when what is inside is held: it lifts off the page as it is, with the menu beside
@@ -17,15 +26,15 @@ export function HoldMenu({
   layout,
   onSelect,
   onOpen,
-  margin = 10,
+  row = false,
   style,
   children,
 }: {
   layout: MenuLayout
   onSelect: (id: string) => void
   onOpen?: (() => void) | undefined
-  /** How far the ground behind the lifted tile goes past its sides. */
-  margin?: number
+  /** It is a row of a list: it is lifted as high as it is, without the line under it. */
+  row?: boolean
   style?: StyleProp<ViewStyle>
   children: ReactNode
 }) {
@@ -36,7 +45,7 @@ export function HoldMenu({
       swipes={false}
       hold={layoutEntries(layout)}
       holdGround={card}
-      holdMargin={margin}
+      {...(row ? { holdOver: -1 } : TILE)}
       onHold={({ nativeEvent: { id } }) => {
         if (id === "open") onOpen?.()
         else onSelect(id)

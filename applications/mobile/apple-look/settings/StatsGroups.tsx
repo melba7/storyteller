@@ -2,6 +2,7 @@
 import { Alert, View } from "react-native"
 
 import { GroupedSection } from "@/apple-look/GroupedList"
+import { bookHref } from "@/apple-look/bookRoutes"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
 import { type BookWithRelations } from "@/database/books"
@@ -99,7 +100,7 @@ export function BooksHeard({ times }: { times: Record<string, number> }) {
           title={book.title}
           line={formatDuration(seconds)}
           picture={<BookPicture book={book} />}
-          onPress={() => leave(`/book/${book.uuid}`)}
+          onPress={() => leave(bookHref(lastTabSegments(), book.uuid))}
         />
       ))}
       {gone > 0 ? (
