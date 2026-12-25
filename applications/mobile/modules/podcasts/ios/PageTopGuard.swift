@@ -6,10 +6,10 @@
 // and a light band lay across the top. Now a page that stood at its top goes back there until both
 // are done. One that Mo has scrolled, or has a finger on, is left alone.
 //
-// A tap on the chosen tab brings its page to the top. The bar hides while a page is scrolled down and
-// comes back on the way up, and with it the top lies higher. react-native-screens went to the top
-// that it saw when it was asked, so the title was cut. Now the page goes on until it is there, and in
-// a page of two halves both go.
+// A tap on the chosen tab brings its page to the top. The bar hides while a page is scrolled down
+// and comes back on the way up, and with it the top lies higher. react-native-screens went to the
+// top that it saw when it was asked, so the title was cut. Now the page goes on until it is there,
+// and in a page of two halves both go.
 
 import UIKit
 
@@ -141,7 +141,7 @@ enum PageTopGuard {
         bar.prefersLargeTitles
       else { return }
       place.hasOpenedTitle = true
-      Task { UIView.animate(withDuration: 0.25) { bar.sizeToFit() } }
+      Task { open(bar) }
       return
     }
     place.goal = top
@@ -151,6 +151,11 @@ enum PageTopGuard {
       if !Task.isCancelled { place.goal = nil }
     }
     list.setContentOffset(CGPoint(x: list.contentOffset.x, y: top), animated: true)
+  }
+
+  /// Gives a title its own row again.
+  private static func open(_ bar: UINavigationBar) {
+    UIView.animate(withDuration: 0.25) { bar.sizeToFit() }
   }
 
   /// The lists that keep room for iOS's bars. A shelf that goes sideways does not.
