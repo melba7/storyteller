@@ -107,6 +107,21 @@ describe("what the reader says in place of a page", () => {
     })
   })
 
+  it("is the lower half of a phone that stands half folded, as in the player", () => {
+    const upright = { ...none, top: 76, bottom: 29 }
+    expect(messageRoom(UPRIGHT, upright, null, true)).toEqual({
+      left: 0,
+      right: 0,
+      top: 475.5,
+      bottom: 29,
+    })
+    expect(messageRoom(UPRIGHT, upright, null).top).toBe(88)
+    // With a fold that stands, the message itself goes into the left half (emptyPlace.ts).
+    expect(
+      messageRoom(OPEN, { ...none, right: 84 }, "trailing", true).top,
+    ).toBe(24)
+  })
+
   it("begins under the row with Back where there is no strip", () => {
     const iphone = { ...none, top: 62, bottom: 34 }
     expect(messageRoom(IPHONE, iphone, null)).toEqual({

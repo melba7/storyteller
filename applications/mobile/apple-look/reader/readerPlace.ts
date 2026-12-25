@@ -157,18 +157,20 @@ export function readerPlace(
 
 /**
  * The room for what the reader says when there is no page to show: from the row with Back, or beside
- * the strip, down to the edge, as there is no bar at the bottom then.
+ * the strip, down to the edge, as there is no bar at the bottom then. On a phone that stands half
+ * folded it is the half under the fold, where a finger finds the button.
  */
 export function messageRoom(
   window: Size,
   insets: Insets,
   edge: "leading" | "trailing" | null,
+  bent = false,
 ): Insets {
   const { bar, page } = readerPlace(window, insets, edge)
   const low = bar.kind === "strip" ? EDGE : 0
   return {
     ...besideStrip(insets, edge),
-    top: page.top,
+    top: (bent ? lyingFold(window) : null) ?? page.top,
     bottom: Math.max(low, insets.bottom),
   }
 }

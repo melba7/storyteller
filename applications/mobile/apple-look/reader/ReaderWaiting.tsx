@@ -11,6 +11,7 @@ import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { leaveForBook } from "@/apple-look/goToSection"
 import { BUTTON } from "@/apple-look/look"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { type UUID } from "@/uuid"
 
@@ -96,6 +97,7 @@ export function ReaderWaiting({
   const { width, height } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const edge = useVerticalBarEdgeIOS()
+  const bent = useHalfFolded()
   const place = readerPlace({ width, height }, insets, edge)
   const [late, setLate] = useState(false)
   useEffect(() => {
@@ -110,7 +112,7 @@ export function ReaderWaiting({
           className="flex-1"
           contentContainerStyle={{
             flexGrow: 1,
-            ...padding(messageRoom({ width, height }, insets, edge)),
+            ...padding(messageRoom({ width, height }, insets, edge, bent)),
           }}
           contentInsetAdjustmentBehavior="never"
           alwaysBounceVertical={false}
