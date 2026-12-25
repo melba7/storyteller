@@ -2,13 +2,12 @@
 import { Search } from "lucide-react-native"
 import { View, useWindowDimensions } from "react-native"
 
-import { LIT } from "@/apple-look/player/PlayerBars"
 import { PlayerButton } from "@/apple-look/player/PlayerButton"
 import {
   usePlayerColors,
   usePlayerSpot,
 } from "@/apple-look/player/PlayerGround"
-import { ROW_SYMBOL } from "@/apple-look/player/PlayerRow"
+import { LIT, ROW_SYMBOL } from "@/apple-look/player/PlayerRow"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { panelRoom } from "@/modules/podcasts/transcriptFrame"
 

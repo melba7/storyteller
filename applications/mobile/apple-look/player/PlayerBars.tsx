@@ -17,9 +17,6 @@ const CIRCLE = {
   borderRadius: BUTTON.height / 2,
 } as const
 
-/** The circle behind a symbol that is on. */
-export const LIT = 38
-
 /** Dark glass, because the ground of a player is dark in light mode too. */
 function Circle() {
   const { rest } = usePlayerColors()
@@ -54,12 +51,10 @@ function BarSymbol({
       className="items-center justify-center"
       style={{ width: BUTTON.height, height: BUTTON.height }}
     >
-      {onGlass ? <Circle /> : null}
       {lit ? (
-        <View
-          className="absolute rounded-full"
-          style={{ width: LIT, height: LIT, backgroundColor: ink }}
-        />
+        <View style={{ ...CIRCLE, backgroundColor: ink }} />
+      ) : onGlass ? (
+        <Circle />
       ) : null}
       <SFIcon
         name={name}
@@ -151,7 +146,7 @@ export function RoundButton({
       onPress={onPress}
       {...(testID ? { testID } : {})}
     >
-      <BarSymbol name={symbol} fallback={fallback} round />
+      <BarSymbol name={symbol} fallback={fallback} round lit={!!selected} />
     </Pressable>
   )
 }

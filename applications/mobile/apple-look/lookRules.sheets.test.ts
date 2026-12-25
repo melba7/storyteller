@@ -119,6 +119,16 @@ describe("the podcast player's sheets", () => {
     },
   )
 
+  it("lights the transcript's magnifier while one searches, and a tap ends the search", () => {
+    for (const name of ["TranscriptPage", "TranscriptPanel"]) {
+      expect(code(name), name).toContain("selected={searching}")
+      expect(code(name), name).toContain("onPress={() => search(!searching)}")
+    }
+    // On its own page it is a round button, beside the player it stands in the panel's head.
+    expect(shared("PlayerBars")).toContain("lit={!!selected}")
+    expect(code("TranscriptPanel")).toMatch(/searching \? colors\.ink/)
+  })
+
   it("writes the transcript in the face of a book, there and on the episode's page", () => {
     expect(code("TranscriptRow")).toContain('"ui-serif"')
     expect(code("TranscriptRow")).toContain("leading-[26.83px] font-normal")

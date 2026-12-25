@@ -9,7 +9,6 @@ import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { tap } from "@/podcasts/haptics"
 
-import { LIT } from "./PlayerBars"
 import { PlayerButton } from "./PlayerButton"
 import { usePlayerColors, usePlayerSpot } from "./PlayerGround"
 import { PlacedRow } from "./PlayerTransport"
@@ -47,6 +46,8 @@ export interface RowNode {
 
 /** The size of its symbols, which are semibold. */
 export const ROW_SYMBOL = 20
+/** The circle behind a symbol whose panel is open. */
+export const LIT = 38
 
 /** The outer ones stand under the speed and the sleep timer. */
 export function PlayerRow({
