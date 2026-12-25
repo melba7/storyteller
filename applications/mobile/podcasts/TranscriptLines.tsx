@@ -48,7 +48,7 @@ export function TranscriptLines({
   const colors = usePlayerColors()
   const { height: glass } = useWindowFrame()
   const list = useRef<TranscriptListHandle>(null)
-  const topLineRef = useRef(0)
+  const topLine = useRef(0)
   const [following, setFollowing] = useState(true)
   const [query, setQuery] = useState("")
   const [current, setCurrent] = useState<number | null>(null)
@@ -96,7 +96,10 @@ export function TranscriptLines({
           following={following}
           matches={matches}
           current={current}
-          topLineRef={topLineRef}
+          getTop={() => topLine.current}
+          onTop={(index) => {
+            topLine.current = index
+          }}
           partial={partial}
           onLine={playFrom}
           onDrag={stopFollowing}

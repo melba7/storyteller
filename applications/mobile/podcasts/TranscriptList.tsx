@@ -2,7 +2,6 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native"
 import {
   type Ref,
-  type RefObject,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -40,7 +39,8 @@ export function TranscriptList({
   following,
   matches,
   current,
-  topLineRef,
+  getTop,
+  onTop,
   partial,
   onLine,
   onDrag,
@@ -57,8 +57,9 @@ export function TranscriptList({
   /** The lines the search found, and the one looked at. */
   matches: readonly number[]
   current: number | null
-  /** The line at the top, where the next list begins when this one is given up for its width. */
-  topLineRef: RefObject<number>
+  /** The line at the top: the next list begins there when this one is given up for its width. */
+  getTop: () => number
+  onTop: (index: number) => void
   partial: { percent: number | null } | null
   onLine: (line: TranscriptLine) => Promise<void>
   onDrag: () => void
@@ -70,7 +71,7 @@ export function TranscriptList({
     following && playing >= 0
       ? { index: playing, viewPosition: FOLLOW_AT }
       : {
-          index: Math.min(topLineRef.current, lines.length - 1),
+          index: Math.min(getTop(), lines.length - 1),
           viewPosition: 0,
         },
   )
@@ -149,8 +150,8 @@ export function TranscriptList({
       keyboardDismissMode="on-drag"
       onScrollBeginDrag={onDrag}
       onScroll={() => {
-        topLineRef.current =
-          list.current?.getState().start ?? topLineRef.current
+        const state = list.current?.getState()
+        if (state) onTop(state.start)
       }}
       ListFooterComponent={
         partial ? (
