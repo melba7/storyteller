@@ -1,8 +1,8 @@
-import { type BookGroup } from "@/apple-look/bookRoutes"
 // LOFI-FORK: what Books' Search finds (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app. Upstream's own search
 // (hooks/useBookSearch.ts) wants all words in one place: "ellison salt" finds nothing there.
+import { type BookGroup } from "@/apple-look/bookRoutes"
 import { type BookWithRelations } from "@/database/books"
 import { type UUID } from "@/uuid"
 

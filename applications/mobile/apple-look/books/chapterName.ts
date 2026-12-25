@@ -36,7 +36,7 @@ export function chapterName(book: Book): string | null {
           AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
       )?.title ?? locator.title)
     : contents
-      ? getHrefChapterTitle(locator.href, contents)
+      ? (getHrefChapterTitle(locator.href, contents) ?? locator.title)
       : locator.title
   const words = name?.trim()
   // A book in one file often has its own name as the name of that file.

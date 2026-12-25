@@ -11,11 +11,10 @@ import { BookRow } from "./books/BookRow"
 import { cardHeight } from "./books/bookSizes"
 import { useBookTab } from "./books/useBookTab"
 import { useCardRoom } from "./books/useCardRoom"
-import { begunBooks, continueCard } from "./continueCard"
+import { BESIDE_CARD, topOfHome } from "./continueCard"
 import { WIDE_SIDE } from "./foldRules"
 
-/** So many rows are as high as the card beside them, with covers of this width. */
-const ROWS = 3
+/** The covers of the rows, of which three are as high as the card beside them. */
 const ROW_COVER = 40
 
 /**
@@ -32,14 +31,8 @@ export function ContinueCard({
   const { left, right } = usePageFrame()
   const { room, half } = useCardRoom()
   const tab = useBookTab()
-  const picked = continueCard(books)
+  const { card: picked, others } = topOfHome(books, half !== null)
   if (!picked) return null
-  const others =
-    half === null
-      ? []
-      : begunBooks(books)
-          .filter(({ uuid }) => uuid !== picked.book.uuid)
-          .slice(0, ROWS)
   const card = half !== null && others.length > 0 ? half : room
   return (
     <View
@@ -53,7 +46,9 @@ export function ContinueCard({
       </View>
       {others.length > 0 ? (
         <View
-          className={others.length === ROWS ? "justify-between" : "gap-4"}
+          className={
+            others.length === BESIDE_CARD ? "justify-between" : "gap-4"
+          }
           style={{ marginLeft: 2 * WIDE_SIDE, minHeight: cardHeight(card) }}
         >
           {others.map((book) => (

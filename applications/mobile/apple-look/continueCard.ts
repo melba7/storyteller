@@ -51,3 +51,32 @@ export function continueCard<T extends Book>(books: readonly T[]) {
   }
   return null
 }
+
+/** So many books stand beside the card on the open phone. */
+export const BESIDE_CARD = 3
+
+/** The card's book and, where there is room beside it (`beside`), the others that are begun. */
+export function topOfHome<T extends Book>(
+  books: readonly T[],
+  beside: boolean,
+): { card: ReturnType<typeof continueCard<T>>; others: T[] } {
+  const card = continueCard(books)
+  return {
+    card,
+    others:
+      card && beside
+        ? begunBooks(books)
+            .filter(({ uuid }) => uuid !== card.book.uuid)
+            .slice(0, BESIDE_CARD)
+        : [],
+  }
+}
+
+/** A shelf without the books that stand over it already, so that no cover is there twice. */
+export function withoutTop<T extends Book>(
+  shelf: readonly T[],
+  { card, others }: { card: { book: T } | null; others: readonly T[] },
+): T[] {
+  const above = new Set([card?.book, ...others].map((book) => book?.uuid))
+  return shelf.filter(({ uuid }) => !above.has(uuid))
+}

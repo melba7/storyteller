@@ -1,6 +1,6 @@
+// LOFI-FORK: the colours that a book's page and card take from its cover (see FORK.md).
 import { useBookCoverColor } from "@/apple-look/useBookCoverColor"
 import { type CoverColors, useCoverColors } from "@/apple-look/useCoverColors"
-// LOFI-FORK: the colours that a book's page and card take from its cover (see FORK.md).
 import { type BookWithRelations } from "@/database/books"
 
 import { coverKind } from "./bookSizes"

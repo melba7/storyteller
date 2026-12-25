@@ -1,8 +1,8 @@
-import { bookLength } from "@/apple-look/bookProgress"
-import { type BookGroup } from "@/apple-look/bookRoutes"
 // LOFI-FORK: what a book's page says (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
+import { bookLength } from "@/apple-look/bookProgress"
+import { type BookGroup } from "@/apple-look/bookRoutes"
 import { type BookWithRelations } from "@/database/books"
 import { formatTimeHuman } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"

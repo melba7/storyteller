@@ -6,7 +6,9 @@ import { RefreshControl, ScrollView, View } from "react-native"
 
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
+import { useStandingFold } from "@/apple-look/Halves"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { topOfHome, withoutTop } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
 import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { Shelf } from "@/components/Shelf"
@@ -39,7 +41,13 @@ export function NoBooksYet() {
 export function BooksHome() {
   const { isLoading, refetch } = useListAllServerBooks()
   const { books, state } = useBooks()
-  const shelves = useShelves(books)
+  const beside = useStandingFold() !== null
+  const top = topOfHome(books, beside)
+  const shelves = useShelves(books).map((shelf) =>
+    shelf.id === "currently-reading"
+      ? { ...shelf, books: withoutTop(shelf.books, top) }
+      : shelf,
+  )
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
