@@ -107,8 +107,9 @@
 }
 
 /* LOFI-FORK: Apple's colours for the app's own light and dark themes, so every screen looks
-   like Apple Podcasts (see FORK.md and docs/BOOKS-APPLE-DESIGN.md). Declared after the
-   upstream values above so they win; Uniwind allows @import only at the top of the file. */
+   like Apple Podcasts (see FORK.md and docs/POLISH-DESIGN.md). Declared after the upstream
+   values above so they win; Uniwind allows @import only at the top of the file. What each
+   colour is for stands in podcasts/themes.css. */
 @layer theme {
   :root {
     @variant light {
@@ -118,19 +119,27 @@
       --color-card-foreground: #000000;
       --color-popover: #ffffff;
       --color-popover-foreground: #000000;
-      --color-primary: #9b42f5;
+      --color-primary: #7223d8;
       --color-primary-foreground: #ffffff;
+      --color-primary-fill: #7223d8;
+      --color-primary-fill-foreground: #ffffff;
       --color-secondary: #f2f2f7;
       --color-secondary-foreground: #000000;
       --color-muted: #f2f2f7;
-      --color-muted-foreground: #8a8a8e;
-      --color-accent: #e5e5ea;
+      --color-muted-foreground: #6a6a6e;
+      --color-accent: #ebebef;
       --color-accent-foreground: #000000;
-      --color-link: #9b42f5;
-      --color-destructive: #ff3b30;
-      --color-border: #c6c6c8;
-      --color-input: #e5e5ea;
+      --color-accent-quiet: #636366;
+      --color-link: #7223d8;
+      --color-destructive: #c4281c;
+      --color-ad: #8a5a00;
+      --color-border: #3c3c4325;
+      --color-input: #ededf0;
       --color-ring: #c7c7cc;
+      --color-grouped: #f2f2f7;
+      --color-group: #ffffff;
+      --color-sheet: #f2f2f7;
+      --color-sheet-group: #ffffff;
     }
 
     @variant dark {
@@ -142,17 +151,25 @@
       --color-popover-foreground: #ffffff;
       --color-primary: #b57bff;
       --color-primary-foreground: #000000;
+      --color-primary-fill: #8e4bea;
+      --color-primary-fill-foreground: #ffffff;
       --color-secondary: #1c1c1e;
       --color-secondary-foreground: #ffffff;
       --color-muted: #1c1c1e;
-      --color-muted-foreground: #8d8d93;
+      --color-muted-foreground: #939398;
       --color-accent: #2c2c2e;
       --color-accent-foreground: #ffffff;
+      --color-accent-quiet: #a1a1a6;
       --color-link: #b57bff;
-      --color-destructive: #ff453a;
-      --color-border: #38383a;
+      --color-destructive: #ff6961;
+      --color-ad: #ffd166;
+      --color-border: #54545882;
       --color-input: #2c2c2e;
       --color-ring: #48484a;
+      --color-grouped: #000000;
+      --color-group: #1c1c1e;
+      --color-sheet: #1c1c1e;
+      --color-sheet-group: #2c2c2e;
     }
   }
 }
