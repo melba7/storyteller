@@ -38,21 +38,6 @@ export function SheetGroups({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * The ground of a sheet with groups, as the first thing in it. Without a ground of its own iOS's
- * glass showed the page behind the words.
- */
-export function GroupedGround() {
-  return (
-    <View
-      className={cn(
-        "absolute inset-0",
-        use(OnSheet) ? "bg-sheet" : "bg-grouped",
-      )}
-    />
-  )
-}
-
 /** The box around a group's rows. */
 export function useGroupClass() {
   return cn(

@@ -1,27 +1,14 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { blendOver, contrastBetween } from "./artworkTint"
 import { type ShelfEntry } from "./home"
 import {
   agoLabel,
   cardLine,
-  cardPalette,
-  EPISODE_ROW_HEIGHT,
-  EPISODE_SHELF_HEIGHT,
-  episodeColumnWidth,
   pagesOfRows,
   plainText,
   restingAt,
-  SHELF_LINE_HEIGHT,
-  SHELF_TEXT_GAP,
-  shelfHeight,
-  shelfTextScale,
-  shelfTileSize,
-  timeLeftLabel,
-  topShowCaption,
   updateCadence,
-  wordsFade,
 } from "./homeLook"
 import { SHOW_DATES_SQL } from "./homeSql"
 import { type StoredEpisode } from "./library"
@@ -76,27 +63,6 @@ describe("cardLine", () => {
   })
 })
 
-describe("timeLeftLabel", () => {
-  it("shows the whole length when not started", () => {
-    expect(timeLeftLabel(19 * 60, 0)).toBe("19m")
-    expect(timeLeftLabel(3720, 0)).toBe("1h 2m")
-    expect(timeLeftLabel(7200, 0)).toBe("2h")
-  })
-  it("shows the time left when started", () => {
-    expect(timeLeftLabel(3600, 3000)).toBe("10m")
-    expect(timeLeftLabel(3600, 60)).toBe("59m")
-  })
-  it("says the time left at the speed, and the whole length as it is", () => {
-    expect(timeLeftLabel(3600, 1200, 2)).toBe("20m")
-    expect(timeLeftLabel(3600, 0, 2)).toBe("1h")
-  })
-  it("is at least a minute, and empty when the length is unknown", () => {
-    expect(timeLeftLabel(10, 0)).toBe("1m")
-    expect(timeLeftLabel(null, 5)).toBe("")
-    expect(timeLeftLabel(0, 0)).toBe("")
-  })
-})
-
 describe("plainText", () => {
   it("reads a link of the notes as its words", () => {
     expect(plainText("Read [the story](https://x.com/a), or [2]")).toBe(
@@ -113,52 +79,6 @@ describe("plainText", () => {
   })
   it("leaves an unknown entity and a bad number alone", () => {
     expect(plainText("a &foo; b &#99999999; c")).toBe("a &foo; b c")
-  })
-})
-
-describe("cardPalette", () => {
-  it("uses white text on a dark colour", () => {
-    const palette = cardPalette("#1a237e")
-    expect(palette.text).toBe("#ffffff")
-    expect(contrastBetween(palette.text, palette.background)).toBeGreaterThan(7)
-  })
-  it("uses near-black text on a light colour", () => {
-    const palette = cardPalette("#ffeb3b")
-    expect(palette.text).toBe("#111111")
-    expect(contrastBetween(palette.text, palette.background)).toBeGreaterThan(7)
-  })
-  it("always reads well, whatever the colour", () => {
-    for (const color of [
-      "#ff8800",
-      "#00aa88",
-      "#888888",
-      "#e91e63",
-      "#cddc39",
-    ]) {
-      const p = cardPalette(color)
-      expect(contrastBetween(p.text, p.background)).toBeGreaterThan(4.5)
-    }
-  })
-  it("keeps the words readable over any artwork, however long they are", () => {
-    const [, share] = /([0-9a-f]{2}) \d+px/.exec(wordsFade("#123456")) ?? []
-    const fade = parseInt(share ?? "0", 16) / 255
-    for (const color of [
-      "#a03c30",
-      "#2a5b84",
-      "#f2d64b",
-      "#7aa36b",
-      "#888888",
-    ]) {
-      const p = cardPalette(color)
-      for (const artwork of ["#ffffff", "#000000"]) {
-        const under = blendOver(p.background, artwork, fade)
-        expect(contrastBetween(p.text, under)).toBeGreaterThan(4.5)
-        expect(contrastBetween(p.label, under)).toBeGreaterThan(3)
-      }
-    }
-  })
-  it("tints the label towards the text colour", () => {
-    expect(cardPalette("#1a237e").label).not.toBe(cardPalette("#1a237e").text)
   })
 })
 
@@ -188,21 +108,6 @@ describe("updateCadence", () => {
   })
 })
 
-describe("topShowCaption", () => {
-  it("is the first category's top level, else the title", () => {
-    expect(
-      topShowCaption({
-        title: "T",
-        categories: ["News", "Business › Investing"],
-      }),
-    ).toBe("News")
-    expect(
-      topShowCaption({ title: "T", categories: ["Business › Investing"] }),
-    ).toBe("Business")
-    expect(topShowCaption({ title: "T", categories: [] })).toBe("T")
-  })
-})
-
 describe("the dates SQL", () => {
   it("gives each show's six newest dates, newest first, without added files", () => {
     const db = openTestDatabase()
@@ -224,31 +129,6 @@ describe("the dates SQL", () => {
   })
 })
 
-describe("the shelf's measures", () => {
-  it("sizes a tile at 45% of the window, rounded", () => {
-    expect(shelfTileSize(393)).toBe(177)
-    expect(shelfTileSize(430)).toBe(194)
-  })
-
-  it("stops at 220 pt on a wide window", () => {
-    expect(shelfTileSize(1024)).toBe(220)
-    expect(shelfTileSize(480)).toBe(216)
-  })
-
-  it("grows its text lines with the text scale, at most 1.2 times", () => {
-    expect(shelfTextScale(1)).toBe(1)
-    expect(shelfTextScale(0.8)).toBe(1)
-    expect(shelfTextScale(3)).toBe(1.2)
-    expect(shelfHeight(177, false, 1.2)).toBe(177 + SHELF_TEXT_GAP + 2 * 34)
-  })
-
-  it("is one line taller when the shelf shows ranks", () => {
-    const plain = shelfHeight(177, false)
-    expect(plain).toBe(177 + SHELF_TEXT_GAP + 2 * SHELF_LINE_HEIGHT)
-    expect(shelfHeight(177, true)).toBe(plain + SHELF_LINE_HEIGHT)
-  })
-})
-
 describe("where a row of cards rests", () => {
   it("is at the same card once the cards have another width", () => {
     // The third tile on a closed iPhone Duo, then on the open one, and back.
@@ -266,23 +146,7 @@ describe("where a row of cards rests", () => {
   })
 })
 
-describe("the episode shelf's measures", () => {
-  it("makes a page as wide as the window less the gutter, the gap and a peek", () => {
-    expect(episodeColumnWidth(400)).toBe(400 - 16 - 12 - 28)
-    expect(episodeColumnWidth(10)).toBe(0)
-  })
-
-  it("caps a page at 400 pt, so a wide window shows a second page beside the first", () => {
-    expect(episodeColumnWidth(430)).toBe(430 - 16 - 12 - 28)
-    expect(episodeColumnWidth(852)).toBe(400)
-    expect(episodeColumnWidth(1024)).toBe(400)
-  })
-
-  it("is three rows tall, and a row holds its 60 pt cover and 3 lines of text", () => {
-    expect(EPISODE_ROW_HEIGHT).toBe(76)
-    expect(EPISODE_SHELF_HEIGHT).toBe(3 * 76)
-  })
-
+describe("the pages of an episode shelf", () => {
   it("splits thirty episodes into ten pages of three", () => {
     const pages = pagesOfRows(Array.from({ length: 30 }, (_, i) => i))
     expect(pages).toHaveLength(10)

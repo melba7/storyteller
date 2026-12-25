@@ -1,10 +1,11 @@
 // LOFI-FORK: iOS's own half sheet, for the speed, the sleep timer and the sounds (see FORK.md).
-import { type ReactNode } from "react"
+import { type ComponentProps, type ReactNode } from "react"
 import { View, useWindowDimensions } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { SheetGroups } from "@/apple-look/GroupedList"
 import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
+import { SheetTheme } from "@/apple-look/reader/SheetTheme"
 import {
   readerFormSheetBottomPadding,
   useReaderFormSheetBottomInset,
@@ -17,7 +18,15 @@ const HIGHEST = 0.86
  * The page of a route that iOS shows as a sheet. The sheet is as high as what is in it, so the page
  * behind stays in sight. `onBack` makes a way back of the round button, for a page inside the sheet.
  */
-export function HalfSheet({
+export function HalfSheet(props: ComponentProps<typeof Sheet>) {
+  return (
+    <SheetTheme>
+      <Sheet {...props} />
+    </SheetTheme>
+  )
+}
+
+function Sheet({
   title,
   onBack,
   children,

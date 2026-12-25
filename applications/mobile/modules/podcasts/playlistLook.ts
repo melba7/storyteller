@@ -5,10 +5,12 @@ import { type SFSymbol } from "sf-symbols-typescript"
 
 import { MAC_MARKS, adsStatus } from "./ads"
 import { downloadLook } from "./downloads"
+import { shortLength } from "./episodeRowLook"
 import { type AdsInfo, type DownloadInfo, type TranscriptInfo } from "./index"
 import { type StoredEpisode, formatDuration } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import { type Playlist } from "./playlists"
+import { queueDateWords } from "./queueLook"
 import { transcriptStatus } from "./transcripts"
 
 /** A playlist's symbol: a list for one filled by hand, else what its rules ask for first. */
@@ -110,21 +112,25 @@ export function playlistLine(
   return joined([count === undefined ? "" : episodeCount(count), summary])
 }
 
-/** What a row of a hand-filled playlist says under its title: the show and the length. */
-export function entryDetails(entry: PlaylistEntry): string {
-  const { episode, show } = entry
-  return joined([show?.title ?? "", formatDuration(episode.durationSeconds)])
+/** What a row of a hand-filled playlist says under its title, as a row of Up Next does. */
+export function entryDetails({ episode }: PlaylistEntry, now: number): string {
+  return joined([
+    queueDateWords(episode.publishedAt, now),
+    shortLength(episode.durationSeconds),
+  ])
 }
 
-/** For VoiceOver on a playlist row. */
+/** For VoiceOver on a playlist row: with the show, which is seen on the cover. */
 export function entryLabel(
   entry: PlaylistEntry,
   index: number,
   count: number,
+  now: number,
 ): string {
   return [
     entry.episode.title,
-    entryDetails(entry),
+    entry.show?.title ?? "",
+    entryDetails(entry, now),
     `place ${index + 1} of ${count}`,
   ]
     .filter((part) => part !== "")

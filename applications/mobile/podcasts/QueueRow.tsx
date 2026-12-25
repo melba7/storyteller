@@ -5,11 +5,8 @@
 // behind the words are in modules/podcasts/queueLook.ts.
 import { useRouter } from "expo-router"
 import { CircleArrowDown, type LucideIcon, X } from "lucide-react-native"
-import { ActionSheetIOS, Alert, Platform } from "react-native"
+import { Alert } from "react-native"
 
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
 import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import {
@@ -32,14 +29,11 @@ import { episodeHref, pushOnce } from "@/modules/podcasts/routes"
 
 import { DOWNLOAD_TITLES } from "./EpisodeMenu"
 import { DownloadSign, OrderRowLook, type RowColors } from "./RowLook"
-import { pick } from "./haptics"
 import { pressDownload, useDownload } from "./useDownloads"
-import { removeQueued } from "./useUpNext"
 
 export const QUEUE_ROW_HEIGHT = ORDER_ROW.height
 /** Where a row's words start: the picture and the gap after it. The separators start there. */
 export const QUEUE_TEXT_INSET = ORDER_WORDS
-export const QUEUE_ACTION_WIDTH = 80
 
 /** The stored episode of each queue item: undefined while being read, null when there is none. */
 export function storedEpisode(
@@ -102,48 +96,6 @@ export function downloadChoice(
   }
 }
 
-/** The download button a swiped row shows beside Remove. */
-export function DownloadSwipeButton({
-  choice,
-  title,
-  onPress,
-  colors,
-}: {
-  choice: DownloadChoice
-  /** The episode's title, for VoiceOver. */
-  title: string
-  onPress: () => void
-  /** The sheet's fill and ink; the theme's secondary button without them. */
-  colors?: { fill: string; ink: string }
-}) {
-  return (
-    <Button
-      variant="secondary"
-      className="bg-secondary h-full w-20 flex-col gap-1 rounded-none px-1"
-      style={colors ? { backgroundColor: colors.fill } : undefined}
-      accessibilityLabel={`${choice.title}, ${title}`}
-      onPress={onPress}
-    >
-      <Icon
-        as={choice.icon}
-        size={20}
-        {...(colors
-          ? { color: colors.ink }
-          : { className: "text-secondary-foreground" })}
-      />
-      <Text
-        className="text-secondary-foreground text-center text-xs"
-        style={colors ? { color: colors.ink } : undefined}
-        numberOfLines={2}
-        adjustsFontSizeToFit
-        maxFontSizeMultiplier={1.5}
-      >
-        {choice.title}
-      </Text>
-    </Button>
-  )
-}
-
 /** Plays a queued episode now; Swift takes it out of the queue as it starts. */
 export async function playQueued(item: UpNextItem) {
   try {
@@ -166,39 +118,4 @@ export function useLeavePlayerForEpisode(): (id: string) => void {
     closePlayer(router)
     pushOnce(router, episodeHref(tab ? [tab] : [], id))
   }
-}
-
-/**
- * The menu a long press on a queue row opens. iOS's action sheet, which works over the player's
- * sheet and leaves the row's own swipe and drag alone.
- */
-export function openQueueMenu(
-  item: UpNextItem,
-  download: DownloadChoice | null,
-  /** Left out for an episode the library has no page for. */
-  openEpisode: (() => void) | undefined,
-) {
-  if (Platform.OS !== "ios") return
-  const entries = [
-    { title: "Play Now", run: () => void playQueued(item) },
-    ...(download ? [download] : []),
-    ...(openEpisode ? [{ title: "Go to Episode", run: openEpisode }] : []),
-    {
-      title: "Remove from Up Next",
-      destructive: true,
-      run: () => removeQueued(item.id),
-    },
-  ]
-  pick()
-  ActionSheetIOS.showActionSheetWithOptions(
-    {
-      title: item.title,
-      options: [...entries.map((entry) => entry.title), "Cancel"],
-      cancelButtonIndex: entries.length,
-      destructiveButtonIndex: entries.flatMap((entry, index) =>
-        "destructive" in entry && entry.destructive ? [index] : [],
-      ),
-    },
-    (index) => entries[index]?.run(),
-  )
 }

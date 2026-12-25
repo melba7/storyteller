@@ -139,17 +139,3 @@ export function chapterCount(index: number, total: number): string | null {
   if (index < 0 || index >= total) return null
   return `Chapter ${index + 1} of ${total}`
 }
-
-/** The seconds of audio from here to the end of the chapter that plays, or null. */
-export function secondsToChapterEnd(
-  chapters: readonly BookChapter[],
-  tracks: readonly { duration: number }[],
-  index: number,
-  { file, position }: AudioPlace,
-): number | null {
-  if (!chapters[index]) return null
-  const starts = fileStarts(tracks)
-  const after = chapters[index + 1]
-  const end = after ? secondsFromStart(starts, after) : starts.at(-1)!
-  return Math.max(0, end - secondsFromStart(starts, { file, start: position }))
-}

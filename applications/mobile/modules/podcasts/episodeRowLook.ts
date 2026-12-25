@@ -163,19 +163,6 @@ export function updateFrequency(
   return cadenceWord(dates, now)
 }
 
-/** The tinted line under a show's description: first category, how often, author. */
-export function showCaption(
-  categories: readonly string[],
-  frequency: string,
-  author: string | null,
-): string {
-  const category =
-    categories.find((name) => !name.includes("›")) ?? categories[0] ?? ""
-  return [category, frequency, author ?? ""]
-    .filter((part) => part !== "")
-    .join(" · ")
-}
-
 // MARK: The show page's filter
 
 export type EpisodeFilter =

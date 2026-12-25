@@ -75,11 +75,6 @@ export function clampSkip(seconds: number): number {
   return Math.min(SKIP_MAX, Math.max(0, stepped))
 }
 
-/** The skip after one step up or down. */
-export function stepSkip(seconds: number, direction: 1 | -1): number {
-  return clampSkip(clampSkip(seconds) + direction * SKIP_STEP)
-}
-
 export const WEEK_DAYS = 7
 /** The choices for "archive after N unplayed", in days: 1, 2, 4 and 8 weeks. */
 export const UNPLAYED_DAYS = [7, 14, 28, 56] as const

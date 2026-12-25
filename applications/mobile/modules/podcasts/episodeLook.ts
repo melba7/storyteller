@@ -21,17 +21,6 @@ export function rowState(episode: Listened): RowState {
   return episode.positionSeconds > 0 ? "inProgress" : "unplayed"
 }
 
-/**
- * How much of the ring around the play button is filled, from 0 to 1. It is 0 for an
- * unplayed episode or an unknown length, and null for a played episode (no ring at all).
- */
-export function ringFraction(episode: Listened): number | null {
-  if (episode.played) return null
-  const { positionSeconds: position, durationSeconds: duration } = episode
-  if (duration === null || !(duration > 0) || !(position > 0)) return 0
-  return Math.min(1, position / duration)
-}
-
 export type MetaGlyph =
   | "none"
   | "played"
@@ -173,23 +162,4 @@ export function splitNotes(notes: string): NotesPart[] {
   }
   if (last < notes.length) parts.push({ type: "text", text: notes.slice(last) })
   return parts
-}
-
-const CLAMPED_LINES = 3
-const CHARS_PER_LINE = 45
-
-/**
- * Whether a description is probably longer than three lines, so it needs a More button.
- * A guess from the text's length and line breaks: measuring the clamped text on screen is
- * not reliable across platforms.
- */
-export function needsMore(description: string): boolean {
-  const lines = description
-    .split("\n")
-    .reduce(
-      (total, line) =>
-        total + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)),
-      0,
-    )
-  return lines > CLAMPED_LINES
 }

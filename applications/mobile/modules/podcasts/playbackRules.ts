@@ -59,11 +59,6 @@ export function miniPlayerLabel(
     : `Open the player, ${title}, ${left} left`
 }
 
-/** The speed one step (0.1) up or down, kept inside 0.5x to 3.0x. */
-export function stepSpeed(rate: number, direction: 1 | -1): number {
-  return clampSpeed(rate + direction * 0.1)
-}
-
 export function clampSpeed(rate: number): number {
   if (!Number.isFinite(rate)) return 1
   return Math.min(3, Math.max(0.5, Math.round(rate * 10) / 10))

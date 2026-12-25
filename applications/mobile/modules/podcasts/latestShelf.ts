@@ -26,11 +26,6 @@ export function gridColumns(width: number): number {
   return Math.max(2, Math.floor((width + SHELF_GAP) / COLUMN_PLAN))
 }
 
-/** The side of a tile's square artwork for `columns` across the content's width. */
-export function gridTileSize(width: number, columns: number): number {
-  return Math.floor((width - SHELF_GAP * (columns - 1)) / columns)
-}
-
 export type LatestTile = {
   key: string
   episodeId: string

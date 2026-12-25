@@ -151,7 +151,7 @@ export function BooksSearch() {
           ListHeaderComponent={
             typed ? undefined : (
               <View>
-                <PageTitle>Search</PageTitle>
+                <PageTitle search>Search</PageTitle>
                 <SectionSwitch current="books" />
               </View>
             )

@@ -6,6 +6,8 @@ import { Text } from "@/components/ui/text"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { useHalf } from "./Halves"
+import { useWindowFrame } from "./WindowFrame"
+import { fieldUnderTitle } from "./sheetFrame"
 import { useWhenSeen } from "./useWhenSeen"
 
 /** From the title's baseline to where iOS lets a page begin under its bar. */
@@ -28,17 +30,21 @@ const ACCOUNT = 44
  */
 export function PageTitle({
   account = false,
+  search = false,
   children,
 }: {
   /** The account button is at the end of the row. */
   account?: boolean
+  /** The page has iOS's search field. Where that has a row under the title, iOS draws the title. */
+  search?: boolean
   children: string
 }) {
   const { left, right } = usePageFrame()
   const { fontScale } = useWindowDimensions()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const window = useWindowFrame()
   const half = useHalf()
-  if (strip === null) return null
+  if (strip === null || (search && fieldUnderTitle(window))) return null
   const line = LINE * Math.min(MOST, fontScale)
   return (
     // VoiceOver reads the title of a whole page from the bar, which has it in no colour.

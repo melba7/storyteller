@@ -1,8 +1,8 @@
-import { UP_NEXT_LIMIT } from "./homeSql"
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 //
 // Pure rules for Home: the order of the Up Next shelf and of "Your Top Shows".
 import { type ChartShow } from "./charts"
+import { UP_NEXT_LIMIT } from "./homeSql"
 import { type Show, type StoredEpisode } from "./library"
 import { LOCAL_SHOW_ID } from "./localFiles"
 

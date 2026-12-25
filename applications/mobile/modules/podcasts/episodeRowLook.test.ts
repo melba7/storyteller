@@ -9,7 +9,6 @@ import {
   seasonEpisode,
   shortLength,
   showPlayTarget,
-  showCaption,
   stripHtml,
   updateFrequency,
 } from "./episodeRowLook"
@@ -162,19 +161,6 @@ describe("updateFrequency", () => {
     expect(updateFrequency(every(7, 2), NOW)).toBe("")
     expect(updateFrequency(every(7, 8, 200), NOW)).toBe("")
     expect(updateFrequency(every(90, 8), NOW)).toBe("")
-  })
-})
-
-describe("showCaption", () => {
-  it("joins the first top-level category, frequency and author", () => {
-    expect(
-      showCaption(["Health › Fitness", "Science"], "Weekly", "Podium"),
-    ).toBe("Science · Weekly · Podium")
-  })
-
-  it("leaves out what is missing", () => {
-    expect(showCaption([], "", "Podium")).toBe("Podium")
-    expect(showCaption(["Arts"], "", null)).toBe("Arts")
   })
 })
 

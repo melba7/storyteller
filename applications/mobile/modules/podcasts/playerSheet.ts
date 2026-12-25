@@ -1,15 +1,7 @@
 // LOFI-FORK: the podcasts section's full-screen player (see FORK.md).
 //
-// The small calculations behind the player sheet in Apple's look: the sheet takes the
-// artwork's colour, its text picks white or black from that colour, and a long title fades
-// out at the right edge. Pure, so they are tested without a screen.
-import { blendOver, contrastBetween, luminanceOf, vivid } from "./artworkTint"
-import { PLAYER_FALLBACK_BACKGROUND } from "./playerLook"
-
-const WHITE = "#ffffff"
-const BLACK = "#000000"
-/** The bottom of the sheet's gradient is the top at this share of its brightness. */
-const BOTTOM_SHARE = 0.8
+// The words of the player sheet: the episode's date, the time left and the mini player's line.
+// Pure, so they are tested without a screen.
 
 export interface SheetColors {
   top: string
@@ -17,7 +9,7 @@ export interface SheetColors {
   /** The colour about two thirds down, where a title's fade ends. */
   mid: string
   /** The main text and controls: white or black. */
-  ink: typeof WHITE | typeof BLACK
+  ink: "#ffffff" | "#000000"
   /** The date and show name, and the times: the ink softened into the sheet's colour. */
   tint: string
   muted: string
@@ -27,56 +19,6 @@ export interface SheetColors {
   /** Quiet words and symbols on `rest`, a lit row or a field, where `muted` can't be read. */
   quiet: string
 }
-
-function usable(color: string | null): color is string {
-  return color !== null && /^#?[0-9a-f]{6}$/i.test(color.trim())
-}
-
-function withHash(color: string): string {
-  const plain = color.trim()
-  return plain.startsWith("#") ? plain : `#${plain}`
-}
-
-/** White or black, whichever reads better on this "#rrggbb" colour. */
-export function inkFor(background: string): typeof WHITE | typeof BLACK {
-  return contrastBetween(background, WHITE) >=
-    contrastBetween(background, BLACK)
-    ? WHITE
-    : BLACK
-}
-
-function darkenBy(color: string, share: number): string {
-  return blendOver(BLACK, color, 1 - share)
-}
-
-/** Everything the sheet draws with, from the show's artwork colour (null: the dark fallback). */
-export function sheetColors(color: string | null): SheetColors {
-  const top = usable(color)
-    ? vivid(withHash(color))
-    : PLAYER_FALLBACK_BACKGROUND
-  const bottom = darkenBy(top, BOTTOM_SHARE)
-  const ink = inkFor(top)
-  const rest = blendOver(ink, top, 0.2)
-  return {
-    top,
-    bottom,
-    mid: blendOver(bottom, top, 0.6),
-    ink,
-    tint: blendOver(ink, top, 0.6),
-    muted: blendOver(ink, top, 0.45),
-    fill: blendOver(ink, top, 0.55),
-    rest,
-    quiet: blendOver(ink, rest, 0.75),
-  }
-}
-
-/** Whether the sheet's colour is light, so its text is black. */
-export function isLightSheet(color: string | null): boolean {
-  return sheetColors(color).ink === BLACK
-}
-
-/** How bright a "#rrggbb" colour is, from 0 to 1 (re-exported for the screens). */
-export const brightness = luminanceOf
 
 const MONTHS = [
   "January",

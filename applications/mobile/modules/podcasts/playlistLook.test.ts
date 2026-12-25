@@ -1,8 +1,8 @@
 // LOFI-FORK: the podcasts section's playlists (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { type StoredEpisode } from "./library"
 import { type AdsInfo, type DownloadInfo, type TranscriptInfo } from "./index"
+import { type StoredEpisode } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import {
   bookmarkFacts,
@@ -18,9 +18,19 @@ import {
 } from "./playlistLook"
 import { DEFAULT_RULES, type PlaylistRules } from "./playlistRules"
 
-function entry(show: string | null, seconds: number | null): PlaylistEntry {
+const NOW = new Date(2026, 11, 25, 12).getTime()
+
+function entry(
+  show: string | null,
+  seconds: number | null,
+  publishedAt: number | null = NOW,
+): PlaylistEntry {
   return {
-    episode: { title: "A talk", durationSeconds: seconds } as StoredEpisode,
+    episode: {
+      title: "A talk",
+      durationSeconds: seconds,
+      publishedAt,
+    } as StoredEpisode,
     show: show === null ? null : ({ title: show } as PlaylistEntry["show"]),
     inLibrary: false,
   }
@@ -112,18 +122,18 @@ describe("fourCovers", () => {
 })
 
 describe("entryDetails", () => {
-  it("joins the show and the length, leaving out what is not known", () => {
-    expect(entryDetails(entry("The Show", 2700))).toBe("The Show · 45 min")
-    expect(entryDetails(entry("The Show", null))).toBe("The Show")
-    expect(entryDetails(entry(null, 600))).toBe("10 min")
-    expect(entryDetails(entry(null, null))).toBe("")
+  it("joins the date and the length as Up Next does, leaving out what is not known", () => {
+    expect(entryDetails(entry("The Show", 2700), NOW)).toBe("Today · 45m")
+    expect(entryDetails(entry("The Show", null), NOW)).toBe("Today")
+    expect(entryDetails(entry("The Show", 4500, null), NOW)).toBe("1h 15m")
+    expect(entryDetails(entry(null, null, null), NOW)).toBe("")
   })
 })
 
 describe("entryLabel", () => {
-  it("reads title, details and place", () => {
-    expect(entryLabel(entry("The Show", 600), 1, 4)).toBe(
-      "A talk, The Show · 10 min, place 2 of 4",
+  it("reads title, show, details and place", () => {
+    expect(entryLabel(entry("The Show", 600), 1, 4, NOW)).toBe(
+      "A talk, The Show, Today · 10m, place 2 of 4",
     )
   })
 })

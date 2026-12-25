@@ -208,7 +208,7 @@ export function ManualPlaylist({
       onChange={reorder}
       label={(id, index, count) => {
         const entry = byId.get(id)
-        return entry ? entryLabel(entry, index, count) : ""
+        return entry ? entryLabel(entry, index, count, Date.now()) : ""
       }}
       actions={ACTIONS}
       onAction={(id, name) => {

@@ -84,7 +84,14 @@ export default function NavigationMenuLayout() {
             headerShown: false,
             sceneStyle: { backgroundColor: "transparent" },
           }}
-        />
+        >
+          {/* The router draws only the pages that are named here, and an empty sheet without. */}
+          <Tabs.Screen name="toc" />
+          <Tabs.Screen name="bookmarks" />
+          <Tabs.Screen name="highlights" />
+          <Tabs.Screen name="search" />
+          <Tabs.Screen name="previously" />
+        </Tabs>
       </SafeAreaListener>
     </ReaderSheet>
   )

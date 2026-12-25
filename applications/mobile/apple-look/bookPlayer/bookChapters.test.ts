@@ -8,7 +8,6 @@ import {
   chapterBefore,
   chapterCount,
   chapterMarks,
-  secondsToChapterEnd,
 } from "./bookChapters"
 
 const EARLY = 3
@@ -120,26 +119,6 @@ describe("the track", () => {
   it("has a mark where a chapter begins inside the file", () => {
     expect(chapterMarks(chapters, 0)).toEqual([20, 120.5])
     expect(chapterMarks(chapters, 1)).toEqual([])
-  })
-})
-
-describe("the end of the chapter", () => {
-  const left = (file: number, position: number) => {
-    const place = { file, position }
-    const index = chapterAt(chapters, place, EARLY)
-    return secondsToChapterEnd(chapters, tracks, index, place)
-  }
-
-  it("is where the next one begins, also in the next file", () => {
-    expect(left(0, 60)).toBe(60.5)
-    expect(left(0, 290)).toBe(10)
-    expect(left(1, 40)).toBe(60)
-  })
-
-  it("is not known where no chapter is", () => {
-    expect(
-      secondsToChapterEnd(chapters, tracks, -1, { file: 0, position: 0 }),
-    ).toBeNull()
   })
 })
 

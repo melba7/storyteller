@@ -37,10 +37,3 @@ export const TYPE = {
 } as const
 
 export type TypeStyle = keyof typeof TYPE
-
-/** The styles that VoiceOver reads as headings. */
-export const HEADING_STYLES: readonly TypeStyle[] = [
-  "pageTitle",
-  "pageTitleTall",
-  "heading",
-]

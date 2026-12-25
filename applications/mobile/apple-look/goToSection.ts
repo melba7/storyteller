@@ -2,7 +2,7 @@
 import { type useRouter } from "expo-router"
 
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
-import { HAS_TABS, type TabGroup, tabBase } from "@/modules/podcasts/routes"
+import { HAS_TABS, tabBase } from "@/modules/podcasts/routes"
 
 import { bookHref } from "./bookRoutes"
 import { type Section, sectionNow, showSection } from "./section"
@@ -36,16 +36,6 @@ export function goToSection(
 ): void {
   if (target !== sectionNow()) showSection(target)
   else if (!isFirstPage(segments)) router.dismissTo(firstPage(segments, target))
-}
-
-/** Opens a tab on its first page, in the half given ("Find a Podcast" leads to Podcasts' Search). */
-export function openTab(
-  router: Pick<Router, "navigate">,
-  tab: TabGroup,
-  section: Section,
-): void {
-  showSection(section)
-  router.navigate(firstPage([tab], section))
 }
 
 /**

@@ -10,7 +10,6 @@ import {
   resumeStart,
   showsMiniPlayer,
   speedLabel,
-  stepSpeed,
   timeLeft,
 } from "./playbackRules"
 
@@ -52,14 +51,6 @@ describe("speed", () => {
     expect(speedLabel(1)).toBe("1.0x")
     expect(speedLabel(1.5)).toBe("1.5x")
     expect(speedLabel(2.4)).toBe("2.4x")
-  })
-
-  it("steps by a tenth inside 0.5x to 3.0x", () => {
-    expect(stepSpeed(1, 1)).toBe(1.1)
-    expect(stepSpeed(1.1, 1)).toBe(1.2)
-    expect(stepSpeed(1, -1)).toBe(0.9)
-    expect(stepSpeed(3, 1)).toBe(3)
-    expect(stepSpeed(0.5, -1)).toBe(0.5)
   })
 
   it("rounds to a tenth and clamps", () => {

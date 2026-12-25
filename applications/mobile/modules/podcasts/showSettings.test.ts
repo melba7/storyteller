@@ -14,7 +14,6 @@ import {
   showSettingsToValues,
   shortSkipLabel,
   skipLabel,
-  stepSkip,
   upNextLabel,
 } from "./showSettings"
 
@@ -52,10 +51,6 @@ describe("skip lengths", () => {
     expect(clampSkip(8)).toBe(10)
     expect(clampSkip(500)).toBe(120)
     expect(clampSkip(Number.NaN)).toBe(0)
-    expect(stepSkip(120, 1)).toBe(120)
-    expect(stepSkip(0, -1)).toBe(0)
-    expect(stepSkip(30, 1)).toBe(35)
-    expect(stepSkip(30, -1)).toBe(25)
   })
 })
 

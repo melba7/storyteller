@@ -58,6 +58,20 @@ describe("a page's title", () => {
       )
     }
   })
+
+  it("is not drawn twice where iOS puts a search field under it", () => {
+    // Both ask the same rule.
+    for (const file of ["podcasts/ScreenBar.tsx", "apple-look/PageTitle.tsx"]) {
+      expect(SCREENS.get(path.normalize(file)), file).toMatch(
+        /\bsearch && fieldUnderTitle\(window\)/,
+      )
+    }
+    const withField = filesWith(/<ScreenBar\s[^>]*?\bsearch\b/)
+    expect(withField).toHaveLength(2)
+    for (const file of withField) {
+      expect(SCREENS.get(file), file).toMatch(/<PageTitle\s[^>]*?\bsearch\b/)
+    }
+  })
 })
 
 describe("a page at its top", () => {

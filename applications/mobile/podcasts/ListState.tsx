@@ -1,5 +1,6 @@
 // LOFI-FORK: a list that has no rows to show (see docs/POLISH-DESIGN.md, FORK.md).
 import { useRouter, useSegments } from "expo-router"
+import { useHeaderHeight } from "expo-router/react-navigation"
 import { type ReactNode } from "react"
 import { ScrollView, View } from "react-native"
 
@@ -36,16 +37,27 @@ export function ListState({
   title: string
   children: ReactNode
 }) {
+  const room = useFreeHeight()
   return (
     <ScrollView
       className="bg-background flex-1"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{ minHeight: room }}
     >
       <PageTitle>{title}</PageTitle>
       <InTheRoom>{children}</InTheRoom>
     </ScrollView>
   )
+}
+
+/**
+ * The room between the bars, which iOS leaves out of what `flexGrow` fills: under the page's own
+ * bar, and above the mini player with the tab bar, or beside the strip above the mini player.
+ */
+function useFreeHeight(): number {
+  const { height, left, right } = useWindowFrame()
+  const above = useHeaderHeight()
+  return Math.max(0, height - above - (left + right > 0 ? 72 : 139))
 }
 
 /** What a page says in the middle of its free room, clear of the strip. For a scroll view. */

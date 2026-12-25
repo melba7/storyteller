@@ -11,9 +11,8 @@ import { useCSSVariable } from "uniwind"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
-import { fillsScreen } from "@/apple-look/sheetFrame"
+import { fieldUnderTitle, fillsScreen } from "@/apple-look/sheetFrame"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
-import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
 import { SFIcon } from "./SFIcon"
@@ -109,7 +108,7 @@ export function ScreenBar({
   const window = useWindowFrame()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
   // Where the field has a row of its own under the title, the title stays iOS's.
-  const overField = search && (window.width < WIDE_FROM || fillsScreen(window))
+  const overField = search && fieldUnderTitle(window)
   const inPage = large && !inSheet && strip !== null && !overField
   const clearTop = useClearTop()
   const lowStrip = strip !== null && fillsScreen(window)

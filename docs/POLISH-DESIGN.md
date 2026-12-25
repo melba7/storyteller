@@ -138,6 +138,12 @@ System font. Written sizes are the seen sizes divided by 1.118.
 Headings use title case everywhere, also in Books and in settings. No word is in
 all capitals.
 
+**A page's title** stands in the row of the bar's buttons, at the page's own
+side. Beside a strip the page draws it (`PageTitle`), because iOS would put its
+own at the window's edge: it leaves with the page and no small title takes its
+place. With the bars at the top and bottom it is iOS's large title, and a page
+behind a heading has a small one in the middle of the bar.
+
 ## 5. Space, shape, motion
 
 - **Sides:** 20 (16 on a small iPhone), 36 on the open phone, always beside what
@@ -169,7 +175,7 @@ is there, and is there a fold in it.
 | Closed on its side (678 x 466) | one                                                                                                         | in the strip                               |
 | Open (951 x 669)               | two halves that meet at x 475.5                                                                             | in the strip                               |
 | Open upright (669 x 951)       | one, grids with more columns                                                                                | top and bottom                             |
-| Half folded                    | as open; grids are centred on the fold so that a gap lies on it, the player's halves lie above and below it | as open                                    |
+| Half folded                    | as open; a wider gap between two covers lies on the fold, the player's halves lie above and below it | as open                                    |
 | Split View (about 470 x 669)   | one, as closed                                                                                              | in the strip, at the left in the left half |
 
 **The rule of the open phone: the list stays at the right.** The left half shows
@@ -189,7 +195,8 @@ page alone, and Back does the same in every position. Home, New, Search and
 settings keep one column. Buttons, fields and menus never lie on the fold.
 
 **Grids:** shows 2 closed, 4 open, 3 upright; books 3 closed, 6 open, 4 upright.
-Half folded the grid is centred on the fold.
+Half folded the covers at the left start under the page's heading as always, and
+the gap between two of them that lies on the fold is wider.
 
 ## 7. The pages
 

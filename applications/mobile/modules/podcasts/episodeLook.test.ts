@@ -2,9 +2,7 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  needsMore,
   playLabel,
-  ringFraction,
   rowMeta,
   rowState,
   showMeta,
@@ -28,24 +26,6 @@ describe("rowState", () => {
   it("is played whenever the flag is set, even with a place kept", () => {
     expect(rowState(episode(0, 600, true))).toBe("played")
     expect(rowState(episode(590, 600, true))).toBe("played")
-  })
-})
-
-describe("ringFraction", () => {
-  it("is the share listened", () => {
-    expect(ringFraction(episode(150, 600))).toBe(0.25)
-  })
-  it("is 0 for an unplayed episode and for an unknown length", () => {
-    expect(ringFraction(episode(0, 600))).toBe(0)
-    expect(ringFraction(episode(100, null))).toBe(0)
-    expect(ringFraction(episode(100, 0))).toBe(0)
-  })
-  it("stays between 0 and 1", () => {
-    expect(ringFraction(episode(900, 600))).toBe(1)
-    expect(ringFraction(episode(-5, 600))).toBe(0)
-  })
-  it("is null for a played episode, so no ring is drawn", () => {
-    expect(ringFraction(episode(300, 600, true))).toBeNull()
   })
 })
 
@@ -131,20 +111,6 @@ describe("splitNotes", () => {
       link("https://x.com"),
       text("\nb"),
     ])
-  })
-})
-
-describe("needsMore", () => {
-  it("is false for a short description", () => {
-    expect(needsMore("A show about birds.")).toBe(false)
-    expect(needsMore("")).toBe(false)
-  })
-  it("is true for a long description", () => {
-    expect(needsMore("word ".repeat(60))).toBe(true)
-  })
-  it("is true for several short lines", () => {
-    expect(needsMore("a\nb\nc\nd")).toBe(true)
-    expect(needsMore("a\nb\nc")).toBe(false)
   })
 })
 

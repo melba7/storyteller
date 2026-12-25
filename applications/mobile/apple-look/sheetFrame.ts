@@ -4,14 +4,10 @@
 // well, and no pull closes it. The reader's sheets were as high as upright, with an empty band
 // below, words behind the notch and no way out.
 
+import { WIDE_FROM } from "@/modules/podcasts/pageFrame"
+
 /** Under this height a wide window is a phone on its side. A closed iPhone Duo's is 466. */
 const LOW_WINDOW = 500
-
-/**
- * Under this height a wide window has too little room for a cover above a player's controls. An
- * open iPhone Duo's is 669: its sheet left the cover 150 pt.
- */
-const SHORT_WINDOW = 720
 
 /** As upstream's `readerFormSheetGrabberHeight`: the row of the grey bar. */
 const BAR_ROW = 24
@@ -28,15 +24,14 @@ export function fillsScreen(window: {
 }
 
 /**
- * Whether the cover of both players stands beside the controls: a phone on its side and an open
- * iPhone Duo. It goes by the window, because iOS makes the Duo's sheet as high as the page behind
- * it lets it: 587 pt over a page with a bar at the top, 661 over one with the bar at the side.
+ * Whether iOS gives a page's search field a row of its own under the title. On a wide window the
+ * field stands beside it.
  */
-export function coverBeside(window: {
+export function fieldUnderTitle(window: {
   width: number
   height: number
 }): boolean {
-  return window.width > window.height && window.height < SHORT_WINDOW
+  return window.width < WIDE_FROM || fillsScreen(window)
 }
 
 /** Clear of the camera of a phone on its side and of a closed iPhone Duo's strip. */
@@ -45,14 +40,6 @@ export function clearSides(insets: { left: number; right: number }, least = 0) {
     paddingLeft: Math.max(insets.left, least),
     paddingRight: Math.max(insets.right, least),
   }
-}
-
-/** The same around rows that keep `own` at their sides by themselves. */
-export function clearAround(
-  insets: { left: number; right: number },
-  own: number,
-) {
-  return clearSides({ left: insets.left - own, right: insets.right - own })
 }
 
 /**

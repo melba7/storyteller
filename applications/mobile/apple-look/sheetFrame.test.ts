@@ -2,9 +2,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  clearAround,
   clearSides,
-  coverBeside,
+  fieldUnderTitle,
   fillsScreen,
   sheetFrame,
 } from "./sheetFrame"
@@ -32,18 +31,17 @@ describe("fillsScreen", () => {
   })
 })
 
-describe("coverBeside", () => {
-  it("is a phone on its side and an open iPhone Duo", () => {
-    expect(coverBeside(onItsSide)).toBe(true)
-    expect(coverBeside({ width: 678, height: 466 })).toBe(true)
-    expect(coverBeside({ width: 951, height: 669 })).toBe(true)
+describe("fieldUnderTitle", () => {
+  it("is so on a phone, a closed iPhone Duo and in Split View", () => {
+    expect(fieldUnderTitle(upright)).toBe(true)
+    expect(fieldUnderTitle({ width: 466, height: 678 })).toBe(true)
+    expect(fieldUnderTitle({ width: 678, height: 466 })).toBe(true)
+    expect(fieldUnderTitle({ width: 470, height: 669 })).toBe(true)
   })
 
-  it("is not a window with room for a large cover above the controls", () => {
-    expect(coverBeside(upright)).toBe(false)
-    expect(coverBeside({ width: 466, height: 678 })).toBe(false)
-    expect(coverBeside({ width: 669, height: 951 })).toBe(false)
-    expect(coverBeside({ width: 1180, height: 820 })).toBe(false)
+  it("is not so on the open phone, where the field stands beside the title", () => {
+    expect(fieldUnderTitle({ width: 951, height: 669 })).toBe(false)
+    expect(fieldUnderTitle({ width: 669, height: 951 })).toBe(false)
   })
 })
 
@@ -57,23 +55,6 @@ describe("clearSides", () => {
 
   it("keeps the least margin where nothing is in the way", () => {
     expect(clearSides(strip, 16)).toEqual({ paddingLeft: 16, paddingRight: 84 })
-  })
-})
-
-describe("clearAround", () => {
-  it("adds nothing to the sheet of an open iPhone Duo", () => {
-    expect(clearAround({ left: 0, right: 0 }, 16)).toEqual({
-      paddingLeft: 0,
-      paddingRight: 0,
-    })
-  })
-
-  it("adds what the rows' own margin leaves open", () => {
-    expect(clearAround(strip, 16)).toEqual({ paddingLeft: 0, paddingRight: 68 })
-    expect(clearAround(notch, 16)).toEqual({
-      paddingLeft: 46,
-      paddingRight: 46,
-    })
   })
 })
 

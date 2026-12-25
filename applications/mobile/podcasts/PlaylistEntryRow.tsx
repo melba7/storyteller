@@ -91,7 +91,7 @@ export function PlaylistEntryRow({
         <OrderRowLook
           uri={episode.imageUrl ?? show?.imageUrl ?? null}
           title={episode.title}
-          text={entryDetails(entry)}
+          text={entryDetails(entry, Date.now())}
         />
       </PlaylistRowSwipe>
     </ChosenGround>

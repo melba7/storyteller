@@ -39,12 +39,6 @@ export function trimLabel(value: TrimStrength): string {
   return capital(value)
 }
 
-/** What each choice does, in plain words, for the line under the setting. */
-export const BOOST_BODY =
-  "Makes quiet voices louder and keeps loud parts from clipping. Downloaded episodes only."
-export const TRIM_BODY =
-  "Cuts the long quiet gaps. Mild trims gaps over 1 second, Strong over 0.4. Downloaded episodes only."
-
 /** "1 h 5 min saved", "40 s saved", for the time trimming has saved. */
 export function savedLabel(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 1) return "Nothing saved yet"

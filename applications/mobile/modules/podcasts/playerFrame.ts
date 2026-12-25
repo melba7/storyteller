@@ -8,16 +8,12 @@ function wordScale(fontScale: number): number {
   return Math.min(1.5, Math.max(1, fontScale))
 }
 
-/** A drag row's height for the text size: it grows with large text, up to 1.5 times. */
-export function rowHeightFor(base: number, fontScale: number): number {
-  return Math.ceil(base * wordScale(fontScale))
-}
+/** The text size that the sizes of the rows are written for: one step larger, as on Mo's phone. */
+const WRITTEN_FOR = 1.118
 
-/** The gap between the episode page's round buttons (48 pt): 16, or less if the row is narrow. */
-export function actionGap(available: number | null, count: number): number {
-  if (available === null || count < 2) return 16
-  const room = Math.floor((available - count * 48) / (count - 1))
-  return Math.max(4, Math.min(16, room))
+/** A drag row's height for the text size: it grows with larger text, up to 1.5 times iOS's. */
+export function rowHeightFor(base: number, fontScale: number): number {
+  return Math.ceil(base * Math.max(1, wordScale(fontScale) / WRITTEN_FOR))
 }
 
 /** Every orientation, for the modals: React Native's Modal allows only portrait on iOS without it. */

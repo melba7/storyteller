@@ -1,6 +1,6 @@
 // LOFI-FORK: how the reader's and the Books player's sheets look (milestone N8 of
 // docs/MODERN-LOOK-2-DESIGN.md; see FORK.md).
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync } from "node:fs"
 import { join, resolve } from "node:path"
 
 import { describe, expect, it } from "vitest"
@@ -18,6 +18,19 @@ describe("the reader's and the Books player's sheets", () => {
     expect(chip).toContain('chosen ? "bg-primary-fill" : "bg-sheet-group"')
     for (const panel of ["SpeedPanel", "SleepPanel"]) {
       expect(code(`apple-look/player/${panel}.tsx`)).toContain("<SheetChip")
+    }
+  })
+
+  it("names every page of the contents sheet, as the router draws no other", () => {
+    const folder = "app/(root)/navigation-menu"
+    const pages = readdirSync(resolve(__dirname, "..", folder))
+      .map((file) => file.replace(".tsx", ""))
+      .filter((page) => page !== "_layout")
+    expect(pages).toContain("toc")
+    for (const page of pages) {
+      expect(code(`${folder}/_layout.tsx`)).toContain(
+        `<Tabs.Screen name="${page}" />`,
+      )
     }
   })
 

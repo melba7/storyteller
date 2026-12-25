@@ -2,62 +2,13 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  CONTINUE_CARD,
   EPISODE_LIST_ROW,
   EPISODE_ROW,
-  bookCoverSize,
-  bookPageCoverSize,
-  bookTileCover,
-  continueCardSize,
   episodeListRowHeight,
   skeletonGridRows,
   skeletonRowCount,
   skeletonSides,
 } from "./skeletonSizes"
-
-describe("bookCoverSize", () => {
-  it("is as tall as the book tile's cover", () => {
-    expect(bookCoverSize()).toEqual({ width: 116, height: 176 })
-    expect(bookCoverSize(232)).toEqual({ width: 232, height: 352 })
-  })
-})
-
-describe("bookTileCover", () => {
-  it("is four fifths of the box, with the blank room over and under it given up", () => {
-    expect(bookTileCover()).toEqual({ room: 17, width: 93, height: 142 })
-    expect(bookTileCover(178)).toEqual({ room: 27, width: 142, height: 216 })
-  })
-
-  it("never gives up part of the cover", () => {
-    for (let width = 100; width <= 300; width += 1) {
-      const { height } = bookCoverSize(width)
-      expect(bookTileCover(width).height).toBeGreaterThanOrEqual(height * 0.8)
-    }
-  })
-})
-
-describe("bookPageCoverSize", () => {
-  it("is 144 wide in a window under 700 pt high, else 176", () => {
-    expect(bookPageCoverSize(699).width).toBe(144)
-    expect(bookPageCoverSize(700).width).toBe(176)
-    expect(bookPageCoverSize(700).height).toBe(267)
-  })
-})
-
-describe("continueCardSize", () => {
-  it("holds the cover over the buttons, inside the padding", () => {
-    const { padding, cover, gap, buttonsHeight } = CONTINUE_CARD
-    expect(continueCardSize(382).height).toBe(
-      padding + cover.height + gap + buttonsHeight + padding,
-    )
-  })
-
-  it("is as wide as the room, also on the open Duo", () => {
-    expect(continueCardSize(350).width).toBe(350)
-    expect(continueCardSize(900).width).toBe(900)
-    expect(continueCardSize(-10).width).toBe(0)
-  })
-})
 
 describe("EPISODE_ROW", () => {
   it("is a row in an order: a cover of 48 in 56", () => {

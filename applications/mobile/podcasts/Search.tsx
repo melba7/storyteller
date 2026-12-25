@@ -240,7 +240,7 @@ export function Search() {
           ListHeaderComponent={
             !typed ? (
               <View>
-                <PageTitle>Search</PageTitle>
+                <PageTitle search>Search</PageTitle>
                 <SectionSwitch current="podcasts" />
                 <View style={{ paddingTop: SPACE.gridRows }}>
                   <CategoryTiles />

@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest"
 import {
   LATEST_SHELF_CAP,
   gridColumns,
-  gridTileSize,
   latestShelfTiles,
   peekSize,
   tileLine,
@@ -108,10 +107,6 @@ describe("grid sizes", () => {
     expect(gridColumns(361)).toBe(2)
     expect(gridColumns(390)).toBe(2)
     expect(gridColumns(788)).toBeGreaterThan(2)
-  })
-
-  it("sizes a tile from the content's width and the column gaps", () => {
-    expect(gridTileSize(361, 2)).toBe(174)
   })
 })
 

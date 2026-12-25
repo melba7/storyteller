@@ -4,7 +4,7 @@
 // elements it returns is read.
 import { describe, expect, it, vi } from "vitest"
 
-import { sheetColors } from "./playerSheet"
+import { type SheetColors } from "./playerSheet"
 
 vi.mock("react-native", () => ({ Pressable: "Pressable", View: "View" }))
 vi.mock("@/components/ui/text", () => ({ Text: "Text" }))
@@ -12,6 +12,18 @@ vi.mock("@/podcasts/useAskNote", () => ({
   useAskNote: () => null,
   pressAskAnswer: () => {},
 }))
+
+const SHEET: SheetColors = {
+  top: "#2a2a2e",
+  bottom: "#222225",
+  mid: "#252529",
+  ink: "#ffffff",
+  tint: "#aaaaab",
+  muted: "#8a8a8c",
+  fill: "#9f9fa1",
+  rest: "#555558",
+  quiet: "#d5d5d5",
+}
 
 type Element = { type: unknown; props: Record<string, unknown> }
 
@@ -38,7 +50,7 @@ function press(button: Element | undefined) {
 
 async function render(onAnswer = vi.fn()) {
   const { AskAdNoteView } = await import("@/podcasts/AskAdNote")
-  const tree = walk(AskAdNoteView({ sheet: sheetColors(null), onAnswer }), {
+  const tree = walk(AskAdNoteView({ sheet: SHEET, onAnswer }), {
     elements: [],
     texts: [],
   })
