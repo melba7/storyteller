@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar"
 import { ScrollView, View } from "react-native"
 
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { type Section } from "@/apple-look/section"
 import { SHELF_GAP } from "@/modules/podcasts/homeLook"
 import {
   GRID_ROW_GAP,
@@ -22,11 +23,14 @@ import { useStatusBarStyle } from "./usePodcastsTheme"
  * tab tapped before its page drew kept a small title for good without this.
  */
 export function TabWaiting({
+  half = "podcasts",
   title,
   shape = "shelves",
   heading,
   more = false,
 }: {
+  /** Whose page is coming, Podcasts' or Books'. */
+  half?: Section
   title: string
   /** The shape of what is coming: shelves of covers (Home, New) or rows in a card (Library). */
   shape?: "shelves" | "rows"
@@ -45,7 +49,7 @@ export function TabWaiting({
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
       >
-        <SectionSwitch current="podcasts" />
+        <SectionSwitch current={half} />
         {/* Plain blocks, not the shimmering skeleton: they are gone within half a second. They
             stand where the page's own first things will, so nothing jumps when it comes. */}
         <View accessibilityLabel="Loading">

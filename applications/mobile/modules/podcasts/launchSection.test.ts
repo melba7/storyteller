@@ -7,6 +7,7 @@ vi.mock("@/lofi/continueListening", () => ({
 }))
 
 import { redirectSystemPath } from "@/app/+native-intent"
+import { sectionNow, showSection } from "@/apple-look/section"
 
 import {
   LAUNCH_HREF,
@@ -18,6 +19,8 @@ import {
   takeContinue,
 } from "./launchSection"
 import { NEW_HREF } from "./routes"
+
+const BOOKS_HOME = "/podcasts/(tabs)/(home)/books"
 
 describe("opensOnPodcasts", () => {
   it("is true for a plain open", () => {
@@ -113,17 +116,15 @@ describe("a start from the Home Screen widget", () => {
   it("begins on the page under the player, which then opens it", () => {
     const book = { book: "a-1", format: "readaloud" } as const
     expect(launchToContinue(book)).toBe("/")
-    expect(takeContinue("podcasts")).toBeNull()
-    expect(takeContinue("books")).toEqual(book)
+    expect(takeContinue()).toEqual(book)
     expect(launchToContinue({ episode: "7" })).toBe(NEW_HREF)
-    expect(takeContinue("books")).toBeNull()
-    expect(takeContinue("podcasts")).toEqual({ episode: "7" })
+    expect(takeContinue()).toEqual({ episode: "7" })
   })
 
   it("is gone on to once, so coming back to the page does not play again", () => {
     launchToContinue({ episode: "7" })
-    takeContinue("podcasts")
-    expect(takeContinue("podcasts")).toBeNull()
+    takeContinue()
+    expect(takeContinue()).toBeNull()
   })
 
   it("claims the launch: a book's start is not sent on to Podcasts", () => {
@@ -141,7 +142,7 @@ describe("a link from the widget, as the router asks about it", () => {
 
   it("picks the first page of a start", () => {
     expect(redirectSystemPath({ path: link, initial: true })).toBe(NEW_HREF)
-    expect(takeContinue("podcasts")).toEqual({ episode: "7" })
+    expect(takeContinue()).toEqual({ episode: "7" })
   })
 
   it("is gone on to at once while the app is open, and the router skips it", async () => {
@@ -151,9 +152,55 @@ describe("a link from the widget, as the router asks about it", () => {
     })
   })
 
+  it("starts under a book's player with Books in the tabs", () => {
+    showSection("podcasts")
+    const book = "storyteller://continue?book=a-1&format=audiobook"
+    expect(redirectSystemPath({ path: book, initial: true })).toBe(BOOKS_HOME)
+    expect(sectionNow()).toBe("books")
+  })
+
   it("leaves every other link to the rules above", () => {
     const other = "storyteller:///listen/abc"
     expect(redirectSystemPath({ path: other, initial: true })).toBe(other)
     expect(redirectSystemPath({ path: other, initial: false })).toBe(other)
+  })
+})
+
+describe("a link to a page of Books", () => {
+  beforeEach(() => {
+    resetLaunch()
+    showSection("podcasts")
+  })
+
+  it("opens it in the tabs, with Books in them", () => {
+    expect(
+      redirectSystemPath({ path: "storyteller:///book/7", initial: false }),
+    ).toBe("/podcasts/(tabs)/(home)/book/7")
+    expect(sectionNow()).toBe("books")
+  })
+
+  it("is what a shared file starts with, and the bare address while the app is open", () => {
+    const file = "file:///var/mobile/Inbox/Book.epub"
+    expect(redirectSystemPath({ path: file, initial: true })).toBe(BOOKS_HOME)
+    expect(sectionNow()).toBe("books")
+    expect(redirectSystemPath({ path: file, initial: false })).toBe("")
+    showSection("podcasts")
+    expect(
+      redirectSystemPath({ path: "storyteller:///", initial: false }),
+    ).toBe(BOOKS_HOME)
+    expect(sectionNow()).toBe("books")
+  })
+
+  it("gives way to Podcasts at a plain start and with a link to a show", () => {
+    expect(redirectSystemPath({ path: "storyteller:///", initial: true })).toBe(
+      NEW_HREF,
+    )
+    expect(sectionNow()).toBe("podcasts")
+    showSection("books")
+    redirectSystemPath({
+      path: "storyteller:///podcasts/(tabs)/(home)/show/1",
+      initial: false,
+    })
+    expect(sectionNow()).toBe("podcasts")
   })
 })

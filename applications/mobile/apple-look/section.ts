@@ -1,0 +1,32 @@
+// LOFI-FORK: which half the tabs show, Books or Podcasts (see docs/POLISH-DESIGN.md, FORK.md).
+//
+// The switch "Books | Podcasts" changes what all four tabs show, at once. The half is kept in
+// memory only: the app always opens on Podcasts.
+import { useSyncExternalStore } from "react"
+
+export type Section = "books" | "podcasts"
+
+let section: Section = "podcasts"
+const listeners = new Set<() => void>()
+
+/** The half the tabs show now, for code that is no component. */
+export function sectionNow(): Section {
+  return section
+}
+
+/** Shows the other half in all tabs. */
+export function showSection(next: Section): void {
+  if (next === section) return
+  section = next
+  for (const listener of [...listeners]) listener()
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+/** The half the tabs show. */
+export function useSection(): Section {
+  return useSyncExternalStore(subscribe, sectionNow, sectionNow)
+}
