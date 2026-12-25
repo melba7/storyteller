@@ -78,10 +78,14 @@ Files and folders that belong to the fork, which upstream never touches:
 - `applications/mobile/store/slices/bookshelfSlice.test.ts`: the fork's tests of
   opening a book twice and of an open that fails. It is a new file in upstream's
   store folder, next to what it tests.
-- `applications/mobile/app/(root)/listening-stats.tsx`: the page with the time
-  listened to books, in all, by day and by book. Swift counts it
-  (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules),
-  and `lofi/ListeningStatsPage.tsx` draws it.
+- `applications/mobile/app/(root)/listening-stats.tsx`: the old address of the
+  listening stats. They are a page of Profile now, for podcasts and for books
+  (`apple-look/settings/StatsPage.tsx`). Swift counts the time of the books
+  (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules).
+- `applications/mobile/apple-look/settings/`: every setting of the app, as pages
+  of the account sheet, Profile (`podcasts/Profile.tsx`,
+  `app/(root)/podcasts/account/`). `rows.tsx` has the kinds of rows. The pages
+  Settings and Server of Books lead there on iOS (`ToSheet.tsx`).
 - `applications/mobile/app/(root)/navigation-menu/search.tsx`: the Search tab of
   the contents sheet. `lofi/SearchInBook.tsx` draws it, with the rules in
   `lofi/bookSearch.ts` and `lofi/bookText.ts`.
@@ -194,22 +198,23 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch opens
   Podcasts once, and the card for an empty library waits until the books were
   read. The screen's bar stands in an iPhone Duo's strip.
-- `applications/mobile/app/(root)/settings.tsx` (9 markers): the atmosphere's
-  section in Settings, which also imports a sounds folder, and the row that
-  opens the listening stats. "Log out" asks first, and the rows stand as far
-  from the side as the large title. A server that no longer takes the login has
-  a button to sign in again (`lofi/refusedServers.ts`), and a card on Books home
-  says so (`lofi/SignInAgainCard.tsx`).
-- `applications/mobile/app/(root)/server.tsx` (10 markers): a scanned QR code is
-  handled once until its failure alert is closed (a `useRef` flag in
-  `handleBarcodeScanned`), so one bad or expired code shows one alert and not
-  one for every camera frame. The code that failed is not read again either.
-  Login takes the first tap after typing, and the page stays below its title
-  when the keyboard goes away.
+- `applications/mobile/app/(root)/settings.tsx` (8 markers): on iOS it leads to
+  Profile, where every setting is (`apple-look/settings/`). What follows is for
+  Android: "Log out" asks first, and the rows stand as far from the side as the
+  large title. A server that no longer takes the login has a button to sign in
+  again (`lofi/refusedServers.ts`), and a card on Books home says so
+  (`lofi/SignInAgainCard.tsx`).
+- `applications/mobile/app/(root)/server.tsx` (13 markers): on iOS it leads to
+  Book Server in Profile (`apple-look/settings/ServerPage.tsx`), which scans in
+  the same way. What follows is for Android: a scanned QR code is handled once
+  until its failure alert is closed (a `useRef` flag in `handleBarcodeScanned`),
+  so one bad or expired code shows one alert and not one for every camera frame.
+  The code that failed is not read again either. Login takes the first tap after
+  typing, and the page stays below its title when the keyboard goes away.
 - A book server that moves (`lofi/serverMove.ts`): its old address only points
   to the new one, and the login gets lost on the way, so covers, books, places
   and statuses fail. `store/serverApi.ts` (3 markers) asks at the new address
-  from then on. `components/LoginButton.tsx` (6) signs in there and
+  from then on. `components/LoginButton.tsx` (10) signs in there and
   `auth/saveServerSession.ts` (4) keeps the server with its books, and refuses
   another reader than the one they belong to. The covers take the login of a new
   sign-in (`store/localApi.ts`).
