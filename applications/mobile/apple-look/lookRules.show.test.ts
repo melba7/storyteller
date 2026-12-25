@@ -23,6 +23,17 @@ describe("the show and episode pages", () => {
     },
   )
 
+  it("lets the line under an episode's buttons stay between two steps of the work", () => {
+    // From the download to the transcript nothing is said for a moment, and the notes under the
+    // line would jump up and down again.
+    const line = code("EpisodeStatusLine")
+    expect(line).toMatch(/setTimeout\([^]*words === "" \? STAYS : 0,?\s*\)/)
+    expect(line).toMatch(/words === "" \? kept : \{ words, spoken \}/)
+    expect(code("EpisodeBody")).toMatch(
+      /<EpisodeStatusLine key=\{episode\.id\} episodeId=\{episode\.id\} \/>/,
+    )
+  })
+
   it("says in the middle of its half that an episode is gone", () => {
     expect(code("PaneScroll")).toMatch(/flexGrow: 1/)
   })

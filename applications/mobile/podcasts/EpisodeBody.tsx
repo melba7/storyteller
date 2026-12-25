@@ -157,7 +157,7 @@ export function EpisodeBody({
               </View>
             </View>
           </View>
-          <EpisodeStatusLine episodeId={episode.id} />
+          <EpisodeStatusLine key={episode.id} episodeId={episode.id} />
         </View>
         <EpisodeNotes episode={episode} show={show} problem={problem} />
         <EpisodeChapters episodeId={episode.id} />
