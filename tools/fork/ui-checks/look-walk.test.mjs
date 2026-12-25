@@ -85,21 +85,24 @@ test("the reader gets time to draw its book before a sheet opens over it", async
   assert.ok(sheet.jpg)
 })
 
-test("a fold or a turn must show, but nothing moves between half and fully open", async () => {
-  const run = walkOn(["pages=home", "at=closed,half,open,open-tall"])
+test("every fold and turn must show, but for the last half of opening it", async () => {
+  const run = walkOn(["pages=home,show", "at=closed,half,open,open-tall"])
   await run.go()
-  const moves = run.steps.filter(({ hinge, turn }) => hinge ?? turn)
+  const moves = run.steps.filter(
+    ({ hinge, turn }) => hinge !== undefined || turn,
+  )
   assert.deepEqual(
     moves.map(({ hinge, turn, changes }) => [hinge ?? turn, changes ?? false]),
     [
+      [0, true],
       [130, true],
       [180, false],
       ["landscape-left", true],
+      ["portrait", true],
+      [130, true],
+      [0, true],
     ],
   )
-  const [first] = run.steps
-  assert.equal(first.hinge, 0)
-  assert.equal(first.changes, true)
 })
 
 test("a picture that was taken before anything moved is named", async () => {
@@ -132,6 +135,10 @@ test("in Split View the app is taken into a half once, and out again", async () 
     finger ? { gap: 0.98 } : {},
   )
   await run.go()
+  // It goes there from Books home, because a keyboard would be in the finger's way.
+  const way = run.steps.findIndex(({ finger }) => finger)
+  assert.equal(run.steps[way - 1].open, "storyteller:///")
+  assert.ok(run.steps.slice(way + 1).some(({ open }) => /show$/.test(open)))
   await run.walk.leaveHalf()
   assert.deepEqual(taken(run), [
     "home open",

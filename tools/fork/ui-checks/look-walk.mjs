@@ -125,27 +125,29 @@ export class Walk {
     return true
   }
 
-  /** Folds and turns the phone, or takes the app into one half of it. The last step has `more`. */
+  /** Folds and turns the phone, or takes the app into one half of it. A fold can have `more`. */
   async moveTo(next, more) {
-    const { hinge, turn, into, screen } = this.places[next]
+    const { hinge, turn, into } = this.places[next]
     const from = this.places[this.position] ?? {}
     if (from.out) await this.leaveHalf()
-    // Only between half and fully open does a page stay as it is.
-    const changes =
-      this.position !== null && (from.turn !== turn || from.screen !== screen)
-    this.position = into ? "open" : next
     const held = {
       ...(from.turn !== turn && { turn }),
       ...(from.hinge !== hinge && { hinge }),
-      ...(changes && { changes }),
     }
+    // Only when a half folded phone is opened all the way can everything stay as it is.
+    const opened = from.hinge === 130 && held.hinge === 180 && !held.turn
+    const moves = Object.keys(held).length > 0
+    if (moves && this.position !== null && !opened) held.changes = true
+    this.position = into ? "open" : next
     if (!into) return this.step({ ...held, ...more })
-    if (Object.keys(held).length > 0) await this.step(held)
+    if (moves) await this.step(held)
+    // From its first page: the finger does not get past a keyboard.
+    await this.go("", { first: 500 })
+    this.open = null
     const { gap, error } = await this.finger(into)
     if (!(gap > 0.85))
       throw new Error(`${next}: ${error ?? "the app did not go there"}`)
     this.position = next
-    return more ? this.step(more) : null
   }
 
   /** Gives the app the whole screen again, when it is in one half of it. */
@@ -164,6 +166,8 @@ export class Walk {
   // --- The pictures ------------------------------------------------------------------------------
   /** Opens the page if it is not open yet, in this position and look, and takes its picture. */
   async arrive({ page, position, look }, ids, picture) {
+    if (position !== this.position && this.places[position].into)
+      await this.moveTo(position)
     const opens = this.open !== page
     const moves = position !== this.position
     if (look !== this.look) {

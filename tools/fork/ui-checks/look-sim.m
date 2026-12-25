@@ -39,8 +39,10 @@
 #define FOLDED @"1398x2034"
 // An app that uses less than this part of one processor core is at rest.
 #define RESTING 0.12
-// iOS takes at least this long to turn a page with the phone, in ms.
+// iOS takes at least this long to turn a page with the phone, in ms, and to half fold it: then the
+// page is blurred below the hinge, stands still so, and is clear again within about a second.
 #define TURNING 350
+#define FOLDING 500
 // An app that has used this much of a processor for its JavaScript, in ms, has begun to run it, and
 // one that has used this much since a link was opened has heard of it.
 #define BEGUN 50
@@ -68,9 +70,10 @@ static int familyOf(int app, int *pids, int room) {
 }
 
 // The processor time that these processes have used for the screen since the last call, in ms.
-// `script` becomes all the time of the thread that runs the app's JavaScript.
+// `script` becomes all the time of the thread that runs the app's JavaScript. macOS names a thread by
+// its address, and two processes have theirs in the same places.
 static double workSince(int app, double *script) {
-    static struct { uint64_t thread; double ms; } known[1024], found[1024];
+    static struct { int pid; uint64_t thread; double ms; } known[1024], found[1024];
     static int count = 0;
     int pids[16], family = familyOf(app, pids, 16), n = 0;
     double work = 0;
@@ -83,9 +86,10 @@ static double workSince(int app, double *script) {
             if (proc_pidinfo(pids[p], PROC_PIDTHREADINFO, threads[i], &info, sizeof info) != sizeof info) continue;
             double ms = (info.pth_user_time + info.pth_system_time) / 1e6, before = 0;
             for (int k = 0; k < count; k++)
-                if (known[k].thread == threads[i]) before = known[k].ms;
-            if (info.pth_curpri >= FOR_THE_SCREEN && count > 0) work += ms - before;
+                if (known[k].pid == pids[p] && known[k].thread == threads[i]) before = known[k].ms;
+            if (info.pth_curpri >= FOR_THE_SCREEN && count > 0) work += fmax(0, ms - before);
             if (strstr(info.pth_name, "react.runtime.JavaScript")) *script += ms;
+            found[n].pid = pids[p];
             found[n].thread = threads[i];
             found[n++].ms = ms;
         }
@@ -140,6 +144,7 @@ static NSDictionary *step(id device, NSDictionary *order) {
     // When an app that is starting began to run its own JavaScript: never, so far.
     double beganAt = order[@"start"] && script < BEGUN ? INFINITY : 0;
     BOOL changes = [order[@"changes"] boolValue];
+    double hinge = number(order, @"hinge", 0), least = hinge > 0 && hinge < 180 ? FOLDING : order[@"turn"] ? TURNING : 0;
     uint32_t seed = 0;
     BOOL ended = NO;
     int looks = 0;
@@ -167,7 +172,7 @@ static NSDictionary *step(id device, NSDictionary *order) {
             }
             double since = t - fmax(movedAt, busyAt), need = changedAt ? quiet : first;
             // When the app is late, its page lies on its side for a moment before iOS turns it.
-            if (order[@"turn"] && movedAt - changedAt < TURNING) need = first;
+            if (movedAt - changedAt < least) need = first;
             if (!changedAt && (changes || (order[@"open"] && pid && script - unheard < HEARD))) need = limit;
             // iOS shows a black screen until the app has drawn itself for it. No page is that empty.
             if (since >= need && movedAt >= beganAt && coloursIn(last) > 2) { ended = YES; break; }

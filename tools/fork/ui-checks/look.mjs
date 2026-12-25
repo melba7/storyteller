@@ -74,7 +74,8 @@ const made = await took("covers and sounds", () => media(HERE, CACHE))
 const udid = await took("simulator", () => phoneOf(LANE, order.phone))
 await took("letters", () => dress(udid, TEXTS[order.text], order.looks[0]))
 allowLinks(udid, id)
-const hands = new Hands(buildHands(HERE, CACHE), udid)
+const program = await took("look-sim", () => buildHands(HERE, CACHE))
+const hands = new Hands(program, udid)
 const served = join(CACHE, `look-served-${PORT}`)
 const library = new Library({
   udid,
@@ -120,7 +121,8 @@ const empty = order.pages.filter(({ kind }) => kind === "empty")
 const full = order.pages.filter(({ kind }) => kind !== "empty")
 walk.end()
 // An app can only go into one half of the phone when it is open.
-await walk.moveTo(order.at.find((name) => !walk.places[name].into) ?? "open")
+const first = order.at.find((name) => !walk.places[name].into) ?? "open"
+await took(`the phone ${first}`, () => walk.moveTo(first))
 let ids = order.fresh || empty.length > 0 ? null : library.kept(HERE)
 serve(HERE, served, PORT)
 if (ids)

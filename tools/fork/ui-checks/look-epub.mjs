@@ -4,8 +4,11 @@
 import { xml } from "./look-draw.mjs"
 import { CHAPTERS, LAMP, paragraphs } from "./look-lamp.mjs"
 
-/** How long one chapter's sound is, in seconds. look.sh makes one silent sound for all of them. */
-export const CHAPTER_SECONDS = 1483
+/**
+ * How long one chapter's sound is, in seconds. look.sh makes one silent sound for all of them. The
+ * half second keeps the app's sum of its parts from showing as 24:42.
+ */
+export const CHAPTER_SECONDS = 1483.5
 /**
  * Where its first sentence is heard. The reader always comes back to a chapter's first page when the
  * phone is folded, and the players should not stand at 0:00 then. What comes before belongs to the
