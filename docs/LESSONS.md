@@ -810,6 +810,11 @@ One line per lesson.
   the clock and the home bar by itself. A symbol there slid out of its small box
   and was gone, only in the bar at the top of an open iPhone Duo. Give such a
   view `ignoreSafeArea="all"`.
+- 2026-12-25: a second tap on the chosen tab left the title cut on the closed
+  iPhone Duo. iOS slides the bar away while the page scrolls, so the top that
+  react-native-screens asks for once lies a bar's height too low. A check that
+  only asks whether something is on the page does not see that: `duo-tabs.sh`
+  compares where the switch stands before and after.
 - `PressableScale` puts `style` on the scaled view inside its Pressable, and
   `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
   leaves the Pressable as wide as its fixed children, so a `flex: 1` text
