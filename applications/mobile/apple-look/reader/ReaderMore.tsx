@@ -15,7 +15,7 @@ import {
 } from "@/store/localApi"
 
 import { TapMenu } from "@/apple-look/TapMenu"
-import { speedText } from "@/apple-look/bookPlayerChips"
+import { speedWords } from "@/modules/podcasts/playerLook"
 
 import { BarButton } from "./BarButton"
 import { moreEntries, toldBy } from "./moreMenu"
@@ -51,7 +51,7 @@ export function ReaderMore({
   const entries = moreEntries({
     voice: format === "readaloud",
     sentences,
-    speed: speedText(speeds.reading),
+    speed: speedWords(speeds.reading).text,
     sleep: sleep.on,
     sounds: sounds.offered ? sounds.on : null,
     scrolls,

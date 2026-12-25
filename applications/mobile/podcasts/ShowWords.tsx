@@ -9,11 +9,7 @@ import { BUTTON } from "@/apple-look/look"
 import { type Rgb } from "@/apple-look/tone"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
-import {
-  publisherHref,
-  pushOnce,
-  timedPress,
-} from "@/modules/podcasts/routes"
+import { publisherHref, pushOnce, timedPress } from "@/modules/podcasts/routes"
 import { fitsTwoLines } from "@/modules/podcasts/showPage"
 
 import { usePageFrame } from "./usePageFrame"

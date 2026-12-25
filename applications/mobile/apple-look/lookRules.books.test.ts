@@ -9,8 +9,7 @@ import { SCREENS, imported } from "./lookRules"
 const GRID = SCREENS.get(join("apple-look", "books", "BooksGrid.tsx")) ?? ""
 /** The page around it, which says what stands there without books. */
 const PAGE = SCREENS.get(join("components", "BookGrid.tsx")) ?? ""
-const SEARCH =
-  SCREENS.get(join("apple-look", "books", "BooksSearch.tsx")) ?? ""
+const SEARCH = SCREENS.get(join("apple-look", "books", "BooksSearch.tsx")) ?? ""
 
 describe("Books lists", () => {
   it("shows an empty grid as an icon, a title and a line under it", () => {

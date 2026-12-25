@@ -20,6 +20,8 @@ import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { BelowBar, ScreenBar } from "@/podcasts/ScreenBar"
+import { TopShade } from "@/podcasts/TopShade"
+import { useBarOverPicture } from "@/podcasts/useBarOverPicture"
 import { useClearTop } from "@/podcasts/useClearTop"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 import { useGetBookQuery, useListBooksQuery } from "@/store/localApi"
@@ -95,7 +97,8 @@ function Page({
   const page = useBookColors(book)?.page ?? PLAIN_PAGE
   const beside = useStandingFold() !== null
   // The cover starts where an episode's picture does.
-  const { marginTop, barHeight } = useEpisodeTop()
+  const { marginTop } = useEpisodeTop()
+  const { barHeight, away, onScroll } = useBarOverPicture()
   const focused = useIsFocused()
   const available = useAvailableFormats(book)
   const { refetch } = useListAllServerBooks()
@@ -128,6 +131,8 @@ function Page({
           className="flex-1"
           style={ground}
           contentInsetAdjustmentBehavior="automatic"
+          scrollEventThrottle={32}
+          onScroll={onScroll}
           refreshControl={
             serverUuid ? (
               <RefreshControl
@@ -149,6 +154,7 @@ function Page({
             <BookPills book={book} available={available} act={act} />
           </Words>
         </ScrollView>
+        <TopShade page={colorOf(page)} shown={away} barHeight={barHeight} />
       </Halves>
       {focused ? (
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
