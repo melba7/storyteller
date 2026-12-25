@@ -55,6 +55,8 @@ down_to() {
 }
 # The words in the empty field are cut short on the open phone.
 field() { tap_on "episodes and words said" || tap_on "Search podcasts"; }
+# The first show found, whose row has the button "Follow NAME".
+found_show() { names | sed -n 's/.*"Follow \([^"]*\)".*/\1/p' | head -n 1; }
 
 walk() {
   drive_open 9 || return 1
@@ -85,10 +87,11 @@ walk() {
     sleep 4
     step search-typed true
     names | grep -v RCT | head -n 30
-    step search-held hold "harbor" Share
+    step search-2 scroll_down 1
+    page_down search 3 3
+    scroll_up 4
+    step search-held hold "^$(found_show)," Share
     close_menu
-    page_down search 3
-    scroll_up 3
     step search-transcripts tap_on "^Transcripts"
   fi
 }

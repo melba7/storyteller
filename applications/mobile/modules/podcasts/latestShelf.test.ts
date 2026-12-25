@@ -5,7 +5,6 @@ import {
   LATEST_SHELF_CAP,
   gridColumns,
   gridTileSize,
-  hasNotes,
   latestShelfTiles,
   peekSize,
   tileLine,
@@ -181,9 +180,11 @@ describe("tilePreview", () => {
 })
 
 describe("the preview card", () => {
+  const long = "word ".repeat(100)
+
   it("is tall enough for the notes, and shorter without them", () => {
-    const withNotes = peekSize(true)
-    const without = peekSize(false)
+    const withNotes = peekSize(long, long)
+    const without = peekSize(long, null)
     // 16 + 64 picture + 12 + 4 x 24 title + 6 + 6 x 22 notes + 16 = 342 at Mo's text size.
     expect(withNotes.height).toBeGreaterThanOrEqual(342)
     // The same without the notes and their gap is 204.
@@ -192,9 +193,18 @@ describe("the preview card", () => {
     expect(without.width).toBe(withNotes.width)
   })
 
-  it("knows notes that hold no words", () => {
-    expect(hasNotes(null)).toBe(false)
-    expect(hasNotes("<p> </p>")).toBe(false)
-    expect(hasNotes("<p>Hello</p>")).toBe(true)
+  it("has no empty half under a short title and short notes", () => {
+    const short = peekSize("The stove", `<p>${"x".repeat(60)}</p>`)
+    // The picture's row, one line of title and two of notes.
+    expect(short.height).toBe(108 + 26 + 6 + 2 * 24)
+    expect(short.height).toBeLessThan(peekSize(long, long).height)
+  })
+
+  it("keeps no room for notes that hold no words", () => {
+    const none = peekSize("The stove", null)
+    expect(peekSize("The stove", "<p> </p>")).toEqual(none)
+    expect(peekSize("The stove", "<p>Hello</p>").height).toBeGreaterThan(
+      none.height,
+    )
   })
 })

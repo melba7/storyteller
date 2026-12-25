@@ -5,7 +5,7 @@ import { type AccessibilityProps, View } from "react-native"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
 import { Text } from "@/components/ui/text"
-import { hasNotes, peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
+import { peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
 import { episodeHref, type previewHref } from "@/modules/podcasts/routes"
@@ -125,7 +125,7 @@ export function EpisodePeek({
     <SpokenTile tile={children}>
       <Link href={href ?? episodeHref(segments, episode.id, from)} asChild>
         <Link.Trigger>{children}</Link.Trigger>
-        <Link.Preview style={peekSize(hasNotes(episode.notes))}>
+        <Link.Preview style={peekSize(episode.title, episode.notes)}>
           <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
         </Link.Preview>
         <Link.Menu>
