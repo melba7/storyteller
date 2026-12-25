@@ -4,10 +4,10 @@ import { View } from "react-native"
 
 import { useReaderFormSheetBottomInset } from "@/components/toolbarItems/readerFormSheetLayout"
 
-import { SheetGroups } from "../GroupedList"
-import { ReaderTheme } from "../ReaderTheme"
-import { SheetTop, useSheetFrame } from "../SheetTop"
-import { SheetTone } from "../Tone"
+import { SheetGroups } from "@/apple-look/GroupedList"
+import { ReaderTheme } from "@/apple-look/ReaderTheme"
+import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
+import { SheetTone } from "@/apple-look/Tone"
 
 /**
  * iOS's own top with the title, and below it what the sheet holds. `height` is the sheet's own, or

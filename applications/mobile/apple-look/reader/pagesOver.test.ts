@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { readerBehind } from "./pagesOver"
+import { isOverReader, readerBehind } from "./pagesOver"
 
 /** The app's stack with the reader and these pages over it. */
 const stack = (...over: string[]) => ({
@@ -46,5 +46,13 @@ describe("the reader's page behind other pages", () => {
 
   it("is drawn as long as nobody knows the stack", () => {
     expect(readerBehind(undefined, "reader").drawn).toBe(true)
+  })
+})
+
+describe("a sheet that the reader and the player both open", () => {
+  it("lies over the reader or over the player, whichever is nearer", () => {
+    expect(isOverReader(stack("sleep"), "over-0")).toBe(true)
+    expect(isOverReader(stack("listen/[uuid]", "sleep"), "over-1")).toBe(false)
+    expect(isOverReader(undefined, "over-0")).toBe(false)
   })
 })

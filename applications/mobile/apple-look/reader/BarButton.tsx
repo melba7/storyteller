@@ -5,7 +5,7 @@ import { Pressable, type StyleProp, type ViewStyle } from "react-native"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { SFIcon } from "@/podcasts/SFIcon"
 
-import { type Symbol } from "../Buttons"
+import { type Symbol } from "@/apple-look/Buttons"
 
 /** A quiet symbol in the ink of the reading theme, dim while it is pressed. */
 export function BarButton({

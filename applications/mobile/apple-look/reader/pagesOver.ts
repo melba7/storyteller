@@ -4,6 +4,7 @@ interface Stack {
   routes: readonly { name: string; key?: string; state?: Stack | undefined }[]
 }
 
+const READER = "read/[uuid]"
 const PLAYER = "listen/[uuid]"
 
 /** Pages one comes back from to the same page of the book. It stays as it is behind them. */
@@ -21,14 +22,18 @@ const OVER = new Set([
   PLAYER,
 ])
 
-/** The names of the pages over the one with this key, or null when it is not in the stack. */
-function namesOver(stack: Stack | undefined, key: string): string[] | null {
+/** The names of the pages under and over the one with this key, or null without it. */
+function around(
+  stack: Stack | undefined,
+  key: string,
+): { under: string[]; over: string[] } | null {
   if (!stack) return null
+  const names = stack.routes.map(({ name }) => name)
   const at = stack.routes.findIndex((route) => route.key === key)
-  if (at >= 0) return stack.routes.slice(at + 1).map(({ name }) => name)
+  if (at >= 0) return { under: names.slice(0, at), over: names.slice(at + 1) }
   for (const { state } of stack.routes) {
-    const names = namesOver(state, key)
-    if (names) return names
+    const found = around(state, key)
+    if (found) return found
   }
   return null
 }
@@ -42,9 +47,17 @@ export function readerBehind(
   stack: Stack | undefined,
   key: string,
 ): { drawn: boolean; covered: boolean } {
-  const names = namesOver(stack, key) ?? []
+  const names = around(stack, key)?.over ?? []
   return {
     drawn: names.every((name) => OVER.has(name)),
     covered: names.includes(PLAYER),
   }
+}
+
+/** Whether the page with this key, a sheet, lies over the reader and not over the player. */
+export function isOverReader(stack: Stack | undefined, key: string): boolean {
+  const below = around(stack, key)?.under.findLast(
+    (name) => name === READER || name === PLAYER,
+  )
+  return below === READER
 }

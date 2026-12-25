@@ -12,11 +12,16 @@ import { pushOnce } from "@/modules/podcasts/routes"
 import { useSetBookPreferencesAsDefaultsMutation } from "@/store/localApi"
 import { type UUID } from "@/uuid"
 
-import { GroupedSection } from "../GroupedList"
-import { ColorRow } from "../settings/ColorRow"
-import { type DarkMode } from "../settings/appearance"
-import { fontFace, fontNames } from "../settings/reading"
-import { ActionRow, LinkRow, MenuRow, StepperRow } from "../settings/rows"
+import { GroupedSection } from "@/apple-look/GroupedList"
+import { ColorRow } from "@/apple-look/settings/ColorRow"
+import { type DarkMode } from "@/apple-look/settings/appearance"
+import { fontFace, fontNames } from "@/apple-look/settings/reading"
+import {
+  ActionRow,
+  LinkRow,
+  MenuRow,
+  StepperRow,
+} from "@/apple-look/settings/rows"
 
 import { SizeButtons } from "./SizeButtons"
 import { ThemeChips } from "./ThemeChips"

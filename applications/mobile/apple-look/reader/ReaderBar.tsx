@@ -8,8 +8,8 @@ import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { type useBookSounds } from "@/lofi/useBookSounds"
 
-import { GlassCapsule } from "../GlassCapsule"
-import { BUTTON } from "../look"
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { BUTTON } from "@/apple-look/look"
 
 import { BarButton } from "./BarButton"
 import { ReaderMore } from "./ReaderMore"

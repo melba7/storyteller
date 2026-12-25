@@ -7,7 +7,7 @@ import { type ColorTheme } from "@/database/preferencesTypes"
 import { cn } from "@/lib/utils"
 import { pick } from "@/podcasts/haptics"
 
-import { fontFace } from "../settings/reading"
+import { fontFace } from "@/apple-look/settings/reading"
 
 /** Each theme is a round piece of its paper with letters in its ink. */
 export function ThemeChips({

@@ -14,8 +14,8 @@ import {
   useUpdateBookPreferenceMutation,
 } from "@/store/localApi"
 
-import { TapMenu } from "../TapMenu"
-import { speedText } from "../bookPlayerChips"
+import { TapMenu } from "@/apple-look/TapMenu"
+import { speedText } from "@/apple-look/bookPlayerChips"
 
 import { BarButton } from "./BarButton"
 import { moreEntries, toldBy } from "./moreMenu"

@@ -17,8 +17,8 @@ import { type BookWithRelations } from "@/database/books"
 import { nextFragmentPressed, previousFragmentPressed } from "@/store/actions"
 import { useAppDispatch } from "@/store/appState"
 
-import { GlassCapsule } from "../GlassCapsule"
-import { BUTTON, RADIUS } from "../look"
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { BUTTON, RADIUS } from "@/apple-look/look"
 
 import { BarButton } from "./BarButton"
 import { type OpenBook, openContents, openPlayer } from "./readerLinks"

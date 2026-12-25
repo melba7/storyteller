@@ -8,9 +8,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { EmptyState } from "@/podcasts/EmptyState"
 
-import { GlassCapsule } from "../GlassCapsule"
-import { Skeleton, SkeletonGroup } from "../Skeleton"
-import { BUTTON } from "../look"
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
+import { BUTTON } from "@/apple-look/look"
 
 import { BarButton } from "./BarButton"
 import { leaveReader } from "./readerLinks"

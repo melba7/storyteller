@@ -4,9 +4,9 @@
 // The reader draws its bars itself: a tap on the page shows and hides them, and the page must not
 // move then. They stand where iOS puts the buttons of all other pages (measured in Apple Podcasts on
 // Mo's iPhone Duo): in the strip at the side, which holds the clock too, or in a row on top.
-import { STRIP, lyingFold, standingFold } from "../foldRules"
-import { BUTTON, SPACE } from "../look"
-import { fillsScreen } from "../sheetFrame"
+import { STRIP, lyingFold, standingFold } from "@/apple-look/foldRules"
+import { BUTTON, SPACE } from "@/apple-look/look"
+import { fillsScreen } from "@/apple-look/sheetFrame"
 
 interface Size {
   width: number

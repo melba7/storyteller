@@ -5,8 +5,8 @@ import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { pick } from "@/podcasts/haptics"
 
-import { groupLineClass, useGroupClass } from "../GroupedList"
-import { steppedValue } from "../settings/steps"
+import { groupLineClass, useGroupClass } from "@/apple-look/GroupedList"
+import { steppedValue } from "@/apple-look/settings/steps"
 
 /** The steps of the text's size, as they were on the slider before. */
 const RANGE = { min: 0.7, max: 2, step: 0.05 }
