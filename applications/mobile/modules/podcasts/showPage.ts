@@ -14,6 +14,9 @@ export const HEAD_COLUMN = 340
 /** Where a list's heading starts in the right half of the open phone, from the glass's upper edge. */
 export const LIST_TOP = 33
 
+/** What a left half that scrolls by itself keeps free under its end, for the mini player. */
+export const PANE_BOTTOM = 104
+
 export interface ShowTop {
   /** The picture is this square, from the page's upper edge. */
   side: number

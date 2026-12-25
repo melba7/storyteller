@@ -1,11 +1,18 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { CloudOff, ListFilter, Podcast, SearchX } from "lucide-react-native"
-import { type ReactNode, useCallback } from "react"
-import { FlatList, RefreshControl, View } from "react-native"
+import { type ReactNode, type RefObject, useCallback } from "react"
+import {
+  FlatList,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  RefreshControl,
+  View,
+} from "react-native"
 
 import { useStandingFold } from "@/apple-look/Halves"
 import { useTone } from "@/apple-look/Tone"
 import { SPACE } from "@/apple-look/look"
+import { useListPlace } from "@/apple-look/useListPlace"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import {
@@ -26,7 +33,7 @@ import { type ShowItem, type ShowList, useShowList } from "./useShowList"
 import { closeOpenRow } from "./useSwipeRow"
 
 /** Every row on this page has the same one, so a row sees no new `here` at a draw. */
-const HERE_SHOW = { show: true }
+export const HERE_SHOW = { show: true }
 
 /** The key function closes over nothing, so the list always gets the same one. */
 function itemKey(item: ShowItem) {
@@ -81,20 +88,33 @@ export function EpisodesHeading({
  * changes the episode and opens no page.
  */
 export function ShowEpisodeList({
+  showId,
   list,
   head,
   bar,
   selection,
+  chosen,
+  onChoose,
 }: {
+  showId: string
   list: ShowList
   head?: ReactNode
   bar: Pick<ReturnType<typeof useBarOverPicture>, "barHeight" | "onScroll">
   selection?: Selection
+  chosen?: string
+  onChoose?: (episodeId: string) => void
 }) {
   const { show, rows, searching, filter } = list
   const tone = useTone()
   const { left, right } = usePageFrame()
-  const field = useFieldUp<ShowItem>(bar.barHeight, searching)
+  // On the open phone the show's page and the page of an episode have this same list at the right.
+  const half = useStandingFold() !== null
+  const place = useListPlace(
+    half ? `show:${showId}` : `page:show:${showId}`,
+    rows.length,
+  )
+  const ref = place.ref as RefObject<FlatList<ShowItem> | null>
+  const field = useFieldUp(ref, bar.barHeight, searching)
   const current = show.data
   // Everything the render function reads is in its list of dependencies, so the list keeps
   // the same one until the show, the selection or the page's sides change.
@@ -113,8 +133,11 @@ export function ShowEpisodeList({
           <EpisodeRow
             episode={item.episode}
             show={current}
-            {...(selection ? { selection } : {})}
             here={HERE_SHOW}
+            from={`show:${current.id}`}
+            chosen={item.episode.id === chosen}
+            {...(selection ? { selection } : {})}
+            {...(onChoose ? { onChoose } : {})}
           />
           {item.kind === "found" && item.spoken ? (
             <SpokenLines
@@ -125,11 +148,14 @@ export function ShowEpisodeList({
           ) : null}
         </View>
       ) : null,
-    [current, selection, tone.ink, left, right],
+    [current, selection, chosen, onChoose, tone.ink, left, right],
   )
+  const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    place.onScroll(event)
+    bar.onScroll(event)
+  }
   return (
     <FlatList<ShowItem>
-      ref={field.list}
       className="flex-1"
       style={{ backgroundColor: tone.page }}
       onScrollBeginDrag={closeOpenRow}
@@ -141,8 +167,8 @@ export function ShowEpisodeList({
       windowSize={7}
       keyExtractor={itemKey}
       contentInsetAdjustmentBehavior="automatic"
-      scrollEventThrottle={32}
-      onScroll={bar.onScroll}
+      {...place}
+      onScroll={onScroll}
       scrollsToTop={selection?.on !== true}
       refreshControl={
         <RefreshControl
@@ -170,7 +196,6 @@ export function ShowEpisodeList({
       ListFooterComponent={field.footer}
       renderItem={renderItem}
       strictMode
-      extraData={selection?.selected}
     />
   )
 }
@@ -178,7 +203,6 @@ export function ShowEpisodeList({
 /** The place of the rows while there are none: still loading, or why not and what to do. */
 function NoEpisodes({ list }: { list: ShowList }) {
   const { show, episodes, found, searching, filter } = list
-  const tone = useTone()
   const { left, right } = usePageFrame()
   if (episodes.loading || (searching && found.searching))
     return <RowsSkeleton place="page" episodes />
@@ -187,16 +211,6 @@ function NoEpisodes({ list }: { list: ShowList }) {
     // them: on the closed iPhone Duo they stay clear of the button strip.
     <View style={{ paddingLeft: left, paddingRight: right }}>
       <EmptyState
-        {...(tone.kind === "cover"
-          ? {
-              colors: {
-                ink: "#ffffff",
-                tint: tone.quiet,
-                rest: tone.card,
-                top: tone.page,
-              },
-            }
-          : {})}
         {...(searching
           ? {
               icon: SearchX,
@@ -241,6 +255,8 @@ function NoEpisodes({ list }: { list: ShowList }) {
  */
 export function ShowEpisodes({
   showId,
+  chosen,
+  onChoose,
 }: {
   showId: string
   /** The episode at the left, whose row is marked. */
@@ -249,5 +265,13 @@ export function ShowEpisodes({
   onChoose?: (episodeId: string) => void
 }) {
   const list = useShowList(showId)
-  return <ShowEpisodeList list={list} bar={useBarOverPicture()} />
+  return (
+    <ShowEpisodeList
+      showId={showId}
+      list={list}
+      bar={useBarOverPicture()}
+      {...(chosen === undefined ? {} : { chosen })}
+      {...(onChoose ? { onChoose } : {})}
+    />
+  )
 }
