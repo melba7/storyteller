@@ -196,9 +196,8 @@ kept for 14 days, and the summary is on the run's page.
   cannot be driven by Maestro: keep `smoke` and `scroll` and say so.
 - **The search field does not take the address.** A tap on the Search tab opens
   its page without the keyboard, so the flow then taps the field by its hint
-  "Shows, Episodes, and More". If that does not work, the first fix is a
-  longer wait or a tap on the field's own label in
-  `flows/lib/follow-and-play.yaml`.
+  "Shows, Episodes, and More". If that does not work, the first fix is a longer
+  wait or a tap on the field's own label in `flows/lib/follow-and-play.yaml`.
 - **The app does not start on a simulator, or stops with a keychain error.** The
   simulator build is unsigned (`CODE_SIGNING_ALLOWED=NO`), like Fork CI's. If
   the keychain refuses an unsigned app, build with ad-hoc signing instead.
@@ -278,10 +277,11 @@ finds a name in that list. `duo-drive.sh` wraps all of it for other scripts:
 and `picture NAME`. A NAME is an accessibility label, a testID or words on the
 screen; `^NAME` is the start of one and `NAME#2` the second one called so.
 
-`duo-steps.sh` takes a walk that is written in the order itself, one word for each
-step, with a picture after it: `tab=Library tap=Shows tap=The_Copper_Hour back
-is=The_Copper_Kitchen`. Its first lines name all the words. With it a fault can be
-tried again without a new script.
+`duo-steps.sh` takes a walk that is written in the order itself, one word for
+each step, with a picture after it:
+`tab=Library tap=Shows tap=The_Copper_Hour back is=The_Copper_Kitchen`. Its
+first lines name all the words. With it a fault can be tried again without a new
+script.
 
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long
