@@ -10,10 +10,7 @@ import {
 
 import { PlayerRow } from "@/apple-look/player/PlayerRow"
 import { PlayerTransport } from "@/apple-look/player/PlayerTransport"
-import { speedWord } from "@/apple-look/player/speedSteps"
-import { openSleep, useBookSleepWords } from "@/lofi/useBookSleep"
 import { type useBookSounds } from "@/lofi/useBookSounds"
-import { openBookSpeed } from "@/lofi/useBookSpeed"
 import { AirPlayView } from "@/modules/podcasts/airPlayView"
 import { Storyteller } from "@/modules/readium"
 import { AirPlayButton } from "@/podcasts/AirPlayButton"
@@ -21,12 +18,12 @@ import { useAppSelector } from "@/store/appState"
 import {
   getIsAudioLoading,
   getIsPlaying,
-  getPlaybackRate,
 } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
 import { ChapterBar } from "./ChapterBar"
 import { chapterAfter } from "./bookChapters"
+import { useBookSleepMenu, useBookSpeedMenu } from "./useBookMenus"
 import { useChapterMoves, usePlayingChapter } from "./useChapterMoves"
 
 /** Speed, back 15, play or pause, forward 30 and the sleep timer. */
@@ -40,18 +37,14 @@ export function BookTransport({
 }) {
   const playing = useAppSelector(getIsPlaying)
   const loading = useAppSelector(getIsAudioLoading)
-  const speed = useAppSelector(getPlaybackRate)
-  const sleep = useBookSleepWords()
+  const speed = useBookSpeedMenu(uuid)
+  const sleep = useBookSleepMenu()
   const skip = (seconds: number) => () => {
     if (ready) void Storyteller.seekBy(seconds)
   }
   return (
     <PlayerTransport
-      speed={{
-        text: speedWord(speed),
-        label: `Playback speed, ${speed} times`,
-        onPress: () => openBookSpeed(uuid),
-      }}
+      speed={speed}
       back={{
         symbol: "gobackward.15",
         fallback: RotateCcw,
@@ -73,7 +66,7 @@ export function BookTransport({
         label: "Forward 30 seconds",
         onPress: skip(30),
       }}
-      sleep={{ ...sleep, onPress: openSleep }}
+      sleep={sleep}
     />
   )
 }
@@ -164,7 +157,7 @@ export function BookPlayerRow({
           key: "chapters",
           symbol: "list.bullet",
           fallback: List,
-          label: "Chapters",
+          label: chapters ? "Close Chapters" : "Chapters",
           lit: chapters,
           onPress: onChapters,
         },

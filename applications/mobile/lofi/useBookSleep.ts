@@ -50,9 +50,11 @@ export function useBookSleep() {
     const deadline = Date.now() + duration
     dispatch(sleepTimerSlice.actions.started({ deadline, duration }))
   }
+  const count = running === null ? null : running / 60_000
   return {
     on: atChapterEnd || running !== null,
-    atChapterEnd,
+    /** The minutes that were chosen, while they count down. A test's seconds are none. */
+    running: Number.isInteger(count) ? count : null,
     ends: hasChapters
       ? [{ id: CHAPTER_END, title: "End of Chapter", chosen: atChapterEnd }]
       : [],

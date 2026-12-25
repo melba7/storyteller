@@ -7,7 +7,7 @@ import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { ChapterList, ChapterShapes } from "./ChapterList"
 import { usePlayingChapter } from "./PlayerNowPlaying"
 import { BookmarksPage, NotesPage, PanelAction } from "./PlayerPages"
-import { ClearQueue, PlayerQueue } from "./PlayerQueue"
+import { PlayerQueue } from "./PlayerQueue"
 import { type PlayerPanel } from "./playerPanel"
 
 const HEADINGS = {
@@ -40,7 +40,6 @@ export function panelContent({
     return {
       key: panel,
       heading,
-      action: <ClearQueue />,
       top:
         chapters.length > 0 ? (
           <PlayingChapter

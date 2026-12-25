@@ -15,7 +15,6 @@ import { moveBetween, rowLabel } from "@/modules/podcasts/upNext"
 
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
-import { PanelAction } from "./PlayerPages"
 import {
   QUEUE_TEXT_INSET,
   QueueRowContent,
@@ -30,27 +29,15 @@ import { useEpisodesByIds } from "./hooks"
 import { useSheet } from "./playerSheetContext"
 import { useDownloadStates } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
-import { confirmClear, moveQueued, removeQueued, useUpNext } from "./useUpNext"
+import { moveQueued, removeQueued, useUpNext } from "./useUpNext"
 
 /** What `DragList` keeps free under its rows by itself. */
 const LIST_FOOT = 24
 
-/** Clear, beside the panel's name. Nothing while the queue is empty. */
-export function ClearQueue() {
-  const count = useUpNext().length
-  if (count === 0) return null
-  return (
-    <PanelAction
-      title="Clear"
-      accessibilityLabel="Clear Up Next"
-      onPress={() => confirmClear(count)}
-    />
-  )
-}
-
 /**
  * "Up Next", in place of the artwork: the queue with its rows dragged by their handles, swiped to
  * download or remove, and held for a menu. It shares its data and its rows with the Up Next page.
+ * "Clear Up Next" is in the player's "…" menu.
  */
 export function PlayerQueue() {
   const { fontScale } = useWindowDimensions()
@@ -74,11 +61,14 @@ export function PlayerQueue() {
   return (
     <View className="flex-1">
       {queue.length === 0 ? (
-        <ScrollView showsVerticalScrollIndicator={false}>
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
           <EmptyState
             icon={ListMusic}
             title="Nothing in Up Next"
-            body="Swipe an episode in a list to the right, or tap its three dots, to play it next."
+            body="Swipe an episode to the right to play it next."
             colors={sheet}
           />
         </ScrollView>

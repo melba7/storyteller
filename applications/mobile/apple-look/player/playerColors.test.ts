@@ -7,6 +7,7 @@ import {
   hexOf,
   pillColor,
   playerColors,
+  quietFill,
 } from "@/apple-look/player/playerColors"
 import { contrastBetween } from "@/modules/podcasts/artworkTint"
 
@@ -54,6 +55,33 @@ describe("the player's colours", () => {
             least = Math.min(
               least,
               contrastBetween(colors.tint, groundAt(colors, at)),
+            )
+        }
+    expect(least).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("lets the words of Skip Ad be read on their quiet capsule", () => {
+    // The last row stands at .72 of the glass on the open phone and at .94 on the closed one.
+    const over = (fill: string, ground: string) => {
+      const share = parseInt(fill.slice(7), 16) / 255
+      const part = (color: string, from: number) =>
+        parseInt(color.slice(from, from + 2), 16)
+      const mixed = (from: number) =>
+        part(ground, from) + (part(fill, from) - part(ground, from)) * share
+      return hexOf([mixed(1), mixed(3), mixed(5)])
+    }
+    let least = 21
+    for (let hue = 0; hue < 360; hue += 10)
+      for (const chroma of [0, 0.08, 0.14, 0.3])
+        for (const lightness of [0.05, 0.3, 0.45, 0.6, 0.95]) {
+          const colors = playerColors(coverPalette([lightness, chroma, hue]))
+          for (const at of [0.7, 0.85, 1])
+            least = Math.min(
+              least,
+              contrastBetween(
+                colors.quiet,
+                over(quietFill(colors), groundAt(colors, at)),
+              ),
             )
         }
     expect(least).toBeGreaterThanOrEqual(4.5)

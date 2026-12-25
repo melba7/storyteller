@@ -2,29 +2,26 @@
 // FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
 import { useLocalSearchParams, useRouter } from "expo-router"
-import { BookOpen } from "lucide-react-native"
-import { type ReactNode, useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { View } from "react-native"
 
 import { toTheTabs } from "@/apple-look/goToSection"
 import { CloseButton } from "@/apple-look/player/PlayerBars"
 import { PlayerFrame } from "@/apple-look/player/PlayerFrame"
-import { usePlayerColors } from "@/apple-look/player/PlayerGround"
 import {
   PictureShape,
   TrackShape,
   TransportShape,
 } from "@/apple-look/player/PlayerShapes"
-import { pillColor, playerColors } from "@/apple-look/player/playerColors"
+import { playerColors } from "@/apple-look/player/playerColors"
 import { useBookPlayerPage } from "@/lofi/bookPlayerPage"
-import { SFIcon } from "@/podcasts/SFIcon"
 import { useAppDispatch } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
 import { BookPlayer } from "./BookPlayer"
-import { TroubleWays, TroubleWords } from "./BookTrouble"
+import { BookTrouble } from "./BookTrouble"
 import { type BookFormat } from "./playingBook"
 
 export function BookPlayerPage() {
@@ -80,56 +77,31 @@ export function BookPlayerPage() {
       />
     )
   }
-  if (isLoading || isUninitialized) {
-    return (
-      <Without
-        title={null}
-        picture={(width, height) => (
-          <PictureShape width={width} height={height} />
-        )}
-        track={<TrackShape />}
-        transport={<TransportShape />}
-        onClose={close}
-      />
-    )
-  }
+  if (isLoading || isUninitialized) return <Opening onClose={close} />
   return (
-    <Without
-      title="Book Not Found"
-      picture={(width, height) => <NoBook width={width} height={height} />}
-      track={<TroubleWords words="It may have been removed from this phone." />}
-      transport={<TroubleWays main={{ label: "Go Back", onPress: close }} />}
+    <BookTrouble
+      problem="missing"
+      colors={playerColors(null)}
       onClose={close}
     />
   )
 }
 
-/** The frame without a book. Everything keeps the place it has with one. */
-function Without({
-  title,
-  picture,
-  track,
-  transport,
-  onClose,
-}: {
-  /** Null while the book is looked up: its lines keep their place. */
-  title: string | null
-  picture: (width: number, height: number) => ReactNode
-  track: ReactNode
-  transport: ReactNode
-  onClose: () => void
-}) {
+/** While the book is looked up. Everything keeps the place it has with one. */
+function Opening({ onClose }: { onClose: () => void }) {
   return (
     <PlayerFrame
       testID="books-player"
       colors={playerColors(null)}
       playing={false}
-      picture={picture}
-      over={title ? null : " "}
-      title={title ?? " "}
-      second={title ? null : { label: " " }}
-      track={track}
-      transport={transport}
+      picture={(width, height) => (
+        <PictureShape width={width} height={height} />
+      )}
+      over=" "
+      title=" "
+      second={{ label: " " }}
+      track={<TrackShape />}
+      transport={<TransportShape />}
       middle={<View />}
       row={null}
       panel={null}
@@ -137,22 +109,5 @@ function Without({
       close={<CloseButton label="Close the player" onPress={onClose} />}
       onClose={onClose}
     />
-  )
-}
-
-function NoBook({ width, height }: { width: number; height: number }) {
-  const colors = usePlayerColors()
-  return (
-    <View
-      className="items-center justify-center"
-      style={{ width, height, backgroundColor: pillColor(colors) }}
-    >
-      <SFIcon
-        name="book.closed"
-        size={Math.round(Math.min(width, height) / 4)}
-        color={colors.muted}
-        fallback={BookOpen}
-      />
-    </View>
   )
 }

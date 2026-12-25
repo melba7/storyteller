@@ -3,8 +3,9 @@
 // there, and the phone is folded in between. Its parts, by name:
 //
 //   podcast  the menu, the queue with a row swiped away and the notice about it, the queue through a
-//            fold, a sleep timer and the note of a jump.
-//   book     the menu, the chapters through a fold, a sleep timer.
+//            fold, the menus of the speed and the sleep timer, the note of a jump, and a chapter
+//            held and skipped.
+//   book     the menu, the chapters through a fold, the menus of the speed and the sleep timer.
 //   mini     the mini player held.
 import { existsSync, mkdirSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -117,6 +118,7 @@ async function open(name) {
 /** The places of the player's buttons on the open phone, which both players share. */
 const AT = {
   menu: [903, 208],
+  speed: [553, 347],
   sleep: [789, 347],
   third: [710, 484],
   last: [789, 484],
@@ -128,6 +130,14 @@ async function folded(name) {
   await picture(`${name}-closed`, { position: "closed" })
   await picture(`${name}-half-tall`, { position: "half-tall" })
   await picture(`${name}-open-again`, { position: "open" })
+}
+
+/** The menus that open out of the speed and of the sleep timer, closed again after the picture. */
+async function sides(name) {
+  for (const side of ["speed", "sleep"]) {
+    await picture(`${name}-${side}`, tap(...AT[side]))
+    await walk.step(tap(...AT.empty))
+  }
 }
 
 const PARTS = {
@@ -142,9 +152,15 @@ const PARTS = {
     })
     await folded("podcast-queue")
     await walk.step({ ...tap(...AT.last), quiet: 600 })
-    await picture("podcast-sleep", tap(...AT.sleep))
-    await picture("podcast-sleep-on", { ...tap(266, 448), quiet: 1200 })
+    await sides("podcast")
     await picture("podcast-jumped", { ...tap(...AT.third), quiet: 300 })
+    await open("player-chapters")
+    // The second chapter's row.
+    await picture("podcast-chapter-held", hold(200, 182))
+    await walk.step(tap(...AT.empty))
+    await picture("podcast-chapter-skipped", swipe(380, 182, 60))
+    // It plays again: the app keeps this for the next pictures.
+    await walk.step(swipe(380, 182, 60))
   },
   async book() {
     await open("books-player-playing")
@@ -153,7 +169,7 @@ const PARTS = {
     await picture("book-chapters", tap(...AT.last))
     await folded("book-chapters")
     await walk.step({ ...tap(...AT.last), quiet: 600 })
-    await picture("book-sleep", tap(...AT.sleep))
+    await sides("book")
   },
   async mini() {
     await open("home")

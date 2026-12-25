@@ -106,6 +106,22 @@ appId: ${APP_ID}
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: p67-player-chapters
+- longPressOn:
+    text: "Play chapter .*"
+    index: 1
+- extendedWaitUntil:
+    visible: "Skip This Chapter"
+    timeout: 10000
+- takeScreenshot: p67-player-chapter-held
+- tapOn: "Skip This Chapter"
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertVisible: "Play chapter .*, skipped"
+- takeScreenshot: p67-player-chapter-skipped
+- longPressOn: "Play chapter .*, skipped"
+- tapOn: "Don.t Skip This Chapter"
+- waitForAnimationToEnd:
+    timeout: 5000
 - tapOn: "Close Chapters and show the artwork"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -130,17 +146,22 @@ appId: ${APP_ID}
 - tapOn: "Playback speed .*"
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: p69-player-speed-menu
+- tapOn: "Other Speed…"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p69-player-speed
-- tapOn: "Close the speed choices"
+- tapOn: "Close"
 - waitForAnimationToEnd:
     timeout: 5000
 - tapOn: "Sleep timer.*"
 - waitForAnimationToEnd:
     timeout: 5000
+- takeScreenshot: p70-player-sleep-menu
+- tapOn: "Other Time…"
+- waitForAnimationToEnd:
+    timeout: 5000
 - takeScreenshot: p70-player-sleep
-- scrollUntilVisible:
-    element: "Your own time in minutes, 1 to 720"
-    direction: DOWN
 - tapOn: "Your own time in minutes, 1 to 720"
 - inputText: "25"
 # The first keyboard after a fresh start slides up a second or two after the typing, and moves

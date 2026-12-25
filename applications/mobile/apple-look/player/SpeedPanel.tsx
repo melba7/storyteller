@@ -11,7 +11,13 @@ import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
 
 import { SheetChip } from "./SheetChip"
-import { type SpeedRange, speedAfter, speedOn, speedWord } from "./speedSteps"
+import {
+  type SpeedRange,
+  fingerCanStep,
+  speedAfter,
+  speedOn,
+  speedWord,
+} from "./speedSteps"
 
 const tabular = { fontVariant: ["tabular-nums" as const] }
 
@@ -23,8 +29,9 @@ export interface SpeedTabs<Id extends string> {
 }
 
 /**
- * The speed in large figures, one step slower and faster beside a slider, and the usual speeds.
- * `children` stands below them, such as "Only This Show".
+ * The speed in large figures, a slider for all of them and the usual ones. Beside the slider are
+ * two buttons where its steps are too narrow for a finger. `children` stands below them, such as
+ * "Only This Show".
  */
 export function SpeedPanel<Id extends string = string>({
   value,
@@ -41,15 +48,20 @@ export function SpeedPanel<Id extends string = string>({
   tabs?: SpeedTabs<Id> | undefined
   children?: ReactNode
 }) {
-  const step = (direction: 1 | -1) => {
-    const speed = speedAfter(value, direction, range)
-    if (speed === value) return
-    pick()
-    onChange(speed)
+  const change = (speed: number) => {
+    if (speed !== value) onChange(speed)
   }
+  const step = (direction: 1 | -1) =>
+    change(speedAfter(value, direction, range))
+  const fine = !fingerCanStep(range)
   return (
     <View className="gap-5 pt-1">
-      {tabs ? <Segments {...tabs} label="The speed for" /> : null}
+      {tabs ? (
+        // As wide as such a control gets, in the middle over the figures.
+        <View className="mx-auto w-full max-w-[404px]">
+          <Segments {...tabs} label="The speed for" />
+        </View>
+      ) : null}
       <Text
         variant="pageTitle"
         className="text-center"
@@ -59,30 +71,42 @@ export function SpeedPanel<Id extends string = string>({
         {speedWord(value)}
       </Text>
       <View className="flex-row items-center gap-3">
-        <Step
-          symbol="minus"
-          fallback={Minus}
-          label="Slower"
-          onPress={() => step(-1)}
-        />
-        <Slider
-          accessibilityLabel="Speed"
+        {fine ? (
+          <Step
+            symbol="minus"
+            fallback={Minus}
+            label="Slower"
+            onPress={() => step(-1)}
+          />
+        ) : null}
+        <View
           className="flex-1"
-          start={range.min}
-          stop={range.max}
-          step={range.step}
-          value={value}
-          onValueChange={(next) => {
-            const speed = speedOn(next, range)
-            if (speed !== value) onChange(speed)
-          }}
-        />
-        <Step
-          symbol="plus"
-          fallback={Plus}
-          label="Faster"
-          onPress={() => step(1)}
-        />
+          // One step for a swipe up or down with VoiceOver. iOS's slider jumps by a tenth of itself.
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel="Speed"
+          accessibilityValue={{ text: speedWord(value) }}
+          accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={({ nativeEvent: { actionName } }) =>
+            step(actionName === "increment" ? 1 : -1)
+          }
+        >
+          <Slider
+            start={range.min}
+            stop={range.max}
+            step={range.step}
+            value={value}
+            onValueChange={(next) => change(speedOn(next, range))}
+          />
+        </View>
+        {fine ? (
+          <Step
+            symbol="plus"
+            fallback={Plus}
+            label="Faster"
+            onPress={() => step(1)}
+          />
+        ) : null}
       </View>
       <View className="flex-row gap-2">
         {presets.map((preset) => (
@@ -117,7 +141,10 @@ function Step({
       className="bg-sheet-group size-11 items-center justify-center rounded-full active:opacity-60"
       accessibilityRole="button"
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={() => {
+        pick()
+        onPress()
+      }}
     >
       <SFIcon name={symbol} size={18} color={ink} fallback={fallback} />
     </Pressable>

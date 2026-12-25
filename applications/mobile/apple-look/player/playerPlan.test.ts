@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  HEADING_ROW,
   PAUSED,
   type PlayerContent,
   ROW,
+  SKIP_AD,
+  headHeight,
   lastRowPlaces,
   playerPlan,
   titleLinesFor,
   titleLinesIn,
   transportPlaces,
+  wordsRoom,
 } from "@/apple-look/player/playerPlan"
 import { WINDOWS } from "@/apple-look/player/playerWindows.fixture"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
 
 const PODCAST: PlayerContent = { titleLines: 2, shape: 1, middle: true }
 const names = Object.keys(WINDOWS) as (keyof typeof WINDOWS)[]
@@ -125,6 +130,19 @@ describe("the player's plan", () => {
     expect(flat.panel.height).toBeGreaterThan(500)
   })
 
+  it("gives the queue the room of the chapter's pill on the closed phone, and only there", () => {
+    for (const name of names) {
+      const { panel } = playerPlan(WINDOWS[name], PODCAST)
+      expect(panel.pill, name).toBe(name !== "closed")
+    }
+    const { panel } = playerPlan(WINDOWS.closed, PODCAST)
+    const { fontScale } = WINDOWS.closed
+    const list = panel.height - headHeight(fontScale) - HEADING_ROW
+    // The pill took 60 of it, and there were less than four rows.
+    expect(list / orderRowHeight(fontScale)).toBeGreaterThan(4.7)
+    expect(list / orderRowHeight(fontScale)).toBeLessThan(5)
+  })
+
   it("does not move the block when a panel opens or the title gets longer", () => {
     for (const name of ["closed", "openTall", "halfTall", "iphone"] as const) {
       const short = playerPlan(WINDOWS[name], { ...PODCAST, titleLines: 1 })
@@ -219,6 +237,30 @@ describe("the rows of the block", () => {
       expect(under.at(-1)).toBeCloseTo(over[4] ?? 0, 5)
     }
     expect(lastRowPlaces(342, 1)).toEqual([0])
+  })
+})
+
+describe("Skip Ad in the last row", () => {
+  it("leaves the four middles where they are", () => {
+    const { block } = playerPlan(WINDOWS.closed, PODCAST)
+    const middle = block.left + block.width / 2
+    const places = lastRowPlaces(block.width, 4).map((at) =>
+      Math.round(middle + at),
+    )
+    expect(places).toEqual([64, 149, 233, 318])
+  })
+
+  it("has room for its words between the symbols beside it, in every position", () => {
+    // A symbol is lit with a disc of 38 and takes a finger in 48.
+    for (const name of names) {
+      const { width } = playerPlan(WINDOWS[name], PODCAST).block
+      const places = lastRowPlaces(width, 4)
+      const step = (places[2] ?? 0) - (places[1] ?? 0)
+      expect(step - SKIP_AD.widest / 2 - 38 / 2, name).toBeGreaterThan(4)
+      const touch = wordsRoom(width, 4)
+      expect(touch, name).toBeGreaterThanOrEqual(SKIP_AD.widest)
+      expect(step - touch / 2 - 48 / 2, name).toBeGreaterThanOrEqual(-0.001)
+    }
   })
 })
 

@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's full-screen player (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { AD_BOX, ROW } from "@/apple-look/player/playerPlan"
+import { ROW, SKIP_AD } from "@/apple-look/player/playerPlan"
 
 import { SKIP_NOTE_MS, type SkipNote, skipNoteText } from "./ads"
 import {
@@ -17,7 +17,7 @@ describe("the Skip ad button", () => {
   it("is labelled Skip ad and is a comfortable touch target", () => {
     expect(SKIP_AD_LABEL).toBe("Skip Ad")
     expect(ROW.last).toBeGreaterThanOrEqual(44)
-    expect(AD_BOX).toBeGreaterThanOrEqual(76)
+    expect(SKIP_AD.touch).toBeGreaterThanOrEqual(76)
   })
 
   it("is filled only while the playhead is in an ad", () => {

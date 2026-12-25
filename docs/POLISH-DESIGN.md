@@ -290,10 +290,16 @@ never shows the sign it is made of: Saved has no bookmarks, History no checks.
 **Player.** The cover's colour, darker towards the bottom. Picture 276 while
 playing and 201 when paused (closed). Cover, date, title, show. The track with
 chapters and amber ads. Speed, back, play, forward, sleep. Volume. Transcript,
-AirPlay, Skip Ad, Up Next, all quiet. The note "Skipped a 33 s ad | Undo" has a
-place that is always kept free. A panel takes the picture's place and the lower
-half never moves. The line on how ad finding goes stands in the "…" menu's head
-and in the note's place while something is going on.
+AirPlay, Skip Ad, Up Next, all quiet; Skip Ad is always the words in a capsule,
+amber while an ad plays. The note "Skipped a 33 s ad | Undo" has a place that is
+always kept free. A panel takes the picture's place and the lower half never
+moves. The line on how ad finding goes stands in the "…" menu's head and in the
+note's place while something is going on. Speed and sleep open iOS's own menu
+out of their buttons, in the long mini player too, and the menu's last entry
+opens the sheet with every speed or any number of minutes. Chapters are plain
+rows, two moving bars mark the one that plays, and a held or swiped row skips
+one. "Clear Up Next" is the last entry of "…". On the closed phone Up Next does
+without the pill of the chapter, for almost five rows.
 
 ### 7.2 Books
 
@@ -334,8 +340,9 @@ series names its author after the count.
 
 **Player.** The Podcasts player with the same sizes. The chapter stands where
 the date is. A pill with the chapter's name has the previous and next chapter at
-its ends and opens the chapters. The last row holds Read, AirPlay, Sounds,
-Chapters.
+its ends and opens the chapters, which that pill and the lit button close again.
+The last row holds Read, AirPlay, Sounds, Chapters. A book that is missing or
+did not open says so in the middle of the page, as every page does.
 
 **Reader.** The page of the book is not touched. Its bar holds Back, Contents,
 reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or

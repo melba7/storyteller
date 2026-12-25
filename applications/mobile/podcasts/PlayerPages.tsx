@@ -14,7 +14,7 @@ import { PressableScale } from "./PressableScale"
 import { useSheet } from "./playerSheetContext"
 import { useEpisodeBookmarks } from "./useBookmarks"
 
-/** Clear or Done, at the right of a panel's name. */
+/** Done, at the right of a panel's name. */
 export function PanelAction({
   title,
   accessibilityLabel,
@@ -51,7 +51,7 @@ export function NotesPage({ notes }: { notes: string }) {
   return (
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: PANEL_FOOT }}
       showsVerticalScrollIndicator={false}
     >
       {notes === "" ? (
@@ -81,7 +81,7 @@ export function BookmarksPage({
   return (
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ paddingBottom: PANEL_FOOT }}
+      contentContainerStyle={{ flexGrow: 1, paddingBottom: PANEL_FOOT }}
       showsVerticalScrollIndicator={false}
     >
       {bookmarks.length === 0 ? (

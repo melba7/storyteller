@@ -1,5 +1,4 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
-import { useRouter } from "expo-router"
 import { RotateCcw, RotateCw } from "lucide-react-native"
 
 import {
@@ -8,11 +7,11 @@ import {
 } from "@/apple-look/player/PlayerTransport"
 import { skipLabel } from "@/modules/podcasts/playbackSettings"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { skipSymbol, speedWords } from "@/modules/podcasts/playerLook"
-import { pushOnce } from "@/modules/podcasts/routes"
+import { skipSymbol } from "@/modules/podcasts/playerLook"
 
-import { useSleepWords } from "./SleepTimerSheet"
 import { usePlaybackSettings } from "./usePlaybackSettings"
+import { useSleepMenu } from "./usePlayerSleep"
+import { useSpeedMenu } from "./usePlayerSpeed"
 
 /** Back and ahead by the listener's own number of seconds (Profile > Playback). */
 export function useSkipLooks(): { back: SkipLook; forward: SkipLook } {
@@ -35,32 +34,22 @@ export function useSkipLooks(): { back: SkipLook; forward: SkipLook } {
   }
 }
 
-/** Speed, back, play, forward and the sleep timer of what plays. Both sides open a sheet. */
+/** Speed, back, play, forward and the sleep timer of what plays. Both sides open a menu. */
 export function PlayerTransport() {
   const playing = usePlayerValue((v) => v.isPlaying)
   const buffering = usePlayerValue((v) => v.isBuffering)
-  const rate = usePlayerValue((v) => v.rate)
   const looks = useSkipLooks()
-  const speed = speedWords(rate)
-  const sleep = useSleepWords()
-  const router = useRouter()
+  const speed = useSpeedMenu()
+  const sleep = useSleepMenu()
   return (
     <Transport
-      speed={{
-        text: speed.text,
-        label: speed.accessibilityLabel,
-        onPress: () => pushOnce(router, "/podcasts/speed"),
-      }}
+      speed={speed}
       back={looks.back}
       playing={playing}
       buffering={buffering}
       onPlay={() => void player.togglePlayPause()}
       forward={looks.forward}
-      sleep={{
-        text: sleep.text,
-        label: sleep.accessibilityLabel,
-        onPress: () => pushOnce(router, "/podcasts/sleep"),
-      }}
+      sleep={sleep}
     />
   )
 }

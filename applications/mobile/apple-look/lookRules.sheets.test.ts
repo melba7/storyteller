@@ -3,7 +3,7 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS } from "./lookRules"
+import { HOOKS, SCREENS } from "./lookRules"
 
 function code(name: string) {
   return SCREENS.get(join("podcasts", `${name}.tsx`)) ?? ""
@@ -64,13 +64,42 @@ describe("the podcast player's sheets", () => {
     expect(chip).toMatch(/selected: chosen/)
   })
 
-  it("ends the sleep choices with turning the timer off", () => {
-    expect(code("SleepTimerSheet")).toMatch(
-      /"End of Chapter"[\s\S]*"End of Episode"[\s\S]*SLEEP_PRESET_MINUTES\.map/,
-    )
+  it("leads the sleep choices with one's own minutes and ends with turning the timer off", () => {
     expect(shared("SleepPanel")).toMatch(
-      /ends\.map[\s\S]*rowsOf\(minutes[\s\S]*<OwnMinutes\b[\s\S]*title="Turn Off"/,
+      /<OwnMinutes\b[\s\S]*rowsOf\(minutes[\s\S]*ends\.map[\s\S]*title="Turn Off"/,
     )
+  })
+
+  it("moves the speed by one step with VoiceOver, and with buttons only where a finger cannot", () => {
+    const panel = shared("SpeedPanel")
+    expect(panel).toMatch(
+      /accessibilityRole="adjustable"[\s\S]*\bstep\(actionName[\s\S]*<Slider\b/,
+    )
+    expect(panel).toContain("const fine = !fingerCanStep(range)")
+    expect(panel.match(/\{fine \? \(\s*<Step\b/g)).toHaveLength(2)
+  })
+
+  it("opens the speed and the sleep timer as menus out of their buttons, in both players", () => {
+    expect(shared("PlayerTransport")).toMatch(
+      /<TapMenu\b[\s\S]*entries=\{entries\}/,
+    )
+    expect(
+      SCREENS.get(join("apple-look", "mini", "MiniButton.tsx")) ?? "",
+    ).toMatch(/<TapMenu\b[\s\S]*entries=\{entries\}/)
+    // Its place in the row has no width: without one of its own it is drawn, but not touched.
+    expect(shared("PlayerTransport")).toMatch(
+      /<TapMenu\b[^>]*style=\{\{ width: SIDE_BOX \}\}/,
+    )
+    const books = join("apple-look", "bookPlayer", "useBookMenus.ts")
+    // Their last entry opens the sheet, which has all speeds and any number of minutes.
+    for (const [menus, sheet] of [
+      [join("podcasts", "usePlayerSpeed.ts"), /other: .*"\/podcasts\/speed"/],
+      [join("podcasts", "usePlayerSleep.ts"), /other: .*"\/podcasts\/sleep"/],
+      [books, /other: .*openBookSpeed\(/],
+      [books, /other: openSleep/],
+    ] as const) {
+      expect(HOOKS.get(menus)).toMatch(sheet)
+    }
   })
 
   // The queue's rows are the ones of the Up Next page (podcasts/QueueRowSwipe.tsx).
@@ -104,10 +133,38 @@ describe("the podcast player's sheets", () => {
     },
   )
 
-  it("keeps the Skip heading over the chapters while they scroll", () => {
-    expect(code("ChapterList")).toMatch(
-      />\s*Skip\s*<\/Text>[\s\S]*<ScrollView\b/,
+  it("closes a book's chapters with the lit button, under the book's own title", () => {
+    const player =
+      SCREENS.get(join("apple-look", "bookPlayer", "BookPlayer.tsx")) ?? ""
+    expect(player).toMatch(/heading: "Chapters",[\s\S]*?underTitle: true/)
+    expect(player).not.toMatch(/"Done"/)
+    expect(
+      SCREENS.get(join("apple-look", "bookPlayer", "BookButtons.tsx")),
+    ).toContain('chapters ? "Close Chapters" : "Chapters"')
+  })
+
+  it("says that a book is missing or broken as every page does, with Close at its place", () => {
+    const books = (name: string) =>
+      SCREENS.get(join("apple-look", "bookPlayer", `${name}.tsx`)) ?? ""
+    expect(books("BookTrouble")).toMatch(
+      /<PlayerStage\b[\s\S]*close=\{<CloseButton\b[\s\S]*<EmptyState\b/,
     )
-    expect(code("ChapterList")).toMatch(/trackColor=\{\{ false:/)
+    expect(books("BookPlayer")).toMatch(/<BookTrouble\s+problem="broken"/)
+    expect(books("BookPlayerPage")).toMatch(/<BookTrouble\s+problem="missing"/)
+  })
+
+  it("draws the chapters of both players as the same plain rows, without switches", () => {
+    const books =
+      SCREENS.get(join("apple-look", "bookPlayer", "BookChapterList.tsx")) ?? ""
+    for (const list of [code("ChapterList"), books]) {
+      expect(list).toMatch(/<ChapterRow\b[\s\S]*?<Bars \/>/)
+      expect(list).not.toMatch(/<Switch\b/)
+    }
+    // Skipping is in the held menu, a swipe and an action of VoiceOver.
+    expect(code("ChapterList")).toMatch(
+      /<EpisodeRowSwipe\b[\s\S]*?hold=[\s\S]*?accessibilityActions=/,
+    )
+    expect(shared("ChapterRow")).toMatch(/skipped \? \{ opacity: 0\.5 \}/)
+    expect(shared("PlayingBars")).toMatch(/!useReducedMotion\(\) && moving/)
   })
 })

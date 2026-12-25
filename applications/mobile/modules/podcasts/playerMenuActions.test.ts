@@ -21,6 +21,7 @@ const on: PlayerMenuInput["on"] = {
   allBookmarks: noop,
   played: noop,
   settings: noop,
+  clearQueue: noop,
 }
 
 function input(extra: Partial<PlayerMenuInput> = {}): PlayerMenuInput {
@@ -30,6 +31,7 @@ function input(extra: Partial<PlayerMenuInput> = {}): PlayerMenuInput {
     played: false,
     hasChapters: true,
     hasShow: true,
+    hasQueue: false,
     on,
     ...extra,
   }
@@ -55,6 +57,19 @@ describe("playerMenuActions", () => {
     expect(
       topRows(playerMenuActions(input({ hasChapters: false }))).length,
     ).toBeLessThanOrEqual(9)
+  })
+
+  it("ends with Clear Up Next in red, only while something waits there", () => {
+    const actions = playerMenuActions(input({ hasQueue: true }))
+    expect(topRows(actions).at(-1)).toMatchObject({
+      title: "Clear Up Next",
+      image: "trash",
+      attributes: { destructive: true },
+    })
+    expect(topRows(actions)).toHaveLength(11)
+    // By itself, away from the entries for this episode.
+    expect(actions.at(-1)?.subactions).toHaveLength(1)
+    expect(allIds(playerMenuActions(input()))).not.toContain("clear-queue")
   })
 
   it("lays out the top level as four plain sections", () => {

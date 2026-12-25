@@ -4,7 +4,7 @@ import { type MenuAction } from "@/components/ui/menu"
 /**
  * What the player's "..." menu needs, as plain values and callbacks. The menu is short on purpose:
  * iOS 26 would not scroll a long one inside the player's sheet, so the top level has at most 10
- * rows, and the rarer actions sit in submenus.
+ * rows and "Clear Up Next", and the rarer actions sit in submenus.
  */
 export type PlayerMenuInput = {
   /** What ad finding came to ("3 ads found", "Your Mac's marks"), the menu's first words. */
@@ -14,6 +14,8 @@ export type PlayerMenuInput = {
   played: boolean
   hasChapters: boolean
   hasShow: boolean
+  /** Something waits in Up Next. */
+  hasQueue: boolean
   on: {
     save: () => void
     share: () => void
@@ -29,13 +31,15 @@ export type PlayerMenuInput = {
     allBookmarks: () => void
     played: () => void
     settings: () => void
+    clearQueue: () => void
   }
 }
 
 /**
- * Four sections with a line between them. Only the first can have a title: how ad finding stands.
- * Empty ones are left out. The words and symbols are those of an episode's menu everywhere else
- * (episodeMenuModel.ts) and of the Library ("flag" for bookmarks, because Saved has the bookmark).
+ * Four sections with a line between them, and one more to empty Up Next. Only the first can have a
+ * title: how ad finding stands. Empty ones are left out. The words and symbols are those of an
+ * episode's menu everywhere else (episodeMenuModel.ts) and of the Library ("flag" for bookmarks,
+ * because Saved has the bookmark).
  */
 export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
   const { preview, saved, played, on } = input
@@ -169,7 +173,19 @@ export function playerMenuActions(input: PlayerMenuInput): MenuAction[] {
     }
   }
 
-  return [first, places, inside, last]
+  const queue: MenuAction[] = input.hasQueue
+    ? [
+        {
+          id: "clear-queue",
+          title: "Clear Up Next",
+          image: "trash",
+          attributes: { destructive: true },
+          onPress: on.clearQueue,
+        },
+      ]
+    : []
+
+  return [first, places, inside, last, queue]
     .map((subactions, index) => ({
       id: `section-${index + 1}`,
       title: index === 0 ? (input.adLine ?? "") : "",
