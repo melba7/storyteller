@@ -3,11 +3,12 @@ import { ScrollView, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { PaneFrame, useWindowFrame } from "@/apple-look/WindowFrame"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON, RADIUS, SPACE } from "@/apple-look/look"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
+import { LowWords } from "./LowWords"
 import { BESIDE, OVER_TITLE, pageCover } from "./bookPage"
 import { useLowCover } from "./useLowCover"
 
@@ -54,7 +55,6 @@ function Words() {
 /** Seen only when a book is opened from outside, before the library is read. They stand still. */
 export function BookPageSkeleton() {
   const beside = useStandingFold() !== null
-  const window = useWindowFrame()
   const { marginTop, barHeight } = useEpisodeTop()
   const low = useLowCover("text")
   return (
@@ -91,9 +91,9 @@ export function BookPageSkeleton() {
                 <Head />
               </View>
             )}
-            <PaneFrame room={low?.words ?? window}>
+            <LowWords room={low?.words}>
               <Words />
-            </PaneFrame>
+            </LowWords>
           </SkeletonGroup>
         </View>
       </ScrollView>

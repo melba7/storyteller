@@ -1,7 +1,7 @@
 // LOFI-FORK: the one quiet line under a book's title (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { tileWords, timeLeft } from "./tileWords"
+import { countLine, tileWords, timeLeft } from "./tileWords"
 
 type Book = Parameters<typeof tileWords>[0]
 
@@ -100,5 +100,31 @@ describe("tileWords", () => {
     expect(tileWords(book({ audiobook: failed, ebook: here }), null).text).toBe(
       "Ada North",
     )
+  })
+})
+
+describe("countLine", () => {
+  const by = (...names: string[]) =>
+    book({ authors: names.map((name) => ({ name })) })
+  const series = { group: "series", uuid: "s-n-1-1-1" } as const
+
+  it("says how many books there are", () => {
+    expect(countLine([])).toBe("0 books")
+    expect(countLine([by("Ada North")])).toBe("1 book")
+    expect(countLine([by("Ada North"), by("Ada North")])).toBe("2 books")
+  })
+
+  it("names who wrote a series, where one and the same wrote all of it", () => {
+    // Under the covers of a series stands which book each one is, and not its author.
+    const both = by("Ada North", "Lu Best")
+    expect(countLine([by("Ada North"), by("Ada North")], series)).toBe(
+      "2 books · Ada North",
+    )
+    expect(countLine([both, both], series)).toBe("2 books · Ada North, Lu Best")
+    expect(countLine([both, by("Ada North")], series)).toBe("2 books")
+    expect(countLine([by()], series)).toBe("1 book")
+    expect(
+      countLine([by("Ada North")], { group: "author", uuid: "a-n-1-1-1" }),
+    ).toBe("1 book")
   })
 })

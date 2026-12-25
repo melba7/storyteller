@@ -20,7 +20,7 @@ import { useListBooksQuery } from "@/store/localApi"
 import { BookTile } from "./BookTile"
 import { rowOfCovers } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
-import { type About } from "./tileWords"
+import { type About, countLine } from "./tileWords"
 import { useBookTab } from "./useBookTab"
 
 /** How high the words under a cover are, so that the list knows about how far it reaches. */
@@ -125,9 +125,7 @@ export function BooksGrid({
               aria-hidden={reading}
             >
               {/* The line keeps its room, so the grid does not move down when the count comes. */}
-              {reading
-                ? "\u00a0"
-                : `${books.length} ${books.length === 1 ? "book" : "books"}`}
+              {reading ? "\u00a0" : countLine(books, about)}
             </Text>
           ) : null}
         </>

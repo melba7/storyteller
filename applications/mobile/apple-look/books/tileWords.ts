@@ -79,6 +79,23 @@ function ownLine({ authors, series, publicationDate }: Book, about?: About) {
 }
 
 /**
+ * The line under the title of a page of books: how many there are. The covers of a series say which
+ * book each of them is, so their author stands here, where all of them have the same.
+ */
+export function countLine(
+  books: readonly Pick<Book, "authors">[],
+  about?: About,
+): string {
+  const count = `${books.length} ${books.length === 1 ? "book" : "books"}`
+  if (about?.group !== "series") return count
+  const writers = new Set(
+    books.map(({ authors }) => authors.map(({ name }) => name).join(", ")),
+  )
+  const [writer] = writers
+  return writers.size === 1 && writer ? `${count} · ${writer}` : count
+}
+
+/**
  * What stands under the title: how far a download is, else how much of a book that is begun is
  * left, else who wrote it. A book that is read keeps its author, after a small check.
  */

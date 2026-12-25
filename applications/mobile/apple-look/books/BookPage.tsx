@@ -8,7 +8,7 @@ import { RefreshControl, ScrollView, View } from "react-native"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { ToneProvider } from "@/apple-look/Tone"
-import { PaneFrame, useWindowFrame } from "@/apple-look/WindowFrame"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { toTheTabs } from "@/apple-look/goToSection"
 import { SPACE } from "@/apple-look/look"
 import { colorOf } from "@/apple-look/tone"
@@ -35,6 +35,7 @@ import { BookPills } from "./BookPills"
 import { BookText } from "./BookText"
 import { BookWordsTop } from "./BookWordsTop"
 import { InfoColumns } from "./InfoColumns"
+import { LowWords } from "./LowWords"
 import { PageLinks } from "./PageLinks"
 import { BESIDE, OVER_TITLE, infoRows, pageCover } from "./bookPage"
 import { coverKind } from "./bookSizes"
@@ -100,7 +101,6 @@ function Page({
   // The cover starts where an episode's picture does.
   const { marginTop } = useEpisodeTop()
   const low = useLowCover(coverKind(book))
-  const window = useWindowFrame()
   const { barHeight, away, onScroll } = useBarOverPicture()
   const focused = useIsFocused()
   const available = useAvailableFormats(book)
@@ -162,7 +162,7 @@ function Page({
               <BookCover alone book={book} width={low.cover} />
             </View>
           ) : null}
-          <PaneFrame room={low?.words ?? window}>
+          <LowWords room={low?.words}>
             <Words
               book={book}
               over={beside ? BESIDE.title - barHeight : low ? low.title : null}
@@ -170,7 +170,7 @@ function Page({
             >
               <BookPills book={book} available={available} act={act} />
             </Words>
-          </PaneFrame>
+          </LowWords>
         </ScrollView>
         <TopShade page={colorOf(page)} shown={away} barHeight={barHeight} />
       </Halves>
