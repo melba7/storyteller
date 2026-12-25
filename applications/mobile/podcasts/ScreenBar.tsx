@@ -46,7 +46,7 @@ export interface ScreenBarProps {
   /** The page has iOS's search field (`Stack.SearchBar`). */
   search?: boolean
   /**
-   * The round account button at the right end of the title's row (a tab root's): it opens Profile
+   * The round account button at the right end of the title's row (a tab root's): it opens Settings
    * as a sheet.
    */
   account?: boolean
@@ -89,7 +89,7 @@ function AccountButton() {
       className="size-9 items-center justify-center active:opacity-60"
       hitSlop={6}
       accessibilityRole="button"
-      accessibilityLabel="Account and settings"
+      accessibilityLabel="Settings"
       onPress={() => pushOnce(router, ACCOUNT_HREF)}
     >
       <SFIcon

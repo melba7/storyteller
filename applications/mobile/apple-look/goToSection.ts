@@ -61,3 +61,9 @@ export function leaveForBook(
   showSection("books")
   router.dismissTo(bookHref([], uuid))
 }
+
+/** The same from a book that is gone, whose own page would be empty: down to all the books. */
+export function leaveForLibrary(router: Pick<Router, "dismissTo">): void {
+  showSection("books")
+  router.dismissTo(HAS_TABS ? firstPage(["(library)"], "books") : "/")
+}

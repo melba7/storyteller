@@ -11,8 +11,8 @@ export const PICTURE = 48
 export const PICTURE_INSET = 80
 
 /**
- * A picture, two lines of the name, a quiet line under it and a quiet number at the end. `onPress`
- * leads to the show or the book.
+ * A picture, two lines of the name with a quiet number at its end, and a quiet line under both.
+ * `onPress` leads to the show or the book.
  */
 export function PictureRow({
   picture,
@@ -40,24 +40,26 @@ export function PictureRow({
     >
       {picture}
       <View className="flex-1">
-        <Text variant="body" numberOfLines={2}>
-          {title}
-        </Text>
+        <View className="flex-row items-baseline gap-3">
+          <Text variant="body" className="flex-1" numberOfLines={2}>
+            {title}
+          </Text>
+          {value === undefined ? null : (
+            <Text
+              variant="body"
+              className="text-muted-foreground"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {value}
+            </Text>
+          )}
+        </View>
         {line === "" ? null : (
           <Text variant="caption" className="text-muted-foreground mt-0.5">
             {line}
           </Text>
         )}
       </View>
-      {value === undefined ? null : (
-        <Text
-          variant="body"
-          className="text-muted-foreground"
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {value}
-        </Text>
-      )}
       {onPress ? <RowChevron /> : null}
     </Pressable>
   )

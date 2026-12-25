@@ -3,6 +3,11 @@
 import { type Room, lyingFold, standingFold } from "./foldRules"
 import { type Tone } from "./tone"
 
+interface Capsule {
+  fill: string
+  ink: string
+}
+
 /** The mini player and the tab bar, over which a page's free room ends (podcasts/ListState.tsx). */
 const BARS = 139
 
@@ -33,14 +38,16 @@ export function underTheFold(room: Room, height: number): number | null {
 
 /**
  * White on a page in a cover's colour, as that page's main pill. On the app's own pages it is quiet,
- * as the small pills are: purple is for what a page is there for. `player` is a player's page, whose
- * ink can be black.
+ * grey with purple words: a filled purple one is for what a page is there for. `player` is a player's
+ * page, whose ink can be black, with the `capsule` of one that has no cover.
  */
 export function capsuleColors(
-  tone: Pick<Tone, "kind" | "page" | "pill" | "pillInk">,
-  player?: { ink: string; top: string },
-): { fill: string; ink: string } {
-  if (player) return { fill: player.ink, ink: player.top }
+  tone: Pick<Tone, "kind" | "page" | "pill" | "pillInk" | "card" | "accent">,
+  player?: { ink: string; top: string; capsule?: Capsule },
+): Capsule {
+  if (player) return player.capsule ?? { fill: player.ink, ink: player.top }
   if (tone.kind === "cover") return { fill: "#ffffff", ink: tone.page }
-  return { fill: tone.pill, ink: tone.pillInk }
+  // Purple words can't be read on a sheet's small pills, whose own are white. On its groups they can.
+  const fill = tone.pillInk === tone.accent ? tone.pill : tone.card
+  return { fill, ink: tone.accent }
 }

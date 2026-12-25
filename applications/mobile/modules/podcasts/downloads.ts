@@ -258,7 +258,7 @@ export function downloadedCount(map: DownloadMap): number {
   return Object.values(map).filter((info) => info.state !== "failed").length
 }
 
-/** "3 episodes, 1.2 GB" for the Profile row; "No downloads" when there are none. */
+/** "3 episodes, 1.2 GB" for the row in Settings; "No downloads" when there are none. */
 export function downloadsSummary(map: DownloadMap): string {
   const count = Object.keys(map).length
   if (count === 0) return "No downloads"

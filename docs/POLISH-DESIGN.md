@@ -175,10 +175,11 @@ open phone gets smaller before it is cut off.
   area of 44. Nothing that can be tapped is smaller than 44.
 - **A choice between a few words** (Books | Podcasts, 7 Days | 30 Days): a
   capsule 44 high, from the content's left edge, at most 403.5 wide, which is
-  what half of the open phone has between its sides. The chosen part stands 4
-  inside it in iOS's own tone, `#636366` on black, white with a small shadow in
-  the light, and the same step on a coloured page. Its word is semibold in full
-  ink, the others are regular and quiet (`choiceOn`).
+  what half of the open phone has between its sides. In a sheet it is as wide as
+  the groups under it (`fill`). The chosen part stands 4 inside it in iOS's own
+  tone, `#636366` on black, white with a small shadow in the light, and the same
+  step on a coloured page. Its word is semibold in full ink, the others are
+  regular and quiet (`choiceOn`).
 - **Symbols:** Apple's own (SF Symbols), in the weight of the words beside them.
 - **Motion:** iOS's push, sheet and zoom as they are. A press dims a button and
   does nothing to a cover or a row, because the page answers at once. Panels in
@@ -327,14 +328,16 @@ always kept free. A panel takes the picture's place and the lower half never
 moves. The line on how ad finding goes stands in the "…" menu's head and in the
 note's place while something is going on. Speed and sleep open iOS's own menu
 out of their buttons, in the long mini player too, and the menu's last entry
-opens the sheet with every speed or any number of minutes. Chapters are plain
-rows, three moving bars mark the one that plays, and a held or swiped row skips
-one. That the phone made them is said under the last one. In both players the
-list opens at its top, or with the row before the one that plays when that one
-is further down, so no row is cut there. "Add Bookmark" is the second entry of
-"…" and says what it did, with Undo beside it. "Clear Up Next" is the last one.
-The chapter's name between the two times is the way to the chapters; held, it
-goes a chapter back or on.
+opens the sheet with every speed or any number of minutes. The sheet of the
+sleep timer goes by use: the time that is left with "Turn Off" while one runs,
+the ends, eight times in two rows of four, and "Other Time…", which turns into a
+field; "Start" comes with the number. Chapters are plain rows, three moving bars
+mark the one that plays, and a held or swiped row skips one. That the phone made
+them is said under the last one. In both players the list opens at its top, or
+with the row before the one that plays when that one is further down, so no row
+is cut there. "Add Bookmark" is the second entry of "…" and says what it did,
+with Undo beside it. "Clear Up Next" is the last one. The chapter's name between
+the two times is the way to the chapters; held, it goes a chapter back or on.
 
 **The player's panels** (Up Next, Chapters, Notes, Bookmarks, and the transcript
 where the player's words stay in sight beside it) have one head: the small
@@ -425,29 +428,33 @@ reading settings, bookmark and "…" (speed, sleep timer, sounds, pages or
 scrolling, search). At the bottom stands the app's mini player, in its place and
 its shape in every position: the chapter over the page one is on, and play; the
 long one of the open flat phone, and every bar that is 340 wide or more, also
-has one sentence back and on. A tap opens the player. A thin track along the
-glass's lower edge goes through the chapter, and a sideways drag anywhere on the
-bar moves it. Open: two pages, one on each side of the fold; upright and closed:
-one. A highlight and the sentence that is read aloud lie behind the words, which
-keep the page's ink; in the list of highlights a bar at the side has the colour.
-"Reading Settings" is as high as its rows and does not dim the page, which shows
-each change at once. A tap on the page closes the sheet and does nothing else.
+has one sentence back and on. The long one has the page at its right end. A tap
+opens the player. A thin track along the glass's lower edge goes through the
+chapter, and a sideways drag anywhere on the bar moves it. Open: two pages, one
+on each side of the fold; upright and closed: one. A highlight and the sentence
+that is read aloud lie behind the words, which keep the page's ink; in the list
+of highlights a bar at the side has the colour. The contents are built like the
+player's list of chapters: the name, and at the right end how long it is read
+aloud. "Reading Settings" is as high as its rows and does not dim the page,
+which shows each change at once. A tap on the page closes the sheet and does
+nothing else.
 
 ### 7.3 Settings, one place
 
-The account button opens Profile in both halves. The week's listening stands
+The account button opens Settings in both halves. The week's listening stands
 first, as a number with its bars; it leads to Listening Stats. Then come three
 short groups of rows with their present values: Downloads, Playback, Ad Skipping
 and Notifications; Appearance, Reading and Sounds; Book Server, Import and
 Export (with the folder of your own files) and About. Each opens a page of rows
-with a grey value or a switch. A switch that is on has iOS's own green: purple
+with a grey value, minus and plus, or a switch; the text of the books is set
+with the reader's own steppers. A switch that is on has iOS's own green: purple
 marks a check or what can be tapped. An explanation stands under a group only
 when the words of the row do not say it. Nothing is lost; the page "Settings" of
 Books becomes these pages.
 
 Every page of a sheet has the same edges: its groups stand where iOS puts the
 sheet's title and its buttons, 16 from the edge, and the first one 8 under the
-bar. The title is 19 semibold in the bar's row, on Profile too.
+bar. The title is 19 semibold in the bar's row, on the first page too.
 
 **A sheet closes in one way:** the round X at the leading top, which is the top
 of the strip on a closed phone. A page inside it has Back in that place, never
@@ -465,8 +472,8 @@ half folded phone it stands off the fold, in the left half or in the lower one.
 
 Every page draws its bar and its title at once, then still, quiet shapes in the
 place of what comes. Empty and error pages have a symbol, one line, one sentence
-and one button, in the middle of the free room. What is gone has no button: the
-bar has Back, and only a page that could not be read offers "Try Again".
+and one button, in the middle of the free room. A book that is gone leads to the
+Library, and only a page that could not be read offers "Try Again".
 
 ## 8. What was decided on the way
 

@@ -1,5 +1,5 @@
-// LOFI-FORK: the rows of Profile, each with its present value (see FORK.md). Each reads only its own
-// value, so a change of one draws one row.
+// LOFI-FORK: the rows of Settings, each with its present value (see FORK.md). Each reads only its
+// own value, so a change of one draws one row.
 import Constants from "expo-constants"
 import { useRouter } from "expo-router"
 import {

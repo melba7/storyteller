@@ -67,7 +67,7 @@ function oneOfText<T extends string>(
   return choices.find((choice) => choice === value) ?? fallback
 }
 
-/** What each headphone choice is called in Profile. */
+/** What each headphone choice is called in Settings. */
 export function headphoneNextLabel(choice: HeadphoneNext): string {
   switch (choice) {
     case "skip":

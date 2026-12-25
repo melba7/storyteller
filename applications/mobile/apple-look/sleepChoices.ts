@@ -9,7 +9,8 @@ export type SleepTime = {
   ms: number
 }
 
-const MINUTES = [5, 10, 15, 30, 45, 60, 90, 120]
+/** The minutes on the sheet of both sleep timers, in two rows of four. */
+export const SLEEP_SHEET_MINUTES = [5, 10, 15, 30, 45, 60, 90, 120] as const
 
 /** The times of the sleep timer, shortest first. `dev` adds two short ones for tests. */
 export function bookSleepTimes(dev: boolean): SleepTime[] {
@@ -23,7 +24,7 @@ export function bookSleepTimes(dev: boolean): SleepTime[] {
     : []
   return [
     ...test,
-    ...MINUTES.map((minutes) => ({
+    ...SLEEP_SHEET_MINUTES.map((minutes) => ({
       id: `${minutes}-min`,
       title: `${minutes}`,
       label: `${minutes} minutes`,

@@ -79,11 +79,11 @@ Files and folders that belong to the fork, which upstream never touches:
   opening a book twice and of an open that fails. It is a new file in upstream's
   store folder, next to what it tests.
 - `applications/mobile/app/(root)/listening-stats.tsx`: the old address of the
-  listening stats. They are a page of Profile now, for podcasts and for books
+  listening stats. They are a page of Settings now, for podcasts and for books
   (`apple-look/settings/StatsPage.tsx`). Swift counts the time of the books
   (`modules/podcasts/ios/BookStatsStore.swift`, with the podcasts' own rules).
 - `applications/mobile/apple-look/settings/`: every setting of the app, as pages
-  of the account sheet, Profile (`podcasts/Profile.tsx`,
+  of the account sheet, Settings (`podcasts/Profile.tsx`,
   `app/(root)/podcasts/account/`). `rows.tsx` has the kinds of rows. The pages
   Settings and Server of Books lead there on iOS (`ToSheet.tsx`).
 - `applications/mobile/app/(root)/navigation-menu/search.tsx`: the Search tab of
@@ -128,14 +128,14 @@ Files and folders that belong to the fork, which upstream never touches:
   guard that lets a slow tap on a cover with a menu open it
   (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
   iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
-  the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that puts
-  a page's title into the row of the bar's buttons (`PageTitleGuard.swift`), the
-  guard that keeps a page at its top when the phone is folded or turned, and
-  brings it there when its tab is tapped again (`PageTopGuard.swift`), the guard
-  that has
-  every size of a cover made from the whole picture and not from a smaller size
-  (`CoverCopyGuard.swift`), and the guard against iOS 27's search field, which
-  could make the app stand still for good (`TextNoticeGuard.swift`).
+  the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that
+  puts a page's title into the row of the bar's buttons
+  (`PageTitleGuard.swift`), the guard that keeps a page at its top when the
+  phone is folded or turned, and brings it there when its tab is tapped again
+  (`PageTopGuard.swift`), the guard that has every size of a cover made from the
+  whole picture and not from a smaller size (`CoverCopyGuard.swift`), and the
+  guard against iOS 27's search field, which could make the app stand still for
+  good (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -148,13 +148,12 @@ Files and folders that belong to the fork, which upstream never touches:
   (`SpokenTile.tsx`), the sides of a page (`pageSides.ts`), the colours of the
   app and of the reader (`AppTheme.tsx`, `ReaderTheme.tsx`, `themeColors.ts`,
   `readingColors.ts`), a cover's main colour (`coverMain.ts`,
-  `coverPalette.ts`), Apple's symbols (`AppleSymbol.ios.tsx`,
-  `symbolNames.ts`), the buttons (`Buttons.tsx`), the reader's bars, sheets and
-  its page while a book opens (`reader/`) and the touches that React Native
-  0.88.0 loses when the picture in a button changes under the finger
-  (`lostTouch.ts`). `screenRules.test.ts` reads every screen's code and
-  fails when one goes back to what caused a bug before, such as a menu of
-  SwiftUI's.
+  `coverPalette.ts`), Apple's symbols (`AppleSymbol.ios.tsx`, `symbolNames.ts`),
+  the buttons (`Buttons.tsx`), the reader's bars, sheets and its page while a
+  book opens (`reader/`) and the touches that React Native 0.88.0 loses when the
+  picture in a button changes under the finger (`lostTouch.ts`).
+  `screenRules.test.ts` reads every screen's code and fails when one goes back
+  to what caused a bug before, such as a menu of SwiftUI's.
 - `applications/web/src/app/api/v2/books/[bookId]/lofi-score/`: the server route
   that keeps a book's score (its atmosphere track, and a mood track when the
   shelved music has one) inside the read-aloud EPUB, `GET` for the app and `PUT`
@@ -192,26 +191,26 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   halves (`apple-look/AppTheme.tsx`). The reader has its own inside it. The safe
   sides also keep the strip of an open iPhone Duo free
   (`apple-look/StripInsets.tsx`).
-- `applications/mobile/app/(root)/index.tsx` (16 markers): on iOS Books is in the
-  tabs, beside Podcasts (`app/(root)/podcasts/(tabs)`), and this page only leads
-  there (`apple-look/ToTheTabs.tsx`). What follows is for Android: the
-  Books | Podcasts switch at the top of the Books screen, the Continue card under
-  it and its loading shapes. The first two rows are "Currently reading" and
-  "Read", whose shelf is in `app/(root)/shelf/[type].tsx` (4 markers). The menu
-  button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch opens
-  Podcasts once, and the card for an empty library waits until the books were
-  read. The screen's bar stands in an iPhone Duo's strip.
+- `applications/mobile/app/(root)/index.tsx` (16 markers): on iOS Books is in
+  the tabs, beside Podcasts (`app/(root)/podcasts/(tabs)`), and this page only
+  leads there (`apple-look/ToTheTabs.tsx`). What follows is for Android: the
+  Books | Podcasts switch at the top of the Books screen, the Continue card
+  under it and its loading shapes. The first two rows are "Currently reading"
+  and "Read", whose shelf is in `app/(root)/shelf/[type].tsx` (4 markers). The
+  menu button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch
+  opens Podcasts once, and the card for an empty library waits until the books
+  were read. The screen's bar stands in an iPhone Duo's strip.
 - `applications/mobile/components/BookTransferFeedback.tsx` (2 markers): the
   message about an import stands above the tab bar and the mini player, not on
   them (`apple-look/overTabs.ts`).
 - `applications/mobile/app/(root)/settings.tsx` (8 markers): on iOS it leads to
-  Profile, where every setting is (`apple-look/settings/`). What follows is for
-  Android: "Log out" asks first, and the rows stand as far from the side as the
-  large title. A server that no longer takes the login has a button to sign in
-  again (`lofi/refusedServers.ts`), and a card on Books home says so
-  (`lofi/SignInAgainCard.tsx`).
+  the account sheet, where every setting is (`apple-look/settings/`). What
+  follows is for Android: "Log out" asks first, and the rows stand as far from
+  the side as the large title. A server that no longer takes the login has a
+  button to sign in again (`lofi/refusedServers.ts`), and a card on Books home
+  says so (`lofi/SignInAgainCard.tsx`).
 - `applications/mobile/app/(root)/server.tsx` (13 markers): on iOS it leads to
-  Book Server in Profile (`apple-look/settings/ServerPage.tsx`), which scans in
+  Book Server in Settings (`apple-look/settings/ServerPage.tsx`), which scans in
   the same way. What follows is for Android: a scanned QR code is handled once
   until its failure alert is closed (a `useRef` flag in `handleBarcodeScanned`),
   so one bad or expired code shows one alert and not one for every camera frame.
@@ -281,9 +280,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
   the script). `app/(root)/read/[uuid].tsx` (14 markers) has the reading theme's
   paper and a way back while a book opens or will not open, offers the recap,
-  and stays as it is behind its sheets and the player. `lib/pose.ts` (1
-  marker) tells the reader that an iPhone Duo is open by its window, and by the
-  hinge only for the two seconds after a fold (`apple-look/fold.ts`).
+  and stays as it is behind its sheets and the player. `lib/pose.ts` (1 marker)
+  tells the reader that an iPhone Duo is open by its window, and by the hinge
+  only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (5), `store/localApi.ts` (3), `store/serverApi.ts`
   (3), `store/persistence/files.ts` (3), `store/actions.ts` (1),
@@ -297,9 +296,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - Light and dark: `store/listeners/themeListener.ts` (2 markers) gives the
   reader's two themes the colours of the chosen reading themes, which no longer
   colour the rest of the app, and sets the look of the app's window.
-  `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark
-  theme out of the light look, and `app/(root)/custom-theme/new.tsx` (1 marker)
-  starts a new theme as the look on the screen.
+  `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark theme out of the
+  light look, and `app/(root)/custom-theme/new.tsx` (1 marker) starts a new
+  theme as the look on the screen.
 - Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
   screen until the first page is on the screen, loads `apple-look/lostTouch.ts`
   and shows a failure at startup in a dialog that fits the screen,

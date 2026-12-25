@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
-import { leaveForBook } from "@/apple-look/goToSection"
+import { leaveForBook, leaveForLibrary } from "@/apple-look/goToSection"
 import { BUTTON } from "@/apple-look/look"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { EmptyState } from "@/podcasts/EmptyState"
@@ -121,15 +121,17 @@ export function ReaderWaiting({
             icon={BookX}
             tone="error"
             {...PROBLEMS[problem]}
-            // A book that is gone has no next step, and the bar has Back.
-            {...(problem === "broken"
-              ? {
-                  action: {
+            action={
+              problem === "broken"
+                ? {
                     label: "Go to Book",
                     onPress: () => leaveForBook(router, uuid),
-                  },
-                }
-              : {})}
+                  }
+                : {
+                    label: "Go to Library",
+                    onPress: () => leaveForLibrary(router),
+                  }
+            }
           />
         </ScrollView>
       ) : late ? (

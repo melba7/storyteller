@@ -92,7 +92,7 @@ appId: ${APP_ID}
 - takeScreenshot: e10-smart-playlist
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
-- tapOn: "Account and settings"
+- tapOn: "Settings"
 - tapOn: "Stats.*"
 - waitForAnimationToEnd:
     timeout: 5000

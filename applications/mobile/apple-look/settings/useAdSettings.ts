@@ -1,4 +1,4 @@
-// LOFI-FORK: the four ad switches, for Profile and its page Ad Skipping (see FORK.md).
+// LOFI-FORK: the four ad switches, for Settings and its page Ad Skipping (see FORK.md).
 import { useFocusEffect } from "expo-router"
 import { useCallback, useEffect, useState } from "react"
 

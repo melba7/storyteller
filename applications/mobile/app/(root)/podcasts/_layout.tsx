@@ -39,7 +39,7 @@ const PLAYER_SHEET = {
 } as const
 
 /**
- * The tabs with Books and Podcasts, the account sheet (Profile), the player that slides up over the
+ * The tabs with Books and Podcasts, the account sheet (Settings), the player that slides up over the
  * whole glass and is pulled down again, its two half sheets, and the transcript as a page over the
  * whole display. The colours are those of the app's theme (apple-look/AppTheme.tsx, in
  * app/_layout.tsx), with its background behind the screens while they slide.

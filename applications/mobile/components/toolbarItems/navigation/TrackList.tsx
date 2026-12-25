@@ -4,6 +4,7 @@ import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { chapterTimes } from "@/apple-look/reader/chapterTimes"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
@@ -97,6 +98,10 @@ export function TrackLisk({
     >
       <Sublist
         listing={listing}
+        times={chapterTimes(listing, {
+          toc: listing,
+          readingOrder: manifest?.readingOrder ?? [],
+        })}
         currentTocItem={currentTocItem ?? undefined}
         currentItemRef={currentItemRef}
         onClose={onClose}
@@ -107,11 +112,13 @@ export function TrackLisk({
 
 function Sublist({
   listing,
+  times,
   currentTocItem,
   currentItemRef,
   onClose,
 }: {
   listing: ReadiumLink[]
+  times: Map<ReadiumLink, string>
   currentTocItem: ReadiumLink | undefined
   currentItemRef: RefObject<ViewInstance | null>
   onClose?: (() => void) | undefined
@@ -131,6 +138,7 @@ function Sublist({
           >
             <SheetRow
               title={link.title}
+              time={times.get(link)}
               current={link === currentTocItem}
               onPress={async () => {
                 if (currentTocItem === link) return
@@ -149,6 +157,7 @@ function Sublist({
           </View>
           <Sublist
             listing={link.children ?? []}
+            times={times}
             currentTocItem={currentTocItem}
             currentItemRef={currentItemRef}
             onClose={onClose}

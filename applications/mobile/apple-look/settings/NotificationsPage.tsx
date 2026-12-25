@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Notifications (see FORK.md).
+// LOFI-FORK: the Settings page Notifications (see FORK.md).
 import { GroupedSection } from "@/apple-look/GroupedList"
 import {
   loadNotifyNew,

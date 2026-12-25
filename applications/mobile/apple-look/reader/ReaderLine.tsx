@@ -93,7 +93,7 @@ export function ReaderLine({
         <GestureDetector gesture={gesture}>
           <View
             className="flex-row items-center"
-            style={{ height: line.height, paddingRight: isLong ? 16 : 14 }}
+            style={{ height: line.height, paddingRight: isLong ? 20 : 14 }}
           >
             {voice && isLong ? (
               <View className="flex-row" style={AROUND_BUTTONS}>
@@ -182,7 +182,7 @@ function Buttons({
   )
 }
 
-/** The cover, and the chapter over the page. */
+/** The cover, and the chapter over the page. A long bar has the page at its right end. */
 function Words({
   book,
   open,
@@ -219,10 +219,10 @@ function Words({
       <Cover size={cover} square={voice}>
         {voice ? <AudiobookCover book={book} /> : <EbookCover book={book} />}
       </Cover>
-      <View className="flex-1">
+      <View className={long ? "flex-1 flex-row items-center gap-4" : "flex-1"}>
         <Text
           variant={long ? "pill" : "date"}
-          className={long ? "" : "leading-[14.32px]"}
+          className={long ? "flex-1" : "leading-[14.32px]"}
           numberOfLines={1}
           maxFontSizeMultiplier={MAX_SCALE}
         >

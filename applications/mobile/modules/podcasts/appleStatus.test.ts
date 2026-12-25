@@ -21,6 +21,9 @@ const NOW = Date.UTC(2030, 0, 10, 12, 0, 0)
 describe("problemFor", () => {
   it("says in plain words why there is nothing to read", () => {
     expect(problemFor({ status: "notLinked" })).toBe(NOT_LINKED)
+    expect(NOT_LINKED).toBe(
+      "Link your sounds folder under Sounds to bring your follows from Apple Podcasts.",
+    )
     expect(problemFor({ status: "folderGone" })).toBe(
       "The linked folder can’t be opened",
     )

@@ -47,6 +47,16 @@ export function soundList(sounds: string[]): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
+/** Why nothing can be heard in the open book, or null: it has sounds, or that is not known yet. */
+export function soundlessBook({ atmosphere, book }: LofiStatus): string | null {
+  if (book?.text === "unavailable") {
+    return "This book has no text for the sounds to follow"
+  }
+  return book?.text === "ready" && !atmosphere.track
+    ? "This book has no atmosphere track yet"
+    : null
+}
+
 /** One line on what the atmosphere is doing, for the player's panel. */
 export function describeAtmosphere(status: LofiStatus): string {
   const atmosphere = status.atmosphere
@@ -58,12 +68,10 @@ export function describeAtmosphere(status: LofiStatus): string {
   if (!book) {
     return "Plays with readaloud books that have an atmosphere track"
   }
-  if (book.text === "unavailable") {
-    return "This book has no text for the sounds to follow"
-  }
+  const without = soundlessBook(status)
+  if (without) return without
   if (book.text === "off") return "Plays with the narration"
   if (book.text !== "ready") return "Reading the book…"
-  if (!atmosphere.track) return "This book has no atmosphere track yet"
   if (atmosphere.routeMuted) return "Off in the car"
   const reading = !status.playback.narrating && status.playback.reading
   if (!status.playback.narrating && !reading) {
@@ -100,7 +108,7 @@ export function atmosphereSourceLabel(
     case "mixed":
       return `${atmosphere.sounds} sounds: imported recordings, with stand-ins for the rest${more}`
     case "standIns":
-      return "Stand-in sounds. Import a sounds folder (with an Atmosphere folder in it) for the real thing."
+      return "Only stand-ins until you import your sounds folder."
     case "none":
       return atmosphere.preparing
         ? "Getting the sounds ready…"

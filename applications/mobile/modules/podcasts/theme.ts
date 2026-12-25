@@ -13,7 +13,7 @@ export type PodcastTheme = {
   /** What the listener sees. */
   name: string
   dark: boolean
-  /** The two colours of the little picture in Profile; they match the CSS. */
+  /** The two colours of the little picture in Settings; they match the CSS. */
   swatch: { background: string; accent: string }
 }
 

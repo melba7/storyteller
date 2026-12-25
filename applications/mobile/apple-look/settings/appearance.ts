@@ -72,7 +72,7 @@ export function themesFor(look: Look): { dark: boolean; ids: string[] }[] {
   return [of(look === "dark")]
 }
 
-/** What Profile's row says: "Automatic", or the name of the one theme. */
+/** What the row in Settings says: "Automatic", or the name of the one theme. */
 export function appearanceValue(choice: ThemeChoice, darkMode: DarkMode) {
   const look = lookOf(choice, darkMode)
   if (look === "automatic") return "Automatic"

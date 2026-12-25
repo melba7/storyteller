@@ -49,6 +49,16 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("say how long a chapter is at its right end, as the players' lists do", () => {
+    for (const name of ["TableOfContents", "TrackList"]) {
+      expect(sheet(name), name).toContain("time={times.get(link)}")
+    }
+    const row = code("apple-look/reader/SheetRow.tsx")
+    expect(row).toMatch(
+      /variant="caption"\s+className="text-muted-foreground"\s+style=\{\{ fontVariant: \["tabular-nums"\] \}\}/,
+    )
+  })
+
   it("show lines that are on their way instead of a spinner", () => {
     for (const path of [
       "lofi/SearchInBook.tsx",
@@ -59,6 +69,30 @@ describe("the reader's and the Books player's sheets", () => {
       expect(code(path), path).not.toContain("ActivityIndicator")
       expect(code(path), path).not.toContain("Loading…")
     }
+  })
+
+  it("say once that a book has no sounds, and switch off what could not be heard in it", () => {
+    expect(code("lofi/SoundsSheet.tsx")).toContain(
+      "<LofiAtmosphereControls atmosphere={atmosphere} ofBook>",
+    )
+    const controls = code("lofi/LofiAtmosphereControls.tsx")
+    expect(controls).toContain(
+      "subtitle={without ? undefined : describeAtmosphere(status)}",
+    )
+    expect(controls).toMatch(
+      /title="Volume Under the Voice"\s*className=\{still \? OFF : ""\}/,
+    )
+    expect(controls).toMatch(/disabled=\{still\}/)
+    // A menu that is there opens, also under a row that looks switched off.
+    expect(controls).toMatch(/\{still \? \(\s*howMuch\s*\) : \(\s*<Menu\b/)
+  })
+
+  it("have the page at the right end of the long bar, and under the chapter in a short one", () => {
+    const bar = code("apple-look/reader/ReaderLine.tsx")
+    expect(bar).toContain("paddingRight: isLong ? 20 : 14")
+    expect(bar).toMatch(
+      /long \? "flex-1 flex-row items-center gap-4" : "flex-1"[\s\S]*long \? "flex-1" : "leading[\s\S]*\{title\}[\s\S]*\{told\}/,
+    )
   })
 
   it("show the reading settings on the page itself, with all of them in sight", () => {

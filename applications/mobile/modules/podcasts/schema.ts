@@ -106,7 +106,7 @@ const VERSION_7 = [
 
 /**
  * Version 8: each show's own voice boost and silence trimming. Null follows the main setting
- * in Profile; otherwise the strength's name (off, low, medium, high / off, mild, medium,
+ * in Settings; otherwise the strength's name (off, low, medium, high / off, mild, medium,
  * strong).
  */
 const VERSION_8 = [

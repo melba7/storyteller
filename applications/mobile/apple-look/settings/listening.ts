@@ -1,5 +1,5 @@
-// LOFI-FORK: the time listened to podcasts and books, for Profile and its page Listening Stats (see
-// FORK.md). Swift counts the seconds by day; this adds the two halves up and finds the words.
+// LOFI-FORK: the time listened to podcasts and books, for Settings and its page Listening Stats
+// (see FORK.md). Swift counts the seconds by day; this adds the two halves up and finds the words.
 import { shortLength } from "@/modules/podcasts/lengths"
 import { type DayBar, lastDays } from "@/modules/podcasts/stats"
 

@@ -25,7 +25,7 @@ export function SoundsSheet() {
   }
   return (
     <HalfSheet title="Sounds">
-      <LofiAtmosphereControls atmosphere={atmosphere}>
+      <LofiAtmosphereControls atmosphere={atmosphere} ofBook>
         <GroupedRow
           title="Sound Check"
           subtitle="Listen to a few spots and say how they sound"

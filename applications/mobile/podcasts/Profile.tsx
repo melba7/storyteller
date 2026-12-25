@@ -20,7 +20,7 @@ import { StatsRow } from "@/apple-look/settings/StatsRow"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
 /**
- * Profile, the account sheet: every setting of the app, for podcasts and for books. The week's
+ * The Settings sheet: every setting of the app, for podcasts and for books. The week's
  * listening first, then a short list of rows with their present values: listening, how the app
  * looks and sounds, and what it is connected to. Each opens a page in the sheet
  * (apple-look/settings).
@@ -31,7 +31,7 @@ export function Profile() {
   const inset = useWordsInset()
   return (
     <>
-      <SettingsPage title="Profile">
+      <SettingsPage title="Settings">
         <GroupedSection>
           <StatsRow />
         </GroupedSection>

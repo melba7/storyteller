@@ -4,6 +4,7 @@ import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
 import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { chapterTimes } from "@/apple-look/reader/chapterTimes"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { type BookWithRelations } from "@/database/books"
 import { isSameChapter } from "@/links"
@@ -67,6 +68,11 @@ export function TableOfContents({
   const paddingBottom = useReaderFormSheetScrollPaddingBottom()
   if (!toc || !book || !format) return
 
+  const times = chapterTimes(
+    toc,
+    format === "readaloud" ? book.readaloud?.audioManifest : null,
+  )
+
   // This can take a moment, and a second tap would close the book with the sheet.
   const findPlace = async (link: ReadiumLink) => {
     if (openingRef.current) return null
@@ -107,6 +113,7 @@ export function TableOfContents({
           book={book}
           findPlace={findPlace}
           link={link}
+          times={times}
           currentTocLink={currentTocLink}
           ref={currentItemRef}
           onPress={onClose}
@@ -120,6 +127,7 @@ function TableOfContentsLink({
   book,
   findPlace,
   link,
+  times,
   currentTocLink,
   depth = 0,
   ref,
@@ -128,6 +136,7 @@ function TableOfContentsLink({
   book: BookWithRelations
   findPlace: (link: ReadiumLink) => Promise<ReadiumLocator | null>
   link: ReadiumLink
+  times: Map<ReadiumLink, string>
   currentTocLink: { href: string; title?: string } | null | undefined
   depth?: number
   ref?: Ref<ViewInstance> | undefined
@@ -142,6 +151,7 @@ function TableOfContentsLink({
       <View collapsable={false} ref={isCurrent ? ref : undefined}>
         <SheetRow
           title={link.title}
+          time={times.get(link)}
           current={isCurrent}
           depth={depth}
           onPress={async () => {
@@ -167,6 +177,7 @@ function TableOfContentsLink({
           book={book}
           findPlace={findPlace}
           link={child}
+          times={times}
           currentTocLink={currentTocLink}
           depth={depth + 1}
           ref={ref}

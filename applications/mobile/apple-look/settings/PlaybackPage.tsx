@@ -1,4 +1,4 @@
-// LOFI-FORK: Profile's page Playback: podcasts first, then books (see FORK.md).
+// LOFI-FORK: the Settings page Playback: podcasts first, then books (see FORK.md).
 import { GroupedSection } from "@/apple-look/GroupedList"
 import {
   HEADPHONE_NEXT_CHOICES,

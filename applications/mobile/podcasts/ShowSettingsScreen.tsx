@@ -123,7 +123,7 @@ function Settings({ show }: { show: Show }) {
           {beside ? null : <WhichShow show={show} />}
           <GroupedSection
             title="Playback"
-            footer="Default is what the player and Profile are set to. Volume Boost and Trim Silence work in downloaded episodes."
+            footer="Default is what is chosen in the player and in Settings. Volume Boost and Trim Silence work in downloaded episodes."
           >
             <StepperRow
               title="Skip Intro"
@@ -173,7 +173,7 @@ function Settings({ show }: { show: Show }) {
           </GroupedSection>
           <GroupedSection
             title="New Episodes"
-            footer="They only download while Download New Episodes is on in Profile too."
+            footer="They only download while Download New Episodes is on in Settings too."
           >
             <SwitchRow
               title="Download"
@@ -193,7 +193,7 @@ function Settings({ show }: { show: Show }) {
               onChange={(notify) => change({ notify })}
             />
           </GroupedSection>
-          {/* The same words as in Profile, under Ad Skipping. */}
+          {/* The same words as in Settings, under Ad Skipping. */}
           <GroupedSection title="Skip">
             <MenuRow
               title="Sponsor Ads"

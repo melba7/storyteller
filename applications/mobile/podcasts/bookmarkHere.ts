@@ -15,7 +15,7 @@ const failed = (title: string) => (cause: unknown) =>
 
 /**
  * Bookmarks the place playing now, titled by its time ("Bookmark at 12:34"), and says so with a
- * way back. The title can be changed in the player's Bookmarks or in Profile's Bookmarks.
+ * way back. The title can be changed in the player's Bookmarks or on the Bookmarks page.
  */
 export function addBookmarkHere() {
   const { episode, position } = player.getView()

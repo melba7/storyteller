@@ -12,7 +12,8 @@ import {
 
 import { useBookSleep, useBookSleepLeft } from "./useBookSleep"
 
-export function SleepSheet() {
+/** `other` opens it with the field for a number of one's own. */
+export function SleepSheet({ other }: { other: boolean }) {
   const { on, ends, minutes, choose, startMinutes, addMinutes, turnOff } =
     useBookSleep()
   /** A choice closes the sheet. */
@@ -26,6 +27,7 @@ export function SleepSheet() {
         left={on ? <TimeLeft /> : null}
         ends={ends}
         minutes={minutes}
+        other={other}
         onChoose={(id) => done(() => choose(id))}
         onOwn={(count) => done(() => startMinutes(count))}
         onAdd={

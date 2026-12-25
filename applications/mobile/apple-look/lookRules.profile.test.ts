@@ -1,10 +1,10 @@
-// LOFI-FORK: rules for how Profile, its pages, Ad Skipping Results and Show Settings look (see
-// FORK.md).
+// LOFI-FORK: rules for how the Settings sheet, its pages, Ad Skipping Results and Show Settings look
+// (see FORK.md).
 import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS, filesWith } from "./lookRules"
+import { HOOKS, SCREENS, filesWith } from "./lookRules"
 
 const code = (name: string) => SCREENS.get(join("podcasts", `${name}.tsx`))!
 const SETTINGS = join("apple-look", "settings")
@@ -15,7 +15,17 @@ const PAGES = [...SCREENS.keys()]
   .map((path) => path.slice(SETTINGS.length + 1, -".tsx".length))
   .filter((name) => name !== "SettingsPage")
 
-describe("Profile's pages", () => {
+describe("the pages of the Settings sheet", () => {
+  it("are called Settings by the sheet, by its button and by the words that lead there", () => {
+    expect(code("Profile")).toContain('<SettingsPage title="Settings">')
+    expect(code("ScreenBar")).toContain('accessibilityLabel="Settings"')
+    // It was called Profile. In quotes and without a slash it is a word that one reads.
+    const named = [...SCREENS, ...HOOKS]
+      .filter(([, text]) => /"[^"/\n]*\bProfile\b[^"/\n]*"/.test(text))
+      .map(([path]) => path)
+    expect(named).toEqual([])
+  })
+
   it("show card shapes while loading, never a lone spinner", () => {
     for (const name of ["AdResults", "ShowSettingsScreen"]) {
       expect(code(name), name).toMatch(/<RowsSkeleton place="group" \/>/)
@@ -26,8 +36,9 @@ describe("Profile's pages", () => {
   })
 
   it("have a switch that is as wide as the groups under it", () => {
-    for (const name of ["StatsPage", "AppearancePage"])
-      expect(setting(name), name).toMatch(/<Segments\b[^>]*\bfill\b/)
+    const speed = SCREENS.get(join("apple-look", "player", "SpeedPanel.tsx"))!
+    for (const page of [setting("StatsPage"), setting("AppearancePage"), speed])
+      expect(page).toMatch(/<Segments\b[^>]*\bfill\b/)
   })
 
   it("have shapes that the colour of their own group does not hide", () => {
@@ -102,6 +113,21 @@ describe("Profile's pages", () => {
     expect(filesWith(/<Choices\b/)).toEqual([])
   })
 
+  it("set the text of the books with the reader's own steppers, not with sliders", () => {
+    const reader = SCREENS.get(
+      join("apple-look", "reader", "ReadingPanel.tsx"),
+    )!
+    const page = setting("ReadingPage")
+    expect(page).toMatch(/<SizeRow\b/)
+    expect(reader).toMatch(/<SizeButtons\b/)
+    expect(page).not.toMatch(/Slider/)
+    for (const title of ["Line Spacing", "Left Margin", "Right Margin"])
+      for (const place of [page, reader])
+        expect(place, title).toMatch(
+          new RegExp(`<StepperRow\\s+title="${title}"`),
+        )
+  })
+
   it("light up a row of a group from side to side, as iOS's settings do", () => {
     expect(code("SettingsGroup")).not.toMatch(/PressableScale/)
     expect(code("SettingsGroup")).toMatch(/active:bg-foreground\/10 -mx-5/)
@@ -112,6 +138,13 @@ describe("Profile's pages", () => {
       expect(row).toMatch(/active:bg-foreground\/10/)
       expect(row).not.toMatch(/PressableScale/)
     }
+  })
+
+  it("give the quiet line of a picture's row all the room under the name and its number", () => {
+    // Beside a number the closed phone has 135 points for "148 skipped · 5 taken back, 4 missed".
+    expect(setting("PictureRow")).toMatch(
+      /<View className="flex-row items-baseline gap-3">[\s\S]*?\{title\}[\s\S]*?\{value\}\s*<\/Text>\s*\)\}\s*<\/View>\s*\{line === ""/,
+    )
   })
 
   it("let a value go under its words when the words are large", () => {

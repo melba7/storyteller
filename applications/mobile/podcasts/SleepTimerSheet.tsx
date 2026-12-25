@@ -3,18 +3,21 @@ import { router } from "expo-router"
 
 import { HalfSheet } from "@/apple-look/player/HalfSheet"
 import { SleepLeft, SleepPanel } from "@/apple-look/player/SleepPanel"
-import { sleepClock, sleepSpoken } from "@/apple-look/sleepChoices"
 import {
-  SLEEP_PRESET_MINUTES,
-  SLEEP_SHAKE_HINT,
-  minutesLabel,
-} from "@/modules/podcasts/sleepTimer"
+  SLEEP_SHEET_MINUTES,
+  sleepClock,
+  sleepSpoken,
+} from "@/apple-look/sleepChoices"
+import { SLEEP_SHAKE_HINT, minutesLabel } from "@/modules/podcasts/sleepTimer"
 
 import { usePlayerSleep, useSleepLeft } from "./usePlayerSleep"
 import { useSleepTimer } from "./useSleepTimer"
 
-/** The sleep timer with any number of minutes, on a sheet over the player. A choice closes it. */
-export function SleepTimerSheet() {
+/**
+ * The sleep timer with any number of minutes, on a sheet over the player. A choice closes it. `other`
+ * opens it with the field for one's own number.
+ */
+export function SleepTimerSheet({ other }: { other: boolean }) {
   const {
     on,
     ends,
@@ -33,12 +36,13 @@ export function SleepTimerSheet() {
       <SleepPanel
         left={on ? <TimeLeft /> : null}
         ends={ends}
-        minutes={SLEEP_PRESET_MINUTES.map((minutes) => ({
+        minutes={SLEEP_SHEET_MINUTES.map((minutes) => ({
           id: String(minutes),
           title: String(minutes),
           label: minutesLabel(minutes),
           chosen: chosen === minutes,
         }))}
+        other={other}
         onChoose={(id) =>
           done(() =>
             ends.some((end) => end.id === id)

@@ -1,5 +1,6 @@
-// LOFI-FORK: Profile's page Import and Export: audio of one's own, and one's shows to and from other
-// apps (see FORK.md).
+// LOFI-FORK: the Settings page Import and Export: audio of one's own, and one's shows to and from
+// other apps (see FORK.md).
+import { useRouter } from "expo-router"
 import { Download, FolderPlus, Upload } from "lucide-react-native"
 import { useState } from "react"
 import { Alert, View } from "react-native"
@@ -16,12 +17,13 @@ import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { exportOpmlFile, importOpmlFile } from "@/modules/podcasts/opmlFiles"
 import { progressLine } from "@/modules/podcasts/opmlImport"
-import { showHref } from "@/modules/podcasts/routes"
+import { pushOnce, showHref } from "@/modules/podcasts/routes"
 import { addAudioFiles } from "@/podcasts/addAudioFiles"
 import { useEpisodes } from "@/podcasts/hooks"
 
 import { SettingsPage } from "./SettingsPage"
 import { importResult } from "./importResult"
+import { ACCOUNT_SOUNDS_HREF } from "./places"
 import { ActionRow, FactRow, LinkRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"
 
@@ -63,26 +65,35 @@ function FilesGroup() {
 
 /** The shows one follows in Apple Podcasts, which the Mac writes into the linked folder. */
 function AppleGroup() {
+  const router = useRouter()
   const status = useAppleSyncStatus()
-  // A folder that was never linked is nothing that went wrong.
-  const problem =
-    !status.reading && status.problem !== null && status.problem !== NOT_LINKED
+  const problem = !status.reading && status.problem !== null
+  const line = describeStatus(status, Date.now())
   return (
     <GroupedSection
       title="Apple Podcasts"
       footer="The shows you follow in Apple Podcasts come here through your Mac."
     >
-      <FactRow
-        title="Follow List"
-        line={
-          <Text
-            variant="caption"
-            className={problem ? "text-destructive" : "text-muted-foreground"}
-          >
-            {describeStatus(status, Date.now())}
-          </Text>
-        }
-      />
+      {problem && status.problem === NOT_LINKED ? (
+        // Nothing went wrong: it only needs the folder, which the page Sounds asks for.
+        <LinkRow
+          title="Follow List"
+          line={line}
+          onPress={() => pushOnce(router, ACCOUNT_SOUNDS_HREF)}
+        />
+      ) : (
+        <FactRow
+          title="Follow List"
+          line={
+            <Text
+              variant="caption"
+              className={problem ? "text-destructive" : "text-muted-foreground"}
+            >
+              {line}
+            </Text>
+          }
+        />
+      )}
     </GroupedSection>
   )
 }

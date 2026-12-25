@@ -27,7 +27,7 @@ export const NOTHING_MOVED =
   "Nothing has moved between your phone and your Mac yet."
 
 /** The same away from the page Sounds, with the step that makes it move. */
-export const NEVER_EXCHANGED = `${NOTHING_MOVED} Link the LofiMusic folder under Sounds.`
+export const NEVER_EXCHANGED = `${NOTHING_MOVED} Link your sounds folder under Sounds.`
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)

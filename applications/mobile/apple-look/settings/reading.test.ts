@@ -1,4 +1,4 @@
-// LOFI-FORK: what Profile's page Reading shows (see FORK.md).
+// LOFI-FORK: what the Settings page Reading shows (see FORK.md).
 import { describe, expect, it } from "vitest"
 
 import { readerMarks } from "@/apple-look/reader/markColors"

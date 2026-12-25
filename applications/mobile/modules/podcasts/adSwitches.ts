@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's ads (see FORK.md).
 //
-// The words on the four ad switches in Profile, in the order they are shown.
+// The words on the four ad switches in Settings, in the order they are shown.
 import type { AdSkipSettings } from "./index"
 
 export type AdSwitchRow = {

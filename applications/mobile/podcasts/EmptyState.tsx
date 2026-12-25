@@ -38,7 +38,8 @@ interface Way {
  * the middle of the free room, and on a half folded phone in the left half, or in the lower one: in
  * a page that scrolls the room is given by `contentContainerStyle={{ flexGrow: 1 }}`, elsewhere by a
  * parent with `flex-1`.
- * On a sheet of an artwork's colour pass its `colors`: the theme's own can't be read there.
+ * On a sheet of an artwork's colour pass its `colors`: the theme's own can't be read there. Their
+ * `capsule` is for a player without a cover.
  */
 export function EmptyState({
   icon,
@@ -54,7 +55,9 @@ export function EmptyState({
   action?: Way
   second?: Way
   tone?: "error"
-  colors?: Pick<SheetColors, "ink" | "tint" | "rest" | "top">
+  colors?: Pick<SheetColors, "ink" | "tint" | "rest" | "top"> & {
+    capsule?: { fill: string; ink: string }
+  }
 }) {
   const tone = useTone()
   const room = useWindowFrame()
@@ -93,6 +96,8 @@ export function EmptyState({
             variant="second"
             className="mt-1.5 text-center"
             style={{ color: quiet, maxWidth: WORDS_WIDTH }}
+            // No single word on the last line.
+            lineBreakStrategyIOS="push-out"
           >
             {body}
           </Text>

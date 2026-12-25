@@ -13,6 +13,7 @@ import {
   plainCredits,
   soundList,
   soundName,
+  soundlessBook,
   timeAgo,
 } from "./status"
 
@@ -66,6 +67,30 @@ function status(overrides: Partial<LofiStatus> = {}): LofiStatus {
 function withSounds(changes: Partial<LofiAtmosphereStatus>): LofiStatus {
   return status({ atmosphere: { ...atmosphere, ...changes } })
 }
+
+describe("soundlessBook", () => {
+  it("says why the open book has no sounds, whether they are on or off", () => {
+    for (const enabled of [true, false])
+      expect(soundlessBook(withSounds({ track: false, enabled }))).toBe(
+        "This book has no atmosphere track yet",
+      )
+    expect(
+      soundlessBook(status({ book: { id: "b", text: "unavailable" } })),
+    ).toBe("This book has no text for the sounds to follow")
+  })
+
+  it("says nothing of a book with sounds, of one that is still read, or without a book", () => {
+    const untracked = { ...atmosphere, track: false }
+    expect(soundlessBook(status())).toBeNull()
+    expect(
+      soundlessBook(
+        status({ atmosphere: untracked, book: { id: "b", text: "loading" } }),
+      ),
+    ).toBeNull()
+    const { book: _none, ...without } = status({ atmosphere: untracked })
+    expect(soundlessBook(without)).toBeNull()
+  })
+})
 
 describe("describeAtmosphere", () => {
   it("names the sounds playing", () => {
@@ -167,7 +192,7 @@ describe("labels", () => {
       "20 sounds: imported recordings, with stand-ins for the rest, and 1 more specific sound",
     )
     expect(atmosphereSourceLabel({ ...atmosphere, source: "standIns" })).toBe(
-      "Stand-in sounds. Import a sounds folder (with an Atmosphere folder in it) for the real thing.",
+      "Only stand-ins until you import your sounds folder.",
     )
     expect(atmosphereSourceLabel({ ...atmosphere, source: "none" })).toBe(
       "No sounds yet",

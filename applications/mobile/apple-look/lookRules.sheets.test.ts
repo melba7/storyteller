@@ -72,19 +72,45 @@ describe("the podcast player's sheets", () => {
     expect(chip).toMatch(/selected: chosen/)
   })
 
-  it("leads the sleep choices with one's own minutes and ends with turning the timer off", () => {
-    expect(shared("SleepPanel")).toMatch(
-      /<OwnMinutes\b[\s\S]*rowsOf\(minutes[\s\S]*ends\.map[\s\S]*title="Turn Off"/,
+  it("has the sleep choices in the order they are used, after a timer that runs", () => {
+    const panel = shared("SleepPanel")
+    expect(panel).toMatch(
+      /title="Turn Off"[\s\S]*ends\.map\(chip\)[\s\S]*rowsOf\(minutes\)[\s\S]*<OtherTime\b[\s\S]*\{hint\}/,
     )
+    // "Start" comes with a number, and the return of a keyboard that has one does the same.
+    expect(panel).toMatch(
+      /minutes === null \? null : \(\s*<View[\s\S]*title="Start"/,
+    )
+    expect(panel).toMatch(/onSubmitEditing=\{start\}/)
+    // Both halves offer the same minutes.
+    for (const [path, minutes] of [
+      [join("podcasts", "SleepTimerSheet.tsx"), "SLEEP_SHEET_MINUTES.map"],
+      [join("lofi", "SleepSheet.tsx"), "minutes={minutes}"],
+    ] as const)
+      expect(SCREENS.get(path)).toContain(minutes)
   })
 
-  it("moves the speed by one step with VoiceOver, and with buttons only where a finger cannot", () => {
+  it("comes from the menu's last entry with the field for another time open", () => {
+    for (const [route, sheet] of [
+      [join("app", "(root)", "podcasts", "sleep.tsx"), "SleepTimerSheet"],
+      [join("app", "(root)", "sleep.tsx"), "SleepSheet"],
+    ] as const)
+      expect(SCREENS.get(route)).toContain(
+        `<${sheet} other={other !== undefined} />`,
+      )
+    // A first tap must reach "Start" and not only put the keyboard away. On a phone on its side
+    // the keyboard would lie over the field.
+    const sheet = shared("HalfSheet")
+    expect(sheet).toContain('keyboardShouldPersistTaps="handled"')
+    expect(sheet).toContain("automaticallyAdjustKeyboardInsets={full}")
+  })
+
+  it("moves the speed by one step with VoiceOver, on one slider without buttons beside it", () => {
     const panel = shared("SpeedPanel")
     expect(panel).toMatch(
-      /accessibilityRole="adjustable"[\s\S]*\bstep\(actionName[\s\S]*<Slider\b/,
+      /accessibilityRole="adjustable"[\s\S]*\bspeedAfter\(value, actionName[\s\S]*<Slider\b[\s\S]*presets\.map/,
     )
-    expect(panel).toContain("const fine = !fingerCanStep(range)")
-    expect(panel.match(/\{fine \? \(\s*<Step\b/g)).toHaveLength(2)
+    expect(panel).not.toMatch(/"(?:minus|plus|Slower|Faster)"/)
   })
 
   it("opens the speed and the sleep timer as menus out of their buttons, in both players", () => {
@@ -102,9 +128,12 @@ describe("the podcast player's sheets", () => {
     // Their last entry opens the sheet, which has all speeds and any number of minutes.
     for (const [menus, sheet] of [
       [join("podcasts", "usePlayerSpeed.ts"), /other: .*"\/podcasts\/speed"/],
-      [join("podcasts", "usePlayerSleep.ts"), /other: .*"\/podcasts\/sleep"/],
+      [
+        join("podcasts", "usePlayerSleep.ts"),
+        /other: .*"\/podcasts\/sleep\?other=yes"/,
+      ],
       [books, /other: .*openBookSpeed\(/],
-      [books, /other: openSleep/],
+      [books, /other: openOtherSleep/],
     ] as const) {
       expect(HOOKS.get(menus)).toMatch(sheet)
     }
@@ -194,6 +223,8 @@ describe("the podcast player's sheets", () => {
     )
     expect(books("BookPlayer")).toMatch(/<BookTrouble\s+problem="broken"/)
     expect(books("BookPlayerPage")).toMatch(/<BookTrouble\s+problem="missing"/)
+    // What is gone has one way on, and it is not "Try Again".
+    expect(books("BookTrouble")).toContain('label: "Go to Library"')
   })
 
   it("draws the chapters of both players as the same plain rows, without switches", () => {

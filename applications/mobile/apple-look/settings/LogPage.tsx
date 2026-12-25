@@ -3,15 +3,21 @@ import * as FileSystem from "expo-file-system/legacy"
 import { Stack } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import * as Sharing from "expo-sharing"
-import { ScrollText } from "lucide-react-native"
+import { ChevronDown, ScrollText } from "lucide-react-native"
 import { useEffect, useState } from "react"
-import { Alert, FlatList, View } from "react-native"
+import { Alert, FlatList, Platform, Pressable, View } from "react-native"
 
-import { SheetGroups, useGroupClass } from "@/apple-look/GroupedList"
+import {
+  SheetGroups,
+  useGroupClass,
+  useRowSymbols,
+} from "@/apple-look/GroupedList"
+import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { SFIcon } from "@/podcasts/SFIcon"
 
 import { SettingsBar } from "./SettingsBar"
 import { sheetColumn } from "./column"
@@ -132,9 +138,15 @@ export function LogPage() {
   )
 }
 
-/** One entry as a row of a group. A long log is a list, so each row brings its part of the box. */
+/** Digits and letters of one width, for what was written by a program. */
+const CODE = Platform.select({ ios: "ui-monospace", default: "monospace" })
+
+/**
+ * One entry as a row of a group: when, and one sentence. What else was noted down for it is folded
+ * under it, and a tap opens it. A long log is a list, so each row brings its part of the box.
+ */
 function Entry({
-  entry: { time, level, words },
+  entry: { time, level, words, detail },
   first,
   last,
 }: {
@@ -142,6 +154,9 @@ function Entry({
   first: boolean
   last: boolean
 }) {
+  const [open, setOpen] = useState(false)
+  const { quiet } = useTone()
+  const { arrow } = useRowSymbols()
   return (
     <View
       className={cn(
@@ -151,24 +166,58 @@ function Entry({
       )}
     >
       {first ? null : <View className="bg-border mx-5 h-px" />}
-      <View className="gap-0.5 px-5 py-3">
-        {time === null ? null : (
-          <Text variant="caption" className="text-muted-foreground">
-            {time} ·{" "}
-            <Text
-              variant="caption"
-              className={
-                level === "Error" ? "text-destructive" : "text-muted-foreground"
-              }
-            >
-              {level}
+      <Pressable
+        className={cn("gap-0.5 px-5 py-3", detail && "active:bg-foreground/10")}
+        {...(detail
+          ? {
+              accessibilityRole: "button",
+              accessibilityState: { expanded: open },
+              onPress: () => setOpen(!open),
+            }
+          : { accessibilityRole: "text" })}
+      >
+        <View className="flex-row items-center justify-between">
+          {time === null ? (
+            <View />
+          ) : (
+            <Text variant="caption" className="text-muted-foreground">
+              {time} ·{" "}
+              <Text
+                variant="caption"
+                className={
+                  level === "Error"
+                    ? "text-destructive"
+                    : "text-muted-foreground"
+                }
+              >
+                {level}
+              </Text>
             </Text>
-          </Text>
-        )}
+          )}
+          {detail ? (
+            <SFIcon
+              name={open ? "chevron.up" : "chevron.down"}
+              size={arrow}
+              weight="semibold"
+              color={quiet}
+              fallback={ChevronDown}
+            />
+          ) : null}
+        </View>
         <Text variant="second" selectable>
           {words}
         </Text>
-      </View>
+        {open ? (
+          <Text
+            variant="date"
+            className="text-muted-foreground mt-1 font-normal"
+            style={{ fontFamily: CODE }}
+            selectable
+          >
+            {detail}
+          </Text>
+        ) : null}
+      </Pressable>
     </View>
   )
 }
