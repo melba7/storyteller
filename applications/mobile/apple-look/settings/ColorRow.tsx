@@ -8,7 +8,7 @@ import BaseColorPicker, {
 } from "reanimated-color-picker"
 import { withUniwind } from "uniwind"
 
-import { GroupedRow } from "../GroupedList"
+import { GroupedRow } from "@/apple-look/GroupedList"
 
 const ColorPicker = withUniwind(BaseColorPicker)
 const InputWidget = withUniwind(BaseInputWidget)

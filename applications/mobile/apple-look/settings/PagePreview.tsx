@@ -1,9 +1,9 @@
 // LOFI-FORK: a few lines of a book as the settings make them (see FORK.md).
 import { Text, View, useColorScheme } from "react-native"
 
+import { RADIUS } from "@/apple-look/look"
 import { type Preferences } from "@/database/preferencesTypes"
 
-import { RADIUS } from "../look"
 import { fontFace, markColor, pageTheme } from "./reading"
 
 /** The reader's size at 100%. */

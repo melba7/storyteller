@@ -1,4 +1,5 @@
 // LOFI-FORK: Profile's page Notifications (see FORK.md).
+import { GroupedSection } from "@/apple-look/GroupedList"
 import {
   loadNotifyNew,
   loadSkipNotice,
@@ -6,7 +7,6 @@ import {
   saveSkipNotice,
 } from "@/modules/podcasts/notificationsNative"
 
-import { GroupedSection } from "../GroupedList"
 import { NoticeRow } from "./NoticeRow"
 import { SettingsPage } from "./SettingsPage"
 

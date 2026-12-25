@@ -71,13 +71,13 @@ function oneOfText<T extends string>(
 export function headphoneNextLabel(choice: HeadphoneNext): string {
   switch (choice) {
     case "skip":
-      return "Skip ahead"
+      return "Skip Ahead"
     case "nextEpisode":
       return "Next in Up Next"
     case "nextChapter":
-      return "Next chapter"
+      return "Next Chapter"
     case "bookmark":
-      return "Add a bookmark"
+      return "Add a Bookmark"
   }
 }
 

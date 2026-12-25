@@ -4,13 +4,12 @@ import { type ComponentProps } from "react"
 import { Pressable, View } from "react-native"
 import { ScopedTheme } from "uniwind"
 
+import { useTone } from "@/apple-look/Tone"
+import { RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { THEMES } from "@/modules/podcasts/theme"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
-
-import { useTone } from "../Tone"
-import { RADIUS } from "../look"
 
 // The generated uniwind-types.d.ts only lists light and dark until Metro has run.
 type ThemeName = ComponentProps<typeof ScopedTheme>["theme"]
@@ -40,7 +39,10 @@ export function ThemePictures({
           style={{ width: `${100 / ACROSS}%` }}
           accessibilityRole="radio"
           accessibilityLabel={`${name} theme`}
-          accessibilityState={{ checked: id === chosen, selected: id === chosen }}
+          accessibilityState={{
+            checked: id === chosen,
+            selected: id === chosen,
+          }}
           onPress={() => {
             pick()
             onChoose(id)

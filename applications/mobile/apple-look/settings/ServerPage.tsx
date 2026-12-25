@@ -5,22 +5,21 @@ import { Plus, Server as ServerIcon } from "lucide-react-native"
 import { useState } from "react"
 import { Alert } from "react-native"
 
+import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
 import { LoginButton } from "@/components/LoginButton"
 import { useRefusedServers } from "@/lofi/refusedServers"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
-import {
-  useDeleteServerMutation,
-  useListServersQuery,
-} from "@/store/localApi"
+import { useDeleteServerMutation, useListServersQuery } from "@/store/localApi"
 
-import { GroupedRow, GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { SignInAgainRow, SignInRow } from "./SignInButtons"
 import { ACCOUNT_ADD_SERVER_HREF } from "./places"
 import { ActionRow, FactRow, Problem } from "./rows"
 
-type Server = NonNullable<ReturnType<typeof useListServersQuery>["data"]>[number]
+type Server = NonNullable<
+  ReturnType<typeof useListServersQuery>["data"]
+>[number]
 
 export function ServerPage() {
   const router = useRouter()

@@ -4,6 +4,7 @@ import { FolderInput, FolderSync } from "lucide-react-native"
 import { useState } from "react"
 import { Alert, View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { type LofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { type LofiStatus } from "@/modules/lofi-score"
@@ -12,14 +13,10 @@ import {
   copyingLabel,
   linkedFolderLabel,
 } from "@/modules/lofi-score/status"
-import {
-  NOTHING_MOVED,
-  exchangeDetail,
-} from "@/modules/podcasts/macExchange"
+import { NOTHING_MOVED, exchangeDetail } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
 import { pushOnce } from "@/modules/podcasts/routes"
 
-import { GroupedSection } from "../GroupedList"
 import { importedWords, syncedWords } from "./folderWords"
 import { ACCOUNT_CREDITS_HREF } from "./places"
 import { ActionRow, FactRow, LinkRow } from "./rows"
@@ -89,7 +86,9 @@ export function SoundsFolder({
           line={
             <Lines
               all={[
-                linked ? linkedFolderLabel(linked).replace(/^.*?”\. ?/, "") : "",
+                linked
+                  ? linkedFolderLabel(linked).replace(/^.*?”\. ?/, "")
+                  : "",
                 atmosphereSourceLabel(status.atmosphere),
                 status.atmosphere.edition === "personal"
                   ? "This build may also play recordings that are for personal use only."

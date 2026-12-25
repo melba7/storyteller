@@ -18,9 +18,10 @@ import {
 } from "lucide-react-native"
 import { type ReactNode, useMemo } from "react"
 
+import { type Symbol } from "@/apple-look/Buttons"
 import { Text } from "@/components/ui/text"
-import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { useRefusedServers } from "@/lofi/refusedServers"
+import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { formatStorage } from "@/modules/podcasts/downloads"
 import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { loadNotifyNew } from "@/modules/podcasts/notificationsNative"
@@ -36,7 +37,6 @@ import {
   useListServersQuery,
 } from "@/store/localApi"
 
-import { type Symbol } from "../Buttons"
 import { SmallBars } from "./ListeningBars"
 import { appearanceValue } from "./appearance"
 import { addDays, periodOf } from "./listening"

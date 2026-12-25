@@ -1,9 +1,8 @@
 // LOFI-FORK: a field to type in, as a row of a settings group (see FORK.md).
 import { TextInput, type TextInputProps, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-
-import { useTone } from "../Tone"
 
 /**
  * The words stand where a row's title stands, without a box in the box. What is wrong with them is

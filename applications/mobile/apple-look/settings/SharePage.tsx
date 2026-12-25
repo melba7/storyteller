@@ -3,6 +3,7 @@ import { Download, Upload } from "lucide-react-native"
 import { useState } from "react"
 import { Alert, View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import {
   describeStatus,
@@ -12,7 +13,6 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { exportOpmlFile, importOpmlFile } from "@/modules/podcasts/opmlFiles"
 import { progressLine } from "@/modules/podcasts/opmlImport"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { importResult } from "./importResult"
 import { ActionRow, FactRow } from "./rows"
@@ -30,7 +30,10 @@ export function SharePage() {
         <FactRow
           title="Follow List"
           line={
-            <Text variant="second" className={problem ? "text-destructive" : "text-muted-foreground"}>
+            <Text
+              variant="second"
+              className={problem ? "text-destructive" : "text-muted-foreground"}
+            >
               {describeStatus(status, Date.now())}
             </Text>
           }

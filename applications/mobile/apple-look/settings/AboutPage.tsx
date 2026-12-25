@@ -3,6 +3,8 @@ import Constants from "expo-constants"
 import { Link, useRouter } from "expo-router"
 import { ArrowUpRight } from "lucide-react-native"
 
+import { GroupedRow, GroupedSection } from "@/apple-look/GroupedList"
+import { useTone } from "@/apple-look/Tone"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { SFIcon } from "@/podcasts/SFIcon"
 import {
@@ -10,8 +12,6 @@ import {
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 
-import { GroupedRow, GroupedSection } from "../GroupedList"
-import { useTone } from "../Tone"
 import { SettingsPage } from "./SettingsPage"
 import { ACCOUNT_LOG_HREF } from "./places"
 import { FactRow, LinkRow, SwitchRow } from "./rows"

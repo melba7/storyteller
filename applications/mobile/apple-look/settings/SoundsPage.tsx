@@ -1,11 +1,11 @@
 // LOFI-FORK: Profile's page Sounds: the atmosphere under readaloud books (see FORK.md).
 import { Smartphone } from "lucide-react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { LofiAtmosphereControls } from "@/lofi/LofiAtmosphereControls"
 import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { EmptyState } from "@/podcasts/EmptyState"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { SoundsFolder } from "./SoundsFolder"
 import { SwitchRow } from "./rows"

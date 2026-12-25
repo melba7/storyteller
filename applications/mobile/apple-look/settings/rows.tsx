@@ -6,15 +6,15 @@ import { Check, ChevronsUpDown } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { ActivityIndicator, View } from "react-native"
 
+import { type Symbol } from "@/apple-look/Buttons"
+import { GroupedRow } from "@/apple-look/GroupedList"
+import { useTone } from "@/apple-look/Tone"
 import { Menu } from "@/components/ui/menu"
 import { Switch } from "@/components/ui/switch"
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
 
-import { type Symbol } from "../Buttons"
-import { GroupedRow } from "../GroupedList"
-import { useTone } from "../Tone"
 import { Stepper } from "./Stepper"
 
 type Common = {

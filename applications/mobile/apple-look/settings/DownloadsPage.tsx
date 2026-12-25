@@ -1,10 +1,10 @@
 // LOFI-FORK: Profile's page Downloads (see FORK.md).
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { formatStorage } from "@/modules/podcasts/downloads"
 import { RIDE_CHOICES } from "@/modules/podcasts/ready"
 import { useStorageUsed } from "@/podcasts/useDownloads"
 import { updateRideMinutes, useRideMinutes } from "@/podcasts/useRide"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { FactRow, MenuRow, SwitchRow } from "./rows"
 import { useAutomaticSettings, useWifiOnly } from "./useDownloadSettings"

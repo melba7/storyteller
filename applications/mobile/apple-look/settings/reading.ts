@@ -1,8 +1,5 @@
 // LOFI-FORK: what Profile's page Reading shows (see FORK.md).
-import {
-  type ColorTheme,
-  type Preferences,
-} from "@/database/preferencesTypes"
+import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 
 /** The face a font's name is drawn with. The app's own two have their weight in the name. */
 export function fontFace(name: string): string {

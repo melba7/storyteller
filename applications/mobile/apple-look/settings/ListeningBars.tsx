@@ -1,11 +1,11 @@
 // LOFI-FORK: a bar for each day of listening (see docs/POLISH-DESIGN.md, FORK.md).
 import { Pressable, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { type DayBar, formatDuration } from "@/modules/podcasts/stats"
 import { pick } from "@/podcasts/haptics"
 
-import { useTone } from "../Tone"
 import { dayWords, underBar } from "./listening"
 
 const HEIGHT = 128
@@ -50,7 +50,8 @@ export function ListeningBars({
                 className="rounded-t-[4px]"
                 style={{
                   width: thick,
-                  height: bar.seconds > 0 ? Math.max(3, bar.height * HEIGHT) : 0,
+                  height:
+                    bar.seconds > 0 ? Math.max(3, bar.height * HEIGHT) : 0,
                   backgroundColor: tone.accent,
                   opacity: chosen === null || on ? 1 : 0.35,
                 }}
@@ -61,7 +62,10 @@ export function ListeningBars({
               variant="date"
               className="pt-1.5 text-center"
               style={{
-                color: on || (chosen === null && index === today) ? tone.ink : tone.quiet,
+                color:
+                  on || (chosen === null && index === today)
+                    ? tone.ink
+                    : tone.quiet,
                 width: bars.length <= 7 ? "100%" : 60,
                 ...(bars.length > 7 && index === today
                   ? { textAlign: "right", marginLeft: -48 }

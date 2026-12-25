@@ -3,12 +3,12 @@ import { Minus, Plus } from "lucide-react-native"
 import { useEffect, useRef } from "react"
 import { Pressable, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
 import { cn } from "@/lib/utils"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { pick } from "@/podcasts/haptics"
 
-import { useTone } from "../Tone"
-import { BUTTON } from "../look"
 import { steppedValue } from "./steps"
 
 /** How long a finger stays before the number runs on, and how fast it runs, in milliseconds. */

@@ -1,13 +1,13 @@
 // LOFI-FORK: Profile's page Your Files: audio from the Files app (see FORK.md).
 import { FolderPlus } from "lucide-react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
+import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { showHref } from "@/modules/podcasts/routes"
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { addAudioFiles } from "@/podcasts/addAudioFiles"
 import { useEpisodes } from "@/podcasts/hooks"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { ActionRow, LinkRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"
@@ -28,9 +28,7 @@ export function FilesPage() {
           <LinkRow
             title="Show Your Files"
             value={String(count)}
-            onPress={() =>
-              leave(showHref(lastTabSegments(), LOCAL_SHOW_ID))
-            }
+            onPress={() => leave(showHref(lastTabSegments(), LOCAL_SHOW_ID))}
           />
         ) : null}
         <ActionRow

@@ -1,6 +1,7 @@
 // LOFI-FORK: the groups under the bars of the page Listening Stats (see FORK.md).
 import { Alert, View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { EbookCover } from "@/components/EbookCover"
 import { type BookWithRelations } from "@/database/books"
@@ -8,16 +9,11 @@ import { booksByTime } from "@/lofi/bookStats"
 import { Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { showHref } from "@/modules/podcasts/routes"
-import {
-  formatDuration,
-  savedRows,
-  totalSaved,
-} from "@/modules/podcasts/stats"
+import { formatDuration, savedRows, totalSaved } from "@/modules/podcasts/stats"
 import { resetStats } from "@/modules/podcasts/statsNative"
 import { Artwork } from "@/podcasts/Artwork"
 import { useListBooksQuery } from "@/store/localApi"
 
-import { GroupedSection } from "../GroupedList"
 import { PICTURE, PICTURE_INSET, PictureRow } from "./PictureRow"
 import { ActionRow, FactRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"

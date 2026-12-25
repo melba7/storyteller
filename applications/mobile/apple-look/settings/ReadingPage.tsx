@@ -2,6 +2,7 @@
 import { dequal } from "dequal"
 import { useRouter } from "expo-router"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import {
   type Preferences,
   type ReadaloudDecoratorStyle,
@@ -14,7 +15,6 @@ import {
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 
-import { GroupedSection } from "../GroupedList"
 import { ColorRow } from "./ColorRow"
 import { PagePreview } from "./PagePreview"
 import { SettingsPage } from "./SettingsPage"

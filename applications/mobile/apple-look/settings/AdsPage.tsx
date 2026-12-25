@@ -1,6 +1,7 @@
 // LOFI-FORK: Profile's page Ad Skipping (see FORK.md).
 import { useRouter } from "expo-router"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { AD_SWITCHES } from "@/modules/podcasts/adSwitches"
 import { loadBackup } from "@/modules/podcasts/githubBackupSync"
 import { exchangeDetail } from "@/modules/podcasts/macExchange"
@@ -8,7 +9,6 @@ import { useExchange } from "@/modules/podcasts/macExchangeStore"
 import { ACCOUNT_AD_RESULTS_HREF, pushOnce } from "@/modules/podcasts/routes"
 import { useAdsUnavailable } from "@/podcasts/useAds"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { SkipLogRow } from "./SkipLogRow"
 import { ACCOUNT_BACKUP_HREF } from "./places"

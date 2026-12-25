@@ -3,9 +3,10 @@ import { type ReactNode } from "react"
 import { ScrollView } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
+import { SheetGroups, groupedScreenClass } from "@/apple-look/GroupedList"
+import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
-import { SheetGroups } from "../GroupedList"
 import { SettingsBar } from "./SettingsBar"
 import { columnSides } from "./column"
 
@@ -20,6 +21,7 @@ export function SettingsPage({
   left,
   right,
   form = false,
+  inTab = false,
   children,
 }: {
   title: string
@@ -29,16 +31,19 @@ export function SettingsPage({
   left?: ReactNode
   right?: ReactNode
   form?: boolean
+  /** A page of a tab, not of a sheet: it has a page's colours and always a way back. */
+  inTab?: boolean
   children: ReactNode
 }) {
   const sides = columnSides(usePageFrame())
+  const Bar = inTab ? ScreenBar : SettingsBar
   const page = {
-    className: "bg-sheet flex-1",
+    className: `flex-1 ${inTab ? groupedScreenClass : "bg-sheet"}`,
     contentContainerStyle: { ...sides, flexGrow: 1, paddingBottom: 48 },
     contentInsetAdjustmentBehavior: "automatic" as const,
   }
-  return (
-    <SheetGroups>
+  const content = (
+    <>
       {form ? (
         <KeyboardAwareScrollView
           {...page}
@@ -54,7 +59,8 @@ export function SettingsPage({
           {children}
         </ScrollView>
       )}
-      <SettingsBar title={title} large={large} left={left} right={right} />
-    </SheetGroups>
+      <Bar title={title} large={large} left={left} right={right} />
+    </>
   )
+  return inTab ? content : <SheetGroups>{content}</SheetGroups>
 }

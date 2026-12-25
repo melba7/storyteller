@@ -2,16 +2,15 @@
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
 
+import { RowChevron } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { timedPress } from "@/modules/podcasts/routes"
-
-import { RowChevron } from "../GroupedList"
 
 /** How wide its picture is, and where its words and the line between two rows start. */
 export const PICTURE = 48
 export const PICTURE_INSET = 80
 
-/** A picture, two lines of the name and a quiet line under them. It leads to the show or the book. */
+/** A picture, two lines of the name and a quiet line. `onPress` leads to the show or the book. */
 export function PictureRow({
   picture,
   title,
@@ -21,14 +20,15 @@ export function PictureRow({
   picture: ReactNode
   title: string
   line: string
-  onPress: () => void
+  onPress?: (() => void) | undefined
 }) {
   return (
     <Pressable
       className="active:bg-foreground/10 flex-row items-center gap-3 px-5 py-2.5"
-      accessibilityRole="button"
+      accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={`${title}, ${line}`}
-      onPress={timedPress(onPress)}
+      disabled={!onPress}
+      onPress={timedPress(() => onPress?.())}
     >
       {picture}
       <View className="flex-1">
@@ -39,7 +39,7 @@ export function PictureRow({
           {line}
         </Text>
       </View>
-      <RowChevron />
+      {onPress ? <RowChevron /> : null}
     </Pressable>
   )
 }

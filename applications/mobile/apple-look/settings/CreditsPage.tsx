@@ -3,12 +3,12 @@ import { FileText } from "lucide-react-native"
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import { LofiScore } from "@/modules/lofi-score"
 import { plainCredits } from "@/modules/lofi-score/status"
 import { EmptyState } from "@/podcasts/EmptyState"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 
 export function CreditsPage() {

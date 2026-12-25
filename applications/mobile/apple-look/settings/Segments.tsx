@@ -2,11 +2,10 @@
 // FORK.md). A stand-in with the shape of the section switch's, until that one is there.
 import { Pressable, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
 import { pick } from "@/podcasts/haptics"
-
-import { useTone } from "../Tone"
 
 export function Segments<T extends string>({
   items,

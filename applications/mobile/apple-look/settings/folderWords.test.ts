@@ -33,7 +33,10 @@ describe("the words after a sounds folder was read", () => {
       "3 files are still coming from iCloud. Check for new files",
     )
     expect(
-      syncedWords({ description: "New: 1 book score", notDownloaded: 1 } as never),
+      syncedWords({
+        description: "New: 1 book score",
+        notDownloaded: 1,
+      } as never),
     ).toBe(
       "New: 1 book score. Files still in iCloud are downloading. Check again in a while.",
     )

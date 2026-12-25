@@ -1,13 +1,7 @@
 // LOFI-FORK: the time listened to podcasts and books (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import {
-  addDays,
-  comparison,
-  dayWords,
-  periodOf,
-  underBar,
-} from "./listening"
+import { addDays, comparison, dayWords, periodOf, underBar } from "./listening"
 
 /** A Friday. */
 const TODAY = new Date(2026, 11, 25, 9, 30)

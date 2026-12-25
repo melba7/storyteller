@@ -3,6 +3,8 @@ import { type Href, useRouter } from "expo-router"
 import { Plus } from "lucide-react-native"
 import { View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
+import { canDeleteTheme, themesInUse } from "@/apple-look/themesInUse"
 import { Text } from "@/components/ui/text"
 import { type ColorTheme, type Preferences } from "@/database/preferencesTypes"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -11,8 +13,6 @@ import {
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 
-import { GroupedSection } from "../GroupedList"
-import { canDeleteTheme, themesInUse } from "../themesInUse"
 import { SettingsPage } from "./SettingsPage"
 import { SwipeAway } from "./SwipeAway"
 import { ActionRow, LinkRow } from "./rows"

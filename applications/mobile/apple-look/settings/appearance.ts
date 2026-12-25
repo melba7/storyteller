@@ -3,11 +3,7 @@
 // The saved choice (modules/podcasts/theme.ts) is older than this page and stays as it is. Its mode
 // "app" is what the app starts with: light or dark as the books' own setting says. Nothing is
 // written until something is chosen here.
-import {
-  THEMES,
-  type ThemeChoice,
-  isDarkTheme,
-} from "@/modules/podcasts/theme"
+import { THEMES, type ThemeChoice, isDarkTheme } from "@/modules/podcasts/theme"
 
 export type Look = "automatic" | "light" | "dark"
 
@@ -29,7 +25,10 @@ export function lookOf(choice: ThemeChoice, darkMode: DarkMode): Look {
 }
 
 /** The theme for light and the one for dark, as the app shows them now. */
-export function themePair(choice: ThemeChoice): { light: string; dark: string } {
+export function themePair(choice: ThemeChoice): {
+  light: string
+  dark: string
+} {
   if (choice.mode === "app") return { light: "light", dark: "dark" }
   const { theme, lightTheme: light, darkTheme: dark } = choice
   if (choice.mode === "ios") return { light, dark }

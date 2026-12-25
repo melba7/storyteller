@@ -2,8 +2,16 @@
 import { CircleAlert, FastForward, Smartphone } from "lucide-react-native"
 import { useCallback, useEffect, useState } from "react"
 import { View } from "react-native"
-import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
+import {
+  PICTURE,
+  PICTURE_INSET,
+  PictureRow,
+} from "@/apple-look/settings/PictureRow"
+import { FactRow } from "@/apple-look/settings/rows"
+import { SettingsPage } from "@/apple-look/settings/SettingsPage"
+import { useLeaveSheet } from "@/apple-look/settings/useLeaveSheet"
 import { Text } from "@/components/ui/text"
 import {
   type AdResults as Results,
@@ -15,40 +23,116 @@ import {
   getTeachingState,
 } from "@/modules/podcasts/adResultsNative"
 import { Podcasts } from "@/modules/podcasts/index"
+import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { exchangeLine } from "@/modules/podcasts/macExchange"
 import { useExchange } from "@/modules/podcasts/macExchangeStore"
-import { parseTeachingState } from "@/modules/podcasts/teaching"
+import { showHref } from "@/modules/podcasts/routes"
 
+import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
-import { GitHubBackupSetup } from "./GitHubBackupSetup"
+import { useShows } from "./hooks"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
-import { ROW, SettingsGroup } from "./SettingsGroup"
-import { usePageFrame } from "./usePageFrame"
 
 /**
- * The "Ad skipping results" page: the totals (ads skipped, time saved, skips taken back, ads
- * marked as missed), a row for each show with the most missed and taken back first, and what
- * the Mac taught the phone.
+ * The "Ad Skipping Results" page: how many ads were skipped and what that saved, how many of the
+ * skips were right, each show with the most missed and taken back first, and what the Mac taught
+ * the phone.
  */
 export function AdResults() {
-  const { left, right } = usePageFrame()
   // Null until the first read ends.
   const [results, setResults] = useState<Results | "failed" | null>(null)
-  const exchange = useExchange()
-  const [mac, setMac] = useState<MacSection>(() =>
-    macSection(parseTeachingState(null), Date.now()),
-  )
-
   const load = useCallback(() => {
     setResults(null)
     getAdResults().then(setResults, () => setResults("failed"))
   }, [])
+  useEffect(load, [load])
 
-  useEffect(() => {
-    load()
-  }, [load])
+  return (
+    <SettingsPage title="Ad Skipping Results">
+      {Podcasts === null ? (
+        <EmptyState
+          icon={Smartphone}
+          title="Ad Skipping Results Need the iOS App"
+        />
+      ) : results === null ? (
+        <RowsSkeleton place="card" />
+      ) : results === "failed" ? (
+        <EmptyState
+          icon={CircleAlert}
+          tone="error"
+          title="Couldn't Load the Results"
+          body="Try again in a moment."
+          action={{ label: "Try Again", onPress: load }}
+        />
+      ) : (
+        <>
+          {results.empty ? (
+            <EmptyState
+              icon={FastForward}
+              title="No Ads Skipped Yet"
+              body="When your phone skips an ad, it is counted here."
+            />
+          ) : (
+            <Counted results={results} />
+          )}
+          <Taught />
+        </>
+      )}
+    </SettingsPage>
+  )
+}
 
+function Counted({
+  results: { totals, passNote, rows },
+}: {
+  results: Results
+}) {
+  const leave = useLeaveSheet()
+  const shows = useShows().data
+  const value = (key: string) => totals.find((each) => each.key === key)?.value
+  const facts = totals.filter(({ key }) => key !== "skipped" && key !== "saved")
+  return (
+    <>
+      <View className="px-1 pt-6" accessible>
+        <Text variant="pageTitleTall">{value("skipped")}</Text>
+        <Text variant="second" className="text-muted-foreground pt-0.5">
+          {value("skipped") === "1" ? "ad" : "ads"} skipped, {value("saved")}{" "}
+          saved
+        </Text>
+      </View>
+      <GroupedSection
+        className="mt-6"
+        footer={facts[0]?.key === "passed" ? passNote : undefined}
+      >
+        {facts.map((fact) => (
+          <FactRow key={fact.key} title={fact.label} value={fact.value} />
+        ))}
+      </GroupedSection>
+      <GroupedSection title="Shows" separatorInset={PICTURE_INSET}>
+        {rows.map(({ key, title, text }) => {
+          const show = shows?.find(({ id }) => id === key)
+          return (
+            <PictureRow
+              key={key}
+              title={title}
+              // The row's text begins with the show's name, which stands over it already.
+              line={text.slice(title.length + 2)}
+              picture={<Artwork uri={show?.imageUrl ?? null} size={PICTURE} />}
+              onPress={
+                show && (() => leave(showHref(lastTabSegments(), show.id)))
+              }
+            />
+          )
+        })}
+      </GroupedSection>
+    </>
+  )
+}
+
+/** What the phone has learned from the Mac, and when the two last met. */
+function Taught() {
+  const exchange = useExchange()
+  const [mac, setMac] = useState<MacSection | null>(null)
   useEffect(() => {
     let live = true
     getTeachingState().then(
@@ -61,115 +145,19 @@ export function AdResults() {
       live = false
     }
   }, [])
-
+  if (mac === null) return null
   return (
-    <>
-      {Podcasts === null ? (
-        <BelowBar>
-          <EmptyState
-            icon={Smartphone}
-            title="Ad skipping results need the iOS app"
-          />
-        </BelowBar>
-      ) : results === null ? (
-        <BelowBar>
-          <RowsSkeleton place="card" />
-        </BelowBar>
+    <GroupedSection
+      title="What Your Mac Taught"
+      footer={exchangeLine(exchange, Date.now())}
+    >
+      {mac.empty ? (
+        <FactRow title={mac.empty.title} line={mac.empty.text} />
       ) : (
-        // The backup's fields are at the very end, where the keyboard would cover them.
-        <KeyboardAwareScrollView
-          className="bg-background flex-1"
-          contentContainerClassName="pb-8"
-          contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
-          contentInsetAdjustmentBehavior="automatic"
-          keyboardShouldPersistTaps="handled"
-          mode="layout"
-          disableScrollOnKeyboardHide
-        >
-          {results === "failed" ? (
-            <EmptyState
-              icon={CircleAlert}
-              tone="error"
-              title="Couldn't load the results"
-              body="Try again in a moment."
-              action={{ label: "Try again", onPress: load }}
-            />
-          ) : results.empty ? (
-            <EmptyState
-              icon={FastForward}
-              title="No ads skipped yet"
-              body="When your phone skips an ad, it is counted here."
-            />
-          ) : (
-            <>
-              <SettingsGroup title="Totals">
-                <View className="py-2.5">
-                  {results.totals.map((total) => (
-                    // The value goes under its label when both don't fit on one line.
-                    <View
-                      key={total.key}
-                      className="flex-row flex-wrap items-center justify-between gap-x-3 py-1.5"
-                    >
-                      <Text className="shrink">{total.label}</Text>
-                      <Text className="text-lg font-bold tabular-nums">
-                        {total.value}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
-              </SettingsGroup>
-              {results.totals[0]?.key === "passed" ? (
-                <Text className="text-muted-foreground px-4 pt-2 text-sm">
-                  {results.passNote}
-                </Text>
-              ) : null}
-              <SettingsGroup title="Show by show">
-                {results.rows.map((row) => (
-                  <View key={row.key} className={`${ROW} py-3`}>
-                    <Text>{row.text}</Text>
-                  </View>
-                ))}
-              </SettingsGroup>
-            </>
-          )}
-          <Text
-            className="text-muted-foreground px-4 pt-6 pb-2 text-sm font-semibold"
-            accessibilityRole="header"
-          >
-            What your Mac taught
-          </Text>
-          <Text className="text-muted-foreground px-4 pb-2 text-sm">
-            {exchangeLine(exchange, Date.now())}
-          </Text>
-          <View className="bg-secondary rounded-3xl p-4">
-            {mac.empty ? (
-              <>
-                <Text className="font-semibold">{mac.empty.title}</Text>
-                <Text className="text-muted-foreground pt-1 text-sm">
-                  {mac.empty.text}
-                </Text>
-              </>
-            ) : (
-              mac.lines.map((line) => (
-                <View key={line.key} className="py-1.5">
-                  <Text className="font-semibold">{line.label}</Text>
-                  <Text className="text-muted-foreground text-sm">
-                    {line.text}
-                  </Text>
-                </View>
-              ))
-            )}
-          </View>
-          <Text
-            className="text-muted-foreground px-4 pt-6 pb-2 text-sm font-semibold"
-            accessibilityRole="header"
-          >
-            GitHub backup
-          </Text>
-          <GitHubBackupSetup />
-        </KeyboardAwareScrollView>
+        mac.lines.map(({ key, label, text }) => (
+          <FactRow key={key} title={label} line={text} />
+        ))
       )}
-      <ScreenBar title="Ad skipping results" />
-    </>
+    </GroupedSection>
   )
 }

@@ -2,15 +2,18 @@
 import { useEffect, useState } from "react"
 import { View } from "react-native"
 
-import { DEFAULT_BACKUP_REPO, backupRepo } from "@/modules/podcasts/githubBackup"
+import { MainPill } from "@/apple-look/Buttons"
+import { GroupedSection } from "@/apple-look/GroupedList"
+import {
+  DEFAULT_BACKUP_REPO,
+  backupRepo,
+} from "@/modules/podcasts/githubBackup"
 import {
   clearBackup,
   loadBackup,
   saveBackup,
 } from "@/modules/podcasts/githubBackupSync"
 
-import { MainPill } from "../Buttons"
-import { GroupedSection } from "../GroupedList"
 import { FieldRow } from "./FieldRow"
 import { SettingsPage } from "./SettingsPage"
 import { ActionRow, FactRow } from "./rows"
@@ -49,9 +52,7 @@ export function BackupPage() {
           <ActionRow
             title="Disconnect"
             destructive
-            onPress={() =>
-              void clearBackup().then(() => setConnected(null))
-            }
+            onPress={() => void clearBackup().then(() => setConnected(null))}
           />
         </GroupedSection>
       ) : connected === null ? (

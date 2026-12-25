@@ -3,12 +3,12 @@ import { ChartBar, CircleAlert, Smartphone } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { formatDuration } from "@/modules/podcasts/stats"
 import { EmptyState } from "@/podcasts/EmptyState"
 
-import { useTone } from "../Tone"
 import { ListeningBars } from "./ListeningBars"
 import { Segments } from "./Segments"
 import { SettingsPage } from "./SettingsPage"

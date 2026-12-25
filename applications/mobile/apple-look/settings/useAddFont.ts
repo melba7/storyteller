@@ -26,7 +26,10 @@ const FONT_FILES = [
 export function useAddFont() {
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
 
-  async function save(picked: DocumentPicker.DocumentPickerAsset, name: string) {
+  async function save(
+    picked: DocumentPicker.DocumentPickerAsset,
+    name: string,
+  ) {
     const fonts = await getPreference("customFonts")
     const problem = nameProblem(name, fonts)
     if (problem) {

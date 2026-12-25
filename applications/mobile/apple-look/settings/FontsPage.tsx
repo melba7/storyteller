@@ -3,6 +3,7 @@ import { File } from "expo-file-system"
 import { Plus, Type } from "lucide-react-native"
 import { Platform, View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { FontLoader } from "@/components/FontLoader"
 import { Text } from "@/components/ui/text"
 import { type CustomFont } from "@/database/preferencesTypes"
@@ -13,7 +14,6 @@ import {
 } from "@/store/localApi"
 import { getCustomFontUrl } from "@/store/persistence/fonts"
 
-import { GroupedSection } from "../GroupedList"
 import { SettingsPage } from "./SettingsPage"
 import { SwipeAway } from "./SwipeAway"
 import { ActionRow } from "./rows"

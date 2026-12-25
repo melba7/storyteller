@@ -1,10 +1,10 @@
 // LOFI-FORK: Profile's page Appearance: how the whole app looks (see FORK.md).
 import { View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { usePodcastsTheme } from "@/podcasts/usePodcastsTheme"
 import { useGetGlobalPreferencesQuery } from "@/store/localApi"
 
-import { GroupedSection } from "../GroupedList"
 import { Segments } from "./Segments"
 import { SettingsPage } from "./SettingsPage"
 import { ThemePictures } from "./ThemePictures"

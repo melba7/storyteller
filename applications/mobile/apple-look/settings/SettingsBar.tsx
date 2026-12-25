@@ -28,10 +28,6 @@ export function SettingsBar({ left, right, ...bar }: ScreenBarProps) {
     />
   )
   return (
-    <ScreenBar
-      {...bar}
-      left={right ? done : undefined}
-      right={right ?? done}
-    />
+    <ScreenBar {...bar} left={right ? done : undefined} right={right ?? done} />
   )
 }

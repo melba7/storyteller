@@ -6,9 +6,9 @@ import { QrCode, X } from "lucide-react-native"
 import { useState } from "react"
 import { View } from "react-native"
 
+import { GroupedSection } from "@/apple-look/GroupedList"
 import { LoginButton } from "@/components/LoginButton"
 
-import { GroupedSection } from "../GroupedList"
 import { FieldRow } from "./FieldRow"
 import { SettingsPage } from "./SettingsPage"
 import { SignInPill } from "./SignInButtons"
