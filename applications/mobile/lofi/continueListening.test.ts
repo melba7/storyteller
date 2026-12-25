@@ -208,11 +208,7 @@ describe("a book from the widget", () => {
     expect(phone.did).toEqual([BOOKS])
     gone()
     await vi.waitFor(() => {
-      expect(phone.did).toEqual([
-        BOOKS,
-        "show lamp readaloud",
-        "play the book",
-      ])
+      expect(phone.did).toEqual([BOOKS, "show lamp readaloud", "play the book"])
     })
   })
 })

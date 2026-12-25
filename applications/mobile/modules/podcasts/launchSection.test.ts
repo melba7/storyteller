@@ -192,9 +192,9 @@ describe("a link to a page of Books", () => {
   })
 
   it("gives way to Podcasts at a plain start and with a link to a show", () => {
-    expect(
-      redirectSystemPath({ path: "storyteller:///", initial: true }),
-    ).toBe(NEW_HREF)
+    expect(redirectSystemPath({ path: "storyteller:///", initial: true })).toBe(
+      NEW_HREF,
+    )
     expect(sectionNow()).toBe("podcasts")
     showSection("books")
     redirectSystemPath({

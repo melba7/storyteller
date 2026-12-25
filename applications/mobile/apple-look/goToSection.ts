@@ -34,8 +34,7 @@ export function goToSection(
   target: Section,
 ): void {
   if (target !== sectionNow()) showSection(target)
-  else if (!isFirstPage(segments))
-    router.dismissTo(firstPage(segments, target))
+  else if (!isFirstPage(segments)) router.dismissTo(firstPage(segments, target))
 }
 
 /** Opens a tab on its first page, in the half given ("Find a Podcast" leads to Podcasts' Search). */
