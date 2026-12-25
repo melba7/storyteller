@@ -5,6 +5,7 @@ import {
   LATEST_SHELF_CAP,
   gridColumns,
   latestShelfTiles,
+  lineBeside,
   peekSize,
   tileLine,
   tilePreview,
@@ -140,6 +141,36 @@ describe("tile facts", () => {
     expect(tile?.show?.id).toBe("s")
     expect(tile?.played).toBe(true)
     expect(latestShelfTiles([e], [], NOW)[0]?.showTitle).toBe("")
+  })
+})
+
+describe("a tile's line beside its button", () => {
+  /** Under a cover of the closed phone, 163 wide there, at the text size of Mo's phone. */
+  const beside = (line: string, width = 163 - 36, scale = 1.118) =>
+    lineBeside(line, width, scale)
+
+  it("is whole wherever it has room", () => {
+    for (const line of [
+      "7h ago · 11m",
+      "59m ago · 1h 58m",
+      "23h ago · 1h 33m",
+      "Dec 24 · 1h 48m",
+      "19h ago · 35m left",
+      "May 28 · 48m left",
+    ])
+      expect(beside(line)).toBe(line)
+    expect(beside("")).toBe("")
+  })
+
+  it("leaves out the length where it has none, and never ends in dots", () => {
+    expect(beside("Dec 28, 2026 · 1h 48m")).toBe("Dec 28, 2026")
+    expect(beside("Dec 24 · 1h 33m left")).toBe("Dec 24")
+    // On the open phone a cover is wider.
+    expect(beside("Dec 24 · 1h 33m left", 186 - 36)).toBe(
+      "Dec 24 · 1h 33m left",
+    )
+    // Larger letters need more room.
+    expect(beside("23h ago · 1h 33m", 127, 1.4)).toBe("23h ago")
   })
 })
 

@@ -110,6 +110,24 @@ export interface ShelfTile {
   step: number
 }
 
+/**
+ * The line right under a cover with a round button at its end, which New's episodes and the books of
+ * "Currently Reading" have. The disc is as high as the line and ends where the cover does. A finger
+ * has 44 for it (apple-look/PlayCircle.tsx): from the cover's lower edge down to the letters of the
+ * title, so that a tap on the cover or on the title never plays.
+ */
+export const PLAY_LINE = {
+  height: 28,
+  /** Between the words and the disc. */
+  gap: 8,
+  /** Between the line and the title under it. */
+  title: 2,
+} as const
+
+/** The room for that line's words under a cover this wide. */
+export const playLineWords = (cover: number) =>
+  cover - PLAY_LINE.height - PLAY_LINE.gap
+
 /** What a row of three or more cards leaves free before the strip. */
 const REST = 9
 /** The part of the room that one card takes where only one fits. */

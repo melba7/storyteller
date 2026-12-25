@@ -75,11 +75,27 @@ describe("A book's tile", () => {
     expect(WORDS).toMatch(/variant=\{TITLES\[place\]\}[^]*?numberOfLines=\{2\}/)
     expect(TILE).toMatch(/minHeight: underCover\(/)
     expect(code("apple-look", "GridSkeleton.tsx")).toMatch(
-      /height: underCover\(fontScale\)/,
+      /height: underCover\(fontScale, button\)/,
     )
   })
 
-  it("has a button on its cover on one shelf only, Home's Currently Reading", () => {
+  it("has nothing on its cover, as New's episodes: the button ends the line under it", () => {
+    for (const tile of [TILE, code("podcasts", "LatestTile.tsx")]) {
+      // Under the cover, counted from its lower edge.
+      expect(tile).toMatch(/\bunder=\{(size|over \+ height)\}/)
+      expect(tile).not.toMatch(/\babsolute\b/)
+    }
+    const button = code("apple-look", "PlayCircle.tsx")
+    expect(button).toMatch(/top: under, paddingTop: SPACE\.underCover/)
+    // One look in both halves: a small pill's ground, and the purple of what can be tapped.
+    expect(button).toMatch(/"--color-accent",\s*"--color-primary"/)
+    expect(filesWith(/<PlayCircle\b/)).toEqual([
+      join("apple-look", "books", "CarryOnButton.tsx"),
+      join("podcasts", "LatestTile.tsx"),
+    ])
+  })
+
+  it("has a button on one shelf only, Home's Currently Reading", () => {
     expect(TILE).toMatch(/button = false/)
     expect(filesWith(/<CarryOnButton\b/)).toEqual([
       join("apple-look", "books", "BookRow.tsx"),

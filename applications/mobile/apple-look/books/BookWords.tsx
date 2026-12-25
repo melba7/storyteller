@@ -4,6 +4,7 @@ import { View } from "react-native"
 import Svg from "react-native-svg"
 import { useCSSVariable } from "uniwind"
 
+import { PLAY_LINE } from "@/apple-look/tileRules"
 import { type Tone } from "@/apple-look/tone"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
@@ -66,6 +67,7 @@ export function BookWords({
   title,
   words: { text, sign },
   marked = false,
+  button,
   place = "tile",
   tone,
 }: {
@@ -73,47 +75,63 @@ export function BookWords({
   words: TileWords
   /** A small book after the quiet words: this one is only a text, where most can be heard. */
   marked?: boolean
+  /** On a shelf with round buttons the quiet line stands over the title. Whether this one has it. */
+  button?: boolean | undefined
   place?: keyof typeof TITLES
   tone?: Tone | undefined
 }) {
   const row = place !== "tile"
+  const most = row ? 1.8 : TILE_MOST
+  const first = button !== undefined
+  const name = (
+    <Text
+      variant={TITLES[place]}
+      style={tone ? { color: tone.ink } : null}
+      numberOfLines={2}
+      maxFontSizeMultiplier={most}
+    >
+      {title}
+    </Text>
+  )
+  const line =
+    text || marked || first ? (
+      <View
+        className="flex-row items-center gap-1"
+        style={first ? [LINE, button ? BUTTON_ROOM : null] : null}
+      >
+        {sign ? <Sign sign={sign} tone={tone} /> : null}
+        {text ? (
+          <Text
+            variant={row ? "second" : "caption"}
+            className="text-muted-foreground shrink"
+            style={[
+              { fontVariant: ["tabular-nums"] },
+              tone ? { color: tone.quiet } : null,
+            ]}
+            numberOfLines={1}
+            maxFontSizeMultiplier={most}
+          >
+            {text}
+          </Text>
+        ) : null}
+        {marked ? (
+          <Icon
+            as={BookOpen}
+            size={SIGN + 3}
+            className="text-muted-foreground"
+            {...(tone ? { color: tone.quiet } : {})}
+          />
+        ) : null}
+      </View>
+    ) : null
   return (
     <>
-      <Text
-        variant={TITLES[place]}
-        style={tone ? { color: tone.ink } : null}
-        numberOfLines={2}
-        maxFontSizeMultiplier={row ? 1.8 : TILE_MOST}
-      >
-        {title}
-      </Text>
-      {text || marked ? (
-        <View className="flex-row items-center gap-1">
-          {sign ? <Sign sign={sign} tone={tone} /> : null}
-          {text ? (
-            <Text
-              variant={row ? "second" : "caption"}
-              className="text-muted-foreground shrink"
-              style={[
-                { fontVariant: ["tabular-nums"] },
-                tone ? { color: tone.quiet } : null,
-              ]}
-              numberOfLines={1}
-              maxFontSizeMultiplier={row ? 1.8 : TILE_MOST}
-            >
-              {text}
-            </Text>
-          ) : null}
-          {marked ? (
-            <Icon
-              as={BookOpen}
-              size={SIGN + 3}
-              className="text-muted-foreground"
-              {...(tone ? { color: tone.quiet } : {})}
-            />
-          ) : null}
-        </View>
-      ) : null}
+      {first ? line : name}
+      {first ? name : line}
     </>
   )
 }
+
+/** The line that ends with a round button, right under the cover as on New's episodes. */
+const LINE = { minHeight: PLAY_LINE.height, marginBottom: PLAY_LINE.title }
+const BUTTON_ROOM = { paddingRight: PLAY_LINE.height + PLAY_LINE.gap }

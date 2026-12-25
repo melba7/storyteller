@@ -224,11 +224,13 @@ the gap between two of them that lies on the fold is wider.
 ### 7.1 Podcasts
 
 **New** (the first page). Switch. "Latest Episodes ›" as a grid of covers with
-the date and the title under them (the cover says whose it is), a small play
-button in a shade of the cover in its corner, with a ring once it was started,
-played ones dimmed; holding one shows a preview and the menu. Then the featured
-shows with their whole covers, Top Shows, Trending Episodes, For You, Top in
-your categories, Categories. This is the only page with charts.
+the date, the length and the title under them (the cover says whose it is),
+played ones dimmed; holding one shows a preview and the menu. The line with the
+date ends with a small round play button, with a ring once the episode was
+started. Nothing stands on a cover, in either half of the app: covers print
+their publisher in that corner. Then the featured shows with their whole covers,
+Top Shows, Trending Episodes, For You, Top in your categories, Categories. This
+is the only page with charts.
 
 **Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
 and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My
@@ -357,8 +359,9 @@ begun, on an author's page the year, on a series' page which book it is. Only
 the exception has a mark: a small book after the words of a book that is a text
 alone, in a library where most books can be heard. Holding a cover opens the
 menu, which goes on with the book first, the way Mo last did, and then the other
-way. Only "Currently Reading" on Home has a round button on its covers, with a
-ring that shows how far: carrying on stays one tap there.
+way. Only "Currently Reading" on Home has a round button, with a ring that shows
+how far: carrying on stays one tap there. As on New's episodes it ends the quiet
+line, which stands right under the cover there and over the title.
 
 **Book.** Like a show: the page in the cover's colour, the cover alone, right
 under it a white pill "Resume" and a circle for the other way. Then the title

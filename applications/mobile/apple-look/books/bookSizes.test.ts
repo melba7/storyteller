@@ -47,6 +47,10 @@ describe("the words under a cover", () => {
     // They stop growing where the words do.
     expect(underCover(3)).toBe(underCover(1.4))
   })
+
+  it("have a line of 28 for a button over the title on Home's first shelf", () => {
+    expect(underCover(1.118, true)).toBeCloseTo(9 + 28 + 2 + 40, 0)
+  })
 })
 
 describe("the Continue card", () => {

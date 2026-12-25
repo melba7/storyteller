@@ -53,9 +53,7 @@ export function BookRow({
           </View>
         </PressableScale>
       </BookTileLink>
-      {now ? (
-        <CarryOnButton book={book} way={now} part={part} place="row" />
-      ) : null}
+      {now ? <CarryOnButton book={book} way={now} part={part} /> : null}
     </View>
   )
 }
