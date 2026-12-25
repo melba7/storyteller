@@ -71,12 +71,6 @@ function getChapterName(state: RootState): string | null {
   return chapters[at]?.title ?? getCurrentTrack(state)?.title ?? null
 }
 
-function play(book: MiniBook, open: boolean, playing: boolean) {
-  if (!open) playRemembered(book)
-  else if (playing) void Storyteller.pause()
-  else void Storyteller.play(true)
-}
-
 /**
  * The book that was played last. After the app was started again it is only remembered (`open` is
  * false): the first touch of any button opens it at its place, so none is grey.
@@ -97,8 +91,15 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
   if (!book) return null
 
   const params = { uuid, format }
+  // While the book still opens, a play or a skip waits for its place (see playOnceOpen.ts).
+  const isReady = open && !isLoading
+  const play = () => {
+    if (!isReady) playRemembered({ uuid, format }, open)
+    else if (isPlaying) void Storyteller.pause()
+    else void Storyteller.play(true)
+  }
   const skip = (seconds: number) => {
-    if (open && !isLoading) void Storyteller.seekBy(seconds)
+    if (isReady) void Storyteller.seekBy(seconds)
     else skipRemembered({ uuid, format }, seconds, open)
   }
   const menu: MiniMenu = {
@@ -126,7 +127,7 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
       play={{
         playing: isPlaying,
         busy: isLoading,
-        onPress: () => play({ uuid, format }, open, isPlaying),
+        onPress: play,
       }}
       forward={{
         symbol: "goforward.30",

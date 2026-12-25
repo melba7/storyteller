@@ -129,13 +129,26 @@ describe("what was played last", () => {
         open: false,
       })
     })
-    playRemembered({ uuid: BOOK, format: "readaloud" })
+    playRemembered({ uuid: BOOK, format: "readaloud" }, false)
     const opened = { bookUuid: BOOK, format: "readaloud" }
     expect(fakes.playOnceOpen).toHaveBeenCalledWith(opened)
     expect(fakes.dispatch).toHaveBeenLastCalledWith({
       type: "opened",
       payload: opened,
     })
+  })
+
+  it("a second tap on play while the book opens does not open it again", async () => {
+    const { playRemembered } = await start([bookLink])
+    const lamp = { uuid: BOOK, format: "readaloud" as const }
+    const opened = { bookUuid: BOOK, format: "readaloud" }
+    playRemembered(lamp, false)
+    playRemembered(lamp, true)
+    expect(fakes.playOnceOpen.mock.calls).toEqual([[opened], [opened]])
+    const openings = fakes.dispatch.mock.calls.filter(
+      ([action]) => (action as { type: string }).type === "opened",
+    )
+    expect(openings).toHaveLength(1)
   })
 
   it("a skip opens the book that is only remembered, once, and does not play it", async () => {
