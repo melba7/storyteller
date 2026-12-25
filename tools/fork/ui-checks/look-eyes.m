@@ -161,15 +161,27 @@ static CGContextRef drawing(CGImageRef image, unsigned orientation, double scale
     return context;
 }
 
+// All pixels of the screen. The simulator can draw while they are copied, and one half would then be
+// older than the other: so it copies them until two copies are the same, a few times at most.
+static NSData *pixelsIn(IOSurface *surface) {
+    NSData *last = nil;
+    for (int tries = 0; tries < 8; tries++) {
+        [surface lockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
+        NSData *now = [NSData dataWithBytes:surface.baseAddress length:surface.bytesPerRow * surface.height];
+        [surface unlockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
+        if ([now isEqualToData:last]) break;
+        last = now;
+    }
+    return last;
+}
+
 // Copies the pixels of this part and writes them to a small JPEG and a full PNG, if they are asked
 // for, while the program goes on.
 static NSString *takePicture(IOSurface *surface, CGRect part, unsigned orientation, NSString *png, NSString *jpg, double scale) {
     if (!surface) return @"no screen to take a picture of";
     dispatch_semaphore_wait(room, DISPATCH_TIME_FOREVER);
     size_t w = surface.width, h = surface.height, row = surface.bytesPerRow;
-    [surface lockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
-    NSData *pixels = [NSData dataWithBytes:surface.baseAddress length:row * h];
-    [surface unlockWithOptions:kIOSurfaceLockReadOnly seed:NULL];
+    NSData *pixels = pixelsIn(surface);
     dispatch_group_async(writing, dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{
         CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
         CGDataProviderRef provider = CGDataProviderCreateWithCFData((__bridge CFDataRef)pixels);
