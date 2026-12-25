@@ -20,6 +20,7 @@ export function SheetRow({
   lines,
   line,
   mark,
+  time,
   right,
   current = false,
   depth = 0,
@@ -31,6 +32,8 @@ export function SheetRow({
   lines?: number
   line?: string | null | undefined
   mark?: string
+  /** How long a chapter is, at the right end as in the players' lists. */
+  time?: string | undefined
   right?: ReactNode
   /** The place the reader is at. */
   current?: boolean
@@ -71,6 +74,15 @@ export function SheetRow({
           ) : null}
           {children}
         </View>
+        {time ? (
+          <Text
+            variant="caption"
+            className="text-muted-foreground"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {time}
+          </Text>
+        ) : null}
         {right}
       </Pressable>
       <View

@@ -49,6 +49,16 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("say how long a chapter is at its right end, as the players' lists do", () => {
+    for (const name of ["TableOfContents", "TrackList"]) {
+      expect(sheet(name), name).toContain("time={times.get(link)}")
+    }
+    const row = code("apple-look/reader/SheetRow.tsx")
+    expect(row).toMatch(
+      /variant="caption"\s+className="text-muted-foreground"\s+style=\{\{ fontVariant: \["tabular-nums"\] \}\}/,
+    )
+  })
+
   it("show lines that are on their way instead of a spinner", () => {
     for (const path of [
       "lofi/SearchInBook.tsx",
