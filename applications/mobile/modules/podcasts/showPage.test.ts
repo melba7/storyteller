@@ -6,7 +6,7 @@ import {
   fitsTwoLines,
   melt,
   rgbOf,
-  showBeside,
+  coverBeside,
   showFacts,
   showTop,
   whiteClock,
@@ -65,20 +65,20 @@ describe("the head of a show's page on a phone on its side", () => {
       [WINDOWS["closed on its side"], strip, 73],
       [WINDOWS["iPhone on its side"], over, 120],
     ] as const) {
-      const place = showBeside(room, bar)
+      const place = coverBeside(room, bar)
       expect(place).not.toBeNull()
       expect(place!.top + place!.side).toBeLessThan(room.height - mini)
     }
   })
 
   it("starts under the bar where that lies over the page", () => {
-    expect(showBeside(WINDOWS["iPhone on its side"], over)?.top).toBe(54)
-    expect(showBeside(WINDOWS["closed on its side"], strip)?.top).toBe(36)
+    expect(coverBeside(WINDOWS["iPhone on its side"], over)?.top).toBe(54)
+    expect(coverBeside(WINDOWS["closed on its side"], strip)?.top).toBe(36)
   })
 
   it("is there in no other window", () => {
     for (const [name, room] of Object.entries(WINDOWS))
-      expect(showBeside(room, strip) !== null, name).toBe(
+      expect(coverBeside(room, strip) !== null, name).toBe(
         name.endsWith("on its side"),
       )
   })

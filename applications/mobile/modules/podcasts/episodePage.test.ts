@@ -62,15 +62,13 @@ describe("episodeTop", () => {
 
   it("puts the words beside the picture on a phone on its side", () => {
     const words = { lines: 3, scale }
-    for (const [room, bar] of [
-      [{ width: 678, height: 466 }, side],
-      [{ width: 874, height: 402 }, over],
-    ] as const)
-      expect(episodeTop(room, false, bar, words)).toMatchObject({
-        side: 200,
-        top: 36,
-        across: true,
-      })
+    const place = episodeTop({ width: 678, height: 466 }, false, side, words)
+    expect(place).toMatchObject({ side: 200, top: 36, across: true })
+    // An iPhone's bar lies over the page there, and the picture starts under it.
+    const low = { height: 54, atSide: false }
+    expect(
+      episodeTop({ width: 874, height: 402 }, false, low, words),
+    ).toMatchObject({ side: 200, top: 54, across: true })
   })
 })
 

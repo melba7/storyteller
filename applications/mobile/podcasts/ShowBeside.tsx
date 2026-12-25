@@ -6,7 +6,7 @@ import { View } from "react-native"
 import { useTone } from "@/apple-look/Tone"
 import { COVER_SHADOW, RADIUS } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
-import { type ShowBeside as Place } from "@/modules/podcasts/showPage"
+import { type CoverBeside } from "@/modules/podcasts/showPage"
 
 import { Artwork } from "./Artwork"
 
@@ -22,7 +22,7 @@ export function ShowBeside({
 }: {
   picture: string | null
   title: string
-  place: Place
+  place: CoverBeside
   children: ReactNode
 }) {
   const tone = useTone()

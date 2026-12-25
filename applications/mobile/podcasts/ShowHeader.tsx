@@ -12,7 +12,7 @@ import { stripHtml, updateFrequency } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import {
   HEAD_COLUMN,
-  showBeside,
+  coverBeside,
   showFacts,
   showTop,
 } from "@/modules/podcasts/showPage"
@@ -83,7 +83,7 @@ export function ShowHeader({
   const { left, right, width } = usePageFrame()
   const top = showTop(room)
   // A phone on its side has the whole cover at the left of all the rest.
-  const place = showBeside(room, { height: barHeight, atSide })
+  const place = coverBeside(room, { height: barHeight, atSide })
   const column = place
     ? width - place.side - place.gap
     : Math.min(width, beside ? HEAD_COLUMN : WIDEST)
