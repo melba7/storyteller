@@ -188,7 +188,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   "Read", whose shelf is in `app/(root)/shelf/[type].tsx` (4 markers). The menu
   button opens the side menu (`podcasts/SectionMenu.tsx`). A plain launch opens
   Podcasts once, and the card for an empty library waits until the books were
-  read. The screen's bar stands in an iPhone Duo's strip.
+  read.
+- `applications/mobile/components/BookTransferFeedback.tsx` (2 markers): the
+  message about an import stands above the tab bar and the mini player, not on
+  them (`apple-look/overTabs.ts`).
 - `applications/mobile/app/(root)/settings.tsx` (9 markers): the atmosphere's
   section in Settings, which also imports a sounds folder, and the row that
   opens the listening stats. "Log out" asks first, and the rows stand as far

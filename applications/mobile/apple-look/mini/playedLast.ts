@@ -121,6 +121,11 @@ export function useMiniNow(): MiniNow {
   return useSyncExternalStore(subscribe, () => shown)
 }
 
+/** Whether there is a mini player at all. */
+export function useHasMini(): boolean {
+  return useSyncExternalStore(subscribe, () => shown !== null)
+}
+
 /** Plays a book that the app only remembers, from its place, without opening its page. */
 export function playRemembered({ uuid, format }: MiniBook): void {
   const book = { bookUuid: uuid as UUID, format }

@@ -5,6 +5,7 @@ import { useEffect } from "react"
 import { useCSSVariable } from "uniwind"
 
 import { InTabs } from "@/apple-look/InTabs"
+import { TabsToast } from "@/apple-look/TabsToast"
 import { WindowFrame } from "@/apple-look/WindowFrame"
 import { useMiniNow } from "@/apple-look/mini/playedLast"
 import { useContinue } from "@/lofi/continueListening"
@@ -69,6 +70,7 @@ export default function PodcastTabsLayout() {
           ) : null}
         </NativeTabs>
       </WindowFrame>
+      <TabsToast />
     </InTabs>
   )
 }
