@@ -31,6 +31,8 @@ import { passedOverNotice } from "./upNextNotice"
 
 /** A move made while paused is saved when it is this far from the last saved place. */
 const MOVED_BY_SECONDS = 1
+/** The buttons believe a player that says nothing for no longer than this. */
+const ASKED_MS = 3000
 
 // MARK: Controller
 
@@ -55,12 +57,17 @@ export type PlayerView = {
   error: string | null
   /** A note for the player: Up Next passed over episodes that are not on the phone. */
   notice: string | null
+  /** What the listener has just asked for. The buttons show it until the player has answered. */
+  asked: Asked | null
   /**
    * The id Swift knows the loaded episode by. It differs from `episode.id` after a preview
    * playing was followed: Swift's chapters, skip notes and questions keep the preview id.
    */
   nativeId: string | null
 }
+
+/** An episode, and what its buttons show meanwhile. */
+type Asked = { id: string; as: "playing" | "buffering" | "idle" }
 
 export const EMPTY_VIEW: PlayerView = {
   episode: null,
@@ -77,7 +84,31 @@ export const EMPTY_VIEW: PlayerView = {
   macMarks: false,
   error: null,
   notice: null,
+  asked: null,
   nativeId: null,
+}
+
+/**
+ * What the play button of the loaded episode shows. A tap turns it at once: until the sound is
+ * awake (headphones take some tenths of a second) the player has nothing to tell yet.
+ */
+export function shownState({
+  asked,
+  episode,
+  isPlaying,
+  isBuffering,
+}: PlayerView): { playing: boolean; buffering: boolean } {
+  return asked && asked.id === episode?.id
+    ? { playing: asked.as === "playing", buffering: asked.as === "buffering" }
+    : { playing: isPlaying, buffering: isBuffering }
+}
+
+/** The same for the button of any episode. One that was just chosen loads. */
+export function episodeState(view: PlayerView, id: string): Asked["as"] {
+  if (view.asked) return view.asked.id === id ? view.asked.as : "idle"
+  if (view.episode?.id !== id) return "idle"
+  if (view.isBuffering) return "buffering"
+  return view.isPlaying ? "playing" : "idle"
 }
 
 /**
@@ -429,6 +460,27 @@ export function createPlayback(deps: PlaybackDeps) {
     return deps.native
   }
 
+  /** Shows on the buttons what was asked for while `answer` is on its way. */
+  async function ask(
+    id: string,
+    as: Asked["as"],
+    answer: () => Promise<unknown>,
+  ) {
+    const asked: Asked = { id, as }
+    const over = () => {
+      // Something else may have been asked for since.
+      if (view.asked === asked) set({ asked: null })
+    }
+    set({ asked })
+    const late = setTimeout(over, ASKED_MS)
+    try {
+      await answer()
+    } finally {
+      clearTimeout(late)
+      over()
+    }
+  }
+
   async function run(action: () => Promise<unknown>) {
     try {
       await action()
@@ -482,13 +534,24 @@ export function createPlayback(deps: PlaybackDeps) {
     }
   }
 
+  /** Lets the loaded episode go on, or stop. */
+  function resume() {
+    return ask(view.episode?.id ?? "", "playing", () =>
+      run(() => native().play()),
+    )
+  }
+  function pause() {
+    return ask(view.episode?.id ?? "", "idle", () =>
+      run(() => native().pause()),
+    )
+  }
+
   /** Starts the episode, at its saved place. The same episode again resumes it. */
   async function playEpisode(
-    given: StoredEpisode,
+    episode: StoredEpisode,
     show: Show | null,
     startChosen = false,
   ) {
-    let episode = given
     if (!deps.native) {
       set({ error: "Podcasts need the iOS app." })
       return
@@ -496,9 +559,20 @@ export function createPlayback(deps: PlaybackDeps) {
     listen()
     if (view.episode?.id === episode.id && view.loaded) {
       playTurn++
-      if (!view.isPlaying) await run(() => native().play())
+      if (!view.isPlaying) await resume()
       return
     }
+    await ask(episode.id, "buffering", () =>
+      startEpisode(episode, show, startChosen),
+    )
+  }
+
+  async function startEpisode(
+    given: StoredEpisode,
+    show: Show | null,
+    startChosen: boolean,
+  ) {
+    let episode = given
     const turn = ++playTurn
     // A row read a while ago (a search result, a list not read again) can hold an old place:
     // the library's saved place wins, unless the listener chose where to start.
@@ -553,6 +627,8 @@ export function createPlayback(deps: PlaybackDeps) {
       macMarks: false,
       error: null,
       notice: null,
+      // From here on the view says it by itself.
+      asked: null,
     })
     const loading = () =>
       native().load({
@@ -607,7 +683,7 @@ export function createPlayback(deps: PlaybackDeps) {
   ) {
     if (view.episode?.id === episode.id && view.loaded) {
       await seekTo(seconds)
-      if (!view.isPlaying) await run(() => native().play())
+      if (!view.isPlaying) await resume()
       return
     }
     await playEpisode(
@@ -625,7 +701,7 @@ export function createPlayback(deps: PlaybackDeps) {
     const { episode, show, loaded, isPlaying } = view
     if (!episode) return
     if (!loaded) return playEpisode(episode, show)
-    if (!isPlaying) await run(() => native().play())
+    if (!isPlaying) await resume()
   }
 
   /**
@@ -635,12 +711,12 @@ export function createPlayback(deps: PlaybackDeps) {
    */
   async function togglePlayPause() {
     clearNotice()
-    const { loaded, isPlaying, isBuffering, checkingStart } = view
-    if (loaded && (isPlaying || (isBuffering && !checkingStart))) {
-      await run(() => native().pause())
-    } else {
-      await play()
-    }
+    const { loaded, checkingStart } = view
+    // What the button shows counts, so a second tap takes back the first at once.
+    const { playing, buffering } = shownState(view)
+    if (loaded && (playing || (buffering && !checkingStart))) await pause()
+    else if (loaded) await resume()
+    else await play()
   }
 
   // What the note about episodes passed over last said, and the connection count at that time.

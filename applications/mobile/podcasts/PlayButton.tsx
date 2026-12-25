@@ -6,6 +6,7 @@ import Svg, { Circle } from "react-native-svg"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import { episodeState } from "@/modules/podcasts/playback"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { SFIcon } from "./SFIcon"
@@ -16,11 +17,7 @@ type Status = "idle" | "playing" | "buffering"
 
 /** Plays, pauses or resumes one episode. Draws again only when this episode's status changes. */
 export function useEpisodeStatus(episodeId: string): Status {
-  return usePlayerValue((view): Status => {
-    if (view.episode?.id !== episodeId) return "idle"
-    if (view.isBuffering) return "buffering"
-    return view.isPlaying ? "playing" : "idle"
-  })
+  return usePlayerValue((view): Status => episodeState(view, episodeId))
 }
 
 export function pressEpisode(

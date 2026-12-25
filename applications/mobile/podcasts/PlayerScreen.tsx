@@ -22,6 +22,7 @@ import {
   playerGone,
   playerShown,
 } from "@/modules/podcasts/playerGate"
+import { shownState } from "@/modules/podcasts/playback"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { takePlayerPageRequest } from "@/modules/podcasts/playerPageRequest"
 import { whenPlayerPresented } from "@/modules/podcasts/playerPresented"
@@ -105,7 +106,7 @@ function Playing({
 }) {
   const router = useRouter()
   const colors = usePlayingColors(episode, show)
-  const playing = usePlayerValue((v) => v.isPlaying)
+  const playing = usePlayerValue((v) => shownState(v).playing)
   const chosen = usePlayerPanel()
   const { block, chapters, picture } = usePlayingBlock({
     episode,

@@ -8,6 +8,7 @@ import {
   SkipButton,
 } from "@/apple-look/player/PlayerTransport"
 import { ROW, transportPlaces } from "@/apple-look/player/playerPlan"
+import { shownState } from "@/modules/podcasts/playback"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 
 import { useSkipLooks } from "./PlayerTransport"
@@ -19,8 +20,8 @@ export function TranscriptBar({
   place: { left: number; top: number; width: number }
 }) {
   const { width } = usePlayerSpot()
-  const isPlaying = usePlayerValue((v) => v.isPlaying)
-  const isBuffering = usePlayerValue((v) => v.isBuffering)
+  const isPlaying = usePlayerValue((v) => shownState(v).playing)
+  const isBuffering = usePlayerValue((v) => shownState(v).buffering)
   const looks = useSkipLooks()
   return (
     <View
