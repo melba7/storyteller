@@ -21,6 +21,7 @@ import {
 } from "@/modules/podcasts/dbSettings"
 import { downloadLook } from "@/modules/podcasts/downloads"
 import {
+  type MenuFacts,
   type MenuItem,
   type MenuLayout,
   downloadIcon,
@@ -129,6 +130,8 @@ export function downloadAction(
 /** What an episode's menu shows and what its entries do. */
 export type EpisodeMenuState = {
   layout: MenuLayout
+  /** The download entry; null when there is nothing to download or remove. */
+  download: MenuFacts["download"]
   /** Does what the entry says. */
   select: (id: string) => void
 }
@@ -138,6 +141,8 @@ type Place = {
   here?: { episode?: boolean; show?: boolean } | undefined
   /** A row of Up Next: its menu starts with Download and Remove. */
   upNext?: boolean | undefined
+  /** False for a queued episode that the library no longer has. */
+  stored?: boolean | undefined
   /** The list the row stands in, so its episode's page can show the list beside it. */
   from?: ListSource | undefined
   /** Shows the episode in the other half in place of opening its page. */
@@ -152,7 +157,7 @@ type Place = {
 export function useEpisodeMenu(
   episode: StoredEpisode,
   show: Show | null,
-  { here, upNext = false, from, onChoose }: Place = {},
+  { here, upNext = false, stored = true, from, onChoose }: Place = {},
 ): EpisodeMenuState {
   const router = useRouter()
   const queued = useQueued(episode.id)
@@ -165,22 +170,23 @@ export function useEpisodeMenu(
     icon: entry.id === "rename" ? "pencil" : "trash",
     ...(entry.id === "delete-file" ? { destructive: true } : {}),
   }))
+  const downloadEntry = download
+    ? {
+        title: download.title,
+        destructive: download.destructive,
+        icon: download.icon,
+      }
+    : null
   const layout = menuLayout({
     starred: episode.starredAt !== null,
     played: episode.played,
     archived: episode.archived,
     queued: queued !== "",
-    preview: isPreviewId(episode.id),
+    preview: isPreviewId(episode.id) || !stored,
     transcript: inPlayer,
     upNext,
     ...(here ? { here } : {}),
-    download: download
-      ? {
-          title: download.title,
-          destructive: download.destructive,
-          icon: download.icon,
-        }
-      : null,
+    download: downloadEntry,
     extra,
   })
   const isQueued = queued !== ""
@@ -255,7 +261,11 @@ export function useEpisodeMenu(
     })
   }
 
-  return { layout, select: (id) => handlers[id]?.() }
+  return {
+    layout,
+    download: downloadEntry,
+    select: (id) => handlers[id]?.(),
+  }
 }
 
 /** The "…" of a row or a card, 44 to touch. */

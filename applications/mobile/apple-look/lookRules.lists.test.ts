@@ -43,7 +43,6 @@ describe("the Library and its lists", () => {
 
   it("let the rows give way under a finger", () => {
     for (const name of [
-      "BookmarkRow",
       "Downloads",
       "LibraryRow",
       "LibraryShows",
@@ -52,5 +51,10 @@ describe("the Library and its lists", () => {
       "UpNextRow",
     ])
       expect(code(name), name).toMatch(/<PressableScale\s+size="row"/)
+  })
+
+  it("keep the rows of the new look still, as Apple's are", () => {
+    for (const name of ["BookmarkRow", "EpisodeRow", "QueueRowSwipe"])
+      expect(code(name), name).not.toMatch(/PressableScale|active:/)
   })
 })
