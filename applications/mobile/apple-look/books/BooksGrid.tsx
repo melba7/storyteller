@@ -13,6 +13,7 @@ import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { useFreeHeight } from "@/podcasts/ListState"
 import { useGridFrame, usePageFrame } from "@/podcasts/usePageFrame"
 import { useListBooksQuery } from "@/store/localApi"
 
@@ -98,6 +99,7 @@ export function BooksGrid({
   const reading = !isError && !(isSuccess && ready)
   const tab = useBookTab()
   const inTabs = useInTabs()
+  const room = useFreeHeight()
   const grid = useGridFrame("books")
   const { columns, cell, middle, left, right } = grid
   // Not a new list for the new columns: that one starts at its top.
@@ -124,7 +126,13 @@ export function BooksGrid({
       // on a smaller one, as they do for a moment when the phone folds. It has to fill the page.
       style={{ flex: 1, width: "100%" }}
       contentInsetAdjustmentBehavior={usesSystemHeader ? "automatic" : "never"}
-      contentContainerStyle={{ paddingLeft: left, paddingRight: right }}
+      contentContainerStyle={{
+        paddingLeft: left,
+        paddingRight: right,
+        // What a page without books says stands in the middle of what the bars leave.
+        ...(books.length === 0 && !reading ? { minHeight: room } : {}),
+      }}
+      ListFooterComponentStyle={{ flexGrow: 1 }}
       data={books}
       numColumns={columns}
       // How far the list reaches until it has measured its rows.

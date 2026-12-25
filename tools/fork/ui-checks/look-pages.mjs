@@ -144,6 +144,8 @@ const LINKS = {
 
   "empty-books-home": [],
   "empty-books-search": ["search"],
+  "empty-books-new": [`${NEW}/books`],
+  "empty-books-shelf": ["shelf/next-up"],
   "empty-listening-stats": ["settings", "listening-stats"],
   "empty-home": [HOME],
   "empty-new": [NEW],
