@@ -66,7 +66,7 @@ export function EmptyState({
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
       <View
-        className={`grow items-center justify-center px-8 ${low ? "py-4" : "py-8"}`}
+        className={`grow items-center justify-center px-8 ${low ? "py-4" : "py-6"}`}
       >
         <Icon as={icon} size={SYMBOL} strokeWidth={1.5} color={quiet} />
         <Text
