@@ -1,36 +1,48 @@
-// LOFI-FORK: the podcasts section's screens (see FORK.md).
+// LOFI-FORK: the bar of every page, in both halves of the app (see docs/POLISH-DESIGN.md,
+// FORK.md).
 import { Stack, useRouter } from "expo-router"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
+import { CircleUserRound } from "lucide-react-native"
 import { Children, Fragment, type ReactNode, isValidElement } from "react"
-import { ScrollView, useWindowDimensions } from "react-native"
+import { Pressable, ScrollView, useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
+import { useStandingFold } from "@/apple-look/Halves"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
 import { fillsScreen } from "@/apple-look/sheetFrame"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
-import { foldBarItems } from "./foldBarItems"
+import { SFIcon } from "./SFIcon"
+import { dotsLast, foldBarItems } from "./foldBarItems"
 
-interface Props {
+export interface ScreenBarProps {
   title: string
   /**
    * Toolbar items for the left side: `Stack.Toolbar.Button`, `Stack.Toolbar.Menu` or a
    * `Stack.Toolbar.View` around React content. Without it the native back button shows.
    */
   left?: ReactNode
-  /** Toolbar items for the right side, as `left`. */
+  /**
+   * Toolbar items for the right side, as `left`: the page's main action first, then the others, at
+   * most three. A menu with the symbol "ellipsis" always stands last.
+   */
   right?: ReactNode
-  /** A large title that shrinks on scroll (the tab roots); otherwise a small inline one. */
+  /** A large title that leaves with the page; otherwise a small one that stays. */
   large?: boolean
   /**
-   * The round account button at the top right (a tab root's): it opens Profile as a sheet.
-   * It sits after any `right` items.
+   * The round account button at the right end of the title's row (a tab root's): it opens Profile
+   * as a sheet.
    */
   account?: boolean
   /** Keeps the title for VoiceOver and the back button but draws none. */
   titleHidden?: boolean
+  /**
+   * The page has two halves on the open phone (apple-look/Halves.tsx). iOS would draw the title
+   * over the left one, so the list has a `PaneTitle` there and the bar draws none.
+   */
+  halves?: boolean
 }
 
 /**
@@ -46,10 +58,35 @@ function toolbarItems(node: ReactNode): ReactNode[] {
 }
 
 /**
- * The top bar of a podcasts screen: the stack's native header. The title is drawn by iOS in
- * the system font, bold; `left` and `right` fill the header's toolbar. A large title shrinks only
- * when the screen's first child is a scroll view with `contentInsetAdjustmentBehavior`
- * "automatic".
+ * The account button. iOS puts a bar's symbols into an iPhone Duo's strip and leaves our own views
+ * in the title's row, where Apple's apps have the account picture. It draws the glass around it.
+ */
+function AccountButton() {
+  const router = useRouter()
+  const foreground = useCSSVariable("--color-foreground") as string
+  return (
+    <Pressable
+      className="size-9 items-center justify-center active:opacity-60"
+      hitSlop={6}
+      accessibilityRole="button"
+      accessibilityLabel="Account and settings"
+      onPress={() => pushOnce(router, ACCOUNT_HREF)}
+    >
+      <SFIcon
+        name="person.crop.circle"
+        size={24}
+        color={foreground}
+        fallback={CircleUserRound}
+      />
+    </Pressable>
+  )
+}
+
+/**
+ * The top bar of a page: the stack's native header. The title is drawn by iOS in the system font,
+ * bold, in the row of the bar's buttons (modules/podcasts/ios/PageTitleGuard.swift); `left` and
+ * `right` fill the header's toolbar. A large title leaves with the page only when the screen's first
+ * child is a scroll view with `contentInsetAdjustmentBehavior` "automatic".
  */
 export function ScreenBar({
   title,
@@ -58,45 +95,40 @@ export function ScreenBar({
   large = false,
   account = false,
   titleHidden = false,
-}: Props) {
-  const router = useRouter()
+  halves = false,
+}: ScreenBarProps) {
   const foreground = useCSSVariable("--color-foreground") as string
   const { fontScale } = useWindowDimensions()
   const window = useWindowFrame()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const inHalves = useStandingFold() !== null && halves
   const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
-  const ownItems = toolbarItems(right)
+  const ownItems = dotsLast(toolbarItems(right))
   const rightItems = [
-    // A tab's root has no way back: its own button and the account's fit beside the tabs.
+    // A tab's root has no way back, so its own buttons fit beside the tabs.
     ...(lowStrip && !account ? foldBarItems(ownItems) : ownItems),
     ...(account
       ? [
-          <Stack.Toolbar.Button
-            key="account"
-            icon="person.crop.circle"
-            separateBackground
-            accessibilityLabel="Account and settings"
-            onPress={() => pushOnce(router, ACCOUNT_HREF)}
-          />,
+          <Stack.Toolbar.View key="account">
+            <AccountButton />
+          </Stack.Toolbar.View>,
         ]
       : []),
   ]
+  // A hidden title is drawn in no colour rather than swapped for a custom header title: options set
+  // through Stack.Screen stay after it unmounts, so the title could never come back. VoiceOver
+  // still reads it.
+  const color = titleHidden || inHalves ? "transparent" : foreground
   return (
     <>
-      {/* A hidden title is drawn in no colour rather than swapped for a custom header title:
-          options set through Stack.Screen stay after it unmounts, so the title could never
-          come back. VoiceOver still reads it. */}
       <Stack.Title
         large={large}
-        style={{
-          fontWeight: "700",
-          color: titleHidden ? "transparent" : foreground,
-        }}
+        style={{ fontWeight: "700", color }}
         largeStyle={{
           fontWeight: "700",
-          fontSize: largeTitleSize(fontScale),
-          color: foreground,
+          fontSize: largeTitleSize(fontScale, strip !== null),
+          color: inHalves ? "transparent" : foreground,
         }}
       >
         {title}
