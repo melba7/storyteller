@@ -4,7 +4,13 @@ import { Stack, useRouter } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { CircleUserRound } from "lucide-react-native"
-import { Children, Fragment, type ReactNode, isValidElement } from "react"
+import {
+  Children,
+  Fragment,
+  type ReactNode,
+  cloneElement,
+  isValidElement,
+} from "react"
 import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
@@ -63,6 +69,17 @@ function toolbarItems(node: ReactNode): ReactNode[] {
 }
 
 /**
+ * The page's buttons beside the account's, in one row at the top. iOS puts neighbours into one
+ * glass. The last of them shares none, so the account's button is a circle of its own.
+ */
+function apart(items: ReactNode[]): ReactNode[] {
+  const last = items.at(-1)
+  return isValidElement<{ separateBackground?: boolean }>(last)
+    ? [...items.slice(0, -1), cloneElement(last, { separateBackground: true })]
+    : items
+}
+
+/**
  * The account button. iOS puts a bar's symbols into an iPhone Duo's strip and leaves our own views
  * in the title's row, where Apple's apps have the account picture. It draws the glass around it.
  */
@@ -114,21 +131,17 @@ export function ScreenBar({
   const lowStrip = strip !== null && fillsScreen(window)
   const leftItems = toolbarItems(left)
   const ownItems = dotsLast(toolbarItems(right))
-  const rightItems = [
-    // A tab's root has no way back, so its own buttons fit beside the tabs.
-    ...(lowStrip && !account ? foldBarItems(ownItems) : ownItems),
-    // Without a strip they stand in one row, and the account's button has a circle of its own.
-    ...(account && strip === null && ownItems.length > 0
-      ? [<Stack.Toolbar.Spacer key="apart" width={12} />]
-      : []),
-    ...(account
-      ? [
-          <Stack.Toolbar.View key="account">
-            <AccountButton />
-          </Stack.Toolbar.View>,
-        ]
-      : []),
-  ]
+  // A tab's root has no way back, so its own buttons fit beside the tabs.
+  const rightItems = account
+    ? [
+        ...(strip === null ? apart(ownItems) : ownItems),
+        <Stack.Toolbar.View key="account">
+          <AccountButton />
+        </Stack.Toolbar.View>,
+      ]
+    : lowStrip
+      ? foldBarItems(ownItems)
+      : ownItems
   // A hidden title is drawn in no colour rather than swapped for a custom header title: options set
   // through Stack.Screen stay after it unmounts, so the title could never come back. VoiceOver
   // still reads it.

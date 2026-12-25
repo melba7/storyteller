@@ -855,3 +855,7 @@ One line per lesson.
   "Skipped the upstream footprint check" and passes. Fetch the tag once and name
   it: `git fetch origin refs/tags/mobile-v2.12.0:refs/tags/mobile-v2.12.0`, then
   `node tools/fork/check-fork.mjs --base mobile-v2.12.0`.
+- 2026-12-25: a `Stack.Toolbar.Spacer` in the top bar never stood where it was
+  written. expo-router hands it on without a place, and react-native-screens
+  puts it first, at the end of the bar, so "…" and the account shared one glass
+  for weeks. `separateBackground` on a button parts it from its neighbours.

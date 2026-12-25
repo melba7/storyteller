@@ -80,6 +80,25 @@ describe("a page's title", () => {
   })
 })
 
+describe("the account's button", () => {
+  it("stands in a glass of its own beside the page's buttons", () => {
+    // iOS puts neighbours into one glass unless one of them says that it shares none. A space
+    // between them does nothing: the library lays one without a place at the end of the bar.
+    expect(SCREENS.get(path.normalize("podcasts/ScreenBar.tsx"))).toMatch(
+      /cloneElement\(\w+, \{ separateBackground: true \}\)/,
+    )
+    expect(filesWith(/Toolbar\.Spacer/)).toEqual([])
+    expect(
+      read(
+        "node_modules/expo-router/build/layouts/stack-utils/toolbar/shared.js",
+      ),
+    ).toContain("sharesBackground: !separateBackground")
+    expect(
+      read("node_modules/react-native-screens/ios/RNSBarButtonItem.mm"),
+    ).toContain("self.sharesBackground = [sharesBackgroundNum boolValue]")
+  })
+})
+
 describe("a page at its top", () => {
   it("still hears of each step it is scrolled", () => {
     expect(list).toContain("@implementation RCTEnhancedScrollView")
