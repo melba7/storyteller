@@ -5,6 +5,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 
 import { readingColors } from "@/apple-look/readingColors"
+import { sheetPill } from "@/apple-look/tone"
 import { defaultPreferences } from "@/database/preferencesTypes"
 
 import { contrastBetween } from "./artworkTint"
@@ -257,6 +258,18 @@ describe("the style files", () => {
         contrastBetween(value(id, "primary-fill"), value(id, ground)),
         ground,
       ).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(all)("lets a pill on a sheet of %s be seen and read", (id) => {
+    const [sheet, group] = [value(id, "sheet"), value(id, "sheet-group")]
+    const pill = `#${sheetPill(sheet, group)
+      .match(/\d+/g)!
+      .map((part) => Number(part).toString(16).padStart(2, "0"))
+      .join("")}`
+    expect([sheet, group]).not.toContain(pill)
+    expect(contrastBetween(value(id, "foreground"), pill)).toBeGreaterThan(4.5)
+    // A symbol in the accent, for which 3 to 1 is enough
+    expect(contrastBetween(value(id, "primary"), pill)).toBeGreaterThan(3)
   })
 
   it("is pulled in by global.css and listed in the metro config", () => {

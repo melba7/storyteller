@@ -1,12 +1,16 @@
 // LOFI-FORK: the wide rounded button, such as Listen and Read (see FORK.md).
-import { View } from "react-native"
+//
+// New pages take `MainPill` and `RoundButton` (apple-look/Buttons.tsx). This one looks the same and
+// stands where two pills share a row.
 import { useCSSVariable } from "uniwind"
 
 import { Text } from "@/components/ui/text"
-import { cn } from "@/lib/utils"
 import { PressableScale } from "@/podcasts/PressableScale"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { type SFIconProps } from "@/podcasts/sfIcon.types"
+
+import { BUTTON } from "./look"
+import { besideWords } from "./textScale"
 
 /**
  * A 48 pt pill. "filled" is the main action, "tinted" the second one, and "onColor" is white,
@@ -33,45 +37,56 @@ export function PillButton({
   className?: string
   testID?: string
 }) {
-  const [primary, filled] = useCSSVariable([
+  const [primary, fill, onFill, quiet] = useCSSVariable([
     "--color-primary",
+    "--color-primary-fill",
     "--color-primary-fill-foreground",
-  ]) as [string, string]
-  const color =
-    tone === "filled"
-      ? filled
-      : tone === "tinted"
-        ? primary
-        : (ink ?? "#111111")
+    "--color-accent",
+  ]) as [string, string, string, string]
+  const { color, ground } = {
+    filled: { color: onFill, ground: fill },
+    tinted: { color: primary, ground: quiet },
+    onColor: { color: ink ?? "#111111", ground: "#ffffff" },
+  }[tone]
   return (
     <PressableScale
-      className={cn(className)}
+      size="button"
+      {...(className ? { className } : {})}
       {...(testID ? { testID } : {})}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 8,
+        minHeight: BUTTON.height,
+        paddingHorizontal: 16,
+        borderRadius: BUTTON.height / 2,
+        backgroundColor: ground,
+      }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
     >
-      <View
-        className={cn(
-          "h-12 flex-row items-center justify-center gap-2 rounded-full px-4",
-          tone === "filled" && "bg-primary-fill",
-          tone === "tinted" && "bg-primary/15",
-          tone === "onColor" && "bg-white",
-        )}
+      {icon ? (
+        <SFIcon
+          {...icon}
+          size={besideWords(16, 1.3)}
+          weight="semibold"
+          color={color}
+        />
+      ) : null}
+      <Text
+        variant="rowTitle"
+        className="shrink"
+        // "Downloading · 45%" counts up: its digits keep one width, so the words stay put.
+        style={{ color, fontVariant: ["tabular-nums"] }}
+        numberOfLines={1}
+        maxFontSizeMultiplier={1.3}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
       >
-        {icon ? <SFIcon {...icon} size={18} color={color} /> : null}
-        <Text
-          className="shrink text-base font-bold"
-          // "Downloading · 45%" counts up: its digits keep one width, so the words stay put.
-          style={{ color, fontVariant: ["tabular-nums"] }}
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.3}
-          adjustsFontSizeToFit
-          minimumFontScale={0.8}
-        >
-          {label}
-        </Text>
-      </View>
+        {label}
+      </Text>
     </PressableScale>
   )
 }
