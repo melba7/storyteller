@@ -233,13 +233,16 @@ your categories, Categories. This is the only page with charts.
 **Home.** Switch. "Up Next ›" first, because Mo picks the next episode every day
 and the newest ones are on New: one line ("7 ready · 6h 42m") with "Fill for My
 Ride" at its end, then the queue's first nine episodes in its own order as big
-cards in the cover's colour. A show's cover is whole and stands in the middle,
-an episode's own picture runs from edge to edge. "Continue Playing ›" as rows
-with cover, title and a pill that shows how far it is, without what the cards
-show already. "Your Top Shows ›". "You Might Like ›". While nothing is queued
-the cards are the "Latest Episodes ›". Without a connection "On Your Phone"
-comes first. The charts and the category tiles leave Home; they are on New, the
-tiles also on Search.
+cards in the cover's colour. Where the page is wide enough the line stands at
+the end of the heading's row. On a phone on its side the cards lie, 340 by 152
+with the cover of 120 at the left, so that a title and its pill are over the
+mini player. A show's cover is whole and stands in the middle, an episode's own
+picture runs from edge to edge. "Continue Playing ›" as rows with cover, title
+and a pill that shows how far it is, without what the cards show already. "Your
+Top Shows ›". "You Might Like ›". While nothing is queued the cards are the
+"Latest Episodes ›". Without a connection "On Your Phone" comes first. The
+charts and the category tiles leave Home; they are on New, the tiles also on
+Search.
 
 **Library.** The links as plain rows with purple symbols and a count: Shows,
 Saved, Downloaded, Latest Episodes, Up Next, History, Bookmarks. Then the

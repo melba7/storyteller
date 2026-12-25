@@ -2,7 +2,10 @@
 //
 // Pure rules for how Home's cards and shelves read: the line over a card's title, the
 // description without markup and how often a show updates.
+import { type Room } from "@/apple-look/foldRules"
 import { BUTTON, SPACE } from "@/apple-look/look"
+import { fillsScreen } from "@/apple-look/sheetFrame"
+import { type ShelfTile } from "@/apple-look/tileRules"
 
 import { cadenceWord } from "./cadence"
 import { type ShelfEntry } from "./home"
@@ -119,6 +122,35 @@ export function coverOnCard(
     Math.min(width - 2 * AROUND_COVER, room - AROUND_COVER),
   )
   return { side, top: Math.round((room - side + AROUND_COVER) / 2) }
+}
+
+const LYING = { width: 340, height: 152 } as const
+/** On a lying card the letters of the date begin level with its cover. */
+export const LYING_WORDS_TOP = SPACE.insideCard - 4
+/** The least that a lying card has between its words and its pill. */
+const OVER_LYING_PILL = 10
+
+/**
+ * The size of a big card on a phone on its side, where a standing one has its title and its pill
+ * under the mini player: the card lies, its cover at the left of its words. Null everywhere else.
+ */
+export function lyingCard(room: Room, gap: number): ShelfTile | null {
+  return fillsScreen(room) ? { ...LYING, gap, step: LYING.width + gap } : null
+}
+
+/** How many lines the title and the notes have on a lying card, for words this much larger. */
+export function linesOnLyingCard(scale: number): number {
+  const pill = SPACE.insideCard + BUTTON.small + OVER_LYING_PILL
+  const room = LYING.height - LYING_WORDS_TOP - pill
+  return Math.floor((room - CARD_DATE * scale) / (CARD_LINE * scale))
+}
+
+/** How wide a page is, at iOS's normal text size, on which a heading's row has room for the ride. */
+const RIDE_BESIDE = 465
+
+/** Whether the line of the ride stands at the end of the row of "Up Next", or under it. */
+export function rideBesideHeading(width: number, fontScale: number): boolean {
+  return width >= RIDE_BESIDE * Math.max(1, fontScale)
 }
 
 /** The space between neighbouring shelf tiles. */

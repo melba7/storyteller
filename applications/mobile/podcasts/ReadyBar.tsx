@@ -14,8 +14,15 @@ const LINE_AROUND = (BUTTON.touch - 18) / 2
  * ready · 1 h 52 min"), with the words "Fill for My Ride" at its end while there is a connection
  * and something left to save. Nothing when nothing is playing and nothing is queued, and until the
  * downloads are read: with `keepsPlace` an empty line stands there then, for what comes under it.
+ * `atEnd` is for the end of a heading's row.
  */
-export function ReadyBar({ keepsPlace = false }: { keepsPlace?: boolean }) {
+export function ReadyBar({
+  keepsPlace = false,
+  atEnd = false,
+}: {
+  keepsPlace?: boolean
+  atEnd?: boolean
+}) {
   const { line, plan, fill } = useReady()
   if (line === "") {
     return keepsPlace ? (
@@ -25,7 +32,9 @@ export function ReadyBar({ keepsPlace = false }: { keepsPlace?: boolean }) {
     ) : null
   }
   return (
-    <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1">
+    <View
+      className={`flex-row flex-wrap items-center gap-x-3 gap-y-1 ${atEnd ? "justify-end" : ""}`}
+    >
       <Text
         variant="caption"
         className="text-muted-foreground shrink"
