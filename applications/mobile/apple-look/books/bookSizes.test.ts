@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest"
 import {
   BEFORE_BUTTONS,
   CARD,
+  CARD_ROWS,
   cardHeight,
   cardPlan,
   coverHeight,
@@ -93,5 +94,15 @@ describe("the Continue card", () => {
     expect(cardPlan(554).inLine).toBe(true)
     expect(cardHeight(629)).toBe(164)
     expect(cardHeight(554, true)).toBe(140)
+  })
+})
+
+describe("the books beside the card on the open phone", () => {
+  it("are three rows of one height, as high together as the card", () => {
+    const { cover, gap } = CARD_ROWS
+    const row = coverHeight(cover, "text")
+    // Two lines of the title and one under them, at the text size of Mo's phone.
+    expect(row).toBeGreaterThanOrEqual((2 * 17.88 + 19.67) * 1.118 + 2)
+    expect(3 * row + 2 * gap).toBeLessThanOrEqual(cardHeight(403.5) + 6)
   })
 })

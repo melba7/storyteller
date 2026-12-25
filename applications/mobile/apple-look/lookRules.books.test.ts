@@ -67,7 +67,7 @@ describe("A book's tile", () => {
       /<BookTile\s[^>]*?\bbutton\b/,
     )
     expect(code("apple-look", "books", "BooksHome.tsx")).toContain(
-      'button={shelf.id === "currently-reading"}',
+      "button={shelf.id === reading.id}",
     )
   })
 

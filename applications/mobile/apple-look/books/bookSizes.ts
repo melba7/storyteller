@@ -1,6 +1,7 @@
 // LOFI-FORK: how large a book's covers are (see docs/POLISH-DESIGN.md, FORK.md).
 //
 // Pure rules, so that they can be tested without the app.
+import { WIDE_SIDE } from "@/apple-look/foldRules"
 import { BUTTON, SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 
@@ -49,6 +50,12 @@ export function underCover(fontScale: number): number {
 
 /** The Continue card: what it keeps free inside, and what lies between the cover and the words. */
 export const CARD = { padding: 16, gap: 14 } as const
+
+/**
+ * The books beside the card on the open phone. The cover is as high as the words of a row can be, so
+ * that three rows are as high as the card and equally far apart, whatever their titles are.
+ */
+export const CARD_ROWS = { side: WIDE_SIDE, cover: 44, gap: 10 } as const
 
 /** From this width on cover, words and buttons stand in one line. */
 const IN_LINE_FROM = 480

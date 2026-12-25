@@ -55,28 +55,20 @@ export function continueCard<T extends Book>(books: readonly T[]) {
 /** So many books stand beside the card on the open phone. */
 export const BESIDE_CARD = 3
 
-/** The card's book and, where there is room beside it (`beside`), the others that are begun. */
+/**
+ * How Books' Home begins: the card, and then "Currently Reading" (`reading`) without the card's book.
+ * On the open phone (`isOpen`) its first books stand `beside` the card, under that heading, and what
+ * comes after them is behind it. Everywhere else, and without a card, it is a `shelf`. So it is one
+ * list in one order in every position.
+ */
 export function topOfHome<T extends Book>(
   books: readonly T[],
-  beside: boolean,
-): { card: ReturnType<typeof continueCard<T>>; others: T[] } {
+  reading: readonly T[],
+  isOpen: boolean,
+): { card: ReturnType<typeof continueCard<T>>; beside: T[]; shelf: T[] } {
   const card = continueCard(books)
-  return {
-    card,
-    others:
-      card && beside
-        ? begunBooks(books)
-            .filter(({ uuid }) => uuid !== card.book.uuid)
-            .slice(0, BESIDE_CARD)
-        : [],
-  }
-}
-
-/** A shelf without the books that stand over it already, so that no cover is there twice. */
-export function withoutTop<T extends Book>(
-  shelf: readonly T[],
-  { card, others }: { card: { book: T } | null; others: readonly T[] },
-): T[] {
-  const above = new Set([card?.book, ...others].map((book) => book?.uuid))
-  return shelf.filter(({ uuid }) => !above.has(uuid))
+  const next = reading.filter(({ uuid }) => uuid !== card?.book.uuid)
+  return card && isOpen
+    ? { card, beside: next.slice(0, BESIDE_CARD), shelf: [] }
+    : { card, beside: [], shelf: next }
 }

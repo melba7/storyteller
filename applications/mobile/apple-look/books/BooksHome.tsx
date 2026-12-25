@@ -8,11 +8,11 @@ import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
-import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { topOfHome, withoutTop } from "@/apple-look/continueCard"
+import { topOfHome } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
 import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { Shelf } from "@/components/Shelf"
+import { type BookWithRelations } from "@/database/books"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
@@ -20,8 +20,11 @@ import { InTheRoom, useFreeHeight } from "@/podcasts/ListState"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 
 import { BooksUnread, PullProblem } from "./BooksGrid"
-import { useBooks, useShelves } from "./useBooks"
+import { HomeTop } from "./HomeTop"
+import { type BookShelf, useBooks, useShelves } from "./useBooks"
 import { useRefreshBooks } from "./useRefreshBooks"
+
+const NO_BOOKS: BookWithRelations[] = []
 
 /** What a library without a single book says, and the way to its books. */
 export function NoBooksYet() {
@@ -39,20 +42,22 @@ export function NoBooksYet() {
   )
 }
 
-/** The book Mo is in, then the shelves: what is read now and what was read come first. */
+/**
+ * The book Mo is in, then the shelves: what is read now and what was read come first. On the open
+ * phone what is read now stands beside the card and not on a shelf (`topOfHome`).
+ */
 export function BooksHome() {
   const { refreshing, refresh, problem } = useRefreshBooks()
   const { books, state } = useBooks()
-  const beside = useStandingFold() !== null
-  const top = topOfHome(books, beside)
+  const isOpen = useStandingFold() !== null
   const room = useFreeHeight()
   // Until the servers have answered there may be books on their way.
   const waits = state === "reading" || (books.length === 0 && refreshing)
-  const shelves = useShelves(books).map((shelf) =>
-    shelf.id === "currently-reading"
-      ? { ...shelf, books: withoutTop(shelf.books, top) }
-      : shelf,
-  )
+  // The first shelf is always there, also without a book.
+  const [reading, ...others] = useShelves(books) as [BookShelf, ...BookShelf[]]
+  const shown = state === "failed" || waits ? NO_BOOKS : books
+  const top = topOfHome(shown, reading.books, isOpen)
+  const shelves = [{ ...reading, books: top.shelf }, ...others]
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
@@ -69,9 +74,15 @@ export function BooksHome() {
       >
         <PageTitle account>Home</PageTitle>
         <View className="grow gap-4 pb-6">
-          <SectionSwitch current="books" />
-          <SignInAgainCard />
-          <PullProblem problem={problem} />
+          <HomeTop
+            title={reading.title}
+            href={reading.href}
+            beside={top.beside}
+          >
+            <SignInAgainCard />
+            <PullProblem problem={problem} />
+            {top.card ? <ContinueCard books={books} /> : null}
+          </HomeTop>
           {state === "failed" ? (
             <InTheRoom>
               <BooksUnread />
@@ -83,8 +94,13 @@ export function BooksHome() {
               <NoBooksYet />
             </InTheRoom>
           ) : (
-            <View style={{ gap: SPACE.shelves }}>
-              <ContinueCard books={books} />
+            <View
+              style={{
+                gap: SPACE.shelves,
+                // The column's own gap of 16 is there already.
+                paddingTop: top.card ? SPACE.shelves - 16 : 0,
+              }}
+            >
               {shelves.map((shelf) =>
                 shelf.books.length > 0 ? (
                   <Shelf
@@ -92,7 +108,7 @@ export function BooksHome() {
                     label={shelf.title}
                     books={shelf.books}
                     href={shelf.href}
-                    button={shelf.id === "currently-reading"}
+                    button={shelf.id === reading.id}
                   />
                 ) : null,
               )}

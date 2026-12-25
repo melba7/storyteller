@@ -284,8 +284,10 @@ and in the note's place while something is going on.
 **Home.** Switch. The Continue card: cover, title, chapter and time left, a
 white pill "Resume" and a circle for the other way (read or listen). Then
 Currently Reading, Read, On This Device, Next Up, Start Reading, the
-collections. Open: the card at the left, the other books in progress as rows at
-the right.
+collections. Open: the card at the left, and at the right "Currently Reading ›"
+level with the switch, over the next three of these books as rows. What comes
+after them is behind the heading, and no shelf says the same again, so the order
+is the one of the closed phone.
 
 **New.** The Continue card, then "Recently Added" as a grid.
 
