@@ -8,9 +8,9 @@ import { Text } from "@/components/ui/text"
 import { PressableScale } from "./PressableScale"
 import { SFIcon } from "./SFIcon"
 
-/** A tile's height for its width, and how large its symbol is. */
+/** A tile's height for its width, and how large its symbol is: it ends above a name of one line. */
 const HEIGHT = 0.56
-const SYMBOL = 0.27
+const SYMBOL = 0.2
 /** The name stays whole at large text sizes; the tile's height is fixed. */
 const NAME_MAX_SCALE = 1.3
 

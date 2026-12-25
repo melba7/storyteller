@@ -291,9 +291,7 @@ export function Search() {
       <ScreenBar large search title="Search" />
       <Stack.SearchBar
         // On a wide window iOS puts the field into the bar, with room for two words.
-        placeholder={
-          wide ? "Search podcasts" : "Shows, episodes and words said"
-        }
+        placeholder={wide ? "Search Podcasts" : "Shows, Episodes, and More"}
         autoCapitalize="none"
         hideWhenScrolling={false}
         onChangeText={(event) => {
