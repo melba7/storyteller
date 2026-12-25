@@ -1,14 +1,14 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { ListMusic, Play } from "lucide-react-native"
+import { ListMusic } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
 import { Alert, View, useWindowDimensions } from "react-native"
 import Swipeable, {
   type SwipeableMethods,
 } from "react-native-gesture-handler/ReanimatedSwipeable"
 
+import { PaneTitle } from "@/apple-look/PaneTitle"
 import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import {
   deletePlaylist,
@@ -22,11 +22,13 @@ import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import {
   entryDetails,
   entryLabel,
-  episodeCount,
+  fourCovers,
+  listFacts,
 } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
 import {
   episodeHref,
+  latestHref,
   previewHref,
   tabBase,
   pushOnce,
@@ -36,10 +38,13 @@ import { moveBetween } from "@/modules/podcasts/upNext"
 import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
+import { ListHead } from "./ListHead"
+import { type Beside, ListPage } from "./ListPage"
 import { PlayButton } from "./PlayButton"
+import { PlaylistCover } from "./PlaylistCover"
 import { PressableScale } from "./PressableScale"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
+import { BelowBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
@@ -60,8 +65,10 @@ export function ManualPlaylist({
   playlist,
   leaving,
   onLeaving,
+  beside,
 }: {
   playlist: Playlist
+  beside?: Beside | undefined
   /** True while this playlist is being deleted, so the page keeps its rows as it slides away. */
   leaving: boolean
   onLeaving: (leaving: boolean) => void
@@ -165,87 +172,91 @@ export function ManualPlaylist({
     )
   }
 
-  return (
-    <>
-      {entries.loading ? (
-        <BelowBar>
-          <RowsSkeleton />
-        </BelowBar>
-      ) : list.length === 0 ? (
-        <BelowBar>
-          {entries.error ? (
-            <EmptyState
-              icon={ListMusic}
-              tone="error"
-              title="Couldn't load this playlist"
-              body={entries.error}
-            />
-          ) : (
-            <EmptyState
-              icon={ListMusic}
-              title="Nothing in this playlist yet"
-              body="Tap the three dots on an episode and choose Add to Playlist."
-            />
-          )}
-        </BelowBar>
+  const content = entries.loading ? (
+    <BelowBar>
+      <PaneTitle>{playlist.title}</PaneTitle>
+      <RowsSkeleton />
+    </BelowBar>
+  ) : list.length === 0 ? (
+    <BelowBar>
+      <PaneTitle>{playlist.title}</PaneTitle>
+      {entries.error ? (
+        <EmptyState
+          icon={ListMusic}
+          tone="error"
+          title="Couldn't load this playlist"
+          body={entries.error}
+        />
       ) : (
-        <DragList
-          header={
-            <View className="flex-row items-center gap-2 py-2">
-              <Text className="text-muted-foreground flex-1 text-sm">
-                {episodeCount(list.length)}
-              </Text>
-              <Button
-                className="rounded-full"
-                accessibilityLabel="Play all"
-                onPress={() => void playAll(list)}
-              >
-                <Icon as={Play} size={16} className="text-primary-foreground" />
-                <Text>Play all</Text>
-              </Button>
-            </View>
-          }
-          ids={ids}
-          rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
-          onChange={reorder}
-          label={(id, index, count) => {
-            const entry = byId.get(id)
-            return entry ? entryLabel(entry, index, count) : ""
-          }}
-          actions={ACTIONS}
-          onAction={(id, name) => {
-            if (name === "remove") remove(playlist.id, id)
-          }}
-          renderContent={(id) => {
-            const entry = byId.get(id)
-            return entry ? (
-              <EntryRow playlistId={playlist.id} entry={entry} />
-            ) : null
+        <EmptyState
+          icon={ListMusic}
+          title="Nothing in this playlist yet"
+          body="Tap the three dots on an episode and choose Add to Playlist."
+          action={{
+            label: "Latest Episodes",
+            onPress: () => pushOnce(router, latestHref(segments)),
           }}
         />
       )}
-      <ScreenBar
-        large
-        title={playlist.title}
-        right={
-          <Stack.Toolbar.Menu
-            icon="ellipsis"
-            accessibilityLabel="More for this playlist"
-          >
-            <Stack.Toolbar.MenuAction icon="pencil" onPress={rename}>
-              Rename
-            </Stack.Toolbar.MenuAction>
-            <Stack.Toolbar.MenuAction
-              icon="trash"
-              destructive
-              onPress={confirmDelete}
-            >
-              Delete playlist
-            </Stack.Toolbar.MenuAction>
-          </Stack.Toolbar.Menu>
-        }
-      />
-    </>
+    </BelowBar>
+  ) : (
+    <DragList
+      header={
+        <ListHead
+          title={playlist.title}
+          facts={listFacts(list.map(({ episode }) => episode))}
+          picture={
+            <PlaylistCover
+              covers={fourCovers(
+                list.map(
+                  ({ episode, show }) => show?.imageUrl ?? episode.imageUrl,
+                ),
+              )}
+            />
+          }
+          onPlay={() => void playAll(list)}
+        />
+      }
+      ids={ids}
+      rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
+      onChange={reorder}
+      label={(id, index, count) => {
+        const entry = byId.get(id)
+        return entry ? entryLabel(entry, index, count) : ""
+      }}
+      actions={ACTIONS}
+      onAction={(id, name) => {
+        if (name === "remove") remove(playlist.id, id)
+      }}
+      renderContent={(id) => {
+        const entry = byId.get(id)
+        return entry ? (
+          <EntryRow playlistId={playlist.id} entry={entry} beside={beside} />
+        ) : null
+      }}
+    />
+  )
+  if (beside) return content
+  return (
+    <ListPage
+      source={`playlist:${playlist.id}`}
+      title={playlist.title}
+      menu={[
+        <Stack.Toolbar.MenuAction key="rename" icon="pencil" onPress={rename}>
+          Rename
+        </Stack.Toolbar.MenuAction>,
+        <Stack.Toolbar.MenuAction
+          key="delete"
+          icon="trash"
+          destructive
+          onPress={confirmDelete}
+        >
+          Delete playlist
+        </Stack.Toolbar.MenuAction>,
+      ]}
+    >
+      {content}
+    </ListPage>
   )
 }
 
@@ -258,9 +269,11 @@ function remove(playlistId: string, episodeId: string) {
 function EntryRow({
   playlistId,
   entry,
+  beside,
 }: {
   playlistId: string
   entry: PlaylistEntry
+  beside: Beside | undefined
 }) {
   const router = useRouter()
   const segments = useSegments()
@@ -269,8 +282,13 @@ function EntryRow({
   const details = entryDetails(entry)
 
   function open() {
-    if (entry.inLibrary) pushOnce(router, episodeHref(segments, episode.id))
-    else if (show) {
+    if (entry.inLibrary) {
+      if (beside) beside.onChoose(episode.id)
+      else {
+        const from = `playlist:${playlistId}` as const
+        pushOnce(router, episodeHref(segments, episode.id, from))
+      }
+    } else if (show) {
       pushOnce(
         router,
         previewHref(segments, show.feedUrl, {

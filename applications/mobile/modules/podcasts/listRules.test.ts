@@ -35,7 +35,10 @@ const SCREENS = [
   ["PodcastEpisode", "podcasts/PodcastEpisode.tsx"],
 ] as const
 
-const LISTS = SCREENS.filter(([name]) => name !== "PodcastEpisode")
+// A smart playlist is drawn by EpisodeListScreen, so it has no list of its own.
+const LISTS = SCREENS.filter(
+  ([name]) => name !== "PodcastEpisode" && name !== "PlaylistScreen",
+)
 
 describe("a list page reads no whole store", () => {
   it.each(SCREENS)("%s", (name, path) => {
@@ -99,6 +102,16 @@ describe("a list keeps its render function and its key function", () => {
     expect(attributesOf(source, "FlatList", "strictMode")).toEqual([
       { type: "true", name: "" },
     ])
+  })
+
+  it("a smart playlist is drawn by the one list", () => {
+    const source = readSource("podcasts/PlaylistScreen.tsx")
+    expect(importsOf(source)).toContainEqual({
+      local: "EpisodeListScreen",
+      imported: "EpisodeListScreen",
+      from: "./EpisodeListScreen",
+    })
+    expect(attributesOf(source, "FlatList", "renderItem")).toEqual([])
   })
 
   it("a row gets the same `here` every time", () => {

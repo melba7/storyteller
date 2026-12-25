@@ -1,16 +1,17 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useState } from "react"
 
+import { type Beside, ListPage } from "./ListPage"
 import { ManualPlaylist } from "./ManualPlaylist"
 import { PlaylistMissing } from "./PlaylistMissing"
 import { PlaylistScreen } from "./PlaylistScreen"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
+import { BelowBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { usePlaylist } from "./usePlaylists"
 
 /** A playlist's page: its rules and episodes if it is smart, its own list if it is by hand. */
-export function PlaylistPage({ id }: { id: string }) {
+export function PlaylistPage({ id, beside }: { id: string; beside?: Beside }) {
   // Set while a hand-filled playlist is being deleted: the page keeps what it shows until it
   // has slid away.
   const [leaving, setLeaving] = useState(false)
@@ -21,22 +22,26 @@ export function PlaylistPage({ id }: { id: string }) {
         playlist={playlist.data}
         leaving={leaving}
         onLeaving={setLeaving}
+        beside={beside}
       />
     )
   }
-  if (playlist.data) return <PlaylistScreen id={id} />
-  return (
-    <>
+  if (playlist.data) {
+    return <PlaylistScreen playlist={playlist.data} beside={beside} />
+  }
+  const waiting = (
+    <BelowBar>
       {playlist.loading ? (
-        <BelowBar>
-          <RowsSkeleton />
-        </BelowBar>
+        <RowsSkeleton episodes />
       ) : (
-        <BelowBar>
-          <PlaylistMissing error={playlist.error} />
-        </BelowBar>
+        <PlaylistMissing error={playlist.error} />
       )}
-      <ScreenBar title="Playlist" />
-    </>
+    </BelowBar>
+  )
+  if (beside) return waiting
+  return (
+    <ListPage source={`playlist:${id}`} title="Playlist">
+      {waiting}
+    </ListPage>
   )
 }
