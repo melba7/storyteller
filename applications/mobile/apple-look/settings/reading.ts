@@ -37,3 +37,9 @@ export function pageTheme(
     colorThemes.find(({ isDark }) => isDark === dark)
   )
 }
+
+/** The marked sentence's colour as the reader draws it: thin, so that the words stay readable. */
+export function markColor(color: string): string {
+  const hex = color === "yellow" ? "#FFFF00" : color
+  return /^#[0-9a-f]{6}$/i.test(hex) ? `${hex}4D` : hex
+}

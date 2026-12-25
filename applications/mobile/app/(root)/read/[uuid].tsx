@@ -11,7 +11,7 @@ import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
 import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
-import { useReaderPage } from "@/lofi/bookPlayerPage" // LOFI-FORK
+import { useReaderPage } from "@/lofi/readerPage" // LOFI-FORK
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -85,9 +85,7 @@ export default function BookScreen() {
       {!showEpub || !book || !locator ? (
         <ReaderWaiting
           uuid={uuid}
-          problem={
-            isSuccess && !book ? "missing" : isPutAway ? "broken" : null
-          }
+          problem={isSuccess && !book ? "missing" : isPutAway ? "broken" : null}
         />
       ) : (
         <Epub

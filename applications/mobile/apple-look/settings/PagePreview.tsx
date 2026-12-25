@@ -2,10 +2,9 @@
 import { Text, View, useColorScheme } from "react-native"
 
 import { RADIUS } from "@/apple-look/look"
-import { readerMarks } from "@/apple-look/reader/markColors"
 import { type Preferences } from "@/database/preferencesTypes"
 
-import { fontFace, pageTheme } from "./reading"
+import { fontFace, markColor, pageTheme } from "./reading"
 
 /** The reader's size at 100%. */
 const SIZE = 17
@@ -47,10 +46,7 @@ export function PagePreview({ preferences }: { preferences: Preferences }) {
           style={
             readaloudDecoratorStyle === "underline"
               ? { textDecorationLine: "underline" }
-              : {
-                  backgroundColor:
-                    theme && readerMarks(readaloudColor, theme).spoken.ground,
-                }
+              : { backgroundColor: markColor(readaloudColor) }
           }
         >
           that a single man in possession of a good fortune,
