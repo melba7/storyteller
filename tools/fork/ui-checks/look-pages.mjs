@@ -67,8 +67,9 @@ const LINKS = {
   "reader-speed": [READER, "speed-menu?uuid={lamp}"],
   "reader-sleep": [READER, "sleep"],
   "reader-sounds": [READER, "sounds"],
-  // The sentence that is read aloud is marked.
-  "reader-playing": ["continue?book={lamp}&format=readaloud", READER],
+  // The sentence that is read aloud is marked. In the app the reader takes the player's place, so the
+  // links put the player away first.
+  "reader-playing": ["continue?book={lamp}&format=readaloud", HOME, READER],
   "reader-broken": ["read/{bookLong}?format=readaloud"],
   "reader-missing": ["read/no-such-book?format=readaloud"],
 
