@@ -17,14 +17,11 @@ describe("the pages behind Settings", () => {
     expect(loading).toMatch(/if \(!spinner\)/)
   })
 
-  it("keep the reader's spinner, where no cards arrive", () => {
-    const reader = [
-      join("app", "(root)", "read", "[uuid].tsx"),
-      join("components", "Epub.tsx"),
+  it("keep a spinner only where no cards arrive", () => {
+    expect(filesWith(/<LoadingView spinner \/>/)).toEqual([
       // Drawn inside a sheet or the Settings page, not as a page of its own.
       join("components", "ReadingSettings.tsx"),
-    ]
-    expect(filesWith(/<LoadingView spinner \/>/).sort()).toEqual(reader.sort())
+    ])
   })
 
   it("show the log line by line, with an icon and words when it is empty", () => {
