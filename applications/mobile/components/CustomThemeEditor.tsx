@@ -1,33 +1,21 @@
-import { useRouter } from "expo-router"
-import { ChevronDown } from "lucide-react-native"
+import { Stack, useRouter } from "expo-router"
 import { useState } from "react"
 import { View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
+import { SafeAreaProvider } from "react-native-safe-area-context"
 import {
   ReanimatedLogLevel,
   configureReanimatedLogger,
 } from "react-native-reanimated"
-import BaseColorPicker, {
-  HueSlider,
-  InputWidget as BaseInputWidget,
-  Panel1,
-} from "reanimated-color-picker"
-import { withUniwind } from "uniwind"
 
-import { ColorPreview } from "@/apple-look/ColorPreview"
-import { SheetPage } from "@/apple-look/SheetPage"
+import { GroupedSection } from "@/apple-look/GroupedList"
+import { ColorRow } from "@/apple-look/settings/ColorRow"
+import { FieldRow } from "@/apple-look/settings/FieldRow"
+import { Segments } from "@/apple-look/settings/Segments"
+import { SettingsPage } from "@/apple-look/settings/SettingsPage"
 import { type ColorTheme } from "@/database/preferencesTypes"
+import { useBarWord } from "@/podcasts/useBarWord"
 
-import { ButtonGroup, ButtonGroupButton } from "./ui/ButtonGroup"
-import { Group } from "./ui/Group"
-import { Button } from "./ui/button"
-import { Icon } from "./ui/icon"
-import { Input } from "./ui/input"
 import { Text } from "./ui/text"
-
-const ColorPicker = withUniwind(BaseColorPicker)
-
-const InputWidget = withUniwind(BaseInputWidget)
 
 configureReanimatedLogger({
   level: ReanimatedLogLevel.warn,
@@ -40,12 +28,23 @@ interface Props {
   onSave: (theme: ColorTheme) => void
 }
 
-export function CustomThemeEditor({
-  initialTheme,
-  existingNames,
-  onSave,
-}: Props) {
+const KINDS = [
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+] as const
+
+/** The sides come from the sheet the editor stands in, not from the window behind it. */
+export function CustomThemeEditor(props: Props) {
+  return (
+    <SafeAreaProvider>
+      <Editor {...props} />
+    </SafeAreaProvider>
+  )
+}
+
+function Editor({ initialTheme, existingNames, onSave }: Props) {
   const router = useRouter()
+  const barWord = useBarWord()
 
   const [foreground, setForeground] = useState(initialTheme.foreground)
   const [background, setBackground] = useState(initialTheme.background)
@@ -55,129 +54,92 @@ export function CustomThemeEditor({
   const trimmedName = name.trim()
   const isDuplicateName = existingNames.some((n) => n === trimmedName)
   const cannotSave = !trimmedName || isDuplicateName
-  // A pale fill of the edited theme's text colour: the app's own colours can't be read on it.
-  const faint = { backgroundColor: `${foreground.slice(0, 7)}19` }
 
   return (
-    <SheetPage className="flex-1" style={{ backgroundColor: background }}>
-      <View
-        className="android:pt-safe w-full flex-row items-center px-4 pb-4"
-        style={{ backgroundColor: background }}
-      >
-        <Button
-          accessibilityLabel="Close custom theme editor"
-          variant="ghost"
-          size="icon"
-          onPress={() => {
-            router.back()
-          }}
-        >
-          <Icon as={ChevronDown} size={24} color={foreground} />
-        </Button>
-      </View>
-      <ScrollView
-        className="flex-1"
-        style={{ backgroundColor: background }}
-        contentContainerClassName="gap-4 pb-safe px-6"
-        // Save and the colours take the first tap after a name was typed.
-        keyboardShouldPersistTaps="handled"
-        // The lower colour's field is near the end, where the keyboard would cover it.
-        automaticallyAdjustKeyboardInsets
-      >
-        <Text
-          variant="h2"
-          className="border-b-0 text-[28px] font-bold"
-          style={{ color: foreground }}
-        >
-          Custom theme
-        </Text>
-        <ButtonGroup value={isDark} onChange={setIsDark}>
-          <ButtonGroupButton accessibilityLabel="Use light theme" value={false}>
-            <Text>Light</Text>
-          </ButtonGroupButton>
-          <ButtonGroupButton accessibilityLabel="Use dark theme" value={true}>
-            <Text>Dark</Text>
-          </ButtonGroupButton>
-        </ButtonGroup>
-        <Text className="text-[17px]" style={{ color: foreground }}>
-          Theme name
-        </Text>
-        <Input
-          accessibilityLabel="Theme name"
-          value={name}
-          onChangeText={setName}
-          style={[{ color: foreground }, faint]}
+    <SettingsPage
+      form
+      title={initialTheme.name ? "Edit Theme" : "New Theme"}
+      left={
+        <Stack.Toolbar.Button
+          {...barWord("Cancel", "xmark")}
+          accessibilityLabel="Cancel"
+          onPress={() => router.back()}
         />
-        {isDuplicateName && (
-          <Text className="text-[13px]" style={{ color: foreground }}>
-            A theme named “{trimmedName}” already exists. Choose a different
-            name.
-          </Text>
-        )}
+      }
+      right={
+        <Stack.Toolbar.Button
+          {...barWord("Save", "checkmark")}
+          accessibilityLabel="Save custom theme"
+          disabled={cannotSave}
+          onPress={() =>
+            onSave({
+              name: trimmedName,
+              isDark,
+              foreground: foreground.slice(0, 7),
+              background: background.slice(0, 7),
+            })
+          }
+        />
+      }
+    >
+      <View
+        className="border-border mt-4 rounded-[26px] border px-5 py-6"
+        style={{ backgroundColor: background }}
+        accessible
+        accessibilityLabel="How a page looks"
+      >
         <Text
-          className="mt-4 self-center text-lg"
-          style={{ color: foreground }}
+          variant="body"
+          style={{
+            color: foreground,
+            fontFamily: "Literata_500Medium",
+            lineHeight: 26,
+          }}
+          maxFontSizeMultiplier={1.3}
         >
-          Foreground color
+          It is a truth universally acknowledged, that a single man in
+          possession of a good fortune, must be in want of a wife.
         </Text>
-        <ColorPicker
-          className="mx-auto mb-4 w-62.5 gap-4"
+      </View>
+      <GroupedSection title="Name">
+        <FieldRow
+          label="Theme name"
+          placeholder="Name of the theme"
+          value={name}
+          problem={
+            isDuplicateName
+              ? `A theme named “${trimmedName}” already exists. Choose a different name.`
+              : null
+          }
+          returnKeyType="done"
+          onChangeText={setName}
+        />
+      </GroupedSection>
+      <GroupedSection title="Colors">
+        <ColorRow
+          title="Text Color"
           value={foreground}
-          onChange={(result) => {
-            setForeground(result.hex)
-          }}
-        >
-          <ColorPreview />
-          <Panel1 />
-          <HueSlider />
-          <InputWidget
-            iconColor={foreground}
-            inputStyle={{ color: foreground, ...faint }}
-            inputClassName="border-secondary"
-            inputTitleStyle={{ color: foreground }}
-          />
-        </ColorPicker>
-        <Text className="self-center text-lg" style={{ color: foreground }}>
-          Background color
-        </Text>
-        <ColorPicker
-          className="m-auto w-62.5 gap-4"
+          onChange={setForeground}
+        />
+        <ColorRow
+          title="Page Color"
           value={background}
-          onChange={(result) => {
-            setBackground(result.hex)
-          }}
-        >
-          <ColorPreview />
-          <Panel1 />
-          <HueSlider />
-          <InputWidget
-            iconColor={foreground}
-            inputStyle={{ color: foreground, ...faint }}
-            inputClassName="border-secondary"
-            inputTitleStyle={{ color: foreground }}
+          onChange={setBackground}
+        />
+      </GroupedSection>
+      <GroupedSection
+        title="Used As"
+        footer="A light theme is offered for light pages, a dark one for dark pages."
+      >
+        <View className="px-3 py-1.5">
+          <Segments
+            items={KINDS}
+            chosen={isDark ? "dark" : "light"}
+            label="Kind of theme"
+            onChoose={(kind) => setIsDark(kind === "dark")}
           />
-        </ColorPicker>
-        <Group className="justify-end">
-          <Button
-            accessibilityLabel="Save custom theme"
-            className="mb-6 w-full"
-            disabled={cannotSave}
-            style={cannotSave ? faint : undefined}
-            onPress={() => {
-              onSave({
-                name: trimmedName,
-                isDark,
-                foreground: foreground.slice(0, 7),
-                background: background.slice(0, 7),
-              })
-            }}
-          >
-            <Text style={cannotSave ? { color: foreground } : undefined}>
-              Save
-            </Text>
-          </Button>
-        </Group>
-      </ScrollView>
-    </SheetPage>
+        </View>
+      </GroupedSection>
+    </SettingsPage>
   )
 }

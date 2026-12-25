@@ -8,6 +8,7 @@ import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
+import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { Shelf } from "@/components/Shelf"
 import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
@@ -28,7 +29,7 @@ export function NoBooksYet() {
       body="They come from your Storyteller server. Library can also import a book from your files."
       action={{
         label: "Connect a Server",
-        onPress: () => pushOnce(router, "/server"),
+        onPress: () => pushOnce(router, ACCOUNT_SERVER_HREF),
       }}
     />
   )

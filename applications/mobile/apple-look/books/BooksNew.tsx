@@ -11,6 +11,7 @@ import { ContinueCard } from "@/apple-look/ContinueCard"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
+import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
@@ -58,7 +59,7 @@ export function BooksNew() {
           body: "They come from your Storyteller server. Library can also import a book from your files.",
           action: {
             label: "Connect a Server",
-            onPress: () => pushOnce(router, "/server"),
+            onPress: () => pushOnce(router, ACCOUNT_SERVER_HREF),
           },
         }}
       />

@@ -12,6 +12,7 @@ import {
   settingsMirror,
   showSettingsFromRow,
   showSettingsToValues,
+  shortSkipLabel,
   skipLabel,
   stepSkip,
   upNextLabel,
@@ -169,15 +170,21 @@ describe("labels", () => {
     expect(skipLabel(45)).toBe("45 seconds")
     expect(skipLabel(60)).toBe("1 minute")
     expect(skipLabel(90)).toBe("1 minute 30 seconds")
+    expect([0, 45, 60, 90].map(shortSkipLabel)).toEqual([
+      "Off",
+      "45 s",
+      "1 min",
+      "1 min 30 s",
+    ])
     expect(upNextLabel("top")).toBe("Top")
     expect(upNextLabel("off")).toBe("Off")
-    expect(followLabel(null)).toBe("Follow the main setting")
+    expect(followLabel(null)).toBe("Default")
     expect(followLabel(true)).toBe("On")
-    expect(afterPlayedLabel("now")).toBe("Right away")
+    expect(afterPlayedLabel("now")).toBe("Right Away")
     expect(afterDaysLabel(null)).toBe("Never")
-    expect(afterDaysLabel(7)).toBe("After 1 week")
-    expect(afterDaysLabel(56)).toBe("After 8 weeks")
-    expect(keepNewestLabel(null)).toBe("All episodes")
-    expect(keepNewestLabel(5)).toBe("The newest 5")
+    expect(afterDaysLabel(7)).toBe("After 1 Week")
+    expect(afterDaysLabel(56)).toBe("After 8 Weeks")
+    expect(keepNewestLabel(null)).toBe("All Episodes")
+    expect(keepNewestLabel(5)).toBe("Newest 5")
   })
 })

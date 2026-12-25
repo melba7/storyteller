@@ -27,19 +27,20 @@ describe("the pages behind Settings", () => {
     expect(filesWith(/<LoadingView spinner \/>/).sort()).toEqual(reader.sort())
   })
 
-  it("show the log in a card, with an icon and words when it is empty", () => {
-    const log = code("app", "(root)", "log.tsx")
-    expect(log).toMatch(/bg-secondary [^"]*rounded-3xl/)
+  it("show the log line by line, with an icon and words when it is empty", () => {
+    const log = code("apple-look", "settings", "LogPage.tsx")
+    expect(log).toMatch(/<FlatList\b/)
     expect(log).toMatch(/<EmptyState\b/)
     // Not before the day's file is read, or the empty words would flash.
     expect(log).toMatch(/useState<string\[\] \| null>\(null\)/)
   })
 
-  it("draw the theme editor's Save and fields in the theme's own colours", () => {
+  it("draw the theme that is edited on a page of its own, and the rest in the app's colours", () => {
     const editor = code("components", "CustomThemeEditor.tsx")
-    // Off, it is a pale fill of the text's colour: on, the app's full tint.
-    expect(editor).toMatch(/style=\{cannotSave \? faint : undefined\}/)
-    // A field in the app's dark grey had the theme's dark words on it.
-    expect(editor).toMatch(/style=\{\[\{ color: foreground \}, faint\]\}/)
+    // Save is the bar's own button, which iOS dims.
+    expect(editor).toMatch(/disabled=\{cannotSave\}/)
+    // A field in the app's dark grey had the theme's dark words on it: only the page has them now.
+    expect(editor.match(/color: foreground/g)).toHaveLength(1)
+    expect(editor).toMatch(/<FieldRow\b/)
   })
 })
