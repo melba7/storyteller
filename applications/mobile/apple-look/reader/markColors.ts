@@ -25,7 +25,7 @@ export interface Mark {
 
 /** Words need this much contrast. */
 const WORDS = 4.5
-/** How much of a colour is in the ground and in the line. A dark page needs more to be seen. */
+/** How much of a colour is in the ground and in the line. The rest is the page's paper. */
 const SHARES = {
   light: { ground: 0.38, line: 0.8 },
   dark: { ground: 0.36, line: 0.7 },
