@@ -98,7 +98,7 @@ export function MainPill({
   ]) as [string, string]
   const onCover = tone.kind === "cover"
   const ink = onCover ? tone.page : words
-  const points = besideWords(16, PILL_MOST)
+  const points = besideWords(18, PILL_MOST)
   return (
     <PressableScale
       className={cn(
@@ -107,7 +107,8 @@ export function MainPill({
       )}
       style={{
         ...row,
-        gap: 8.5,
+        // A symbol and a letter both have a little air around them: this comes to 8.5
+        gap: 7,
         minHeight: BUTTON.height,
         minWidth: wide || snug ? 0 : BUTTON.pillWidth,
         paddingHorizontal: 20,
@@ -164,7 +165,7 @@ export function RoundButton({
     (symbol ? (
       <SFIcon
         {...symbol}
-        size={progress === null ? 18 : 14}
+        size={besideWords(progress === null ? 17 : 13, PILL_MOST)}
         weight="semibold"
         color={tone.accent}
       />
@@ -217,15 +218,16 @@ export function SmallPill({
   busy?: boolean
 }) {
   const tone = useTone()
-  const points = besideWords(11.6)
+  const points = besideWords(12.9)
   return (
     <PressableScale
       className={cn("self-start", common.disabled && FADED)}
       style={{
         ...row,
-        gap: 8,
+        // With the air around the symbol this comes to 11, 8 and 12
+        gap: 6.5,
         minHeight: BUTTON.small,
-        paddingLeft: 11,
+        paddingLeft: 9.5,
         paddingRight: 12,
         borderRadius: BUTTON.height / 2,
         backgroundColor: tone.pill,
