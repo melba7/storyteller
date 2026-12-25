@@ -54,22 +54,33 @@ function isKept(key: string): boolean {
   return KEPT_KEYS.has(key) || key.startsWith(SMART_COUNT_PREFIX)
 }
 
-// The last few shows' episode lists (`episodes:<showId>`), least recently used out first, so
-// going back and forth between shows is instant. A page only draws them.
-const EPISODES_PREFIX = "episodes:"
-const EPISODE_LISTS_KEPT = 5
-const episodeLists = new Map<string, unknown>()
+// The lists that a page beside one of their episodes draws again (see podcasts/SourceList.tsx), and
+// that Back shows again: a show's episodes, a smart playlist's, a hand-filled playlist's, and the
+// episodes of a list of ids. Of each kind the last few are kept, least recently used out first.
+// Each begins its keys with its own word, and a page only draws them.
+const LISTS_KEPT = 5
+const lastLists = [
+  "episodes:",
+  "smart:",
+  "playlist-entries:",
+  "episodes-by-ids:",
+].map((prefix) => ({ prefix, reads: new Map<string, unknown>() }))
+
+function lastListsOf(key: string): Map<string, unknown> | undefined {
+  return lastLists.find(({ prefix }) => key.startsWith(prefix))?.reads
+}
 
 /** Keeps a finished read of a kept key for the next screen that asks for it. */
 export function rememberRead(key: string, data: unknown): void {
+  const lists = lastListsOf(key)
   if (isKept(key)) {
     kept.set(key, data)
-  } else if (key.startsWith(EPISODES_PREFIX)) {
-    episodeLists.delete(key)
-    episodeLists.set(key, data)
-    for (const old of episodeLists.keys()) {
-      if (episodeLists.size <= EPISODE_LISTS_KEPT) break
-      episodeLists.delete(old)
+  } else if (lists) {
+    lists.delete(key)
+    lists.set(key, data)
+    for (const old of lists.keys()) {
+      if (lists.size <= LISTS_KEPT) break
+      lists.delete(old)
     }
   }
 }
@@ -94,7 +105,7 @@ export function handOverEpisode(
 /** For tests: forget every kept read. */
 export function forgetReads(): void {
   kept.clear()
-  episodeLists.clear()
+  for (const { reads } of lastLists) reads.clear()
   handedOver = null
 }
 
@@ -110,7 +121,7 @@ export function firstState<T>(
       return { key, data: episode as T, loading: false, error: null }
     }
   }
-  const map = key.startsWith(EPISODES_PREFIX) ? episodeLists : kept
+  const map = lastListsOf(key) ?? kept
   if (!map.has(key)) {
     return { key, data: undefined, loading: true, error: null }
   }

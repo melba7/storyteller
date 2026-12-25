@@ -1,0 +1,158 @@
+// LOFI-FORK: what the menus of a book offer (see docs/POLISH-DESIGN.md, FORK.md).
+//
+// Pure rules, so that they can be tested without the app. The same entries stand in the menu that
+// opens on holding a cover, and in the pills of the book's page.
+import { type BookWithRelations } from "@/database/books"
+import { type Status } from "@/database/statuses"
+import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
+import { type UUID } from "@/uuid"
+
+import { type Format, type Way, carryOn } from "./carryOn"
+
+/** What a tap on an entry does. */
+export type Does =
+  | { what: "carryOn"; way: Way }
+  | { what: "status"; status: UUID }
+  | { what: "download" | "cancel" | "remove"; format: Format }
+
+export type BookEntry = Omit<TapMenuEntry, "entries"> & {
+  does?: Does
+  entries?: BookEntry[]
+}
+
+type Book = Pick<
+  BookWithRelations,
+  "status" | "position" | "ebook" | "audiobook" | "readaloud"
+>
+
+const NAMES = {
+  readaloud: "Readaloud",
+  audiobook: "Audiobook",
+  ebook: "Ebook",
+} as const satisfies Record<Format, string>
+
+/** The way that the button does not offer. */
+export function wayEntry(way: Way): BookEntry {
+  return way.way === "listen"
+    ? {
+        id: "listen",
+        title: "Listen",
+        icon: "headphones",
+        does: { what: "carryOn", way },
+      }
+    : {
+        id: "read",
+        title: "Read",
+        icon: "book",
+        does: { what: "carryOn", way },
+      }
+}
+
+/** One format: get it, stop getting it, or take it off the phone. `name` is said when needed. */
+function downloadEntry(book: Book, format: Format, name: string): BookEntry {
+  const status = book[format]?.downloadStatus
+  const id = `download-${format}`
+  if (status === "DOWNLOADED") {
+    return {
+      id,
+      title: name ? `Remove ${name}` : "Remove Download",
+      icon: "trash",
+      destructive: true,
+      does: { what: "remove", format },
+    }
+  }
+  if (status === "DOWNLOADING" || status === "QUEUED") {
+    return {
+      id,
+      title: name ? `Cancel ${name}` : "Cancel Download",
+      icon: "xmark",
+      does: { what: "cancel", format },
+    }
+  }
+  return {
+    id,
+    title: name ? `Download ${name}` : "Download",
+    icon: "arrow.down.circle",
+    // The readaloud holds the other two, so they are not fetched beside it.
+    ...(format !== "readaloud" &&
+    book.readaloud?.downloadStatus === "DOWNLOADED"
+      ? { disabled: true }
+      : {}),
+    does: { what: "download", format },
+  }
+}
+
+/** What can be fetched or taken away, by name where there is more than one. */
+export function downloadEntries(
+  book: Book,
+  available: readonly Format[],
+): BookEntry[] {
+  const several = available.length > 1
+  return available.map((format) =>
+    downloadEntry(book, format, several ? NAMES[format] : ""),
+  )
+}
+
+/** The reading statuses, with a check at the book's. */
+export function statusEntries(
+  book: Pick<Book, "status">,
+  statuses: readonly Pick<Status, "uuid" | "name">[],
+): BookEntry[] {
+  return statuses.map(({ uuid, name }) => ({
+    id: `status-${uuid}`,
+    title: name,
+    ...(uuid === book.status?.uuid ? { on: true } : {}),
+    does: { what: "status", status: uuid },
+  }))
+}
+
+/** The menu that opens on holding a cover: the other way first, as the button has the one. */
+export function bookMenu(
+  book: Book,
+  {
+    statuses,
+    available,
+  }: {
+    statuses: Parameters<typeof statusEntries>[1]
+    available: readonly Format[]
+  },
+): BookEntry[] {
+  const other = carryOn(book)?.other
+  const downloads = downloadEntries(book, available)
+  return [
+    ...(other ? [wayEntry(other)] : []),
+    ...(statuses.length
+      ? [
+          {
+            id: "reading-status",
+            title: "Reading Status",
+            icon: "bookmark",
+            entries: statusEntries(book, statuses),
+          },
+        ]
+      : []),
+    ...(downloads.length > 1
+      ? [
+          {
+            id: "downloads",
+            title: "Downloads",
+            icon: "arrow.down.circle",
+            entries: downloads,
+          },
+        ]
+      : downloads),
+  ]
+}
+
+/** The entry with this id, wherever it stands in the menu. */
+export function entryOf(
+  entries: readonly BookEntry[],
+  id: string,
+): BookEntry | undefined {
+  for (const entry of entries) {
+    if (entry.id === id) return entry
+    const inside = entry.entries && entryOf(entry.entries, id)
+    if (inside) return inside
+  }
+  return undefined
+}
