@@ -44,9 +44,9 @@ describe("the show and episode pages", () => {
 
   it("has one main pill and one round button at the top", () => {
     expect(code("ShowHeader").match(/<MainPill\b/g)).toHaveLength(1)
-    // Two in the code, for following and for followed, and one on the page.
+    // The plus to follow, and in its place the downloads of a followed show.
     expect(code("ShowHeader")).toMatch(
-      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \(\s*<RoundButton\b/,
+      /\{onFollow \? \(\s*<RoundButton\b[^]*?\) : \S+ \? null : \(\s*<NewDownloads\b/,
     )
   })
 

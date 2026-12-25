@@ -169,7 +169,7 @@ describe("the app's screens", () => {
       join("podcasts", "EpisodeSection.tsx"),
       join("podcasts", "PressableScale.tsx"),
       join("podcasts", "SettingsGroup.tsx"),
-      join("podcasts", "ShowHeader.tsx"),
+      join("podcasts", "ShowSwitches.tsx"),
       join("podcasts", "ShowWords.tsx"),
     ])
   })

@@ -100,7 +100,6 @@ export function PodcastShow({ id }: { id: string }) {
         show: current,
         page,
         problem: list.problem,
-        onUnfollow: () => confirmUnsubscribe(current.title),
         episodes: episodes.data,
         barHeight,
       }
