@@ -11,12 +11,14 @@ import {
 } from "react-native"
 import { useReducedMotion } from "react-native-reanimated"
 
-import { type Section, goToSection } from "@/apple-look/goToSection"
+import { type Section } from "@/apple-look/section"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
+import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { ALL_ORIENTATIONS } from "@/modules/podcasts/playerFrame"
+import { pushOnce, tabBase } from "@/modules/podcasts/routes"
 
 const SECTIONS: { id: Section; label: string; icon: typeof BookOpen }[] = [
   { id: "books", label: "Books", icon: BookOpen },
@@ -31,9 +33,9 @@ interface Props {
 }
 
 /**
- * The menu button at the top left of the Books and Podcasts screens. It opens a panel that
- * slides in from the left over a dimmed screen: Books and Podcasts, the current one
- * highlighted. A tap outside the panel closes it.
+ * The menu button at the top left of Android's book list. It opens a panel that slides in from the
+ * left over a dimmed screen: Books and Podcasts, the current one highlighted. A tap outside the
+ * panel closes it.
  */
 export function SectionMenuButton({ current }: Props) {
   const router = useRouter()
@@ -81,7 +83,10 @@ export function SectionMenuButton({ current }: Props) {
   }
 
   function choose(section: Section) {
-    close(() => goToSection(router, current, section))
+    close(() => {
+      // Podcasts opens over the book list, in the tab one left it in.
+      if (section !== current) pushOnce(router, tabBase(lastTabSegments()))
+    })
   }
 
   return (

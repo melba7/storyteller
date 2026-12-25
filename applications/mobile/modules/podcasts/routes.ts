@@ -11,6 +11,9 @@ export type TabGroup = "(home)" | "(new)" | "(library)" | "(search)"
 
 const TABS: readonly TabGroup[] = ["(home)", "(new)", "(library)", "(search)"]
 
+/** Android has no tab bar for Books: there its pages lie over the book list, as upstream has them. */
+export const HAS_TABS = process.env.EXPO_OS !== "android"
+
 /** The tab's group when the screen is in New, Library or Search, else the Home tab's. */
 export function tabBase(segments: readonly string[]): string {
   const tab = TABS.find((name) => segments.includes(name)) ?? "(home)"
@@ -66,6 +69,15 @@ export function playlistEditHref(
   id: string,
 ): PodcastHref {
   return withId(segments, "playlist-edit", id)
+}
+
+/** Every show of one publisher, in the tab you are in. */
+export function publisherHref(segments: readonly string[], name: string) {
+  return {
+    pathname: `${tabBase(segments)}/publisher/[name]`,
+    // Encoded once more, as in `previewHref`: a "%" in a name would be read as code.
+    params: { name: encodeURIComponent(name) },
+  }
 }
 
 /** The pages without a parameter, in the tab you are in. */
