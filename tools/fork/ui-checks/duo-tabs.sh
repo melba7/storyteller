@@ -32,6 +32,14 @@ is_not() {
   if where_is "$2" > /dev/null 2>&1; then echo "FAILED: $AT-$1, $2 is there"; FAILED="$FAILED $AT-$1"
   else echo "ok: $AT-$1"; fi
 }
+# A page's title can have the tab's name.
+tab() {
+  local at
+  at="$(names | awk -v name="\"$1\"" \
+    '/_UITabButton/ && / reached / && index($0, name) { print $1, $2; exit }')"
+  [ -n "$at" ] || { echo "There is no tab $1."; return 1; }
+  tap $at
+}
 # The switch stands where it stood before the page was scrolled, to a point or two.
 is_at() {
   local now
@@ -44,9 +52,9 @@ link() { xcrun simctl openurl "$UDID" "storyteller://$1"; }
 walk() {
   drive_open 9 || return 1
   echo "The screen is: $(seen_screen)"
-  step 01-new tap_on "^New"
+  step 01-new tab New
   is_not 01-first-page "^Back"
-  step 02-library tap_on "^Library"
+  step 02-library tab Library
   is_not 02-first-page "^Back"
   step 03-shows tap_on "Shows"
   is 03-has-a-way-back "^Back"
@@ -57,23 +65,23 @@ walk() {
   is_not 06-first-page "^Back"
   step 07-shows tap_on "Shows"
   step 08-show tap_on "The Copper Hour"
-  step 09-chosen-tab tap_on "^Library"
+  step 09-chosen-tab tab Library
   is_not 09-first-page "^Back"
   local top
   top="$(where_is "section-switch-books" 2> /dev/null)"
   step 10-down swipe 160 420 160 200 0.4
-  step 11-chosen-tab-again tap_on "^Library"
+  step 11-chosen-tab-again tab Library
   is_at 11-is-the-top "section-switch-books" "$top"
-  step 12-home tap_on "^Home"
+  step 12-home tab Home
   is_not 12-first-page "^Back"
-  step 13-search tap_on "^Search"
+  step 13-search tab Search
   is_not 13-first-page "^Back"
   step 14-link link "podcasts/(tabs)/(library)/saved"
   is 14-has-a-way-back "^Back"
   step 15-link-back tap_on "^Back"
   is_not 15-first-page "^Back"
   # A page over the first page, then the other screen and back.
-  step 16-new-again tap_on "^New"
+  step 16-new-again tab New
   step 17-latest tap_on "^Latest Episodes"
   is 17-has-a-way-back "^Back"
   if [ "$AT" = closed ]; then fold open; else fold closed; fi
