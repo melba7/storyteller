@@ -61,10 +61,22 @@ describe("the capsule of a page that has nothing", () => {
     page: "#000000",
     pill: "#2c2c2e",
     pillInk: "#b57bff",
+    accent: "#b57bff",
   } as Tone
 
   it("is quiet on the app's own pages, purple words on grey", () => {
     expect(capsuleColors(black)).toEqual({ fill: "#2c2c2e", ink: "#b57bff" })
+  })
+
+  it("has the groups' grey on a sheet, whose pills are too light for purple words", () => {
+    const sheet = {
+      ...black,
+      page: "#1c1c1e",
+      card: "#2c2c2e",
+      pill: "#3a3a3c",
+      pillInk: "#ffffff",
+    }
+    expect(capsuleColors(sheet)).toEqual({ fill: "#2c2c2e", ink: "#b57bff" })
   })
 
   it("is white on a page in a cover's colour, with words in that colour", () => {
@@ -105,6 +117,7 @@ describe("the one pattern of empty and error pages", () => {
     )!
     expect(reader).not.toMatch(/label: "(?:Go )?Back"/)
     expect(reader).toContain('label: "Go to Book"')
+    expect(reader).toContain('label: "Go to Library"')
     expect(reader).toMatch(/<WayBack\b/)
   })
 

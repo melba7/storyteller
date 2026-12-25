@@ -189,6 +189,8 @@ describe("the podcast player's sheets", () => {
     )
     expect(books("BookPlayer")).toMatch(/<BookTrouble\s+problem="broken"/)
     expect(books("BookPlayerPage")).toMatch(/<BookTrouble\s+problem="missing"/)
+    // What is gone has one way on, and it is not "Try Again".
+    expect(books("BookTrouble")).toContain('label: "Go to Library"')
   })
 
   it("draws the chapters of both players as the same plain rows, without switches", () => {
