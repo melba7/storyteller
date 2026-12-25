@@ -14,8 +14,16 @@
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
+#   shot                      a picture, also after "quiet"
+#   twice=NAME  double=X,Y    two quick taps on one place
+#   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
+#   page=NAME                 a page of look-pages.mjs, with "library=look"
+#   rest=SECONDS              how long to wait before each picture from here on (1.5)
 #
-# The phone starts closed and upright, dark, with Bold Text and text one step larger.
+# The words have only plain letters: ":" at the start of a NAME stands for "^", at its end for "$".
+# The phone starts closed and upright, dark, with Bold Text and text one step larger. Its library is
+# the big made-up one of podcasts, or with "library=look" as the first word the one of look.sh, which
+# also has books, playlists and downloads. "keep" as the first word after it leaves the simulator on.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 source "$HERE/duo.sh"
@@ -26,8 +34,13 @@ FAILED=""
 COUNT=0
 PICTURES=yes
 SEEN=0
+REST=1.5
+KEEP=""
+LIBRARY=own
+[ "$1" != library=look ] || { LIBRARY=look && shift; }
+[ "${1:-}" != keep ] || { KEEP=yes && shift; }
 
-spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/'; }
+spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/' -e 's/^:/^/' -e 's/:$/$/'; }
 parts() { echo "$1" | tr ',' ' '; }
 touches() {
   local log="$DATA/tmp/duo-eyes/touches.log"
@@ -40,6 +53,29 @@ folded() {
     half) "$HINGE" -d "$UDID" half > /dev/null && sleep 6 ;;
     *) fold "$1" ;;
   esac
+}
+
+# The library of look.sh, with its server, and the ids of its pages in ids.json.
+look_library() {
+  local port
+  port="$(node "$HERE/free-port.mjs" "$1")" || { echo "$port"; return 1; }
+  node "$HERE/tour-server.mjs" "${TMPDIR:-/tmp}/look-served-$port" "$port" look > /dev/null 2>&1 &
+  LIBRARY_SERVER=$!
+  APP_ID="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$LOOK_APP/Info.plist")"
+  node "$HERE/steps-library.mjs" fill "$UDID" "$port" "$DRIVE_DIR/ids.json"
+}
+page() {
+  local link
+  node "$HERE/steps-library.mjs" way "$DRIVE_DIR/ids.json" "$1" > "$DRIVE_DIR/way.txt" || { cat "$DRIVE_DIR/way.txt"; return 1; }
+  while read -r link; do
+    xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null
+    sleep 2.5
+  done < "$DRIVE_DIR/way.txt"
+}
+twice() {
+  local at
+  at="$(where_is "$1")" || return 1
+  double_tap $at
 }
 
 # One word: what it does. The values are parted at their commas on purpose.
@@ -67,18 +103,25 @@ one() {
     start) SEEN=0 && drive_open 9 ;;
     names) names ;;
     touches) touches ;;
+    twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
+    double) double_tap $(parts "$value") ;;
+    do) finger $(parts "$value") > /dev/null ;;
+    page) page "$value" ;;
+    rest) REST="$value" ;;
     is) where_is "$(spaced "$value")" > /dev/null ;;
     not) not_there "$(spaced "$value")" ;;
     quiet) PICTURES="" ;;
+    shot) ;;
     *) echo "There is no step called $word."; return 1 ;;
   esac
 }
 
 uptime
-drive_phone "${LOOK_SIM:-Storyteller steps} by hand" && drive_build "${LOOK_OUT:?}" && drive_install "${LOOK_APP:?}" || exit 2
+drive_phone "${LOOK_SIM:-Storyteller steps} by hand" && drive_build "${LOOK_OUT:?}" || exit 2
 xcrun simctl spawn "$UDID" defaults write com.apple.Accessibility EnhancedTextLegibilityEnabled -bool YES
 xcrun simctl ui "$UDID" content_size extra-large > /dev/null 2>&1
-drive_library "$DRIVE_DIR/library" "${LOOK_PORT:-8490}" || exit 2
+if [ "$LIBRARY" = look ]; then look_library "${LOOK_PORT:-8490}" || exit 2
+else drive_install "${LOOK_APP:?}" && drive_library "$DRIVE_DIR/library" "${LOOK_PORT:-8490}" || exit 2; fi
 # iOS asks before a link opens an app, unless the answer is already written down.
 xcrun simctl spawn "$UDID" defaults write com.apple.launchservices.schemeapproval \
   "com.apple.CoreSimulator.CoreSimulatorBridge-->storyteller" -string "$APP_ID"
@@ -91,15 +134,17 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | touches | quiet) continue ;; esac
-  [ -n "$PICTURES" ] || continue
-  sleep 1.5
+  case "$STEP" in is=* | not=* | names | touches | quiet | rest=*) continue ;; esac
+  [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
+  sleep "$REST"
   picture "$NUMBER"
+  # What had which place, to read beside the picture.
+  look 2> /dev/null && mv "$DRIVE_DIR/page.json" "$DRIVE_DIR/$NUMBER.json"
 done
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 "$HINGE" -d "$UDID" closed > /dev/null
-xcrun simctl shutdown "$UDID" > /dev/null 2>&1
-(cd "$DRIVE_DIR" && mkdir -p pics && mv ./*.jpg pics/ 2> /dev/null; tar -cf pics.tar pics)
+[ -n "$KEEP" ] || xcrun simctl shutdown "$UDID" > /dev/null 2>&1
+(cd "$DRIVE_DIR" && mkdir -p pics && mv ./*.jpg ./[0-9][0-9]-*.json pics/ 2> /dev/null; tar -cf pics.tar pics)
 uptime
 [ -z "$FAILED" ] || { echo "Failed:$FAILED"; exit 1; }
 echo "Every step did what it says."

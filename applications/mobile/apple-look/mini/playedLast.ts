@@ -133,10 +133,10 @@ function openRemembered({ uuid, format }: MiniBook): void {
   store.dispatch(bookOpened({ bookUuid: uuid as UUID, format }))
 }
 
-/** Plays a book that the app only remembers. */
-export function playRemembered(book: MiniBook): void {
+/** Plays a book that is not open yet, or that is still being opened. */
+export function playRemembered(book: MiniBook, isOpening: boolean): void {
   playOnceOpen({ bookUuid: book.uuid as UUID, format: book.format })
-  openRemembered(book)
+  if (!isOpening) openRemembered(book)
 }
 
 /** Skips in a book that is not open yet, or that is still being opened. It does not play it. */
