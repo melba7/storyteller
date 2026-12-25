@@ -349,12 +349,12 @@ where the player's words stay in sight beside it) have one head: the panel's
 name, and at the right end its one own control, which is "Done" or the
 transcript's magnifier. The lists begin at one place under it. The small cover
 belongs to the words: on the open phone it stands over the date and the title in
-the other half, 96 high, and in one column at the head of the panel, before the
-title. A tap on it brings the big one back. The controls keep one place with a
-panel and without: with the cover over them they are as far over the middle as
-they are under it alone. Close and "…" stay the player's own, and the lit button
-in the last row closes Up Next and the transcript. In one column the transcript
-is a page of its own. Its words are in a book's face, 22 with a pitch of 30, the
+the other half, 96 high, and everywhere else at the head of the panel. A tap on
+it brings the big one back. The controls keep one place with a panel and
+without: with the cover over them they are as far over the middle as they are
+under it alone. Close and "…" stay the player's own, and the lit button in the
+last row closes Up Next and the transcript. In one column the transcript is a
+page of its own. Its words are in a book's face, 22 with a pitch of 30, the
 spoken line white. While one searches the magnifier is lit, and a tap on it ends
 the search. On the open phone a panel stands beside the player from the start:
 the one last used there, or Up Next the first time, and in Books the chapters.
