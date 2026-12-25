@@ -152,6 +152,18 @@ test("what looks wrong is written down with the picture's name", async () => {
   assert.ok(second.limit < first.limit)
 })
 
+test("a page that stood still while the app worked on is named for that", async () => {
+  // The recap's model keeps the processor busy for seconds after its last word.
+  const run = walkOn(["pages=home", "at=closed,open"], ({ jpg }) =>
+    jpg?.includes("closed") ? { still: false, moved: 3400, ms: 12_000 } : {},
+  )
+  await run.go()
+  assert.deepEqual(run.walk.problems, [
+    "home--closed--dark: the app was still at work",
+  ])
+  assert.ok(run.steps.every(({ limit }) => limit === 12_000))
+})
+
 test("in Split View the app is taken into a half once, and out again", async () => {
   const run = walkOn(["pages=home,show", "at=open,split-left"], ({ finger }) =>
     finger ? { gap: 0.98 } : {},

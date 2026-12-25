@@ -20,6 +20,9 @@ const LINE = 300
  */
 const MOVE = 400
 
+/** A page that has stood still for so long, in ms, does not keep moving: only the app works on. */
+const STOOD = 3000
+
 const link = (path) => `storyteller:///${path}`
 
 /** How long a page on the way to another one gets. The reader draws its book after it has opened. */
@@ -226,13 +229,16 @@ export class Walk {
       rmSync(file, { force: true })
       return false
     }
+    const { ms, moved } = answer
     const stuck = answer.still === false && answer.first === null
-    const restless = answer.still === false && !stuck
+    const works = answer.still === false && !stuck && ms - moved >= STOOD
+    const restless = answer.still === false && !stuck && !works
     if (restless) this.restless = page
     this.pictures.push({ page: page.name, position, look, all, ...answer })
     const wrong = [
       answer.error,
       stuck && "nothing changed in time",
+      works && "the app was still at work",
       restless && "it never stood still",
       answer.late > LINE && `it changed later (${answer.late} points)`,
       answer.same && "its link changed nothing",

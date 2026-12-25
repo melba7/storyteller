@@ -410,7 +410,8 @@ changes, so the pictures of two builds can be laid side by side.
   that, so more must be true: a fold, a turn and a change of look have changed
   the picture, a page that slides in has moved for at least 0.4 seconds, and iOS
   no longer blurs one side of the hinge. After 12 seconds the picture is taken
-  anyway, and the log says "it never stood still" or "nothing changed in time".
+  anyway, and the log says why: "it never stood still", "nothing changed in
+  time", or "the app was still at work" when only the picture stood still.
 - **Compare sets that were taken with the same words.** Most pages look the same
   whatever came before them. That is why the made-up reader is at the start of a
   chapter, where the app goes back to with every fold, and why the walk opens
