@@ -70,7 +70,7 @@ export function PlaylistScreen({
         icon: ListMusic,
         title: "No episodes match",
         body: "Change what this playlist takes, or wait for new episodes.",
-        action: { label: "Edit playlist", onPress: edit },
+        action: { label: "Edit Playlist", onPress: edit },
       }}
       menu={[
         <Stack.Toolbar.MenuAction
@@ -78,7 +78,7 @@ export function PlaylistScreen({
           icon="slider.horizontal.3"
           onPress={edit}
         >
-          Edit playlist
+          Edit Playlist
         </Stack.Toolbar.MenuAction>,
       ]}
       // The page reads only the first episodes, so Select All and its actions reach only these.

@@ -9,13 +9,8 @@ import { type PodcastHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
+import { ShowMenu } from "./ShowMenu"
 import { ZoomLink } from "./ZoomLink"
-
-/** For the loading grid (GridSkeleton.tsx). */
-export {
-  GRID_GAP,
-  gridCellSize as cellSize,
-} from "@/modules/podcasts/pageFrame"
 
 interface Props {
   show: Show
@@ -32,7 +27,7 @@ function label({ show, count }: Pick<Props, "show" | "count">): string {
     .join(", ")
 }
 
-/** One show in a grid: its cover, its name and one quiet line. */
+/** One show in a grid: its cover, its name and one quiet line. Holding it opens the show's menu. */
 export function ShowCell({
   show,
   count,
@@ -40,62 +35,70 @@ export function ShowCell({
   size,
 }: Props & { size: number }) {
   return (
-    <ZoomLink href={href}>
-      <PressableScale
-        style={{ width: size }}
-        accessibilityRole="button"
-        accessibilityLabel={label({ show, count })}
-      >
-        <Artwork uri={show.imageUrl} size={size} />
-        <Text
-          variant="coverName"
-          style={{ marginTop: SPACE.underCover }}
-          numberOfLines={1}
+    <ShowMenu show={show} href={href}>
+      <ZoomLink href={href}>
+        <PressableScale
+          size="tile"
+          style={{ width: size }}
+          accessibilityRole="button"
+          accessibilityLabel={label({ show, count })}
         >
-          {show.title}
-        </Text>
-        <Text
-          variant="caption"
-          className="text-muted-foreground"
-          numberOfLines={1}
-        >
-          {showLine(show.author, count)}
-        </Text>
-      </PressableScale>
-    </ZoomLink>
+          <Artwork uri={show.imageUrl} size={size} />
+          <Text
+            variant="coverName"
+            style={{ marginTop: SPACE.underCover }}
+            numberOfLines={1}
+          >
+            {show.title}
+          </Text>
+          <Text
+            variant="caption"
+            className="text-muted-foreground"
+            numberOfLines={1}
+          >
+            {showLine(show.author, count)}
+          </Text>
+        </PressableScale>
+      </ZoomLink>
+    </ShowMenu>
   )
 }
+
+/** The measures of a row of the list, also for its shapes while the shows are read. */
+export const SHOW_ROW = { cover: 62, height: 78 } as const
 
 /** One show in the list: a small cover, its name and the same line, with a line under the words. */
 export function ShowRow({ show, count, href }: Props) {
   return (
-    <ZoomLink href={href}>
-      <PressableScale
-        size="row"
-        accessibilityRole="button"
-        accessibilityLabel={label({ show, count })}
-      >
-        <View
-          className="flex-row items-center"
-          style={{ gap: SPACE.besidePicture }}
+    <ShowMenu show={show} href={href}>
+      <ZoomLink href={href}>
+        <PressableScale
+          size="row"
+          accessibilityRole="button"
+          accessibilityLabel={label({ show, count })}
         >
-          <View className="py-2">
-            <Artwork uri={show.imageUrl} size={62} />
+          <View
+            className="flex-row items-center"
+            style={{ gap: SPACE.besidePicture }}
+          >
+            <View className="py-2">
+              <Artwork uri={show.imageUrl} size={SHOW_ROW.cover} />
+            </View>
+            <View className="border-border flex-1 justify-center self-stretch border-b">
+              <Text variant="rowTitle" numberOfLines={1}>
+                {show.title}
+              </Text>
+              <Text
+                variant="second"
+                className="text-muted-foreground"
+                numberOfLines={1}
+              >
+                {showLine(show.author, count)}
+              </Text>
+            </View>
           </View>
-          <View className="border-border flex-1 justify-center self-stretch border-b">
-            <Text variant="rowTitle" numberOfLines={1}>
-              {show.title}
-            </Text>
-            <Text
-              variant="second"
-              className="text-muted-foreground"
-              numberOfLines={1}
-            >
-              {showLine(show.author, count)}
-            </Text>
-          </View>
-        </View>
-      </PressableScale>
-    </ZoomLink>
+        </PressableScale>
+      </ZoomLink>
+    </ShowMenu>
   )
 }

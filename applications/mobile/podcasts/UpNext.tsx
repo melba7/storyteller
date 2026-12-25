@@ -4,6 +4,7 @@ import { ListEnd } from "lucide-react-native"
 import { useMemo } from "react"
 import { View, useWindowDimensions } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -19,28 +20,31 @@ import {
   upNextSummary,
 } from "@/modules/podcasts/upNext"
 
+import { ChosenGround } from "./ChosenGround"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
-import { type Beside, ListPage } from "./ListPage"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
 import { ListState } from "./ListState"
 import {
   QUEUE_ROW_HEIGHT,
   QUEUE_TEXT_INSET,
+  QueueRowContent,
   downloadChoice,
   playQueued,
   storedEpisode,
 } from "./QueueRow"
+import { QueueRowSwipe } from "./QueueRowSwipe"
 import { ReadyBar } from "./ReadyBar"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { UpNextRow } from "./UpNextRow"
 import { pick } from "./haptics"
 import { useEpisodesByIds } from "./hooks"
 import { useDownloadStates } from "./useDownloads"
 import { useUpNextShelf } from "./useHome"
 import { useQueueSpeed } from "./useListenSpeed"
 import { useShowMap } from "./useShowMap"
+import { useDragPlace } from "./useStandingList"
 import {
   confirmClear,
   moveQueued,
@@ -58,12 +62,14 @@ import {
  */
 export function UpNext({ beside }: { beside?: Beside }) {
   const queue = useUpNext()
-  const list = <QueueList beside={beside} />
-  if (beside) return list
+  const loaded = useUpNextLoaded()
+  const own = useOwnEpisode(queue[0]?.id)
+  if (beside) return <QueueList beside={beside} />
   return (
     <ListPage
       source="up-next"
       title="Up Next"
+      episode={own?.chosen ?? (loaded ? null : undefined)}
       menu={
         queue.length > 0
           ? [
@@ -79,13 +85,16 @@ export function UpNext({ beside }: { beside?: Beside }) {
           : []
       }
     >
-      {list}
+      <QueueList beside={own} />
     </ListPage>
   )
 }
 
 function QueueList({ beside }: { beside: Beside | undefined }) {
   const { fontScale } = useWindowDimensions()
+  const { ink, quiet, accent } = useTone()
+  const colors = { ink, muted: quiet, tint: accent }
+  const place = useDragPlace("up-next")
   const queue = useUpNext()
   const speedOf = useQueueSpeed()
   const loaded = useUpNextLoaded()
@@ -179,6 +188,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
   const [first] = queue
   return (
     <DragList
+      scroll={place}
       header={
         <ListHead
           title="Up Next"
@@ -205,6 +215,9 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
                   artwork
                   episode={episode}
                   show={show}
+                  from="up-next"
+                  chosen={episode.id === beside?.chosen}
+                  {...(beside ? { onChoose: beside.onChoose } : {})}
                 />
               ) : null
             })}
@@ -228,14 +241,23 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
       onAction={act}
       renderContent={(id) => {
         const item = byId.get(id)
+        const episode = stored(id)
         return item ? (
-          <UpNextRow
-            item={item}
-            speed={speedOf(item)}
-            episode={stored(id)}
-            download={downloadChoice(item, stateOf(id), stored(id))}
-            onOpen={() => open(id)}
-          />
+          <ChosenGround chosen={id === beside?.chosen}>
+            <QueueRowSwipe
+              item={item}
+              episode={episode}
+              // An episode that the library no longer has has no page to open.
+              onOpen={episode ? () => open(id) : undefined}
+            >
+              <QueueRowContent
+                item={item}
+                episode={episode}
+                speed={speedOf(item)}
+                colors={colors}
+              />
+            </QueueRowSwipe>
+          </ChosenGround>
         ) : null
       }}
     />

@@ -22,7 +22,9 @@ const FILES = [
   "ListState",
   "ManualPlaylist",
   "PlaylistEditor",
+  "PlaylistEntryRow",
   "PlaylistFields",
+  "PlaylistForm",
   "PlaylistPage",
   "PlaylistScreen",
   "PodcastsHome",
@@ -43,7 +45,7 @@ describe("the Library and its lists", () => {
       ...links.matchAll(/^ +title: (?:"([^"]+)"|playlist\.title)/gm),
     ]
       .map(([, title]) => title ?? "the playlists")
-      .filter((title) => !/rules|myself/.test(title))
+      .filter((title) => !/rules|myself/i.test(title))
     expect(titles).toEqual([
       "Shows",
       "Saved",
@@ -66,19 +68,22 @@ describe("the Library and its lists", () => {
       expect(code(name), name).toMatch(/<EpisodeRow\b/)
   })
 
-  it("let the rows give way under a finger", () => {
-    for (const name of [
-      "LibraryRow",
-      "LibraryShows",
-      "ManualPlaylist",
-      "PlaylistFields",
-      "UpNextRow",
-    ])
+  it("answer a finger on a row in the one way", () => {
+    for (const name of ["LibraryRow", "LibraryShows", "PlaylistFields"])
       expect(code(name), name).toMatch(/<PressableScale\s+size="row"/)
+    // Up Next and the playlists that Mo fills have the same two swipes and the same held menu.
+    expect(code("UpNext")).toMatch(/<QueueRowSwipe\b/)
+    expect(code("PlaylistEntryRow")).toMatch(/<PlaylistRowSwipe\b/)
+    for (const name of FILES) expect(code(name), name).not.toMatch(/Swipeable/)
   })
 
   it("keep the rows of the new look still, as Apple's are", () => {
     for (const name of ["BookmarkRow", "EpisodeRow", "QueueRowSwipe"])
       expect(code(name), name).not.toMatch(/PressableScale|active:/)
+  })
+
+  it("open a show's menu from every tile that is held", () => {
+    for (const name of ["LibraryShows", "RecentlyUpdated"])
+      expect(code(name), name).toMatch(/<ShowMenu\b/)
   })
 })

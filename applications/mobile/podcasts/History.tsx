@@ -53,7 +53,7 @@ export function History({ beside }: { beside?: Beside }) {
                 destructive
                 onPress={confirmClear}
               >
-                Clear history
+                Clear History
               </Stack.Toolbar.MenuAction>,
             ]
           : []

@@ -7,6 +7,7 @@ import { History } from "./History"
 import { Latest } from "./Latest"
 import { PlaylistPage } from "./PlaylistPage"
 import { Saved } from "./Saved"
+import { ShowEpisodes } from "./ShowEpisodes"
 import { UpNext } from "./UpNext"
 
 interface Props {
@@ -38,6 +39,8 @@ export function SourceList({ source, ...beside }: Props) {
   }
   const id = source.slice(source.indexOf(":") + 1)
   return source.startsWith("playlist:") ? (
-    <PlaylistPage id={id} beside={beside} />
-  ) : null
+    <PlaylistPage key={source} id={id} beside={beside} />
+  ) : (
+    <ShowEpisodes key={source} showId={id} {...beside} />
+  )
 }

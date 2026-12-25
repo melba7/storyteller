@@ -41,10 +41,10 @@ import { useUpNext } from "./useUpNext"
 export const NEW_PLAYLIST = [
   {
     id: "smart",
-    title: "Smart playlist, from rules",
+    title: "Smart Playlist, from Rules",
     icon: "wand.and.stars",
   },
-  { id: "own", title: "Playlist I fill myself", icon: "music.note.list" },
+  { id: "own", title: "Playlist I Fill Myself", icon: "music.note.list" },
 ] as const
 
 /** Opens the editor for a smart playlist, or asks for a name and opens the empty one. */
