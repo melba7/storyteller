@@ -2,9 +2,10 @@
 
 A small text model reads the transcript in windows. What it makes of a line (of its closing mark, and of
 its words on average) goes into a light net over the lines, beside a few facts about the line, how its
-words stand in earlier episodes and what the reader knows of the line's own words. That net looks up to some minutes away and gives seven scores:
-one for each of the five classes, and how much the line looks like the first and like the last line of a
-break of ads. The phone does the same sums (AdReader.swift, AdReaderEncoder.swift, AdNetSteps.swift).
+words stand in earlier episodes and what the reader knows of the line's own words. That net looks up to
+some minutes away and gives seven scores: one for each of the five classes, and how much the line looks
+like the first and like the last line of a break of ads. The phone does the same sums (AdReader.swift,
+AdReaderEncoder.swift, AdNetSteps.swift).
 
 Needs numpy and torch.
 Run the tests: python3 -m unittest discover -s libraries/PodcastKit/Tools/mac"""

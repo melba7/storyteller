@@ -151,7 +151,9 @@ def teach_further(folder, path, data, options, at, started, say):
         if read is None:
             return None
         one = Episode(entry["feed"], entry["show"], *read, pieces)
-        one.words = teach_said.Said([text for _, text in read[0]], entry["feed"], entry.get("published") or 0, known)
+        if head.get("said"):
+            texts = [text for _, text in read[0]]
+            one.words = teach_said.Said(texts, entry["feed"], entry.get("published") or 0, known)
         return one
     learning, shelved = gather(folder, say, load)
     if len(learning) < max(options.min_episodes, 1) or not shelved:
