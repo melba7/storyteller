@@ -278,7 +278,10 @@ private struct ScrollEPUBLayoutBehavior: EPUBLayoutBehavior {
 class EPUBView: ExpoView {
     static weak var current: EPUBView?
 
-    private let templates = HTMLDecorationTemplate.defaultTemplates()
+    // LOFI-FORK: with a mark of our own, which lies behind the words (LofiMark.swift)
+    private let templates = LofiMark.templates
+    var marks: [String: LofiMark] = [:]
+    private var drawnMarks: [String: LofiMark] = [:]
     let onLocatorChange = EventDispatcher()
     let onMiddleTouch = EventDispatcher()
     let onDoubleTouch = EventDispatcher()
@@ -486,6 +489,12 @@ class EPUBView: ExpoView {
 
         if finalProps.marginRight != oldProps?.marginRight {
             setCssVar("--st-padding-right", "\(finalProps.marginRight)")
+        }
+
+        // LOFI-FORK: in another reading theme the highlights have other colours
+        if marks != drawnMarks {
+            drawnMarks = marks
+            decorateHighlights()
         }
 
         if props!.isPlaying, let locator = finalProps.locator {
@@ -755,7 +764,8 @@ class EPUBView: ExpoView {
 
     func decorateHighlights() {
         let decorations = props!.highlights.map { highlight in
-            let style = Decoration.Style.highlight(tint: highlight.color, isActive: true)
+            let style = LofiMark.style(highlight.color, in: marks) // LOFI-FORK
+                ?? Decoration.Style.highlight(tint: highlight.color, isActive: true)
             return Decoration(
                 id: highlight.id,
                 locator: highlight.locator,
@@ -789,6 +799,8 @@ class EPUBView: ExpoView {
 
         let style: Decoration.Style = if props!.readaloudDecoratorStyle == "underline" {
             .underline(tint: props!.foreground.uiColor)
+        } else if let mark = marks[LofiMark.spoken] { // LOFI-FORK
+            mark.style
         } else {
             .highlight(tint: props!.readaloudColor.uiColor, isActive: true)
         }
