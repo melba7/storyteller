@@ -16,6 +16,8 @@ import { chapterActions } from "./useChapters"
 
 /** As high as a finger needs. Under the row of the times nothing begins for a point more. */
 const TOUCH = 44
+/** The words are about so high. */
+const WORDS = 17
 
 /**
  * The chapter that plays, between the two times: the way to all of them. Holding it goes a chapter
@@ -52,6 +54,8 @@ export function ChapterName({
     >
       <OwnSwipeView
         swipes={false}
+        // Held where it can be tapped, but only the words are lifted.
+        hitSlop={{ bottom: ROW.times - WORDS, left: 8, right: 8 }}
         hold={layoutEntries(CHAPTER_NAME_MENU)}
         holdGround={ground}
         holdMargin={14}
