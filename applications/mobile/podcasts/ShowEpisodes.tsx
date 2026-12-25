@@ -227,7 +227,7 @@ function NoEpisodes({ list }: { list: ShowList }) {
             ? {
                 icon: CloudOff,
                 tone: "error" as const,
-                title: "Couldn't Read the Episodes",
+                title: "The Episodes Couldn't Be Read",
                 body: episodes.error,
                 action: { label: "Try Again", onPress: () => list.refresh() },
               }

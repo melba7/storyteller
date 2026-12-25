@@ -117,8 +117,8 @@ export function PodcastPreview({
         <StatusBar style="light" verticalBarBehaviorIOS="automatic" />
       ) : null}
       <ScreenBar
-        title={preview?.show.title ?? "Podcast"}
-        titleHidden={!error}
+        title={preview?.show.title ?? "Show"}
+        titleHidden
         right={
           preview ? (
             <Stack.Toolbar.Menu

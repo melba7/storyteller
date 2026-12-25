@@ -1,4 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { Pause, Play, Plus } from "lucide-react-native"
 import { useMemo } from "react"
 import { View } from "react-native"
@@ -8,6 +9,7 @@ import { ToneProvider, useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON } from "@/apple-look/look"
 import { type Rgb, colorOf } from "@/apple-look/tone"
+import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
 import {
   capsuleLook,
@@ -17,10 +19,16 @@ import {
 } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { isLocalFeedUrl } from "@/modules/podcasts/localFiles"
-import { HEAD_COLUMN, showFacts, showTop } from "@/modules/podcasts/showPage"
+import {
+  HEAD_COLUMN,
+  showBeside,
+  showFacts,
+  showTop,
+} from "@/modules/podcasts/showPage"
 
 import { PaneScroll } from "./PaneScroll"
 import { pressEpisode, useEpisodeStatus } from "./PlayButton"
+import { ShowBeside } from "./ShowBeside"
 import { ShowPicture } from "./ShowPicture"
 import { AdsNote, NewDownloads } from "./ShowSwitches"
 import { ShowFacts, ShowWords } from "./ShowWords"
@@ -56,6 +64,8 @@ const UNDER_PILL = 17
 const UNDER_WORDS = 8
 /** The colour goes on under the facts, down to the list. */
 const UNDER_FACTS = 18
+/** Words are no wider than this on the upright open phone. */
+const WIDEST = 720
 
 /** The white pill: Latest Episode, Resume or Play. Dim until there is an episode. */
 function PlayPill({
@@ -104,7 +114,8 @@ function PlayPill({
 /**
  * The top of a show's page, as in Apple's app: the cover from edge to edge, melting into the page's
  * colour, on it a white pill and a round button, then two lines about the show and the facts. The
- * show's name is in its cover, so it is only said, and written where a show has no cover.
+ * show's name is in its cover, so it is only said, and written where a show has no cover. On a phone
+ * on its side the cover stands whole at the left, with the name, the buttons and the words beside it.
  */
 export function ShowHeader({
   show,
@@ -118,8 +129,15 @@ export function ShowHeader({
   beside = false,
   onBottom,
 }: Props) {
-  const top = showTop(useWindowFrame())
-  const { left, right } = usePageFrame()
+  const room = useWindowFrame()
+  const atSide = useWhenSeen(useVerticalBarEdgeIOS()) !== null
+  const { left, right, width } = usePageFrame()
+  const top = showTop(room)
+  // A phone on its side has the whole cover at the left of all the rest.
+  const place = showBeside(room, { height: barHeight, atSide })
+  const column = place
+    ? width - place.side - place.gap
+    : Math.min(width, beside ? HEAD_COLUMN : WIDEST)
   const words = useMemo(() => stripHtml(show.description), [show.description])
   const list = episodes ?? []
   const facts = showFacts(
@@ -130,6 +148,45 @@ export function ShowHeader({
     ),
   )
   const color = colorOf(page)
+  const buttons = (
+    <View
+      className="flex-row items-center"
+      style={{ gap: BUTTON.besidePill, maxWidth: "100%" }}
+    >
+      <PlayPill show={show} episodes={list} preview={Boolean(onFollow)} />
+      {onFollow ? (
+        <RoundButton
+          symbol={{ name: "plus", fallback: Plus }}
+          accessibilityLabel={`Follow ${show.title}`}
+          busy={busy}
+          disabled={busy}
+          onPress={onFollow}
+        />
+      ) : isLocalFeedUrl(show.feedUrl) ? null : (
+        <NewDownloads show={show} />
+      )}
+    </View>
+  )
+  const about = (
+    <View style={{ width: column, paddingTop: UNDER_PILL }}>
+      {waiting ? <WordsShape /> : null}
+      {words ? <ShowWords words={words} page={page} width={column} /> : null}
+      <View style={{ paddingTop: words ? UNDER_WORDS : 0 }}>
+        <ShowFacts facts={facts} publisher={show.author} width={column} />
+      </View>
+      {problem ? (
+        <Text
+          variant="second"
+          className="pt-3"
+          style={{ color: PROBLEM }}
+          accessibilityRole="alert"
+        >
+          {problem}
+        </Text>
+      ) : null}
+    </View>
+  )
+  const note = onFollow ? null : <AdsNote show={show} />
   return (
     <ToneProvider cover={page}>
       {/* The list's automatic inset puts the first row below the bar: pull the picture up under it. */}
@@ -151,70 +208,54 @@ export function ShowHeader({
             backgroundColor: color,
           }}
         />
-        <View
-          accessible
-          accessibilityRole="header"
-          accessibilityLabel={show.title}
-        >
-          <ShowPicture
-            picture={show.imageUrl}
-            title={show.title}
-            page={page}
-            top={top}
-            beside={beside}
-          />
-        </View>
-        <View
-          className="items-center"
-          style={{
-            marginTop: top.pill - top.to,
-            paddingLeft: left,
-            paddingRight: right,
-            paddingBottom: UNDER_FACTS,
-          }}
-        >
+        {place ? (
           <View
-            className="flex-row items-center justify-center"
-            style={{ gap: BUTTON.besidePill, maxWidth: "100%" }}
-          >
-            <PlayPill show={show} episodes={list} preview={Boolean(onFollow)} />
-            {onFollow ? (
-              <RoundButton
-                symbol={{ name: "plus", fallback: Plus }}
-                accessibilityLabel={`Follow ${show.title}`}
-                busy={busy}
-                disabled={busy}
-                onPress={onFollow}
-              />
-            ) : isLocalFeedUrl(show.feedUrl) ? null : (
-              <NewDownloads show={show} page={page} />
-            )}
-          </View>
-          <View
-            className="w-full"
             style={{
-              maxWidth: beside ? HEAD_COLUMN : 720,
-              paddingTop: UNDER_PILL,
+              paddingLeft: left,
+              paddingRight: right,
+              paddingBottom: UNDER_FACTS,
             }}
           >
-            {waiting ? <WordsShape /> : null}
-            {words ? <ShowWords words={words} page={page} /> : null}
-            <View style={{ paddingTop: words ? UNDER_WORDS : 0 }}>
-              <ShowFacts facts={facts} publisher={show.author} />
-            </View>
-            {problem ? (
-              <Text
-                variant="second"
-                className="pt-3"
-                style={{ color: PROBLEM }}
-                accessibilityRole="alert"
-              >
-                {problem}
-              </Text>
-            ) : null}
-            {onFollow ? null : <AdsNote show={show} />}
+            <ShowBeside
+              picture={show.imageUrl}
+              title={show.title}
+              place={place}
+            >
+              {buttons}
+              {about}
+            </ShowBeside>
+            {note}
           </View>
-        </View>
+        ) : (
+          <>
+            <View
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={show.title}
+            >
+              <ShowPicture
+                picture={show.imageUrl}
+                title={show.title}
+                page={page}
+                top={top}
+                beside={beside}
+              />
+            </View>
+            <View
+              className="items-center"
+              style={{
+                marginTop: top.pill - top.to,
+                paddingLeft: left,
+                paddingRight: right,
+                paddingBottom: UNDER_FACTS,
+              }}
+            >
+              {buttons}
+              {about}
+              <View style={{ width: column }}>{note}</View>
+            </View>
+          </>
+        )}
       </View>
     </ToneProvider>
   )

@@ -2,6 +2,7 @@
 //
 // Pure, so it is tested without a phone. The sizes are Apple Podcasts' on Mo's iPhone Duo.
 import { BUTTON } from "@/apple-look/look"
+import { fillsScreen } from "@/apple-look/sheetFrame"
 
 import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
@@ -14,8 +15,6 @@ const LARGE = 300
 const MIDDLE = 200
 /** A long title takes room from the picture, down to this. */
 const LEAST = 120
-/** A window lower than this is a phone on its side. */
-const LOW = 500
 /** One as wide as this is the open phone's, upright. */
 const WIDE = 600
 
@@ -73,7 +72,7 @@ export function episodeTop(
   /** How many lines the title takes (`titleLines`), and how much iOS lets text grow. */
   words = { lines: 1, scale: 1 },
 ): EpisodeTop {
-  if (room.height < LOW)
+  if (fillsScreen(room))
     return {
       side: MIDDLE,
       top: TOP,
