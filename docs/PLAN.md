@@ -3395,8 +3395,8 @@ of ideas, test them, if the work implement." How it works now is in
 `docs/PODCASTS-ADS-TEACHING.md` ("What was said before").
 
 - [x] AG1 A sealed test: 218 episodes of December that no model has learned from
-      or been tried on, with 679 breaks. The app as it was passes 506 of them
-      (75%) by the marks as they stand. By ear it is 596 (88%): pauses without
+      or been tried on, with 679 breaks. The app as it was passes 507 of them
+      (75%) by the marks as they stand. By ear it is 595 (88%): pauses without
       words, credits, unsure marks and sentences that the marks count now as an
       ad and now as show count as neither.
 - [x] AG2 What a perfect finder would get: 33 episodes were marked twice,
