@@ -32,15 +32,6 @@ export function speedAfter(
   return speedOn(next * range.step, range)
 }
 
-/** The slider's width on the closed phone, and how wide a step must be there for a finger. */
-const SLIDER = 350
-const FINGER = 10
-
-/** Whether a finger can move the slider by one step: 14 points in Podcasts, 5 for a book. */
-export function fingerCanStep({ min, max, step }: SpeedRange) {
-  return (SLIDER / (max - min)) * step >= FINGER
-}
-
 /** "1×", "1.25×", "1.5×". */
 export function speedWord(value: number) {
   return `${Number(value.toFixed(2))}×`

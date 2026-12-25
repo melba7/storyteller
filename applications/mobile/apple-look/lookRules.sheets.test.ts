@@ -97,13 +97,12 @@ describe("the podcast player's sheets", () => {
     expect(sheet).toContain("automaticallyAdjustKeyboardInsets={full}")
   })
 
-  it("moves the speed by one step with VoiceOver, and with buttons only where a finger cannot", () => {
+  it("moves the speed by one step with VoiceOver, on one slider without buttons beside it", () => {
     const panel = shared("SpeedPanel")
     expect(panel).toMatch(
-      /accessibilityRole="adjustable"[\s\S]*\bstep\(actionName[\s\S]*<Slider\b/,
+      /accessibilityRole="adjustable"[\s\S]*\bspeedAfter\(value, actionName[\s\S]*<Slider\b[\s\S]*presets\.map/,
     )
-    expect(panel).toContain("const fine = !fingerCanStep(range)")
-    expect(panel.match(/\{fine \? \(\s*<Step\b/g)).toHaveLength(2)
+    expect(panel).not.toMatch(/"(?:minus|plus|Slower|Faster)"/)
   })
 
   it("opens the speed and the sleep timer as menus out of their buttons, in both players", () => {
