@@ -61,6 +61,22 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("say once that a book has no sounds, and switch off what could not be heard in it", () => {
+    expect(code("lofi/SoundsSheet.tsx")).toContain(
+      "<LofiAtmosphereControls atmosphere={atmosphere} ofBook>",
+    )
+    const controls = code("lofi/LofiAtmosphereControls.tsx")
+    expect(controls).toContain(
+      "subtitle={without ? undefined : describeAtmosphere(status)}",
+    )
+    expect(controls).toMatch(
+      /title="Volume Under the Voice"\s*className=\{still \? OFF : ""\}/,
+    )
+    expect(controls).toMatch(/disabled=\{still\}/)
+    // A menu that is there opens, also under a row that looks switched off.
+    expect(controls).toMatch(/\{still \? \(\s*howMuch\s*\) : \(\s*<Menu\b/)
+  })
+
   it("show the reading settings on the page itself, with all of them in sight", () => {
     const sheet = code("app/(root)/reading-settings.tsx")
     // As high as its rows, like Speed. A share of the window cut its last row off when open.

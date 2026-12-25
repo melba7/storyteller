@@ -11,15 +11,21 @@ import { RADIUS } from "@/apple-look/look"
 import { Menu } from "@/components/ui/menu"
 import { Slider } from "@/components/ui/slider"
 import { Switch } from "@/components/ui/switch"
+import { Text } from "@/components/ui/text"
 import { cn } from "@/lib/utils"
-import { describeAtmosphere } from "@/modules/lofi-score/status"
+import { describeAtmosphere, soundlessBook } from "@/modules/lofi-score/status"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { soundSteps } from "./soundSteps"
 import { type LofiAtmosphere } from "./useLofiAtmosphere"
 
+/** A row whose control would change nothing now. */
+const OFF = "opacity-40"
+
 type Props = {
   atmosphere: LofiAtmosphere
+  /** The panel of the open book: it says when this book has no sounds, and what is no use to it. */
+  ofBook?: boolean
   /** A muted heading above the first group. */
   title?: string
   /** The room over the first group without a heading. In a sheet its bar brings some already. */
@@ -33,6 +39,7 @@ type Props = {
 /** On and off with what plays now, the volume, how much is going on, and the car. */
 export function LofiAtmosphereControls({
   atmosphere,
+  ofBook = false,
   title,
   className = "mt-1",
   footer,
@@ -54,13 +61,39 @@ export function LofiAtmosphereControls({
   const isUsual = Math.round(level) === Math.round(sounds.defaultLevelDB)
   const steps = soundSteps(sounds.intensity)
   const step = steps.find((each) => each.chosen)?.label
+  const without = ofBook ? soundlessBook(status) : null
+  const still = !sounds.enabled || without !== null
+  const howMuch = (
+    <GroupedRow
+      title="How Much"
+      value={step}
+      accessibilityLabel={`How much is going on in the atmosphere, ${step}`}
+      className={still ? OFF : ""}
+      trailing={
+        <SFIcon
+          name="chevron.up.chevron.down"
+          size={12}
+          color={quiet}
+          fallback={ChevronDown}
+        />
+      }
+    />
+  )
 
   return (
     <>
+      {without ? (
+        <Text
+          variant="second"
+          className="text-muted-foreground px-4 pb-2 text-center"
+        >
+          {`${without}.`}
+        </Text>
+      ) : null}
       <GroupedSection title={title} className={title ? "" : className}>
         <GroupedRow
           title="Atmosphere Sounds"
-          subtitle={describeAtmosphere(status)}
+          subtitle={without ? undefined : describeAtmosphere(status)}
           trailing={
             <Switch
               accessibilityLabel="Atmosphere sounds"
@@ -72,8 +105,9 @@ export function LofiAtmosphereControls({
         />
         <GroupedRow
           title="Volume Under the Voice"
+          className={still ? OFF : ""}
           trailing={
-            isUsual ? undefined : (
+            isUsual || still ? undefined : (
               <WordButton
                 label="Reset"
                 accessibilityLabel="Reset the sounds’ volume"
@@ -91,8 +125,9 @@ export function LofiAtmosphereControls({
             />
             <Slider
               accessibilityLabel="The sounds’ volume under the voice"
-              disabled={!sounds.enabled}
-              className="flex-1"
+              disabled={still}
+              // The row is dim already.
+              className="flex-1 opacity-100"
               start={quietest}
               stop={loudest}
               step={1}
@@ -111,29 +146,20 @@ export function LofiAtmosphereControls({
         </GroupedRow>
       </GroupedSection>
       <GroupedSection footer={footer}>
-        <Menu
-          actions={steps.map(({ value, label, chosen }) => ({
-            id: String(value),
-            title: label,
-            state: chosen ? "on" : "off",
-            onPress: () => void atmosphere.setIntensity(value),
-          }))}
-        >
-          <GroupedRow
-            title="How Much"
-            value={step}
-            accessibilityLabel={`How much is going on in the atmosphere, ${step}`}
-            disabled={!sounds.enabled}
-            trailing={
-              <SFIcon
-                name="chevron.up.chevron.down"
-                size={12}
-                color={quiet}
-                fallback={ChevronDown}
-              />
-            }
-          />
-        </Menu>
+        {still ? (
+          howMuch
+        ) : (
+          <Menu
+            actions={steps.map(({ value, label, chosen }) => ({
+              id: String(value),
+              title: label,
+              state: chosen ? "on" : "off",
+              onPress: () => void atmosphere.setIntensity(value),
+            }))}
+          >
+            {howMuch}
+          </Menu>
+        )}
         <GroupedRow
           title="Off in the Car"
           subtitle="No sounds through CarPlay"
