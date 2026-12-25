@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's category colours (see FORK.md).
-import { blendOver } from "./artworkTint"
+import { blendOver, contrastBetween } from "./artworkTint"
 
 /** One colour per Apple category id, in the family Apple Podcasts' Search tiles use. */
 export const CATEGORY_COLORS: Readonly<Record<string, string>> = {
@@ -26,19 +26,33 @@ export const CATEGORY_COLORS: Readonly<Record<string, string>> = {
 
 const FALLBACK = "#6b6b73"
 
+/** What small white words need on their ground. */
+const READABLE = 4.5
+
+/** The colour, deepened just as far as white words need. */
+function readable(base: string): string {
+  let deep = base
+  for (let black = 0; contrastBetween("#ffffff", deep) < READABLE;) {
+    black += 0.02
+    deep = blendOver("#000000", base, black)
+  }
+  return deep
+}
+
 /**
- * A tile's colours for a category: a lighter start (top left), a deeper end (bottom right)
- * and the shade of the large symbol, a little lighter than the middle of the tile.
+ * A tile's colours for a category: `to` is its colour at the bottom, where the name stands, deep
+ * enough for white words; `from` is a little light at the top, and `symbol` the shade of the large
+ * symbol there.
  */
 export function categoryColors(id: string): {
   from: string
   to: string
   symbol: string
 } {
-  const base = CATEGORY_COLORS[id] ?? FALLBACK
+  const to = readable(CATEGORY_COLORS[id] ?? FALLBACK)
   return {
-    from: blendOver("#ffffff", base, 0.18),
-    to: blendOver("#000000", base, 0.22),
-    symbol: blendOver("#ffffff", base, 0.3),
+    from: blendOver("#ffffff", to, 0.12),
+    to,
+    symbol: blendOver("#ffffff", to, 0.38),
   }
 }
