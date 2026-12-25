@@ -203,7 +203,7 @@ export function SpokenLines({
   return (
     <View
       style={{
-        paddingBottom: 6,
+        paddingVertical: 6,
         borderBottomWidth: 1,
         borderBottomColor: tone.line,
       }}
