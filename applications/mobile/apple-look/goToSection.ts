@@ -26,15 +26,15 @@ function isFirstPage(segments: readonly string[]): boolean {
 }
 
 /**
- * The switch at the top of a tab: all four tabs show the other half. On the open phone it also
- * stands beside a list; there the half one is in leads back to the tab's first page.
+ * The switch at the top of a tab: all four tabs show the other half, this one first. On the open
+ * phone it also stands beside a list; there the half one is in leads back to the tab's first page.
  */
 export function goToSection(
   router: Pick<Router, "dismissTo">,
   segments: readonly string[],
   target: Section,
 ): void {
-  if (target !== sectionNow()) showSection(target)
+  if (target !== sectionNow()) showSection(target, true)
   else if (!isFirstPage(segments)) router.dismissTo(firstPage(segments, target))
 }
 
