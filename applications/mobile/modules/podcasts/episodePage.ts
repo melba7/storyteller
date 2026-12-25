@@ -2,12 +2,12 @@
 //
 // Pure, so it is tested without a phone. The sizes are Apple Podcasts' on Mo's iPhone Duo.
 import { BUTTON } from "@/apple-look/look"
-import { fillsScreen } from "@/apple-look/sheetFrame"
 
 import { formatStorage } from "./downloads"
 import { capsuleLook, dateWords, seasonEpisode } from "./episodeRowLook"
 import { shortLength } from "./lengths"
 import { type StoredEpisode } from "./library"
+import { OFF_FOLD, coverBeside } from "./showPage"
 
 /** The picture beside a list, on the open phone upright and on other phones. */
 const BESIDE = 264
@@ -30,9 +30,8 @@ const OVER_MINI = 10
 
 /** The distances of the page's first part, in points. The page draws them, `episodeTop` counts them. */
 export const EPISODE_HEAD = {
-  /** Between the picture and the date, with the picture over the words and beside them. */
+  /** Between the picture and the date. */
   underPicture: 45,
-  besidePicture: 24,
   underDate: 4,
   underTitle: 12,
   /** The show's small cover. */
@@ -71,15 +70,16 @@ export function episodeTop(
   bar: { height: number; atSide: boolean },
   /** How many lines the title takes (`titleLines`), and how much iOS lets text grow. */
   words = { lines: 1, scale: 1 },
+  /** Where the fold lies while the phone is half folded: the picture stands over it. */
+  fold: number | null = null,
 ): EpisodeTop {
-  if (fillsScreen(room))
-    return {
-      side: MIDDLE,
-      top: TOP,
-      across: true,
-      gap: EPISODE_HEAD.besidePicture,
-    }
+  const low = coverBeside(room, bar)
+  if (low) return { ...low, across: true }
   const top = bar.atSide ? TOP : bar.height + UNDER_BAR
+  if (fold !== null) {
+    const side = Math.floor(fold - OFF_FOLD - top)
+    return { side, top, across: false, gap: 2 * OFF_FOLD }
+  }
   const gap = EPISODE_HEAD.underPicture - (beside ? 9 : 0)
   const free =
     room.height -

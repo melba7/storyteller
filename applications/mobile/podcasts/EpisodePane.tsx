@@ -8,7 +8,9 @@ import Animated, { FadeIn } from "react-native-reanimated"
 import { useHalf } from "@/apple-look/Halves"
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { lyingFold } from "@/apple-look/foldRules"
 import { MOVE } from "@/apple-look/look"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { episodeTop, titleLines } from "@/modules/podcasts/episodePage"
 
@@ -32,11 +34,13 @@ export function useEpisodeTop(title = "") {
   const beside = useHalf() === "left"
   const column = useEpisodeColumn()
   const scale = Math.min(useWindowDimensions().fontScale, MOST_SCALE)
+  const bent = useHalfFolded()
   const place = episodeTop(
     room,
     beside,
     { height, atSide },
     { lines: titleLines(title, column, scale), scale },
+    bent ? lyingFold(room) : null,
   )
   return { place, marginTop: place.top - height, barHeight: height }
 }

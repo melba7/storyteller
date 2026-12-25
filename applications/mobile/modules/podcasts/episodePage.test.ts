@@ -60,17 +60,30 @@ describe("episodeTop", () => {
     },
   )
 
+  it("keeps the picture over the fold and the words under it while the phone is half folded", () => {
+    const [room, beside, bar, mini] = POSITIONS["open, upright"]
+    const fold = 475.5
+    // Four lines of this width are a title of some 140 letters.
+    for (const lines of [1, 2, 4]) {
+      const place = episodeTop(room, beside, bar, { lines, scale }, fold)
+      expect(place.top + place.side).toBeLessThanOrEqual(fold - 20)
+      const words = place.top + place.side + place.gap
+      expect(words).toBeGreaterThanOrEqual(fold + 20)
+      // The date, the title, the show and the buttons.
+      const height = 20 + 4 + 36 * lines + 12 + 32 + 24 + 44
+      expect(words + height).toBeLessThanOrEqual(room.height - mini)
+    }
+  })
+
   it("puts the words beside the picture on a phone on its side", () => {
     const words = { lines: 3, scale }
-    for (const [room, bar] of [
-      [{ width: 678, height: 466 }, side],
-      [{ width: 874, height: 402 }, over],
-    ] as const)
-      expect(episodeTop(room, false, bar, words)).toMatchObject({
-        side: 200,
-        top: 36,
-        across: true,
-      })
+    const place = episodeTop({ width: 678, height: 466 }, false, side, words)
+    expect(place).toMatchObject({ side: 200, top: 36, across: true })
+    // An iPhone's bar lies over the page there, and the picture starts under it.
+    const low = { height: 54, atSide: false }
+    expect(
+      episodeTop({ width: 874, height: 402 }, false, low, words),
+    ).toMatchObject({ side: 200, top: 54, across: true })
   })
 })
 

@@ -29,14 +29,16 @@ export interface ShowTop {
   pill: number
 }
 
-export function showTop({
-  width,
-  height,
-}: {
-  width: number
-  height: number
-}): ShowTop {
-  const pill = Math.round(Math.min(width * 0.877, height * 0.475))
+/** What stays free over and under the fold of a phone that is half folded and held upright. */
+export const OFF_FOLD = 24
+
+export function showTop(
+  { width, height }: { width: number; height: number },
+  /** Where the fold lies while the phone is half folded (`lyingFold`). The pill starts under it. */
+  fold: number | null = null,
+): ShowTop {
+  const usual = Math.min(width * 0.877, height * 0.475)
+  const pill = Math.round(fold === null ? usual : fold + OFF_FOLD)
   return {
     side: width,
     from: Math.round(pill - width * 0.11),
@@ -46,7 +48,7 @@ export function showTop({
 }
 
 /** The whole cover at the left of the words, on a phone on its side. */
-export interface ShowBeside {
+export interface CoverBeside {
   side: number
   /** It starts so far under the glass's upper edge. */
   top: number
@@ -55,18 +57,17 @@ export interface ShowBeside {
 }
 
 /**
- * On a phone on its side a cover from edge to edge would be twice as high as the glass: only a
- * strip of it would be seen, and the buttons would lie under the mini player. There the cover stands
- * whole at the left, and the name, the buttons and the words at its right. Null everywhere else.
+ * On a phone on its side a cover from edge to edge would be twice as high as the glass, and one over
+ * the words would push the buttons under the mini player. There the cover of a show or an episode
+ * stands whole at the left, and the name, the buttons and the words at its right. Where the bar lies
+ * over the page it starts under the bar's buttons. Null in every other window.
  */
-export function showBeside(
+export function coverBeside(
   room: { width: number; height: number },
   bar: { height: number; atSide: boolean },
-): ShowBeside | null {
+): CoverBeside | null {
   if (!fillsScreen(room)) return null
-  return bar.atSide
-    ? { side: 200, top: 36, gap: 24 }
-    : { side: 168, top: bar.height, gap: 24 }
+  return { side: 200, top: bar.atSide ? 36 : bar.height, gap: 24 }
 }
 
 /**

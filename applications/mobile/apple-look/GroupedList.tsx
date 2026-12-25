@@ -61,6 +61,12 @@ function useCoverStyles() {
   }
 }
 
+/** The ground of a page with groups where it is a cover's colour, and nothing where its class says it. */
+export function useGroupedGround() {
+  const tone = useTone()
+  return tone.kind === "cover" ? { backgroundColor: tone.page } : undefined
+}
+
 /** A group's title stands over its rows' words, and so does its explanation. */
 export const groupTitleClass = "text-muted-foreground mb-2 px-5"
 

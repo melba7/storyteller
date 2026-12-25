@@ -6,7 +6,7 @@ import {
   fitsTwoLines,
   melt,
   rgbOf,
-  showBeside,
+  coverBeside,
   showFacts,
   showTop,
   whiteClock,
@@ -45,6 +45,17 @@ describe("the top of a show's page", () => {
     },
   )
 
+  it("keeps the pill under the fold of a phone that is half folded and upright", () => {
+    const upright = WINDOWS["open and upright"]
+    const { from, to, pill } = showTop(upright, 475.5)
+    expect(pill).toBeGreaterThanOrEqual(475.5 + 20)
+    // The picture is whole over the fold but for its last points, and gone under the pill.
+    expect(from).toBeGreaterThan(400)
+    expect(to).toBeLessThanOrEqual(upright.width)
+    // The words still end over the mini player.
+    expect(pill + 48 + 17 + 44 + 28).toBeLessThan(upright.height - 139)
+  })
+
   it("stands where Apple's does", () => {
     // Measured: the left half of the open Duo 312, open and upright 468, an iPhone 377.
     const near = (a: number, b: number) =>
@@ -65,20 +76,20 @@ describe("the head of a show's page on a phone on its side", () => {
       [WINDOWS["closed on its side"], strip, 73],
       [WINDOWS["iPhone on its side"], over, 120],
     ] as const) {
-      const place = showBeside(room, bar)
+      const place = coverBeside(room, bar)
       expect(place).not.toBeNull()
       expect(place!.top + place!.side).toBeLessThan(room.height - mini)
     }
   })
 
   it("starts under the bar where that lies over the page", () => {
-    expect(showBeside(WINDOWS["iPhone on its side"], over)?.top).toBe(54)
-    expect(showBeside(WINDOWS["closed on its side"], strip)?.top).toBe(36)
+    expect(coverBeside(WINDOWS["iPhone on its side"], over)?.top).toBe(54)
+    expect(coverBeside(WINDOWS["closed on its side"], strip)?.top).toBe(36)
   })
 
   it("is there in no other window", () => {
     for (const [name, room] of Object.entries(WINDOWS))
-      expect(showBeside(room, strip) !== null, name).toBe(
+      expect(coverBeside(room, strip) !== null, name).toBe(
         name.endsWith("on its side"),
       )
   })

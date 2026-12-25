@@ -5,14 +5,16 @@ import { View } from "react-native"
 
 import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { lyingFold } from "@/apple-look/foldRules"
 import { type Rgb, colorOf } from "@/apple-look/tone"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
 import { stripHtml, updateFrequency } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import {
   HEAD_COLUMN,
-  showBeside,
+  coverBeside,
   showFacts,
   showTop,
 } from "@/modules/podcasts/showPage"
@@ -81,9 +83,10 @@ export function ShowHeader({
   const room = useWindowFrame()
   const atSide = useWhenSeen(useVerticalBarEdgeIOS()) !== null
   const { left, right, width } = usePageFrame()
-  const top = showTop(room)
+  const bent = useHalfFolded()
+  const top = showTop(room, bent ? lyingFold(room) : null)
   // A phone on its side has the whole cover at the left of all the rest.
-  const place = showBeside(room, { height: barHeight, atSide })
+  const place = coverBeside(room, { height: barHeight, atSide })
   const column = place
     ? width - place.side - place.gap
     : Math.min(width, beside ? HEAD_COLUMN : WIDEST)
