@@ -34,8 +34,25 @@ page_down() {
   done
 }
 # Holds what is called NAME, and looks whether its menu has the entry WORD.
-hold() { press_on "$1" 1.2 && sleep 1 && [ "$(names | grep -c "$2")" -gt 0 ]; }
-close_menu() { tap 30 330; sleep 1; }
+HELD=""
+hold() {
+  HELD=""
+  press_on "$1" 1.2 && sleep 1 && [ "$(names | grep -c "$2")" -gt 0 ] && HELD=yes
+}
+# Only when a menu is up: without one the tap would open what lies under it.
+close_menu() {
+  [ -n "$HELD" ] && tap 30 330 && sleep 1
+  HELD=""
+}
+# Down to what is called NAME, at most LAST screens.
+down_to() {
+  local at=0
+  until where_is "$1" > /dev/null 2>&1; do
+    at=$((at + 1))
+    [ "$at" -le "$2" ] || return 1
+    scroll_down 1
+  done
+}
 # The words in the empty field are cut short on the open phone.
 field() { tap_on "episodes and words said" || tap_on "Search podcasts"; }
 
@@ -45,12 +62,15 @@ walk() {
   if has new; then
     step new-1 true
     names | grep -v RCT | head -n 40
-    page_down new 2
-    wait_for "^Number 1" 3
-    step new-show-held hold "^Number 1" Share
+    step new-tile-held hold "^1. The" "Play Next"
     close_menu
-    page_down new 7 3
-    scroll_up 9
+    step new-2 scroll_down 1
+    step new-charts down_to "^Top Shows" 12
+    page_down new 3 3
+    step new-show-held hold "^Number 1," Share
+    close_menu
+    page_down new 7 4
+    scroll_up 12
   fi
   if has home; then
     step home-1 tap_on "^Home"
