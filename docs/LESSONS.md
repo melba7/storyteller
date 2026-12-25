@@ -815,3 +815,11 @@ One line per lesson.
   leaves the Pressable as wide as its fixed children, so a `flex: 1` text
   column gets zero width. The Trending Episodes rows showed only covers and
   "E" marks for that reason (TestFlight 81). Give it `className="flex-1"` too.
+- 2026-12-25: a view that changes from its own width to `flex-1` on a fold keeps
+  its old width as its basis, and React Native's `flex: 1` does not shrink, so
+  it pushes its neighbour out of the row: the Continue card lost its round
+  button. Give such a view a counted width, or `flex-1 shrink`.
+- 2026-12-25: a page around `Halves` knows only the whole window. Its
+  `useWindowFrame()`, handed on to the words in the right half, put them under
+  the cover on the open phone, with all types and tests green. Ask for the room
+  inside the half, and look at every page open and closed.

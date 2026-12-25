@@ -270,20 +270,26 @@ Reading, Recently Added and the collections, with counts. Then all books, sorted
 by title, author or date in "…", which also has Import Book.
 
 **Search.** The same field and page as Podcasts, over titles, authors, series,
-tags.
+tags. Before anything is typed it shows the library's tags, the most used first,
+as the coloured tiles that Podcasts has for its categories.
 
 **A book's tile** is one cover in its own shape, standing on one line with the
 others, with one small button in its corner that carries on the way Mo last did,
-and a ring that shows how far. Under it the title and one quiet line. The other
-way is first in the menu that opens on holding.
+and a ring that shows how far. Under it the title and one quiet line, which
+never repeats the page's title: the author, what is left of a book that is
+begun, on an author's page the year, on a series' page which book it is. The
+other way is first in the menu that opens on holding.
 
 **Book.** Like a show: the page in the cover's colour, the cover alone, white
 pill "Resume", a circle for the other way, title, author and narrator as links,
 the tag "Readaloud". Then quiet pills for the download, the reading status and
 the collections, the text, and "Information" with series, tags and collections.
-Open: two halves.
+The page ends with the rest of the series and what else the author wrote. Open:
+two halves. In a low window, a phone on its side, the cover stands at the left
+and the words with the buttons beside it.
 
-**Author, narrator, series, collection, tag, shelves:** title, count, grid.
+**Author, narrator, series, collection, tag, shelves:** title, count, grid. A
+series names its author after the count.
 
 **Player.** The Podcasts player with the same sizes. The chapter stands where
 the date is. A pill with the chapter's name has the previous and next chapter at
