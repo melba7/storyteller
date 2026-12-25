@@ -1,6 +1,6 @@
 // LOFI-FORK: the app's symbols (see FORK.md).
 import { execFileSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 
@@ -33,8 +33,8 @@ function lucideNames(): Map<string, string> {
   return names
 }
 
-/** Each source file with the Lucide icons that it imports. */
-function usedIcons(): { file: string; icons: string[] }[] {
+/** The app's own files, without the tests. */
+function sources(): { file: string; source: string }[] {
   const files = execFileSync(
     "git",
     ["ls-files", "-co", "--exclude-standard", "*.ts", "*.tsx"],
@@ -43,16 +43,21 @@ function usedIcons(): { file: string; icons: string[] }[] {
   return files
     .split("\n")
     .filter((file) => file && !file.includes(".test."))
-    .flatMap((file) => {
-      const source = readFileSync(join(MOBILE, file), "utf8")
-      const icons = [
-        ...source.matchAll(/import \{([^}]*)\} from "lucide-react-native"/g),
-      ]
-        .flatMap(([, names]) => names!.split(","))
-        .map((name) => name.trim().split(" as ")[0]!)
-        .filter((name) => name && !/^type |^createLucideIcon$/.test(name))
-      return icons.length === 0 ? [] : [{ file, icons }]
-    })
+    .filter((file) => existsSync(join(MOBILE, file)))
+    .map((file) => ({ file, source: readFileSync(join(MOBILE, file), "utf8") }))
+}
+
+/** Each file with the Lucide icons that it imports. */
+function usedIcons(): { file: string; icons: string[] }[] {
+  return sources().flatMap(({ file, source }) => {
+    const icons = [
+      ...source.matchAll(/import \{([^}]*)\} from "lucide-react-native"/g),
+    ]
+      .flatMap(([, names]) => names!.split(","))
+      .map((name) => name.trim().split(" as ")[0]!)
+      .filter((name) => name && !/^type |^createLucideIcon$/.test(name))
+    return icons.length === 0 ? [] : [{ file, icons }]
+  })
 }
 
 const icon = (displayName: string) => ({ displayName }) as LucideIcon
@@ -74,6 +79,18 @@ describe("the symbols that stand for Lucide's icons", () => {
   test("no symbol is kept for an icon that Lucide does not have", () => {
     const own = new Set(names.values())
     expect(Object.keys(SYMBOLS).filter((name) => !own.has(name))).toEqual([])
+  })
+
+  test("no file has something of its own that is called Symbol", () => {
+    // The React Compiler's code asks JavaScript's own `Symbol`, so such a file ends the app
+    const hiding = sources()
+      .filter(({ source }) =>
+        /^(import \{[^}]*(?<!type )\bSymbol\b[^}]*\}|(export )?(function|const) Symbol\b)/m.test(
+          source,
+        ),
+      )
+      .map(({ file }) => file)
+    expect(hiding).toEqual([])
   })
 
   test("a filled icon takes the solid symbol where there is one", () => {
