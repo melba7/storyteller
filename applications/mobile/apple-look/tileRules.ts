@@ -36,8 +36,8 @@ const CELLS = {
   tiles: { best: 185, upright: 185, least: 140 },
 } as const
 
-/** What a grid keeps free on the fold while the phone is half folded. */
-const FOLD_GAP = 32
+/** What a grid keeps free on either side of the fold while the phone is half folded. */
+const FOLD_SIDE = 16
 
 /** Cut to a third of a point, a pixel of the phone, so that a row never becomes a hair too wide. */
 const cut = (points: number) => Math.max(1, Math.floor(points * 3) / 3)
@@ -77,17 +77,12 @@ export function gridFrame(
   if (!across || !bent) {
     return { columns, cell: cut(wide(columns)), gap, middle: gap, left, right }
   }
-  // Nothing lies on the fold: the grid stands in the middle of the glass, with a wide gap there.
-  const both = Math.max(left, right)
-  const cells = room.width - 2 * both - gap * (columns - 2) - FOLD_GAP
-  return {
-    columns,
-    cell: cut(cells / columns),
-    gap,
-    middle: FOLD_GAP,
-    left: both,
-    right: both,
-  }
+  // Nothing lies on the fold. The covers left of it begin at the page's side, under the heading, and
+  // those right of it end at the other one. The half with less room says how wide all of them are.
+  const half = Math.min(fold - left, room.width - right - fold) - FOLD_SIDE
+  const cell = cut((half - gap * (columns / 2 - 1)) / (columns / 2))
+  const middle = cut(width - columns * cell - gap * (columns - 2))
+  return { columns, cell, gap, middle, left, right }
 }
 
 /** The style of the cell in this column of a row: its width and what lies free before it. */

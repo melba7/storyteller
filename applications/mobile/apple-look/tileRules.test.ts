@@ -73,20 +73,18 @@ describe("a grid", () => {
 
   it("keeps the fold free while the phone is half folded", () => {
     const bent = { bigWords: false, bent: true }
-    expect(gridFrame("shows", OPEN, bent)).toMatchObject({
-      columns: 4,
-      cell: 161 + 2 / 3,
-      middle: 32,
-      left: 120,
-      right: 120,
-    })
+    const grid = gridFrame("shows", OPEN, bent)
+    // The covers stand under the page's heading and end where its lines end.
+    expect(grid).toMatchObject({ columns: 4, left: 36, right: 120 })
+    const leftPair = grid.left + 2 * grid.cell + grid.gap
+    expect(leftPair).toBeLessThanOrEqual(475.5 - 16)
+    expect(leftPair + grid.middle).toBeCloseTo(475.5 + 16, 0)
     // As many covers as on the flat phone: they only move aside.
     expect(gridFrame("books", OPEN, bent).columns).toBe(6)
     // On its other side the strip is at the left.
-    expect(gridFrame("shows", room(951, 669, 84), bent)).toMatchObject({
-      left: 120,
-      right: 120,
-    })
+    const turned = gridFrame("shows", room(951, 669, 84), bent)
+    expect(turned).toMatchObject({ cell: grid.cell, left: 120, right: 36 })
+    expect(turned.left + 2 * turned.cell + turned.gap).toBeCloseTo(459.5, 0)
     // Upright the fold lies, and a page scrolls over it.
     expect(gridFrame("shows", UPRIGHT, bent)).toEqual(
       gridFrame("shows", UPRIGHT, flat),
