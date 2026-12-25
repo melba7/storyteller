@@ -182,7 +182,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
         <EmptyState
           icon={ListEnd}
           title="Nothing in Up Next"
-          body="Swipe an episode to the right to play it next. It starts by itself when the current one ends."
+          body="Swipe an episode to the right to play it next."
           action={{
             label: "Find an Episode",
             onPress: () => router.navigate(SEARCH_HREF),
