@@ -60,7 +60,7 @@ film_stop() {
 # touched STEP "NAME X Y WAIT"... : the touches of one step, RUNS times over, in one film; and once
 # more under `sample` when asked.
 touched() {
-  local step="$1" all="" i=0 touch at=1 waited
+  local step="$1" all="" i=0 touch at=1
   shift
   : > "$FILMS/$step.names"
   for touch in "$@"; do
@@ -80,13 +80,9 @@ touched() {
   # shellcheck disable=SC2086
   set -- $all
   while [ $# -ge 5 ]; do
-    # A busy Mac takes seconds until it samples. It says so when it begins.
-    sample "$PID" 5 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > "$FILMS/sample.say" 2>&1 &
-    waited=0
-    while ! grep -q "Sampling process" "$FILMS/sample.say" && [ "$waited" -lt 80 ]; do
-      sleep 0.1
-      waited=$((waited + 1))
-    done
+    # A busy Mac takes a second or two until it samples, and does not say when it begins.
+    sample "$PID" 7 1 -mayDie -file "$OUT/samples/$LABEL.$(sed -n "${at}p" "$FILMS/$step.names").txt" > /dev/null 2>&1 &
+    sleep 3
     finger tap "$2" "$3" wait "$5" > /dev/null 2>&1
     wait $!
     at=$((at + 1))
@@ -96,6 +92,8 @@ touched() {
 
 link() { xcrun simctl openurl "$UDID" "storyteller://$1" > /dev/null 2>&1; }
 at() { where_is "$1" || { echo "$1 was not found" >&2; return 1; }; }
+# comes NAME: a busy Mac takes seconds for a page, so the next touch waits until it is there.
+comes() { wait_for "$1" 15 && sleep 2; }
 
 step_tabs() {
   local new library search home
@@ -111,7 +109,7 @@ step_switch() {
 }
 step_show() {
   local show back
-  tap_on "Library" && sleep 2 && tap_on "Shows" && sleep 3
+  tap_on "Library" && comes "Bookmarks" && tap_on "Shows" && comes "The Harbour Log" || return 1
   # One of the first shows of the grid, by its name or by its newest episode.
   show="$(where_is "^The Copper Hour," 2> /dev/null || at "The Harbour Log")" || return 1
   tap $show && sleep 3
@@ -134,7 +132,7 @@ step_row() {
 }
 step_episode() {
   local episode back
-  tap_on "New" && sleep 3
+  tap_on "New" && comes "^1. The" || return 1
   episode="$(at "^1. The")" || return 1
   tap $episode && sleep 3
   back="$(at "Back")" || return 1
@@ -144,7 +142,7 @@ step_episode() {
 step_book() {
   local book back
   link "/"
-  sleep 4
+  comes "Orchard Hours" || return 1
   book="$(at "Orchard Hours")" || return 1
   tap $book && sleep 3
   back="$(at "Back")" || return 1

@@ -320,6 +320,16 @@ median of the runs, with the lowest and highest and the Mac's load beside it.
 Compare two builds only with the same words and a like load: a busy Mac makes
 every number larger.
 
+`speed-turns.sh` compares two builds in one run, by turns, on the same simulator
+and the same library, so the load is nearly the same for both. It says for each
+touch how long nothing moved after it ("begins": the first picture in which more
+than a twentieth of the screen is new), when the page was there and when it
+stood still. The word `sample` also writes what the app's threads did around
+each touch.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed-turns.sh with=LABEL \
+      [turns=2] [runs=3] [open] [sample] tabs switch show row episode book player
+
 ## The picture tour
 
 `tour.sh` takes pictures of nearly every screen of the app, Books and Podcasts,
