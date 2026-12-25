@@ -32,6 +32,13 @@ is_not() {
   if where_is "$2" > /dev/null 2>&1; then echo "FAILED: $AT-$1, $2 is there"; FAILED="$FAILED $AT-$1"
   else echo "ok: $AT-$1"; fi
 }
+# The switch stands where it stood before the page was scrolled, to a point or two.
+is_at() {
+  local now
+  now="$(where_is "$2" 2> /dev/null)"
+  if echo "$now $3" | awk '{ exit !(NF == 4 && ($2 - $4) ^ 2 < 9) }'; then echo "ok: $AT-$1"
+  else echo "FAILED: $AT-$1, $2 is at $now and not at $3"; FAILED="$FAILED $AT-$1"; fi
+}
 link() { xcrun simctl openurl "$UDID" "storyteller://$1"; }
 
 walk() {
@@ -52,9 +59,11 @@ walk() {
   step 08-show tap_on "The Copper Hour"
   step 09-chosen-tab tap_on "^Library"
   is_not 09-first-page "^Back"
+  local top
+  top="$(where_is "section-switch-books" 2> /dev/null)"
   step 10-down swipe 160 420 160 200 0.4
   step 11-chosen-tab-again tap_on "^Library"
-  is 11-is-the-top "section-switch-books"
+  is_at 11-is-the-top "section-switch-books" "$top"
   step 12-home tap_on "^Home"
   is_not 12-first-page "^Back"
   step 13-search tap_on "^Search"
