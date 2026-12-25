@@ -62,8 +62,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
-      "markers": 9,
-      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone. A server that no longer takes the login has a button to sign in again (lofi/refusedServers.ts)."
+      "markers": 8,
+      "purpose": "On iOS it only leads to the account sheet (apple-look/settings/ToSheet.tsx), where every setting has its place, for books and for podcasts. The page itself stays for systems without that sheet: it is restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone. A server that no longer takes the login has a button to sign in again (lofi/refusedServers.ts)."
     },
     {
       "file": "applications/mobile/app/(root)/shelf/[type].tsx",
@@ -77,8 +77,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
-      "markers": 10,
-      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
+      "markers": 13,
+      "purpose": "On iOS it only leads to Book Server in the account sheet (apple-look/settings). A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
     },
     {
       "file": "applications/mobile/components/Toolbar.tsx",
@@ -118,7 +118,7 @@
     {
       "file": "applications/mobile/app/(root)/custom-theme/new.tsx",
       "markers": 1,
-      "purpose": "A new theme starts with the colours on the screen, so also as their kind: in the dark look it began as a light theme with dark colours."
+      "purpose": "A new theme starts as the theme that books have now, so also as its kind: in the dark look it began as a light theme with dark colours."
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
@@ -132,8 +132,8 @@
     },
     {
       "file": "applications/mobile/components/LoginButton.tsx",
-      "markers": 6,
-      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure. It signs in at the address that a server has moved to (lofi/serverMove.ts), and says so when that is another reader than before."
+      "markers": 10,
+      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure. It signs in at the address that a server has moved to (lofi/serverMove.ts), and says so when that is another reader than before. The account sheet draws the button its own way (`as`), says itself what went wrong (`onError`) and stays open (`onDone`)."
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
@@ -258,17 +258,22 @@
   ],
   "allowedChanges": [
     "applications/mobile/app/(root)/_layout.tsx",
+    "applications/mobile/app/(root)/author/[uuid].tsx",
     "applications/mobile/app/(root)/book/[uuid].tsx",
+    "applications/mobile/app/(root)/collection/[uuid].tsx",
     "applications/mobile/app/(root)/custom-fonts.tsx",
     "applications/mobile/app/(root)/custom-theme/index.tsx",
     "applications/mobile/app/(root)/footnote.tsx",
     "applications/mobile/app/(root)/listen/[uuid].tsx",
     "applications/mobile/app/(root)/log.tsx",
+    "applications/mobile/app/(root)/narrator/[uuid].tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
     "applications/mobile/app/(root)/navigation-menu/toc.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
+    "applications/mobile/app/(root)/series/[uuid].tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",
+    "applications/mobile/app/(root)/tag/[uuid].tsx",
     "applications/mobile/components/AudiobookCover.tsx",
     "applications/mobile/components/BookDescription.tsx",
     "applications/mobile/components/BookGrid.tsx",

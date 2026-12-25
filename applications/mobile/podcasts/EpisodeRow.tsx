@@ -127,10 +127,7 @@ function EpisodeRowView({
   const video = episode.audioType?.startsWith("video") ?? false
   const titleColor = going ? tone.accent : played ? tone.quiet : tone.ink
   // Nothing plays without the native player, so nothing is queued or played either.
-  const actions =
-    Podcasts === null
-      ? []
-      : rowActions({ played: episode.played, preview, download: null })
+  const actions = Podcasts === null ? [] : rowActions(menu.layout)
 
   function open() {
     if (picking) {
@@ -178,22 +175,21 @@ function EpisodeRowView({
 
   const body =
     size === "order" ? (
-      <View className="flex-1" {...spoken}>
-        <OrderRowLook
-          uri={episode.imageUrl ?? show.imageUrl}
-          title={episode.title}
-          titleColor={titleColor}
-          text={line ?? [...dateParts, length].filter(Boolean).join(" \u00b7 ")}
-          sign={
-            <DownloadSign
-              info={download}
-              colors={{ muted: tone.quiet, tint: tone.accent }}
-            />
-          }
-          line={!last && !chosen}
-          end={end === undefined && !picking ? more : end}
-        />
-      </View>
+      <OrderRowLook
+        uri={episode.imageUrl ?? show.imageUrl}
+        title={episode.title}
+        titleColor={titleColor}
+        text={line ?? [...dateParts, length].filter(Boolean).join(" \u00b7 ")}
+        sign={
+          <DownloadSign
+            info={download}
+            colors={{ muted: tone.quiet, tint: tone.accent }}
+          />
+        }
+        line={!last && !chosen}
+        end={end === undefined && !picking ? more : end}
+        spoken={spoken}
+      />
     ) : (
       <View className="flex-1">
         <View

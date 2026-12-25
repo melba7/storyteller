@@ -62,7 +62,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Library"
 - tapOn: "More"
-- tapOn: "Smart playlist, from rules"
+- tapOn: "Smart Playlist, from Rules"
 - extendedWaitUntil:
     visible: "Playlist name"
     timeout: 15000

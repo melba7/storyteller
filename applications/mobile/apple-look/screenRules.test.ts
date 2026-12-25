@@ -59,6 +59,7 @@ describe("the app's screens", () => {
         "PlayerScreen.tsx",
         "PlayerToolbar.tsx",
         "SectionMenu.tsx",
+        "SelectionBar.tsx",
         "TranscriptScreen.tsx",
         "useBarWord.ts",
       ].map((name) => join("podcasts", name)),
@@ -153,7 +154,6 @@ describe("the app's screens", () => {
     // it has followed, and its row waits meanwhile.
     expect(filesWith(/router\.push\(/)).toEqual([
       join("app", "(root)", "index.tsx"),
-      join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
       join("podcasts", "PodcastsHome.tsx"),
@@ -163,11 +163,17 @@ describe("the app's screens", () => {
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
       join("apple-look", "GroupedList.tsx"),
       join("apple-look", "SectionHeader.tsx"),
+      join("apple-look", "books", "BigCard.tsx"),
+      join("apple-look", "books", "CarryOnButton.tsx"),
+      join("apple-look", "books", "PageLinks.tsx"),
+      join("apple-look", "settings", "PictureRow.tsx"),
+      join("podcasts", "BookmarkRow.tsx"),
       join("podcasts", "EpisodeBody.tsx"),
       join("podcasts", "EpisodeInformation.tsx"),
       join("podcasts", "EpisodeRow.tsx"),
       join("podcasts", "EpisodeSection.tsx"),
       join("podcasts", "PressableScale.tsx"),
+      join("podcasts", "QueueRowSwipe.tsx"),
       join("podcasts", "SettingsGroup.tsx"),
       join("podcasts", "ShowSwitches.tsx"),
       join("podcasts", "ShowWords.tsx"),
@@ -265,8 +271,12 @@ describe("the app's screens", () => {
           (found) => `${found[1]}.tsx`,
         ),
       )
+    const settings = [...SCREENS.keys()].filter((path) =>
+      path.startsWith(join("apple-look", "settings")),
+    )
     expect(pages.length).toBeGreaterThan(0)
-    for (const page of pages)
+    expect(settings.length).toBeGreaterThan(20)
+    for (const page of [...pages, ...settings])
       expect(SCREENS.get(page), page).not.toMatch(/\bp[xlr]-safe/)
   })
 

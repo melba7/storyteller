@@ -46,9 +46,11 @@ describe("bookProgress", () => {
   })
 
   it("adds the time left from the audiobook's files", () => {
-    expect(bookProgress(book({ at: 0.5, audiobook: [3600, 7200] })).line).toBe(
-      "50% · 1 hr 30 min left",
-    )
+    expect(bookProgress(book({ at: 0.5, audiobook: [3600, 7200] }))).toEqual({
+      fraction: 0.5,
+      line: "50% · 1 hr 30 min left",
+      left: 5400,
+    })
   })
 
   it("adds the time left from the readaloud's files", () => {

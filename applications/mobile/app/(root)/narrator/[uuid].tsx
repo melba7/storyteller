@@ -12,7 +12,7 @@ export default function NarratorScreen() {
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
 
   const { data: books = EMPTY_BOOKS } = useListBooksQuery()
-  const { data: narrator } = useGetCreatorQuery({ uuid })
+  const { data: narrator, isLoading } = useGetCreatorQuery({ uuid })
 
   const booksByNarrator = useMemo(
     () =>
@@ -24,7 +24,11 @@ export default function NarratorScreen() {
     [narrator, books],
   )
 
-  if (!narrator) return null
-
-  return <BookGrid title={narrator.name} books={booksByNarrator} />
+  return (
+    <BookGrid
+      title={narrator?.name ?? ""}
+      books={booksByNarrator}
+      ready={!isLoading}
+    />
+  )
 }

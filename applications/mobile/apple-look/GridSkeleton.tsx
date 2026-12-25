@@ -2,35 +2,44 @@
 import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { bookTileCover } from "./skeletonSizes"
+import { coverHeight } from "./books/bookSizes"
+import { RADIUS, SPACE } from "./look"
+import { type GridFrame, cellStyle } from "./tileRules"
 
 const ROWS = 3
 
-/** A book's tile in grey: its cover, then a bar in the middle of each of the two lines under it. */
+/** A book's tile in grey: its cover, then a bar for the title and a shorter one for its author. */
 export function TileSkeleton({ width }: { width: number }) {
-  const cover = bookTileCover(width)
   return (
     <View style={{ width }}>
-      <Skeleton width={cover.width} height={cover.height} />
-      <Skeleton width="85%" height={12} className="mt-[19px]" />
-      <Skeleton width="55%" height={10} className="mt-2 mb-1" />
+      <Skeleton
+        width={width}
+        height={coverHeight(width, "text")}
+        radius={RADIUS.cover}
+      />
+      <View className="gap-2" style={{ paddingTop: SPACE.underCover + 4 }}>
+        <Skeleton width="85%" height={12} radius={4} />
+        <Skeleton width="55%" height={12} radius={4} className="mb-1" />
+      </View>
     </View>
   )
 }
 
-/** A few rows of grey tiles, laid out as the grid's own are. */
-export function GridSkeleton({
-  columns,
-  width,
-}: {
-  columns: number
-  width: number
-}) {
+/** A few rows of grey tiles between the page's sides, laid out as the grid's own are. */
+export function GridSkeleton({ grid }: { grid: GridFrame }) {
   return (
-    <SkeletonGroup className="w-full flex-row flex-wrap">
-      {Array.from({ length: columns * ROWS }, (_, i) => (
-        <View key={i} className="mx-1.5 my-3">
-          <TileSkeleton width={width} />
+    <SkeletonGroup className="w-full">
+      {Array.from({ length: ROWS }, (_, row) => (
+        <View
+          key={row}
+          className="flex-row"
+          style={{ paddingBottom: SPACE.gridRows }}
+        >
+          {Array.from({ length: grid.columns }, (__, column) => (
+            <View key={column} style={cellStyle(grid, column)}>
+              <TileSkeleton width={grid.cell} />
+            </View>
+          ))}
         </View>
       ))}
     </SkeletonGroup>

@@ -11,6 +11,12 @@ const PROFILE = "podcasts/account"
 const PLAYER = "listen/{lamp}?format=readaloud"
 const READER = "read/{lamp}?format=readaloud"
 const inBook = "uuid={lamp}&format=readaloud&mode=text"
+/** The way to a page of settings: the account sheet, and the pages one goes through in it. */
+const inProfile = (...pages) => [
+  HOME,
+  PROFILE,
+  ...pages.map((page) => `${PROFILE}/${page}`),
+]
 
 /**
  * Every page by its name, which never changes, so that two builds can be compared. The links are
@@ -80,6 +86,25 @@ const LINKS = {
   profile: [HOME, PROFILE],
   stats: [HOME, PROFILE, `${PROFILE}/stats`],
   "ad-results": [HOME, PROFILE, `${PROFILE}/ad-results`],
+  "settings-appearance": inProfile("appearance"),
+  "settings-reading": inProfile("reading"),
+  "settings-themes": inProfile("reading", "themes"),
+  "settings-theme-new": inProfile("reading", "themes", "theme/new"),
+  "settings-theme-edit": inProfile("reading", "themes", "theme/Sepia"),
+  "settings-fonts": inProfile("reading", "fonts"),
+  "settings-playback": inProfile("playback"),
+  "settings-downloads": inProfile("downloads"),
+  "settings-ads": inProfile("ads"),
+  "settings-backup": inProfile("ads", "backup"),
+  "settings-notifications": inProfile("notifications"),
+  "settings-sounds": inProfile("sounds"),
+  "settings-credits": inProfile("sounds", "credits"),
+  "settings-server": inProfile("server"),
+  "settings-add-server": inProfile("server", "add-server"),
+  "settings-files": inProfile("files"),
+  "settings-share": inProfile("import-export"),
+  "settings-about": inProfile("about"),
+  "settings-log": inProfile("about", "log"),
 
   "empty-books-home": [],
   "empty-books-search": ["search"],

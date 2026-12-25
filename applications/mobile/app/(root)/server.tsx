@@ -10,6 +10,8 @@ import { Alert, View } from "react-native"
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller"
 
 import { GroupedRow, GroupedSection, groupedScreenClass } from "@/apple-look/GroupedList"
+import { ToSheet } from "@/apple-look/settings/ToSheet" // LOFI-FORK
+import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places" // LOFI-FORK
 import { signInWithDeviceCode } from "@/auth/deviceCodeLogin"
 import { LoginButton } from "@/components/LoginButton"
 import { ScreenBackButton } from "@/components/ScreenBackButton"
@@ -23,7 +25,12 @@ import { logger } from "@/logger"
 import { useAppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
 
-export default function ServerPage() {
+// LOFI-FORK: on iOS the servers have their place in the account sheet (apple-look/settings)
+export default function ServerScreen() {
+  return usesSystemHeader ? <ToSheet href={ACCOUNT_SERVER_HREF} /> : <ServerPage />
+}
+
+function ServerPage() {
   const router = useRouter()
   const dispatch = useAppDispatch()
   const [permissions, requestPermission] = useCameraPermissions()

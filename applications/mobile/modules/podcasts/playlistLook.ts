@@ -3,9 +3,13 @@
 // Pure words and symbols for the playlist screens.
 import { type SFSymbol } from "sf-symbols-typescript"
 
+import { MAC_MARKS, adsStatus } from "./ads"
+import { downloadLook } from "./downloads"
+import { type AdsInfo, type DownloadInfo, type TranscriptInfo } from "./index"
 import { type StoredEpisode, formatDuration } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import { type Playlist } from "./playlists"
+import { transcriptStatus } from "./transcripts"
 
 /** A playlist's symbol: a list for one filled by hand, else what its rules ask for first. */
 export function playlistSymbol({
@@ -60,6 +64,32 @@ export function bookmarkFacts(count: number, episodes: number): string {
 /** The same for what is on the phone: "13 episodes · 713 MB". */
 export function downloadFacts(count: number, storage: string): string {
   return count === 0 ? "" : joined([episodeCount(count), storage])
+}
+
+/**
+ * The one line under a downloaded episode's title: "17h ago · 49 MB · 2 ads found". It has room for
+ * one thing more than date and size, in short words. While something is still under way, or has gone
+ * wrong, the date gives its room to that.
+ */
+export function downloadLine(
+  date: string,
+  info: DownloadInfo,
+  transcript: TranscriptInfo | undefined,
+  ads: AdsInfo | undefined,
+): string {
+  const { status } = downloadLook(info, "")
+  if (info.state !== "downloaded") return joined([date, status])
+  const words = transcriptStatus(transcript)
+  // What is known about the ads comes from the transcript, so it says that one is there too.
+  const found = transcript?.state === "done" ? adsStatus(ads) : ""
+  if (found === MAC_MARKS) return joined([date, status, "Mac's marks"])
+  if (found !== "") {
+    const known = ads?.state === "found" || ads?.state === "noAds"
+    return joined([known ? date : "", status, found])
+  }
+  return transcript?.state === "done"
+    ? joined([date, status, "Transcript"])
+    : joined([words === "" ? date : "", status, words])
 }
 
 /** The first four different covers of a list, for its picture. */

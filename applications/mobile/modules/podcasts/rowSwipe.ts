@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's episode rows (see FORK.md).
 //
 // A row swipes to the right for the first entry of its menu and to the left for the second: Play
-// Next and Mark as Played, and in Up Next Download and Remove. A short swipe opens the button, as
-// anywhere on iOS; pulled past the middle of the row, letting go does it.
-import { type MenuFacts, type MenuItem, swipeItems } from "./episodeMenuModel"
+// Next and Mark as Played, in Up Next Download and Remove, in a playlist Play Next and Remove. A
+// short swipe opens the button, as anywhere on iOS; pulled past the middle of the row, letting go
+// does it.
+import { type MenuItem, type MenuLayout } from "./episodeMenuModel"
 
 /** The round button of a swipe, and what the row gives way for it: the button and its gap. */
 export const SWIPE_BUTTON = 48
@@ -33,13 +34,11 @@ export function swipedSide(
 export type RowSwipeAction = MenuItem & { side: SwipeSide }
 
 /** The entry of the menu that goes to the left; every other one goes to the right. */
-const TO_THE_LEFT = new Set(["played", "remove-queued"])
+const TO_THE_LEFT = new Set(["played", "remove-queued", "remove-listed"])
 
-/** The row's swipes. An episode of a show that is not followed has no played mark. */
-export function rowActions(
-  facts: Pick<MenuFacts, "played" | "preview" | "upNext" | "download">,
-): RowSwipeAction[] {
-  return swipeItems(facts).map((item) => ({
+/** The swipes of a row with this menu: what the menu starts with. */
+export function rowActions({ top }: Pick<MenuLayout, "top">): RowSwipeAction[] {
+  return top.map((item) => ({
     ...item,
     side: TO_THE_LEFT.has(item.id) ? "left" : "right",
   }))

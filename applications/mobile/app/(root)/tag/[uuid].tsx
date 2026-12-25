@@ -12,7 +12,7 @@ export default function TagScreen() {
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
 
   const { data: books = EMPTY_BOOKS } = useListBooksQuery()
-  const { data: tag } = useGetTagQuery({ uuid })
+  const { data: tag, isLoading } = useGetTagQuery({ uuid })
 
   const booksWithTag = useMemo(
     () =>
@@ -22,7 +22,11 @@ export default function TagScreen() {
     [tag, books],
   )
 
-  if (!tag) return null
-
-  return <BookGrid title={tag.name} books={booksWithTag} />
+  return (
+    <BookGrid
+      title={tag?.name ?? ""}
+      books={booksWithTag}
+      ready={!isLoading}
+    />
+  )
 }
