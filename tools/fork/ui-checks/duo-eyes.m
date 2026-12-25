@@ -3,7 +3,8 @@
 // the open iPhone Duo's screen in the points a touch is given in.
 //
 // It writes two files into the app's own folder for passing things (tmp/duo-eyes):
-//   touches.log  one line for every finger that comes down or goes up, where iOS says it was
+//   touches.log  one line for every finger that comes down or goes up, where iOS says it was, and
+//                one for every gesture that begins, ends or gives up, so one can read who took it
 //   tree.json    everything on the screen that has a name, with its place, written each time the
 //                Mac sends the notice "duo.eyes.look" (xcrun simctl spawn UDID notifyutil -p ...)
 // Places are points of the screen as it is seen, the same that duo-touch takes.
@@ -86,6 +87,22 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
     }
   }
   sendBefore(app, _cmd, event);
+}
+
+// Every gesture passes here when it changes. How it goes on moving is left out.
+static void (*stateBefore)(id, SEL, UIGestureRecognizerState);
+static void stateAndNote(UIGestureRecognizer *gesture, SEL _cmd, UIGestureRecognizerState state) {
+  stateBefore(gesture, _cmd, state);
+  NSString *what = state == UIGestureRecognizerStateBegan       ? @"began"
+                   : state == UIGestureRecognizerStateEnded     ? @"ended"
+                   : state == UIGestureRecognizerStateCancelled ? @"cancelled"
+                   : state == UIGestureRecognizerStateFailed    ? @"failed"
+                                                                : nil;
+  if (!what || !gesture.view) return;
+  CGPoint at = [gesture locationInView:nil];
+  note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f", what, NSStringFromClass(gesture.class),
+                                  NSStringFromClass(gesture.view.class), at.x, at.y,
+                                  NSDate.date.timeIntervalSince1970]);
 }
 
 static NSString *words(id value) {
@@ -213,6 +230,9 @@ static void look(void) {
 __attribute__((constructor)) static void begin(void) {
   Method send = class_getInstanceMethod(UIApplication.class, @selector(sendEvent:));
   sendBefore = (void (*)(id, SEL, UIEvent *))method_setImplementation(send, (IMP)sendAndNote);
+  Method state = class_getInstanceMethod(UIGestureRecognizer.class, @selector(setState:));
+  if (state && !getenv("DUO_EYES_PLAIN"))
+    stateBefore = (void (*)(id, SEL, UIGestureRecognizerState))method_setImplementation(state, (IMP)stateAndNote);
   static int token;
   notify_register_dispatch("duo.eyes.look", &token, dispatch_get_main_queue(), ^(int t) {
     look();

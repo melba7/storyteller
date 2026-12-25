@@ -12,6 +12,7 @@
 #   back                      the swipe from the left edge    down=N  up=N   scrolls N times
 #   link=PATH                 one of the app's own links      type=WORDS     key=NAME
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
+#   touches                   the touches and gestures the app saw since the last time it was asked
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
 #
 # The phone starts closed and upright, dark, with Bold Text and text one step larger.
@@ -24,6 +25,7 @@ export PATH="$HOME/.maestro/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 FAILED=""
 COUNT=0
 PICTURES=yes
+SEEN=0
 
 spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/'; }
 parts() { echo "$1" | tr ',' ' '; }
@@ -33,6 +35,11 @@ tab() {
     '/_UITabButton/ && / reached / && index($0, name) { print $1, $2; exit }')"
   [ -n "$at" ] || { echo "There is no tab $1."; return 1; }
   tap $at
+}
+touches() {
+  local log="$DATA/tmp/duo-eyes/touches.log"
+  tail -n "+$((SEEN + 1))" "$log" | cut -c 1-170
+  SEEN="$(wc -l < "$log" | tr -d ' ')"
 }
 not_there() { ! where_is "$1" > /dev/null 2>&1; }
 folded() {
@@ -64,8 +71,9 @@ one() {
     type) type_text "$(spaced "$value")" ;;
     key) press_key "$value" ;;
     wait) sleep "$value" ;;
-    start) drive_open 9 ;;
+    start) SEEN=0 && drive_open 9 ;;
     names) names ;;
+    touches) touches ;;
     is) where_is "$(spaced "$value")" > /dev/null ;;
     not) not_there "$(spaced "$value")" ;;
     quiet) PICTURES="" ;;
@@ -90,7 +98,7 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | quiet) continue ;; esac
+  case "$STEP" in is=* | not=* | names | touches | quiet) continue ;; esac
   [ -n "$PICTURES" ] || continue
   sleep 1.5
   picture "$NUMBER"
