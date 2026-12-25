@@ -4,7 +4,8 @@ import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { LibraryBig } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { ScrollView, View } from "react-native"
+import { View } from "react-native"
+import { useCSSVariable } from "uniwind"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
@@ -12,6 +13,8 @@ import { SectionHeader } from "@/apple-look/SectionHeader"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
 import { LibraryLinks } from "@/podcasts/LibraryLinks"
+import { UNDER_BAR } from "@/podcasts/LibraryPane"
+import { PaneScroll } from "@/podcasts/PaneScroll"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 import { bookImported } from "@/store/actions"
@@ -29,18 +32,15 @@ import { useBooks } from "./useBooks"
 export function BooksLibrary() {
   // Kept for as long as the app runs. The page stays drawn in its tab.
   const [sort, setSort] = useState<BookSort>("title")
+  const ground = useCSSVariable("--color-background") as string
   return (
     <>
       <Halves
         left={
-          <ScrollView
-            className="bg-background flex-1"
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={{ paddingBottom: SPACE.gridRows }}
-          >
+          <PaneScroll color={ground} barHeight={UNDER_BAR}>
             <PageTitle>Library</PageTitle>
             <Links />
-          </ScrollView>
+          </PaneScroll>
         }
       >
         <AllBooks sort={sort} />

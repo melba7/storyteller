@@ -12,7 +12,7 @@ import { useLibraryLinks } from "./useLibraryLinks"
 import { usePageFrame } from "./usePageFrame"
 
 /** Where iOS's bar ends on the open phone, from the glass's edge: the right half begins there. */
-const UNDER_BAR = 82
+export const UNDER_BAR = 82
 
 /**
  * The Library's links beside its "Recently Updated" or beside a list that was opened from it, which
