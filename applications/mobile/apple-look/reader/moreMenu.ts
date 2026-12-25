@@ -2,8 +2,6 @@
 // tested without a phone.
 import { type TapMenuEntry } from "@/modules/podcasts/tapMenuEntries"
 
-import { type SleepChoice } from "../sleepChoices"
-
 /** What the line at the bottom tells: pages or listening time, of the chapter or of the book. */
 export type Told = { mode: "text" | "audio"; scope: "chapter" | "book" }
 
@@ -13,9 +11,8 @@ export interface ReaderNow {
   /** One sentence back and on, where the line at the bottom has no room for them. */
   sentences: boolean
   speed: string
-  /** How long the sleep timer still has, or null when it is off. */
-  sleep: string | null
-  sleepChoices: SleepChoice[]
+  /** Whether the sleep timer runs. */
+  sleep: boolean
   /** Whether the atmosphere sounds are on, or null for a book without them. */
   sounds: boolean | null
   scrolls: boolean
@@ -48,12 +45,8 @@ export function moreEntries(now: ReaderNow): TapMenuEntry[] {
         },
         {
           id: "sleep",
-          title: now.sleep ? `Sleep Timer: ${now.sleep}` : "Sleep Timer",
+          title: `Sleep Timer: ${now.sleep ? "On" : "Off"}`,
           icon: "moon.zzz",
-          entries: now.sleepChoices.map(({ id, title }) => ({
-            id: `sleep ${id}`,
-            title,
-          })),
         },
         ...(now.sounds === null
           ? []

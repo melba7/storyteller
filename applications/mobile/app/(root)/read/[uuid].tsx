@@ -29,6 +29,8 @@ export default function BookScreen() {
   const isReaderSheetOpen =
     segments.includes("navigation-menu") ||
     segments.includes("speed-menu") ||
+    segments.includes("sleep") || // LOFI-FORK
+    segments.includes("sounds") || // LOFI-FORK
     segments.includes("reading-settings") ||
     segments.includes("footnote")
   const isNotBackground = useIsNotBackground()

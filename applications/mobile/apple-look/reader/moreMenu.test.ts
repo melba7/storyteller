@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest"
 
-import { bookSleepChoices } from "../sleepChoices"
-
 import { type ReaderNow, moreEntries, toldBy } from "./moreMenu"
 
 const now: ReaderNow = {
   voice: true,
   sentences: true,
   speed: "1.25×",
-  sleep: null,
-  sleepChoices: bookSleepChoices(false),
+  sleep: false,
   sounds: true,
   scrolls: false,
   told: { mode: "text", scope: "chapter" },
@@ -47,11 +44,11 @@ describe("the reader's more menu", () => {
   })
 
   it("says what is set", () => {
-    const titles = moreEntries({ ...now, sleep: "12 min left", sounds: false })
+    const titles = moreEntries({ ...now, sleep: true, sounds: false })
       .flatMap(({ entries }) => entries ?? [])
       .map(({ title }) => title)
     expect(titles).toContain("Speed: 1.25×")
-    expect(titles).toContain("Sleep Timer: 12 min left")
+    expect(titles).toContain("Sleep Timer: On")
     expect(titles).toContain("Sounds: Off")
     const layout = moreEntries({ ...now, scrolls: true }).find(
       ({ id }) => id === "layout",

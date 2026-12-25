@@ -24,10 +24,6 @@ export function openReadingSettings({ uuid }: OpenBook) {
   pushOnce(router, { pathname: "/reading-settings", params: { uuid } })
 }
 
-export function openSpeed({ uuid }: OpenBook) {
-  pushOnce(router, { pathname: "/speed-menu", params: { uuid } })
-}
-
 /** The player comes up over the reader, which is there again when it closes. */
 export function openPlayer(book: OpenBook) {
   pushOnce(router, { pathname: "/listen/[uuid]", params: { ...book } })
