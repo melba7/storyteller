@@ -33,10 +33,11 @@ export function BookText({
   )
   const [open, setOpen] = useState(false)
   // How many lines there are is known when the whole text was laid out once, unseen. Until then a
-  // guess from its length stands, so that "More" does not come in late.
-  const [counted, setCounted] = useState({ words: "", lines: 0 })
+  // guess from its length stands, so that "More" does not come in late. After a fold the lines are
+  // longer or shorter, so what was counted before says nothing about them.
+  const [counted, setCounted] = useState({ words: "", width: 0, lines: 0 })
   const long =
-    counted.words === words
+    counted.words === words && counted.width === width
       ? counted.lines > lines
       : mayBeLonger(words, width, lines)
   if (words === "") return null
@@ -60,7 +61,7 @@ export function BookText({
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         onTextLayout={({ nativeEvent }) =>
-          setCounted({ words, lines: nativeEvent.lines.length })
+          setCounted({ words, width, lines: nativeEvent.lines.length })
         }
       >
         {words}
