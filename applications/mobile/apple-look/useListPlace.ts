@@ -45,16 +45,17 @@ export function useListPlace(key: string, count = 0) {
   })
   const [away, setAway] = useState(start !== null)
 
-  const [list, handlers] = useMemo(() => {
-    const list: PlacedList = {
-      goTo: (y) => {
-        if (ref.current?.scrollToOffset) {
-          ref.current.scrollToOffset({ offset: y, animated: false })
-        } else {
-          ref.current?.scrollTo?.({ y, animated: false })
-        }
-      },
-    }
+  const [list] = useState<PlacedList>(() => ({
+    goTo: (y) => {
+      if (ref.current?.scrollToOffset) {
+        ref.current.scrollToOffset({ offset: y, animated: false })
+      } else {
+        ref.current?.scrollTo?.({ y, animated: false })
+      }
+    },
+  }))
+
+  const handlers = useMemo(() => {
     const note = ({ nativeEvent }: Scrolled) => {
       const { contentOffset, contentSize, layoutMeasurement } = nativeEvent
       setAway(contentOffset.y > 0)
@@ -68,22 +69,20 @@ export function useListPlace(key: string, count = 0) {
     const rest = (event: Scrolled) => {
       if (note(event)) bringAlong(key, list)
     }
-    return [
-      list,
-      {
-        onScroll: (event: Scrolled) => void note(event),
-        onScrollEndDrag: rest,
-        onMomentumScrollEnd: rest,
-        onScrollToTop: rest,
-      },
-    ] as const
-  }, [key, navigation])
+    return {
+      onScroll: (event: Scrolled) => void note(event),
+      onScrollEndDrag: rest,
+      onMomentumScrollEnd: rest,
+      onScrollToTop: rest,
+    }
+  }, [key, list, navigation])
 
+  // Once: a FlatList learns only from a scroll where it stands, and then draws the rows around.
   useEffect(() => {
-    // A FlatList learns only from a scroll where it stands, and then draws the rows around.
     if (start) list.goTo(start.y + NUDGE)
-    return addList(key, list)
-  }, [key, list, start])
+  }, [list, start])
+
+  useEffect(() => addList(key, list), [key, list])
 
   return {
     ref: ref as never,
