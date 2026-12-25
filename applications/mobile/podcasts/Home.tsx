@@ -20,7 +20,7 @@ import {
   upNextHref,
 } from "@/modules/podcasts/routes"
 
-import { useOpenPreview } from "./ChartRow"
+import { useChartHref } from "./ChartRow"
 import { ContinueShelf, ContinueSkeleton } from "./ContinueShelf"
 import { EmptyState } from "./EmptyState"
 import { EpisodeCardShelf, EpisodeCardsSkeleton } from "./EpisodeCardShelf"
@@ -30,6 +30,7 @@ import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
 import { ShowShelf, ShowShelfSkeleton } from "./ShowShelf"
 import { useShowActivity } from "./hooks"
+import { useHeldPlace } from "./useHeldPlace"
 import { useHome } from "./useHome"
 import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
@@ -48,10 +49,11 @@ export function Home() {
   const statusBarStyle = useStatusBarStyle()
   const router = useRouter()
   const segments = useSegments()
-  const openPreview = useOpenPreview()
+  const hrefFor = useChartHref()
   const { left, right } = usePageFrame()
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
+  const held = useHeldPlace()
   const { shows, showById, loading, has, ...home } = useHome()
   const go = (href: string) => () => pushOnce(router, href)
   // The first heading stands close under the switch, and what is wrong is said there.
@@ -70,6 +72,7 @@ export function Home() {
   return (
     <>
       <ScrollView
+        {...held}
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ flexGrow: 1, paddingBottom: SPACE.shelves }}
@@ -180,6 +183,7 @@ export function Home() {
                           ? `${count} unplayed`
                           : updateCadence(dates, Date.now()),
                       href: showHref(segments, show.id),
+                      showId: show.id,
                     }
                   })}
                 />
@@ -218,7 +222,7 @@ export function Home() {
                   imageUrl: show.imageUrl,
                   title: show.title,
                   caption: show.author,
-                  onPress: () => openPreview(show.feedUrl),
+                  ...hrefFor(show),
                 }))}
               />
             </>
