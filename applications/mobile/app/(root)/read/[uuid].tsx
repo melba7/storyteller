@@ -1,10 +1,14 @@
-// LOFI-FORK: our own useIsFocused tells late, and the page was made anew after each of its sheets
-import { useIsFocused, useLocalSearchParams, useSegments } from "expo-router"
+import {
+  useLocalSearchParams,
+  useRootNavigationState, // LOFI-FORK
+  useRoute, // LOFI-FORK
+} from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { useEffect, useState } from "react"
 
 import { ReaderTheme } from "@/apple-look/ReaderTheme" // LOFI-FORK
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting" // LOFI-FORK
+import { readerBehind } from "@/apple-look/reader/pagesOver" // LOFI-FORK
 import { Epub } from "@/components/Epub"
 import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { useRecapOffer } from "@/lofi/useRecapOffer" // LOFI-FORK
@@ -24,15 +28,11 @@ export default function BookScreen() {
   const { data: book, isSuccess } = useGetBookQuery({ uuid })
   const locator = book?.position?.locator
 
-  const isFocused = useIsFocused()
-  const segments = useSegments()
-  const isReaderSheetOpen =
-    segments.includes("navigation-menu") ||
-    segments.includes("speed-menu") ||
-    segments.includes("sleep") || // LOFI-FORK
-    segments.includes("sounds") || // LOFI-FORK
-    segments.includes("reading-settings") ||
-    segments.includes("footnote")
+  // LOFI-FORK: behind its sheets and the player the page stays, and is not made anew after them
+  const { drawn, covered } = readerBehind(
+    useRootNavigationState(),
+    useRoute().key,
+  )
   const isNotBackground = useIsNotBackground()
 
   const isAudioLoading = useAppSelector(
@@ -41,10 +41,10 @@ export default function BookScreen() {
   const showEpub =
     !!book &&
     !!locator &&
-    (isFocused || isReaderSheetOpen) &&
+    drawn && // LOFI-FORK
     isNotBackground &&
     !isAudioLoading
-  useRecapOffer(book, format, "text", showEpub) // LOFI-FORK
+  useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
 
   // LOFI-FORK: a book that would not open is put away again (lofi/bookOpenFailure.ts)
   const [asked, setAsked] = useState(false)
@@ -56,10 +56,11 @@ export default function BookScreen() {
     setAsked(true) // LOFI-FORK
   }, [dispatch, format, uuid])
 
+  const readsAlong = format === "readaloud" && showEpub && !covered // LOFI-FORK
   useEffect(() => {
     dispatch(
       bookshelfSlice.actions.playbackSpeedContextChanged({
-        context: format === "readaloud" && showEpub ? "reading" : "listening",
+        context: readsAlong ? "reading" : "listening",
       }),
     )
 
@@ -70,7 +71,7 @@ export default function BookScreen() {
         }),
       )
     }
-  }, [dispatch, format, showEpub])
+  }, [dispatch, readsAlong])
 
   // LOFI-FORK: the strip of an iPhone Duo holds the buttons, open and closed. The page has the
   // paper of the reading theme from its first frame on, and a way back also without a book.
@@ -88,7 +89,13 @@ export default function BookScreen() {
           }
         />
       ) : (
-        <Epub key={book.uuid} format={format} book={book} locator={locator} />
+        <Epub
+          key={book.uuid}
+          format={format}
+          book={book}
+          locator={locator}
+          covered={covered} // LOFI-FORK
+        />
       )}
     </ReaderTheme>
   )

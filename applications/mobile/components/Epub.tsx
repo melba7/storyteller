@@ -52,6 +52,8 @@ type Props = {
   book: BookWithRelations
   format: "readaloud" | "ebook"
   locator: ReadiumLocator
+  /** The player lies over the page and has the say. */
+  covered?: boolean
 }
 
 const forwardNavKeyCodes = [93, 117]
@@ -62,14 +64,15 @@ function EpubKeepAwake() {
   return null
 }
 
-export function Epub({ book, format, locator }: Props) {
+export function Epub({ book, format, locator, covered = false }: Props) {
   const shouldKeepAwake = useAppSelector(getShouldKeepReaderAwake)
 
   const { foreground, background } = useColorTheme()
   const insets = useSafeAreaInsets()
   const { width, height } = useWindowDimensions()
   const place = readerPlace({ width, height }, insets, useVerticalBarEdgeIOS())
-  const sounds = useBookSounds("text")
+  // The sounds follow the pages, but not while the player lies over them.
+  const sounds = useBookSounds(covered ? "audio" : "text")
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
 
   const {
@@ -122,14 +125,14 @@ export function Epub({ book, format, locator }: Props) {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (!hideStatusbar?.enabled) return
+    if (!hideStatusbar?.enabled || covered) return
 
     StatusBar.setHidden(!preferences?.showReaderUi)
 
     return () => {
       StatusBar.setHidden(false)
     }
-  }, [hideStatusbar?.enabled, preferences?.showReaderUi])
+  }, [covered, hideStatusbar?.enabled, preferences?.showReaderUi])
 
   const epubViewRef = useRef<EPUBViewRef | null>(null)
 
@@ -231,7 +234,7 @@ export function Epub({ book, format, locator }: Props) {
             )
           }}
           onLocatorChange={(event) => {
-            if (isPlaying) {
+            if (isPlaying || covered) {
               return
             }
 
