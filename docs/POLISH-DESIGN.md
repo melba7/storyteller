@@ -174,10 +174,11 @@ phone gets smaller before it is cut off.
   area of 44. Nothing that can be tapped is smaller than 44.
 - **A choice between a few words** (Books | Podcasts, 7 Days | 30 Days): a
   capsule 44 high, from the content's left edge, at most 403.5 wide, which is
-  what half of the open phone has between its sides. The chosen part stands 4
-  inside it in iOS's own tone, `#636366` on black, white with a small shadow in
-  the light, and the same step on a coloured page. Its word is semibold in full
-  ink, the others are regular and quiet (`choiceOn`).
+  what half of the open phone has between its sides. In a sheet it is as wide as
+  the groups under it (`fill`). The chosen part stands 4 inside it in iOS's own
+  tone, `#636366` on black, white with a small shadow in the light, and the same
+  step on a coloured page. Its word is semibold in full ink, the others are
+  regular and quiet (`choiceOn`).
 - **Symbols:** Apple's own (SF Symbols), in the weight of the words beside them.
 - **Motion:** iOS's push, sheet and zoom as they are. A press dims a button and
   does nothing to a cover or a row, because the page answers at once. Panels in
