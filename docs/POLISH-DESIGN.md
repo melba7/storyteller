@@ -365,7 +365,8 @@ bar.
 
 Every page draws its bar and its title at once, then still, quiet shapes in the
 place of what comes. Empty and error pages have a symbol, one line, one sentence
-and one button, in the middle of the free room.
+and one button, in the middle of the free room. What is gone has no button: the
+bar has Back, and only a page that could not be read offers "Try Again".
 
 ## 8. What was decided on the way
 

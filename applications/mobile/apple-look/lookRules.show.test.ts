@@ -12,12 +12,20 @@ function code(name: string) {
 
 describe("the show and episode pages", () => {
   it.each(["PodcastShow", "PodcastEpisode"])(
-    "%s says what is missing, with a way back",
+    "%s says what is missing, and leaves the way back to the bar",
     (name) => {
-      expect(code(name)).toMatch(/<EmptyState\b/)
-      expect(code(name)).toMatch(/label: "Back"/)
+      const empty = /<EmptyState\b[^]*?\n\s*\/>/.exec(code(name))?.[0]
+      expect(empty).toMatch(/Not Found"/)
+      expect(empty).not.toMatch(/"Back"/)
+      // Only a page that could not be read has a next step.
+      expect(empty).toMatch(/\{ tone: "error" as const, action: TRY_AGAIN \}/)
+      expect(code(name)).toMatch(/<ScreenBar\b/)
     },
   )
+
+  it("says in the middle of its half that an episode is gone", () => {
+    expect(code("PaneScroll")).toMatch(/flexGrow: 1/)
+  })
 
   it.each(["PodcastShow", "PodcastPreview"])(
     "%s is in the cover's colour, with two halves on the open phone",

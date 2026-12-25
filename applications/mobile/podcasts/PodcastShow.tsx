@@ -18,6 +18,7 @@ import { pushOnce, settingsHref, tabBase } from "@/modules/podcasts/routes"
 import { PLAIN_PAGE, whiteClock } from "@/modules/podcasts/showPage"
 
 import { EmptyState } from "./EmptyState"
+import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { SelectionBar } from "./SelectionBar"
@@ -113,10 +114,11 @@ export function PodcastShow({ id }: { id: string }) {
         <BelowBar>
           <EmptyState
             icon={show.error ? CloudOff : SearchX}
-            {...(show.error ? { tone: "error" as const } : {})}
+            {...(show.error
+              ? { tone: "error" as const, action: TRY_AGAIN }
+              : {})}
             title={show.error ? "This Show Didn’t Open" : "Show Not Found"}
             body={show.error ?? "This show isn’t in your library."}
-            action={{ label: "Back", onPress: goBack }}
           />
         </BelowBar>
       ) : (

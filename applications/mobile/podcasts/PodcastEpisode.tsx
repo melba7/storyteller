@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Stack, useRouter, useSegments } from "expo-router"
+import { Stack, useRouter } from "expo-router"
 import { CloudOff, SearchX } from "lucide-react-native"
 import { useCallback } from "react"
 import { ScrollView, View } from "react-native"
@@ -8,12 +8,12 @@ import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { useTone } from "@/apple-look/Tone"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
-import { tabBase } from "@/modules/podcasts/routes"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeBody } from "./EpisodeBody"
 import { useEpisodeMenu } from "./EpisodeMenu"
 import { EpisodeInPane, useEpisodeTop } from "./EpisodePane"
+import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { ShowEpisodes } from "./ShowEpisodes"
@@ -42,7 +42,6 @@ export function PodcastEpisode({
   from: ListSource | null
 }) {
   const router = useRouter()
-  const segments = useSegments()
   const beside = useStandingFold() !== null
   const page = useEpisodePage(id)
   const { episode, show, loading, problem } = page
@@ -61,17 +60,11 @@ export function PodcastEpisode({
           ) : (
             <EmptyState
               icon={problem ? CloudOff : SearchX}
-              {...(problem ? { tone: "error" as const } : {})}
+              {...(problem
+                ? { tone: "error" as const, action: TRY_AGAIN }
+                : {})}
               title={problem ? "This Episode Didn’t Open" : "Episode Not Found"}
               body={problem ?? "This episode isn’t in your library."}
-              action={{
-                label: "Back",
-                onPress: () => {
-                  // Back within this tab's stack, not into the other tab.
-                  if (router.canGoBack()) router.back()
-                  else router.navigate(tabBase(segments))
-                },
-              }}
             />
           )}
         </BelowBar>

@@ -25,7 +25,8 @@ export function PaneScroll({
       <ScrollView
         style={{ flex: 1, marginTop: barHeight, overflow: "visible" }}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingBottom: PANE_BOTTOM }}
+        // What it says when it is empty stands in the middle of the half.
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: PANE_BOTTOM }}
         alwaysBounceVertical={false}
         showsVerticalScrollIndicator={false}
         // A tap on the clock takes the list to its top, which iOS does for one list only.

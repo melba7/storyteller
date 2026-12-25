@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { useRouter, useTheme } from "expo-router"
+import { useTheme } from "expo-router"
 import { CircleAlert, Podcast } from "lucide-react-native"
 import { useEffect, useRef } from "react"
 import { Alert, View } from "react-native"
@@ -44,6 +44,7 @@ import {
 
 import { Artwork } from "./Artwork"
 import { EmptyState } from "./EmptyState"
+import { TRY_AGAIN } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { ShowPane } from "./ShowHeader"
 import { useEpisodes, useShow } from "./hooks"
@@ -68,7 +69,6 @@ const KEEP: readonly (number | null)[] = [null, ...KEEP_NEWEST]
  * stands at their left as on its own page, in dark mode with its colour on both halves.
  */
 export function ShowSettingsScreen({ id }: { id: string }) {
-  const router = useRouter()
   const show = useShow(id)
   if (show.loading) {
     return (
@@ -82,10 +82,9 @@ export function ShowSettingsScreen({ id }: { id: string }) {
       <SettingsPage inTab title={TITLE}>
         <EmptyState
           icon={show.error ? CircleAlert : Podcast}
-          {...(show.error ? { tone: "error" as const } : {})}
+          {...(show.error ? { tone: "error" as const, action: TRY_AGAIN } : {})}
           title={show.error ? "This Show Didn’t Open" : "Show Not Found"}
           body={show.error ?? "This show isn’t in your library."}
-          action={{ label: "Back", onPress: () => router.back() }}
         />
       </SettingsPage>
     )

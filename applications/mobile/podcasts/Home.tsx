@@ -121,7 +121,7 @@ export function Home() {
             <EmptyState
               icon={WifiOff}
               title="You’re Offline"
-              body="Nothing is saved on this phone yet. New episodes appear when you are back online."
+              body="New episodes appear when you are back online."
               action={{ label: "Try Again", onPress: () => void refresh() }}
             />
           </InTheRoom>
