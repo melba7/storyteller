@@ -5,7 +5,7 @@ appId: ${APP_ID}
 ---
 - runFlow: open-podcasts.yaml
 - tapOn: "Search"
-- tapOn: "Shows, episodes and words said|Search podcasts"
+- tapOn: "Shows, Episodes, and More|Search Podcasts"
 - inputText: "harbour"
 - waitForAnimationToEnd:
     timeout: 8000
@@ -21,7 +21,7 @@ appId: ${APP_ID}
 - tapOn: "(?i)close|cancel"
 - waitForAnimationToEnd:
     timeout: 5000
-- assertVisible: "Shows, episodes and words said|Search podcasts"
+- assertVisible: "Shows, Episodes, and More|Search Podcasts"
 - takeScreenshot: p23-search-closed
 - openLink: "storyteller://podcasts/(tabs)/(search)/preview?feed=${FEED_ONE}-gone"
 - extendedWaitUntil:
