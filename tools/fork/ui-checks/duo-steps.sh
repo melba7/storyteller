@@ -20,6 +20,7 @@
 #   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
 #   rest=SECONDS              how long to wait before each picture from here on (1.5)
+#   folds=SECONDS             how long to wait after each fold from here on (8)
 #
 # The words have only plain letters: ":" at the start of a NAME stands for "^", at its end for "$".
 # The phone starts closed and upright, dark, with Bold Text and text one step larger. Its library is
@@ -115,6 +116,7 @@ one() {
     do) finger $(parts "$value") > /dev/null ;;
     page) page "$value" ;;
     rest) REST="$value" ;;
+    folds) FOLD_REST="$value" ;;
     is) where_is "$(spaced "$value")" > /dev/null ;;
     not) not_there "$(spaced "$value")" ;;
     quiet) PICTURES="" ;;
@@ -141,7 +143,7 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | touches | quiet | rest=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | touches | quiet | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
