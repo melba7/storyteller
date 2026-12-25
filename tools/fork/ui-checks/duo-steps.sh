@@ -29,18 +29,6 @@ SEEN=0
 
 spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/'; }
 parts() { echo "$1" | tr ',' ' '; }
-# A busy Mac can take some seconds until the app has drawn what a step is about.
-tab() {
-  local at="" waited=0
-  while [ -z "$at" ]; do
-    at="$(names | awk -v name="\"$1\"" \
-      '/_UITabButton/ && / reached / && index($0, name) { print $1, $2; exit }')"
-    waited=$((waited + 1))
-    [ -n "$at" ] || [ "$waited" -lt 15 ] || { echo "There is no tab $1."; return 1; }
-    [ -n "$at" ] || sleep 1
-  done
-  tap $at
-}
 touches() {
   local log="$DATA/tmp/duo-eyes/touches.log"
   tail -n "+$((SEEN + 1))" "$log" | cut -c 1-170

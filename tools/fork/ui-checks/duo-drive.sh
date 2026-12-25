@@ -12,6 +12,7 @@
 #   scroll_down [TIMES], scroll_up [TIMES], swipe_back, type_text TEXT, press_key NAME
 #   look                    reads the page again; where_is NAME prints the middle of what is called so
 #   tap_on NAME, press_on NAME [SECONDS], wait_for NAME [SECONDS]
+#   tab NAME                a tab of iOS's bar, as soon as the app has drawn it
 #   picture NAME            a picture of the screen that is on, in DRIVE_DIR
 # X and Y are points of the screen as it is seen. A NAME is an accessibility label, a testID or
 # words on the screen, or a part of one; "^NAME" is the start of one, "NAME#2" the second called so.
@@ -152,6 +153,19 @@ wait_for() {
     [ "$waited" -lt "${2:-10}" ] || { echo "\"$1\" did not come in ${2:-10} seconds." >&2; return 1; }
     sleep 1
   done
+}
+# A page's title can have the tab's name, so only the bar's own buttons count. A busy Mac can take
+# some seconds until they are there.
+tab() {
+  local at="" waited=0
+  while [ -z "$at" ]; do
+    at="$(names | awk -v name="\"$1\"" \
+      '/_UITabButton/ && / reached / && index($0, name) { print $1, $2; exit }')"
+    waited=$((waited + 1))
+    [ -n "$at" ] || [ "$waited" -lt 15 ] || { echo "There is no tab $1."; return 1; }
+    [ -n "$at" ] || sleep 1
+  done
+  tap $at
 }
 
 picture() {

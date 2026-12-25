@@ -281,7 +281,9 @@ screen; `^NAME` is the start of one and `NAME#2` the second one called so.
 each step, with a picture after it:
 `tab=Library tap=Shows tap=The_Copper_Hour back is=The_Copper_Kitchen`. Its
 first lines name all the words. With it a fault can be tried again without a new
-script.
+script. Its word `touches` prints which touches reached the app since the last
+time, and which of iOS's gestures took them. A swipe that does nothing says
+there what became of it.
 
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long

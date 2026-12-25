@@ -32,14 +32,6 @@ is_not() {
   if where_is "$2" > /dev/null 2>&1; then echo "FAILED: $AT-$1, $2 is there"; FAILED="$FAILED $AT-$1"
   else echo "ok: $AT-$1"; fi
 }
-# A page's title can have the tab's name.
-tab() {
-  local at
-  at="$(names | awk -v name="\"$1\"" \
-    '/_UITabButton/ && / reached / && index($0, name) { print $1, $2; exit }')"
-  [ -n "$at" ] || { echo "There is no tab $1."; return 1; }
-  tap $at
-}
 # The switch stands where it stood before the page was scrolled, to a point or two.
 is_at() {
   local now
