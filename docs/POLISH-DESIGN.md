@@ -307,8 +307,9 @@ While a row is dragged the others slide aside, and the order changes when the
 finger lets go. Every list begins in one way: one or two quiet lines of 17 with
 4 between them, then the pill at the page's side, then the rows. "Play" starts
 the first episode and puts the next ones, 49 at most, on top of Up Next; the
-short line says how many came and takes them out again. A playlist has no
-picture there. Up Next's second line is the ride's ("7 ready · 6h 42m"), and
+short line says how many came and takes them out again. A tap on the words of a
+line that says what came to Up Next opens it there, beside Undo. A playlist has
+no picture there. Up Next's second line is the ride's ("7 ready · 6h 42m"), and
 then the first one says only how many episodes there are. A bookmark says where
 it is in the small line over its title, as other rows say their date, and under
 the title what was said there.
@@ -620,3 +621,5 @@ play circle can be touched 44 wide. What was left out, and why:
 - "The 45 is too big for that button": the number in the round skip arrow.
 - "Where is the book part so I can switch to books from podcast?": the switch
   stands under the title in every position.
+- 26 December: "When I add something to up next keep the undo thing but I should
+  be able to click the rest of that bubble to open up the up next items".
