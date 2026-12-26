@@ -147,7 +147,9 @@ Podcasts, planned (Mo's ask, approved 2026-11-16; design in
   it expects to play next and skips by the Mac's times. An episode with no
   prepared copy plays and is skipped as before. Check: an episode the Mac
   prepared says "Your Mac's marks" and its ads are skipped at the marked times,
-  and with the Mac off a new episode still plays and skips as before.
+  and with the Mac off a new episode still plays and skips as before. Off since
+  2026-12-26 (Mo's pick: "Nothing, turn it off"): the phone finds the ads by
+  itself.
 
 - Listening holds up underground and on the locked screen (Mo's pick,
   2026-12-11, from the design review). With no signal, Up Next plays the next

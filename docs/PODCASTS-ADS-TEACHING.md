@@ -210,6 +210,11 @@ ear (reckoned from the breaks by how much of their words the reader knew). So
 the number falls slowly over the months, and then the text part needs a lesson,
 and after it the last part one on newer episodes.
 
+So the Mac marks no new episodes any more (Mo's pick on 2026-12-26: "Nothing,
+turn it off"), and nothing measures the phone by itself. When Mo hears more ads
+again, a few dozen new episodes have to be marked for a test and a lesson, which
+takes about $5 of Claude usage.
+
 A memory of thirty days of what was said in other episodes was built and taken
 out again (PR #104 and #112). An ad is said word for word in many episodes, but
 the finished reader is as good without being told so.
@@ -540,6 +545,9 @@ exits 2 for a set-up problem (for example, no sentence embedding on this Mac),
 and that does not stop the later steps.
 
 ### Prepared episodes
+
+Off since 2026-12-26 (Mo's pick, see "The phone alone" above). This is how it
+works when it is on.
 
 A host puts other ads into every download, so marks made on the Mac's copy of an
 episode do not hold on the phone's copy: on the shelf the nightly read-ahead

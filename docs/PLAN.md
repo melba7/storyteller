@@ -62,10 +62,11 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8)
 
-The phone alone to 90% of ad breaks (AG1 to AG10, Mo's ask 2026-12-25): 91% by
+The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
 marks (PR #104 to #107, #109 to #113). The new reader lies in the podcasts
-folder and waits for the app that can read it (AG9).
+folder and waits for the app that can read it (AG9). The Mac marks no new
+episodes any more (AG11).
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3433,14 +3434,17 @@ of ideas, test them, if the work implement." How it works now is in
 
 - [x] AG10 The Mac gives the ad reader no lesson by itself any more
       (`teach-finish.sh`): its way of teaching would make it worse again.
+- [x] AG11 The Mac marks no new episodes any more. Asked what it should still
+      mark, Mo picked "Nothing, turn it off" (2026-12-26). The job "episode
+      preparing" is off on the Mac, which saves about $27 of Claude usage a
+      week, and a night with nothing newly marked gives no lesson and only frees
+      the disk (`teach-nightly.sh`).
 
-What the Mac is still good for, measured on 2026-12-26: its marks of an episode
+What the Mac was still good for, measured on 2026-12-26: its marks of an episode
 are exact to the second, and an episode it marked before it plays needs no
 finder. For the phone's own finding they add little by now. 35 marked episodes
 teach the reader's last part as well as 283, and the nightly lesson of the ad
-net changes nothing with the reader beside it. So the Mac could mark a sample of
-the new episodes and not all of them (about $27 of Claude usage a week). That is
-Mo's to decide.
+net changes nothing with the reader beside it.
 
 Tried and left out, because they did not make it better: the memory of AG3,
 common ads counting less, real silences at the edges, several small nets voting,
@@ -3459,11 +3463,12 @@ an ad.
 ## Later
 
 - The phone's share of passed ad breaks falls slowly with the months, because
-  its reader learns nothing new. Measure it every month or two on a few dozen
-  newly marked episodes. When it is under 90% by ear the reader needs a lesson
-  of its text part (`teach_reader.py`) and after it one of its last part, on
-  newer episodes, whole and broken off (made by hand for AG5; not in the
-  repository yet).
+  its reader learns nothing new, and the Mac marks no episodes to measure it on.
+  When Mo hears more ads again, have a few dozen new episodes marked (about $5
+  of Claude usage, so ask first). Under 90% by ear the reader needs a lesson of
+  its text part (`teach_reader.py`) and after it one of its last part, on newer
+  episodes, whole and broken off (made by hand for AG5; not in the repository
+  yet).
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.

@@ -712,9 +712,12 @@ itself after it has learned: `teach_free.py --delete --without-copies`, then
 and the folders `.tmp/N.M`) past the newest two of each. Mo chose it ("Clear it
 now and every night") when 77 GB of learned audio and 45 GB of old builds had
 left the Mac with 12 GB. An episode that still waited for its second download
-gives that comparison up. What it did is in `podcast-teaching.log`. Without
-`--delete` both tools only say what would go. Copy `teach-nightly.sh`,
-`old_builds.py` and `teach_snap.py` into the tools folder together.
+gives that comparison up. A night with no episode marked since the last lesson
+gives no lesson and only frees the disk (`nightly-learned` in the teaching
+folder has the time of the last lesson that reached the phone; delete it for one
+more). What it did is in `podcast-teaching.log`. Without `--delete` both tools
+only say what would go. Copy `teach-nightly.sh`, `old_builds.py` and
+`teach_snap.py` into the tools folder together.
 
 ### Free the disk, then run again
 
@@ -1310,6 +1313,8 @@ marks already made stay. The job runs the files in the folder you installed it
 from, so install it again if you move that folder.
 
 ### Episode preparing
+
+Off on Mo's Mac since 2026-12-26: the phone finds the ads by itself.
 
 `Install episode preparing.command` sets up a job that runs `teach-prepare.sh`
 once an hour. The Mac prepares the new episodes of every show you follow, and
