@@ -5,6 +5,7 @@ import os
 import plistlib
 import re
 import subprocess
+import time
 
 import test_teach_shell as shell
 
@@ -52,6 +53,46 @@ class NightlyScriptTests(shell.Setup):
         self.assertEqual(self.steps(), shell.FINISH_ORDER + [CLEAN_UP[0]] * 3 + [CLEAN_UP[1]])
         self.assertIn("The audio is freed another night.", self.log())
         self.assertNotIn("tonight's teaching is skipped", done.stdout)
+
+    def mark(self, name, seconds):
+        """A label of Claude's, written that many seconds from now."""
+        labels = os.path.join(self.home, "Storyteller Lofi", "PodcastTeaching", "labels")
+        os.makedirs(labels, exist_ok=True)
+        path = os.path.join(labels, name + ".json")
+        with open(path, "w") as f:
+            f.write("{}")
+        os.utime(path, (time.time() + seconds, time.time() + seconds))
+
+    def night(self, **more):
+        """One night: the run and its steps, without those of the nights before."""
+        open(self.calls, "w").close()
+        return self.run_script("teach-nightly.sh", **more), self.steps()
+
+    def test_with_nothing_marked_since_the_last_lesson_it_teaches_nothing_and_still_frees_the_disk(self):
+        self.mark("a1", -60)
+        self.assertEqual(self.night()[1], shell.FINISH_ORDER + CLEAN_UP)
+        done, steps = self.night()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(steps, CLEAN_UP)
+        self.assertEqual(done.stdout.count("Nothing was marked since the last lesson"), 1)
+
+    def test_an_episode_marked_since_the_last_lesson_brings_the_lesson_back(self):
+        self.mark("a1", -60)
+        self.night()
+        self.mark("b2", 60)
+        done, steps = self.night()
+        self.assertEqual(steps, shell.FINISH_ORDER + CLEAN_UP)
+        self.assertNotIn("Nothing was marked", done.stdout)
+
+    def test_a_lesson_that_did_not_reach_the_phone_is_given_again_the_next_night(self):
+        self.mark("a1", -60)
+        self.night(CODES="teach_publish.py=2")
+        self.assertEqual(self.night()[1], shell.FINISH_ORDER + CLEAN_UP)
+
+    def test_a_night_that_never_got_the_lock_does_not_count_as_a_lesson(self):
+        self.mark("a1", -60)
+        self.night(BUSY="1", TEACH_NIGHTLY_WAIT_SECONDS="0", TEACH_NIGHTLY_WAIT_TRIES="2")
+        self.assertEqual(self.night()[1], shell.FINISH_ORDER + CLEAN_UP)
 
     def test_it_asks_about_the_lock_first_and_the_finish_run_holds_it_for_its_whole_length(self):
         self.run_script("teach-nightly.sh")

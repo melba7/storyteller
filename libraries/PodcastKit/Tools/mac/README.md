@@ -712,9 +712,12 @@ itself after it has learned: `teach_free.py --delete --without-copies`, then
 and the folders `.tmp/N.M`) past the newest two of each. Mo chose it ("Clear it
 now and every night") when 77 GB of learned audio and 45 GB of old builds had
 left the Mac with 12 GB. An episode that still waited for its second download
-gives that comparison up. What it did is in `podcast-teaching.log`. Without
-`--delete` both tools only say what would go. Copy `teach-nightly.sh`,
-`old_builds.py` and `teach_snap.py` into the tools folder together.
+gives that comparison up. A night with no episode marked since the last lesson
+gives no lesson and only frees the disk (`nightly-learned` in the teaching
+folder has the time of the last lesson that reached the phone; delete it for one
+more). What it did is in `podcast-teaching.log`. Without `--delete` both tools
+only say what would go. Copy `teach-nightly.sh`, `old_builds.py` and
+`teach_snap.py` into the tools folder together.
 
 ### Free the disk, then run again
 
@@ -1116,10 +1119,14 @@ does nothing. A lesson goes over all the marked episodes once and takes about
 half an hour on the Mac's graphics chip. The new reader is the middle between
 the one before the lesson and the one after it, and it is kept only when it is
 no more often wrong about the lines of the shelf than the old one.
-`teach-finish.sh` starts it after the net with `--every 14`, so a lesson comes
-every second week, and `teach_publish.py` sends it with the same check as the
-net. How the two work together is in `docs/PODCASTS-ADS-TEACHING.md` ("The ad
-net and the ad reader").
+`teach_publish.py` sends it with the same check as the net. How the two work
+together is in `docs/PODCASTS-ADS-TEACHING.md` ("The ad net and the ad reader").
+
+Nothing starts such a lesson by itself since 2026-12-26, because it would make
+the reader worse again: the net over the lines would learn from the very
+episodes the text model has just learned from. The net over the lines of the
+reader in the folder had its last lesson on episodes its text model had never
+read (that document tells how).
 
 ### The opening lines
 
@@ -1306,6 +1313,8 @@ marks already made stay. The job runs the files in the folder you installed it
 from, so install it again if you move that folder.
 
 ### Episode preparing
+
+Off on Mo's Mac since 2026-12-26: the phone finds the ads by itself.
 
 `Install episode preparing.command` sets up a job that runs `teach-prepare.sh`
 once an hour. The Mac prepares the new episodes of every show you follow, and

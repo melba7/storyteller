@@ -10,6 +10,13 @@ without that file nothing happens. The lesson goes over every episode Claude has
 an hour on the Mac's graphics chip. The new reader is the middle between the reader before the lesson and
 the one after it, which reads better than either of them.
 
+Nothing starts this by itself since 2026-12-26. In such a lesson the text model and the net over the lines
+learn from the same episodes, so that net trusts the text model more than it may on an episode neither has
+seen. The reader the phone has is better: its net over the lines had one more lesson, from episodes its
+text model never learned from, whole ones and ones that break off as a stream does
+(docs/PODCASTS-ADS-TEACHING.md, "The phone alone"). After a lesson with this tool that one has to be given
+again.
+
 - It learns from the same episodes as the ad net: never from the shelf, the sealed exam or an episode
   that repeats one of them.
 - Afterwards both readers read the shelf. The new one is kept only when it is no more often wrong about
