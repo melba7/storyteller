@@ -22,10 +22,12 @@ final class PodcastDownloadAhead {
   static let shared = PodcastDownloadAhead()
 
   /// Up Next must stay as it is this long before it is looked at. A drag or a few quick taps
-  /// cause one look, and an episode that has just started has been loaded by then. It is longer
-  /// than the line "Removed from Up Next · Undo" stays (apple-look/toastStore.ts), or the file of
-  /// an episode that comes back was gone.
-  private static let settleSeconds = 5.0
+  /// cause one look, and an episode that has just started has been loaded by then.
+  private static let settleSeconds = 3.0
+  /// Only after this long is the finished file of an episode that left Up Next taken back. The line
+  /// "Removed from Up Next · Undo" is gone by then, also where VoiceOver reads it out
+  /// (apple-look/toastStore.ts), so an episode that comes back still has its file.
+  private static let undoSeconds = 16.0
 
   private var pending: Task<Void, Never>?
   /// Every episode started ahead since the app was opened. One in it is not started again until
@@ -54,7 +56,11 @@ final class PodcastDownloadAhead {
   func changed() {
     pending?.cancel()
     pending = Task { [weak self] in
-      try? await Task.sleep(nanoseconds: UInt64(PodcastDownloadAhead.settleSeconds * 1_000_000_000))
+      let (settle, undo) = (PodcastDownloadAhead.settleSeconds, PodcastDownloadAhead.undoSeconds)
+      try? await Task.sleep(nanoseconds: UInt64(settle * 1_000_000_000))
+      guard !Task.isCancelled else { return }
+      self?.look(undoStands: true)
+      try? await Task.sleep(nanoseconds: UInt64((undo - settle) * 1_000_000_000))
       guard !Task.isCancelled else { return }
       self?.look()
     }
@@ -95,8 +101,13 @@ final class PodcastDownloadAhead {
 
   /// Asks the rule what to do now and does it. JavaScript asks for this when the app comes to the
   /// front and in the background refresh (automaticRun.ts), at once because the refresh may end,
-  /// and the app be suspended, before the few seconds of `changed()` are up.
-  func look(held newHeld: Set<String>? = nil, copiesOnMobileData newValue: Bool? = nil) {
+  /// and the app be suspended, before the few seconds of `changed()` are up. While Undo can still
+  /// bring an episode back (`undoStands`), its finished file stays. A download that is still moving
+  /// ends at once, because it may cost mobile data, and may begin again if its episode comes back.
+  func look(
+    held newHeld: Set<String>? = nil, copiesOnMobileData newValue: Bool? = nil,
+    undoStands: Bool = false
+  ) {
     if let newHeld { held = newHeld }
     if let newValue { copiesOnMobileData = newValue }
     let player = PodcastPlayer.shared
@@ -139,6 +150,11 @@ final class PodcastDownloadAhead {
 
     for id in plan.adopt { handOver(id) }
     for id in plan.drop {
+      if store.entry(for: id)?.state.isActive ?? false {
+        started.remove(id)
+      } else if undoStands {
+        continue
+      }
       do { try downloader.remove(episodeId: id) } catch {
         NSLog("Podcasts: an ahead download could not be removed: \(error)")
       }

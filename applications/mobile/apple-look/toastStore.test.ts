@@ -35,8 +35,10 @@ describe("the line that says what was done", () => {
       resolve(__dirname, "../modules/podcasts/ios/PodcastDownloadAhead.swift"),
       "utf8",
     )
-    const seconds = /settleSeconds = ([\d.]+)/.exec(ahead)?.[1]
-    expect(Number(seconds) * 1000).toBeGreaterThan(UNDO_MS)
+    const seconds = Number(/undoSeconds = ([\d.]+)/.exec(ahead)?.[1])
+    expect(seconds * 1000).toBeGreaterThan(UNDO_MS)
+    expect(seconds * 1000).toBeGreaterThan(UNDO_SPOKEN_MS)
+    expect(ahead).toContain("self?.look(undoStands: true)")
   })
 
   it("waits as long when a tap on it opens Up Next", () => {
