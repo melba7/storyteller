@@ -22,7 +22,6 @@ export function PlayingSounds({ atmosphere }: { atmosphere: LofiAtmosphere }) {
           key={sound}
           title={name}
           subtitle={stopped ? "Stopped in this book" : undefined}
-          className={stopped ? "opacity-60" : ""}
           trailing={
             <WordButton
               label={stopped ? "Play" : "Stop"}
