@@ -22,6 +22,9 @@ import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
 const playerListeners = {
   transitionStart: (event: { data: { closing: boolean } }) => {
     if (event.data.closing && !transcriptCovers()) playerLeaving()
+    // A page that appears has not left. iOS says both, one after the other, to a page whose window
+    // was hidden and shown again (modules/podcasts/ios/WindowGuard.swift).
+    if (!event.data.closing) playerStayed()
   },
   transitionEnd: (event: { data: { closing: boolean } }) => {
     if (!event.data.closing) playerPresented()

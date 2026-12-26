@@ -93,6 +93,15 @@ describe("the lists that answer a search", () => {
     expect(type("sea").rounds).toEqual([1, 1])
   })
 
+  it("start at the top after the phone was folded, where the list rests under a higher bar", () => {
+    type("lamp")
+    // On the open phone a pull down puts the keyboard away. The list rests at -76 there.
+    drag("list", REST, REST - 14)
+    // Folded, the field has a row of its own: the list rests at -128, and a finger scrolls it a little.
+    drag("list", -128, -90)
+    expect(type("lamps").rounds).toEqual([1, 0])
+  })
+
   it("stay the same ones while nobody scrolls them", () => {
     type("sea")
     // The drag that puts the keyboard away moves nothing.

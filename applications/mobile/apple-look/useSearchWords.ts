@@ -24,7 +24,11 @@ export function useFromTop() {
   }
   const drags = {
     onScrollBeginDrag: ({ nativeEvent }: Drag) => {
-      top.current ??= nativeEvent.contentOffset.y
+      // The lowest place counts: folded or turned, the list rests under another bar.
+      top.current = Math.min(
+        top.current ?? nativeEvent.contentOffset.y,
+        nativeEvent.contentOffset.y,
+      )
     },
     onScrollEndDrag: ({ nativeEvent }: Drag) => {
       scrolled.current = nativeEvent.contentOffset.y > (top.current ?? 0)

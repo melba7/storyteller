@@ -1,4 +1,7 @@
 // LOFI-FORK: the podcasts section's downloads (see FORK.md).
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import {
@@ -407,6 +410,17 @@ describe("downloadedCount", () => {
     ])
     expect(downloadedCount(map)).toBe(3)
     expect(downloadedCount({})).toBe(0)
+  })
+
+  it("is the number on Library's row and at the head of its page", () => {
+    // The page counted its rows, a failed one with them: "9" there and "10 episodes" here.
+    for (const file of ["useLibraryLinks.ts", "Downloads.tsx"]) {
+      const code = readFileSync(
+        resolve(__dirname, "../../podcasts", file),
+        "utf8",
+      )
+      expect(code).toContain("= useDownloadCount()")
+    }
   })
 })
 

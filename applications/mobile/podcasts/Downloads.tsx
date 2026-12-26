@@ -27,6 +27,7 @@ import { playAll } from "./playAll"
 import {
   confirmDelete,
   useDownloadMap,
+  useDownloadCount,
   useDownloadsLoaded,
   useStorageUsed,
 } from "./useDownloads"
@@ -66,6 +67,8 @@ function DownloadList({
   const { left, right } = usePageFrame()
   const room = useFreeHeight()
   const storage = useStorageUsed()
+  // The same number as on Library's row. One that failed is in the list and does not count.
+  const count = useDownloadCount()
   const loaded = useDownloadsLoaded()
   const ids = useMemo(() => list.map((info) => info.episodeId), [list])
   const episodes = useEpisodesByIds(ids)
@@ -142,10 +145,7 @@ function DownloadList({
       ListHeaderComponent={
         <ListHead
           title="Downloaded"
-          facts={downloadFacts(
-            list.length,
-            storage ? formatStorage(storage) : "",
-          )}
+          facts={downloadFacts(count, storage ? formatStorage(storage) : "")}
           onPlay={
             rows.some(({ state }) => state === "downloaded") ? play : undefined
           }
