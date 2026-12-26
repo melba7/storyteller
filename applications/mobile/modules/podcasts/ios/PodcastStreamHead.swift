@@ -475,11 +475,12 @@ final class PodcastStreamHead: @unchecked Sendable {
       guard !ads.hasPrepared(detector: name) else { return false }
       let before = ads.loadPartial(detector: name)
       absorbMarks(before)
-      // The opening is applied last: an earlier step's longer pre-roll is on disk too.
+      // Each step looks at the whole head again, so what an earlier step said about it goes.
+      let earlier = LocalAdsFile.standing(before?.ads ?? [], afterHearing: covered)
+      // The opening is applied last: an ad that ends after this step may still be on disk.
       // What the Mac's map gives goes in with the scan's own ads (PodcastStreamHead+Map.swift).
       let merged = opening.shorten(
-        AdHeadRules.merge(
-          found + map.ads + memory.withoutOutdated(map.standing(before?.ads ?? []))))
+        AdHeadRules.merge(found + map.ads + memory.withoutOutdated(map.standing(earlier))))
       guard !merged.isEmpty || before != nil else { return false }
       var file = AdsFile(
         sha256: key, detector: name, detectorVersion: detectorVersion,

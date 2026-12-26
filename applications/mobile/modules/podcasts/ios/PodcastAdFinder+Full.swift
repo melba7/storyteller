@@ -30,7 +30,10 @@ extension PodcastAdFinder {
     }
     // A local-only result is about to be replaced: what the listener undid in it is kept.
     LocalAdsFile.carryChoices(store: ads, detector: Self.detectorName)
-    if addLocalToPartial(local, ads: ads, duration: transcript.duration) { refreshIfPlaying(id) }
+    let heard = newestLook(id, heard: transcript.duration + 1)
+    if addLocalToPartial(local, ads: ads, duration: transcript.duration, heard: heard) {
+      refreshIfPlaying(id)
+    }
     // The model's answers skip only where the show's level for it is skip; the rest become
     // questions below (`placing.asked`), or are dropped (PodcastAdFinder+Apple.swift).
     let placing = Self.modelPlacing(forEpisode: id)
@@ -105,8 +108,7 @@ extension PodcastAdFinder {
     _ id: String, ads: AdsStore, transcript: Transcript, local: [FoundAd]
   ) async {
     let saved: AdsFile
-    let alone = PodcastTeaching.shared.files.local.net != nil
-      && Self.modelPlacing(forEpisode: id).level != .skip
+    let alone = Self.netStandsAlone(forEpisode: id)
     do {
       saved = try LocalAdsFile.saveFinal(
         local + (alone ? PodcastEpisodeMaps.shared.known(sha256: ads.sha256) : []), store: ads,
