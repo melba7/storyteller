@@ -21,18 +21,29 @@ export function useGridPlace(columns: number) {
   const ref = useRef<LegendListRef>(null)
   const header = useRef(0)
   const kept = useRef(0)
+  // The list's way to the kept book, until it is there.
+  const way = useRef<Promise<void> | null>(null)
+
+  function goToKept() {
+    const list = ref.current
+    if (!list || kept.current === 0) return
+    const going = list.scrollToIndex({
+      index: kept.current,
+      viewPosition: 0.5,
+      animated: false,
+    })
+    way.current = going
+    void going.then(() => {
+      if (way.current === going) way.current = null
+    })
+  }
 
   useLayoutEffect(() => {
     const list = ref.current
     // A frame later, when iOS knows how long the list is now: it scrolls no further than that.
     let frame: number | null = requestAnimationFrame(() => {
       frame = null
-      if (kept.current === 0) return
-      void list?.scrollToIndex({
-        index: kept.current,
-        viewPosition: 0.5,
-        animated: false,
-      })
+      goToKept()
     })
     // React runs this before the list goes over to its new columns.
     return () => {
@@ -60,6 +71,12 @@ export function useGridPlace(columns: number) {
       const before = header.current
       header.current = headerSize
       if (!list) return
+      if (way.current) {
+        // The list waits with a move until its new columns have settled, and another move takes
+        // the place of the one it waits with. So it is told the same again.
+        if (headerSize !== before) goToKept()
+        return
+      }
       const { scroll } = list.getState()
       const offset = scrollWithHeader(scroll, before, headerSize)
       if (offset !== null) void list.scrollToOffset({ offset, animated: false })
