@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's theme choice (see FORK.md).
 //
-// One copy of the saved theme choice for the whole section, so Profile and the layout stay in
+// One copy of the saved theme choice for the whole section, so Settings and the layout stay in
 // step. The app start reads it (see warmUp.ts), so the first screen draws in the chosen
 // theme instead of the default one. The storage is passed in, so tests need no phone.
 import {

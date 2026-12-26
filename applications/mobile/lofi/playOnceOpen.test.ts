@@ -3,14 +3,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { type UUID } from "@/uuid"
 
-const phone = vi.hoisted(() => ({ plays: 0, alerts: 0 }))
+const phone = vi.hoisted(() => ({
+  plays: 0,
+  /** Every skip of the player, in seconds. */
+  skips: [] as number[],
+  alerts: 0,
+  closePage: () => {},
+}))
 vi.mock("@/logger", () => ({ logger: { error() {} } }))
+// A page is a hook that runs once, and is closed by hand.
+vi.mock("react", () => ({
+  useEffect: (effect: () => () => void) => {
+    phone.closePage = effect()
+  },
+}))
 vi.mock("expo-router", () => ({ router: {} }))
 vi.mock("react-native", () => ({ Alert: { alert: () => phone.alerts++ } }))
 vi.mock("@/modules/readium", () => ({
   Storyteller: {
     play: () => {
       phone.plays++
+      return Promise.resolve()
+    },
+    seekBy: (seconds: number) => {
+      phone.skips.push(seconds)
       return Promise.resolve()
     },
   },
@@ -20,7 +36,8 @@ vi.mock("@/store/slices/bookshelfSlice", () => ({
 }))
 
 import { endLoadingOnFailure } from "./bookOpenFailure"
-import { playOnceOpen } from "./playOnceOpen"
+import { useBookPlayerPage } from "./bookPlayerPage"
+import { playOnceOpen, skipOnceOpen } from "./playOnceOpen"
 
 type Book = {
   bookUuid: UUID
@@ -67,6 +84,7 @@ function open(payload: Book) {
 
 beforeEach(() => {
   phone.plays = 0
+  phone.skips = []
   phone.alerts = 0
 })
 
@@ -117,6 +135,44 @@ describe("a book that is to play once it is open", () => {
     await open(lamp).ends()
     expect(phone.plays).toBe(0)
   })
+})
+
+describe("a book that is to skip once it is open", () => {
+  it("skips from its place when its opening has ended, and does not play", async () => {
+    skipOnceOpen(lamp, -15)
+    const opening = open(lamp)
+    await Promise.resolve()
+    expect(phone.skips).toEqual([])
+    await opening.ends()
+    expect(phone.skips).toEqual([-15])
+    expect(phone.plays).toBe(0)
+  })
+
+  it("counts every touch until then, and still plays when that was asked for too", async () => {
+    skipOnceOpen(lamp, 30)
+    skipOnceOpen(lamp, 30)
+    playOnceOpen(lamp)
+    skipOnceOpen(lamp, -15)
+    await open(lamp).ends()
+    expect(phone.skips).toEqual([45])
+    expect(phone.plays).toBe(1)
+  })
+
+  it("does not skip in another book, nor when the same one opens again later", async () => {
+    skipOnceOpen(lamp, 30)
+    await open(road).ends()
+    await open(lamp).ends()
+    expect(phone.skips).toEqual([])
+  })
+})
+
+it("a failure is told once: by the player's page while it is there, else by an alert", async () => {
+  useBookPlayerPage()
+  await open(lamp).fails()
+  expect(phone.alerts).toBe(0)
+  phone.closePage()
+  await open(lamp).fails()
+  expect(phone.alerts).toBe(1)
 })
 
 it("a book that is opened by hand stays quiet", async () => {

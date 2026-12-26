@@ -65,19 +65,19 @@ describe("normalizeFeedUrl", () => {
     expect(() => normalizeFeedUrl("")).toThrow("Paste a podcast link.")
     expect(() => normalizeFeedUrl("   ")).toThrow("Paste a podcast link.")
     expect(() => normalizeFeedUrl("my favourite podcast")).toThrow(
-      "That doesn't look like a web link.",
+      "That doesn’t look like a web link.",
     )
     expect(() => normalizeFeedUrl("localhost")).toThrow(
-      "That doesn't look like a web link.",
+      "That doesn’t look like a web link.",
     )
     expect(() => normalizeFeedUrl("ftp://example.com/rss")).toThrow(
-      "That doesn't look like a web link.",
+      "That doesn’t look like a web link.",
     )
     expect(() => normalizeFeedUrl("javascript:alert(1)")).toThrow(
-      "That doesn't look like a web link.",
+      "That doesn’t look like a web link.",
     )
     expect(() => normalizeFeedUrl("https://")).toThrow(
-      "That doesn't look like a web link.",
+      "That doesn’t look like a web link.",
     )
   })
 })

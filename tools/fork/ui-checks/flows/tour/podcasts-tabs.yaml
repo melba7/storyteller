@@ -125,11 +125,11 @@ appId: ${APP_ID}
     timeout: 5000
 - tapOn: "More"
 - extendedWaitUntil:
-    visible: "Arrange shows"
+    visible: "Arrange Shows"
     timeout: 10000
 - takeScreenshot: p19-library-menu
 - tapOn:
     point: "30%,85%"
 - waitForAnimationToEnd:
     timeout: 5000
-- assertNotVisible: "Arrange shows"
+- assertNotVisible: "Arrange Shows"

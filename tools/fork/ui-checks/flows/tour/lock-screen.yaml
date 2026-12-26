@@ -21,13 +21,7 @@ appId: ${APP_ID}
 - extendedWaitUntil:
     visible: "Search books"
     timeout: 30000
-- scrollUntilVisible:
-    element: "Listen to The Lamp at Gull Point"
-    direction: DOWN
-    visibilityPercentage: 60
-- tapOn:
-    text: "Listen to The Lamp at Gull Point"
-    index: 0
+- runFlow: open-lamp-player.yaml
 - extendedWaitUntil:
     visible: "Play"
     timeout: 30000

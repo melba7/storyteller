@@ -13,11 +13,10 @@ import {
   View,
 } from "react-native"
 
-import { BooksHomeBar } from "@/apple-look/BooksHomeBar"
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton" // LOFI-FORK: loading shapes (see FORK.md)
 import { ContinueCard } from "@/apple-look/ContinueCard" // LOFI-FORK: the Continue card (see FORK.md)
 import { SectionSwitch } from "@/apple-look/SectionSwitch" // LOFI-FORK: the Books | Podcasts switch (see FORK.md)
-import { useLargeBarHeight } from "@/apple-look/useLargeBarHeight"
+import { ToTheTabs } from "@/apple-look/ToTheTabs" // LOFI-FORK: Books is in the tabs on iOS (see FORK.md)
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
 import { Shelf } from "@/components/Shelf"
 import { Group } from "@/components/ui/Group"
@@ -63,9 +62,13 @@ async function pickBookFile() {
   return result.assets[0].uri
 }
 
-export default function Home() {
-  // LOFI-FORK: opens Podcasts once per launch on a plain open (see FORK.md)
-  useOpenPodcastsAtLaunch()
+// LOFI-FORK: on iOS Books is in the tabs, beside Podcasts, and this page only leads there
+export default function Index() {
+  return usesSystemHeader ? <ToTheTabs /> : <Home />
+}
+
+function Home() {
+  useOpenPodcastsAtLaunch() // LOFI-FORK: opens Podcasts on a plain launch (see FORK.md)
   const router = useRouter()
   const dispatch = useAppDispatch()
 
@@ -140,7 +143,6 @@ export default function Home() {
   )
 
   const scrollViewRef = useRef<ScrollViewInstance>(null)
-  const barHeight = useLargeBarHeight()
 
   async function importBook() {
     const uri = await pickBookFile()
@@ -251,24 +253,6 @@ export default function Home() {
       <View className="h-40 w-full" />
     </ScrollView>
   )
-
-  if (usesSystemHeader) {
-    // The list comes first so that iOS can shrink the large title as it scrolls.
-    return (
-      <>
-        {shelves}
-        <StatusBar verticalBarBehaviorIOS="automatic" />
-        <BooksHomeBar
-          onImportBook={importBook}
-          onOpenSettings={openSettings}
-          onScrollToTop={() => {
-            scrollViewRef.current?.scrollTo({ y: -barHeight, animated: true })
-          }}
-        />
-        <MiniPlayerWidget />
-      </>
-    )
-  }
 
   return (
     <View className="pt-safe flex-1 items-center gap-2 bg-transparent">

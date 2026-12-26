@@ -1,7 +1,12 @@
 // LOFI-FORK: which book the Continue card shows, and what it says (see FORK.md).
 import { describe, expect, it, vi } from "vitest"
 
-import { continueCard, shownProgress, tileLine } from "./continueCard"
+import {
+  begunBooks,
+  continueCard,
+  shownProgress,
+  topOfHome,
+} from "./continueCard"
 
 // The real API pulls in React Native, which cannot load outside the app.
 vi.mock("@/store/localApi", () => ({ localApi: {} }))
@@ -82,34 +87,33 @@ describe("continueCard", () => {
     ).toBeNull()
   })
 
-  it("listens and reads a readaloud as a readaloud", () => {
-    expect(continueCard([book({ downloaded: ["readaloud"] })])).toMatchObject({
-      kind: "Readaloud",
-      listen: "readaloud",
-      read: "readaloud",
-    })
+  it("says how the book goes on, and the other way where the phone has both", () => {
+    const picked = (...downloaded: ("ebook" | "audiobook" | "readaloud")[]) => {
+      const { now, other } = continueCard([book({ downloaded })])!
+      return [now, other]
+    }
+    const listen = { way: "listen", format: "audiobook" }
+    const read = { way: "read", format: "ebook" }
+    expect(picked("audiobook")).toEqual([listen, undefined])
+    expect(picked("ebook")).toEqual([read, undefined])
+    expect(picked("ebook", "audiobook")).toEqual([listen, read])
+    expect(picked("readaloud")).toEqual([
+      { way: "listen", format: "readaloud" },
+      { way: "read", format: "readaloud" },
+    ])
   })
+})
 
-  it("only listens to an audiobook", () => {
-    expect(continueCard([book({ downloaded: ["audiobook"] })])).toMatchObject({
-      kind: "Audiobook",
-      listen: "audiobook",
-      read: null,
-    })
-  })
-
-  it("only reads an ebook", () => {
-    expect(continueCard([book({ downloaded: ["ebook"] })])).toMatchObject({
-      kind: "Ebook",
-      listen: null,
-      read: "ebook",
-    })
-  })
-
-  it("listens and reads when both halves are there", () => {
-    expect(
-      continueCard([book({ downloaded: ["ebook", "audiobook"] })]),
-    ).toMatchObject({ kind: "Audiobook", listen: "audiobook", read: "ebook" })
+describe("begunBooks", () => {
+  it("has every book that is begun, the one used last first, on the phone or not", () => {
+    const books = [
+      book({ uuid: "a", at: 0.6, usedAt: 5 }),
+      book({ uuid: "b", at: 0.2, usedAt: 9, downloaded: ["ebook"] }),
+      book({ uuid: "c", at: 0.9, usedAt: 7, status: "Read" }),
+      book({ uuid: "d", status: "To read" }),
+      book({ uuid: "e", usedAt: 1 }),
+    ]
+    expect(begunBooks(books).map(({ uuid }) => uuid)).toEqual(["b", "a", "e"])
   })
 })
 
@@ -132,18 +136,54 @@ describe("shownProgress", () => {
   })
 })
 
-describe("tileLine", () => {
-  const nbsp = "\u00a0"
+describe("the top of Books' Home", () => {
+  const reading = ["a", "b", "c", "d", "e"].map((uuid, index) =>
+    book({ uuid, at: 0.5, usedAt: 9 - index, downloaded: ["ebook"] }),
+  )
+  const names = (some: readonly Book[]) => some.map(({ uuid }) => uuid)
 
-  it("shortens the time and lets it wrap only after the dot", () => {
-    expect(tileLine("35% · 6 hr 2 min left")).toBe(
-      `35%${nbsp}· 6h${nbsp}2m${nbsp}left`,
-    )
-    expect(tileLine("50% · 2 hr 0 min left")).toBe(`50%${nbsp}· 2h${nbsp}left`)
-    expect(tileLine("75% · 10 min left")).toBe(`75%${nbsp}· 10m${nbsp}left`)
-    expect(tileLine("99% · under 1 min left")).toBe(
-      `99%${nbsp}· under${nbsp}1m${nbsp}left`,
-    )
-    expect(tileLine("35%")).toBe("35%")
+  it("has the next three of Currently Reading beside the card on the open phone", () => {
+    const top = topOfHome(reading, reading, true)
+    expect(top.card?.book.uuid).toBe("a")
+    expect(names(top.beside)).toEqual(["b", "c", "d"])
+    // They stand under the heading of that shelf, which is not drawn a second time.
+    expect(top.shelf).toEqual([])
+  })
+
+  it("has the same books in the same order as a shelf on the closed one", () => {
+    const closed = topOfHome(reading, reading, false)
+    expect(closed.card?.book.uuid).toBe("a")
+    expect(closed.beside).toEqual([])
+    expect(names(closed.shelf)).toEqual(["b", "c", "d", "e"])
+    const open = topOfHome(reading, reading, true)
+    expect(names(closed.shelf).slice(0, 3)).toEqual(names(open.beside))
+  })
+
+  it("leaves a book that nobody marked as Reading out of that list", () => {
+    const begun = book({
+      uuid: "f",
+      at: 0.2,
+      usedAt: 8.5,
+      status: "To read",
+      downloaded: ["ebook"],
+    })
+    const top = topOfHome([...reading, begun], reading, true)
+    expect(names(top.beside)).toEqual(["b", "c", "d"])
+  })
+
+  it("has fewer rows with fewer books, and none beside a card that is alone", () => {
+    const two = reading.slice(0, 2)
+    expect(names(topOfHome(two, two, true).beside)).toEqual(["b"])
+    const one = reading.slice(0, 1)
+    expect(topOfHome(one, one, true)).toMatchObject({ beside: [], shelf: [] })
+  })
+
+  it("keeps the shelf where there is no card to stand beside", () => {
+    // Begun, but no longer on the phone.
+    const away = [book({ uuid: "a", at: 0.5 }), book({ uuid: "b", at: 0.1 })]
+    const top = topOfHome(away, away, true)
+    expect(top.card).toBeNull()
+    expect(top.beside).toEqual([])
+    expect(names(top.shelf)).toEqual(["a", "b"])
   })
 })

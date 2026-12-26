@@ -1,105 +1,104 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { View } from "react-native"
 
+import { SPACE } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 import { type Show } from "@/modules/podcasts/library"
-import { badgeLabel } from "@/modules/podcasts/libraryView"
-import { gridCellSize } from "@/modules/podcasts/pageFrame"
+import { showLine } from "@/modules/podcasts/libraryView"
 import { type PodcastHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
 import { PressableScale } from "./PressableScale"
+import { ShowMenu } from "./ShowMenu"
 import { ZoomLink } from "./ZoomLink"
-
-/** The grids' gutter around the cells and the gap between them, in points. */
-export const GRID_GUTTER = 16
-export const GRID_GAP = 12
-
-/** The side of one grid cell, from the page frame's width and the number of columns. */
-export function cellSize(layoutWidth: number, columns: number): number {
-  return gridCellSize(layoutWidth, columns)
-}
-
-function label(show: Show, count: number): string {
-  const name = show.author ? `${show.title}, ${show.author}` : show.title
-  return count > 0 ? `${name}, ${count} unplayed` : name
-}
-
-/** The small pill with the unplayed count. Nothing at 0. */
-function Badge({ count, className }: { count: number; className?: string }) {
-  const text = badgeLabel(count)
-  if (text === "") return null
-  return (
-    <View
-      className={`bg-primary border-background min-h-5 min-w-5 items-center justify-center rounded-full border-2 px-1.5 ${className ?? ""}`}
-    >
-      {/* With larger words the pill would stand upright round a single figure. */}
-      <Text
-        className="text-primary-foreground text-xs font-semibold"
-        maxFontSizeMultiplier={1.3}
-      >
-        {text}
-      </Text>
-    </View>
-  )
-}
 
 interface Props {
   show: Show
+  /** How many of its episodes are not played yet. */
   count: number
-  onPress: () => void
+  /** Where the show's page is: the cover grows into it. */
+  href: PodcastHref
 }
 
-/** One show in a grid: its artwork with the badge on the top-right corner. */
+/** What VoiceOver says of a show: its name, who makes it, and how many episodes wait. */
+function label({ show, count }: Pick<Props, "show" | "count">): string {
+  return [show.title, show.author, count > 0 ? `${count} unplayed` : ""]
+    .filter(Boolean)
+    .join(", ")
+}
+
+/** One show in a grid: its cover, its name and one quiet line. Holding it opens the show's menu. */
 export function ShowCell({
   show,
   count,
-  size,
-  onPress,
   href,
-}: Props & {
-  size: number
-  /** Where the show's page is: the tile then zooms into it. */
-  href?: PodcastHref
-}) {
-  const tile = (
-    <PressableScale
-      style={{ width: size, marginBottom: GRID_GAP }}
-      accessibilityRole="button"
-      accessibilityLabel={label(show, count)}
-      {...(href ? {} : { onPress })}
-    >
-      <Artwork uri={show.imageUrl} size={size} />
-      <Badge count={count} className="absolute -top-1.5 -right-1.5" />
-    </PressableScale>
-  )
-  return href ? <ZoomLink href={href}>{tile}</ZoomLink> : tile
-}
-
-/** One show in the list: a row with the count at the right end. */
-export function ShowRow({ show, count, onPress }: Props) {
+  size,
+}: Props & { size: number }) {
   return (
-    <PressableScale
-      size="row"
-      className="active:bg-secondary rounded-xl"
-      accessibilityRole="button"
-      accessibilityLabel={label(show, count)}
-      onPress={onPress}
-    >
-      <View className="flex-row items-center gap-3 py-2">
-        <Artwork uri={show.imageUrl} size={56} />
-        <View className="flex-1">
-          <Text className="font-semibold" numberOfLines={2}>
+    <ShowMenu show={show} href={href}>
+      <ZoomLink href={href}>
+        <PressableScale
+          size="tile"
+          style={{ width: size }}
+          accessibilityRole="button"
+          accessibilityLabel={label({ show, count })}
+        >
+          <Artwork uri={show.imageUrl} size={size} />
+          <Text
+            variant="coverName"
+            style={{ marginTop: SPACE.underCover }}
+            numberOfLines={1}
+          >
             {show.title}
           </Text>
-          {show.author ? (
-            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-              {show.author}
-            </Text>
-          ) : null}
-        </View>
-        <Badge count={count} />
-      </View>
-    </PressableScale>
+          <Text
+            variant="caption"
+            className="text-muted-foreground"
+            numberOfLines={1}
+          >
+            {showLine(show.author, count)}
+          </Text>
+        </PressableScale>
+      </ZoomLink>
+    </ShowMenu>
+  )
+}
+
+/** The measures of a row of the list, also for its shapes while the shows are read. */
+export const SHOW_ROW = { cover: 62, height: 78 } as const
+
+/** One show in the list: a small cover, its name and the same line, with a line under the words. */
+export function ShowRow({ show, count, href }: Props) {
+  return (
+    <ShowMenu show={show} href={href} row>
+      <ZoomLink href={href}>
+        <PressableScale
+          size="row"
+          accessibilityRole="button"
+          accessibilityLabel={label({ show, count })}
+        >
+          <View
+            className="flex-row items-center"
+            style={{ gap: SPACE.besidePicture }}
+          >
+            <View className="py-2">
+              <Artwork uri={show.imageUrl} size={SHOW_ROW.cover} />
+            </View>
+            <View className="border-border flex-1 justify-center self-stretch border-b">
+              <Text variant="rowTitle" numberOfLines={1}>
+                {show.title}
+              </Text>
+              <Text
+                variant="second"
+                className="text-muted-foreground"
+                numberOfLines={1}
+              >
+                {showLine(show.author, count)}
+              </Text>
+            </View>
+          </View>
+        </PressableScale>
+      </ZoomLink>
+    </ShowMenu>
   )
 }

@@ -16,6 +16,7 @@ import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { argv, exit } from "node:process"
 
+import { bookRows, bookStats } from "./made-books.mjs"
 import { cover, tones } from "./made-media.mjs"
 
 const outFlag = argv.indexOf("--out")
@@ -33,20 +34,6 @@ function write(path, content) {
 }
 
 // --- The library --------------------------------------------------------------------------
-
-let ids = 0
-/** A made-up id that is the same in every run. */
-function id() {
-  ids += 1
-  return `00000000-0000-4000-8000-${String(ids).padStart(12, "0")}`
-}
-
-/** A value as SQL text. */
-function sql(value) {
-  if (value === null || value === undefined) return "NULL"
-  if (typeof value === "number") return String(value)
-  return `'${String(value).replaceAll("'", "''")}'`
-}
 
 const DESCRIPTION =
   "<p>The harbour freezes in the first week of November, and nobody in <i>Gull Point</i> can say when the supply boat will come again.</p><p>Ada has kept the light for eleven winters. This is the one that will ask her to leave it.</p><p><b>With:</b></p><ul><li>a map of the point</li><li>the first chapter of <a href='https://example.com/next'>the next book</a></li></ul>"
@@ -177,141 +164,28 @@ const COLOURS = [
   [170, 104, 58],
 ]
 
-const lines = ["PRAGMA foreign_keys = ON;", "BEGIN;"]
-const named = { creator: new Map(), series: new Map(), tag: new Map() }
-const collections = new Map()
-
-/** The id of a creator, series or tag, which gets its row the first time it is named. */
-function row(table, name) {
-  const known = named[table].get(name)
-  if (known) return known
-  const uuid = id()
-  named[table].set(name, uuid)
-  lines.push(
-    table === "creator"
-      ? `INSERT INTO creator (uuid, name, file_as) VALUES (${sql(uuid)}, ${sql(name)}, ${sql(name)});`
-      : `INSERT INTO ${table} (uuid, name) VALUES (${sql(uuid)}, ${sql(name)});`,
-  )
-  return uuid
-}
-
-function collection(name) {
-  const known = collections.get(name)
-  if (known) return known
-  const uuid = id()
-  collections.set(name, uuid)
-  lines.push(
-    `INSERT INTO collection (uuid, name) VALUES (${sql(uuid)}, ${sql(name)});`,
-  )
-  return uuid
-}
-
-/** The ids of the seeded books, by title. */
-const uuids = new Map()
-
-books.forEach((book, index) => {
-  const uuid = id()
-  uuids.set(book.title, uuid)
-  const colour = COLOURS[index % COLOURS.length]
-  const covers = { e: null, a: null }
-  if (book.covers.includes("e")) {
-    covers.e = `books/covers/${uuid}.png`
-    write(covers.e, cover(400, 600, colour))
-  }
-  if (book.covers.includes("a")) {
-    covers.a = `books/audiocovers/${uuid}.png`
-    write(covers.a, cover(500, 500, colour))
-  }
+const { lines, uuids } = bookRows(books, {
+  coversOf: (book, uuid, index) => {
+    const colour = COLOURS[index % COLOURS.length]
+    const covers = { e: null, a: null }
+    if (book.covers.includes("e")) {
+      covers.e = `books/covers/${uuid}.png`
+      write(covers.e, cover(400, 600, colour))
+    }
+    if (book.covers.includes("a")) {
+      covers.a = `books/audiocovers/${uuid}.png`
+      write(covers.a, cover(500, 500, colour))
+    }
+    return covers
+  },
   // One day apart, so that "Recently added" has a set order.
-  const created = new Date(Date.UTC(2026, 10, 1 + index)).toISOString()
-  lines.push(
-    `INSERT INTO book (uuid, title, subtitle, description, language, ebook_cover_url, audiobook_cover_url, created_at) VALUES (${[
-      uuid,
-      book.title,
-      book.subtitle,
-      book.description,
-      "en",
-      covers.e,
-      covers.a,
-      created,
-    ]
-      .map(sql)
-      .join(", ")});`,
-    `INSERT INTO book_to_status (uuid, book_uuid, status_uuid) SELECT ${sql(id())}, ${sql(uuid)}, uuid FROM status WHERE name = ${sql(book.status)};`,
-  )
-  for (const [format, status] of Object.entries(book.formats)) {
-    const progress = status === "DOWNLOADED" ? 100 : 0
-    lines.push(
-      format === "readaloud"
-        ? `INSERT INTO readaloud (uuid, book_uuid, download_status, download_progress, status) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(status)}, ${progress}, 'ALIGNED');`
-        : `INSERT INTO ${format} (uuid, book_uuid, download_status, download_progress) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(status)}, ${progress});`,
-    )
-  }
-  for (const [role, names] of [
-    ["aut", book.authors],
-    ["nrt", book.narrators ?? []],
-  ]) {
-    for (const name of names) {
-      lines.push(
-        `INSERT INTO book_to_creator (uuid, book_uuid, creator_uuid, role) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(row("creator", name))}, ${sql(role)});`,
-      )
-    }
-  }
-  for (const [name, position] of book.series ?? []) {
-    lines.push(
-      `INSERT INTO book_to_series (uuid, book_uuid, series_uuid, position, featured) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(row("series", name))}, ${sql(position)}, 'true');`,
-    )
-  }
-  for (const name of book.tags ?? []) {
-    lines.push(
-      `INSERT INTO book_to_tag (uuid, book_uuid, tag_uuid) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(row("tag", name))});`,
-    )
-  }
-  for (const name of book.collections ?? []) {
-    lines.push(
-      `INSERT INTO book_to_collection (uuid, book_uuid, collection_uuid) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(collection(name))});`,
-    )
-  }
-  if (book.progress !== undefined) {
-    const locator = {
-      href: "text/ch1.xhtml",
-      type: "application/xhtml+xml",
-      locations: { progression: 0.5, totalProgression: book.progress },
-    }
-    lines.push(
-      `INSERT INTO position (uuid, book_uuid, locator, timestamp) VALUES (${sql(id())}, ${sql(uuid)}, ${sql(JSON.stringify(locator))}, ${Date.UTC(2026, 10, 20)});`,
-    )
-  }
+  addedAt: (index) => Date.UTC(2026, 10, 1 + index),
+  readAt: () => Date.UTC(2026, 10, 20),
 })
-lines.push("COMMIT;")
 write("seed.sql", `${lines.join("\n")}\n`)
 
-// The time listened, as BookListening.swift saves it: by the phone's local days and by book. One
-// book is not in the library any more.
-const days = {}
-for (let ago = 0; ago < 40; ago += 1) {
-  const minutes = (ago * 37) % 64
-  if (ago % 5 === 3) continue
-  const day = new Date()
-  day.setDate(day.getDate() - ago)
-  const parts = [day.getFullYear(), day.getMonth() + 1, day.getDate()]
-  days[parts.map((part) => String(part).padStart(2, "0")).join("-")] =
-    minutes * 60
-}
-const listened = Object.values(days).reduce((sum, seconds) => sum + seconds, 0)
 const shares = { "The Salt Road": 0.55, "Only the Audiobook": 0.3, Gone: 0.15 }
-write(
-  "book-stats.json",
-  JSON.stringify({
-    stats: { listened, savedBySpeed: listened * 0.2, days },
-    books: Object.fromEntries(
-      Object.entries(shares).map(([title, share]) => [
-        uuids.get(title) ?? "gone",
-        listened * share,
-      ]),
-    ),
-  }),
-)
+write("book-stats.json", JSON.stringify(bookStats(shares, uuids)))
 
 // --- A read-aloud book to import ----------------------------------------------------------
 

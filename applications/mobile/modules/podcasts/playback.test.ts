@@ -183,7 +183,7 @@ describe("an episode that Swift starts from Up Next", () => {
     handlers.onPlaybackAdvanced?.({ episodeId: "e2", passedOver: 2 })
     await vi.waitFor(() => expect(playback.getView().episode?.id).toBe("e2"))
     expect(playback.getView().notice).toBe(
-      "2 episodes aren't on your phone. They stay in Up Next.",
+      "2 episodes aren’t on your phone. They stay in Up Next.",
     )
   })
 
@@ -1459,6 +1459,25 @@ describe("a renamed episode", () => {
     deps.getEpisode.mockResolvedValue(episode({ title: "Renamed" }))
     await playback.refreshEpisode()
     expect(playback.getView().episode?.title).toBe("Renamed")
+  })
+
+  it("knows that it was saved or archived meanwhile, for the mini player's menu", async () => {
+    const { playback, deps } = setup()
+    await playback.playEpisode(episode(), show)
+    deps.getEpisode.mockResolvedValue(
+      episode({ starredAt: 1_700_000_000_000, archived: true }),
+    )
+    await playback.refreshEpisode()
+    expect(playback.getView().episode).toMatchObject({
+      starredAt: 1_700_000_000_000,
+      archived: true,
+    })
+    deps.getEpisode.mockResolvedValue(episode())
+    await playback.refreshEpisode()
+    expect(playback.getView().episode).toMatchObject({
+      starredAt: null,
+      archived: false,
+    })
   })
 
   it("keeps an episode played that the Apple Podcasts sync marked while it was paused", async () => {

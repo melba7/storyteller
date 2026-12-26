@@ -591,5 +591,11 @@ public final class PodcastsModule: Module {
       guard let url = URL(string: address) else { return nil }
       return await artworkColor(url)
     }
+
+    // The main colour of a cover (CoverMainColor.swift) as lightness, chroma and hue, or null.
+    AsyncFunction("coverMainColor") { (address: String) async -> [Double]? in
+      guard let url = URL(string: address) else { return nil }
+      return await CoverMainColor.measure(url)
+    }
   }
 }

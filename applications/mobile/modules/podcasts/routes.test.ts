@@ -23,6 +23,7 @@ import {
   showsHref,
   tabBase,
   timedPress,
+  isUpNext,
   upNextHref,
 } from "./routes"
 
@@ -88,6 +89,13 @@ describe("pages without a parameter", () => {
     expect(arrangeHref(home)).toBe("/podcasts/(tabs)/(home)/arrange")
     expect(upNextHref(home)).toBe("/podcasts/(tabs)/(home)/up-next")
     expect(upNextHref(library)).toBe("/podcasts/(tabs)/(library)/up-next")
+  })
+
+  it("know the queue page, which a line about Up Next does not open once more", () => {
+    const tab = ["(root)", "podcasts", "(tabs)", "(library)"]
+    expect(isUpNext([...tab, "up-next"])).toBe(true)
+    expect(isUpNext(tab)).toBe(false)
+    expect(isUpNext([...tab, "episode", "[id]"])).toBe(false)
   })
 })
 

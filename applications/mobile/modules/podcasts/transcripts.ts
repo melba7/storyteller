@@ -45,13 +45,3 @@ export function transcriptStatus(info: TranscriptInfo | undefined): string {
       return info.reason ?? "Transcribing failed"
   }
 }
-
-/** The download's line followed by the transcript's, as the episode row writes them. */
-export function withTranscript(
-  downloadStatus: string,
-  info: TranscriptInfo | undefined,
-): string {
-  return [downloadStatus, transcriptStatus(info)]
-    .filter((part) => part !== "")
-    .join(" · ")
-}

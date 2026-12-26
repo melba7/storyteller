@@ -9,6 +9,7 @@ import {
   type Preferences,
 } from "@/database/preferencesTypes"
 import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
+import { takesWhatPlays } from "@/lofi/removedFiles" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   Storyteller,
@@ -226,9 +227,8 @@ startAppListening({
 startAppListening({
   matcher: localApi.endpoints.deleteBook.matchPending,
   effect: async (action, listenerApi) => {
-    const { bookUuid } = action.meta.arg.originalArgs
     const { bookshelf: before } = listenerApi.getOriginalState()
-    if (bookUuid !== before.currentlyPlayingBookUuid) return
+    if (!takesWhatPlays(action.meta.arg.originalArgs, before)) return
     logger.debug(`Removing the current book, unloading audio player`)
     await Storyteller.pause()
     await leaveBook(before, listenerApi.dispatch)

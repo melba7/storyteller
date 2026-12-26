@@ -12,19 +12,27 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { PageSides } from "@/apple-look/reader/PageSides"
+import { ReaderBar } from "@/apple-look/reader/ReaderBar"
+import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
+import { readerMarks } from "@/apple-look/reader/markColors"
+import {
+  lineForm,
+  lineWidth,
+  readerPlace,
+} from "@/apple-look/reader/readerPlace"
+import { isPictureBook, scrollingPage } from "@/apple-look/reader/scrollingPage"
 import {
   type ReaderMenu,
   menuAfterCleared,
   menuForHighlight,
   menuForWords,
 } from "@/apple-look/readerMenu"
-import { stripColumn } from "@/apple-look/stripColumn"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { type Bookmark } from "@/database/bookmarks"
 import { type BookWithRelations } from "@/database/books"
 import { useColorTheme } from "@/hooks/useColorTheme"
-import { useSpansFold } from "@/lib/pose"
-import { cn } from "@/lib/utils"
+import { useBookSounds } from "@/lofi/useBookSounds"
 import { EPUBView, areLocatorsEqual } from "@/modules/readium"
 import {
   type EPUBViewRef,
@@ -37,6 +45,7 @@ import {
   useGetBookHighlightsQuery,
   useGetBookPreferencesQuery,
   useGetGlobalPreferencesQuery,
+  useUpdateBookPreferenceMutation,
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 import { getCustomFontUrl } from "@/store/persistence/fonts"
@@ -44,46 +53,47 @@ import { getIsPlaying } from "@/store/selectors/bookshelfSelectors"
 import { getShouldKeepReaderAwake } from "@/store/selectors/sleepTimerSelectors"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 
-import { BackButton } from "./BackButton"
-import { LoadingView } from "./LoadingView"
 import { MiniPlayer } from "./MiniPlayer"
 import { SelectionMenu } from "./SelectionMenu"
-import { Toolbar } from "./Toolbar"
-import { Group } from "./ui/Group"
-import { HideableView } from "./ui/HideableView"
 
 type Props = {
   book: BookWithRelations
   format: "readaloud" | "ebook"
   locator: ReadiumLocator
+  /** The player lies over the page and has the say. */
+  covered?: boolean
+  /** A sheet stands in front of the page without dimming it: a tap on the page only closes it. */
+  sheetCloses?: boolean
 }
 
 const forwardNavKeyCodes = [93, 117]
 const backwardNavKeyCodes = [92]
-
-const barRowHeight = 52
 
 function EpubKeepAwake() {
   useKeepAwake()
   return null
 }
 
-export function Epub({ book, format, locator }: Props) {
+export function Epub({
+  book,
+  format,
+  locator,
+  covered = false,
+  sheetCloses = false,
+}: Props) {
   const shouldKeepAwake = useAppSelector(getShouldKeepReaderAwake)
 
   const { foreground, background } = useColorTheme()
   const insets = useSafeAreaInsets()
-  const railEdge = useVerticalBarEdgeIOS()
-  const railWidth =
-    railEdge === "leading"
-      ? insets.left
-      : railEdge === "trailing"
-        ? insets.right
-        : 0
-  const rail = railEdge !== null && railWidth > 0
   const { width, height } = useWindowDimensions()
-  const railPlace = stripColumn({ width, height }, railEdge)
-  const inlineBar = useSpansFold() && !rail
+  const place = readerPlace(
+    { width, height },
+    insets,
+    useVerticalBarEdgeIOS(),
+    useHalfFolded(),
+  )
+  // The sounds follow the pages, but not while the player lies over them.
+  const sounds = useBookSounds(covered ? "audio" : "text")
   const [activeBookmarks, setActiveBookmarks] = useState<Bookmark[]>([])
 
   const {
@@ -99,6 +109,7 @@ export function Epub({ book, format, locator }: Props) {
   } = useGetGlobalPreferencesQuery()
 
   const [updateGlobalPreference] = useUpdateGlobalPreferenceMutation()
+  const [updateBookPreference] = useUpdateBookPreferenceMutation()
 
   const isLoadingPreferences =
     isLoadingBookPreferences || isLoadingGlobalPreferences
@@ -123,9 +134,13 @@ export function Epub({ book, format, locator }: Props) {
   })
 
   const customFonts = preferences?.customFonts
+  const spokenColor = preferences?.readaloudColor
+  const marks = useMemo(
+    () => readerMarks(spokenColor, { foreground, background }),
+    [spokenColor, foreground, background],
+  )
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
-  const [toolbarHeight, setToolbarHeight] = useState(0)
 
   // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
   // closes, as iOS's own menu does; the words stay selected.
@@ -136,14 +151,14 @@ export function Epub({ book, format, locator }: Props) {
   const dispatch = useAppDispatch()
 
   useEffect(() => {
-    if (!hideStatusbar?.enabled) return
+    if (!hideStatusbar?.enabled || covered) return
 
     StatusBar.setHidden(!preferences?.showReaderUi)
 
     return () => {
       StatusBar.setHidden(false)
     }
-  }, [hideStatusbar?.enabled, preferences?.showReaderUi])
+  }, [covered, hideStatusbar?.enabled, preferences?.showReaderUi])
 
   const epubViewRef = useRef<EPUBViewRef | null>(null)
 
@@ -174,100 +189,44 @@ export function Epub({ book, format, locator }: Props) {
 
   if (isLoadingPreferences || isPreferencesUninitialized) {
     return (
-      <View className="bg-background flex-1">
+      <>
         {shouldKeepAwake && <EpubKeepAwake />}
-        <LoadingView spinner />
-      </View>
+        <ReaderWaiting uuid={book.uuid} />
+      </>
     )
   }
+
+  const hidden = !preferences?.showReaderUi
+  const scrolls = preferences?.layout.scroll ?? false
+  // With the menu of chosen words open, a touch beside the page closes it, as one anywhere else
+  // outside a menu does, and turns no page. The words are let go of as well.
+  const turnUnlessMenu = (turn: () => void) => {
+    if (!menu) return turn()
+    setMenu(null)
+    void epubViewRef.current?.clearSelection()
+  }
+  const manifest =
+    format === "readaloud" ? book.readaloud?.epubManifest : book.ebook?.manifest
+  // The setting does nothing for a book of pictures: its pages are turned all the same.
+  const isScrolled = scrolls && !isPictureBook(manifest)
+  const room = isScrolled ? scrollingPage(place) : place.page
+  // With this setting the bars lie over the page, which then has the whole window.
+  const page = floatingToolbar
+    ? { ...room, top: insets.top, bottom: Math.max(insets.bottom, 8) }
+    : room
 
   return (
     <View className="bg-background flex-1">
       {shouldKeepAwake && <EpubKeepAwake />}
-      {showingFootnote && (
-        <TouchableOpacity
-          className="absolute top-0 right-0 bottom-0 left-0 z-100"
-          onPress={() => {
-            if (!showingFootnote) return
-            router.dismiss()
-          }}
-        />
-      )}
       <Tabs.Screen options={{ tabBarStyle: { display: "none" } }} />
-      {rail ? (
-        <View
-          pointerEvents="box-none"
-          className="absolute top-0 bottom-0 z-3 mr-1 flex-col items-center justify-end pb-26"
-          style={{
-            width: railWidth,
-            ...(railEdge === "trailing" ? { right: 0 } : { left: 0 }),
-            ...railPlace,
-          }}
-        >
-          <HideableView
-            hidden={!preferences?.showReaderUi}
-            className="items-center gap-1"
-          >
-            <GlassCapsule className="size-11 items-center justify-center">
-              <BackButton />
-            </GlassCapsule>
-            <Toolbar mode="text" activeBookmarks={activeBookmarks} vertical />
-          </HideableView>
-        </View>
-      ) : (
-        <HideableView hidden={!preferences?.showReaderUi} className="relative">
-          <Group
-            className={cn(
-              "px-safe-or-4 z-3 flex-row items-center",
-              inlineBar ? "gap-4" : "justify-between",
-              {
-                "absolute right-0 left-0": floatingToolbar,
-              },
-            )}
-            style={{
-              paddingTop: inlineBar
-                ? Math.max(0, insets.top - barRowHeight)
-                : // On its side a phone has no inset here, and the capsules touched the edge.
-                  Math.max(8, insets.top),
-            }}
-            onLayout={(event) => {
-              setToolbarHeight(event.nativeEvent.layout.height)
-            }}
-          >
-            <GlassCapsule className="size-11 items-center justify-center">
-              <BackButton />
-            </GlassCapsule>
-            <Toolbar mode="text" activeBookmarks={activeBookmarks} />
-          </Group>
-        </HideableView>
-      )}
-      {menu && (
-        <SelectionMenu
-          bookUuid={book.uuid}
-          x={menu.x + insets.left + (preferences?.layout.marginLeft ?? 0)}
-          y={menu.y + (floatingToolbar ? insets.top : rail ? 0 : toolbarHeight)}
-          locator={menu.locator}
-          existingHighlight={menu.highlight}
-          onClose={() => {
-            setMenu(null)
-          }}
-        />
-      )}
       <View
-        className={cn("z-1 flex-1", {
-          "pb-safe-or-2": floatingToolbar,
-        })}
+        className="flex-1"
         style={{
           backgroundColor: background,
-          paddingLeft: insets.left,
-          paddingRight: insets.right,
-          ...(floatingToolbar
-            ? {
-                paddingTop: insets.top,
-              }
-            : {
-                paddingTop: 24,
-              }),
+          paddingLeft: page.left,
+          paddingRight: page.right,
+          paddingTop: page.top,
+          paddingBottom: page.bottom,
         }}
       >
         <EPUBView
@@ -283,9 +242,10 @@ export function Epub({ book, format, locator }: Props) {
           fontFamily={preferences?.typography?.fontFamily}
           marginLeft={preferences?.layout.marginLeft}
           marginRight={preferences?.layout.marginRight}
-          readaloudColor={preferences?.readaloudColor}
+          readaloudColor={spokenColor}
+          marks={marks}
           readaloudDecoratorStyle={preferences?.readaloudDecoratorStyle}
-          scrollMode={preferences?.layout.scroll ?? false}
+          scrollMode={scrolls}
           colorTheme={{ foreground, background }}
           customFonts={customFonts?.map((font) => ({
             ...font,
@@ -309,7 +269,7 @@ export function Epub({ book, format, locator }: Props) {
             )
           }}
           onLocatorChange={(event) => {
-            if (isPlaying) {
+            if (isPlaying || covered) {
               return
             }
 
@@ -352,13 +312,60 @@ export function Epub({ book, format, locator }: Props) {
           }}
           isPlaying={isPlaying}
         />
+        {isScrolled ? null : (
+          <PageSides
+            left={page.left}
+            right={page.right}
+            onBack={() => {
+              turnUnlessMenu(() => epubViewRef.current?.goBackward())
+            }}
+            onNext={() => {
+              turnUnlessMenu(() => epubViewRef.current?.goForward())
+            }}
+          />
+        )}
       </View>
-      <MiniPlayer
-        floatingToolbar={floatingToolbar ?? false}
-        hidden={!preferences?.showReaderUi}
+      <ReaderBar
         book={book}
         format={format}
+        bar={place.bar}
+        hidden={hidden}
+        activeBookmarks={activeBookmarks}
+        scrolls={scrolls}
+        sentences={lineForm(lineWidth({ width }, place.line)) === "short"}
+        sounds={sounds}
+        onScrolls={(scroll) => {
+          if (!preferences || scroll === scrolls) return
+          void updateBookPreference({
+            bookUuid: book.uuid,
+            name: "layout",
+            value: { ...preferences.layout, scroll },
+          })
+        }}
       />
+      <MiniPlayer book={book} format={format} hidden={hidden} place={place} />
+      {menu && (
+        <SelectionMenu
+          bookUuid={book.uuid}
+          x={menu.x + page.left + (preferences?.layout.marginLeft ?? 0)}
+          y={menu.y + page.top}
+          locator={menu.locator}
+          existingHighlight={menu.highlight}
+          place={place}
+          onClose={() => {
+            setMenu(null)
+          }}
+        />
+      )}
+      {(showingFootnote || sheetCloses) && (
+        <TouchableOpacity
+          className="absolute inset-0"
+          accessibilityLabel="Close"
+          onPress={() => {
+            router.dismiss()
+          }}
+        />
+      )}
     </View>
   )
 }

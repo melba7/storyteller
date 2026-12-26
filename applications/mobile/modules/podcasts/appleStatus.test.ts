@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   type AppleSyncStatus,
+  NOT_LINKED,
   describeStatus,
   problemFor,
   retryDelay,
@@ -19,9 +20,12 @@ const NOW = Date.UTC(2030, 0, 10, 12, 0, 0)
 
 describe("problemFor", () => {
   it("says in plain words why there is nothing to read", () => {
-    expect(problemFor({ status: "notLinked" })).toBe("Folder not linked")
+    expect(problemFor({ status: "notLinked" })).toBe(NOT_LINKED)
+    expect(NOT_LINKED).toBe(
+      "Link your sounds folder under Sounds to bring your follows from Apple Podcasts.",
+    )
     expect(problemFor({ status: "folderGone" })).toBe(
-      "The linked folder can't be opened",
+      "The linked folder can’t be opened",
     )
     expect(problemFor({ status: "missing" })).toBe(
       "No Apple Podcasts file in the folder yet",
@@ -58,7 +62,7 @@ describe("describeStatus", () => {
         { ...base, readAt: NOW - 5 * 60_000, shows: 64, followed: 3 },
         NOW,
       ),
-    ).toBe("64 shows found, 3 followed now, read 5 min ago")
+    ).toBe("64 shows found, 3 followed now, read 5m ago")
     expect(
       describeStatus(
         { ...base, readAt: NOW - 30_000, shows: 1, followed: 0 },
@@ -80,6 +84,6 @@ describe("describeStatus", () => {
         },
         NOW,
       ),
-    ).toBe("File not downloaded yet (last read 3 h ago)")
+    ).toBe("File not downloaded yet (last read 3h ago)")
   })
 })

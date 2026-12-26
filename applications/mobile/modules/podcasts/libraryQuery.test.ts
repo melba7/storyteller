@@ -1,5 +1,5 @@
 // LOFI-FORK: the podcasts section's library reads (see FORK.md).
-import { beforeEach, describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import type { StoredEpisode } from "./library"
 import {
@@ -10,8 +10,10 @@ import {
   forgetReads,
   handOverEpisode,
   queryForKey,
+  readAhead,
   rememberRead,
   smartCountKey,
+  takeAhead,
 } from "./libraryQuery"
 import { DEFAULT_RULES } from "./playlistRules"
 
@@ -111,9 +113,7 @@ describe("the Library tab's lists", () => {
 
   it("never keeps a playlist's own read, whose editor seeds its draft from it", () => {
     rememberRead("playlist:p1", { id: "p1" })
-    rememberRead("playlist-entries:p1", [])
     expect(firstState("playlist:p1").loading).toBe(true)
-    expect(firstState("playlist-entries:p1").loading).toBe(true)
   })
 })
 
@@ -142,8 +142,25 @@ describe("the last shows' episode lists", () => {
   })
 
   it("does not take a list of another kind for an episode list", () => {
-    rememberRead("episodes-by-ids:x", ["x"])
-    expect(firstState("episodes-by-ids:x").loading).toBe(true)
+    rememberRead("episodes:s1", ["e1"])
+    for (const id of ["a", "b", "c", "d", "e", "f"]) {
+      rememberRead(`episodes-by-ids:${id}`, [id])
+    }
+    // Six other lists were read since, and the show's own is still there.
+    expect(firstState("episodes:s1").data).toEqual(["e1"])
+    expect(firstState("episodes-by-ids:a").loading).toBe(true)
+  })
+
+  it("keeps the lists that stand again beside one of their episodes", () => {
+    // Each has its rows in the first frame there, so the list does not blink and keeps its place.
+    for (const key of [
+      "smart:p1:{}:newest",
+      "playlist-entries:p2",
+      "episodes-by-ids:e1,e2",
+    ]) {
+      rememberRead(key, [key])
+      expect(firstState(key).data).toEqual([key])
+    }
   })
 })
 
@@ -170,6 +187,41 @@ describe("the episode a row hands over", () => {
   it("is dropped when the page did not open within a few seconds", () => {
     handOverEpisode(episode, 1000)
     expect(firstState("episode:e1", 1000 + 60_000).loading).toBe(true)
+  })
+})
+
+describe("the read that begins under the finger", () => {
+  const key = "episodes:s1"
+  const rows = [{ id: "e1" }]
+
+  it("is there when the page draws, and the page makes none of its own", async () => {
+    const load = vi.fn(() => Promise.resolve(rows))
+    readAhead(key, 7, load, 1000)
+    await vi.waitFor(() => expect(firstState(key).loading).toBe(false))
+    expect(firstState(key).data).toBe(rows)
+    await expect(takeAhead(key, 7, 1100)).resolves.toBe(rows)
+    expect(load).toHaveBeenCalledOnce()
+  })
+
+  it("is given once, so a later read of the page is a new one", () => {
+    readAhead(key, 7, () => Promise.resolve(rows), 1000)
+    expect(takeAhead(key, 7, 1100)).not.toBeNull()
+    expect(takeAhead(key, 7, 1100)).toBeNull()
+  })
+
+  it("is not taken for another page, another library or a page that opens later", () => {
+    const begin = () => readAhead(key, 7, () => Promise.resolve(rows), 1000)
+    begin()
+    expect(takeAhead("episodes:s2", 7, 1100)).toBeNull()
+    expect(takeAhead(key, 8, 1100)).toBeNull()
+    begin()
+    expect(takeAhead(key, 7, 1000 + 60_000)).toBeNull()
+  })
+
+  it("leaves a read that fails to the page", async () => {
+    readAhead(key, 7, () => Promise.reject(new Error("busy")), 1000)
+    await vi.waitFor(() => expect(takeAhead(key, 7, 1100)).toBeNull())
+    expect(firstState(key).loading).toBe(true)
   })
 })
 

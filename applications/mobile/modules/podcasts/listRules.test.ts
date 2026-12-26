@@ -30,12 +30,29 @@ const WHOLE_STORES = [
 
 const SCREENS = [
   ["PodcastShow", "podcasts/PodcastShow.tsx"],
+  // The show's list, which also stands beside an episode.
+  ["ShowEpisodeList", "podcasts/ShowEpisodes.tsx"],
+  ["PodcastPreview", "podcasts/PodcastPreview.tsx"],
   ["EpisodeListScreen", "podcasts/EpisodeListScreen.tsx"],
   ["PlaylistScreen", "podcasts/PlaylistScreen.tsx"],
   ["PodcastEpisode", "podcasts/PodcastEpisode.tsx"],
+  // The episode itself, on its page and beside a list.
+  ["EpisodePane", "podcasts/EpisodePane.tsx"],
+  ["EpisodeBody", "podcasts/EpisodeBody.tsx"],
+  ["EpisodeActions", "podcasts/EpisodeActions.tsx"],
 ] as const
 
-const LISTS = SCREENS.filter(([name]) => name !== "PodcastEpisode")
+// The show's page and a smart playlist have no list of their own: ShowEpisodes and
+// EpisodeListScreen draw theirs.
+const WITHOUT_LIST = [
+  "PodcastEpisode",
+  "EpisodePane",
+  "EpisodeBody",
+  "EpisodeActions",
+  "PodcastShow",
+  "PlaylistScreen",
+]
+const LISTS = SCREENS.filter(([name]) => !WITHOUT_LIST.includes(name))
 
 describe("a list page reads no whole store", () => {
   it.each(SCREENS)("%s", (name, path) => {
@@ -55,7 +72,7 @@ describe("a list page reads no whole store", () => {
 
   it("the show page and the smart playlists read the finished downloads", () => {
     for (const path of [
-      "podcasts/PodcastShow.tsx",
+      "podcasts/useShowList.ts",
       "podcasts/usePlaylists.ts",
     ]) {
       const source = readSource(path)
@@ -69,7 +86,8 @@ describe("a list page reads no whole store", () => {
   })
 
   it("the episode page reads the player one value at a time", () => {
-    const source = readSource("podcasts/PodcastEpisode.tsx")
+    // Its chapters are what follows the player.
+    const source = readSource("podcasts/EpisodeChapters.tsx")
     expect(importsOf(source)).toContainEqual({
       local: "usePlayerValue",
       imported: "usePlayerValue",
@@ -101,8 +119,18 @@ describe("a list keeps its render function and its key function", () => {
     ])
   })
 
+  it("a smart playlist is drawn by the one list", () => {
+    const source = readSource("podcasts/PlaylistScreen.tsx")
+    expect(importsOf(source)).toContainEqual({
+      local: "EpisodeListScreen",
+      imported: "EpisodeListScreen",
+      from: "./EpisodeListScreen",
+    })
+    expect(attributesOf(source, "FlatList", "renderItem")).toEqual([])
+  })
+
   it("a row gets the same `here` every time", () => {
-    const source = readSource("podcasts/PodcastShow.tsx")
+    const source = readSource("podcasts/ShowEpisodes.tsx")
     const here = attributesOf(source, "EpisodeRow", "here")
     expect(here).toHaveLength(1)
     expect(here[0]?.type).toBe("Identifier")

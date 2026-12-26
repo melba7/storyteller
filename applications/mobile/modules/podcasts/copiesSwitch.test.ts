@@ -13,10 +13,10 @@ describe("the switch for the Mac's copies on mobile data", () => {
     expect(read("./automaticRun.ts")).toMatch(
       /export async function lookAheadInUpNext/,
     )
-    const profile = read("../../podcasts/Profile.tsx")
-    expect(profile).toMatch(/lookAheadInUpNext/)
+    const downloads = read("../../apple-look/settings/useDownloadSettings.ts")
+    expect(downloads).toMatch(/lookAheadInUpNext/)
     // After the setting is saved, so the look reads the new value, and only for this switch.
-    expect(profile).toMatch(
+    expect(downloads).toMatch(
       /saveSettings\(next\)[\s\S]*copiesOnMobileData[\s\S]*lookAheadInUpNext\(\)/,
     )
   })

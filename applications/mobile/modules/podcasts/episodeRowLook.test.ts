@@ -6,14 +6,15 @@ import {
   dateLineParts,
   dateWords,
   filterEpisodes,
+  ownSigns,
+  rowSign,
   seasonEpisode,
-  shortLength,
   showPlayTarget,
-  showCaption,
   stripHtml,
   updateFrequency,
 } from "./episodeRowLook"
 import { type StoredEpisode } from "./library"
+import { DEFAULT_RULES } from "./playlistRules"
 
 const NOW = new Date(2026, 10, 17, 15, 0, 0).getTime()
 const HOUR = 3_600_000
@@ -41,12 +42,12 @@ describe("dateWords", () => {
 })
 
 describe("the date line", () => {
-  it("adds the season and episode, and leaves Played to the capsule", () => {
+  it("begins with Played and ends with the season and episode", () => {
     const parts = dateLineParts(
       { publishedAt: NOW - 2 * HOUR, season: 2, number: 5, played: true },
       NOW,
     )
-    expect(parts).toEqual(["2h ago", "S2 E5"])
+    expect(parts).toEqual(["Played", "2h ago", "S2 E5"])
   })
 
   it("leaves out what is missing", () => {
@@ -61,20 +62,46 @@ describe("the date line", () => {
   })
 })
 
-describe("the capsule", () => {
-  it("writes short lengths", () => {
-    expect(shortLength(24 * 60)).toBe("24m")
-    expect(shortLength(65 * 60)).toBe("1h 5m")
-    expect(shortLength(2 * 3600)).toBe("2h")
-    expect(shortLength(10)).toBe("1m")
-    expect(shortLength(null)).toBe("")
-    expect(shortLength(0)).toBe("")
+describe("the sign before the date", () => {
+  const all = { played: true, saved: true, video: true }
+
+  it("is one at most: played, else saved, else video", () => {
+    expect(rowSign(all)).toBe("played")
+    expect(rowSign({ ...all, played: false })).toBe("saved")
+    expect(rowSign({ played: false, saved: false, video: true })).toBe("video")
+    expect(rowSign({ played: false, saved: false, video: false })).toBeNull()
   })
 
+  it("is never the one that the row's page is made of", () => {
+    expect(rowSign({ ...all, played: false }, ownSigns("saved"))).toBe("video")
+    expect(rowSign(all, ownSigns("saved"))).toBe("played")
+    expect(rowSign(all, ownSigns("history"))).toBe("saved")
+    expect(ownSigns("latest")).toEqual([])
+    expect(ownSigns(undefined)).toEqual([])
+  })
+
+  it("leaves out in a playlist what its rules ask of every episode", () => {
+    const signs = (rules: Partial<typeof DEFAULT_RULES>) =>
+      ownSigns("playlist:a", { ...DEFAULT_RULES, ...rules })
+    expect(signs({ starredOnly: true })).toEqual(["saved"])
+    expect(signs({ played: ["played"] })).toEqual(["played"])
+    expect(signs({ played: ["inProgress", "played"] })).toEqual([])
+    expect(signs({})).toEqual([])
+    // Its rules are not read yet.
+    expect(ownSigns("playlist:a", undefined)).toEqual([])
+  })
+})
+
+describe("the capsule", () => {
   it("shows the length of an untouched episode", () => {
     expect(
       capsuleLook({ durationSeconds: 1500, positionSeconds: 0, played: false }),
-    ).toEqual({ label: "25m", progress: null, spoken: "25m" })
+    ).toEqual({
+      label: "25m",
+      progress: null,
+      words: "25m",
+      spoken: "25 minutes",
+    })
   })
 
   it("shows time left and progress for a started one", () => {
@@ -84,7 +111,12 @@ describe("the capsule", () => {
         positionSeconds: 500,
         played: false,
       }),
-    ).toEqual({ label: "25m", progress: 0.25, spoken: "25m left" })
+    ).toEqual({
+      label: "25m",
+      progress: 0.25,
+      words: "25m left",
+      spoken: "25 minutes left",
+    })
   })
 
   it("says the time left at the speed, and the length as it is", () => {
@@ -92,16 +124,25 @@ describe("the capsule", () => {
     expect(capsuleLook({ ...episode, positionSeconds: 1200 }, 2)).toEqual({
       label: "20m",
       progress: 1 / 3,
-      spoken: "20m left",
+      words: "20m left",
+      spoken: "20 minutes left",
     })
     expect(capsuleLook({ ...episode, positionSeconds: 0 }, 2).label).toBe("1h")
   })
 
-  it("says Played for a played one", () => {
+  it("has the whole length again for a played one, which starts over", () => {
     expect(
-      capsuleLook({ durationSeconds: 2000, positionSeconds: 500, played: true })
-        .label,
-    ).toBe("Played")
+      capsuleLook({
+        durationSeconds: 2000,
+        positionSeconds: 500,
+        played: true,
+      }),
+    ).toEqual({
+      label: "33m",
+      progress: null,
+      words: "33m",
+      spoken: "33 minutes",
+    })
   })
 
   it("is empty for an unknown length", () => {
@@ -159,19 +200,6 @@ describe("updateFrequency", () => {
     expect(updateFrequency(every(7, 2), NOW)).toBe("")
     expect(updateFrequency(every(7, 8, 200), NOW)).toBe("")
     expect(updateFrequency(every(90, 8), NOW)).toBe("")
-  })
-})
-
-describe("showCaption", () => {
-  it("joins the first top-level category, frequency and author", () => {
-    expect(
-      showCaption(["Health › Fitness", "Science"], "Weekly", "Podium"),
-    ).toBe("Science · Weekly · Podium")
-  })
-
-  it("leaves out what is missing", () => {
-    expect(showCaption([], "", "Podium")).toBe("Podium")
-    expect(showCaption(["Arts"], "", null)).toBe("Arts")
   })
 })
 

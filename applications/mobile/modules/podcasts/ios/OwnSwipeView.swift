@@ -5,6 +5,9 @@
 // run a race, and the page wins it, because it starts after fewer points. This view goes around
 // such a row, and a sideways drag that starts in it is the row's. Beside the rows, and from the
 // screen's left edge, a swipe still goes back.
+//
+// It also opens the row's menu when the row is held (HoldMenu.swift), and stands around a tile that
+// has only that.
 
 import ExpoModulesCore
 import UIKit
@@ -19,6 +22,14 @@ final class OwnSwipeView: ExpoView, UIGestureRecognizerDelegate {
   /// Off while the row does not swipe.
   var swipes = true {
     didSet { sideways.isEnabled = swipes }
+  }
+
+  /// The entry that was chosen in the held menu.
+  let onHold = EventDispatcher()
+
+  /// The menu that opens on holding. Made for the first entries, so a row without a menu has none.
+  private(set) lazy var hold = HoldMenu(on: self) { [weak self] id in
+    self?.onHold(["id": id])
   }
 
   required init(appContext: AppContext? = nil) {

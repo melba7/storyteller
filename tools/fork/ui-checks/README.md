@@ -196,9 +196,8 @@ kept for 14 days, and the summary is on the run's page.
   cannot be driven by Maestro: keep `smoke` and `scroll` and say so.
 - **The search field does not take the address.** A tap on the Search tab opens
   its page without the keyboard, so the flow then taps the field by its hint
-  "Shows, episodes and words said". If that does not work, the first fix is a
-  longer wait or a tap on the field's own label in
-  `flows/lib/follow-and-play.yaml`.
+  "Search Podcasts". If that does not work, the first fix is a longer wait or a
+  tap on the field's own label in `flows/lib/follow-and-play.yaml`.
 - **The app does not start on a simulator, or stops with a keychain error.** The
   simulator build is unsigned (`CODE_SIGNING_ALLOWED=NO`), like Fork CI's. If
   the keychain refuses an unsigned app, build with ad-hoc signing instead.
@@ -246,6 +245,98 @@ open, closed and open each time. simctl has no command for the fold, so
 angle the way Xcode's Device Hub does. It uses private Simulator calls and may
 need an update with a later Xcode. The UI checks workflow runs the tour after
 the flows and writes small copies of the pictures to its log.
+
+## A finger for the open iPhone Duo
+
+Maestro and XCTest cannot tap on the open Duo, on a half folded one or on one
+that lies on its side. `duo-touch.m` can: it sends touches and keys to the
+simulator the way Xcode's Device Hub does (the service
+`com.apple.coredevice.feature.remote.hid.digitizer` of `dtuhidd`).
+
+    clang -fobjc-arc -framework Foundation -o duo-touch duo-touch.m
+    duo-touch -d UDID tap 300 200
+    duo-touch -d UDID press 300 200 1.2
+    duo-touch -d UDID swipe 400 500 400 150 0.3
+    duo-touch -d UDID double 300 200
+    duo-touch -d UDID type "harbour" key return
+    duo-touch -d UDID screen
+
+X and Y are points of the screen as it is seen: 951 x 669 on the open Duo, 669 x
+951 when it is turned upright, 466 x 678 closed. It asks the simulator which
+screen is on and how it is turned (`xcrun devicectl device info displays`);
+`--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
+Several steps in one call go over one connection. Touches in the status bar's
+strip and closer than about 5 points to an edge do not reach the app.
+
+`duo-eyes.m` is put into the app at its start (`DYLD_INSERT_LIBRARIES`, as
+`freeze.m`). It writes down every touch the app gets and, when asked, everything
+on the screen that has a name, with its place in the same points. `duo-find.mjs`
+finds a name in that list. `duo-drive.sh` wraps all of it for other scripts:
+`source` it and use `tap`, `press`, `swipe`, `scroll_down`, `type_text`,
+`where_is NAME`, `tap_on NAME`, `press_on NAME`, `wait_for NAME`, `swipe_back`
+and `picture NAME`. A NAME is an accessibility label, a testID or words on the
+screen; `^NAME` is the start of one and `NAME#2` the second one called so.
+
+`duo-steps.sh` takes a walk that is written in the order itself, one word for
+each step, with a picture after it:
+`tab=Library tap=Shows tap=The_Copper_Hour back is=The_Copper_Kitchen`. Its
+first lines name all the words. With it a fault can be tried again without a new
+script. Its word `touches` prints which touches reached the app since the last
+time, and which of iOS's gestures took them. A swipe that does nothing says
+there what became of it. Its library has only podcasts; with `library=look` as
+the first word it is the one of `look.sh`, with books, playlists and downloads,
+and `page=NAME` opens a page of `look-pages.mjs`.
+
+Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
+touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long
+on an episode, opens and closes its menu and swipes back, with a picture after
+each step. These are private calls of Xcode 27.2 and may need an update with a
+later Xcode.
+
+`row-menus.sh` does to an episode's row what a finger does, on a simulator of
+its own ("Storyteller rows Duo"): it opens the menu of its "…", holds the row,
+swipes it to both sides and chooses several, with a picture after each step
+(`row-hold--closed--dark.jpg` and so on, all in `pics.tar`). The word `open`
+does it on the open Duo.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/row-menus.sh [open] [keep]
+
+## How fast the app is
+
+`speed.sh` films the app on a simulator of its own ("Storyteller speed Duo")
+with a big made-up library (`speed-library.mjs`: 40 shows with 2,400 episodes,
+and the picture tour's books) and says how long each step took: a cold start,
+tab to tab, a show, an episode, a book, both players, unfolding and folding, and
+a scroll through a long list.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed.sh [runs=3] [open] [films] [keep]
+
+The eyes mark every touch in the corners of the screen, so the film itself shows
+when the finger came down. `film-frames.m` reads the film and `speed-read.mjs`
+turns it into numbers: "page there" is the first picture from which no more than
+a tenth of the screen differs from the end, "standing still" the first from
+which nothing does. A cold start, a player opened by a link and a fold are
+counted from the first picture that changes. A scroll says how many of the 90
+pictures of a finger that moves for 1.5 seconds are missing. Every number is the
+median of the runs, with the lowest and highest and the Mac's load beside it.
+Compare two builds only with the same words and a like load: a busy Mac makes
+every number larger.
+
+`speed-turns.sh` compares two builds in one run, by turns, on the same simulator
+and the same library, so the load is nearly the same for both. It says for each
+touch how long nothing moved after it ("begins": the first picture in which more
+than a twentieth of the screen is new), when the page was there and when it
+stood still. The word `sample` also writes what the app's threads did around
+each touch.
+
+    LOOK_APP=PATH/Storyteller.app LOOK_OUT=DIR tools/fork/ui-checks/speed-turns.sh with=LABEL \
+      [turns=2] [runs=3] [open] [sample] tabs switch show row episode book player
+
+`start-turns.sh` does the same for the start: it starts the builds one after the
+other, again and again, and says when each part of the start was reached, for
+builds that write their own marks into the log (a trial commit, see the head of
+the script). `films` adds when the page was there on the screen, and `sample`
+what the app's threads did.
 
 ## The picture tour
 
@@ -349,3 +440,111 @@ Three things that cost a round of pictures each: the button the tab bar shrinks
 to while a page scrolls is called "Collapsed", a tap to close a menu must land
 on a place that is free on the closed Duo too, and what one flow leaves behind
 (the reader's bars hidden, a sheet open) is what the next one starts with.
+
+Three tours can run side by side on one Mac. `tour-lane.sh` starts the tour with
+plain words (`flows=duo-closed,books-home look=dark text=extra-large`), and
+`LOOK_APP`, `LOOK_OUT`, `LOOK_SIM` and `LOOK_PORT` say which app, where to, the
+name of its simulators and the first of its three ports. A simulator that is
+missing is made. Without those four the tour uses the simulators and the ports
+it always used.
+
+## The room the simulators take
+
+`sims.sh` names the simulators these checks have made on the Mac, with the room
+each of them takes. `sims.sh clear=lane-3,lane-4` throws away those whose names
+hold one of the words; a check that needs one makes it again. Simulators with
+other names are never touched.
+
+## Fast pictures of every page
+
+`look.sh` is for judging a design. It takes a picture of each page of the app in
+each position of the iPhone Duo, in about two seconds each. It opens the pages
+by the app's own links and taps nothing, so what a button does is still the
+tour's work.
+
+```
+LOOK_APP=Storyteller.app LOOK_OUT=~/look tools/fork/ui-checks/look.sh \
+  pages=home,show,player at=closed,open,split-left look=dark
+```
+
+It needs Node and Xcode 27.1 or newer. The folder `pics` gets a small JPEG of
+every picture, called `<page>--<position>--<look>.jpg`, and `pics.tar` holds all
+of them in one file. `look.json` says how long each one took and what looked
+wrong, and so does the end of the log ("Look at this"). A page's name never
+changes, so the pictures of two builds can be laid side by side.
+
+| word     | values                                                                                             | without it    |
+| -------- | -------------------------------------------------------------------------------------------------- | ------------- |
+| `pages=` | names from `look-pages.mjs`, or `main` (the 16 that say most), `books`, `podcasts`, `empty`, `all` | `main`        |
+| `at=`    | positions, or `all`                                                                                | `closed,open` |
+| `look=`  | `dark`, `light` or `both`                                                                          | `dark`        |
+| `text=`  | `mo` (Bold Text and one step larger, like Mo's phone), `plain`, `huge`                             | `mo`          |
+| `phone=` | `duo` or `iphone` (the newest ordinary one)                                                        | `duo`         |
+| `scale=` | the size of the pictures, from 0.1 to 1                                                            | `0.5`         |
+| `fresh=` | `yes` fills the app again, also when the library of the last run could be used                     | `no`          |
+| `prove=` | `yes` looks at each page once more after 1.5 seconds and says what still changed                   | `no`          |
+
+`js-look.sh` is the same in one order for a commit that changed only JavaScript.
+It takes the app the order names, gives a copy of it the commit's own JavaScript
+(about a minute, and only once for each commit) and starts `look.sh` with it, or
+another script of this folder with `with=duo-drive.sh` as its first word. Each
+lane has its own copy of the project, so several commits can be made ready at
+once. It needs the folders of a Mac helper: `tools/COMMIT`, `code` and `apps`.
+
+`reader-places.sh` asks one question of the reader: does it keep its place? It
+opens a book, turns some pages with a finger, folds, opens and turns the phone,
+and takes a picture after each step, so the same words must be on all of them.
+Then it opens the reader's menus and the player by touch, folds and turns with a
+sheet open and with a word selected, gives the word a colour, opens a footnote,
+shows the page and its sheets in Sepia, and starts the app with a font whose
+file name has a space in it, which used to end the app. It fills the app the way
+`look.sh` does. Its words are the parts to run: `places`, `touch`, `sheets`,
+`words`, `note`, `sepia`, `font`.
+
+`player-touch.sh` does the same for the players: it opens their menus and those
+of the speed and the sleep timer, removes a row of the queue, opens the chapters
+and folds the phone with them, holds and skips a chapter, and holds the mini
+player, with a picture after each touch. Its words are `podcast`, `book` and
+`mini`.
+
+- **The positions.** `closed` and `closed-side` are the closed phone, upright
+  and on its side. `open` is the unfolded phone, wider than high, and
+  `open-tall` the same phone turned. `half` and `half-tall` are those two with
+  the fold at 130 degrees. In `split-left` and `split-right` the app has one
+  half of the open phone. An ordinary iPhone has `phone` and `phone-side`.
+- **Split View is the real one.** A finger takes the app by the line at the
+  bottom of the open phone and puts it down at one side, as a person does
+  (`look-hands.m`). The other half then shows the Home Screen and no second app,
+  and it is not in the picture. The keyboard lies across both halves, so half of
+  it is missing.
+- **The library** is made up, and as large as a real one: thirty books, eighteen
+  shows with 1,300 episodes, playlists, downloads, bookmarks, and charts full of
+  shows that do not exist. The names are in `look-titles.mjs`, and
+  `look-covers.mjs` draws the covers. All of it is made at run time and none is
+  committed. A page called `empty-…` is looked at before anything is filled in.
+  The library stays in the simulator, and the next run with the same tools uses
+  it again for up to six hours, which saves half a minute.
+- **When a picture is taken.** `look-sim.m` reads the simulator's screen from
+  its memory. The page counts as finished when nothing on the screen has moved
+  for 0.3 seconds and the threads of the app and of its web pages have been at
+  rest as long. A busy Mac can stop in the middle of a move for longer than
+  that, so more must be true: a fold and a turn have changed the picture, a page
+  that slides in has moved for at least 0.4 seconds, and iOS no longer blurs one
+  side of the hinge. After 12 seconds the picture is taken anyway, and the log
+  says why: "it never stood still", "nothing changed in time", or "the app was
+  still at work" when only the picture stood still.
+- **Compare sets that were taken with the same words.** Most pages look the same
+  whatever came before them. That is why the made-up reader is at the start of a
+  chapter, which is the only page that looks the same however the phone was
+  folded before. But a page keeps what a turn did to it, for example a large
+  title that became a small one.
+- **When the app ends by itself**, the log says why, in the words of the crash
+  report. The app is started again, the page gets one more try, and is then left
+  out.
+- **What it does not show.** Apple's model does not answer in a simulator, so
+  the recap in the reader says that it did not work, and no ads are found (the
+  marks in the downloads are made up too). The sheet of a footnote has no
+  picture, because no link opens it; `reader-places.sh` taps on one. Nothing is
+  played.
+- **A new page of the app** needs a line in `look-pages.mjs`. A test compares
+  the list with the app's routes and says which one is missing.

@@ -49,7 +49,7 @@ export function useTranscriptLines(
           setState({
             status: "done",
             lines: null,
-            reason: "The transcript couldn't be opened.",
+            reason: "The transcript couldn’t be opened.",
           })
         }
       },

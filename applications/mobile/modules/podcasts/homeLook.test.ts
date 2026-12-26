@@ -1,27 +1,19 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { blendOver, contrastBetween } from "./artworkTint"
 import { type ShelfEntry } from "./home"
 import {
   agoLabel,
+  cardLabel,
   cardLine,
-  cardPalette,
-  EPISODE_ROW_HEIGHT,
-  EPISODE_SHELF_HEIGHT,
-  episodeColumnWidth,
+  coverOnCard,
+  linesOnLyingCard,
+  lyingCard,
   pagesOfRows,
   plainText,
   restingAt,
-  SHELF_LINE_HEIGHT,
-  SHELF_TEXT_GAP,
-  shelfHeight,
-  shelfTextScale,
-  shelfTileSize,
-  timeLeftLabel,
-  topShowCaption,
+  rideBesideHeading,
   updateCadence,
-  wordsFade,
 } from "./homeLook"
 import { SHOW_DATES_SQL } from "./homeSql"
 import { type StoredEpisode } from "./library"
@@ -30,6 +22,21 @@ import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
 const now = new Date(2026, 10, 17, 12, 0).getTime()
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
+
+describe("cardLabel", () => {
+  it("says once how the download stands, after the card's own words", () => {
+    const words = ["The Boat", "Sea Stories", "New · 5h ago"] as const
+    expect(cardLabel(...words, undefined)).toBe(
+      "The Boat, Sea Stories. New · 5h ago",
+    )
+    expect(cardLabel(...words, "downloaded")).toBe(
+      "The Boat, Sea Stories. New · 5h ago, Downloaded",
+    )
+    expect(cardLabel(...words, "failed")).toBe(
+      "The Boat, Sea Stories. New · 5h ago, Download failed",
+    )
+  })
+})
 
 describe("agoLabel", () => {
   it("reads minutes, hours and days", () => {
@@ -76,24 +83,81 @@ describe("cardLine", () => {
   })
 })
 
-describe("timeLeftLabel", () => {
-  it("shows the whole length when not started", () => {
-    expect(timeLeftLabel(19 * 60, 0)).toBe("19m")
-    expect(timeLeftLabel(3720, 0)).toBe("1h 2m")
-    expect(timeLeftLabel(7200, 0)).toBe("2h")
+describe("the show's cover on a card", () => {
+  // Apple's own are 142 on the closed Duo and 163 on the open one.
+  it("is about as large as Apple's", () => {
+    const scale = 1.118
+    const closed = coverOnCard({ width: 247, height: 329 }, 3, scale)
+    const open = coverOnCard({ width: 263, height: 351 }, 3, scale)
+    expect(Math.abs(closed.side - 142)).toBeLessThan(6)
+    expect(Math.abs(open.side - 163)).toBeLessThan(6)
   })
-  it("shows the time left when started", () => {
-    expect(timeLeftLabel(3600, 3000)).toBe("10m")
-    expect(timeLeftLabel(3600, 60)).toBe("59m")
+  it("is never cut and never touches the words", () => {
+    for (const width of [208, 225, 247, 264, 285])
+      for (const scale of [0.82, 1, 1.118, 1.3]) {
+        const lines = width >= 277 ? 4 : 3
+        const height = Math.max(300, Math.floor(width / 0.75))
+        const { side, top } = coverOnCard({ width, height }, lines, scale)
+        const words = (18.1 + lines * 17.89) * scale
+        expect(side).toBeGreaterThan(90)
+        expect(side).toBeLessThanOrEqual(width - 64)
+        expect(top).toBeGreaterThanOrEqual(32)
+        expect(top + side).toBeLessThan(height - 57 - words)
+      }
   })
-  it("says the time left at the speed, and the whole length as it is", () => {
-    expect(timeLeftLabel(3600, 1200, 2)).toBe("20m")
-    expect(timeLeftLabel(3600, 0, 2)).toBe("1h")
+})
+
+describe("a card on a phone on its side", () => {
+  const closedSide = { width: 678, height: 466, left: 84, right: 0 }
+
+  it("lies, with its pill over the mini player", () => {
+    const card = lyingCard(closedSide, 12)
+    expect(card).toEqual({ width: 340, height: 152, gap: 12, step: 352 })
+    // The heading's row ends at 183, and the mini player begins at 395.
+    expect(183 + 13 + (card?.height ?? 0)).toBeLessThan(395 - 16)
+    // The next card looks in, with its whole cover.
+    const run = closedSide.width - closedSide.left - 20
+    expect(run - (card?.step ?? 0)).toBeGreaterThan(16 + 120 + 12)
+    expect(
+      lyingCard({ width: 874, height: 402, left: 62, right: 62 }, 12),
+    ).toEqual(card)
   })
-  it("is at least a minute, and empty when the length is unknown", () => {
-    expect(timeLeftLabel(10, 0)).toBe("1m")
-    expect(timeLeftLabel(null, 5)).toBe("")
-    expect(timeLeftLabel(0, 0)).toBe("")
+  it("stands everywhere else", () => {
+    for (const [width, height] of [
+      [466, 678],
+      [951, 669],
+      [669, 951],
+      [470, 669],
+      [402, 874],
+      [375, 667],
+    ] as const) {
+      expect(lyingCard({ width, height, left: 0, right: 0 }, 12)).toBeNull()
+    }
+  })
+  it("has as many lines of words as there is room for between its date and its pill", () => {
+    expect([1, 1.118].map(linesOnLyingCard)).toEqual([3, 3])
+    expect([1.235, 1.3].map(linesOnLyingCard)).toEqual([2, 2])
+    for (const scale of [1, 1.118, 1.235, 1.3]) {
+      const words = 12 + (18.1 + linesOnLyingCard(scale) * 17.89) * scale
+      expect(152 - 16 - 29 - words, String(scale)).toBeGreaterThanOrEqual(10)
+    }
+  })
+})
+
+describe("the line of the ride", () => {
+  it("stands at the end of its heading's row where that is wide enough", () => {
+    // Closed, half of Split View, an iPhone; on its side, open upright, open.
+    expect(
+      [342, 346, 362].map((width) => rideBesideHeading(width, 1.118)),
+    ).toEqual([false, false, false])
+    expect(
+      [554, 597, 795].map((width) => rideBesideHeading(width, 1.118)),
+    ).toEqual([true, true, true])
+  })
+  it("and under the heading when the words are too large for that", () => {
+    expect(rideBesideHeading(554, 1.353)).toBe(false)
+    expect(rideBesideHeading(795, 1.353)).toBe(true)
+    expect(rideBesideHeading(795, 3.1)).toBe(false)
   })
 })
 
@@ -113,52 +177,6 @@ describe("plainText", () => {
   })
   it("leaves an unknown entity and a bad number alone", () => {
     expect(plainText("a &foo; b &#99999999; c")).toBe("a &foo; b c")
-  })
-})
-
-describe("cardPalette", () => {
-  it("uses white text on a dark colour", () => {
-    const palette = cardPalette("#1a237e")
-    expect(palette.text).toBe("#ffffff")
-    expect(contrastBetween(palette.text, palette.background)).toBeGreaterThan(7)
-  })
-  it("uses near-black text on a light colour", () => {
-    const palette = cardPalette("#ffeb3b")
-    expect(palette.text).toBe("#111111")
-    expect(contrastBetween(palette.text, palette.background)).toBeGreaterThan(7)
-  })
-  it("always reads well, whatever the colour", () => {
-    for (const color of [
-      "#ff8800",
-      "#00aa88",
-      "#888888",
-      "#e91e63",
-      "#cddc39",
-    ]) {
-      const p = cardPalette(color)
-      expect(contrastBetween(p.text, p.background)).toBeGreaterThan(4.5)
-    }
-  })
-  it("keeps the words readable over any artwork, however long they are", () => {
-    const [, share] = /([0-9a-f]{2}) \d+px/.exec(wordsFade("#123456")) ?? []
-    const fade = parseInt(share ?? "0", 16) / 255
-    for (const color of [
-      "#a03c30",
-      "#2a5b84",
-      "#f2d64b",
-      "#7aa36b",
-      "#888888",
-    ]) {
-      const p = cardPalette(color)
-      for (const artwork of ["#ffffff", "#000000"]) {
-        const under = blendOver(p.background, artwork, fade)
-        expect(contrastBetween(p.text, under)).toBeGreaterThan(4.5)
-        expect(contrastBetween(p.label, under)).toBeGreaterThan(3)
-      }
-    }
-  })
-  it("tints the label towards the text colour", () => {
-    expect(cardPalette("#1a237e").label).not.toBe(cardPalette("#1a237e").text)
   })
 })
 
@@ -188,21 +206,6 @@ describe("updateCadence", () => {
   })
 })
 
-describe("topShowCaption", () => {
-  it("is the first category's top level, else the title", () => {
-    expect(
-      topShowCaption({
-        title: "T",
-        categories: ["News", "Business › Investing"],
-      }),
-    ).toBe("News")
-    expect(
-      topShowCaption({ title: "T", categories: ["Business › Investing"] }),
-    ).toBe("Business")
-    expect(topShowCaption({ title: "T", categories: [] })).toBe("T")
-  })
-})
-
 describe("the dates SQL", () => {
   it("gives each show's six newest dates, newest first, without added files", () => {
     const db = openTestDatabase()
@@ -224,31 +227,6 @@ describe("the dates SQL", () => {
   })
 })
 
-describe("the shelf's measures", () => {
-  it("sizes a tile at 45% of the window, rounded", () => {
-    expect(shelfTileSize(393)).toBe(177)
-    expect(shelfTileSize(430)).toBe(194)
-  })
-
-  it("stops at 220 pt on a wide window", () => {
-    expect(shelfTileSize(1024)).toBe(220)
-    expect(shelfTileSize(480)).toBe(216)
-  })
-
-  it("grows its text lines with the text scale, at most 1.2 times", () => {
-    expect(shelfTextScale(1)).toBe(1)
-    expect(shelfTextScale(0.8)).toBe(1)
-    expect(shelfTextScale(3)).toBe(1.2)
-    expect(shelfHeight(177, false, 1.2)).toBe(177 + SHELF_TEXT_GAP + 2 * 34)
-  })
-
-  it("is one line taller when the shelf shows ranks", () => {
-    const plain = shelfHeight(177, false)
-    expect(plain).toBe(177 + SHELF_TEXT_GAP + 2 * SHELF_LINE_HEIGHT)
-    expect(shelfHeight(177, true)).toBe(plain + SHELF_LINE_HEIGHT)
-  })
-})
-
 describe("where a row of cards rests", () => {
   it("is at the same card once the cards have another width", () => {
     // The third tile on a closed iPhone Duo, then on the open one, and back.
@@ -266,23 +244,7 @@ describe("where a row of cards rests", () => {
   })
 })
 
-describe("the episode shelf's measures", () => {
-  it("makes a page as wide as the window less the gutter, the gap and a peek", () => {
-    expect(episodeColumnWidth(400)).toBe(400 - 16 - 12 - 28)
-    expect(episodeColumnWidth(10)).toBe(0)
-  })
-
-  it("caps a page at 400 pt, so a wide window shows a second page beside the first", () => {
-    expect(episodeColumnWidth(430)).toBe(430 - 16 - 12 - 28)
-    expect(episodeColumnWidth(852)).toBe(400)
-    expect(episodeColumnWidth(1024)).toBe(400)
-  })
-
-  it("is three rows tall, and a row holds its 60 pt cover and 3 lines of text", () => {
-    expect(EPISODE_ROW_HEIGHT).toBe(76)
-    expect(EPISODE_SHELF_HEIGHT).toBe(3 * 76)
-  })
-
+describe("the pages of an episode shelf", () => {
   it("splits thirty episodes into ten pages of three", () => {
     const pages = pagesOfRows(Array.from({ length: 30 }, (_, i) => i))
     expect(pages).toHaveLength(10)

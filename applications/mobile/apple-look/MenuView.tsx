@@ -7,8 +7,8 @@ import { tapMenuEntries } from "@/modules/podcasts/tapMenuEntries"
 import { TapMenu } from "./TapMenu"
 
 /**
- * Expo's `MenuView` for iOS, opened by `TapMenu`. It opens on a tap; for a long press use a
- * `Link.Menu`, as `BookTileLink` does.
+ * Expo's `MenuView` for iOS, opened by `TapMenu`. It opens on a tap; for a long press use
+ * `HoldMenu`.
  */
 export function MenuView({
   actions,

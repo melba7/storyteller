@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's category colours (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { contrastBetween } from "./artworkTint"
 import { CATEGORY_COLORS, categoryColors } from "./categoryColors"
 import { CHART_CATEGORIES } from "./charts"
 
@@ -21,6 +22,15 @@ describe("categoryColors", () => {
     expect(to).toMatch(/^#[0-9a-f]{6}$/)
     expect(symbol).toMatch(/^#[0-9a-f]{6}$/)
     expect(from).not.toBe(to)
+  })
+
+  it("has a ground on which the bold white name can be read, in every category", () => {
+    for (const { id, name } of CHART_CATEGORIES) {
+      expect(
+        contrastBetween("#ffffff", categoryColors(id).to),
+        name,
+      ).toBeGreaterThanOrEqual(3)
+    }
   })
 
   it("falls back to a grey for a category it does not know", () => {

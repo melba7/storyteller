@@ -338,11 +338,15 @@ describe("the cover of a book that stays without its server", () => {
 })
 
 describe("a book that is removed", () => {
-  const remove = (title: string, deleteRecord: boolean) =>
+  const remove = (
+    title: string,
+    deleteRecord: boolean,
+    format: "ebook" | "readaloud" = "ebook",
+  ) =>
     store.dispatch(
       localApi.endpoints.deleteBook.initiate({
         bookUuid: uuid(title),
-        format: "ebook",
+        format,
         deleteRecord,
       }),
     )
@@ -368,7 +372,7 @@ describe("a book that is removed", () => {
     expect([...phone.files]).toEqual([cover])
   })
 
-  it("stops playing", async () => {
+  it("stops playing when the files it plays from go", async () => {
     await sync(listed("One"), listed("Two"))
     store.dispatch(
       bookshelfSlice.actions.bookOpened({
@@ -376,9 +380,10 @@ describe("a book that is removed", () => {
         format: "readaloud",
       }),
     )
-    await remove("Two", false)
+    await remove("Two", false, "readaloud")
+    await remove("One", false, "ebook")
     expect(phone.player).toEqual([])
-    await remove("One", false)
+    await remove("One", false, "readaloud")
     await vi.waitFor(() => {
       expect(phone.player).toEqual(["pause", "unload"])
     })

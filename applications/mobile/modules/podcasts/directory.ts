@@ -64,14 +64,14 @@ type FetchFn = (
 const FETCH_TIMEOUT_MS = 12_000
 
 const UNREACHABLE =
-  "Couldn't reach Apple's podcast directory. Check your connection."
+  "Couldn’t reach Apple’s podcast directory. Check your connection."
 
 /**
  * Reads one address as JSON. A network that hangs (a captive Wi-Fi, one bar) would otherwise
  * keep the search spinning for the system's own 60 s limit. The one limit covers the answer's
  * headers and its body, so a body that stalls is cut off too.
  */
-async function directoryJson(
+export async function directoryJson(
   url: string,
   fetchFn: FetchFn,
   timeoutMs = FETCH_TIMEOUT_MS,
@@ -99,7 +99,7 @@ async function directoryJson(
     }
     if (!response.ok) {
       throw new Error(
-        `Apple's podcast directory answered with status ${response.status}.`,
+        `Apple’s podcast directory answered with status ${response.status}.`,
       )
     }
     try {
@@ -109,7 +109,7 @@ async function directoryJson(
         throw new Error(UNREACHABLE)
       }
       throw new Error(
-        "Apple's podcast directory sent an answer that couldn't be read.",
+        "Apple’s podcast directory sent an answer that couldn’t be read.",
       )
     }
   } finally {
@@ -243,11 +243,11 @@ export function parseLookupFeed(json: unknown, showId: string): string {
       ? (json as { results?: unknown }).results
       : undefined
   if (!Array.isArray(results) || results.length === 0) {
-    throw new Error("Apple's directory has no show for this link.")
+    throw new Error("Apple’s directory has no show for this link.")
   }
   const shows = parseDirectoryResults(json)
   const feed = (shows.find((show) => show.id === showId) ?? shows[0])?.feedUrl
-  if (!feed) throw new Error("Apple doesn't list a feed for this show.")
+  if (!feed) throw new Error("Apple doesn’t list a feed for this show.")
   return feed
 }
 

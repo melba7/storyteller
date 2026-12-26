@@ -1,66 +1,100 @@
 import { type HrefObject, useRouter } from "expo-router"
+import { View } from "react-native"
 import { FlatList } from "react-native-gesture-handler"
 
 import { SectionHeader } from "@/apple-look/SectionHeader"
-import { bookCoverSize } from "@/apple-look/skeletonSizes"
+import { useTone } from "@/apple-look/Tone"
+import { rowOfCovers } from "@/apple-look/books/bookSizes"
+import { type About } from "@/apple-look/books/tileWords"
+import { useBookTab } from "@/apple-look/books/useBookTab"
+import { useMarksTexts } from "@/apple-look/books/useMarksTexts"
+import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { Arrive } from "@/podcasts/Arrive"
 import { ShelfRoom } from "@/podcasts/ShelfRoom"
-import { useShelfFrame } from "@/podcasts/usePageFrame"
+import {
+  usePageFrame,
+  useShelfFrame,
+  useShelfTile,
+} from "@/podcasts/usePageFrame"
 
 import { BookThumbnail } from "./BookThumbnail"
-import { Stack } from "./ui/Stack"
 
-// A tile and the gap-3 after it.
-const TILE_STEP = bookCoverSize().width + 12
+/** How many books a shelf shows. The page behind its heading has them all. */
+const MOST = 25
 
 interface Props {
   label: string
   href?: string | HrefObject | undefined
   books: BookWithRelations[]
+  /** The author or the series that the heading names, which no line under a cover repeats. */
+  about?: About | undefined
+  /** The covers have the round button that goes on with the book (Home's "Currently Reading"). */
+  button?: boolean
 }
 
-export function Shelf({ label, href, books }: Props) {
+export function Shelf({ label, href, books, about, button = false }: Props) {
   const router = useRouter()
+  const tab = useBookTab()
+  const marks = useMarksTexts()
+  const { left, right } = usePageFrame()
   const { inside } = useShelfFrame()
+  const { width, gap, step } = useShelfTile("book")
+  const shown = books.slice(0, MOST)
+  const room = rowOfCovers(shown, width)
+  // On a page in a cover's colour the words take their colours from it.
+  const tone = useTone()
 
-  if (!books.length) return null
+  if (!shown.length) return null
 
   return (
     <Arrive>
-    <Stack>
-      <SectionHeader
-        title={label}
-        // As far over the tiles as in the podcasts part, and 44 pt high for the finger.
-        className="px-safe-or-4 plus:px-safe-or-5 -mt-1 pt-1 pb-3"
-        {...(href
-          ? {
-              accessibilityLabel: `View all ${label} books`,
-              onPress: () => pushOnce(router, href),
-            }
-          : {})}
-      />
-
+      <View style={{ paddingLeft: left, paddingRight: right }}>
+        <SectionHeader
+          title={label}
+          {...(href
+            ? {
+                accessibilityLabel: `View all ${label} books`,
+                onPress: () => pushOnce(router, href),
+              }
+            : {})}
+        />
+      </View>
       <ShelfRoom>
         <FlatList
           horizontal
-          data={books.slice(0, 25)}
+          showsHorizontalScrollIndicator={false}
+          data={shown}
+          // A shelf draws its covers again when their size changes, the room over them or the page.
+          extraData={`${width} ${room} ${tone.page} ${marks}`}
           keyExtractor={(book) => book.uuid}
-          contentContainerClassName="gap-3"
-          contentContainerStyle={inside}
+          contentContainerStyle={[
+            inside,
+            { gap, paddingTop: SPACE.underHeading },
+          ]}
           initialNumToRender={4}
           windowSize={3}
           getItemLayout={(_, index) => ({
-            length: TILE_STEP,
+            length: step,
             // The cells begin after the list's own side room.
-            offset: inside.paddingLeft + TILE_STEP * index,
+            offset: inside.paddingLeft + step * index,
             index,
           })}
-          renderItem={({ item: book }) => <BookThumbnail book={book} />}
+          renderItem={({ item: book }) => (
+            <BookThumbnail
+              book={book}
+              width={width}
+              room={room}
+              tab={tab}
+              about={about}
+              tone={tone.kind === "cover" ? tone : undefined}
+              button={button}
+              marks={marks}
+            />
+          )}
         />
       </ShelfRoom>
-    </Stack>
     </Arrive>
   )
 }

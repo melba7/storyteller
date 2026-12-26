@@ -1,6 +1,6 @@
 // LOFI-FORK: a touch whose view is gone (apple-look/lostTouch.ts, see FORK.md). The picture of the
 // download button changed under a finger. The button stayed pressed, and the next tap, on the menu
-// beside it, asked "Delete this download?".
+// beside it, asked "Delete This Download?".
 import { readFileSync } from "node:fs"
 import path from "node:path"
 

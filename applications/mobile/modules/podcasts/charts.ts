@@ -240,18 +240,18 @@ export async function getJson(
         timeout,
       ])
     } catch {
-      throw new Error("Couldn't reach Apple's charts. Check your connection.")
+      throw new Error("Couldn’t reach Apple’s charts. Check your connection.")
     }
     if (!response.ok) {
-      throw new Error(`Apple's charts answered with status ${response.status}.`)
+      throw new Error(`Apple’s charts answered with status ${response.status}.`)
     }
     try {
       return await Promise.race([response.json() as Promise<unknown>, timeout])
     } catch (cause) {
       if (cause instanceof Error && cause.message === "timeout") {
-        throw new Error("Couldn't reach Apple's charts. Check your connection.")
+        throw new Error("Couldn’t reach Apple’s charts. Check your connection.")
       }
-      throw new Error("Apple's charts sent an answer that couldn't be read.")
+      throw new Error("Apple’s charts sent an answer that couldn’t be read.")
     }
   } finally {
     clearTimeout(timer)
@@ -339,7 +339,7 @@ async function readChart(chart: string, deps: ChartDeps): Promise<ChartShow[]> {
     const settled = await existing
     const shows = settled.shows ?? old
     if (shows) return shows
-    throw new Error("Couldn't load this chart. Check your connection.")
+    throw new Error("Couldn’t load this chart. Check your connection.")
   }
 
   let finish: (settled: ChartSettled) => void = () => {}

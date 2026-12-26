@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 
-import { lastTabSegments, rememberTabFrom, resetLastTab } from "./lastTab"
+import {
+  lastTabSegments,
+  rememberTabFrom,
+  resetLastTab,
+  tabsAreBare,
+} from "./lastTab"
 import { tabBase } from "./routes"
 
 describe("lastTab", () => {
@@ -20,6 +25,21 @@ describe("lastTab", () => {
     rememberTabFrom(["podcasts", "(tabs)", "(search)"])
     rememberTabFrom(["podcasts", "player"])
     expect(tabBase(lastTabSegments())).toBe("/podcasts/(tabs)/(search)")
+  })
+
+  it("knows when a reader, a player or a sheet lies over the tabs", () => {
+    resetLastTab()
+    rememberTabFrom(["podcasts", "(tabs)", "(library)", "books"])
+    expect(tabsAreBare()).toBe(true)
+    for (const over of [
+      ["read", "[uuid]"],
+      ["listen", "[uuid]"],
+      ["podcasts", "player"],
+      ["podcasts", "account", "sounds"],
+    ]) {
+      rememberTabFrom(over)
+      expect(tabsAreBare()).toBe(false)
+    }
   })
 
   it("follows a change of tab", () => {

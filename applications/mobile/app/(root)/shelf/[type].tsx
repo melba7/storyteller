@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router"
 import { useMemo } from "react"
 
+import { nextUp } from "@/apple-look/books/nextUp" // LOFI-FORK
 import { BookGrid } from "@/components/BookGrid"
 import { type BookWithRelations } from "@/database/books"
 import { useListBooksQuery } from "@/store/localApi"
@@ -16,13 +17,13 @@ type ShelfType =
   | "start-reading"
   | "recently-added"
 
-const SHELF_TITLES: Record<ShelfType, string> = {
-  "on-device": "On this device",
-  "currently-reading": "Currently reading",
+export const SHELF_TITLES: Record<ShelfType, string> = {
+  "on-device": "Downloaded", // LOFI-FORK: Podcasts' word for it
+  "currently-reading": "Currently Reading",
   read: "Read", // LOFI-FORK
-  "next-up": "Next up",
-  "start-reading": "Start reading",
-  "recently-added": "Recently added",
+  "next-up": "Next Up",
+  "start-reading": "To Read", // LOFI-FORK: as the book's own page says it
+  "recently-added": "Recently Added",
 }
 
 export function filterOnDevice(books: BookWithRelations[]) {
@@ -104,14 +105,14 @@ export function filterRecentlyAdded(books: BookWithRelations[]) {
     )
 }
 
-const SHELF_FILTERS: Record<
+export const SHELF_FILTERS: Record<
   ShelfType,
   (books: BookWithRelations[]) => BookWithRelations[]
 > = {
   "on-device": filterOnDevice,
   "currently-reading": filterCurrentlyReading,
   read: filterRead, // LOFI-FORK
-  "next-up": filterNextUp,
+  "next-up": nextUp, // LOFI-FORK: the next book of a series, not its last
   "start-reading": filterStartReading,
   "recently-added": filterRecentlyAdded,
 }

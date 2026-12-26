@@ -3,11 +3,10 @@ import { type Ref, useRef } from "react"
 import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { chapterTimes } from "@/apple-look/reader/chapterTimes"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
-import { cn } from "@/lib/utils"
 import { isSameChapter } from "@/links"
 import { contentsPlace } from "@/lofi/bookPlace"
 import {
@@ -69,6 +68,11 @@ export function TableOfContents({
   const paddingBottom = useReaderFormSheetScrollPaddingBottom()
   if (!toc || !book || !format) return
 
+  const times = chapterTimes(
+    toc,
+    format === "readaloud" ? book.readaloud?.audioManifest : null,
+  )
+
   // This can take a moment, and a second tap would close the book with the sheet.
   const findPlace = async (link: ReadiumLink) => {
     if (openingRef.current) return null
@@ -91,12 +95,16 @@ export function TableOfContents({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       {toc.map((link) => (
@@ -105,6 +113,7 @@ export function TableOfContents({
           book={book}
           findPlace={findPlace}
           link={link}
+          times={times}
           currentTocLink={currentTocLink}
           ref={currentItemRef}
           onPress={onClose}
@@ -118,14 +127,18 @@ function TableOfContentsLink({
   book,
   findPlace,
   link,
+  times,
   currentTocLink,
+  depth = 0,
   ref,
   onPress,
 }: {
   book: BookWithRelations
   findPlace: (link: ReadiumLink) => Promise<ReadiumLocator | null>
   link: ReadiumLink
+  times: Map<ReadiumLink, string>
   currentTocLink: { href: string; title?: string } | null | undefined
+  depth?: number
   ref?: Ref<ViewInstance> | undefined
   onPress?: (() => void) | undefined
 }) {
@@ -133,54 +146,44 @@ function TableOfContentsLink({
   const isCurrent = link === currentTocLink
 
   return (
-    <View
-      collapsable={false}
-      key={link.href}
-      ref={isCurrent ? ref : undefined}
-    >
-      <Button
-        variant="ghost"
-        onPress={async () => {
-          const locator = await findPlace(link)
-          if (!locator) return
+    <>
+      {/* Without the chapters inside this one: the list measures the row. */}
+      <View collapsable={false} ref={isCurrent ? ref : undefined}>
+        <SheetRow
+          title={link.title}
+          time={times.get(link)}
+          current={isCurrent}
+          depth={depth}
+          onPress={async () => {
+            const locator = await findPlace(link)
+            if (!locator) return
 
-          dispatch(
-            navItemPressed({
-              bookUuid: book.uuid,
-              locator,
-              timestamp: Date.now(),
-              currentLocator: book.position?.locator,
-            }),
-          )
+            dispatch(
+              navItemPressed({
+                bookUuid: book.uuid,
+                locator,
+                timestamp: Date.now(),
+                currentLocator: book.position?.locator,
+              }),
+            )
 
-          onPress?.()
-        }}
-        className={cn(
-          "active:bg-secondary min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto",
-        )}
-      >
-        <Text
-          className={cn(
-            "text-foreground text-[17px] font-normal",
-            isCurrent && "text-primary font-semibold",
-          )}
-        >
-          {link.title}
-        </Text>
-      </Button>
-      <View className="bg-border ml-4 h-px" />
+            onPress?.()
+          }}
+        />
+      </View>
       {link.children?.map((child) => (
-        <View key={child.href} className="pl-4">
-          <TableOfContentsLink
-            book={book}
-            findPlace={findPlace}
-            link={child}
-            currentTocLink={currentTocLink}
-            ref={ref}
-            onPress={onPress}
-          />
-        </View>
+        <TableOfContentsLink
+          key={child.href}
+          book={book}
+          findPlace={findPlace}
+          link={child}
+          times={times}
+          currentTocLink={currentTocLink}
+          depth={depth + 1}
+          ref={ref}
+          onPress={onPress}
+        />
       ))}
-    </View>
+    </>
   )
 }

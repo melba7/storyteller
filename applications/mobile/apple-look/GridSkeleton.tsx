@@ -2,35 +2,64 @@
 import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
-import { bookTileCover } from "./skeletonSizes"
+import { coverHeight, underCover } from "./books/bookSizes"
+import { RADIUS, SPACE } from "./look"
+import { type GridFrame, cellStyle } from "./tileRules"
+import { useFontScale } from "./useFontScale"
 
 const ROWS = 3
 
-/** A book's tile in grey: its cover, then a bar in the middle of each of the two lines under it. */
-export function TileSkeleton({ width }: { width: number }) {
-  const cover = bookTileCover(width)
+/**
+ * A book's tile in grey, as high as a real one: its cover, two bars for the title and one for the
+ * quiet line, which stands first on a shelf with round buttons.
+ */
+export function TileSkeleton({
+  width,
+  button = false,
+}: {
+  width: number
+  button?: boolean
+}) {
+  const fontScale = useFontScale()
+  const quiet = <Skeleton width="45%" height={12} radius={4} />
   return (
     <View style={{ width }}>
-      <Skeleton width={cover.width} height={cover.height} />
-      <Skeleton width="85%" height={12} className="mt-[19px]" />
-      <Skeleton width="55%" height={10} className="mt-2 mb-1" />
+      <Skeleton
+        width={width}
+        height={coverHeight(width, "text")}
+        radius={RADIUS.cover}
+      />
+      <View
+        className="justify-around"
+        style={{
+          height: underCover(fontScale, button),
+          paddingTop: SPACE.underCover,
+        }}
+      >
+        {button ? quiet : null}
+        <Skeleton width="90%" height={12} radius={4} />
+        <Skeleton width="60%" height={12} radius={4} />
+        {button ? null : quiet}
+      </View>
     </View>
   )
 }
 
-/** A few rows of grey tiles, laid out as the grid's own are. */
-export function GridSkeleton({
-  columns,
-  width,
-}: {
-  columns: number
-  width: number
-}) {
+/** A few rows of grey tiles between the page's sides, laid out as the grid's own are. */
+export function GridSkeleton({ grid }: { grid: GridFrame }) {
   return (
-    <SkeletonGroup className="w-full flex-row flex-wrap">
-      {Array.from({ length: columns * ROWS }, (_, i) => (
-        <View key={i} className="mx-1.5 my-3">
-          <TileSkeleton width={width} />
+    <SkeletonGroup className="w-full">
+      {Array.from({ length: ROWS }, (_, row) => (
+        <View
+          key={row}
+          className="flex-row"
+          style={{ paddingBottom: SPACE.gridRows }}
+        >
+          {Array.from({ length: grid.columns }, (__, column) => (
+            <View key={column} style={cellStyle(grid, column)}>
+              <TileSkeleton width={grid.cell} />
+            </View>
+          ))}
         </View>
       ))}
     </SkeletonGroup>

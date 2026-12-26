@@ -81,17 +81,18 @@ appId: ${APP_ID}
     timeout: 5000
 - scrollUntilVisible:
     element: "In Progress.*"
-    direction: UP
+    direction: DOWN
+    centerElement: true
 - tapOn: "In Progress.*"
 - extendedWaitUntil:
-    visible: "No episodes match"
+    visible: "No Episodes Match"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 5000
 - takeScreenshot: e10-smart-playlist
 - runFlow: open-podcasts.yaml
 - tapOn: "Home"
-- tapOn: "Account and settings"
+- tapOn: "Settings"
 - tapOn: "Stats.*"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -99,7 +100,7 @@ appId: ${APP_ID}
 - runFlow: open-podcasts.yaml
 - tapOn: "Search"
 - tapOn:
-    text: "Shows, episodes and words said|Search podcasts"
+    text: "Search Podcasts"
     optional: true
 - inputText: "zzxqj vwpk"
 - waitForAnimationToEnd:

@@ -1,47 +1,40 @@
 // LOFI-FORK: a book's tile, which opens the book and holds its menu (see FORK.md).
-import { Link } from "expo-router"
-import { type SFSymbol } from "sf-symbols-typescript"
+import { useRouter } from "expo-router"
+import { cloneElement } from "react"
 
-import { type MenuAction } from "@/components/ui/menu.types"
+import { OwnSwipeView } from "@/modules/podcasts/ownSwipeView"
+import { pushOnce } from "@/modules/podcasts/routes"
 
-import { SpokenTile } from "./SpokenTile"
 import { type BookTileLinkProps } from "./bookTileLink.types"
-
-function entry(action: MenuAction) {
-  const { title, attributes, subactions } = action
-  const id = action.id ?? title
-  const icon =
-    typeof action.image === "string" ? { icon: action.image as SFSymbol } : {}
-  if (subactions && subactions.length > 0) {
-    return (
-      <Link.Menu key={id} title={title} {...icon}>
-        {subactions.map(entry)}
-      </Link.Menu>
-    )
-  }
-  return (
-    <Link.MenuAction
-      key={id}
-      title={title}
-      {...icon}
-      destructive={attributes?.destructive === true}
-      disabled={attributes?.disabled === true}
-      onPress={() => action.onPress?.()}
-    />
-  )
-}
+import { entryOf, heldEntries } from "./books/bookMenu"
 
 /**
- * On iOS the menu is the link's own, which UIKit shows over the tile itself. A SwiftUI menu
- * around the tile would leave an empty place in the shelf once it closes (see `TapMenu`).
+ * On iOS one native view stands around the tile and makes its menu when it is held, as around a
+ * show's tile (`HoldMenu`). The router's own `Link.Menu` makes a native view of every entry, ten
+ * and more for each cover, and a page of covers came late for menus that hardly ever open.
  */
-export function BookTileLink({ href, actions, children }: BookTileLinkProps) {
+export function BookTileLink({
+  href,
+  entries,
+  onSelect,
+  children,
+}: BookTileLinkProps) {
+  const router = useRouter()
+  const open = () => pushOnce(router, href)
   return (
-    <SpokenTile tile={children}>
-      <Link asChild href={href}>
-        <Link.Trigger>{children}</Link.Trigger>
-        <Link.Menu>{actions.map(entry)}</Link.Menu>
-      </Link>
-    </SpokenTile>
+    <OwnSwipeView
+      swipes={false}
+      hold={heldEntries(entries)}
+      // The tile is lifted as it is, without a ground of its own.
+      holdMargin={0}
+      holdCorner={0}
+      onHold={({ nativeEvent: { id } }) => {
+        const does = entryOf(entries, id)?.does
+        if (id === "open") open()
+        else if (does) onSelect(does)
+      }}
+    >
+      {cloneElement(children, { onPress: open })}
+    </OwnSwipeView>
   )
 }

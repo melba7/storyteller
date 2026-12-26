@@ -3,11 +3,10 @@
 // page and does not follow the phone's text size.
 import { Linking, View } from "react-native"
 
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 
 import { type DescriptionRun, descriptionBlocks } from "./descriptionBlocks"
-
-const TEXT = "text-[17px] leading-7"
 
 function open(url: string) {
   // A link the phone can't open is ignored; there is nothing useful to tell the reader.
@@ -15,10 +14,13 @@ function open(url: string) {
 }
 
 function Run({ text, bold, italic, link }: DescriptionRun) {
-  const look = `${TEXT}${bold ? " font-semibold" : ""}${italic ? " italic" : ""}`
+  const tone = useTone()
+  const look = `${bold ? "font-semibold" : ""}${italic ? " italic" : ""}`
   return link ? (
     <Text
-      className={`${look} text-link`}
+      variant="second"
+      className={`${look} underline`}
+      style={{ color: tone.accent }}
       accessibilityRole="link"
       onPress={() => {
         open(link)
@@ -27,16 +29,26 @@ function Run({ text, bold, italic, link }: DescriptionRun) {
       {text}
     </Text>
   ) : (
-    <Text className={look}>{text}</Text>
+    <Text variant="second" className={look} style={{ color: tone.ink }}>
+      {text}
+    </Text>
   )
 }
 
+/** The whole text with its paragraphs and lists, in the colours of the page it stands on. */
 export function DescriptionText({ description }: { description: string }) {
+  const { ink } = useTone()
   return (
-    <View className="gap-3 self-stretch">
+    <View className="gap-2.5 self-stretch">
       {descriptionBlocks(description).map(({ mark, runs }, index) => {
         const text = (
-          <Text key={index} selectable className={`${TEXT} shrink`}>
+          <Text
+            key={index}
+            variant="second"
+            selectable
+            className="shrink"
+            style={{ color: ink }}
+          >
             {runs.map((run, place) => (
               <Run key={place} {...run} />
             ))}
@@ -44,7 +56,9 @@ export function DescriptionText({ description }: { description: string }) {
         )
         return mark ? (
           <View key={index} className="flex-row gap-2">
-            <Text className={TEXT}>{mark}</Text>
+            <Text variant="second" style={{ color: ink }}>
+              {mark}
+            </Text>
             {text}
           </View>
         ) : (

@@ -1,14 +1,12 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import deepmerge from "deepmerge"
 import { Highlighter } from "lucide-react-native"
 import { useMemo } from "react"
-import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
-import { highlightTints, highlightUnderlines } from "@/colors"
+import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { highlightTint } from "@/apple-look/reader/markColors"
+import { SwipeAway } from "@/apple-look/settings/SwipeAway"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { getHrefChapterTitle } from "@/links"
 import { chapterPage } from "@/lofi/chapterPage"
@@ -16,11 +14,10 @@ import { EmptyState } from "@/podcasts/EmptyState"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
+  useDeleteHighlightMutation,
   useGetBookHighlightsQuery,
   useGetBookPositionsQuery,
-  useGetBookPreferencesQuery,
   useGetBookQuery,
-  useGetGlobalPreferencesQuery,
 } from "@/store/localApi"
 import { getCurrentlyPlayingFormat } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
@@ -41,13 +38,14 @@ export function Highlights({
   const format = formatProp ?? selectedFormat
   const paddingBottom = useReaderFormSheetScrollPaddingBottom()
   const dispatch = useAppDispatch()
-  const { dark } = useColorTheme()
+  const page = useColorTheme()
   const { data: highlights } = useGetBookHighlightsQuery(
     bookUuid ? { bookUuid } : skipToken,
   )
   const { data: book } = useGetBookQuery(
     bookUuid ? { uuid: bookUuid } : skipToken,
   )
+  const [deleteHighlight] = useDeleteHighlightMutation()
 
   const toc =
     format === "readaloud"
@@ -90,29 +88,18 @@ export function Highlights({
     )
   }, [highlights, positions])
 
-  const { data: bookPreferences } = useGetBookPreferencesQuery(
-    bookUuid ? { uuid: bookUuid } : skipToken,
-  )
-
-  const { data: globalPreferences } = useGetGlobalPreferencesQuery()
-
-  const preferences = useMemo(
-    () =>
-      bookPreferences
-        ? globalPreferences && deepmerge(globalPreferences, bookPreferences)
-        : globalPreferences,
-    [globalPreferences, bookPreferences],
-  )
-
   if (!highlights || !bookUuid) return null
 
   if (!highlights.length) {
     return (
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom }}
+      >
         <EmptyState
           icon={Highlighter}
-          title="No highlights yet"
-          body="Press and hold the text to select it, then pick a colour."
+          title="No Highlights"
+          body="Press and hold the text to select it, then pick a color."
         />
       </ScrollView>
     )
@@ -124,52 +111,44 @@ export function Highlights({
       contentContainerClassName="pt-1"
       contentContainerStyle={{ paddingBottom }}
     >
-      {highlights.map((highlight, index) => (
-        <View key={highlight.uuid}>
-          <Button
-            onPress={async () => {
-              dispatch(
-                bookmarkPressed({
-                  bookUuid,
-                  locator: highlight.locator,
-                  timestamp: Date.now(),
-                  currentLocator: book?.position?.locator,
-                }),
-              )
-              onClose?.()
-            }}
-            variant="ghost"
-            className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
+      {highlights.map((highlight, index) => {
+        const chapter = highlightTitles[index]
+        const words = highlight.locator.text?.highlight?.trim()
+        const place = highlightPages[index]
+          ? `Page ${highlightPages[index]}`
+          : null
+        const remove = () => void deleteHighlight({ uuid: highlight.uuid })
+        return (
+          <SwipeAway
+            key={highlight.uuid}
+            label="Delete highlight"
+            ground="bg-sheet"
+            onDelete={remove}
           >
-            <Text className="text-foreground text-[17px] font-normal">
-              {highlightTitles[index]}
-            </Text>
-            {highlightPages[index] && (
-              <Text className="text-muted-foreground my-1 text-[15px]">
-                Page {highlightPages[index]}
-              </Text>
-            )}
-            {highlight.locator.text?.highlight && (
-              <Text
-                className="text-foreground text-justify text-[15px] underline decoration-solid"
-                style={{
-                  fontFamily: preferences?.typography?.fontFamily,
-                  textAlign: "left",
-                  backgroundColor:
-                    highlightTints[dark ? "dark" : "light"][highlight.color],
-                  textDecorationColor:
-                    highlightUnderlines[dark ? "dark" : "light"][
-                      highlight.color
-                    ],
-                }}
-              >
-                {highlight.locator.text.highlight}
-              </Text>
-            )}
-          </Button>
-          <View className="bg-border ml-4 h-px" />
-        </View>
-      ))}
+            <SheetRow
+              // A highlight of a picture has no words.
+              title={words || chapter}
+              lines={4}
+              line={
+                words ? [chapter, place].filter(Boolean).join(" · ") : place
+              }
+              mark={highlightTint(highlight.color, page)}
+              onRemove={remove}
+              onPress={() => {
+                dispatch(
+                  bookmarkPressed({
+                    bookUuid,
+                    locator: highlight.locator,
+                    timestamp: Date.now(),
+                    currentLocator: book?.position?.locator,
+                  }),
+                )
+                onClose?.()
+              }}
+            />
+          </SwipeAway>
+        )
+      })}
     </ScrollView>
   )
 }

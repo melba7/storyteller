@@ -2,10 +2,13 @@
 import { Stack, useRouter } from "expo-router"
 import { Layers } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
+import { PageTitle } from "@/apple-look/PageTitle"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
+import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { sortShows } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { rowHeightFor } from "@/modules/podcasts/playerFrame"
@@ -13,13 +16,14 @@ import { rowHeightFor } from "@/modules/podcasts/playerFrame"
 import { Artwork } from "./Artwork"
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
+import { Sides } from "./ResultRow"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useShowActivity, useShows } from "./hooks"
 import { useBarWord } from "./useBarWord"
 import { useLibraryView } from "./useLibraryView"
 
-const ROW_HEIGHT = 64
+const TITLE = "Arrange Shows"
 
 /**
  * The screen for arranging shows by hand. It starts from the order the library shows now.
@@ -27,7 +31,7 @@ const ROW_HEIGHT = 64
  * and switches the library to "Your order". Cancel changes nothing.
  */
 export function ArrangeShows() {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const router = useRouter()
   const barWord = useBarWord()
   const shows = useShows()
@@ -65,28 +69,41 @@ export function ArrangeShows() {
   return (
     <>
       {shows.error && ids === null ? (
-        <BelowBar>
+        <BelowBar title={TITLE}>
           <EmptyState
             icon={Layers}
             tone="error"
-            title="Couldn't load your shows"
+            title="Your Shows Couldn’t Be Read"
             body={shows.error}
-            action={{ label: "Go back", onPress: () => router.back() }}
+            action={{ label: "Back", onPress: () => router.back() }}
           />
         </BelowBar>
       ) : ids === null ? (
-        <BelowBar>
+        <BelowBar title={TITLE}>
           <RowsSkeleton />
         </BelowBar>
       ) : (
         <DragList
+          wide
           header={
-            problem ? (
-              <Text className="text-destructive py-2 text-sm">{problem}</Text>
-            ) : null
+            <>
+              <PageTitle>{TITLE}</PageTitle>
+              {problem ? (
+                <Sides>
+                  <Text
+                    variant="second"
+                    className="text-destructive py-2"
+                    accessibilityRole="alert"
+                  >
+                    {problem}
+                  </Text>
+                </Sides>
+              ) : null}
+            </>
           }
           ids={ids}
-          rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
+          rowHeight={rowHeightFor(ORDER_ROW.height, fontScale)}
+          separatorInset={ORDER_WORDS}
           onChange={setOrder}
           label={(id, index, count) =>
             `${byId.get(id)?.title ?? ""}, place ${index + 1} of ${count}`
@@ -96,10 +113,11 @@ export function ArrangeShows() {
             if (!show) return null
             return (
               <View className="flex-row items-center gap-3">
-                <Artwork uri={show.imageUrl} size={48} />
+                <Artwork uri={show.imageUrl} size={ORDER_ROW.picture} />
                 <Text
-                  className="flex-1 font-semibold"
-                  numberOfLines={2}
+                  variant="queueTitle"
+                  className="flex-1"
+                  numberOfLines={1}
                   maxFontSizeMultiplier={1.5}
                 >
                   {show.title}
@@ -110,7 +128,8 @@ export function ArrangeShows() {
         />
       )}
       <ScreenBar
-        title="Arrange"
+        large
+        title={TITLE}
         left={
           <Stack.Toolbar.Button
             {...barWord("Cancel", "xmark")}

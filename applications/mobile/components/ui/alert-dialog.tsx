@@ -7,6 +7,7 @@ import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens"
 import { buttonTextVariants, buttonVariants } from "@/components/ui/button"
 import { NativeOnlyAnimatedView } from "@/components/ui/native-only-animated-view"
 import { TextClassContext } from "@/components/ui/text"
+import { TYPE } from "@/apple-look/type"
 import { cn } from "@/lib/utils"
 
 import { PortalContext } from "./portal-context"
@@ -66,7 +67,7 @@ function AlertDialogContent({
       <AlertDialogOverlay>
         <AlertDialogPrimitive.Content
           className={cn(
-            "bg-popover z-50 flex w-full max-w-full flex-col gap-4 rounded-[20px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
+            "bg-popover z-50 flex w-full max-w-full flex-col gap-4 rounded-[26px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
             Platform.select({
               web: "animate-in fade-in-0 zoom-in-95 duration-200",
             }),
@@ -106,7 +107,7 @@ function AlertDialogTitle({
   React.RefAttributes<AlertDialogPrimitive.TitleRef>) {
   return (
     <AlertDialogPrimitive.Title
-      className={cn("text-foreground text-[17px] font-semibold", className)}
+      className={cn("text-foreground", TYPE.rowTitle, className)}
       {...props}
     />
   )
@@ -119,7 +120,7 @@ function AlertDialogDescription({
   React.RefAttributes<AlertDialogPrimitive.DescriptionRef>) {
   return (
     <AlertDialogPrimitive.Description
-      className={cn("text-muted-foreground text-[15px]", className)}
+      className={cn("text-muted-foreground", TYPE.second, className)}
       {...props}
     />
   )
@@ -133,7 +134,7 @@ function AlertDialogAction({
   return (
     <TextClassContext.Provider value={buttonTextVariants({ className })}>
       <AlertDialogPrimitive.Action
-        className={cn(buttonVariants(), className)}
+        className={cn(buttonVariants({ size: "lg" }), className)}
         {...props}
       />
     </TextClassContext.Provider>
@@ -150,7 +151,10 @@ function AlertDialogCancel({
       value={buttonTextVariants({ className, variant: "secondary" })}
     >
       <AlertDialogPrimitive.Cancel
-        className={cn(buttonVariants({ variant: "secondary" }), className)}
+        className={cn(
+          buttonVariants({ variant: "secondary", size: "lg" }),
+          className,
+        )}
         {...props}
       />
     </TextClassContext.Provider>

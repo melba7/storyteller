@@ -3,10 +3,13 @@
 // The widget shows the book and the podcast episode that played last. A tap on one opens the app
 // with a link that names it, and the app plays it on from its place (lofi/continueListening.ts).
 
+export type ContinueBook = {
+  book: string
+  format: "readaloud" | "audiobook"
+}
+
 /** What a tap on the widget continues. */
-export type Continue =
-  | { book: string; format: "readaloud" | "audiobook" }
-  | { episode: string }
+export type Continue = ContinueBook | { episode: string }
 
 /** The link the widget opens the app with. */
 export function continueLink(what: Continue): string {

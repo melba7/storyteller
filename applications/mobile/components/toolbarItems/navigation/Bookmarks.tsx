@@ -1,14 +1,11 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { Bookmark, Trash2 } from "lucide-react-native"
+import { Bookmark } from "lucide-react-native"
 import { useMemo } from "react"
-import { View } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
-import Swipeable from "react-native-gesture-handler/ReanimatedSwipeable"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { SwipeAway } from "@/apple-look/settings/SwipeAway"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
 import { getHrefChapterTitle } from "@/links"
 import { chapterPage } from "@/lofi/chapterPage"
 import { getAudiobookLocatorDetails } from "@/modules/readium"
@@ -112,15 +109,28 @@ export function Bookmarks({
     )
   }, [audiobookBookmarkDetails, format])
 
+  const remove = (bookmark: { bookUuid: UUID; uuid: UUID }) =>
+    void deleteBookmarks({
+      bookUuid: bookmark.bookUuid,
+      bookmarkUuids: [bookmark.uuid],
+    })
+
   if (!bookmarks || !bookUuid) return null
 
   if (!bookmarks.length) {
     return (
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom }}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, paddingBottom }}
+      >
         <EmptyState
           icon={Bookmark}
-          title="No bookmarks yet"
-          body="Press the bookmark icon in the toolbar to add one."
+          title="No Bookmarks"
+          body={
+            format === "audiobook"
+              ? "Choose Add Bookmark in the player’s menu, and the place is kept here."
+              : "Tap the bookmark while you read, and the page is kept here."
+          }
         />
       </ScrollView>
     )
@@ -133,65 +143,43 @@ export function Bookmarks({
       contentContainerStyle={{ paddingBottom }}
     >
       {sortedBookmarks.map((bookmark, index) => (
-        <Swipeable
+        <SwipeAway
           key={bookmark.uuid}
-          renderRightActions={() => (
-            <Button
-              className="align-center h-full w-20 justify-center rounded-none sm:h-full sm:w-20"
-              variant="destructive"
-              accessibilityLabel="Delete bookmark"
-              onPress={() => {
-                deleteBookmarks({
-                  bookUuid: bookmark.bookUuid,
-                  bookmarkUuids: [bookmark.uuid],
-                })
-              }}
-            >
-              <Icon as={Trash2} size={24} className="text-white" />
-            </Button>
-          )}
+          label="Delete bookmark"
+          ground="bg-sheet"
+          onDelete={() => {
+            remove(bookmark)
+          }}
         >
-          <View className="bg-background">
-            <Button
-              onPress={() => {
-                dispatch(
-                  bookmarkPressed({
-                    bookUuid,
-                    locator: bookmark.locator,
-                    timestamp: Date.now(),
-                    currentLocator: book?.position?.locator,
-                  }),
-                )
-                onClose?.()
-              }}
-              variant="ghost"
-              className="active:bg-secondary min-h-11 h-auto flex-col items-start rounded-none px-4 py-3 sm:h-auto"
-            >
-              {format === "audiobook" ? (
-                <>
-                  <Text className="text-foreground text-[17px] font-normal">
-                    {audiobookBookmarkDetails[index]?.title}
-                  </Text>
-                  <Text className="text-muted-foreground mt-0.5 text-[15px]">
-                    Timestamp {audiobookBookmarkTimestamps[index]}
-                  </Text>
-                </>
-              ) : (
-                <>
-                  <Text className="text-foreground text-[17px] font-normal">
-                    {bookmarkTitles[index]}
-                  </Text>
-                  {bookmarkPages[index] && (
-                    <Text className="text-muted-foreground mt-0.5 text-[15px]">
-                      Page {bookmarkPages[index]}
-                    </Text>
-                  )}
-                </>
-              )}
-            </Button>
-            <View className="bg-border ml-4 h-px" />
-          </View>
-        </Swipeable>
+          <SheetRow
+            title={
+              format === "audiobook"
+                ? audiobookBookmarkDetails[index]?.title
+                : bookmarkTitles[index]
+            }
+            line={
+              format === "audiobook"
+                ? `Timestamp ${audiobookBookmarkTimestamps[index]}`
+                : bookmarkPages[index]
+                  ? `Page ${bookmarkPages[index]}`
+                  : null
+            }
+            onRemove={() => {
+              remove(bookmark)
+            }}
+            onPress={() => {
+              dispatch(
+                bookmarkPressed({
+                  bookUuid,
+                  locator: bookmark.locator,
+                  timestamp: Date.now(),
+                  currentLocator: book?.position?.locator,
+                }),
+              )
+              onClose?.()
+            }}
+          />
+        </SwipeAway>
       ))}
     </ScrollView>
   )
