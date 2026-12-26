@@ -57,6 +57,19 @@ describe("the tab bar of an app that starts on an open iPhone Duo", () => {
     )
   })
 
+  it("stands in its place, too, when iOS laid it out as large as the screen", () => {
+    // It did so now and then when the phone was opened under a menu that was still opening.
+    const guard = read("modules/podcasts/ios/TabBarGuard.swift")
+    expect(guard).toContain(
+      "tabs.tabBar.frame.size == view.bounds.size else { return }",
+    )
+    // While the phone is opened, when that has ended, and once more a moment later.
+    expect(guard.split("putRight(tabs)")).toHaveLength(4)
+    expect(guard).toMatch(/alongsideTransition: \{ _ in putRight\(tabs\) \}/)
+    const told = guard.indexOf("before(tabs, grows, size, coordinator)")
+    expect(guard.indexOf("moves.animate(")).toBeGreaterThan(told)
+  })
+
   it("is guarded from the app's start", () => {
     expect(read("modules/podcasts/ios/PodcastsAppDelegate.swift")).toContain(
       "TabBarGuard.install()",

@@ -126,15 +126,16 @@ Files and folders that belong to the fork, which upstream never touches:
   keeps iOS's swipe back off it (`OwnSwipeView.swift`), the guard that lets go
   of the button under a finger that swipes back (`PageSwipeGuard.swift`), the
   guard that lets a slow tap on a cover with a menu open it
-  (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
-  iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
-  the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that
-  takes the library's picture of a page off again when the page only changed its
-  place (`MovedPageGuard.swift`), the guard that puts a page's title into the
-  row of the bar's buttons (`PageTitleGuard.swift`), the guard that keeps a page
-  at its top when the phone is folded or turned, and brings it there when its
-  tab is tapped again (`PageTopGuard.swift`), the guard that has every size of a
-  cover made from the whole picture and not from a smaller size
+  (`SlowTapGuard.swift`), the guard that gives an app its tab bar when it starts
+  on the open iPhone Duo, and keeps the bar in its place while the phone is
+  opened (`TabBarGuard.swift`), the guard that keeps the mark in the tab bar
+  from sliding at a start (`TabMarkGuard.swift`), the guard that takes the
+  library's picture of a page off again when the page only changed its place
+  (`MovedPageGuard.swift`), the guard that puts a page's title into the row of
+  the bar's buttons (`PageTitleGuard.swift`), the guard that keeps a page at its
+  top when the phone is folded or turned, and brings it there when its tab is
+  tapped again (`PageTopGuard.swift`), the guard that has every size of a cover
+  made from the whole picture and not from a smaller size
   (`CoverCopyGuard.swift`), and the guard against iOS 27's search field, which
   could make the app stand still for good (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and

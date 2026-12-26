@@ -2,8 +2,8 @@
 //
 // The tab bar is there whatever size the tabs come onto the screen in. iOS makes it for the size that
 // the tabs' view has at that moment, and does not make it anew when only the view changes afterwards.
-// Two things went wrong on an iPhone Duo, and both times the bar was missing until the phone was
-// closed or turned again:
+// Three things went wrong on an iPhone Duo, and each time until the phone was closed or turned again.
+// The first two times the bar was missing:
 //
 // 1. The app starts on the open phone. react-native-screens 4.30 puts the view there in another size
 //    than the window's and only then stretches it. Now it has its size first, as in 4.31. With that
@@ -11,6 +11,10 @@
 // 2. The phone is opened, closed or turned while a page like the reader covers the tabs, which are
 //    off the screen then. iOS tells them the new size, but their view keeps the old one until it comes
 //    back. Now it gets the new one before iOS tells them.
+// 3. The phone is opened or closed while iOS is busy, for example with a menu that is still opening.
+//    Now and then it lays the tabs out for the new size before the bar has left its place at the side.
+//    The bar was as large as the screen then, with its buttons at the very edge, and the page kept a
+//    whole screen free at its end. The same layout once more puts it right.
 
 import UIKit
 
@@ -24,7 +28,7 @@ enum TabBarGuard {
   /// Called once, while the app launches.
   static func install() {
     sizeAtTheStart()
-    sizeWhileCovered()
+    sizeOfTheWindow()
   }
 
   private static func sizeAtTheStart() {
@@ -47,7 +51,7 @@ enum TabBarGuard {
       tabsHost, arrives, imp_implementationWithBlock(sized), method_getTypeEncoding(method))
   }
 
-  private static func sizeWhileCovered() {
+  private static func sizeOfTheWindow() {
     let grows = #selector(UIViewController.viewWillTransition(to:with:))
     guard let tabBars = NSClassFromString("RNSTabBarController"),
       let method = class_getInstanceMethod(tabBars, grows)
@@ -62,8 +66,26 @@ enum TabBarGuard {
         host.layoutIfNeeded()
       }
       before(tabs, grows, size, coordinator)
+      guard let tabs = tabs as? UITabBarController,
+        let moves = coordinator as? UIViewControllerTransitionCoordinator
+      else { return }
+      moves.animate(
+        alongsideTransition: { _ in putRight(tabs) },
+        completion: { _ in
+          putRight(tabs)
+          // iOS may have moved the bar only now.
+          DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { putRight(tabs) }
+        })
     }
     class_replaceMethod(
       tabBars, grows, imp_implementationWithBlock(sized), method_getTypeEncoding(method))
+  }
+
+  /// No bar is as large as the screen.
+  private static func putRight(_ tabs: UITabBarController) {
+    guard let view = tabs.viewIfLoaded, tabs.tabBar.frame.size == view.bounds.size else { return }
+    tabs.tabBar.setNeedsLayout()
+    view.setNeedsLayout()
+    view.layoutIfNeeded()
   }
 }
