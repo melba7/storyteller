@@ -41,6 +41,13 @@ describe("a name after the words that name a sponsor", () => {
     ["This show is brought to you by Marlow's. Marlow's has it.", "Marlow's"],
     ["brought to you by Marlow's Garden Tools, for", "Marlow's Garden Tools"],
     ["Presented by Marlow's own", "Marlow"],
+    // A plain word with a capital belongs to the name.
+    ["Support for this show comes from Capital One, offering", "Capital One"],
+    ["This podcast is supported by The New York Times.", "New York Times"],
+    ["Our sponsor this week is New Lantern. It works.", "New Lantern"],
+    ["brought to you by Our Place. Cook in it.", "Our Place"],
+    ["sponsored by Great Wolf Lodge and it is fun", "Great Wolf Lodge"],
+    ["brought to you by the new season of the Lantern, only on", "Lantern"],
   ])("%s", (words, expected) => {
     expect(name(words)).toBe(expected)
   })

@@ -1,5 +1,5 @@
 // LOFI-FORK: an ad's words, and the names among them (see adNames.ts, FORK.md).
-import { COMMON, WRITTEN } from "./adNameWords"
+import { COMMON, FILLERS, WHOLE, WRITTEN } from "./adNameWords"
 import { foldText } from "./transcriptLines"
 
 /** A name has at most so many words. */
@@ -58,10 +58,31 @@ const isNamed = (word: Word | undefined): word is Word =>
 export const joined = (words: readonly Word[]) =>
   words.map(({ key }) => key).join("")
 
+/**
+ * "New" of "New Balance", "Our" of "Our Place": such a word belongs to the name behind it when it
+ * has a capital in the middle of a sentence.
+ */
+export function opensName(words: readonly Word[], at: number): boolean {
+  const [word, next] = words.slice(at, at + 2)
+  if (!word || !next || word.first || word.end !== "") return false
+  const isPlain = ({ key }: Word) => FILLERS.has(key) || COMMON.has(key)
+  return (
+    word.key !== "the" &&
+    isPlain(word) &&
+    isCapital(word) &&
+    !isPlain(next) &&
+    isCapital(next)
+  )
+}
+
+/** "One" of "Capital One": elsewhere it begins a sentence whose full stop is missing. */
+const endsName = (words: readonly Word[], at: number) =>
+  WHOLE.has(joined(words.slice(Math.max(0, at - 1), at + 1)))
+
 /** As many words from `at` on as have a capital side by side. */
 function capitalsAt(words: readonly Word[], at: number): Word[] {
   let to = at
-  while (isNamed(words[to])) {
+  while (isNamed(words[to]) || (to > at && endsName(words, to))) {
     to += 1
     if (words[to - 1]?.end !== "") break
   }

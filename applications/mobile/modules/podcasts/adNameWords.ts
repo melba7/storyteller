@@ -29,6 +29,9 @@ export const COMMON = set(`
   mr mrs ms dr
 `)
 
+/** Names whose second word is one of those. */
+export const WHOLE = set("capitalone deleteme")
+
 /** Said often and always with a capital, but nobody pays for them. */
 export const NOBODY = set(`
   america american americans english europe european unitedstates newyork newyorkcity losangeles

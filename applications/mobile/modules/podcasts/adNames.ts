@@ -2,6 +2,7 @@ import {
   MOST_WORDS,
   type Word,
   joined,
+  opensName,
   placesOf,
   runAt,
   spaced,
@@ -94,6 +95,7 @@ function nameAfter(
   while (at - from < MOST_FILLERS) {
     const word = words[at]
     if (!word) return null
+    if (opensName(words, at)) break
     // "NPR sponsor Harbor Bank": the network says whose sponsor it is.
     const isNetwork = own.has([word]) && words[at + 1]?.key === "sponsor"
     if (!FILLERS.has(word.key) && !isNetwork) break
@@ -102,7 +104,8 @@ function nameAfter(
   }
   const site = sites.find((one) => one.at === at)
   if (site) return site
-  const run = runAt(words, at)
+  const opening = words.slice(at, opensName(words, at) ? at + 1 : at)
+  const run = [...opening, ...runAt(words, at + opening.length)]
   if (run.length === 0) {
     // In small letters it is a name only when an address says so.
     const known = sites.find((one) =>
