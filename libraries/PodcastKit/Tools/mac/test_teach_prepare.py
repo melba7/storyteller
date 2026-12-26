@@ -116,6 +116,18 @@ class OrderTests(Prepare):
         self.assertTrue(any("cannot be used" in line for line in self.said))
         self.assertEqual(self.titles(), ["A"])
 
+    def test_only_phone_takes_the_phones_list_and_nothing_from_the_feeds(self):
+        self.write_queue([queued(1, published=NOW - 900 * HOUR), queued(2)])
+        feeds = {SHOW["feed"]: feed_of(("a1", "A new", 5, "https://cdn/a1.mp3"))}
+        self.assertEqual(self.run_pick("--only-phone", feeds=feeds), 0, self.said)
+        self.assertEqual(self.titles(), ["Episode 1", "Episode 2"])
+
+    def test_only_phone_with_no_list_is_nothing_to_do(self):
+        feeds = {SHOW["feed"]: feed_of(("a1", "A new", 5, "https://cdn/a1.mp3"))}
+        self.assertEqual(self.run_pick("--only-phone", feeds=feeds), 3)
+        self.assertEqual(self.said, ["There is nothing to prepare: no episode is on the phone's list."])
+        self.assertEqual(self.titles(), [])
+
     def test_a_feed_episode_with_no_guid_is_left_out_because_the_phone_cannot_match_it(self):
         feeds = {SHOW["feed"]: feed_of(("", "No guid", 5, "https://cdn/n.mp3"),
                                        ("g", "Has one", 6, "https://cdn/h.mp3"))}
@@ -170,6 +182,13 @@ class LanguageTests(Prepare):
         self.assertEqual(self.run_pick(feeds={SHOW["feed"]: self.feed_in("de")}), 0)
         self.assertEqual(self.titles(), ["Episode 1"])
         self.assertFalse(any("not in English" in line for line in self.said))
+
+    def test_only_phone_counts_only_the_other_languages_of_the_phones_list(self):
+        self.write_queue([queued(1, feed=SHOW["feed"], guid="p1")])
+        feeds = {SHOW["feed"]: self.feed_in("de-DE", ("a1", "Eins", 5, "https://cdn/1.mp3"))}
+        self.assertEqual(self.run_pick("--only-phone", feeds=feeds), 3)
+        self.assertEqual(self.said[-1], "There is nothing to prepare: no episode is on the phone's list. "
+                                        "1 episode of shows not in English was left out.")
 
     def test_a_phones_list_episode_of_an_english_followed_show_stays(self):
         self.write_queue([queued(1, feed=SHOW["feed"], guid="p1")])

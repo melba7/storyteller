@@ -5,11 +5,12 @@ Standard library only. teach-prepare.sh runs it first. It is the nightly read-ah
 (teach_ahead.py) for every show and not only for the phone's list:
 
   teach_prepare.py pick --budget NAME [--folder F] [--queue FILE] [--shows FILE] [--cap 35]
-                        [--most 6] [--hours 72] [--estimate 0.19] [--reserve 1.00]
+                        [--most 6] [--hours 72] [--estimate 0.19] [--reserve 1.00] [--only-phone]
 
 The candidates, in this order: the episodes of the phone's list of next episodes (as teach_ahead.py
 reads it, whatever their age; a missing, empty or unusable list is said and is not a stop), then
-the episodes of every show the Mac follows that came out in the last --hours, newest first. A show
+the episodes of every show the Mac follows that came out in the last --hours, newest first. With
+--only-phone it stays at the phone's list. A show
 whose feed states a language that does not start with "en" is left out (a feed with none counts as
 English), because the writing down listens for English; the pick says how many episodes that was (an episode of the phone's list of such a show is left
 out too; one of a show the Mac does not follow stays). An
@@ -164,14 +165,17 @@ def pick(options, say, defaults, now, load_shows, fetch, sleep):
         shows = []
     moment = int(now())
     more, foreign, other_keys = feed_items(shows, moment - options.hours * 3600, say, fetch, sleep)
+    if options.only_phone:  # the feeds are read all the same: they tell which shows are not in English
+        more, foreign = [], 0
     # An episode of the phone's list of a followed show that is not in English is left out too. A show
     # the Mac does not follow has no known language and stays.
     kept = [one for one in items if teach_feed.feed_key(one["feed"]) not in other_keys]
     foreign += len(items) - len(kept)
     items = kept + more
     if not items:
-        say("There is nothing to prepare: no episode on the phone's list and none of your shows has "
-            "a new one in the last %d hours.%s" % (options.hours, left_out(foreign)))
+        say(("There is nothing to prepare: no episode is on the phone's list." if options.only_phone else
+             "There is nothing to prepare: no episode on the phone's list and none of your shows has "
+             "a new one in the last %d hours." % options.hours) + left_out(foreign))
         return NOTHING
     try:
         with teach_store.run_lock(folder):
@@ -200,6 +204,7 @@ def main(argv, say=print, defaults=default_folders, now=time.time, load_shows=pr
     parser.add_argument("--reserve", type=night.positive)
     parser.add_argument("--most", type=int, default=MOST)
     parser.add_argument("--hours", type=night.positive, default=HOURS)
+    parser.add_argument("--only-phone", action="store_true")
     try:
         options = parser.parse_args(argv)
     except SystemExit as stop:

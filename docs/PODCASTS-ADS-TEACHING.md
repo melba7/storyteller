@@ -554,14 +554,17 @@ Access for `/bin/bash`), and the Mac and iCloud have room. If not, it says why
 in the log and ends the hour before anything is picked, downloaded or marked, so
 nothing is spent in an hour that cannot publish. Then it:
 
-1. picks up to 6 episodes (`teach_prepare.py pick`): the phone's list of next
-   episodes first, whatever their age, then the episodes of every followed show
-   that came out in the last 72 hours, newest first. A show whose feed states a
-   language other than English is left out, because the writing down listens for
-   English, and the pick says how many episodes that was. Known episodes
-   (marked, in the teaching set, in `ahead.json`), exam and shelf episodes, and
-   feed episodes with no guid are left out. The picked ones are written to
-   `ahead.json`, `episodes.json` and `prepared.json` (as picked, no file yet);
+1. picks up to 6 episodes of the phone's list of next episodes, whatever their
+   age (`teach_prepare.py pick --only-phone`); in all others the phone finds the
+   ads by itself. With `TEACH_PREPARE_WHICH=all` the episodes of every followed
+   show that came out in the last 72 hours come after them, newest first (so it
+   was until December 2026, for about $27 of Claude usage a week). A show whose
+   feed states a language other than English is left out, because the writing
+   down listens for English, and the pick says how many episodes that was. Known
+   episodes (marked, in the teaching set, in `ahead.json`), exam and shelf
+   episodes, and feed episodes with no guid are left out. The picked ones are
+   written to `ahead.json`, `episodes.json` and `prepared.json` (as picked, no
+   file yet);
 2. downloads them and writes down what is said (`--only-ahead` on the weekly
    tools);
 3. has Claude mark the ads, under the budget `prepare-<ISO year>-W<ISO week>`;

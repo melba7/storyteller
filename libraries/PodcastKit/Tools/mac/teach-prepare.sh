@@ -1,13 +1,13 @@
 #!/bin/bash
 # Not double-clicked: the launchd job "com.storyteller-lofi.podcast-prepare" runs it every 20 minutes
-# (at 5, 25 and 45 minutes past the hour; Install episode preparing.command sets that up). It prepares the new episodes of every show you
-# follow, so the phone can play the very file the Mac marked, and the Mac's times for the ads hold to
-# the frame:
+# (at 5, 25 and 45 minutes past the hour; Install episode preparing.command sets that up). It prepares the episodes you are about to
+# play, so the phone can play the very file the Mac marked, and the Mac's times for the ads hold to
+# the frame. In all others the phone finds the ads by itself:
 #   0. reads what you tapped on the phone (Undo, Skip ad) and turns it into short lines per show for
 #      the marking (teach_taps.py learn). It never stops the run and never spends anything
-#   1. picks up to 6 new episodes: the phone's list of next episodes first, then every followed show's
-#      episodes of the last 72 hours, newest first (teach_prepare.py pick). The moment they are picked, before anything is downloaded or marked,
-#      they are told to the phone as "coming" in ahead-ads.json (teach_coming_publish.py)
+#   1. picks up to 6 new episodes from the phone's list of next episodes (teach_prepare.py pick). With TEACH_PREPARE_WHICH=all
+#      every followed show's episodes of the last 72 hours come after them, newest first. The moment they are picked, before anything is
+#      downloaded or marked, they are told to the phone as "coming" in ahead-ads.json (teach_coming_publish.py)
 #   2. downloads them, with the teaching run's size and disk limits (teach_collect.py --only-ahead)
 #   3. writes down what is said in them (podcast-transcribe, after building it)
 #   4. has Claude mark the ads in them (teach_label.py --only-ahead), under the budget
@@ -53,7 +53,8 @@
 # TEACH_PREPARE_ESTIMATE (dollars one episode is expected to cost, 0.19, used by the pick),
 # TEACH_PREPARE_RESERVE (dollars the pick and the marking keep below the cap, 1.00), TEACH_PREPARE_MOST
 # (episodes a run, 6; the weekly cap and not the number of runs limits the spending: the budget is one
-# for the whole week and is checked before every call) and TEACH_PREPARE_OWN_GB (the most GB of audio this job's own episodes keep on
+# for the whole week and is checked before every call), TEACH_PREPARE_WHICH (which episodes are picked: "next", the ones you are about
+# to play, or "all", those and the new ones of every show you follow) and TEACH_PREPARE_OWN_GB (the most GB of audio this job's own episodes keep on
 # this Mac, 25: the copies waiting for their second download count; other audio in the teaching
 # folder from earlier runs does not). For the tests, TEACH_TOOLS, TEACH_KIT and TEACH_FOLDER can be set too.
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -65,6 +66,8 @@ CAP="${TEACH_PREPARE_CAP:-35}"
 ESTIMATE="${TEACH_PREPARE_ESTIMATE:-0.19}"
 RESERVE="${TEACH_PREPARE_RESERVE:-1.00}"
 MOST="${TEACH_PREPARE_MOST:-6}"
+ONLY="--only-phone"
+[ "${TEACH_PREPARE_WHICH:-next}" = "all" ] && ONLY=""
 OWN_GB="${TEACH_PREPARE_OWN_GB:-25}"
 LOG_FOLDER="$HOME/Storyteller Lofi/logs"
 LOG="$LOG_FOLDER/podcast-prepare.log"
@@ -185,7 +188,7 @@ if [ "$?" -ne 0 ]; then
   STATUS=1
 fi
 
-step "Step 1 of 7: choosing this run's episodes" python3 -u "$TOOLS/teach_prepare.py" pick --folder "$FOLDER" --budget "$BUDGET" --cap "$CAP" --estimate "$ESTIMATE" --reserve "$RESERVE" --most "$MOST"
+step "Step 1 of 7: choosing this run's episodes" python3 -u "$TOOLS/teach_prepare.py" pick --folder "$FOLDER" --budget "$BUDGET" --cap "$CAP" --estimate "$ESTIMATE" --reserve "$RESERVE" --most "$MOST" $ONLY
 PICKED="$?"
 if [ "$PICKED" -ne 0 ] && [ "$PICKED" -ne 3 ]; then
   say "Choosing this run's episodes did not work (see above), so nothing was prepared."

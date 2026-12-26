@@ -1312,13 +1312,14 @@ from, so install it again if you move that folder.
 ### Episode preparing
 
 `Install episode preparing.command` sets up a job that runs `teach-prepare.sh`
-once an hour. The Mac prepares the new episodes of every show you follow, and
-the phone plays the very file the Mac marked, so the Mac's times for the ads
-hold to the frame. A host puts other ads into every download, so marks made on
-the Mac's copy do not hold on the phone's own copy; on the same copy they do. It
-takes the place of the nightly read-ahead: the installer turns that job off when
-it is on. It first says what it will do, what it costs and how much iCloud it
-takes, and asks you to type `yes`; it installs nothing otherwise.
+once an hour. The Mac prepares the episodes you are about to play, and the phone
+plays the very file the Mac marked, so the Mac's times for the ads hold to the
+frame. In all other episodes the phone finds the ads by itself. A host puts
+other ads into every download, so marks made on the Mac's copy do not hold on
+the phone's own copy; on the same copy they do. It takes the place of the
+nightly read-ahead: the installer turns that job off when it is on. It first
+says what it will do, what it costs and how much iCloud it takes, and asks you
+to type `yes`; it installs nothing otherwise.
 
 Each hour the job first checks that its audio can reach iCloud
 (`teach_prepared.py ready`): the iCloud copy of the phone's folder is there, a
@@ -1328,15 +1329,18 @@ room. When one of these is not so, it says why in the log and ends the hour
 before picking, downloading or marking anything, so it spends nothing in an hour
 that cannot publish. Then it does this:
 
-1. It picks up to 6 episodes (`teach_prepare.py pick`): first the phone's list
-   of next episodes, whatever their age, then the episodes of every show you
-   follow that came out in the last 72 hours, newest first. An episode that is
-   already marked or in the teaching set is left out, and so is one of the exam
-   or the shelf, and an episode of a feed with no guid (the phone cannot match
-   it). A show whose feed states a language that does not start with "en" is
-   left out too (a feed with no language counts as English), because the writing
-   down listens for English; the pick says how many episodes that was. A feed
-   that cannot be read is said in one line and passed over.
+1. It picks up to 6 episodes from the phone's list of next episodes, whatever
+   their age (`teach_prepare.py pick --only-phone`). That list has 12 at most:
+   what is in Up Next, then the newest unplayed episode of each show you played
+   in the last two weeks. With `TEACH_PREPARE_WHICH=all` the episodes of every
+   show you follow that came out in the last 72 hours come after them, newest
+   first (so it was until December 2026). An episode that is already marked or
+   in the teaching set is left out, and so is one of the exam or the shelf, and
+   an episode of a feed with no guid (the phone cannot match it). A show whose
+   feed states a language that does not start with "en" is left out too (a feed
+   with no language counts as English), because the writing down listens for
+   English; the pick says how many episodes that was. A feed that cannot be read
+   is said in one line and passed over.
 2. It downloads them, writes down what is said and has Claude mark the ads, with
    the same tools as the nightly read-ahead (all with `--only-ahead`). Each week
    has its own budget, `prepare-<year>-W<week>`, with a hard stop at $35 a week

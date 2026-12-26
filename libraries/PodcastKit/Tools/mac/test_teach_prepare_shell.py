@@ -126,6 +126,13 @@ class HourTests(Setup):
         self.assertRegex(budget, r"^prepare-\d{4}-W\d{2}$")
         self.assertIn("--budget %s " % budget, label + " ")
 
+    def test_only_the_episodes_you_play_next_are_picked_unless_all_are_asked_for(self):
+        self.hour()
+        self.assertIn(" --only-phone", self.line("teach_prepare.py"))
+        open(self.calls, "w").close()
+        self.hour(TEACH_PREPARE_WHICH="all")
+        self.assertNotIn("--only-phone", self.line("teach_prepare.py"))
+
     def test_the_budget_is_the_iso_year_and_week(self):
         week = subprocess.run(["date", "+%G-W%V"], capture_output=True, text=True).stdout.strip()
         self.hour()

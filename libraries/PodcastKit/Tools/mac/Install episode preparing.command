@@ -1,7 +1,7 @@
 #!/bin/bash
 # Double-click in Finder. Sets up a launchd job, "com.storyteller-lofi.podcast-prepare", that runs
-# teach-prepare.sh from this folder every 20 minutes (at 5, 25 and 45 minutes past the hour): the Mac picks the new episodes of every show you
-# follow, has Claude mark their ads, finds the exact borders with a second download, puts its copy
+# teach-prepare.sh from this folder every 20 minutes (at 5, 25 and 45 minutes past the hour): the Mac picks the episodes you are about to
+# play, has Claude mark their ads, finds the exact borders with a second download, puts its copy
 # of the audio into the phone's iCloud folder, and tells the phone where the ads are in that very
 # file. It says what it will do first and installs only after you type yes. Double-click it again
 # any time: it replaces the job, it does not add a second one. It takes the place of the nightly
@@ -75,7 +75,7 @@ fi
 
 echo "This sets up a job that runs every 20 minutes (at 5, 25 and 45 minutes past the hour). Each time it:"
 echo "  - tells the phone which episodes are coming, so it waits for the Mac's copy,"
-echo "  - picks up to 6 new episodes: first the ones the phone expects to play next, then the newest of every show you follow (the last 3 days),"
+echo "  - picks up to 6 new episodes, the ones the phone expects to play next,"
 echo "  - downloads them and writes down what is said in them,"
 echo "  - has Claude mark the ads in them,"
 echo "  - downloads each a second time to find where the ads begin and end to the frame,"
