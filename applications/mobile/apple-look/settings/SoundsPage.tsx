@@ -6,6 +6,7 @@ import { LofiAtmosphereControls } from "@/lofi/LofiAtmosphereControls"
 import { useLofiAtmosphere } from "@/lofi/useLofiAtmosphere"
 import { EmptyState } from "@/podcasts/EmptyState"
 
+import { SceneSoundsBooks } from "./SceneSoundsBooks"
 import { SettingsPage } from "./SettingsPage"
 import { SoundsFolder } from "./SoundsFolder"
 import { SwitchRow } from "./rows"
@@ -50,6 +51,7 @@ export function SoundsPage() {
               onChange={(on) => void atmosphere.setOneShots(on)}
             />
           </GroupedSection>
+          <SceneSoundsBooks status={status} />
           <SoundsFolder atmosphere={atmosphere} status={status} />
         </>
       ) : null}
