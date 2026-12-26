@@ -9,7 +9,8 @@
 // library's part. It ends the press from the root of the pages, and looks for that root only when
 // one of its gestures comes to life: twice, and in vain while the page is not on the screen yet.
 // The rows of Up Next come with their page, so a swipe there also opened the episode, until some
-// other row had led the library to the root. The guard ends the press under every one of its drags.
+// other row had led the library to the root. In the sheets it never finds one. The guard ends the
+// press under every one of its drags, in the moment the drag begins.
 //
 // A page that grew out of a cover has a swipe back of its own, and the stack it lies in has one for
 // its left edge. iOS lets only one of them begin, but react-native-screens answers for the stack
@@ -23,21 +24,35 @@ import UIKit
 final class PageSwipeGuard: NSObject {
   private static let shared = PageSwipeGuard()
 
+  private typealias Change = @convention(c) (UIGestureRecognizer, Selector, Int) -> Void
+
+  /// Called once, while the app launches. A gesture tells its targets that it began a little later,
+  /// and while the app was busy the finger was up by then: the swipe was a tap as well. So the
+  /// library's drags are asked where they change.
+  static func install() {
+    let change = NSSelectorFromString("setState:")
+    guard let drag = NSClassFromString("RNBetterPanGestureRecognizer"),
+      let method = class_getInstanceMethod(drag, change)
+    else { return }
+    let before = unsafeBitCast(method_getImplementation(method), to: Change.self)
+    let guarded: @convention(block) (UIGestureRecognizer, Int) -> Void = { drag, state in
+      before(drag, change, state)
+      if state == UIGestureRecognizer.State.began.rawValue { endPress(under: drag.view) }
+    }
+    let implementation = imp_implementationWithBlock(guarded)
+    // The library's class only inherits the method, so it gets its own and no other gesture changes.
+    if !class_addMethod(drag, change, implementation, method_getTypeEncoding(method)) {
+      method_setImplementation(method, implementation)
+    }
+  }
+
   /// Called for every touch, with the view under the finger.
   static func watch(around view: UIView) {
     // iOS takes no notice of a target that a gesture already has.
-    for drag in swipes(around: view) + libraryDrags(around: view) {
-      drag.addTarget(shared, action: #selector(changed))
+    for swipe in swipes(around: view) {
+      swipe.addTarget(shared, action: #selector(changed))
     }
     leaveOneWayBack(around: view)
-  }
-
-  /// The gesture library's own drags on the views around one.
-  private static func libraryDrags(around view: UIView) -> [UIGestureRecognizer] {
-    guard let drag = NSClassFromString("RNBetterPanGestureRecognizer") else { return [] }
-    return sequence(first: view, next: \.superview).flatMap { place in
-      (place.gestureRecognizers ?? []).filter { $0.isKind(of: drag) }
-    }
   }
 
   /// The pages' own swipes that their stacks already wait for.
@@ -96,9 +111,9 @@ final class PageSwipeGuard: NSObject {
     }
   }
 
-  @objc private func changed(_ drag: UIGestureRecognizer) {
-    guard drag.state == .began else { return }
-    Self.endPress(under: drag.view)
+  @objc private func changed(_ swipe: UIGestureRecognizer) {
+    guard swipe.state == .began else { return }
+    Self.endPress(under: swipe.view)
   }
 
   @objc private func came(_ gesture: UIGestureRecognizer) {

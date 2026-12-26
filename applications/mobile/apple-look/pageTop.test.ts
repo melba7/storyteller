@@ -174,20 +174,31 @@ describe("a page that grew out of a cover", () => {
 })
 
 describe("what the gesture library drags", () => {
+  const guard = read("modules/podcasts/ios/PageSwipeGuard.swift")
+  const folder = "node_modules/react-native-gesture-handler/apple"
+
   it("still needs the guard: the library looks for its root twice, then never again", () => {
     // From the root it ends React Native's press under a drag. The rows of Up Next come to life with
     // their page, before that is on the screen, and so a swipe there was a tap as well.
-    const folder = "node_modules/react-native-gesture-handler/apple"
     expect(read(folder, "RNGestureHandlerManager.mm")).toMatch(
       /if \(!isRetry\) \{\s*dispatch_async\(dispatch_get_main_queue\(\), \^\{\s*\[self registerViewWithGestureRecognizerAttachedIfNeeded:childView isRetry:YES\];/,
     )
-    expect(read(folder, "Handlers", "RNPanHandler.m")).toContain(
+  })
+
+  it("ends the press in the moment a drag begins, whenever the finger came down", () => {
+    // Told by the drag itself, the guard heard nothing of the first swipe after a start, and a
+    // highlight opened that was swiped to delete it.
+    const pan = read(folder, "Handlers", "RNPanHandler.m")
+    expect(pan).toContain(
       "@interface RNBetterPanGestureRecognizer : UIPanGestureRecognizer",
     )
-    const guard = read("modules/podcasts/ios/PageSwipeGuard.swift")
+    expect(pan).toMatch(
+      /self\.state = UIGestureRecognizerStateBegan;\s*\[self setTranslation:CGPointMake\(0, 0\) inView:self\.view\];/,
+    )
     expect(guard).toContain('NSClassFromString("RNBetterPanGestureRecognizer")')
+    expect(guard).toContain('NSSelectorFromString("setState:")')
     expect(guard).toMatch(
-      /for drag in swipes\(around: view\) \+ libraryDrags\(around: view\) \{\s*drag\.addTarget\(shared, action: #selector\(changed\)\)/,
+      /if state == UIGestureRecognizer\.State\.began\.rawValue \{ endPress\(under: drag\.view\) \}/,
     )
   })
 })
@@ -228,5 +239,6 @@ describe("the guards", () => {
     expect(start).toContain("PageTopGuard.install()")
     expect(start).toContain("FirstPageGuard.install()")
     expect(start).toContain("MovedPageGuard.install()")
+    expect(start).toContain("PageSwipeGuard.install()")
   })
 })

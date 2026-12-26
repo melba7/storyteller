@@ -13,6 +13,7 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     MenuTapGuard.install()
+    PageSwipeGuard.install()
     SlowTapGuard.install()
     TabBarGuard.install()
     TabMarkGuard.install()

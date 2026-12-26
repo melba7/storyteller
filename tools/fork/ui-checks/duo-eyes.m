@@ -77,6 +77,17 @@ static void noteWatchers(UITouch *touch) {
     if ([name hasPrefix:@"RN"] || [name hasPrefix:@"RCT"]) [names addObject:name];
   }
   note([@"  watched by " stringByAppendingString:[names.array componentsJoinedByString:@" "]]);
+  // Whom a drag tells of itself. One that the guard forgot can't end a press either.
+  for (UIGestureRecognizer *gesture in touch.gestureRecognizers) {
+    if (![NSStringFromClass(gesture.class) isEqual:@"RNBetterPanGestureRecognizer"]) continue;
+    @try {
+      note([NSString stringWithFormat:@"  tells %@", [[[gesture valueForKey:@"targets"] description]
+                                                       stringByReplacingOccurrencesOfString:@"\n"
+                                                                                 withString:@" "]]);
+    } @catch (NSException *problem) {
+      note(@"  tells nobody knows whom");
+    }
+  }
 }
 
 // How long the app is busy right after a finger came down, in milliseconds: what "busy=" of
