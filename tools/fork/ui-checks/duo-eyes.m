@@ -209,6 +209,12 @@ static void hold(UIViewController *one, int depth, NSMutableArray *out) {
     [line appendFormat:@" bar %@, moving %@", stack.isNavigationBarHidden ? @"hidden" : @"shown",
                        stack.transitionCoordinator ? @"yes" : @"no"];
   }
+  if ([one isKindOfClass:UITabBarController.class]) {
+    UITabBar *bar = ((UITabBarController *)one).tabBar;
+    CGRect box = [bar convertRect:bar.bounds toView:nil];
+    [line appendFormat:@" tab bar %.0f %.0f %.0fx%.0f in %@", box.origin.x, box.origin.y, box.size.width,
+                       box.size.height, NSStringFromClass(bar.superview.class)];
+  }
   if (!view) [line appendString:@", not loaded"];
   else {
     CGRect box = [view convertRect:view.bounds toView:nil];

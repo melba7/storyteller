@@ -186,11 +186,28 @@ describe("a tab that comes back with another first page", () => {
   })
 })
 
+describe("a page that only gets another place in its stack", () => {
+  it("still needs the guard: the library lays a picture over every page React takes out", () => {
+    // The switch "Books | Podcasts" touched twice, quickly: the picture stayed on top of the page, and
+    // no touch came through any more.
+    expect(stack).toMatch(
+      /- \(void\)unmountChildComponentView:.*?\[screenChildComponent\.controller addSnapshotToView\];/s,
+    )
+    expect(stack.match(/[sS]napshot/g)).toHaveLength(2)
+    const guard = read("modules/podcasts/ios/MovedPageGuard.swift")
+    expect(guard).toContain('NSSelectorFromString("addSnapshotToView")')
+    expect(guard).toMatch(
+      /pictures\.object\(forKey: page\)\?\.removeFromSuperview\(\)\s*mountBefore\(/,
+    )
+  })
+})
+
 describe("the guards", () => {
   it("stand from the app's start", () => {
     const start = read("modules/podcasts/ios/PodcastsAppDelegate.swift")
     expect(start).toContain("PageTitleGuard.install()")
     expect(start).toContain("PageTopGuard.install()")
     expect(start).toContain("FirstPageGuard.install()")
+    expect(start).toContain("MovedPageGuard.install()")
   })
 })

@@ -78,8 +78,9 @@ export function useShowSearch(
 
 /**
  * Brings the search field up under the bar when it gets the keyboard, so the keyboard covers
- * neither it nor the results. While typing or searching the list gets a window's height of room
- * below it, or a short list could not scroll that far.
+ * neither it nor the results, and again when a fold of the phone puts it elsewhere meanwhile. While
+ * typing or searching the list gets a window's height of room below it, or a short list could not
+ * scroll that far.
  */
 export function useFieldUp<T>(
   list: RefObject<FlatList<T> | null>,
@@ -89,20 +90,24 @@ export function useFieldUp<T>(
   const top = useRef(0)
   const [typing, setTyping] = useState(false)
   const { height } = useWindowFrame()
+  const bringUp = (animated: boolean) =>
+    requestAnimationFrame(() =>
+      list.current?.scrollToOffset({
+        offset: top.current - barHeight,
+        animated,
+      }),
+    )
   return {
     fieldProps: {
       onFocus: () => {
         setTyping(true)
-        requestAnimationFrame(() =>
-          list.current?.scrollToOffset({
-            offset: top.current - barHeight,
-            animated: true,
-          }),
-        )
+        bringUp(true)
       },
       onBlur: () => setTyping(false),
       onTop: (y: number) => {
+        const moved = y !== top.current
         top.current = y
+        if (typing && moved) bringUp(false)
       },
     },
     footer: typing || searching ? <View style={{ height }} /> : undefined,

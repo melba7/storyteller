@@ -198,10 +198,18 @@ export function Epub({
 
   const hidden = !preferences?.showReaderUi
   const scrolls = preferences?.layout.scroll ?? false
+  // With the menu of chosen words open, a touch beside the page closes it, as one anywhere else
+  // outside a menu does, and turns no page. The words are let go of as well.
+  const turnUnlessMenu = (turn: () => void) => {
+    if (!menu) return turn()
+    setMenu(null)
+    void epubViewRef.current?.clearSelection()
+  }
   const manifest =
     format === "readaloud" ? book.readaloud?.epubManifest : book.ebook?.manifest
-  const room =
-    scrolls && !isPictureBook(manifest) ? scrollingPage(place) : place.page
+  // The setting does nothing for a book of pictures: its pages are turned all the same.
+  const isScrolled = scrolls && !isPictureBook(manifest)
+  const room = isScrolled ? scrollingPage(place) : place.page
   // With this setting the bars lie over the page, which then has the whole window.
   const page = floatingToolbar
     ? { ...room, top: insets.top, bottom: Math.max(insets.bottom, 8) }
@@ -304,19 +312,15 @@ export function Epub({
           }}
           isPlaying={isPlaying}
         />
-        {/* With the menu of chosen words open, a touch beside the words closes it, as one anywhere
-            else outside a menu does, and turns no page. */}
-        {scrolls ? null : (
+        {isScrolled ? null : (
           <PageSides
             left={page.left}
             right={page.right}
             onBack={() => {
-              if (menu) setMenu(null)
-              else epubViewRef.current?.goBackward()
+              turnUnlessMenu(() => epubViewRef.current?.goBackward())
             }}
             onNext={() => {
-              if (menu) setMenu(null)
-              else epubViewRef.current?.goForward()
+              turnUnlessMenu(() => epubViewRef.current?.goForward())
             }}
           />
         )}

@@ -112,6 +112,12 @@ export function Bookmarks({
     )
   }, [audiobookBookmarkDetails, format])
 
+  const remove = (bookmark: { bookUuid: UUID; uuid: UUID }) =>
+    void deleteBookmarks({
+      bookUuid: bookmark.bookUuid,
+      bookmarkUuids: [bookmark.uuid],
+    })
+
   if (!bookmarks || !bookUuid) return null
 
   if (!bookmarks.length) {
@@ -149,10 +155,7 @@ export function Bookmarks({
               variant="destructive"
               accessibilityLabel="Delete bookmark"
               onPress={() => {
-                deleteBookmarks({
-                  bookUuid: bookmark.bookUuid,
-                  bookmarkUuids: [bookmark.uuid],
-                })
+                remove(bookmark)
               }}
             >
               <Icon as={Trash2} size={24} className="text-white" />
@@ -173,6 +176,9 @@ export function Bookmarks({
                     ? `Page ${bookmarkPages[index]}`
                     : null
               }
+              onRemove={() => {
+                remove(bookmark)
+              }}
               onPress={() => {
                 dispatch(
                   bookmarkPressed({

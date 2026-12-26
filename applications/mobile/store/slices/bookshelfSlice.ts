@@ -1,5 +1,6 @@
 import { type PayloadAction, createSlice, isAnyOf } from "@reduxjs/toolkit"
 
+import { takesWhatPlays } from "@/lofi/removedFiles" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   type ReadiumLocator,
@@ -192,17 +193,16 @@ export const bookshelfSlice = createSlice({
     builder.addMatcher(
       localApi.endpoints.deleteBook.matchPending,
       (state, action) => {
-        const { bookUuid } = action.meta.arg.originalArgs
-        if (state.currentlyPlayingBookUuid === bookUuid) state.isPlaying = false
+        if (takesWhatPlays(action.meta.arg.originalArgs, state)) {
+          state.isPlaying = false
+        }
       },
     )
     builder.addMatcher(
       localApi.endpoints.deleteBook.matchFulfilled,
       (state, action) => {
-        if (
-          state.currentlyPlayingBookUuid ===
-          action.meta.arg.originalArgs.bookUuid
-        ) {
+        // LOFI-FORK: the audiobook plays on when only the ebook goes
+        if (takesWhatPlays(action.meta.arg.originalArgs, state)) {
           state.isAudioLoading = false
           state.currentlyPlayingBookUuid = null
           state.currentlyPlayingFormat = null

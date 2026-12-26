@@ -129,13 +129,14 @@ Files and folders that belong to the fork, which upstream never touches:
   (`SlowTapGuard.swift`), the guard that gives an app that starts on the open
   iPhone Duo its tab bar (`TabBarGuard.swift`), the guard that keeps the mark in
   the tab bar from sliding at a start (`TabMarkGuard.swift`), the guard that
-  puts a page's title into the row of the bar's buttons
-  (`PageTitleGuard.swift`), the guard that keeps a page at its top when the
-  phone is folded or turned, and brings it there when its tab is tapped again
-  (`PageTopGuard.swift`), the guard that has every size of a cover made from the
-  whole picture and not from a smaller size (`CoverCopyGuard.swift`), and the
-  guard against iOS 27's search field, which could make the app stand still for
-  good (`TextNoticeGuard.swift`).
+  takes the library's picture of a page off again when the page only changed its
+  place (`MovedPageGuard.swift`), the guard that puts a page's title into the
+  row of the bar's buttons (`PageTitleGuard.swift`), the guard that keeps a page
+  at its top when the phone is folded or turned, and brings it there when its
+  tab is tapped again (`PageTopGuard.swift`), the guard that has every size of a
+  cover made from the whole picture and not from a smaller size
+  (`CoverCopyGuard.swift`), and the guard against iOS 27's search field, which
+  could make the app stand still for good (`TextNoticeGuard.swift`).
 - `applications/mobile/podcasts/` and
   `applications/mobile/app/(root)/podcasts/`: the Podcasts screens (the side
   menu, the library grid, Discover, a show's episodes, an episode's notes, the
@@ -238,7 +239,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   scene from there and never from further down the page. It also imports the
   podcasts background task, which iOS may start the app for.
 - `applications/mobile/store/listeners/bookOpenListener.ts` (11 markers) and
-  `applications/mobile/store/slices/bookshelfSlice.ts` (3 markers): a book
+  `applications/mobile/store/slices/bookshelfSlice.ts` (5 markers): a book
   opened again while its first open still loads (two quick taps, or a screen
   that mounts twice) gets the full load, and keeps its loading flag until then,
   instead of an empty track list. The listener's effect is wrapped in
@@ -248,8 +249,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   that another device sends.
 - The place of a playing book (`lofi/keepPlace.ts`): `bookOpenListener.ts` saves
   it before another book takes the player, and
-  `store/listeners/playerListeners.ts` (4 markers) when the small player is
-  swiped away or the book is removed. `store/listeners/syncListeners.ts` (6
+  `store/listeners/playerListeners.ts` (5 markers) when the small player is
+  swiped away or the files it plays from are removed (`lofi/removedFiles.ts`:
+  the ebook beside an audiobook can go). `store/listeners/syncListeners.ts` (6
   markers) no longer saves the place of the book before as that of a book that
   still loads, and in `bookshelfSlice.ts` nothing plays any more as soon as
   another book is opened or the book that plays is removed, so a pause that is

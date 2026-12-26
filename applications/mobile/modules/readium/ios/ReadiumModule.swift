@@ -211,6 +211,11 @@ public class ReadiumModule: Module {
                 await view.navigator?.goBackward(options: .animated)
             }
 
+            // LOFI-FORK: a touch beside the page closes the menu of chosen words, and lets go of them
+            AsyncFunction("clearSelection") { (view: EPUBView) in
+                await view.navigator?.clearSelection()
+            }
+
             AsyncFunction("getFragmentPageProportion") { (view: EPUBView, fragmentId: String) -> [String: Any]? in
                 return await view.getFragmentPageProportion(fragmentId: fragmentId)
             }

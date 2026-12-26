@@ -153,6 +153,37 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
+  it("turn a book of pictures at its sides, also with the pages set to scroll", () => {
+    // Nothing of such a book scrolls, and both sides of the open phone were dead.
+    const page = code("components/Epub.tsx")
+    expect(page).toContain(
+      "const isScrolled = scrolls && !isPictureBook(manifest)",
+    )
+    expect(page).toMatch(/\{isScrolled \? null : \(\s*<PageSides/)
+  })
+
+  it("let go of chosen words with their menu, at a touch beside the page", () => {
+    // The menu went and the words stayed blue, with no way to have the menu back.
+    expect(code("components/Epub.tsx")).toMatch(
+      /setMenu\(null\)\s+void epubViewRef\.current\?\.clearSelection\(\)/,
+    )
+    const phone = readFileSync(
+      resolve(__dirname, "../modules/readium/ios/ReadiumModule.swift"),
+      "utf8",
+    )
+    expect(phone).toMatch(
+      /AsyncFunction\("clearSelection"\)[^}]*navigator\?\.clearSelection\(\)/,
+    )
+  })
+
+  it("give VoiceOver the bookmark's Delete, which lies behind the row", () => {
+    // It could only be swiped into sight, and iOS's own rows offer theirs as an action.
+    expect(code("apple-look/reader/SheetRow.tsx")).toMatch(
+      /accessibilityActions=\{\s*onRemove \? \[\{ name: "remove", label: "Delete" \}\]/,
+    )
+    expect(sheet("Bookmarks").match(/remove\(bookmark\)/g)).toHaveLength(2)
+  })
+
   it("keep their rows at most 480 wide in the middle of a wide sheet", () => {
     expect(code("apple-look/player/HalfSheet.tsx")).toMatch(
       /mx-auto w-full max-w-\[480px\]/,

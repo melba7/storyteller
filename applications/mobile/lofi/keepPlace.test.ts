@@ -284,6 +284,19 @@ describe("the place of a book that plays", () => {
     },
   )
 
+  it("plays on when only its ebook is removed", async () => {
+    const { deleteBook } = localApi.endpoints
+    await store.dispatch(
+      deleteBook.initiate({ bookUuid: sea, format: "ebook" }),
+    )
+    await soon(10)
+    expect(phone.tracks[0]?.bookUuid).toBe(sea)
+    expect(store.getState().bookshelf).toMatchObject({
+      currentlyPlayingBookUuid: sea,
+      isPlaying: true,
+    })
+  })
+
   it("keeps the time of its pause when it had been paused", async () => {
     store.dispatch(isPlayingChanged({ isPlaying: false }))
     await vi.waitFor(async () => {

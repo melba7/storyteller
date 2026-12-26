@@ -119,6 +119,13 @@ describe("the show and episode pages", () => {
     }
   })
 
+  it("keeps the search field above the keyboard when the phone folds while one types", () => {
+    // The field's row stands elsewhere in the other size, and the keyboard covered it.
+    expect(code("ShowSearch")).toMatch(
+      /top\.current = y\s+if \(typing && moved\) bringUp\(false\)/,
+    )
+  })
+
   it("shades the clock and the buttons where iOS's own shade is off", () => {
     // `useClearTop` turns it off on an iPhone Duo, whose upright open screen has them on top.
     const clear = [...SCREENS].filter(([, text]) =>

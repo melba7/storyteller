@@ -20,6 +20,7 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
     SearchFieldGuard.install()
     PageTopGuard.install()
     FirstPageGuard.install()
+    MovedPageGuard.install()
     CoverCopyGuard.install()
     TextNoticeGuard.install()
     PodcastDownloader.shared.start()

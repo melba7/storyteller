@@ -301,6 +301,7 @@ export type FragmentPageProportion = {
 export type EPUBViewRef = {
   goForward: () => Promise<void>
   goBackward: () => Promise<void>
+  clearSelection: () => Promise<void> // LOFI-FORK
   getFragmentPageProportion: (
     fragmentId: string,
   ) => Promise<FragmentPageProportion | null>

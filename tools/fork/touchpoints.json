@@ -106,8 +106,8 @@
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",
-      "markers": 3,
-      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost. Nothing plays any more as soon as another book is opened or the book that plays is removed, so a pause that is told late is not saved as a place."
+      "markers": 5,
+      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost. Nothing plays any more as soon as another book is opened or the book that plays is removed, so a pause that is told late is not saved as a place. A book's audio plays on when only its ebook is removed (lofi/removedFiles.ts)."
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
@@ -211,8 +211,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/playerListeners.ts",
-      "markers": 4,
-      "purpose": "Removing the book that plays stops it first. It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
+      "markers": 5,
+      "purpose": "Removing the files a book plays from stops it first (lofi/removedFiles.ts). It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/positionSyncListener.ts",
@@ -266,13 +266,13 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/ReadiumModule.swift",
-      "markers": 1,
-      "purpose": "Hands the reader the colours that highlights and the sentence that is read aloud have in the reading theme (LofiMark.swift)."
+      "markers": 2,
+      "purpose": "Hands the reader the colours that highlights and the sentence that is read aloud have in the reading theme (LofiMark.swift). The page can be told to let go of the chosen words, when a touch beside it closes their menu."
     },
     {
       "file": "applications/mobile/modules/readium/src/Readium.types.ts",
-      "markers": 1,
-      "purpose": "Names those colours among the reader's props (apple-look/reader/markColors.ts)."
+      "markers": 2,
+      "purpose": "Names those colours among the reader's props (apple-look/reader/markColors.ts), and the call that lets go of the chosen words."
     }
   ],
   "allowedChanges": [

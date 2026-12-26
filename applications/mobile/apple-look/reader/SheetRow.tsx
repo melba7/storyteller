@@ -25,6 +25,7 @@ export function SheetRow({
   current = false,
   depth = 0,
   onPress,
+  onRemove,
   children,
 }: {
   title?: string | undefined
@@ -39,6 +40,8 @@ export function SheetRow({
   current?: boolean
   depth?: number
   onPress: () => void
+  /** What the button behind the row does, for VoiceOver: it cannot swipe the row aside. */
+  onRemove?: () => void
   children?: ReactNode
 }) {
   const inset = SIDE + depth * DEEPER
@@ -49,6 +52,10 @@ export function SheetRow({
         style={{ paddingLeft: inset, paddingRight: SIDE }}
         accessibilityRole="button"
         accessibilityState={{ selected: current }}
+        accessibilityActions={
+          onRemove ? [{ name: "remove", label: "Delete" }] : undefined
+        }
+        onAccessibilityAction={onRemove}
         onPress={onPress}
       >
         {mark ? (

@@ -3475,10 +3475,11 @@ other document has.
   light Appearance on a dark phone iOS's own buttons and menus stay dark,
   because the reader has to know what the phone is set to (`windowLook`); a font
   of one's own that is deleted stays set in books with their own text settings,
-  which then show the usual one; removing a book's text files stops its
-  audiobook; the order of "All Books" lasts until the app is ended; the reader's
-  bar, highlights and bookmarks know two levels of chapters (the player knows
-  all); a dragged row at the edge of a long list does not scroll it.
+  which then show the usual one; the order of "All Books" lasts until the app is
+  ended; the reader's bar, highlights and bookmarks know two levels of chapters
+  (the player knows all); a dragged row at the edge of a long list does not
+  scroll it; iOS parts a long word in its own menus ("Remove Down-load") at Bold
+  Text and larger text.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.
