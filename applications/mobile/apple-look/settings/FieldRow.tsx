@@ -3,6 +3,7 @@ import { TextInput, type TextInputProps, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
+import { cn } from "@/lib/utils"
 
 /**
  * The words stand where a row's title stands, without a box in the box. What is wrong with them is
@@ -21,7 +22,11 @@ export function FieldRow({
   return (
     <View className="justify-center px-5 py-1.5">
       <TextInput
-        className="text-foreground min-h-10 py-1 text-[16.99px] leading-[21.46px]"
+        className={cn(
+          "text-foreground text-[16.99px] leading-[21.46px]",
+          // iOS starts the words of a field with more lines at its top, not in its middle.
+          field.multiline ? "py-2" : "min-h-10 py-1",
+        )}
         accessibilityLabel={label}
         placeholderTextColor={quiet}
         selectionColor={accent}
