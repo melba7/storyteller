@@ -3,11 +3,14 @@ import { useRouter, useSegments } from "expo-router"
 import { useHeaderHeight } from "expo-router/react-navigation"
 import { type ReactNode } from "react"
 import { ScrollView, View } from "react-native"
+import { useKeyboardState } from "react-native-keyboard-controller"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { barsUnder, overTheKeyboard } from "@/apple-look/emptyPlace"
 import { firstPage } from "@/apple-look/goToSection"
 import { type Section, showSection } from "@/apple-look/section"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { notifyLibraryChanged } from "@/modules/podcasts/changes"
 import { latestHref, pushOnce } from "@/modules/podcasts/routes"
 
@@ -82,16 +85,30 @@ export function ListState({
  * whole window, with the part that lies under the bars.
  */
 export function useFreeHeight(): number {
-  const { height, left, right } = useWindowFrame()
+  const room = useWindowFrame()
   const above = useHeaderHeight()
-  return Math.max(0, height - above - (left + right > 0 ? 72 : 139))
+  return Math.max(0, room.height - above - barsUnder(room))
 }
 
-/** What a page says in the middle of its free room, clear of the strip. For a scroll view. */
+/**
+ * What a page says in the middle of its free room, clear of the strip and of the keyboard. For a
+ * scroll view.
+ */
 export function InTheRoom({ children }: { children: ReactNode }) {
-  const { left, right } = useWindowFrame()
+  const room = useWindowFrame()
+  const bent = useHalfFolded()
+  const keyboard = useKeyboardState(({ isVisible, height }) =>
+    isVisible ? height : 0,
+  )
   return (
-    <View style={{ flexGrow: 1, paddingLeft: left, paddingRight: right }}>
+    <View
+      style={{
+        flexGrow: 1,
+        paddingLeft: room.left,
+        paddingRight: room.right,
+        paddingBottom: overTheKeyboard(room, keyboard, bent),
+      }}
+    >
       {children}
     </View>
   )

@@ -16,6 +16,7 @@ import { FlatList, StyleSheet, View } from "react-native"
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { useTabHalf } from "@/apple-look/TabHalf"
 import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
@@ -110,6 +111,9 @@ function groupItems(groups: FoundGroup[], first: boolean): Item[] {
 export function BooksSearch() {
   useKeyboardAhead()
   const [term, setTerm] = useState("")
+  // iOS empties the field when the tab shows its other half, and tells nobody: the words go too.
+  const away = useTabHalf() !== "books"
+  if (away && term !== "") setTerm("")
   const typed = term.trim() !== ""
   const beside = useStandingFold() !== null
   const { books } = useBooks()
@@ -154,11 +158,11 @@ export function BooksSearch() {
           windowSize={7}
           contentInsetAdjustmentBehavior="automatic"
           // What it says stands in the middle of what the bars and the mini player leave.
-          contentContainerStyle={
-            typed || tags.length > 0
-              ? { flexGrow: 1, paddingBottom: SPACE.shelves }
-              : { minHeight: room }
-          }
+          contentContainerStyle={{
+            minHeight: room,
+            paddingBottom:
+              (typed ? items.length : tags.length) > 0 ? SPACE.shelves : 0,
+          }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           ListHeaderComponent={

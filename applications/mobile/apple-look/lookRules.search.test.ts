@@ -38,6 +38,32 @@ describe("Podcasts Search", () => {
     ).toHaveLength(said.length)
   })
 
+  it("says it in the room one sees, not under the bars and the keyboard", () => {
+    // `flexGrow` centred it in the whole window: "No Lines Found" and its button lay under the keys.
+    const books = SCREENS.get(join("apple-look", "books", "BooksSearch.tsx"))
+    for (const page of [SCREENS.get(FILES[0]!), books]) {
+      expect(page).toContain("const room = useFreeHeight()")
+      expect(page).toContain("minHeight: room,")
+      expect(page).not.toContain("flexGrow")
+    }
+    const state = SCREENS.get(join("podcasts", "ListState.tsx"))
+    expect(state).toContain("paddingBottom: overTheKeyboard(")
+  })
+
+  it("lets go of the words when the tab shows its other half, as iOS's field does", () => {
+    // The page stays drawn, and iOS empties its field without a word to it. It then showed what was
+    // found for words that nobody saw, without the switch and with no X to end the search.
+    const books = join("apple-look", "books", "BooksSearch.tsx")
+    for (const [half, file] of [
+      ["podcasts", FILES[0]!],
+      ["books", books],
+    ] as const) {
+      const page = SCREENS.get(file)
+      expect(page).toContain(`const away = useTabHalf() !== "${half}"`)
+      expect(page).toMatch(/if \(away && term !== ""\)[ {\n]+setTerm\(""\)/)
+    }
+  })
+
   it("has no row with the small corners of before", () => {
     const old = filesWith(/<Pressable\b[^<]*?rounded-md/)
     expect(FILES.filter((path) => old.includes(path))).toEqual([])

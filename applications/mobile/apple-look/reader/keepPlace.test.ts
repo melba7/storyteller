@@ -242,9 +242,9 @@ describe("the place in a book when the phone folds or turns", () => {
 
   it("is found when the page gets another size before Readium has measured it", () => {
     // The place called itself without end, and the book stayed at the start of its chapter.
-    expect(
-      openChapter("scrollToId", "21", "resized").shows(21 * LETTERS),
-    ).toBe(true)
+    expect(openChapter("scrollToId", "21", "resized").shows(21 * LETTERS)).toBe(
+      true,
+    )
     const chapter = openChapter("scrollToPosition", "0.52", "resized")
     const letter = chapter.first()
     expect(letter).toBe(0.5 * TEXTS * LETTERS)

@@ -9,6 +9,7 @@ import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
+import { useTabHalf } from "@/apple-look/TabHalf"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
 import { readSearchAhead } from "@/modules/podcasts/db"
@@ -19,7 +20,7 @@ import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
 import { FollowLinkRow } from "./FollowLinkRow"
-import { InTheRoom } from "./ListState"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { ResultHeading, ResultsSkeleton, Sides } from "./ResultRow"
 import { ScreenBar } from "./ScreenBar"
 import { FoundEpisodeItem, useFoundEpisodes } from "./SearchEpisodes"
@@ -68,6 +69,7 @@ export function Search() {
   const statusBarStyle = useStatusBarStyle()
   useKeyboardAhead()
   const beside = useStandingFold() !== null
+  const room = useFreeHeight()
   const [part, setPart] = useState<Part>("podcasts")
   const [term, setTerm] = useState("")
   const [chosen, setChosen] = useState<string | null>(null)
@@ -92,6 +94,13 @@ export function Search() {
     if (!scrolled.current) return
     scrolled.current = false
     top.current = null
+    setRound((old) => old + 1)
+  }
+
+  // iOS empties the field when the tab shows its other half, and tells nobody: the words go too.
+  const away = useTabHalf() !== "podcasts"
+  if (away && term !== "") {
+    setTerm("")
     setRound((old) => old + 1)
   }
 
@@ -243,9 +252,10 @@ export function Search() {
           windowSize={7}
           keyExtractor={(item) => item.key}
           contentInsetAdjustmentBehavior="automatic"
+          // What it says stands in the middle of what the bars and the mini player leave.
           contentContainerStyle={{
-            flexGrow: 1,
-            paddingBottom: SPACE.shelves,
+            minHeight: room,
+            paddingBottom: typed && items.length === 0 ? 0 : SPACE.shelves,
           }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
