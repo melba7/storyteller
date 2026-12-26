@@ -38,7 +38,10 @@ describe("the line that says what was done", () => {
     const seconds = Number(/undoSeconds = ([\d.]+)/.exec(ahead)?.[1])
     expect(seconds * 1000).toBeGreaterThan(UNDO_MS)
     expect(seconds * 1000).toBeGreaterThan(UNDO_SPOKEN_MS)
-    expect(ahead).toContain("self?.look(undoStands: true)")
+    // Every look waits for it, not only the first one after Up Next changed: a download that ends
+    // inside those seconds looks as well.
+    expect(ahead).toContain("systemUptime < undoStandsUntil")
+    expect(ahead).not.toContain("undoStands:")
   })
 
   it("waits as long when a tap on it opens Up Next", () => {
