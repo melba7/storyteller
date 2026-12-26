@@ -65,9 +65,9 @@ line.
 - **The ad reader** (`ad-reader.bin`, about 23 MB; `AdReader`,
   `teach_reader.py`) is a small language model (ELECTRA small, Apache 2.0) that
   reads the lines around each line and was taught further on the marked
-  episodes. It understands an ad it has never met. It gets a lesson of half an
-  hour every second week and is replaced only when it then reads the shelf
-  better. The phone keeps what it read of the last 500 windows, so a transcript
+  episodes. It understands an ad it has never met. Its last lesson was on
+  2026-12-26 ("The phone alone" below), and nothing gives it another one by
+  itself. The phone keeps what it read of the last 500 windows, so a transcript
   that grows is not read twice.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
@@ -151,38 +151,65 @@ and 95% by ear, so no finder can get much more.
 
 Measured through the app's own code, on episodes the models had not learned
 from. The first test was sealed until the model and its settings stood. The
-three edge rules (above) were left out after that look; with them it is 611
+three edge rules (above) were left out after that look; with them it was 607
 breaks by ear (90%). The second is all four tests together (564 episodes), each
 episode read by a model that was taught without it:
 
-|                                    | The app of Dec 24 | With what was said before |
-| ---------------------------------- | ----------------- | ------------------------- |
-| Sealed, 218 episodes: by the marks | 505 of 676 (75%)  | 535 (79%)                 |
-| by ear                             | 595 (88%)         | 620 (92%)                 |
-| more than 5 s of a paid ad heard   | 39 of 564         | 19                        |
-| wrong skips                        | 2                 | 4, all a show's own plugs |
-| All four: by the marks             | 1,368 of 1,773    | 1,473 (83%)               |
-| by ear                             | 1,565 (88%)       | 1,641 (93%)               |
-| more than 5 s of a paid ad heard   | 112 of 1,516      | 49                        |
-| wrong skips                        | 11                | 9                         |
-
-The phone needs no marks of an episode for this, only the two model files, and
-they last. The reader of the sealed test had learned from episodes until
-December 11, its text part only until November 29. It passes 93% by ear until
-that day, 91% from December 12 to 17 and 91% from December 18 to 23. In 28
-episodes of shows that its text part had never met, 62 of 64 breaks pass.
-
-An episode that is played while it streams comes close to that: at the pace of
-Mo's phone 119 of 138 breaks pass by ear, and 121 when the same episodes are
-finished files (40 episodes of the sealed test).
+|                                    | The app of Dec 24 | New reader and app |
+| ---------------------------------- | ----------------- | ------------------ |
+| Sealed, 218 episodes: by the marks | 505 of 676 (75%)  | 530 (78%)          |
+| by ear                             | 595 (88%)         | 617 (91%)          |
+| more than 5 s of a paid ad heard   | 39 of 564         | 24                 |
+| wrong skips                        | 2                 | 2                  |
+| All four: by the marks             | 1,368 of 1,773    | 1,475 (83%)        |
+| by ear                             | 1,565 (88%)       | 1,646 (93%)        |
+| more than 5 s of a paid ad heard   | 112 of 1,516      | 46                 |
+| wrong skips                        | 11                | 10                 |
 
 What made the difference, in this order: only the reader's last part (what goes
-over the lines) was taught again, on the 501 newest episodes, which its text
-part had never seen; it is told what was said before; and three old rules for
-the edges rest. The text part knows its own lessons by heart, so a last part
-that is taught on the same episodes trusts it too much. The reader is the middle
-of ten such lessons of four minutes each. The numbers of `SaidBefore` were made
-30 times bigger while it learned, or it hardly listened to them.
+over the lines) was taught again, on the newest 501 episodes, which its text
+part had never seen; and three old rules for the edges rest. The text part knows
+its own lessons by heart, so a last part that is taught on the same episodes
+trusts it too much. The reader is the middle of several such lessons of a few
+minutes each.
+
+Half of a lesson are episodes that break off, as a stream hears them: after 15
+seconds to 8 minutes, and at other places around an ad break. A reader that
+learned from whole episodes only knows too little about the last words heard so
+far. Alone it lost more than 5 seconds of the show at 81 of 2,574 such looks and
+found 90% of the ad seconds in the first 90 seconds. With those lessons it is 43
+looks and 94%. In the app, where the net has its say too, less changes: 279 of
+the 289 breaks in the first 8 minutes of 218 streams pass by ear, not 278, and
+223 seconds of show are lost in all of them, not 259. Finished files pass as
+before (616 of the 676 breaks by ear).
+
+The phone needs no marks of an episode for this, only the two model files, and
+they last. The test's episodes were downloaded on December 24 and 25. The
+reader's text part and the ad net had learned nothing after November 29, so 371
+of the 1,183 recorded paid ads were new to them (less than a tenth of their
+words stood in any episode from before). The phone skips 96% of those, and all
+but 4 of the 812 others. Of the hosts' own plugs and asks that were new it
+misses one in five. In 28 episodes of shows that the text part had never met, 62
+of 64 breaks pass.
+
+More lessons from the Mac would add little. A last part that learned from 35 of
+the 283 episodes from before the test is as good as one that learned from all of
+them (616 and 611 of the 676 breaks by ear). So what it learns is how far to
+trust the text part, not the ads of the week. The ad net, which is taught every
+night, gets much better by that alone (298 of 321 breaks by ear on 101 episodes,
+not 271), but with the reader beside it nothing changes (304 both times). And
+the lesson the Mac used to give the whole reader every second week would let the
+last part learn from the very episodes the text part has just learned from, so
+`teach-finish.sh` gives it none.
+
+If every ad were new to the phone, about 83% to 87% of the breaks would pass by
+ear (reckoned from the breaks by how much of their words the reader knew). So
+the number falls slowly over the months, and then the text part needs a lesson,
+and after it the last part one on newer episodes.
+
+A memory of thirty days of what was said in other episodes was built and taken
+out again (PR #104 and #112). An ad is said word for word in many episodes, but
+the finished reader is as good without being told so.
 
 What keeps the layers from cutting the show itself:
 
@@ -500,14 +527,14 @@ phone would have skipped (mended 2026-12-25).
 
 **The finish steps.** `teach-finish.sh` prints "Step N of 9": the snap (only
 when `copies/` or `labels-snapped/` exists), then habits, the word model and, in
-the same step, the ad net and every second week a lesson for the ad reader (with
-the Python of the Mac's `python-mood` environment, which has torch), the opening
-and return lines (`teach_cues.py`, after the model so `shelf.json` is current),
-the library, the sounds, the meaning model, the joints of the audio
-(`podcast-teach joints`, kept in `joints.json` so the score needs no audio for
-its joint rows), the score, the per-show settings and the copy to the phone's
-folders. `podcast-teach meaning` exits 2 for a set-up problem (for example, no
-sentence embedding on this Mac), and that does not stop the later steps.
+the same step, the ad net (with the Python of the Mac's `python-mood`
+environment, which has torch), the opening and return lines (`teach_cues.py`,
+after the model so `shelf.json` is current), the library, the sounds, the
+meaning model, the joints of the audio (`podcast-teach joints`, kept in
+`joints.json` so the score needs no audio for its joint rows), the score, the
+per-show settings and the copy to the phone's folders. `podcast-teach meaning`
+exits 2 for a set-up problem (for example, no sentence embedding on this Mac),
+and that does not stop the later steps.
 
 ### Prepared episodes
 
