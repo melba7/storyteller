@@ -65,9 +65,9 @@ line.
 - **The ad reader** (`ad-reader.bin`, about 23 MB; `AdReader`,
   `teach_reader.py`) is a small language model (ELECTRA small, Apache 2.0) that
   reads the lines around each line and was taught further on the marked
-  episodes. It understands an ad it has never met. It gets a lesson of half an
-  hour every second week and is replaced only when it then reads the shelf
-  better. The phone keeps what it read of the last 500 windows, so a transcript
+  episodes. It understands an ad it has never met. Its last lesson was on
+  2026-12-26 ("The phone alone" below), and nothing gives it another one by
+  itself. The phone keeps what it read of the last 500 windows, so a transcript
   that grows is not read twice.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
@@ -137,6 +137,87 @@ with no such files) went from 278 of 394 breaks (24 wrong skips) to 342 (2). The
 net alone passes 332 there, with 5 wrong skips. Played as a stream from the
 start it passes 289 (231 before), and the reader adds as much to a stream as to
 a whole transcript (105 of 132 breaks and not 94, on 44 of the episodes).
+
+#### The phone alone (Mo's goal of 90%, 2026-12-25)
+
+Since then two counts stand beside each other. _By the marks_ is Mo's bar as
+before: the skip begins and lands within 5 seconds of the marks, and at most 5
+seconds of an ad are heard. _By ear_ is what a listener notices. Pauses without
+words, credits, marks Claude was unsure of and sentences that the marks count
+now as an ad and now as show are neither, and a break passes with at most 5
+seconds of an ad heard and 5 seconds of show lost on each side. When 33 episodes
+were marked a second time, those marks passed 93% of the first ones by the marks
+and 95% by ear, so no finder can get much more.
+
+Measured through the app's own code, on episodes the models had not learned
+from. The first test was sealed until the model and its settings stood. The
+three edge rules (above) were left out after that look; with them it was 607
+breaks by ear (90%). The second is all four tests together (564 episodes), each
+episode read by a model that was taught without it:
+
+|                                    | The app of Dec 24 | New reader and app |
+| ---------------------------------- | ----------------- | ------------------ |
+| Sealed, 218 episodes: by the marks | 505 of 676 (75%)  | 530 (78%)          |
+| by ear                             | 595 (88%)         | 617 (91%)          |
+| more than 5 s of a paid ad heard   | 39 of 564         | 24                 |
+| wrong skips                        | 2                 | 2                  |
+| All four: by the marks             | 1,368 of 1,773    | 1,475 (83%)        |
+| by ear                             | 1,565 (88%)       | 1,646 (93%)        |
+| more than 5 s of a paid ad heard   | 112 of 1,516      | 46                 |
+| wrong skips                        | 11                | 10                 |
+
+In the seven shows that stood next in line on Mo's phone on December 25 it is
+317 of 328 breaks by ear (97%, all four tests).
+
+What made the difference, in this order: only the reader's last part (what goes
+over the lines) was taught again, on the newest 501 episodes, which its text
+part had never seen; and three old rules for the edges rest. The text part knows
+its own lessons by heart, so a last part that is taught on the same episodes
+trusts it too much. The reader is the middle of several such lessons of a few
+minutes each.
+
+Half of a lesson are episodes that break off, as a stream hears them: after 15
+seconds to 8 minutes, and at other places around an ad break. A reader that
+learned from whole episodes only knows too little about the last words heard so
+far. Alone it lost more than 5 seconds of the show at 81 of 2,574 such looks and
+found 90% of the ad seconds in the first 90 seconds. With those lessons it is 43
+looks and 94%. In the app, where the net has its say too, less changes: 279 of
+the 289 breaks in the first 8 minutes of 218 streams pass by ear, not 278, and
+223 seconds of show are lost in all of them, not 259. Finished files pass as
+before (616 of the 676 breaks by ear).
+
+The phone needs no marks of an episode for this, only the two model files, and
+they last. The test's episodes were downloaded on December 24 and 25. The
+reader's text part and the ad net had learned nothing after November 29, so 371
+of the 1,183 recorded paid ads were new to them (less than a tenth of their
+words stood in any episode from before). The phone skips 96% of those, and all
+but 4 of the 812 others. Of the hosts' own plugs and asks that were new it
+misses one in five. In 28 episodes of shows that the text part had never met, 62
+of 64 breaks pass.
+
+More lessons from the Mac would add little. A last part that learned from 35 of
+the 283 episodes from before the test is as good as one that learned from all of
+them (616 and 611 of the 676 breaks by ear). So what it learns is how far to
+trust the text part, not the ads of the week. The ad net, which is taught every
+night, gets much better by that alone (298 of 321 breaks by ear on 101 episodes,
+not 271), but with the reader beside it nothing changes (304 both times). And
+the lesson the Mac used to give the whole reader every second week would let the
+last part learn from the very episodes the text part has just learned from, so
+`teach-finish.sh` gives it none.
+
+If every ad were new to the phone, about 83% to 87% of the breaks would pass by
+ear (reckoned from the breaks by how much of their words the reader knew). So
+the number falls slowly over the months, and then the text part needs a lesson,
+and after it the last part one on newer episodes.
+
+So the Mac marks no new episodes any more (Mo's pick on 2026-12-26: "Nothing,
+turn it off"), and nothing measures the phone by itself. When Mo hears more ads
+again, a few dozen new episodes have to be marked for a test and a lesson, which
+takes about $5 of Claude usage.
+
+A memory of thirty days of what was said in other episodes was built and taken
+out again (PR #104 and #112). An ad is said word for word in many episodes, but
+the finished reader is as good without being told so.
 
 What keeps the layers from cutting the show itself:
 
@@ -454,16 +535,19 @@ phone would have skipped (mended 2026-12-25).
 
 **The finish steps.** `teach-finish.sh` prints "Step N of 9": the snap (only
 when `copies/` or `labels-snapped/` exists), then habits, the word model and, in
-the same step, the ad net and every second week a lesson for the ad reader (with
-the Python of the Mac's `python-mood` environment, which has torch), the opening
-and return lines (`teach_cues.py`, after the model so `shelf.json` is current),
-the library, the sounds, the meaning model, the joints of the audio
-(`podcast-teach joints`, kept in `joints.json` so the score needs no audio for
-its joint rows), the score, the per-show settings and the copy to the phone's
-folders. `podcast-teach meaning` exits 2 for a set-up problem (for example, no
-sentence embedding on this Mac), and that does not stop the later steps.
+the same step, the ad net (with the Python of the Mac's `python-mood`
+environment, which has torch), the opening and return lines (`teach_cues.py`,
+after the model so `shelf.json` is current), the library, the sounds, the
+meaning model, the joints of the audio (`podcast-teach joints`, kept in
+`joints.json` so the score needs no audio for its joint rows), the score, the
+per-show settings and the copy to the phone's folders. `podcast-teach meaning`
+exits 2 for a set-up problem (for example, no sentence embedding on this Mac),
+and that does not stop the later steps.
 
 ### Prepared episodes
+
+Off since 2026-12-26 (Mo's pick, see "The phone alone" above). This is how it
+works when it is on.
 
 A host puts other ads into every download, so marks made on the Mac's copy of an
 episode do not hold on the phone's copy: on the shelf the nightly read-ahead
@@ -753,21 +837,23 @@ as found ads. The speeds are assumptions, not measurements, and the block prints
 them: a standard pace (1 s to the first byte, 40 s of audio downloaded and 12 s
 transcribed per second, 0.5 s per step, a jump costs 1 s, the model 2 s per
 minute of the head read so far and at least 2 s) and a slow one (4 s of audio
-downloaded and 5 s transcribed per second). The head scan waits for Apple's
-model at the steps that ask it in every row, as on a phone with Apple
-Intelligence on (an assumption, printed with the paces), although the model's
-answers count only in the Apple row. "Ready" in the block means the same player
-with the finished file known before the listener taps play (an episode that was
-read to its end first), so it chains ads the way the player does and is not the
-row's own bar, which stays in the bar block. After the paces the block prints
-the first 3 minutes at two more speech speeds, 6 and 25 times real time, because
-the first 3 minutes depend on the phone's real speed. That speed is measured
-now: `teach_pace.py` reads the phone's diary and prints the speech pace in
-seconds of audio per second of work, and `--stream --speech N` replays the
-standard pace with that speech speed instead of 12. The pace is then called
-"measured", the block says so, and the numbers saved in `scorecard.json` carry
-the `speech` they were replayed at. `--speech` without `--stream` is refused.
-Without `--stream` nothing changes.
+downloaded and 5 s transcribed per second). Mo's phone is quicker than that: its
+diary of December 2026 says 29 seconds of speech in a second while the app is in
+front, and 8 in the background. The head scan waits for Apple's model at the
+steps that ask it in every row, as on a phone with Apple Intelligence on (an
+assumption, printed with the paces), although the model's answers count only in
+the Apple row. "Ready" in the block means the same player with the finished file
+known before the listener taps play (an episode that was read to its end first),
+so it chains ads the way the player does and is not the row's own bar, which
+stays in the bar block. After the paces the block prints the first 3 minutes at
+two more speech speeds, 6 and 25 times real time, because the first 3 minutes
+depend on the phone's real speed. That speed is measured now: `teach_pace.py`
+reads the phone's diary and prints the speech pace in seconds of audio per
+second of work, and `--stream --speech N` replays the standard pace with that
+speech speed instead of 12. The pace is then called "measured", the block says
+so, and the numbers saved in `scorecard.json` carry the `speech` they were
+replayed at. `--speech` without `--stream` is refused. Without `--stream`
+nothing changes.
 
 Apple's on-device model only runs on a Mac or a phone.
 `podcast-teach apple <folder> [--exam] [--limit N]` asks it about the episodes a

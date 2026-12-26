@@ -228,7 +228,6 @@ class Setup(unittest.TestCase):
 BACKUP = "python3 teach_backup.py make --check"
 FINISH_ORDER = [BACKUP, "python3 teach_habits.py", "swift build -c release --product podcast-teach",
                 "swift build -c release --show-bin-path", "python3 teach_train.py", "python3 teach_net.py",
-                "python3 teach_reader.py --every 14",
                 "python3 teach_cues.py", "python3 teach_library.py", "podcast-teach sounds",
                 "podcast-teach meaning", "podcast-teach joints", "podcast-teach score",
                 "python3 teach_settings.py",
@@ -275,9 +274,9 @@ class FinishTests(Setup):
         done = self.run_script("teach-finish.sh")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.short(), FINISH_ORDER)
-        for line in ("Backup: worked", "Habits: worked", "Model: worked", "Net: worked", "Reader: worked",
-                     "Cues: worked", "Library: worked", "Sounds: worked",
-                     "Meaning: worked", "Joints: worked", "Score: worked", "Settings: worked", "Publish: worked"):
+        for line in ("Backup: worked", "Habits: worked", "Model: worked", "Net: worked", "Cues: worked",
+                     "Library: worked", "Sounds: worked", "Meaning: worked", "Joints: worked", "Score: worked",
+                     "Settings: worked", "Publish: worked"):
             self.assertIn("  " + line, done.stdout)
         for number in range(1, 10):
             self.assertIn("Step %d of 9" % number, done.stdout)
@@ -286,8 +285,8 @@ class FinishTests(Setup):
         done = self.run_script("teach-finish.sh")
         summary = done.stdout[done.stdout.index("Summary:"):]
         labels = re.findall(r"^  (\w+): ", summary, re.M)
-        self.assertEqual(labels, ["Backup", "Habits", "Model", "Net", "Reader", "Cues", "Library", "Sounds",
-                                  "Meaning", "Joints", "Score", "Settings", "Publish"])
+        self.assertEqual(labels, ["Backup", "Habits", "Model", "Net", "Cues", "Library", "Sounds", "Meaning",
+                                  "Joints", "Score", "Settings", "Publish"])
 
     def test_the_podcast_teach_tools_get_the_teaching_folder(self):
         self.run_script("teach-finish.sh")
@@ -298,14 +297,19 @@ class FinishTests(Setup):
         self.assertIn("podcast-teach joints %s" % folder, calls)
         self.assertIn("podcast-teach score %s" % folder, calls)
 
-    def test_without_the_python_that_has_torch_the_net_and_the_reader_are_left_out(self):
+    def test_the_ad_reader_gets_no_lesson_by_itself(self):
+        """A lesson of teach_reader.py teaches the text model and what lies over it on the same episodes, and
+        the reader the phone has since 2026-12-26 is better than such a lesson makes it."""
+        done = self.run_script("teach-finish.sh")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertFalse([call for call in self.called() if "teach_reader" in call])
+
+    def test_without_the_python_that_has_torch_the_net_is_left_out(self):
         os.remove(os.path.join(self.net_bin, "python"))
         done = self.run_script("teach-finish.sh")
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.short(), [call for call in FINISH_ORDER
-                                        if "teach_net.py" not in call and "teach_reader.py" not in call])
+        self.assertEqual(self.short(), [call for call in FINISH_ORDER if "teach_net.py" not in call])
         self.assertIn("  Net: left out", done.stdout)
-        self.assertIn("  Reader: left out", done.stdout)
         self.assertIn("finetune.sh", done.stdout)
         self.assertIn("  Publish: worked", done.stdout)
 
@@ -315,18 +319,6 @@ class FinishTests(Setup):
         self.assertEqual(self.short(), FINISH_ORDER)
         self.assertIn("  Net: failed", done.stdout)
         self.assertIn("The phone keeps the one it has", done.stdout)
-
-    def test_a_reader_that_could_not_be_taught_stops_nothing(self):
-        done = self.run_script("teach-finish.sh", CODES="teach_reader.py=2")
-        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertEqual(self.short(), FINISH_ORDER)
-        self.assertIn("  Reader: failed", done.stdout)
-        self.assertIn("No new ad reader this time", done.stdout)
-
-    def test_a_reader_that_stays_as_it_is_is_nothing_to_do(self):
-        done = self.run_script("teach-finish.sh", NOOP="teach_reader.py")
-        self.assertIn("  Reader: nothing to do", done.stdout)
-        self.assertNotIn("No new ad reader this time", done.stdout)
 
     def test_a_failing_step_is_said_and_the_later_ones_still_run(self):
         done = self.run_script("teach-finish.sh", FAIL="teach_train.py")
@@ -400,7 +392,6 @@ class FinishTests(Setup):
         self.assertEqual(self.short(), [BACKUP, "python3 teach_habits.py",
                                         "swift build -c release --product podcast-teach",
                                         "python3 teach_train.py", "python3 teach_net.py",
-                                        "python3 teach_reader.py --every 14",
                                         "python3 teach_cues.py", "python3 teach_library.py",
                                         "python3 teach_publish.py"])
         self.assertIn("podcast-teach did not build", done.stdout)
