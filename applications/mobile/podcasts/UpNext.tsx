@@ -57,10 +57,10 @@ import {
 } from "./useUpNext"
 
 /**
- * The Up Next page (Home's "Up Next >" and Library's Up Next row): the episodes that play after the current one, in order. Drag a row by its
- * handle (or use VoiceOver's Move up and Move down) to reorder; swipe right for Play Next
- * and Play Last, left for Download and Remove, or hold a row for a menu. Tapping a row opens
- * the episode.
+ * The Up Next page (Home's "Up Next >" and Library's Up Next row): the episodes that play after
+ * the current one, in order. Drag a row by its handle (or use VoiceOver's Move up and Move down)
+ * to reorder; swipe right to download, left to remove, or hold a row for a menu. Tapping a row
+ * opens the episode.
  */
 export function UpNext({ beside }: { beside?: Beside }) {
   const queue = useUpNext()
