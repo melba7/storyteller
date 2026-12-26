@@ -7,6 +7,7 @@ import { HalfSheet } from "@/apple-look/player/HalfSheet"
 
 import { LofiAtmosphereControls } from "./LofiAtmosphereControls"
 import { LofiSoundCheck } from "./LofiSoundCheck"
+import { SceneSoundsSheetRow } from "./SceneSounds"
 import { useLofiAtmosphere } from "./useLofiAtmosphere"
 
 /** Often enough for "what plays now" to follow the scene. */
@@ -26,6 +27,7 @@ export function SoundsSheet() {
   return (
     <HalfSheet title="Sounds">
       <LofiAtmosphereControls atmosphere={atmosphere} ofBook>
+        <SceneSoundsSheetRow bookId={atmosphere.status?.book?.id ?? null} />
         <GroupedRow
           title="Sound Check"
           subtitle="Listen to a few spots and say how they sound"

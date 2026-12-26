@@ -3,10 +3,14 @@ import { Stack } from "expo-router"
 import { type SFSymbol } from "sf-symbols-typescript"
 
 import { type BookWithRelations } from "@/database/books"
+import { sceneSoundsEntry, useSceneSoundsOf } from "@/lofi/SceneSounds"
 import { ScreenBar } from "@/podcasts/ScreenBar"
 import { useListStatusesQuery } from "@/store/localApi"
 
-import { type Does, pageMenu } from "./bookMenu"
+import { type BookEntry, type Does, pageMenu } from "./bookMenu"
+
+/** A menu entry, or one that does its own thing when tapped. */
+type Entry = BookEntry & { run?: () => void }
 import { type Format } from "./carryOn"
 
 /**
@@ -24,7 +28,14 @@ export function BookBar({
   act: (does: Does) => void
 }) {
   const { data: statuses = [] } = useListStatusesQuery()
-  const sections = pageMenu(book, { statuses, available })
+  // LOFI-FORK: asking the Mac for the book's scene sounds (lofi/SceneSounds.tsx).
+  const sounds = sceneSoundsEntry(useSceneSoundsOf(book))
+  const sections: { title: string; entries: Entry[] }[] = [
+    ...pageMenu(book, { statuses, available }),
+    ...(sounds
+      ? [{ title: "Scene Sounds", entries: [sounds satisfies Entry] }]
+      : []),
+  ]
   return (
     <ScreenBar
       title={book.title}
@@ -49,7 +60,8 @@ export function BookBar({
                     destructive={entry.destructive === true}
                     disabled={entry.disabled === true}
                     onPress={() => {
-                      if (entry.does) act(entry.does)
+                      if (entry.run) entry.run()
+                      else if (entry.does) act(entry.does)
                     }}
                   >
                     {entry.title}
