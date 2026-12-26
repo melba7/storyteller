@@ -3508,7 +3508,11 @@ other document has.
       the reader's page that turned back; the player that lay on its side on a
       phone opened while it slid up; Search, which said under the keyboard or on
       the fold that nothing was found, kept what it had found for words that
-      were gone, and stayed scrolled down after a search in Books.
+      were gone, and stayed scrolled down after a search in Books; a page turned
+      beside the words that went back by itself in the second after a fold; Undo
+      in Up Next, which lost an episode's notes, its file or its place; Books
+      without a book, which asked for a server that is connected; and the page
+      Downloaded, which counted a failed one.
 - [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
       and any other tricks people use to make it feel faster and responsive").
       Two rounds by an Opus of its own: the start, the switch between Books and
@@ -3532,7 +3536,11 @@ other document has.
   with a switch twice; a firm's name with a full stop in it ("St. Jude") can be
   cut or missing under "Ads in This Episode"; the big card on the Books home has
   no menu when it is held; in the reader's Contents a finger that moves sideways
-  over a chapter opens it, as on iOS's own rows without a swipe.
+  over a chapter opens it, as on iOS's own rows without a swipe; the settings
+  page Book Server does not say when the server can't be reached; the bubble's
+  words open a second Up Next over an episode that was opened from Up Next; with
+  VoiceOver, where Undo stays for 15 seconds, the file that was fetched ahead
+  goes after five.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5

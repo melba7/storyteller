@@ -1021,3 +1021,7 @@ One line per lesson.
 - 2026-12-26: The list of Podcasts' search began at its top for other words, and
   the one of Books' did not. A rule that is found for one of two pages alike
   belongs in code that both use.
+- 2026-12-26: "Undo" stood for four seconds, and what it had to bring back was
+  deleted after three by a timer in another language. When a line offers a way
+  back, look for everything that acts on the same step meanwhile, and let a test
+  hold the two times against each other.
