@@ -152,10 +152,15 @@ const FIELD_WORDS = [
 ] as const
 
 /** What a letter in the field is wide at the text size of the design, with Bold Text. */
-const FIELD_LETTER = 8.15
+const FIELD_LETTER = 8.2
 
-/** The words for a field that has so much room for them: iOS cuts longer ones off in a letter. */
-export function fieldWords(room: number, textScale: number): string {
-  const letters = Math.floor(room / (FIELD_LETTER * textScale))
+/** What the words cannot have of the field: 16 and 12 at its ends, 18 for the magnifier, two gaps of 8. */
+const BESIDE_WORDS = 62
+
+/** The words for a field that is so wide: iOS cuts longer ones off in a letter. */
+export function fieldWords(width: number, textScale: number): string {
+  const letters = Math.floor(
+    (width - BESIDE_WORDS) / (FIELD_LETTER * textScale),
+  )
   return FIELD_WORDS.find((words) => words.length <= letters) ?? "Search"
 }

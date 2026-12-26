@@ -5,7 +5,8 @@
 // It writes two files into the app's own folder for passing things (tmp/duo-eyes):
 //   touches.log  one line for every finger that comes down or goes up, where iOS says it was, one
 //                for who watches it, and one for every gesture that begins, ends or gives up, so one
-//                can read who took it
+//                can read who took it. Also one for every change of the app's window: its size, where
+//                its corner lies in the scene, and which page is just coming or leaving
 //   tree.json    everything on the screen that has a name, with its place, written each time the
 //                Mac sends the notice "duo.eyes.look" (xcrun simctl spawn UDID notifyutil -p ...)
 // Places are points of the screen as it is seen, the same that duo-touch takes.
@@ -291,6 +292,38 @@ static void hold(UIViewController *one, int depth, NSMutableArray *out) {
   if (one.presentedViewController.presentingViewController == one) hold(one.presentedViewController, depth + 1, out);
 }
 
+// Who is just moving a page in or out: the first one from the bottom that says so.
+static UIViewController *mover(UIViewController *one, int depth) {
+  if (!one || depth > 40) return nil;
+  if (one.transitionCoordinator) return one;
+  for (UIViewController *child in one.childViewControllers) {
+    UIViewController *found = mover(child, depth + 1);
+    if (found) return found;
+  }
+  return one.presentedViewController.presentingViewController == one ? mover(one.presentedViewController, depth + 1) : nil;
+}
+
+// How the app's window follows its scene while the phone folds or turns, for an app that lies on its
+// side afterwards. A window that fills its scene has its corner at 0 0 and the scene's own size.
+static void follow(void) {
+  static NSString *last;
+  for (UIScene *each in UIApplication.sharedApplication.connectedScenes) {
+    if (![each isKindOfClass:UIWindowScene.class]) continue;
+    UIWindowScene *scene = (UIWindowScene *)each;
+    UIWindow *window = scene.windows.firstObject;
+    if (!window) continue;
+    CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
+    CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
+    UIViewController *moves = mover(window.rootViewController, 0);
+    NSString *line = [NSString stringWithFormat:@"  window %.0fx%.0f at %.0f %.0f in %.0fx%.0f%@%@", size.width, size.height,
+                                                corner.x, corner.y, room.width, room.height, window.isHidden ? @" hidden" : @"",
+                                                moves ? [@" moves " stringByAppendingString:NSStringFromClass(moves.class)] : @""];
+    if ([line isEqual:last]) continue;
+    last = line;
+    note([NSString stringWithFormat:@"%@ time %.3f", line, NSDate.date.timeIntervalSince1970]);
+  }
+}
+
 static void look(void) {
   static int looks;
   NSMutableArray *pages = [NSMutableArray array];
@@ -345,6 +378,10 @@ __attribute__((constructor)) static void begin(void) {
   notify_register_dispatch("duo.eyes.look", &token, dispatch_get_main_queue(), ^(int t) {
     look();
   });
+  if (!getenv("DUO_EYES_PLAIN")) {
+    NSTimer *often = [NSTimer timerWithTimeInterval:0.03 repeats:YES block:^(NSTimer *timer) { follow(); }];
+    [NSRunLoop.mainRunLoop addTimer:often forMode:NSRunLoopCommonModes];
+  }
   // iOS names its own buttons (Back, the tabs, a menu's rows) only when something asks for
   // names. XCTest switches that on the same way.
   void (*enable)(int) = dlsym(RTLD_DEFAULT, "_AXSSetAutomationEnabled");

@@ -14,7 +14,8 @@
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
 #   away=SECONDS              another app comes to the front for so long, then this one as it was left
 #   pages                     the pages that iOS holds, and what lies on top of each
-#   touches                   the touches and gestures the app saw since the last time it was asked
+#   touches                   the touches and gestures the app saw since the last time it was asked, and
+#                             how its window followed the phone
 #   crashes=HOURS             how often the app ended by itself in the last hours, and where
 #   stands                    where the book that was read last stands in the app's own list
 #   stands=NUMBER             ends the app, puts that book at this sentence of its chapter and starts
@@ -219,7 +220,7 @@ echo "The screen is: $(seen_screen)"
 for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
-  if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
+  if one "$STEP"; then echo "ok: $NUMBER $(date +%H:%M:%S)"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
   case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"

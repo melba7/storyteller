@@ -117,9 +117,6 @@ export function useFieldUp<T>(
 /** Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge. */
 const MAX_SCALE = 1.5
 
-/** What the field's words cannot have of its width: the sides, the magnifier and its gap. */
-const BESIDE_WORDS = 54
-
 /** The search field above the show's episodes. */
 export function ShowSearchField({
   term,
@@ -153,7 +150,7 @@ export function ShowSearchField({
         <Input
           className="min-h-11 flex-1 rounded-none bg-transparent px-0 dark:bg-transparent"
           style={{ color: tone.ink }}
-          placeholder={fieldWords(width - BESIDE_WORDS, scale)}
+          placeholder={fieldWords(width, scale)}
           placeholderTextColor={tone.quiet}
           maxFontSizeMultiplier={MAX_SCALE}
           value={term}
