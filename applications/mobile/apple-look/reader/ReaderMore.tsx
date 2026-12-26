@@ -78,6 +78,7 @@ export function ReaderMore({
 
   return (
     <TapMenu
+      label="More"
       trigger={
         <BarButton
           symbol={{ name: "ellipsis", fallback: Ellipsis }}

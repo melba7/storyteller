@@ -190,6 +190,13 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
+  it("give the reader's More menu the name that its hidden button cannot pass on", () => {
+    // TapMenu reads `accessibilityLabel`; a BarButton's words are in `label`.
+    expect(code("apple-look/reader/ReaderMore.tsx")).toMatch(
+      /<TapMenu\s+label="More"/,
+    )
+  })
+
   it("open a menu in the order it is written, also upwards", () => {
     const menu = readFileSync(
       resolve(__dirname, "../modules/podcasts/ios/TapMenuView.swift"),
