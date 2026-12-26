@@ -60,20 +60,19 @@ extension StreamNumbers {
 
 public enum StreamScore {
   /// The ads known at each wall second of a stream of `episode`. `local(reach)` gives what the
-  /// finders find in the first `reach` seconds of the transcript. `model` is the model's answer
-  /// for the whole transcript, or nil when the row has none for this episode.
+  /// finders find in the first `reach` seconds of the transcript: as on the phone, the newest look
+  /// takes the place of the one before (`LocalAdsFile.standing`). `model` is the model's answer
+  /// for the whole transcript, or nil when the row has none for this episode; what it said stays.
   static func snapshots(
     events: [StreamEvent], plan: HeadPlan, model: [FoundAd]?, local: (Double) -> [FoundAd]
   ) -> [StreamSnapshot] {
-    var known: [FoundAd] = []
+    var asked: [FoundAd] = []
     var out: [StreamSnapshot] = []
     for event in events {
-      var more = local(event.reach)
       if event.modelAnswers, let model {
-        more += counted(model, event: event, opensWithAd: plan.opensWithAd)
+        asked = AdJoin.join(asked + counted(model, event: event, opensWithAd: plan.opensWithAd))
       }
-      known = AdJoin.join(known + more)
-      out.append(StreamSnapshot(at: event.at, ads: known))
+      out.append(StreamSnapshot(at: event.at, ads: AdJoin.join(local(event.reach) + asked)))
     }
     return out
   }

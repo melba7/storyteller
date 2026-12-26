@@ -134,7 +134,11 @@ extension PodcastAdFinder {
     // The phone's own finders go first, on the words looked at, whatever the model can do.
     let local = localAds(
       id, ads: ads, partial: partial, limit: isPlaying ? nil : PrepRules.headSeconds)
-    if addLocalToPartial(local, ads: ads, duration: partial.duration) { refreshIfPlaying(id) }
+    let heard = newestLook(
+      id, heard: isPlaying ? partial.reached : min(partial.reached, PrepRules.headSeconds))
+    if addLocalToPartial(local, ads: ads, duration: partial.duration, heard: heard) {
+      refreshIfPlaying(id)
+    }
     // Apple's model is asked here only on a show where its level is skip: its answers elsewhere
     // are questions, which only the full pass makes (PodcastAdFinder+Apple.swift).
     let placing = Self.modelPlacing(forEpisode: id)

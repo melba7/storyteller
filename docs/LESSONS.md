@@ -835,3 +835,11 @@ One line per lesson.
   The lines are now the package's own (`LocalAds.ranges`), so the app can only
   ask for the finished ads. When a call gets a new switch, look for every place
   that makes it.
+- 2026-12-26: The phone joined every look at an episode with the looks before
+  it, so a wrong guess after half an ad stayed until the end and won, because it
+  was the longer one. Where a finder looks at everything again each time, its
+  newest answer takes the place of the old one.
+- 2026-12-26: The test of a stream took the phone to write down speech at 12
+  times real time. Its own diary says 29. At 12 the test blamed the phone for
+  ads at the start that it does skip in time. Take a speed from the diary before
+  a test leans on it.
