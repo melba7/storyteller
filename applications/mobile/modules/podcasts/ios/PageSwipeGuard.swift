@@ -5,10 +5,17 @@
 // page that grew out of a cover and shrinks back into it (podcasts/ZoomLink.tsx): a swipe back that
 // started on an episode went back and then opened that episode.
 //
-// Such a page has a swipe back of its own, and the stack it lies in has one for its left edge. iOS
-// lets only one of them begin, but react-native-screens answers for the stack and says yes to every
-// touch. Both took the same finger at the same moment, and now and then the one called off what the
-// other had begun: the page stayed. The stack's waits now until the page's own has failed.
+// What React Native moves itself (a row that is swiped, or dragged by its handle) is the gesture
+// library's part. It ends the press from the root of the pages, and looks for that root only when
+// one of its gestures comes to life: twice, and in vain while the page is not on the screen yet.
+// The rows of Up Next come with their page, so a swipe there also opened the episode, until some
+// other row had led the library to the root. The guard ends the press under every one of its drags.
+//
+// A page that grew out of a cover has a swipe back of its own, and the stack it lies in has one for
+// its left edge. iOS lets only one of them begin, but react-native-screens answers for the stack
+// and says yes to every touch. Both took the same finger at the same moment, and now and then the
+// one called off what the other had begun: the page stayed. The stack's waits now until the page's
+// own has failed.
 
 import UIKit
 
@@ -19,8 +26,18 @@ final class PageSwipeGuard: NSObject {
   /// Called for every touch, with the view under the finger.
   static func watch(around view: UIView) {
     // iOS takes no notice of a target that a gesture already has.
-    for swipe in swipes(around: view) { swipe.addTarget(shared, action: #selector(changed)) }
+    for drag in swipes(around: view) + libraryDrags(around: view) {
+      drag.addTarget(shared, action: #selector(changed))
+    }
     leaveOneWayBack(around: view)
+  }
+
+  /// The gesture library's own drags on the views around one.
+  private static func libraryDrags(around view: UIView) -> [UIGestureRecognizer] {
+    guard let drag = NSClassFromString("RNBetterPanGestureRecognizer") else { return [] }
+    return sequence(first: view, next: \.superview).flatMap { place in
+      (place.gestureRecognizers ?? []).filter { $0.isKind(of: drag) }
+    }
   }
 
   /// The pages' own swipes that their stacks already wait for.
@@ -79,9 +96,9 @@ final class PageSwipeGuard: NSObject {
     }
   }
 
-  @objc private func changed(_ swipe: UIGestureRecognizer) {
-    guard swipe.state == .began else { return }
-    Self.endPress(under: swipe.view)
+  @objc private func changed(_ drag: UIGestureRecognizer) {
+    guard drag.state == .began else { return }
+    Self.endPress(under: drag.view)
   }
 
   @objc private func came(_ gesture: UIGestureRecognizer) {

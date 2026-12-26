@@ -173,6 +173,25 @@ describe("a page that grew out of a cover", () => {
   })
 })
 
+describe("what the gesture library drags", () => {
+  it("still needs the guard: the library looks for its root twice, then never again", () => {
+    // From the root it ends React Native's press under a drag. The rows of Up Next come to life with
+    // their page, before that is on the screen, and so a swipe there was a tap as well.
+    const folder = "node_modules/react-native-gesture-handler/apple"
+    expect(read(folder, "RNGestureHandlerManager.mm")).toMatch(
+      /if \(!isRetry\) \{\s*dispatch_async\(dispatch_get_main_queue\(\), \^\{\s*\[self registerViewWithGestureRecognizerAttachedIfNeeded:childView isRetry:YES\];/,
+    )
+    expect(read(folder, "Handlers", "RNPanHandler.m")).toContain(
+      "@interface RNBetterPanGestureRecognizer : UIPanGestureRecognizer",
+    )
+    const guard = read("modules/podcasts/ios/PageSwipeGuard.swift")
+    expect(guard).toContain('NSClassFromString("RNBetterPanGestureRecognizer")')
+    expect(guard).toMatch(
+      /for drag in swipes\(around: view\) \+ libraryDrags\(around: view\) \{\s*drag\.addTarget\(shared, action: #selector\(changed\)\)/,
+    )
+  })
+})
+
 describe("a tab that comes back with another first page", () => {
   it("still needs the guard: the library asks for a moving change", () => {
     expect(stack).toContain(

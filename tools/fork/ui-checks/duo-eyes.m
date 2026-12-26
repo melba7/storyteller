@@ -3,8 +3,9 @@
 // the open iPhone Duo's screen in the points a touch is given in.
 //
 // It writes two files into the app's own folder for passing things (tmp/duo-eyes):
-//   touches.log  one line for every finger that comes down or goes up, where iOS says it was, and
-//                one for every gesture that begins, ends or gives up, so one can read who took it
+//   touches.log  one line for every finger that comes down or goes up, where iOS says it was, one
+//                for who watches it, and one for every gesture that begins, ends or gives up, so one
+//                can read who took it
 //   tree.json    everything on the screen that has a name, with its place, written each time the
 //                Mac sends the notice "duo.eyes.look" (xcrun simctl spawn UDID notifyutil -p ...)
 // Places are points of the screen as it is seen, the same that duo-touch takes.
@@ -67,6 +68,17 @@ static void mark(UIWindow *from) {
   }
 }
 
+// Which of React Native's and its libraries' own recognizers have a finger that came down. One that
+// is missing here can't end a press or take a drag, however right its rules are.
+static void noteWatchers(UITouch *touch) {
+  NSMutableOrderedSet *names = [NSMutableOrderedSet orderedSet];
+  for (UIGestureRecognizer *gesture in touch.gestureRecognizers) {
+    NSString *name = NSStringFromClass(gesture.class);
+    if ([name hasPrefix:@"RN"] || [name hasPrefix:@"RCT"]) [names addObject:name];
+  }
+  note([@"  watched by " stringByAppendingString:[names.array componentsJoinedByString:@" "]]);
+}
+
 // Every touch passes here on its way into the app.
 static void (*sendBefore)(id, SEL, UIEvent *);
 static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
@@ -91,6 +103,9 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
     }
   }
   sendBefore(app, _cmd, event);
+  if (event.type == UIEventTypeTouches)
+    for (UITouch *touch in event.allTouches)
+      if (touch.phase == UITouchPhaseBegan) noteWatchers(touch);
 }
 
 // Every gesture passes here when it changes. How it goes on moving is left out.

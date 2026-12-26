@@ -967,3 +967,18 @@ One line per lesson.
   time when it was wrong. After eleven folds, four of them bad, the log said
   what was different in the bad ones and which remedy heals. For a fault that
   comes now and then let the tool watch, and do not repair by guessing.
+- 2026-12-26: The grid of all books lost its place on one fold in three,
+  although it was told to go back to the kept book. LegendList waits with a move
+  until its new columns stand, and the next move takes the place of the waiting
+  one. While a move is on its way, answer a change by asking for the same place
+  again.
+- 2026-12-26: Highlights stood beside their words after an unfold, because the
+  reader's script watched the size of the window. The page itself gets its new
+  width later. Watch the thing that one measures.
+- 2026-12-26: "Room ahead" drew a show's next page earlier to save time. Films
+  showed nothing beyond the noise, and it left a band over the picture. Take a
+  trial for speed out again when the films do not show it.
+- 2026-12-26: A swipe on a row of Up Next also opened its episode. The gesture
+  library ends the press from the root of the pages, and it had never found that
+  root, because all the rows came with their page. Other lists hid it: one row
+  that comes later is enough. Try each list right after a start, by itself.

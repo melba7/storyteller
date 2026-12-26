@@ -20,6 +20,12 @@ describe("the rows of every list", () => {
     )
   })
 
+  it("close another row that is open, also when a long swipe does its action at once", () => {
+    expect(code("EpisodeRowSwipe")).toMatch(
+      /onSwipeableWillOpen=\{\(\) => \{[^}]*?opened\(\)\s*if \(full\.current !== null\) act\(full\.current\)\s*\}\}/,
+    )
+  })
+
   it("do on a swipe, on holding and behind the dots what one menu says", () => {
     const row = code("EpisodeRow")
     expect(row.match(/useEpisodeMenu\(/g)).toHaveLength(1)
