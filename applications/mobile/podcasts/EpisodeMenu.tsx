@@ -25,6 +25,7 @@ import {
   type MenuLayout,
   downloadIcon,
   menuLayout,
+  queuedLine,
 } from "@/modules/podcasts/episodeMenuModel"
 import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -269,7 +270,7 @@ export function useEpisodeMenu(
   function queue(place: "next" | "last") {
     addToUpNext(episode, show, place)
     showToast({
-      text: place === "next" ? "Playing Next" : "Added to Up Next",
+      text: queuedLine(place, isQueued),
       symbol: {
         name: "text.line.first.and.arrowtriangle.forward",
         fallback: ListStart,

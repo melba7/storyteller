@@ -15,6 +15,7 @@ export function SwipeAway({
 }: {
   /** What VoiceOver reads on the red button. */
   label: string
+  /** Without the button the row still takes the finger, or its swipe would count as a tap. */
   enabled?: boolean
   /** The class of what the row stands on: a group of settings, or the sheet itself. */
   ground?: "bg-sheet-group" | "bg-sheet"
@@ -23,18 +24,19 @@ export function SwipeAway({
 }) {
   return (
     <Swipeable
-      enabled={enabled}
       overshootRight={false}
-      renderRightActions={() => (
-        <Pressable
-          className="bg-destructive w-20 items-center justify-center active:opacity-70"
-          accessibilityRole="button"
-          accessibilityLabel={label}
-          onPress={onDelete}
-        >
-          <SFIcon name="trash" fallback={Trash2} size={20} color="#ffffff" />
-        </Pressable>
-      )}
+      renderRightActions={() =>
+        enabled ? (
+          <Pressable
+            className="bg-destructive w-20 items-center justify-center active:opacity-70"
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            onPress={onDelete}
+          >
+            <SFIcon name="trash" fallback={Trash2} size={20} color="#ffffff" />
+          </Pressable>
+        ) : null
+      }
     >
       <View className={ground}>{children}</View>
     </Swipeable>

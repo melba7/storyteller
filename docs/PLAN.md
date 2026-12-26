@@ -3486,7 +3486,8 @@ other document has.
   the next start shows the episode before it; VoiceOver reads a settings row
   with a switch twice; a firm's name with a full stop in it ("St. Jude") can be
   cut or missing under "Ads in This Episode"; the big card on the Books home has
-  no menu when it is held.
+  no menu when it is held; in the reader's Contents a finger that moves sideways
+  over a chapter opens it, as on iOS's own rows without a swipe.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.

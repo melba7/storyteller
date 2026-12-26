@@ -5,6 +5,7 @@ import {
   type MenuFacts,
   downloadIcon,
   menuLayout,
+  queuedLine,
   showMenuLayout,
 } from "./episodeMenuModel"
 import { rowActions } from "./rowSwipe"
@@ -206,6 +207,18 @@ describe("menuLayout", () => {
     expect(downloadIcon("retry")).toBe("arrow.down.circle")
     expect(downloadIcon("cancel")).toBe("xmark.circle")
     expect(downloadIcon("delete")).toBe("trash")
+  })
+})
+
+describe("queuedLine", () => {
+  it("says what became of an episode that is new in Up Next", () => {
+    expect(queuedLine("next", false)).toBe("Playing Next")
+    expect(queuedLine("last", false)).toBe("Added to Up Next")
+  })
+
+  it("does not call one added that waited there already and only moved", () => {
+    expect(queuedLine("next", true)).toBe("Playing Next")
+    expect(queuedLine("last", true)).toBe("Playing Last")
   })
 })
 

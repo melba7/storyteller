@@ -254,6 +254,12 @@ export function showMenuLayout(facts: ShowMenuFacts): MenuLayout {
   }
 }
 
+/** What the bubble says after Play Next or Play Last. One that waited there already only moved. */
+export function queuedLine(place: "next" | "last", queued: boolean) {
+  if (place === "next") return "Playing Next"
+  return queued ? "Playing Last" : "Added to Up Next"
+}
+
 /** The SF Symbol for what a download entry does. */
 export function downloadIcon(
   action: "download" | "retry" | "cancel" | "delete",

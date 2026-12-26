@@ -90,6 +90,13 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
+  it("keep the finger of a swipe also on a row that cannot be deleted", () => {
+    // With its swipe switched off, the only dark theme took it for a tap and opened its editor.
+    const row = code("apple-look/settings/SwipeAway.tsx")
+    expect(row).not.toMatch(/<Swipeable\b[^>]*\benabled=/)
+    expect(row).toMatch(/renderRightActions=\{\(\) =>\s*enabled \? \(/)
+  })
+
   it("say once that a book has no sounds, and switch off what could not be heard in it", () => {
     expect(code("lofi/SoundsSheet.tsx")).toContain(
       "<LofiAtmosphereControls atmosphere={atmosphere} ofBook>",
