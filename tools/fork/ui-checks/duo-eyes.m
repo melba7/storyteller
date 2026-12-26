@@ -79,6 +79,15 @@ static void noteWatchers(UITouch *touch) {
   note([@"  watched by " stringByAppendingString:[names.array componentsJoinedByString:@" "]]);
 }
 
+// How long the app is busy right after a finger came down, in milliseconds: what "busy=" of
+// duo-steps.sh wrote. The phone is busy like that while it starts or opens a player, and then the
+// finger's way comes to the app late and all at once.
+static useconds_t busy(void) {
+  NSString *file = [folder() stringByAppendingPathComponent:@"busy"];
+  NSString *words = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil];
+  return (useconds_t)MAX(0, MIN(2000, words.intValue)) * 1000;
+}
+
 // Every touch passes here on its way into the app.
 static void (*sendBefore)(id, SEL, UIEvent *);
 static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
@@ -103,9 +112,12 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
     }
   }
   sendBefore(app, _cmd, event);
-  if (event.type == UIEventTypeTouches)
-    for (UITouch *touch in event.allTouches)
-      if (touch.phase == UITouchPhaseBegan) noteWatchers(touch);
+  if (event.type != UIEventTypeTouches) return;
+  for (UITouch *touch in event.allTouches) {
+    if (touch.phase != UITouchPhaseBegan) continue;
+    noteWatchers(touch);
+    usleep(busy());
+  }
 }
 
 // Every gesture passes here when it changes. How it goes on moving is left out.
@@ -122,6 +134,18 @@ static void stateAndNote(UIGestureRecognizer *gesture, SEL _cmd, UIGestureRecogn
   note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f", what, NSStringFromClass(gesture.class),
                                   NSStringFromClass(gesture.view.class), at.x, at.y,
                                   NSDate.date.timeIntervalSince1970]);
+}
+
+// The app's own guard ends a press under a drag (PageSwipeGuard.swift). In which state it hears of
+// the drag says why it did or did not.
+static void (*toldBefore)(id, SEL, UIGestureRecognizer *);
+static void tellAndNote(id guard, SEL _cmd, UIGestureRecognizer *drag) {
+  static NSInteger last;
+  if (drag.state != last)
+    note([NSString stringWithFormat:@"  guard hears of %@ in state %ld time %.3f", NSStringFromClass(drag.class),
+                                    (long)drag.state, NSDate.date.timeIntervalSince1970]);
+  last = drag.state;
+  toldBefore(guard, _cmd, drag);
 }
 
 static NSString *words(id value) {
@@ -291,6 +315,10 @@ __attribute__((constructor)) static void begin(void) {
   Method state = class_getInstanceMethod(UIGestureRecognizer.class, @selector(setState:));
   if (state && !getenv("DUO_EYES_PLAIN"))
     stateBefore = (void (*)(id, SEL, UIGestureRecognizerState))method_setImplementation(state, (IMP)stateAndNote);
+  Class guard = NSClassFromString(@"Podcasts.PageSwipeGuard");
+  Method told = class_getInstanceMethod(guard, NSSelectorFromString(@"changed:"));
+  if (told && !getenv("DUO_EYES_PLAIN"))
+    toldBefore = (void (*)(id, SEL, UIGestureRecognizer *))method_setImplementation(told, (IMP)tellAndNote);
   static int token;
   notify_register_dispatch("duo.eyes.look", &token, dispatch_get_main_queue(), ^(int t) {
     look();

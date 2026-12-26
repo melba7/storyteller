@@ -16,6 +16,8 @@
 #   pages                     the pages that iOS holds, and what lies on top of each
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   crashes=HOURS             how often the app ended by itself in the last hours, and where
+#   busy=MS                   from here on the app is busy for so long after each finger that comes down,
+#                             as on a phone that is just opening something (0 ends it)
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
 #   shot                      a picture, also after "quiet"
 #   twice=NAME  double=X,Y    two quick taps on one place
@@ -115,6 +117,7 @@ one() {
     pages) pages ;;
     touches) touches ;;
     crashes) node "$HERE/look-crash.mjs" "$value" ;;
+    busy) echo "$value" > "$DATA/tmp/duo-eyes/busy" ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
     do) finger $(parts "$value") > /dev/null ;;
@@ -142,12 +145,13 @@ trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
 "$HINGE" -d "$UDID" portrait > /dev/null
 fold closed || exit 2
 drive_open 9 || exit 2
+rm -f "$DATA/tmp/duo-eyes/busy"
 echo "The screen is: $(seen_screen)"
 for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | quiet | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | busy=* | quiet | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
