@@ -123,6 +123,7 @@ test("a crash report is read for this app's own end only", () => {
     "  Storyteller  99",
   ])
   assert.equal(crashWords(text, 43), null)
+  assert.equal(crashWords(text)?.length, 4)
 })
 
 test("the small server says when a feed has not changed, and takes no news", async () => {
