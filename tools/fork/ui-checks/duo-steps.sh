@@ -31,6 +31,7 @@
 #   twice=NAME  double=X,Y    two quick taps on one place
 #   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
+#   open=NAME                 the same without waiting for it, so that a fold can meet it on its way
 #   rest=SECONDS              how long to wait before each picture from here on (1.5)
 #   folds=SECONDS             how long to wait after each fold from here on (8)
 #
@@ -81,11 +82,13 @@ look_library() {
   node "$HERE/steps-library.mjs" fill "$UDID" "$port" "$DRIVE_DIR/ids.json"
 }
 page() {
-  local link
+  local link left
   node "$HERE/steps-library.mjs" way "$DRIVE_DIR/ids.json" "$1" > "$DRIVE_DIR/way.txt" || { cat "$DRIVE_DIR/way.txt"; return 1; }
+  left="$(wc -l < "$DRIVE_DIR/way.txt")"
   while read -r link; do
+    left=$((left - 1))
     xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null
-    sleep 2.5
+    [ "$left$2" = 0now ] || sleep 2.5
   done < "$DRIVE_DIR/way.txt"
 }
 # The sentence, the parts of the chapter and of the book, and when it was written down. The list is
@@ -164,7 +167,8 @@ one() {
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
     do) finger $(parts "$value") > /dev/null ;;
-    page) page "$value" ;;
+    page) page "$value" "" ;;
+    open) page "$value" now ;;
     rest) REST="$value" ;;
     folds) FOLD_REST="$value" ;;
     is) where_is "$(spaced "$value")" > /dev/null ;;
