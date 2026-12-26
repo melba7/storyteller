@@ -7,9 +7,9 @@ them.
 import numpy as np
 
 import teach_net_file as net_file
-from teach_reader_lines import FACTS
 
-VERSION = 1
+# 2 since 2026-12-26: an app from before then refuses the file and keeps its reader (AdReader.versions).
+VERSION = 2
 SORT = "pieces"
 PARTS = ("q", "k", "v", "o", "f1", "f2")
 HINTS = (("hint.line", "hint_line"), ("hint.piece", "hint_piece"))
@@ -20,12 +20,10 @@ def shape_of(numbers, heads, window, steps):
     layers = 0
     while "enc.layers.%d.q.weight" % layers in numbers:
         layers += 1
-    shape = {"word": numbers["enc.word.weight"].shape[1], "hidden": numbers["enc.layers.0.q.weight"].shape[0],
-             "inner": numbers["enc.layers.0.f1.weight"].shape[0], "heads": heads, "layers": layers,
-             "window": window, "own": numbers["own.weight"].shape[1], "rows": numbers["own.weight"].shape[0],
-             "line": numbers["lift.weight"].shape[0], "steps": list(steps)}
-    said = numbers["lift.weight"].shape[1] - 2 * shape["hidden"] - FACTS - shape["own"]
-    return dict(shape, said=said) if said else shape
+    return {"word": numbers["enc.word.weight"].shape[1], "hidden": numbers["enc.layers.0.q.weight"].shape[0],
+            "inner": numbers["enc.layers.0.f1.weight"].shape[0], "heads": heads, "layers": layers,
+            "window": window, "own": numbers["own.weight"].shape[1], "rows": numbers["own.weight"].shape[0],
+            "line": numbers["lift.weight"].shape[0], "steps": list(steps)}
 
 
 def tables(numbers, shape, pieces):

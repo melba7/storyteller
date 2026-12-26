@@ -36,6 +36,16 @@ class NetTests(Setup):
                 self.assertEqual(self.listed(folder)[name], {
                     "sha256": hashlib.sha256(read(path)).hexdigest(), "bytes": len(read(path))})
 
+    def test_a_reader_may_be_of_version_two_and_a_net_may_not(self):
+        path = self.source("ad-reader.bin", raw=net(version=2))
+        self.assertEqual(self.main(self.one), 0, self.messages)
+        self.assertEqual(read(self.published(self.one, "ad-reader.bin")), read(path))
+        for name, version in (("ad-reader.bin", 3), ("ad-net.bin", 2)):
+            self.messages.clear()
+            self.source(name, raw=net(version=version))
+            self.assertEqual(self.main(self.one), 2, name)
+            self.assertTrue(any(name in m and "version" in m for m in self.messages), self.messages)
+
     def test_they_may_be_bigger_than_the_other_files(self):
         self.source("ad-net.bin", raw=net(rest=bytes(publish.LIMIT)))
         self.assertEqual(self.main(self.one), 0, self.messages)

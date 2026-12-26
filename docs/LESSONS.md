@@ -952,3 +952,12 @@ One line per lesson.
 - 2026-12-26: "Remove Ebook" ended the audiobook of the same book, because
   removing looked only at which book it was. Where a thing has several files,
   ask which of them goes and which of them is in use.
+- 2026-12-26: 1,400 lines for a memory of what was said in other episodes went
+  into the main version, because the reader taught with it was better. The
+  better part was the new lesson, not the memory: told nothing, the finished
+  reader is as good. Before a new sign is built into the app, take it away from
+  the finished model and measure once more.
+- 2026-12-26: The new ad reader was better in the new app and worse in the one
+  on the phone: at the start of 26 of 218 streams it would have skipped too far,
+  the old reader in 5. A model's file reaches the app that is there, so try it
+  in that one too, and raise the file's version when it needs the new one.

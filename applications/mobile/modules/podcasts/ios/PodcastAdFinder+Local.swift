@@ -21,25 +21,25 @@ extension PodcastAdFinder {
   /// player). The ads the memory knows (PodcastKnownAds) are joined with the words' ads, so they
   /// reach every file the local ads go into, as in the scorecard.
   func localAds(_ id: String, ads: AdsStore, transcript: Transcript) -> [FoundAd] {
-    let local = PodcastSaid.finders(for: id)
+    let local = PodcastTeaching.shared.files.local
     let words = local.ads(
       transcript: transcript, show: EpisodeShows.shared.show(for: id),
       episodeDuration: transcript.duration)
     return joined(
       id, words: words + remembered(id, words: transcript.words, beside: words, of: local),
-      sounds: soundLook(id, sha256: ads.sha256), of: local)
+      sounds: soundLook(id, sha256: ads.sha256))
   }
 
   /// The same for a transcript that is still being made, or its head (`limit` seconds).
   func localAds(
     _ id: String, ads: AdsStore, partial: PartialTranscript, limit: Double?
   ) -> [FoundAd] {
-    let local = PodcastSaid.finders(for: id)
+    let local = PodcastTeaching.shared.files.local
     let words = local.ads(partial: partial, show: EpisodeShows.shared.show(for: id), limit: limit)
     let looked = limit.map { limit in partial.words.filter { $0.end <= limit } } ?? partial.words
     return joined(
       id, words: words + remembered(id, words: looked, beside: words, of: local),
-      sounds: soundLook(id, sha256: ads.sha256), of: local)
+      sounds: soundLook(id, sha256: ads.sha256))
   }
 
   /// The ads the memory of ads finds whole in `words`, for the episode's show, as far as they count
@@ -53,16 +53,9 @@ extension PodcastAdFinder {
     return local.counted(use, beside: found).filter { !use.provisional.contains($0) }
   }
 
-  /// Joins the two lists and notes in the diary how many came from each, and in how many earlier
-  /// episodes the ad reader could look for the same words (the numbers only).
-  private func joined(
-    _ id: String, words: [FoundAd], sounds: [FoundAd], of local: LocalAds
-  ) -> [FoundAd] {
-    let before = local.net?.said.episodes.count ?? 0
-    PodcastTimeline.mark(
-      id,
-      "local finders: \(words.count) ads from words, \(sounds.count) from sounds, \(before) episodes before"
-    )
+  /// Joins the two lists and notes in the diary how many came from each (the numbers only).
+  private func joined(_ id: String, words: [FoundAd], sounds: [FoundAd]) -> [FoundAd] {
+    PodcastTimeline.mark(id, "local finders: \(words.count) ads from words, \(sounds.count) from sounds")
     return AdJoin.join(words + sounds)
   }
 
