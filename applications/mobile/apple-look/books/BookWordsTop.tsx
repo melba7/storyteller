@@ -7,6 +7,7 @@ import { useFontScale } from "@/apple-look/useFontScale"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
+import { SceneSoundsLine } from "@/lofi/SceneSounds"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { BookText } from "./BookText"
@@ -58,6 +59,7 @@ export function BookWordsTop({
         </View>
       ) : null}
       <Facts book={book} available={available} />
+      <SceneSoundsLine book={book} />
     </View>
   )
 }
