@@ -317,7 +317,9 @@ may be 36 MB. They are copied from the linked folder as files, never read as
 text by JavaScript (`installTeachingCopy`), and are published only when their
 check on held-out episodes finds at least 80% of the ad seconds, with at least
 85% of the found seconds right. `teach_net_file.py` tells how the file is laid
-out.
+out. The ad reader's is version 2: it needs an app that asks an ad for proof
+while it is still being heard (`growing`), so an app from before 2026-12-26
+refuses it and keeps the reader it has.
 
 - `ad-model.json`:
   `{"version", "buckets": 262144, "classes": ["none", "sponsor", "network_promo", "host_ask", "intro_credits"], "thresholds": {...}, "weights": {"<bucket>": [5 numbers]}, "trained": {"writtenAt", "episodes", "lines", "shelf", "heldOut": {"episodes", "lines", "anyAd": {"precision", "recall"}, "classes": {...}}}}`.

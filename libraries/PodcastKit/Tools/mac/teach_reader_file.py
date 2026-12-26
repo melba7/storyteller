@@ -8,7 +8,8 @@ import numpy as np
 
 import teach_net_file as net_file
 
-VERSION = 1
+# 2 since 2026-12-26: an app from before then refuses the file and keeps its reader (AdReader.versions).
+VERSION = 2
 SORT = "pieces"
 PARTS = ("q", "k", "v", "o", "f1", "f2")
 HINTS = (("hint.line", "hint_line"), ("hint.piece", "hint_piece"))

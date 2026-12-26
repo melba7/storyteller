@@ -122,11 +122,20 @@ final class AdReaderTests: XCTestCase {
     XCTAssertNil(AdReader(data: AdNetTests.data), "the ad net's file is another thing")
     XCTAssertNil(AdNet(data: data))
     for (old, new) in [
-      ("\"version\":1", "\"version\":2"), ("\"heads\":2", "\"heads\":3"), ("\"rows\":64,\"share\"", "\"rows\":65,\"share\""),
+      ("\"version\":1", "\"version\":3"), ("\"heads\":2", "\"heads\":3"), ("\"rows\":64,\"share\"", "\"rows\":65,\"share\""),
       ("\"layers\":2", "\"layers\":3"), ("\"share\":0.6", "\"share\":1.6"), ("[UNK]", "[UNX]"),
     ] {
       XCTAssertNil(AdReader(data: try Self.changed(data, old, new)), new)
     }
+  }
+
+  func testAFileOfVersionTwoIsReadLikeOneOfVersionOne() throws {
+    let two = try Self.changed(AdReaderFixture.data, "\"version\":1", "\"version\":2")
+    let reader = try XCTUnwrap(AdReader(data: two))
+    try check(
+      reader.scores(lines: Self.lines, name: AdReaderFixture.show, duration: AdReaderFixture.duration),
+      AdReaderFixture.scores)
+    XCTAssertNil(AdNet(data: try Self.changed(AdNetTests.data, "\"version\":1", "\"version\":2")))
   }
 
   /// The file with one text in it changed for another of the same length.

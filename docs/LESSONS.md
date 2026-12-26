@@ -852,3 +852,7 @@ One line per lesson.
   better part was the new lesson, not the memory: told nothing, the finished
   reader is as good. Before a new sign is built into the app, take it away from
   the finished model and measure once more.
+- 2026-12-26: The new ad reader was better in the new app and worse in the one
+  on the phone: at the start of 26 of 218 streams it would have skipped too far,
+  the old reader in 5. A model's file reaches the app that is there, so try it
+  in that one too, and raise the file's version when it needs the new one.
