@@ -22,6 +22,8 @@
 #   update=LABEL              puts another app of the helper over this one, as an update does, and starts it
 #   busy=MS                   from here on the app is busy for so long after each finger that comes down,
 #                             as on a phone that is just opening something (0 ends it)
+#   slides=0.2   slides=1     from the next touch on the app's pages slide so much slower, so that a fold
+#                             or a turn meets them; 1 is as fast as always
 #   net=N   net=off   net=on  sounds come with so many kilobytes a second (each has about 100), the
 #                             made server gives no answer, or all is as before; with "library=look"
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
@@ -157,6 +159,7 @@ one() {
     crashes) node "$HERE/look-crash.mjs" "$value" ;;
     stands) stands "$value" ;;
     busy) echo "$value" > "$DATA/tmp/duo-eyes/busy" ;;
+    slides) echo "$value" > "$DATA/tmp/duo-eyes/slides" ;;
     net) echo "${value#on}" > "$SERVED/net" ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
@@ -185,13 +188,13 @@ trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
 "$HINGE" -d "$UDID" portrait > /dev/null
 fold closed || exit 2
 drive_open 9 || exit 2
-rm -f "$DATA/tmp/duo-eyes/busy"
+rm -f "$DATA/tmp/duo-eyes/busy" "$DATA/tmp/duo-eyes/slides"
 echo "The screen is: $(seen_screen)"
 for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | net=* | quiet | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | net=* | quiet | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"

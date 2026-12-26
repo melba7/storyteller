@@ -99,6 +99,14 @@ static useconds_t busy(void) {
   return (useconds_t)MAX(0, MIN(2000, words.intValue)) * 1000;
 }
 
+// How fast the app's pages slide: what "slides=" of duo-steps.sh wrote, 1 when nothing is. A fold that
+// comes some time after a touch still meets a slide that is five times as slow.
+static float slideSpeed(void) {
+  NSString *file = [folder() stringByAppendingPathComponent:@"slides"];
+  NSString *words = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil];
+  return words.floatValue > 0 ? words.floatValue : 1;
+}
+
 // Every touch passes here on its way into the app.
 static void (*sendBefore)(id, SEL, UIEvent *);
 static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
@@ -110,7 +118,10 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
                         : touch.phase == UITouchPhaseCancelled ? @"cancelled"
                                                                : nil;
       if (!phase || !window) continue;
-      if (touch.phase == UITouchPhaseBegan) mark(window);
+      if (touch.phase == UITouchPhaseBegan) {
+        mark(window);
+        for (UIWindow *each in window.windowScene.windows) each.layer.speed = slideSpeed();
+      }
       CGPoint at = [window convertPoint:[touch locationInView:nil]
                       toCoordinateSpace:window.screen.coordinateSpace];
       CGSize screen = window.screen.bounds.size;
