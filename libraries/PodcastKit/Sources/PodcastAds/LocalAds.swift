@@ -47,8 +47,8 @@ public struct LocalAds: Sendable {
 
   /// The runs of lines that are an ad, a promo, a plug or credits. `show` is the id of the show when
   /// it is known, and `episodeDuration` the length of the whole episode (the lines may be only its
-  /// start).
-  public func ranges(
+  /// start). The app asks `ads`, which also knows how to clean up what the net found.
+  func ranges(
     lines: [NumberedLine], show: String? = nil, sponsors: [SponsorName] = [],
     episodeDuration: Double? = nil
   ) -> [AdRange] {
@@ -178,6 +178,6 @@ public struct LocalAds: Sendable {
     return AdCleanup.run(
       ranges: ranges(
         lines: lines, show: show, sponsors: sponsors, episodeDuration: episodeDuration),
-      transcript: transcript)
+      transcript: transcript, weighed: net != nil)
   }
 }

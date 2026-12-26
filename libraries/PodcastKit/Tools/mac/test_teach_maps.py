@@ -6,6 +6,7 @@ Run: python3 -m unittest discover -s libraries/PodcastKit/Tools/mac"""
 import hashlib
 import json
 import os
+from unittest import mock
 
 import teach_ahead_ads as ads
 import teach_maps as maps
@@ -105,6 +106,32 @@ class PublishTests(MapBase):
         self.assertEqual(self.go(), 0)
         self.assertEqual(self.go(), 0)
         self.assertEqual(len(self.calls), 1)
+
+    def test_marks_that_changed_are_put_into_the_map_that_is_there(self):
+        item = self.night.add(1)
+        self.publish(item)
+        self.assertEqual(self.go(), 0)
+        os.remove(self.own_audio(item))  # learned from and cleaned away
+        self.snapped(item, [dict(segment(2, 3), start=11.25, end=29.5)])
+        self.assertEqual(self.go(), 0, self.night.said)
+        made = self.written(item)
+        self.assertEqual(made["marks"], [{"start": 11.25, "end": 29.5, "kind": "ad"}])
+        self.assertEqual((made["sha256"], made["frames"]), (HASH, "AAAA"))
+        self.assertEqual(len(self.calls), 1)
+        self.assertIn("New marks in the map of %s" % item["id"], self.night.said[-1])
+        before = len(self.night.said)
+        self.assertEqual(self.go(), 0)
+        self.assertEqual(len(self.night.said), before, "the map has them now")
+
+    def test_a_map_keeps_its_marks_when_the_label_cannot_be_read(self):
+        item = self.night.add(1)
+        self.publish(item)
+        self.assertEqual(self.go(), 0)
+        before = self.written(item)
+        with mock.patch.object(maps, "marks_of", side_effect=ValueError("no label")):
+            self.assertEqual(self.go(), 1)
+        self.assertEqual(self.written(item), before)
+        self.assertIn("no label", self.night.said[-1])
 
     def test_a_map_of_another_file_is_made_again(self):
         item = self.night.add(1)
