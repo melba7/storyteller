@@ -961,3 +961,9 @@ One line per lesson.
   on the phone: at the start of 26 of 218 streams it would have skipped too far,
   the old reader in 5. A model's file reaches the app that is there, so try it
   in that one too, and raise the file's version when it needs the new one.
+- 2026-12-26: a tab bar at the wrong place showed in 4 of 142 looks at an opened
+  phone and never when one tried it by hand. A watcher in the check tool wrote
+  down the bar's place at every step of every fold, and tried one remedy at a
+  time when it was wrong. After eleven folds, four of them bad, the log said
+  what was different in the bad ones and which remedy heals. For a fault that
+  comes now and then let the tool watch, and do not repair by guessing.
