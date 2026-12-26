@@ -89,12 +89,15 @@ public enum StreamScore {
   static let sensitivitySpeeds = [6.0, 25.0]
 
   /// The moments of one episode. The model's wait is part of the head scan unless the pace says
-  /// not, and always when the row has the model's answers.
+  /// not, and always when the row has the model's answers. `local` tells whether an ad is still
+  /// open where the head scan's last step ends (`snapshots`).
   static func timeline(
-    duration: Double, plan: HeadPlan, pace: StreamPace, model: [FoundAd]?
+    duration: Double, plan: HeadPlan, pace: StreamPace, model: [FoundAd]?,
+    local: (Double) -> [FoundAd] = { _ in [] }
   ) -> [StreamEvent] {
     StreamTimeline.events(
-      duration: duration, plan: plan, pace: pace, withModel: pace.waitsForModel || model != nil)
+      duration: duration, plan: plan, pace: pace, withModel: pace.waitsForModel || model != nil,
+      isOpen: { HeadSteps.isOpen(local($0), at: $0) })
   }
 
   /// The jumps of one stream replay of one episode.
@@ -111,7 +114,7 @@ public enum StreamScore {
       return StreamReplay.play(
         snapshots: [known], startsAt: 0, duration: duration, settings: settings, seek: pace.seek)
     }
-    let events = timeline(duration: duration, plan: plan, pace: pace, model: model)
+    let events = timeline(duration: duration, plan: plan, pace: pace, model: model, local: local)
     let moments = snapshots(events: events, plan: plan, model: model, local: local)
     let starts = StreamTimeline.playStart(
       habits: habits, show: episode.feed, firstLookDone: events.first?.at, pace: pace,

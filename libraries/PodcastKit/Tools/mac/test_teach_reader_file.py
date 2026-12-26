@@ -58,7 +58,7 @@ class ReaderFileTests(unittest.TestCase):
         head = net_file.head_of(data)
         tables = head.pop("tables")
         self.assertEqual(head, {
-            "version": 1, "sort": "pieces", "word": WORD, "hidden": HIDDEN, "inner": INNER, "heads": 2,
+            "version": 2, "sort": "pieces", "word": WORD, "hidden": HIDDEN, "inner": INNER, "heads": 2,
             "layers": 2, "window": 16, "own": OWN, "rows": ROWS, "line": LINE, "steps": [1, 2], "share": 0.6,
             "spans": SPANS, "trained": {"writtenAt": 1}})
         shapes = {t["name"]: (t["rows"], t["columns"]) for t in tables}

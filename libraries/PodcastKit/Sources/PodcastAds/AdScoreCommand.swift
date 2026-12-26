@@ -171,19 +171,18 @@ public enum AdScoreCommand {
         detectors.append(("Plus the ad reader", LocalAds(net: net), known))
       }
     }
-    let said = ScoreSaid(labelled)
     var rows: [ScorecardRow] = []
     var cards: [Scorecard] = []
     for detector in detectors {
       let card = AdScoreRun.run(episodes: chosen, habits: habits) { episode, transcript in
-        find(episode, transcript, said.told(detector.local, episode), detector.library)
+        find(episode, transcript, detector.local, detector.library)
       }
       cards.append(card)
       rows.append(ScorecardRow(name: detector.name, card: card))
     }
     guard let last = detectors.last else { return 0 }
     let base: (TeachingEpisode, Transcript) -> [FoundAd] = { episode, transcript in
-      find(episode, transcript, said.told(last.local, episode), last.library)
+      find(episode, transcript, last.local, last.library)
     }
     // What the thousands of episodes that only teach are looked at with.
     let quick = last.local.withoutReader
@@ -196,7 +195,7 @@ public enum AdScoreCommand {
     // The word finders' own ads for the whole episode, with no library and no join: they tell which
     // ads with no source may be pulled back to a joint.
     let words: ScoreWords = { input in
-      said.told(last.local, input.episode).ads(
+      last.local.ads(
         transcript: input.transcript, show: input.episode.feed,
         episodeDuration: input.episode.episodeLength)
     }
@@ -279,7 +278,7 @@ public enum AdScoreCommand {
       notes: reportNotes, previous: history.runs.last)
     var after = AdScoreNotes.rowLines(rows) + plan.meaningLines()
     after += questions(
-      last.local, episodes: chosen, finalAds: finalAds, from: plan.tuning?.askThreshold, said: said)
+      last.local, episodes: chosen, finalAds: finalAds, from: plan.tuning?.askThreshold)
     after += AdScoreNotes.habitLines(episodes: labelled, mac: habits, find: teaching)
     text += "\n\n" + after.joined(separator: "\n")
     let bar = AdBarReport.lines(rows)
@@ -411,15 +410,14 @@ public enum AdScoreCommand {
   /// The questions line and the starting gate; or a plain sentence when there is no model to ask
   /// them.
   private static func questions(
-    _ local: LocalAds, episodes: [TeachingEpisode], finalAds: ScoreEpisodeAds, from: Double?,
-    said: ScoreSaid
+    _ local: LocalAds, episodes: [TeachingEpisode], finalAds: ScoreEpisodeAds, from: Double?
   ) -> [String] {
     guard local.givesChances else {
       return ["Questions: not counted, there is no word model (ad-model.json) to ask them."]
     }
     let asked = AdScoreNotes.questions(
       local, episodes: episodes, finalAds: { finalAds.ads(for: $0.id) ?? [] },
-      from: from ?? AdAsks.askFrom, said: said)
+      from: from ?? AdAsks.askFrom)
     return AdScoreNotes.questionLines(asked)
   }
 
@@ -429,7 +427,8 @@ public enum AdScoreCommand {
     _ episode: TeachingEpisode, _ transcript: Transcript, _ local: LocalAds, _ library: KnownAds?
   ) -> [FoundAd] {
     let ads = local.ads(
-      transcript: transcript, show: episode.feed, episodeDuration: episode.episodeLength)
+      transcript: transcript, show: episode.feed, episodeDuration: episode.episodeLength,
+      growing: transcript.duration < episode.transcript.duration)
     guard let library else { return AdJoin.join(ads) }
     let hits = KnownAds().find(in: transcript.words, show: episode.feed, seeds: library)
     let use = KnownAdUse.from(hits, words: transcript.words)

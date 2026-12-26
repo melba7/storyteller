@@ -843,3 +843,16 @@ One line per lesson.
   times real time. Its own diary says 29. At 12 the test blamed the phone for
   ads at the start that it does skip in time. Take a speed from the diary before
   a test leans on it.
+- 2026-12-26: The rule that an ad may run to the end of an episode for nothing
+  also ran where only the first 15 seconds of it were heard, so the show's first
+  words went with the ad before them. Ask of every rule about an end whether it
+  is the end of the episode or only of what is known so far.
+- 2026-12-26: 1,400 lines for a memory of what was said in other episodes went
+  into the main version, because the reader taught with it was better. The
+  better part was the new lesson, not the memory: told nothing, the finished
+  reader is as good. Before a new sign is built into the app, take it away from
+  the finished model and measure once more.
+- 2026-12-26: The new ad reader was better in the new app and worse in the one
+  on the phone: at the start of 26 of 218 streams it would have skipped too far,
+  the old reader in 5. A model's file reaches the app that is there, so try it
+  in that one too, and raise the file's version when it needs the new one.

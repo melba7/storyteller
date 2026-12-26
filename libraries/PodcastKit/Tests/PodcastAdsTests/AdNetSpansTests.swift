@@ -7,10 +7,12 @@ import XCTest
 final class AdNetSpansTests: XCTestCase {
   private let settings = AdNetSpans.Settings(bias: 0, enter: 1, leave: 3, edge: 1, sure: 0.85)
 
-  private func runs(_ ad: [Double], first: [Int: Double] = [:], last: [Int: Double] = [:]) -> [ClosedRange<Int>] {
+  private func runs(
+    _ ad: [Double], first: [Int: Double] = [:], last: [Int: Double] = [:], growing: Bool = false
+  ) -> [ClosedRange<Int>] {
     AdNetSpans.runs(
       ad: ad, first: ad.indices.map { first[$0] ?? 0 }, last: ad.indices.map { last[$0] ?? 0 },
-      settings: settings)
+      settings: settings, growing: growing)
   }
 
   func testAStretchThatBringsMoreThanItsEndsCostIsAnAd() {
@@ -36,6 +38,17 @@ final class AdNetSpansTests: XCTestCase {
     // It has brought 2 so far, which would not pay for its end.
     XCTAssertEqual(runs([-4, -4, 1.5, 1.5]), [2...3])
     XCTAssertEqual(runs([3]), [0...0])
+  }
+
+  func testWhileTheEpisodeIsStillHeardAnOpenAdHasToBringMore() {
+    // The words stop here so far: two lines that may be an ad are not enough, four are.
+    XCTAssertEqual(runs([-4, -4, 1.5, 1.5], growing: true), [])
+    XCTAssertEqual(runs([-4, -4, 1.5, 1.5, 1.5, 1.5], growing: true), [2...5])
+    // Two weak lines of the show behind an ad do not go with it, and its end is known.
+    XCTAssertEqual(runs([3, 3, 3, 0.5, 0.5], last: [2: 2], growing: false), [0...4])
+    XCTAssertEqual(runs([3, 3, 3, 0.5, 0.5], last: [2: 2], growing: true), [0...2])
+    // An ad whose last line looks like one costs what its end costs.
+    XCTAssertEqual(runs([-4, 1.5, 1.5], last: [2: 3], growing: true), [1...2])
   }
 
   func testTwoBreaksWithTheShowBetweenThem() {

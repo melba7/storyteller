@@ -54,6 +54,34 @@ final class HeadStepsTests: XCTestCase {
     XCTAssertEqual(run(HeadSteps(steps: [])), [])
   }
 
+  /// The targets when an ad is open from the start of the episode to `end`.
+  private func run(openUntil end: Double) -> [Double] {
+    var steps = HeadSteps()
+    var targets: [Double] = []
+    while let target = steps.target {
+      targets.append(target)
+      let ad = FoundAd(
+        start: 0, end: min(end, target), kind: .ad, advertiser: "", confidence: .sure, firstWords: "")
+      steps.advance(openAt: HeadSteps.isOpen([ad], at: target) ? target : nil)
+    }
+    return targets
+  }
+
+  func testTheScanGoesOnWhileAnAdIsStillOpenWhereItShouldEnd() {
+    XCTAssertEqual(run(openUntil: 100), AdHeadRules.steps)
+    XCTAssertEqual(run(openUntil: 208), AdHeadRules.steps + [210, 240])
+    XCTAssertEqual(
+      run(openUntil: 2000), AdHeadRules.steps + [210, 240, 270, 300, 330, 360], "but not for ever")
+  }
+
+  func testAJumpAfterTheLastStepDoesNotEndTheScanEarly() {
+    var steps = HeadSteps(steps: [150, 180])
+    steps.advance()
+    steps.jump(to: 195, reached: 180)
+    steps.advance(openAt: 180)
+    XCTAssertEqual(steps.target, 210)
+  }
+
   func testAdvancingPastTheEndStaysAtTheEnd() {
     var steps = HeadSteps(steps: [15])
     steps.advance()

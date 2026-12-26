@@ -25,10 +25,10 @@ extension PodcastStreamHead {
   ) -> (remembered: [FoundAd], found: (old: [FoundAd], own: [FoundAd])) {
     let started = Date()
     let teaching = PodcastTeaching.shared
-    let words = PodcastSaid.finders(for: episodeId)
+    let words = teaching.files.local
     let local = words.ads(
       transcript: transcript, show: EpisodeShows.shared.show(for: episodeId), sponsors: sponsors,
-      episodeDuration: episodeDuration)
+      episodeDuration: episodeDuration, growing: true)
     let known = words.counted(remembered, beside: local)
     let blockers = known + model
     let sounds = teaching.soundAds(in: audio)
