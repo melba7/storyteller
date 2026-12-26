@@ -1,0 +1,85 @@
+// LOFI-FORK: the Storyteller Lofi fork's podcasts module (see FORK.md).
+//
+// The app fills the glass of an iPhone Duo also when the phone is opened while a page slides. The two
+// players and the transcript cover the whole display. While such a page comes or leaves, iOS keeps
+// the app's window on the side it has. A turn of the phone waits until the slide is over, but the
+// other display is there at once, and when the slide is over iOS does not look again (seen on iOS
+// 27.2). So the player lay on its side on a phone that was opened in the half second in which it slid
+// up, until the phone was turned. A sheet does not hold the window.
+//
+// Now the window is looked at when the slide is over. Only one that was left behind is hidden and
+// shown again, in one go, so nobody sees it: iOS gives a window that comes onto the screen the side
+// and the size of its scene. At every other opening, closing and turn nothing happens here.
+
+import UIKit
+
+@MainActor
+enum WindowGuard {
+  private static var watching: [NSKeyValueObservation] = []
+
+  /// Called once, while the app launches.
+  static func install() {
+    // The app's scene comes after the launch, and iOS may bring another one later.
+    NotificationCenter.default.addObserver(
+      forName: UIScene.didActivateNotification, object: nil, queue: .main
+    ) { _ in
+      Task { @MainActor in watch() }
+    }
+  }
+
+  private static func watch() {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    watching = scenes.map { scene in
+      scene.observe(\.effectiveGeometry) { scene, _ in
+        guard Thread.isMainThread else { return }
+        MainActor.assumeIsolated {
+          for window in scene.windows { lookAfterSlide(window) }
+        }
+      }
+    }
+  }
+
+  /// The scene has another size or side. The window comes along by itself, unless a page is just
+  /// coming or leaving.
+  private static func lookAfterSlide(_ window: UIWindow) {
+    guard let slide = runningSlide(in: window) else { return }
+    slide.animate(alongsideTransition: nil) { _ in
+      // iOS lets go of the window right after this.
+      Task { @MainActor in bringRound(window) }
+    }
+  }
+
+  private static func runningSlide(
+    in window: UIWindow
+  ) -> (any UIViewControllerTransitionCoordinator)? {
+    var page = window.rootViewController
+    while let current = page {
+      if let slide = current.transitionCoordinator { return slide }
+      page = current.presentedViewController
+    }
+    return nil
+  }
+
+  private static func bringRound(_ window: UIWindow) {
+    // The next page is already on its way, and holds the window again.
+    if runningSlide(in: window) != nil { return lookAfterSlide(window) }
+    guard !window.isHidden, isLeftBehind(window) else { return }
+    let isKey = window.isKeyWindow
+    window.isHidden = true
+    window.isHidden = false
+    if isKey { window.makeKey() }
+  }
+
+  /// A window that came along fills its scene, corner on corner. One that did not lies across it, or
+  /// has another size.
+  private static func isLeftBehind(_ window: UIWindow) -> Bool {
+    guard let space = window.windowScene?.coordinateSpace else { return false }
+    let corner = window.convert(CGPoint.zero, to: space)
+    let size = window.bounds.size
+    let room = space.bounds.size
+    let off: [CGFloat] = [
+      corner.x, corner.y, size.width - room.width, size.height - room.height,
+    ]
+    return off.contains { abs($0) > 1 }
+  }
+}
