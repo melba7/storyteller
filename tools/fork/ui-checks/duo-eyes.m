@@ -307,6 +307,13 @@ static UIViewController *mover(UIViewController *one, int depth) {
 // side afterwards. A window that fills its scene has its corner at 0 0 and the scene's own size.
 static void follow(void) {
   static NSString *last;
+  // Ten in iOS's slow motion ("slow=on" of duo-steps.sh).
+  static float pace = 1;
+  float (*times)(void) = dlsym(RTLD_DEFAULT, "UIAnimationDragCoefficient");
+  if (times && times() != pace) {
+    pace = times();
+    note([NSString stringWithFormat:@"  every movement takes %.0f times as long, time %.3f", pace, NSDate.date.timeIntervalSince1970]);
+  }
   for (UIScene *each in UIApplication.sharedApplication.connectedScenes) {
     if (![each isKindOfClass:UIWindowScene.class]) continue;
     UIWindowScene *scene = (UIWindowScene *)each;
