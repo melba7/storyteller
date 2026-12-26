@@ -47,7 +47,9 @@ describe("Podcasts Search", () => {
       expect(page).not.toContain("flexGrow")
     }
     const state = SCREENS.get(join("podcasts", "ListState.tsx"))
-    expect(state).toContain("paddingBottom: overTheKeyboard(")
+    expect(state).toContain("overTheKeyboard(room, useKeyboardHeight(), bent)")
+    // It stood still until the keys were gone, and jumped to the middle then.
+    expect(state).toContain("paddingBottom: bent ? over : withTiming(over,")
   })
 
   it("begins the other part at its top, whatever asks for it", () => {
