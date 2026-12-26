@@ -47,14 +47,16 @@ public struct LocalAds: Sendable {
 
   /// The runs of lines that are an ad, a promo, a plug or credits. `show` is the id of the show when
   /// it is known, and `episodeDuration` the length of the whole episode (the lines may be only its
-  /// start). The app asks `ads`, which also knows how to clean up what the net found.
+  /// start: `growing`). The app asks `ads`, which also knows how to clean up what the net found.
   func ranges(
     lines: [NumberedLine], show: String? = nil, sponsors: [SponsorName] = [],
-    episodeDuration: Double? = nil
+    episodeDuration: Double? = nil, growing: Bool = false
   ) -> [AdRange] {
     if let net {
       var spoken: [AdRange] = []
-      for span in net.spans(lines: lines, show: show, duration: episodeDuration) {
+      for span in net.spans(
+        lines: lines, show: show, duration: episodeDuration, growing: growing)
+      {
         guard let kind = AdKind(sort: span.sort) else { continue }
         for piece in Self.pieces(of: span, in: lines) {
           spoken.append(
@@ -169,15 +171,18 @@ public struct LocalAds: Sendable {
   /// A remembered ad this near to one of the net's (seconds) belongs to the same break.
   private static let beside = 2.0
 
-  /// The same as ads in seconds, cleaned up the way a detector's answers are.
+  /// The same as ads in seconds, cleaned up the way a detector's answers are. `growing` says that
+  /// the transcript is only the start of an episode that is still being heard: an ad that is open
+  /// where its words stop so far needs more proof then (`AdNetSpans.runs`).
   public func ads(
     transcript: Transcript, show: String? = nil, sponsors: [SponsorName] = [],
-    episodeDuration: Double? = nil
+    episodeDuration: Double? = nil, growing: Bool = false
   ) -> [FoundAd] {
     let lines = AdChunker.number(transcript.lines)
     return AdCleanup.run(
       ranges: ranges(
-        lines: lines, show: show, sponsors: sponsors, episodeDuration: episodeDuration),
+        lines: lines, show: show, sponsors: sponsors, episodeDuration: episodeDuration,
+        growing: growing),
       transcript: transcript, weighed: net != nil)
   }
 }

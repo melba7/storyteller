@@ -429,7 +429,8 @@ public enum AdScoreCommand {
     _ episode: TeachingEpisode, _ transcript: Transcript, _ local: LocalAds, _ library: KnownAds?
   ) -> [FoundAd] {
     let ads = local.ads(
-      transcript: transcript, show: episode.feed, episodeDuration: episode.episodeLength)
+      transcript: transcript, show: episode.feed, episodeDuration: episode.episodeLength,
+      growing: transcript.duration < episode.transcript.duration)
     guard let library else { return AdJoin.join(ads) }
     let hits = KnownAds().find(in: transcript.words, show: episode.feed, seeds: library)
     let use = KnownAdUse.from(hits, words: transcript.words)
