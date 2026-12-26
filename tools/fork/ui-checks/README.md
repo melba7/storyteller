@@ -452,8 +452,10 @@ it always used.
 
 `sims.sh` names the simulators these checks have made on the Mac, with the room
 each of them takes. `sims.sh clear=lane-3,lane-4` throws away those whose names
-hold one of the words; a check that needs one makes it again. Simulators with
-other names are never touched.
+hold one of the words; a check that needs one makes it again.
+`sims.sh rest=lane-1-Duo` only ends them, for a Mac that is too busy: a
+simulator that is on has some 200 programs of its own. Simulators with other
+names are never touched.
 
 ## Fast pictures of every page
 
