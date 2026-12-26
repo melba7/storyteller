@@ -111,6 +111,12 @@ export function Search() {
     }))
   })()
 
+  /** The other part has other rows, also when what a page says when it is empty asks for it. */
+  function choose(next: Part) {
+    list.fromTop()
+    left.fromTop()
+    setPart(next)
+  }
   const problem = shows.searching ? null : (shows.error ?? episodes.error)
   function again() {
     shows.retry()
@@ -127,11 +133,7 @@ export function Search() {
         items={PARTS}
         chosen={part}
         label="What to search"
-        onChoose={(id) => {
-          list.fromTop()
-          left.fromTop()
-          setPart(id)
-        }}
+        onChoose={choose}
       />
       {/* A link is never searched for, so it can be followed from either part. */}
       {link && (part === "podcasts" || searched === "") ? (
@@ -170,7 +172,7 @@ export function Search() {
       }
       return (
         <InTheRoom>
-          <SpokenNothing onPodcasts={() => setPart("podcasts")} />
+          <SpokenNothing onPodcasts={() => choose("podcasts")} />
         </InTheRoom>
       )
     }
@@ -181,7 +183,7 @@ export function Search() {
           <SearchFailed
             problem={problem}
             onRetry={again}
-            onTranscripts={() => setPart("transcripts")}
+            onTranscripts={() => choose("transcripts")}
           />
         </InTheRoom>
       )
@@ -191,7 +193,7 @@ export function Search() {
       <InTheRoom>
         <SearchNothing
           shows={found}
-          onTranscripts={() => setPart("transcripts")}
+          onTranscripts={() => choose("transcripts")}
         />
       </InTheRoom>
     )

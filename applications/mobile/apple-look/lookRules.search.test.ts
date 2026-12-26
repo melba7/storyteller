@@ -50,6 +50,15 @@ describe("Podcasts Search", () => {
     expect(state).toContain("paddingBottom: overTheKeyboard(")
   })
 
+  it("begins the other part at its top, whatever asks for it", () => {
+    // "Search Transcripts" under "No Episodes Found" kept the place among the shows.
+    const page = SCREENS.get(FILES[0]!) ?? ""
+    expect(page).toMatch(
+      /function choose\(next: Part\) \{\s*list\.fromTop\(\)\s*left\.fromTop\(\)\s*setPart\(next\)\s*\}/,
+    )
+    expect(page.match(/\bsetPart\(/g)).toHaveLength(1)
+  })
+
   it("begins every answer at its top, in Books and in Podcasts", () => {
     // After a search in Books the page's title and its field lay over the tiles, and the switch was
     // out of sight. After a look at the other half it showed what was found for no words at all.

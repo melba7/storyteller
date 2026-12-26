@@ -1024,4 +1024,6 @@ One line per lesson.
 - 2026-12-26: "Undo" stood for four seconds, and what it had to bring back was
   deleted after three by a timer in another language. When a line offers a way
   back, look for everything that acts on the same step meanwhile, and let a test
-  hold the two times against each other.
+  hold the two times against each other. The first mend made the timer longer,
+  and with it the wait of all the good things that hung on it: part what may
+  happen soon from what has to wait.

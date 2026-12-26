@@ -3538,9 +3538,10 @@ other document has.
   no menu when it is held; in the reader's Contents a finger that moves sideways
   over a chapter opens it, as on iOS's own rows without a swipe; the settings
   page Book Server does not say when the server can't be reached; the bubble's
-  words open a second Up Next over an episode that was opened from Up Next; with
-  VoiceOver, where Undo stays for 15 seconds, the file that was fetched ahead
-  goes after five.
+  words open a second Up Next over an episode that was opened from Up Next; when
+  the phone is put away within three seconds after something was added to Up
+  Next, with nothing playing, the next episodes are fetched only when the app is
+  opened again.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5
