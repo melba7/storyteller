@@ -15,6 +15,12 @@ public final class AdReader: @unchecked Sendable {
   /// Where the Mac puts the file.
   public static let fileName = "ad-reader.bin"
 
+  /// The versions of the file this app reads. Version 2 is for an app that asks an ad for proof
+  /// while it is still being heard (`AdNetSpans.runs`, `growing`): without that rule such a reader
+  /// takes too much of the show along in a stream's first minutes. An older app refuses it and
+  /// keeps the reader it has.
+  static let versions = 1...2
+
   /// What the head of the file says about this reader, beside the shape of its text model.
   private struct Head: Decodable {
     var version: Int
@@ -53,7 +59,8 @@ public final class AdReader: @unchecked Sendable {
   /// Reads a file. Nil when it cannot be trusted.
   public init?(data: Data) {
     guard let file = AdNetFile(data: data),
-      let head = try? JSONDecoder().decode(Head.self, from: file.head), head.version == 1,
+      let head = try? JSONDecoder().decode(Head.self, from: file.head),
+      Self.versions.contains(head.version),
       head.sort == "pieces", let shape = try? JSONDecoder().decode(AdReaderEncoder.Shape.self, from: file.head),
       head.spans.isUsable, (0...1).contains(head.share), AdNetSteps.areUsable(head.steps)
     else { return nil }
