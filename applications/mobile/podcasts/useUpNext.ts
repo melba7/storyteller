@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from "react"
 import { Alert } from "react-native"
 
-import { getEpisode } from "@/modules/podcasts/db"
+import { getEpisode, getShow } from "@/modules/podcasts/db"
 import { createFirstRead } from "@/modules/podcasts/firstRead"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
@@ -10,6 +10,8 @@ import { readableError } from "@/modules/podcasts/nativeError"
 import { isPreviewId } from "@/modules/podcasts/preview"
 import {
   orderAfterMove,
+  placeBack,
+  queueItem,
   queuedLabel,
   withSavedPlace,
 } from "@/modules/podcasts/upNext"
@@ -147,17 +149,27 @@ export function moveToEnd(item: UpNextItem, place: "next" | "last") {
   )
 }
 
+/** With the notes and the show's page, which the ad rules read and Swift's list leaves out. */
+async function withNotes(item: UpNextItem): Promise<UpNextItem> {
+  const episode = await getEpisode(item.id).catch(() => null)
+  if (!episode) return item
+  const show = await getShow(episode.showId).catch(() => null)
+  return { ...queueItem(episode, show), ...item }
+}
+
 /** Takes an episode out. What it gives back puts it in again, at its old place. */
 export function removeQueued(id: string): () => void {
   const place = current.findIndex((item) => item.id === id)
   const item = current[place]
+  const next = current[place + 1]?.id
   removeFromUpNext(id).catch((cause: unknown) =>
     tell("The Episode Couldn’t Be Removed", cause),
   )
   return () => {
     if (!item) return
     puttingBack = true
-    putBackInUpNext(item, place)
+    withNotes(item)
+      .then((whole) => putBackInUpNext(whole, placeBack(current, place, next)))
       .catch((cause: unknown) => tell("The Episode Couldn’t Be Added", cause))
       .finally(() => {
         puttingBack = false

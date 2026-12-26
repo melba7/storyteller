@@ -1,4 +1,7 @@
 // LOFI-FORK: the short line that says what was just done (see FORK.md).
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import { describe, expect, it, vi } from "vitest"
 
 import { TOAST_MS, UNDO_MS, UNDO_SPOKEN_MS, createToasts } from "./toastStore"
@@ -24,6 +27,16 @@ describe("the line that says what was done", () => {
     expect(toasts.get()).toBeNull()
     toasts.show({ text: "Archived", undo: () => {} })
     expect(waiting[1]?.ms).toBe(UNDO_MS)
+  })
+
+  it("is gone before the file of an episode taken out of Up Next is", () => {
+    // Undo in the last second brought the episode back without its download.
+    const ahead = readFileSync(
+      resolve(__dirname, "../modules/podcasts/ios/PodcastDownloadAhead.swift"),
+      "utf8",
+    )
+    const seconds = /settleSeconds = ([\d.]+)/.exec(ahead)?.[1]
+    expect(Number(seconds) * 1000).toBeGreaterThan(UNDO_MS)
   })
 
   it("waits as long when a tap on it opens Up Next", () => {

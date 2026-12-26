@@ -8,6 +8,7 @@ import {
   moveBetween,
   orderAfterMove,
   outsideQueue,
+  placeBack,
   queueItem,
   queueTimeLeft,
   queuedLabel,
@@ -29,6 +30,19 @@ const item = (
   showTitle: "The Show",
   duration,
   position,
+})
+
+describe("placeBack", () => {
+  const left = [item("a"), item("b"), item("d")]
+  it("is before the episode it stood before, also when Up Next has gone on", () => {
+    expect(placeBack(left, 2, "d")).toBe(2)
+    expect(placeBack(left.slice(1), 2, "d")).toBe(1)
+  })
+  it("is the end for the last one, and the old place when the next one is gone", () => {
+    expect(placeBack(left, 3, undefined)).toBe(3)
+    expect(placeBack(left.slice(1), 3, undefined)).toBe(2)
+    expect(placeBack(left, 1, "x")).toBe(1)
+  })
 })
 
 describe("queueTimeLeft", () => {

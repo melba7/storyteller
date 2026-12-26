@@ -22,8 +22,10 @@ final class PodcastDownloadAhead {
   static let shared = PodcastDownloadAhead()
 
   /// Up Next must stay as it is this long before it is looked at. A drag or a few quick taps
-  /// cause one look, and an episode that has just started has been loaded by then.
-  private static let settleSeconds = 3.0
+  /// cause one look, and an episode that has just started has been loaded by then. It is longer
+  /// than the line "Removed from Up Next · Undo" stays (apple-look/toastStore.ts), or the file of
+  /// an episode that comes back was gone.
+  private static let settleSeconds = 5.0
 
   private var pending: Task<Void, Never>?
   /// Every episode started ahead since the app was opened. One in it is not started again until
