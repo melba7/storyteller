@@ -135,6 +135,25 @@ final class ClaudeSceneTests: XCTestCase {
     }
 }
 
+extension ClaudeSceneTests {
+    /// New books are read by Opus 5.6 (Mo, 2026-12-26), still at low effort.
+    func testNewBooksAreReadByOpus56() throws {
+        let configuration = ClaudeSceneEngine.Configuration()
+        XCTAssertEqual(configuration.model, "claude-opus-5-6")
+        XCTAssertEqual(configuration.effort, "low")
+        XCTAssertNotNil(ScenePrices.forModel("opus-5-6"))
+    }
+
+    /// Opus 5.6 can stop because its answer never matched the schema: a failed scene, tried again later.
+    func testAnAnswerThatMissedTheSchemaIsAFailure() throws {
+        let response = #"{"model":"claude-opus-5-6","content":[],"stop_reason":"schema_enforcement_failed","usage":{"input_tokens":900,"output_tokens":40}}"#
+        XCTAssertThrowsError(try ClaudeSceneEngine.parse(Data(response.utf8), memory: PlaceMemory())) { error in
+            guard case let SceneEngineError.generationFailed(reason) = error else { return XCTFail("\(error)") }
+            XCTAssertTrue(reason.contains("schema"))
+        }
+    }
+}
+
 final class CannedTransport: HTTPTransport, @unchecked Sendable {
     private let lock = NSLock()
     private var responses: [(Int, String)]

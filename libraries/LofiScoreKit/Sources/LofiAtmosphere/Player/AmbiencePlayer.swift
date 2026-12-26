@@ -67,6 +67,8 @@ public struct AmbienceSnapshot: Sendable, Hashable {
     /// check reads it before and after a one-off stop, to tell a sound that was too quiet
     /// from one that never played.
     public var oneShotsPlayed = 0
+    /// Sounds the listener stopped in this book: they never play, whatever the scene.
+    public var stoppedSounds: Set<AmbientSound> = []
 }
 
 /// Plays the atmosphere: the sounds of the scene being narrated, looped seamlessly
@@ -149,6 +151,9 @@ public final class AmbiencePlayer: @unchecked Sendable {
     /// Extra gain on the sounds of the scene playing, while it swells.
     private var swell = Ramp(value: 1)
     private var holdTimer: LofiCancellable?
+
+    /// Sounds the listener stopped (``setStoppedSounds(_:)``).
+    private var stoppedSounds: Set<AmbientSound> = []
 
     // One-off sounds.
     private var oneShotsEnabled = false
@@ -388,6 +393,19 @@ public final class AmbiencePlayer: @unchecked Sendable {
         }
     }
 
+    /// Sounds the listener stopped from the sounds sheet. They fade out now and stay out of
+    /// every scene until they are taken off; the scene's next sound takes the free place
+    /// when the intensity keeps fewer than all of them.
+    public func setStoppedSounds(_ sounds: Set<AmbientSound>) {
+        scheduler.perform { [self] in
+            guard sounds != stoppedSounds else { return }
+            stoppedSounds = sounds
+            if director.track != nil, bookID != nil, !director.applied.scene.isSilent {
+                apply(director.applied, fade: config.levelFade, at: scheduler.now, quietly: true)
+            }
+        }
+    }
+
     public func setMutedRoutes(_ routes: Set<OutputRoute>) {
         scheduler.perform { [self] in
             config.mutedRoutes = routes
@@ -451,7 +469,8 @@ public final class AmbiencePlayer: @unchecked Sendable {
         dip.go(to: target.dipped ? Gain.linear(fromDB: config.chapterDipDB) : 1, over: fade, at: now, shape: .linear)
 
         var desired: [(layer: SceneLayer, recording: AmbienceRecording, rank: Int)] = []
-        for (rank, layer) in scene.layers.prefix(AtmosphereConfig.layersKept(intensity: config.intensity)).enumerated() {
+        let allowed = scene.layers.filter { !stoppedSounds.contains($0.sound) }
+        for (rank, layer) in allowed.prefix(AtmosphereConfig.layersKept(intensity: config.intensity)).enumerated() {
             guard let recording = library.recording(for: layer, key: recordingKey(layer, scene: scene)) else {
                 if missing.insert(layer.sound).inserted { onEvent?(.missingSound(layer.sound)) }
                 continue
@@ -1001,7 +1020,8 @@ public final class AmbiencePlayer: @unchecked Sendable {
             route: backend.currentRoute,
             voiceLoudnessLUFS: config.voiceLoudnessLUFS,
             bedLevelDB: config.bedLevelDB,
-            oneShotsPlayed: oneShotsPlayed
+            oneShotsPlayed: oneShotsPlayed,
+            stoppedSounds: stoppedSounds
         )
     }
 }

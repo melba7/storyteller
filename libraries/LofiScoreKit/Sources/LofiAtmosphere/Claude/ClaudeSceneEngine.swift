@@ -31,7 +31,7 @@ public struct ClaudeSceneEngine: SceneEngine {
         public var sharedVariants: [SoundVariant]
 
         public init(
-            model: String = "claude-opus-5-5",
+            model: String = "claude-opus-5-6",
             effort: String = "low",
             maxWords: Int = 400,
             maxTokens: Int = 4096,
@@ -184,6 +184,9 @@ public struct ClaudeSceneEngine: SceneEngine {
             throw SceneEngineError.generationFailed("Claude declined (\(message.stopDetails?.category ?? "no category"))")
         case "max_tokens":
             throw SceneEngineError.generationFailed("answer cut off at max_tokens")
+        case "schema_enforcement_failed":
+            // Opus 5.6 can give up on the answer's shape; asking again can succeed.
+            throw SceneEngineError.generationFailed("answer did not match the schema")
         default:
             break
         }
@@ -450,8 +453,9 @@ public struct ScenePrices: Sendable, Hashable {
     public var cacheRead: Double
     public var cacheWrite: Double
 
-    /// Checked against Anthropic's price list on 9 Nov 2026.
+    /// Checked against Anthropic's price list on 9 Nov 2026; Opus 5.6 on 26 Dec 2026.
     public static let known: [ScenePrices] = [
+        ScenePrices(model: "claude-opus-5-6", input: 4, output: 20, cacheRead: 0.20, cacheWrite: 5),
         ScenePrices(model: "claude-opus-5-5", input: 4, output: 20, cacheRead: 0.20, cacheWrite: 5),
         ScenePrices(model: "claude-sonnet-5-5", input: 2, output: 10, cacheRead: 0.20, cacheWrite: 2.5),
         ScenePrices(model: "claude-haiku-5-5", input: 0.10, output: 0.50, cacheRead: 0.01, cacheWrite: 0.125),

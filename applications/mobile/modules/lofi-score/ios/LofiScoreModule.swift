@@ -168,6 +168,13 @@ public final class LofiScoreModule: Module {
       return await host.status().jsonObject()
     }
 
+    // Stops one sound of the scene in the open book, or lets it play again.
+    AsyncFunction("setSoundStopped") { (sound: String, stopped: Bool) async -> [String: Any] in
+      let host = LofiScoreRuntime.shared.host
+      await host.setSoundStopped(sound, stopped: stopped)
+      return await host.status().jsonObject()
+    }
+
     // The imported sounds' Atmosphere/CREDITS.md, or null.
     AsyncFunction("getAtmosphereCredits") { () async -> String? in
       await LofiScoreRuntime.shared.host.atmosphereCredits()

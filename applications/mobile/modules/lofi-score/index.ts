@@ -89,6 +89,10 @@ export type LofiAtmosphereStatus = {
   /** The place being narrated and its sounds. Only ever the present. */
   place?: string
   playing: LofiAmbientSound[]
+  /** The sounds playing, by sound (a variant counts as its sound), once each. Missing from apps before 2026-12-26. */
+  playingSounds?: LofiAmbientSound[]
+  /** The sounds the listener stopped in the open book. Missing from apps before 2026-12-26. */
+  stoppedSounds?: LofiAmbientSound[]
   chapterDip: boolean
   /** Off because the narration plays through the car. */
   routeMuted: boolean
@@ -287,6 +291,8 @@ type LofiScoreNativeModule = {
   setAtmospherePauses(enabled: boolean): Promise<LofiStatus>
   /** One-off sounds on the sentences that say they happen, and the door, engine or splash of a change of scene. On by default. */
   setAtmosphereOneShots(enabled: boolean): Promise<LofiStatus>
+  /** Stops one sound in the open book, or lets it play again. */
+  setSoundStopped(sound: string, stopped: boolean): Promise<LofiStatus>
   /** The imported sounds' Atmosphere/CREDITS.md, or null when they had none. */
   getAtmosphereCredits(): Promise<string | null>
   /** The sounds while reading on screen with the narration stopped. */
