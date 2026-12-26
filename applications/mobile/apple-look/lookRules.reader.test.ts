@@ -77,13 +77,15 @@ describe("the reader's and the Books player's sheets", () => {
     }
   })
 
-  it("delete a bookmark with the red button of every swiped row", () => {
-    for (const name of [
-      "components/toolbarItems/navigation/Bookmarks.tsx",
-      "apple-look/settings/SwipeAway.tsx",
-    ]) {
-      expect(code(name), name).toMatch(
-        /renderRightActions=[\s\S]*?bg-destructive[\s\S]*?<(?:SFIcon|Icon)\b[^>]*(?:#ffffff|text-white)/,
+  it("delete a bookmark or a highlight with the red button of every swiped row", () => {
+    expect(code("apple-look/settings/SwipeAway.tsx")).toMatch(
+      /renderRightActions=[\s\S]*?bg-destructive[\s\S]*?<SFIcon\b[^>]*#ffffff/,
+    )
+    // A highlight could not be swiped at all: a finger drawn to the left was a tap on it, the sheet
+    // went away and the book turned to that page.
+    for (const name of ["Bookmarks", "Highlights"]) {
+      expect(sheet(name), name).toMatch(
+        /<SwipeAway[^<]*\bground="bg-sheet"[^<]*>\s*<SheetRow\b/,
       )
     }
   })
@@ -176,12 +178,13 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
-  it("give VoiceOver the bookmark's Delete, which lies behind the row", () => {
+  it("give VoiceOver the Delete that lies behind a bookmark or a highlight", () => {
     // It could only be swiped into sight, and iOS's own rows offer theirs as an action.
     expect(code("apple-look/reader/SheetRow.tsx")).toMatch(
       /accessibilityActions=\{\s*onRemove \? \[\{ name: "remove", label: "Delete" \}\]/,
     )
     expect(sheet("Bookmarks").match(/remove\(bookmark\)/g)).toHaveLength(2)
+    expect(sheet("Highlights").match(/=\{remove\}/g)).toHaveLength(2)
   })
 
   it("keep their rows at most 480 wide in the middle of a wide sheet", () => {

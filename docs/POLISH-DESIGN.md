@@ -308,11 +308,13 @@ finger lets go. Every list begins in one way: one or two quiet lines of 17 with
 4 between them, then the pill at the page's side, then the rows. "Play" starts
 the first episode and puts the next ones, 49 at most, on top of Up Next; the
 short line says how many came and takes them out again. A tap on the words of a
-line that says what came to Up Next opens it there, beside Undo. A playlist has
-no picture there. Up Next's second line is the ride's ("7 ready · 6h 42m"), and
-then the first one says only how many episodes there are. A bookmark says where
-it is in the small line over its title, as other rows say their date, and under
-the title what was said there.
+line that says what came to Up Next opens it there, beside Undo. An episode that
+is taken out of Up Next, with a swipe to the left or from its menu, says so in
+the same line, and Undo puts it back at its place. A playlist has no picture
+there. Up Next's second line is the ride's ("7 ready · 6h 42m"), and then the
+first one says only how many episodes there are. A bookmark says where it is in
+the small line over its title, as other rows say their date, and under the title
+what was said there.
 
 **A download has one place**, before the dots, on rows and on cards: a round
 arrow to tap, a ring while it waits and loads, an exclamation mark after it
@@ -449,11 +451,12 @@ end. A tap opens the player. A thin track along the glass's lower edge goes
 through the chapter, and a sideways drag anywhere on the bar moves it. Open: two
 pages, one on each side of the fold; upright and closed: one. A highlight and
 the sentence that is read aloud lie behind the words, which keep the page's ink;
-in the list of highlights a bar at the side has the colour. The contents are
-built like the player's list of chapters: the name, and at the right end how
-long it is read aloud. "Reading Settings" is as high as its rows and does not
-dim the page, which shows each change at once. A tap on the page closes the
-sheet and does nothing else.
+in the list of highlights a bar at the side has the colour. A swipe to the left
+deletes a highlight there, as it does a bookmark. The contents are built like
+the player's list of chapters: the name, and at the right end how long it is
+read aloud. "Reading Settings" is as high as its rows and does not dim the page,
+which shows each change at once. A tap on the page closes the sheet and does
+nothing else.
 
 ### 7.3 Settings, one place
 
@@ -622,4 +625,6 @@ play circle can be touched 44 wide. What was left out, and why:
 - "Where is the book part so I can switch to books from podcast?": the switch
   stands under the title in every position.
 - 26 December: "When I add something to up next keep the undo thing but I should
-  be able to click the rest of that bubble to open up the up next items".
+  be able to click the rest of that bubble to open up the up next items", and on
+  the mockup's Up Next: "Should be able to swipe left to delete these on the up
+  next list".

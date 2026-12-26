@@ -36,6 +36,7 @@ vi.mock("./miniBooks", () => ({
     ),
   keepReading: () => {},
   bookLook: (uuid: string) => fakes.looks.get(uuid) ?? "there",
+  onPhone: (book: object) => book,
 }))
 vi.mock("@/lofi/playOnceOpen", () => ({
   playOnceOpen: fakes.playOnceOpen,

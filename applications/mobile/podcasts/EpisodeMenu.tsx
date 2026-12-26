@@ -66,6 +66,15 @@ export function archiveAction(episode: StoredEpisode) {
   }
 }
 
+/** Takes an episode out of Up Next and says so, with the way back. */
+export function takeOutOfUpNext(id: string) {
+  showToast({
+    text: "Removed from Up Next",
+    symbol: { name: "minus.circle", fallback: CircleMinus },
+    undo: removeQueued(id),
+  })
+}
+
 /** Save or Unsave (the data is still `starredAt`), for an episode in the library. */
 export function starAction(episode: StoredEpisode) {
   const starred = episode.starredAt !== null
@@ -212,14 +221,7 @@ export function useEpisodeMenu(
     share: () => void shareContent(() => episodeShare(episode, show)),
     next: () => queue("next"),
     last: () => queue("last"),
-    "remove-queued": () => {
-      const undo = removeQueued(episode.id)
-      showToast({
-        text: "Removed from Up Next",
-        symbol: { name: "minus.circle", fallback: CircleMinus },
-        undo,
-      })
-    },
+    "remove-queued": () => takeOutOfUpNext(episode.id),
     "remove-listed": () => {
       const undo = onRemove?.()
       showToast({

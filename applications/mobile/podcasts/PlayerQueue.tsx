@@ -17,6 +17,7 @@ import { moveBetween, rowLabel } from "@/modules/podcasts/upNext"
 
 import { DragList } from "./DragList"
 import { EmptyState } from "./EmptyState"
+import { takeOutOfUpNext } from "./EpisodeMenu"
 import {
   QUEUE_TEXT_INSET,
   QueueRowContent,
@@ -32,7 +33,7 @@ import { useSheet } from "./playerSheetContext"
 import { useDownloadStates } from "./useDownloads"
 import { useQueueSpeed } from "./useListenSpeed"
 import { useShowMap } from "./useShowMap"
-import { moveQueued, removeQueued, useUpNext } from "./useUpNext"
+import { moveQueued, useUpNext } from "./useUpNext"
 
 /** What `DragList` keeps free under its rows by itself. */
 const LIST_FOOT = 24
@@ -112,7 +113,7 @@ export function PlayerQueue() {
             onAction={(id, name) => {
               const item = byId.get(id)
               if (!item) return
-              if (name === "remove") removeQueued(id)
+              if (name === "remove") takeOutOfUpNext(id)
               else if (name === "play") void playQueued(item)
               else if (name === "download") {
                 downloadChoice(

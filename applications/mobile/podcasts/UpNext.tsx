@@ -25,6 +25,7 @@ import {
 import { ChosenGround } from "./ChosenGround"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
+import { takeOutOfUpNext } from "./EpisodeMenu"
 import { EpisodeRow } from "./EpisodeRow"
 import { ListHead } from "./ListHead"
 import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
@@ -51,7 +52,6 @@ import {
   confirmClear,
   moveQueued,
   moveToEnd,
-  removeQueued,
   useUpNext,
   useUpNextLoaded,
 } from "./useUpNext"
@@ -178,7 +178,7 @@ function QueueList({ beside }: { beside: Beside | undefined }) {
     pick()
     if (name === "playNext") moveToEnd(item, "next")
     else if (name === "playLast") moveToEnd(item, "last")
-    else if (name === "remove") removeQueued(id)
+    else if (name === "remove") takeOutOfUpNext(id)
     else if (name === "play") void playQueued(item)
     else if (name === "open") open(id)
     else if (name === "download") {

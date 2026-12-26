@@ -982,3 +982,10 @@ One line per lesson.
   library ends the press from the root of the pages, and it had never found that
   root, because all the rows came with their page. Other lists hid it: one row
   that comes later is enough. Try each list right after a start, by itself.
+- 2026-12-26: A quick pull right after the player opened did not close it. What
+  iOS calls the way of a drag begins where it took the finger for one, and on a
+  busy app the finger was far by then: 38 of 302 points were counted. Count a
+  drag from where the finger came down.
+- 2026-12-26: The mini player went on showing a book whose download had been
+  removed, because the book itself stays in the library. Whatever offers to play
+  something has to ask for its files, not for its name.

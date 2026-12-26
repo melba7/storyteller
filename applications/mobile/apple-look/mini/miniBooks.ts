@@ -3,9 +3,12 @@
 // The mini player draws a book from what the store has read of it, and so do its buttons and the
 // player. The tab bar therefore asks here first: a book that is still being read, or that is not
 // there any more, gets no capsule, because there would be nothing in it.
+import { formatOnPhone } from "@/lofi/formatOnPhone"
 import { localApi } from "@/store/localApi"
 import { store } from "@/store/store"
 import { type UUID } from "@/uuid"
+
+import { type MiniBook } from "./miniRules"
 
 /** Still being read, there to be drawn, or not there (any more). */
 export type BookLook = "waits" | "there" | "gone"
@@ -39,6 +42,13 @@ export function bookLook(uuid: string): BookLook {
   const { data, isError } = kept.read()
   if (data) return "there"
   return data === null || isError || !kept.stop ? "gone" : "waits"
+}
+
+/** The book as its files on the phone allow it now, or null once they were removed. */
+export function onPhone({ uuid, format }: MiniBook): MiniBook | null {
+  const select = localApi.endpoints.getBook.select({ uuid: uuid as UUID })
+  const here = formatOnPhone(select(store.getState()).data ?? null, format)
+  return here && { uuid, format: here }
 }
 
 /**

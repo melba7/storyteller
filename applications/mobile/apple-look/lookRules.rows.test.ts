@@ -26,6 +26,17 @@ describe("the rows of every list", () => {
     )
   })
 
+  it("offer Undo however an episode leaves Up Next, also for VoiceOver", () => {
+    expect(code("EpisodeMenu")).toMatch(
+      /function takeOutOfUpNext\([\s\S]*?undo: removeQueued\(id\)/,
+    )
+    for (const name of ["UpNext", "PlayerQueue"]) {
+      expect(code(name), name).toContain(
+        'if (name === "remove") takeOutOfUpNext(id)',
+      )
+    }
+  })
+
   it("do on a swipe, on holding and behind the dots what one menu says", () => {
     const row = code("EpisodeRow")
     expect(row.match(/useEpisodeMenu\(/g)).toHaveLength(1)

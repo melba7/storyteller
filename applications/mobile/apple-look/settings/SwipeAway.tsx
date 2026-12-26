@@ -1,4 +1,4 @@
-// LOFI-FORK: a settings row that is swiped to the left to delete what it stands for (see FORK.md).
+// LOFI-FORK: a row that is swiped to the left to delete what it stands for (see FORK.md).
 import { Trash2 } from "lucide-react-native"
 import { type ReactNode } from "react"
 import { Pressable, View } from "react-native"
@@ -9,12 +9,15 @@ import { SFIcon } from "@/podcasts/SFIcon"
 export function SwipeAway({
   label,
   enabled = true,
+  ground = "bg-sheet-group",
   onDelete,
   children,
 }: {
   /** What VoiceOver reads on the red button. */
   label: string
   enabled?: boolean
+  /** The class of what the row stands on: a group of settings, or the sheet itself. */
+  ground?: "bg-sheet-group" | "bg-sheet"
   onDelete: () => void
   children: ReactNode
 }) {
@@ -33,7 +36,7 @@ export function SwipeAway({
         </Pressable>
       )}
     >
-      <View className="bg-sheet-group">{children}</View>
+      <View className={ground}>{children}</View>
     </Swipeable>
   )
 }

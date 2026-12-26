@@ -5,6 +5,7 @@ import { ScrollView } from "react-native-gesture-handler"
 
 import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { highlightTint } from "@/apple-look/reader/markColors"
+import { SwipeAway } from "@/apple-look/settings/SwipeAway"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { useColorTheme } from "@/hooks/useColorTheme"
 import { getHrefChapterTitle } from "@/links"
@@ -13,6 +14,7 @@ import { EmptyState } from "@/podcasts/EmptyState"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
+  useDeleteHighlightMutation,
   useGetBookHighlightsQuery,
   useGetBookPositionsQuery,
   useGetBookQuery,
@@ -43,6 +45,7 @@ export function Highlights({
   const { data: book } = useGetBookQuery(
     bookUuid ? { uuid: bookUuid } : skipToken,
   )
+  const [deleteHighlight] = useDeleteHighlightMutation()
 
   const toc =
     format === "readaloud"
@@ -114,26 +117,36 @@ export function Highlights({
         const place = highlightPages[index]
           ? `Page ${highlightPages[index]}`
           : null
+        const remove = () => void deleteHighlight({ uuid: highlight.uuid })
         return (
-          <SheetRow
+          <SwipeAway
             key={highlight.uuid}
-            // A highlight of a picture has no words.
-            title={words || chapter}
-            lines={4}
-            line={words ? [chapter, place].filter(Boolean).join(" · ") : place}
-            mark={highlightTint(highlight.color, page)}
-            onPress={() => {
-              dispatch(
-                bookmarkPressed({
-                  bookUuid,
-                  locator: highlight.locator,
-                  timestamp: Date.now(),
-                  currentLocator: book?.position?.locator,
-                }),
-              )
-              onClose?.()
-            }}
-          />
+            label="Delete highlight"
+            ground="bg-sheet"
+            onDelete={remove}
+          >
+            <SheetRow
+              // A highlight of a picture has no words.
+              title={words || chapter}
+              lines={4}
+              line={
+                words ? [chapter, place].filter(Boolean).join(" · ") : place
+              }
+              mark={highlightTint(highlight.color, page)}
+              onRemove={remove}
+              onPress={() => {
+                dispatch(
+                  bookmarkPressed({
+                    bookUuid,
+                    locator: highlight.locator,
+                    timestamp: Date.now(),
+                    currentLocator: book?.position?.locator,
+                  }),
+                )
+                onClose?.()
+              }}
+            />
+          </SwipeAway>
         )
       })}
     </ScrollView>

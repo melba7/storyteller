@@ -3481,7 +3481,12 @@ other document has.
   ended; the reader's bar, highlights and bookmarks know two levels of chapters
   (the player knows all); a dragged row at the edge of a long list does not
   scroll it; iOS parts a long word in its own menus ("Remove Down-load") at Bold
-  Text and larger text.
+  Text and larger text; an episode counts as the one that played last only 15
+  seconds after its start or at a pause, so when iOS ends the app before that,
+  the next start shows the episode before it; VoiceOver reads a settings row
+  with a switch twice; a firm's name with a full stop in it ("St. Jude") can be
+  cut or missing under "Ads in This Episode"; the big card on the Books home has
+  no menu when it is held.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.
@@ -3524,11 +3529,11 @@ other document has.
   downloading while the standalone audiobook of the same book plays deletes that
   audiobook's files under the player; the reader of media overlays
   (`STSMILParser.swift`, upstream's) reads "ms" as seconds and "01.5" as 1.005 s
-  and would end the app on "1h" without a dot; highlights can only be deleted
-  from the text, and the reader remembers that its bars were hidden (both
-  upstream). A contents entry that leads nowhere leaves the sheet open. The
-  Books library keeps its undo journal in memory (`journal_mode = MEMORY`,
-  upstream's choice), so a crash in the middle of a write could damage the file.
+  and would end the app on "1h" without a dot; the reader remembers that its
+  bars were hidden (upstream). A contents entry that leads nowhere leaves the
+  sheet open. The Books library keeps its undo journal in memory
+  (`journal_mode = MEMORY`, upstream's choice), so a crash in the middle of a
+  write could damage the file.
 - The same review, Podcasts: a feed's date without a comma after the weekday is
   not read; a feed text with thousands of unclosed tags takes long; links in a
   show's own description cannot be tapped (an episode's can).

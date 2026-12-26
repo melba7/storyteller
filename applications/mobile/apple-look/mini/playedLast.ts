@@ -25,7 +25,7 @@ import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { store } from "@/store/store"
 import { type UUID } from "@/uuid"
 
-import { bookLook, keepReading, readBook } from "./miniBooks"
+import { bookLook, keepReading, onPhone, readBook } from "./miniBooks"
 import {
   type MiniBook,
   type MiniKind,
@@ -71,10 +71,12 @@ function read() {
   keepReading([book, remembered].flatMap((one) => one?.uuid ?? []))
   // What was shown stays until the store knows the book that is opened.
   if (book && bookLook(book.uuid) === "waits") return
+  const before = ifThere(remembered)
   const next = miniNow({
     last,
     book: ifThere(book),
-    remembered: ifThere(remembered),
+    // Its files may have been removed since: a tap would only say that the book did not open.
+    remembered: before && onPhone(before),
     hasEpisode: showsMiniPlayer(episode, null),
   })
   if (sameMini(shown, next)) return
