@@ -177,8 +177,8 @@ kept for 14 days, and the summary is on the run's page.
 
 With `walks` in "parts" it stands in for the helper on Mo's Mac when that can't
 be reached: "walks" takes lines of steps for `duo-steps.sh`, with ";" between
-them, and `walks.sh` goes through them one after the other. Their logs and
-pictures are in the job's log too, between `=== IMAGE name BEGIN` and
+them, and `walks.sh` goes through them one after the other. Their logs, pictures
+and films are in the job's log too, between `=== IMAGE name BEGIN` and
 `=== IMAGE END`.
 
 ## What a simulator cannot show

@@ -99,7 +99,7 @@ jobs:
     # GitHub's Apple-silicon Macs are sometimes too busy to take a job for
     # hours; a run started by hand can pick an Intel Mac instead.
     runs-on: ${{ inputs.macos || 'xcode-27' }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       EXPO_IMAGE_UTILS_NO_SHARP: "1"

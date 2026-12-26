@@ -6,8 +6,8 @@
 #   walks.sh --app PATH/Storyteller.app --results DIR --walks "library=look page=player wait=2 shot; start shot"
 #
 # Each walk has a folder of its own in DIR (walk-1, walk-2 and so on) with run.log and pics/. On
-# GitHub the logs and the pictures are also written into the job's log, as tour.sh does. It exits 1
-# when a step of a walk failed.
+# GitHub the logs, the pictures and the films are also written into the job's log, as tour.sh does.
+# It exits 1 when a step of a walk failed.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="" RESULTS="" WALKS=""
@@ -36,7 +36,7 @@ while read -r WALK; do
   cat "$OUT/run.log"
   rm -f "$OUT/pics.tar"
   [ -n "${CI:-}" ] || continue
-  find "$OUT/pics" -name "*.jpg" | sort | while read -r PICTURE; do
+  find "$OUT/pics" -name "*.jpg" -o -name "*.mov" | sort | while read -r PICTURE; do
     echo "=== IMAGE walk-$NUMBER-$(basename "$PICTURE") BEGIN"
     base64 -i "$PICTURE" | fold -w 1000
     echo "=== IMAGE END"

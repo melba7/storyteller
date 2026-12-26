@@ -28,6 +28,7 @@
 #                             made server gives no answer, or all is as before; with "library=look"
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
 #   shot                      a picture, also after "quiet"
+#   film=closed  film=open    films that screen until film=off, for what moves; the other one is dark
 #   twice=NAME  double=X,Y    two quick taps on one place
 #   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
@@ -130,6 +131,26 @@ twice() {
   at="$(where_is "$1")" || return 1
   double_tap $at
 }
+FILM=""
+film() {
+  local size="{1398, 2034}" waited=0
+  if [ "$1" = off ]; then
+    [ -n "$FILM" ] || { echo "Nothing is filmed."; return 1; }
+    kill -INT "$FILM"
+    wait "$FILM"
+    FILM=""
+    return 0
+  fi
+  [ "$1" = closed ] || size="{2007, 2853}"
+  xcrun simctl io "$UDID" recordVideo --display="$(screen_id "$UDID" "$size")" --codec h264 --force \
+    "$DRIVE_DIR/$NUMBER.mov" 2> "$DRIVE_DIR/film.err" &
+  FILM=$!
+  while ! grep -q "Recording started" "$DRIVE_DIR/film.err" 2> /dev/null; do
+    sleep 0.1
+    waited=$((waited + 1))
+    [ "$waited" -lt 80 ] || { cat "$DRIVE_DIR/film.err"; return 1; }
+  done
+}
 
 # One word: what it does. The values are parted at their commas on purpose.
 # shellcheck disable=SC2046
@@ -175,6 +196,7 @@ one() {
     not) not_there "$(spaced "$value")" ;;
     quiet) PICTURES="" ;;
     shot) ;;
+    film) film "$value" ;;
     *) echo "There is no step called $word."; return 1 ;;
   esac
 }
@@ -198,17 +220,18 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | net=* | quiet | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
   # What had which place, to read beside the picture.
   look 2> /dev/null && mv "$DRIVE_DIR/page.json" "$DRIVE_DIR/$NUMBER.json"
 done
+[ -z "$FILM" ] || film off
 xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
 "$HINGE" -d "$UDID" closed > /dev/null
 [ -n "$KEEP" ] || xcrun simctl shutdown "$UDID" > /dev/null 2>&1
-(cd "$DRIVE_DIR" && mkdir -p pics && mv ./*.jpg ./[0-9][0-9]-*.json pics/ 2> /dev/null; tar -cf pics.tar pics)
+(cd "$DRIVE_DIR" && mkdir -p pics && mv ./*.jpg ./*.mov ./[0-9][0-9]-*.json pics/ 2> /dev/null; tar -cf pics.tar pics)
 uptime
 [ -z "$FAILED" ] || { echo "Failed:$FAILED"; exit 1; }
 echo "Every step did what it says."
