@@ -28,15 +28,6 @@ public struct LocalAds: Sendable {
     self.layers = layers
   }
 
-  /// The same finders, told what was said in the episodes heard before. It is only asked for when
-  /// the ad reader was taught to make use of it.
-  public func told(_ said: () -> SaidBefore) -> LocalAds {
-    guard net?.reader?.isTold == true else { return self }
-    var told = self
-    told.net?.said = said()
-    return told
-  }
-
   /// The same finders without the ad reader, which needs some seconds for an episode: for the
   /// Mac's work on thousands of them, where the net's own answer will do.
   var withoutReader: LocalAds {

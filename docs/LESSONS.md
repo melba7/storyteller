@@ -847,3 +847,8 @@ One line per lesson.
   also ran where only the first 15 seconds of it were heard, so the show's first
   words went with the ad before them. Ask of every rule about an end whether it
   is the end of the episode or only of what is known so far.
+- 2026-12-26: 1,400 lines for a memory of what was said in other episodes went
+  into the main version, because the reader taught with it was better. The
+  better part was the new lesson, not the memory: told nothing, the finished
+  reader is as good. Before a new sign is built into the app, take it away from
+  the finished model and measure once more.

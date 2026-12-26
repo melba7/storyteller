@@ -51,33 +51,6 @@ final class AdReaderTests: XCTestCase {
     XCTAssertEqual(reader.scores(lines: [], name: nil, duration: nil), [])
   }
 
-  /// What was said before the lines of the fixture.
-  static var said: SaidBefore {
-    SaidBefore(
-      episodes: AdReaderSaidFixture.before.map {
-        SaidBefore.Episode(show: $0.show, passages: SaidPassages(lines: $0.lines))
-      })
-  }
-
-  func testAReaderThatIsToldWhatWasSaidBeforeGivesTheMacsScores() throws {
-    let reader = try XCTUnwrap(AdReader(data: AdReaderSaidFixture.data))
-    var asked: [[String]] = []
-    let found = reader.scores(
-      lines: Self.lines, name: AdReaderFixture.show, duration: AdReaderFixture.duration
-    ) { texts in
-      asked.append(texts)
-      return Self.said.facts(of: texts, show: AdReaderSaidFixture.show)
-    }
-    try check(found, AdReaderSaidFixture.scores)
-    XCTAssertEqual(asked, [AdReaderFixture.lines.map(\.text)])
-    // The reader from before is not told, and nothing is counted for it.
-    let old = try XCTUnwrap(AdReader(data: AdReaderFixture.data))
-    _ = old.scores(lines: Self.lines, name: nil, duration: nil) { _ in
-      XCTFail("nothing is to be counted")
-      return []
-    }
-  }
-
   // MARK: The windows
 
   func testWindowsHoldWholeLinesAndEachLineIsReadWhereItStandsMostInside() throws {
@@ -154,9 +127,6 @@ final class AdReaderTests: XCTestCase {
     ] {
       XCTAssertNil(AdReader(data: try Self.changed(data, old, new)), new)
     }
-    let told = AdReaderSaidFixture.data
-    XCTAssertNil(AdReader(data: try Self.changed(told, "\"said\":10", "\"said\":11")), "it wants to be told more")
-    XCTAssertNil(AdReader(data: try Self.changed(told, "\"said\":10", "\"sate\":10")), "its first layer is too wide")
   }
 
   /// The file with one text in it changed for another of the same length.
