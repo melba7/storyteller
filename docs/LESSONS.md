@@ -989,3 +989,9 @@ One line per lesson.
 - 2026-12-26: The mini player went on showing a book whose download had been
   removed, because the book itself stays in the library. Whatever offers to play
   something has to ask for its files, not for its name.
+- 2026-12-26: The first swipe after a start still opened the row it was on. A
+  gesture calls its targets some time after it has begun; mostly that is a few
+  thousandths of a second, but at the first touch after a start it was a
+  quarter, and the finger was up by then. What has to happen while a finger is
+  down belongs where the gesture changes, not into its target. And try the very
+  first touch by itself: every later one was right.
