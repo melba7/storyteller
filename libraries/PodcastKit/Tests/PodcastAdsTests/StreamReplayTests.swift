@@ -255,6 +255,16 @@ final class StreamReplayTests: XCTestCase {
     XCTAssertEqual(jumps(sample, local: { _ in [] }), [])
   }
 
+  func testALaterLookTakesThePlaceOfAnEarlierOne() {
+    // The look that ends at 480 s takes the ad to the end of what it heard. The next one knows
+    // better, long before the listener gets there.
+    let sample = episode(1200, truth: [(400, 440)])
+    let found = jumps(sample) { reach in
+      reach < 400 ? [] : [self.ad(400, reach == 480 ? 480 : 440)]
+    }
+    XCTAssertEqual(found.map(\.to), [440])
+  }
+
   func testNoSnapshotEverMakesThePlayheadGoBackwards() {
     let snapshots = [
       StreamSnapshot(at: 5, ads: [ad(0, 30)]), StreamSnapshot(at: 20, ads: [ad(0, 30), ad(10, 20)]),
