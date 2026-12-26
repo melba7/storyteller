@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's player screen (see FORK.md).
 import { ListMusic } from "lucide-react-native"
 import { useMemo } from "react"
-import { ScrollView, View, useWindowDimensions } from "react-native"
+import { ScrollView, View } from "react-native"
 
 import { PANEL_FOOT } from "@/apple-look/player/PlayerPanel"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
@@ -42,7 +43,7 @@ const LIST_FOOT = 24
  * "Clear Up Next" is in the player's "…" menu.
  */
 export function PlayerQueue() {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const sheet = useSheet()
   const queue = useUpNext()
   const speedOf = useQueueSpeed()

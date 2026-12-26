@@ -1,6 +1,6 @@
 // LOFI-FORK: a page's title where the bars' buttons stand at the side (see FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
 import { usePageFrame } from "@/podcasts/usePageFrame"
@@ -8,6 +8,7 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 import { useHalf, useStandingFold } from "./Halves"
 import { useWindowFrame } from "./WindowFrame"
 import { titleOver } from "./sheetFrame"
+import { useFontScale } from "./useFontScale"
 import { useHalfFolded } from "./useHalfFolded"
 import { useWhenSeen } from "./useWhenSeen"
 
@@ -55,7 +56,7 @@ export function PageTitle({
   children: string
 }) {
   const { left, right } = usePageFrame()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
   const window = useWindowFrame()
   const half = useHalf()

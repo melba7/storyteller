@@ -149,7 +149,7 @@ describe("the pages of the Settings sheet", () => {
 
   it("let a value go under its words when the words are large", () => {
     const list = SCREENS.get(join("apple-look", "GroupedList.tsx"))
-    expect(list).toMatch(/return useWindowDimensions\(\)\.fontScale > 1\.5/)
+    expect(list).toMatch(/return useFontScale\(\) > 1\.5/)
     expect(list).toMatch(/valueBelow = useBigRows\(\)/)
   })
 })

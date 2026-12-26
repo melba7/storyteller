@@ -1,9 +1,10 @@
 // LOFI-FORK: what the podcasts section's rows are drawn with (see docs/POLISH-DESIGN.md, FORK.md).
 import { Bookmark, Check, Video } from "lucide-react-native"
 import { type ReactNode } from "react"
-import { View, type ViewProps, useWindowDimensions } from "react-native"
+import { View, type ViewProps } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { type RowSign } from "@/modules/podcasts/episodeRowLook"
 import {
@@ -63,7 +64,7 @@ export function OrderRowLook({
   spoken?: ViewProps
 }) {
   const tone = useTone()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const ink = titleColor ?? colors?.ink ?? tone.ink
   const muted = colors?.muted ?? tone.quiet
   const room = orderRowRoom(fontScale)

@@ -1,10 +1,10 @@
 // LOFI-FORK: the plan of both players for the window as it is now (see FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { useMemo, useState } from "react"
-import { useWindowDimensions } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useWindowFrame } from "@/apple-look/WindowFrame"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 
 import { type PlayerSpot } from "./PlayerGround"
@@ -53,7 +53,7 @@ export function usePlayerPlan({
   const { top, bottom } = useSafeAreaInsets()
   const strip = useVerticalBarEdgeIOS()
   const bent = useHalfFolded()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const [drawn, setDrawn] = useState<DrawnTitle | null>(null)
   const window = useMemo(
     () => ({

@@ -1,11 +1,12 @@
 // LOFI-FORK: the buttons under the cover on a book's page (see docs/POLISH-DESIGN.md, FORK.md).
 import { ArrowDown, BookOpen, Headphones, Play } from "lucide-react-native"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { MainPill, RoundButton } from "@/apple-look/Buttons"
 import { TapMenu } from "@/apple-look/TapMenu"
 import { useTone } from "@/apple-look/Tone"
 import { BUTTON } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -83,7 +84,7 @@ export function BookButtons({ book, available, act, width }: Props) {
  */
 function FetchPill({ book, available, act, width }: Props) {
   const tone = useTone()
-  const scale = useWindowDimensions().fontScale
+  const scale = useFontScale()
   const look = downloadLook(book, available)
   if (!look) return null
   const entries = downloadEntries(book, available)

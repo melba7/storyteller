@@ -2,7 +2,6 @@ import { useHeaderHeight } from "expo-router/react-navigation"
 // LOFI-FORK: an episode in the left half of the open phone (see docs/POLISH-DESIGN.md, FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { CloudOff, SearchX } from "lucide-react-native"
-import { useWindowDimensions } from "react-native"
 import Animated, { FadeIn } from "react-native-reanimated"
 
 import { useHalf } from "@/apple-look/Halves"
@@ -10,6 +9,7 @@ import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { lyingFold } from "@/apple-look/foldRules"
 import { MOVE } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { episodeTop, titleLines } from "@/modules/podcasts/episodePage"
@@ -33,7 +33,7 @@ export function useEpisodeTop(title = "") {
   const atSide = useWhenSeen(useVerticalBarEdgeIOS()) !== null
   const beside = useHalf() === "left"
   const column = useEpisodeColumn()
-  const scale = Math.min(useWindowDimensions().fontScale, MOST_SCALE)
+  const scale = Math.min(useFontScale(), MOST_SCALE)
   const bent = useHalfFolded()
   const place = episodeTop(
     room,

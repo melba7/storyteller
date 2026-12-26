@@ -4,6 +4,7 @@
 //
 //   node duo-find.mjs TREE.json NAME     prints "X Y"; NAME#2 is the second one, in reading order
 //   node duo-find.mjs TREE.json --list   prints everything on the screen that has a name
+//   node duo-find.mjs TREE.json --pages  prints the pages that iOS holds, each under the last
 //
 // "^NAME" finds only names that start so, "^NAME$" only the whole name. A whole name counts before
 // a part of one, and what a touch would reach before what is covered.
@@ -86,7 +87,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   // A reader that has seen enough (head) is no error.
   process.stdout.on("error", () => process.exit(0))
   if (!file || !want) {
-    process.stderr.write("duo-find.mjs TREE.json NAME | --list\n")
+    process.stderr.write("duo-find.mjs TREE.json NAME | --list | --pages\n")
     process.exit(2)
   }
   let tree
@@ -102,6 +103,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       `screen ${tree.screen.w} x ${tree.screen.h}, ${named.length} names\n`,
     )
     for (const node of named) process.stdout.write(`${line(node)}\n`)
+  } else if (want === "--pages") {
+    for (const page of tree.pages ?? []) process.stdout.write(`${page}\n`)
   } else {
     const at = find(tree, want)
     if (at) {

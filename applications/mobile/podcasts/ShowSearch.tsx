@@ -4,11 +4,12 @@
 // first, each with the places its transcript says the words. The rules are showSearch.ts.
 import { CircleX, Search } from "lucide-react-native"
 import { type RefObject, useCallback, useRef, useState } from "react"
-import { Alert, type FlatList, View, useWindowDimensions } from "react-native"
+import { Alert, type FlatList, View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
@@ -132,7 +133,7 @@ export function ShowSearchField({
 }) {
   const tone = useTone()
   const { left, right, width } = usePageFrame()
-  const scale = Math.min(useWindowDimensions().fontScale, MAX_SCALE)
+  const scale = Math.min(useFontScale(), MAX_SCALE)
   return (
     <View
       className="pb-2"

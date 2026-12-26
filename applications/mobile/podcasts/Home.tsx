@@ -2,16 +2,12 @@
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import { CloudOff, Podcast, WifiOff } from "lucide-react-native"
-import {
-  RefreshControl,
-  ScrollView,
-  View,
-  useWindowDimensions,
-} from "react-native"
+import { RefreshControl, ScrollView, View } from "react-native"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { SPACE } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
 import { rideBesideHeading, updateCadence } from "@/modules/podcasts/homeLook"
 import { badgeCount } from "@/modules/podcasts/libraryView"
@@ -58,7 +54,7 @@ export function Home() {
   const segments = useSegments()
   const hrefFor = useChartHref()
   const { left, right, width } = usePageFrame()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
   const held = useHeldPlace()

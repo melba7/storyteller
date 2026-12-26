@@ -2,9 +2,10 @@
 import { Stack, useRouter } from "expo-router"
 import { Layers } from "lucide-react-native"
 import { useMemo, useState } from "react"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { PageTitle } from "@/apple-look/PageTitle"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { saveOwnOrder } from "@/modules/podcasts/db"
 import { ORDER_ROW, ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
@@ -30,7 +31,7 @@ const TITLE = "Arrange Shows"
  * and switches the library to "Your order". Cancel changes nothing.
  */
 export function ArrangeShows() {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const router = useRouter()
   const barWord = useBarWord()
   const shows = useShows()

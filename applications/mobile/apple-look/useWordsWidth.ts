@@ -1,12 +1,9 @@
 // LOFI-FORK: the Apple Podcasts look for the Books side (see FORK.md).
 import { useState } from "react"
-import {
-  type LayoutChangeEvent,
-  type TextLayoutEvent,
-  useWindowDimensions,
-} from "react-native"
+import { type LayoutChangeEvent, type TextLayoutEvent } from "react-native"
 
 import { useWindowFrame } from "./WindowFrame"
+import { useFontScale } from "./useFontScale"
 import { type WordsRoom, nextRoom } from "./wordsRoom"
 
 /**
@@ -19,7 +16,7 @@ import { type WordsRoom, nextRoom } from "./wordsRoom"
  * be very narrow for a moment, and what was measured there does not hold for the wide one.
  */
 export function useWordsWidth(words: string) {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const { width } = useWindowFrame()
   const [room, setRoom] = useState<WordsRoom>({ width: 0, times: 0 })
   const key = `${words} ${width} ${fontScale} ${room.times}`

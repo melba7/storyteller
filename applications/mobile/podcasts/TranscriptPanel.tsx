@@ -1,6 +1,6 @@
 // LOFI-FORK: the transcript as a panel of the podcast player (see FORK.md).
 import { Search } from "lucide-react-native"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { PlayerButton } from "@/apple-look/player/PlayerButton"
 import {
@@ -8,6 +8,7 @@ import {
   usePlayerSpot,
 } from "@/apple-look/player/PlayerGround"
 import { LIT, ROW_SYMBOL } from "@/apple-look/player/PlayerRow"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { panelRoom } from "@/modules/podcasts/transcriptFrame"
 
@@ -24,7 +25,7 @@ export function TranscriptPanel({
   reading: Reading
 }) {
   const { list } = usePlayerSpot()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   return (
     <TranscriptView
       episode={episode}

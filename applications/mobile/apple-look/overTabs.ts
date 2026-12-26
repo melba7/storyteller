@@ -1,8 +1,8 @@
 // LOFI-FORK: what stands above the tab bar and the mini player (see docs/POLISH-DESIGN.md, FORK.md).
+import { useSegments } from "expo-router"
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { tabsAreInFront } from "@/modules/podcasts/lastTab"
 import { HAS_TABS } from "@/modules/podcasts/routes"
 
 import { useHasMini } from "./mini/playedLast"
@@ -21,5 +21,8 @@ export function useOverTabs(): number {
 export function useAboveTabs(): number {
   const over = useOverTabs()
   const { bottom } = useSafeAreaInsets()
-  return HAS_TABS && tabsAreInFront() ? Math.max(0, over - bottom) : 0
+  // The page in front, asked the way React hears of a change: what `tabsAreInFront()` of lastTab.ts
+  // said at the start was kept until the next fold, and the message lay on the mini player.
+  const inTabs = useSegments().includes("podcasts")
+  return HAS_TABS && inTabs ? Math.max(0, over - bottom) : 0
 }

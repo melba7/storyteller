@@ -2,9 +2,10 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic, ListStart } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import { Alert, useWindowDimensions } from "react-native"
+import { Alert } from "react-native"
 
 import { showToast } from "@/apple-look/Toast"
+import { useFontScale } from "@/apple-look/useFontScale"
 import {
   deletePlaylist,
   saveItemOrder,
@@ -56,7 +57,7 @@ export function ManualPlaylist({
   leaving: boolean
   onLeaving: (leaving: boolean) => void
 }) {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const router = useRouter()
   const segments = useSegments()
   const entries = useHeldWhileLeaving(useEntries(playlist.id), leaving)

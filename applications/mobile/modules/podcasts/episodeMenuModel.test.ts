@@ -112,6 +112,15 @@ describe("menuLayout", () => {
     expect(new Set(all).size).toBe(all.length)
   })
 
+  it("does not start with Play Next either when the library does not have that episode", () => {
+    const layout = menuLayout({ ...facts, preview: true, inPlayer: true })
+    expect(titles(layout.top)).toEqual(["Add to Playlist"])
+    const all = everything(layout)
+    expect(all).not.toContain("Play Next")
+    expect(all).not.toContain("Play Last")
+    expect(new Set(all).size).toBe(all.length)
+  })
+
   it("leaves out View Transcript unless the player has the episode", () => {
     expect(pages({ ...facts, transcript: false })).toEqual([
       "Go to Episode",

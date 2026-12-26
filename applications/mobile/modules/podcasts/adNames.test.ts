@@ -143,6 +143,16 @@ describe("a name in capitals that is said again and again", () => {
   })
 })
 
+describe("somebody who is thanked beside an ad", () => {
+  it("is not its advertiser", () => {
+    expect(
+      name(
+        "And thanks again to David Attwood for coming on. We'll be right back. This episode is sponsored by Squarespace.",
+      ),
+    ).toBe("Squarespace")
+  })
+})
+
 describe("nothing sure", () => {
   it.each([
     "This episode is brought to you by listeners like you.",

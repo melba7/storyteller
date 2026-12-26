@@ -11,7 +11,7 @@ import {
   isValidElement,
   use,
 } from "react"
-import { Pressable, View, useWindowDimensions } from "react-native"
+import { Pressable, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { ButtonGroup } from "@/components/ui/ButtonGroup"
@@ -22,6 +22,7 @@ import { timedPress } from "@/modules/podcasts/routes"
 import { SFIcon } from "@/podcasts/SFIcon"
 
 import { SheetTone, useTone } from "./Tone"
+import { useFontScale } from "./useFontScale"
 
 /** The ground of a page with groups: light grey in light mode, black in dark mode. */
 export const groupedScreenClass = "bg-grouped"
@@ -79,7 +80,7 @@ const SYMBOL_GAP = 12
 
 /** At iOS's accessibility sizes a row stands differently, and its symbols are larger. */
 export function useBigRows() {
-  return useWindowDimensions().fontScale > 1.5
+  return useFontScale() > 1.5
 }
 
 /** How wide the column of a row's symbol is, how large the symbol, and how large a small arrow. */

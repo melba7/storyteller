@@ -53,14 +53,12 @@ describe("the app's screens", () => {
     // nothing to lay out.
     const reads =
       /(?<!useWhenSeen\()\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(\)/
-    const textSize =
-      /\{ fontScale \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/g
     expect(
       [...SCREENS, ...HOOKS]
         .filter(
           ([path, code]) =>
             path.startsWith("podcasts") &&
-            (reads.test(code.replace(textSize, "")) ||
+            (reads.test(code) ||
               /useWhenSeen\(use(?:WindowDimensions|SafeAreaInsets)\(\)\)/.test(
                 code,
               )),
@@ -77,6 +75,29 @@ describe("the app's screens", () => {
         /<\/NativeTabs>\s*<\/WindowFrame>/,
       ),
     ).toEqual(filesWith(/<NativeTabs\b/))
+  })
+
+  it("ask for the text size alone where they need no more", () => {
+    // `useWindowDimensions` has it too, but draws what asks anew for every new size of the window.
+    // Rows, tiles, headings and bars asked so, and an iPhone Duo that was opened drew all four tabs
+    // once for nothing before the page got its new room. The stack around the app is the original's.
+    const askTheWindow =
+      /\{ fontScale(?:: \w+)? \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/
+    expect(
+      [...SCREENS, ...HOOKS]
+        .filter(([, code]) => askTheWindow.test(code))
+        .map(([path]) => path),
+    ).toEqual([join("app", "(root)", "_layout.tsx")])
+  })
+
+  it("never ask iOS where an iPhone Duo's strip is", () => {
+    // The answer comes from the main thread, and while the phone is being opened iOS holds that for
+    // half a second and more. JavaScript can stand still for as long at each change of the safe
+    // area. `useVerticalBarEdgeIOS` hears of it instead.
+    const asks = [...SCREENS, ...HOOKS].filter(([, code]) =>
+      /\bgetVerticalBarEdgeIOS\(/.test(code),
+    )
+    expect(asks.map(([path]) => path)).toEqual([])
   })
 
   it("open no menu of SwiftUI's", () => {

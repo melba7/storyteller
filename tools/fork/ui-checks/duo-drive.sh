@@ -136,6 +136,7 @@ look() {
   cp "$page" "$DRIVE_DIR/page.json" 2> /dev/null || { echo "The app wrote no page." >&2; return 1; }
 }
 names() { look && node "$HERE/duo-find.mjs" "$DRIVE_DIR/page.json" --list; }
+pages() { look && node "$HERE/duo-find.mjs" "$DRIVE_DIR/page.json" --pages; }
 where_is() { look && node "$HERE/duo-find.mjs" "$DRIVE_DIR/page.json" "$1"; }
 tap_on() {
   local at

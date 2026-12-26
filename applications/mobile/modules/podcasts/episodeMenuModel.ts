@@ -80,6 +80,12 @@ const REMOVE_LISTED: MenuItem = {
   destructive: true,
 }
 
+const ADD_TO_PLAYLIST: MenuItem = {
+  id: "playlist",
+  title: "Add to Playlist",
+  icon: "text.badge.plus",
+}
+
 function saveItem(starred: boolean): MenuItem {
   return {
     id: "save",
@@ -113,7 +119,12 @@ function topItems({
       REMOVE_QUEUED,
     ]
   }
-  const first = inPlayer && !preview ? saveItem(starred) : PLAY_NEXT
+  // The player's own episode is never queued, and one the library does not have cannot be saved.
+  const first = !inPlayer
+    ? PLAY_NEXT
+    : preview
+      ? ADD_TO_PLAYLIST
+      : saveItem(starred)
   if (playlist) return [first, REMOVE_LISTED]
   if (downloads && download) return [first, { id: "download", ...download }]
   return preview ? [first] : [first, playedItem(played)]
@@ -144,7 +155,7 @@ export function menuLayout(facts: MenuFacts): MenuLayout {
   ]
   const keeping: MenuItem[] = [
     ...(preview || isOnTop("save") ? [] : [saveItem(facts.starred)]),
-    { id: "playlist", title: "Add to Playlist", icon: "text.badge.plus" },
+    ...(isOnTop("playlist") ? [] : [ADD_TO_PLAYLIST]),
     { id: "share", title: "Share", icon: "square.and.arrow.up" },
   ]
   const pages: MenuItem[] = preview

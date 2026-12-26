@@ -1,11 +1,12 @@
 // LOFI-FORK: the links at the top of a Library, in both halves of the app (see FORK.md).
 import { type ReactNode } from "react"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { GridRow } from "@/apple-look/GridRow"
 import { SectionHeader } from "@/apple-look/SectionHeader"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { BUTTON, SPACE } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useHalfFolded } from "@/apple-look/useHalfFolded"
 import { Text } from "@/components/ui/text"
 import { LINK_GAP, linkFrame, smallLinks } from "@/modules/podcasts/libraryView"
@@ -21,7 +22,7 @@ const AIR = 8
 const ROW_AIR = 15
 
 function useLinkFrame() {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const bigWords = useBigWords()
   const bent = useHalfFolded()
   const frame = linkFrame(useWindowFrame(), fontScale, { bigWords, bent })

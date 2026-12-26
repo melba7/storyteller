@@ -1,10 +1,11 @@
 // LOFI-FORK: what stands in a grid of books while they are read (see FORK.md).
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { Skeleton, SkeletonGroup } from "./Skeleton"
 import { coverHeight, underCover } from "./books/bookSizes"
 import { RADIUS, SPACE } from "./look"
 import { type GridFrame, cellStyle } from "./tileRules"
+import { useFontScale } from "./useFontScale"
 
 const ROWS = 3
 
@@ -19,7 +20,7 @@ export function TileSkeleton({
   width: number
   button?: boolean
 }) {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const quiet = <Skeleton width="45%" height={12} radius={4} />
   return (
     <View style={{ width }}>

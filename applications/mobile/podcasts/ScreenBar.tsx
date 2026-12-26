@@ -11,13 +11,14 @@ import {
   cloneElement,
   isValidElement,
 } from "react"
-import { Pressable, ScrollView, View, useWindowDimensions } from "react-native"
+import { Pressable, ScrollView, View } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { PageTitle } from "@/apple-look/PageTitle"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { largeTitleSize } from "@/apple-look/largeTitle"
 import { fillsScreen, titleOver } from "@/apple-look/sheetFrame"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { ACCOUNT_HREF, pushOnce } from "@/modules/podcasts/routes"
 
@@ -118,7 +119,7 @@ export function ScreenBar({
   titleHidden = false,
 }: ScreenBarProps) {
   const foreground = useCSSVariable("--color-foreground") as string
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const window = useWindowFrame()
   const strip = useWhenSeen(useVerticalBarEdgeIOS())
   const inPage = large && titleOver({ strip, search, window }) !== null

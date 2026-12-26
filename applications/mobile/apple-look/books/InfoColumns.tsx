@@ -1,9 +1,10 @@
 // LOFI-FORK: facts in columns, as Apple Podcasts has them under "Information" (see
 // docs/POLISH-DESIGN.md, FORK.md).
 import { ChevronRight } from "lucide-react-native"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { SFIcon } from "@/podcasts/SFIcon"
 import { useBigWords } from "@/podcasts/useBigWords"
@@ -19,7 +20,7 @@ import { INFO, factWidth } from "./pageLayout"
  */
 export function InfoColumns({ facts }: { facts: readonly InfoRow[] }) {
   const { width } = usePageFrame()
-  const { fontScale: scale } = useWindowDimensions()
+  const scale = useFontScale()
   return (
     <View
       className="flex-row flex-wrap"

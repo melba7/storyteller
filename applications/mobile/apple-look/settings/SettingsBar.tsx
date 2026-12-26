@@ -1,10 +1,10 @@
 // LOFI-FORK: the bar of a settings page (see docs/POLISH-DESIGN.md, FORK.md).
 import { Stack, useNavigation, useRoute, useRouter } from "expo-router"
 import { type ReactElement, use } from "react"
-import { useWindowDimensions } from "react-native"
 import { useCSSVariable } from "uniwind"
 
 import { sheetTitleSize } from "@/apple-look/largeTitle"
+import { useFontScale } from "@/apple-look/useFontScale"
 
 import { InOwnSheet } from "./OwnSheet"
 
@@ -27,7 +27,7 @@ export function SettingsBar({
   const router = useRouter()
   const navigation = useNavigation()
   const route = useRoute()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const color = useCSSVariable("--color-foreground") as string
   const alone = use(InOwnSheet)
   // By its key, not by the state's index: a page that has just come still sees the state before it.

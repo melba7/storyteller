@@ -143,6 +143,16 @@ enum LofiReaderPage {
                 settling = null;
             }, { capture: true, passive: true });
 
+            // Readium lays its marks out anew only when the body gets another size. The body of a page
+            // that scrolls can keep its size while the window around it gets another width: on an open
+            // phone the lines are shorter than the page. A highlight then stood beside its words.
+            let wide = window.innerWidth;
+            window.addEventListener("resize", () => {
+                if (window.innerWidth === wide) return;
+                wide = window.innerWidth;
+                for (const marks of ["highlights", "overlay"]) page.getDecorations(marks).requestLayout();
+            });
+
             window.addEventListener("load", () => {
                 // Readium looks for the same change and answers in the next frame. This one was made
                 // after Readium's, so it has the last word in that frame. The first call is no change.

@@ -194,8 +194,39 @@ static void visit(id element, UIWindow *window, NSArray *above, NSMutableArray *
   }
 }
 
+// The pages that iOS holds, one line for each controller under the last: a page's own key, whether it
+// is in the window, its place, and what lies in it from below. For a page that shows one thing and is
+// another (a picture of itself left on top of it).
+static void hold(UIViewController *one, int depth, NSMutableArray *out) {
+  if (!one || depth > 40 || out.count >= 400) return;
+  NSMutableString *line = [[@"" stringByPaddingToLength:depth * 2 withString:@" " startingAtIndex:0] mutableCopy];
+  [line appendString:NSStringFromClass(one.class)];
+  UIView *view = one.viewIfLoaded;
+  SEL key = NSSelectorFromString(@"screenId");
+  if ([view respondsToSelector:key]) [line appendFormat:@" %@", ((id (*)(id, SEL))objc_msgSend)(view, key)];
+  if ([one isKindOfClass:UINavigationController.class]) {
+    UINavigationController *stack = (UINavigationController *)one;
+    [line appendFormat:@" bar %@, moving %@", stack.isNavigationBarHidden ? @"hidden" : @"shown",
+                       stack.transitionCoordinator ? @"yes" : @"no"];
+  }
+  if (!view) [line appendString:@", not loaded"];
+  else {
+    CGRect box = [view convertRect:view.bounds toView:nil];
+    NSMutableArray *parts = [NSMutableArray array];
+    for (UIView *part in view.subviews) [parts addObject:NSStringFromClass(part.class)];
+    [line appendFormat:@", %@ %.0f %.0f %.0fx%.0f, safe %@, in %@, holds %@", view.window ? @"in the window" : @"OUT",
+                       box.origin.x, box.origin.y, box.size.width, box.size.height,
+                       NSStringFromUIEdgeInsets(view.safeAreaInsets), NSStringFromClass(view.superview.class),
+                       [parts componentsJoinedByString:@" "]];
+  }
+  [out addObject:line];
+  for (UIViewController *child in one.childViewControllers) hold(child, depth + 1, out);
+  if (one.presentedViewController.presentingViewController == one) hold(one.presentedViewController, depth + 1, out);
+}
+
 static void look(void) {
   static int looks;
+  NSMutableArray *pages = [NSMutableArray array];
   NSMutableArray *nodes = [NSMutableArray array];
   NSHashTable *seen = [NSHashTable hashTableWithOptions:NSPointerFunctionsObjectPointerPersonality];
   NSArray<UIWindow *> *all = windows();
@@ -208,6 +239,7 @@ static void look(void) {
     NSArray *above = [all subarrayWithRange:NSMakeRange(i + 1, all.count - i - 1)];
     NSUInteger before = nodes.count;
     visit(window, window, above, nodes, seen, 0);
+    hold(window.rootViewController, 0, pages);
     [list addObject:@{
       @"kind" : NSStringFromClass(window.class),
       @"level" : @(window.windowLevel),
@@ -221,6 +253,7 @@ static void look(void) {
     @"time" : @(NSDate.date.timeIntervalSince1970),
     @"screen" : @{@"w" : @(screen.width), @"h" : @(screen.height)},
     @"windows" : list,
+    @"pages" : pages,
     @"nodes" : nodes,
   };
   @try {

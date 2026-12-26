@@ -1,11 +1,12 @@
 // LOFI-FORK: what the sleep timer's sheet of both players holds (see docs/POLISH-DESIGN.md,
 // FORK.md).
 import { type ReactNode, useState } from "react"
-import { TextInput, View, useWindowDimensions } from "react-native"
+import { TextInput, View } from "react-native"
 
 import { WordButton } from "@/apple-look/Buttons"
 import { useTone } from "@/apple-look/Tone"
 import { minutesRoom } from "@/apple-look/sleepChoices"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import {
   SLEEP_EXTRA_MINUTES,
@@ -68,7 +69,7 @@ export function SleepPanel({
   hint?: string | undefined
 }) {
   const [own, setOwn] = useState(other)
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   if (own)
     return (
       <HalfSheet title={TITLE} onBack={other ? undefined : () => setOwn(false)}>

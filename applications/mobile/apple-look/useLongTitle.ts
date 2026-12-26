@@ -1,10 +1,10 @@
 // LOFI-FORK: whether a page's name fits in one line (see FORK.md).
 import { useVerticalBarEdgeIOS } from "expo-status-bar"
-import { useWindowDimensions } from "react-native"
 
 import { titleLines } from "@/modules/podcasts/episodePage"
 import { usePageFrame } from "@/podcasts/usePageFrame"
 
+import { useFontScale } from "./useFontScale"
 import { useWhenSeen } from "./useWhenSeen"
 
 /** A page's title grows no further than this (apple-look/PageTitle.tsx). */
@@ -17,7 +17,7 @@ const MOST_SCALE = 1.5
  */
 export function useLongTitle(title: string) {
   const { width } = usePageFrame()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   // Beside a strip a large title is always drawn by the page.
   const strip = useWhenSeen(useVerticalBarEdgeIOS()) !== null
   const long = titleLines(title, width, Math.min(MOST_SCALE, fontScale)) > 1

@@ -2,9 +2,10 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListEnd } from "lucide-react-native"
 import { useMemo } from "react"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { Podcasts, type UpNextItem } from "@/modules/podcasts/index"
 import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
@@ -118,7 +119,7 @@ function QueueHead({ queue }: { queue: readonly UpNextItem[] }) {
 }
 
 function QueueList({ beside }: { beside: Beside | undefined }) {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const { ink, quiet, accent } = useTone()
   const colors = { ink, muted: quiet, tint: accent }
   const place = useDragPlace("up-next")

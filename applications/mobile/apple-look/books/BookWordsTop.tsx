@@ -1,8 +1,9 @@
 // LOFI-FORK: the words of a book's page: title, people, text and facts (see
 // docs/POLISH-DESIGN.md, FORK.md).
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 
 import { useTone } from "@/apple-look/Tone"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useShownProgress } from "@/apple-look/useShownProgress"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -71,7 +72,7 @@ const namesOf = (people: readonly PageLink[]) =>
  */
 function People({ book }: { book: BookWithRelations }) {
   const { width } = usePageFrame()
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const { authors, narrators } = peopleLinks(book)
   const both = authors.length > 0 && narrators.length > 0
   const oneLine =

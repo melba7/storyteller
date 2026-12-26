@@ -13,6 +13,7 @@
 #   link=PATH                 one of the app's own links      type=WORDS     key=NAME
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
 #   away=SECONDS              another app comes to the front for so long, then this one as it was left
+#   pages                     the pages that iOS holds, and what lies on top of each
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
 #   shot                      a picture, also after "quiet"
@@ -110,6 +111,7 @@ one() {
     start) SEEN=0 && drive_open 9 ;;
     away) away "$value" ;;
     names) names ;;
+    pages) pages ;;
     touches) touches ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
@@ -143,7 +145,7 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | touches | quiet | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | quiet | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"

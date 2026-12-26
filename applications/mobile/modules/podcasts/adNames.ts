@@ -174,6 +174,21 @@ function oftenSaid(words: readonly Word[], own: Own): Name[] {
 }
 
 /**
+ * Whether the sentence of the word at `at` speaks of sponsoring, as "Thanks to Rowanberry for
+ * sponsoring this week's show" does. Somebody who is thanked in the sentence before an ad is not
+ * its advertiser.
+ */
+function sponsorsIn(words: readonly Word[], at: number): boolean {
+  let from = at
+  while (from > 0 && words[from - 1]?.end !== "stop") from -= 1
+  let to = at
+  while (to < words.length - 1 && words[to]?.end !== "stop") to += 1
+  return words
+    .slice(from, to + 1)
+    .some(({ key }) => /^(?:sponsor|support)/.test(key))
+}
+
+/**
  * Who an ad with these words is for, "Claude", or of a break with several ads up to three names,
  * "Claude, Squarespace". Empty when nothing is sure. `own` are the show's own names.
  */
@@ -194,10 +209,9 @@ export function namesInAd(text: string, own: readonly string[]): string {
         return name && !isOurs(name) && !NOBODY.has(name.key) ? [name] : []
       }),
     )
-  const sponsors = words.some(({ key }) => /^(?:sponsor|support)/.test(key))
   const weak = after(WEAK_CUES).filter(
-    ({ key }) =>
-      sponsors ||
+    ({ key, at }) =>
+      sponsorsIn(words, at) ||
       placesOf(key, words).length > 1 ||
       sites.some((site) => site.key === key),
   )
