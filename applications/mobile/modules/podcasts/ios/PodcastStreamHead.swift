@@ -416,7 +416,8 @@ final class PodcastStreamHead: @unchecked Sendable {
         // The next model step gets a session that is made and asked to prewarm now.
         if plan.modelSteps.contains(where: { $0 > target }) { detector = Self.warmDetector() }
       }
-      steps.advance()
+      let isOpen = lock.withLock { HeadSteps.isOpen(found, at: fed) }
+      steps.advance(openAt: isOpen ? fed : nil)
     }
   }
 

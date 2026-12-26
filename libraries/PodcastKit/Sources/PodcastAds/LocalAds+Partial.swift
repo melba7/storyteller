@@ -15,6 +15,7 @@ extension LocalAds {
     let transcript = Transcript(
       identity: partial.identity, duration: partial.duration, lines: lines, words: words)
     return ads(
-      transcript: transcript, show: show, sponsors: sponsors, episodeDuration: partial.duration)
+      transcript: transcript, show: show, sponsors: sponsors, episodeDuration: partial.duration,
+      growing: true)
   }
 }

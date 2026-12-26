@@ -265,6 +265,15 @@ final class StreamReplayTests: XCTestCase {
     XCTAssertEqual(found.map(\.to), [440])
   }
 
+  func testTheHeadScanGoesOnWhileTheAdsAtAnEpisodesStartDo() {
+    // The listener jumps from ad to ad and is at 3 minutes after some seconds, long before the
+    // whole file of an hour is there. What is heard is only the wait for each next look.
+    let sample = episode(3600, truth: [(0, 230)])
+    let found = jumps(sample) { reach in [self.ad(0, min(reach, 230))] }
+    XCTAssertEqual(found.last?.to, 230)
+    XCTAssertLessThan(230 - found.reduce(0) { $0 + $1.to - $1.from }, 30)
+  }
+
   func testNoSnapshotEverMakesThePlayheadGoBackwards() {
     let snapshots = [
       StreamSnapshot(at: 5, ads: [ad(0, 30)]), StreamSnapshot(at: 20, ads: [ad(0, 30), ad(10, 20)]),

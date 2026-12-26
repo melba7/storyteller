@@ -31,8 +31,11 @@ enum AdNetSpans {
   }
 
   /// The runs of lines (indexes) that are a break, in order. `ad`, `first` and `last` hold a score
-  /// for each line in log odds.
-  static func runs(ad: [Double], first: [Double], last: [Double], settings s: Settings) -> [ClosedRange<Int>] {
+  /// for each line in log odds. `growing` says that the lines are only the start of an episode that
+  /// is still being heard.
+  static func runs(
+    ad: [Double], first: [Double], last: [Double], settings s: Settings, growing: Bool = false
+  ) -> [ClosedRange<Int>] {
     let n = ad.count
     guard n > 0, first.count == n, last.count == n else { return [] }
     func begins(_ t: Int) -> Double { s.edge * first[t] - s.enter }
@@ -52,8 +55,10 @@ enum AdNetSpans {
       inShow = max(inShow, over)
     }
     var result: [ClosedRange<Int>] = []
-    // An ad may run to the end of the lines, which costs nothing.
-    var upTo: Int? = inAd + max(ends(n - 1), 0) >= inShow ? n - 1 : nil
+    // An ad may run to the end of the episode, which costs nothing. Where only the words so far end
+    // it pays for that as for any other end: the net knows least about the last lines, because it
+    // has not heard what follows, and the show's first words would go with the ad before them.
+    var upTo: Int? = inAd + max(ends(n - 1), growing ? -s.leave : 0) >= inShow ? n - 1 : nil
     for t in stride(from: n - 1, to: 0, by: -1) {
       if let end = upTo {
         if !adCameFromAd[t] {
@@ -94,7 +99,9 @@ enum AdNetSpans {
   }
 
   /// The ads and the credits as the word model gives them: pieces of one kind each.
-  static func find(rows: [[Float]], lines: [NumberedLine], settings: Settings) -> [AdWordModel.Span] {
+  static func find(
+    rows: [[Float]], lines: [NumberedLine], settings: Settings, growing: Bool = false
+  ) -> [AdWordModel.Span] {
     guard rows.count == lines.count, rows.allSatisfy({ $0.count == AdNetLines.outputs }) else { return [] }
     let chances = rows.map(Self.chances)
     let ad = chances.map { row -> Double in
@@ -102,7 +109,8 @@ enum AdNetSpans {
       return log(p) - log1p(-p)
     }
     let breaks = runs(
-      ad: ad, first: rows.map { Double($0[5]) }, last: rows.map { Double($0[6]) }, settings: settings)
+      ad: ad, first: rows.map { Double($0[5]) }, last: rows.map { Double($0[6]) }, settings: settings,
+      growing: growing)
     return AdWordModel.spans(
       of: breaks, rows: chances, lines: lines,
       thresholds: AdWordModel.Thresholds(start: 0.6, stay: 0.4, sure: settings.sure))

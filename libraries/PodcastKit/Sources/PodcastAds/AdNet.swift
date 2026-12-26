@@ -98,11 +98,13 @@ public struct AdNet: Sendable {
   }
 
   /// The ads and the credits in the lines, as the word model gives them. `show` is the id of the
-  /// show when it is known, and `duration` the length of the whole episode (the lines may be only
-  /// its start).
-  public func spans(lines: [NumberedLine], show: String? = nil, duration: Double?) -> [AdWordModel.Span] {
+  /// show when it is known, and `duration` the length of the whole episode. The lines may be only
+  /// its start: `growing` says that it is still being heard.
+  public func spans(
+    lines: [NumberedLine], show: String? = nil, duration: Double?, growing: Bool = false
+  ) -> [AdWordModel.Span] {
     let (rows, settings) = together(lines: lines, show: show, duration: duration)
-    return AdNetSpans.find(rows: rows, lines: lines, settings: settings)
+    return AdNetSpans.find(rows: rows, lines: lines, settings: settings, growing: growing)
   }
 
   /// The chances of the word model's classes for each line, for the questions and the maybes.

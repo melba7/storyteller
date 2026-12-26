@@ -101,6 +101,17 @@ line.
   the newest look cannot speak for stays: an ad that ends later than it heard,
   one with a `source` (the listener's tap, a finder of its own), and the marks
   of an episode the Mac marked the night before.
+- An ad may run to the end of an episode for nothing. Where only the words so
+  far end (`growing`) it pays for its end as any other ad does
+  (`AdNetSpans.runs`). The net knows least about the last lines it heard, and it
+  used to take the show's first words for more of the ad before them.
+- A stream's head scan ends after three minutes. When an ad is still open there
+  it goes on in steps of 30 seconds, for six minutes at most (`HeadSteps`). One
+  episode in 40 opens with that many ads, and a player that jumps over them is
+  at three minutes after some ten seconds, long before the whole file is looked
+  at. With both rules 278 of the 289 breaks in the first 8 minutes of 218
+  streams pass by ear, before it was 270, and 3 skips are for no ad, before it
+  was 9.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
   When the music is longer than twice that, up to 40 seconds, the skip lands 4.5
@@ -886,8 +897,6 @@ not been tuned on the shelf.
 
 - Words inside a teaching transcript line have no times of their own, so the
   scorecard spreads them evenly over the line.
-- The head scan stops at three minutes. Whether it should go on is to be decided
-  from the diary.
 - A missed-ad tap jumps 30 seconds. It could end where the small model thinks
   the stretch ends, and teach the phone's own memory at once.
 - `AdCleanup`'s own merge is not kind-aware.
