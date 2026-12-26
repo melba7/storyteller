@@ -67,9 +67,12 @@ extension PodcastAdFinder {
   }
 
   /// Adds the local ads to the episode's partial ads file. They never claim to cover any of the
-  /// transcript (`coveredUntil` is how far the model got). True when the file changed.
+  /// transcript (`coveredUntil` is how far the model got). True when the file changed. With
+  /// `heard` (`newestLook`) they take the place of what an earlier look said.
   @discardableResult
-  func addLocalToPartial(_ local: [FoundAd], ads: AdsStore, duration: Double) -> Bool {
+  func addLocalToPartial(
+    _ local: [FoundAd], ads: AdsStore, duration: Double, heard: Double? = nil
+  ) -> Bool {
     // What the Mac's map gave for this very file goes in with them (PodcastEpisodeMaps.swift), so
     // the playing episode skips those ads while its transcript is still being made.
     LocalAdsFile.addToPartial(
@@ -77,7 +80,18 @@ extension PodcastAdFinder {
       detector: Self.detectorName,
       detectorVersion: detector?.version ?? LocalAdsFile.localVersion,
       osVersion: ProcessInfo.processInfo.operatingSystemVersionString, duration: duration,
-      covered: 0)
+      covered: 0, heard: heard)
+  }
+
+  /// `heard`, how far a new look (`localAds`) heard the episode, where that look takes the place of
+  /// the one before: where the ad net's list stands alone. Nil elsewhere, and for an episode the
+  /// Mac marked the night before: the head scan put those marks into the file, and only the full
+  /// pass gives them again.
+  func newestLook(_ id: String, heard: Double) -> Double? {
+    guard Self.netStandsAlone(forEpisode: id),
+      PodcastTeaching.shared.aheadEntry(episode: id) == nil
+    else { return nil }
+    return heard
   }
 
   /// The playing episode's player skips from the ads files at once.

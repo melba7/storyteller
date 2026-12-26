@@ -20,10 +20,10 @@ final class LocalAdsFileTests: XCTestCase {
   }
 
   @discardableResult
-  private func partial(_ found: [FoundAd], covered: Double = 100) -> Bool {
+  private func partial(_ found: [FoundAd], covered: Double = 100, heard: Double? = nil) -> Bool {
     LocalAdsFile.addToPartial(
       found, store: store, detector: "local", detectorVersion: "1", osVersion: "26.0",
-      duration: 600, covered: covered)
+      duration: 600, covered: covered, heard: heard)
   }
 
   func testAPartialFileIsMadeWhenThereIsNone() {
@@ -77,6 +77,28 @@ final class LocalAdsFileTests: XCTestCase {
     XCTAssertEqual(store.loadPartial(detector: "local")?.ads, [])
     XCTAssertTrue(partial([ad(10.2, 41), ad(100, 130)], covered: 110))
     XCTAssertEqual(store.loadPartial(detector: "local")?.ads, [ad(100, 130)])
+  }
+
+  func testTheNewestLookTakesThePlaceOfAnEarlierOne() {
+    // The first look heard the ad's first half and took the show after it for more ad.
+    XCTAssertTrue(partial([ad(0, 85), ad(150, 178)], heard: 180))
+    XCTAssertTrue(partial([ad(0, 60)], heard: 480), "it knows better now")
+    XCTAssertEqual(store.loadPartial(detector: "local")?.ads, [ad(0, 60)])
+    XCTAssertFalse(partial([ad(0, 60)], heard: 600), "the same again")
+    XCTAssertTrue(partial([], heard: 600), "and there was no ad at all")
+    XCTAssertEqual(store.loadPartial(detector: "local")?.ads, [])
+  }
+
+  func testAnAdTheNewestLookDoesNotSpeakForStays() throws {
+    var tapped = ad(20, 40)
+    tapped.source = "tap"
+    XCTAssertTrue(partial([tapped, ad(100, 130), ad(170, 300)]))
+    XCTAssertTrue(store.markUndone(detector: "local", adStart: 100))
+    XCTAssertTrue(partial([ad(60, 80), ad(101, 131)], heard: 200))
+    let file = try XCTUnwrap(store.loadPartial(detector: "local"))
+    XCTAssertEqual(
+      file.ads.map(\.start), [20, 60, 100, 170],
+      "the listener's own, the one they undid, and one that ends after what was heard")
   }
 
   func testNothingIsAddedToPartialWhenAFinalFileExists() throws {

@@ -94,6 +94,13 @@ line.
 - A run longer than an ad may be (300 seconds) comes in pieces that are joined
   again. An ad an earlier look gave is gone from the final list when the net
   does not find it in the whole transcript, except where Apple's model may skip.
+- The same holds while an episode is still being heard: every look goes over all
+  that was heard so far, and the newest one counts (`LocalAdsFile.standing`). An
+  earlier look may have heard half an ad and taken the show after it for more
+  ad. Joined with the newest it would win, because it is the longer one. What
+  the newest look cannot speak for stays: an ad that ends later than it heard,
+  one with a `source` (the listener's tap, a finder of its own), and the marks
+  of an episode the Mac marked the night before.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
   When the music is longer than twice that, up to 40 seconds, the skip lands 4.5
@@ -789,22 +796,23 @@ never touches the phone, because on a stream the phone learns the ads while the
 episode already plays, and a whole transcript is its best case. It follows the
 phone's own scans: the head steps of the show, then the whole-file pass's pieces
 from 0, with the finders run on the first seconds of the transcript at each
-step. A real `AdSkipper` decides every jump, and the jumps are scored by the
-same bar as found ads. The speeds are assumptions, not measurements, and the
-block prints them: a standard pace (1 s to the first byte, 40 s of audio
-downloaded and 12 s transcribed per second, 0.5 s per step, a jump costs 1 s,
-the model 2 s per minute of the head read so far and at least 2 s) and a slow
-one (4 s of audio downloaded and 5 s transcribed per second). The head scan
-waits for Apple's model at the steps that ask it in every row, as on a phone
-with Apple Intelligence on (an assumption, printed with the paces), although the
-model's answers count only in the Apple row. "Ready" in the block means the same
-player with the finished file known before the listener taps play (an episode
-that was read to its end first), so it chains ads the way the player does and is
-not the row's own bar, which stays in the bar block. After the paces the block
-prints the first 3 minutes at two more speech speeds, 6 and 25 times real time,
-because the first 3 minutes depend on the phone's real speed. That speed is
-measured now: `teach_pace.py` reads the phone's diary and prints the speech pace
-in seconds of audio per second of work, and `--stream --speech N` replays the
+step, where the newest look takes the place of the one before, as on the phone.
+A real `AdSkipper` decides every jump, and the jumps are scored by the same bar
+as found ads. The speeds are assumptions, not measurements, and the block prints
+them: a standard pace (1 s to the first byte, 40 s of audio downloaded and 12 s
+transcribed per second, 0.5 s per step, a jump costs 1 s, the model 2 s per
+minute of the head read so far and at least 2 s) and a slow one (4 s of audio
+downloaded and 5 s transcribed per second). The head scan waits for Apple's
+model at the steps that ask it in every row, as on a phone with Apple
+Intelligence on (an assumption, printed with the paces), although the model's
+answers count only in the Apple row. "Ready" in the block means the same player
+with the finished file known before the listener taps play (an episode that was
+read to its end first), so it chains ads the way the player does and is not the
+row's own bar, which stays in the bar block. After the paces the block prints
+the first 3 minutes at two more speech speeds, 6 and 25 times real time, because
+the first 3 minutes depend on the phone's real speed. That speed is measured
+now: `teach_pace.py` reads the phone's diary and prints the speech pace in
+seconds of audio per second of work, and `--stream --speech N` replays the
 standard pace with that speech speed instead of 12. The pace is then called
 "measured", the block says so, and the numbers saved in `scorecard.json` carry
 the `speech` they were replayed at. `--speech` without `--stream` is refused.

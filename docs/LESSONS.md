@@ -830,3 +830,16 @@ One line per lesson.
   app with the same scores. Three edge rules from the time of Apple's model
   still cut its ads. Measure a finder in the app's own code, and when a new one
   takes over, try each old rule behind it alone.
+- 2026-12-25: Those three rules still ran in the first three minutes of a
+  stream, because that code asked for the lines and cleaned them up by itself.
+  The lines are now the package's own (`LocalAds.ranges`), so the app can only
+  ask for the finished ads. When a call gets a new switch, look for every place
+  that makes it.
+- 2026-12-26: The phone joined every look at an episode with the looks before
+  it, so a wrong guess after half an ad stayed until the end and won, because it
+  was the longer one. Where a finder looks at everything again each time, its
+  newest answer takes the place of the old one.
+- 2026-12-26: The test of a stream took the phone to write down speech at 12
+  times real time. Its own diary says 29. At 12 the test blamed the phone for
+  ads at the start that it does skip in time. Take a speed from the diary before
+  a test leans on it.
