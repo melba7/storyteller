@@ -17,6 +17,7 @@ import {
   clearUpNext,
   listUpNext,
   moveInUpNext,
+  putBackInUpNext,
   queueEpisode,
   removeFromUpNext,
   requeue,
@@ -30,6 +31,8 @@ const firstRead = createFirstRead()
 let listening = false
 // Counts the changes Swift sent, so a read that began before one does not overwrite it.
 let changes = 0
+// While an episode goes back to its old place, in two steps, the first of them is not drawn.
+let puttingBack = false
 const listeners = new Set<() => void>()
 
 function publish(next: readonly UpNextItem[]) {
@@ -55,7 +58,7 @@ function startUpNext() {
       changes += 1
       // The event carries the whole queue, so it is as good as a first read.
       firstRead.succeed()
-      publish(change.items)
+      if (!puttingBack) publish(change.items)
     })
   }
   const seen = changes
@@ -144,10 +147,23 @@ export function moveToEnd(item: UpNextItem, place: "next" | "last") {
   )
 }
 
-export function removeQueued(id: string) {
+/** Takes an episode out. What it gives back puts it in again, at its old place. */
+export function removeQueued(id: string): () => void {
+  const place = current.findIndex((item) => item.id === id)
+  const item = current[place]
   removeFromUpNext(id).catch((cause: unknown) =>
     tell("The Episode Couldn’t Be Removed", cause),
   )
+  return () => {
+    if (!item) return
+    puttingBack = true
+    putBackInUpNext(item, place)
+      .catch((cause: unknown) => tell("The Episode Couldn’t Be Added", cause))
+      .finally(() => {
+        puttingBack = false
+        reread()
+      })
+  }
 }
 
 /** Moves one episode and shows the new order at once; Swift confirms it with its event. */

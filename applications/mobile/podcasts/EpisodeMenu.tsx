@@ -213,10 +213,11 @@ export function useEpisodeMenu(
     next: () => queue("next"),
     last: () => queue("last"),
     "remove-queued": () => {
-      removeQueued(episode.id)
+      const undo = removeQueued(episode.id)
       showToast({
         text: "Removed from Up Next",
         symbol: { name: "minus.circle", fallback: CircleMinus },
+        undo,
       })
     },
     "remove-listed": () => {
