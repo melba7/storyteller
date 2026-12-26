@@ -7,6 +7,8 @@ import {
   type NativePlayer,
   type PlaybackDeps,
   createPlayback,
+  episodeState,
+  shownState,
 } from "./playback"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
 
@@ -132,5 +134,113 @@ describe("a position tick", () => {
     state(6, true)
     expect(playback.getView().episode).toBe(before.episode)
     expect(playback.getView().show).toBe(before.show)
+  })
+})
+
+describe("the play buttons", () => {
+  /** A player whose sound takes its time to wake up, as with headphones. */
+  function slow() {
+    const it = setup()
+    const answers: { yes: () => void; no: (why: Error) => void }[] = []
+    const answer = () =>
+      new Promise<void>((yes, no) => {
+        answers.push({ yes, no })
+      })
+    it.native.play.mockImplementation(answer)
+    it.native.pause.mockImplementation(answer)
+    const shown = () => shownState(it.playback.getView())
+    return { ...it, answers, shown }
+  }
+
+  it("turn at the tap, before the player has answered", async () => {
+    const { playback, state, answers, shown } = slow()
+    await playback.playEpisode(episode(), show)
+    state(5, false)
+    const play = playback.togglePlayPause()
+    expect(playback.getView().isPlaying).toBe(false)
+    expect(shown()).toEqual({ playing: true, buffering: false })
+    state(5, true)
+    answers[0]?.yes()
+    await play
+    expect(playback.getView().asked).toBeNull()
+    const pause = playback.togglePlayPause()
+    expect(shown().playing).toBe(false)
+    // A tick from before the pause does not turn it back.
+    state(6, true)
+    expect(shown().playing).toBe(false)
+    state(6, false)
+    answers[1]?.yes()
+    await pause
+    expect(shown()).toEqual({ playing: false, buffering: false })
+  })
+
+  it("go back when the player could not", async () => {
+    const { playback, state, answers, shown } = slow()
+    await playback.playEpisode(episode(), show)
+    state(5, false)
+    const play = playback.togglePlayPause()
+    answers[0]?.no(new Error("No sound"))
+    await play
+    expect(shown().playing).toBe(false)
+    expect(playback.getView()).toMatchObject({ error: "No sound", asked: null })
+  })
+
+  it("take a second tap for what they show, and do not start twice", async () => {
+    const { playback, native, state, answers, shown } = slow()
+    await playback.playEpisode(episode(), show)
+    state(5, false)
+    const taps = [playback.togglePlayPause(), playback.togglePlayPause()]
+    expect(native.play).toHaveBeenCalledOnce()
+    expect(native.pause).toHaveBeenCalledOnce()
+    expect(shown().playing).toBe(false)
+    // The first answer leaves the second one's look alone.
+    answers[0]?.yes()
+    await taps[0]
+    state(5, true)
+    expect(shown().playing).toBe(false)
+    state(5, false)
+    answers[1]?.yes()
+    await taps[1]
+    expect(shown().playing).toBe(false)
+  })
+
+  it("show another episode as loading from the tap on, while it is still read", async () => {
+    const { playback, deps, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(5, true)
+    let read = () => {}
+    deps.getEpisode.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          read = () => resolve(null)
+        }),
+    )
+    const play = playback.playEpisode(episode({ id: "e2" }), show)
+    const view = playback.getView()
+    expect(view.episode?.id).toBe("e1")
+    expect(episodeState(view, "e2")).toBe("buffering")
+    expect(episodeState(view, "e1")).toBe("idle")
+    // What shows the loaded one keeps to it until the next one is there.
+    expect(shownState(view).playing).toBe(true)
+    read()
+    await play
+    expect(playback.getView()).toMatchObject({ asked: null })
+    expect(episodeState(playback.getView(), "e2")).toBe("buffering")
+  })
+
+  it("believe a silent player for three seconds at most", async () => {
+    vi.useFakeTimers()
+    try {
+      const { playback, state, shown } = slow()
+      await playback.playEpisode(episode(), show)
+      state(5, false)
+      void playback.togglePlayPause()
+      vi.advanceTimersByTime(2900)
+      expect(shown().playing).toBe(true)
+      vi.advanceTimersByTime(200)
+      expect(shown().playing).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })

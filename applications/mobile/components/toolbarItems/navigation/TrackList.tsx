@@ -1,12 +1,11 @@
 import { skipToken } from "@reduxjs/toolkit/query"
-import { type RefObject, useRef } from "react"
+import { Fragment, type RefObject, useRef } from "react"
 import { type ScrollViewInstance, View, type ViewInstance } from "react-native"
 import { ScrollView } from "react-native-gesture-handler"
 
+import { SheetRow } from "@/apple-look/reader/SheetRow"
+import { chapterTimes } from "@/apple-look/reader/chapterTimes"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
-import { Button } from "@/components/ui/button"
-import { Text } from "@/components/ui/text"
-import { cn } from "@/lib/utils"
 import {
   AUDIOBOOK_TOC_LOOKAHEAD_SECONDS,
   getAudiobookTocItemAtPosition,
@@ -85,16 +84,24 @@ export function TrackLisk({
       contentContainerStyle={{ paddingBottom }}
       onLayout={() => {
         if (!ref.current) return
-        currentItemRef.current?.measureLayout(ref.current, (_x, y) => {
-          ref.current?.scrollTo({
-            y: y - 40,
-            animated: false,
-          })
-        })
+        currentItemRef.current?.measureLayout(
+          ref.current,
+          (_x, y, _width, height) => {
+            // Two whole rows stay above it: half a row looks cut off.
+            ref.current?.scrollTo({
+              y: Math.max(0, y - 2 * height),
+              animated: false,
+            })
+          },
+        )
       }}
     >
       <Sublist
         listing={listing}
+        times={chapterTimes(listing, {
+          toc: listing,
+          readingOrder: manifest?.readingOrder ?? [],
+        })}
         currentTocItem={currentTocItem ?? undefined}
         currentItemRef={currentItemRef}
         onClose={onClose}
@@ -105,11 +112,13 @@ export function TrackLisk({
 
 function Sublist({
   listing,
+  times,
   currentTocItem,
   currentItemRef,
   onClose,
 }: {
   listing: ReadiumLink[]
+  times: Map<ReadiumLink, string>
   currentTocItem: ReadiumLink | undefined
   currentItemRef: RefObject<ViewInstance | null>
   onClose?: (() => void) | undefined
@@ -119,46 +128,41 @@ function Sublist({
   return (
     <>
       {listing.map((link) => (
-        <View
-          collapsable={false}
-          key={link.href}
-          {...(link === currentTocItem && {
-            ref: currentItemRef,
-          })}
-        >
-          <Button
-            variant="ghost"
-            className="active:bg-secondary min-h-11 h-auto justify-start rounded-none px-4 py-2.5 sm:h-auto"
-            onPress={async () => {
-              if (currentTocItem === link) return
-              const [relativeUri, startPositionString] = link.href.split("#t=")
-              const startPosition = parseFloat(startPositionString ?? "0")
-              dispatch(
-                playerTrackChanged({
-                  relativeUri: relativeUri!,
-                  position: startPosition,
-                }),
-              )
-              onClose?.()
-            }}
+        <Fragment key={link.href}>
+          {/* Without the tracks inside this one: the list measures the row. */}
+          <View
+            collapsable={false}
+            {...(link === currentTocItem && {
+              ref: currentItemRef,
+            })}
           >
-            <Text
-              className={cn(
-                "text-foreground text-[17px] font-normal",
-                link === currentTocItem && "text-primary font-semibold",
-              )}
-            >
-              {link.title}
-            </Text>
-          </Button>
-          <View className="bg-border ml-4 h-px" />
+            <SheetRow
+              title={link.title}
+              time={times.get(link)}
+              current={link === currentTocItem}
+              onPress={async () => {
+                if (currentTocItem === link) return
+                const [relativeUri, startPositionString] =
+                  link.href.split("#t=")
+                const startPosition = parseFloat(startPositionString ?? "0")
+                dispatch(
+                  playerTrackChanged({
+                    relativeUri: relativeUri!,
+                    position: startPosition,
+                  }),
+                )
+                onClose?.()
+              }}
+            />
+          </View>
           <Sublist
             listing={link.children ?? []}
+            times={times}
             currentTocItem={currentTocItem}
             currentItemRef={currentItemRef}
             onClose={onClose}
           />
-        </View>
+        </Fragment>
       ))}
     </>
   )

@@ -1,120 +1,135 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
-import { ChevronDown, ChevronUp, Search, X } from "lucide-react-native"
-import type { ReactNode } from "react"
+import { ChevronDown, ChevronUp, CircleX, Search } from "lucide-react-native"
 import { TextInput, View } from "react-native"
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 
+import { MOVE } from "@/apple-look/look"
+import { PlayerButton } from "@/apple-look/player/PlayerButton"
+import { usePlayerColors } from "@/apple-look/player/PlayerGround"
+import { pillColor } from "@/apple-look/player/playerColors"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
+import { HEAD, type TranscriptRoom } from "@/modules/podcasts/transcriptFrame"
 
-import { PressableScale } from "./PressableScale"
-import { useSheet } from "./playerSheetContext"
+import { SFIcon } from "./SFIcon"
 
 /**
- * The transcript's top row: the page's Close button (`leading`), the search field and, while
- * there is a search, how many lines match with buttons for the previous and the next one. On a
- * narrow page or with large text (`twoLines`, from the page's frame) the counter and the buttons
- * are on a second line under the field, so the field keeps room to type in.
+ * The search field at the head of the words. While something is searched it says how many lines
+ * have it, with an arrow to the one before and the one after. On a narrow iPhone, or with large
+ * text, these stand on a line of their own, so that the field keeps room for the words.
  */
 export function TranscriptSearchRow({
-  leading,
+  place,
+  ends,
   query,
   onQuery,
   matches,
   current,
   onStep,
-  twoLines = false,
+  onEnd,
 }: {
-  leading?: ReactNode
+  place: TranscriptRoom["field"]
+  /** It has a button that ends the search. Elsewhere the lit Search button does. */
+  ends: boolean
   query: string
   onQuery: (query: string) => void
   /** The indexes of the matching lines, and the one being looked at. */
   matches: readonly number[]
   current: number | null
   onStep: (direction: 1 | -1) => void
-  /** The counter and the buttons go on a second line under the field. */
-  twoLines?: boolean
+  /** Puts the field away. */
+  onEnd: () => void
 }) {
-  const sheet = useSheet()
+  const colors = usePlayerColors()
+  const nothing = matches.length === 0
   const controls =
-    query.trim() !== "" ? (
-      <>
+    query.trim() === "" ? null : (
+      <View className="flex-row items-center">
         <Text
-          className="min-w-12 text-center text-sm"
-          style={{ color: sheet.muted }}
+          variant="second"
+          style={{ color: colors.tint, fontVariant: ["tabular-nums"] }}
           numberOfLines={1}
           maxFontSizeMultiplier={1.3}
           accessibilityLiveRegion="polite"
         >
-          {matches.length === 0
+          {nothing
             ? "None"
             : `${Math.max(0, matches.indexOf(current ?? -1)) + 1} of ${matches.length}`}
         </Text>
-        <PressableScale
-          haptic="pick"
-          accessibilityRole="button"
-          accessibilityLabel="Previous match"
-          disabled={matches.length === 0}
-          onPress={() => onStep(-1)}
-        >
-          <View className="size-10 items-center justify-center">
-            <Icon as={ChevronUp} size={24} color={sheet.ink} />
-          </View>
-        </PressableScale>
-        <PressableScale
-          haptic="pick"
-          accessibilityRole="button"
-          accessibilityLabel="Next match"
-          disabled={matches.length === 0}
-          onPress={() => onStep(1)}
-        >
-          <View className="size-10 items-center justify-center">
-            <Icon as={ChevronDown} size={24} color={sheet.ink} />
-          </View>
-        </PressableScale>
-      </>
-    ) : null
-  return (
-    <View className="pb-2">
-      <View className="flex-row items-center gap-2">
-        {leading}
-        {/* At least 160 pt wide: the page's frame chooses two lines before the field gets less. */}
-        <View
-          className="min-w-40 flex-1 flex-row items-center gap-2 rounded-full px-3"
-          style={{ backgroundColor: sheet.rest }}
-        >
-          <Icon as={Search} size={16} color={sheet.quiet} />
-          <TextInput
-            className="min-h-11 flex-1 text-base leading-5"
-            style={{ color: sheet.ink }}
-            placeholder="Search the transcript"
-            placeholderTextColor={sheet.quiet}
-            // Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge.
-            maxFontSizeMultiplier={1.5}
-            value={query}
-            onChangeText={onQuery}
-            returnKeyType="search"
-            autoCorrect={false}
-            autoCapitalize="none"
-            accessibilityLabel="Search the transcript"
-          />
-          {query !== "" ? (
-            <PressableScale
-              accessibilityRole="button"
-              accessibilityLabel="Clear the search"
-              onPress={() => onQuery("")}
-              hitSlop={8}
+        {([-1, 1] as const).map((direction) => (
+          <View
+            key={direction}
+            style={{ opacity: nothing ? 0.4 : 1 }}
+            pointerEvents={nothing ? "none" : "auto"}
+          >
+            <PlayerButton
+              label={direction < 0 ? "Previous match" : "Next match"}
+              onPress={() => onStep(direction)}
+              width={44}
+              disc={40}
+              haptic="pick"
             >
-              <Icon as={X} size={16} color={sheet.quiet} />
-            </PressableScale>
-          ) : null}
-        </View>
-        {twoLines ? null : controls}
+              <Icon
+                as={direction < 0 ? ChevronUp : ChevronDown}
+                size={20}
+                color={colors.ink}
+              />
+            </PlayerButton>
+          </View>
+        ))}
       </View>
-      {twoLines && controls ? (
-        <View className="flex-row items-center justify-end gap-2 pt-1">
-          {controls}
-        </View>
+    )
+  return (
+    <Animated.View
+      entering={FadeIn.duration(MOVE.quick)}
+      exiting={FadeOut.duration(MOVE.quick)}
+      className="absolute"
+      style={{ left: place.left, top: place.top, width: place.width }}
+    >
+      <View
+        className={`flex-row items-center gap-2 rounded-full pl-4 ${ends ? "" : "pr-1"}`}
+        style={{ height: HEAD, backgroundColor: pillColor(colors) }}
+      >
+        <Icon as={Search} size={17} color={colors.tint} />
+        <TextInput
+          autoFocus
+          className="h-full flex-1 text-[16.99px]"
+          style={{ color: colors.ink }}
+          placeholder="Search the transcript"
+          placeholderTextColor={colors.tint}
+          selectionColor={colors.ink}
+          // Larger, iOS shrinks the placeholder to fit and it sinks to the field's lower edge.
+          maxFontSizeMultiplier={1.5}
+          value={query}
+          onChangeText={onQuery}
+          returnKeyType="search"
+          autoCorrect={false}
+          autoCapitalize="none"
+          accessibilityLabel="Search the transcript"
+        />
+        {place.twoLines ? null : controls}
+        {ends ? (
+          <PlayerButton
+            label="End the search"
+            onPress={onEnd}
+            width={44}
+            disc={40}
+            haptic="pick"
+          >
+            {/* Not the cross that closes the page beside it. */}
+            <SFIcon
+              name="xmark.circle.fill"
+              size={18}
+              color={colors.tint}
+              fallback={CircleX}
+              filled
+            />
+          </PlayerButton>
+        ) : null}
+      </View>
+      {place.twoLines ? (
+        <View className="h-12 flex-row justify-end">{controls}</View>
       ) : null}
-    </View>
+    </Animated.View>
   )
 }

@@ -3,8 +3,8 @@
 // The "Ad skipping results" page: what the phone skipped (totals, then a row for each show) and
 // what the Mac taught it. These are the rules for the words; Swift counts (`getAdTally`) and
 // keeps what is installed (`getTeachingState`). Nothing here needs the native module.
+import { summedLength } from "./lengths"
 import { isPreviewId } from "./preview"
-import { formatDuration } from "./stats"
 import type { TeachingState } from "./teaching"
 
 /** What the phone counted for one show. */
@@ -67,6 +67,9 @@ export function parseTally(text: string | null): Record<string, ShowTally> {
   return tally
 }
 
+/** A number as one reads it: 1,204. */
+const counted = (n: number) => n.toLocaleString("en-US")
+
 /** How often ad skipping passed: skips that stood, out of every skip and every missed ad. */
 export type PassRate = { passed: number; total: number; percent: number }
 
@@ -85,15 +88,24 @@ export function passRate(
 }
 
 export const PASS_NOTE =
-  "A skip you took back or trimmed, or an ad you marked as missed, counts as not passed. It only knows what you told it."
+  "A skip you took back or trimmed, or an ad you marked as missed, counts as wrong."
 
 export type ResultTotal = {
   key: "passed" | "skipped" | "saved" | "undone" | "missed"
   label: string
   value: string
+  /** What the value was counted from. */
+  line?: string
 }
 
-export type ResultRow = { key: string; title: string; text: string }
+export type ResultRow = {
+  key: string
+  title: string
+  /** What the list is ordered by: "9 wrong", or "" for none. */
+  wrong: string
+  /** What that was counted from: "148 skipped · 5 taken back, 4 missed". */
+  line: string
+}
 
 export type AdResults = {
   totals: ResultTotal[]
@@ -104,11 +116,24 @@ export type AdResults = {
   empty: boolean
 }
 
+/** How many were wrong, as `PASS_NOTE` counts them. */
+const wrongs = (t: ShowTally) => t.undone + t.trimmed + t.missed
+
+/** "148 skipped · 5 taken back, 4 missed", or "71 skipped" for a show with nothing wrong. */
+function rowLine(t: ShowTally): string {
+  const parts = [
+    ...(t.undone > 0 ? [`${counted(t.undone)} taken back`] : []),
+    ...(t.trimmed > 0 ? [`${counted(t.trimmed)} trimmed`] : []),
+    ...(t.missed > 0 ? [`${counted(t.missed)} missed`] : []),
+  ].join(", ")
+  return [`${counted(t.skipped)} skipped`, parts].filter(Boolean).join(" · ")
+}
+
 /**
  * The totals and the rows. A show with nothing skipped, taken back or missed is left out.
- * The shows with the most missed and taken back come first, then the most skipped, then by
- * title. A show that is not in `shows` any more is "A show you no longer follow"; a previewed show and
- * the added files have their own names.
+ * The shows with the most wrong come first, then the most skipped, then by title. A show that is
+ * not in `shows` any more is "A show you no longer follow"; a previewed show and the added files
+ * have their own names.
  */
 export function resultsFor(
   tally: Readonly<Record<string, ShowTally>>,
@@ -120,7 +145,7 @@ export function resultsFor(
     .map(([id, t]) => ({ id, t, title: titles.get(id) ?? unfollowedName(id) }))
     .sort(
       (a, b) =>
-        b.t.missed + b.t.undone - (a.t.missed + a.t.undone) ||
+        wrongs(b.t) - wrongs(a.t) ||
         b.t.skipped - a.t.skipped ||
         a.title.localeCompare(b.title),
     )
@@ -139,40 +164,38 @@ export function resultsFor(
         : [
             {
               key: "passed" as const,
-              label: "Passed by your ears",
-              value: `${pass.passed} of ${pass.total} (${pass.percent}%)`,
+              label: "Ads It Got Right",
+              value: `${pass.percent}%`,
+              line: `${counted(pass.passed)} of ${counted(pass.total)}`,
             },
           ]),
       {
         key: "skipped",
-        label: "Ads skipped",
-        value: String(sum((t) => t.skipped)),
+        label: "Ads Skipped",
+        value: counted(sum((t) => t.skipped)),
       },
       {
         key: "saved",
-        label: "Time saved",
-        value: formatDuration(sum((t) => t.seconds)),
+        label: "Time Saved",
+        value: summedLength(sum((t) => t.seconds)),
       },
       {
         key: "undone",
-        label: "Skips you took back",
-        value: String(sum((t) => t.undone)),
+        label: "Skips You Took Back",
+        value: counted(sum((t) => t.undone)),
       },
       {
         key: "missed",
-        label: "Ads you marked as missed",
-        value: String(sum((t) => t.missed)),
+        label: "Ads It Missed",
+        value: counted(sum((t) => t.missed)),
       },
     ],
     passNote: PASS_NOTE,
     rows: listed.map(({ id, t, title }) => ({
       key: id,
       title,
-      text: `${title}: ${[
-        `${t.skipped} skipped`,
-        ...(t.undone > 0 ? [`${t.undone} taken back`] : []),
-        ...(t.missed > 0 ? [`${t.missed} missed`] : []),
-      ].join(", ")}`,
+      wrong: wrongs(t) > 0 ? `${counted(wrongs(t))} wrong` : "",
+      line: rowLine(t),
     })),
     empty: listed.length === 0,
   }
@@ -217,26 +240,26 @@ export function macSection(state: TeachingState, now: number): MacSection {
       model.precision === null
         ? ""
         : ` Right ${Math.round(model.precision * 100)} times in 100 on episodes it never saw.`
-    lines.push({ key: "model", label: "Small model", text: from + right })
+    lines.push({ key: "model", label: "Small Model", text: from + right })
   }
   if (state.library > 0) {
     lines.push({
       key: "library",
-      label: "Known ads",
+      label: "Known Ads",
       text: `${state.library} ads it has heard before`,
     })
   }
   if (state.habits > 0) {
     lines.push({
       key: "habits",
-      label: "How shows start",
+      label: "How Shows Start",
       text: `Knows how ${state.habits} shows usually start`,
     })
   }
   if (state.sounds > 0) {
     lines.push({
       key: "sounds",
-      label: "Ad sounds",
+      label: "Ad Sounds",
       text: `${plural(state.sounds, "sound", "sounds")} it listens for`,
     })
   }
@@ -246,7 +269,7 @@ export function macSection(state: TeachingState, now: number): MacSection {
       lines.length > 0
         ? null
         : {
-            title: "Nothing from your Mac yet",
+            title: "Nothing from Your Mac Yet",
             text: "Your phone still skips ads by itself.",
           },
   }

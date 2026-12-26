@@ -9,7 +9,7 @@ import {
   subscribeRideMinutes,
 } from "@/modules/podcasts/rideSettings"
 
-/** The ride length in minutes, read again when Profile changes it. */
+/** The ride length in minutes, read again when Settings changes it. */
 export function useRideMinutes(): number {
   return useSyncExternalStore(subscribeRideMinutes, getRideMinutes)
 }
@@ -17,6 +17,6 @@ export function useRideMinutes(): number {
 /** Changes the ride length; a failure to save shows a message and the old one comes back. */
 export function updateRideMinutes(minutes: number) {
   changeRideMinutes(minutes).catch((cause: unknown) =>
-    Alert.alert("Couldn't save the setting", readableError(cause)),
+    Alert.alert("The Setting Couldn’t Be Saved", readableError(cause)),
   )
 }

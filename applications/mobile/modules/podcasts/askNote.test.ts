@@ -22,8 +22,8 @@ function notes(answer = vi.fn().mockResolvedValue(true), warn = vi.fn()) {
 }
 
 describe("the words", () => {
-  it("asks Ad? Skip", () => {
-    expect(ASK_NOTE_TEXT).toBe("Ad? Skip")
+  it("asks whether it is an ad", () => {
+    expect(ASK_NOTE_TEXT).toBe("Is this an ad?")
   })
 })
 

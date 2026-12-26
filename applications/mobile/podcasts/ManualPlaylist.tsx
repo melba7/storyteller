@@ -1,52 +1,41 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack, useRouter, useSegments } from "expo-router"
-import { ListMusic, Play } from "lucide-react-native"
+import { ListMusic, ListStart } from "lucide-react-native"
 import { useEffect, useRef, useState } from "react"
-import { Alert, View, useWindowDimensions } from "react-native"
-import Swipeable, {
-  type SwipeableMethods,
-} from "react-native-gesture-handler/ReanimatedSwipeable"
+import { Alert } from "react-native"
 
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Text } from "@/components/ui/text"
+import { showToast } from "@/apple-look/Toast"
+import { useFontScale } from "@/apple-look/useFontScale"
 import {
   deletePlaylist,
-  removeFromPlaylist,
   saveItemOrder,
   savePlaylist,
 } from "@/modules/podcasts/dbPlaylists"
-import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
+import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
 import { readableError } from "@/modules/podcasts/nativeError"
-import { rowHeightFor } from "@/modules/podcasts/playerFrame"
-import {
-  entryDetails,
-  entryLabel,
-  episodeCount,
-} from "@/modules/podcasts/playlistLook"
+import { orderRowHeight } from "@/modules/podcasts/playerFrame"
+import { entryLabel, listFacts } from "@/modules/podcasts/playlistLook"
 import { type Playlist } from "@/modules/podcasts/playlists"
-import {
-  episodeHref,
-  previewHref,
-  tabBase,
-  pushOnce,
-} from "@/modules/podcasts/routes"
+import { tabBase } from "@/modules/podcasts/routes"
 import { moveBetween } from "@/modules/podcasts/upNext"
 
-import { Artwork } from "./Artwork"
 import { DragList, type RowAction } from "./DragList"
 import { EmptyState } from "./EmptyState"
-import { PlayButton } from "./PlayButton"
-import { PressableScale } from "./PressableScale"
+import { ListHead } from "./ListHead"
+import { type Beside, ListPage, useOwnEpisode } from "./ListPage"
+import { ListState, TRY_AGAIN, useLatestAction } from "./ListState"
+import { PlaylistEntryRow, takeOut } from "./PlaylistEntryRow"
 import { RowsSkeleton } from "./RowsSkeleton"
-import { BelowBar, ScreenBar } from "./ScreenBar"
 import { useHeldWhileLeaving } from "./hooks"
 import { playAll } from "./playAll"
 import { useEntries } from "./usePlaylists"
-import { useSwipeRow } from "./useSwipeRow"
+import { useDragPlace } from "./useStandingList"
+import { addToUpNext } from "./useUpNext"
 
-const ROW_HEIGHT = 76
-const ACTIONS: RowAction[] = [{ name: "remove", label: "Remove" }]
+const ACTIONS: RowAction[] = [
+  { name: "next", label: "Play Next" },
+  { name: "remove", label: "Remove" },
+]
 
 function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
@@ -54,19 +43,21 @@ function tell(title: string, cause: unknown) {
 
 /**
  * A playlist you fill by hand: its episodes in order, drag a row by its handle to move it,
- * swipe left to remove it, and Play all. Rename and delete are in the menu.
+ * swipe left to remove it, and Play. Rename and delete are in the menu.
  */
 export function ManualPlaylist({
   playlist,
   leaving,
   onLeaving,
+  beside,
 }: {
   playlist: Playlist
+  beside?: Beside | undefined
   /** True while this playlist is being deleted, so the page keeps its rows as it slides away. */
   leaving: boolean
   onLeaving: (leaving: boolean) => void
 }) {
-  const { fontScale } = useWindowDimensions()
+  const fontScale = useFontScale()
   const router = useRouter()
   const segments = useSegments()
   const entries = useHeldWhileLeaving(useEntries(playlist.id), leaving)
@@ -77,6 +68,11 @@ export function ManualPlaylist({
   const byId = new Map(list.map((entry) => [entry.episode.id, entry]))
   const savedIds = list.map((entry) => entry.episode.id)
   const ids = order ?? savedIds
+  const place = useDragPlace(`playlist:${playlist.id}`)
+  // An episode of a show that is not followed has no page here.
+  const first = list.find(({ inLibrary }) => inLibrary)?.episode.id
+  const own = useOwnEpisode(first)
+  const latest = useLatestAction()
   // The save is done: the dragged order stays up until the list has been read again,
   // so the row doesn't jump back to its old place in between.
   const saved = useRef(false)
@@ -119,7 +115,7 @@ export function ManualPlaylist({
         },
         (cause: unknown) => {
           setOrder(null)
-          tell("Couldn't move the episode", cause)
+          tell("The Episode Couldn’t Be Moved", cause)
         },
       )
     }, 400)
@@ -127,13 +123,13 @@ export function ManualPlaylist({
 
   function rename() {
     Alert.prompt(
-      "Rename playlist",
+      "Rename Playlist",
       undefined,
       (name?: string) => {
         const title = name?.trim() ?? ""
         if (title === "") return
         savePlaylist({ ...playlist, title }).catch((cause: unknown) =>
-          tell("Couldn't rename the playlist", cause),
+          tell("The Playlist Couldn’t Be Renamed", cause),
         )
       },
       "plain-text",
@@ -156,7 +152,7 @@ export function ManualPlaylist({
               () => router.dismissTo(tabBase(segments)),
               (cause: unknown) => {
                 onLeaving(false)
-                tell("Couldn't delete the playlist", cause)
+                tell("The Playlist Couldn’t Be Deleted", cause)
               },
             )
           },
@@ -165,182 +161,97 @@ export function ManualPlaylist({
     )
   }
 
-  return (
-    <>
-      {entries.loading ? (
-        <BelowBar>
-          <RowsSkeleton />
-        </BelowBar>
-      ) : list.length === 0 ? (
-        <BelowBar>
-          {entries.error ? (
-            <EmptyState
-              icon={ListMusic}
-              tone="error"
-              title="Couldn't load this playlist"
-              body={entries.error}
-            />
-          ) : (
-            <EmptyState
-              icon={ListMusic}
-              title="Nothing in this playlist yet"
-              body="Tap the three dots on an episode and choose Add to Playlist."
-            />
-          )}
-        </BelowBar>
+  const content = entries.loading ? (
+    <ListState title={playlist.title}>
+      <RowsSkeleton />
+    </ListState>
+  ) : list.length === 0 ? (
+    <ListState title={playlist.title}>
+      {entries.error ? (
+        <EmptyState
+          icon={ListMusic}
+          tone="error"
+          title="This Playlist Couldn’t Be Read"
+          body={entries.error}
+          action={TRY_AGAIN}
+        />
       ) : (
-        <DragList
-          header={
-            <View className="flex-row items-center gap-2 py-2">
-              <Text className="text-muted-foreground flex-1 text-sm">
-                {episodeCount(list.length)}
-              </Text>
-              <Button
-                className="rounded-full"
-                accessibilityLabel="Play all"
-                onPress={() => void playAll(list)}
-              >
-                <Icon as={Play} size={16} className="text-primary-foreground" />
-                <Text>Play all</Text>
-              </Button>
-            </View>
-          }
-          ids={ids}
-          rowHeight={rowHeightFor(ROW_HEIGHT, fontScale)}
-          onChange={reorder}
-          label={(id, index, count) => {
-            const entry = byId.get(id)
-            return entry ? entryLabel(entry, index, count) : ""
-          }}
-          actions={ACTIONS}
-          onAction={(id, name) => {
-            if (name === "remove") remove(playlist.id, id)
-          }}
-          renderContent={(id) => {
-            const entry = byId.get(id)
-            return entry ? (
-              <EntryRow playlistId={playlist.id} entry={entry} />
-            ) : null
-          }}
+        <EmptyState
+          icon={ListMusic}
+          title="Nothing in This Playlist Yet"
+          body="Hold an episode and choose Add to Playlist."
+          action={latest}
         />
       )}
-      <ScreenBar
-        large
-        title={playlist.title}
-        right={
-          <Stack.Toolbar.Menu
-            icon="ellipsis"
-            accessibilityLabel="More for this playlist"
-          >
-            <Stack.Toolbar.MenuAction icon="pencil" onPress={rename}>
-              Rename
-            </Stack.Toolbar.MenuAction>
-            <Stack.Toolbar.MenuAction
-              icon="trash"
-              destructive
-              onPress={confirmDelete}
-            >
-              Delete playlist
-            </Stack.Toolbar.MenuAction>
-          </Stack.Toolbar.Menu>
+    </ListState>
+  ) : (
+    <DragList
+      scroll={place}
+      header={
+        <ListHead
+          title={playlist.title}
+          facts={listFacts(list.map(({ episode }) => episode))}
+          onPlay={() => void playAll(list)}
+        />
+      }
+      ids={ids}
+      rowHeight={orderRowHeight(fontScale)}
+      separatorInset={ORDER_WORDS}
+      onChange={reorder}
+      label={(id, index, count) => {
+        const entry = byId.get(id)
+        return entry ? entryLabel(entry, index, count, Date.now()) : ""
+      }}
+      actions={ACTIONS}
+      onAction={(id, name) => {
+        const entry = byId.get(id)
+        if (!entry) return
+        if (name === "remove") takeOut(playlist.id, entry, ids)
+        if (name === "next") {
+          addToUpNext(entry.episode, entry.show, "next")
+          showToast({
+            text: "Playing Next",
+            symbol: {
+              name: "text.line.first.and.arrowtriangle.forward",
+              fallback: ListStart,
+            },
+          })
         }
-      />
-    </>
+      }}
+      renderContent={(id) => {
+        const entry = byId.get(id)
+        return entry ? (
+          <PlaylistEntryRow
+            playlistId={playlist.id}
+            entry={entry}
+            beside={beside ?? own}
+            onRemove={() => takeOut(playlist.id, entry, ids)}
+          />
+        ) : null
+      }}
+    />
   )
-}
-
-function remove(playlistId: string, episodeId: string) {
-  removeFromPlaylist(playlistId, episodeId).catch((cause: unknown) =>
-    tell("Couldn't remove the episode", cause),
-  )
-}
-
-function EntryRow({
-  playlistId,
-  entry,
-}: {
-  playlistId: string
-  entry: PlaylistEntry
-}) {
-  const router = useRouter()
-  const segments = useSegments()
-  const { ref, opened, closed } = useSwipeRow()
-  const { episode, show } = entry
-  const details = entryDetails(entry)
-
-  function open() {
-    if (entry.inLibrary) pushOnce(router, episodeHref(segments, episode.id))
-    else if (show) {
-      pushOnce(
-        router,
-        previewHref(segments, show.feedUrl, {
-          guid: episode.guid,
-          audioUrl: episode.audioUrl,
-        }),
-      )
-    }
-  }
-
+  if (beside) return content
   return (
-    <Swipeable
-      ref={ref}
-      onSwipeableWillOpen={opened}
-      onSwipeableWillClose={closed}
-      renderRightActions={(
-        _progress,
-        _translation,
-        methods: SwipeableMethods,
-      ) => (
-        <Button
-          variant="destructive"
-          className="h-full w-20 rounded-none px-1"
-          accessibilityLabel={`Remove ${episode.title} from the playlist`}
-          onPress={() => {
-            methods.close()
-            remove(playlistId, episode.id)
-          }}
+    <ListPage
+      source={`playlist:${playlist.id}`}
+      title={playlist.title}
+      episode={own?.chosen ?? (entries.loading ? undefined : null)}
+      menu={[
+        <Stack.Toolbar.MenuAction key="rename" icon="pencil" onPress={rename}>
+          Rename
+        </Stack.Toolbar.MenuAction>,
+        <Stack.Toolbar.MenuAction
+          key="delete"
+          icon="trash"
+          destructive
+          onPress={confirmDelete}
         >
-          <Text className="text-xs">Remove</Text>
-        </Button>
-      )}
+          Delete Playlist
+        </Stack.Toolbar.MenuAction>,
+      ]}
     >
-      <View className="bg-background h-full flex-row items-center gap-3">
-        <PressableScale
-          size="row"
-          className="active:bg-secondary h-full flex-1 rounded-xl"
-          style={{ flex: 1 }}
-          accessibilityRole="button"
-          accessibilityLabel={`${episode.title}. ${details}`}
-          disabled={!entry.inLibrary && !show}
-          onPress={open}
-        >
-          <View className="flex-1 flex-row items-center gap-3">
-            <Artwork
-              uri={episode.imageUrl ?? show?.imageUrl ?? null}
-              size={52}
-            />
-            <View className="flex-1 gap-1">
-              <Text
-                className="font-semibold"
-                numberOfLines={2}
-                maxFontSizeMultiplier={1.5}
-              >
-                {episode.title}
-              </Text>
-              {details ? (
-                <Text
-                  className="text-muted-foreground text-sm"
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={1.5}
-                >
-                  {details}
-                </Text>
-              ) : null}
-            </View>
-          </View>
-        </PressableScale>
-        <PlayButton episode={episode} show={show} size={36} />
-      </View>
-    </Swipeable>
+      {content}
+    </ListPage>
   )
 }

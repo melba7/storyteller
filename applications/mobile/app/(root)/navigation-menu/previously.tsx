@@ -15,7 +15,7 @@ export default function PreviouslyScreen() {
     useGlobalSearchParams<NavigationMenuParams>()
 
   return (
-    <View className="bg-background flex-1">
+    <View className="flex-1">
       <BookRecap bookUuid={uuid} format={format} />
     </View>
   )

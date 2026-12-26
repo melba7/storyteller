@@ -211,6 +211,11 @@ public class ReadiumModule: Module {
                 await view.navigator?.goBackward(options: .animated)
             }
 
+            // LOFI-FORK: a touch beside the page closes the menu of chosen words, and lets go of them
+            AsyncFunction("clearSelection") { (view: EPUBView) in
+                await view.navigator?.clearSelection()
+            }
+
             AsyncFunction("getFragmentPageProportion") { (view: EPUBView, fragmentId: String) -> [String: Any]? in
                 return await view.getFragmentPageProportion(fragmentId: fragmentId)
             }
@@ -278,6 +283,11 @@ public class ReadiumModule: Module {
 
             Prop("readaloudColor") { (view: EPUBView, prop: String) in
                 view.pendingProps.readaloudColor = Color(hex: prop)
+            }
+
+            // LOFI-FORK: the colours of highlights and of the sentence that is read aloud (LofiMark.swift)
+            Prop("marks") { (view: EPUBView, prop: [String: [String: String]]) in
+                view.marks = LofiMark.marks(prop)
             }
 
             Prop("readaloudDecoratorStyle") { (view: EPUBView, prop: String?) in

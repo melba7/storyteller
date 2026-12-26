@@ -426,6 +426,16 @@ type PodcastsNativeModule = {
   getPlaybackState(): Promise<PlaybackState>
   /** The main colour of the picture as "#rrggbb", or null when it can't be read. */
   artworkColor(url: string): Promise<string | null>
+  /**
+   * The lightness (0 to 1), chroma and hue (0 to 360, OKLCH) of the colour that covers the most of
+   * the picture, and the lightness of its edge. The chroma is 0 for a picture without colour. Null
+   * when it can't be read. Missing in an app that was built before it.
+   */
+  coverMainColor?(
+    url: string,
+  ): Promise<
+    [lightness: number, chroma: number, hue: number, edge: number] | null
+  >
 
   /** Saves every show's playback settings (JSON, show id to settings) for the player. */
   writeShowSettings(json: string): Promise<void>

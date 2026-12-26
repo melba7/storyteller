@@ -148,9 +148,9 @@ describe("parseOpml with a broken file", () => {
   })
 
   it("says what is not OPML", () => {
-    expect(messageFor("just some words")).toContain("doesn't look like an OPML")
+    expect(messageFor("just some words")).toContain("doesn’t look like an OPML")
     expect(messageFor("<rss version='2.0'><channel/></rss>")).toContain(
-      "doesn't look like an OPML",
+      "doesn’t look like an OPML",
     )
   })
 

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 
 import {
   NO_LONGER_FOLLOWED,
+  type ResultRow,
   agoText,
   macSection,
   parseTally,
@@ -78,6 +79,10 @@ describe("passRate", () => {
   })
 })
 
+/** A row as it is read: the show, how many were wrong, and the grey line. */
+const words = ({ title, wrong, line }: ResultRow) =>
+  `${title}: ${[wrong, line].filter(Boolean).join(", ")}`
+
 describe("resultsFor", () => {
   it("adds up the totals at the top", () => {
     const results = resultsFor(
@@ -93,13 +98,14 @@ describe("resultsFor", () => {
     expect(results.totals).toEqual([
       {
         key: "passed",
-        label: "Passed by your ears",
-        value: "49 of 54 (91%)",
+        label: "Ads It Got Right",
+        value: "91%",
+        line: "49 of 54",
       },
-      { key: "skipped", label: "Ads skipped", value: "51" },
-      { key: "saved", label: "Time saved", value: "1 h 25 min" },
-      { key: "undone", label: "Skips you took back", value: "2" },
-      { key: "missed", label: "Ads you marked as missed", value: "3" },
+      { key: "skipped", label: "Ads Skipped", value: "51" },
+      { key: "saved", label: "Time Saved", value: "1h 25m" },
+      { key: "undone", label: "Skips You Took Back", value: "2" },
+      { key: "missed", label: "Ads It Missed", value: "3" },
     ])
   })
 
@@ -115,11 +121,11 @@ describe("resultsFor", () => {
 
   it("explains what the pass line counts", () => {
     expect(resultsFor({}, SHOWS).passNote).toBe(
-      "A skip you took back or trimmed, or an ad you marked as missed, counts as not passed. It only knows what you told it.",
+      "A skip you took back or trimmed, or an ad you marked as missed, counts as wrong.",
     )
   })
 
-  it("writes one row for each show, the most missed and undone first", () => {
+  it("writes one row for each show, ordered by the number at its end", () => {
     const results = resultsFor(
       parseTally(
         tally({
@@ -130,10 +136,29 @@ describe("resultsFor", () => {
       ),
       SHOWS,
     )
-    expect(results.rows.map((row) => row.text)).toEqual([
-      "Gamma Show: 5 skipped, 4 taken back, 4 missed",
-      "Alpha Hour: 41 skipped, 2 taken back, 3 missed",
+    expect(results.rows.map(words)).toEqual([
+      "Gamma Show: 8 wrong, 5 skipped · 4 taken back, 4 missed",
+      "Alpha Hour: 5 wrong, 41 skipped · 2 taken back, 3 missed",
       "Beta Talk: 90 skipped",
+    ])
+  })
+
+  it("counts as wrong what the page's note says, a trimmed skip too", () => {
+    const results = resultsFor(
+      parseTally(
+        tally({
+          a: { skipped: 88, undone: 1, missed: 1 },
+          b: { skipped: 1200, undone: 1, trimmed: 1, missed: 1 },
+          c: { skipped: 35, trimmed: 1 },
+        }),
+      ),
+      SHOWS,
+    )
+    expect(results.passNote).toMatch(/took back or trimmed, .* missed, counts/)
+    expect(results.rows.map(words)).toEqual([
+      "Beta Talk: 3 wrong, 1,200 skipped · 1 taken back, 1 trimmed, 1 missed",
+      "Alpha Hour: 2 wrong, 88 skipped · 1 taken back, 1 missed",
+      "Gamma Show: 1 wrong, 35 skipped · 1 trimmed",
     ])
   })
 
@@ -161,9 +186,9 @@ describe("resultsFor", () => {
       SHOWS,
     )
     expect(NO_LONGER_FOLLOWED).toBe("A show you no longer follow")
-    expect(results.rows[0]?.text).toBe(
-      "A show you no longer follow: 2 skipped, 1 missed",
-    )
+    expect(results.rows.map(words)).toEqual([
+      "A show you no longer follow: 1 wrong, 2 skipped · 1 missed",
+    ])
   })
 
   it("names a previewed show and the added files for what they are", () => {
@@ -176,7 +201,7 @@ describe("resultsFor", () => {
       ),
       SHOWS,
     )
-    expect(results.rows.map((row) => row.text)).toEqual([
+    expect(results.rows.map(words)).toEqual([
       "A show you previewed: 3 skipped",
       "Your files: 2 skipped",
     ])
@@ -189,10 +214,9 @@ describe("resultsFor", () => {
       ),
       SHOWS,
     )
-    expect(results.rows).toHaveLength(1)
-    expect(results.rows[0]?.text).toBe(
-      "Alpha Hour: 1 skipped, 1 taken back, 1 missed",
-    )
+    expect(results.rows.map(words)).toEqual([
+      "Alpha Hour: 2 wrong, 1 skipped · 1 taken back, 1 missed",
+    ])
   })
 
   it("is empty for a phone that has skipped nothing", () => {
@@ -206,7 +230,9 @@ describe("resultsFor", () => {
   it("counts a missed ad alone as something to show", () => {
     const results = resultsFor(parseTally(tally({ a: { missed: 2 } })), SHOWS)
     expect(results.empty).toBe(false)
-    expect(results.rows[0]?.text).toBe("Alpha Hour: 0 skipped, 2 missed")
+    expect(results.rows.map(words)).toEqual([
+      "Alpha Hour: 2 wrong, 0 skipped · 2 missed",
+    ])
   })
 })
 
@@ -252,20 +278,20 @@ describe("macSection", () => {
     expect(section.lines).toEqual([
       {
         key: "model",
-        label: "Small model",
+        label: "Small Model",
         text: "From 312 episodes, 12 days ago. Right 93 times in 100 on episodes it never saw.",
       },
       {
         key: "library",
-        label: "Known ads",
+        label: "Known Ads",
         text: "41 ads it has heard before",
       },
       {
         key: "habits",
-        label: "How shows start",
+        label: "How Shows Start",
         text: "Knows how 12 shows usually start",
       },
-      { key: "sounds", label: "Ad sounds", text: "7 sounds it listens for" },
+      { key: "sounds", label: "Ad Sounds", text: "7 sounds it listens for" },
     ])
   })
 
@@ -274,8 +300,8 @@ describe("macSection", () => {
       JSON.stringify({ model: { episodes: 1, writtenAt: "x" }, sounds: 1 }),
     )
     expect(macSection(state, now).lines).toEqual([
-      { key: "model", label: "Small model", text: "From 1 episode." },
-      { key: "sounds", label: "Ad sounds", text: "1 sound it listens for" },
+      { key: "model", label: "Small Model", text: "From 1 episode." },
+      { key: "sounds", label: "Ad Sounds", text: "1 sound it listens for" },
     ])
   })
 
@@ -283,7 +309,7 @@ describe("macSection", () => {
     const section = macSection(parseTeachingState(null), now)
     expect(section.lines).toEqual([])
     expect(section.empty).toEqual({
-      title: "Nothing from your Mac yet",
+      title: "Nothing from Your Mac Yet",
       text: "Your phone still skips ads by itself.",
     })
   })

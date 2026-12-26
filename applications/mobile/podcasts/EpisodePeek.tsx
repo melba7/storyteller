@@ -1,127 +1,139 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Link, useRouter, useSegments } from "expo-router"
+import { Link, useSegments } from "expo-router"
 import { type ReactElement } from "react"
 import { type AccessibilityProps, View } from "react-native"
-import { type SFSymbol } from "sf-symbols-typescript"
 
 import { SpokenTile } from "@/apple-look/SpokenTile"
 import { Text } from "@/components/ui/text"
-import {
-  type TilePreview,
-  peekSize,
-  tileActions,
-} from "@/modules/podcasts/latestShelf"
+import { peekSize, tilePreview } from "@/modules/podcasts/latestShelf"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { episodeHref, showHref } from "@/modules/podcasts/routes"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
+import { type ListSource } from "@/modules/podcasts/listSource"
+import { episodeHref, type previewHref } from "@/modules/podcasts/routes"
 
 import { Artwork } from "./Artwork"
-import { starAction } from "./EpisodeMenu"
-import { pressEpisode } from "./PlayButton"
-import { addToUpNext } from "./useUpNext"
+import { type EpisodeMenuState, useEpisodeMenu } from "./EpisodeMenu"
+import { holdMenu } from "./holdMenu"
+import { useAfterFirstFrame } from "./useAfterFirstFrame"
 
 /** The peek's text grows with the system text size only this far, so it stays inside the card. */
-const MAX_SCALE = 1.1
+const MAX_SCALE = 1.2
 
 /**
- * The card a long press lifts: the art beside the show and the age, then the whole title and
- * the start of the notes.
+ * The card that a long press lifts: the picture beside the date and the show, then the whole title
+ * and the start of the notes. It is drawn only while it is up, so the notes of a grid's episodes
+ * are not read before.
  */
 function PeekCard({
+  episode,
+  show,
   imageUrl,
-  preview,
 }: {
+  episode: StoredEpisode
+  show: Show | null
   imageUrl: string | null
-  preview: TilePreview
 }) {
+  const { showTitle, meta, title, snippet } = tilePreview(
+    episode,
+    show,
+    Date.now(),
+  )
   return (
-    <View className="bg-background flex-1 overflow-hidden p-4">
+    <View className="bg-secondary flex-1 overflow-hidden p-4">
       <View className="flex-row items-center gap-3">
-        <Artwork uri={imageUrl} size={72} className="rounded-lg" />
+        <Artwork uri={imageUrl} size={64} />
         <View className="flex-1 gap-0.5">
-          {preview.showTitle ? (
+          {meta ? (
             <Text
+              variant="date"
               maxFontSizeMultiplier={MAX_SCALE}
-              className="text-[15px] leading-5 font-semibold"
-              numberOfLines={2}
-            >
-              {preview.showTitle}
-            </Text>
-          ) : null}
-          {preview.meta ? (
-            <Text
-              maxFontSizeMultiplier={MAX_SCALE}
-              className="text-muted-foreground text-[13px] leading-[18px] font-semibold"
+              className="text-muted-foreground"
               numberOfLines={1}
             >
-              {preview.meta}
+              {meta}
+            </Text>
+          ) : null}
+          {showTitle ? (
+            <Text
+              variant="second"
+              maxFontSizeMultiplier={MAX_SCALE}
+              numberOfLines={2}
+            >
+              {showTitle}
             </Text>
           ) : null}
         </View>
       </View>
       <Text
+        variant="rowTitle"
         maxFontSizeMultiplier={MAX_SCALE}
-        className="mt-3 text-[20px] leading-6 font-bold"
+        className="mt-3"
         numberOfLines={4}
       >
-        {preview.title}
+        {title}
       </Text>
-      {preview.snippet ? (
+      {snippet ? (
         <Text
+          variant="second"
           maxFontSizeMultiplier={MAX_SCALE}
-          className="text-muted-foreground mt-2 text-[15px] leading-5"
+          className="text-muted-foreground mt-1.5"
           numberOfLines={6}
         >
-          {preview.snippet}
+          {snippet}
         </Text>
       ) : null}
     </View>
   )
 }
 
-/**
- * Holding a tile lifts a preview card (Apple's peek) with the whole title and the start of the
- * notes, over a menu of Play, Play Next, Play Last, Save, Go to Episode and Go to Show. A plain
- * tap opens the episode. `children` is the tile.
- */
-export function EpisodePeek({
-  episode,
-  show,
-  imageUrl,
-  preview,
-  children,
-}: {
+interface Props {
   episode: StoredEpisode
   show: Show | null
   imageUrl: string | null
-  preview: TilePreview
+  from?: ListSource
+  /** Where a tap leads for an episode that is not in the library. */
+  href?: ReturnType<typeof previewHref>
   children: ReactElement<AccessibilityProps>
-}) {
-  const router = useRouter()
+}
+
+/**
+ * Around an episode's cover. A tap opens the episode, and on the open phone the list `from` stands
+ * beside it. Holding it lifts a card with the whole title and the start of the notes over the
+ * episode's menu, the same as behind its row's "…". `children` is the cover with its words.
+ */
+export function EpisodePeek(props: Props) {
+  const { episode, show, from } = props
+  return <MenuPeek {...props} menu={useEpisodeMenu(episode, show, { from })} />
+}
+
+/** The same for a card that has the episode's menu already, for its dots. */
+export function MenuPeek({
+  episode,
+  show,
+  imageUrl,
+  from,
+  href,
+  menu,
+  children,
+}: Props & { menu: EpisodeMenuState }) {
   const segments = useSegments()
-  const handlers: Record<string, () => void> = {
-    play: () => pressEpisode(episode, show, "idle"),
-    next: () => addToUpNext(episode, show, "next"),
-    last: () => addToUpNext(episode, show, "last"),
-    save: starAction(episode).onPress,
-    episode: () => router.push(episodeHref(segments, episode.id)),
-    show: () => router.push(showHref(segments, episode.showId)),
-  }
+  // A menu is some fifteen native views, and a grid has up to thirty covers: they are made a moment
+  // later, long before a finger has held one.
+  const ready = useAfterFirstFrame()
   return (
     <SpokenTile tile={children}>
-      <Link href={episodeHref(segments, episode.id)} asChild>
+      <Link
+        href={href ?? episodeHref(segments, episode.id, from)}
+        asChild
+        // The page opens with this episode instead of loading shapes, then reads it again.
+        {...(href ? {} : { onPress: () => handOverEpisode(episode) })}
+      >
         <Link.Trigger>{children}</Link.Trigger>
-        <Link.Preview style={peekSize(preview)}>
-          <PeekCard imageUrl={imageUrl} preview={preview} />
+        <Link.Preview style={peekSize(episode.title, episode.notes)}>
+          <PeekCard episode={episode} show={show} imageUrl={imageUrl} />
         </Link.Preview>
         <Link.Menu>
-          {tileActions({ starred: episode.starredAt !== null }).map((item) => (
-            <Link.MenuAction
-              key={item.id}
-              title={item.title}
-              icon={item.icon as SFSymbol}
-              onPress={() => handlers[item.id]?.()}
-            />
-          ))}
+          {ready ? holdMenu(menu.layout, menu.select) : null}
         </Link.Menu>
       </Link>
     </SpokenTile>

@@ -8,6 +8,7 @@ import {
   type TextInstance,
 } from "react-native"
 
+import { TYPE } from "@/apple-look/type"
 import { cn } from "@/lib/utils"
 
 const textVariants = cva(
@@ -40,6 +41,7 @@ const textVariants = cva(
         large: "text-lg font-semibold",
         small: "text-sm font-medium leading-none",
         muted: "text-muted-foreground text-sm",
+        ...TYPE,
       },
     },
     defaultVariants: {
@@ -57,6 +59,9 @@ const ROLE: Partial<Record<TextVariant, Role | undefined>> = {
   h2: "heading",
   h3: "heading",
   h4: "heading",
+  pageTitle: "heading",
+  pageTitleTall: "heading",
+  heading: "heading",
   blockquote: Platform.select({ web: "blockquote" as Role }),
   code: Platform.select({ web: "code" as Role }),
 }

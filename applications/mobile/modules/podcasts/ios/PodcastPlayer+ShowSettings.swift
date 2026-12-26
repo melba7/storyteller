@@ -44,7 +44,6 @@ struct ShowPlaybackState {
     let saved = UserDefaults.standard.double(forKey: speedKey)
     return saved > 0 ? Speed.clamped(saved) : Speed.normal
   }
-  var showSpeedActive = false
   /// Where the outro begins for the loaded episode, if it has one.
   var outroStart: Double?
   var outroHandled = false
@@ -58,7 +57,6 @@ extension PodcastPlayer {
       ?? ShowPlaybackSettings()
     showState.settings = settings
     showState.outroHandled = false
-    showState.showSpeedActive = settings.speed != nil
     speed = ShowRules.speed(show: settings.speed, player: showState.listenerSpeed)
     // The player still holds the last episode here, so its length would be the wrong one. The
     // outro is worked out once the new item has loaded (endAtOutroIfReached).
@@ -66,9 +64,13 @@ extension PodcastPlayer {
   }
 
   /// The listener changed the speed in the player. That is their speed from now on, unless
-  /// this show has its own, which only lasts for this episode.
+  /// this show keeps its own: then the app saves it with the show's settings. "Only This Show"
+  /// can be switched while the episode plays, so the settings are read as they are now.
   func noteListenerSpeed() {
-    guard !showState.showSpeedActive else { return }
+    let own = (current?.showId).flatMap {
+      ShowSettingsFile.load(from: ShowSettingsStore.url)[$0]?.speed
+    }
+    guard own == nil else { return }
     showState.listenerSpeed = speed
     UserDefaults.standard.set(speed.value, forKey: ShowPlaybackState.speedKey)
   }

@@ -1,11 +1,7 @@
 import { type FollowedShow, pickForYou } from "./categories"
-// LOFI-FORK: which chart lists a podcasts page shows, and in what order (see FORK.md).
-//
-// Pure functions. Home and New ask the same planner, so they can't drift apart.
+// LOFI-FORK: which chart lists New shows, and in what order (see FORK.md). Pure functions.
 import { CHART_CATEGORIES, TOP_CHART } from "./charts"
 import { EPISODES_CHART, EPISODE_COUNT } from "./topEpisodes"
-
-export type ChartListPage = "home" | "new"
 
 /**
  * One list on a page: its chart id, its heading, how many items its shelf draws and its
@@ -21,11 +17,11 @@ export type ChartListPlan = {
 /** How many shows a shelf draws (the "See All" page has all 50). */
 export const SHELF_SIZE = 20
 
-/** How many categories Home shows; New shows all of them. */
-export const HOME_CATEGORIES = 8
-
-/** How many followed categories go first. */
-const FOLLOWED_FIRST = 4
+/**
+ * How many categories have a shelf on New: the ones Mo follows most, then the popular ones. The
+ * tiles under them open every other category's chart.
+ */
+export const NEW_CATEGORIES = 4
 
 /** The categories in the order of how many people listen, as chart ids (not names). */
 export const POPULAR_ORDER: readonly string[] = [
@@ -51,21 +47,22 @@ export const POPULAR_ORDER: readonly string[] = [
 ]
 
 /**
- * The lists for a page: "Top Shows", "Trending Episodes" (Apple's episode chart), then "Top in <name>" for the categories of the
- * followed shows (most common first, up to four), then the popularity order, no repeats.
+ * New's lists: "Top Shows", "Trending Episodes" (Apple's episode chart), then "Top in <name>" for
+ * four categories: those of the followed shows (most common first), then the popularity order.
  * `omit` leaves chart ids out and keeps the order of the rest.
  */
 export function planChartLists(
   followed: FollowedShow[],
-  page: ChartListPage,
   omit: readonly string[] = [],
 ): ChartListPlan[] {
   const names = new Map(CHART_CATEGORIES.map((c) => [c.id, c.name]))
-  const ids: string[] = pickForYou(followed, FOLLOWED_FIRST).map(
+  const mine = pickForYou(followed, NEW_CATEGORIES).map(
     (pick) => pick.category.id,
   )
-  for (const id of POPULAR_ORDER) if (!ids.includes(id)) ids.push(id)
-  const categories = page === "home" ? ids.slice(0, HOME_CATEGORIES) : ids
+  const categories = [...new Set([...mine, ...POPULAR_ORDER])].slice(
+    0,
+    NEW_CATEGORIES,
+  )
 
   const lists: ChartListPlan[] = [
     { id: TOP_CHART, title: "Top Shows", shelf: SHELF_SIZE, kind: "shows" },

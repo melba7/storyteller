@@ -1,26 +1,19 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Menu as ThreeLines } from "lucide-react-native"
-import { type ReactNode, useRef, useState } from "react"
-import { ScrollView, StyleSheet, View } from "react-native"
-import { Gesture, GestureDetector } from "react-native-gesture-handler"
-import Animated, {
-  type SharedValue,
-  useAnimatedStyle,
-  useSharedValue,
-} from "react-native-reanimated"
-import { scheduleOnRN } from "react-native-worklets"
-import { useCSSVariable } from "uniwind"
+import { type ComponentProps, type ReactNode, useRef } from "react"
+import { ScrollView, View } from "react-native"
 
-import { dropIndex, moveShow } from "@/modules/podcasts/arrange"
+import { moveShow } from "@/modules/podcasts/arrange"
 
-import { SFIcon } from "./SFIcon"
+import { DragRow, type RowAction } from "./DragRow"
+import { useDragOrder } from "./useDragOrder"
+import { usePageFrame } from "./usePageFrame"
 import { closeOpenRow } from "./useSwipeRow"
 
-/** An extra VoiceOver action on a row, besides Move up and Move down. */
-export type RowAction = { name: string; label: string }
+export type { RowAction }
 
 interface ListProps {
   ids: string[]
+  /** The least height of a row. One with more words is as high as they are. */
   rowHeight: number
   onChange: (ids: string[]) => void
   /** The row's content, to the left of the drag handle. */
@@ -43,18 +36,21 @@ interface ListProps {
    */
   onSheet?: { line: string; grip: string } | undefined
   /**
-   * Draws the line under a row as a hairline that starts this far in (where the words start),
-   * as in Apple's lists, in place of a line under the whole row.
+   * Starts the line under a row this far in (where the words start), as in Apple's lists, in place
+   * of under the whole row.
    */
   separatorInset?: number
+  /** The header and the footer go from side to side and keep clear of the edges by themselves. */
+  wide?: boolean
+  /** For the scroll view, for example what keeps its place (`ref`, `onScroll`, `contentOffset`). */
+  scroll?: Partial<ComponentProps<typeof ScrollView>>
 }
 
 /**
  * A list whose rows are dragged by their handle (or moved with VoiceOver's Move up and Move
- * down), shared by the arrange screen and Up Next. The dragged row's new place is kept here
- * while the finger is down, so a late change from the caller cannot put an older order back.
- * The new order is reported once through `onChange` when the row is let go; the caller keeps
- * the order.
+ * down), shared by the arrange screen and Up Next. The row stays under the finger and the others
+ * slide out of its way; their order changes when the finger lets go (useDragOrder.ts). Then the new
+ * order is reported once through `onChange`; the caller keeps the order.
  */
 export function DragList({
   ids,
@@ -69,208 +65,67 @@ export function DragList({
   onDrop,
   onSheet,
   separatorInset,
+  wide = false,
+  scroll,
 }: ListProps) {
-  // The row being dragged, where it started, and how far the finger has moved.
-  const [dragging, setDragging] = useState<string | null>(null)
-  const start = useRef(0)
-  const moved = useRef(false)
-  const translation = useSharedValue(0)
-  const latest = useRef(ids)
-  latest.current = ids
-  // The order while a row is dragged; null otherwise, when the caller's order is shown.
-  const [dragOrder, setDragOrder] = useState<string[] | null>(null)
-  const dragged = useRef<string[] | null>(null)
-  const shown = dragOrder ?? ids
-
-  function begin(id: string) {
-    const at = latest.current.indexOf(id)
-    if (at < 0) return
-    start.current = at
-    moved.current = false
-    dragged.current = [...latest.current]
-    setDragging(id)
-  }
-
-  function over(id: string, distance: number) {
-    const order = dragged.current
-    if (order === null) return
-    const from = order.indexOf(id)
-    if (from < 0) return
-    const to = dropIndex(start.current, distance, rowHeight, order.length)
-    if (from !== to) {
-      moved.current = true
-      dragged.current = moveShow(order, from, to)
-      setDragOrder(dragged.current)
-    }
-  }
-
-  function end() {
-    if (moved.current && dragged.current !== null) {
-      onChange(dragged.current)
-      onDrop?.()
-    }
-    moved.current = false
-    dragged.current = null
-    setDragOrder(null)
-    setDragging(null)
-    translation.set(0)
-  }
+  const { left, right } = usePageFrame()
+  // On a sheet the list stands in a column that has its sides already.
+  const sides = onSheet ? null : { paddingLeft: left, paddingRight: right }
+  // How high each row is drawn: its words decide that, so nothing can work it out beforehand.
+  const heights = useRef(new Map<string, number>())
+  const { order, rests, held, lifted, hold } = useDragOrder({
+    ids,
+    heightOf: (id) => heights.current.get(id) ?? rowHeight,
+    onChange,
+    onDrop,
+  })
 
   function step(id: string, by: number) {
-    const from = latest.current.indexOf(id)
-    onChange(moveShow(latest.current, from, from + by))
+    const from = ids.indexOf(id)
+    if (from >= 0) onChange(moveShow(ids, from, from + by))
   }
+
+  const beside = (part: ReactNode) =>
+    wide || !part ? part : <View style={sides}>{part}</View>
 
   return (
     <ScrollView
+      {...scroll}
       className={onSheet ? "flex-1" : "bg-background flex-1"}
-      scrollEnabled={dragging === null}
+      // The list stands still while a row is dragged. Not with `scrollEnabled`: a list that cannot
+      // be scrolled loses the room that iOS keeps for the bar, and the page jumped up by it.
+      pointerEvents={held ? "none" : "auto"}
       onScrollBeginDrag={closeOpenRow}
-      contentContainerClassName={
-        onSheet ? "pb-6" : "px-safe-or-4 plus:px-safe-or-5"
-      }
+      contentContainerClassName={onSheet ? "pb-6" : ""}
       contentInsetAdjustmentBehavior="automatic"
     >
-      {header}
-      {shown.map((id, index) => (
-        <DragRow
-          key={id}
-          index={index}
-          height={rowHeight}
-          label={label(id, index, shown.length)}
-          actions={typeof actions === "function" ? actions(id) : actions}
-          dragging={dragging === id}
-          shift={(index - start.current) * rowHeight}
-          translation={translation}
-          onBegin={() => begin(id)}
-          onOver={(distance) => over(id, distance)}
-          onEnd={end}
-          onStep={(by) => step(id, by)}
-          onAction={(name) => onAction?.(id, name)}
-          onSheet={onSheet}
-          separatorInset={separatorInset}
-        >
-          {renderContent(id, index)}
-        </DragRow>
-      ))}
-      {footer}
+      {beside(header)}
+      {/* One view of its own around the rows. A list that keeps its place holds what is first on the
+          glass where it is: a row that gave way to the dragged one took the whole page along. */}
+      <View collapsable={false}>
+        {order.map((id, index) => (
+          <DragRow
+            key={id}
+            id={id}
+            hold={hold}
+            rest={rests[id] ?? 0}
+            lifted={lifted === id}
+            least={rowHeight}
+            label={label(id, index, order.length)}
+            actions={typeof actions === "function" ? actions(id) : actions}
+            onHeight={(height) => heights.current.set(id, height)}
+            onStep={(by) => step(id, by)}
+            onAction={(name) => onAction?.(id, name)}
+            onSheet={onSheet}
+            sides={sides}
+            last={index === order.length - 1}
+            separatorInset={separatorInset ?? 0}
+          >
+            {renderContent(id, index)}
+          </DragRow>
+        ))}
+      </View>
+      {beside(footer)}
     </ScrollView>
-  )
-}
-
-interface RowProps {
-  children: ReactNode
-  index: number
-  height: number
-  label: string
-  actions: RowAction[]
-  dragging: boolean
-  /** How far the row's place has moved from where the drag began, so it can stay under the finger. */
-  shift: number
-  translation: SharedValue<number>
-  onBegin: () => void
-  onOver: (distance: number) => void
-  onEnd: () => void
-  onStep: (by: number) => void
-  onAction: (name: string) => void
-  onSheet?: { line: string; grip: string } | undefined
-  separatorInset: number | undefined
-}
-
-function DragRow({
-  children,
-  height,
-  label,
-  actions,
-  dragging,
-  shift,
-  translation,
-  onBegin,
-  onOver,
-  onEnd,
-  onStep,
-  onAction,
-  onSheet,
-  separatorInset,
-}: RowProps) {
-  const themeGrip = useCSSVariable("--color-muted-foreground") as string
-  const fullLine = separatorInset === undefined
-  const pan = Gesture.Pan()
-    .onBegin(() => {
-      "worklet"
-      scheduleOnRN(onBegin)
-    })
-    .onUpdate((event) => {
-      "worklet"
-      translation.set(event.translationY)
-      scheduleOnRN(onOver, event.translationY)
-    })
-    .onFinalize(() => {
-      "worklet"
-      scheduleOnRN(onEnd)
-    })
-
-  const style = useAnimatedStyle(() =>
-    dragging
-      ? { transform: [{ translateY: translation.get() - shift }], zIndex: 2 }
-      : { transform: [{ translateY: 0 }], zIndex: 0 },
-  )
-
-  return (
-    <Animated.View
-      className={`flex-row items-center gap-3 ${fullLine ? "border-b" : ""} ${
-        onSheet ? "" : "border-border bg-background"
-      } ${dragging ? "shadow-lg" : ""}`}
-      style={[
-        { height },
-        onSheet ? { borderBottomColor: onSheet.line } : null,
-        style,
-      ]}
-      accessible
-      accessibilityLabel={label}
-      accessibilityActions={[
-        { name: "decrement", label: "Move up" },
-        { name: "increment", label: "Move down" },
-        ...actions,
-      ]}
-      onAccessibilityAction={(event) => {
-        const name = event.nativeEvent.actionName
-        if (name === "decrement") onStep(-1)
-        else if (name === "increment") onStep(1)
-        else onAction(name)
-      }}
-    >
-      <View className="h-full flex-1 justify-center">{children}</View>
-      <GestureDetector gesture={pan}>
-        <View
-          className="size-11 items-center justify-center"
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <SFIcon
-            name="line.3.horizontal"
-            size={18}
-            color={onSheet ? onSheet.grip : themeGrip}
-            fallback={ThreeLines}
-          />
-        </View>
-      </GestureDetector>
-      {fullLine ? null : (
-        <View
-          pointerEvents="none"
-          className={onSheet ? "" : "bg-border"}
-          style={[
-            {
-              position: "absolute",
-              left: separatorInset,
-              right: 0,
-              bottom: 0,
-              height: StyleSheet.hairlineWidth,
-            },
-            onSheet ? { backgroundColor: onSheet.line } : null,
-          ]}
-        />
-      )}
-    </Animated.View>
   )
 }

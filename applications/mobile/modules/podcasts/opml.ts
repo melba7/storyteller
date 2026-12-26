@@ -168,7 +168,7 @@ export function parseOpml(source: string): OpmlContents {
       if (!sawRoot) {
         if (name !== "opml") {
           throw new OpmlError(
-            "This doesn't look like an OPML file: it has no <opml> section.",
+            "This doesn’t look like an OPML file: it has no <opml> section.",
           )
         }
         sawRoot = true
@@ -191,7 +191,7 @@ export function parseOpml(source: string): OpmlContents {
   }
   if (!sawRoot) {
     throw new OpmlError(
-      "This doesn't look like an OPML file: it has no <opml> section.",
+      "This doesn’t look like an OPML file: it has no <opml> section.",
     )
   }
   if (open.length > 0) {

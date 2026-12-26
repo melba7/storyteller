@@ -8,7 +8,6 @@ import {
   categoriesFromJson,
   episodeFromRow,
   fetchedEpisode,
-  formatDuration,
   formatEpisodeDate,
   formatEpisodeLength,
   mergeEpisodes,
@@ -285,26 +284,6 @@ describe("sortEpisodes", () => {
   })
 })
 
-describe("formatDuration", () => {
-  it("writes minutes and hours", () => {
-    expect(formatDuration(42 * 60)).toBe("42 min")
-    expect(formatDuration(65 * 60)).toBe("1 h 5 min")
-    expect(formatDuration(2 * 3600)).toBe("2 h")
-    expect(formatDuration(3600 + 29)).toBe("1 h")
-  })
-
-  it("rounds to the nearest minute, but never says 0", () => {
-    expect(formatDuration(42 * 60 + 40)).toBe("43 min")
-    expect(formatDuration(20)).toBe("1 min")
-  })
-
-  it("is empty when the length is unknown", () => {
-    expect(formatDuration(null)).toBe("")
-    expect(formatDuration(0)).toBe("")
-    expect(formatDuration(Number.NaN)).toBe("")
-  })
-})
-
 describe("formatEpisodeDate", () => {
   it("writes the month first, like every other date in the app", () => {
     expect(formatEpisodeDate(new Date(2023, 0, 2, 12).getTime())).toBe(
@@ -414,20 +393,20 @@ describe("formatEpisodeLength", () => {
   const base = { durationSeconds: 3000, positionSeconds: 0, played: false }
 
   it("shows the full length for an episode not started", () => {
-    expect(formatEpisodeLength(base)).toBe("50 min")
+    expect(formatEpisodeLength(base)).toBe("50m")
   })
 
   it("shows the time left for one in progress", () => {
     expect(formatEpisodeLength({ ...base, positionSeconds: 600 })).toBe(
-      "40 min left",
+      "40m left",
     )
   })
 
   it("says the time left at the speed, and the full length as it is", () => {
     expect(formatEpisodeLength({ ...base, positionSeconds: 600 }, 2)).toBe(
-      "20 min left",
+      "20m left",
     )
-    expect(formatEpisodeLength(base, 2)).toBe("50 min")
+    expect(formatEpisodeLength(base, 2)).toBe("50m")
   })
 
   it("says played for a played one", () => {

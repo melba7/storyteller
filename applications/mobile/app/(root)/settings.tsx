@@ -14,6 +14,7 @@ import {
   GroupedSection,
   groupedScreenClass,
 } from "@/apple-look/GroupedList"
+import { ToSheet } from "@/apple-look/settings/ToSheet" // LOFI-FORK
 import { LoadingView } from "@/components/LoadingView"
 import { LoginButton } from "@/components/LoginButton"
 import { MiniPlayerWidget } from "@/components/MiniPlayerWidget"
@@ -27,9 +28,8 @@ import { Text } from "@/components/ui/text"
 import { DiscordIcon } from "@/icons/DiscordIcon"
 import { usesSystemHeader } from "@/lib/nativeChrome"
 import { cn } from "@/lib/utils"
-import { ListeningStatsSection } from "@/lofi/ListeningStatsSection" // LOFI-FORK
-import { LofiAtmosphereSettings } from "@/lofi/LofiAtmosphereSettings" // LOFI-FORK
 import { useRefusedServers } from "@/lofi/refusedServers" // LOFI-FORK
+import { ACCOUNT_HREF } from "@/modules/podcasts/routes" // LOFI-FORK
 import {
   useDeleteServerMutation,
   useGetGlobalPreferencesQuery,
@@ -37,7 +37,12 @@ import {
   useUpdateGlobalPreferenceMutation,
 } from "@/store/localApi"
 
-export default function Settings() {
+// LOFI-FORK: on iOS every setting has its place in the account sheet (apple-look/settings)
+export default function SettingsScreen() {
+  return usesSystemHeader ? <ToSheet href={ACCOUNT_HREF} /> : <Settings />
+}
+
+function Settings() {
   const { data: servers } = useListServersQuery()
   const [deleteServer] = useDeleteServerMutation()
   const [updatePreference] = useUpdateGlobalPreferenceMutation()
@@ -219,10 +224,6 @@ export default function Settings() {
           </GroupedRow>
         </GroupedSection>
         <ReadingSettings />
-        {/* LOFI-FORK: the atmosphere's settings, see FORK.md */}
-        <LofiAtmosphereSettings />
-        {/* LOFI-FORK: books listened to */}
-        <ListeningStatsSection />
         <GroupedSection title="Logging">
           <GroupedRow
             accessibilityLabel={

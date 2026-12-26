@@ -111,6 +111,16 @@ describe("the shared screens", () => {
       "shows",
       "arrange",
       "category/[id]",
+      "publisher/[name]",
+      // Books' first page and its pages (apple-look/tabRoots.ts, apple-look/bookRoutes.ts)
+      "books",
+      "book/[uuid]",
+      "shelf/[type]",
+      "author/[uuid]",
+      "narrator/[uuid]",
+      "series/[uuid]",
+      "collection/[uuid]",
+      "tag/[uuid]",
     ]
     for (const tab of ["(home)", "(new)", "(library)", "(search)"]) {
       expect(names(tab)).toEqual(expect.arrayContaining(shared))

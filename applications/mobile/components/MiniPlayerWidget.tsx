@@ -17,6 +17,7 @@ import Animated, {
 import { scheduleOnRN } from "react-native-worklets"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { useInTabs } from "@/apple-look/InTabs"
 import { playerPositionSeeked } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import { useGetBookQuery } from "@/store/localApi"
@@ -36,7 +37,12 @@ import { PlayPause } from "./PlayPause"
 import { ProgressBar } from "./ProgressBar"
 import { Text } from "./ui/text"
 
+/** Only for a page without the tab bar, which carries the app's mini player (podcasts/MiniPlayer.tsx). */
 export function MiniPlayerWidget() {
+  return useInTabs() ? null : <Widget />
+}
+
+function Widget() {
   const progress = useAppSelector(getPosition)
   const startPosition = 0
   const endPosition = useAppSelector(getCurrentTrackDuration)

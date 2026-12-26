@@ -1,13 +1,20 @@
 // LOFI-FORK: the podcasts section's library view rules (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { type Room, halvesOf } from "@/apple-look/foldRules"
+import { type GridFrame, cellStyle, gridFrame } from "@/apple-look/tileRules"
+
 import { type Show } from "./library"
 import {
   type ShowActivity,
   badgeCount,
   badgeLabel,
+  linkFrame,
   parseLibraryView,
   serializeLibraryView,
+  showFacts,
+  showLine,
+  smallLinks,
   sortShows,
 } from "./libraryView"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
@@ -227,5 +234,106 @@ describe("parseLibraryView", () => {
     expect(parseLibraryView("42")).toEqual(fallback)
     expect(parseLibraryView("null")).toEqual(fallback)
     expect(parseLibraryView("[]")).toEqual(fallback)
+  })
+})
+
+const CLOSED: Room = { width: 466, height: 678, left: 0, right: 84 }
+const CLOSED_SIDE: Room = { width: 678, height: 466, left: 84, right: 0 }
+const OPEN: Room = { width: 951, height: 669, left: 0, right: 84 }
+const UPRIGHT: Room = { width: 669, height: 951, left: 0, right: 0 }
+const SPLIT_LEFT: Room = { width: 470, height: 669, left: 84, right: 0 }
+const IPHONE: Room = { width: 402, height: 874, left: 0, right: 0 }
+const IPHONE_SIDE: Room = { width: 874, height: 402, left: 62, right: 62 }
+const FOLD = 475.5
+/** Mo's text is one step larger. */
+const TEXT = 1.118
+
+describe("a Library's links", () => {
+  const flat = { bigWords: false, bent: false }
+  const columns = (room: Room, text = TEXT) =>
+    linkFrame(room, text, flat).columns
+  /** Where each capsule of a row begins and ends on the glass. */
+  const places = (frame: GridFrame) => {
+    let x = frame.left
+    return Array.from({ length: frame.columns }, (_, column) => {
+      const { width, marginLeft } = cellStyle(frame, column)
+      const begins = x + marginLeft
+      x = begins + width
+      return [begins, x] as const
+    })
+  }
+
+  it("are plain rows where one stands on a line", () => {
+    const narrow = [CLOSED, SPLIT_LEFT, IPHONE, halvesOf(OPEN, FOLD).left]
+    expect(narrow.map((room) => columns(room))).toEqual([1, 1, 1, 1])
+  })
+
+  it("stand in two columns, and in three on the whole page of the open phone", () => {
+    expect([UPRIGHT, CLOSED_SIDE].map((room) => columns(room))).toEqual([2, 2])
+    expect(columns(IPHONE_SIDE, 1)).toBe(2)
+    expect(columns(OPEN)).toBe(3)
+  })
+
+  it("take fewer columns when the words are larger", () => {
+    expect(columns(OPEN, 1.235)).toBe(2)
+    expect(columns(OPEN, 2)).toBe(1)
+    expect(columns(UPRIGHT, 2)).toBe(1)
+  })
+
+  it("are a size smaller where the longest one would need two lines", () => {
+    // "Currently Reading" had two on a closed Duo on its side, and its capsule was the higher one.
+    const small = (room: Room, reader = flat) =>
+      smallLinks(linkFrame(room, TEXT, reader), TEXT)
+    expect([OPEN, CLOSED_SIDE].map((room) => small(room))).toEqual([true, true])
+    expect([UPRIGHT, IPHONE_SIDE].map((room) => small(room))).toEqual([
+      false,
+      false,
+    ])
+    expect(small(OPEN, { bigWords: false, bent: true })).toBe(false)
+  })
+
+  it("begin and end where the covers under them do", () => {
+    for (const room of [OPEN, UPRIGHT, CLOSED_SIDE]) {
+      const frame = linkFrame(room, TEXT, flat)
+      const covers = gridFrame("books", room, flat)
+      const each = covers.columns / frame.columns
+      expect(frame.cell).toBeCloseTo(
+        each * covers.cell + (each - 1) * covers.gap,
+        0,
+      )
+      expect(places(frame).at(-1)![1]).toBeCloseTo(room.width - frame.right, 0)
+    }
+    expect(linkFrame(OPEN, TEXT, flat).cell).toBeCloseTo(254.3, 1)
+  })
+
+  it("leave the fold free while the phone is half folded", () => {
+    const bent = { bigWords: false, bent: true }
+    for (const reader of [bent, { ...bent, bigWords: true }]) {
+      const frame = linkFrame(OPEN, TEXT, reader)
+      const [first, second] = places(frame)
+      expect(frame.columns).toBe(2)
+      expect(first![1]).toBeLessThanOrEqual(FOLD - 16)
+      expect(second![0]).toBeGreaterThanOrEqual(FOLD + 16)
+      expect(second![1]).toBeCloseTo(OPEN.width - frame.right, 0)
+    }
+    // Upright and closed the hinge changes nothing.
+    expect(linkFrame(UPRIGHT, TEXT, bent)).toEqual(
+      linkFrame(UPRIGHT, TEXT, flat),
+    )
+    expect(linkFrame(CLOSED, TEXT, bent).columns).toBe(1)
+  })
+})
+
+describe("the words about shows", () => {
+  it("say how many episodes wait, else who makes the show", () => {
+    expect(showLine("Gull Point Radio", 12)).toBe("12 unplayed")
+    expect(showLine("Gull Point Radio", 0)).toBe("Gull Point Radio")
+    expect(showLine(null, 0)).toBe("")
+  })
+
+  it("count the shows and what waits in all of them", () => {
+    expect(showFacts(18, 142)).toBe("18 shows · 142 unplayed")
+    expect(showFacts(1, 0)).toBe("1 show")
+    expect(showFacts(0, 0)).toBe("")
   })
 })

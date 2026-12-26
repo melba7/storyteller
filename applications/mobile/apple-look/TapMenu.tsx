@@ -33,7 +33,8 @@ export function TapMenu({
   trigger: ReactElement
   /** What VoiceOver reads; the trigger's own label when left out. */
   label?: string | undefined
-  entries: TapMenuEntry[]
+  /** As a string they are JSON already: a row's two menus share it. */
+  entries: TapMenuEntry[] | string
   /** Called with the id of the entry that was chosen. */
   onSelect: (id: string) => void
   /** A colour for the entries' symbols; the system's when left out. */
@@ -50,7 +51,9 @@ export function TapMenu({
       {TapMenuView ? (
         <TapMenuView
           style={StyleSheet.absoluteFill}
-          entries={JSON.stringify(entries)}
+          entries={
+            typeof entries === "string" ? entries : JSON.stringify(entries)
+          }
           label={label ?? props.accessibilityLabel}
           disabled={props.disabled === true}
           tint={tint}

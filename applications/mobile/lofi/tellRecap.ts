@@ -28,7 +28,7 @@ export async function tellRecap(
     const chapters = await readBookText(bookUuid, format, pages)
     const place = placeInBook(chapters, locator)
     if (!place || chapters.length === 0) {
-      return { why: "The words of this book can't be read." }
+      return { why: "The words of this book can’t be read." }
     }
     const key = `${bookUuid} ${place.chapter} ${place.at}`
     if (last?.key === key) return { told: last.told }
@@ -45,14 +45,11 @@ export async function tellRecap(
       onTold,
     )
     if (told.length === 0) {
-      return { why: "The iPhone's model would not retell these pages." }
+      return { why: "The iPhone’s model would not retell these pages." }
     }
     last = { key, told }
     return { told }
   } catch {
-    return {
-      why: "The recap did not work. Try again in a moment.",
-      again: true,
-    }
+    return { why: "Try again in a moment.", again: true }
   }
 }

@@ -10,6 +10,8 @@
     "applications/mobile/app/(root)/listening-stats.tsx",
     "applications/mobile/app/(root)/navigation-menu/previously.tsx",
     "applications/mobile/app/(root)/navigation-menu/search.tsx",
+    "applications/mobile/app/(root)/sleep.tsx",
+    "applications/mobile/app/(root)/sounds.tsx",
     "applications/mobile/app/+native-intent.tsx",
     "applications/mobile/apple-look/",
     "applications/mobile/fork.config.ts",
@@ -17,7 +19,9 @@
     "applications/mobile/modules/lofi-score/",
     "applications/mobile/modules/podcasts/",
     "applications/mobile/modules/readium/ios/LofiBrokenBook.swift",
+    "applications/mobile/modules/readium/ios/LofiMark.swift",
     "applications/mobile/modules/readium/ios/LofiNarratorBridge.swift",
+    "applications/mobile/modules/readium/ios/LofiReaderPage.swift",
     "applications/mobile/modules/readium/ios/LofiRemoteHandoff.swift",
     "applications/mobile/podcasts/",
     "applications/mobile/store/slices/bookshelfSlice.test.ts",
@@ -43,27 +47,32 @@
     {
       "file": "applications/mobile/global.css",
       "markers": 2,
-      "purpose": "One @import of podcasts/themes.css, which declares the Podcasts section's extra themes (Extra Dark, Midnight, Paper, Forest) as Uniwind variants. A block at the end gives the app's own light and dark themes Apple's colours (docs/BOOKS-APPLE-DESIGN.md); it sits at the end because Uniwind allows @import only at the top, where the upstream values would override it."
+      "purpose": "One @import of podcasts/themes.css, which declares the extra themes (Extra Dark, Midnight, Paper, Forest) and the reader's two (reader-light, reader-dark) as Uniwind variants. A block at the end gives the app's own light and dark themes Apple's colours (docs/POLISH-DESIGN.md); it sits at the end because Uniwind allows @import only at the top, where the upstream values would override it."
+    },
+    {
+      "file": "applications/mobile/app/_layout.tsx",
+      "markers": 6,
+      "purpose": "Puts the app's theme (apple-look/AppTheme.tsx) around both halves of the app and around what opens in a portal. The reader has its own inside it (apple-look/ReaderTheme.tsx). The safe sides also keep the strip of an open iPhone Duo free (apple-look/StripInsets.tsx). iOS does not build its keyboard while the app starts (apple-look/useKeyboardAhead.ts)."
     },
     {
       "file": "applications/mobile/app/(root)/index.tsx",
-      "markers": 14,
-      "purpose": "Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md): on iOS its list comes first and apple-look/BooksHomeBar.tsx draws the native bar with Search and the home menu, which stands in an iPhone Duo's strip. It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
+      "markers": 16,
+      "purpose": "On iOS Books is in the tabs, beside Podcasts, and the page only leads there (apple-look/ToTheTabs.tsx). What follows is only for systems without iOS's bars. Puts the Books | Podcasts switch at the top of the Books screen's page (apple-look/SectionSwitch.tsx), under it the Continue card (apple-look/ContinueCard.tsx) or, while the books are read, its loading shapes (apple-look/BooksHomeSkeleton.tsx); Android's row also keeps the menu button that opens the side menu. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). It also opens the Podcasts section once per launch when the app is opened plainly. The card for an empty library waits until the books were read (it flashed at every start), and stands as far from the side as the large title. Its first two rows are \"Currently reading\" and \"Read\", and a card at the top (lofi/SignInAgainCard.tsx) says when a server no longer takes the login."
     },
     {
       "file": "applications/mobile/metro.config.js",
       "markers": 1,
-      "purpose": "Lists the Podcasts section's extra theme names in extraThemes of withUniwindConfig, so Uniwind builds the colours declared in podcasts/themes.css."
+      "purpose": "Lists the extra themes and the reader's two in extraThemes of withUniwindConfig, so Uniwind builds the colours declared in podcasts/themes.css."
     },
     {
       "file": "applications/mobile/app/(root)/settings.tsx",
-      "markers": 9,
-      "purpose": "Shows the atmosphere sounds' section (on and off, volume, how much is going on, the car, importing a sounds folder) under the reading settings, and the row that opens the listening stats (lofi/ListeningStatsSection.tsx). The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone. A server that no longer takes the login has a button to sign in again (lofi/refusedServers.ts)."
+      "markers": 8,
+      "purpose": "On iOS it only leads to the account sheet (apple-look/settings/ToSheet.tsx), where every setting has its place, for books and for podcasts. The page itself stays for systems without that sheet: it is restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md) as inset grouped lists under a large title. Its rows stand as far from the side as the large title (apple-look/pageSides.ts), and \"Log out\" asks first, because books leave the phone. A server that no longer takes the login has a button to sign in again (lofi/refusedServers.ts)."
     },
     {
       "file": "applications/mobile/app/(root)/shelf/[type].tsx",
-      "markers": 4,
-      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home."
+      "markers": 8,
+      "purpose": "Adds the shelf \"Read\", the books that are finished, for the second row of Books home. Calls two shelves what the rest of the app calls the same state: \"Downloaded\" and \"To Read\". \"Next Up\" names the next book of a series that is begun (apple-look/books/nextUp.ts), where upstream's filter names its last one."
     },
     {
       "file": "applications/mobile/auth/saveServerSession.ts",
@@ -72,8 +81,8 @@
     },
     {
       "file": "applications/mobile/app/(root)/server.tsx",
-      "markers": 10,
-      "purpose": "A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
+      "markers": 13,
+      "purpose": "On iOS it only leads to Book Server in the account sheet (apple-look/settings). A scanned QR code is handled once until its failure alert is closed (a useRef flag in handleBarcodeScanned), so one bad or expired code shows one alert instead of one for every camera frame. The screen is also restyled with the Apple look (docs/BOOKS-APPLE-DESIGN.md). A code that failed is not read again while the camera still sees it, and the address field says what goes in it. Login takes the first tap after typing. The page stays below its title when the keyboard goes away."
     },
     {
       "file": "applications/mobile/components/Toolbar.tsx",
@@ -87,18 +96,18 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
-      "markers": 11,
-      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts)."
+      "markers": 12,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts). The sentences read from the database are not asked back from the native side, which had just been given them."
     },
     {
       "file": "applications/mobile/store/listeners/bookImportedListener.ts",
-      "markers": 1,
-      "purpose": "A book that another app opens goes back to the Books home that is there, instead of putting a second one over it."
+      "markers": 2,
+      "purpose": "A book that another app opens closes what lies over the tabs and shows Books in them (apple-look/goToSection.ts), instead of putting a second book list over the first. The imported book's page then opens in the tab one is in."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",
-      "markers": 3,
-      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost. Nothing plays any more as soon as another book is opened or the book that plays is removed, so a pause that is told late is not saved as a place."
+      "markers": 5,
+      "purpose": "Reopening the same book and format while its audio is loading keeps isAudioLoading true, so the first load's result is not lost. Nothing plays any more as soon as another book is opened or the book that plays is removed, so a pause that is told late is not saved as a place. A book's audio plays on when only its ebook is removed (lofi/removedFiles.ts)."
     },
     {
       "file": "applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift",
@@ -113,12 +122,17 @@
     {
       "file": "applications/mobile/app/(root)/custom-theme/new.tsx",
       "markers": 1,
-      "purpose": "A new theme starts with the colours on the screen, so also as their kind: in the dark look it began as a light theme with dark colours."
+      "purpose": "A new theme starts as the theme that books have now, so also as its kind: in the dark look it began as a light theme with dark colours."
     },
     {
       "file": "applications/mobile/app/(root)/read/[uuid].tsx",
-      "markers": 5,
-      "purpose": "A Back button (apple-look/LateBackButton.tsx) appears over the reader's loading view when a book takes long to open. That view had no way out. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself whether it is in front: our own hook told it a moment late, and the page was made anew after each of its sheets. The loading view is asked for its spinner, not the settings pages' card shapes."
+      "markers": 20,
+      "purpose": "The page stands in the reading theme (apple-look/ReaderTheme.tsx), from its first frame on. While the book opens, and when it is gone or would not open, there is a finished page with the way back (apple-look/reader/ReaderWaiting.tsx). The buttons are in the strip of an iPhone Duo, open and closed. After some days away the reader offers a recap (lofi/useRecapOffer.ts). The page asks the router itself what lies over it (apple-look/reader/pagesOver.ts): behind its sheets and the player it stays as it is, and it was made anew after each of them. It also stays while the app is away and nothing plays (apple-look/reader/pageStays.ts): it was made anew after every locked phone. While the player lies over it, the player has the say over speed, sounds and place. A tap on the page beside a sheet that does not dim it only closes the sheet. A book that would not open is said on the page alone, without an alert (lofi/bookPlayerPage.ts), also when it has a place: the page stood empty then."
+    },
+    {
+      "file": "applications/mobile/components/BookTransferFeedback.tsx",
+      "markers": 2,
+      "purpose": "The message about an import stands above the tab bar and the mini player (apple-look/overTabs.ts), not on them."
     },
     {
       "file": "applications/mobile/components/FontLoader.tsx",
@@ -127,13 +141,13 @@
     },
     {
       "file": "applications/mobile/components/LoginButton.tsx",
-      "markers": 6,
-      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure. It signs in at the address that a server has moved to (lofi/serverMove.ts), and says so when that is another reader than before."
+      "markers": 10,
+      "purpose": "An empty or incomplete server address is told instead of doing nothing, and closing the sign-in page is no failure. It signs in at the address that a server has moved to (lofi/serverMove.ts), and says so when that is another reader than before. The account sheet draws the button its own way (`as`), says itself what went wrong (`onError`) and stays open (`onDone`)."
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
-      "markers": 6,
-      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; keeps the splash screen until the first page is on the screen (apple-look/startPicture.ts), in its place beside an iPhone Duo's strip of buttons; loads apple-look/lostTouch.ts, so a button lets go when the finger does; and shows a failure at startup, which the splash screen covered, in a dialog that fits the screen."
+      "markers": 7,
+      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; keeps the splash screen until the first page is on the screen (apple-look/startPicture.ts), in its place beside an iPhone Duo's strip of buttons; loads apple-look/lostTouch.ts, so a button lets go when the finger does; shows a failure at startup, which the splash screen covered, in a dialog that fits the screen; and keeps the built-in OpenDyslexic chosen when a font of the user's own cannot be loaded."
     },
     {
       "file": "applications/mobile/components/ui/HideableView.tsx",
@@ -142,8 +156,8 @@
     },
     {
       "file": "applications/mobile/components/ui/icon.tsx",
-      "markers": 1,
-      "purpose": "Gives an icon filled with \"currentColor\" its own colour. That word is always black on the phone."
+      "markers": 2,
+      "purpose": "On iOS each icon is Apple's symbol for it (apple-look/symbolNames.ts). Gives an icon filled with \"currentColor\" its own colour, because that word is always black on the phone."
     },
     {
       "file": "applications/mobile/components/ui/menu.tsx",
@@ -197,8 +211,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/playerListeners.ts",
-      "markers": 4,
-      "purpose": "Removing the book that plays stops it first. It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
+      "markers": 5,
+      "purpose": "Removing the files a book plays from stops it first (lofi/removedFiles.ts). It played on with no player left to stop it. Removing it and swiping the small player away save the place that was reached (lofi/keepPlace.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/positionSyncListener.ts",
@@ -217,8 +231,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/themeListener.ts",
-      "markers": 4,
-      "purpose": "Cards get a colour that can be seen on the page (apple-look/cardColor.ts), and both the light and the dark look get the colours of their chosen theme (apple-look/themeColors.ts), so the app is right when the phone turns dark by itself."
+      "markers": 2,
+      "purpose": "The reading themes colour the reader's two themes and no longer the app's light and dark (apple-look/themeColors.ts), both at once, so the reader is right when the phone turns dark by itself. The look of the app's window follows the theme chosen under Appearance too."
     },
     {
       "file": "applications/mobile/store/persistence/files.ts",
@@ -247,28 +261,44 @@
     },
     {
       "file": "applications/mobile/modules/readium/ios/EPUBView.swift",
-      "markers": 12,
-      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped. The place is told, and so kept, also when no script says that the reader has arrived: at the start of a page that scrolls, and in a book of pictures. The script of a page also runs in the frames of a book of pictures, so taps work there, runs to its end in a chapter that is loaded ahead, and leaves the margins to React Native's layout."
+      "markers": 23,
+      "purpose": "A reader with no open book ignores changes that asked its pages for something and ended the app, and the bookmark button looks for the bookmark's sentence on the page, because a place in a playing book is not a page. The words of a new highlight are no longer selected, so its colour shows, and a tap on a highlight only opens its menu, above the line that was tapped. The place is told, and so kept, also when no script says that the reader has arrived: at the start of a page that scrolls, and in a book of pictures. The script of a page also runs in the frames of a book of pictures, so taps work there, runs to its end in a chapter that is loaded ahead, and leaves the margins to React Native's layout. A page that gets another size keeps its sentence on it and does not tell its place as a new one, a chapter with text is not loaded anew when the phone folds or turns, and two pages stand side by side only at an open phone's fold or on a wide phone's side (LofiReaderPage.swift). Highlights that come after the book has opened stay on the page, and a font whose name no address can hold no longer ends the app. Highlights and the sentence that is read aloud are drawn behind the words and not over them, in the colours of the reading theme (LofiMark.swift)."
+    },
+    {
+      "file": "applications/mobile/modules/readium/ios/ReadiumModule.swift",
+      "markers": 2,
+      "purpose": "Hands the reader the colours that highlights and the sentence that is read aloud have in the reading theme (LofiMark.swift). The page can be told to let go of the chosen words, when a touch beside it closes their menu."
+    },
+    {
+      "file": "applications/mobile/modules/readium/src/Readium.types.ts",
+      "markers": 2,
+      "purpose": "Names those colours among the reader's props (apple-look/reader/markColors.ts), and the call that lets go of the chosen words."
     }
   ],
   "allowedChanges": [
     "applications/mobile/app/(root)/_layout.tsx",
+    "applications/mobile/app/(root)/author/[uuid].tsx",
     "applications/mobile/app/(root)/book/[uuid].tsx",
+    "applications/mobile/app/(root)/collection/[uuid].tsx",
     "applications/mobile/app/(root)/custom-fonts.tsx",
     "applications/mobile/app/(root)/custom-theme/index.tsx",
     "applications/mobile/app/(root)/footnote.tsx",
     "applications/mobile/app/(root)/listen/[uuid].tsx",
     "applications/mobile/app/(root)/log.tsx",
+    "applications/mobile/app/(root)/narrator/[uuid].tsx",
     "applications/mobile/app/(root)/navigation-menu/_layout.tsx",
+    "applications/mobile/app/(root)/navigation-menu/bookmarks.tsx",
+    "applications/mobile/app/(root)/navigation-menu/highlights.tsx",
     "applications/mobile/app/(root)/navigation-menu/toc.tsx",
     "applications/mobile/app/(root)/reading-settings.tsx",
     "applications/mobile/app/(root)/search.tsx",
+    "applications/mobile/app/(root)/series/[uuid].tsx",
     "applications/mobile/app/(root)/speed-menu.tsx",
+    "applications/mobile/app/(root)/tag/[uuid].tsx",
     "applications/mobile/components/AudiobookCover.tsx",
     "applications/mobile/components/BookDescription.tsx",
     "applications/mobile/components/BookGrid.tsx",
     "applications/mobile/components/BookThumbnail.tsx",
-    "applications/mobile/components/BookTransferFeedback.tsx",
     "applications/mobile/components/ColorPickerDialog.tsx",
     "applications/mobile/components/CustomThemeEditor.tsx",
     "applications/mobile/components/DownloadingIndicator.tsx",
@@ -306,9 +336,11 @@
     "applications/mobile/components/ui/input.tsx",
     "applications/mobile/components/ui/popover.tsx",
     "applications/mobile/components/ui/select.tsx",
+    "applications/mobile/components/ui/slider.tsx",
     "applications/mobile/components/ui/switch.tsx",
     "applications/mobile/components/ui/tabs.tsx",
     "applications/mobile/components/ui/text.tsx",
+    "applications/mobile/hooks/useColorTheme.ts",
     "applications/mobile/package.json",
     "yarn.lock"
   ],

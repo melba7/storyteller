@@ -8,6 +8,7 @@ import { FullWindowOverlay as RNFullWindowOverlay } from "react-native-screens"
 
 import { Icon } from "@/components/ui/icon"
 import { NativeOnlyAnimatedView } from "@/components/ui/native-only-animated-view"
+import { TYPE } from "@/apple-look/type"
 import { cn } from "@/lib/utils"
 
 import { PortalContext } from "./portal-context"
@@ -80,7 +81,7 @@ function DialogContent({
         <DialogOverlay>
           <DialogPrimitive.Content
             className={cn(
-              "bg-popover z-50 mx-auto flex w-full max-w-full shrink flex-col gap-4 rounded-[20px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
+              "bg-popover z-50 mx-auto flex w-full max-w-full shrink flex-col gap-4 rounded-[26px] p-6 shadow-lg shadow-black/10 sm:max-w-lg",
               Platform.select({
                 web: "animate-in fade-in-0 zoom-in-95 duration-200",
               }),
@@ -140,10 +141,7 @@ function DialogTitle({
 }: DialogPrimitive.TitleProps & React.RefAttributes<DialogPrimitive.TitleRef>) {
   return (
     <DialogPrimitive.Title
-      className={cn(
-        "text-foreground text-[17px] leading-none font-semibold",
-        className,
-      )}
+      className={cn("text-foreground", TYPE.rowTitle, className)}
       {...props}
     />
   )
@@ -156,7 +154,7 @@ function DialogDescription({
   React.RefAttributes<DialogPrimitive.DescriptionRef>) {
   return (
     <DialogPrimitive.Description
-      className={cn("text-muted-foreground text-[15px]", className)}
+      className={cn("text-muted-foreground", TYPE.second, className)}
       {...props}
     />
   )

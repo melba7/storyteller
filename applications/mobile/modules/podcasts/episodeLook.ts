@@ -21,17 +21,6 @@ export function rowState(episode: Listened): RowState {
   return episode.positionSeconds > 0 ? "inProgress" : "unplayed"
 }
 
-/**
- * How much of the ring around the play button is filled, from 0 to 1. It is 0 for an
- * unplayed episode or an unknown length, and null for a played episode (no ring at all).
- */
-export function ringFraction(episode: Listened): number | null {
-  if (episode.played) return null
-  const { positionSeconds: position, durationSeconds: duration } = episode
-  if (duration === null || !(duration > 0) || !(position > 0)) return 0
-  return Math.min(1, position / duration)
-}
-
 export type MetaGlyph =
   | "none"
   | "played"
@@ -105,14 +94,16 @@ export function rowMeta({
 }
 
 /**
- * Whether a row has its own download button: for a feed episode that is not on the phone yet.
- * A preview episode and an added file have nothing to download.
+ * What stands in a row's or a card's place for the download, before its dots: a button until the
+ * episode is on the phone, then only the sign that it is. A preview episode and an added file have
+ * nothing to download.
  */
-export function showsRowDownload(
+export function downloadPlace(
   id: string,
   state: DownloadInfo["state"] | undefined,
-): boolean {
-  return !isPreviewId(id) && !isLocalEpisodeId(id) && state !== "downloaded"
+): "button" | "sign" | null {
+  if (isPreviewId(id) || isLocalEpisodeId(id)) return null
+  return state === "downloaded" ? "sign" : "button"
 }
 
 /** A show page's meta line: its first top-level category and its episode count. */
@@ -173,23 +164,4 @@ export function splitNotes(notes: string): NotesPart[] {
   }
   if (last < notes.length) parts.push({ type: "text", text: notes.slice(last) })
   return parts
-}
-
-const CLAMPED_LINES = 3
-const CHARS_PER_LINE = 45
-
-/**
- * Whether a description is probably longer than three lines, so it needs a More button.
- * A guess from the text's length and line breaks: measuring the clamped text on screen is
- * not reliable across platforms.
- */
-export function needsMore(description: string): boolean {
-  const lines = description
-    .split("\n")
-    .reduce(
-      (total, line) =>
-        total + Math.max(1, Math.ceil(line.length / CHARS_PER_LINE)),
-      0,
-    )
-  return lines > CLAMPED_LINES
 }

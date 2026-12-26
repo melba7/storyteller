@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's ads (see FORK.md).
 //
-// The words on the four ad switches in Profile, in the order they are shown.
+// The words on the four ad switches in Settings, in the order they are shown.
 import type { AdSkipSettings } from "./index"
 
 export type AdSwitchRow = {
@@ -12,22 +12,22 @@ export type AdSwitchRow = {
 export const AD_SWITCHES: readonly AdSwitchRow[] = [
   {
     key: "skipAds",
-    title: "Sponsor ads",
-    body: "Skips the ads other companies pay for.",
+    title: "Sponsor Ads",
+    body: "Paid for by other companies",
   },
   {
     key: "skipOwnPlugs",
-    title: "The hosts' own plugs",
-    body: "Skips the hosts asking for support: Patreon, merch, or a review.",
+    title: "The Hosts’ Own Plugs",
+    body: "Patreon, merch, a review",
   },
   {
     key: "skipPromos",
     title: "Promos",
-    body: "Skips promos for other shows, live events and subscriptions.",
+    body: "Other shows, live events, subscriptions",
   },
   {
     key: "skipCredits",
-    title: "Intros and credits",
-    body: "Skips the music and the thanks at the start and the end.",
+    title: "Intros and Credits",
+    body: "Music and thanks at the start and end",
   },
 ]

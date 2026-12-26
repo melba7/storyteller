@@ -25,10 +25,10 @@ const episode: ChartEpisode = {
 
 describe("trendingLine", () => {
   it("says how long ago and how long, as Apple's rows do", () => {
-    expect(trendingLine(episode, NOW)).toBe("20h ago · 3 h 33 min")
+    expect(trendingLine(episode, NOW)).toBe("20h ago · 3h 33m")
     expect(
       trendingLine({ ...episode, publishedAt: NOW - 30 * HOUR }, NOW),
-    ).toBe("1d ago · 3 h 33 min")
+    ).toBe("1d ago · 3h 33m")
   })
 
   it("leaves out what is unknown, and says the show's name with nothing known", () => {

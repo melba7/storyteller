@@ -69,7 +69,7 @@ export const AD_CHECK_PAUSED = "Ad check paused. Trying again soon"
  * prepared by the Mac, or the Mac's marks of the night before are found again in the phone's own
  * copy. The screens draw a Mac symbol beside these words.
  */
-export const MAC_MARKS = "Your Mac's marks"
+export const MAC_MARKS = "Your Mac’s marks"
 
 export function adsStatus(info: AdsInfo | undefined): string {
   if (!info) return ""
@@ -87,15 +87,15 @@ export function adsStatus(info: AdsInfo | undefined): string {
       const count = Math.max(0, Math.floor(info.count ?? 0))
       const found = count === 1 ? "1 ad found" : `${count} ads found`
       return info.unchecked === true
-        ? `${found}. Couldn't check some parts`
+        ? `${found}. Couldn’t check some parts`
         : found
     }
     case "noAds":
       return info.unchecked === true
-        ? "Couldn't check some parts for ads"
+        ? "Couldn’t check some parts for ads"
         : "No ads found"
     case "unavailable": {
-      const reason = info.reason ?? "Can't find ads"
+      const reason = info.reason ?? "Can’t find ads"
       // The reasons that belong to the phone ("Apple Intelligence is off") keep their words.
       return reason.startsWith(SEARCH_STOPPED) ? AD_CHECK_PAUSED : reason
     }
@@ -127,11 +127,6 @@ export function unavailableReason(map: AdsMap): string | null {
     if (info.reason && PHONE_REASONS.includes(info.reason)) return info.reason
   }
   return null
-}
-
-/** The line so far (the download's, then the transcript's) followed by the ads'. */
-export function withAds(line: string, info: AdsInfo | undefined): string {
-  return [line, adsStatus(info)].filter((part) => part !== "").join(" · ")
 }
 
 // MARK: The saved ads
@@ -357,16 +352,23 @@ export type AdRow = {
 /** What the "Ads found" list calls each sort. */
 const KIND_LABELS: Record<AdKind, string> = {
   ad: "Ad",
-  ownPlug: "Host plug",
+  ownPlug: "Host Plug",
   promo: "Promo",
   credits: "Credits",
 }
 
+const NO_NAMES: ReadonlyMap<number, string> = new Map()
+
 /**
  * The rows of the "Ads found" list, in order. Guesses are not listed. An unsure ad is listed
  * and skipped like a sure one. A kind the switches do not skip is listed as found, not skipped.
+ * `names` say who an ad is for that its finder gave no name, by its start (adNames.ts).
  */
-export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
+export function adRows(
+  file: AdsFile,
+  settings: AdSkipSettings,
+  names = NO_NAMES,
+): AdRow[] {
   return file.ads
     .filter((ad) => ad.confidence !== "guess")
     .map((ad) => {
@@ -376,6 +378,7 @@ export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
       const time = formatClock(ad.start)
       const length = formatClock(ad.end - ad.start)
       const kind = KIND_LABELS[ad.kind]
+      const advertiser = ad.advertiser || (names.get(ad.start) ?? "")
       return {
         key: String(ad.start),
         start: ad.start,
@@ -383,14 +386,14 @@ export function adRows(file: AdsFile, settings: AdSkipSettings): AdRow[] {
         time,
         until: formatClock(ad.end),
         kind,
-        advertiser: ad.advertiser,
+        advertiser,
         firstWords: ad.firstWords,
         skipped: !undone && allowed(settings, ad.kind),
         unsure: ad.confidence === "unsure",
         undone,
         label: [
           `${kind} at ${time}, ${length} long`,
-          ad.advertiser,
+          advertiser,
           ad.confidence === "unsure" ? "not sure" : "",
         ]
           .filter((part) => part !== "")
@@ -441,7 +444,7 @@ export function skipNoteBackLabels(seconds: number = SKIP_NOTE_BACK_SECONDS): {
   accessibility: string
 } {
   return {
-    text: `Back ${seconds} s`,
+    text: `Back ${seconds}s`,
     accessibility: `Back ${seconds} seconds, the skip went too far`,
   }
 }

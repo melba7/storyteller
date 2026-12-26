@@ -1,8 +1,16 @@
 // LOFI-FORK: the podcasts section's Home (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { orderUpNextShelf, rankTopShows } from "./home"
+import {
+  NEXT_LIMIT,
+  mightLike,
+  nextCards,
+  orderUpNextShelf,
+  rankTopShows,
+} from "./home"
+import { cardLine } from "./homeLook"
 import { SHOW_PLAYS_SQL, UP_NEXT_CANDIDATES_SQL } from "./homeSql"
+import type { UpNextItem } from "./index"
 import { type Show, type StoredEpisode, episodeFromRow } from "./library"
 import { addEpisode, addShow, openTestDatabase } from "./testDatabase"
 
@@ -20,6 +28,102 @@ function episode(values: Partial<StoredEpisode> & { id: string }) {
 
 const ids = (list: { episode: StoredEpisode }[]) =>
   list.map((entry) => entry.episode.id)
+
+describe("nextCards", () => {
+  const item = (id: string, values: Partial<UpNextItem> = {}): UpNextItem => ({
+    id,
+    showId: "s1",
+    url: `https://a.example/${id}.mp3`,
+    type: "audio/mpeg",
+    title: `Title ${id}`,
+    showTitle: "A Show",
+    artworkUrl: "https://a.example/cover.jpg",
+    duration: 1800,
+    position: 0,
+    notes: "<p>The first words.</p>",
+    ...values,
+  })
+  const shows = new Map([["s1", {}]])
+  const DAY = 24 * 60 * 60 * 1000
+
+  it("keeps the order of the queue, whatever the episodes' dates and places are", () => {
+    const queue = ["c", "a", "b"].map((id) => item(id))
+    const rows = [
+      episode({ id: "a", publishedAt: 9000 }),
+      episode({ id: "b", positionSeconds: 60, lastPlayedAt: 9000 }),
+      episode({ id: "c", publishedAt: 1 }),
+    ]
+    const cards = nextCards(queue, rows, shows)
+    expect(ids(cards)).toEqual(["c", "a", "b"])
+    expect(cards.map(({ kind }) => kind)).toEqual(["new", "new", "resume"])
+    expect(cards.map(({ queued }) => queued?.item.id)).toEqual(["c", "a", "b"])
+  })
+
+  it("shows the first nine of a long queue", () => {
+    const queue = Array.from({ length: 30 }, (_, n) => item(`e${n}`))
+    expect(NEXT_LIMIT).toBe(9)
+    expect(ids(nextCards(queue, [], shows))).toEqual(
+      queue.slice(0, 9).map(({ id }) => id),
+    )
+  })
+
+  it("stands at once from what the queue knows, and nothing but the date comes later", () => {
+    const now = 40 * DAY
+    const queue = [item("a", { position: 60 }), item("b")]
+    const known = {
+      title: "Title a",
+      notes: "<p>The first words.</p>",
+      imageUrl: "https://a.example/cover.jpg",
+      durationSeconds: 1800,
+      positionSeconds: 60,
+    }
+    const before = nextCards(queue, [], shows)
+    expect(before[0]!.episode).toMatchObject(known)
+    expect(before.map((card) => cardLine(card, now))).toEqual(["Resume", "New"])
+    const after = nextCards(
+      queue,
+      [
+        episode({ id: "a", ...known, lastPlayedAt: now - 5 * DAY }),
+        episode({ id: "b", publishedAt: now - DAY }),
+      ],
+      shows,
+    )
+    expect(after.map((card) => cardLine(card, now))).toEqual([
+      "Resume · 5d ago",
+      "New · 1d ago",
+    ])
+    // Neither is taken for an episode without a page while it is read.
+    for (const cards of [before, after]) {
+      expect(cards.map(({ queued }) => queued?.stored)).toEqual([true, true])
+    }
+  })
+
+  it("has a card without a page for an episode whose show is not in the library", () => {
+    const strangers = [
+      item("x", { showId: "gone" }),
+      item("y", { showId: null }),
+    ]
+    const cards = nextCards(strangers, [], shows)
+    expect(cards.map(({ queued }) => queued?.stored)).toEqual([false, false])
+    expect(cards[0]!.episode.title).toBe("Title x")
+    // An old queue names no show, but the library has the episode.
+    const [old] = nextCards(
+      [item("z", { showId: null })],
+      [episode({ id: "z" })],
+      shows,
+    )
+    expect(old!.queued?.stored).toBe(true)
+  })
+
+  it("says that a queued episode was played", () => {
+    const [card] = nextCards(
+      [item("a")],
+      [episode({ id: "a", played: true, positionSeconds: 1790 })],
+      shows,
+    )
+    expect(card!.kind).toBe("played")
+  })
+})
 
 describe("orderUpNextShelf", () => {
   it("puts episodes in progress first, the one played last first", () => {
@@ -81,6 +185,24 @@ describe("orderUpNextShelf", () => {
     )
     expect(orderUpNextShelf(many)).toHaveLength(20)
     expect(ids(orderUpNextShelf(many, 3))).toEqual(["e29", "e28", "e27"])
+  })
+
+  it("keeps half of the places for new episodes, however many were started", () => {
+    const started = Array.from({ length: 30 }, (_, i) =>
+      episode({ id: `r${i}`, positionSeconds: 5, lastPlayedAt: i }),
+    )
+    const fresh = Array.from({ length: 12 }, (_, i) =>
+      episode({ id: `n${i}`, showId: `show${i}`, publishedAt: i }),
+    )
+    const kinds = (list: ReturnType<typeof orderUpNextShelf>, kind: string) =>
+      list.filter((entry) => entry.kind === kind).length
+    const shelf = orderUpNextShelf([...started, ...fresh])
+    expect(shelf).toHaveLength(20)
+    expect(kinds(shelf, "new")).toBe(10)
+    // Fewer new ones leave their places to the started ones.
+    expect(
+      kinds(orderUpNextShelf([...started, ...fresh.slice(0, 2)]), "resume"),
+    ).toBe(18)
   })
 
   it("puts undated episodes after dated ones", () => {
@@ -213,5 +335,32 @@ describe("the plays SQL", () => {
     expect(db.prepare(SHOW_PLAYS_SQL).all()).toEqual([
       { show_id: "s1", last_at: 30 },
     ])
+  })
+})
+
+describe("mightLike", () => {
+  const show = (id: string) => ({
+    appleId: id,
+    title: id,
+    author: "",
+    feedUrl: `https://feeds.test/${id}`,
+    imageUrl: null,
+  })
+  const titles = (list: { title: string }[]) => list.map(({ title }) => title)
+
+  it("takes the categories in turn, and no show twice", () => {
+    const suggestions = [
+      { shows: ["n1", "n2", "n3"].map(show) },
+      { shows: ["c1", "n1", "c3"].map(show) },
+    ]
+    expect(titles(mightLike(suggestions))).toEqual([
+      "n1",
+      "c1",
+      "n2",
+      "n3",
+      "c3",
+    ])
+    expect(titles(mightLike(suggestions, 2))).toEqual(["n1", "c1"])
+    expect(mightLike([])).toEqual([])
   })
 })

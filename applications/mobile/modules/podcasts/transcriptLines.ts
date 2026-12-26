@@ -31,6 +31,9 @@ export function foldText(text: string): string {
     .toLowerCase()
 }
 
+/** The words that are looked for. */
+const wordsIn = (query: string) => foldText(query).split(/\s+/).filter(Boolean)
+
 /**
  * The indexes of the lines that contain the query (every word of it), in order. An empty
  * query finds nothing.
@@ -39,7 +42,7 @@ export function searchLines(
   lines: readonly TranscriptLine[],
   query: string,
 ): number[] {
-  const words = foldText(query).split(/\s+/).filter(Boolean)
+  const words = wordsIn(query)
   if (words.length === 0) return []
   const found: number[] = []
   lines.forEach((line, index) => {
@@ -47,6 +50,44 @@ export function searchLines(
     if (words.every((word) => text.includes(word))) found.push(index)
   })
   return found
+}
+
+/** A piece of a line: the words that were looked for, or what stands around them. */
+export interface LinePart {
+  text: string
+  found: boolean
+}
+
+/** A line cut at the words of the query, which are found as `searchLines` finds them. */
+export function partsOfLine(text: string, query: string): LinePart[] {
+  // Folding can drop letters, so each one that is left remembers where it stood.
+  let folded = ""
+  const from: number[] = []
+  let at = 0
+  for (const letter of text) {
+    const plain = foldText(letter)
+    folded += plain
+    for (let i = 0; i < plain.length; i += 1) from.push(at)
+    at += letter.length
+  }
+  from.push(text.length)
+  const lit = new Set<number>()
+  for (const word of wordsIn(query)) {
+    let start = folded.indexOf(word)
+    while (start >= 0) {
+      const end = from[start + word.length] ?? text.length
+      for (let i = from[start] ?? 0; i < end; i += 1) lit.add(i)
+      start = folded.indexOf(word, start + word.length)
+    }
+  }
+  const parts: LinePart[] = []
+  for (let i = 0; i < text.length; i += 1) {
+    const found = lit.has(i)
+    const last = parts[parts.length - 1]
+    if (last && last.found === found) last.text += text[i]
+    else parts.push({ text: text[i] ?? "", found })
+  }
+  return parts
 }
 
 /** The match after (or before) `current`, wrapping round; the first (last) when `current` is not one. */

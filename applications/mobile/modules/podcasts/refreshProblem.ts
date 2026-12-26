@@ -9,7 +9,7 @@ const MOST_NAMED = 3
  */
 export function refreshProblem(failed: readonly string[]): string {
   if (failed.length > MOST_NAMED) {
-    return `Couldn't refresh ${failed.length} shows. Check your connection.`
+    return `Couldn’t refresh ${failed.length} shows. Check your connection.`
   }
-  return `Couldn't refresh ${failed.join(", ")}.`
+  return `Couldn’t refresh ${failed.join(", ")}.`
 }

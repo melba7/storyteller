@@ -5,9 +5,14 @@
 // one stays in the tab you are in, and the link names that tab's group. The account sheet is a
 // separate stack over the tabs.
 
+import { type ListSource } from "./listSource"
+
 export type TabGroup = "(home)" | "(new)" | "(library)" | "(search)"
 
 const TABS: readonly TabGroup[] = ["(home)", "(new)", "(library)", "(search)"]
+
+/** Android has no tab bar for Books: there its pages lie over the book list, as upstream has them. */
+export const HAS_TABS = process.env.EXPO_OS !== "android"
 
 /** The tab's group when the screen is in New, Library or Search, else the Home tab's. */
 export function tabBase(segments: readonly string[]): string {
@@ -17,7 +22,7 @@ export function tabBase(segments: readonly string[]): string {
 
 export type PodcastHref = {
   pathname: string
-  params: { id: string }
+  params: { id: string; from?: string }
 }
 
 function withId(
@@ -40,11 +45,14 @@ export function settingsHref(
   return withId(segments, "show-settings", id)
 }
 
+/** An episode's page. `from` is the list it is opened from, which the open phone shows beside it. */
 export function episodeHref(
   segments: readonly string[],
   id: string,
+  from?: ListSource,
 ): PodcastHref {
-  return withId(segments, "episode", id)
+  const { pathname } = withId(segments, "episode", id)
+  return { pathname, params: from === undefined ? { id } : { id, from } }
 }
 
 /** A playlist's page (smart or hand-filled), in the tab you are in. */
@@ -63,6 +71,15 @@ export function playlistEditHref(
   return withId(segments, "playlist-edit", id)
 }
 
+/** Every show of one publisher, in the tab you are in. */
+export function publisherHref(segments: readonly string[], name: string) {
+  return {
+    pathname: `${tabBase(segments)}/publisher/[name]`,
+    // Encoded once more, as in `previewHref`: a "%" in a name would be read as code.
+    params: { name: encodeURIComponent(name) },
+  }
+}
+
 /** The pages without a parameter, in the tab you are in. */
 function page(name: string) {
   return (segments: readonly string[]): string => `${tabBase(segments)}/${name}`
@@ -73,6 +90,9 @@ export const historyHref = page("history")
 export const bookmarksHref = page("bookmarks")
 /** The queue page ("Up Next"): the queue, then the Home shelf's episodes. */
 export const upNextHref = page("up-next")
+/** Whether the page with these segments is the queue page. */
+export const isUpNext = (segments: readonly string[]) =>
+  segments.at(-1) === "up-next"
 export const savedHref = page("saved")
 export const latestHref = page("latest")
 /** The followed shows' grid, with its layouts, orders and Arrange. */
@@ -135,7 +155,7 @@ export const SEARCH_HREF = "/podcasts/(tabs)/(search)"
  */
 export const TRANSCRIPT_HREF = "/podcasts/transcript"
 
-/** The account sheet (Profile) and the Stats page inside it. */
+/** The account sheet (Settings) and the Stats page inside it. */
 export const ACCOUNT_HREF = "/podcasts/account"
 export const ACCOUNT_STATS_HREF = "/podcasts/account/stats"
 /** The "Ad skipping results" page, also inside the account sheet. */

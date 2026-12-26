@@ -49,6 +49,13 @@ function asLine({ key, type, props }: Item) {
   )
 }
 
+/** "…" stands last, wherever the page names it. */
+export function dotsLast(items: ReactNode[]): ReactNode[] {
+  const isDots = (item: ReactNode) =>
+    isValidElement<Partial<Item["props"]>>(item) && item.props.icon === DOTS
+  return [...items.filter((item) => !isDots(item)), ...items.filter(isDots)]
+}
+
 /**
  * A page's buttons with those of the strip in one "…" menu. Beside the tabs a closed iPhone Duo on
  * its side has room for the way back and one more, and iOS laid the others under the tabs, where

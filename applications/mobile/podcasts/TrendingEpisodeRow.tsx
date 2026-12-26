@@ -1,23 +1,21 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
-import { StyleSheet, View } from "react-native"
+import { View } from "react-native"
 
 import { Text } from "@/components/ui/text"
-import { EPISODE_COVER, EPISODE_ROW_HEIGHT } from "@/modules/podcasts/homeLook"
+import { END_OUT } from "@/modules/podcasts/episodeRowSize"
 import { previewHref, pushOnce } from "@/modules/podcasts/routes"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 import { chartPreview, trendingLine } from "@/modules/podcasts/trendingEpisode"
 
-import { Artwork } from "./Artwork"
 import { EpisodeMenu } from "./EpisodeMenu"
 import { PressableScale } from "./PressableScale"
-
-const LINE = { fontSize: 15, lineHeight: 20 }
-/**
- * The rows are a fixed 76 pt, so their text may grow only to 1.2 times (3 lines of 24 pt fit).
- * Past that the lines would overlap the next row.
- */
-const MAX_SCALE = 1.2
+import {
+  RESULT_WORDS,
+  ResultLine,
+  ResultWords,
+  useResultHeight,
+} from "./ResultRow"
 
 /** Apple's small grey "E" for an explicit episode. */
 function ExplicitMark() {
@@ -39,34 +37,31 @@ function ExplicitMark() {
 }
 
 /**
- * One trending episode as Apple draws it: the cover, the title on up to two lines, then how long
- * ago and how long ("20h ago · 3 h 33 min") with an "E" for an explicit one, and a "..." menu
- * (Share, Play Next, Play Last) when the lookup gave the episode's audio. A tap opens the show's
- * preview at that episode, where it plays, and the show can be followed, saved or downloaded.
- * A hairline sits under every row but the last of its group.
+ * An episode that is not in Mo's library, drawn as a result of Search is (ResultRow.tsx): the
+ * cover, the title on up to two lines, then how long ago and how long ("20h ago · 3h 33m") with
+ * an "E" for an explicit one, and "..." when the lookup gave the episode's audio. A tap opens the
+ * show's preview at that episode, where it plays, and the show can be followed. A faint line stands
+ * under every row but the last of its group. `line` replaces the quiet line.
  */
 export function TrendingEpisodeRow({
   episode,
   now,
   last,
+  line = trendingLine(episode, now),
 }: {
   episode: ChartEpisode
   now: number
   last: boolean
+  line?: string
 }) {
   const router = useRouter()
   const segments = useSegments()
-  const line = trendingLine(episode, now)
+  const height = useResultHeight()
   const preview = chartPreview(episode)
   return (
-    <View
-      className="border-border flex-row items-center"
-      style={{
-        height: EPISODE_ROW_HEIGHT,
-        borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
-      }}
-    >
+    <View className="flex-row items-center" style={{ height }}>
       <PressableScale
+        size="row"
         accessibilityRole="button"
         accessibilityLabel={[
           episode.title,
@@ -79,7 +74,7 @@ export function TrendingEpisodeRow({
         // The class widens the press area itself; the style only reaches the scaled view inside
         // it. Without the class the press area shrinks to the cover and the text gets no width.
         className="flex-1"
-        style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 12 }}
+        style={{ ...RESULT_WORDS, flex: 1 }}
         onPress={() =>
           pushOnce(
             router,
@@ -91,38 +86,19 @@ export function TrendingEpisodeRow({
           )
         }
       >
-        <Artwork
-          uri={episode.imageUrl}
-          size={EPISODE_COVER}
-          className="rounded-[8px]"
+        <ResultWords
+          imageUrl={episode.imageUrl}
+          title={episode.title}
+          line={line}
+          mark={episode.explicit ? <ExplicitMark /> : null}
         />
-        <View style={{ flex: 1 }}>
-          <Text
-            maxFontSizeMultiplier={MAX_SCALE}
-            numberOfLines={2}
-            className="font-semibold"
-            style={LINE}
-          >
-            {episode.title}
-          </Text>
-          <View className="flex-row items-center gap-1.5">
-            <Text
-              maxFontSizeMultiplier={MAX_SCALE}
-              className="text-muted-foreground shrink"
-              numberOfLines={1}
-              style={LINE}
-            >
-              {line}
-            </Text>
-            {episode.explicit ? <ExplicitMark /> : null}
-          </View>
-        </View>
       </PressableScale>
       {preview ? (
-        <EpisodeMenu episode={preview.episode} show={preview.show} />
-      ) : (
-        <View style={{ width: 8 }} />
-      )}
+        <View style={{ marginRight: -END_OUT }}>
+          <EpisodeMenu episode={preview.episode} show={preview.show} />
+        </View>
+      ) : null}
+      {last ? null : <ResultLine />}
     </View>
   )
 }

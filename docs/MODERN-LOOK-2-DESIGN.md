@@ -53,8 +53,9 @@ Fable; speed findings are in `docs/SPEED-AUDIT.md`.
       new keeps the old state, Up Next as a windowed list, notes cut in list
       reads, the Books list read ahead, error states, the switch's height, the
       last Podcasts tab kept.
-- [ ] N10. Pictures on the Mac (light, dark, accessibility-large, closed Duo,
-      side), two reviews, fixes.
+- [x] N10. Pictures on the Mac (light, dark, accessibility-large, closed Duo,
+      side), two reviews, fixes. Done with the redesign (AF1 and AF6 in
+      docs/PLAN.md).
 
 ## Picture checklist
 

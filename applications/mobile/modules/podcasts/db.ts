@@ -168,19 +168,47 @@ const searchIndex = createSearchIndex(
   wordsVersion,
 )
 
+/** Reads the words of all episodes now, for a field one is about to type into. */
+export function readSearchAhead(): void {
+  searchIndex.docs().catch(() => {})
+}
+
+/**
+ * Calls `then` once the search has the notes of all episodes too, or never when it has them now.
+ * The answer takes it back.
+ */
+export function onceNotesAreIn(then: () => void): () => void {
+  if (searchIndex.whole()) return () => {}
+  let wanted = true
+  searchIndex.docs().then(
+    () => {
+      if (wanted) then()
+    },
+    () => {},
+  )
+  return () => {
+    wanted = false
+  }
+}
+
 /**
  * Episodes of followed shows that match what was typed, best first (see fuzzySearch.ts).
- * Typos, the start of a word, the show's name and nearly the same words are allowed.
+ * Typos, the start of a word, the show's name and nearly the same words are allowed. It does not
+ * wait for the notes: until they are in, the titles and the shows answer (`onceNotesAreIn`).
  */
 export async function searchEpisodes(
   input: string,
   limit = SEARCH_LIMIT,
 ): Promise<EpisodeHit[]> {
-  const [docs, related] = await Promise.all([
-    searchIndex.docs(),
+  const [titles, related] = await Promise.all([
+    searchIndex.titles(),
     relatedWordsFor(input),
   ])
-  const ids = rankEpisodes(input, docs, limit, related)
+  let ids = rankEpisodes(input, titles, limit, related)
+  // Without a title that fits, "nothing found" has to wait for the notes.
+  if (ids.length === 0 && !searchIndex.whole()) {
+    ids = rankEpisodes(input, await searchIndex.docs(), limit, related)
+  }
   if (ids.length === 0) return []
   const query = hitsByIdsQuery(ids)
   const hits = new Map(

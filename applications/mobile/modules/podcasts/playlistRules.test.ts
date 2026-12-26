@@ -8,6 +8,7 @@ import {
   type PlaylistRules,
   type PlaylistSort,
   describeRules,
+  rulesUnderTitle,
   filterDownloaded,
   followedOnly,
   pageCapped,
@@ -276,6 +277,14 @@ describe("filterDownloaded", () => {
   })
 })
 
+describe("rulesUnderTitle", () => {
+  it("does not say the title again", () => {
+    const rules = { ...DEFAULT_RULES, played: ["inProgress" as const] }
+    expect(rulesUnderTitle(rules, "In Progress")).toBeUndefined()
+    expect(rulesUnderTitle(rules, "For the bus")).toBe("In progress")
+  })
+})
+
 describe("describeRules", () => {
   it("says every episode for no rules", () => {
     expect(describeRules(DEFAULT_RULES)).toBe("Every episode")
@@ -292,7 +301,7 @@ describe("describeRules", () => {
           shorterThan: 30,
         }),
       ),
-    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30 min · Saved")
+    ).toBe("2 shows · Unplayed · Last 2 weeks · Under 30m · Saved")
   })
 })
 

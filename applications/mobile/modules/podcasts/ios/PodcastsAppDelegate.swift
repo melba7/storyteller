@@ -13,9 +13,15 @@ public final class PodcastsAppDelegateSubscriber: ExpoAppDelegateSubscriber {
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
   ) -> Bool {
     MenuTapGuard.install()
+    PageSwipeGuard.install()
     SlowTapGuard.install()
     TabBarGuard.install()
     TabMarkGuard.install()
+    if #available(iOS 17.0, *) { PageTitleGuard.install() }
+    SearchFieldGuard.install()
+    PageTopGuard.install()
+    FirstPageGuard.install()
+    MovedPageGuard.install()
     CoverCopyGuard.install()
     TextNoticeGuard.install()
     PodcastDownloader.shared.start()

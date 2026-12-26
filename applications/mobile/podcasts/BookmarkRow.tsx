@@ -1,10 +1,9 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Bookmark as BookmarkIcon, Ellipsis } from "lucide-react-native"
-import { Alert, View } from "react-native"
+import { Flag } from "lucide-react-native"
+import { Alert, Pressable, View } from "react-native"
 
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
-import { Menu } from "@/components/ui/menu"
+import { HoldMenu } from "@/apple-look/HoldMenu"
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
 import {
   type Bookmark,
@@ -13,12 +12,19 @@ import {
   bookmarkQuote,
 } from "@/modules/podcasts/bookmarks"
 import { deleteBookmark, renameBookmark } from "@/modules/podcasts/dbBookmarks"
+import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
+import { CHOSEN, END_OUT, ORDER_ROW } from "@/modules/podcasts/episodeRowSize"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { formatTime } from "@/modules/podcasts/playbackRules"
 import { player } from "@/modules/podcasts/playerInstance"
+import { timedPress } from "@/modules/podcasts/routes"
 
-import { PressableScale } from "./PressableScale"
+import { Artwork } from "./Artwork"
+import { Ellipses } from "./EpisodeMenu"
+import { EpisodeMenuSurface } from "./EpisodeMenuSurface"
+import { SFIcon } from "./SFIcon"
+import { tap } from "./haptics"
 
 function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
@@ -32,88 +38,162 @@ export function playBookmark(
 ) {
   player
     .playFrom(episode, show, bookmark.positionSeconds)
-    .catch((cause: unknown) => tell("Couldn't play from the bookmark", cause))
+    .catch((cause: unknown) => tell("The Episode Didn’t Start", cause))
 }
 
 /**
- * One bookmark: its title or the words said there, its time (and a line about its episode when
- * `context` is given).
- * Tap to play from there; the menu renames or deletes it.
+ * Where the cover or the symbol stands. A bookmark's words can take five lines: these and its "…"
+ * then stay beside the first two, where they stand in a row of two lines.
+ */
+const PICTURE = {
+  marginTop: (ORDER_ROW.height - ORDER_ROW.picture) / 2,
+  height: ORDER_ROW.picture,
+  justifyContent: "center",
+} as const
+
+/** The same for a long press on the row and for its "…". */
+const MENU: MenuLayout = {
+  top: [
+    { id: "play", title: "Play from Here", icon: "play" },
+    { id: "rename", title: "Rename", icon: "pencil" },
+  ],
+  groups: [
+    [{ id: "delete", title: "Delete", icon: "trash", destructive: true }],
+  ],
+}
+
+/**
+ * One bookmark: a small quiet line with its time (and its episode when `context` is given), over
+ * its title or the words said there, and under a title those words. With `imageUrl` its episode's
+ * cover stands at the left, else the Library's symbol for bookmarks. Tap to play from there; the
+ * menu renames or deletes it.
  */
 export function BookmarkRow({
   bookmark,
   context,
+  imageUrl,
+  chosen = false,
+  last = false,
   onPlay,
 }: {
   bookmark: Bookmark
   context?: string
+  /** The cover of its episode, on a page with the bookmarks of several. */
+  imageUrl?: string | null
+  /** Its episode stands in the other half of the open phone. */
+  chosen?: boolean
+  /** The last row has no line under it. */
+  last?: boolean
   onPlay: () => void
 }) {
+  const tone = useTone()
   function rename() {
     Alert.prompt(
-      "Rename bookmark",
+      "Rename Bookmark",
       undefined,
       (title?: string) => {
         renameBookmark(bookmark, title ?? "").catch((cause: unknown) =>
-          tell("Couldn't rename the bookmark", cause),
+          tell("The Bookmark Couldn’t Be Renamed", cause),
         )
       },
       "plain-text",
       bookmark.title,
     )
   }
+  function select(id: string) {
+    if (id === "play") onPlay()
+    else if (id === "rename") rename()
+    else if (id === "delete") {
+      deleteBookmark(bookmark.id).catch((cause: unknown) =>
+        tell("The Bookmark Couldn’t Be Deleted", cause),
+      )
+    }
+  }
   const quote = bookmarkQuote(bookmark)
   return (
-    <View className="border-border flex-row items-center gap-2 border-b py-2">
-      <PressableScale
-        size="row"
-        className="active:bg-secondary flex-1 rounded-xl"
-        accessibilityRole="button"
-        accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
-        onPress={onPlay}
+    <HoldMenu layout={MENU} onSelect={select} onOpen={onPlay} row>
+      <Pressable
+        accessible={false}
+        className="flex-row"
+        style={[
+          { minHeight: ORDER_ROW.height, columnGap: ORDER_ROW.gap },
+          chosen
+            ? {
+                marginHorizontal: -CHOSEN.margin,
+                paddingHorizontal: CHOSEN.margin,
+                borderRadius: CHOSEN.corner,
+                backgroundColor: tone.card,
+              }
+            : null,
+        ]}
+        onPress={timedPress(() => {
+          tap()
+          onPlay()
+        })}
       >
-        <View className="min-h-11 flex-row items-center gap-3">
-          <Icon as={BookmarkIcon} size={20} className="text-primary" />
-          <View className="flex-1">
-            <Text className="font-semibold" numberOfLines={3}>
+        <View style={PICTURE}>
+          {imageUrl === undefined ? (
+            <SFIcon name="flag" size={19} color={tone.accent} fallback={Flag} />
+          ) : (
+            <Artwork
+              uri={imageUrl}
+              size={ORDER_ROW.picture}
+              className="rounded-[5px]"
+            />
+          )}
+        </View>
+        <View
+          className="flex-1 flex-row py-1.5"
+          style={
+            last || chosen
+              ? null
+              : { borderBottomWidth: 1, borderBottomColor: tone.line }
+          }
+        >
+          <View
+            className="flex-1 justify-center"
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={`Play from ${bookmarkLabel(bookmark)}`}
+            accessibilityState={{ selected: chosen }}
+          >
+            <Text
+              variant="date"
+              style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
+              numberOfLines={1}
+            >
+              {[formatTime(bookmark.positionSeconds), context]
+                .filter((part) => part !== undefined && part !== "")
+                .join(" \u00b7 ")}
+            </Text>
+            <Text
+              variant="queueTitle"
+              style={{ color: tone.ink }}
+              numberOfLines={2}
+            >
               {bookmarkHeadline(bookmark)}
             </Text>
             {quote === "" ? null : (
-              <Text className="text-sm" numberOfLines={3}>
+              <Text
+                variant="second"
+                style={{ color: tone.quiet }}
+                numberOfLines={2}
+              >
                 {quote}
               </Text>
             )}
-            <Text className="text-muted-foreground text-sm" numberOfLines={1}>
-              {[formatTime(bookmark.positionSeconds), context]
-                .filter((part) => part !== undefined && part !== "")
-                .join(" · ")}
-            </Text>
+          </View>
+          <View style={{ marginRight: -END_OUT }}>
+            <EpisodeMenuSurface
+              layout={MENU}
+              label={`More for ${bookmark.title}`}
+              onSelect={select}
+            >
+              <Ellipses />
+            </EpisodeMenuSurface>
           </View>
         </View>
-      </PressableScale>
-      <Menu
-        actions={[
-          { id: "rename", title: "Rename", onPress: rename },
-          {
-            id: "delete",
-            title: "Delete",
-            attributes: { destructive: true },
-            onPress: () => {
-              deleteBookmark(bookmark.id).catch((cause: unknown) =>
-                tell("Couldn't delete the bookmark", cause),
-              )
-            },
-          },
-        ]}
-      >
-        <Button
-          variant="ghost"
-          size="icon"
-          accessibilityLabel={`More for ${bookmark.title}`}
-        >
-          <Icon as={Ellipsis} size={20} className="text-muted-foreground" />
-        </Button>
-      </Menu>
-    </View>
+      </Pressable>
+    </HoldMenu>
   )
 }

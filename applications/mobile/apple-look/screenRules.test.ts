@@ -30,6 +30,20 @@ describe("the app's screens", () => {
     ).toEqual([join("apple-look", "SizedImage.tsx")])
   })
 
+  it("keep the place of what plays wherever a show can be followed", () => {
+    // An episode of a show that is not followed has an id of its own, under which nothing is saved.
+    // Once the show is followed only `adoptFollowedPreview` makes it the library's episode.
+    const follow = [...SCREENS, ...HOOKS].filter(([, code]) =>
+      imported(code, "@/modules/podcasts/dbFeeds").includes("subscribe"),
+    )
+    expect(follow.length).toBeGreaterThan(1)
+    expect(
+      follow
+        .filter(([, code]) => !code.includes("await adoptFollowedPreview("))
+        .map(([path]) => path),
+    ).toEqual([])
+  })
+
   it("lay out a page in one step when an iPhone Duo opens, and the one in front first", () => {
     // React Native has the window's new size up to half a second before what iOS keeps free at its
     // sides, so a page that reads both itself is laid out twice, the first time under the strip of
@@ -39,29 +53,21 @@ describe("the app's screens", () => {
     // nothing to lay out.
     const reads =
       /(?<!useWhenSeen\()\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(\)/
-    const textSize =
-      /\{ fontScale \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/g
     expect(
       [...SCREENS, ...HOOKS]
         .filter(
           ([path, code]) =>
             path.startsWith("podcasts") &&
-            (reads.test(code.replace(textSize, "")) ||
+            (reads.test(code) ||
               /useWhenSeen\(use(?:WindowDimensions|SafeAreaInsets)\(\)\)/.test(
                 code,
               )),
         )
         .map(([path]) => path),
     ).toEqual(
-      [
-        "EmptyState.tsx",
-        "PlayerClose.tsx",
-        "PlayerScreen.tsx",
-        "PlayerToolbar.tsx",
-        "SectionMenu.tsx",
-        "TranscriptScreen.tsx",
-        "useBarWord.ts",
-      ].map((name) => join("podcasts", name)),
+      ["SectionMenu.tsx", "SelectionBar.tsx"].map((name) =>
+        join("podcasts", name),
+      ),
     )
     expect(
       filesWith(
@@ -69,6 +75,29 @@ describe("the app's screens", () => {
         /<\/NativeTabs>\s*<\/WindowFrame>/,
       ),
     ).toEqual(filesWith(/<NativeTabs\b/))
+  })
+
+  it("ask for the text size alone where they need no more", () => {
+    // `useWindowDimensions` has it too, but draws what asks anew for every new size of the window.
+    // Rows, tiles, headings and bars asked so, and an iPhone Duo that was opened drew all four tabs
+    // once for nothing before the page got its new room. The stack around the app is the original's.
+    const askTheWindow =
+      /\{ fontScale(?:: \w+)? \} = useWindowDimensions\(\)|useWindowDimensions\(\)\.fontScale/
+    expect(
+      [...SCREENS, ...HOOKS]
+        .filter(([, code]) => askTheWindow.test(code))
+        .map(([path]) => path),
+    ).toEqual([join("app", "(root)", "_layout.tsx")])
+  })
+
+  it("never ask iOS where an iPhone Duo's strip is", () => {
+    // The answer comes from the main thread, and while the phone is being opened iOS holds that for
+    // half a second and more. JavaScript can stand still for as long at each change of the safe
+    // area. `useVerticalBarEdgeIOS` hears of it instead.
+    const asks = [...SCREENS, ...HOOKS].filter(([, code]) =>
+      /\bgetVerticalBarEdgeIOS\(/.test(code),
+    )
+    expect(asks.map(([path]) => path)).toEqual([])
   })
 
   it("open no menu of SwiftUI's", () => {
@@ -153,19 +182,30 @@ describe("the app's screens", () => {
     // it has followed, and its row waits meanwhile.
     expect(filesWith(/router\.push\(/)).toEqual([
       join("app", "(root)", "index.tsx"),
-      join("components", "BookThumbnail.tsx"),
       join("podcasts", "EpisodeMenu.tsx"),
-      join("podcasts", "EpisodePeek.tsx"),
+      join("podcasts", "FollowLinkRow.tsx"),
       join("podcasts", "PlayerMenu.tsx"),
       join("podcasts", "PodcastsHome.tsx"),
-      join("podcasts", "SearchShows.tsx"),
     ])
     // It goes by the time between the two fingers too, which the buttons tell.
     expect(filesWith(/onPress[=:][{ ]timedPress\(/)).toEqual([
       join("apple-look", "GroupedList.tsx"),
       join("apple-look", "SectionHeader.tsx"),
-      join("podcasts", "PodcastEpisode.tsx"),
+      join("apple-look", "books", "BigCard.tsx"),
+      join("apple-look", "books", "CarryOnButton.tsx"),
+      join("apple-look", "books", "PageLinks.tsx"),
+      join("apple-look", "settings", "PictureRow.tsx"),
+      join("apple-look", "settings", "StatsRow.tsx"),
+      join("podcasts", "BookmarkRow.tsx"),
+      join("podcasts", "EpisodeBody.tsx"),
+      join("podcasts", "EpisodeInformation.tsx"),
+      join("podcasts", "EpisodeRow.tsx"),
+      join("podcasts", "EpisodeSection.tsx"),
       join("podcasts", "PressableScale.tsx"),
+      join("podcasts", "QueueRowSwipe.tsx"),
+      join("podcasts", "SettingsGroup.tsx"),
+      join("podcasts", "ShowSwitches.tsx"),
+      join("podcasts", "ShowWords.tsx"),
     ])
   })
 
@@ -189,6 +229,17 @@ describe("the app's screens", () => {
     expect(
       filesWith(/>\s*(?:Save|Done|Cancel)\s*<\/Stack\.Toolbar\.Button>/),
     ).toEqual([])
+  })
+
+  it("offer Cancel in place of Back where something is saved", () => {
+    const save = /barWord\("Save", "checkmark"\)/
+    expect(filesWith(save)).toContain(join("podcasts", "PlaylistEditor.tsx"))
+    expect(
+      filesWith(
+        save,
+        /\bleft=\{\s*<Stack\.Toolbar\.Button\s+\{\.\.\.barWord\("Cancel", "xmark"\)\}/,
+      ),
+    ).toEqual(filesWith(save))
   })
 
   it("keep typed text in the middle of its field", () => {
@@ -226,6 +277,18 @@ describe("the app's screens", () => {
     expect(filesWith(/\bkey=\{\s*(?:numColumns|columns|width)\b/)).toEqual([])
   })
 
+  it("draw the first screen of a grid of covers, not ten rows of it", () => {
+    // A FlatList draws ten rows before its first picture unless it is told otherwise, and a row of
+    // a grid has two to four covers, each with a picture and a menu to hold. The Library tab made
+    // twenty of them behind links that fill its first screen, and Shows up to forty before its
+    // page slid in. iOS begins a slide only when all views of a page are made.
+    const grids = filesWith(/<FlatList\b/, /<GridRow\b/)
+    expect(grids.length).toBeGreaterThan(2)
+    expect(
+      filesWith(/<FlatList\b/, /<GridRow\b/, /\binitialNumToRender=\{/),
+    ).toEqual(grids)
+  })
+
   it("rest a sideways row on a whole card when an iPhone Duo opens or a phone turns", () => {
     // iOS keeps the points a row was moved by. The cards get another width, so these points end
     // in the middle of one. `useRestingCard` gives a row its steps and moves it.
@@ -260,15 +323,22 @@ describe("the app's screens", () => {
           (found) => `${found[1]}.tsx`,
         ),
       )
+    const settings = [...SCREENS.keys()].filter((path) =>
+      path.startsWith(join("apple-look", "settings")),
+    )
     expect(pages.length).toBeGreaterThan(0)
-    for (const page of pages)
+    expect(settings.length).toBeGreaterThan(20)
+    for (const page of [...pages, ...settings])
       expect(SCREENS.get(page), page).not.toMatch(/\bp[xlr]-safe/)
   })
 
   it("keep the book's page when a sheet over it closes", () => {
-    // Our own hook tells a moment later than `useSegments`. In between neither the page nor its
-    // sheet seemed to be open, so the page was thrown away and loaded again.
+    // Our own hook tells a moment later than the router. In between neither the page nor its sheet
+    // seemed to be open, so the page was thrown away and loaded again. Now one look at the router's
+    // stack answers both (apple-look/reader/pagesOver.test.ts).
     const reader = SCREENS.get(join("app", "(root)", "read", "[uuid].tsx"))!
-    expect(imported(reader, "expo-router")).toContain("useIsFocused")
+    expect(imported(reader, "expo-router")).toContain("useRootNavigationState")
+    expect(reader).toContain("readerBehind(")
+    expect(reader).not.toContain("useIsFocused")
   })
 })

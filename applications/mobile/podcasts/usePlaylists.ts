@@ -30,6 +30,23 @@ export function usePlaylist(id: string): Query<Playlist | null> {
   return useLibraryQuery(() => getPlaylist(id), `playlist:${id}`)
 }
 
+/**
+ * The playlist for its page: while its own read runs, this playlist's row from the list of
+ * playlists that Library holds already, so the page has its rows in the first frame. It is not in
+ * `usePlaylist`, because the editor starts from a fresh read.
+ */
+export function usePagePlaylist(id: string): Query<Playlist | null> {
+  const read = usePlaylist(id)
+  const listed = usePlaylists().data?.find((playlist) => playlist.id === id)
+  return useMemo(
+    () =>
+      read.loading && listed
+        ? { data: listed, loading: false, error: null }
+        : read,
+    [read, listed],
+  )
+}
+
 /** The episodes of a smart playlist, in its order, read again when the library changes. */
 export function useSmartEpisodes(
   playlist: Playlist | null | undefined,

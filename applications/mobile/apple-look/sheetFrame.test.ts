@@ -2,11 +2,12 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  clearAround,
+  FIELD_ROW,
   clearSides,
-  coverBeside,
+  fieldUnderTitle,
   fillsScreen,
   sheetFrame,
+  titleOver,
 } from "./sheetFrame"
 
 const upright = { width: 402, height: 874 }
@@ -32,18 +33,17 @@ describe("fillsScreen", () => {
   })
 })
 
-describe("coverBeside", () => {
-  it("is a phone on its side and an open iPhone Duo", () => {
-    expect(coverBeside(onItsSide)).toBe(true)
-    expect(coverBeside({ width: 678, height: 466 })).toBe(true)
-    expect(coverBeside({ width: 951, height: 669 })).toBe(true)
+describe("fieldUnderTitle", () => {
+  it("is so on a phone, a closed iPhone Duo and in Split View", () => {
+    expect(fieldUnderTitle(upright)).toBe(true)
+    expect(fieldUnderTitle({ width: 466, height: 678 })).toBe(true)
+    expect(fieldUnderTitle({ width: 678, height: 466 })).toBe(true)
+    expect(fieldUnderTitle({ width: 470, height: 669 })).toBe(true)
   })
 
-  it("is not a window with room for a large cover above the controls", () => {
-    expect(coverBeside(upright)).toBe(false)
-    expect(coverBeside({ width: 466, height: 678 })).toBe(false)
-    expect(coverBeside({ width: 669, height: 951 })).toBe(false)
-    expect(coverBeside({ width: 1180, height: 820 })).toBe(false)
+  it("is not so on the open phone, where the field stands beside the title", () => {
+    expect(fieldUnderTitle({ width: 951, height: 669 })).toBe(false)
+    expect(fieldUnderTitle({ width: 669, height: 951 })).toBe(false)
   })
 })
 
@@ -57,23 +57,6 @@ describe("clearSides", () => {
 
   it("keeps the least margin where nothing is in the way", () => {
     expect(clearSides(strip, 16)).toEqual({ paddingLeft: 16, paddingRight: 84 })
-  })
-})
-
-describe("clearAround", () => {
-  it("adds nothing to the sheet of an open iPhone Duo", () => {
-    expect(clearAround({ left: 0, right: 0 }, 16)).toEqual({
-      paddingLeft: 0,
-      paddingRight: 0,
-    })
-  })
-
-  it("adds what the rows' own margin leaves open", () => {
-    expect(clearAround(strip, 16)).toEqual({ paddingLeft: 0, paddingRight: 68 })
-    expect(clearAround(notch, 16)).toEqual({
-      paddingLeft: 46,
-      paddingRight: 46,
-    })
   })
 })
 
@@ -95,6 +78,18 @@ describe("sheetFrame", () => {
     })
   })
 
+  it("has room for the title and its round Close where there is one", () => {
+    for (const window of [upright, onItsSide]) {
+      const { top } = sheetFrame({
+        window,
+        insets: notch,
+        height: 289,
+        titled: true,
+      })
+      expect(top).toBe(68)
+    }
+  })
+
   it("fills it also when the sheet is only as high as what is in it", () => {
     expect(
       sheetFrame({ window: onItsSide, insets: notch, height: undefined })
@@ -103,5 +98,46 @@ describe("sheetFrame", () => {
     expect(
       sheetFrame({ window: upright, insets: notch, height: undefined }).height,
     ).toBeUndefined()
+  })
+})
+
+describe("titleOver", () => {
+  const closed = { width: 466, height: 678 }
+  const closedOnItsSide = { width: 678, height: 466 }
+  const open = { width: 951, height: 669 }
+
+  it("leaves the title to iOS where there is no strip", () => {
+    expect(titleOver({ strip: null, search: false, window: upright })).toBe(
+      null,
+    )
+    expect(titleOver({ strip: null, search: true, window: upright })).toBe(null)
+  })
+
+  it("has the page draw its title where the page begins, beside a strip", () => {
+    for (const strip of ["leading", "trailing"] as const) {
+      expect(titleOver({ strip, search: false, window: closed })).toBe(0)
+      expect(titleOver({ strip, search: true, window: open })).toBe(0)
+    }
+  })
+
+  it("has iOS draw the title over a search field, where it stands right", () => {
+    expect(titleOver({ strip: "trailing", search: true, window: closed })).toBe(
+      null,
+    )
+  })
+
+  it("has the page draw it over the field where iOS would begin at the strip", () => {
+    const window = closedOnItsSide
+    expect(titleOver({ strip: "leading", search: true, window })).toBe(
+      FIELD_ROW,
+    )
+    // The left app of a Split View.
+    expect(
+      titleOver({
+        strip: "leading",
+        search: true,
+        window: { width: 470, height: 669 },
+      }),
+    ).toBe(FIELD_ROW)
   })
 })

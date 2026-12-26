@@ -21,6 +21,7 @@ const on: PlayerMenuInput["on"] = {
   allBookmarks: noop,
   played: noop,
   settings: noop,
+  clearQueue: noop,
 }
 
 function input(extra: Partial<PlayerMenuInput> = {}): PlayerMenuInput {
@@ -30,6 +31,7 @@ function input(extra: Partial<PlayerMenuInput> = {}): PlayerMenuInput {
     played: false,
     hasChapters: true,
     hasShow: true,
+    hasQueue: false,
     on,
     ...extra,
   }
@@ -50,22 +52,49 @@ function allIds(actions: MenuAction[]): string[] {
 }
 
 describe("playerMenuActions", () => {
-  it("has at most 10 top-level rows with chapters and 9 without", () => {
-    expect(topRows(playerMenuActions(input())).length).toBeLessThanOrEqual(10)
+  it("has at most 11 top-level rows with chapters and 10 without", () => {
+    expect(topRows(playerMenuActions(input())).length).toBeLessThanOrEqual(11)
     expect(
       topRows(playerMenuActions(input({ hasChapters: false }))).length,
-    ).toBeLessThanOrEqual(9)
+    ).toBeLessThanOrEqual(10)
+  })
+
+  it("adds a bookmark with its second entry, not from inside another one", () => {
+    expect(topRows(playerMenuActions(input()))[1]).toMatchObject({
+      id: "bookmark",
+      title: "Add Bookmark",
+      image: "flag",
+    })
+  })
+
+  it("ends with Clear Up Next in red, only while something waits there", () => {
+    const actions = playerMenuActions(input({ hasQueue: true }))
+    expect(topRows(actions).at(-1)).toMatchObject({
+      title: "Clear Up Next",
+      image: "trash",
+      attributes: { destructive: true },
+    })
+    expect(topRows(actions)).toHaveLength(12)
+    // By itself, away from the entries for this episode.
+    expect(actions.at(-1)?.subactions).toHaveLength(1)
+    expect(allIds(playerMenuActions(input()))).not.toContain("clear-queue")
   })
 
   it("lays out the top level as four plain sections", () => {
     const actions = playerMenuActions(input())
     expect(actions.every((a) => a.displayInline && a.title === "")).toBe(true)
     expect(actions.map((a) => topRows([a]).map((r) => r.title))).toEqual([
-      ["Save Episode", "Share", "Add to Playlist"],
+      ["Save", "Add Bookmark", "Share", "Add to Playlist"],
       ["Go to Episode", "Go to Show"],
       ["Chapters", "Notes", "Bookmarks"],
       ["Mark as Played", "Show Settings"],
     ])
+  })
+
+  it("begins with how ad finding stands, when there is something to say", () => {
+    const [first, ...others] = playerMenuActions(input({ adLine: "3 ads" }))
+    expect(first?.title).toBe("3 ads")
+    expect(others.every((section) => section.title === "")).toBe(true)
   })
 
   it("keeps every feature reachable", () => {
@@ -98,8 +127,8 @@ describe("playerMenuActions", () => {
   it("names the share time and the save and played states", () => {
     const actions = playerMenuActions(input({ saved: true, played: true }))
     const titles = JSON.stringify(actions)
-    expect(titles).toContain("Share from here")
-    expect(titles).toContain("Unsave Episode")
+    expect(titles).toContain("Share from Here")
+    expect(titles).toContain("Unsave")
     expect(titles).toContain("Mark as Unplayed")
   })
 

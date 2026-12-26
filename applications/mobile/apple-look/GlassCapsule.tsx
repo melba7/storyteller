@@ -2,9 +2,10 @@
 import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect"
 import { type ReactNode } from "react"
 import { View, type ViewStyle } from "react-native"
-import { withUniwind } from "uniwind"
+import { useUniwind, withUniwind } from "uniwind"
 
 import { cn } from "@/lib/utils"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 // GlassView is not a React Native core view, so it needs Uniwind's wrapper to take classes. The
 // mapping is spelled out because Uniwind otherwise takes every prop whose name ends in "Style" for
@@ -23,9 +24,10 @@ type Props = {
 }
 
 /**
- * A rounded capsule with a soft shadow. On iOS 26 it is Liquid Glass; where
- * glass is not available (older iOS, Android) it is a plain `bg-secondary` view.
- * The caller lays out the children.
+ * A rounded capsule with a hint of a shadow. On iOS 26 it is Liquid Glass, light or dark like the
+ * theme around it and not like the phone: the reader can be white while iOS is dark. Where glass is
+ * not available (older iOS, Android) it is a plain `bg-secondary` view. The caller lays out the
+ * children.
  */
 export function GlassCapsule({
   children,
@@ -34,14 +36,17 @@ export function GlassCapsule({
   style,
 }: Props) {
   const glass = isLiquidGlassAvailable()
+  const { theme } = useUniwind()
 
   return (
     <View
-      className={cn("rounded-full shadow-lg shadow-black/20", wrapperClassName)}
+      className={cn("rounded-full", wrapperClassName)}
+      style={{ boxShadow: "0px 1px 10px rgba(0, 0, 0, 0.1)" }}
     >
       {glass ? (
         <StyledGlassView
           glassEffectStyle="regular"
+          colorScheme={isDarkTheme(theme) ? "dark" : "light"}
           className={cn("overflow-hidden rounded-full", className)}
           style={style}
         >

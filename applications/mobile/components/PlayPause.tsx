@@ -17,7 +17,7 @@ type Props = {
   size?: number | undefined
   automaticRewind?: boolean
   buttonSize?: ButtonProps["size"]
-  /** Colour class for the icon, for example "text-white" over the player's wash. */
+  /** Colour class for the icon, "text-primary-fill-foreground" on a filled ground. */
   iconClassName?: string
 }
 
@@ -30,9 +30,9 @@ export function PlayPause({
   const isPlaying = useAppSelector(getIsPlaying)
   const isLoading = useAppSelector(getIsAudioLoading)
   const spinnerColor = useCSSVariable(
-    iconClassName === "text-white"
-      ? "--color-primary-foreground"
-      : "--color-foreground",
+    iconClassName === "text-foreground"
+      ? "--color-foreground"
+      : "--color-primary-fill-foreground",
   ) as string
   // A big icon needs a bigger touch target than the button's standard one.
   const buttonStyle = size > 40 ? { height: size, width: size } : undefined

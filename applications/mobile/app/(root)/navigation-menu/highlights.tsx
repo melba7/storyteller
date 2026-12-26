@@ -13,7 +13,7 @@ export default function HighlightsScreen() {
   const { uuid, format } = useGlobalSearchParams<NavigationMenuParams>()
 
   return (
-    <View className="bg-background flex-1">
+    <View className="flex-1">
       <Highlights
         bookUuid={uuid}
         format={format}

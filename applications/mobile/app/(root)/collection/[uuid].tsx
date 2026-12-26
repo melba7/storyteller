@@ -12,7 +12,7 @@ export default function CollectionScreen() {
   const { uuid } = useLocalSearchParams() as { uuid: UUID }
 
   const { data: books = EMPTY_BOOKS } = useListBooksQuery()
-  const { data: collection } = useGetCollectionQuery({ uuid })
+  const { data: collection, isLoading } = useGetCollectionQuery({ uuid })
 
   const booksByCollection = useMemo(
     () =>
@@ -24,7 +24,11 @@ export default function CollectionScreen() {
     [collection, books],
   )
 
-  if (!collection) return null
-
-  return <BookGrid title={collection.name} books={booksByCollection} />
+  return (
+    <BookGrid
+      title={collection?.name ?? ""}
+      books={booksByCollection}
+      ready={!isLoading}
+    />
+  )
 }

@@ -218,3 +218,58 @@ describe("a long or pasted query", () => {
     expect(rankEpisodes("history of rome", docs, 5)).toHaveLength(5)
   })
 })
+
+describe("tokens, cut without the slow way of normalize", () => {
+  const PARTS = [
+    "a",
+    "Z",
+    "9",
+    " ",
+    ".",
+    "-",
+    "_",
+    "'",
+    "`",
+    "’",
+    "‘",
+    "é",
+    "e\u0301",
+    "Ñ",
+    "İ",
+    "ß",
+    "æ",
+    "–",
+    "—",
+    "\u00a0",
+    "…",
+    "“",
+    "日本",
+    "한",
+    "🎧",
+    "½",
+    "٣",
+    "\n",
+    "&",
+  ]
+  /** Always the same numbers, so that a fault can be found again. */
+  function numbers(seed: number) {
+    let last = seed
+    return (below: number) => {
+      last = (last * 16807) % 2147483647
+      return last % below
+    }
+  }
+
+  it("gives the same words as normalize, whatever the text", () => {
+    const next = numbers(7)
+    for (let round = 0; round < 4000; round++) {
+      const text = Array.from(
+        { length: 1 + next(12) },
+        () => PARTS[next(PARTS.length)],
+      ).join("")
+      expect(tokens(text), JSON.stringify(text)).toEqual(
+        normalize(text).split(" ").filter(Boolean),
+      )
+    }
+  })
+})

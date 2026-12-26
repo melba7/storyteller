@@ -3,9 +3,9 @@
 // New's top grid: the newest episodes of the followed shows, drawn as tiles with a long-press
 // preview.
 
-import { type MenuItem } from "./episodeMenuModel"
-import { dateWords, shortLength, stripHtml } from "./episodeRowLook"
-import { SHELF_GAP, SHELF_GUTTER } from "./homeLook"
+import { capsuleLook, dateWords, stripHtml } from "./episodeRowLook"
+import { SHELF_GAP } from "./homeLook"
+import { shortLength } from "./lengths"
 import { type Show, type StoredEpisode } from "./library"
 
 /** How many episodes the grid holds; the Latest page has the rest. */
@@ -17,19 +17,9 @@ export const GRID_ROW_GAP = 20
 /** The widest a grid column is planned to be, so a wide window gets more columns. */
 const COLUMN_PLAN = 192
 
-/** How many columns fit: two on a phone, more on a tablet or an unfolded window. */
+/** How many columns fit in the content's width: two on a phone, more on an unfolded one. */
 export function gridColumns(width: number): number {
-  return Math.max(
-    2,
-    Math.floor((width - 2 * SHELF_GUTTER + SHELF_GAP) / COLUMN_PLAN),
-  )
-}
-
-/** The side of a tile's square artwork for `columns` across `width`. */
-export function gridTileSize(width: number, columns: number): number {
-  return Math.floor(
-    (width - 2 * SHELF_GUTTER - SHELF_GAP * (columns - 1)) / columns,
-  )
+  return Math.max(2, Math.floor((width + SHELF_GAP) / COLUMN_PLAN))
 }
 
 export type LatestTile = {
@@ -41,7 +31,7 @@ export type LatestTile = {
   show: Show | null
   /** "17h ago · 42m": the date words and the length, whichever are known. */
   eyebrow: string
-  /** The show's name; empty when the show is not known. */
+  /** The show's name, for VoiceOver: the tile shows only the cover. Empty when it is not known. */
   showTitle: string
   played: boolean
 }
@@ -57,13 +47,46 @@ export type TilePreview = {
 
 const SNIPPET_MAX = 280
 
-function eyebrowOf(episode: StoredEpisode, now: number): string {
+/**
+ * The line over an episode's title: "17h ago · 42m", and "17h ago · 12m left" once it was started
+ * (what is left at `speed`).
+ */
+export function tileLine(
+  episode: StoredEpisode,
+  now: number,
+  speed = 1,
+): string {
+  const started = capsuleLook(episode, speed)
   return [
     dateWords(episode.publishedAt, now),
-    shortLength(episode.durationSeconds),
+    started.progress === null
+      ? shortLength(episode.durationSeconds)
+      : started.words,
   ]
     .filter((part) => part !== "")
     .join(" · ")
+}
+
+/** How wide a letter of that line is: 13 semibold with Bold Text, at the text size of Mo's phone. */
+const LETTER = { wide: 12.8, plain: 8.9, small: 5.6, thin: 3.6 } as const
+/** That size. */
+const STEP = 1.118
+
+function letterWidth(letter: string): number {
+  if (/[mMwW]/.test(letter)) return LETTER.wide
+  if (/[ l]/.test(letter)) return LETTER.thin
+  return /[·,.1ftr]/.test(letter) ? LETTER.small : LETTER.plain
+}
+
+/**
+ * That line where a round button stands at its end and leaves it `width`, at iOS's text size `scale`
+ * as far as the tile follows it. Where the whole line has no room it leaves out the length. It is
+ * never cut off.
+ */
+export function lineBeside(line: string, width: number, scale: number): string {
+  const wide = [...line].reduce((sum, letter) => sum + letterWidth(letter), 0)
+  if ((wide * scale) / STEP <= width) return line
+  return line.split(" · ")[0] ?? line
 }
 
 /** What the long-press preview card says about an episode. */
@@ -81,45 +104,35 @@ export function tilePreview(
   return {
     title: episode.title,
     showTitle: show?.title ?? "",
-    meta: eyebrowOf(episode, now),
+    meta: tileLine(episode, now),
     snippet,
   }
 }
 
-/**
- * The size of the long-press preview card. With notes it holds the art row, four lines of
- * title and six of notes, with the text up to 1.1 times its size; without notes it is shorter,
- * so the card has no empty lower half.
- */
-export function peekSize(preview: Pick<TilePreview, "snippet">): {
-  width: number
-  height: number
-} {
-  return { width: 320, height: preview.snippet === "" ? 224 : 364 }
-}
+/** How many letters surely fit on a line of the preview card. */
+const TITLE_LETTERS = 29
+const NOTES_LETTERS = 34
 
-/** The long-press menu on a tile: Apple's titles and symbols, in this order. */
-export function tileActions({ starred }: { starred: boolean }): MenuItem[] {
-  return [
-    { id: "play", title: "Play", icon: "play.fill" },
-    {
-      id: "next",
-      title: "Play Next",
-      icon: "text.line.first.and.arrowtriangle.forward",
-    },
-    {
-      id: "last",
-      title: "Play Last",
-      icon: "text.line.last.and.arrowtriangle.forward",
-    },
-    {
-      id: "save",
-      title: starred ? "Unsave" : "Save",
-      icon: starred ? "bookmark.fill" : "bookmark",
-    },
-    { id: "episode", title: "Go to Episode", icon: "info.circle" },
-    { id: "show", title: "Go to Show", icon: "dot.radiowaves.up.forward" },
-  ]
+/**
+ * The size of the long-press preview card, with the text at up to 1.2 times its size: the picture's
+ * row, the title on up to four lines and the notes on up to six. How many lines there are goes by
+ * the letters, so that a short title over short notes leaves no empty half, and the menu under the
+ * card has the room. Only the start of the notes is read: the whole of long ones takes long.
+ */
+export function peekSize(
+  title: string,
+  notes: string | null,
+): { width: number; height: number } {
+  const words = (notes ?? "")
+    .slice(0, 2000)
+    .replace(/<[^>]*>/g, "")
+    .trim()
+  const titleLines = Math.min(4, Math.ceil(title.length / TITLE_LETTERS))
+  const notesLines = Math.min(6, Math.ceil(words.length / NOTES_LETTERS))
+  return {
+    width: 340,
+    height: 108 + 26 * titleLines + (notesLines && 6 + 24 * notesLines),
+  }
 }
 
 /** The newest `cap` dated episodes as tiles, newest first. The input is not changed. */
@@ -148,7 +161,7 @@ export function latestShelfTiles(
         title: episode.title,
         episode,
         show: show ?? null,
-        eyebrow: eyebrowOf(episode, now),
+        eyebrow: tileLine(episode, now),
         showTitle: show?.title ?? "",
         played: episode.played,
       }

@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest"
 
 import {
+  type BulkAction,
+  bulkDone,
   bulkTargets,
   pickedEpisodes,
   selectAll,
@@ -123,5 +125,21 @@ describe("pickedEpisodes", () => {
 
   it("gives the very same episodes, not copies", () => {
     expect(pickedEpisodes(list, ["a"])[0]).toBe(list[0])
+  })
+})
+
+describe("bulkDone", () => {
+  it("says what was done and with how many", () => {
+    expect(bulkDone("played", 1)).toBe("1 episode marked as played")
+    expect(bulkDone("star", 3)).toBe("3 episodes saved")
+    expect(bulkDone("download", 2)).toBe("Downloading 2 episodes")
+    expect(bulkDone("queueLast", 2)).toBe("Added 2 episodes to Up Next")
+  })
+
+  it("says so when the action fits none of the picked episodes", () => {
+    const actions: BulkAction[] = ["played", "archive", "unstar"]
+    for (const action of actions)
+      expect(bulkDone(action, 0)).toBe("Nothing to change")
+    expect(bulkDone("download", 0)).toBe("Nothing to download")
   })
 })

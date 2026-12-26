@@ -1,8 +1,7 @@
 // LOFI-FORK: the podcasts section's Up Next (see FORK.md).
 //
 // Thin wrappers over the native module's Up Next functions. Where there is no native module
-// (Android, the web) the queue is empty and nothing can be added. Not imported by any test,
-// because the native module is not there; the rules are in upNext.ts.
+// (Android, the web) the queue is empty and nothing can be added. The rules are in upNext.ts.
 import { Podcasts, type UpNextItem } from "./index"
 import { type Show, type StoredEpisode } from "./library"
 import { queueItem } from "./upNext"
@@ -36,6 +35,19 @@ export async function moveInUpNext(from: number, to: number): Promise<void> {
 
 export async function removeFromUpNext(id: string): Promise<void> {
   await Podcasts?.removeFromUpNext(id)
+}
+
+/**
+ * Puts an item back at the place it was taken from. Swift adds at the top or the bottom only, so it
+ * goes down from the top. An episode that plays by now does not come back.
+ */
+export async function putBackInUpNext(
+  item: UpNextItem,
+  place: number,
+): Promise<void> {
+  await requeue(item, "next")
+  const [first] = await listUpNext()
+  if (first?.id === item.id) await moveInUpNext(0, place)
 }
 
 export async function clearUpNext(): Promise<void> {

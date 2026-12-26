@@ -256,6 +256,8 @@ export type EPUBViewProps = {
   textAlign?: "justify" | "left" | undefined
   fontFamily?: string | undefined
   readaloudColor?: string | undefined
+  /** LOFI-FORK: how each colour is drawn on this page's paper (apple-look/reader/markColors.ts). */
+  marks?: Record<string, { ground: string; line: string }> | undefined
   readaloudDecoratorStyle?: ReadaloudDecoratorStyle | undefined
   scrollMode?: boolean | undefined
   customFonts?: CustomFont[] | undefined
@@ -299,6 +301,7 @@ export type FragmentPageProportion = {
 export type EPUBViewRef = {
   goForward: () => Promise<void>
   goBackward: () => Promise<void>
+  clearSelection: () => Promise<void> // LOFI-FORK
   getFragmentPageProportion: (
     fragmentId: string,
   ) => Promise<FragmentPageProportion | null>

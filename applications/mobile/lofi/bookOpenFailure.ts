@@ -5,13 +5,17 @@
 // the reader kept the book's page hidden, and every reopen of the same book took the stuck flag for
 // a load still running. This wraps the listener's effect. A failure closes the book, so that a
 // second try opens it anew, says so, and then reports the error as before. The reader without a
-// book is an empty page that no swipe leaves, so the message leads out of it.
+// book is an empty page that no swipe leaves, so the message leads out of it. The player's page
+// says it itself, with the same way out (apple-look/bookPlayer/BookTrouble.tsx).
 import { router } from "expo-router"
 import { Alert } from "react-native"
 
+import { leaveForBook } from "@/apple-look/goToSection"
+import { readerIsUp } from "@/lofi/readerPage"
 import { bookshelfSlice } from "@/store/slices/bookshelfSlice"
 import { type UUID } from "@/uuid"
 
+import { bookPlayerIsUp } from "./bookPlayerPage"
 import { bookDidNotOpen, bookIsOpen } from "./playOnceOpen"
 
 /** What the wrapper needs from the listener's API. */
@@ -24,14 +28,16 @@ type OpenApi = {
 }
 
 function sayItWouldNotOpen(uuid: UUID) {
+  // The reader says it on its own page, with the way out (apple-look/reader/ReaderWaiting.tsx).
+  if (readerIsUp()) return
   Alert.alert(
-    "This book would not open",
+    "This Book Didn’t Open",
     "Its files may be missing or damaged. Remove it on its page, then download or import it again.",
     [
       {
-        text: "Go to its page",
+        text: "Go to Book",
         onPress: () => {
-          router.dismissTo({ pathname: "/book/[uuid]", params: { uuid } })
+          leaveForBook(router, uuid)
         },
       },
     ],
@@ -55,7 +61,7 @@ export function endLoadingOnFailure<
       // that is no longer loading is open already.
       if (!api.signal.aborted && api.getState().bookshelf.isAudioLoading) {
         api.dispatch(bookshelfSlice.actions.miniPlayerWidgetSwiped())
-        sayItWouldNotOpen(action.payload.bookUuid)
+        if (!bookPlayerIsUp()) sayItWouldNotOpen(action.payload.bookUuid)
       }
       throw error
     }

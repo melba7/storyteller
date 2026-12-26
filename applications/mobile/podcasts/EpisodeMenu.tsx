@@ -1,10 +1,18 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter } from "expo-router"
-import { Ellipsis } from "lucide-react-native"
-import { type ReactElement } from "react"
+import {
+  Archive,
+  Bookmark,
+  CircleCheck,
+  CircleMinus,
+  Ellipsis,
+  ListStart,
+} from "lucide-react-native"
+import { View } from "react-native"
 
-import { Button } from "@/components/ui/button"
-import { Icon } from "@/components/ui/icon"
+import { showToast } from "@/apple-look/Toast"
+import { useTone } from "@/apple-look/Tone"
+import { BUTTON } from "@/apple-look/look"
 import { setStarred } from "@/modules/podcasts/dbEpisodes"
 import {
   archiveEpisodes,
@@ -12,25 +20,35 @@ import {
 } from "@/modules/podcasts/dbSettings"
 import { downloadLook } from "@/modules/podcasts/downloads"
 import {
+  type MenuFacts,
   type MenuItem,
+  type MenuLayout,
   downloadIcon,
   menuLayout,
+  queuedLine,
 } from "@/modules/podcasts/episodeMenuModel"
 import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
+import { handOverEpisode } from "@/modules/podcasts/libraryQuery"
+import { type ListSource } from "@/modules/podcasts/listSource"
 import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { openPlayer } from "@/modules/podcasts/playerGate"
-import { markPlayed, usePlayerValue } from "@/modules/podcasts/playerInstance"
+import {
+  markPlayed,
+  player,
+  usePlayerValue,
+} from "@/modules/podcasts/playerInstance"
 import { isPreviewId } from "@/modules/podcasts/preview"
 import { episodeHref, showHref } from "@/modules/podcasts/routes"
 import { episodeShare } from "@/modules/podcasts/share"
 
 import { EpisodeMenuSurface } from "./EpisodeMenuSurface"
+import { SFIcon } from "./SFIcon"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { localFileActions } from "./localFileActions"
-import { pressDownload, useDownload } from "./useDownloads"
+import { pressDownload, useDownloadState } from "./useDownloads"
 import { addToUpNext, removeQueued, useQueued } from "./useUpNext"
 
 export function archiveAction(episode: StoredEpisode) {
@@ -47,6 +65,15 @@ export function archiveAction(episode: StoredEpisode) {
       )
     },
   }
+}
+
+/** Takes an episode out of Up Next and says so, with the way back. */
+export function takeOutOfUpNext(id: string) {
+  showToast({
+    text: "Removed from Up Next",
+    symbol: { name: "minus.circle", fallback: CircleMinus },
+    undo: removeQueued(id),
+  })
 }
 
 /** Save or Unsave (the data is still `starredAt`), for an episode in the library. */
@@ -91,7 +118,7 @@ export const DOWNLOAD_TITLES = {
  */
 export function downloadAction(
   episode: StoredEpisode,
-  info: DownloadInfo | undefined,
+  state: DownloadInfo["state"] | undefined,
 ) {
   if (
     Podcasts === null ||
@@ -100,6 +127,7 @@ export function downloadAction(
   ) {
     return null
   }
+  const info = state && { episodeId: episode.id, state, updatedAt: 0 }
   const look = downloadLook(info, episode.title)
   return {
     id: "download",
@@ -110,48 +138,44 @@ export function downloadAction(
   }
 }
 
-/** The "..." the menu opens from, in the row's grey. */
-function EllipsisButton({ episode }: { episode: StoredEpisode }) {
-  return (
-    <Button
-      variant="ghost"
-      size="icon"
-      className="size-11"
-      accessibilityLabel={`More for ${episode.title}`}
-    >
-      <Icon as={Ellipsis} size={20} className="text-muted-foreground" />
-    </Button>
-  )
+/** What an episode's menu shows and what its entries do. */
+export type EpisodeMenuState = {
+  layout: MenuLayout
+  /** The download entry; null when there is nothing to download or remove. */
+  download: MenuFacts["download"]
+  /** Does what the entry says. */
+  select: (id: string) => void
+}
+
+type Place = {
+  /** The page this menu is on: its own "Go to" entry is left out. */
+  here?: { episode?: boolean; show?: boolean } | undefined
+  /** A row of Up Next: its menu starts with Download and Remove. */
+  upNext?: boolean | undefined
+  /** False for a queued episode that the library no longer has. */
+  stored?: boolean | undefined
+  /** A row of a playlist: takes it out, and may give back what puts it in again. */
+  onRemove?: (() => void | (() => void)) | undefined
+  /** The list the row stands in, so its episode's page can show the list beside it. */
+  from?: ListSource | undefined
+  /** Shows the episode in the other half in place of opening its page. */
+  onChoose?: ((episodeId: string) => void) | undefined
 }
 
 /**
- * The menu on an episode: Apple's, with Save and Share across the top, then Play Next, Play
- * Last (for a queued one also Remove from Up Next) and Mark as Played; Go to Episode, Go to
- * Show, View Transcript (only for the episode in the player) and Add to Playlist; Archive (and an added file's Rename and Delete);
- * and Download, Cancel Download or Remove Download last. Nothing where there is no native
- * player. `children` replaces the grey "..." as what opens it, and `tint` colours it (the Home
- * card's colour).
+ * The one menu of an episode: what a long press on its row, the row's "…", the bars and the big
+ * cards open. It starts with what the row's swipes do (`episodeMenuModel` has the order), and the
+ * swipes themselves go through `select`. What an entry did is said in a short line at the bottom.
  */
-export function EpisodeMenu({
-  episode,
-  show,
-  children,
-  tint,
-  here,
-}: {
-  episode: StoredEpisode
-  show: Show | null
-  children?: ReactElement
-  tint?: string
-  /** The page this menu is on: its own "Go to" entry is left out. */
-  here?: { episode?: boolean; show?: boolean }
-}) {
+export function useEpisodeMenu(
+  episode: StoredEpisode,
+  show: Show | null,
+  { here, upNext = false, stored = true, onRemove, from, onChoose }: Place = {},
+): EpisodeMenuState {
   const router = useRouter()
   const queued = useQueued(episode.id)
-  const download = downloadAction(episode, useDownload(episode.id))
+  const download = downloadAction(episode, useDownloadState(episode.id))
   const inPlayer = usePlayerValue((view) => view.episode?.id === episode.id)
-  if (Podcasts === null) return null
-  const preview = isPreviewId(episode.id)
   const local = isLocalEpisodeId(episode.id) ? localFileActions(episode) : []
   const extra: MenuItem[] = local.map((entry) => ({
     id: entry.id,
@@ -159,49 +183,168 @@ export function EpisodeMenu({
     icon: entry.id === "rename" ? "pencil" : "trash",
     ...(entry.id === "delete-file" ? { destructive: true } : {}),
   }))
+  const downloadEntry = download
+    ? {
+        title: download.title,
+        destructive: download.destructive,
+        icon: download.icon,
+      }
+    : null
   const layout = menuLayout({
     starred: episode.starredAt !== null,
     played: episode.played,
     archived: episode.archived,
     queued: queued !== "",
-    preview,
+    preview: isPreviewId(episode.id) || !stored,
     transcript: inPlayer,
+    inPlayer,
+    upNext,
+    playlist: onRemove !== undefined,
+    downloads: from === "downloads",
     ...(here ? { here } : {}),
-    download: download
-      ? {
-          title: download.title,
-          destructive: download.destructive,
-          icon: download.icon,
-        }
-      : null,
+    download: downloadEntry,
     extra,
   })
+  const isQueued = queued !== ""
   const handlers: Record<string, () => void> = {
-    save: starAction(episode).onPress,
+    play: () => void player.playEpisode(episode, show),
+    save: () => {
+      starAction(episode).onPress()
+      const saved = episode.starredAt === null
+      showToast({
+        text: saved ? "Saved" : "Removed from Saved",
+        symbol: {
+          name: saved ? "bookmark.fill" : "bookmark.slash",
+          fallback: Bookmark,
+        },
+      })
+    },
     share: () => void shareContent(() => episodeShare(episode, show)),
-    next: () => addToUpNext(episode, show, "next"),
-    last: () => addToUpNext(episode, show, "last"),
-    "remove-queued": () => removeQueued(episode.id),
-    played: playedAction(episode).onPress,
-    episode: () => router.push(episodeHref(lastTabSegments(), episode.id)),
+    next: () => queue("next"),
+    last: () => queue("last"),
+    "remove-queued": () => takeOutOfUpNext(episode.id),
+    "remove-listed": () => {
+      const undo = onRemove?.()
+      showToast({
+        text: "Removed from the Playlist",
+        symbol: { name: "minus.circle", fallback: CircleMinus },
+        ...(undo ? { undo } : {}),
+      })
+    },
+    played: () => {
+      playedAction(episode).onPress()
+      showToast({
+        text: episode.played ? "Marked as Unplayed" : "Marked as Played",
+        symbol: { name: "checkmark.circle", fallback: CircleCheck },
+        // The mark forgets the place and takes the episode out of Up Next, so only one that had
+        // neither comes back as it was.
+        ...(!episode.played && !(episode.positionSeconds > 0) && !isQueued
+          ? { undo: playedAction({ ...episode, played: true }).onPress }
+          : {}),
+      })
+    },
+    episode: () => {
+      if (onChoose) return onChoose(episode.id)
+      handOverEpisode(episode)
+      router.push(episodeHref(lastTabSegments(), episode.id, from))
+    },
     show: () => router.push(showHref(lastTabSegments(), episode.showId)),
     transcript: () => {
       // Only offered for the episode the player has loaded, which has the transcript.
       openPlayer(router, "transcript")
     },
     playlist: () => void chooseAndAddToPlaylist(episode, show),
-    archive: archiveAction(episode).onPress,
+    archive: () => {
+      archiveAction(episode).onPress()
+      showToast({
+        text: episode.archived ? "Unarchived" : "Archived",
+        symbol: { name: "archivebox", fallback: Archive },
+        undo: archiveAction({ ...episode, archived: !episode.archived })
+          .onPress,
+      })
+    },
     ...(download ? { download: download.onPress } : {}),
     ...Object.fromEntries(local.map((entry) => [entry.id, entry.onPress])),
   }
+
+  function queue(place: "next" | "last") {
+    addToUpNext(episode, show, place)
+    showToast({
+      text: queuedLine(place, isQueued),
+      symbol: {
+        name: "text.line.first.and.arrowtriangle.forward",
+        fallback: ListStart,
+      },
+      upNext: true,
+      // One that was queued already has only moved, and its old place is not known any more.
+      ...(isQueued ? {} : { undo: () => removeQueued(episode.id) }),
+    })
+  }
+
+  return {
+    layout,
+    download: downloadEntry,
+    select: (id) => handlers[id]?.(),
+  }
+}
+
+/** The "…" of a row or a card, 44 to touch. */
+export function Ellipses({ tint }: { tint?: string | undefined }) {
+  const { quiet } = useTone()
+  return (
+    <View
+      className="items-center justify-center"
+      style={{ width: BUTTON.touch, height: BUTTON.touch }}
+    >
+      <SFIcon
+        name="ellipsis"
+        size={17}
+        color={tint ?? quiet}
+        fallback={Ellipsis}
+      />
+    </View>
+  )
+}
+
+/** The dots that open an episode's menu, for whoever has its state already (a row, a card). */
+export function EpisodeMenuButton({
+  menu,
+  title,
+  tint,
+}: {
+  menu: EpisodeMenuState
+  title: string
+  tint?: string | undefined
+}) {
   return (
     <EpisodeMenuSurface
-      layout={layout}
-      label={`More for ${episode.title}`}
+      layout={menu.layout}
+      label={`More for ${title}`}
       tint={tint}
-      onSelect={(id) => handlers[id]?.()}
+      onSelect={menu.select}
     >
-      {children ?? <EllipsisButton episode={episode} />}
+      <Ellipses />
     </EpisodeMenuSurface>
   )
+}
+
+/**
+ * The menu on an episode, opened by a tap (see `useEpisodeMenu`). Nothing where there is no native
+ * player. `tint` colours it.
+ */
+export function EpisodeMenu({
+  episode,
+  show,
+  tint,
+  here,
+}: {
+  episode: StoredEpisode
+  show: Show | null
+  tint?: string
+  /** The page this menu is on: its own "Go to" entry is left out. */
+  here?: { episode?: boolean; show?: boolean }
+}) {
+  const menu = useEpisodeMenu(episode, show, { here })
+  if (Podcasts === null) return null
+  return <EpisodeMenuButton menu={menu} title={episode.title} tint={tint} />
 }

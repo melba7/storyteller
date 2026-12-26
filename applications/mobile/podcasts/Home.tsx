@@ -1,252 +1,262 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { useRouter, useSegments } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { CloudOff, Podcast } from "lucide-react-native"
-import { useMemo } from "react"
+import { CloudOff, Podcast, WifiOff } from "lucide-react-native"
 import { RefreshControl, ScrollView, View } from "react-native"
 
+import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
+import { SPACE } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { BelowFirstScreen } from "@/apple-look/useWhenSeen"
-import { Text } from "@/components/ui/text"
-import { planChartLists } from "@/modules/podcasts/chartLists"
-import { homeSections } from "@/modules/podcasts/connection"
-import { topShowCaption, updateCadence } from "@/modules/podcasts/homeLook"
+import { rideBesideHeading, updateCadence } from "@/modules/podcasts/homeLook"
 import { badgeCount } from "@/modules/podcasts/libraryView"
-import { onPhoneEntries } from "@/modules/podcasts/onPhone"
 import {
   NEW_HREF,
   SEARCH_HREF,
+  historyHref,
+  latestHref,
   pushOnce,
   showHref,
   showsHref,
   upNextHref,
 } from "@/modules/podcasts/routes"
 
-import { CategoryTiles } from "./CategoryTiles"
-import { useOpenPreview } from "./ChartRow"
-import { ChartShelves } from "./ChartShelves"
+import { useChartHref } from "./ChartRow"
+import { ContinueShelf, ContinueSkeleton } from "./ContinueShelf"
 import { EmptyState } from "./EmptyState"
+import {
+  EpisodeCardShelf,
+  EpisodeCardsSkeleton,
+  NextCards,
+} from "./EpisodeCardShelf"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { ReadyBar } from "./ReadyBar"
 import { ScreenBar } from "./ScreenBar"
 import { SectionHeader } from "./SectionHeader"
-import { ShelfSkeleton } from "./ShelfSkeleton"
-import { ShowShelf } from "./ShowShelf"
-import { UpNextShelf } from "./UpNextShelf"
-import { UpNextSkeleton } from "./UpNextSkeleton"
-import { useEpisodesByIds, useShowActivity, useShows } from "./hooks"
-import { useChartLists } from "./useChartLists"
-import { useOffline } from "./useConnection"
-import { useFinishedDownloads } from "./useDownloads"
-import {
-  useShowDates,
-  useTopShows,
-  useUpNextShelf,
-  useYouMightLike,
-} from "./useHome"
+import { ShowShelf, ShowShelfSkeleton } from "./ShowShelf"
+import { useShowActivity } from "./hooks"
+import { useHeldPlace } from "./useHeldPlace"
+import { useHome } from "./useHome"
 import { usePageFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 import { useRefreshShows } from "./useRefreshShows"
 
 /**
- * The Home tab: "Up Next >" (a shelf of cards: episodes in progress, then the newest unplayed
- * one of each show), "Your Top Shows >" and "You Might Like >", then Apple's charts (Top Shows and eight
- * categories) and the category tiles. Pull down to refresh the feeds and retry the charts.
+ * The Home tab, what is Mo's own: "Up Next >" as big cards, with what is ready for the ride at the
+ * end of that row or under it, "Continue Playing >", "Your Top Shows >" and "You Might Like >". The newest episodes are on
+ * New, which the app opens on; here they stand only while nothing is queued. Without a connection
+ * "On Your Phone" comes first. Pull down to read the feeds again.
  */
 export function Home() {
   const statusBarStyle = useStatusBarStyle()
-  const frame = usePageFrame()
   const router = useRouter()
   const segments = useSegments()
-  const openPreview = useOpenPreview()
-  const refresh = useRefreshShows()
-  const shows = useShows()
-  const showById = new Map((shows.data ?? []).map((show) => [show.id, show]))
-  const shelfQuery = useUpNextShelf()
-  const shelfData = shelfQuery.data
-  const shelf = shelfData ?? []
-  const top = useTopShows()
-  const dates = useShowDates()
-  const mightLike = useYouMightLike()
-  // The charts wait for the followed shows, because those decide which categories come first.
-  const lists = useMemo(
-    () => planChartLists(shows.data ?? [], "home"),
-    [shows.data],
-  )
+  const hrefFor = useChartHref()
+  const { left, right, width } = usePageFrame()
+  const fontScale = useFontScale()
+  const { refreshing, problem, refresh } = useRefreshShows()
   const activity = useShowActivity().data
-  // A library that could not be read is not an empty one.
-  const noShows =
-    !shows.loading && !shows.error && (shows.data ?? []).length === 0
-  // A failed read must not leave the loading shapes up for ever.
-  const upNextLoading =
-    !noShows && (shows.loading || (!shelfData && !shelfQuery.error))
-  const offline = useOffline()
-  const charts = useChartLists(
-    lists.map((list) => list.id),
-    !shows.loading && !offline,
-  )
-  // With no connection Home leads with what is on the phone.
-  // Only finished downloads: the whole of Home must not draw again at every progress step.
-  const downloads = useFinishedDownloads()
-  const finished = useMemo(
-    () => (offline ? downloads : []),
-    [offline, downloads],
-  )
-  const downloadedEpisodes = useEpisodesByIds(
-    useMemo(() => finished.map((info) => info.episodeId), [finished]),
-  )
-  const onPhone = useMemo(
-    () =>
-      onPhoneEntries(
-        finished,
-        downloadedEpisodes.data ?? [],
-        new Set((shelfData ?? []).map((entry) => entry.episode.id)),
-      ),
-    [finished, downloadedEpisodes.data, shelfData],
-  )
-  const section = homeSections({
-    offline,
-    empty: noShows,
-    shelf: shelf.length,
-    onPhone: onPhone.length,
-    topShows: top.length,
-    mightLike: mightLike.length,
-  })
+  const held = useHeldPlace()
+  const room = useFreeHeight()
+  const { shows, showById, loading, has, ...home } = useHome()
+  const go = (href: string) => () => pushOnce(router, href)
+  // The first heading stands close under the switch, and what is wrong is said there.
+  const headings = [
+    has.onPhone && "phone",
+    has.upNext && "queue",
+    has.latest && "latest",
+    has.continuePlaying && "continue",
+    has.topShows && "top",
+  ]
+  const firstOne = headings.find((name) => name !== false)
+  const heading = (name: string) =>
+    name === firstOne
+      ? { first: true, line: problem ?? has.offlineLine ?? undefined }
+      : {}
+  // A line under the heading keeps the ride's own there too.
+  const rideAtEnd =
+    rideBesideHeading(width, fontScale) && !heading("queue").line
 
   return (
     <>
       <ScrollView
+        {...held}
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingBottom: 24 }}
+        contentContainerStyle={{
+          minHeight: room,
+          paddingBottom: SPACE.shelves,
+        }}
         refreshControl={
           <RefreshControl
-            refreshing={refresh.refreshing}
-            onRefresh={() => {
-              charts.retry()
-              void refresh.refresh()
-            }}
+            refreshing={refreshing}
+            onRefresh={() => void refresh()}
           />
         }
       >
+        <PageTitle account>Home</PageTitle>
         <SectionSwitch current="podcasts" />
-        {refresh.problem ? (
-          <View
-            className="bg-destructive/10 mt-2 rounded-xl p-3"
-            style={{ marginLeft: frame.left, marginRight: frame.right }}
-          >
-            <Text
-              className="text-destructive text-sm"
-              accessibilityRole="alert"
-            >
-              {refresh.problem}
-            </Text>
-          </View>
-        ) : null}
-        {section.offlineLine ? (
-          <Text
-            className="text-muted-foreground px-safe-or-4 plus:px-safe-or-5 pt-3 text-sm"
-            accessibilityRole="alert"
-          >
-            {section.offlineLine}
-          </Text>
-        ) : null}
         {shows.error ? (
-          <View className="px-safe-or-4 plus:px-safe-or-5">
+          // A library that could not be read is not an empty one.
+          <InTheRoom>
             <EmptyState
               icon={CloudOff}
               tone="error"
-              title="Couldn't read your shows"
+              title="Your Shows Couldn’t Be Read"
               body={shows.error}
-              action={{
-                label: "Try again",
-                onPress: () => {
-                  charts.retry()
-                  void refresh.refresh()
-                },
-              }}
+              action={{ label: "Try Again", onPress: () => void refresh() }}
             />
-          </View>
-        ) : null}
-        {section.emptyState ? (
-          <View className="px-safe-or-4 plus:px-safe-or-5">
+          </InTheRoom>
+        ) : has.emptyState ? (
+          <InTheRoom>
             <EmptyState
               icon={Podcast}
-              title="No podcasts yet"
+              title="No Shows Yet"
               body="Search for a show, or paste its RSS or Apple Podcasts link."
               action={{
-                label: "Find a podcast",
+                label: "Find a Show",
                 onPress: () => router.navigate(SEARCH_HREF),
               }}
             />
-          </View>
+          </InTheRoom>
+        ) : firstOne === undefined && has.offlineLine ? (
+          // Nothing to say it above: no shelf has anything to show.
+          <InTheRoom>
+            <EmptyState
+              icon={WifiOff}
+              title="You’re Offline"
+              body="New episodes appear when you are back online."
+              action={{ label: "Try Again", onPress: () => void refresh() }}
+            />
+          </InTheRoom>
         ) : null}
-        {upNextLoading || section.upNext ? (
+
+        {has.onPhone ? (
+          <>
+            <SectionHeader title="On Your Phone" {...heading("phone")} />
+            <EpisodeCardShelf
+              entries={home.onPhone}
+              showById={showById}
+              from="downloads"
+            />
+          </>
+        ) : null}
+
+        {has.upNext ? (
           <>
             <SectionHeader
               title="Up Next"
-              onPress={() => pushOnce(router, upNextHref(segments))}
+              {...heading("queue")}
+              onPress={go(upNextHref(segments))}
+              {...(rideAtEnd ? { end: <ReadyBar atEnd /> } : {})}
             />
-            <ReadyBar inset />
-            {upNextLoading ? (
-              <UpNextSkeleton />
+            {rideAtEnd ? null : (
+              <View
+                style={{
+                  paddingLeft: left,
+                  paddingRight: right,
+                  // It belongs to its heading and stands close under it.
+                  marginTop: 2 - SPACE.underHeading,
+                  marginBottom: SPACE.underHeading - 4,
+                }}
+              >
+                <ReadyBar />
+              </View>
+            )}
+            {shows.loading || home.queue.length === 0 ? (
+              <EpisodeCardsSkeleton />
             ) : (
-              <UpNextShelf entries={shelf} showById={showById} />
+              <NextCards queue={home.queue} showById={showById} />
             )}
           </>
         ) : null}
-        {section.onPhone ? (
-          <>
-            <SectionHeader title="On Your Phone" />
-            <UpNextShelf entries={onPhone} showById={showById} />
-          </>
-        ) : null}
-        {shows.loading ? (
-          <>
-            <SectionHeader title="Your Top Shows" />
-            <ShelfSkeleton />
-          </>
-        ) : section.topShows ? (
+
+        {has.latest ? (
           <>
             <SectionHeader
-              title="Your Top Shows"
-              onPress={() => pushOnce(router, showsHref(segments))}
+              title="Latest Episodes"
+              {...heading("latest")}
+              onPress={go(latestHref(segments))}
             />
-            <ShowShelf
-              shows={top.map((show) => ({
-                key: show.id,
-                imageUrl: show.imageUrl,
-                title: topShowCaption(show),
-                caption: updateCadence(dates?.get(show.id) ?? [], Date.now()),
-                href: showHref(segments, show.id),
-                unplayed: badgeCount(activity?.[show.id], show.addedAt),
-              }))}
-            />
+            {loading ? (
+              <EpisodeCardsSkeleton />
+            ) : (
+              <EpisodeCardShelf
+                entries={home.fresh}
+                showById={showById}
+                from="latest"
+              />
+            )}
           </>
         ) : null}
-        {section.mightLike ? (
-          <>
-            <SectionHeader
-              title="You Might Like"
-              onPress={() => router.navigate(NEW_HREF)}
-            />
-            <ShowShelf
-              shows={mightLike.map((show) => ({
-                key: show.feedUrl,
-                imageUrl: show.imageUrl,
-                title: show.title,
-                caption: show.author,
-                onPress: () => openPreview(show.feedUrl),
-              }))}
-            />
-          </>
-        ) : null}
-        {section.charts ? (
-          <BelowFirstScreen value={section.upNext || section.topShows}>
-            <ChartShelves lists={lists} states={charts.states} />
-            <SectionHeader title="Browse Categories" />
-            <CategoryTiles />
-          </BelowFirstScreen>
-        ) : null}
+
+        <BelowFirstScreen value={!loading}>
+          {has.continuePlaying ? (
+            <>
+              <SectionHeader
+                title="Continue Playing"
+                {...heading("continue")}
+                onPress={go(historyHref(segments))}
+              />
+              {loading ? (
+                <ContinueSkeleton />
+              ) : (
+                <ContinueShelf entries={home.started} showById={showById} />
+              )}
+            </>
+          ) : null}
+
+          {has.topShows ? (
+            <>
+              <SectionHeader
+                title="Your Top Shows"
+                {...heading("top")}
+                onPress={go(showsHref(segments))}
+              />
+              {loading ? (
+                <ShowShelfSkeleton names={false} />
+              ) : (
+                <ShowShelf
+                  names={false}
+                  shows={home.top.map((show) => {
+                    const count = badgeCount(activity?.[show.id], show.addedAt)
+                    const dates = home.dates?.get(show.id) ?? []
+                    return {
+                      key: show.id,
+                      imageUrl: show.imageUrl,
+                      title: show.title,
+                      caption:
+                        count > 0
+                          ? `${count} unplayed`
+                          : updateCadence(dates, Date.now()),
+                      href: showHref(segments, show.id),
+                      showId: show.id,
+                    }
+                  })}
+                />
+              )}
+            </>
+          ) : null}
+
+          {has.mightLike ? (
+            <>
+              <SectionHeader
+                title="You Might Like"
+                onPress={() => router.navigate(NEW_HREF)}
+              />
+              <ShowShelf
+                shows={home.mightLike.map((show) => ({
+                  key: show.feedUrl,
+                  imageUrl: show.imageUrl,
+                  title: show.title,
+                  caption: show.author,
+                  ...hrefFor(show),
+                }))}
+              />
+            </>
+          ) : null}
+        </BelowFirstScreen>
       </ScrollView>
       <StatusBar style={statusBarStyle} verticalBarBehaviorIOS="automatic" />
       <ScreenBar large account title="Home" />

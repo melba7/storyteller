@@ -7,12 +7,15 @@ import { Icon } from "@/components/ui/icon"
 
 import { SizedImage } from "./SizedImage"
 
-/** The symbol in the middle of a cover's empty place, as a show without a picture has one. */
+/**
+ * What stands in a cover's place when there is none: its symbol on the colour of a card, as a show
+ * without a picture has one. The place around it gives the shape and the corners.
+ */
 export function NoCover({ icon }: { icon: LucideIcon }) {
   const [side, setSide] = useState(0)
   return (
     <View
-      className="absolute inset-0 items-center justify-center"
+      className="bg-secondary absolute inset-0 items-center justify-center"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       onLayout={({ nativeEvent: { layout } }) => {
