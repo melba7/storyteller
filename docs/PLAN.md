@@ -1,14 +1,14 @@
 # Plan
 
-**Handoff (2026-12-25):** the redesign AF1 to AF8 is on branch
+**Handoff (2026-12-26):** the redesign AF1 to AF8 is on branch
 `claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
 what the design leads found, taken and left out). AF1 to AF5 and AF8 are done,
-and main with the ad detection (PR #104) is merged in. AF6: four Opus agents
-found about 45 faults, all but the ones under "Later" are fixed. Next step:
-Fable's bug check with speed on a whole build of the branch, each fix checked by
-the other model, until a round finds nothing real; then AF7 ships it with #102
-to #104 in one TestFlight build. Open question: none, Mo approved the plan, the
-merge and one TestFlight build beforehand.
+and main up to PR #113 is merged in. AF6: Opus and Fable have each gone through
+the whole app, and all they found is mended but what stands under "Later". The
+last round is on: each looks at what the other one mended, and at what nobody
+had tried by finger. When it finds nothing real, AF7 ships it with #102 to #113:
+the whole check, one pull request, merge, one TestFlight build. Open question:
+none, Mo approved the plan, the merge and one TestFlight build beforehand.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3461,6 +3461,8 @@ other document has.
 - [ ] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
       fresh Opus, then Fable for what was missed and for speed, until a round
       finds nothing real.
+- [x] **AF9. Up Next from the bubble** (Mo's ask of 26 December): a tap on the
+      words of "Added to Up Next" opens it, beside Undo.
 - [ ] **AF7. Ship.** One pull request, merge, one TestFlight build.
 - [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
       and any other tricks people use to make it feel faster and responsive").
