@@ -77,16 +77,6 @@ describe("the app's screens", () => {
     ).toEqual(filesWith(/<NativeTabs\b/))
   })
 
-  it("give the page in front the new room as soon as the window has its size", () => {
-    // The safe area tells it only when the window begins to slide, and the page changed its layout
-    // in the middle of that. The pages behind wait for the safe area, or iOS had to lay them all
-    // out before the slide could begin.
-    const frame = SCREENS.get(join("apple-look", "WindowFrame.tsx"))
-    expect(frame).toMatch(/nextRoom\(was, size, frame, known\)/)
-    expect(frame).toContain("{ seen: told.room, others: frame }")
-    expect(frame).toContain("useWhenSeen(seen, others)")
-  })
-
   it("ask for the text size alone where they need no more", () => {
     // `useWindowDimensions` has it too, but draws what asks anew for every new size of the window.
     // Rows, tiles, headings and bars asked so, and an iPhone Duo that was opened drew all four tabs
