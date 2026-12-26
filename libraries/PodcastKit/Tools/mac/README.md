@@ -1116,10 +1116,14 @@ does nothing. A lesson goes over all the marked episodes once and takes about
 half an hour on the Mac's graphics chip. The new reader is the middle between
 the one before the lesson and the one after it, and it is kept only when it is
 no more often wrong about the lines of the shelf than the old one.
-`teach-finish.sh` starts it after the net with `--every 14`, so a lesson comes
-every second week, and `teach_publish.py` sends it with the same check as the
-net. How the two work together is in `docs/PODCASTS-ADS-TEACHING.md` ("The ad
-net and the ad reader").
+`teach_publish.py` sends it with the same check as the net. How the two work
+together is in `docs/PODCASTS-ADS-TEACHING.md` ("The ad net and the ad reader").
+
+Nothing starts such a lesson by itself since 2026-12-26, because it would make
+the reader worse again: the net over the lines would learn from the very
+episodes the text model has just learned from. The net over the lines of the
+reader in the folder had its last lesson on episodes its text model had never
+read (that document tells how).
 
 ### The opening lines
 

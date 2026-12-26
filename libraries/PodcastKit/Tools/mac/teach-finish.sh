@@ -16,9 +16,8 @@
 #                                    fits the model's weights (--fit-tool) and is used by steps 5 to 7;
 #      net      (teach_net.py)       then the ad net, which finds the ads in the model's place where the
 #                                    phone has it (some minutes; left out, and said, where the Python
-#                                    with torch, the python-mood environment, is missing);
-#      reader   (teach_reader.py)    and every second week a lesson for the ad reader, the language
-#                                    model beside the net (half an hour on the graphics chip)
+#                                    with torch, the python-mood environment, is missing). The ad
+#                                    reader beside it gets no lesson here: see teach_reader.py
 #   3. cues     (teach_cues.py)      the lines that open an ad and the lines that come back after
 #                                    one, in ad-cues.json (after the training, so shelf.json is up to date)
 #   4. library  (teach_library.py)   the library of known ads
@@ -203,12 +202,9 @@ NET_PYTHON="$HOME/Storyteller Lofi/python-mood/bin/python"
 if [ -x "$NET_PYTHON" ]; then
   run_step "Net" "$FOLDER/ad-net.bin" $CAFFEINATE "$NET_PYTHON" -u "$TOOLS/teach_net.py" --folder "$FOLDER" $LABELS \
     || say "No new ad net this time (see above). The phone keeps the one it has."
-  run_step "Reader" "$FOLDER/ad-reader.bin" $CAFFEINATE "$NET_PYTHON" -u "$TOOLS/teach_reader.py" --folder "$FOLDER" --every 14 $LABELS \
-    || say "No new ad reader this time (see above). The phone keeps the one it has."
 else
   note "Net" "left out (there is no python-mood environment)"
-  note "Reader" "left out (there is no python-mood environment)"
-  say "The ad net and the ad reader need the Python in $HOME/Storyteller Lofi/python-mood, which is not there (libraries/LofiScoreKit/Tools/mac/finetune.sh makes it). The phone keeps what it has."
+  say "The ad net needs the Python in $HOME/Storyteller Lofi/python-mood, which is not there (libraries/LofiScoreKit/Tools/mac/finetune.sh makes it). The phone keeps the one it has."
 fi
 
 say
