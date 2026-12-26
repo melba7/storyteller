@@ -13,6 +13,10 @@ enum LofiReaderPage {
     /// The app is told the page as a part of the chapter and sends the page there again. That part is
     /// another page once the size has changed, so such an echo does not move the place while the page
     /// settles, and later only when the place is not on that page.
+    ///
+    /// Readium measures a page a frame after the chapter is loaded. On a busy phone the app goes to
+    /// its place before that, and Readium took every place for the chapter's first page. The book
+    /// opened there, and that was kept as the place. So the page goes there once more when it knows.
     static let keepPlace = #"""
         (function keepPlace() {
             const page = globalThis.readium;
@@ -28,6 +32,8 @@ enum LofiReaderPage {
             let settling = null;
             let turning = null;
             let texts = null;
+            // Whether Readium knows how wide a page is.
+            let isMeasured = false;
             // The parts of the chapter that this page has told the app or was sent to.
             const known = new Set();
 
@@ -118,6 +124,10 @@ enum LofiReaderPage {
                 if (settling && place && known.has(inShort(args[0]))) return place.back();
                 known.add(inShort(args[0]));
                 goToPart.apply(this, args);
+                if (!isMeasured) {
+                    place = { back: () => page.scrollToPosition(...args), isHere: () => false };
+                    return;
+                }
                 if (place?.isHere()) return;
                 // The start and the end of a chapter stay what they are in a page of any size.
                 const isAnEnd = Number(args[0]) === 0 || Number(args[0]) === 1;
@@ -157,11 +167,16 @@ enum LofiReaderPage {
 
             window.addEventListener("load", () => {
                 // Readium looks for the same change and answers in the next frame. This one was made
-                // after Readium's, so it has the last word in that frame. The first call is no change.
+                // after Readium's, so it has the last word in that frame. The first call is no change:
+                // Readium measures the page for the first time then.
                 let isFirst = true;
                 new ResizeObserver(() => {
                     if (isFirst) {
                         isFirst = false;
+                        requestAnimationFrame(() => {
+                            isMeasured = true;
+                            if (place && !place.isHere()) place.back();
+                        });
                         return;
                     }
                     clearTimeout(turning);

@@ -997,3 +997,11 @@ One line per lesson.
   quarter, and the finger was up by then. What has to happen while a finger is
   down belongs where the gesture changes, not into its target. And try the very
   first touch by itself: every later one was right.
+- 2026-12-26: A book opened at the start of its chapter instead of the last page
+  read, and that became its place. Readium goes to the place 0.2 seconds after
+  the chapter is loaded, and measures how wide a page is one frame after it. On
+  a busy phone the frame came later (1.1 seconds in the simulator), and with a
+  page of no width every place is the first page. "Wait a moment, then do it" is
+  a race: do it once more when the thing it needs is there. And check a place in
+  the middle of a chapter: our walks always opened a chapter's first page, where
+  this fault looks right.

@@ -36,8 +36,13 @@ function scripts(): string {
 const TEXTS = 40
 const LETTERS = 50
 
-/** A chapter in pages, with Readium's own ways to go to a place in it. */
-function openChapter() {
+type Go = "scrollToId" | "scrollToPosition"
+
+/**
+ * A chapter in pages, with Readium's own ways to go to a place in it. On a busy phone the app goes
+ * to its place, `early`, before Readium has measured a page.
+ */
+function openChapter(...early: [] | [Go, string]) {
   const styles: string[] = []
   const on = new Map<string, (() => void)[]>()
   const listen = (name: string, listener: () => void) =>
@@ -46,12 +51,17 @@ function openChapter() {
   let resized = () => {}
   let width = 100
   let left = 0
+  let isMeasured = false
   const pages = () => Math.ceil((TEXTS * LETTERS) / width)
   const toPage = (page: number) => {
     const next = Math.min(Math.max(page, 0), pages() - 1) * width
     if (next === left) return
     left = next
     tell("scroll")
+  }
+  // Readium counts with a page of no width until it has measured one, and that gives the first page.
+  const goTo = (page: number) => {
+    toPage(isMeasured ? page : 0)
   }
   const rect = (letter: number) => {
     const page = Math.floor(letter / width)
@@ -69,12 +79,12 @@ function openChapter() {
   const readium = {
     getDecorations: () => ({ items: [] }),
     scrollToId: (id: string) => {
-      toPage(Math.floor((Number(id) * LETTERS) / width))
+      goTo(Math.floor((Number(id) * LETTERS) / width))
       return true
     },
     scrollToLocator: () => false,
     scrollToPosition: (part: string) => {
-      toPage(Math.floor(Number(part) * pages() + 0.001))
+      goTo(Math.floor(Number(part) * pages() + 0.001))
     },
   }
   const root = { style: { getPropertyValue: () => "readium-paged-on" } }
@@ -161,6 +171,11 @@ function openChapter() {
     },
   })
   tell("load")
+  if (early.length) readium[early[0]](early[1])
+  // Readium's watcher was made before ours, so its frame comes first.
+  setTimeout(() => {
+    isMeasured = true
+  }, 16)
   resized()
   vi.runAllTimers()
 
@@ -202,6 +217,16 @@ describe("the place in a book when the phone folds or turns", () => {
   it("is kept by a script that Swift joins to the page's own so that both run", () => {
     const { styles } = openChapter()
     expect(styles.join()).toContain("--RS__colCount: 2")
+  })
+
+  it("is found when the app goes there before Readium has measured a page", () => {
+    // The book opened at the start of its chapter, and that was kept as the place.
+    expect(openChapter("scrollToId", "21").shows(21 * LETTERS)).toBe(true)
+    const chapter = openChapter("scrollToPosition", "0.52")
+    const letter = chapter.first()
+    expect(letter).toBe(0.5 * TEXTS * LETTERS)
+    chapter.fold(230)
+    expect(chapter.shows(letter)).toBe(true)
   })
 
   it("stays at the sentence the app went to", () => {
