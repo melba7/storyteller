@@ -19,6 +19,7 @@ import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
 import { FollowLinkRow } from "./FollowLinkRow"
+import { InTheRoom } from "./ListState"
 import { ResultHeading, ResultsSkeleton, Sides } from "./ResultRow"
 import { ScreenBar } from "./ScreenBar"
 import { FoundEpisodeItem, useFoundEpisodes } from "./SearchEpisodes"
@@ -161,31 +162,44 @@ export function Search() {
       note
     ) : null
 
+  // The list is as wide as the window: what it says when it is empty stands in its own half.
   function nothing() {
     if (!typed || searched === "") return undefined
     if (part === "transcripts") {
       if (spoken.searching) return <SearchPart rows={5} first={beside} />
       if (spoken.error) {
-        return <SearchFailed problem={spoken.error} onRetry={spoken.retry} />
+        return (
+          <InTheRoom>
+            <SearchFailed problem={spoken.error} onRetry={spoken.retry} />
+          </InTheRoom>
+        )
       }
-      return <SpokenNothing onPodcasts={() => setPart("podcasts")} />
+      return (
+        <InTheRoom>
+          <SpokenNothing onPodcasts={() => setPart("podcasts")} />
+        </InTheRoom>
+      )
     }
     if (episodes.searching) return <SearchPart rows={5} first={beside} />
     if (problem) {
       return (
-        <SearchFailed
-          problem={problem}
-          onRetry={again}
-          onTranscripts={() => setPart("transcripts")}
-        />
+        <InTheRoom>
+          <SearchFailed
+            problem={problem}
+            onRetry={again}
+            onTranscripts={() => setPart("transcripts")}
+          />
+        </InTheRoom>
       )
     }
     if (shows.searching) return undefined
     return (
-      <SearchNothing
-        shows={found}
-        onTranscripts={() => setPart("transcripts")}
-      />
+      <InTheRoom>
+        <SearchNothing
+          shows={found}
+          onTranscripts={() => setPart("transcripts")}
+        />
+      </InTheRoom>
     )
   }
 

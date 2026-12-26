@@ -5,7 +5,7 @@ import { join, resolve } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { SCREENS } from "./lookRules"
+import { HOOKS, SCREENS } from "./lookRules"
 
 const code = (path: string) => SCREENS.get(join(...path.split("/"))) ?? ""
 const sheet = (name: string) =>
@@ -160,6 +160,20 @@ describe("the reader's and the Books player's sheets", () => {
     expect(code("components/Epub.tsx")).toMatch(
       /<PageSides\s+left=\{page\.left\}\s+right=\{page\.right\}/,
     )
+  })
+
+  it("count a finger's way from where it came down, as every drag of our own does", () => {
+    // What iOS calls the way begins where it took the finger for a drag. On a busy phone a quick one
+    // has ended by then, and the page beside which it swiped turned back (docs/LESSONS.md).
+    const counted = [...SCREENS, ...HOOKS]
+      .filter(([, text]) => /\bevent\.translation[XY]\b/.test(text))
+      .map(([path]) => path)
+    expect(counted.sort()).toEqual([
+      // The mark of the place in a chapter moves with the finger from there on.
+      "apple-look/reader/usePlaceDrag.ts",
+      // Upstream's, only for a page without the tab bar.
+      "components/MiniPlayerWidget.tsx",
+    ])
   })
 
   it("turn a book of pictures at its sides, also with the pages set to scroll", () => {

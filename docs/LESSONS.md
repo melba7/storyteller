@@ -985,7 +985,9 @@ One line per lesson.
 - 2026-12-26: A quick pull right after the player opened did not close it. What
   iOS calls the way of a drag begins where it took the finger for one, and on a
   busy app the finger was far by then: 38 of 302 points were counted. Count a
-  drag from where the finger came down.
+  drag from where the finger came down. The swipe beside the reader's page had
+  the same fault, found a day later: its way was 0, and the page turned back.
+  When a cause is found, look for it in every place that does the same.
 - 2026-12-26: The mini player went on showing a book whose download had been
   removed, because the book itself stays in the library. Whatever offers to play
   something has to ask for its files, not for its name.

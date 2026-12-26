@@ -25,6 +25,19 @@ describe("Podcasts Search", () => {
     expect(SCREENS.get(FILES[0]!)).toMatch(/\bplaceholder="Search Podcasts"/)
   })
 
+  it("says that nothing was found in its own half of the open phone", () => {
+    // The list is as wide as the window: alone, "No Lines Found" stood on the fold, half covered.
+    const page = SCREENS.get(FILES[0]!) ?? ""
+    const said =
+      page.match(/<(SpokenNothing|SearchNothing|SearchFailed)\b/g) ?? []
+    expect(said).toHaveLength(4)
+    expect(
+      page.match(
+        /<InTheRoom>\s*<(SpokenNothing|SearchNothing|SearchFailed)\b/g,
+      ),
+    ).toHaveLength(said.length)
+  })
+
   it("has no row with the small corners of before", () => {
     const old = filesWith(/<Pressable\b[^<]*?rounded-md/)
     expect(FILES.filter((path) => old.includes(path))).toEqual([])
