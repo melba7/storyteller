@@ -17,6 +17,8 @@
 #   touches                   the touches and gestures the app saw since the last time it was asked
 #   crashes=HOURS             how often the app ended by itself in the last hours, and where
 #   stands                    where the book that was read last stands in the app's own list
+#   stands=keep               keeps that place, and "stands=again" ends the app, puts the place back
+#                             and starts the app afresh: so a book can be opened there many times
 #   busy=MS                   from here on the app is busy for so long after each finger that comes down,
 #                             as on a phone that is just opening something (0 ends it)
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
@@ -82,13 +84,23 @@ page() {
 # The sentence, the parts of the chapter and of the book, and when it was written down. The list is
 # read from a copy, because a second reader could keep the app out of its own file.
 stands() {
-  local copy="$DRIVE_DIR/stands"
-  rm -rf "$copy" && mkdir -p "$copy" && cp "$DATA/Documents/SQLite/storyteller.db"* "$copy/" || return 1
-  sqlite3 "$copy/storyteller.db" "SELECT json_extract(locator, '\$.locations.fragments[0]'),
+  local copy="$DRIVE_DIR/stands" books="$DATA/Documents/SQLite/storyteller.db" asked
+  asked="SELECT json_extract(locator, '\$.locations.fragments[0]'),
     round(json_extract(locator, '\$.locations.progression'), 4),
     round(json_extract(locator, '\$.locations.totalProgression'), 4),
-    strftime('%H:%M:%f', timestamp / 1000.0, 'unixepoch', 'localtime')
-    FROM position ORDER BY timestamp DESC LIMIT 1"
+    strftime('%H:%M:%f', timestamp / 1000.0, 'unixepoch', 'localtime')"
+  case "$1" in
+    again)
+      xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+      sqlite3 "$books" < "$DRIVE_DIR/stood.sql" || return 1
+      SEEN=0
+      drive_open 9
+      return ;;
+    keep) asked="SELECT 'UPDATE position SET locator = ' || quote(locator) || ' WHERE uuid = ' || quote(uuid) || ';'" ;;
+  esac
+  rm -rf "$copy" && mkdir -p "$copy" && cp "$books"* "$copy/" || return 1
+  asked="$(sqlite3 "$copy/storyteller.db" "$asked FROM position ORDER BY timestamp DESC LIMIT 1")"
+  if [ "$1" = keep ]; then echo "$asked" > "$DRIVE_DIR/stood.sql"; else echo "$(date +%H:%M:%S) stands at $asked"; fi
 }
 away() {
   xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null || return 1
@@ -129,7 +141,7 @@ one() {
     pages) pages ;;
     touches) touches ;;
     crashes) node "$HERE/look-crash.mjs" "$value" ;;
-    stands) echo "$(date +%H:%M:%S) stands at $(stands)" ;;
+    stands) stands "$value" ;;
     busy) echo "$value" > "$DATA/tmp/duo-eyes/busy" ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
@@ -164,7 +176,7 @@ for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | busy=* | quiet | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | quiet | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
