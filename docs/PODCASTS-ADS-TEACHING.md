@@ -166,6 +166,9 @@ episode read by a model that was taught without it:
 | more than 5 s of a paid ad heard   | 112 of 1,516      | 46                 |
 | wrong skips                        | 11                | 10                 |
 
+In the seven shows that stood next in line on Mo's phone on December 25 it is
+317 of 328 breaks by ear (97%, all four tests).
+
 What made the difference, in this order: only the reader's last part (what goes
 over the lines) was taught again, on the newest 501 episodes, which its text
 part had never seen; and three old rules for the edges rest. The text part knows
