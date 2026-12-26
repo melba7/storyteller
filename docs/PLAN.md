@@ -1,11 +1,12 @@
 # Plan
 
-**Handoff (2026-12-26):** the redesign AF1 to AF9 ships with pull request #114
-and the TestFlight build its merge starts (it carries #102 to #113 too). Mo
-asked on 26 December to "merge upload what you have now and keep going in
-background for next build": that is AF10, on a branch of its own.
-docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
-taken and left out). Open question: none.
+**Handoff (2026-12-26):** the redesign AF1 to AF9 is out: pull request #114,
+TestFlight 95. Mo asked on 26 December to "merge upload what you have now and
+keep going in background for next build": that is AF10, on the branch
+`claude/project-thread-wjm51x`. Next step: one more check round by both models,
+then one pull request, the merge and the upload. docs/POLISH-DESIGN.md has the
+design (section 8: what the design leads found, taken and left out). Open
+question: none.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -69,8 +70,8 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
-calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114); what
-the last check found (AF10) goes into the build after it
+calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
+TestFlight 95); what the checks found since (AF10) goes into the build after it
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3501,10 +3502,13 @@ other document has.
       words of "Added to Up Next" opens it, beside Undo.
 - [x] **AF7. Ship.** One pull request (#114), merge, one TestFlight build.
 - [ ] **AF10. The next build** (Mo's ask of 26 December: "keep going in
-      background for next build"): the two rare faults of the last round (a
-      quick flick beside the reader's page can turn back while the app is busy;
-      "nothing found" in Search stands on the open phone's fold), and the paths
-      that nobody has tried by finger yet.
+      background for next build"): the faults that the last rounds found, and
+      the paths that nobody has tried by finger yet. Mended so far: a book that
+      opened at the start of its chapter on a busy phone; a quick flick beside
+      the reader's page that turned back; the player that lay on its side on a
+      phone opened while it slid up; Search, which said under the keyboard or on
+      the fold that nothing was found, kept what it had found for words that
+      were gone, and stayed scrolled down after a search in Books.
 - [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
       and any other tricks people use to make it feel faster and responsive").
       Two rounds by an Opus of its own: the start, the switch between Books and

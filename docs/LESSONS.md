@@ -1008,3 +1008,16 @@ One line per lesson.
   a race: do it once more when the thing it needs is there. And check a place in
   the middle of a chapter: our walks always opened a chapter's first page, where
   this fault looks right.
+- 2026-12-26: A fault that was struck off came back another way. The app that
+  stayed upright on a phone turned during a slide was the test tool's doing, and
+  its mend was put away. A phone that is opened in the same half second does it
+  without the tool. When a fault turns out to be the tool's, try the ways next
+  to it before the mend goes. Slowing the slide to a fifth met it every time.
+- 2026-12-26: "No Shows Found" lay under the keyboard on every position of the
+  phone, and six rounds of checks did not see it: we looked at it after a fold
+  or with the keyboard away, never right after typing. Look at a page the way
+  one comes to it, with the keyboard, the bubble or the menu that is still there
+  then.
+- 2026-12-26: The list of Podcasts' search began at its top for other words, and
+  the one of Books' did not. A rule that is found for one of two pages alike
+  belongs in code that both use.
