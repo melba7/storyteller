@@ -62,9 +62,10 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8)
 
-The phone alone to 90% of ad breaks (AG1 to AG7, Mo's ask 2026-12-25): 92% by
-ear on the sealed test, 79% by the marks (PR #104 to #107). The new reader goes
-into the podcasts folder once the app that can read it is on Mo's phone (AG6).
+The phone alone to 90% of ad breaks (AG1 to AG8, Mo's ask 2026-12-25): 92% by
+ear on the sealed test, 79% by the marks (PR #104 to #107, #109 and #110). The
+new reader goes into the podcasts folder once the app that can read it is
+uploaded (AG6).
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3418,6 +3419,10 @@ of ideas, test them, if the work implement." How it works now is in
       More than 5 seconds of a paid ad are heard in 19 breaks, not in 39. Then
       its last part learned from all 501 newer episodes (93% by ear when each is
       read by a model that was taught without it).
+- [x] AG8 While an episode streams, the newest look at it takes the place of the
+      ones before (PR #110). At the pace Mo's phone writes speech down, a stream
+      passes 119 of 138 breaks by ear, before 116; the same episodes pass 121 as
+      finished files.
 - [ ] AG6 The new reader is in the podcasts folder, and the app that can read it
       is on Mo's phone.
 
@@ -3426,14 +3431,20 @@ less, real silences at the edges, several small nets voting, moving every edge
 by a constant, joining skips that lie close, a loss over whole paths, sentences
 of the first frozen language model (MiniLM), Apple's model skipping by itself,
 teaching the whole reader anew with what was said before (86 minutes, no better
-than its last part alone), a remembered library of ads beside the net, and
-beginning a skip in the middle of a long pause. Most of what is still missed are
-places where the marks themselves disagree (the same closing line of a show is
-an ad in one episode and credits in the next) or a host's talk that slides into
-an ad.
+than its last part alone), a remembered library of ads beside the net, beginning
+a skip in the middle of a long pause, and telling the reader's last part where
+the MP3 file was cut to put ads in (four ways of teaching it gain 8 to 13 of
+1,551 breaks by ear, less than the 15 that were set as the least for so much new
+code; worth another look when nothing else is left). Most of what is still
+missed are places where the marks themselves disagree (the same closing line of
+a show is an ad in one episode and credits in the next) or a host's talk that
+slides into an ad.
 
 ## Later
 
+- The Mac teaches the ad reader anew as a whole every two weeks
+  (`teach_reader.py`). Teaching only its last part on the newest episodes, as
+  was done by hand for AG5, takes 4 minutes and did better.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.

@@ -179,6 +179,10 @@ December 11, its text part only until November 29. It passes 93% by ear until
 that day, 91% from December 12 to 17 and 91% from December 18 to 23. In 28
 episodes of shows that its text part had never met, 62 of 64 breaks pass.
 
+An episode that is played while it streams comes close to that: at the pace of
+Mo's phone 119 of 138 breaks pass by ear, and 121 when the same episodes are
+finished files (40 episodes of the sealed test).
+
 What made the difference, in this order: only the reader's last part (what goes
 over the lines) was taught again, on the 501 newest episodes, which its text
 part had never seen; it is told what was said before; and three old rules for
@@ -802,21 +806,23 @@ as found ads. The speeds are assumptions, not measurements, and the block prints
 them: a standard pace (1 s to the first byte, 40 s of audio downloaded and 12 s
 transcribed per second, 0.5 s per step, a jump costs 1 s, the model 2 s per
 minute of the head read so far and at least 2 s) and a slow one (4 s of audio
-downloaded and 5 s transcribed per second). The head scan waits for Apple's
-model at the steps that ask it in every row, as on a phone with Apple
-Intelligence on (an assumption, printed with the paces), although the model's
-answers count only in the Apple row. "Ready" in the block means the same player
-with the finished file known before the listener taps play (an episode that was
-read to its end first), so it chains ads the way the player does and is not the
-row's own bar, which stays in the bar block. After the paces the block prints
-the first 3 minutes at two more speech speeds, 6 and 25 times real time, because
-the first 3 minutes depend on the phone's real speed. That speed is measured
-now: `teach_pace.py` reads the phone's diary and prints the speech pace in
-seconds of audio per second of work, and `--stream --speech N` replays the
-standard pace with that speech speed instead of 12. The pace is then called
-"measured", the block says so, and the numbers saved in `scorecard.json` carry
-the `speech` they were replayed at. `--speech` without `--stream` is refused.
-Without `--stream` nothing changes.
+downloaded and 5 s transcribed per second). Mo's phone is quicker than that: its
+diary of December 2026 says 29 seconds of speech in a second while the app is in
+front, and 8 in the background. The head scan waits for Apple's model at the
+steps that ask it in every row, as on a phone with Apple Intelligence on (an
+assumption, printed with the paces), although the model's answers count only in
+the Apple row. "Ready" in the block means the same player with the finished file
+known before the listener taps play (an episode that was read to its end first),
+so it chains ads the way the player does and is not the row's own bar, which
+stays in the bar block. After the paces the block prints the first 3 minutes at
+two more speech speeds, 6 and 25 times real time, because the first 3 minutes
+depend on the phone's real speed. That speed is measured now: `teach_pace.py`
+reads the phone's diary and prints the speech pace in seconds of audio per
+second of work, and `--stream --speech N` replays the standard pace with that
+speech speed instead of 12. The pace is then called "measured", the block says
+so, and the numbers saved in `scorecard.json` carry the `speech` they were
+replayed at. `--speech` without `--stream` is refused. Without `--stream`
+nothing changes.
 
 Apple's on-device model only runs on a Mac or a phone.
 `podcast-teach apple <folder> [--exam] [--limit N]` asks it about the episodes a
