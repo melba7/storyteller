@@ -1,14 +1,11 @@
 # Plan
 
-**Handoff (2026-12-26):** the redesign AF1 to AF8 is on branch
-`claude/project-thread-wjm51x`; docs/POLISH-DESIGN.md has the design (section 8:
-what the design leads found, taken and left out). AF1 to AF5 and AF8 are done,
-and main up to PR #113 is merged in. AF6: Opus and Fable have each gone through
-the whole app, and all they found is mended but what stands under "Later". The
-last round is on: each looks at what the other one mended, and at what nobody
-had tried by finger. When it finds nothing real, AF7 ships it with #102 to #113:
-the whole check, one pull request, merge, one TestFlight build. Open question:
-none, Mo approved the plan, the merge and one TestFlight build beforehand.
+**Handoff (2026-12-26):** the redesign AF1 to AF9 ships with pull request #114
+and the TestFlight build its merge starts (it carries #102 to #113 too). Mo
+asked on 26 December to "merge upload what you have now and keep going in
+background for next build": that is AF10, on a branch of its own.
+docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
+taken and left out). Open question: none.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -72,7 +69,8 @@ itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
 podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
-calm app: the redesign (AF1 to AF8, Mo's ask 2026-12-25): being built
+calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114); what
+the last check found (AF10) goes into the build after it
 
 The phone alone to 90% of ad breaks (AG1 to AG6, Mo's ask 2026-12-25): the phone
 remembers what was said in earlier episodes; the reader that makes use of it is
@@ -244,8 +242,9 @@ both.
 - [x] **B5. Settings and sheets.**
 - [x] **B6. Players.**
 - [x] **B7. Reader chrome.**
-- [ ] **B8. Look check.** Every screen against the table and Mo's screenshots,
-      the iOS build in CI, then Mo's look on TestFlight.
+- [x] **B8. Look check.** (Done with the redesign, AF1 to AF6.) Every screen
+      against the table and Mo's screenshots, the iOS build in CI, then Mo's
+      look on TestFlight.
   - Done when: `tools/fork/check.sh` passes, every restyled upstream file is in
     `allowedChanges`, the iOS build passes, and a review of the diff finds no
     handler, menu item, label or screen removed.
@@ -3458,12 +3457,17 @@ other document has.
       had made it.
 - [x] **AF5. A design lead's look** by a fresh Fable, three rounds: 89 points,
       68 taken.
-- [ ] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
-      fresh Opus, then Fable for what was missed and for speed, until a round
-      finds nothing real.
+- [x] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
+      fresh Opus, then Fable for what was missed and for speed. Five rounds,
+      about 85 faults mended. The last one found two rare ones, which are AF10.
 - [x] **AF9. Up Next from the bubble** (Mo's ask of 26 December): a tap on the
       words of "Added to Up Next" opens it, beside Undo.
-- [ ] **AF7. Ship.** One pull request, merge, one TestFlight build.
+- [x] **AF7. Ship.** One pull request (#114), merge, one TestFlight build.
+- [ ] **AF10. The next build** (Mo's ask of 26 December: "keep going in
+      background for next build"): the two rare faults of the last round (a
+      quick flick beside the reader's page can turn back while the app is busy;
+      "nothing found" in Search stands on the open phone's fold), and the paths
+      that nobody has tried by finger yet.
 - [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
       and any other tricks people use to make it feel faster and responsive").
       Two rounds by an Opus of its own: the start, the switch between Books and
