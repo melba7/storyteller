@@ -184,6 +184,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         queue.async { [self] in
             guard book?.id != id else { return }
             book = (id, trackFile)
+            atmosphere?.setStoppedSounds(stoppedSounds(inBook: id))
             bookText = .none
             track = nil
             if atmosphereOn {
@@ -235,6 +236,23 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     }
 
     // MARK: - Settings
+
+    /// Stops one sound (an ``AmbientSound`` name) in the open book, or lets it play again.
+    /// Unknown names, or no book open, change nothing.
+    public func setSoundStopped(_ name: String, stopped: Bool) async {
+        await onQueue { [self] in
+            guard let id = book?.id, let sound = AmbientSound(rawValue: name) else { return }
+            var names = settings.stoppedSounds(inBook: id)
+            if stopped { names.insert(sound.rawValue) } else { names.remove(sound.rawValue) }
+            settings.setStoppedSounds(names, inBook: id)
+            atmosphere?.setStoppedSounds(stoppedSounds(inBook: id))
+        }
+    }
+
+    /// The sounds stopped in a book, leaving out names this version does not know.
+    private func stoppedSounds(inBook id: String) -> Set<AmbientSound> {
+        Set(settings.stoppedSounds(inBook: id).compactMap(AmbientSound.init(rawValue:)))
+    }
 
     public func setMutedInCar(_ muted: Bool) async {
         await onQueue { [self] in
@@ -649,7 +667,10 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             player.snapshot { continuation.resume(returning: $0) }
         }
         result.atmosphere.place = ambience.scene?.placeName ?? ambience.scene?.placeID
-        result.atmosphere.playing = ambience.voices.filter { $0.playing && !$0.fadingOut }.map { $0.variant ?? $0.sound.rawValue }
+        let heard = ambience.voices.filter { $0.playing && !$0.fadingOut }
+        result.atmosphere.playing = heard.map { $0.variant ?? $0.sound.rawValue }
+        var seen = Set<AmbientSound>()
+        result.atmosphere.playingSounds = heard.map { $0.sound }.filter { seen.insert($0).inserted }.map(\.rawValue)
         result.atmosphere.chapterDip = ambience.dipped
         result.atmosphere.routeMuted = ambience.routeMuted
         result.atmosphere.missingSounds = ambience.missingSounds.map(\.rawValue)
@@ -832,6 +853,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             library: library, oneShots: oneShots, backend: backend, scheduler: environment.makeScheduler(), config: config
         )
         player.setMutedRoutes(settings.mutedRoutes)
+        if let id = book?.id { player.setStoppedSounds(stoppedSounds(inBook: id)) }
         player.setEnabled(settings.atmosphereEnabled)
         player.setPausesEnabled(settings.atmospherePausesEnabled)
         player.setOneShotsEnabled(settings.atmosphereOneShotsEnabled)
@@ -950,6 +972,8 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
                 trackOrigin: track?.bookID == book?.id ? track?.origin : nil,
                 place: nil,
                 playing: [],
+                playingSounds: [],
+                stoppedSounds: book.map { stoppedSounds(inBook: $0.id).map(\.rawValue).sorted() } ?? [],
                 chapterDip: false,
                 routeMuted: false,
                 missingSounds: [],
@@ -1048,6 +1072,11 @@ public struct LofiHostStatus: Codable, Sendable, Hashable {
         /// of the narration.
         public var place: String?
         public var playing: [String]
+        /// The sounds playing, by sound (a variant counts as its sound), once each: what
+        /// the sounds sheet lists and can stop.
+        public var playingSounds: [String]
+        /// The sounds the listener stopped in the open book.
+        public var stoppedSounds: [String]
         public var chapterDip: Bool
         /// The sounds are off because the narration plays through a muted route (the car).
         public var routeMuted: Bool

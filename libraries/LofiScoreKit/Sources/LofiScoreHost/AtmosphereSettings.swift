@@ -37,6 +37,19 @@ public final class AtmosphereSettings: @unchecked Sendable {
         set { defaults.set(newValue, forKey: prefix + "mutedInCar") }
     }
 
+    /// Sounds the listener stopped in one book from the sounds sheet (the rain, a crowd),
+    /// by book id and by `AmbientSound` name. Another book plays them as usual.
+    public func stoppedSounds(inBook bookID: String) -> Set<String> {
+        let all = defaults.dictionary(forKey: prefix + "stoppedSounds") as? [String: [String]] ?? [:]
+        return Set(all[bookID] ?? [])
+    }
+
+    public func setStoppedSounds(_ sounds: Set<String>, inBook bookID: String) {
+        var all = defaults.dictionary(forKey: prefix + "stoppedSounds") as? [String: [String]] ?? [:]
+        all[bookID] = sounds.isEmpty ? nil : sounds.sorted()
+        defaults.set(all, forKey: prefix + "stoppedSounds")
+    }
+
     /// Short narration pauses (under a second) where the atmosphere swells or hushes: walking
     /// into a crowded hall, a storm breaking, a door shutting on a noisy room. On by default.
     public var atmospherePausesEnabled: Bool {

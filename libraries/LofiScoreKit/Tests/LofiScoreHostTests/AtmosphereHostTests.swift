@@ -356,6 +356,19 @@ final class AtmosphereHostTests: XCTestCase {
         XCTAssertFalse(status.followsReading)
         XCTAssertTrue(AtmosphereSettings(defaults: defaults).mutedInCar)
 
+        // A sound stopped from the sounds sheet stays stopped in this book only.
+        XCTAssertEqual(status.atmosphere.playingSounds, ["crowd"])
+        await host.setSoundStopped("crowd", stopped: true)
+        status = try await waitFor(host) { $0.atmosphere.playing.isEmpty }
+        XCTAssertEqual(status.atmosphere.stoppedSounds, ["crowd"])
+        XCTAssertEqual(AtmosphereSettings(defaults: defaults).stoppedSounds(inBook: "book-1"), ["crowd"])
+        XCTAssertEqual(AtmosphereSettings(defaults: defaults).stoppedSounds(inBook: "book-2"), [])
+        await host.setSoundStopped("not a sound", stopped: true)
+        XCTAssertEqual(AtmosphereSettings(defaults: defaults).stoppedSounds(inBook: "book-1"), ["crowd"], "unknown names are ignored")
+        await host.setSoundStopped("crowd", stopped: false)
+        status = try await waitFor(host) { $0.atmosphere.playing == ["crowd"] }
+        XCTAssertEqual(status.atmosphere.stoppedSounds, [])
+
         await host.setAtmosphereEnabled(false)
         status = try await waitFor(host) { $0.atmosphere.playing.isEmpty }
         XCTAssertFalse(status.atmosphere.enabled)

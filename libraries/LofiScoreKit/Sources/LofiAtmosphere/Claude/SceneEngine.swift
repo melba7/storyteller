@@ -27,11 +27,15 @@ public struct SceneAnswer: Sendable, Hashable {
     /// the answer says it began inside the passage. The builder finds that sentence and
     /// scores it from its own window, so the hint never starts a sound by itself.
     public var since: String?
+    /// The words of the passage that are the transition's move ("pushed the door open"),
+    /// when the answer has a transition. The builder times the move on them.
+    public var move: String?
 
     public init(
         place: Place, scene: StoryScene, world: String?, newVariants: [SoundVariant] = [], oneShot: OneShotMention? = nil,
-        since: String? = nil
+        since: String? = nil, move: String? = nil
     ) {
+        self.move = move
         self.place = place
         self.scene = scene
         self.world = world

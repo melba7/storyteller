@@ -55,7 +55,8 @@ The rest: `make-atmosphere.sh` and `make-tracks.sh` (one book at a time, with
 `try-recipes.sh` and `finetune.sh` for the mood-model work (see
 `Docs/MoodDetection.md`). To measure the scorer itself rather than a book, run
 `lofi-atmosphere eval` from the clone (see "Scoring accuracy" in
-`Docs/Atmosphere.md`).
+`Docs/Atmosphere.md`). `test-scorer.command` does that with a double-click:
+Opus 5.6 at low and at medium effort, reports in `~/Storyteller Lofi/logs/`.
 
 The Apple Podcasts follow sync lives in `libraries/PodcastKit/Tools/mac/` (see
 its README).
