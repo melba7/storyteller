@@ -19,6 +19,7 @@
 #   stands                    where the book that was read last stands in the app's own list
 #   stands=NUMBER             ends the app, puts that book at this sentence of its chapter and starts
 #                             the app afresh: so a book can be opened there many times
+#   update=LABEL              puts another app of the helper over this one, as an update does, and starts it
 #   busy=MS                   from here on the app is busy for so long after each finger that comes down,
 #                             as on a phone that is just opening something (0 ends it)
 #   net=N   net=off   net=on  sounds come with so many kilobytes a second (each has about 100), the
@@ -105,6 +106,15 @@ stands() {
     round(json_extract(locator, '\$.locations.totalProgression'), 4),
     strftime('%H:%M:%f', timestamp / 1000.0, 'unixepoch', 'localtime') FROM position $last")"
 }
+update() {
+  local next
+  next="$(dirname "$LOOK_APP")/../$1/$(basename "$LOOK_APP")"
+  [ -d "$next" ] || { echo "The helper has no app called $1."; return 1; }
+  xcrun simctl terminate "$UDID" "$APP_ID" > /dev/null 2>&1
+  xcrun simctl install "$UDID" "$next" || return 1
+  SEEN=0
+  drive_open 9
+}
 away() {
   xcrun simctl launch "$UDID" com.apple.Preferences > /dev/null || return 1
   sleep "$1"
@@ -140,6 +150,7 @@ one() {
     wait) sleep "$value" ;;
     start) SEEN=0 && drive_open 9 ;;
     away) away "$value" ;;
+    update) update "$value" ;;
     names) names ;;
     pages) pages ;;
     touches) touches ;;
