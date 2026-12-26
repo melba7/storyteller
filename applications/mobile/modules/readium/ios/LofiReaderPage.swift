@@ -141,7 +141,8 @@ enum LofiReaderPage {
                 known.add(inShort(scrolls()
                     ? window.scrollY / scroller.scrollHeight
                     : Math.abs(window.scrollX / scroller.scrollWidth)));
-                if (settling) return;
+                // Before the page is measured it stands at the chapter's start, which is no place yet.
+                if (settling || !isMeasured) return;
                 clearTimeout(turning);
                 turning = setTimeout(() => {
                     if (!place?.isHere()) place = placeOfFirstLetter();
@@ -168,12 +169,15 @@ enum LofiReaderPage {
             window.addEventListener("load", () => {
                 // Readium looks for the same change and answers in the next frame. This one was made
                 // after Readium's, so it has the last word in that frame. The first call is no change:
-                // Readium measures the page for the first time then.
-                let isFirst = true;
+                // Readium measures the page for the first time then. When the body gets another size
+                // before that frame, Readium drops it and asks for a new one, so only the frame after
+                // the last change counts. Nothing settles until then: the place is still to be found.
+                let changes = 0;
                 new ResizeObserver(() => {
-                    if (isFirst) {
-                        isFirst = false;
+                    if (!isMeasured) {
+                        const change = ++changes;
                         requestAnimationFrame(() => {
+                            if (change !== changes) return;
                             isMeasured = true;
                             if (place && !place.isHere()) place.back();
                         });

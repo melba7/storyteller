@@ -40,9 +40,13 @@ type Go = "scrollToId" | "scrollToPosition"
 
 /**
  * A chapter in pages, with Readium's own ways to go to a place in it. On a busy phone the app goes
- * to its place, `early`, before Readium has measured a page.
+ * to its place, `early`, before Readium has measured a page. With "resized" the page's body gets
+ * another size before that frame too, as when the phone folds or a font comes late, and with
+ * "turned" a finger has turned a page by then.
  */
-function openChapter(...early: [] | [Go, string]) {
+function openChapter(
+  ...early: [] | [Go, string] | [Go, string, "resized" | "turned"]
+) {
   const styles: string[] = []
   const on = new Map<string, (() => void)[]>()
   const listen = (name: string, listener: () => void) =>
@@ -172,6 +176,13 @@ function openChapter(...early: [] | [Go, string]) {
   })
   tell("load")
   if (early.length) readium[early[0]](early[1])
+  // Readium drops the frame it had asked for and measures in the one after the last change.
+  if (early[2] === "resized") resized()
+  if (early[2] === "turned") {
+    tell("touchstart")
+    toPage(1)
+    vi.advanceTimersByTime(500)
+  }
   // Readium's watcher was made before ours, so its frame comes first.
   setTimeout(() => {
     isMeasured = true
@@ -227,6 +238,26 @@ describe("the place in a book when the phone folds or turns", () => {
     expect(letter).toBe(0.5 * TEXTS * LETTERS)
     chapter.fold(230)
     expect(chapter.shows(letter)).toBe(true)
+  })
+
+  it("is found when the page gets another size before Readium has measured it", () => {
+    // The place called itself without end, and the book stayed at the start of its chapter.
+    expect(
+      openChapter("scrollToId", "21", "resized").shows(21 * LETTERS),
+    ).toBe(true)
+    const chapter = openChapter("scrollToPosition", "0.52", "resized")
+    const letter = chapter.first()
+    expect(letter).toBe(0.5 * TEXTS * LETTERS)
+    chapter.turn()
+    chapter.fold(230)
+    expect(chapter.shows(letter + 100)).toBe(true)
+  })
+
+  it("is found when a finger has turned a page before Readium has measured one", () => {
+    // The page it turned was the chapter's first one, which is not where the book was left.
+    expect(openChapter("scrollToId", "21", "turned").shows(21 * LETTERS)).toBe(
+      true,
+    )
   })
 
   it("stays at the sentence the app went to", () => {
