@@ -66,8 +66,9 @@ public struct PlaceMemory: Sendable, Hashable {
         var place = places[id] ?? Place(id: id, name: scene.placeName ?? id, setting: scene.setting, layers: [], visits: 0, lastSeen: entry.globalIndex)
         if let name = scene.placeName, !name.isEmpty { place.name = name }
         if scene.setting != .unclear { place.setting = scene.setting }
-        // What the characters were doing there (walking, eating) is not the place's.
-        place.layers = scene.layers.filter { $0.sound.scope != .activity }
+        // What the characters were doing there (walking, eating) is not the place's, and
+        // neither is a drone of dread: it belongs to a moment, not to the room.
+        place.layers = scene.layers.filter { $0.sound.scope != .activity && $0.sound != .deepDrone }
         place.state = scene.state
         // A visit is a stretch of entries in the same place.
         if place.visits == 0 || previousPlaceID != id { place.visits += 1 }

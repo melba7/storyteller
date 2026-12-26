@@ -85,6 +85,10 @@ public struct StoryScene: Codable, Sendable, Hashable {
     /// the entry that starts a new scene uses it; without one the player infers a plain
     /// transition from the two scenes (``SceneTransition/inferred(from:to:)``).
     public var transition: SceneTransition?
+    /// Where in the entry's own sentence the move happens, from 0 (its first word) to 1:
+    /// the transition and its door or engine start on those words. Nil plays it as the
+    /// sentence starts (tracks before prompt version 7).
+    public var transitionAt: Double?
 
     public static let maxLayers = 5
 
@@ -97,17 +101,19 @@ public struct StoryScene: Codable, Sendable, Hashable {
         cue: String? = nil,
         moment: Moment? = nil,
         state: String? = nil,
-        transition: SceneTransition? = nil
+        transition: SceneTransition? = nil,
+        transitionAt: Double? = nil
     ) {
         self.placeID = placeID
         self.placeName = placeName
         self.setting = setting
-        self.layers = Self.normalized(layers)
+        self.layers = Self.normalized(layers, setting: setting)
         self.confidence = confidence.isFinite ? min(1, max(0, confidence)) : 0
         self.cue = cue
         self.moment = moment
         self.state = state
         self.transition = transition
+        self.transitionAt = transitionAt.flatMap { $0.isFinite ? min(1, max(0, $0)) : nil }
     }
 
     /// No place and no sound.
@@ -126,14 +132,16 @@ public struct StoryScene: Codable, Sendable, Hashable {
         layers.contains { $0.sound.musicPolicy == .replacesMusic && $0.level >= .soft }
     }
 
-    /// Same place and the same sounds at the same levels: nothing to change.
+    /// Same place and the same sounds at the same levels, in any order: nothing to change.
     public func soundsLike(_ other: StoryScene) -> Bool {
-        placeID == other.placeID && layers == other.layers
+        placeID == other.placeID && Set(layers) == Set(other.layers)
     }
 
     /// One layer per sound (the loudest wins, then one with a variant), loudest first, at
-    /// most ``maxLayers``.
-    static func normalized(_ layers: [SceneLayer]) -> [SceneLayer] {
+    /// most ``maxLayers``. Sounds at the same level keep the scorer's order, except that
+    /// indoors the room's own sounds (a room, a fire, people) come first: the first sound
+    /// is the one kept when the intensity is turned down.
+    static func normalized(_ layers: [SceneLayer], setting: Setting = .unclear) -> [SceneLayer] {
         var best: [AmbientSound: SceneLayer] = [:]
         for layer in layers {
             guard let kept = best[layer.sound] else {
@@ -144,16 +152,25 @@ public struct StoryScene: Codable, Sendable, Hashable {
                 best[layer.sound] = layer
             }
         }
-        let order = Dictionary(uniqueKeysWithValues: AmbientSound.allCases.enumerated().map { ($1, $0) })
+        var given: [AmbientSound: Int] = [:]
+        for (index, layer) in layers.enumerated() where given[layer.sound] == nil { given[layer.sound] = index }
+        func roomFirst(_ sound: AmbientSound) -> Int {
+            guard setting == .indoors else { return 0 }
+            switch sound.group {
+            case .rooms, .fire, .people: return 0
+            default: return 1
+            }
+        }
         let sorted = best.values.sorted {
             if $0.level != $1.level { return $0.level > $1.level }
-            return order[$0.sound]! < order[$1.sound]!
+            if roomFirst($0.sound) != roomFirst($1.sound) { return roomFirst($0.sound) < roomFirst($1.sound) }
+            return given[$0.sound]! < given[$1.sound]!
         }
         return Array(sorted.prefix(maxLayers))
     }
 
     private enum CodingKeys: String, CodingKey {
-        case placeID, placeName, setting, layers, confidence, cue, moment, state, transition
+        case placeID, placeName, setting, layers, confidence, cue, moment, state, transition, transitionAt
     }
 
     public init(from decoder: any Decoder) throws {
@@ -169,7 +186,8 @@ public struct StoryScene: Codable, Sendable, Hashable {
             moment: (try? c.decodeIfPresent(Moment.self, forKey: .moment)) ?? nil,
             state: try c.decodeIfPresent(String.self, forKey: .state),
             // A transition this build does not know plays as a plain change.
-            transition: (try? c.decodeIfPresent(SceneTransition.self, forKey: .transition)) ?? nil
+            transition: (try? c.decodeIfPresent(SceneTransition.self, forKey: .transition)) ?? nil,
+            transitionAt: try c.decodeIfPresent(Double.self, forKey: .transitionAt)
         )
     }
 }

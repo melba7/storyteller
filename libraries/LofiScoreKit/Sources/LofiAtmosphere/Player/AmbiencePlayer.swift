@@ -427,6 +427,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
         guard let playhead, director.track != nil, bookID != nil else { return }
         let now = scheduler.now
         let before = director.applied.scene
+        let beforeEntry = director.applied.entryIndex
         switch director.step(at: playhead, now: now, seek: seek) {
         case .hold:
             break
@@ -435,10 +436,19 @@ public final class AmbiencePlayer: @unchecked Sendable {
             dwellTimer = nil
             // How the story moved: what the track says, or a plain door or vehicle
             // inferred from the two scenes. A jump by the listener is just a change.
-            let transition: SceneTransition? = seek ? nil
-                : target.scene.transition ?? (config.inferTransitions ? SceneTransition.inferred(from: before, to: target.scene) : nil)
+            // A chapter start is a cut: no door is inferred across it.
+            let acrossChapter = director.track?.chapterStart(atOrBefore: target.entryIndex ?? playhead).map { start in
+                (beforeEntry ?? -1) < start
+            } ?? false
+            let inferred = config.inferTransitions && !acrossChapter ? SceneTransition.inferred(from: before, to: target.scene) : nil
+            let transition: SceneTransition? = seek ? nil : target.scene.transition ?? inferred
             apply(target, fade: fade, at: now, from: before, transition: transition)
-            if let transition { runTransition(transition, from: before, to: target.scene, at: now) }
+            if let transition {
+                // A scored move plays its door or engine on the words that say it.
+                let onWords = target.scene.transition != nil && target.entryIndex == playhead
+                let delay = onWords ? min(config.maxOneShotDelay, (sentenceDuration ?? 0) * (target.scene.transitionAt ?? 0)) : 0
+                runTransition(transition, from: before, to: target.scene, at: now, after: delay)
+            }
             if !seek, let moment = target.scene.moment, target.entryIndex == playhead {
                 askForHold(moment, at: now)
             }
@@ -584,15 +594,18 @@ public final class AmbiencePlayer: @unchecked Sendable {
     /// Reports the transition and plays its one-off sounds (the door, the engine) at their
     /// moments, when one-off sounds are on. They are cancelled if the narrator stops or
     /// the listener jumps before they come.
-    private func runTransition(_ transition: SceneTransition, from old: StoryScene, to new: StoryScene, at now: TimeInterval) {
+    private func runTransition(
+        _ transition: SceneTransition, from old: StoryScene, to new: StoryScene, at now: TimeInterval, after delay: TimeInterval = 0
+    ) {
         cancelTransition()
         onEvent?(.transition(transition))
         guard oneShotsEnabled, shouldPlay, now - settledSince >= config.noTransitionSoundAfterStart else { return }
         for timed in transition.sounds(from: old, to: new) {
-            if timed.at <= 0.05 {
+            let at = timed.at + delay
+            if at <= 0.05 {
                 playTransitionSound(timed.sound)
             } else {
-                transitionTimers.append(scheduler.schedule(after: timed.at) { [weak self] in
+                transitionTimers.append(scheduler.schedule(after: at) { [weak self] in
                     self?.playTransitionSound(timed.sound)
                 })
             }

@@ -282,6 +282,7 @@ public struct ClaudeSceneEngine: SceneEngine {
             // Without the words it cannot be placed on a sentence.
             if !quote.isEmpty { oneShot = OneShotMention(sound: sound, quote: String(quote.prefix(120))) }
         }
+        let move = (raw.move ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         var since = (raw.since ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         // Nothing to pin when the passage stays in the current scene with the same sounds.
         if let current = memory.current, let currentID = current.placeID, place == .known(currentID),
@@ -294,7 +295,8 @@ public struct ClaudeSceneEngine: SceneEngine {
             newVariants: added.filter { used.contains($0.id) },
             oneShot: oneShot,
             // A scene that is nowhere has no start.
-            since: since.isEmpty || place == .none ? nil : String(since.prefix(120))
+            since: since.isEmpty || place == .none ? nil : String(since.prefix(120)),
+            move: move.isEmpty || scene.transition == nil ? nil : String(move.prefix(120))
         )
     }
 
@@ -386,6 +388,8 @@ public struct ClaudeSceneEngine: SceneEngine {
         let oneShot: OneShot?
         /// Optional: where the scene starts inside the passage (prompt version 6 on).
         let since: String?
+        /// Optional: the words of the move (prompt version 7 on).
+        let move: String?
         let world: String
         let cue: String
         let confidence: Double
