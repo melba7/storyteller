@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's ride length (see FORK.md).
 //
 // The ride length in minutes, kept in AsyncStorage like the automatic downloads' settings (no
-// database change). One copy is shared by Profile, Home and Up Next. A failure to read gives
+// database change). One copy is shared by Settings, Home and Up Next. A failure to read gives
 // the default; a failure to save puts the old value back and is reported.
 import AsyncStorage from "@react-native-async-storage/async-storage"
 

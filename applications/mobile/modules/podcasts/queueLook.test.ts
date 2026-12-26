@@ -52,6 +52,9 @@ describe("queueTimeWords", () => {
     expect(queueTimeWords(item())).toBe("13m")
     expect(queueTimeWords(item({ duration: 3780 }))).toBe("1h 3m")
   })
+  it("keeps that length at every speed, as the cards and the other rows do", () => {
+    expect(queueTimeWords(item({ duration: 1800 }), 2)).toBe("30m")
+  })
   it("says what is left of a started one, at its speed", () => {
     expect(queueTimeWords(item({ position: 300 }))).toBe("8m left")
     expect(queueTimeWords(item({ duration: 3600, position: 600 }), 2)).toBe(

@@ -255,6 +255,25 @@ final class StreamReplayTests: XCTestCase {
     XCTAssertEqual(jumps(sample, local: { _ in [] }), [])
   }
 
+  func testALaterLookTakesThePlaceOfAnEarlierOne() {
+    // The look that ends at 480 s takes the ad to the end of what it heard. The next one knows
+    // better, long before the listener gets there.
+    let sample = episode(1200, truth: [(400, 440)])
+    let found = jumps(sample) { reach in
+      reach < 400 ? [] : [self.ad(400, reach == 480 ? 480 : 440)]
+    }
+    XCTAssertEqual(found.map(\.to), [440])
+  }
+
+  func testTheHeadScanGoesOnWhileTheAdsAtAnEpisodesStartDo() {
+    // The listener jumps from ad to ad and is at 3 minutes after some seconds, long before the
+    // whole file of an hour is there. What is heard is only the wait for each next look.
+    let sample = episode(3600, truth: [(0, 230)])
+    let found = jumps(sample) { reach in [self.ad(0, min(reach, 230))] }
+    XCTAssertEqual(found.last?.to, 230)
+    XCTAssertLessThan(230 - found.reduce(0) { $0 + $1.to - $1.from }, 30)
+  }
+
   func testNoSnapshotEverMakesThePlayheadGoBackwards() {
     let snapshots = [
       StreamSnapshot(at: 5, ads: [ad(0, 30)]), StreamSnapshot(at: 20, ads: [ad(0, 30), ad(10, 20)]),

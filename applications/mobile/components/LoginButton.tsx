@@ -2,6 +2,7 @@ import * as Linking from "expo-linking"
 import { useRouter } from "expo-router"
 import * as WebBrowser from "expo-web-browser"
 import { jwtDecode } from "jwt-decode"
+import { type ComponentType } from "react" // LOFI-FORK
 
 import { type Token } from "@/apiModels"
 import { saveServerSession } from "@/auth/saveServerSession"
@@ -18,13 +19,20 @@ import { Text } from "./ui/text"
 interface Props {
   serverUrl: string
   serverUuid?: UUID
+  // LOFI-FORK: the account sheet draws it its own way, says itself what went wrong, and stays open
+  as?: ComponentType<{ onPress: () => Promise<void> }> | undefined
+  onError?: (message: string) => void
+  onDone?: () => void
 }
 
-export function LoginButton({ serverUrl, serverUuid }: Props) {
+export function LoginButton({ serverUrl, serverUuid, ...own }: Props) {
   const router = useRouter()
   const dispatch = useAppDispatch()
+  // LOFI-FORK
+  const Press = (own.as ?? Button) as typeof Button
+  const alert = own.onError ?? globalThis.alert
   return (
-    <Button
+    <Press
       accessibilityLabel="Log in to server"
       size="flex"
       onPress={async () => {
@@ -103,10 +111,11 @@ export function LoginButton({ serverUrl, serverUuid }: Props) {
 
         dispatch(localApi.util.invalidateTags(["Servers"]))
 
+        if (own.onDone) return own.onDone() // LOFI-FORK
         router.replace("settings")
       }}
     >
       <Text>Login</Text>
-    </Button>
+    </Press>
   )
 }

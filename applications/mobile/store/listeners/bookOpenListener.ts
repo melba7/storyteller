@@ -146,7 +146,10 @@ startAppListening({
       )
 
       if (format === "readaloud") {
-        clips = await Storyteller.getOverlayClips(bookUuid)
+        // LOFI-FORK: a long book's ten thousand sentences came straight back from the native side
+        clips = storedClips?.length
+          ? storedClips
+          : await Storyteller.getOverlayClips(bookUuid)
 
         if (!storedClips?.length && clips.length) {
           logger.debug(`Parsed ${clips.length} clips from media overlay`)

@@ -2,11 +2,14 @@ import { File, Paths } from "expo-file-system"
 import { documentDirectory } from "expo-file-system/legacy"
 import { router } from "expo-router"
 
+import { bookHref } from "@/apple-look/bookRoutes"
+import { toTheTabs } from "@/apple-look/goToSection"
 import { createBook } from "@/database/books"
 import { type BookToCreator } from "@/database/schema"
 import { getStatusByName } from "@/database/statuses"
 import { describeError } from "@/describeError"
 import { logger } from "@/logger"
+import { tabsAreBare } from "@/modules/podcasts/lastTab"
 import {
   buildAudiobookManifest,
   getPositions,
@@ -225,8 +228,8 @@ startAppListening({
   effect: async (action, listenerApi) => {
     // if we are already on the home screen, don't replace it
     if (action.payload.from === "open-with") {
-      // LOFI-FORK: a second Books home came over the first one, to be swiped away too
-      router.dismissTo("/")
+      // LOFI-FORK: down to the tabs, with Books in them, where the book then opens (see FORK.md)
+      toTheTabs(router, "books")
     }
 
     const uuid = randomUUID()
@@ -242,7 +245,9 @@ startAppListening({
         localApi.util.invalidateTags(["Books", "Tags", "Creators", "Series"]),
       )
 
-      router.push({ pathname: "/book/[uuid]", params: { uuid } })
+      // LOFI-FORK: in the tab one is in. From a reader, a player or a sheet, which lie over the tabs,
+      // it would put a second set of tabs on top: there the book waits in the library.
+      if (tabsAreBare()) router.push(bookHref([], uuid))
     } catch (e) {
       logger.error("Failed to import local book file")
       logger.error(describeError(e))

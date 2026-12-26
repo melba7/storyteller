@@ -1,5 +1,12 @@
 # Plan
 
+**Handoff (2026-12-26):** the redesign AF1 to AF9 ships with pull request #114
+and the TestFlight build its merge starts (it carries #102 to #113 too). Mo
+asked on 26 December to "merge upload what you have now and keep going in
+background for next build": that is AF10, on a branch of its own.
+docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
+taken and left out). Open question: none.
+
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
 Mo's first try, the Apple Podcasts redesign (A1 to A6) and a second bug check
@@ -60,7 +67,10 @@ fast taps open a page once (AB7): merged (PR #96); a swiped row shows only its
 own side's buttons (AB8): merged (PR #99) | Better ad finding on the phone
 itself and the Undo of an ad at an episode's end (AE1 to AE7, Mo's ask
 2026-12-24): merged (PR #97, #98, #100, TestFlight 81), the models are in the
-podcasts folder; the Mac's nightly scorecard is quick again (AE8)
+podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
+after the show's "We'll be right back" (AE7) goes into the next update | One
+calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114); what
+the last check found (AF10) goes into the build after it
 
 The phone alone to 90% of ad breaks (AG1 to AG6, Mo's ask 2026-12-25): the phone
 remembers what was said in earlier episodes; the reader that makes use of it is
@@ -232,8 +242,9 @@ both.
 - [x] **B5. Settings and sheets.**
 - [x] **B6. Players.**
 - [x] **B7. Reader chrome.**
-- [ ] **B8. Look check.** Every screen against the table and Mo's screenshots,
-      the iOS build in CI, then Mo's look on TestFlight.
+- [x] **B8. Look check.** (Done with the redesign, AF1 to AF6.) Every screen
+      against the table and Mo's screenshots, the iOS build in CI, then Mo's
+      look on TestFlight.
   - Done when: `tools/fork/check.sh` passes, every restyled upstream file is in
     `allowedChanges`, the iOS build passes, and a review of the diff finds no
     handler, menu item, label or screen removed.
@@ -3423,8 +3434,64 @@ of the first frozen language model (MiniLM), Apple's model skipping by itself.
 Most of what is still missed are places where the marks themselves disagree (the
 same closing line of a show is an ad in one episode and credits in the next).
 
+## One calm app: the redesign (Mo's ask 2026-12-25)
+
+Mo: "Give my Storyteller app a top-tier look: clean, calm and polished enough to
+sit next to Apple Podcasts and Apple Books." The mockup of the same day is the
+starting point. docs/POLISH-DESIGN.md has the ranked problems, the design, what
+every page shows in each position of the iPhone Duo, and Mo's words that no
+other document has.
+
+- [x] **AF1. Look at everything first.** 856 pictures of 74 pages in every
+      position of the Duo, in light and dark (this also covers the pictures that
+      N10 and Q5 still needed from a simulator), the two positions the tour
+      lacked (half folded and Split View), tools that tap, fold and film, and
+      the speed before the redesign (`tools/fork/ui-checks/speed.sh`).
+- [x] **AF2. Shared parts.** Colours, type, buttons, symbols; the frame, the
+      fold and the bars; rows, menus, groups and empty pages; one tab bar and
+      one mini player for Books and Podcasts; one player layout for both.
+- [x] **AF3. The pages**, in groups: Podcasts Home, New and Search; Library and
+      its lists; show, publisher and episode; both players and the transcript;
+      Books' Home, New, Library, Search and the book page; the reader; settings.
+- [x] **AF4. A second look** at a full new set of pictures, as if somebody else
+      had made it.
+- [x] **AF5. A design lead's look** by a fresh Fable, three rounds: 89 points,
+      68 taken.
+- [x] **AF6. The look is frozen, bug checks.** Usability and visual bugs by a
+      fresh Opus, then Fable for what was missed and for speed. Five rounds,
+      about 85 faults mended. The last one found two rare ones, which are AF10.
+- [x] **AF9. Up Next from the bubble** (Mo's ask of 26 December): a tap on the
+      words of "Added to Up Next" opens it, beside Undo.
+- [x] **AF7. Ship.** One pull request (#114), merge, one TestFlight build.
+- [ ] **AF10. The next build** (Mo's ask of 26 December: "keep going in
+      background for next build"): the two rare faults of the last round (a
+      quick flick beside the reader's page can turn back while the app is busy;
+      "nothing found" in Search stands on the open phone's fold), and the paths
+      that nobody has tried by finger yet.
+- [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
+      and any other tricks people use to make it feel faster and responsive").
+      Two rounds by an Opus of its own: the start, the switch between Books and
+      Podcasts, opening pages, search, and buttons that answer at the tap. The
+      numbers and what is left are in docs/SPEED-AUDIT.md.
+
 ## Later
 
+- The redesign's bug check (2026-12-25), found and left: "8h 15m left" on Home
+  is reckoned from the text and the player's "8h 8m" from the sound; in the
+  light Appearance on a dark phone iOS's own buttons and menus stay dark,
+  because the reader has to know what the phone is set to (`windowLook`); a font
+  of one's own that is deleted stays set in books with their own text settings,
+  which then show the usual one; the order of "All Books" lasts until the app is
+  ended; the reader's bar, highlights and bookmarks know two levels of chapters
+  (the player knows all); a dragged row at the edge of a long list does not
+  scroll it; iOS parts a long word in its own menus ("Remove Down-load") at Bold
+  Text and larger text; an episode counts as the one that played last only 15
+  seconds after its start or at a pause, so when iOS ends the app before that,
+  the next start shows the episode before it; VoiceOver reads a settings row
+  with a switch twice; a firm's name with a full stop in it ("St. Jude") can be
+  cut or missing under "Ads in This Episode"; the big card on the Books home has
+  no menu when it is held; in the reader's Contents a finger that moves sideways
+  over a chapter opens it, as on iOS's own rows without a swipe.
 - A server's covers are only in the phone's image cache. When the server can't
   be reached for long they go, so keep those of downloaded books beside the
   book's files, as an imported book's are.
@@ -3467,15 +3534,14 @@ same closing line of a show is an ad in one episode and credits in the next).
   downloading while the standalone audiobook of the same book plays deletes that
   audiobook's files under the player; the reader of media overlays
   (`STSMILParser.swift`, upstream's) reads "ms" as seconds and "01.5" as 1.005 s
-  and would end the app on "1h" without a dot; highlights can only be deleted
-  from the text, and the reader remembers that its bars were hidden (both
-  upstream). A contents entry that leads nowhere leaves the sheet open. The
-  Books library keeps its undo journal in memory (`journal_mode = MEMORY`,
-  upstream's choice), so a crash in the middle of a write could damage the file.
-- The same review, Podcasts: a row that is dragged to the edge of a list does
-  not scroll it; a feed's date without a comma after the weekday is not read; a
-  feed text with thousands of unclosed tags takes long; links in a show's own
-  description cannot be tapped (an episode's can).
+  and would end the app on "1h" without a dot; the reader remembers that its
+  bars were hidden (upstream). A contents entry that leads nowhere leaves the
+  sheet open. The Books library keeps its undo journal in memory
+  (`journal_mode = MEMORY`, upstream's choice), so a crash in the middle of a
+  write could damage the file.
+- The same review, Podcasts: a feed's date without a comma after the weekday is
+  not read; a feed text with thousands of unclosed tags takes long; links in a
+  show's own description cannot be tapped (an episode's can).
 - The same review, at the largest text sizes on the closed Duo: iOS draws the
   Books home's "…" menu partly off the left edge (its own menu, wider than the
   room it is given), and show names under tiles stop with "…" on one line.

@@ -69,24 +69,6 @@ line.
   hour every second week and is replaced only when it then reads the shelf
   better. The phone keeps what it read of the last 500 windows, so a transcript
   that grows is not read twice.
-- **What was said before** (`SaidBefore`, `teach_said.py`; Mo's ask 2026-12-25,
-  so that the phone does not need the Mac). An ad is said word for word in many
-  episodes, and what a show talks about hardly ever is: of the lines of ads, 80%
-  were said in another episode of the thirty days before, of the show's lines
-  1.5%. The phone keeps a number for every seven words in a row of each whole
-  transcript, never the words (`SaidShelf`, thirty days, at most 48 MB). The
-  reader gets ten numbers about every line: how much of it was said before, in
-  how many episodes of the show and of other shows, how long the stretch is, and
-  so on. A stretch of more than 500 words is an earlier piece of a show that is
-  played again and does not count. An episode with more than 70% of the same
-  passages is the same one by another feed (one in ten has such a twin) and does
-  not count either; for the first minutes of a stream that holds only when no
-  other episode has them too, because those minutes can be all ads. That needs
-  no marks, and an ad that is new this week is known from its second time on.
-  Both sides count alike: change `SaidBefore.swift` and `teach_said.py` only
-  together. The head of a reader's file says whether it was taught with these
-  numbers (`said`). One from before is not told them, and an app from before
-  refuses the new file and keeps its old one.
 - Both run on the phone's processor with Accelerate, in the finder's background
   task. No text leaves the phone.
 - What the phone remembers of ads (`KnownAds`) counts only where the net found
@@ -94,6 +76,24 @@ line.
 - A run longer than an ad may be (300 seconds) comes in pieces that are joined
   again. An ad an earlier look gave is gone from the final list when the net
   does not find it in the whole transcript, except where Apple's model may skip.
+- The same holds while an episode is still being heard: every look goes over all
+  that was heard so far, and the newest one counts (`LocalAdsFile.standing`). An
+  earlier look may have heard half an ad and taken the show after it for more
+  ad. Joined with the newest it would win, because it is the longer one. What
+  the newest look cannot speak for stays: an ad that ends later than it heard,
+  one with a `source` (the listener's tap, a finder of its own), and the marks
+  of an episode the Mac marked the night before.
+- An ad may run to the end of an episode for nothing. Where only the words so
+  far end (`growing`) it pays for its end as any other ad does
+  (`AdNetSpans.runs`). The net knows least about the last lines it heard, and it
+  used to take the show's first words for more of the ad before them.
+- A stream's head scan ends after three minutes. When an ad is still open there
+  it goes on in steps of 30 seconds, for six minutes at most (`HeadSteps`). One
+  episode in 40 opens with that many ads, and a player that jumps over them is
+  at three minutes after some ten seconds, long before the whole file is looked
+  at. With both rules 278 of the 289 breaks in the first 8 minutes of 218
+  streams pass by ear, before it was 270, and 3 skips are for no ad, before it
+  was 9.
 - A skip lands 4.5 seconds after the ad's last word at the latest, unless
   another ad follows (`AdLanding.quietEnd`): music is the show's, not the ad's.
   When the music is longer than twice that, up to 40 seconds, the skip lands 4.5
@@ -251,11 +251,11 @@ never seen they cost 20 of 1,097 breaks.
   its last words have arrived.
 - **Questions.** A guess that is not sure enough to skip becomes a question,
   from whole-transcript passes only, at most three in an episode (answered ones
-  count). The phone shows "Ad? Skip" with two answers while the stretch plays
-  (`answerAdQuestion`, event `onAdAsk`). A yes skips the stretch like any skip,
-  with Undo, and is kept inside the question (`AdsFile.asks`) so that a join
-  cannot lose it; a no goes to `AdsFile.denied`, never to `undone`. Ads that are
-  `unsure` are still skipped with Undo, as before.
+  count). The phone shows "Is this an ad?" with two answers while the stretch
+  plays (`answerAdQuestion`, event `onAdAsk`). A yes skips the stretch like any
+  skip, with Undo, and is kept inside the question (`AdsFile.asks`) so that a
+  join cannot lose it; a no goes to `AdsFile.denied`, never to `undone`. Ads
+  that are `unsure` are still skipped with Undo, as before.
 - **The finder guard** (`FinderGuard`). A mark on disk before a new finder runs
   tells the next launch that the finder crashed. A crash turns that finder off
   for that episode, and a second crash in the same app build turns it off
@@ -317,7 +317,9 @@ may be 36 MB. They are copied from the linked folder as files, never read as
 text by JavaScript (`installTeachingCopy`), and are published only when their
 check on held-out episodes finds at least 80% of the ad seconds, with at least
 85% of the found seconds right. `teach_net_file.py` tells how the file is laid
-out.
+out. The ad reader's is version 2: it needs an app that asks an ad for proof
+while it is still being heard (`growing`), so an app from before 2026-12-26
+refuses it and keeps the reader it has.
 
 - `ad-model.json`:
   `{"version", "buckets": 262144, "classes": ["none", "sponsor", "network_promo", "host_ask", "intro_credits"], "thresholds": {...}, "weights": {"<bucket>": [5 numbers]}, "trained": {"writtenAt", "episodes", "lines", "shelf", "heldOut": {"episodes", "lines", "anyAd": {"precision", "recall"}, "classes": {...}}}}`.
@@ -638,10 +640,10 @@ Native module `Podcasts` (`modules/podcasts/ios/PodcastsModule.swift`):
 - The `onAdSkipped` event also carries `"kind"`. `onAdsChange` is also sent
   after a trim.
 - The `onAdAsk` event (`{episodeId, start, end, kind}`) is sent once for each
-  question when the playhead enters the stretch. The app shows "Ad? Skip" until
-  the stretch ends. `answerAdQuestion` with `isAd` true skips the stretch like
-  any skip (note, Undo); with false it says the stretch is not an ad. Neither
-  needs the Skip ads switch, because the listener asked for it.
+  question when the playhead enters the stretch. The app shows "Is this an ad?"
+  until the stretch ends. `answerAdQuestion` with `isAd` true skips the stretch
+  like any skip (note, Undo); with false it says the stretch is not an ad.
+  Neither needs the Skip ads switch, because the listener asked for it.
 - The load options take `startChosen`: true when the listener chose the place to
   start from, so an ad there is not skipped at once.
 - An Up Next item carries `notes` (the first 4,000 characters) and `showLink`,
@@ -704,13 +706,11 @@ judged only on what the earlier episodes of its show taught. The ad reader reads
 only the scored episodes, and each of them once for all rows: it needs some
 seconds for an episode, and there are thousands of marked ones. So the episodes
 that only teach, and the note on habits, are looked at with the ad net alone
-(`LocalAds.withoutReader`). A reader that wants to know what was said before is
-told what a phone would remember that had heard all the folder's episodes of the
-thirty days before (`ScoreSaid`). The scorecard also prints how many questions
-the word model would ask (not the repeat finders' or the meaning model's), a
-note on habits and what was left out. The meaning model is published only when
-its row adds right seconds for host_ask and network_promo and at least 85% of
-the added seconds are right, and the scorecard is not older than the model.
+(`LocalAds.withoutReader`). The scorecard also prints how many questions the
+word model would ask (not the repeat finders' or the meaning model's), a note on
+habits and what was left out. The meaning model is published only when its row
+adds right seconds for host_ask and network_promo and at least 85% of the added
+seconds are right, and the scorecard is not older than the model.
 
 ### The sealed exam
 
@@ -747,22 +747,23 @@ never touches the phone, because on a stream the phone learns the ads while the
 episode already plays, and a whole transcript is its best case. It follows the
 phone's own scans: the head steps of the show, then the whole-file pass's pieces
 from 0, with the finders run on the first seconds of the transcript at each
-step. A real `AdSkipper` decides every jump, and the jumps are scored by the
-same bar as found ads. The speeds are assumptions, not measurements, and the
-block prints them: a standard pace (1 s to the first byte, 40 s of audio
-downloaded and 12 s transcribed per second, 0.5 s per step, a jump costs 1 s,
-the model 2 s per minute of the head read so far and at least 2 s) and a slow
-one (4 s of audio downloaded and 5 s transcribed per second). The head scan
-waits for Apple's model at the steps that ask it in every row, as on a phone
-with Apple Intelligence on (an assumption, printed with the paces), although the
-model's answers count only in the Apple row. "Ready" in the block means the same
-player with the finished file known before the listener taps play (an episode
-that was read to its end first), so it chains ads the way the player does and is
-not the row's own bar, which stays in the bar block. After the paces the block
-prints the first 3 minutes at two more speech speeds, 6 and 25 times real time,
-because the first 3 minutes depend on the phone's real speed. That speed is
-measured now: `teach_pace.py` reads the phone's diary and prints the speech pace
-in seconds of audio per second of work, and `--stream --speech N` replays the
+step, where the newest look takes the place of the one before, as on the phone.
+A real `AdSkipper` decides every jump, and the jumps are scored by the same bar
+as found ads. The speeds are assumptions, not measurements, and the block prints
+them: a standard pace (1 s to the first byte, 40 s of audio downloaded and 12 s
+transcribed per second, 0.5 s per step, a jump costs 1 s, the model 2 s per
+minute of the head read so far and at least 2 s) and a slow one (4 s of audio
+downloaded and 5 s transcribed per second). The head scan waits for Apple's
+model at the steps that ask it in every row, as on a phone with Apple
+Intelligence on (an assumption, printed with the paces), although the model's
+answers count only in the Apple row. "Ready" in the block means the same player
+with the finished file known before the listener taps play (an episode that was
+read to its end first), so it chains ads the way the player does and is not the
+row's own bar, which stays in the bar block. After the paces the block prints
+the first 3 minutes at two more speech speeds, 6 and 25 times real time, because
+the first 3 minutes depend on the phone's real speed. That speed is measured
+now: `teach_pace.py` reads the phone's diary and prints the speech pace in
+seconds of audio per second of work, and `--stream --speech N` replays the
 standard pace with that speech speed instead of 12. The pace is then called
 "measured", the block says so, and the numbers saved in `scorecard.json` carry
 the `speech` they were replayed at. `--speech` without `--stream` is refused.
@@ -878,8 +879,6 @@ not been tuned on the shelf.
 
 - Words inside a teaching transcript line have no times of their own, so the
   scorecard spreads them evenly over the line.
-- The head scan stops at three minutes. Whether it should go on is to be decided
-  from the diary.
 - A missed-ad tap jumps 30 seconds. It could end where the small model thinks
   the stretch ends, and teach the phone's own memory at once.
 - `AdCleanup`'s own merge is not kind-aware.

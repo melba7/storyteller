@@ -1,15 +1,50 @@
 import type { LucideIcon, LucideProps } from "lucide-react-native"
 import { withUniwind } from "uniwind"
 
+import { AppleSymbol, HAS_SYMBOLS } from "@/apple-look/AppleSymbol"
+import { type SymbolWeight } from "@/apple-look/symbol.types"
+import { symbolFor } from "@/apple-look/symbolNames"
 import { cn } from "@/lib/utils"
 
 type IconProps = LucideProps & {
   as: LucideIcon
+  /** The weight of the words beside it, for iOS's symbols. */
+  weight?: SymbolWeight
 }
 
-function BaseIconImpl({ as: IconComponent, ...props }: IconProps) {
+/** An SF Symbol of this size is about as large as a Lucide icon in its square of 1. */
+const SYMBOL_SCALE = 0.8
+
+function symbolWeight(
+  size: number,
+  strokeWidth: LucideProps["strokeWidth"],
+): SymbolWeight {
+  const stroke = Number(strokeWidth ?? 2)
+  if (stroke >= 2.5) return "semibold"
+  if (stroke < 2) return "light"
+  // A thin line gets lost in a very small symbol
+  return size <= 16 ? "medium" : "regular"
+}
+
+function BaseIconImpl({ as: IconComponent, weight, ...props }: IconProps) {
   // LOFI-FORK: "currentColor" is always black here, so a filled icon gets the icon's own colour
   const fill = props.fill === "currentColor" ? props.color : props.fill
+  // LOFI-FORK: iOS draws Apple's symbol in the middle of the icon's square
+  const symbol = HAS_SYMBOLS
+    ? symbolFor(IconComponent, !!fill && fill !== "none")
+    : undefined
+  if (symbol) {
+    const size = Number(props.size ?? 14)
+    return (
+      <AppleSymbol
+        name={symbol}
+        box={size}
+        points={size * SYMBOL_SCALE}
+        weight={weight ?? symbolWeight(size, props.strokeWidth)}
+        color={props.color}
+      />
+    )
+  }
   return <IconComponent {...props} {...(fill ? { fill } : {})} />
 }
 

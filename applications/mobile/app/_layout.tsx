@@ -13,6 +13,8 @@ import {
 import { Provider } from "react-redux"
 import { Uniwind } from "uniwind"
 
+import { AppTheme } from "@/apple-look/AppTheme" // LOFI-FORK: one look around the whole app (see FORK.md)
+import { StripInsets, safeInsets } from "@/apple-look/StripInsets" // LOFI-FORK: the strip of an open iPhone Duo
 import { BookTransferFeedback } from "@/components/BookTransferFeedback"
 import { StorytellerProvider } from "@/components/StorytellerProvider"
 import { PortalHost } from "@/components/ui/portal-context"
@@ -86,19 +88,25 @@ function Layout() {
       {/* Flip false to true to suppress expo dev-client's built-in keep awake
           in order to test sleep timers */}
       {false && <DisableExpoDevKeepAwake />}
-      <KeyboardProvider>
+      {/* LOFI-FORK: iOS built its keyboard while the first page came (apple-look/useKeyboardAhead.ts) */}
+      <KeyboardProvider preload={false}>
         <Provider store={store}>
           <StorytellerProvider>
             <SafeAreaProvider initialMetrics={initialWindowMetrics}>
               <SafeAreaListener
                 onChange={({ insets }) => {
-                  Uniwind.updateInsets(insets)
+                  Uniwind.updateInsets(safeInsets(insets)) // LOFI-FORK: with the strip
                 }}
               >
-                <PortalHost>
-                  <Slot />
-                  <BookTransferFeedback />
-                </PortalHost>
+                {/* LOFI-FORK: tells it when the strip changes its side */}
+                <StripInsets />
+                {/* LOFI-FORK: the app's theme, also for what opens in a portal. The reader has its own inside it */}
+                <AppTheme>
+                  <PortalHost>
+                    <Slot />
+                    <BookTransferFeedback />
+                  </PortalHost>
+                </AppTheme>
               </SafeAreaListener>
             </SafeAreaProvider>
           </StorytellerProvider>

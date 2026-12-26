@@ -1,11 +1,10 @@
 """The ad reader itself (see teach_reader.py).
 
 A small text model reads the transcript in windows. What it makes of a line (of its closing mark, and of
-its words on average) goes into a light net over the lines, beside a few facts about the line, how its
-words stand in earlier episodes and what the reader knows of the line's own words. That net looks up to
-some minutes away and gives seven scores: one for each of the five classes, and how much the line looks
-like the first and like the last line of a break of ads. The phone does the same sums (AdReader.swift,
-AdReaderEncoder.swift, AdNetSteps.swift).
+its words on average) goes into a light net over the lines, beside a few facts about the line and what
+the reader knows of the line's own words. That net looks up to some minutes away and gives seven scores:
+one for each of the five classes, and how much the line looks like the first and like the last line of a
+break of ads. The phone does the same sums (AdReader.swift, AdReaderEncoder.swift, AdNetSteps.swift).
 
 Needs numpy and torch.
 Run the tests: python3 -m unittest discover -s libraries/PodcastKit/Tools/mac"""
@@ -15,7 +14,7 @@ import torch.nn.functional as F
 from torch import nn
 
 from teach_features import CLASSES
-from teach_reader_lines import all_windows, facts_of, own_rows, places
+from teach_reader_lines import FACTS, all_windows, own_rows, places
 
 SCORES = len(CLASSES) + 2
 TOGETHER = 32  # windows that go through the text model at once
@@ -91,7 +90,7 @@ class Reader(nn.Module):
         self.enc = TextModel(shape, drop)
         self.own = nn.Embedding(shape["rows"], shape["own"])
         self.says = nn.Embedding(shape["rows"], SCORES)
-        self.lift = nn.Linear(2 * shape["hidden"] + facts_of(shape) + shape["own"], shape["line"])
+        self.lift = nn.Linear(2 * shape["hidden"] + FACTS + shape["own"], shape["line"])
         self.blocks = nn.ModuleList(Step(shape["line"], apart, drop) for apart in shape["steps"])
         self.last = nn.LayerNorm(shape["line"])
         self.out = nn.Linear(shape["line"], SCORES)
@@ -163,7 +162,6 @@ def scores_of(reader, one, pieces, device="cpu"):
                                       torch.from_numpy(line_of.ravel()).to(device), len(lines))
     own, own_line = own_rows(one.numbers, one.at, reader.shape["rows"])
     out = reader.over_lines(
-        text[None], torch.from_numpy(one.told(reader.shape)).to(device)[None],
-        torch.ones(1, count, device=device),
+        text[None], torch.from_numpy(one.facts).to(device)[None], torch.ones(1, count, device=device),
         torch.from_numpy(own).to(device), torch.from_numpy(own_line).to(device))
     return out[0].float().cpu().numpy()

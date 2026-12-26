@@ -52,7 +52,7 @@ describe("groupSpoken", () => {
 describe("SPOKEN_EMPTY_NOTE", () => {
   it("says plainly when nothing is searchable", () => {
     expect(SPOKEN_EMPTY_NOTE).toBe(
-      "Episodes are searchable once they're downloaded and transcribed.",
+      "Episodes are searchable once they’re downloaded and transcribed.",
     )
   })
 })

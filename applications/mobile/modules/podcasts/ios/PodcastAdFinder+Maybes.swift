@@ -17,7 +17,7 @@ extension PodcastAdFinder {
     picked: [FoundAd], in file: inout AdsFile
   ) -> Int {
     var spans: [FoundAd] = []
-    let local = PodcastSaid.finders(for: id)
+    let local = PodcastTeaching.shared.files.local
     if modes.level(FinderNames.wordModel) != .off, local.givesChances {
       let outside = file.ads + (file.asks ?? [])
       spans =

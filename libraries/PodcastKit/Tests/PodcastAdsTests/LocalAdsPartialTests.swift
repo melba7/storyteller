@@ -50,6 +50,27 @@ final class LocalAdsPartialTests: XCTestCase {
     for ad in found { XCTAssertLessThanOrEqual(ad.end, 180.01) }
   }
 
+  func testAnAdThatIsStillOpenWhereTheWordsStopNeedsMoreProof() {
+    // The net gives "maybe" a chance of a half. At the end of an episode that is enough for an ad
+    // that runs to the end, but not where only the words so far stop.
+    let local = LocalAds(net: AdNetMaker.net)
+    func all(_ texts: String) -> [TranscriptWord] {
+      texts.split(separator: " ").enumerated().map {
+        TranscriptWord(
+          text: String($0.element), start: Double($0.offset) * 8, end: Double($0.offset) * 8 + 6)
+      }
+    }
+    let weak = all("talk talk maybe maybe maybe")
+    XCTAssertEqual(local.ads(partial: partial(weak, reached: 40)), [])
+    let whole = Transcript(
+      identity: partial([], reached: 0).identity, duration: 40, lines: LineRule.lines(from: weak),
+      words: weak)
+    XCTAssertEqual(local.ads(transcript: whole).count, 1)
+    XCTAssertEqual(local.ads(transcript: whole, growing: true), [])
+    let sure = all("talk talk mattress mattress mattress")
+    XCTAssertEqual(local.ads(partial: partial(sure, reached: 40)).count, 1)
+  }
+
   func testNoWordsNoAds() {
     XCTAssertEqual(LocalAds().ads(partial: partial([], reached: 0)), [])
   }

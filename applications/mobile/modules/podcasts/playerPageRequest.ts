@@ -3,7 +3,7 @@
 // A screen that opens the player can ask for one of its pages (the episode menu's "View
 // Transcript" asks for "transcript"). The player takes the request once when it shows.
 
-export type RequestedPage = "transcript" | "chapters" | "notes"
+export type RequestedPage = "transcript" | "queue" | "chapters" | "notes"
 
 let pending: RequestedPage | null = null
 

@@ -132,7 +132,7 @@ describe("searchDirectory", () => {
       searchDirectory("x", () =>
         Promise.resolve(new Response("", { status: 503 })),
       ),
-    ).rejects.toThrow("Apple's podcast directory answered with status 503.")
+    ).rejects.toThrow("Apple’s podcast directory answered with status 503.")
   })
 
   it("explains a missing connection", async () => {
@@ -141,7 +141,7 @@ describe("searchDirectory", () => {
         Promise.reject(new TypeError("Network request failed")),
       ),
     ).rejects.toThrow(
-      "Couldn't reach Apple's podcast directory. Check your connection.",
+      "Couldn’t reach Apple’s podcast directory. Check your connection.",
     )
   })
 
@@ -151,7 +151,7 @@ describe("searchDirectory", () => {
         Promise.resolve(new Response("<html>", { status: 200 })),
       ),
     ).rejects.toThrow(
-      "Apple's podcast directory sent an answer that couldn't be read.",
+      "Apple’s podcast directory sent an answer that couldn’t be read.",
     )
   })
 })
@@ -222,7 +222,7 @@ describe("searchDirectoryEpisodes", () => {
       searchDirectoryEpisodes("x", async () => {
         throw new Error("offline")
       }),
-    ).rejects.toThrow("Couldn't reach")
+    ).rejects.toThrow("Couldn’t reach")
     await expect(
       searchDirectoryEpisodes(
         "x",
@@ -341,7 +341,7 @@ describe("the feed address from Apple's lookup", () => {
   it("says so when Apple lists no feed for the show", () => {
     expect(() =>
       parseLookupFeed(fixture("lookup-no-feed"), "1535809341"),
-    ).toThrow("Apple doesn't list a feed for this show")
+    ).toThrow("Apple doesn’t list a feed for this show")
   })
 
   it("says so when Apple has no show for the link", () => {
@@ -372,7 +372,7 @@ describe("the feed address from Apple's lookup", () => {
       lookupFeedUrl("1", async () => {
         throw new Error("offline")
       }),
-    ).rejects.toThrow("Couldn't reach")
+    ).rejects.toThrow("Couldn’t reach")
     await expect(
       lookupFeedUrl("1", async () => new Response("", { status: 503 })),
     ).rejects.toThrow("status 503")
@@ -476,7 +476,7 @@ describe("directory time limit", () => {
         (error: Error) => error.message,
       )
       await vi.advanceTimersByTimeAsync(12_000)
-      expect(await outcome).toMatch(/couldn't reach/i)
+      expect(await outcome).toMatch(/couldn’t reach/i)
     } finally {
       vi.useRealTimers()
     }

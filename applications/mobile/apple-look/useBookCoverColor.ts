@@ -1,69 +1,89 @@
-// LOFI-FORK: a book cover's colour, for the player and the Continue card (see FORK.md).
+// LOFI-FORK: a book cover's colours, for its page, its card and its player (see FORK.md).
 import { skipToken } from "@reduxjs/toolkit/query"
-import { documentDirectory } from "expo-file-system/legacy"
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 
-import { type BookWithRelations } from "@/database/books"
 import {
   useGetServerAccessTokenQuery,
   useGetServerQuery,
 } from "@/store/localApi"
-import { getCoverUrl } from "@/store/serverApi"
 
-import { coverColor } from "./coverColor"
+import { coverColor, keptCover } from "./coverColor"
+import {
+  CAN_MEASURE,
+  type CoverKind,
+  type CoverOfBook,
+  bookCoverName,
+  bookCoverUrl,
+  measureCover,
+} from "./coverMain"
+import { type CoverColors, coverPalette, mainOfAverage } from "./coverPalette"
+import { useMainColor } from "./useCoverColors"
 
-/** The colours read since the app started, by cover address, so none is grey twice. */
-const known = new Map<string, string>()
+type Book = CoverOfBook | null | undefined
 
-/**
- * The main colour of the book's cover, or null while it is not known. It stays null on Android
- * and where the native module is missing. `kind` is the cover that is shown: a book can have one
- * for its audio and another for its text.
- */
-export function useBookCoverColor(
-  book:
-    | Pick<
-        BookWithRelations,
-        | "uuid"
-        | "serverUuid"
-        | "audiobookCoverUrl"
-        | "ebookCoverUrl"
-        | "textCoverSha256"
-        | "audioCoverSha256"
-        | "serverUpdatedAt"
-      >
-    | null
-    | undefined,
-  kind: "audio" | "text" = "audio",
-): string | null {
+/** The averages read since the app started, by cover address, so none is grey twice. */
+const averages = new Map<string, string>()
+
+/** Where the cover is, with the login that its server asks for. */
+function useBookCover(book: Book, kind: CoverKind) {
   const { data: server } = useGetServerQuery(
     book?.serverUuid ? { uuid: book.serverUuid } : skipToken,
   )
   const { data: accessToken } = useGetServerAccessTokenQuery(
     book?.serverUuid ? { serverUuid: book.serverUuid } : skipToken,
   )
-  const saved = kind === "text" ? book?.ebookCoverUrl : book?.audiobookCoverUrl
-  const coverUrl = saved
-    ? new URL(saved, documentDirectory!).toString()
-    : server && book
-      ? getCoverUrl(server.baseUrl, book, kind)
-      : null
+  return { url: book ? bookCoverUrl(book, kind, server) : null, accessToken }
+}
+
+/**
+ * The colours of a book's cover, or null until they are known. `kind` is the cover that is shown.
+ * The books on the shelves are measured ahead of time (measureAhead.ts), so a book's page has its
+ * colour in the first frame.
+ */
+export function useBookCoverColors(
+  book: Book,
+  kind: CoverKind,
+): CoverColors | null {
+  const name = book ? bookCoverName(book, kind) : null
+  const main = useMainColor(name)
+  const { url, accessToken } = useBookCover(book, kind)
+  const missing = main === undefined
+  useEffect(() => {
+    if (missing && name && url)
+      void measureCover(name, () => keptCover(url, accessToken))
+  }, [missing, name, url, accessToken])
+  const average = useBookCoverColor(CAN_MEASURE ? null : book, kind)
+  return useMemo(() => {
+    const color = main ?? (average ? mainOfAverage(average) : null)
+    return color && coverPalette(color)
+  }, [main, average])
+}
+
+/**
+ * The average colour of the book's cover, or null while it is not known. It stays null on Android
+ * and where the native module is missing. `useBookCoverColors` has the livelier colours.
+ */
+export function useBookCoverColor(
+  book: Book,
+  kind: CoverKind = "audio",
+): string | null {
+  const { url, accessToken } = useBookCover(book, kind)
   const [read, setRead] = useState<{ url: string; color: string } | null>(null)
   useEffect(() => {
-    if (!coverUrl) return
+    if (!url) return
     let cancelled = false
-    coverColor(coverUrl, accessToken)
+    coverColor(url, accessToken)
       .then((color) => {
         if (!color) return
-        known.set(coverUrl, color)
-        if (!cancelled) setRead({ url: coverUrl, color })
+        averages.set(url, color)
+        if (!cancelled) setRead({ url, color })
       })
       .catch(() => {})
     return () => {
       cancelled = true
     }
-  }, [coverUrl, accessToken])
-  if (!coverUrl) return null
-  if (read?.url === coverUrl) return read.color
-  return known.get(coverUrl) ?? null
+  }, [url, accessToken])
+  if (!url) return null
+  if (read?.url === url) return read.color
+  return averages.get(url) ?? null
 }

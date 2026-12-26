@@ -1,20 +1,27 @@
-// LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Play } from "lucide-react-native"
-import { Pressable, View } from "react-native"
+// LOFI-FORK: the parts of an episode's page (see docs/POLISH-DESIGN.md, FORK.md).
+import { View } from "react-native"
 
-import { Icon } from "@/components/ui/icon"
+import { useTone } from "@/apple-look/Tone"
 import { Text } from "@/components/ui/text"
-import { adRows } from "@/modules/podcasts/ads"
+import { type AdRow, adRows } from "@/modules/podcasts/ads"
+import { adsFoundLine } from "@/modules/podcasts/episodeStatus"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { player } from "@/modules/podcasts/playerInstance"
 
+import { EpisodeLine, EpisodeSection } from "./EpisodeSection"
+import { useAdNames } from "./useAdNames"
 import { useEffectiveAdSettings } from "./useAdSettings"
-import { useAdsFile } from "./useAds"
+import { useAdsFile, useAdsInfo } from "./useAds"
+
+/** What stands at the right of an ad. Amber is only for ads that are skipped. */
+function state({ undone, unsure, skipped }: AdRow): string {
+  if (undone) return "Skip undone"
+  return unsure ? "Not sure" : skipped ? "Skipped" : ""
+}
 
 /**
- * The "Ads found" list on the episode card: from when to when each ad is, what kind, who and its
- * first words, with a button that plays from the ad's start so the listener can check it.
- * Nothing when no ads were found.
+ * The ads in this episode, how many there are and who found them: who each one is for, what kind it is and from when to when, and its first
+ * words. A tap plays from the ad's start, so the listener can check it. Nothing when none were found.
  */
 export function AdsFound({
   episode,
@@ -23,47 +30,67 @@ export function AdsFound({
   episode: StoredEpisode
   show: Show | null
 }) {
+  const tone = useTone()
   const file = useAdsFile(episode.id)
+  const info = useAdsInfo(episode.id)
   const settings = useEffectiveAdSettings(show)
-  const rows = file ? adRows(file, settings) : []
+  const names = useAdNames(episode.id, file, show)
+  const rows = file ? adRows(file, settings, names) : []
   if (rows.length === 0) return null
   return (
-    <View className="w-full gap-1 pt-2">
-      <Text className="text-[22px] font-bold" accessibilityRole="header">
-        Ads found
-      </Text>
-      {rows.map((row) => (
-        <View
-          key={row.key}
-          className="border-foreground/10 flex-row items-center gap-3 border-b py-2"
-        >
-          <View className="flex-1 gap-0.5">
-            <Text className="text-sm font-medium">
-              {[`${row.time} to ${row.until}`, row.kind, row.advertiser]
-                .filter((part) => part !== "")
-                .join(" · ")}
-            </Text>
-            {row.firstWords ? (
-              <Text className="text-muted-foreground text-sm" numberOfLines={2}>
-                {row.firstWords}
-              </Text>
-            ) : null}
-            {row.undone || row.unsure ? (
-              <Text className="text-muted-foreground text-xs">
-                {row.undone ? "Skip undone" : "Not sure"}
-              </Text>
-            ) : null}
-          </View>
-          <Pressable
-            className="bg-secondary h-10 w-10 items-center justify-center rounded-full active:opacity-60"
-            accessibilityRole="button"
-            accessibilityLabel={`Play from ${row.time}. ${row.label}`}
+    <EpisodeSection
+      title="Ads in This Episode"
+      line={adsFoundLine(rows.length, info)}
+    >
+      {rows.map((row, index) => {
+        const said = state(row)
+        return (
+          <EpisodeLine
+            key={row.key}
+            last={index === rows.length - 1}
+            label={[`Play from ${row.time}. ${row.label}`, said]
+              .filter((part) => part !== "")
+              .join(", ")}
             onPress={() => void player.playFrom(episode, show, row.start)}
           >
-            <Icon as={Play} size={18} className="text-foreground" />
-          </Pressable>
-        </View>
-      ))}
-    </View>
+            <View className="flex-1 gap-0.5">
+              <Text
+                variant="second"
+                className="font-medium"
+                style={{ color: tone.ink }}
+              >
+                {row.advertiser || row.kind}
+              </Text>
+              <Text
+                variant="caption"
+                style={{ color: tone.quiet, fontVariant: ["tabular-nums"] }}
+              >
+                {[row.advertiser ? row.kind : "", `${row.time} to ${row.until}`]
+                  .filter((part) => part !== "")
+                  .join(" · ")}
+              </Text>
+              {row.firstWords ? (
+                <Text
+                  variant="caption"
+                  style={{ color: tone.quiet }}
+                  numberOfLines={2}
+                >
+                  {row.firstWords}
+                </Text>
+              ) : null}
+            </View>
+            {said === "Skipped" ? (
+              <Text variant="caption" className="text-ad">
+                {said}
+              </Text>
+            ) : said ? (
+              <Text variant="caption" style={{ color: tone.quiet }}>
+                {said}
+              </Text>
+            ) : null}
+          </EpisodeLine>
+        )
+      })}
+    </EpisodeSection>
   )
 }

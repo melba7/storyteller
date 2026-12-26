@@ -26,7 +26,7 @@ describe("fetchTranscriptText", () => {
       (error: Error) => error.message,
     )
     await vi.advanceTimersByTimeAsync(12_000)
-    expect(await outcome).toMatch(/couldn't be loaded/)
+    expect(await outcome).toMatch(/couldn’t be loaded/)
   })
 
   it("refuses a file whose announced size is too big without reading it", async () => {

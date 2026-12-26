@@ -3,15 +3,19 @@ import { FileAudio, Podcast } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { PixelRatio, View } from "react-native"
 
+import { CoverEdge } from "@/apple-look/CoverEdge"
 import { SizedImage } from "@/apple-look/SizedImage"
+import { RADIUS, coverRadius } from "@/apple-look/look"
 import { Icon } from "@/components/ui/icon"
 import { cn } from "@/lib/utils"
 import { artworkSources, nextSource } from "@/modules/podcasts/artworkSource"
 import { LOCAL_ARTWORK } from "@/modules/podcasts/localFiles"
 
-/** The corner that suits a size: small for a row's thumbnail, larger as the picture grows. */
-export function artworkRadius(size: number): string {
-  return size <= 56 ? "rounded-lg" : size <= 140 ? "rounded-xl" : "rounded-2xl"
+/** `coverRadius` as a class, so that a `className` can say another corner. */
+const CORNERS: Record<number, string> = {
+  [RADIUS.smallCover]: "rounded-[5px]",
+  [RADIUS.cover]: "rounded-[6px]",
+  [RADIUS.picture]: "rounded-[10px]",
 }
 
 interface Props {
@@ -20,7 +24,10 @@ interface Props {
   className?: string
 }
 
-/** A show's or episode's picture, or a plain tile with an icon when there is none. */
+/**
+ * A show's or episode's picture, or a plain tile with a symbol when there is none. It has no shadow
+ * and no frame. Only a picture as dark or as light as the page has a hairline (CoverEdge).
+ */
 export function Artwork({ uri, size, className }: Props) {
   const scale = PixelRatio.get()
   const sources = useMemo(
@@ -38,8 +45,8 @@ export function Artwork({ uri, size, className }: Props) {
   return (
     <View
       className={cn(
-        "bg-secondary border-foreground/10 items-center justify-center overflow-hidden border",
-        artworkRadius(size),
+        "bg-secondary items-center justify-center overflow-hidden",
+        CORNERS[coverRadius(size)],
         className,
       )}
       style={{ width: size, height: size }}
@@ -64,6 +71,10 @@ export function Artwork({ uri, size, className }: Props) {
       ) : (
         <Icon as={Podcast} size={size / 3} className="text-muted-foreground" />
       )}
+      {/* A picture that fills a card or the screen's top has no edge of its own */}
+      {source && !className?.includes("rounded-none") ? (
+        <CoverEdge cover={uri} radius={coverRadius(size)} />
+      ) : null}
     </View>
   )
 }

@@ -67,17 +67,17 @@ function oneOfText<T extends string>(
   return choices.find((choice) => choice === value) ?? fallback
 }
 
-/** What each headphone choice is called in Profile. */
+/** What each headphone choice is called in Settings. */
 export function headphoneNextLabel(choice: HeadphoneNext): string {
   switch (choice) {
     case "skip":
-      return "Skip ahead"
+      return "Skip Ahead"
     case "nextEpisode":
       return "Next in Up Next"
     case "nextChapter":
-      return "Next chapter"
+      return "Next Chapter"
     case "bookmark":
-      return "Add a bookmark"
+      return "Add a Bookmark"
   }
 }
 
@@ -109,12 +109,12 @@ export function parsePlaybackSettings(value: unknown): PlaybackSettings {
   }
 }
 
-/** "5 s", "1 min". */
+/** "5s", "1m". */
 export function secondsLabel(seconds: number): string {
-  return seconds === 60 ? "1 min" : `${seconds} s`
+  return seconds === 60 ? "1m" : `${seconds}s`
 }
 
-/** "Off", "10 s". */
+/** "Off", "10s". */
 export function markPlayedLabel(seconds: number): string {
   return seconds === 0 ? "Off" : secondsLabel(seconds)
 }

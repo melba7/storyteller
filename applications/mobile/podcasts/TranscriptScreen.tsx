@@ -1,39 +1,32 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
-import { useRouter } from "expo-router"
-import { StatusBar } from "expo-status-bar"
-import { X } from "lucide-react-native"
-import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react"
-import { Pressable, View, useWindowDimensions } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { useLocalSearchParams, useRouter } from "expo-router"
+import { useCallback, useEffect, useSyncExternalStore } from "react"
+import { View } from "react-native"
 
-import { Icon } from "@/components/ui/icon"
-import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
-import { sheetColors } from "@/modules/podcasts/playerSheet"
-import { transcriptFrame } from "@/modules/podcasts/transcriptFrame"
+import { closePlayer, playerIsUp } from "@/modules/podcasts/playerGate"
+import { player } from "@/modules/podcasts/playerInstance"
 import {
   closeTranscript,
   transcriptGone,
   transcriptShown,
 } from "@/modules/podcasts/transcriptGate"
 
-import { TranscriptBar } from "./TranscriptBar"
-import { TranscriptView } from "./TranscriptView"
-import { SheetProvider, useSheet } from "./playerSheetContext"
-import { useKeepAwakeWhile } from "./useKeepAwakeWhile"
-
-/** This page's own keep-awake tag, so it never switches off another screen's. */
-const KEEP_AWAKE_TAG = "podcasts-transcript"
+import { PlayerClose } from "./PlayerClose"
+import { Playing } from "./Playing"
+import { CloseButton, TranscriptGround } from "./TranscriptPage"
+import { showPlayerPanel } from "./playerPanel"
+import { usePlayingColors } from "./usePlayingColors"
+import { useTranscriptInPanel } from "./useReading"
 
 /**
- * The transcript as its own page over the whole display (folded or open, upright or turned): the
- * player's colours, a Close button beside the search field, the lines in a centred reading column
- * and a bar with skip back, play or pause and skip forward at the bottom. The page follows the
- * playing line through a turn or an unfold, and keeps the screen on while the audio plays.
+ * The transcript over the player, opened in one column (the closed phone, an iPhone) or by a link.
+ * It is the page of its own there. Once the phone is unfolded over it, it looks and works as the
+ * player with the transcript beside it: Close leaves both, and the lit button only the transcript.
  */
 export function TranscriptScreen() {
   const router = useRouter()
-  const { width, height, fontScale } = useWindowDimensions()
-  const insets = useSafeAreaInsets()
+  // A link can bring the words to look for ("podcasts/transcript?find=fog").
+  const { find = "" } = useLocalSearchParams<{ find?: string }>()
   // The episode and the show are read as they are, so a tick of the clock draws nothing here.
   const episode = useSyncExternalStore(
     player.subscribe,
@@ -43,12 +36,8 @@ export function TranscriptScreen() {
     player.subscribe,
     () => player.getView().show,
   )
-  const playing = usePlayerValue((v) => v.isPlaying)
-  const colors = useMemo(
-    () => sheetColors(show?.artworkColor ?? null),
-    [show?.artworkColor],
-  )
-  const frame = transcriptFrame({ width, height, insets, fontScale })
+  const colors = usePlayingColors(episode, show)
+  const inPanel = useTranscriptInPanel()
 
   // The gate (transcriptGate.ts) knows the page is up from here to the unmount.
   useEffect(() => {
@@ -62,71 +51,41 @@ export function TranscriptScreen() {
   useEffect(() => {
     if (empty) close()
   }, [empty, close])
-  useKeepAwakeWhile(playing && !empty, KEEP_AWAKE_TAG)
 
-  return (
-    <SheetProvider value={colors}>
-      <StatusBar style={colors.ink === "#ffffff" ? "light" : "dark"} />
-      <View
-        testID="podcasts-transcript"
-        className="flex-1"
-        // VoiceOver's two-finger scrub closes the page.
-        onAccessibilityEscape={close}
-        style={{
-          backgroundColor: colors.top,
-          backgroundImage: `linear-gradient(180deg, ${colors.top}, ${colors.bottom})`,
-        }}
-      >
-        <View
-          className="flex-1"
-          style={{
-            paddingTop: frame.padTop,
-            paddingLeft: frame.padLeft,
-            paddingRight: frame.padRight,
-          }}
-        >
-          {episode ? (
-            <TranscriptView
-              key={episode.id}
-              episode={episode}
-              leading={<CloseButton onPress={close} />}
-              searchOnTwoLines={frame.searchOnTwoLines}
-              endsAt={1 - (frame.barHeight + frame.padBottom) / height}
-            />
-          ) : (
-            // Nothing is loaded: the page is about to leave, and the button is there if it does not.
-            <View className="pb-2">
-              <CloseButton onPress={close} />
-            </View>
-          )}
+  /** Leaves the player under this page too. */
+  function leave() {
+    close()
+    if (playerIsUp()) closePlayer(router)
+  }
+
+  if (!episode) {
+    // The page is about to leave, and the button is there if it does not.
+    return (
+      <TranscriptGround colors={colors} onClose={close}>
+        <View className="p-safe-offset-2 items-start">
+          <CloseButton onPress={close} />
         </View>
-        {episode ? (
-          <View style={{ paddingBottom: frame.padBottom }}>
-            <TranscriptBar
-              height={frame.barHeight}
-              left={frame.padLeft}
-              right={frame.padRight}
-            />
-          </View>
-        ) : null}
-      </View>
-    </SheetProvider>
-  )
-}
-
-/** The round Close button at the top left: 44 pt, the smallest touch target. */
-function CloseButton({ onPress }: { onPress: () => void }) {
-  const sheet = useSheet()
+      </TranscriptGround>
+    )
+  }
   return (
-    <Pressable
-      testID="podcasts-transcript-close"
-      className="size-11 items-center justify-center rounded-full active:opacity-60"
-      style={{ backgroundColor: sheet.rest }}
-      accessibilityRole="button"
-      accessibilityLabel="Close the transcript"
-      onPress={onPress}
-    >
-      <Icon as={X} size={20} color={sheet.ink} />
-    </Pressable>
+    <Playing
+      episode={episode}
+      show={show ?? null}
+      panel="transcript"
+      find={find}
+      close={<PlayerClose onClose={leave} />}
+      onClose={leave}
+      // The panels are the player's, which is under this page.
+      onPanel={(panel) => {
+        showPlayerPanel(panel)
+        close()
+      }}
+      onTranscript={() => {
+        // Beside the player the large cover takes its place again, as after every panel.
+        if (inPanel) showPlayerPanel("art")
+        close()
+      }}
+    />
   )
 }

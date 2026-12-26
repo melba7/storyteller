@@ -1,42 +1,65 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Pressable, View } from "react-native"
 
+import { BUTTON } from "@/apple-look/look"
 import { Text } from "@/components/ui/text"
 
 import { useReady } from "./useReady"
 
+/** What a finger's room has over and under a line of these words. */
+const LINE_AROUND = (BUTTON.touch - 18) / 2
+
+/** The ride's line on Home, under "Up Next" or at the end of its row (`atEnd`). */
+export function ReadyBar({ atEnd = false }: { atEnd?: boolean }) {
+  return <ReadyLine ready={useReady()} variant="caption" atEnd={atEnd} />
+}
+
 /**
- * What of the playing episode and Up Next is on the phone ("2 episodes ready · 1 h 52 min"),
- * with a "Fill for My Ride" button while there is a connection and something left to save.
- * Nothing when there is nothing playing and nothing queued.
+ * One quiet line that says what of the playing episode and Up Next is on the phone ("2 episodes
+ * ready · 1h 52m"), with the words "Fill for My Ride" at its end while there is a connection and
+ * something left to save. Until the downloads are read it is empty and keeps its place, for what
+ * comes under it.
  */
-export function ReadyBar({ inset }: { inset?: boolean }) {
-  const { line, plan, fill } = useReady()
-  if (line === "") return null
+export function ReadyLine({
+  ready: { line, plan, fill },
+  variant,
+  atEnd = false,
+}: {
+  ready: ReturnType<typeof useReady>
+  variant: "caption" | "second"
+  atEnd?: boolean
+}) {
+  if (line === "") {
+    return (
+      <Text variant={variant} accessible={false}>
+        {" "}
+      </Text>
+    )
+  }
   return (
     <View
-      className={`items-start gap-2 pb-3 ${inset ? "px-safe-or-4 plus:px-safe-or-5" : ""}`}
+      className={`flex-row flex-wrap items-center gap-x-3 gap-y-1 ${atEnd ? "justify-end" : ""}`}
     >
       <Text
-        className="text-muted-foreground text-sm"
-        numberOfLines={2}
-        maxFontSizeMultiplier={1.5}
+        variant={variant}
+        className="text-muted-foreground shrink"
+        style={{ fontVariant: ["tabular-nums"] }}
+        numberOfLines={3}
         accessibilityLabel={line}
       >
         {line}
       </Text>
       {plan.length === 0 ? null : (
         <Pressable
-          className="bg-primary/15 min-h-11 justify-center rounded-full px-4 active:opacity-80"
+          className="justify-center active:opacity-60"
+          // Room for a finger over and under its line, which stays one line of words high.
+          style={{ height: BUTTON.touch, marginVertical: -LINE_AROUND }}
           accessibilityRole="button"
-          accessibilityLabel="Fill for my ride"
-          accessibilityHint="Saves your next episodes on the phone for the ride length in Profile."
+          accessibilityLabel="Fill for My Ride"
+          accessibilityHint="Saves your next episodes on the phone for a ride as long as you set in Settings."
           onPress={fill}
         >
-          <Text
-            className="text-primary text-sm font-semibold"
-            maxFontSizeMultiplier={1.5}
-          >
+          <Text variant={variant} className="text-primary font-semibold">
             Fill for My Ride
           </Text>
         </Pressable>

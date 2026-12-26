@@ -2,13 +2,11 @@
 import { describe, expect, it } from "vitest"
 
 import {
-  needsMore,
+  downloadPlace,
   playLabel,
-  ringFraction,
   rowMeta,
   rowState,
   showMeta,
-  showsRowDownload,
   splitNotes,
 } from "./episodeLook"
 
@@ -28,24 +26,6 @@ describe("rowState", () => {
   it("is played whenever the flag is set, even with a place kept", () => {
     expect(rowState(episode(0, 600, true))).toBe("played")
     expect(rowState(episode(590, 600, true))).toBe("played")
-  })
-})
-
-describe("ringFraction", () => {
-  it("is the share listened", () => {
-    expect(ringFraction(episode(150, 600))).toBe(0.25)
-  })
-  it("is 0 for an unplayed episode and for an unknown length", () => {
-    expect(ringFraction(episode(0, 600))).toBe(0)
-    expect(ringFraction(episode(100, null))).toBe(0)
-    expect(ringFraction(episode(100, 0))).toBe(0)
-  })
-  it("stays between 0 and 1", () => {
-    expect(ringFraction(episode(900, 600))).toBe(1)
-    expect(ringFraction(episode(-5, 600))).toBe(0)
-  })
-  it("is null for a played episode, so no ring is drawn", () => {
-    expect(ringFraction(episode(300, 600, true))).toBeNull()
   })
 })
 
@@ -134,31 +114,17 @@ describe("splitNotes", () => {
   })
 })
 
-describe("needsMore", () => {
-  it("is false for a short description", () => {
-    expect(needsMore("A show about birds.")).toBe(false)
-    expect(needsMore("")).toBe(false)
-  })
-  it("is true for a long description", () => {
-    expect(needsMore("word ".repeat(60))).toBe(true)
-  })
-  it("is true for several short lines", () => {
-    expect(needsMore("a\nb\nc\nd")).toBe(true)
-    expect(needsMore("a\nb\nc")).toBe(false)
-  })
-})
-
 describe("rowMeta", () => {
-  const base = { state: "unplayed" as const, length: "45 min", queued: "" }
+  const base = { state: "unplayed" as const, length: "45m", queued: "" }
 
   it("is just the length for a plain episode", () => {
     const meta = rowMeta(base)
     expect(meta).toEqual({
       glyph: "none",
       fraction: null,
-      length: "45 min",
+      length: "45m",
       queued: false,
-      spoken: ["45 min"],
+      spoken: ["45m"],
     })
   })
 
@@ -168,7 +134,7 @@ describe("rowMeta", () => {
       download: { episodeId: "e", state: "downloaded", updatedAt: 0 },
     })
     expect(meta.glyph).toBe("downloaded")
-    expect(meta.spoken).toEqual(["Downloaded", "45 min"])
+    expect(meta.spoken).toEqual(["Downloaded", "45m"])
   })
 
   it("says Downloading with the percent, and gives the ring's fraction", () => {
@@ -234,12 +200,12 @@ describe("rowMeta", () => {
   it("gives the time left, then Up Next in the visible line and in the words", () => {
     const meta = rowMeta({
       state: "inProgress",
-      length: "12 min left",
+      length: "12m left",
       queued: "Up Next, number 2",
     })
-    expect(meta.length).toBe("12 min left")
+    expect(meta.length).toBe("12m left")
     expect(meta.queued).toBe(true)
-    expect(meta.spoken).toEqual(["12 min left", "Up Next, number 2"])
+    expect(meta.spoken).toEqual(["12m left", "Up Next, number 2"])
   })
 
   it("has no words for an episode of unknown length", () => {
@@ -247,16 +213,18 @@ describe("rowMeta", () => {
   })
 })
 
-describe("showsRowDownload", () => {
-  it("is there until the episode is on the phone", () => {
-    expect(showsRowDownload("a", undefined)).toBe(true)
-    expect(showsRowDownload("a", "downloading")).toBe(true)
-    expect(showsRowDownload("a", "failed")).toBe(true)
-    expect(showsRowDownload("a", "downloaded")).toBe(false)
+describe("downloadPlace", () => {
+  it("is a button until the episode is on the phone, then only the sign", () => {
+    expect(downloadPlace("a", undefined)).toBe("button")
+    expect(downloadPlace("a", "queued")).toBe("button")
+    expect(downloadPlace("a", "downloading")).toBe("button")
+    expect(downloadPlace("a", "failed")).toBe("button")
+    expect(downloadPlace("a", "downloaded")).toBe("sign")
   })
-  it("is left off a preview episode and an added file", () => {
-    expect(showsRowDownload("preview:a", undefined)).toBe(false)
-    expect(showsRowDownload("file-a", undefined)).toBe(false)
+  it("is empty for a preview episode and an added file", () => {
+    expect(downloadPlace("preview:a", undefined)).toBeNull()
+    expect(downloadPlace("file-a", undefined)).toBeNull()
+    expect(downloadPlace("file-a", "downloaded")).toBeNull()
   })
 })
 
@@ -285,7 +253,7 @@ describe("playLabel", () => {
     expect(playLabel(episode(300, 600, true), false)).toBe("Play")
   })
   it("says Resume with the time left for one in progress", () => {
-    expect(playLabel(episode(1920, 3840), false)).toBe("Resume · 32 min left")
+    expect(playLabel(episode(1920, 3840), false)).toBe("Resume · 32m left")
   })
   it("says Resume alone when the length is unknown", () => {
     expect(playLabel(episode(120, null), false)).toBe("Resume")

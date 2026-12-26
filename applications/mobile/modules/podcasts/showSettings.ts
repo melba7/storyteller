@@ -75,11 +75,6 @@ export function clampSkip(seconds: number): number {
   return Math.min(SKIP_MAX, Math.max(0, stepped))
 }
 
-/** The skip after one step up or down. */
-export function stepSkip(seconds: number, direction: 1 | -1): number {
-  return clampSkip(clampSkip(seconds) + direction * SKIP_STEP)
-}
-
 export const WEEK_DAYS = 7
 /** The choices for "archive after N unplayed", in days: 1, 2, 4 and 8 weeks. */
 export const UNPLAYED_DAYS = [7, 14, 28, 56] as const
@@ -253,12 +248,23 @@ export function skipLabel(seconds: number): string {
   return parts.join(" ")
 }
 
+/** The same in few letters, for a row that also has a stepper: "Off", "30s", "1m 30s". */
+export function shortSkipLabel(seconds: number): string {
+  if (seconds <= 0) return "Off"
+  const minutes = Math.floor(seconds / MINUTE)
+  const rest = seconds % MINUTE
+  return [minutes > 0 && `${minutes}m`, rest > 0 && `${rest}s`]
+    .filter(Boolean)
+    .join(" ")
+}
+
 export function upNextLabel(mode: AutoUpNext): string {
   return mode === "top" ? "Top" : mode === "bottom" ? "Bottom" : "Off"
 }
 
+/** On, off or as it is set for all shows. */
 export function followLabel(value: boolean | null): string {
-  return value === null ? "Follow the main setting" : value ? "On" : "Off"
+  return value === null ? "Default" : value ? "On" : "Off"
 }
 
 export function afterPlayedLabel(value: AfterPlayed): string {
@@ -266,20 +272,20 @@ export function afterPlayedLabel(value: AfterPlayed): string {
     case "never":
       return "Never"
     case "now":
-      return "Right away"
+      return "Right Away"
     case "day":
-      return "After a day"
+      return "After a Day"
     case "week":
-      return "After a week"
+      return "After a Week"
   }
 }
 
 export function afterDaysLabel(days: number | null): string {
   if (days === null) return "Never"
   const weeks = days / WEEK_DAYS
-  return weeks === 1 ? "After 1 week" : `After ${weeks} weeks`
+  return weeks === 1 ? "After 1 Week" : `After ${weeks} Weeks`
 }
 
 export function keepNewestLabel(count: number | null): string {
-  return count === null ? "All episodes" : `The newest ${count}`
+  return count === null ? "All Episodes" : `Newest ${count}`
 }

@@ -278,7 +278,10 @@ private struct ScrollEPUBLayoutBehavior: EPUBLayoutBehavior {
 class EPUBView: ExpoView {
     static weak var current: EPUBView?
 
-    private let templates = HTMLDecorationTemplate.defaultTemplates()
+    // LOFI-FORK: with a mark of our own, which lies behind the words (LofiMark.swift)
+    private let templates = LofiMark.templates
+    var marks: [String: LofiMark] = [:]
+    private var drawnMarks: [String: LofiMark] = [:]
     let onLocatorChange = EventDispatcher()
     let onMiddleTouch = EventDispatcher()
     let onDoubleTouch = EventDispatcher()
@@ -299,6 +302,7 @@ class EPUBView: ExpoView {
     private let pagedLayoutBehavior = PagedEPUBLayoutBehavior()
     private let scrollLayoutBehavior = ScrollEPUBLayoutBehavior()
     private var initialLocatorEmissionInProgress = false
+    private var resizedAt = Date.distantPast // LOFI-FORK
 
     private func javascriptStringLiteral(_ value: String) -> String {
         guard let data = try? JSONEncoder().encode(value),
@@ -488,6 +492,12 @@ class EPUBView: ExpoView {
             setCssVar("--st-padding-right", "\(finalProps.marginRight)")
         }
 
+        // LOFI-FORK: in another reading theme the highlights have other colours
+        if marks != drawnMarks {
+            drawnMarks = marks
+            decorateHighlights()
+        }
+
         if props!.isPlaying, let locator = finalProps.locator {
             applyReadaloudDecoration(locator: locator)
 
@@ -570,12 +580,14 @@ class EPUBView: ExpoView {
                     ),
                 ]
             ).eraseToAnyHTMLFontFamilyDeclaration(),
-        ] + props!.customFonts.map {
-            CSSFontFamilyDeclaration(
-                fontFamily: FontFamily(rawValue: $0.name),
+        ] + props!.customFonts.compactMap { font -> AnyHTMLFontFamilyDeclaration? in
+            // LOFI-FORK: a font whose name no address can hold, or whose file is gone, ended the app
+            guard let file = LofiReaderPage.fontFile(font.uri) else { return nil }
+            return CSSFontFamilyDeclaration(
+                fontFamily: FontFamily(rawValue: font.name),
                 fontFaces: [
                     CSSFontFace(
-                        file: FileURL(string: $0.uri)!,
+                        file: file,
                         style: .normal,
                         weight: .variable(200...900)
                     )
@@ -588,7 +600,11 @@ class EPUBView: ExpoView {
             config: .init(
                 preferences: layoutPreferences(),
                 defaults: EPUBDefaults(
-                    publisherStyles: false
+                    publisherStyles: false,
+                    // LOFI-FORK: two pictures side by side are only for a book of pictures. With text
+                    // this loaded the chapter anew when the phone folded or turned, and while it was
+                    // loading the place was told as the chapter's first page.
+                    spread: publication.metadata.layout == .fixed ? .auto : .never
                 ),
                 disablePageTurnsWhileScrolling: true,
                 decorationTemplates: templates,
@@ -604,6 +620,7 @@ class EPUBView: ExpoView {
         navigator.delegate = self
         addSubview(navigator.view)
         self.navigator = navigator
+        decoratedGroups = []
 
         self.decorateHighlights()
         self.navigator?.observeDecorationInteractions(inGroup: "highlights") { [weak self] event in
@@ -748,14 +765,32 @@ class EPUBView: ExpoView {
 
     func decorateHighlights() {
         let decorations = props!.highlights.map { highlight in
-            let style = Decoration.Style.highlight(tint: highlight.color, isActive: true)
+            let style = LofiMark.style(highlight.color, in: marks) // LOFI-FORK
+                ?? Decoration.Style.highlight(tint: highlight.color, isActive: true)
             return Decoration(
                 id: highlight.id,
                 locator: highlight.locator,
                 style: style
             )
         }
-        navigator?.apply(decorations: decorations, in: "highlights")
+        apply(decorations, in: "highlights")
+    }
+
+    // LOFI-FORK: Readium takes an empty list as "clear", keeps that back until the page is loaded and
+    // clears then what came after it too. The highlights come a moment after the book opens, so they
+    // were drawn and wiped away again, unless the app still knew them. Nothing drawn, nothing to clear.
+    private var decoratedGroups: Set<String> = []
+
+    private func apply(_ decorations: [Decoration], in group: String) {
+        guard !decorations.isEmpty || decoratedGroups.contains(group) else {
+            return
+        }
+        if decorations.isEmpty {
+            decoratedGroups.remove(group)
+        } else {
+            decoratedGroups.insert(group)
+        }
+        navigator?.apply(decorations: decorations, in: group)
     }
 
     func applyReadaloudDecoration(locator: Locator) {
@@ -765,6 +800,8 @@ class EPUBView: ExpoView {
 
         let style: Decoration.Style = if props!.readaloudDecoratorStyle == "underline" {
             .underline(tint: props!.foreground.uiColor)
+        } else if let mark = marks[LofiMark.spoken] { // LOFI-FORK
+            mark.style
         } else {
             .highlight(tint: props!.readaloudColor.uiColor, isActive: true)
         }
@@ -773,11 +810,11 @@ class EPUBView: ExpoView {
             locator: locator,
             style: style)
 
-        navigator?.apply(decorations: [decoration], in: "overlay")
+        apply([decoration], in: "overlay")
     }
 
     func clearReadaloudDecoration() {
-        navigator?.apply(decorations: [], in: "overlay")
+        apply([], in: "overlay")
     }
 
     func scrollFragmentIntoView(locator: Locator) async {
@@ -987,6 +1024,8 @@ class EPUBView: ExpoView {
             return
         }
 
+        // LOFI-FORK: see `locationDidChange`
+        if navigatorView.frame.size != bounds.size { resizedAt = Date() }
         navigatorView.frame = bounds
     }
 
@@ -1412,15 +1451,13 @@ extension EPUBView: EPUBNavigatorDelegate {
             // moves the whole page in. The first element got them here once more, in one chapter.
         """
 
+        // LOFI-FORK: two pages where one lies on each side of the fold, one page elsewhere, and the
+        // place stays when the page gets another size (LofiReaderPage.swift).
+        // The semicolons end the statement above. Without them it called these functions and stopped.
         if traitCollection.userInterfaceIdiom == .phone {
-            scriptSource += """
-
-                const wideReadingColumns = document.createElement("style");
-                wideReadingColumns.textContent = "@media screen and (min-width: 35em){html:root{--RS__colWidth:20em;--RS__colCount:2;}}";
-                document.head.appendChild(wideReadingColumns);
-
-                """
+            scriptSource += "\n;" + LofiReaderPage.pages
         }
+        scriptSource += "\n;" + LofiReaderPage.keepPlace
 
         // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and
         // a tap there did nothing: with the bars hidden there was no way out of the book.
@@ -1474,7 +1511,9 @@ extension EPUBView: EPUBNavigatorDelegate {
                 return
             }
 
-            await self.emitCurrentLocator()
+            // LOFI-FORK: a page that only got another size stands at the same place. Told anew, the
+            // place got a new time, and with it won over a further one from another device.
+            await self.emitCurrentLocator(suppressIfPropLocatorVisible: Date().timeIntervalSince(resizedAt) < 3)
         }
     }
 

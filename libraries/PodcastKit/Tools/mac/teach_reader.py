@@ -15,9 +15,8 @@ the one after it, which reads better than either of them.
 - Afterwards both readers read the shelf. The new one is kept only when it is no more often wrong about
   the lines there than the old one.
 - --every N does nothing when the last lesson was less than N days ago.
-- What the reader sees is in teach_reader_lines.py, how a line's words stand in earlier episodes in
-  teach_said.py, the reader itself in teach_reader_model.py, a lesson in teach_reader_learn.py, and its
-  file in teach_reader_file.py.
+- What the reader sees is in teach_reader_lines.py, the reader itself in teach_reader_model.py, a lesson
+  in teach_reader_learn.py, and its file in teach_reader_file.py.
 
 It needs numpy, torch and tokenizers, which the Mac's python-mood environment has
 (libraries/LofiScoreKit/Tools/mac/finetune.sh makes it), and a graphics chip: without one a lesson
@@ -133,7 +132,6 @@ def main(argv, say=print, now=None):
 
 
 def teach_further(folder, path, data, options, at, started, say):
-    import teach_said
     from teach_net_lines import read_episode
     from teach_net_spans import held_out
     from teach_reader_lines import Episode, Pieces
@@ -144,25 +142,15 @@ def teach_further(folder, path, data, options, at, started, say):
     head, found = net_file.tables_of(data)
     pieces = Pieces(found["list"])
 
-    known = {}
-
     def load(entry):
-        read = read_episode(folder, options.labels, entry, say)
-        if read is None:
-            return None
-        one = Episode(entry["feed"], entry["show"], *read, pieces)
-        if head.get("said"):
-            texts = [text for _, text in read[0]]
-            one.words = teach_said.Said(texts, entry["feed"], entry.get("published") or 0, known)
-        return one
+        one = read_episode(folder, options.labels, entry, say)
+        return one and Episode(entry["feed"], entry["show"], *one, pieces)
     learning, shelved = gather(folder, say, load)
     if len(learning) < max(options.min_episodes, 1) or not shelved:
         say("%d episodes to learn from and %d on the shelf to check with are too few, so the ad reader stays "
             "as it is." % (len(learning), len(shelved)))
         return 0
     say("Teaching the ad reader further on %d episodes." % len(learning))
-    if head.get("said"):
-        teach_said.tell(learning + shelved, options.seed)
     reader = reader_of(head, found).to(device)
     rows = lesson(reader, learning, shelved, pieces, options.seed, say)
     if rows is None:

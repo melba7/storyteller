@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View, type ViewStyle } from "react-native"
-import { useCSSVariable } from "uniwind"
 
-import { type HighlightTint, highlightTints } from "@/colors"
+import { HIGHLIGHTS, highlightTint } from "@/apple-look/reader/markColors"
+import { type HighlightTint } from "@/colors"
 import { useColorTheme } from "@/hooks/useColorTheme"
 
 type Props = {
@@ -11,35 +11,28 @@ type Props = {
 }
 
 export function HighlightColorPicker({ style, value, onChange }: Props) {
-  const { foreground, dark } = useColorTheme()
-  const edge = useCSSVariable("--color-border") as string
+  const page = useColorTheme()
   return (
     <View style={[styles.container, style]}>
-      {(
-        Object.keys(
-          highlightTints[dark ? "dark" : "light"],
-        ) as Array<HighlightTint>
-      ).map((color) => (
+      {HIGHLIGHTS.map((color) => (
         <Pressable
           key={color}
           accessibilityLabel={`Highlight color ${color}`}
           accessibilityRole="button"
           accessibilityState={{ selected: value === color }}
+          className="items-center justify-center active:opacity-50"
+          style={styles.button}
           onPress={() => onChange(color)}
         >
           <View
             style={[
-              styles.button,
+              styles.color,
               {
-                backgroundColor: highlightTints[dark ? "dark" : "light"][color],
-                borderColor: edge,
-              },
-              value === color && {
-                borderWidth: 2,
-                borderColor: foreground,
+                backgroundColor: highlightTint(color, page),
+                borderColor: value === color ? page.foreground : "transparent",
               },
             ]}
-          ></View>
+          />
         </Pressable>
       ))}
     </View>
@@ -51,10 +44,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   button: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    margin: 8,
-    borderWidth: 1,
+    width: 44,
+    height: 44,
+  },
+  color: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
   },
 })

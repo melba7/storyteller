@@ -14,7 +14,7 @@ const STREAMING = "Streaming without ad skipping"
 const CHECKING = "Checking the start for ads"
 
 function cannot(reason: string): string {
-  return reason === "" ? "Ads can't be found" : `Ads can't be found: ${reason}`
+  return reason === "" ? "Ads can’t be found" : `Ads can’t be found: ${reason}`
 }
 
 function percentOf(value: number | undefined): number | null {

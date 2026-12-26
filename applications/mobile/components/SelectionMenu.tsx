@@ -1,5 +1,6 @@
 import Clipboard from "@react-native-clipboard/clipboard"
 import { skipToken } from "@reduxjs/toolkit/query"
+import { Copy, Trash2 } from "lucide-react-native"
 import {
   Pressable,
   StyleSheet,
@@ -7,11 +8,11 @@ import {
   View,
   useWindowDimensions,
 } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { useColorTheme } from "@/hooks/useColorTheme"
-import { CopyIcon } from "@/icons/CopyIcon"
-import { TrashIcon } from "@/icons/TrashIcon"
+import { GlassCapsule } from "@/apple-look/GlassCapsule"
+import { useTone } from "@/apple-look/Tone"
+import { menuPlace } from "@/apple-look/reader/menuPlace"
+import { type ReaderPlace } from "@/apple-look/reader/readerPlace"
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import {
   useCreateHighlightMutation,
@@ -19,9 +20,14 @@ import {
   useGetHighlightQuery,
   useUpdateHighlightMutation,
 } from "@/store/localApi"
+import { SFIcon } from "@/podcasts/SFIcon"
 import { type UUID, randomUUID } from "@/uuid"
 
 import { HighlightColorPicker } from "./HighlightColorPicker"
+
+/** Each button is as big as a finger needs it, and the capsule keeps a little air around them. */
+const BUTTON = 44
+const AIR = 4
 
 type Props = {
   bookUuid: UUID
@@ -29,6 +35,8 @@ type Props = {
   y: number
   locator: ReadiumLocator
   existingHighlight?: UUID | null
+  /** Where the page and its buttons stand. */
+  place: ReaderPlace
   onClose: () => void
 }
 
@@ -38,11 +46,11 @@ export function SelectionMenu({
   y,
   locator,
   existingHighlight: highlightUuid,
+  place,
   onClose,
 }: Props) {
-  const dimensions = useWindowDimensions()
-  const insets = useSafeAreaInsets()
-  const { background } = useColorTheme()
+  const window = useWindowDimensions()
+  const { ink } = useTone()
   const [createHighlight] = useCreateHighlightMutation()
   const [updateHighlight] = useUpdateHighlightMutation()
   const [deleteHighlight] = useDeleteHighlightMutation()
@@ -51,70 +59,68 @@ export function SelectionMenu({
   )
 
   const numIcons = existingHighlight ? 7 : 6
-  const panelWidth = numIcons * (24 + 16)
-  const leftOffset = Math.max(
-    16, // Minimum left padding
-    Math.min(x - panelWidth / 2, dimensions.width - panelWidth - 16), // Prevent overflow on the right side
-  )
+  const size = {
+    width: numIcons * BUTTON + 1 + 2 * AIR,
+    height: BUTTON + 2 * AIR,
+  }
 
   return (
     <>
-      <View
-        style={[
-          styles.menu,
-          {
-            backgroundColor: background,
-            top: Math.max(y - 40, insets.top),
-            left: leftOffset,
-          },
-        ]}
-      >
-        <HighlightColorPicker
-          value={existingHighlight?.color}
-          onChange={(color) => {
-            if (existingHighlight) {
-              updateHighlight({ highlightId: existingHighlight.uuid, color })
-              onClose()
-              return
-            }
-
-            createHighlight({
-              highlightId: randomUUID(),
-              color,
-              locator,
-              bookUuid,
-            })
-            onClose()
-          }}
-        />
-        <Pressable
-          accessibilityLabel="Copy selected text"
-          accessibilityRole="button"
-          style={styles.copyButton}
-          onPress={() => {
-            Clipboard.setString(
-              (
-                existingHighlight?.locator ?? locator
-              ).text?.highlight?.toString() ?? "",
-            )
-            onClose()
-          }}
+      <View style={[styles.menu, menuPlace({ x, y }, size, window, place)]}>
+        <GlassCapsule
+          className="flex-row items-center"
+          style={{ padding: AIR }}
         >
-          <CopyIcon />
-        </Pressable>
-        {existingHighlight && (
+          <HighlightColorPicker
+            value={existingHighlight?.color}
+            onChange={(color) => {
+              if (existingHighlight) {
+                updateHighlight({ highlightId: existingHighlight.uuid, color })
+                onClose()
+                return
+              }
+
+              createHighlight({
+                highlightId: randomUUID(),
+                color,
+                locator,
+                bookUuid,
+              })
+              onClose()
+            }}
+          />
+          <View className="bg-foreground/20 h-6 w-px" />
           <Pressable
-            accessibilityLabel="Delete highlight"
+            accessibilityLabel="Copy selected text"
             accessibilityRole="button"
-            style={styles.trashButton}
+            className="items-center justify-center active:opacity-50"
+            style={styles.button}
             onPress={() => {
-              deleteHighlight({ uuid: existingHighlight.uuid })
+              Clipboard.setString(
+                (
+                  existingHighlight?.locator ?? locator
+                ).text?.highlight?.toString() ?? "",
+              )
               onClose()
             }}
           >
-            <TrashIcon />
+            <SFIcon name="doc.on.doc" fallback={Copy} size={19} color={ink} />
           </Pressable>
-        )}
+          {existingHighlight && (
+            <Pressable
+              accessibilityLabel="Delete highlight"
+              accessibilityRole="button"
+              className="items-center justify-center active:opacity-50"
+              style={styles.button}
+              onPress={() => {
+                deleteHighlight({ uuid: existingHighlight.uuid })
+                onClose()
+              }}
+            >
+              <SFIcon name="trash" fallback={Trash2} size={19} color={ink} />
+            </Pressable>
+          )}
+        </GlassCapsule>
       </View>
       {existingHighlight && (
         <TouchableOpacity
@@ -132,15 +138,6 @@ const styles = StyleSheet.create({
   menu: {
     position: "absolute",
     zIndex: 1000,
-    flexDirection: "row",
-    borderRadius: 14,
-    shadowRadius: 12,
-    shadowOpacity: 0.2,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowColor: "black",
   },
   backdrop: {
     position: "absolute",
@@ -151,20 +148,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   button: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    margin: 8,
-    borderWidth: 1,
-  },
-  copyButton: {
-    width: 24,
-    height: 24,
-    margin: 8,
-  },
-  trashButton: {
-    width: 24,
-    height: 24,
-    margin: 8,
+    width: BUTTON,
+    height: BUTTON,
   },
 })

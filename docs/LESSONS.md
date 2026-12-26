@@ -607,8 +607,8 @@ One line per lesson.
 - 2026-12-23: the `px-safe` classes keep clear of the window's bars, also in a
   sheet. On an open iPhone Duo a sheet stands in the middle, away from the
   strip, and got an empty stripe on its right. A sheet's page has its own safe
-  area (`apple-look/SheetPage.tsx`), and a change to a page's bar or sides is
-  looked at on the open Duo as well.
+  area (`apple-look/settings/OwnSheet.tsx`), and a change to a page's bar or
+  sides is looked at on the open Duo as well.
 - 2026-12-23: after a double tap on a heading Back had to be tapped twice, which
   looked like a page opened twice. A picture after each step showed that iOS had
   given the second tap to a book on the page that had just come. Take the
@@ -810,15 +810,108 @@ One line per lesson.
   Up Next, "Play Next" shining through "Played" in the lists of episodes. The
   second one was there since the swipes were built, because every picture was
   taken after the finger had let go. Take pictures while it still pulls.
+- 2026-12-25: an episode's four buttons stood in one row in every picture,
+  because no episode of the made-up library had more than an hour left. With "2h
+  41m left" the last one fell into a second row, closed and open. In a row whose
+  words can grow one part gives way, and it is looked at once with the longest
+  words of real life.
+- 2026-12-25: no component or import may be called `Symbol`. The React
+  Compiler's code calls JavaScript's own `Symbol.for` in every file, so each
+  page ended with "undefined is not a function". Types and tests were green: a
+  change that every page draws is looked at once before others get it.
+- 2026-12-25: a SwiftUI view inside React Native (`Host`) moves out of the way
+  of the clock and the home bar by itself. A symbol there slid out of its small
+  box and was gone, only in the bar at the top of an open iPhone Duo. Give such
+  a view `ignoreSafeArea="all"`.
 - `PressableScale` puts `style` on the scaled view inside its Pressable, and
   `className` on the Pressable itself. In a row, `style={{ flex: 1 }}` alone
   leaves the Pressable as wide as its fixed children, so a `flex: 1` text column
   gets zero width. The Trending Episodes rows showed only covers and "E" marks
   for that reason (TestFlight 81). Give it `className="flex-1"` too.
+- 2026-12-25: a text's `onTextLayout` can come after the phone was unfolded and
+  still tell the lines of the closed phone. `useWordsWidth` kept them under the
+  new width, and "Latest Episodes" stood in two lines on the open phone. A text
+  that is measured gets the room's width in its `key`.
+- 2026-12-25: a second tap on the chosen tab left the title cut on the closed
+  iPhone Duo. iOS slides the bar away while the page scrolls, so the top that
+  react-native-screens asks for once lies a bar's height too low. A check that
+  only asks whether something is on the page does not see that: `duo-tabs.sh`
+  compares where the switch stands before and after.
+- 2026-12-25: iOS's bar lies over a page's title row on the iPhone Duo and keeps
+  the taps there, also where it draws nothing. The switch Books | Podcasts
+  looked right in that row and did nothing. What can be tapped begins under the
+  bar.
+- 2026-12-25: a view that changes from its own width to `flex-1` on a fold keeps
+  its old width as its basis, and React Native's `flex: 1` does not shrink, so
+  it pushes its neighbour out of the row: the Continue card lost its round
+  button. Give such a view a counted width, or `flex-1 shrink`.
+- 2026-12-25: a page around `Halves` knows only the whole window. Its
+  `useWindowFrame()`, handed on to the words in the right half, put them under
+  the cover on the open phone, with all types and tests green. Ask for the room
+  inside the half, and look at every page open and closed.
+- 2026-12-25: a hook of RTK Query that appears after its query has failed asks
+  again at once. "Your Books Couldn't Be Read" had one for its button, so the
+  page went round between the failure and the still shapes without an end, and
+  the app never got past its start picture. Such a part dispatches `initiate`
+  when it is tapped. Only a planted fault showed it.
+- 2026-12-25: Reading Settings took two thirds of the window, whatever was in
+  it: its last row was cut off on the closed and on the open phone. A sheet is
+  as high as its rows (`HalfSheet`); only a long page gets a part of the window.
 - 2026-12-25: The scorecard with the ad reader was tried on a few episodes only.
   In its first real night it also let the reader read the 2,123 episodes that
   only teach. That took hours, and the Mac prepared no episode until it ended.
   Time a slower finder in the whole nightly run, on the real number of episodes.
+- 2026-12-25: `check-fork.mjs` passed here and failed on GitHub. This copy of
+  the repository is shallow, so it finds no upstream release in its history,
+  says "Skipped the upstream footprint check" and passes. Fetch the tag once and
+  name it: `git fetch origin refs/tags/mobile-v2.12.0:refs/tags/mobile-v2.12.0`,
+  then `node tools/fork/check-fork.mjs --base mobile-v2.12.0`.
+- 2026-12-25: a `Stack.Toolbar.Spacer` in the top bar never stood where it was
+  written. expo-router hands it on without a place, and react-native-screens
+  puts it first, at the end of the bar, so "…" and the account shared one glass
+  for weeks. `separateBackground` on a button parts it from its neighbours.
+- 2026-12-25: the tab bar was gone after a book was closed on the open phone.
+  The reader takes the tabs off the screen, and iOS tells them a new size while
+  their view still has the old one. Four repairs after the return did nothing or
+  came too late; the view had to have the size before iOS said it
+  (`TabBarGuard.swift`). Pictures of pages that a link opens did not show it: it
+  took a page over the tabs, a fold in it, and the way back.
+- 2026-12-25: Search on the open iPhone Duo kept its results after the X beside
+  the field. react-native-screens hears only of the field's Cancel, and iOS
+  calls that on the closed phone alone. Every picture was right, because no
+  script had ended a search there. Whatever a finger can open or start, let a
+  walk close again in each position, not only on the closed phone.
+- 2026-12-25: on a book's page the text ran out of the glass when the open phone
+  was turned upright. While it turns, the page is laid out once with the old
+  sides in the new width, so the words were 37 wide and over 1000 high. React
+  Native keeps that height as a view's basis, and once the parent is a row it
+  takes it for the width of a `flex: 1`. A view whose parent changes from a
+  column to a row needs a width of its own. A page that is opened upright shows
+  nothing of it, so take its picture after a turn too.
+- 2026-12-25: half a second of every start was iOS building its keyboard, for a
+  library that asks for it as soon as it is mounted, and every show's page read
+  all its notes for a search nobody had begun. No clock around our own code
+  showed either: a sample of the main thread and a look at what each hook does
+  while a page is drawn did. Whatever a page may need later is made when it is
+  needed, or after the page stands, never while it is drawn.
+- 2026-12-25: a fault that turned the app's window the wrong way was made by our
+  own test tool. It laid a window of its own over the app for the marks in
+  films, in every walk, because a variable that is empty counts as set. Then iOS
+  no longer held a turn back until a page had slid away. Before mending the app,
+  try a fault once without what the tool adds.
+- 2026-12-25: a row that was dragged down fell after the first row it passed.
+  The order changed in React's tree while the finger was down, which can take
+  the touched view away. Move rows on the UI thread, and change the order once,
+  when the finger lets go. A quick finger on a busy phone comes as a beginning
+  and an end without a way between, so the end's place has to count too.
+- 2026-12-25: words beside a chevron ran out of a box that was as wide as its
+  words: nothing shrinks in such a box. It needs a largest width (`max-w-full`)
+  before `shrink` does anything.
+- 2026-12-25: a page that stays in memory keeps the mistakes that starting anew
+  used to wipe away. Since the reader's page stays while the app is away, a fold
+  meanwhile told the same place with a new time, which would have won over a
+  further place from another device. When something is kept that was thrown away
+  before, look at what its making anew did on the side.
 - 2026-12-25: All 15 ads that `teach_snap.py` had added from second downloads
   were the show itself, because two episodes of The Daily had been cut anew. The
   fault had been seen on Nov 26 and only written down under "Later". Read what a
@@ -833,3 +926,75 @@ One line per lesson.
 - 2026-12-25: A new file in `lofi/` clashed by name with one the unmerged
   redesign branch had made (`useBookSounds.ts`). Before adding files beside a
   big open branch, list its new files (`git diff --stat main...branch`).
+- 2026-12-25: Those three rules still ran in the first three minutes of a
+  stream, because that code asked for the lines and cleaned them up by itself.
+  The lines are now the package's own (`LocalAds.ranges`), so the app can only
+  ask for the finished ads. When a call gets a new switch, look for every place
+  that makes it.
+- 2026-12-26: The phone joined every look at an episode with the looks before
+  it, so a wrong guess after half an ad stayed until the end and won, because it
+  was the longer one. Where a finder looks at everything again each time, its
+  newest answer takes the place of the old one.
+- 2026-12-26: The test of a stream took the phone to write down speech at 12
+  times real time. Its own diary says 29. At 12 the test blamed the phone for
+  ads at the start that it does skip in time. Take a speed from the diary before
+  a test leans on it.
+- 2026-12-26: The rule that an ad may run to the end of an episode for nothing
+  also ran where only the first 15 seconds of it were heard, so the show's first
+  words went with the ad before them. Ask of every rule about an end whether it
+  is the end of the episode or only of what is known so far.
+- 2026-12-26: two quick taps on Books | Podcasts could leave the page dead under
+  a picture of itself. When React only moves a page to another place in its
+  list, it takes it out and puts it in again, and react-native-screens lays a
+  picture over whatever goes out and never takes it off. A step of the check
+  tool that lists the pages iOS holds, with what lies on them (`pages`), showed
+  it at once after an hour of guessing.
+- 2026-12-26: "a row can't be dragged on the open phone" was the check tool: its
+  first touch after a fold never reaches the app. Ask for the touches the app
+  saw (`touches`) before looking for the fault in the app.
+- 2026-12-26: "Remove Ebook" ended the audiobook of the same book, because
+  removing looked only at which book it was. Where a thing has several files,
+  ask which of them goes and which of them is in use.
+- 2026-12-26: 1,400 lines for a memory of what was said in other episodes went
+  into the main version, because the reader taught with it was better. The
+  better part was the new lesson, not the memory: told nothing, the finished
+  reader is as good. Before a new sign is built into the app, take it away from
+  the finished model and measure once more.
+- 2026-12-26: The new ad reader was better in the new app and worse in the one
+  on the phone: at the start of 26 of 218 streams it would have skipped too far,
+  the old reader in 5. A model's file reaches the app that is there, so try it
+  in that one too, and raise the file's version when it needs the new one.
+- 2026-12-26: a tab bar at the wrong place showed in 4 of 142 looks at an opened
+  phone and never when one tried it by hand. A watcher in the check tool wrote
+  down the bar's place at every step of every fold, and tried one remedy at a
+  time when it was wrong. After eleven folds, four of them bad, the log said
+  what was different in the bad ones and which remedy heals. For a fault that
+  comes now and then let the tool watch, and do not repair by guessing.
+- 2026-12-26: The grid of all books lost its place on one fold in three,
+  although it was told to go back to the kept book. LegendList waits with a move
+  until its new columns stand, and the next move takes the place of the waiting
+  one. While a move is on its way, answer a change by asking for the same place
+  again.
+- 2026-12-26: Highlights stood beside their words after an unfold, because the
+  reader's script watched the size of the window. The page itself gets its new
+  width later. Watch the thing that one measures.
+- 2026-12-26: "Room ahead" drew a show's next page earlier to save time. Films
+  showed nothing beyond the noise, and it left a band over the picture. Take a
+  trial for speed out again when the films do not show it.
+- 2026-12-26: A swipe on a row of Up Next also opened its episode. The gesture
+  library ends the press from the root of the pages, and it had never found that
+  root, because all the rows came with their page. Other lists hid it: one row
+  that comes later is enough. Try each list right after a start, by itself.
+- 2026-12-26: A quick pull right after the player opened did not close it. What
+  iOS calls the way of a drag begins where it took the finger for one, and on a
+  busy app the finger was far by then: 38 of 302 points were counted. Count a
+  drag from where the finger came down.
+- 2026-12-26: The mini player went on showing a book whose download had been
+  removed, because the book itself stays in the library. Whatever offers to play
+  something has to ask for its files, not for its name.
+- 2026-12-26: The first swipe after a start still opened the row it was on. A
+  gesture calls its targets some time after it has begun; mostly that is a few
+  thousandths of a second, but at the first touch after a start it was a
+  quarter, and the finger was up by then. What has to happen while a finger is
+  down belongs where the gesture changes, not into its target. And try the very
+  first touch by itself: every later one was right.

@@ -31,3 +31,18 @@ export function bookToKeep(
   }
   return kept >= first && kept < first + columns ? kept : first
 }
+
+/**
+ * Where a grid is scrolled to once what stands over it has another height, or null where it stays.
+ * While that is out of sight the books stay where they are on the glass.
+ */
+export function scrollWithHeader(
+  scroll: number,
+  before: number,
+  after: number,
+): number | null {
+  const grown = after - before
+  return before === 0 || Math.abs(grown) < 1 || scroll < before
+    ? null
+    : scroll + grown
+}

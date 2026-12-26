@@ -8,8 +8,29 @@ import { scheduleOnRN, scheduleOnUI } from "react-native-worklets"
  */
 const FRAMES = 3
 
+let over = false
+const waiting = new Set<() => void>()
+
 function hide() {
   SplashScreen.hide()
+  over = true
+  for (const then of [...waiting]) then()
+  waiting.clear()
+}
+
+/** Whether the first page is on the screen. */
+export const startIsOver = () => over
+
+/**
+ * Calls `then` once the first page is on the screen, or now. The answer takes it back. See
+ * AfterStart.tsx.
+ */
+export function afterStart(then: () => void): () => void {
+  if (over) then()
+  else waiting.add(then)
+  return () => {
+    waiting.delete(then)
+  }
 }
 
 /**

@@ -3,7 +3,7 @@
 // Pure rules for "ready for the ride": the line that says what of the playing episode and
 // Up Next is on the phone, the plan that saves enough of it for a ride of a chosen length, and
 // the ride length setting's choices.
-import { formatDuration } from "./library"
+import { shortLength } from "./lengths"
 
 /** One episode of the playing episode and Up Next, as the rules need it. */
 export type ReadyEntry = {
@@ -28,8 +28,22 @@ const everyone = (
     ? [playing, ...queue.filter((item) => item.id !== playing.id)]
     : [...queue]
 
+const onPhone = (entries: readonly ReadyEntry[]) =>
+  entries.filter((item) => item.state === "finished")
+
+const secondsOf = (entries: readonly ReadyEntry[]) =>
+  entries.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
+
+/** How long one can listen to what is on the phone: the time that `readyLine` says, 0 for none. */
+export function readySeconds(
+  playing: ReadyEntry | null,
+  queue: readonly ReadyEntry[],
+): number {
+  return secondsOf(onPhone(everyone(playing, queue)))
+}
+
 /**
- * The line under Up Next: "3 episodes ready, one in the player · 1 h 52 min" (every episode on
+ * The line under Up Next: "3 ready, one in the player · 1h 52m" (every episode on
  * the phone, not only the first ones, since with no signal the player jumps to the next downloaded
  * one). While others download it adds "· saving 2 more", or says "Saving 2 of 3" when none is
  * ready yet.
@@ -45,7 +59,7 @@ export function readyLine(
 ): string {
   const all = everyone(playing, queue)
   if (all.length === 0) return ""
-  const ready = all.filter((item) => item.state === "finished")
+  const ready = onPhone(all)
   const saving = options.offline
     ? 0
     : all.filter((item) => item.state === "downloading").length
@@ -60,18 +74,15 @@ export function readyLine(
       saving > 0 ? `Saving ${saving} of ${all.length}` : "Nothing saved yet"
     return [first, short].filter((part) => part !== "").join(" · ")
   }
-  const noun = ready.length === 1 ? "episode" : "episodes"
-  const seconds = ready.reduce((sum, item) => sum + (item.secondsLeft ?? 0), 0)
-  // Up Next's own line counts only what is queued, so this one says what it counts besides.
-  const inPlayer =
+  // Up Next's own line counts only what is queued, so this one says what it counts besides. It then
+  // leaves out the word "episodes", to stay one line in half of the open phone.
+  const what =
     playing?.state !== "finished"
-      ? ""
-      : ready.length === 1
-        ? ", the one in the player"
-        : ", one in the player"
+      ? `${ready.length === 1 ? "episode" : "episodes"} ready`
+      : `ready, ${ready.length === 1 ? "the one" : "one"} in the player`
   return [
-    `${ready.length} ${noun} ready${inPlayer}`,
-    formatDuration(seconds),
+    `${ready.length} ${what}`,
+    shortLength(secondsOf(ready)),
     saving > 0 ? `saving ${saving} more` : "",
     short,
   ]
@@ -101,7 +112,7 @@ export function ridePlan(
   return ids
 }
 
-/** The ride lengths Profile offers, in minutes. */
+/** The ride lengths Settings offers, in minutes. */
 export const RIDE_CHOICES: readonly number[] = [30, 45, 60, 90, 120]
 export const DEFAULT_RIDE_MINUTES = 60
 

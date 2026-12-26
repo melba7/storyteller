@@ -191,6 +191,23 @@ export function downloadMenuTitle(action: DownloadAction): string {
   }
 }
 
+/** A download button to VoiceOver where the words beside it say how the download stands. */
+export function downloadPressWords(
+  action: DownloadAction,
+  title: string,
+): string {
+  switch (action) {
+    case "download":
+      return `Download ${title}`
+    case "retry":
+      return `Download ${title} again`
+    case "cancel":
+      return `Cancel the download of ${title}`
+    case "delete":
+      return `Remove the download of ${title}`
+  }
+}
+
 const UNITS = ["bytes", "KB", "MB", "GB", "TB"]
 
 /** A size the way the phone's settings write it: "340 MB", "1.2 GB" (thousands, not 1024s). */
@@ -241,7 +258,7 @@ export function downloadedCount(map: DownloadMap): number {
   return Object.values(map).filter((info) => info.state !== "failed").length
 }
 
-/** "3 episodes, 1.2 GB" for the Profile row; "No downloads" when there are none. */
+/** "3 episodes, 1.2 GB" for the row in Settings; "No downloads" when there are none. */
 export function downloadsSummary(map: DownloadMap): string {
   const count = Object.keys(map).length
   if (count === 0) return "No downloads"

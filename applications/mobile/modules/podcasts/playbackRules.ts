@@ -2,7 +2,8 @@
 //
 // The pure rules of playing and how times read, with the same numbers as PodcastKit's
 // PodcastPlayback. Nothing here touches the native player or the database.
-import { type StoredEpisode, formatDuration } from "./library"
+import { spokenLength } from "./lengths"
+import { type StoredEpisode } from "./library"
 import { ownTime } from "./listenSpeed"
 
 export const SKIP_BACK_SECONDS = 10
@@ -53,15 +54,10 @@ export function miniPlayerLabel(
   const left =
     duration === null
       ? ""
-      : formatDuration(ownTime(Math.max(0, duration - position), speed))
+      : spokenLength(ownTime(Math.max(0, duration - position), speed))
   return left === ""
     ? `Open the player, ${title}`
     : `Open the player, ${title}, ${left} left`
-}
-
-/** The speed one step (0.1) up or down, kept inside 0.5x to 3.0x. */
-export function stepSpeed(rate: number, direction: 1 | -1): number {
-  return clampSpeed(rate + direction * 0.1)
 }
 
 export function clampSpeed(rate: number): number {

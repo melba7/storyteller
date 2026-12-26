@@ -32,6 +32,8 @@ MEANING_ROW = "Plus the meaning model"
 SORTS = ("host_ask", "network_promo")
 EPSILON = 1e-6
 NETS = ("ad-net.bin", "ad-reader.bin")
+# The versions the phone reads (AdNet.swift, AdReader.swift).
+NET_VERSIONS = {"ad-net.bin": (1,), "ad-reader.bin": (1, 2)}
 # The phone fetches these two up to 40 MB (MAX_BIG_BYTES in teaching.ts).
 NET_LIMIT = 36000000
 # A net that misses many ads must not take the place of one that finds them.
@@ -168,8 +170,9 @@ def net_of(path):
     with open(path, "rb") as f:
         data = f.read()
     head = teach_net_file.head_of(data)
-    if type(head.get("version")) is not int or head["version"] != 1:
-        raise ValueError("its head has no \"version\": 1")
+    versions = NET_VERSIONS[os.path.basename(path)]
+    if type(head.get("version")) is not int or head["version"] not in versions:
+        raise ValueError("its head has no \"version\": %s" % " or ".join(str(v) for v in versions))
     return data, json.dumps(head).encode("utf-8")
 
 

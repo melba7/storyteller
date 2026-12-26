@@ -13,9 +13,10 @@ import {
 } from "@expo/ui/swift-ui/modifiers"
 import { useRef } from "react"
 import { Platform, StyleSheet, View } from "react-native"
-import { useCSSVariable } from "uniwind"
+import { useCSSVariable, useUniwind } from "uniwind"
 
 import { cn } from "@/lib/utils"
+import { isDarkTheme } from "@/modules/podcasts/theme"
 
 interface Props {
   accessibilityLabel?: string | undefined
@@ -54,7 +55,9 @@ export function Slider({
   value,
 }: Props) {
   const interactionActive = useRef(false)
-  const primaryColor = useCSSVariable("--color-primary") as string
+  const primaryColor = useCSSVariable("--color-primary-fill") as string
+  // The app can be dark while the phone is light. The system draws the slider and doesn't know.
+  const { theme } = useUniwind()
 
   const min = start
   const effectiveStep = step > 0 ? step : undefined
@@ -115,7 +118,12 @@ export function Slider({
       onTouchEnd={handleTouchEnd}
       onTouchStart={handleTouchStart}
     >
-      <Host ignoreSafeArea="all" style={styles.host} {...hostProps}>
+      <Host
+        ignoreSafeArea="all"
+        style={styles.host}
+        colorScheme={isDarkTheme(theme) ? "dark" : "light"}
+        {...hostProps}
+      >
         {Platform.OS === "android" ? (
           <ComposeSlider
             value={sliderValue}

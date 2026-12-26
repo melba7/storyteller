@@ -1,10 +1,9 @@
 // LOFI-FORK: which section the app opens in (see FORK.md).
 //
 // A plain open (the icon, no link) lands on Podcasts' New tab, once per launch. A link or a
-// notification tap goes where it says; a shared file is left to the Books side. The router asks `launchPath` for the first screen
-// before it draws anything (app/+native-intent.tsx), so the app starts on New with no Books
-// screen first and no slide. The Books screen's own redirect (useOpenPodcastsAtLaunch) stays
-// as the fallback for a start the router did not ask about.
+// notification tap goes where it says; a shared file is left to the Books side. The router asks
+// `launchPath` for the first screen before it draws anything (app/+native-intent.tsx), so the app
+// starts on New at once.
 
 import { type Continue } from "./continueLink"
 import { NEW_HREF } from "./routes"
@@ -46,7 +45,8 @@ let waiting: Continue | null = null
 
 /**
  * Where the app starts when the Home Screen widget opened it: on the page under the player, which
- * then opens the player over itself (takeContinue), so closing the player leads somewhere.
+ * the tabs then open over themselves (takeContinue), so closing the player leads somewhere. "/" is
+ * Books' Home (apple-look/links.ts).
  */
 export function launchToContinue(what: Continue): string {
   claimed = true
@@ -54,10 +54,9 @@ export function launchToContinue(what: Continue): string {
   return "episode" in what ? LAUNCH_HREF : "/"
 }
 
-/** What the widget asked for, once: a book for Books home, an episode for Podcasts. */
-export function takeContinue(page: "books" | "podcasts"): Continue | null {
+/** What the widget asked for, once. */
+export function takeContinue(): Continue | null {
   const what = waiting
-  if (what === null || "book" in what !== (page === "books")) return null
   waiting = null
   return what
 }

@@ -25,7 +25,6 @@ import {
   skipNoteShown,
   skipNoteText,
   skipNoteWords,
-  withAds,
 } from "./ads"
 import type { AdsInfo } from "./index"
 
@@ -46,10 +45,10 @@ describe("adsStatus", () => {
 
   it("says when some parts could not be checked", () => {
     expect(adsStatus(info("noAds", { unchecked: true }))).toBe(
-      "Couldn't check some parts for ads",
+      "Couldn’t check some parts for ads",
     )
     expect(adsStatus(info("found", { count: 2, unchecked: true }))).toBe(
-      "2 ads found. Couldn't check some parts",
+      "2 ads found. Couldn’t check some parts",
     )
     expect(adsStatus(info("found", { count: 1, unchecked: false }))).toBe(
       "1 ad found",
@@ -58,14 +57,11 @@ describe("adsStatus", () => {
 
   it("says a copy the Mac prepared is prepared, with ads or without", () => {
     expect(adsStatus(info("found", { count: 3, prepared: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("noAds", { prepared: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
-    expect(
-      withAds("Downloaded", info("found", { count: 1, prepared: true })),
-    ).toBe("Downloaded · Your Mac's marks")
     // Not prepared, or not saying: the words are the ordinary ones.
     expect(adsStatus(info("found", { count: 3, prepared: false }))).toBe(
       "3 ads found",
@@ -75,10 +71,10 @@ describe("adsStatus", () => {
 
   it("says the Mac's marks when they are what skips on a publisher copy", () => {
     expect(adsStatus(info("found", { count: 2, macMarks: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("noAds", { macMarks: true }))).toBe(
-      "Your Mac's marks",
+      "Your Mac’s marks",
     )
     expect(adsStatus(info("finding", { macMarks: true }))).toBe("Finding ads")
     expect(adsStatus(info("found", { count: 2, macMarks: false }))).toBe(
@@ -99,7 +95,7 @@ describe("adsStatus", () => {
     expect(
       adsStatus(info("unavailable", { reason: "Apple Intelligence is off" })),
     ).toBe("Apple Intelligence is off")
-    expect(adsStatus(info("unavailable"))).toBe("Can't find ads")
+    expect(adsStatus(info("unavailable"))).toBe("Can’t find ads")
   })
 
   it("shows one short line for a failure of this episode's own search", () => {
@@ -116,9 +112,6 @@ describe("adsStatus", () => {
         }),
       ),
     ).toBe("Ad check paused. Trying again soon")
-    expect(withAds("340 MB", info("unavailable", { reason }))).toBe(
-      "340 MB · Ad check paused. Trying again soon",
-    )
   })
 
   it("keeps the words of a reason that belongs to the phone", () => {
@@ -132,14 +125,6 @@ describe("adsStatus", () => {
     ]) {
       expect(adsStatus(info("unavailable", { reason }))).toBe(reason)
     }
-  })
-
-  it("puts the ads after the download and transcript lines", () => {
-    expect(
-      withAds("340 MB · Transcript ready", info("found", { count: 2 })),
-    ).toBe("340 MB · Transcript ready · 2 ads found")
-    expect(withAds("", info("noAds"))).toBe("No ads found")
-    expect(withAds("340 MB", undefined)).toBe("340 MB")
   })
 })
 
@@ -355,6 +340,23 @@ describe("adRows", () => {
     expect(row?.label).toBe("Ad at 12:03, 1:05 long, Acme")
   })
 
+  it("says who an ad is for that was found without a name, and keeps a name it had", () => {
+    const file = parseAdsFile(
+      JSON.stringify({ ads: [ad(723, 788, { advertiser: "" }), ad(900, 960)] }),
+    )
+    const names = new Map([
+      [723, "Claude, Squarespace"],
+      [900, "Another"],
+    ])
+    const rows = adRows(file!, DEFAULT_AD_SKIP_SETTINGS, names)
+    expect(rows.map((row) => row.advertiser)).toEqual([
+      "Claude, Squarespace",
+      "Acme",
+    ])
+    expect(rows[0]?.label).toBe("Ad at 12:03, 1:05 long, Claude, Squarespace")
+    expect(adRows(file!, DEFAULT_AD_SKIP_SETTINGS)[0]?.advertiser).toBe("")
+  })
+
   it("marks the host's plugs, the unsure ones and the undone ones", () => {
     const file = parseAdsFile(
       JSON.stringify({
@@ -368,7 +370,7 @@ describe("adRows", () => {
       }),
     )
     const rows = adRows(file!, DEFAULT_AD_SKIP_SETTINGS)
-    expect(rows.map((row) => row.kind)).toEqual(["Host plug", "Ad", "Ad"])
+    expect(rows.map((row) => row.kind)).toEqual(["Host Plug", "Ad", "Ad"])
     const more = adRows(
       parseAdsFile(
         JSON.stringify({
@@ -440,13 +442,13 @@ describe("the note's Back button", () => {
   it("goes back ten seconds and says so", () => {
     expect(SKIP_NOTE_BACK_SECONDS).toBe(10)
     expect(skipNoteBackLabels()).toEqual({
-      text: "Back 10 s",
+      text: "Back 10s",
       accessibility: "Back 10 seconds, the skip went too far",
     })
   })
 
   it("follows the seconds it is given", () => {
-    expect(skipNoteBackLabels(15).text).toBe("Back 15 s")
+    expect(skipNoteBackLabels(15).text).toBe("Back 15s")
   })
 })
 

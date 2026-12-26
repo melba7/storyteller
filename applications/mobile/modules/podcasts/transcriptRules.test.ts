@@ -18,6 +18,7 @@ import {
   foldText,
   lineAt,
   lineTimeLabel,
+  partsOfLine,
   searchLines,
   speakerChanges,
   stepMatch,
@@ -201,6 +202,46 @@ describe("lineAt", () => {
     }))
     expect(lineAt(many, 3 * 4321 + 1)).toBe(4321)
     expect(lineAt(many, 3 * 4321 + 2.5)).toBe(4321)
+  })
+})
+
+describe("partsOfLine", () => {
+  const lit = (text: string, query: string) =>
+    partsOfLine(text, query)
+      .filter((part) => part.found)
+      .map((part) => part.text)
+
+  it("cuts a line at the words that were looked for", () => {
+    expect(partsOfLine("Fog on the fogged hill", "fog")).toEqual([
+      { text: "Fog", found: true },
+      { text: " on the ", found: false },
+      { text: "fog", found: true },
+      { text: "ged hill", found: false },
+    ])
+  })
+
+  it("finds every word of the query, and once where two of them meet", () => {
+    expect(lit("Tea is great, tea is good", "great tea")).toEqual([
+      "Tea",
+      "great",
+      "tea",
+    ])
+    expect(lit("teapot", "teapot pot")).toEqual(["teapot"])
+  })
+
+  it("shows the letters as they are written, with their accents", () => {
+    expect(lit("Un Caf\u00e9 noir", "cafe")).toEqual(["Caf\u00e9"])
+    // The accent as a letter of its own, as some feeds write it.
+    expect(lit("Un Cafe\u0301 noir", "cafe")).toEqual(["Cafe\u0301"])
+    expect(lit("\u{1f375} tea", "tea")).toEqual(["tea"])
+  })
+
+  it("keeps the line whole", () => {
+    for (const query of ["", "  ", "o", "xyz", "fog hill"]) {
+      const parts = partsOfLine("Fog on the hill", query)
+      expect(parts.map((part) => part.text).join("")).toBe("Fog on the hill")
+    }
+    expect(lit("Fog on the hill", "")).toEqual([])
   })
 })
 

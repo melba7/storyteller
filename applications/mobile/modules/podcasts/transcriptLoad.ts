@@ -72,7 +72,7 @@ export async function fetchTranscriptText(url: string): Promise<string> {
     ])
     if (!response.ok) {
       throw new TranscriptFormatError(
-        `The transcript couldn't be loaded (the server said ${response.status}).`,
+        `The transcript couldn’t be loaded (the server said ${response.status}).`,
       )
     }
     // The header counts bytes, and a character is at most three of them.
@@ -88,7 +88,7 @@ export async function fetchTranscriptText(url: string): Promise<string> {
   } catch (cause) {
     if (cause instanceof TranscriptFormatError) throw cause
     throw new TranscriptFormatError(
-      "The transcript couldn't be loaded. Check the connection and try again.",
+      "The transcript couldn’t be loaded. Check the connection and try again.",
     )
   } finally {
     clearTimeout(timer)
@@ -162,7 +162,7 @@ export async function loadTranscript(episode: {
       reason =
         cause instanceof TranscriptFormatError
           ? cause.message
-          : "The transcript couldn't be opened."
+          : "The transcript couldn’t be opened."
     }
   }
   if (partial) {
@@ -175,7 +175,7 @@ export async function loadTranscript(episode: {
     if (lines) return { lines, source: "device" }
     return {
       lines: null,
-      reason: reason ?? "The transcript couldn't be opened.",
+      reason: reason ?? "The transcript couldn’t be opened.",
     }
   }
   return {
@@ -184,6 +184,6 @@ export async function loadTranscript(episode: {
       reason ??
       (device.kind === "none"
         ? device.reason
-        : "The transcript couldn't be opened."),
+        : "The transcript couldn’t be opened."),
   }
 }

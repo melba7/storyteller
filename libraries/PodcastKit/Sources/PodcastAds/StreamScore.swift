@@ -60,20 +60,19 @@ extension StreamNumbers {
 
 public enum StreamScore {
   /// The ads known at each wall second of a stream of `episode`. `local(reach)` gives what the
-  /// finders find in the first `reach` seconds of the transcript. `model` is the model's answer
-  /// for the whole transcript, or nil when the row has none for this episode.
+  /// finders find in the first `reach` seconds of the transcript: as on the phone, the newest look
+  /// takes the place of the one before (`LocalAdsFile.standing`). `model` is the model's answer
+  /// for the whole transcript, or nil when the row has none for this episode; what it said stays.
   static func snapshots(
     events: [StreamEvent], plan: HeadPlan, model: [FoundAd]?, local: (Double) -> [FoundAd]
   ) -> [StreamSnapshot] {
-    var known: [FoundAd] = []
+    var asked: [FoundAd] = []
     var out: [StreamSnapshot] = []
     for event in events {
-      var more = local(event.reach)
       if event.modelAnswers, let model {
-        more += counted(model, event: event, opensWithAd: plan.opensWithAd)
+        asked = AdJoin.join(asked + counted(model, event: event, opensWithAd: plan.opensWithAd))
       }
-      known = AdJoin.join(known + more)
-      out.append(StreamSnapshot(at: event.at, ads: known))
+      out.append(StreamSnapshot(at: event.at, ads: AdJoin.join(local(event.reach) + asked)))
     }
     return out
   }
@@ -90,12 +89,15 @@ public enum StreamScore {
   static let sensitivitySpeeds = [6.0, 25.0]
 
   /// The moments of one episode. The model's wait is part of the head scan unless the pace says
-  /// not, and always when the row has the model's answers.
+  /// not, and always when the row has the model's answers. `local` tells whether an ad is still
+  /// open where the head scan's last step ends (`snapshots`).
   static func timeline(
-    duration: Double, plan: HeadPlan, pace: StreamPace, model: [FoundAd]?
+    duration: Double, plan: HeadPlan, pace: StreamPace, model: [FoundAd]?,
+    local: (Double) -> [FoundAd] = { _ in [] }
   ) -> [StreamEvent] {
     StreamTimeline.events(
-      duration: duration, plan: plan, pace: pace, withModel: pace.waitsForModel || model != nil)
+      duration: duration, plan: plan, pace: pace, withModel: pace.waitsForModel || model != nil,
+      isOpen: { HeadSteps.isOpen(local($0), at: $0) })
   }
 
   /// The jumps of one stream replay of one episode.
@@ -112,7 +114,7 @@ public enum StreamScore {
       return StreamReplay.play(
         snapshots: [known], startsAt: 0, duration: duration, settings: settings, seek: pace.seek)
     }
-    let events = timeline(duration: duration, plan: plan, pace: pace, model: model)
+    let events = timeline(duration: duration, plan: plan, pace: pace, model: model, local: local)
     let moments = snapshots(events: events, plan: plan, model: model, local: local)
     let starts = StreamTimeline.playStart(
       habits: habits, show: episode.feed, firstLookDone: events.first?.at, pace: pace,

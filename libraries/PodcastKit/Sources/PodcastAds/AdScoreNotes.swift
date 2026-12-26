@@ -187,14 +187,14 @@ enum AdScoreNotes {
   /// that were ads by the rule of a caught ad (`AdScore.caughtShare`: half of the question).
   static func questions(
     _ local: LocalAds, episodes: [TeachingEpisode], finalAds: (TeachingEpisode) -> [FoundAd],
-    from: Double, settings: AdSkipSettings = AdSkipSettings(), said: ScoreSaid = ScoreSaid([])
+    from: Double, settings: AdSkipSettings = AdSkipSettings()
   ) -> Questions {
     var result = Questions()
     for episode in episodes {
       let seconds = episode.transcript.duration
       guard seconds.isFinite, seconds > 0 else { continue }
       result.hours += seconds / 3600
-      let asked = said.told(local, episode).questions(
+      let asked = local.questions(
         lines: AdChunker.number(episode.transcript.lines), show: episode.feed,
         duration: episode.episodeLength, from: from, outside: finalAds(episode), source: "word-model")
       result.count += asked.count

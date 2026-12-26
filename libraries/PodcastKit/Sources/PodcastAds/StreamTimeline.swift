@@ -17,11 +17,17 @@ public struct StreamEvent: Equatable, Sendable {
 
 public enum StreamTimeline {
   /// The seconds of audio each step of the head scan covers for this show, none past the end.
-  static func headSteps(_ plan: HeadPlan, duration: Double) -> [Double] {
+  /// `isOpen` says whether an ad is still open where a look of so many seconds ends: the scan goes
+  /// on then after the last step (`HeadSteps.advance`).
+  static func headSteps(
+    _ plan: HeadPlan, duration: Double, isOpen: (Double) -> Bool = { _ in false }
+  ) -> [Double] {
+    var steps = HeadSteps(steps: plan.steps)
     var seen: [Double] = []
-    for step in plan.steps {
+    while let step = steps.target {
       let reach = min(step, duration)
       if reach > 0, !seen.contains(reach) { seen.append(reach) }
+      steps.advance(openAt: reach < duration && isOpen(reach) ? reach : nil)
     }
     return seen
   }
@@ -30,13 +36,14 @@ public enum StreamTimeline {
   /// `withModel` adds the model's own time and moments. In a head step the model reads the whole
   /// head so far; in the pass it reads each new piece.
   public static func events(
-    duration: Double, plan: HeadPlan, pace: StreamPace, withModel: Bool
+    duration: Double, plan: HeadPlan, pace: StreamPace, withModel: Bool,
+    isOpen: (Double) -> Bool = { _ in false }
   ) -> [StreamEvent] {
     guard duration > 0 else { return [] }
     var out: [StreamEvent] = []
     var previousReach = 0.0
     var free = 0.0  // when the scan is ready for its next step
-    for (index, reach) in headSteps(plan, duration: duration).enumerated() {
+    for (index, reach) in headSteps(plan, duration: duration, isOpen: isOpen).enumerated() {
       let ready = pace.connect + reach / pace.download
       let done = max(ready, free) + (reach - previousReach) / pace.speech + pace.stepOverhead
       out.append(StreamEvent(at: done, reach: reach, headStep: reach, modelAnswers: false))

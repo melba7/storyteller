@@ -122,10 +122,14 @@ test("an open that fails says so, and leads to the book's page", async () => {
   const store = storeOpening(() => Promise.reject(new Error("Gone")), vi.fn())
   store.dispatch(bookOpened({ bookUuid: book, format: "ebook" }))
   await vi.waitFor(() => assert.equal(phone.alerts.length, 1))
-  assert.equal(phone.alerts[0]?.title, "This book would not open")
+  assert.equal(phone.alerts[0]?.title, "This Book Didn’t Open")
   phone.alerts[0]?.buttons[0]?.onPress()
   assert.deepEqual(phone.went, [
-    { pathname: "/book/[uuid]", params: { uuid: book } },
+    // In the tab one was in: at the start that is Home.
+    {
+      pathname: "/podcasts/(tabs)/(home)/book/[uuid]",
+      params: { uuid: book },
+    },
   ])
 })
 

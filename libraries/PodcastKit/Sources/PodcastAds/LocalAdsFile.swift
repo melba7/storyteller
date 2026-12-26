@@ -10,10 +10,13 @@ public enum LocalAdsFile {
 
   /// Adds `found` to the episode's partial ads file, making the file when there is none.
   /// True when the file was written.
+  ///
+  /// With `heard`, `found` is all that the phone's finders say after hearing the episode up to
+  /// that second, and it takes the place of what they said before (`standing`).
   @discardableResult
   public static func addToPartial(
     _ found: [FoundAd], store: AdsStore, detector: String, detectorVersion: String,
-    osVersion: String, duration: Double, covered: Double
+    osVersion: String, duration: Double, covered: Double, heard: Double? = nil
   ) -> Bool {
     guard store.load(detector: detector) == nil else { return false }
     let existing = store.loadPartial(detector: detector)
@@ -24,20 +27,36 @@ public enum LocalAdsFile {
       ?? AdsFile(
         sha256: store.sha256, detector: detector, detectorVersion: detectorVersion,
         osVersion: osVersion, duration: duration, ads: [])
+    let before = file.ads
+    if let heard {
+      file.ads = file.ads.filter { file.isUndone($0) } + standing(live(file), afterHearing: heard)
+    }
     let ads = joined(file, adding: added)
     let reach = max(file.coveredUntil ?? covered, covered)
-    guard existing == nil || ads != file.ads || reach != file.coveredUntil else { return false }
+    guard existing == nil || ads != before || reach != file.coveredUntil else { return false }
     file.ads = ads
     file.coveredUntil = reach
     return (try? store.savePartial(file)) != nil
   }
 
+  /// What stays of `earlier`, the ads an earlier look at the episode gave, when the phone's own
+  /// finders look again and have now heard it up to `heard`. They look at all of it each time, so
+  /// the newest look counts: the earlier one may have heard only half an ad and taken its end for
+  /// more ad, and joined with the newest it would win, because it is the longer one. An ad that
+  /// ends later than `heard` stays, and so does one with a `source` (the listener's tap, a mark
+  /// of the Mac's, a finder of its own): this look does not speak for them.
+  public static func standing(_ earlier: [FoundAd], afterHearing heard: Double) -> [FoundAd] {
+    earlier.filter { $0.source != nil || $0.end > heard }
+  }
+
+  /// The file's ads without the ones the listener undid.
+  private static func live(_ file: AdsFile) -> [FoundAd] { file.ads.filter { !file.isUndone($0) } }
+
   /// The file's ads and `added` joined. Ads the listener undid take no part in the join (a new
   /// ad beside one would be joined to it and lost with it); they stay in the list as they were.
   private static func joined(_ file: AdsFile, adding added: [FoundAd]) -> [FoundAd] {
     let undone = file.ads.filter { file.isUndone($0) }
-    let live = file.ads.filter { !file.isUndone($0) }
-    return (AdJoin.join(live + added) + undone).sorted { $0.start < $1.start }
+    return (AdJoin.join(live(file) + added) + undone).sorted { $0.start < $1.start }
   }
 
   /// Adds `found` to the episode's final ads file. The file as it is now, or nil when there is none.

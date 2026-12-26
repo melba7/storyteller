@@ -1,33 +1,32 @@
-// LOFI-FORK: the app's colours in light and dark (see FORK.md). The phone, or the setting, can
-// change between the two at any time, so both must have the colours of the themes chosen for them.
+// LOFI-FORK: the reading themes' colours and the look of the app's window (see FORK.md). The phone,
+// or the setting, can change between light and dark at any time, so both of the reader's themes must
+// have their colours, and the app around it keeps its own.
 import { configureStore } from "@reduxjs/toolkit"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { defaultPreferences } from "@/database/preferencesTypes"
 import { openBooksDatabase } from "@/lofi/testing/booksDatabase"
 
-type Look = "light" | "dark"
-
 const phone = vi.hoisted(() => {
   Object.assign(globalThis, { __DEV__: false, window: globalThis })
   return {
     db: null as unknown,
-    look: "light" as "light" | "dark",
-    colors: { light: {}, dark: {} } as Record<Look, Record<string, string>>,
+    /** What the app asked iOS to draw its window in. */
+    window: "",
+    /** What was painted over the themes of the CSS files. */
+    colors: {} as Record<string, Record<string, string>>,
+    /** The choice under Appearance, as it is kept. */
+    appearance: null as string | null,
   }
 })
 
 vi.mock("uniwind", () => ({
   Uniwind: {
-    get currentTheme() {
-      return phone.look
-    },
-    // The phone itself is in light mode here.
     setTheme(theme: string) {
-      phone.look = theme === "dark" ? "dark" : "light"
+      phone.window = theme
     },
-    updateCSSVariables(look: Look, colors: Record<string, string>) {
-      Object.assign(phone.colors[look], colors)
+    updateCSSVariables(theme: string, colors: Record<string, string>) {
+      phone.colors[theme] = { ...phone.colors[theme], ...colors }
     },
   },
 }))
@@ -40,7 +39,11 @@ vi.mock("@/database/db", () => ({
 vi.mock("react-native", () => ({ Platform: { OS: "ios" } }))
 vi.mock("@sentry/react-native", () => ({ captureException() {} }))
 vi.mock("@react-native-async-storage/async-storage", () => ({
-  default: { getItem: () => Promise.resolve(null) },
+  default: {
+    getItem: (key: string) =>
+      Promise.resolve(key === "podcasts.theme" ? phone.appearance : null),
+    setItem: () => Promise.resolve(),
+  },
 }))
 vi.mock("expo", () => ({ requireNativeModule: () => ({}) }))
 vi.mock("expo-crypto", () => ({}))
@@ -70,14 +73,16 @@ vi.mock("@/uuid", () => ({ randomUUID: () => crypto.randomUUID() }))
 const { migrations } = await import("@/migrations/migrations")
 
 /** Starts the app and waits for its settings. */
-async function start() {
+async function start(appearance: object | null = null) {
   vi.resetModules()
-  phone.look = "light"
-  phone.colors = { light: {}, dark: {} }
+  phone.window = ""
+  phone.colors = {}
+  phone.appearance = appearance && JSON.stringify(appearance)
   const { listenerMiddleware } =
     await import("@/store/listeners/listenerMiddleware")
   const { localApi } = await import("@/store/localApi")
   await import("@/store/listeners/themeListener")
+  const { themeStore } = await import("@/modules/podcasts/themeInstance")
   const store = configureStore({
     reducer: { [localApi.reducerPath]: localApi.reducer },
     middleware: (getDefaultMiddleware) =>
@@ -90,21 +95,23 @@ async function start() {
     .dispatch(localApi.endpoints.getGlobalPreferences.initiate())
     .unwrap()
   await vi.waitFor(() => {
-    expect(phone.colors[phone.look]).toHaveProperty("--color-background")
+    expect(phone.window).not.toBe("")
   })
-  return (name: "darkMode" | "darkTheme", value: boolean | string) =>
+  const choose = (name: "darkMode" | "darkTheme", value: boolean | string) =>
     store
       .dispatch(
         localApi.endpoints.updateGlobalPreference.initiate({ name, value }),
       )
       .unwrap()
+  return { choose, themeStore }
 }
 
-const page = () => phone.colors[phone.look]["--color-background"]
+const paper = (theme: "reader-light" | "reader-dark") =>
+  phone.colors[theme]?.["--color-background"]
 const themes = Object.fromEntries(
   defaultPreferences.colorThemes.map(({ name, background }) => [
     name,
-    background,
+    background.toLowerCase(),
   ]),
 )
 
@@ -112,31 +119,49 @@ beforeEach(async () => {
   phone.db = await openBooksDatabase(migrations as never)
 })
 
-describe("the app's colours", () => {
-  it("are the dark theme's when the phone turns dark while the app runs", async () => {
+describe("the reader's colours", () => {
+  it("are there for light and for dark from the start, so the phone can turn dark while one reads", async () => {
     await start()
-    expect(page()).toBe(themes["Day"])
-    phone.look = "dark"
-    expect(page()).toBe(themes["Night"])
-  })
-
-  it("are the dark theme's when dark mode is chosen in the settings", async () => {
-    const choose = await start()
-    await choose("darkMode", true)
-    expect(page()).toBe(themes["Night"])
+    expect(paper("reader-light")).toBe(themes["Day"])
+    expect(paper("reader-dark")).toBe(themes["Night"])
   })
 
   it("follow a theme chosen for the look that is not on screen", async () => {
-    const choose = await start()
+    const { choose } = await start()
     // Any theme does for this, and "Sepia" is there from the start.
     await choose("darkTheme", "Sepia")
-    await choose("darkMode", true)
-    expect(page()).toBe(themes["Sepia"])
+    expect(paper("reader-dark")).toBe(themes["Sepia"])
   })
 
-  it("let a card stand out from the page in dark mode", async () => {
-    const choose = await start()
+  it("do not reach the app around it, which stays black or white", async () => {
+    const { choose } = await start()
     await choose("darkMode", true)
-    expect(phone.colors.dark["--color-card"]).not.toBe(page())
+    await choose("darkTheme", "Sepia")
+    expect(Object.keys(phone.colors).sort()).toEqual([
+      "reader-dark",
+      "reader-light",
+    ])
+  })
+})
+
+describe("the app's window", () => {
+  it("is as the phone is, until the settings say otherwise", async () => {
+    const { choose } = await start()
+    expect(phone.window).toBe("system")
+    await choose("darkMode", true)
+    expect(phone.window).toBe("dark")
+    await choose("darkMode", false)
+    expect(phone.window).toBe("light")
+  })
+
+  it("has the look of the theme chosen under Appearance", async () => {
+    const { choose, themeStore } = await start({
+      mode: "theme",
+      theme: "pod-paper",
+    })
+    await choose("darkMode", true)
+    expect(phone.window).toBe("light")
+    themeStore.change({ theme: "pod-midnight" })
+    expect(phone.window).toBe("dark")
   })
 })

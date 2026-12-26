@@ -123,25 +123,21 @@ describe("Recently Updated", () => {
 
 describe("updatedLabel", () => {
   const now = new Date(2026, 10, 17, 15, 0).getTime()
-  const ago = (days: number, hour = 9) =>
-    new Date(2026, 10, 17 - days, hour).getTime()
+  const hour = 3_600_000
 
-  it("says today, yesterday, days and weeks", () => {
-    expect(updatedLabel(ago(0, 1), now)).toBe("Updated today")
-    expect(updatedLabel(ago(1, 23), now)).toBe("Updated yesterday")
-    expect(updatedLabel(ago(2), now)).toBe("2 days ago")
-    expect(updatedLabel(ago(6), now)).toBe("6 days ago")
-    expect(updatedLabel(ago(7), now)).toBe("1 week ago")
-    expect(updatedLabel(ago(20), now)).toBe("2 weeks ago")
+  it("says how long ago the newest episode came out", () => {
+    expect(updatedLabel(now - 2 * hour, now)).toBe("Updated 2h ago")
+    expect(updatedLabel(now - 30 * hour, now)).toBe("Updated 1d ago")
+    expect(updatedLabel(now - 20 * 24 * hour, now)).toBe("Updated 20d ago")
   })
 
-  it("falls back to the date after eight weeks", () => {
+  it("falls back to the date after 30 days", () => {
     expect(updatedLabel(new Date(2026, 5, 1).getTime(), now)).toBe(
-      "Jun 1, 2026",
+      "Updated Jun 1, 2026",
     )
   })
 
-  it("counts a future date as today", () => {
-    expect(updatedLabel(now + 3 * 86_400_000, now)).toBe("Updated today")
+  it("counts a future date as now", () => {
+    expect(updatedLabel(now + 72 * hour, now)).toBe("Updated now")
   })
 })

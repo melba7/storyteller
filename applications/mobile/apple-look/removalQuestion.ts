@@ -34,8 +34,8 @@ export function removalQuestion(
         action: "Delete",
       }
     : {
-        title: `Remove ${format} from device`,
-        message: `This will remove the downloaded ${format} files from your local device.`,
+        title: "Remove Download?",
+        message: `The ${format}’s files go from this phone. The book stays in your library.`,
         action: "Remove",
       }
 }

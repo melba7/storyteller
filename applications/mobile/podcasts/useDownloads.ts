@@ -150,6 +150,13 @@ export function useDownload(episodeId: string): DownloadInfo | undefined {
   return useSyncExternalStore(subscribe, () => current[episodeId])
 }
 
+/** Only the state of one episode's download: draws again when it changes, not at a progress step. */
+export function useDownloadState(
+  episodeId: string,
+): DownloadInfo["state"] | undefined {
+  return useSyncExternalStore(subscribe, () => current[episodeId]?.state)
+}
+
 /**
  * Bytes taken by finished downloads, asked of Swift again whenever the set of finished
  * downloads changes. Null until the first answer, so a screen does not show a zero.
@@ -223,11 +230,13 @@ export function pressDownload(
               episode.imageUrl ?? null,
             ),
         )
-        .catch((cause: unknown) => tell("Couldn't download", cause))
+        .catch((cause: unknown) =>
+          tell("The Episode Couldn’t Be Downloaded", cause),
+        )
       return
     case "cancel":
       cancelDownload(episode.id).catch((cause: unknown) =>
-        tell("Couldn't cancel", cause),
+        tell("The Download Couldn’t Be Canceled", cause),
       )
       return
     case "delete":
@@ -236,10 +245,10 @@ export function pressDownload(
 }
 
 export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
-  // An added file's download is its only copy; "Delete file" in its menu is the way.
+  // An added file's download is its only copy; "Delete File" in its menu is the way.
   if (isLocalEpisodeId(episode.id)) return
   Alert.alert(
-    "Delete this download?",
+    "Delete This Download?",
     `${episode.title} is removed from your phone. You can download it again later.`,
     [
       { text: "Cancel", style: "cancel" },
@@ -248,7 +257,7 @@ export function confirmDelete(episode: Pick<StoredEpisode, "id" | "title">) {
         style: "destructive",
         onPress: () => {
           deleteDownload(episode.id).catch((cause: unknown) =>
-            tell("Couldn't delete", cause),
+            tell("The Download Couldn’t Be Deleted", cause),
           )
         },
       },

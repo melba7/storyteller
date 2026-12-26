@@ -58,7 +58,7 @@ describe("tellRecap", () => {
     })
     readBookText.mockResolvedValue([])
     expect(await tell(at(0.6))).toEqual({
-      why: "The words of this book can't be read.",
+      why: "The words of this book can’t be read.",
     })
   })
 
@@ -77,12 +77,12 @@ describe("tellRecap", () => {
   it("can be asked again after a failure", async () => {
     retellBook.mockRejectedValueOnce(new Error("busy"))
     expect(await tell(at(0.8))).toEqual({
-      why: "The recap did not work. Try again in a moment.",
+      why: "Try again in a moment.",
       again: true,
     })
     retellBook.mockResolvedValueOnce(null)
     expect(await tell(at(0.8))).toEqual({
-      why: "The iPhone's model would not retell these pages.",
+      why: "The iPhone’s model would not retell these pages.",
     })
   })
 })

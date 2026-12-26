@@ -151,3 +151,74 @@ are mostly handled already. The items below are the ones it cannot fix.
 
 Items 1, 4 (the delay only), 5 and 6 are small and safe: one PR. Then 3, then 2.
 Measure 7 and 8 before deciding.
+
+## From the finger to the first move (2026-12-25)
+
+The move of a page (0.4 to 0.5 s) is iOS's own. What one feels is how long
+nothing happens after the touch. `tools/fork/ui-checks/speed-turns.sh` films
+that for two builds by turns; compare only such pairs, the Mac's load moves
+every number.
+
+iOS starts a slide only when all views of the page are made. So less stands in a
+page's first picture, and what it needs is there before:
+
+- Books | Podcasts changes the tab one sees first and gives the hidden three a
+  turn each after it (`apple-look/section.ts`, `turns.ts`).
+- A tile or a row hands its episode over (`handOverEpisode`), and a show's tile
+  begins the read of its episodes while the finger is on it
+  (`podcasts/showAhead.ts`).
+- A show's page slides in with two rows and draws the others on the way
+  (`podcasts/ComingPage.tsx`). The same for the lower parts of a book's and an
+  episode's page brought nothing in the films.
+- A cover has one native view for its held menu (`BookTileLink.ios.tsx`). The
+  router's `Link.Menu` makes one for every entry.
+- Play and Pause turn at the tap and go back if the player says otherwise
+  (`shownState` in `modules/podcasts/playback.ts`).
+
+A second round on the same day measured the start itself. A build that writes
+marks into its log and a sample of its busiest thread said where the time goes
+(`start-turns.sh` in `tools/fork/ui-checks`; the numbers are from the simulator,
+from the first module to the page being seen):
+
+- Modules, database and settings take a tenth of a second. The rest was the
+  drawing of the first page. `inlineRequires` brings nothing (0.1 s, less than
+  the spread) and would change when listeners register, so it stays off.
+- iOS built its keyboard while the first page came, because the keyboard library
+  asks for it as soon as it is mounted: 0.5 s. It is built now a moment after a
+  page with a search field came (`apple-look/useKeyboardAhead.ts`).
+- The first page waited for what lies below the screen and in the hidden Search
+  tab: 0.3 s (`apple-look/AfterStart.tsx`).
+- From 1.6 s to 0.9 s in all.
+
+Found on the way:
+
+- Every show's page cut the notes of all its episodes into words while it was
+  drawn, and again after each change of the library, for a search field that is
+  rarely used: 330 ms of the app's own thread for 600 episodes with 1,000 signs
+  of notes each. It does so once something is typed.
+- The first search in Podcasts cut up every episode of the library in one go:
+  2.3 seconds for 2,400 episodes, in which no tap was answered. It begins when
+  the field opens now, in stretches of 8 ms, and the titles answer before the
+  notes are done.
+- The reader's page was made anew on every return to the app. It stays while
+  nothing plays.
+- The buttons of a book's player show play, pause and skips at the tap.
+- A read-along book's sentences went to the native side and all came back: 50 to
+  65 ms for 10,000 of them.
+
+What is left, by what it could bring:
+
+1. The bar of a page. iOS lays its glass buttons out in every push: 125 of 347
+   busy samples of the main thread for a book. Fewer buttons would be faster,
+   and would look different.
+2. The sound after a tap on Play. What comes before it is native: waking the
+   audio session, and reading the exact times of the whole file, which skipping
+   ads needs.
+3. Closing the full player: a quarter of the work is its views being thrown away
+   before the slide. It would take a change in react-native-screens.
+4. A tile on New still makes some fifteen native views for its held menu and its
+   preview. They no longer stand out in a sample of the start.
+5. Handing a read-along book's sentences to the native side takes 330 ms for
+   10,000 of them, before its first page can come. As one text instead of ten
+   thousand records it would be far less, which is a change in Swift.
+6. `useTone` reads nine style variables in each of eight to ten places of a row.

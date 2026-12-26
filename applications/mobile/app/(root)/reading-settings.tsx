@@ -1,40 +1,33 @@
 import { useGlobalSearchParams } from "expo-router"
-import { View } from "react-native"
-import { ScrollView } from "react-native-gesture-handler"
+import { useState } from "react"
 
-import { GroupedGround } from "@/apple-look/GroupedList"
-import { SheetTop, useSheetFrame } from "@/apple-look/SheetTop"
-import { ReadingSettings } from "@/components/ReadingSettings"
-import {
-  readerFormSheetBottomPadding,
-  useReaderFormSheetBottomInset,
-  useReaderFormSheetHeight,
-} from "@/components/toolbarItems/readerFormSheetLayout"
+import { HalfSheet } from "@/apple-look/player/HalfSheet"
+import { MoreReading, ReadingPanel } from "@/apple-look/reader/ReadingPanel"
 import { type UUID } from "@/uuid"
 
 type ReadingSettingsParams = {
   uuid?: UUID
 }
 
+/** The second page is long. So much of the window leaves the first lines of the book in sight. */
+const LONG_PAGE = 0.56
+
 export default function ReadingSettingsScreen() {
   const { uuid } = useGlobalSearchParams<ReadingSettingsParams>()
-  const { height, top, sides } = useSheetFrame(useReaderFormSheetHeight())
-  const bottomInset = useReaderFormSheetBottomInset()
-  const scrollHeight = height - top - readerFormSheetBottomPadding - bottomInset
+  const [more, setMore] = useState(false)
 
-  return (
-    <View
-      className="bg-background overflow-hidden"
-      style={{ height, marginBottom: -bottomInset, ...sides }}
+  return more ? (
+    <HalfSheet
+      key="more"
+      title="More"
+      highest={LONG_PAGE}
+      onBack={() => setMore(false)}
     >
-      <GroupedGround />
-      <SheetTop />
-      <ScrollView
-        style={{ height: scrollHeight }}
-        contentContainerClassName="px-4 pb-20"
-      >
-        <ReadingSettings {...(uuid ? { bookUuid: uuid } : {})} />
-      </ScrollView>
-    </View>
+      <MoreReading bookUuid={uuid} />
+    </HalfSheet>
+  ) : (
+    <HalfSheet key="settings" title="Reading Settings">
+      <ReadingPanel bookUuid={uuid} onMore={() => setMore(true)} />
+    </HalfSheet>
   )
 }

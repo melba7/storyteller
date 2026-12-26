@@ -50,7 +50,7 @@ export function useRecapOffer(
           "Previously",
           `You were last here ${days} days ago. Would you like a short recap of what happened up to your place?`,
           [
-            { text: "Not now", style: "cancel" },
+            { text: "Not Now", style: "cancel" },
             {
               text: "Recap",
               onPress: () => {

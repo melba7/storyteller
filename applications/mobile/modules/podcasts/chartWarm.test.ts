@@ -1,8 +1,9 @@
 // LOFI-FORK: the podcasts section's charts, read ahead (see FORK.md).
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
+import { NEW_CATEGORIES } from "./chartLists"
 import { chartsToWarm, warmCharts } from "./chartWarm"
-import { CHART_CATEGORIES, TOP_CHART, forgetCharts, keptNow } from "./charts"
+import { TOP_CHART, forgetCharts, keptNow } from "./charts"
 import { forgetEpisodes, keptEpisodesNow } from "./topEpisodes"
 
 beforeEach(() => {
@@ -21,10 +22,10 @@ const saved = JSON.stringify([
 ])
 
 describe("chartsToWarm", () => {
-  it("is the top chart and every category, and not the episode list", () => {
+  it("is the top chart and New's categories, and not the episode list", () => {
     const ids = chartsToWarm([])
     expect(ids).toContain(TOP_CHART)
-    expect(ids).toHaveLength(CHART_CATEGORIES.length + 1)
+    expect(ids).toHaveLength(NEW_CATEGORIES + 1)
     expect(ids).not.toContain("top-episodes")
   })
 })

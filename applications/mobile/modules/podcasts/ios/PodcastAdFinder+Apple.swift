@@ -21,4 +21,11 @@ extension PodcastAdFinder {
       level: AppleModelAds.level(guarded: guarded, tuning: tuning, show: show), tuning: tuning,
       show: show)
   }
+
+  /// Whether the ad net's list stands alone for this episode: the Mac's net is on the phone, and
+  /// the model only asks on the show. What an earlier look said goes when a newer one says
+  /// otherwise.
+  static func netStandsAlone(forEpisode id: String) -> Bool {
+    PodcastTeaching.shared.files.local.net != nil && modelPlacing(forEpisode: id).level != .skip
+  }
 }

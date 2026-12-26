@@ -27,6 +27,7 @@ import {
   firstState,
   queryForKey,
   rememberRead,
+  takeAhead,
 } from "@/modules/podcasts/libraryQuery"
 import { type ActivityByShow } from "@/modules/podcasts/libraryView"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -69,7 +70,9 @@ export function useLibraryQuery<T>(
 
   useEffect(() => {
     let current = true
-    load().then(
+    // The read may have begun while the finger was still on what opened this screen.
+    const read = takeAhead<T>(key, version) ?? load()
+    read.then(
       (data) => {
         // Only the newest read is kept: an older one finishing late must not replace it.
         if (!current) return
@@ -150,14 +153,28 @@ export function useEpisode(id: string): Query<StoredEpisode | null> {
   return useLibraryQuery(() => getEpisode(id), `episode:${id}`)
 }
 
-/** The library's episodes with these ids (the Downloads list reads its titles from here). */
+const NO_IDS: readonly string[] = []
+
+/**
+ * The library's episodes with these ids (the Downloads list reads its titles from here). Removing a
+ * download or moving an Up Next row keeps the list up while it reads again: `lookedFor` are the ids
+ * that the episodes on screen were read for.
+ */
 export function useEpisodesByIds(
   ids: readonly string[],
-): Query<StoredEpisode[]> {
-  return useLibraryQuery(
-    () => listEpisodesByIds(ids),
+): Query<StoredEpisode[]> & { lookedFor: readonly string[] } {
+  const { data, loading, error } = useLibraryQuery(
+    async () => ({ ids, episodes: await listEpisodesByIds(ids) }),
     `episodes-by-ids:${ids.join(",")}`,
-    // Removing a download or moving an Up Next row keeps the list up while it reads again.
     { keepPrevious: true },
+  )
+  return useMemo(
+    () => ({
+      data: data?.episodes,
+      loading,
+      error,
+      lookedFor: data?.ids ?? NO_IDS,
+    }),
+    [data, loading, error],
   )
 }

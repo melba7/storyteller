@@ -15,6 +15,12 @@ public final class AdReader: @unchecked Sendable {
   /// Where the Mac puts the file.
   public static let fileName = "ad-reader.bin"
 
+  /// The versions of the file this app reads. Version 2 is for an app that asks an ad for proof
+  /// while it is still being heard (`AdNetSpans.runs`, `growing`): without that rule such a reader
+  /// takes too much of the show along in a stream's first minutes. An older app refuses it and
+  /// keeps the reader it has.
+  static let versions = 1...2
+
   /// What the head of the file says about this reader, beside the shape of its text model.
   private struct Head: Decodable {
     var version: Int
@@ -26,9 +32,6 @@ public final class AdReader: @unchecked Sendable {
     /// of its steps looks at.
     var line: Int
     var steps: [Int]
-    /// The numbers it is told about how a line's words stand in the episodes heard before
-    /// (`SaidBefore.facts`). A reader that was not taught with them says nothing.
-    var said: Int?
     /// How much the reader's scores count beside the net's, from 0 to 1, and how the scores of both
     /// together become ads.
     var share: Double
@@ -56,18 +59,17 @@ public final class AdReader: @unchecked Sendable {
   /// Reads a file. Nil when it cannot be trusted.
   public init?(data: Data) {
     guard let file = AdNetFile(data: data),
-      let head = try? JSONDecoder().decode(Head.self, from: file.head), head.version == 1,
+      let head = try? JSONDecoder().decode(Head.self, from: file.head),
+      Self.versions.contains(head.version),
       head.sort == "pieces", let shape = try? JSONDecoder().decode(AdReaderEncoder.Shape.self, from: file.head),
-      head.spans.isUsable, (0...1).contains(head.share), AdNetSteps.areUsable(head.steps),
-      head.said == nil || head.said == SaidBefore.facts
+      head.spans.isUsable, (0...1).contains(head.share), AdNetSteps.areUsable(head.steps)
     else { return nil }
     let list = file.text("list")
     guard let words = AdReaderWords(list: list),
       let encoder = AdReaderEncoder(file: file, shape: shape, pieces: list.count),
       file.has("own", head.rows, head.own), file.has("says", head.rows, AdNetLines.outputs),
       AdNetSteps.isWhole(
-        file, inputs: 2 * shape.hidden + AdReaderLines.facts + (head.said ?? 0) + head.own, line: head.line,
-        steps: head.steps)
+        file, inputs: 2 * shape.hidden + AdReaderLines.facts + head.own, line: head.line, steps: head.steps)
     else { return nil }
     self.file = file
     self.head = head
@@ -84,18 +86,13 @@ public final class AdReader: @unchecked Sendable {
   /// How much its scores count beside the net's, and how the scores of both become ads.
   var share: Double { head.share }
   var spans: AdNetSpans.Settings { head.spans }
-  /// Whether it is told how a line's words stand in the episodes heard before.
-  var isTold: Bool { (head.said ?? 0) > 0 }
   /// How many windows were read so far. For the tests.
   var windowsRead: Int { lock.withLock { readCount } }
 
   /// The seven scores (`AdNetLines.outputs`) of each line, or nil when the task it runs in was
-  /// cancelled. `name` is the show's name when it is known, `duration` the length of the whole
-  /// episode, and `said` gives what is known of the lines from the episodes heard before.
-  func scores(
-    lines: [NumberedLine], name: String?, duration: Double?,
-    said: ([String]) -> [Float] = { SaidBefore().facts(of: $0, show: nil) }
-  ) -> [[Float]]? {
+  /// cancelled. `name` is the show's name when it is known, and `duration` the length of the whole
+  /// episode.
+  func scores(lines: [NumberedLine], name: String?, duration: Double?) -> [[Float]]? {
     guard !lines.isEmpty else { return [] }
     let pieces = lines.map { Array(words.pieces(of: $0.text).prefix(AdReaderLines.mostPieces)) }
     let title = Array(words.pieces(of: name ?? "").prefix(AdReaderLines.mostOfName))
@@ -104,18 +101,15 @@ public final class AdReader: @unchecked Sendable {
     guard let read = read(windows) else { return nil }
     let places = AdReaderLines.places(of: windows, lines: lines.count, size: size)
     let facts = AdReaderLines.facts(lines, pieces: pieces.map(\.count), duration: duration)
-    let known = head.said ?? 0
-    let before = known > 0 ? said(lines.map(\.text)) : []
     let text = 2 * encoder.shape.hidden
     let outputs = AdNetLines.outputs
     var x: [Float] = []
-    x.reserveCapacity(lines.count * (text + AdReaderLines.facts + known + head.own))
+    x.reserveCapacity(lines.count * (text + AdReaderLines.facts + head.own))
     var says = [Float](repeating: 0, count: lines.count * outputs)
     for i in lines.indices {
       let (window, line) = places[i]
       x += read[window][(line * text)..<((line + 1) * text)]
       x += facts[(i * AdReaderLines.facts)..<((i + 1) * AdReaderLines.facts)]
-      x += before[(i * known)..<((i + 1) * known)]
       var own = [Float](repeating: 0, count: head.own)
       let rows = AdReaderLines.own(pieces[i], rows: head.rows)
       own.withUnsafeMutableBufferPointer { own in

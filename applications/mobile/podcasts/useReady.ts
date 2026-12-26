@@ -14,7 +14,12 @@ import { isLocalEpisodeId } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player, usePlayerValue } from "@/modules/podcasts/playerInstance"
 import { isPreviewId } from "@/modules/podcasts/preview"
-import { type ReadyEntry, readyLine, ridePlan } from "@/modules/podcasts/ready"
+import {
+  type ReadyEntry,
+  readyLine,
+  readySeconds,
+  ridePlan,
+} from "@/modules/podcasts/ready"
 import { type RideTarget, startAll } from "@/modules/podcasts/rideFill"
 
 import { done } from "./haptics"
@@ -61,8 +66,8 @@ async function waitingForWiFi(): Promise<boolean> {
 }
 
 /**
- * The "ready for the ride" line for the playing episode and Up Next, the ids "Fill for my ride"
- * would download, and the button's action. Nothing is offered with no connection.
+ * The "ready for the ride" line for the playing episode and Up Next, whether it says a time, the ids
+ * "Fill for my ride" would download, and the button's action. Nothing is offered with no connection.
  */
 export function useReady() {
   const queue = useUpNext()
@@ -175,18 +180,20 @@ export function useReady() {
     const result = await startAll(targets, startDownload)
     if (result.started === 0 && result.failed > 0) {
       Alert.alert(
-        "Couldn't save for the ride",
+        "The Episodes Couldn’t Be Downloaded",
         readableError(result.firstError),
       )
     } else if (waiting) {
       Alert.alert(
         "Waiting for Wi-Fi",
-        '"Download only on Wi-Fi" is on, so these episodes will save when you\'re on Wi-Fi. You can turn it off in Profile.',
+        "“Download Only on Wi-Fi” is on, so these episodes download when you’re on Wi-Fi. You can turn it off in Settings.",
       )
     } else {
       done()
     }
   }
 
-  return { line, plan, fill }
+  // Until the downloads are read it is taken to say one, as it nearly always does.
+  const timed = !downloadsLoaded || readySeconds(playing, entries) > 0
+  return { line, timed, plan, fill }
 }

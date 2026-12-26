@@ -1,298 +1,225 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { Link } from "expo-router"
-import { Check, Plus } from "lucide-react-native"
-import { useEffect, useMemo, useState } from "react"
-import { ActivityIndicator, Pressable, View } from "react-native"
+import { useVerticalBarEdgeIOS } from "expo-status-bar"
+import { useMemo } from "react"
+import { View } from "react-native"
 
+import { ToneProvider } from "@/apple-look/Tone"
 import { useWindowFrame } from "@/apple-look/WindowFrame"
-import { Icon } from "@/components/ui/icon"
+import { lyingFold } from "@/apple-look/foldRules"
+import { type Rgb, colorOf } from "@/apple-look/tone"
+import { useHalfFolded } from "@/apple-look/useHalfFolded"
+import { useWhenSeen } from "@/apple-look/useWhenSeen"
 import { Text } from "@/components/ui/text"
-import { headerColors } from "@/modules/podcasts/artworkTint"
-import { needsMore } from "@/modules/podcasts/episodeLook"
-import {
-  showCaption,
-  showPlayTarget,
-  stripHtml,
-  updateFrequency,
-} from "@/modules/podcasts/episodeRowLook"
+import { stripHtml, updateFrequency } from "@/modules/podcasts/episodeRowLook"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { showHeaderButtons, showHeaderSide } from "@/modules/podcasts/pageFrame"
+import {
+  HEAD_COLUMN,
+  coverBeside,
+  pictureStart,
+  showFacts,
+  showTop,
+} from "@/modules/podcasts/showPage"
 
-import { Artwork } from "./Artwork"
-import { HeaderCapsule } from "./HeaderCapsule"
-import { pressEpisode, useEpisodeStatus } from "./PlayButton"
-import { PressableScale } from "./PressableScale"
-import { useBigWords } from "./useBigWords"
-import { useArtworkColor } from "./useWash"
+import { PaneScroll } from "./PaneScroll"
+import { ShowBeside } from "./ShowBeside"
+import { ShowHeadButtons } from "./ShowHeadButtons"
+import { ShowPicture } from "./ShowPicture"
+import { AdsNote } from "./ShowSwitches"
+import { ShowFacts, ShowWords, WordsShape } from "./ShowWords"
+import { usePageFrame } from "./usePageFrame"
 
 interface Props {
   show: Show
+  /** The page's colour, made from the cover. */
+  page: Rgb
   problem: string | null
-  /** Called when the listener taps the check (following); the screen asks to confirm. */
-  onUnfollow?: () => void
-  /** For a show not in the library yet: the "+" follows. Also makes the capsule say "Play". */
+  /** For a show not in the library yet: the "+" follows. Also makes the pill say "Play". */
   onFollow?: () => void
   /** The follow is being saved. */
   busy?: boolean
-  /** The show's episodes, for the capsule and "Weekly". */
+  /** The show's episodes, for the pill and "Weekly". Null while they are read. */
   episodes?: readonly StoredEpisode[] | null | undefined
+  /** Only the cover is known yet: quiet bars stand where the words will. */
+  waiting?: boolean
   /** The height of the bar that the picture lies under. */
   barHeight: number
+  /** It stands in the left half of the open phone, where the picture melts to the right too. */
+  beside?: boolean
+  /** The show's settings stand beside it, so nothing here leads to them. */
+  inSettings?: boolean
   /**
-   * Called with how far down the list (counted from where the bar ends) the picture ends, once
-   * it is known. The screen shows the bar's title once the list has scrolled that far.
+   * Called with how far down the page (counted from where the bar ends) the head ends. In light
+   * mode the clock is white over it and dark over the list.
    */
-  onTitleBottom?: (bottom: number) => void
+  onBottom?: (bottom: number) => void
 }
 
-/** A round button drawn on the colour: translucent white, the way glass looks on it. */
-function GlassCircle({
-  label,
-  busy,
-  onPress,
-  children,
-}: {
-  label: string
-  busy?: boolean
-  onPress?: (() => void) | undefined
-  children: React.ReactElement
-}) {
-  return (
-    <PressableScale
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={busy}
-      onPress={onPress}
-    >
-      <View className="size-12 items-center justify-center rounded-full bg-white/25">
-        {busy ? <ActivityIndicator color="#ffffff" /> : children}
-      </View>
-    </PressableScale>
-  )
-}
-
-/** The white capsule: Latest Episode, Resume or Play. */
-function PlayCapsuleWhite({
-  show,
-  episodes,
-  preview,
-  color,
-}: {
-  show: Show
-  episodes: readonly StoredEpisode[]
-  preview: boolean
-  color: string
-}) {
-  const target = useMemo(() => showPlayTarget(episodes), [episodes])
-  const status = useEpisodeStatus(target?.episode.id ?? "")
-  const playing = status === "playing"
-  const label = playing
-    ? "Pause"
-    : preview
-      ? "Play"
-      : target?.kind === "resume"
-        ? "Resume"
-        : "Latest Episode"
-  return (
-    <HeaderCapsule
-      label={label}
-      accessibilityLabel={`${label}, ${show.title}`}
-      status={status}
-      color={color}
-      disabled={!target}
-      onPress={() =>
-        target ? pressEpisode(target.episode, show, status) : undefined
-      }
-    />
-  )
-}
+/** Between the pill and the words, and between the words and the facts. */
+const UNDER_PILL = 17
+const UNDER_WORDS = 8
+/** The colour goes on under the facts, down to the list. */
+const UNDER_FACTS = 18
+/** Words are no wider than this on the upright open phone. */
+const WIDEST = 720
 
 /**
- * The top of a show's page, as in Apple's app: the artwork across the whole top edge, under
- * the status bar and the transparent bar, a white play capsule and a round "+" (a check when
- * followed) at its bottom edge, then the artwork's colour carrying on with the show's name,
- * the description (two lines and a bold MORE) and a tinted line of category, how often and author.
+ * The top of a show's page, as in Apple's app: the cover from edge to edge, melting into the page's
+ * colour, on it a white pill and a round button, then two lines about the show and the facts. The
+ * show's name is in its cover, so it is only said, and written where a show has no cover. On a phone
+ * on its side the cover stands whole at the left, with the name, the buttons and the words beside it.
  */
 export function ShowHeader({
   show,
+  page,
   problem,
-  onUnfollow,
   onFollow,
   busy = false,
   episodes = null,
+  waiting = false,
   barHeight,
-  onTitleBottom,
+  beside = false,
+  inSettings = false,
+  onBottom,
 }: Props) {
-  const window = useWindowFrame()
-  const { width, height } = window
-  // The picture is a square as wide as the window on a phone in portrait; on a wide or low
-  // window it is capped, so the episodes stay in reach. The colour fills the rest of the width.
-  const side = showHeaderSide(width, height)
-  const free = showHeaderButtons(width, side, window)
-  const [expanded, setExpanded] = useState(false)
-  // At very large text three lines cut a long name, and no other place shows all of it.
-  const bigWords = useBigWords()
-  const description = useMemo(
-    () => stripHtml(show.description),
-    [show.description],
+  const room = useWindowFrame()
+  const strip = useWhenSeen(useVerticalBarEdgeIOS())
+  const atSide = strip !== null
+  const { left, right, width } = usePageFrame()
+  const bent = useHalfFolded()
+  const start = pictureStart(strip, left)
+  const top = showTop(
+    { width: room.width - start, height: room.height },
+    bent ? lyingFold(room) : null,
   )
-  const long = needsMore(description)
-  // A preview's show isn't in the database, so its colour is measured but not saved.
-  const { background, tint } = headerColors(useArtworkColor(show, !onFollow))
-  const preview = Boolean(onFollow)
+  // A phone on its side has the whole cover at the left of all the rest.
+  const place = coverBeside(room, { height: barHeight, atSide })
+  const column = place
+    ? width - place.side - place.gap
+    : Math.min(width, beside ? HEAD_COLUMN : WIDEST)
+  const words = useMemo(() => stripHtml(show.description), [show.description])
   const list = episodes ?? []
-  const caption = showCaption(
+  const facts = showFacts(
     show.categories,
     updateFrequency(
       list.map((episode) => episode.publishedAt),
       Date.now(),
     ),
-    show.author,
   )
-
-  useEffect(() => {
-    onTitleBottom?.(side - barHeight)
-  }, [onTitleBottom, side, barHeight])
-
-  return (
-    // The list's automatic inset puts the first row below the bar: pull the picture up under it.
-    <View style={{ backgroundColor: background, marginTop: -barHeight }}>
-      {/* Pulling the list down past its top shows the colour, not the page. */}
-      <View
-        pointerEvents="none"
-        style={{
-          position: "absolute",
-          top: -1200,
-          left: 0,
-          right: 0,
-          height: 1200,
-          backgroundColor: background,
-        }}
-      />
-      <View style={{ width, height: side, alignItems: "center" }}>
-        <View style={{ width: side, height: side }}>
-          <Link.AppleZoomTarget>
-            <Artwork
-              uri={show.imageUrl}
-              size={side}
-              className="rounded-none border-0"
-            />
-          </Link.AppleZoomTarget>
-          <View
-            pointerEvents="none"
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: side * 0.3,
-              backgroundImage: `linear-gradient(180deg, transparent, ${background})`,
-            }}
-          />
-        </View>
-        <View
-          className="absolute right-0 bottom-3 left-0 flex-row items-center justify-center gap-3"
-          style={{ paddingLeft: free.left, paddingRight: free.right }}
-        >
-          <View className="shrink">
-            <PlayCapsuleWhite
-              show={show}
-              episodes={list}
-              preview={preview}
-              color={background}
-            />
-          </View>
-          {onFollow ? (
-            <GlassCircle
-              label={`Follow ${show.title}`}
-              busy={busy}
-              onPress={onFollow}
-            >
-              <Icon as={Plus} size={26} className="text-white" />
-            </GlassCircle>
-          ) : (
-            <GlassCircle
-              label={`Following ${show.title}. Tap to unfollow`}
-              onPress={onUnfollow}
-            >
-              <Icon as={Check} size={26} className="text-white" />
-            </GlassCircle>
-          )}
-        </View>
+  const color = colorOf(page)
+  const buttons = (
+    <ShowHeadButtons
+      show={show}
+      episodes={episodes}
+      onFollow={onFollow}
+      busy={busy}
+    />
+  )
+  const about = (
+    <View style={{ width: column, paddingTop: UNDER_PILL }}>
+      {waiting ? <WordsShape /> : null}
+      {words ? <ShowWords words={words} page={page} width={column} /> : null}
+      <View style={{ paddingTop: words ? UNDER_WORDS : 0 }}>
+        <ShowFacts facts={facts} publisher={show.author} width={column} />
       </View>
-      {/* The words stay a column that can be read on a wide window (an open iPhone Duo). */}
-      <View className="px-safe-or-4 plus:px-safe-or-5 w-full max-w-[720px] gap-3 self-center pt-4 pb-5">
+      {problem ? (
         <Text
-          className="text-[26px] font-bold"
-          style={{ color: "#ffffff" }}
-          numberOfLines={bigWords ? 5 : 3}
-          accessibilityRole="header"
+          variant="second"
+          className="pt-3"
+          style={{ color: PROBLEM }}
+          accessibilityRole="alert"
         >
-          {show.title}
+          {problem}
         </Text>
-        {description ? (
-          <View className="gap-1">
-            <View className="flex-row items-end gap-2">
-              <Text
-                className="flex-1 text-[19px] leading-6"
-                style={{ color: "#ffffff" }}
-                numberOfLines={expanded ? undefined : 2}
-              >
-                {description}
-              </Text>
-              {long && !expanded ? (
-                <Pressable
-                  hitSlop={12}
-                  accessibilityRole="button"
-                  accessibilityLabel="Show more of the description"
-                  onPress={() => setExpanded(true)}
-                >
-                  <Text
-                    className="text-[17px] font-bold"
-                    style={{ color: "#ffffff" }}
-                  >
-                    MORE
-                  </Text>
-                </Pressable>
-              ) : null}
-            </View>
-            {long && expanded ? (
-              <Pressable
-                className="self-end"
-                hitSlop={12}
-                accessibilityRole="button"
-                accessibilityLabel="Show less of the description"
-                onPress={() => setExpanded(false)}
-              >
-                <Text
-                  className="text-[17px] font-bold"
-                  style={{ color: "#ffffff" }}
-                >
-                  LESS
-                </Text>
-              </Pressable>
-            ) : null}
-          </View>
-        ) : null}
-        {caption ? (
-          <Text
-            className="text-[19px] font-semibold"
-            style={{ color: tint }}
-            numberOfLines={4}
-          >
-            {caption}
-          </Text>
-        ) : null}
-        {problem ? (
-          <Text
-            className="text-[15px] font-semibold"
-            style={{ color: "#ffd0cc" }}
-            accessibilityRole="alert"
-          >
-            {problem}
-          </Text>
-        ) : null}
-      </View>
+      ) : null}
     </View>
+  )
+  const note = onFollow || inSettings ? null : <AdsNote show={show} />
+  return (
+    <ToneProvider cover={page}>
+      {/* The list's automatic inset puts the first row below the bar: pull the picture up under it. */}
+      <View
+        style={{ backgroundColor: color, marginTop: -barHeight }}
+        onLayout={({ nativeEvent: { layout } }) =>
+          onBottom?.(layout.height - barHeight)
+        }
+      >
+        {/* Pulling the list down past its top shows the colour, not the page. */}
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: -1200,
+            left: 0,
+            right: 0,
+            height: 1200,
+            backgroundColor: color,
+          }}
+        />
+        {place ? (
+          <View
+            style={{
+              paddingLeft: left,
+              paddingRight: right,
+              paddingBottom: UNDER_FACTS,
+            }}
+          >
+            <ShowBeside
+              picture={show.imageUrl}
+              title={show.title}
+              place={place}
+            >
+              {buttons}
+              {about}
+            </ShowBeside>
+            {note}
+          </View>
+        ) : (
+          <>
+            <View
+              accessible
+              accessibilityRole="header"
+              accessibilityLabel={show.title}
+            >
+              <ShowPicture
+                picture={show.imageUrl}
+                title={show.title}
+                page={page}
+                top={top}
+                start={start}
+                beside={beside}
+              />
+            </View>
+            <View
+              className="items-center"
+              style={{
+                marginTop: top.pill - top.to,
+                paddingLeft: left,
+                paddingRight: right,
+                paddingBottom: UNDER_FACTS,
+              }}
+            >
+              {buttons}
+              {about}
+              <View style={{ width: column }}>{note}</View>
+            </View>
+          </>
+        )}
+      </View>
+    </ToneProvider>
+  )
+}
+
+/** What went wrong, on any cover's colour: iOS's red is not to be read on a dark blue. */
+export const PROBLEM = "#ffd0cc"
+
+/**
+ * The same in the left half of the open phone, beside the episodes. It stands still, and scrolls by
+ * itself when a long text about the show was opened.
+ */
+export function ShowPane(props: Omit<Props, "beside" | "onBottom">) {
+  return (
+    <PaneScroll color={colorOf(props.page)} barHeight={props.barHeight}>
+      <ShowHeader {...props} beside />
+    </PaneScroll>
   )
 }
