@@ -843,3 +843,7 @@ One line per lesson.
   times real time. Its own diary says 29. At 12 the test blamed the phone for
   ads at the start that it does skip in time. Take a speed from the diary before
   a test leans on it.
+- 2026-12-26: The rule that an ad may run to the end of an episode for nothing
+  also ran where only the first 15 seconds of it were heard, so the show's first
+  words went with the ad before them. Ask of every rule about an end whether it
+  is the end of the episode or only of what is known so far.
