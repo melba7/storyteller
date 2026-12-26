@@ -148,11 +148,13 @@ enum LofiReaderPage {
                     if (!place?.isHere()) place = placeOfFirstLetter();
                 }, TURNED_MS);
             });
-            // A finger on the page: from here on the reader moves it, not the fold.
-            document.addEventListener("touchstart", () => {
+            // A finger on the page: from here on the reader moves it, not the fold. A turn from beside
+            // the page or by a key touches nothing here, so the app says it (EPUBView's `turn`).
+            page.readerTurns = () => {
                 clearTimeout(settling);
                 settling = null;
-            }, { capture: true, passive: true });
+            };
+            document.addEventListener("touchstart", page.readerTurns, { capture: true, passive: true });
 
             // Readium lays its marks out anew only when the body gets another size. The body of a page
             // that scrolls can keep its size while the window around it gets another width: on an open

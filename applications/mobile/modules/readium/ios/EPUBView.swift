@@ -763,6 +763,17 @@ class EPUBView: ExpoView {
         }
     }
 
+    // LOFI-FORK: a touch beside the page, or a key, turns it too. The page sees no finger then, and in
+    // the second after it got another size it took such a turn for the fold's and went back.
+    func turn(forward: Bool) async {
+        _ = await navigator?.evaluateJavaScript("globalThis.readium?.readerTurns?.()")
+        if forward {
+            await navigator?.goForward(options: .animated)
+        } else {
+            await navigator?.goBackward(options: .animated)
+        }
+    }
+
     func decorateHighlights() {
         let decorations = props!.highlights.map { highlight in
             let style = LofiMark.style(highlight.color, in: marks) // LOFI-FORK

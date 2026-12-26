@@ -2,7 +2,7 @@
 // (modules/readium/ios/LofiReaderPage.swift), run here on a made-up chapter (see FORK.md).
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
-import { runInNewContext } from "node:vm"
+import { createContext, runInContext } from "node:vm"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
@@ -118,7 +118,7 @@ function openChapter(
       messageHandlers: new Proxy({}, { get: () => ({ postMessage() {} }) }),
     },
   }
-  runInNewContext(scripts(), {
+  const context = createContext({
     readium,
     window,
     clearTimeout,
@@ -174,6 +174,7 @@ function openChapter(
       addEventListener: listen,
     },
   })
+  runInContext(scripts(), context)
   tell("load")
   if (early.length) readium[early[0]](early[1])
   // Readium drops the frame it had asked for and measures in the one after the last change.
@@ -207,6 +208,12 @@ function openChapter(
       if (left !== points) tell("scroll")
       resized()
       if (wait) vi.runAllTimers()
+    },
+    /** A touch beside the page turns it: no finger is seen on the page, and the app says it. */
+    turnFromBeside: () => {
+      runInContext("readium.readerTurns()", context)
+      toPage(left / width + 1)
+      vi.runAllTimers()
     },
     /** A finger turns the page. */
     turn: () => {
@@ -309,6 +316,18 @@ describe("the place in a book when the phone folds or turns", () => {
     expect(letter).toBeGreaterThan(21 * LETTERS)
     chapter.fold(100)
     expect(chapter.first()).toBe(Math.floor(letter / 100) * 100)
+  })
+
+  it("is the reader's too when a touch beside the page turns it", () => {
+    // The page took the turn for the fold's, and went back a second later.
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.fold(230, false)
+    vi.advanceTimersByTime(50)
+    chapter.turnFromBeside()
+    expect(chapter.first()).toBeGreaterThan(21 * LETTERS)
+    expect(VIEW).toContain("globalThis.readium?.readerTurns?.()")
+    expect(swift("ReadiumModule.swift")).toMatch(/view\.turn\(forward: true\)/)
   })
 
   it("is another one when the app names a part it was never told of", () => {

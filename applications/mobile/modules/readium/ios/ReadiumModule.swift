@@ -203,12 +203,13 @@ public class ReadiumModule: Module {
         View(EPUBView.self) {
             Events("onLocatorChange", "onMiddleTouch", "onSelection", "onDoubleTouch", "onError", "onHighlightTap", "onBookmarksActivate", "onShowFootnote")
 
+            // LOFI-FORK: the page hears of a turn that no finger on it makes (EPUBView's `turn`)
             AsyncFunction("goForward") { (view: EPUBView) in
-                await view.navigator?.goForward(options: .animated)
+                await view.turn(forward: true)
             }
 
             AsyncFunction("goBackward") { (view: EPUBView) in
-                await view.navigator?.goBackward(options: .animated)
+                await view.turn(forward: false)
             }
 
             // LOFI-FORK: a touch beside the page closes the menu of chosen words, and lets go of them
