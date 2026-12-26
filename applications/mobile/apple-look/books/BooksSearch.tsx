@@ -10,16 +10,16 @@ import {
   Tag,
   User,
 } from "lucide-react-native"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { FlatList, StyleSheet, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { SectionSwitch } from "@/apple-look/SectionSwitch"
-import { useTabHalf } from "@/apple-look/TabHalf"
 import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
+import { useFromTop, useSearchWords } from "@/apple-look/useSearchWords"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -110,10 +110,9 @@ function groupItems(groups: FoundGroup[], first: boolean): Item[] {
  */
 export function BooksSearch() {
   useKeyboardAhead()
-  const [term, setTerm] = useState("")
-  // iOS empties the field when the tab shows its other half, and tells nobody: the words go too.
-  const away = useTabHalf() !== "books"
-  if (away && term !== "") setTerm("")
+  const list = useFromTop()
+  const left = useFromTop()
+  const { term, search } = useSearchWords("books", [list, left])
   const typed = term.trim() !== ""
   const beside = useStandingFold() !== null
   const { books } = useBooks()
@@ -135,6 +134,7 @@ export function BooksSearch() {
         left={
           halves ? (
             <FlatList
+              key={left.round}
               className="bg-background flex-1"
               data={bookItems(found)}
               keyExtractor={({ key }) => key}
@@ -145,11 +145,13 @@ export function BooksSearch() {
               contentContainerStyle={{ paddingBottom: SPACE.shelves }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
+              {...left.drags}
             />
           ) : null
         }
       >
         <FlatList
+          key={list.round}
           className="bg-background flex-1"
           data={typed ? items : []}
           keyExtractor={({ key }) => key}
@@ -165,6 +167,7 @@ export function BooksSearch() {
           }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          {...list.drags}
           ListHeaderComponent={
             typed ? undefined : (
               <View>
@@ -209,8 +212,8 @@ export function BooksSearch() {
         placeholder="Search Books"
         autoCapitalize="none"
         hideWhenScrolling={false}
-        onChangeText={(event) => setTerm(event.nativeEvent.text)}
-        onCancelButtonPress={() => setTerm("")}
+        onChangeText={(event) => search(event.nativeEvent.text)}
+        onCancelButtonPress={() => search("")}
       />
     </>
   )

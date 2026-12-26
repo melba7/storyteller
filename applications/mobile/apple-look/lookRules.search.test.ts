@@ -50,17 +50,22 @@ describe("Podcasts Search", () => {
     expect(state).toContain("paddingBottom: overTheKeyboard(")
   })
 
-  it("lets go of the words when the tab shows its other half, as iOS's field does", () => {
-    // The page stays drawn, and iOS empties its field without a word to it. It then showed what was
-    // found for words that nobody saw, without the switch and with no X to end the search.
-    const books = join("apple-look", "books", "BooksSearch.tsx")
-    for (const [half, file] of [
-      ["podcasts", FILES[0]!],
+  it("begins every answer at its top, in Books and in Podcasts", () => {
+    // After a search in Books the page's title and its field lay over the tiles, and the switch was
+    // out of sight. After a look at the other half it showed what was found for no words at all.
+    const books = SCREENS.get(join("apple-look", "books", "BooksSearch.tsx"))
+    for (const [half, page = ""] of [
+      ["podcasts", SCREENS.get(FILES[0]!)],
       ["books", books],
     ] as const) {
-      const page = SCREENS.get(file)
-      expect(page).toContain(`const away = useTabHalf() !== "${half}"`)
-      expect(page).toMatch(/if \(away && term !== ""\)[ {\n]+setTerm\(""\)/)
+      expect(page).toContain(`useSearchWords("${half}", [list, left])`)
+      // The whole page's list, and the one in the left half of the open phone.
+      for (const one of ["list", "left"]) {
+        expect(page).toContain(`key={${one}.round}`)
+        expect(page).toContain(`{...${one}.drags}`)
+      }
+      expect(page).toContain("search(event.nativeEvent.text)")
+      expect(page).toContain('onCancelButtonPress={() => search("")}')
     }
   })
 
