@@ -67,6 +67,22 @@ export function downloadFacts(count: number, storage: string): string {
 }
 
 /**
+ * The downloads that the page Downloaded can draw. While it reads its episodes again the rows of the
+ * last read stay up, and a download that has just begun is not among those yet: only one whose
+ * episode was looked for, and not found, has left the library.
+ */
+export function downloadRows(
+  list: readonly DownloadInfo[],
+  found: Pick<ReadonlySet<string>, "has">,
+  lookedFor: readonly string[],
+): DownloadInfo[] {
+  const looked = new Set(lookedFor)
+  return list.filter(
+    ({ episodeId }) => found.has(episodeId) || looked.has(episodeId),
+  )
+}
+
+/**
  * The grey line over a downloaded episode's title: "Played" as on every list, the date as in Up
  * Next, and at its end the size, or how far its download is, or why it failed. Of an episode that
  * left the library only that end is known.

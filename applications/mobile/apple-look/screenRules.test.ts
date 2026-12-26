@@ -256,6 +256,18 @@ describe("the app's screens", () => {
     expect(filesWith(/\bkey=\{\s*(?:numColumns|columns|width)\b/)).toEqual([])
   })
 
+  it("draw the first screen of a grid of covers, not ten rows of it", () => {
+    // A FlatList draws ten rows before its first picture unless it is told otherwise, and a row of
+    // a grid has two to four covers, each with a picture and a menu to hold. The Library tab made
+    // twenty of them behind links that fill its first screen, and Shows up to forty before its
+    // page slid in. iOS begins a slide only when all views of a page are made.
+    const grids = filesWith(/<FlatList\b/, /<GridRow\b/)
+    expect(grids.length).toBeGreaterThan(2)
+    expect(
+      filesWith(/<FlatList\b/, /<GridRow\b/, /\binitialNumToRender=\{/),
+    ).toEqual(grids)
+  })
+
   it("rest a sideways row on a whole card when an iPhone Duo opens or a phone turns", () => {
     // iOS keeps the points a row was moved by. The cards get another width, so these points end
     // in the middle of one. `useRestingCard` gives a row its steps and moves it.

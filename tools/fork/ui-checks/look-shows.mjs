@@ -67,22 +67,41 @@ const BARE_FEED = `<?xml version="1.0" encoding="UTF-8"?>
 </channel></rss>
 `
 
+/** The files that an episode's row links to. The app takes them from the feed at every reading. */
+function linksOf(key, base) {
+  if (key !== "harbour 0") return {}
+  return {
+    transcript_url: `${base}/transcript.vtt`,
+    transcript_type: "text/vtt",
+    chapters_url: `${base}/chapters.json`,
+  }
+}
+
 function feed(show, episodes, base) {
   const { file, title, author, categories, about } = show
   const season = (episode) =>
     episode.season
       ? `<itunes:season>${episode.season}</itunes:season><itunes:episode>${episode.number}</itunes:episode>`
       : ""
+  const links = (at) => {
+    const { transcript_url, transcript_type, chapters_url } = linksOf(
+      `${file} ${at}`,
+      base,
+    )
+    return transcript_url
+      ? `<podcast:transcript url="${transcript_url}" type="${transcript_type}"/><podcast:chapters url="${chapters_url}" type="application/json+chapters"/>`
+      : ""
+  }
   const items = episodes.map(
-    (episode) => `<item><title>${xml(episode.title)}</title>
+    (episode, at) => `<item><title>${xml(episode.title)}</title>
 <guid isPermaLink="false">${episode.guid}</guid>
 <pubDate>${new Date(episode.publishedAt).toUTCString()}</pubDate>
 <description>${xml(episode.notes)}</description>
-<itunes:duration>${episode.seconds}</itunes:duration>${season(episode)}
+<itunes:duration>${episode.seconds}</itunes:duration>${season(episode)}${links(at)}
 <enclosure url="${base}/${episode.guid}.m4a" length="41000000" type="audio/x-m4a"/></item>`,
   )
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>
 <title>${xml(title)}</title><link>https://example.com/${file}</link>
 <description>${xml(about)}</description><language>en</language>
 <itunes:author>${xml(author)}</itunes:author><itunes:image href="${base}/${file}.jpg"/>
@@ -134,11 +153,7 @@ function episodeRow({ episode, show, key, isNew, base, now, next }) {
     starred_at: SAVED.includes(key)
       ? now - (SAVED.indexOf(key) * 3 + 1) * DAY
       : null,
-    ...(key === "harbour 0" && {
-      transcript_url: `${base}/transcript.vtt`,
-      transcript_type: "text/vtt",
-      chapters_url: `${base}/chapters.json`,
-    }),
+    ...linksOf(key, base),
   }
 }
 

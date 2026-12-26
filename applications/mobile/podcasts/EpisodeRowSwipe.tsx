@@ -29,6 +29,7 @@ import {
   SWIPE_BUTTON,
   SWIPE_BUTTON_WIDTH,
   type SwipeSide,
+  fullChanged,
   swipedSide,
 } from "@/modules/podcasts/rowSwipe"
 
@@ -90,7 +91,7 @@ function SwipeButton({
   useAnimatedReaction(
     () => swipedSide(translation.get(), rowWidth.get()) === side,
     (full, before) => {
-      if (before !== null && full !== before) scheduleOnRN(onFull, side, full)
+      if (fullChanged(full, before)) scheduleOnRN(onFull, side, full)
     },
   )
   return (
@@ -228,6 +229,8 @@ export function EpisodeRowSwipe({
         }
         onSwipeableOpenStartDrag={() => setPulled(true)}
         onSwipeableWillOpen={() => {
+          // A quick flick can open the row before its pull was told. Its button is drawn all the same.
+          setPulled(true)
           if (full.current === null) opened()
           else act(full.current)
         }}

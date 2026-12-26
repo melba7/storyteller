@@ -31,6 +31,16 @@ export function swipedSide(
   return translation > 0 ? "right" : "left"
 }
 
+/**
+ * Whether a button has to say how its pull stands. `before` is null at its first look: a button
+ * that is first drawn when the pull is already past the middle says so too, or letting go there
+ * would only open the row.
+ */
+export function fullChanged(full: boolean, before: boolean | null): boolean {
+  "worklet"
+  return full !== (before ?? false)
+}
+
 export type RowSwipeAction = MenuItem & { side: SwipeSide }
 
 /** Goes to the left also when it is the only one. */

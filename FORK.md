@@ -299,9 +299,10 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `app/(root)/custom-theme/[name].tsx` (1 marker) keeps a dark theme out of the
   light look, and `app/(root)/custom-theme/new.tsx` (1 marker) starts a new
   theme as the look on the screen.
-- Small fixes: `components/StorytellerProvider.tsx` (6 markers) keeps the splash
-  screen until the first page is on the screen, loads `apple-look/lostTouch.ts`
-  and shows a failure at startup in a dialog that fits the screen,
+- Small fixes: `components/StorytellerProvider.tsx` (7 markers) keeps the splash
+  screen until the first page is on the screen, loads `apple-look/lostTouch.ts`,
+  shows a failure at startup in a dialog that fits the screen and keeps
+  OpenDyslexic chosen when another font cannot be loaded,
   `components/LoginButton.tsx` answers an incomplete address,
   `components/FontLoader.tsx` (1) no longer leaves an empty box,
   `components/ui/HideableView.tsx` (1) hides the reader's bars from VoiceOver,

@@ -109,9 +109,12 @@ export function StorytellerProvider({ children }: { children: ReactNode }) {
       }
       if (customFonts.length !== preferences.customFonts.length) {
         await updatePreference({ name: "customFonts", value: customFonts })
-        if (
-          !customFonts.some((f) => f.name === preferences.typography.fontFamily)
-        ) {
+        // LOFI-FORK: only a font that is gone. OpenDyslexic, which is the app's own, went with it.
+        const { fontFamily } = preferences.typography
+        const wasTheirs = preferences.customFonts.some(
+          (f) => f.name === fontFamily,
+        )
+        if (wasTheirs && !customFonts.some((f) => f.name === fontFamily)) {
           await updatePreference({
             name: "typography",
             value: { ...preferences.typography, fontFamily: "Literata" },

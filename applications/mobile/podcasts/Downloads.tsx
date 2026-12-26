@@ -9,7 +9,11 @@ import { formatStorage, sortDownloads } from "@/modules/podcasts/downloads"
 import { END_OUT, TEXT_ROW } from "@/modules/podcasts/episodeRowSize"
 import { type DownloadInfo } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
-import { downloadFacts, downloadLine } from "@/modules/podcasts/playlistLook"
+import {
+  downloadFacts,
+  downloadLine,
+  downloadRows,
+} from "@/modules/podcasts/playlistLook"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -75,12 +79,15 @@ function DownloadList({
   const { chosen, onChoose } = beside ?? {}
   // Without the episodes and the shows every row would read as one that left the library.
   const shows = useShows()
-  const rows = episodes.data && shows.data ? list : []
+  const rows =
+    episodes.data && shows.data
+      ? downloadRows(list, byId, episodes.lookedFor)
+      : []
   const problem = episodes.error ?? shows.error
   const place = useStandingList(
     "downloads",
     rows.length,
-    ids.indexOf(chosen ?? ""),
+    rows.findIndex(({ episodeId }) => episodeId === chosen),
   )
   const renderItem = useCallback(
     ({ item }: { item: DownloadInfo }) => {

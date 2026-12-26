@@ -1,12 +1,14 @@
 // LOFI-FORK: the podcasts section's playlists (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { type DownloadInfo } from "./index"
 import { type StoredEpisode } from "./library"
 import { type PlaylistEntry } from "./manualPlaylist"
 import {
   bookmarkFacts,
   downloadFacts,
   downloadLine,
+  downloadRows,
   entryDetails,
   entryLabel,
   episodeCount,
@@ -59,6 +61,31 @@ describe("the facts under a list's title", () => {
     expect(downloadFacts(13, "713 MB")).toBe("13 episodes · 713 MB")
     expect(downloadFacts(1, "")).toBe("1 episode")
     expect(downloadFacts(0, "")).toBe("")
+  })
+})
+
+describe("downloadRows", () => {
+  const of = (...ids: string[]) =>
+    ids.map(
+      (episodeId) =>
+        ({ episodeId, state: "downloaded", updatedAt: 0 }) as DownloadInfo,
+    )
+  const ids = (rows: DownloadInfo[]) => rows.map((row) => row.episodeId)
+
+  it("leaves a download out whose episode was not looked for yet", () => {
+    const rows = downloadRows(of("new", "a", "b"), new Set(["a", "b"]), [
+      "a",
+      "b",
+    ])
+    expect(ids(rows)).toEqual(["a", "b"])
+  })
+
+  it("keeps one whose episode was looked for and is not in the library", () => {
+    const rows = downloadRows(of("new", "left", "a"), new Set(["a"]), [
+      "left",
+      "a",
+    ])
+    expect(ids(rows)).toEqual(["left", "a"])
   })
 })
 

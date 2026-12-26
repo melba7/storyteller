@@ -21,6 +21,7 @@ import {
   lineWidth,
   readerPlace,
 } from "@/apple-look/reader/readerPlace"
+import { isPictureBook, scrollingPage } from "@/apple-look/reader/scrollingPage"
 import {
   type ReaderMenu,
   menuAfterCleared,
@@ -197,14 +198,14 @@ export function Epub({
 
   const hidden = !preferences?.showReaderUi
   const scrolls = preferences?.layout.scroll ?? false
+  const manifest =
+    format === "readaloud" ? book.readaloud?.epubManifest : book.ebook?.manifest
+  const room =
+    scrolls && !isPictureBook(manifest) ? scrollingPage(place) : place.page
   // With this setting the bars lie over the page, which then has the whole window.
   const page = floatingToolbar
-    ? {
-        ...place.page,
-        top: insets.top,
-        bottom: Math.max(insets.bottom, 8),
-      }
-    : place.page
+    ? { ...room, top: insets.top, bottom: Math.max(insets.bottom, 8) }
+    : room
 
   return (
     <View className="bg-background flex-1">
@@ -303,12 +304,20 @@ export function Epub({
           }}
           isPlaying={isPlaying}
         />
-        {scrolls || menu ? null : (
+        {/* With the menu of chosen words open, a touch beside the words closes it, as one anywhere
+            else outside a menu does, and turns no page. */}
+        {scrolls ? null : (
           <PageSides
             left={page.left}
             right={page.right}
-            onBack={() => epubViewRef.current?.goBackward()}
-            onNext={() => epubViewRef.current?.goForward()}
+            onBack={() => {
+              if (menu) setMenu(null)
+              else epubViewRef.current?.goBackward()
+            }}
+            onNext={() => {
+              if (menu) setMenu(null)
+              else epubViewRef.current?.goForward()
+            }}
           />
         )}
       </View>

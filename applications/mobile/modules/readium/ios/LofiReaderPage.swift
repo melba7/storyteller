@@ -171,6 +171,9 @@ enum LofiReaderPage {
     /// Two pages only where one lies on each side of an open phone's fold, or where a phone on its
     /// side is wide enough for them. A closed iPhone Duo on its side and an open one held upright
     /// show one page. Readium's own rule asks for the glass and not for the page's window.
+    ///
+    /// Only an open phone's page that scrolls is as wide as the window. A finger beside its words
+    /// scrolls it too, and the words keep clear of the strip and as far from the other side.
     static let pages = #"""
         (function pages() {
             const style = document.createElement("style");
@@ -183,6 +186,11 @@ enum LofiReaderPage {
                 }
                 @media screen and (min-width: 600px) and (orientation: landscape) {
                     html:root { --RS__colCount: 2; --RS__pageGutter: 28px; }
+                }
+                @media screen and (min-width: 900px) {
+                    html:root[style*="readium-scroll-on"] body {
+                        --RS__maxLineLength: min(40rem, calc(100vw - 168px)) !important;
+                    }
                 }`;
             document.head.appendChild(style);
         })();

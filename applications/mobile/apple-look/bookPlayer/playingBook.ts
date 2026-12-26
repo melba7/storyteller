@@ -41,19 +41,30 @@ export function chaptersOf(
 
 const NONE: BookChapter[] = []
 
-/** The book that plays, as long as a screen shows it. */
-function getPlayingBook(state: RootState) {
+/**
+ * What the book that plays says about its audio, as long as a screen shows it: `null` when it says
+ * nothing, `undefined` when no screen shows the book. The book itself is written anew at every
+ * sentence that is read aloud (its place), this part of it is not.
+ */
+function getPlayingManifest(state: RootState) {
   const uuid = getCurrentlyPlayingBookUuid(state)
   if (uuid === null) return undefined
-  return localApi.endpoints.getBook.select({ uuid })(state).data
+  const book = localApi.endpoints.getBook.select({ uuid })(state).data
+  if (!book) return undefined
+  return manifestOf(book, getCurrentlyPlayingFormat(state)) ?? null
 }
 
 export const getPlayingChapters = createSelector(
-  getPlayingBook,
-  getCurrentlyPlayingFormat,
+  getPlayingManifest,
   getTracks,
-  (book, format, tracks) =>
-    book && tracks.length > 0 ? chaptersOf(book, format, tracks) : NONE,
+  (manifest, tracks) =>
+    manifest !== undefined && tracks.length > 0
+      ? bookChapters({
+          toc: manifest?.toc,
+          readingOrder: manifest?.readingOrder,
+          tracks,
+        })
+      : NONE,
 )
 
 /** Where the audio is, as far as the app was told. */

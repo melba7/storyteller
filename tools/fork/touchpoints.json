@@ -146,8 +146,8 @@
     },
     {
       "file": "applications/mobile/components/StorytellerProvider.tsx",
-      "markers": 6,
-      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; keeps the splash screen until the first page is on the screen (apple-look/startPicture.ts), in its place beside an iPhone Duo's strip of buttons; loads apple-look/lostTouch.ts, so a button lets go when the finger does; and shows a failure at startup, which the splash screen covered, in a dialog that fits the screen."
+      "markers": 7,
+      "purpose": "Tells the store when the database is ready, as upstream's 2.13 does, so the download queue can start; keeps the splash screen until the first page is on the screen (apple-look/startPicture.ts), in its place beside an iPhone Duo's strip of buttons; loads apple-look/lostTouch.ts, so a button lets go when the finger does; shows a failure at startup, which the splash screen covered, in a dialog that fits the screen; and keeps the built-in OpenDyslexic chosen when a font of the user's own cannot be loaded."
     },
     {
       "file": "applications/mobile/components/ui/HideableView.tsx",

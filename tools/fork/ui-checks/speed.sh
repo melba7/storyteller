@@ -6,10 +6,12 @@
 # how many pictures a scroll dropped. Each number is the median of the runs, with the lowest and
 # highest and the Mac's load beside it. The numbers are in LOOK_OUT/speed.txt.
 #
-#   speed.sh [runs=3] [open] [films] [keep]    (the helper gives LOOK_APP, LOOK_OUT, LOOK_PORT)
+#   speed.sh [runs=3] [open] [films] [keep] [short]   (the helper gives LOOK_APP, LOOK_OUT, LOOK_PORT)
 #
 # "open" measures on the open Duo instead of the closed one. "films" keeps the films. "keep"
-# leaves the simulator running.
+# leaves the simulator running. "short" measures only a show's page and the scroll through it,
+# with "folds" the unfolding and folding on Home too, and with "noshow" not the show and the scroll.
+# "sample" also writes what the app's threads did during a second scroll (LOOK_OUT/samples).
 # The app's own pages ask nothing of the internet here, but the New page reads Apple's charts when
 # the Mac is online. Compare two builds only with the same words and a like load.
 set -u
@@ -149,6 +151,7 @@ H="$(echo "$SIZE" | cut -d ' ' -f 3)"
 echo "Set up in $(($(date +%s) - STARTED)) seconds. The screen is: $SIZE" | tee -a "$OUT/speed.txt"
 
 # --- Cold start -----------------------------------------------------------------------------------
+if ! has short; then
 link "podcasts/(tabs)/(home)"
 sleep 3
 end_app
@@ -166,23 +169,27 @@ READY=started
 changed "cold start" 3 start_app
 AFTER=""
 READY=""
+fi
 
 # --- Tab to tab, a show, an episode, a book --------------------------------------------------------
 drive_open 8
 where_is "Library" > /dev/null 2>&1 || { link "podcasts/(tabs)/(home)"; sleep 3; }
-NEW="$(where_is "New")" && LIBRARY="$(where_is "Library")" && SEARCH="$(where_is "Search")" && HOME_TAB="$(where_is "Home")" &&
-  touched tabs "tab-New" $NEW 2.5 "tab-Library" $LIBRARY 2.5 "tab-Search" $SEARCH 2.5 "tab-Home" $HOME_TAB 2.5 ||
-  echo "tabs: not measured, a tab was not found" | tee -a "$OUT/speed.txt"
+tabs() {
+  NEW="$(where_is "New")" && LIBRARY="$(where_is "Library")" && SEARCH="$(where_is "Search")" && HOME_TAB="$(where_is "Home")" &&
+    touched tabs "tab-New" $NEW 2.5 "tab-Library" $LIBRARY 2.5 "tab-Search" $SEARCH 2.5 "tab-Home" $HOME_TAB 2.5
+}
+has short || tabs || echo "tabs: not measured, a tab was not found" | tee -a "$OUT/speed.txt"
 
 show() {
   tap_on "Library" && sleep 2 && tap_on "Shows" && sleep 3 || return 1
-  SHOW="$(where_is "The Harbour Log")" || return 1
+  # One of the first shows of the grid, by its name or by its newest episode (as speed-turns.sh).
+  SHOW="$(where_is "^The Copper Hour," 2> /dev/null || where_is "The Harbour Log")" || return 1
   tap $SHOW && sleep 3
   BACK="$(where_is "Back")" || return 1
   tap $BACK && sleep 2
   touched show "show" $SHOW 3 "back-from-show" $BACK 2
 }
-show || echo "show: not measured, something was not found" | tee -a "$OUT/speed.txt"
+has noshow || show || echo "show: not measured, something was not found" | tee -a "$OUT/speed.txt"
 # The newest episodes are at the top of New in every position of the phone.
 episode() {
   tap_on "New" && sleep 3 || return 1
@@ -193,7 +200,7 @@ episode() {
   tap $BACK && sleep 2
   touched episode "episode" $EPISODE 3 "back-from-episode" $BACK 2
 }
-episode || echo "episode: not measured, something was not found" | tee -a "$OUT/speed.txt"
+has short || episode || echo "episode: not measured, something was not found" | tee -a "$OUT/speed.txt"
 
 # --- A long list ------------------------------------------------------------------------------------
 scroll() {
@@ -207,8 +214,20 @@ scroll() {
   number "scroll 60 episodes, pictures of 90" "" $(every 1 1 1 "$FILMS/scroll.ms")
   number "scroll 60 episodes, dropped" pictures $(every 1 1 2 "$FILMS/scroll.ms")
   number "scroll 60 episodes, longest gap" ms $(every 1 1 3 "$FILMS/scroll.ms")
+  has sample || return 0
+  # What the app's threads do while the list goes on scrolling. A busy Mac takes a second or two
+  # until it samples, and does not say when it begins.
+  local pid
+  pid="$(pgrep -f "$UDID/.*/Storyteller.app/Storyteller" | head -n 1)"
+  mkdir -p "$OUT/samples"
+  local up="swipe $((W / 2 - 40)) $((H * 78 / 100)) $((W / 2 - 40)) $((H * 22 / 100)) 1.5 wait 0.2"
+  local down="swipe $((W / 2 - 40)) $((H * 22 / 100)) $((W / 2 - 40)) $((H * 78 / 100)) 1.5 wait 0.2"
+  # Up and down for twenty seconds, so that the ten sampled ones lie in them whenever they begin.
+  finger $up $down $up $down $up $down $up $down $up $down $up $down > /dev/null 2>&1 &
+  sample "$pid" 10 1 -mayDie -file "$OUT/samples/scroll.txt" > /dev/null 2>&1
+  wait $!
 }
-scroll || echo "scroll: not measured" | tee -a "$OUT/speed.txt"
+has noshow || scroll || echo "scroll: not measured" | tee -a "$OUT/speed.txt"
 book() {
   link "/"
   sleep 4
@@ -220,8 +239,9 @@ book() {
   tap $BACK && sleep 2
   touched book "book" $BOOK 3 "back-from-book" $BACK 2
 }
-book || echo "book: not measured, it was not found" | tee -a "$OUT/speed.txt"
+has short || book || echo "book: not measured, it was not found" | tee -a "$OUT/speed.txt"
 
+if ! has short; then
 # --- Both players ------------------------------------------------------------------------------------
 leave() { link "podcasts/(tabs)/(home)"; sleep 3; }
 AFTER=leave
@@ -241,7 +261,11 @@ else
 fi
 AFTER=""
 
+fi
+if ! has short || has folds; then
 # --- Unfolding and folding ----------------------------------------------------------------------------
+# A whole run comes from the player to Home.
+has short && { link "podcasts/(tabs)/(home)"; sleep 3; }
 "$HINGE" -d "$UDID" closed > /dev/null
 sleep 6
 unfold() { "$HINGE" -d "$UDID" flat; }
@@ -257,6 +281,7 @@ FILM_SCREEN="$(screen_id "$UDID" "{1398, 2034}")"
 AFTER=unshut
 changed "fold" 5 refold
 AFTER=""
+fi
 
 end_app
 "$HINGE" -d "$UDID" closed > /dev/null

@@ -12,11 +12,15 @@ export function offeredName(filename: string): string {
 
 /**
  * What is saved for a font. The type goes by the file's own ending: iOS often doesn't tell the kind
- * of a font file, and then a .ttf was kept as .otf.
+ * of a font file, and then a .ttf was kept as .otf. The app asks for the file by its address, where
+ * the signs # ? and % mean something else, so the file's name has their numbers.
  */
 export function fontEntry(name: string, picked: string): CustomFont {
   const type = /\.ttf$/i.test(picked) ? "ttf" : "otf"
-  return { name, type, filename: `${name.replaceAll(" ", "_")}.${type}` }
+  const file = name
+    .replaceAll(" ", "_")
+    .replace(/[#?%]/g, (sign) => `-${sign.charCodeAt(0)}`)
+  return { name, type, filename: `${file}.${type}` }
 }
 
 /** What is wrong with a name, or null. Two fonts of one name would share one file. */

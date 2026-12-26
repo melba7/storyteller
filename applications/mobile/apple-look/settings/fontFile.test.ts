@@ -21,6 +21,19 @@ describe("a font that is added", () => {
     expect(fontEntry("Other", "other.otf").filename).toBe("Other.otf")
   })
 
+  it("is kept in a file whose name stays whole in an address", () => {
+    for (const name of ["Mono #2", "Which?", "100% Round"]) {
+      const { filename } = fontEntry(name, "a.ttf")
+      const address = `file:///fonts/${filename}`
+      expect(new URL(address).pathname, name).toBe(`/fonts/${filename}`)
+      expect(decodeURI(address), name).toBe(address)
+    }
+    // Two names never lead to one file.
+    expect(fontEntry("A#", "a.ttf").filename).not.toBe(
+      fontEntry("A?", "a.ttf").filename,
+    )
+  })
+
   it("needs a name of its own that can be a file", () => {
     const fonts = [fontEntry("Bookerly", "b.ttf")]
     expect(nameProblem("", fonts)).toBe("The font needs a name.")

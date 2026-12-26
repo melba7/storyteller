@@ -82,6 +82,10 @@ function LibraryPage() {
       className="bg-background flex-1"
       data={rows}
       keyExtractor={rowKey}
+      // In one column the links fill the first screen, so no row of covers is seen there; in the
+      // right half of the open phone three are. The others come after the first picture.
+      initialNumToRender={halves ? 3 : 1}
+      maxToRenderPerBatch={3}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       ListHeaderComponent={

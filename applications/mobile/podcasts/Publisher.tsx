@@ -154,6 +154,9 @@ export function PublisherPage({ name }: { name: string }) {
         data={rows}
         keyExtractor={rowKey}
         renderItem={renderItem}
+        // A heading and the rows of covers of the first screen. The others come after it.
+        initialNumToRender={4}
+        maxToRenderPerBatch={3}
         strictMode
         ListHeaderComponent={
           <Head

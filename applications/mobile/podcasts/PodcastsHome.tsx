@@ -193,6 +193,10 @@ function ShowList() {
       className="bg-background flex-1"
       data={rows}
       keyExtractor={rowKey}
+      // The page slides in with the covers of its first screen. A row of the grid has several, and
+      // ten rows of them were up to forty covers, drawn before anything moved.
+      initialNumToRender={isList ? 10 : 4}
+      maxToRenderPerBatch={isList ? 10 : 3}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={{ minHeight: room, paddingBottom: 24 }}
       refreshControl={

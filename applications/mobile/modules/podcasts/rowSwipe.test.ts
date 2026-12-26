@@ -5,6 +5,7 @@ import { type MenuFacts, menuLayout } from "./episodeMenuModel"
 import {
   SWIPE_BUTTON_WIDTH,
   createOpenRow,
+  fullChanged,
   fullSwipeDistance,
   rowActions,
   swipedSide,
@@ -131,5 +132,19 @@ describe("the open row", () => {
     rows.closed(first)
     rows.opened(second)
     expect(first).not.toHaveBeenCalled()
+  })
+})
+
+describe("a button that is drawn while its row is pulled", () => {
+  it("counts a pull that is already past the middle at its first look", () => {
+    expect(fullChanged(true, null)).toBe(true)
+    expect(fullChanged(false, null)).toBe(false)
+  })
+
+  it("says only what changes after that", () => {
+    expect(fullChanged(true, true)).toBe(false)
+    expect(fullChanged(false, true)).toBe(true)
+    expect(fullChanged(true, false)).toBe(true)
+    expect(fullChanged(false, false)).toBe(false)
   })
 })

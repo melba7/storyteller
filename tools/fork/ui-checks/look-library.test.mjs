@@ -133,6 +133,29 @@ test("each show has its episodes, newest first: new, begun and played", () => {
   assert.ok(count("starred_at IS NOT NULL") >= 8)
 })
 
+test("a feed that is read again takes no chapters and no transcript from an episode", () => {
+  const ask = filled(shows.sql)
+  const linked = ask(
+    "SELECT guid, transcript_url, chapters_url FROM episodes WHERE transcript_url IS NOT NULL OR chapters_url IS NOT NULL",
+  )
+  const items = Object.values(shows.feeds).flatMap((feed) =>
+    String(feed).split("<item>").slice(1),
+  )
+  const address = (item, tag) =>
+    new RegExp(`<podcast:${tag} url="([^"]+)"`).exec(item)?.[1]
+  assert.deepEqual(
+    items
+      .filter((item) => item.includes("<podcast:"))
+      .map((item) => [
+        />([^<]+)<\/guid>/.exec(item)[1],
+        address(item, "transcript"),
+        address(item, "chapters"),
+      ]),
+    linked,
+  )
+  assert.equal(linked.length, 1)
+})
+
 test("notes are kept as the app's feed reader keeps them, without tags", () => {
   const ask = filled(shows.sql)
   const notes = ask("SELECT DISTINCT notes FROM episodes").flat()
