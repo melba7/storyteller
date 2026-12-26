@@ -5,6 +5,10 @@
 # sounds, meaning, joints, score, settings and the copy to the phone's folders. It makes no call to
 # Claude and costs nothing: the marking is done by the other jobs, this only learns from the marks.
 # When the score fails, teach-finish.sh makes no new settings from the old scorecard and says so.
+# A night with no episode marked since the last lesson that reached the phone (nightly-learned in
+# the teaching folder has its time) gives no lesson: there is nothing to learn, and the phone would
+# get the same models once more. Mo turned the marking off on 2026-12-26, so that is every night
+# until episodes are marked again.
 # Then it frees the disk, as Mo chose on 2026-12-22 ("Clear it now and every night"): teach_free.py
 # deletes the audio of episodes whose transcript, marks and sound bank are saved (never the shelf's,
 # the exam's or the read-ahead's, and only after a checked backup of the marks), and old_builds.py
@@ -60,8 +64,15 @@ free_audio() {
   return "${PIPESTATUS[0]}"
 }
 
-when_free /bin/bash "$HERE/teach-finish.sh"
-CODE="$?"
+LEARNED="$FOLDER/nightly-learned"
+if [ -f "$LEARNED" ] && [ -z "$(find "$FOLDER/labels" -name '*.json' -newer "$LEARNED" | head -1)" ]; then
+  say "Nothing was marked since the last lesson, so there is nothing to learn tonight."
+  CODE=0
+else
+  when_free /bin/bash "$HERE/teach-finish.sh"
+  CODE="$?"
+  [ "$CODE" -eq 0 ] && touch "$LEARNED"
+fi
 if [ "$CODE" -eq 3 ]; then
   say "$SKIPPED"
   CODE=0
