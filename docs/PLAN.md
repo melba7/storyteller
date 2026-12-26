@@ -3,10 +3,11 @@
 **Handoff (2026-12-26):** the redesign AF1 to AF9 is out: pull request #114,
 TestFlight 95. Mo asked on 26 December to "merge upload what you have now and
 keep going in background for next build": that is AF10, on the branch
-`claude/project-thread-wjm51x`. Next step: one more check round by both models,
-then one pull request, the merge and the upload. docs/POLISH-DESIGN.md has the
-design (section 8: what the design leads found, taken and left out). Open
-question: none.
+`claude/project-thread-wjm51x`. All mends are written and read by both models.
+Next step: look at the walks of GitHub's "UI checks" run 52001875179 (Mo's Mac
+is out of reach), then one pull request, the merge and the upload.
+docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
+taken and left out). Open question: none.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3537,11 +3538,12 @@ other document has.
   cut or missing under "Ads in This Episode"; the big card on the Books home has
   no menu when it is held; in the reader's Contents a finger that moves sideways
   over a chapter opens it, as on iOS's own rows without a swipe; the settings
-  page Book Server does not say when the server can't be reached; the bubble's
-  words open a second Up Next over an episode that was opened from Up Next; when
-  the phone is put away within three seconds after something was added to Up
-  Next, with nothing playing, the next episodes are fetched only when the app is
-  opened again.
+  page Book Server does not say when the server can't be reached, and a server
+  that refuses the login says so only on Books' Home, not after a pull on New or
+  Library; the bubble's words open a second Up Next over an episode that was
+  opened from Up Next; when the phone is put away within three seconds after
+  something was added to Up Next, with nothing playing, the next episodes are
+  fetched only when the app is opened again.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5
