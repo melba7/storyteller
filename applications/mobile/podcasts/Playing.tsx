@@ -110,6 +110,7 @@ export function Playing({
         onPanel,
       })}
       onPicture={() => onPanel("art")}
+      onUpNext={panel === "queue" ? undefined : () => onPanel("queue")}
       menu={<PlayerMenu onPanel={onPanel} onClose={onClose} />}
       close={close}
       onClose={onClose}

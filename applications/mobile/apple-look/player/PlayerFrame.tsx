@@ -31,6 +31,8 @@ export interface PlayerFrameProps extends PlayerBlockContent {
   panel: PlayerPanelContent | null
   /** Called by the small picture: bring the big one back. */
   onPicture: () => void
+  /** Shows Up Next, after a tap on the short line that says what came to it. None while it is there. */
+  onUpNext?: (() => void) | undefined
   /** `<CloseButton>`, which looks as its place asks for. */
   close: ReactNode
   /** `<Menu actions={…}><MenuDots … /></Menu>`, in the strip or beside the title. */
@@ -155,7 +157,10 @@ export function PlayerFrame(props: PlayerFrameProps) {
         className="absolute inset-y-0"
         style={{ left: plan.block.left, width: plan.block.width }}
       >
-        <ToastHost bottom={plan.block.bottom + ROW.last + 8} />
+        <ToastHost
+          bottom={plan.block.bottom + ROW.last + 8}
+          onUpNext={props.onUpNext}
+        />
       </View>
     </PlayerStage>
   )

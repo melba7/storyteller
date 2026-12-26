@@ -45,6 +45,7 @@ export async function playAll(entries: readonly PlaylistEntry[]) {
         name: "text.line.first.and.arrowtriangle.forward",
         fallback: ListStart,
       },
+      upNext: true,
       undo: () => {
         removeManyFromUpNext(added).catch((cause: unknown) => {
           Alert.alert("The Episodes Couldn’t Be Removed", readableError(cause))

@@ -43,7 +43,11 @@ export async function runBulk(
   const byId = new Map(picked.map((episode) => [episode.id, episode]))
   try {
     await run()
-    showToast({ text: bulkDone(action, ids.length) })
+    showToast({
+      text: bulkDone(action, ids.length),
+      upNext:
+        ids.length > 0 && (action === "queueNext" || action === "queueLast"),
+    })
   } catch (cause) {
     Alert.alert("Not Everything Was Changed", readableError(cause))
   }

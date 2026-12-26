@@ -90,6 +90,9 @@ export const historyHref = page("history")
 export const bookmarksHref = page("bookmarks")
 /** The queue page ("Up Next"): the queue, then the Home shelf's episodes. */
 export const upNextHref = page("up-next")
+/** Whether the page with these segments is the queue page. */
+export const isUpNext = (segments: readonly string[]) =>
+  segments.at(-1) === "up-next"
 export const savedHref = page("saved")
 export const latestHref = page("latest")
 /** The followed shows' grid, with its layouts, orders and Arrange. */

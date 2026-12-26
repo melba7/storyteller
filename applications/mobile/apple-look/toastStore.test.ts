@@ -26,6 +26,12 @@ describe("the line that says what was done", () => {
     expect(waiting[1]?.ms).toBe(UNDO_MS)
   })
 
+  it("waits as long when a tap on it opens Up Next", () => {
+    const { toasts, waiting } = setup()
+    toasts.show({ text: "Playing Next", upNext: true })
+    expect(waiting[0]?.ms).toBe(UNDO_MS)
+  })
+
   it("shows one at a time, and a new one stays its own time", () => {
     const { toasts, waiting } = setup()
     toasts.show({ text: "Saved" })

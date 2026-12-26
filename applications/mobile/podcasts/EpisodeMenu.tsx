@@ -271,6 +271,7 @@ export function useEpisodeMenu(
         name: "text.line.first.and.arrowtriangle.forward",
         fallback: ListStart,
       },
+      upNext: true,
       // One that was queued already has only moved, and its old place is not known any more.
       ...(isQueued ? {} : { undo: () => removeQueued(episode.id) }),
     })

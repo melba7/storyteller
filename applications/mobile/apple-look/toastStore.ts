@@ -7,14 +7,16 @@ export type ToastNote = {
   symbol?: Symbol
   /** Takes it back. Only where it comes back exactly as it was. */
   undo?: () => void
+  /** Something came to Up Next: a tap on the words shows it there. */
+  upNext?: boolean
 }
 
 export type ShownToast = ToastNote & { key: number }
 
-/** How long a line stays, in milliseconds. One with Undo gives a finger the time to reach it. */
+/** How long a line stays, in milliseconds. One that can be tapped gives a finger the time for it. */
 export const TOAST_MS = 2500
 export const UNDO_MS = 4000
-/** With VoiceOver the line is read out first, and its Undo has to be found after that. */
+/** With VoiceOver the line is read out first, and has to be found after that. */
 export const UNDO_SPOKEN_MS = 15000
 
 /** Keeps the one line there is. A new one takes the place of the one before. */
@@ -55,7 +57,7 @@ export function createToasts(
       cancel()
       count += 1
       publish({ ...note, key: count })
-      cancel = later(hide, note.undo ? UNDO_MS : TOAST_MS)
+      cancel = later(hide, note.undo || note.upNext ? UNDO_MS : TOAST_MS)
     },
     /** Gives the line with this key more time, if it is still there. */
     stay(key: number, ms: number) {
