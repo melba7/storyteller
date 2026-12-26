@@ -16,7 +16,7 @@ from torch import nn
 
 from teach_features import CLASSES
 from teach_net_lines import IGNORED
-from teach_reader_lines import facts_of, own_rows, windows
+from teach_reader_lines import FACTS, own_rows, windows
 from teach_reader_model import laid_out
 
 TOGETHER, IN_A_ROW = 16, 4  # windows in a batch, and at most of one episode one after the other
@@ -68,7 +68,7 @@ def batch_of(parts, shape, pieces, rng):
     numbers[words & (rng.random(numbers.shape) < HIDE)] = pieces.hidden
     longest = max(sum(len(window.lines) for window in group) for _, group in parts)
     size = (len(parts), -(-longest // EVEN) * EVEN)
-    facts = np.zeros(size + (facts_of(shape),), np.float32)
+    facts = np.zeros(size + (FACTS,), np.float32)
     real, first, last = (np.zeros(size, np.float32) for _ in range(3))
     cost, classes = np.ones(size, np.float32), np.full(size, IGNORED, np.int64)
     ends = np.zeros(size, np.int64)
@@ -85,8 +85,7 @@ def batch_of(parts, shape, pieces, rng):
                 line_of[w, start:end] = i * size[1] + k - a
                 of_piece[w, start:end + 1] = one.classes[k]
             w += 1
-        # Another memory each time: a phone may have heard many episodes before this one, or few.
-        facts[i, :n], real[i, :n] = one.told(shape, int(rng.integers(len(one.said))))[a:b], 1
+        facts[i, :n], real[i, :n] = one.facts[a:b], 1
         if rng.random() < FORGET_LENGTH:
             facts[i, :, 6:12] = 0
         classes[i, :n], first[i, :n], last[i, :n] = one.classes[a:b], one.first[a:b], one.last[a:b]
