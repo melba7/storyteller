@@ -3,7 +3,7 @@
 # quiet sounds go under each scene), once each, under a total spending cap.
 #
 #   cd "~/Storyteller Lofi/<clone>/libraries/LofiScoreKit"
-#   Tools/mac/make-atmosphere.sh [--via plan|api] [--cap DOLLARS] [--model claude-opus-5-5|claude-sonnet-5-5|claude-haiku-5-5]
+#   Tools/mac/make-atmosphere.sh [--via plan|api] [--cap DOLLARS] [--model claude-opus-5-6|claude-opus-5-5|claude-sonnet-5-5|claude-haiku-5-5]
 #                                [--parallel N] [--dry-run] [--rescore] [--no-fetch] [--no-copy] BOOK.epub|EPUB-DIR ...
 #
 # --via works as in make-tracks.sh. plan (the default) runs every request
@@ -47,7 +47,7 @@ KEY_FILE="$ROOT/.anthropic-key"
 PKG="$(cd "$(dirname "$0")/../.." && pwd)"
 TRACKS="$ROOT/tracks"
 CAP=""
-MODEL=claude-opus-5-5
+MODEL=claude-opus-5-6
 VIA=plan
 PARALLEL=1
 DRY=0

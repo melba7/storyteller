@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react"
 
 import { logger } from "@/logger"
 import {
+  type LofiAmbientSound,
   type LofiImportSummary,
   type LofiStatus,
   type LofiSyncSummary,
@@ -125,6 +126,27 @@ export function useLofiAtmosphere(pollInterval: number | null) {
   )
 
   /** One-off sounds (a knock, a clap of thunder) on their sentences. */
+  /** Stops one sound in the open book, or lets it play again. */
+  const setSoundStopped = useCallback(
+    (sound: LofiAmbientSound, stopped: boolean) =>
+      apply(
+        (current) => {
+          const others = (current.atmosphere.stoppedSounds ?? []).filter(
+            (each) => each !== sound,
+          )
+          return {
+            ...current,
+            atmosphere: {
+              ...current.atmosphere,
+              stoppedSounds: stopped ? [...others, sound] : others,
+            },
+          }
+        },
+        () => LofiScore?.setSoundStopped(sound, stopped),
+      ),
+    [apply],
+  )
+
   const setOneShots = useCallback(
     (enabled: boolean) =>
       apply(
@@ -197,6 +219,7 @@ export function useLofiAtmosphere(pollInterval: number | null) {
     setIntensity,
     setPauses,
     setOneShots,
+    setSoundStopped,
     setFollowsReading,
     importSoundsFolder,
     syncSoundsFolder,

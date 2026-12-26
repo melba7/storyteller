@@ -128,7 +128,7 @@ public struct AtmosphereDirector: Sendable {
     }
 
     public mutating func setTrack(_ track: AtmosphereTrack?) {
-        self.track = track
+        self.track = track?.smoothedForPlayback()
         applied = AtmosphereTarget(scene: .silent, dipped: false, entryIndex: nil)
         appliedAt = -.infinity
     }
@@ -182,9 +182,19 @@ public struct AtmosphereDirector: Sendable {
         let placeChanged = next.scene.placeID != applied.scene.placeID
             || Set(next.scene.layers.map(\.key)) != Set(applied.scene.layers.map(\.key))
         let fade = seek ? config.quickFade : (placeChanged ? config.sceneFade : config.levelFade)
+        // A small change inside a place (a sound a little louder, one joining) does not
+        // hold back the next real change by starting the dwell again.
+        let small = !seek && !isMoment && Self.isSmall(next.scene, after: applied.scene)
         applied = next
-        appliedAt = now
+        if !small { appliedAt = now }
         return .change(next, fade: fade)
+    }
+
+    /// The same place with the same weather, and no swell, hush or transition.
+    static func isSmall(_ scene: StoryScene, after previous: StoryScene) -> Bool {
+        guard AtmosphereTrack.continuesVisit(scene, after: previous) else { return false }
+        func weather(_ s: StoryScene) -> Set<SceneLayer> { Set(s.layers.filter { $0.sound.scope == .weather }) }
+        return weather(scene) == weather(previous)
     }
 
     /// Forgets the scene playing (book closed), so the next step starts fresh.

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { describeAtmosphere, soundlessBook } from "@/modules/lofi-score/status"
 import { SFIcon } from "@/podcasts/SFIcon"
 
+import { PlayingSounds } from "./PlayingSounds"
 import { soundSteps } from "./soundSteps"
 import { type LofiAtmosphere } from "./useLofiAtmosphere"
 
@@ -36,7 +37,7 @@ type Props = {
   children?: ReactNode
 }
 
-/** On and off with what plays now, the volume, how much is going on, and the car. */
+/** On and off with what plays now, the volume, the open book's sounds one by one, how much is going on, and the car. */
 export function LofiAtmosphereControls({
   atmosphere,
   ofBook = false,
@@ -145,6 +146,7 @@ export function LofiAtmosphereControls({
           </View>
         </GroupedRow>
       </GroupedSection>
+      {ofBook && !still ? <PlayingSounds atmosphere={atmosphere} /> : null}
       <GroupedSection footer={footer}>
         {still ? (
           howMuch

@@ -9,7 +9,7 @@ import LofiText
 
 let usage = """
     usage:
-      lofi-atmosphere track EPUB-DIR --book NAME --out FILE [--model claude-opus-5-5] [--effort low]
+      lofi-atmosphere track EPUB-DIR --book NAME --out FILE [--model claude-opus-5-6] [--effort low]
                       [--max-dollars D] [--words 250] [--probe-budget 0.5] [--resolution 3] [--concurrency 4]
                       [--variants Atmosphere/variants.json]
       lofi-atmosphere track EPUB-DIR --book NAME --dry-run [--variants FILE]
@@ -18,7 +18,7 @@ let usage = """
       lofi-atmosphere synth FOLDER [--seconds 30] [--rate 32000] [--sound rain]
       lofi-atmosphere library FOLDER [--edition personal|publish]
       lofi-atmosphere catalog [--out Tools/atmosphere/catalog.json] [--prompt]
-      lofi-atmosphere eval CASES.jsonl [--model claude-opus-5-5] [--effort low] [--concurrency 4] [--out RESULTS.jsonl]
+      lofi-atmosphere eval CASES.jsonl [--model claude-opus-5-6] [--effort low] [--concurrency 4] [--out RESULTS.jsonl]
                       [--only id,id] [--book SLUG] [--tag TAG] [--limit N] [--verbose]
       lofi-atmosphere eval CASES.jsonl --replay RESULTS.jsonl [--verbose]
 
@@ -216,7 +216,7 @@ func trackCommand(_ args: Arguments) async throws {
     }
 
     guard let outPath = args.string("out") else { fail("give --out FILE\n\(usage)") }
-    let model = args.string("model") ?? "claude-opus-5-5"
+    let model = args.string("model") ?? "claude-opus-5-6"
     guard let prices = ScenePrices.forModel(model) else { fail("no price known for \(model); use one of \(ScenePrices.known.map(\.model))") }
     let usage = SceneUsage()
     let route = claudeTransport()
@@ -447,7 +447,7 @@ func evalCommand(_ args: Arguments) async throws {
         return
     }
 
-    let model = args.string("model") ?? "claude-opus-5-5"
+    let model = args.string("model") ?? "claude-opus-5-6"
     guard let prices = ScenePrices.forModel(model) else { fail("no price known for \(model); use one of \(ScenePrices.known.map(\.model))") }
     let usage = SceneUsage()
     let route = claudeTransport()

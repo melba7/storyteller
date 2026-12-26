@@ -629,7 +629,7 @@ public enum SoundCatalog {
         ]),
         .init("dreams, visions, the uncanny", [
             .init("a dream", "deepDrone.dreamscape faint"),
-            .init("something wrong, a dread", "deepDrone.eerieStillness faint"),
+            .init("an uncanny stillness where nothing else is heard", "deepDrone.eerieStillness faint"),
             .init("magic at work", "deepDrone.magicalHush faint"),
         ]),
     ]

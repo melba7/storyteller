@@ -312,6 +312,9 @@ public struct AtmosphereTrackBuilder: Sendable {
     ) -> [SentencePosition] {
         var found: [(value: Double, probe: SentencePosition)] = []
         for change in finder.changes(in: entries) {
+            // A small change inside a place is narrowed only when its answer said where
+            // it began: the probes are kept for changes a listener notices.
+            if !change.hinted, !change.onItsSentence, AtmosphereDirector.isSmall(change.after, after: change.before) { continue }
             guard let target = change.probe,
                   let probe = position(atOrAfter: target, in: narrated),
                   probe.globalIndex > change.from, probe.globalIndex < change.at,
@@ -406,6 +409,13 @@ public struct AtmosphereTrackBuilder: Sendable {
                 track.addVariant(variant)
             }
             var scene = answer.scene
+            // The move's words time the transition inside the entry's own sentence.
+            if scene.transition != nil, let words = answer.move,
+               let spot = OneShotMention(sound: .doorOpen, quote: words).locate(in: window),
+               spot.line == window.lines.count - 1, spot.words > 0 {
+                let first = max(0, spot.wordsBefore - (OneShotMention.words(words).count - 1))
+                scene.transitionAt = Double(first) / Double(spot.words)
+            }
             switch answer.place {
             case let .known(id):
                 scene.placeID = id

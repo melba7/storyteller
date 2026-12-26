@@ -3513,6 +3513,11 @@ other document has.
 
 ## Later
 
+- Scene sounds (Opus 5.6's plan, 2026-12-26), not yet done: show the passage's
+  paragraph and section breaks to the scorer (the book reader and the spoiler
+  window would carry them, and the mood prompt would change too), and a
+  whole-book check against hand-marked scene changes in Treasure Island ch 1
+  to 8.
 - The redesign's bug check (2026-12-25), found and left: "8h 15m left" on Home
   is reckoned from the text and the player's "8h 8m" from the sound; in the
   light Appearance on a dark phone iOS's own buttons and menus stay dark,

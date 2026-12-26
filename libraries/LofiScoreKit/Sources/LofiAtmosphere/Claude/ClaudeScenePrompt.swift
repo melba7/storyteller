@@ -8,10 +8,14 @@ import LofiText
 /// and a JSON schema for the answer.
 public enum ClaudeScenePrompt {
     /// Bump when the wording or schema changes; engine ids and saved tracks record it.
-    public static let version = 6
+    public static let version = 7
 
-    /// Places listed with each passage, most recent first.
+    /// Places listed in full with each passage, most recent first.
     public static let maxPlacesListed = 15
+    /// Older places listed in full as well when their names share a word with the passage.
+    public static let maxOlderPlacesListed = 10
+    /// Older places after those, by id and name only, on one line.
+    public static let maxPlaceNamesListed = 120
     /// Extra variants listed beyond the built-in catalogue: other books' in the system
     /// prompt, the book's own with each passage.
     public static let maxVariantsListed = 80
@@ -66,10 +70,12 @@ public enum ClaudeScenePrompt {
             quiet, no voices), murmur (a few low voices; the music stays), crowd (many voices \
             right around the characters; the music pauses). Climb or descend it as the place \
             fills, empties, hushes or erupts.
-            - The state of a place changes its sound. When the text says what the place is like \
-            now (empty, between lessons, everyone whispering about her, the fire dying, the hall \
-            in uproar, the rain stopping), change the sounds to match and say that state in \
-            `state`. The place guide below shows typical states and the sounds that go with \
+            - The state of a place changes its sound. When the text says what the place sounds \
+            like now (empty, between lessons, everyone whispering about her, the fire dying, the \
+            hall in uproar, the rain stopping), change the sounds to match and say that state in \
+            `state`. A state is only what changes the sound: how full the place is, who is making \
+            noise, the time of day, the weather, a fire. What the characters feel or do in the plot \
+            is not a state, and it does not change the place's sounds. The place guide below shows typical states and the sounds that go with \
             them; when the same state comes back later, give it the same sounds.
             - Weather carries over from place to place until the text says it changed. Indoors, \
             rain becomes rainIndoors. Thunder only while a storm is actually going on.
@@ -158,6 +164,9 @@ public enum ClaudeScenePrompt {
             change is a plain cut (a new chapter somewhere else: quickCut is for a jump the \
             text itself makes), or when the characters were already there. Choosing one is \
             not a one-off sound: a knock before the door opens is still a oneShot.
+            - With a transition, copy into move the three to eight words of the last sentence \
+            where the move happens ("pushed the door open", "climbed into the cab"); the door or \
+            engine plays on those words. "" without a transition.
             - A transition and a moment can go together: enterThroughDoor with swell when the \
             hall's noise floods in; stepInside with hush when a door shuts on a storm. A ship \
             weighing anchor and setting sail, a coach moving off, a train pulling out with the \
@@ -170,9 +179,9 @@ public enum ClaudeScenePrompt {
             - setting: indoors, outdoors, vehicle (a carriage, train, ship, spaceship) or unclear. \
             A hall, a court, a room, a cellar or a tunnel is indoors and a road, a field or a shore \
             is outdoors even when the text does not say so; unclear only when nothing tells.
-            - state: a few words on what the place is like right now ("between lessons", "after \
-            hours, empty", "everyone whispering about her", "fire dying, late"), or "" when \
-            nothing marks it out.
+            - state: a few words on what the place sounds like right now ("between lessons", \
+            "after hours, empty", "everyone whispering about her", "fire dying, late"), or "" when \
+            nothing marks it out. Never the plot or the characters' feelings.
             - world: a few words on the book's setting so far (era, region, season, technology), \
             updated from the passage; repeat the previous note when nothing new is learned.
             - cue: up to ten words copied from the passage that best show the scene, or "" if the \
@@ -238,9 +247,23 @@ public enum ClaudeScenePrompt {
         } else {
             lines.append("Places visited before (most recent first, with what each was like last time):")
             for place in places {
-                let state = place.state.map { ", \($0)" } ?? ""
-                lines.append("- \(place.id) \"\(place.name)\" (\(place.setting.rawValue)\(state)): \(describe(place.layers))")
+                lines.append(describe(place))
             }
+        }
+        // A long book has more places than the list holds: older ones the passage may be
+        // about are shown in full, the rest by name, so a place is not made twice.
+        let passage = MoodPrompt.passage(for: window, maxWords: maxWords)
+        let listed = Set(places.map(\.id))
+        let older = memory.recent(limit: .max).filter { !listed.contains($0.id) }
+        let words = nameWords(passage)
+        let named = older.filter { !nameWords($0.name).isDisjoint(with: words) }.prefix(maxOlderPlacesListed)
+        if !named.isEmpty {
+            lines.append("Older places whose names come up in the passage:")
+            lines.append(contentsOf: named.map(describe))
+        }
+        let rest = older.filter { place in !named.contains { $0.id == place.id } }.prefix(maxPlaceNamesListed)
+        if !rest.isEmpty {
+            lines.append("Other places visited, by name: " + rest.map { "\($0.id) \"\($0.name)\"" }.joined(separator: ", "))
         }
         let known = Set(sharedVariants.prefix(maxVariantsListed).map(\.id)).union(SoundCatalog.variants.map(\.id))
         let own = memory.variants.filter { !known.contains($0.id) }.prefix(maxVariantsListed)
@@ -251,9 +274,21 @@ public enum ClaudeScenePrompt {
         lines.append("")
         lines.append("Passage (the last sentence is being read aloud now):")
         lines.append("<<<")
-        lines.append(MoodPrompt.passage(for: window, maxWords: maxWords))
+        lines.append(passage)
         lines.append(">>>")
         return lines.joined(separator: "\n")
+    }
+
+    /// "- p3 "the Crown inn" (indoors, busy): crowd full, fireplace faint".
+    static func describe(_ place: PlaceMemory.Place) -> String {
+        let state = place.state.map { ", \($0)" } ?? ""
+        return "- \(place.id) \"\(place.name)\" (\(place.setting.rawValue)\(state)): \(describe(place.layers))"
+    }
+
+    /// The words of a name or a passage that can tell places apart: four letters or more.
+    static func nameWords(_ text: String) -> Set<String> {
+        let common: Set<String> = ["that", "this", "with", "from", "their", "there", "where", "room", "house", "place"]
+        return Set(text.lowercased().split { !$0.isLetter }.map(String.init).filter { $0.count >= 4 && !common.contains($0) })
     }
 
     static func describe(_ scene: StoryScene) -> String {
@@ -324,11 +359,12 @@ public enum ClaudeScenePrompt {
                 "world": ["type": "string"],
                 "cue": ["type": "string"],
                 "since": ["type": "string"],
+                "move": ["type": "string"],
                 "confidence": ["type": "number"],
             ] as [String: Any],
             "required": [
                 "place", "placeName", "setting", "state", "sounds", "newSounds", "moment", "transition", "oneShot", "world", "cue", "since",
-                "confidence",
+                "move", "confidence",
             ],
             "additionalProperties": false,
         ]

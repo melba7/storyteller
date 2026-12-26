@@ -111,7 +111,7 @@ final class ClaudeSceneTests: XCTestCase {
 
         let haiku = ClaudeSceneEngine(apiKey: "k", configuration: .init(model: "claude-haiku-5-5"))
         XCTAssertNil(haiku.body(for: window, memory: PlaceMemory())["fallbacks"])
-        XCTAssertEqual(engine.id, "claude.sonnet-5-5/a6")
+        XCTAssertEqual(engine.id, "claude.sonnet-5-5/a7")
     }
 
     func testParsesAMessagesResponseAndCountsUsage() async throws {
@@ -132,6 +132,25 @@ final class ClaudeSceneTests: XCTestCase {
         let prices = try XCTUnwrap(ScenePrices.forModel("opus-5-5"))
         let expected: Double = (900.0 * 4.0 + 120.0 * 20.0 + 2000.0 * 0.2) / 1_000_000.0
         XCTAssertEqual(prices.dollars(usage.totals), expected, accuracy: 1e-9)
+    }
+}
+
+extension ClaudeSceneTests {
+    /// New books are read by Opus 5.6 (Mo, 2026-12-26), still at low effort.
+    func testNewBooksAreReadByOpus56() throws {
+        let configuration = ClaudeSceneEngine.Configuration()
+        XCTAssertEqual(configuration.model, "claude-opus-5-6")
+        XCTAssertEqual(configuration.effort, "low")
+        XCTAssertNotNil(ScenePrices.forModel("opus-5-6"))
+    }
+
+    /// Opus 5.6 can stop because its answer never matched the schema: a failed scene, tried again later.
+    func testAnAnswerThatMissedTheSchemaIsAFailure() throws {
+        let response = #"{"model":"claude-opus-5-6","content":[],"stop_reason":"schema_enforcement_failed","usage":{"input_tokens":900,"output_tokens":40}}"#
+        XCTAssertThrowsError(try ClaudeSceneEngine.parse(Data(response.utf8), memory: PlaceMemory())) { error in
+            guard case let SceneEngineError.generationFailed(reason) = error else { return XCTFail("\(error)") }
+            XCTAssertTrue(reason.contains("schema"))
+        }
     }
 }
 

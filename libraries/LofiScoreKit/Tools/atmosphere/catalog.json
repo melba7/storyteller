@@ -1258,7 +1258,7 @@
         },
         {
           "sounds" : "deepDrone.eerieStillness faint",
-          "when" : "something wrong, a dread"
+          "when" : "an uncanny stillness where nothing else is heard"
         },
         {
           "sounds" : "deepDrone.magicalHush faint",
@@ -1267,7 +1267,7 @@
       ]
     }
   ],
-  "promptVersion" : 6,
+  "promptVersion" : 7,
   "sounds" : [
     {
       "about" : "steady rain, heard outdoors or under a light shelter",
