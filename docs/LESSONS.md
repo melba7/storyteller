@@ -940,3 +940,15 @@ One line per lesson.
   also ran where only the first 15 seconds of it were heard, so the show's first
   words went with the ad before them. Ask of every rule about an end whether it
   is the end of the episode or only of what is known so far.
+- 2026-12-26: two quick taps on Books | Podcasts could leave the page dead under
+  a picture of itself. When React only moves a page to another place in its
+  list, it takes it out and puts it in again, and react-native-screens lays a
+  picture over whatever goes out and never takes it off. A step of the check
+  tool that lists the pages iOS holds, with what lies on them (`pages`), showed
+  it at once after an hour of guessing.
+- 2026-12-26: "a row can't be dragged on the open phone" was the check tool: its
+  first touch after a fold never reaches the app. Ask for the touches the app
+  saw (`touches`) before looking for the fault in the app.
+- 2026-12-26: "Remove Ebook" ended the audiobook of the same book, because
+  removing looked only at which book it was. Where a thing has several files,
+  ask which of them goes and which of them is in use.
