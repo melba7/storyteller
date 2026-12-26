@@ -146,12 +146,14 @@ enum LofiReaderPage {
             // Readium lays its marks out anew only when the body gets another size. The body of a page
             // that scrolls can keep its size while the window around it gets another width: on an open
             // phone the lines are shorter than the page. A highlight then stood beside its words.
-            let wide = window.innerWidth;
-            window.addEventListener("resize", () => {
-                if (window.innerWidth === wide) return;
-                wide = window.innerWidth;
+            // The page itself is watched, not the window: iOS can lay the page out in its new width
+            // before `innerWidth` has it, or without a "resize", and the marks kept the old place.
+            let wide = root.clientWidth;
+            new ResizeObserver(() => {
+                if (root.clientWidth === wide) return;
+                wide = root.clientWidth;
                 for (const marks of ["highlights", "overlay"]) page.getDecorations(marks).requestLayout();
-            });
+            }).observe(root);
 
             window.addEventListener("load", () => {
                 // Readium looks for the same change and answers in the next frame. This one was made

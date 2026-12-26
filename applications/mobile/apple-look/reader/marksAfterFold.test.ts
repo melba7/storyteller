@@ -14,13 +14,11 @@ const KEEP_PLACE = /static let keepPlace = #"""\n([\s\S]*?)\n +"""#/.exec(
 
 /** A page whose body keeps its size, as a page that scrolls does between 808 and 951 points. */
 function openPage(width: number) {
-  const heard = new Map<string, () => void>()
+  const watched = new Map<unknown, () => void>()
   const laidOut: string[] = []
-  const window = {
-    innerWidth: width,
-    innerHeight: 589,
-    addEventListener: (name: string, listener: () => void) =>
-      void heard.set(name, listener),
+  const root = {
+    clientWidth: width,
+    style: { getPropertyValue: () => "readium-scroll-on" },
   }
   runInNewContext(KEEP_PLACE, {
     readium: {
@@ -31,27 +29,33 @@ function openPage(width: number) {
         requestLayout: () => void laidOut.push(name),
       }),
     },
-    window,
+    // Its width comes later than the page's, and "resize" not with every fold.
+    window: { innerWidth: width, innerHeight: 589, addEventListener() {} },
     document: {
-      documentElement: {
-        style: { getPropertyValue: () => "readium-scroll-on" },
-      },
+      documentElement: root,
       createRange: () => ({}),
       addEventListener() {},
+    },
+    ResizeObserver: class {
+      constructor(readonly hear: () => void) {}
+      observe(what: unknown) {
+        watched.set(what, this.hear)
+        this.hear()
+      }
     },
   })
   return {
     laidOut,
-    /** The window gets this width. The body, and with it Readium's own watch, hears nothing. */
+    /** The page gets this width. The body, and with it Readium's own watch, hears nothing. */
     widen: (to: number) => {
-      window.innerWidth = to
-      heard.get("resize")?.()
+      root.clientWidth = to
+      watched.get(root)?.()
     },
   }
 }
 
 describe("the marks on a page that scrolls", () => {
-  it("are laid out anew when the window gets another width", () => {
+  it("are laid out anew when the page gets another width, before the window says so", () => {
     // An iPhone Duo opens: first the new window with the closed phone's sides, then its own.
     const page = openPage(867)
     page.widen(951)
