@@ -154,9 +154,17 @@ static void stateAndNote(UIGestureRecognizer *gesture, SEL _cmd, UIGestureRecogn
                                                                 : nil;
   if (!what || !gesture.view) return;
   CGPoint at = [gesture locationInView:nil];
-  note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f", what, NSStringFromClass(gesture.class),
+  // A drag that begins and ends with the page at the same place has moved nothing.
+  NSString *page = @"";
+  if ([gesture isKindOfClass:UIPanGestureRecognizer.class] && [gesture.view isKindOfClass:UIScrollView.class]) {
+    UIScrollView *view = (UIScrollView *)gesture.view;
+    page = [NSString stringWithFormat:@" page %.0f %.0f of %.0f %.0f%@", view.contentOffset.x, view.contentOffset.y,
+                                      view.contentSize.width, view.contentSize.height,
+                                      view.isScrollEnabled ? @"" : @" held fast"];
+  }
+  note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f%@", what, NSStringFromClass(gesture.class),
                                   NSStringFromClass(gesture.view.class), at.x, at.y,
-                                  NSDate.date.timeIntervalSince1970]);
+                                  NSDate.date.timeIntervalSince1970, page]);
 }
 
 // The app's own guard ends a press under a drag (PageSwipeGuard.swift). In which state it hears of
