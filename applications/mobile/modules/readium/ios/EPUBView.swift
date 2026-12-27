@@ -303,6 +303,11 @@ class EPUBView: ExpoView {
     private let scrollLayoutBehavior = ScrollEPUBLayoutBehavior()
     private var initialLocatorEmissionInProgress = false
     private var resizedAt = Date.distantPast // LOFI-FORK
+    // LOFI-FORK: the sentence that is read aloud now
+    private var spokenSentence: String? {
+        guard let props, props.isPlaying else { return nil }
+        return props.locator?.locations.fragments.first
+    }
 
     private func javascriptStringLiteral(_ value: String) -> String {
         guard let data = try? JSONEncoder().encode(value),
@@ -1037,6 +1042,14 @@ class EPUBView: ExpoView {
 
         // LOFI-FORK: see `locationDidChange`
         if navigatorView.frame.size != bounds.size { resizedAt = Date() }
+        // LOFI-FORK: a page of another size ends with other words, so the sentence that is read aloud
+        // may go on over the page only now. The turn in its middle is timed again once the page rests.
+        if navigatorView.frame.size != bounds.size, let sentence = spokenSentence {
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                if self?.spokenSentence == sentence { self?.handleClipChanged(fragmentId: sentence) }
+            }
+        }
         navigatorView.frame = bounds
     }
 
@@ -1463,11 +1476,12 @@ extension EPUBView: EPUBNavigatorDelegate {
         """
 
         // LOFI-FORK: two pages where one lies on each side of the fold, one page elsewhere, and the
-        // place stays when the page gets another size (LofiReaderPage.swift).
+        // place stays when the page gets another size (LofiReaderPage.swift, LofiFirstLine.swift).
         // The semicolons end the statement above. Without them it called these functions and stopped.
         if traitCollection.userInterfaceIdiom == .phone {
             scriptSource += "\n;" + LofiReaderPage.pages
         }
+        scriptSource += "\n;" + LofiFirstLine.script
         scriptSource += "\n;" + LofiReaderPage.keepPlace
 
         // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and

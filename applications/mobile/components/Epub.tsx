@@ -12,6 +12,7 @@ import {
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { HandRest } from "@/apple-look/reader/HandRest"
 import { PageSides } from "@/apple-look/reader/PageSides"
 import { ReaderBar } from "@/apple-look/reader/ReaderBar"
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
@@ -19,6 +20,7 @@ import { readerMarks } from "@/apple-look/reader/markColors"
 import {
   lineForm,
   lineWidth,
+  pageWith,
   readerPlace,
 } from "@/apple-look/reader/readerPlace"
 import { isPictureBook, scrollingPage } from "@/apple-look/reader/scrollingPage"
@@ -211,9 +213,8 @@ export function Epub({
   const isScrolled = scrolls && !isPictureBook(manifest)
   const room = isScrolled ? scrollingPage(place) : place.page
   // With this setting the bars lie over the page, which then has the whole window.
-  const page = floatingToolbar
-    ? { ...room, top: insets.top, bottom: Math.max(insets.bottom, 8) }
-    : room
+  const bars = floatingToolbar ? "over" : hidden ? "away" : "shown"
+  const page = pageWith(bars, { ...place, page: room }, insets)
 
   return (
     <View className="bg-background flex-1">
@@ -325,6 +326,15 @@ export function Epub({
           />
         )}
       </View>
+      {place.hand > 0 ? (
+        <HandRest
+          height={place.hand}
+          onRest={() => {
+            if (hidden) return
+            updateGlobalPreference({ name: "showReaderUi", value: false })
+          }}
+        />
+      ) : null}
       <ReaderBar
         book={book}
         format={format}

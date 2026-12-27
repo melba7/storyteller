@@ -4,6 +4,9 @@
 // The reader draws its bars itself: a tap on the page shows and hides them, and the page must not
 // move then. They stand where iOS puts the buttons of all other pages (measured in Apple Podcasts on
 // Mo's iPhone Duo): in the strip at the side, which holds the clock too, or in a row on top.
+//
+// An open phone that is held upright has an empty part under its page for the hand (Mo's wish). There
+// the words also get the bar's room while the bars are away, and only the page's end moves.
 import {
   STRIP,
   besideStrip,
@@ -39,8 +42,10 @@ export interface ReaderPlace {
   bar:
     | { kind: "strip"; side: "left" | "right"; top: number }
     | { kind: "row"; top: number; left: number; right: number }
-  /** What the words of the book keep free. It is the same with and without the bars. */
+  /** What the words of the book keep free beside the bars. */
   page: Insets
+  /** How much at the window's lower edge stays empty for the hand that holds the phone, or 0. */
+  hand: number
   /** Where the fold stands between two pages, or null when there is one. */
   fold: number | null
   /** The bar with the cover, the chapter and the play button. */
@@ -57,6 +62,12 @@ const SIDE = 20
 const ABOVE_LINE = 12
 /** The clock and the battery on an open phone that stands. */
 const CLOCK = 145
+/**
+ * Where the hand holds an open phone that stands. That is 22 mm of its glass, and 25 with the frame:
+ * a thumb's width, and as much as a Kindle has under its page. The words went down to 14 mm above
+ * the glass's edge, and the bar was where the thumb is.
+ */
+const HAND = 132
 
 /**
  * Where iOS has the app's mini player, measured in every position. It stands in the middle of what
@@ -103,8 +114,9 @@ function lineOf(
   window: Size,
   strip: "left" | "right" | null,
   bent: boolean,
+  hand: number,
 ): Low {
-  const box = { bottom: EDGE, height: BUTTON.height }
+  const box = { bottom: Math.max(EDGE, hand), height: BUTTON.height }
   const { half, sides, widest } = MINI
   const fold = standingFold(window)
   if (fold !== null && bent)
@@ -146,13 +158,33 @@ export function readerPlace(
   if (fold !== null) left = right = Math.max(left, right)
   const top =
     bar.kind === "strip" ? EDGE : bar.top + BUTTON.height + SPACE.insideCard
-  const line = lineOf(window, strip, bent)
+  const hand = lyingFold(window) === null ? 0 : HAND
+  const line = lineOf(window, strip, bent, hand)
   return {
     bar,
     fold,
     page: { left, right, top, bottom: line.bottom + line.height + ABOVE_LINE },
+    hand,
     line,
   }
+}
+
+/**
+ * What the words keep free with the bars as they are: shown, away, or over the page, which is a
+ * setting and gives the words the whole window. The part for the hand stays empty in all three.
+ */
+export function pageWith(
+  bars: "shown" | "away" | "over",
+  { page, hand }: Pick<ReaderPlace, "page" | "hand">,
+  insets: Insets,
+): Insets {
+  if (bars === "over")
+    return {
+      ...page,
+      top: insets.top,
+      bottom: Math.max(insets.bottom, 8, hand),
+    }
+  return bars === "away" && hand > 0 ? { ...page, bottom: hand } : page
 }
 
 /**

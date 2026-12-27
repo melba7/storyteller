@@ -8,22 +8,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const swift = (name: string) =>
   readFileSync(resolve(__dirname, "../../modules/readium/ios", name), "utf8")
-const PAGE = swift("LofiReaderPage.swift")
 const VIEW = swift("EPUBView.swift")
 
 /** What Swift puts behind the page's own script, joined the way Swift joins it. */
 function scripts(): string {
   const own = /var scriptSource = """\n([\s\S]*?)\n +"""/.exec(VIEW)?.[1]
   const added = [
-    ...VIEW.matchAll(/scriptSource \+= "(.*?)" \+ LofiReaderPage\.(\w+)/g),
-  ].map(([, between = "", name = ""]) => {
+    ...VIEW.matchAll(/scriptSource \+= "(.*?)" \+ (Lofi\w+)\.(\w+)/g),
+  ].map(([, between = "", file = "", name = ""]) => {
     const text = new RegExp(
       `static let ${name} = #"""\\n([\\s\\S]*?)\\n +"""#`,
-    ).exec(PAGE)?.[1]
+    ).exec(swift(`${file}.swift`))?.[1]
     if (!text) throw new Error(`There is no script ${name}.`)
     return between.replaceAll("\\n", "\n") + text
   })
-  if (!own || added.length !== 2) throw new Error("Swift joins other scripts.")
+  if (!own || added.length !== 3) throw new Error("Swift joins other scripts.")
   return (
     own
       .replace("\\(jsFragmentsArray)", "[]")
@@ -37,6 +36,7 @@ const TEXTS = 40
 const LETTERS = 50
 
 type Go = "scrollToId" | "scrollToPosition"
+type Letter = { rect: () => { left: number } }
 
 /**
  * A chapter in pages, with Readium's own ways to go to a place in it. On a busy phone the app goes
@@ -52,7 +52,10 @@ function openChapter(
   const listen = (name: string, listener: () => void) =>
     void on.set(name, [...(on.get(name) ?? []), listener])
   const tell = (name: string) => on.get(name)?.forEach((listener) => listener())
-  let resized = () => {}
+  const watchers = new Map<unknown, () => void>()
+  const resized = () => watchers.get(body)?.()
+  const body = { style: { setProperty() {}, removeProperty() {} } }
+  let isReadAloud = false
   let width = 100
   let left = 0
   let isMeasured = false
@@ -67,8 +70,9 @@ function openChapter(
   const goTo = (page: number) => {
     toPage(isMeasured ? page : 0)
   }
+  let picture = Infinity
   const rect = (letter: number) => {
-    const page = Math.floor(letter / width)
+    const page = Math.floor(letter / width) + (letter < picture ? 0 : 1)
     const x = page * width - left + (letter % width) * 0.5
     return { left: x, right: x + 0.5, top: 10, bottom: 20 }
   }
@@ -81,7 +85,10 @@ function openChapter(
   type Node = (typeof nodes)[number]
 
   const readium = {
-    getDecorations: () => ({ items: [] }),
+    getDecorations: (name: string) => ({
+      items: name === "overlay" && isReadAloud ? [{}] : [],
+      requestLayout() {},
+    }),
     scrollToId: (id: string) => {
       goTo(Math.floor((Number(id) * LETTERS) / width))
       return true
@@ -91,7 +98,13 @@ function openChapter(
       goTo(Math.floor(Number(part) * pages() + 0.001))
     },
   }
-  const root = { style: { getPropertyValue: () => "readium-paged-on" } }
+  const root = {
+    clientHeight: 100,
+    get clientWidth() {
+      return width
+    },
+    style: { getPropertyValue: () => "readium-paged-on" },
+  }
   const scroller = {
     get scrollLeft() {
       return left
@@ -127,19 +140,21 @@ function openChapter(
     getComputedStyle: () => ({
       direction: "ltr",
       writingMode: "horizontal-tb",
+      // A chapter can be as high after a fold as it was before.
+      height: "5000px",
     }),
     NodeFilter: { SHOW_TEXT: 4 },
     IntersectionObserver: class {},
     ResizeObserver: class {
-      constructor(listener: () => void) {
-        resized = listener
+      constructor(readonly hear: () => void) {}
+      observe(what: unknown) {
+        watchers.set(what, this.hear)
       }
-      observe() {}
     },
     document: {
       documentElement: root,
       scrollingElement: scroller,
-      body: {},
+      body,
       head: {
         appendChild: (style: { textContent: string }) =>
           styles.push(style.textContent),
@@ -206,8 +221,42 @@ function openChapter(
       width = to
       left = Math.min(Math.round(points / width), pages() - 1) * width
       if (left !== points) tell("scroll")
+      watchers.get(root)?.()
       resized()
       if (wait) vi.runAllTimers()
+    },
+    /**
+     * The bars go or come, and the page gets another height. `keep` stands for the script that keeps
+     * its first line then (firstLine.test.ts). Says on which page the letter is that it was given.
+     */
+    grow: (keep: () => boolean) => {
+      const asked: (number | null)[] = []
+      Object.assign(readium, {
+        firstLine: {
+          keep: (letter: Letter | null) => {
+            asked.push(
+              letter && Math.floor((left + letter.rect().left) / width),
+            )
+            return Boolean(letter) && keep()
+          },
+          close: () => false,
+          forget() {},
+        },
+      })
+      root.clientHeight += 60
+      watchers.get(root)?.()
+      resized()
+      vi.runAllTimers()
+      return asked
+    },
+    toPage,
+    /** A picture that fills a page of its own stands before this letter. */
+    putPictureBefore: (letter: number) => {
+      picture = letter
+    },
+    /** The voice reads: the app marks the sentence. */
+    readAloud: () => {
+      isReadAloud = true
     },
     /** A touch beside the page turns it: no finger is seen on the page, and the app says it. */
     turnFromBeside: () => {
@@ -306,6 +355,25 @@ describe("the place in a book when the phone folds or turns", () => {
     expect(chapter.first()).toBe(letter)
   })
 
+  it("does not move either when the app sends it there long after the fold", () => {
+    // A new highlight does that. The part that the app was told is another page by then.
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.turn()
+    const letter = chapter.first()
+    const before = chapter.part()
+    for (const width of [160, 230, 100]) {
+      chapter.fold(width)
+      chapter.readium.scrollToPosition(before)
+      vi.runAllTimers()
+      expect(chapter.shows(letter), String(width)).toBe(true)
+    }
+    // Once the reader has turned the page, that part is a place to go to.
+    chapter.turn()
+    chapter.readium.scrollToPosition(before)
+    expect(chapter.first()).toBe(letter)
+  })
+
   it("is the reader's again as soon as a finger turns the page", () => {
     const chapter = openChapter()
     chapter.readium.scrollToId("21")
@@ -337,6 +405,90 @@ describe("the place in a book when the phone folds or turns", () => {
     chapter.readium.scrollToPosition("0.12")
     vi.runAllTimers()
     expect(chapter.first()).toBeLessThan(500)
+  })
+})
+
+describe("a page that only gets higher or lower", () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it("goes on beginning with the letter it began with, also right after a turn", () => {
+    const chapter = openChapter("scrollToId", "21")
+    expect(chapter.grow(() => true)).toEqual([10])
+    chapter.turn()
+    expect(chapter.grow(() => true)).toEqual([11])
+    // The hand rests while the page has only just been turned.
+    chapter.toPage(12)
+    expect(chapter.grow(() => true)).toEqual([12])
+    expect(chapter.first()).toBe(1200)
+  })
+
+  it("stays there, and that is the place from then on", () => {
+    // It went to the last sentence again, which was not on the page any more.
+    const chapter = openChapter("scrollToId", "21")
+    chapter.grow(() => {
+      chapter.toPage(9)
+      return true
+    })
+    expect(chapter.first()).toBe(900)
+    chapter.fold(230)
+    expect(chapter.shows(900)).toBe(true)
+  })
+
+  it("stays when the app sends it there once more later", () => {
+    const chapter = openChapter("scrollToPosition", "0.5")
+    chapter.grow(() => {
+      chapter.putPictureBefore(500)
+      chapter.toPage(11)
+      return true
+    })
+    chapter.readium.scrollToPosition("0.5")
+    vi.runAllTimers()
+    expect(chapter.first()).toBe(1100)
+  })
+
+  it("stays on a page that is only a picture", () => {
+    // The next words are on the page after it.
+    const chapter = openChapter("scrollToId", "21")
+    chapter.putPictureBefore(1200)
+    chapter.turn()
+    chapter.turn()
+    const before = chapter.part()
+    expect(chapter.grow(() => true)).toEqual([13])
+    expect(chapter.first()).toBe(1200)
+    chapter.readium.scrollToPosition(before)
+    vi.runAllTimers()
+    expect(chapter.first()).toBe(1200)
+  })
+
+  it("follows the sentence that is read aloud to the next page", () => {
+    const chapter = openChapter("scrollToId", "21")
+    chapter.readAloud()
+    chapter.grow(() => {
+      chapter.toPage(9)
+      return true
+    })
+    expect(chapter.shows(21 * LETTERS)).toBe(true)
+  })
+
+  it("goes to the place where the first line cannot be kept", () => {
+    const chapter = openChapter("scrollToId", "21")
+    chapter.grow(() => {
+      chapter.toPage(9)
+      return false
+    })
+    expect(chapter.shows(21 * LETTERS)).toBe(true)
+  })
+
+  it("forgets the letter when the phone folds or turns", () => {
+    const chapter = openChapter("scrollToId", "21")
+    chapter.fold(230, false)
+    expect(chapter.grow(() => false)).toEqual([null])
+    expect(chapter.shows(21 * LETTERS)).toBe(true)
   })
 })
 
