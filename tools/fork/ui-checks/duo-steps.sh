@@ -68,7 +68,7 @@ spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/' -e 's/^:/
 parts() { echo "$1" | tr ',' ' '; }
 touches() {
   local log="$DATA/tmp/duo-eyes/touches.log"
-  tail -n "+$((SEEN + 1))" "$log" | cut -c 1-170
+  tail -n "+$((SEEN + 1))" "$log" | cut -c 1-900
   SEEN="$(wc -l < "$log" | tr -d ' ')"
 }
 not_there() { ! where_is "$1" > /dev/null 2>&1; }
@@ -158,7 +158,10 @@ away() {
 }
 slow() {
   local name=com.apple.UIKit.SimulatorSlowMotionAnimationState state=1
-  [ "$1" = on ] || state=0
+  # TRIAL: "slow=slide" is slow until the scene changes, as when only the slide took so long.
+  rm -f "$DATA/tmp/duo-eyes/until-fold"
+  [ "$1" != slide ] || echo yes > "$DATA/tmp/duo-eyes/until-fold"
+  [ "$1" != off ] || state=0
   xcrun simctl spawn "$UDID" notifyutil -s "$name" "$state" && xcrun simctl spawn "$UDID" notifyutil -p "$name"
 }
 # It goes on as soon as the app has the finger.
@@ -232,6 +235,8 @@ one() {
     busy) echo "$value" > "$DATA/tmp/duo-eyes/busy" ;;
     slides) echo "$value" > "$DATA/tmp/duo-eyes/slides" ;;
     slow) slow "$value" ;;
+    cure) if [ "$value" = off ]; then rm -f "$DATA/tmp/duo-eyes/cure"; else parts "$value" > "$DATA/tmp/duo-eyes/cure"; fi ;;
+    methods) xcrun simctl spawn "$UDID" notifyutil -p duo.eyes.methods && sleep 2 ;;
     net) echo "${value#on}" > "$SERVED/net" ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
@@ -264,14 +269,14 @@ trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
 "$HINGE" -d "$UDID" portrait > /dev/null
 fold closed || exit 2
 drive_open 9 || exit 2
-rm -f "$DATA/tmp/duo-eyes/busy" "$DATA/tmp/duo-eyes/slides"
+rm -f "$DATA/tmp/duo-eyes/busy" "$DATA/tmp/duo-eyes/slides" "$DATA/tmp/duo-eyes/cure" "$DATA/tmp/duo-eyes/until-fold"
 slow off > /dev/null
 echo "The screen is: $(seen_screen)"
 for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER $(date +%H:%M:%S)"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | slow=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | cure=* | methods | crashes=* | stands | stands=* | busy=* | slides=* | slow=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"

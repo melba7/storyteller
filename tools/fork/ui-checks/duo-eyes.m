@@ -319,6 +319,135 @@ static void noteStand(NSString *when, UIWindowScene *scene) {
   note([NSString stringWithFormat:@"  %@%@ time %.3f", when, stand(scene), NSDate.date.timeIntervalSince1970]);
 }
 
+// ---- TRIAL (taken out again): what brings round a window that was left behind, and when ----
+static NSString *wish(NSString *name) {
+  NSString *words = [NSString stringWithContentsOfFile:[folder() stringByAppendingPathComponent:name]
+                                              encoding:NSUTF8StringEncoding error:nil];
+  return [words stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+}
+static BOOL curing;
+static BOOL leftBehind(UIWindow *window) {
+  UIWindowScene *scene = window.windowScene;
+  if (!scene) return NO;
+  CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
+  CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
+  return fabs(corner.x) > 1 || fabs(corner.y) > 1 || fabs(size.width - room.width) > 1 || fabs(size.height - room.height) > 1;
+}
+static void detail(NSString *when, UIWindow *window) {
+  if (!window) return;
+  UIWindowScene *scene = window.windowScene;
+  CGAffineTransform t = window.transform;
+  CATransform3D l = window.layer.transform;
+  CALayer *over = window.layer.superlayer;
+  CATransform3D o = over ? over.transform : CATransform3DIdentity;
+  NSMutableString *more = [NSMutableString string];
+  for (NSString *name in @[@"interfaceOrientation", @"_windowInterfaceOrientation", @"_toWindowOrientation",
+                           @"_fromWindowOrientation", @"isInterfaceAutorotationDisabled", @"_isRotating",
+                           @"_windowOwnsInterfaceOrientation", @"_windowOwnsInterfaceOrientationTransform",
+                           @"_shouldControlAutorotation", @"autorotates", @"_isWindowServerHostingManaged",
+                           @"_canAffectStatusBarAppearance"]) {
+    SEL ask = NSSelectorFromString(name);
+    if (![window respondsToSelector:ask]) continue;
+    NSMethodSignature *kind = [window methodSignatureForSelector:ask];
+    if (kind.methodReturnType[0] == 'v' || kind.methodReturnType[0] == '@' || kind.methodReturnType[0] == '{') continue;
+    [more appendFormat:@" %@=%ld", name, (long)((NSInteger (*)(id, SEL))objc_msgSend)(window, ask) & 0xffff];
+  }
+  UIView *page = window.rootViewController.viewIfLoaded;
+  UIView *top = window.rootViewController.presentedViewController.viewIfLoaded;
+  note([NSString stringWithFormat:@"  DETAIL %@ time %.3f bounds %@ center %@ t[%.0f %.0f %.0f %.0f %.0f %.0f] layer[%.0f %.0f %.0f %.0f %.0f %.0f] over %@[%.0f %.0f %.0f %.0f %.0f %.0f] %@ scene %ld device %ld screen %@ root %@ top %@%@",
+      when, NSDate.date.timeIntervalSince1970, NSStringFromCGRect(window.bounds), NSStringFromCGPoint(window.center), t.a, t.b, t.c, t.d, t.tx, t.ty,
+      l.m11, l.m12, l.m21, l.m22, l.m41, l.m42, NSStringFromClass(over.class), o.m11, o.m12, o.m21, o.m22, o.m41, o.m42,
+      over ? NSStringFromCGRect(over.bounds) : @"", (long)scene.interfaceOrientation, (long)UIDevice.currentDevice.orientation,
+      NSStringFromCGRect(scene.screen.bounds), NSStringFromCGRect(page.frame), NSStringFromCGRect(top.frame), more]);
+}
+static void listMethods(void) {
+  for (Class one in @[UIWindow.class, UIWindowScene.class]) {
+    unsigned count = 0;
+    Method *all = class_copyMethodList(one, &count);
+    NSMutableArray *names = [NSMutableArray array];
+    for (unsigned i = 0; i < count; i++) {
+      NSString *name = NSStringFromSelector(method_getName(all[i]));
+      if ([name rangeOfString:@"rotat|rient|ransform|eometry|cene" options:NSRegularExpressionSearch].location != NSNotFound) [names addObject:name];
+    }
+    free(all);
+    [names sortUsingSelector:@selector(compare:)];
+    for (NSUInteger i = 0; i < names.count; i += 4)
+      note([NSString stringWithFormat:@"  METHODS %@ %@", one, [[names subarrayWithRange:NSMakeRange(i, MIN(4, names.count - i))] componentsJoinedByString:@" "]]);
+  }
+}
+static void cure(NSString *name, UIWindow *window) {
+  UIWindowScene *scene = window.windowScene;
+  detail([@"before " stringByAppendingString:name], window);
+  curing = YES;
+  BOOL isKey = window.isKeyWindow;
+  if ([name isEqual:@"hide"]) {
+    window.hidden = YES;
+    window.hidden = NO;
+  } else if ([name isEqual:@"later"]) {
+    window.hidden = YES;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 100 * NSEC_PER_MSEC), dispatch_get_main_queue(), ^{
+      curing = YES;
+      window.hidden = NO;
+      curing = NO;
+      detail(@"shown later", window);
+    });
+  } else if ([name isEqual:@"scene"]) {
+    window.windowScene = nil;
+    window.windowScene = scene;
+    window.hidden = NO;
+  } else if ([name isEqual:@"flat"]) {
+    window.transform = CGAffineTransformIdentity;
+    window.frame = scene.coordinateSpace.bounds;
+  } else if ([name isEqual:@"geometry"]) {
+    UIWindowSceneGeometryPreferencesIOS *wanted = [[UIWindowSceneGeometryPreferencesIOS alloc]
+        initWithInterfaceOrientations:(UIInterfaceOrientationMask)(1 << scene.interfaceOrientation)];
+    [scene requestGeometryUpdateWithPreferences:wanted errorHandler:^(NSError *problem) {
+      note([NSString stringWithFormat:@"  geometry: %@", problem.localizedDescription]);
+    }];
+  } else if ([name isEqual:@"needs"]) {
+    UIViewController *top = window.rootViewController;
+    while (top.presentedViewController) top = top.presentedViewController;
+    [top setNeedsUpdateOfSupportedInterfaceOrientations];
+  } else if ([name isEqual:@"turn"]) {
+    SEL ask = NSSelectorFromString(@"_updateToInterfaceOrientation:duration:force:");
+    if ([window respondsToSelector:ask])
+      ((void (*)(id, SEL, NSInteger, double, BOOL))objc_msgSend)(window, ask, scene.interfaceOrientation, 0, YES);
+    else note(@"  no such turn");
+  }
+  if (isKey) [window makeKeyWindow];
+  curing = NO;
+  detail([@"after " stringByAppendingString:name], window);
+}
+// Looked at every 30 ms: the window lies across its scene, and no page moves any more.
+static double calmSince;
+static int curesLeft;
+static void tryCure(UIWindowScene *scene) {
+  UIWindow *window = scene.windows.firstObject;
+  NSArray *words = [wish(@"cure") componentsSeparatedByString:@" "];
+  if (!window || words.count < 2) return;
+  double now = NSDate.date.timeIntervalSince1970;
+  if (!leftBehind(window) || mover(window.rootViewController, 0)) {
+    calmSince = 0;
+    return;
+  }
+  if (!calmSince) calmSince = now, detail(@"calm", window);
+  if (curesLeft < 1 || now - calmSince < [words[1] doubleValue]) return;
+  curesLeft--;
+  cure(words[0], window);
+  for (NSNumber *later in @[@1, @3, @8])
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, later.intValue * NSEC_PER_SEC), dispatch_get_main_queue(), ^{
+      detail([NSString stringWithFormat:@"%@ s after", later], window);
+    });
+}
+static void setPace(uint64_t state) {
+  int token;
+  if (notify_register_check("com.apple.UIKit.SimulatorSlowMotionAnimationState", &token) != NOTIFY_STATUS_OK) return;
+  notify_set_state(token, state);
+  notify_post("com.apple.UIKit.SimulatorSlowMotionAnimationState");
+  notify_cancel(token);
+}
+// ---- end of the trial's own code ----
+
 // The moment in which iOS tells the app of its scene's new size or side, as the app's own guard hears
 // it (WindowGuard.swift), and the next moment, in which the window has come along or was left behind.
 @interface DuoEyesScene : NSObject
@@ -330,6 +459,8 @@ static void noteStand(NSString *when, UIWindowScene *scene) {
     return;
   }
   noteStand(@"scene changed, ", scene);
+  curesLeft = 1;
+  if (wish(@"until-fold").length) setPace(0);
   dispatch_async(dispatch_get_main_queue(), ^{ noteStand(@"right after it, ", scene); });
 }
 @end
@@ -337,6 +468,18 @@ static void noteStand(NSString *when, UIWindowScene *scene) {
 // Who hides and shows the app's window: the guard, when the window was left behind.
 static void (*hideBefore)(id, SEL, BOOL);
 static void hideAndNote(UIWindow *window, SEL _cmd, BOOL hidden) {
+  static BOOL swallowed;
+  if (!curing && wish(@"cure").length && [window isKindOfClass:UIWindow.class] && window == window.windowScene.windows.firstObject) {
+    if (hidden && !window.isHidden) {
+      swallowed = YES;
+      note(@"  the guard would hide the window here");
+      return;
+    }
+    if (!hidden && swallowed) {
+      swallowed = NO;
+      return;
+    }
+  }
   hideBefore(window, _cmd, hidden);
   if ([window isKindOfClass:UIWindow.class] && window.windowLevel == UIWindowLevelNormal && window.windowScene)
     noteStand(hidden ? @"hides, " : @"shows, ", window.windowScene);
@@ -366,6 +509,7 @@ static void follow(void) {
       [watched addObject:scene];
       [scene addObserver:watcher forKeyPath:@"effectiveGeometry" options:0 context:NULL];
     }
+    tryCure(scene);
     NSString *line = stand(scene);
     if ([line isEqual:last]) continue;
     last = line;
@@ -432,6 +576,8 @@ __attribute__((constructor)) static void begin(void) {
     hideBefore = (void (*)(id, SEL, BOOL))method_setImplementation(hide, (IMP)hideAndNote);
     NSTimer *often = [NSTimer timerWithTimeInterval:0.03 repeats:YES block:^(NSTimer *timer) { follow(); }];
     [NSRunLoop.mainRunLoop addTimer:often forMode:NSRunLoopCommonModes];
+    static int listing;
+    notify_register_dispatch("duo.eyes.methods", &listing, dispatch_get_main_queue(), ^(int t) { listMethods(); });
   }
   // iOS names its own buttons (Back, the tabs, a menu's rows) only when something asks for
   // names. XCTest switches that on the same way.
