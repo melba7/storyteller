@@ -7,7 +7,11 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
 
 import { logger } from "@/logger"
-import { LofiScore, type LofiLinkedFolder } from "@/modules/lofi-score"
+import {
+  type LinkedFileRead,
+  LofiScore,
+  type LofiLinkedFolder,
+} from "@/modules/lofi-score"
 
 import {
   type BookRequest,
@@ -62,6 +66,11 @@ async function writeRequests(requests: BookRequest[]): Promise<string | null> {
   }
 }
 
+/** The file is there but can't be read now (iCloud has not brought it): its requests are unknown. */
+function isAway(own: LinkedFileRead): boolean {
+  return own.status === "notDownloaded" || own.status === "unreadable"
+}
+
 /** Reads both files once (calls at the same time share one read). */
 async function readBoth(folder: LofiLinkedFolder | null | undefined) {
   if (!LofiScore) return
@@ -73,11 +82,15 @@ async function readBoth(folder: LofiLinkedFolder | null | undefined) {
         module.readLinkedFolderFileStatus(REQUESTS_FILE),
       ])
       const mac = status.status === "found" ? parseMacStatus(status.text) : null
+      if (isAway(own)) return publish({ status: mac ?? shared.status })
       const requests = parseRequests(own)
       // A book the Mac has finished needs no request any more.
       const open = openRequests(requests, mac)
       if (open.length !== requests.length) await writeRequests(open)
       publish({ status: mac ?? shared.status, requests: open })
+      // The folder can be read (again), so what stopped the last ask is over.
+      if (own.status === "found" || own.status === "missing")
+        publish({ problem: null })
     } catch (error) {
       logger.error(`Lofi book sounds: ${String(error)}`)
     } finally {
@@ -121,8 +134,13 @@ export function useSceneSounds(folder: LofiLinkedFolder | null | undefined) {
     async (book: { uuid: string; title: string }, want: boolean) => {
       // Never write over requests that have not been read yet.
       if (reading) await reading
-      const next = changeRequests(shared.requests, book, want, Date.now())
-      const problem = await writeRequests(next)
+      const own = await LofiScore?.readLinkedFolderFileStatus(REQUESTS_FILE)
+      const before = own ? parseRequests(own) : []
+      const next = changeRequests(before, book, want, Date.now())
+      const problem =
+        own && isAway(own)
+          ? "iCloud has not brought your earlier requests to this phone yet. Try again in a minute."
+          : await writeRequests(next)
       publish(problem ? { problem } : { requests: next, problem: null })
       return problem
     },

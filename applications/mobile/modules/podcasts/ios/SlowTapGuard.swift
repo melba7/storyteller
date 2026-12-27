@@ -15,8 +15,11 @@ enum SlowTapGuard {
   ) -> UIContextMenuConfiguration?
 
   /// The gesture that comes when iOS has decided on the menu. The menu can take half a second more
-  /// to show, and a finger that goes in between must not open the page behind it.
-  private static let decision = "com.apple.UIKit.clickPresentationExclusion"
+  /// to show, and a finger that goes in between must not open the page behind it. The app's own held
+  /// menus wait for it as well (HoldMenu.swift).
+  static func decision(on menu: UIContextMenuInteraction) -> UIGestureRecognizer? {
+    menu.view?.gestureRecognizers?.first { $0.name == "com.apple.UIKit.clickPresentationExclusion" }
+  }
 
   /// The link looks for React Native's touches from its own view upwards, and this comes first.
   private static let standIn =
@@ -36,8 +39,7 @@ enum SlowTapGuard {
         UIView, UIContextMenuInteraction, CGPoint
       ) -> UIContextMenuConfiguration? = { view, menu, point in
         // Without that gesture the link goes on as before.
-        guard let decides = menu.view?.gestureRecognizers?.first(where: { $0.name == decision })
-        else { return before(view, ready, menu, point) }
+        guard let decides = decision(on: menu) else { return before(view, ready, menu, point) }
         PageSwipeGuard.endPress(with: decides)
         view.addGestureRecognizer(standIn)
         defer { view.removeGestureRecognizer(standIn) }

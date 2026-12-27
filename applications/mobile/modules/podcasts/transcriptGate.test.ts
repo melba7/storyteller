@@ -202,6 +202,71 @@ describe("the module's one gate", () => {
     expect(router.push).toHaveBeenCalledTimes(2)
   })
 
+  describe("the player under the page", () => {
+    /** A page that has faded in, and what the router found when it was asked to go back. */
+    function pageUp() {
+      const router = fakeRouter()
+      const seenAsItGoes: boolean[] = []
+      router.back.mockImplementation(() => {
+        seenAsItGoes.push(!gates.transcriptOver())
+      })
+      gates.openTranscript(router)
+      gates.transcriptShown()
+      return { router, seenAsItGoes }
+    }
+
+    it("is in sight until the page has faded in, and again before it fades out", () => {
+      const { router, seenAsItGoes } = pageUp()
+      expect(gates.transcriptOver()).toBe(false)
+      gates.transcriptArrived()
+      expect(gates.transcriptOver()).toBe(true)
+      gates.closeTranscript(router)
+      expect(seenAsItGoes).toEqual([true])
+    })
+
+    it("is out of sight when it goes with the page, however often Close is pressed", () => {
+      const { router, seenAsItGoes } = pageUp()
+      gates.transcriptArrived()
+      gates.closeTranscript(router, true)
+      gates.closeTranscript(router)
+      expect(seenAsItGoes).toEqual([false])
+      expect(gates.transcriptOver()).toBe(true)
+      gates.transcriptGone()
+      expect(gates.transcriptOver()).toBe(false)
+    })
+
+    it("is in sight when the page went away without Close", () => {
+      pageUp()
+      gates.transcriptArrived()
+      gates.transcriptGone()
+      expect(gates.transcriptOver()).toBe(false)
+    })
+
+    it("is in sight when the page is said to be there after Close", () => {
+      const { router } = pageUp()
+      gates.closeTranscript(router)
+      gates.transcriptArrived()
+      expect(gates.transcriptOver()).toBe(false)
+    })
+
+    it("hears of each change once", () => {
+      const heard = vi.fn()
+      const stop = gates.watchTranscript(heard)
+      const { router } = pageUp()
+      expect(heard).toHaveBeenCalledTimes(0)
+      gates.transcriptArrived()
+      gates.transcriptArrived()
+      expect(heard).toHaveBeenCalledTimes(1)
+      gates.closeTranscript(router)
+      gates.transcriptGone()
+      expect(heard).toHaveBeenCalledTimes(2)
+      stop()
+      gates.transcriptShown()
+      gates.transcriptArrived()
+      expect(heard).toHaveBeenCalledTimes(2)
+    })
+  })
+
   it("goes to the podcasts home when there is nothing to go back to", () => {
     const router = fakeRouter(false)
     gates.closeTranscript(router)

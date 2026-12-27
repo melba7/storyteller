@@ -52,10 +52,11 @@ export function TranscriptScreen() {
     if (empty) close()
   }, [empty, close])
 
-  /** Leaves the player under this page too. */
+  /** Leaves the player under this page too: both go at once, and only this page is seen to go. */
   function leave() {
-    close()
-    if (playerIsUp()) closePlayer(router)
+    const both = playerIsUp()
+    closeTranscript(router, both)
+    if (both) closePlayer(router)
   }
 
   if (!episode) {

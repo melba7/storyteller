@@ -1,5 +1,6 @@
-// LOFI-FORK: a cover with a menu opens its page after a slow tap too (SlowTapGuard.swift, see
-// FORK.md). The guard reaches into expo-router's link, so a newer one has to be looked at again.
+// LOFI-FORK: what has a held menu opens its page after a slow tap too (SlowTapGuard.swift and
+// HoldMenu.swift, see FORK.md). The guard reaches into expo-router's link, so a newer one has to be
+// looked at again.
 import { readFileSync } from "node:fs"
 import path from "node:path"
 
@@ -43,5 +44,23 @@ describe("a slow tap on a cover with a menu", () => {
     expect(read("modules/podcasts/ios/PodcastsAppDelegate.swift")).toContain(
       "SlowTapGuard.install()",
     )
+  })
+})
+
+describe("a slow tap on a row or a tile with the app's own held menu", () => {
+  const hold = read("modules/podcasts/ios/HoldMenu.swift")
+  const ready = hold.slice(
+    hold.indexOf("configurationForMenuAtLocation"),
+    hold.indexOf("highlightPreviewForItemWithIdentifier"),
+  )
+
+  it("is a tap until iOS has decided on the menu", () => {
+    const asked = ready.indexOf("SlowTapGuard.decision(on: interaction)")
+    const waits = ready.indexOf("PageSwipeGuard.endPress(with: decides)")
+    const atOnce = ready.indexOf("PageSwipeGuard.endPress(under: view)")
+    expect(asked).toBeGreaterThan(0)
+    expect(waits).toBeGreaterThan(asked)
+    // Only where iOS has no such gesture the press ends as soon as iOS gets ready.
+    expect(ready.slice(waits, atOnce)).toContain("} else {")
   })
 })

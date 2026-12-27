@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 //
-// The one door to the transcript page, a full-screen modal over the player. A double press of the
+// The one door to the transcript page, which covers the player. A double press of the
 // player's Transcript button must open one page, and a press while the page is fading away must
 // not push a modal onto one that is leaving (the native stack can be left stuck by that, as the
 // player's gate found out). So the gate lets exactly one open request through, goes back only
@@ -8,8 +8,8 @@
 //
 // The page's screen is unmounted the moment it is closed, long before the native fade ends, so
 // "gone" does not free a closing gate: a short timer does. The gate also tells the player's
-// listeners (app/(root)/podcasts/_layout.tsx) when the page covers it. A full-screen modal over
-// the player makes iOS tell the player "you will disappear", which is not a swipe down and must
+// listeners (app/(root)/podcasts/_layout.tsx) when the page covers it. What iOS tells the player
+// then ("you will disappear", when its window is taken from its scene) is not a swipe down and must
 // not make the player's own gate think the player is closing.
 //
 // `step` is a pure function: the time comes in with each event, so the tests need no clock. The
@@ -103,6 +103,18 @@ export type TranscriptRouter = {
 let gate: TranscriptGate = CLOSED_GATE
 let timer: ReturnType<typeof setTimeout> | null = null
 
+// Whether the page lies still over the whole player, which is then out of sight
+// (app/(root)/podcasts/player.tsx). On an open phone Close leaves both, and iOS moves each page it
+// takes away: the player slid down, in full view, under the page that faded.
+let over = false
+const watchers = new Set<() => void>()
+
+function setOver(next: boolean) {
+  if (next === over) return
+  over = next
+  for (const watcher of [...watchers]) watcher()
+}
+
 /**
  * Starts the timer for the gate's new state, or stops it. It is called only when the gate
  * changed, so a request that changes nothing (a dropped press) cannot push the end of the wait
@@ -153,8 +165,12 @@ export function openTranscript(router: TranscriptRouter) {
   send(now("open"), router)
 }
 
-/** Closes the page (the Close button, the escape gesture, the player cleared), once. */
-export function closeTranscript(router: TranscriptRouter) {
+/**
+ * Closes the page (the Close button, the escape gesture, the player cleared), once. The player is
+ * in sight again before the page fades out over it, unless it goes too.
+ */
+export function closeTranscript(router: TranscriptRouter, andPlayer = false) {
+  if (!andPlayer && gate.state !== "closing") setOver(false)
   send(now("close"), router)
 }
 
@@ -163,9 +179,28 @@ export function transcriptShown() {
   send(now("shown"), null)
 }
 
+/** The page has faded in: it covers the whole player. */
+export function transcriptArrived() {
+  if (gate.state === "open") setOver(true)
+}
+
 /** The page's screen unmounted. */
 export function transcriptGone() {
+  setOver(false)
   send(now("gone"), null)
+}
+
+/** Whether the page lies still over the player, which stands out of sight then. */
+export function transcriptOver(): boolean {
+  return over
+}
+
+/** Tells when `transcriptOver` changes. Returns the function that ends it. */
+export function watchTranscript(watcher: () => void): () => void {
+  watchers.add(watcher)
+  return () => {
+    watchers.delete(watcher)
+  }
 }
 
 /**

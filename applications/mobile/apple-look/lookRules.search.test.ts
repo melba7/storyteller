@@ -25,6 +25,61 @@ describe("Podcasts Search", () => {
     expect(SCREENS.get(FILES[0]!)).toMatch(/\bplaceholder="Search Podcasts"/)
   })
 
+  it("says that nothing was found in its own half of the open phone", () => {
+    // The list is as wide as the window: alone, "No Lines Found" stood on the fold, half covered.
+    const page = SCREENS.get(FILES[0]!) ?? ""
+    const said =
+      page.match(/<(SpokenNothing|SearchNothing|SearchFailed)\b/g) ?? []
+    expect(said).toHaveLength(4)
+    expect(
+      page.match(
+        /<InTheRoom>\s*<(SpokenNothing|SearchNothing|SearchFailed)\b/g,
+      ),
+    ).toHaveLength(said.length)
+  })
+
+  it("says it in the room one sees, not under the bars and the keyboard", () => {
+    // `flexGrow` centred it in the whole window: "No Lines Found" and its button lay under the keys.
+    const books = SCREENS.get(join("apple-look", "books", "BooksSearch.tsx"))
+    for (const page of [SCREENS.get(FILES[0]!), books]) {
+      expect(page).toContain("const room = useFreeHeight()")
+      expect(page).toContain("minHeight: room,")
+      expect(page).not.toContain("flexGrow")
+    }
+    const state = SCREENS.get(join("podcasts", "ListState.tsx"))
+    expect(state).toContain("overTheKeyboard(room, useKeyboardHeight(), bent)")
+    // It stood still until the keys were gone, and jumped to the middle then.
+    expect(state).toContain("paddingBottom: bent ? over : withTiming(over,")
+  })
+
+  it("begins the other part at its top, whatever asks for it", () => {
+    // "Search Transcripts" under "No Episodes Found" kept the place among the shows.
+    const page = SCREENS.get(FILES[0]!) ?? ""
+    expect(page).toMatch(
+      /function choose\(next: Part\) \{\s*list\.fromTop\(\)\s*left\.fromTop\(\)\s*setPart\(next\)\s*\}/,
+    )
+    expect(page.match(/\bsetPart\(/g)).toHaveLength(1)
+  })
+
+  it("begins every answer at its top, in Books and in Podcasts", () => {
+    // After a search in Books the page's title and its field lay over the tiles, and the switch was
+    // out of sight. After a look at the other half it showed what was found for no words at all.
+    const books = SCREENS.get(join("apple-look", "books", "BooksSearch.tsx"))
+    for (const [half, page = ""] of [
+      ["podcasts", SCREENS.get(FILES[0]!)],
+      ["books", books],
+    ] as const) {
+      expect(page).toContain(`useSearchWords("${half}", [list, left])`)
+      // The whole page's list, and the one in the left half of the open phone.
+      for (const one of ["list", "left"]) {
+        expect(page).toContain(`key={${one}.round}`)
+        expect(page).toContain(`{...${one}.drags}`)
+      }
+      expect(page).toContain("search(event.nativeEvent.text)")
+      expect(page).toContain('onCancelButtonPress={() => search("")}')
+    }
+  })
+
   it("has no row with the small corners of before", () => {
     const old = filesWith(/<Pressable\b[^<]*?rounded-md/)
     expect(FILES.filter((path) => old.includes(path))).toEqual([])

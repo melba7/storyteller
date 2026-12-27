@@ -5,7 +5,10 @@ import { useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
 import { playerPresented } from "@/modules/podcasts/playerPresented"
-import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
+import {
+  transcriptArrived,
+  transcriptCovers,
+} from "@/modules/podcasts/transcriptGate"
 
 /**
  * What the player's sheet tells the player gate (modules/podcasts/playerGate.ts): a swipe down
@@ -14,20 +17,41 @@ import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
  * another sheet on one that is leaving. (A cancelled swipe sends `gestureCancel`: the sheet's
  * own `transitionEnd` is not sent for it.)
  *
- * The transcript page is a full-screen modal, and iOS tells the player under it that it will
- * disappear, just as for a swipe down: that is not the player closing, so it is not passed on.
+ * iOS tells the pages of a window that is taken from its scene that they will disappear, just as for
+ * a swipe down. For a player under the transcript that is not the player closing, so it is not
+ * passed on.
  * The end of the sheet's slide up lets a waiting "View Transcript" push the page
  * (modules/podcasts/playerPresented.ts).
  */
 const playerListeners = {
   transitionStart: (event: { data: { closing: boolean } }) => {
     if (event.data.closing && !transcriptCovers()) playerLeaving()
+    // A page that appears has not left. iOS can say both, one after the other, to a page whose window
+    // was taken from its scene and put back (modules/podcasts/ios/WindowGuard.swift).
+    if (!event.data.closing) playerStayed()
   },
   transitionEnd: (event: { data: { closing: boolean } }) => {
     if (!event.data.closing) playerPresented()
   },
   gestureCancel: () => playerStayed(),
 }
+
+/** Once the transcript's page has faded in, the player under it is out of sight (transcriptGate.ts). */
+const transcriptListeners = {
+  transitionEnd: (event: { data: { closing: boolean } }) => {
+    if (!event.data.closing) transcriptArrived()
+  },
+}
+
+/**
+ * The player and the transcript's page fill the glass of an open iPhone Duo, where a sheet is a card
+ * in the middle, and the page below shows while they are pulled down
+ * (apple-look/player/PullDown.tsx).
+ */
+const OVER_ALL = {
+  presentation: "transparentModal",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
 
 /** iOS's own half sheet, as high as what is in it, for the player's speed and sleep timer. */
 const PLAYER_SHEET = {
@@ -60,11 +84,8 @@ export default function PodcastsLayout() {
         name="player"
         dangerouslySingular
         options={{
-          // It fills the glass of an open iPhone Duo, where a sheet is a card in the middle, and
-          // the page below shows while it is pulled down (apple-look/player/PullDown.tsx).
-          presentation: "transparentModal",
+          ...OVER_ALL,
           animation: reduceMotion ? "fade" : "slide_from_bottom",
-          contentStyle: { backgroundColor: "transparent" },
         }}
         listeners={playerListeners}
       />
@@ -72,11 +93,14 @@ export default function PodcastsLayout() {
       <Stack.Screen name="sleep" options={PLAYER_SHEET} />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
       {/* The transcript covers the whole display, folded or open, upright or turned, and fades in
-          over the player. One page at a time, like the player (transcriptGate.ts guards the rest). */}
+          over the player, which stays where it is: with "fullScreenModal" iOS fades the player out
+          meanwhile, and the page under both shone through for a quarter of a second. One page at a
+          time, like the player (transcriptGate.ts guards the rest). */}
       <Stack.Screen
         name="transcript"
         dangerouslySingular
-        options={{ presentation: "fullScreenModal", animation: "fade" }}
+        options={{ ...OVER_ALL, animation: "fade" }}
+        listeners={transcriptListeners}
       />
     </Stack>
   )

@@ -1,18 +1,25 @@
 // LOFI-FORK: the short line that says what was just done (see FORK.md).
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import { describe, expect, it, vi } from "vitest"
 
 import { TOAST_MS, UNDO_MS, UNDO_SPOKEN_MS, createToasts } from "./toastStore"
 
 function setup() {
   const waiting: { run: () => void; ms: number; off: boolean }[] = []
-  const toasts = createToasts((run, ms) => {
-    const one = { run, ms, off: false }
-    waiting.push(one)
-    return () => {
-      one.off = true
-    }
-  })
-  return { toasts, waiting }
+  const clock = { now: 0 }
+  const toasts = createToasts(
+    (run, ms) => {
+      const one = { run, ms, off: false }
+      waiting.push(one)
+      return () => {
+        one.off = true
+      }
+    },
+    () => clock.now,
+  )
+  return { toasts, waiting, clock }
 }
 
 describe("the line that says what was done", () => {
@@ -24,6 +31,21 @@ describe("the line that says what was done", () => {
     expect(toasts.get()).toBeNull()
     toasts.show({ text: "Archived", undo: () => {} })
     expect(waiting[1]?.ms).toBe(UNDO_MS)
+  })
+
+  it("is gone before the file of an episode taken out of Up Next is", () => {
+    // Undo in the last second brought the episode back without its download.
+    const ahead = readFileSync(
+      resolve(__dirname, "../modules/podcasts/ios/PodcastDownloadAhead.swift"),
+      "utf8",
+    )
+    const seconds = Number(/undoSeconds = ([\d.]+)/.exec(ahead)?.[1])
+    expect(seconds * 1000).toBeGreaterThan(UNDO_MS)
+    expect(seconds * 1000).toBeGreaterThan(UNDO_SPOKEN_MS)
+    // Every look waits for it, not only the first one after Up Next changed: a download that ends
+    // inside those seconds looks as well.
+    expect(ahead).toContain("systemUptime < undoStandsUntil")
+    expect(ahead).not.toContain("undoStands:")
   })
 
   it("waits as long when a tap on it opens Up Next", () => {
@@ -64,6 +86,20 @@ describe("the line that says what was done", () => {
     toasts.show({ text: "Saved" })
     toasts.stay(key, UNDO_SPOKEN_MS)
     expect(waiting.at(-1)).toMatchObject({ ms: TOAST_MS, off: false })
+  })
+
+  it("gets no new time from a page that takes it over", () => {
+    const { toasts, waiting, clock } = setup()
+    toasts.show({ text: "Removed from Up Next", undo: () => {} })
+    const { key } = toasts.get()!
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    // With VoiceOver, the player is closed ten seconds later: now the tabs draw the line.
+    clock.now = 10_000
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    expect(waiting.at(-1)).toMatchObject({
+      ms: UNDO_SPOKEN_MS - 10_000,
+      off: false,
+    })
   })
 
   it("is drawn in one place, the one on top", () => {

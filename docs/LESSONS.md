@@ -988,7 +988,9 @@ One line per lesson.
 - 2026-12-26: A quick pull right after the player opened did not close it. What
   iOS calls the way of a drag begins where it took the finger for one, and on a
   busy app the finger was far by then: 38 of 302 points were counted. Count a
-  drag from where the finger came down.
+  drag from where the finger came down. The swipe beside the reader's page had
+  the same fault, found a day later: its way was 0, and the page turned back.
+  When a cause is found, look for it in every place that does the same.
 - 2026-12-26: The mini player went on showing a book whose download had been
   removed, because the book itself stays in the library. Whatever offers to play
   something has to ask for its files, not for its name.
@@ -998,3 +1000,76 @@ One line per lesson.
   quarter, and the finger was up by then. What has to happen while a finger is
   down belongs where the gesture changes, not into its target. And try the very
   first touch by itself: every later one was right.
+- 2026-12-26: A book opened at the start of its chapter instead of the last page
+  read, and that became its place. Readium goes to the place 0.2 seconds after
+  the chapter is loaded, and measures how wide a page is one frame after it. On
+  a busy phone the frame came later (1.1 seconds in the simulator), and with a
+  page of no width every place is the first page. "Wait a moment, then do it" is
+  a race: do it once more when the thing it needs is there. And check a place in
+  the middle of a chapter: our walks always opened a chapter's first page, where
+  this fault looks right.
+- 2026-12-26: A fault that was struck off came back another way. The app that
+  stayed upright on a phone turned during a slide was the test tool's doing, and
+  its mend was put away. A phone that is opened in the same half second does it
+  without the tool. When a fault turns out to be the tool's, try the ways next
+  to it before the mend goes. Slowing the slide to a fifth met it every time.
+- 2026-12-26: "No Shows Found" lay under the keyboard on every position of the
+  phone, and six rounds of checks did not see it: we looked at it after a fold
+  or with the keyboard away, never right after typing. Look at a page the way
+  one comes to it, with the keyboard, the bubble or the menu that is still there
+  then.
+- 2026-12-26: The list of Podcasts' search began at its top for other words, and
+  the one of Books' did not. A rule that is found for one of two pages alike
+  belongs in code that both use.
+- 2026-12-26: "Undo" stood for four seconds, and what it had to bring back was
+  deleted after three by a timer in another language. When a line offers a way
+  back, look for everything that acts on the same step meanwhile, and let a test
+  hold the two times against each other. The first mend made the timer longer,
+  and with it the wait of all the good things that hung on it: part what may
+  happen soon from what has to wait.
+- 2026-12-27: A tap that took a fifth of a second did nothing on rows and tiles
+  that have a menu when they are held. iOS asks for that menu 0.15 seconds after
+  the finger came down, and the row took the question for a hold. Our walks only
+  knew quick taps. Try each thing that can be tapped with a slow finger too.
+- 2026-12-27: Another height of the reader's page moves every cut between its
+  pages, and by how much can't be reckoned: WebKit moves whole lines, and the
+  space between two paragraphs goes where a page ends. So the script tries,
+  looks where the line stands now, and tries again. WebKit on Linux (WebKitGTK)
+  cuts as iOS does and does hundreds of steps in minutes; Chrome cuts
+  differently.
+- 2026-12-27: Five hundred steps through made-up chapters found nothing more,
+  and one real fault was left: a book whose words stand in no paragraph went
+  back a page with each change. All our chapters were made of paragraphs. Try
+  the odd ones: words right in the body, tables, drop caps, a page that is a
+  picture.
+- 2026-12-27: The first mend for a window that iOS had left on its side was
+  written from what the code said, and the walks that should prove it never met
+  that state. When one did, the app lay there turned and cut off. A mend for a
+  state that is hard to meet is proved only when the state was met. So first
+  make it easy to meet (iOS's slow motion until the fold, `slow=slide`), then
+  try all the ways one can think of side by side in one trial: one of seven
+  held.
+- 2026-12-27: Right after the reader's bars went, a page that was turned back
+  was not taken as the new place. The page asked whether the sentence it knew
+  could still be seen, and took that for "nobody turned the page". But a page
+  that has just got higher shares lines with the one before it. Ask who moved
+  the page, not what is still on it.
+- 2026-12-27: Home shone through for a quarter of a second whenever the
+  transcript came or went, for as long as the player had been a see-through page
+  (since TestFlight 95). No picture of a finished page shows that. Film every
+  way in and out once in iOS's slow motion (`slow=on`, `film=closed`).
+- 2026-12-27: The first swipe in a book did nothing in eight walks. I took it
+  for the web page's listeners, then for the simulator's start. Both guesses
+  were wrong. A line for every move of the page, with who asked for it, showed
+  it in one walk: the app's very first touch comes late there, and the page
+  follows. Let the tool say what happens before looking for a cause in the code.
+- 2026-12-27: A page that was hidden with `opacity: 0` came back without the
+  glass behind two of its buttons when the phone had been opened meanwhile. Move
+  a page with glass out of sight instead. My first repair passed its test and
+  Fable's reading, and the walk showed that it did not hold and took the glass
+  off the page above as well. Walk through a repair before believing it.
+- 2026-12-27: After the phone was opened and closed over the player, its cover
+  stayed a tenth too small (in every build since 95). React Native told two
+  drawings of the title in one step. The second one was held against what the
+  page had been drawn with, looked like nothing new, and was dropped. Compare
+  inside the function that `setState` is given, never in the event's handler.

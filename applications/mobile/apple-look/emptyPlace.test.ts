@@ -3,7 +3,12 @@ import { join } from "node:path"
 
 import { describe, expect, it } from "vitest"
 
-import { capsuleColors, offTheFold, underTheFold } from "./emptyPlace"
+import {
+  capsuleColors,
+  offTheFold,
+  overTheKeyboard,
+  underTheFold,
+} from "./emptyPlace"
 import { halvesOf } from "./foldRules"
 import { SCREENS } from "./lookRules"
 import { type Tone, coverTone } from "./tone"
@@ -52,6 +57,32 @@ describe("what an empty page says on a phone that stands half folded", () => {
     expect(underTheFold(open, 600)).toBeNull()
     expect(underTheFold(closed, 600)).toBeNull()
     expect(underTheFold(iphone, 700)).toBeNull()
+  })
+})
+
+describe("what an empty page says while one types", () => {
+  const closed = { width: 466, height: 678, left: 0, right: 84 }
+  const upright = { width: 669, height: 951, left: 0, right: 0 }
+
+  it("stands over the keyboard, which hid it with its button", () => {
+    // The room ends 72 over the edge beside a strip, 139 where the tab bar lies. The keyboard's
+    // heights are what iOS gave on each window.
+    expect(overTheKeyboard(closed, 304, false)).toBe(232)
+    expect(overTheKeyboard(open, 264, false)).toBe(192)
+    expect(overTheKeyboard(upright, 350, false)).toBe(211)
+  })
+
+  it("stands over the fold on a phone that stands half folded, with the keyboard under it", () => {
+    expect(overTheKeyboard(upright, 350, true)).toBe(336.5)
+    // The room above it is the message's own, so it does not look for one under the fold.
+    expect(underTheFold(upright, 951 - 100 - 139 - 336.5)).toBeNull()
+    // Bent the other way the keyboard lies across the fold, as the page does.
+    expect(overTheKeyboard(open, 264, true)).toBe(192)
+  })
+
+  it("stays where it is without a keyboard", () => {
+    expect(overTheKeyboard(closed, 0, false)).toBe(0)
+    expect(overTheKeyboard(upright, 0, true)).toBe(0)
   })
 })
 

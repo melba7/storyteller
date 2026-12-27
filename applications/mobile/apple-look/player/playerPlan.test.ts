@@ -1,6 +1,10 @@
+import { readFileSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import {
+  type DrawnTitle,
   HEADING_ROW,
   PAUSED,
   type PlayerContent,
@@ -8,6 +12,7 @@ import {
   ROW,
   SKIP_AD,
   UNDER_HEAD,
+  drawnTitle,
   headHeight,
   lastRowPlaces,
   listRoom,
@@ -404,6 +409,25 @@ describe("a title that was drawn", () => {
     expect(titleLinesFor(drawn.title, 319, 1.118)).toBe(2)
     expect(linesIn(319)).toBe(1)
     expect(linesIn(242)).toBe(2)
+  })
+
+  it("has the lines it was drawn in last, also when two drawings are told in one step", () => {
+    // As an iPhone Duo opens, iOS takes its strip away for a moment: "…" stands beside the title,
+    // which breaks into two lines, and is back in one before the page has heard of the two.
+    const broken = { ...drawn, lines: 2, length: 290 }
+    const last = [broken, { ...drawn }].reduce<DrawnTitle | null>(
+      drawnTitle,
+      drawn,
+    )
+    expect(last?.lines).toBe(1)
+    // So each one is held against the one before it, and not against what the page was drawn with.
+    expect(readFileSync(join(__dirname, "usePlayerPlan.ts"), "utf8")).toMatch(
+      /setDrawn\(\(last\) =>\s*drawnTitle\(last, \{/,
+    )
+  })
+
+  it("is not taken for a new one when it is drawn as before", () => {
+    expect(drawnTitle(drawn, { ...drawn, length: 283.4 })).toBe(drawn)
   })
 
   it("is guessed anew when it is another one, or the text size is", () => {

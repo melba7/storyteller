@@ -122,6 +122,20 @@ export function orderAfterMove(
   ).flatMap((id) => byId.get(id) ?? [])
 }
 
+/**
+ * Where an episode goes back to that was taken out at `place`, before `next`. Up Next may have gone
+ * on or been moved meanwhile, so it stands before the same one again, and at the end if it was last.
+ */
+export function placeBack(
+  items: readonly UpNextItem[],
+  place: number,
+  next: string | undefined,
+): number {
+  if (next === undefined) return items.length
+  const at = items.findIndex((item) => item.id === next)
+  return at < 0 ? place : at
+}
+
 /** Whether the episode is in the queue. */
 export function isQueued(items: readonly UpNextItem[], id: string): boolean {
   return items.some((item) => item.id === id)

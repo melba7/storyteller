@@ -173,11 +173,13 @@ describe("rgbOf", () => {
 
 describe("the words in the search field", () => {
   it("are all there where they fit, and never cut off", () => {
-    // Mo's text is one step larger than the design's: the closed phone, then the right half.
-    expect(fieldWords(287, 1.12)).toBe("Search episodes and transcripts")
-    expect(fieldWords(265, 1.12)).toBe("Episodes and transcripts")
-    expect(fieldWords(265, 1)).toBe("Search episodes and transcripts")
-    expect(fieldWords(265, 1.5)).toBe("Search")
+    // Mo's text is one step larger than the design's: an iPhone, then the closed Duo, whose field has
+    // 280 points for words. The longest need 284 there, and lost half of their last letter.
+    expect(fieldWords(370, 1.12)).toBe("Search episodes and transcripts")
+    expect(fieldWords(342, 1.12)).toBe("Episodes and transcripts")
+    expect(fieldWords(342, 1)).toBe("Search episodes and transcripts")
+    expect(fieldWords(320, 1.12)).toBe("Episodes and transcripts")
+    expect(fieldWords(320, 1.5)).toBe("Search")
   })
 })
 

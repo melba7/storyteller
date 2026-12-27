@@ -8,8 +8,10 @@ interface Capsule {
   ink: string
 }
 
-/** The mini player and the tab bar, over which a page's free room ends (podcasts/ListState.tsx). */
+/** The mini player and the tab bar, over which a page's free room ends. */
 const BARS = 139
+/** The mini player alone: beside a strip the tabs stand in it. */
+const BARS_BESIDE_STRIP = 72
 
 /** A page is at least this part of the open window wide. A sheet is 651 of 951. */
 const PAGE_FROM = 0.8
@@ -34,6 +36,28 @@ export function offTheFold(room: Room, width: number): number {
 export function underTheFold(room: Room, height: number): number | null {
   const fold = lyingFold(room)
   return fold === null || height <= fold ? null : room.height - fold - BARS
+}
+
+/** How far over the window's end a page's free room ends. */
+export function barsUnder({ left, right }: Room): number {
+  return left + right > 0 ? BARS_BESIDE_STRIP : BARS
+}
+
+/**
+ * How much a message keeps free at the end of its room for the keyboard, which is still up when a
+ * search finds nothing. On a phone that stands half folded it stands over the fold: what the
+ * keyboard leaves under it is too low.
+ */
+export function overTheKeyboard(
+  room: Room,
+  keyboard: number,
+  bent: boolean,
+): number {
+  if (keyboard === 0) return 0
+  const fold = bent ? lyingFold(room) : null
+  const taken =
+    fold === null ? keyboard : Math.max(keyboard, room.height - fold)
+  return Math.max(0, taken - barsUnder(room))
 }
 
 /**

@@ -1,7 +1,10 @@
 // LOFI-FORK: the empty sides beside a book's page turn it too (see docs/POLISH-DESIGN.md, FORK.md).
 import { View } from "react-native"
 import { Gesture, GestureDetector } from "react-native-gesture-handler"
+import { useSharedValue } from "react-native-reanimated"
 import { scheduleOnRN } from "react-native-worklets"
+
+import { sideSwipe } from "./sideSwipe"
 
 interface Turns {
   onBack: () => void
@@ -37,13 +40,8 @@ function Side({
     "worklet"
     scheduleOnRN(onTap)
   })
-  const swipe = Gesture.Pan()
-    .activeOffsetX([-10, 10])
-    .failOffsetY([-14, 14])
-    .onEnd((event) => {
-      "worklet"
-      scheduleOnRN(event.translationX < 0 ? onNext : onBack)
-    })
+  const from = useSharedValue(0)
+  const swipe = sideSwipe({ from, onBack, onNext })
   return (
     <GestureDetector gesture={Gesture.Race(swipe, tap)}>
       <View className="absolute top-0 bottom-0" style={{ [at]: 0, width }} />

@@ -41,14 +41,23 @@ on:
       parts:
         description:
           "Which parts to run, separated by spaces: flows (the seven flows
-          above), tour (pictures of the screens, each menu opened and closed)
-          and duo (the Podcasts pages on the iPhone Duo)."
+          above), tour (pictures of the screens, each menu opened and closed),
+          duo (the Podcasts pages on the iPhone Duo) and walks (the walks
+          below)."
         type: string
         default: "flows tour duo"
       tour_flows:
         description:
           Which flows of the picture tour to run, for example "books-home
           books-page". Empty runs all of them.
+        type: string
+        default: ""
+      walks:
+        description:
+          For the part "walks", lines of steps for
+          tools/fork/ui-checks/duo-steps.sh with ";" between them, for example
+          "library=look page=player wait=2 shot". It stands in for the helper on
+          Mo's Mac.
         type: string
         default: ""
       appearance:
@@ -74,7 +83,8 @@ permissions:
 concurrency:
   group:
     ui-checks-${{ github.sha }}-${{ inputs.parts }}-${{ inputs.flows }}-${{
-    inputs.tour_flows }}-${{ inputs.appearance }}
+    inputs.tour_flows }}-${{ inputs.appearance }}-${{ inputs.walks &&
+    github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -89,7 +99,7 @@ jobs:
     # GitHub's Apple-silicon Macs are sometimes too busy to take a job for
     # hours; a run started by hand can pick an Intel Mac instead.
     runs-on: ${{ inputs.macos || 'xcode-27' }}
-    timeout-minutes: 120
+    timeout-minutes: 180
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       EXPO_IMAGE_UTILS_NO_SHARP: "1"
@@ -99,6 +109,7 @@ jobs:
       SELECTORS: ${{ inputs.selectors || 'auto' }}
       TOUR_FLOWS: ${{ inputs.tour_flows }}
       APPEARANCE: ${{ inputs.appearance || 'light' }}
+      WALKS: ${{ inputs.walks }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -229,6 +240,12 @@ jobs:
         run: |
           tools/fork/ui-checks/duo-look.sh --app "$APP_PATH" \
             --selectors "$SELECTORS" --results "$RUNNER_TEMP/ui-check-results"
+      # Walks that are written in the field "walks": taps, folds and pictures on the iPhone Duo.
+      - name: Walk through the app on the iPhone Duo
+        if: always() && env.APP_PATH != '' && contains(inputs.parts, 'walks')
+        run: |
+          tools/fork/ui-checks/walks.sh --app "$APP_PATH" \
+            --results "$RUNNER_TEMP/ui-check-results" --walks "$WALKS"
       - name: Write the summary
         if: always()
         run: |

@@ -303,6 +303,11 @@ class EPUBView: ExpoView {
     private let scrollLayoutBehavior = ScrollEPUBLayoutBehavior()
     private var initialLocatorEmissionInProgress = false
     private var resizedAt = Date.distantPast // LOFI-FORK
+    // LOFI-FORK: the sentence that is read aloud now
+    private var spokenSentence: String? {
+        guard let props, props.isPlaying else { return nil }
+        return props.locator?.locations.fragments.first
+    }
 
     private func javascriptStringLiteral(_ value: String) -> String {
         guard let data = try? JSONEncoder().encode(value),
@@ -708,7 +713,11 @@ class EPUBView: ExpoView {
         }
 
         let propLocator = props?.locator
-        let isPropLocatorOnPage = await propLocatorVisibility(
+        // LOFI-FORK: a page the reader turned back to can still show the sentence the app knows, right
+        // after the bars went or came. It was not told then, and Play began a page too late.
+        let turned = await epubNav.evaluateJavaScript("Boolean(globalThis.readium?.wasTurned?.())")
+        let wasTurned = (try? turned.get()) as? Bool ?? false
+        let isPropLocatorOnPage = wasTurned ? false : await propLocatorVisibility(
             propLocator,
             currentLocator: currentLocator,
             navigator: epubNav
@@ -760,6 +769,17 @@ class EPUBView: ExpoView {
             if scrollAfterNavigation {
                 await self.scrollFragmentIntoView(locator: locator)
             }
+        }
+    }
+
+    // LOFI-FORK: a touch beside the page, or a key, turns it too. The page sees no finger then, and in
+    // the second after it got another size it took such a turn for the fold's and went back.
+    func turn(forward: Bool) async {
+        _ = await navigator?.evaluateJavaScript("globalThis.readium?.readerTurns?.()")
+        if forward {
+            await navigator?.goForward(options: .animated)
+        } else {
+            await navigator?.goBackward(options: .animated)
         }
     }
 
@@ -1026,6 +1046,14 @@ class EPUBView: ExpoView {
 
         // LOFI-FORK: see `locationDidChange`
         if navigatorView.frame.size != bounds.size { resizedAt = Date() }
+        // LOFI-FORK: a page of another size ends with other words, so the sentence that is read aloud
+        // may go on over the page only now. The turn in its middle is timed again once the page rests.
+        if navigatorView.frame.size != bounds.size, let sentence = spokenSentence {
+            Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                if self?.spokenSentence == sentence { self?.handleClipChanged(fragmentId: sentence) }
+            }
+        }
         navigatorView.frame = bounds
     }
 
@@ -1452,11 +1480,12 @@ extension EPUBView: EPUBNavigatorDelegate {
         """
 
         // LOFI-FORK: two pages where one lies on each side of the fold, one page elsewhere, and the
-        // place stays when the page gets another size (LofiReaderPage.swift).
+        // place stays when the page gets another size (LofiReaderPage.swift, LofiFirstLine.swift).
         // The semicolons end the statement above. Without them it called these functions and stopped.
         if traitCollection.userInterfaceIdiom == .phone {
             scriptSource += "\n;" + LofiReaderPage.pages
         }
+        scriptSource += "\n;" + LofiFirstLine.script
         scriptSource += "\n;" + LofiReaderPage.keepPlace
 
         // LOFI-FORK: the pages of a book of pictures stand in frames of the page that is loaded, and

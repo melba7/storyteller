@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { useMemo, useRef, useState } from "react"
+import { useMemo, useState } from "react"
 import { FlatList, ScrollView, View } from "react-native"
 
 import { AfterStart } from "@/apple-look/AfterStart"
@@ -11,6 +11,7 @@ import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { Segments } from "@/apple-look/Segments"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
+import { useFromTop, useSearchWords } from "@/apple-look/useSearchWords"
 import { readSearchAhead } from "@/modules/podcasts/db"
 import { isFollowLink, searchesToo } from "@/modules/podcasts/followLinkText"
 import { type FoundItem } from "@/modules/podcasts/searchList"
@@ -19,6 +20,7 @@ import { type SpokenResult } from "@/modules/podcasts/spokenSearch"
 
 import { CategoryTiles } from "./CategoryTiles"
 import { FollowLinkRow } from "./FollowLinkRow"
+import { InTheRoom, useFreeHeight } from "./ListState"
 import { ResultHeading, ResultsSkeleton, Sides } from "./ResultRow"
 import { ScreenBar } from "./ScreenBar"
 import { FoundEpisodeItem, useFoundEpisodes } from "./SearchEpisodes"
@@ -67,8 +69,11 @@ export function Search() {
   const statusBarStyle = useStatusBarStyle()
   useKeyboardAhead()
   const beside = useStandingFold() !== null
+  const room = useFreeHeight()
   const [part, setPart] = useState<Part>("podcasts")
-  const [term, setTerm] = useState("")
+  const list = useFromTop()
+  const left = useFromTop()
+  const { term, search } = useSearchWords("podcasts", [list, left])
   const [chosen, setChosen] = useState<string | null>(null)
   const typed = term.trim() !== ""
   const link = isFollowLink(term)
@@ -82,17 +87,6 @@ export function Search() {
     () => new Map((library ?? []).map((show) => [show.id, show])),
     [library],
   )
-
-  // Other words or another part start at the top: a list that was scrolled is made anew.
-  const [round, setRound] = useState(0)
-  const top = useRef<number | null>(null)
-  const scrolled = useRef(false)
-  function fromTop() {
-    if (!scrolled.current) return
-    scrolled.current = false
-    top.current = null
-    setRound((old) => old + 1)
-  }
 
   const found = shows.shows.length > 0
   const group =
@@ -117,6 +111,12 @@ export function Search() {
     }))
   })()
 
+  /** The other part has other rows, also when what a page says when it is empty asks for it. */
+  function choose(next: Part) {
+    list.fromTop()
+    left.fromTop()
+    setPart(next)
+  }
   const problem = shows.searching ? null : (shows.error ?? episodes.error)
   function again() {
     shows.retry()
@@ -133,10 +133,7 @@ export function Search() {
         items={PARTS}
         chosen={part}
         label="What to search"
-        onChoose={(id) => {
-          fromTop()
-          setPart(id)
-        }}
+        onChoose={choose}
       />
       {/* A link is never searched for, so it can be followed from either part. */}
       {link && (part === "podcasts" || searched === "") ? (
@@ -161,31 +158,44 @@ export function Search() {
       note
     ) : null
 
+  // The list is as wide as the window: what it says when it is empty stands in its own half.
   function nothing() {
     if (!typed || searched === "") return undefined
     if (part === "transcripts") {
       if (spoken.searching) return <SearchPart rows={5} first={beside} />
       if (spoken.error) {
-        return <SearchFailed problem={spoken.error} onRetry={spoken.retry} />
+        return (
+          <InTheRoom>
+            <SearchFailed problem={spoken.error} onRetry={spoken.retry} />
+          </InTheRoom>
+        )
       }
-      return <SpokenNothing onPodcasts={() => setPart("podcasts")} />
+      return (
+        <InTheRoom>
+          <SpokenNothing onPodcasts={() => choose("podcasts")} />
+        </InTheRoom>
+      )
     }
     if (episodes.searching) return <SearchPart rows={5} first={beside} />
     if (problem) {
       return (
-        <SearchFailed
-          problem={problem}
-          onRetry={again}
-          onTranscripts={() => setPart("transcripts")}
-        />
+        <InTheRoom>
+          <SearchFailed
+            problem={problem}
+            onRetry={again}
+            onTranscripts={() => choose("transcripts")}
+          />
+        </InTheRoom>
       )
     }
     if (shows.searching) return undefined
     return (
-      <SearchNothing
-        shows={found}
-        onTranscripts={() => setPart("transcripts")}
-      />
+      <InTheRoom>
+        <SearchNothing
+          shows={found}
+          onTranscripts={() => choose("transcripts")}
+        />
+      </InTheRoom>
     )
   }
 
@@ -195,11 +205,13 @@ export function Search() {
         left={
           typed ? (
             <ScrollView
+              key={left.round}
               className="bg-background flex-1"
               contentInsetAdjustmentBehavior="automatic"
               contentContainerStyle={{ paddingBottom: SPACE.shelves }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
+              {...left.drags}
             >
               {control}
               {part === "podcasts" ? (
@@ -210,7 +222,7 @@ export function Search() {
                     items={spoken.results}
                     chosen={group?.episode.id ?? null}
                     onChoose={(id) => {
-                      fromTop()
+                      list.fromTop()
                       setChosen(id)
                     }}
                   />
@@ -221,7 +233,7 @@ export function Search() {
         }
       >
         <FlatList<Item>
-          key={round}
+          key={list.round}
           className="bg-background flex-1"
           data={items}
           initialNumToRender={8}
@@ -229,18 +241,14 @@ export function Search() {
           windowSize={7}
           keyExtractor={(item) => item.key}
           contentInsetAdjustmentBehavior="automatic"
+          // What it says stands in the middle of what the bars and the mini player leave.
           contentContainerStyle={{
-            flexGrow: 1,
-            paddingBottom: SPACE.shelves,
+            minHeight: room,
+            paddingBottom: typed && items.length === 0 ? 0 : SPACE.shelves,
           }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
-          onScrollBeginDrag={({ nativeEvent }) => {
-            top.current ??= nativeEvent.contentOffset.y
-          }}
-          onScrollEndDrag={({ nativeEvent }) => {
-            scrolled.current = nativeEvent.contentOffset.y > (top.current ?? 0)
-          }}
+          {...list.drags}
           ListHeaderComponent={
             !typed ? (
               <View>
@@ -302,15 +310,8 @@ export function Search() {
         autoCapitalize="none"
         hideWhenScrolling={false}
         onFocus={readSearchAhead}
-        onChangeText={(event) => {
-          const { text } = event.nativeEvent
-          if (text.trim() !== term.trim()) fromTop()
-          setTerm(text)
-        }}
-        onCancelButtonPress={() => {
-          fromTop()
-          setTerm("")
-        }}
+        onChangeText={(event) => search(event.nativeEvent.text)}
+        onCancelButtonPress={() => search("")}
       />
     </>
   )

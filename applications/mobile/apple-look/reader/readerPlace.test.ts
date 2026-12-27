@@ -1,10 +1,15 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
+
 import { describe, expect, it } from "vitest"
 
 import {
   type Low,
+  type ReaderPlace,
   lineForm,
   lineWidth,
   messageRoom,
+  pageWith,
   readerPlace,
 } from "./readerPlace"
 
@@ -15,6 +20,8 @@ const UPRIGHT = { width: 669, height: 951 }
 const HALF = { width: 470, height: 669 }
 const LYING = { width: 678, height: 466 }
 const IPHONE = { width: 402, height: 874 }
+
+const IPHONE_SIDE = { width: 874, height: 402 }
 
 /** Every window the reader can have, with what iOS says about it. */
 const windows = {
@@ -27,7 +34,7 @@ const windows = {
   splitRight: readerPlace(HALF, { ...none, right: 84 }, "trailing"),
   iphone: readerPlace(IPHONE, { ...none, top: 62, bottom: 34 }, null),
   iphoneSide: readerPlace(
-    { width: 874, height: 402 },
+    IPHONE_SIDE,
     { top: 0, bottom: 20, left: 62, right: 62 },
     null,
   ),
@@ -85,9 +92,82 @@ describe("the reader's page", () => {
     expect(page.left).toBe(84)
   })
 
+  it("is two pages only at both sides of the fold, or on an iPhone's side", () => {
+    // The rule is in the styles that the page gets. An upright page is nearly as wide as it is high,
+    // now that it ends above the hand.
+    const [, from, wide, high] =
+      /min-width: (\d+)px\) and \(min-aspect-ratio: (\d+)\/(\d+)\) \{\s+html:root \{ --RS__colCount: 2/
+        .exec(
+          readFileSync(
+            resolve(
+              __dirname,
+              "../../modules/readium/ios/LofiReaderPage.swift",
+            ),
+            "utf8",
+          ),
+        )!
+        .map(Number)
+    const isTwo = (window: typeof OPEN, { page }: ReaderPlace) => {
+      const width = window.width - page.left - page.right
+      const height = window.height - page.top - page.bottom
+      return width >= from! && width / height >= wide! / high!
+    }
+    expect(isTwo(OPEN, windows.open)).toBe(true)
+    expect(isTwo(OPEN, windows.half)).toBe(true)
+    expect(isTwo(IPHONE_SIDE, windows.iphoneSide)).toBe(true)
+    expect(isTwo(UPRIGHT, windows.upright)).toBe(false)
+    expect(isTwo(LYING, windows.closedSide)).toBe(false)
+    // The same phone with everything on it larger (iOS's "Larger Text" display).
+    const larger = { width: 612, height: 870 }
+    expect(isTwo(larger, readerPlace(larger, none, null))).toBe(false)
+  })
+
   it("keeps the strip free, also where iOS does not count it", () => {
     expect(windows.closed.page).toMatchObject({ left: 0, right: 84 })
     expect(windows.splitLeft.page).toMatchObject({ left: 84, right: 0 })
+  })
+})
+
+describe("the part under the page where the hand holds the phone", () => {
+  const { upright, ...others } = windows
+  const insets = { ...none, top: 76, bottom: 29 }
+
+  it("is as high as a thumb is wide, on an open phone held upright", () => {
+    // 6 points are a millimetre of its glass, and its frame has 3.5 more.
+    expect(upright.hand / 6.04 + 3.5).toBeGreaterThan(25)
+    // The bar stands on it, and the words end above the bar.
+    expect(upright.line).toMatchObject({ bottom: 132, height: 48 })
+    expect(upright.page.bottom).toBe(192)
+  })
+
+  it("is the same on a phone that is half folded, so that no word moves", () => {
+    expect(readerPlace(UPRIGHT, insets, null, true)).toEqual(upright)
+  })
+
+  it("stays empty when the bars are away, and the words get only their room", () => {
+    expect(pageWith("away", upright, insets)).toEqual({
+      ...upright.page,
+      bottom: upright.hand,
+    })
+    expect(pageWith("shown", upright, insets)).toBe(upright.page)
+  })
+
+  it("stays empty under a page that the bars may lie over", () => {
+    expect(pageWith("over", upright, insets)).toMatchObject({
+      top: 76,
+      bottom: 132,
+    })
+    expect(
+      pageWith("over", windows.iphone, { ...none, top: 62, bottom: 34 }),
+    ).toMatchObject({ top: 62, bottom: 34 })
+  })
+
+  it("is not there in any other window, where a tap moves no word", () => {
+    for (const place of Object.values(others)) {
+      expect(place.hand).toBe(0)
+      expect(place.line.bottom).toBe(24)
+      expect(pageWith("away", place, none)).toBe(place.page)
+    }
   })
 })
 
@@ -178,8 +258,8 @@ describe("the bar at the bottom", () => {
   it("has no words of the book under it in any window", () => {
     for (const { page, line } of Object.values(windows)) {
       expect(page.bottom).toBeGreaterThanOrEqual(line.bottom + line.height + 8)
-      // The page ended 94 above the window's edge while a track stood over the glass.
-      expect(page.bottom).toBeLessThan(94)
+      // The page ended 70 above the bar's lower edge while a track stood over the glass.
+      expect(page.bottom).toBeLessThan(line.bottom + 70)
     }
   })
 

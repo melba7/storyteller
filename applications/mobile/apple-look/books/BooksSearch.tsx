@@ -10,7 +10,7 @@ import {
   Tag,
   User,
 } from "lucide-react-native"
-import { useMemo, useState } from "react"
+import { useMemo } from "react"
 import { FlatList, StyleSheet, View } from "react-native"
 
 import { Halves, useStandingFold } from "@/apple-look/Halves"
@@ -19,6 +19,7 @@ import { SectionSwitch } from "@/apple-look/SectionSwitch"
 import { type BookGroup, bookGroupHref } from "@/apple-look/bookRoutes"
 import { SPACE } from "@/apple-look/look"
 import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
+import { useFromTop, useSearchWords } from "@/apple-look/useSearchWords"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -109,7 +110,9 @@ function groupItems(groups: FoundGroup[], first: boolean): Item[] {
  */
 export function BooksSearch() {
   useKeyboardAhead()
-  const [term, setTerm] = useState("")
+  const list = useFromTop()
+  const left = useFromTop()
+  const { term, search } = useSearchWords("books", [list, left])
   const typed = term.trim() !== ""
   const beside = useStandingFold() !== null
   const { books } = useBooks()
@@ -131,6 +134,7 @@ export function BooksSearch() {
         left={
           halves ? (
             <FlatList
+              key={left.round}
               className="bg-background flex-1"
               data={bookItems(found)}
               keyExtractor={({ key }) => key}
@@ -141,11 +145,13 @@ export function BooksSearch() {
               contentContainerStyle={{ paddingBottom: SPACE.shelves }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
+              {...left.drags}
             />
           ) : null
         }
       >
         <FlatList
+          key={list.round}
           className="bg-background flex-1"
           data={typed ? items : []}
           keyExtractor={({ key }) => key}
@@ -154,13 +160,14 @@ export function BooksSearch() {
           windowSize={7}
           contentInsetAdjustmentBehavior="automatic"
           // What it says stands in the middle of what the bars and the mini player leave.
-          contentContainerStyle={
-            typed || tags.length > 0
-              ? { flexGrow: 1, paddingBottom: SPACE.shelves }
-              : { minHeight: room }
-          }
+          contentContainerStyle={{
+            minHeight: room,
+            paddingBottom:
+              (typed ? items.length : tags.length) > 0 ? SPACE.shelves : 0,
+          }}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
+          {...list.drags}
           ListHeaderComponent={
             typed ? undefined : (
               <View>
@@ -205,8 +212,8 @@ export function BooksSearch() {
         placeholder="Search Books"
         autoCapitalize="none"
         hideWhenScrolling={false}
-        onChangeText={(event) => setTerm(event.nativeEvent.text)}
-        onCancelButtonPress={() => setTerm("")}
+        onChangeText={(event) => search(event.nativeEvent.text)}
+        onCancelButtonPress={() => search("")}
       />
     </>
   )

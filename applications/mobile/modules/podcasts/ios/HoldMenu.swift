@@ -36,8 +36,14 @@ final class HoldMenu: NSObject, UIContextMenuInteractionDelegate {
     guard let view, !list.json.isEmpty else { return nil }
     // The "…" of a row opens the same menu by itself.
     if view.hitTest(location, with: nil) is UIButton { return nil }
-    // Letting go would also be a tap on the row for React Native.
-    PageSwipeGuard.endPress(under: view)
+    // Once iOS has decided on the menu, letting go would also be a tap on the row for React Native.
+    // iOS asks here much sooner, about 0.15 seconds after the finger came down, and until it has
+    // decided a finger that goes is a tap: one that was not quick did nothing.
+    if let decides = SlowTapGuard.decision(on: interaction) {
+      PageSwipeGuard.endPress(with: decides)
+    } else {
+      PageSwipeGuard.endPress(under: view)
+    }
     return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
       guard let self else { return nil }
       return self.list.menu(onSelect: self.onSelect)

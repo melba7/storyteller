@@ -175,6 +175,14 @@ build, and costs nothing because the repository is public. When it ends, the
 recordings, screenshots and logs are in the run's artifact `ui-check-results`,
 kept for 14 days, and the summary is on the run's page.
 
+With `walks` in "parts" it stands in for the helper on Mo's Mac when that can't
+be reached: "walks" takes lines of steps for `duo-steps.sh`, with ";" between
+them, and `walks.sh` goes through them one after the other. Their logs,
+pictures, films and lists of what stood where are in the job's log too, between
+`=== IMAGE name BEGIN` and `=== IMAGE END`. The simulator is started once and
+stays on, and the first walk waits up to two minutes for the Mac to be calm,
+because touches come late on a busy one. GitHub's Macs often stay busy.
+
 ## What a simulator cannot show
 
 - The on-device model and speech recognition. A Mac's model is not the phone's,
@@ -258,6 +266,7 @@ simulator the way Xcode's Device Hub does (the service
     duo-touch -d UDID press 300 200 1.2
     duo-touch -d UDID swipe 400 500 400 150 0.3
     duo-touch -d UDID double 300 200
+    duo-touch -d UDID two 334 900 520 400 150 400 0.4
     duo-touch -d UDID type "harbour" key return
     duo-touch -d UDID screen
 
@@ -265,8 +274,12 @@ X and Y are points of the screen as it is seen: 951 x 669 on the open Duo, 669 x
 951 when it is turned upright, 466 x 678 closed. It asks the simulator which
 screen is on and how it is turned (`xcrun devicectl device info displays`);
 `--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
-Several steps in one call go over one connection. Touches in the status bar's
-strip and closer than about 5 points to an edge do not reach the app.
+The scripts do that by themselves after a fold and a turn (`POSE` in `duo.sh`),
+because a busy Mac often gives no answer. Several steps in one call go over one
+connection. `two` rests a finger at the first point, as the hand that holds the
+phone, and a second later another one swipes between the other two points.
+Touches in the status bar's strip and closer than about 5 points to an edge do
+not reach the app.
 
 `duo-eyes.m` is put into the app at its start (`DYLD_INSERT_LIBRARIES`, as
 `freeze.m`). It writes down every touch the app gets and, when asked, everything
@@ -283,9 +296,14 @@ each step, with a picture after it:
 first lines name all the words. With it a fault can be tried again without a new
 script. Its word `touches` prints which touches reached the app since the last
 time, and which of iOS's gestures took them. A swipe that does nothing says
-there what became of it. Its library has only podcasts; with `library=look` as
-the first word it is the one of `look.sh`, with books, playlists and downloads,
-and `page=NAME` opens a page of `look-pages.mjs`.
+there what became of it: "late" is how long the touch waited for a busy app,
+"page" where the page stood when the drag began and ended. The first touch after
+the app's start is slow: a book's page follows it only half a second later, so
+touch something before a swipe that counts. Its library has only podcasts; with
+`library=look` as the first word it is the one of `look.sh`, with books,
+playlists and downloads, and `page=NAME` opens a page of `look-pages.mjs`.
+`slow=slide meet=player,1` opens the phone while the player still slides in,
+which no hand and no other word meets.
 
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long
@@ -452,8 +470,10 @@ it always used.
 
 `sims.sh` names the simulators these checks have made on the Mac, with the room
 each of them takes. `sims.sh clear=lane-3,lane-4` throws away those whose names
-hold one of the words; a check that needs one makes it again. Simulators with
-other names are never touched.
+hold one of the words; a check that needs one makes it again.
+`sims.sh rest=lane-1-Duo` only ends them, for a Mac that is too busy: a
+simulator that is on has some 200 programs of its own. Simulators with other
+names are never touched.
 
 ## Fast pictures of every page
 

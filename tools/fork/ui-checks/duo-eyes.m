@@ -5,7 +5,8 @@
 // It writes two files into the app's own folder for passing things (tmp/duo-eyes):
 //   touches.log  one line for every finger that comes down or goes up, where iOS says it was, one
 //                for who watches it, and one for every gesture that begins, ends or gives up, so one
-//                can read who took it
+//                can read who took it. Also one for every change of the app's window: its size, where
+//                its corner lies in the scene, and which page is just coming or leaving
 //   tree.json    everything on the screen that has a name, with its place, written each time the
 //                Mac sends the notice "duo.eyes.look" (xcrun simctl spawn UDID notifyutil -p ...)
 // Places are points of the screen as it is seen, the same that duo-touch takes.
@@ -99,6 +100,14 @@ static useconds_t busy(void) {
   return (useconds_t)MAX(0, MIN(2000, words.intValue)) * 1000;
 }
 
+// How fast the app's pages slide: what "slides=" of duo-steps.sh wrote, 1 when nothing is. A fold that
+// comes some time after a touch still meets a slide that is five times as slow.
+static float slideSpeed(void) {
+  NSString *file = [folder() stringByAppendingPathComponent:@"slides"];
+  NSString *words = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil];
+  return words.floatValue > 0 ? words.floatValue : 1;
+}
+
 // Every touch passes here on its way into the app.
 static void (*sendBefore)(id, SEL, UIEvent *);
 static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
@@ -110,7 +119,10 @@ static void sendAndNote(UIApplication *app, SEL _cmd, UIEvent *event) {
                         : touch.phase == UITouchPhaseCancelled ? @"cancelled"
                                                                : nil;
       if (!phase || !window) continue;
-      if (touch.phase == UITouchPhaseBegan) mark(window);
+      if (touch.phase == UITouchPhaseBegan) {
+        mark(window);
+        for (UIWindow *each in window.windowScene.windows) each.layer.speed = slideSpeed();
+      }
       CGPoint at = [window convertPoint:[touch locationInView:nil]
                       toCoordinateSpace:window.screen.coordinateSpace];
       CGSize screen = window.screen.bounds.size;
@@ -142,9 +154,17 @@ static void stateAndNote(UIGestureRecognizer *gesture, SEL _cmd, UIGestureRecogn
                                                                 : nil;
   if (!what || !gesture.view) return;
   CGPoint at = [gesture locationInView:nil];
-  note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f", what, NSStringFromClass(gesture.class),
+  // A drag that begins and ends with the page at the same place has moved nothing.
+  NSString *page = @"";
+  if ([gesture isKindOfClass:UIPanGestureRecognizer.class] && [gesture.view isKindOfClass:UIScrollView.class]) {
+    UIScrollView *view = (UIScrollView *)gesture.view;
+    page = [NSString stringWithFormat:@" page %.0f %.0f of %.0f %.0f%@", view.contentOffset.x, view.contentOffset.y,
+                                      view.contentSize.width, view.contentSize.height,
+                                      view.isScrollEnabled ? @"" : @" held fast"];
+  }
+  note([NSString stringWithFormat:@"  %@ %@ of %@ at %.0f %.0f time %.3f%@", what, NSStringFromClass(gesture.class),
                                   NSStringFromClass(gesture.view.class), at.x, at.y,
-                                  NSDate.date.timeIntervalSince1970]);
+                                  NSDate.date.timeIntervalSince1970, page]);
 }
 
 // The app's own guard ends a press under a drag (PageSwipeGuard.swift). In which state it hears of
@@ -280,6 +300,105 @@ static void hold(UIViewController *one, int depth, NSMutableArray *out) {
   if (one.presentedViewController.presentingViewController == one) hold(one.presentedViewController, depth + 1, out);
 }
 
+// Who is just moving a page in or out: the first one from the bottom that says so.
+static UIViewController *mover(UIViewController *one, int depth) {
+  if (!one || depth > 40) return nil;
+  if (one.transitionCoordinator) return one;
+  for (UIViewController *child in one.childViewControllers) {
+    UIViewController *found = mover(child, depth + 1);
+    if (found) return found;
+  }
+  return one.presentedViewController.presentingViewController == one ? mover(one.presentedViewController, depth + 1) : nil;
+}
+
+// How the app's window stands in its scene, and which page is just coming or leaving. A window that
+// fills its scene has its corner at 0 0 and the scene's own size. iOS has windows of its own in the
+// scene, for the keyboard, and one of them is the first after the guard has put the app's one back.
+static NSString *stand(UIWindowScene *scene) {
+  UIWindow *window = nil;
+  for (UIWindow *each in scene.windows)
+    if (!window && each.windowLevel == UIWindowLevelNormal) window = each;
+  if (!window) return @"no window";
+  CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
+  CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
+  UIViewController *moves = mover(window.rootViewController, 0);
+  return [NSString stringWithFormat:@"window %.0fx%.0f at %.0f %.0f in %.0fx%.0f%@%@", size.width, size.height, corner.x,
+                                    corner.y, room.width, room.height, window.isHidden ? @" hidden" : @"",
+                                    moves ? [@" moves " stringByAppendingString:NSStringFromClass(moves.class)] : @""];
+}
+static void noteStand(NSString *when, UIWindowScene *scene) {
+  note([NSString stringWithFormat:@"  %@%@ time %.3f", when, stand(scene), NSDate.date.timeIntervalSince1970]);
+}
+
+// "slow=slide" of duo-steps.sh: iOS's slow motion ends with the fold. So the fold meets a page that
+// slides, and what the app does afterwards goes as fast as on a phone.
+static void endSlowSlide(void) {
+  NSString *file = [folder() stringByAppendingPathComponent:@"slow-slide"];
+  int token;
+  if (![NSFileManager.defaultManager fileExistsAtPath:file]) return;
+  if (notify_register_check("com.apple.UIKit.SimulatorSlowMotionAnimationState", &token) != NOTIFY_STATUS_OK) return;
+  notify_set_state(token, 0);
+  notify_post("com.apple.UIKit.SimulatorSlowMotionAnimationState");
+  notify_cancel(token);
+}
+
+// The moment in which iOS tells the app of its scene's new size or side, as the app's own guard hears
+// it (WindowGuard.swift), and the next moment, in which the window has come along or was left behind.
+@interface DuoEyesScene : NSObject
+@end
+@implementation DuoEyesScene
+- (void)observeValueForKeyPath:(NSString *)path ofObject:(id)scene change:(NSDictionary *)change context:(void *)context {
+  if (!NSThread.isMainThread) {
+    note(@"  scene changed beside the main thread");
+    return;
+  }
+  noteStand(@"scene changed, ", scene);
+  endSlowSlide();
+  dispatch_async(dispatch_get_main_queue(), ^{ noteStand(@"right after it, ", scene); });
+}
+@end
+
+// Who takes the app's window from its scene and puts it back: the guard, when the window was left
+// behind.
+static void (*sceneBefore)(id, SEL, id);
+static void sceneAndNote(UIWindow *window, SEL _cmd, UIWindowScene *scene) {
+  UIWindowScene *old = window.windowScene;
+  sceneBefore(window, _cmd, scene);
+  if (window.windowLevel != UIWindowLevelNormal || (!scene && !old)) return;
+  noteStand(scene ? @"put back, " : @"taken away, ", scene ?: old);
+}
+
+// How the app's window follows its scene while the phone folds or turns, for an app that lies on its
+// side afterwards: one line for every change.
+static void follow(void) {
+  static NSString *last;
+  static NSHashTable *watched;
+  static DuoEyesScene *watcher;
+  // Ten in iOS's slow motion ("slow=on" of duo-steps.sh).
+  static float pace = 1;
+  float (*times)(void) = dlsym(RTLD_DEFAULT, "UIAnimationDragCoefficient");
+  if (times && times() != pace) {
+    pace = times();
+    note([NSString stringWithFormat:@"  every movement takes %.0f times as long, time %.3f", pace, NSDate.date.timeIntervalSince1970]);
+  }
+  if (!watched) {
+    watched = [NSHashTable weakObjectsHashTable];
+    watcher = [DuoEyesScene new];
+  }
+  for (UIScene *each in UIApplication.sharedApplication.connectedScenes) {
+    if (![each isKindOfClass:UIWindowScene.class]) continue;
+    UIWindowScene *scene = (UIWindowScene *)each;
+    if (![watched containsObject:scene]) {
+      [watched addObject:scene];
+      [scene addObserver:watcher forKeyPath:@"effectiveGeometry" options:0 context:NULL];
+    }
+    NSString *line = stand(scene);
+    if ([line isEqual:last]) continue;
+    last = line;
+    noteStand(@"", scene);
+  }
+}
+
 static void look(void) {
   static int looks;
   NSMutableArray *pages = [NSMutableArray array];
@@ -334,6 +453,12 @@ __attribute__((constructor)) static void begin(void) {
   notify_register_dispatch("duo.eyes.look", &token, dispatch_get_main_queue(), ^(int t) {
     look();
   });
+  if (!getenv("DUO_EYES_PLAIN")) {
+    Method scene = class_getInstanceMethod(UIWindow.class, @selector(setWindowScene:));
+    sceneBefore = (void (*)(id, SEL, id))method_setImplementation(scene, (IMP)sceneAndNote);
+    NSTimer *often = [NSTimer timerWithTimeInterval:0.03 repeats:YES block:^(NSTimer *timer) { follow(); }];
+    [NSRunLoop.mainRunLoop addTimer:often forMode:NSRunLoopCommonModes];
+  }
   // iOS names its own buttons (Back, the tabs, a menu's rows) only when something asks for
   // names. XCTest switches that on the same way.
   void (*enable)(int) = dlsym(RTLD_DEFAULT, "_AXSSetAutomationEnabled");

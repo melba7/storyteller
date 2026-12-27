@@ -40,13 +40,41 @@ describe("how the transcript page is opened and closed", () => {
     ])
   })
 
-  it("the layout makes the transcript a singular full-screen modal", () => {
+  it("the layout makes the transcript one page that fades in over the player", () => {
     const layout = read("app/(root)/podcasts/_layout.tsx")
     expect(layout).toMatch(
       /<Stack\.Screen[^>]*name="transcript"[^>]*dangerouslySingular/s,
     )
+    // As a "fullScreenModal" it takes the player away. iOS fades the one out while the other fades
+    // in, and the page under the player shone through both.
+    expect(layout).toMatch(/OVER_ALL = \{\s*presentation: "transparentModal"/)
     expect(layout).toMatch(
-      /<Stack\.Screen[^>]*name="transcript"[^>]*presentation: "fullScreenModal"/s,
+      /<Stack\.Screen[^>]*name="transcript"[^>]*\.\.\.OVER_ALL, animation: "fade"/s,
+    )
+  })
+
+  it("the player stands out of sight under the page once that has faded in", () => {
+    const layout = read("app/(root)/podcasts/_layout.tsx")
+    expect(layout).toMatch(
+      /transcriptListeners = \{\s*transitionEnd:.*?if \(!event\.data\.closing\) transcriptArrived\(\)/s,
+    )
+    expect(layout).toMatch(
+      /<Stack\.Screen[^>]*name="transcript"[^>]*listeners=\{transcriptListeners\}/s,
+    )
+    const route = read("app/(root)/podcasts/player.tsx")
+    expect(route).toContain(
+      "useSyncExternalStore(watchTranscript, transcriptOver)",
+    )
+    // Out of the picture and not see-through: when the phone was opened meanwhile, the glass behind
+    // Close and "…" did not come back.
+    expect(route).toMatch(/AWAY = \{[^}]*transform: \[\{ translateY: \d{4,} \}/)
+    expect(route).toMatch(
+      /<SafeAreaProvider>\s*<View\s+style=\{under \? AWAY : HERE\}/,
+    )
+    expect(route).not.toContain("opacity")
+    // Close on an open phone leaves both, and the player stays out of sight while it goes.
+    expect(read("podcasts/TranscriptScreen.tsx")).toMatch(
+      /closeTranscript\(router, both\)\s*if \(both\) closePlayer\(router\)/,
     )
   })
 

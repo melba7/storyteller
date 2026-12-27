@@ -2,7 +2,6 @@
 import * as DocumentPicker from "expo-document-picker"
 import { Stack } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { LibraryBig } from "lucide-react-native"
 import { useMemo, useState } from "react"
 import { View } from "react-native"
 
@@ -17,6 +16,7 @@ import { BooksGrid } from "./BooksGrid"
 import { BOOK_SORTS, type BookSort, sortBooks } from "./bookSort"
 import { useBookLinks } from "./useBookLinks"
 import { useBooks } from "./useBooks"
+import { useNoBooks } from "./useNoBooks"
 
 /**
  * The Library tab in Books: links to every shelf, the collections, then all books. It is one page in
@@ -55,17 +55,15 @@ function Links() {
 
 function AllBooks({ sort }: { sort: BookSort }) {
   const { books, state } = useBooks()
+  const { icon, title, body } = useNoBooks("the menu above")
   const sorted = useMemo(() => sortBooks(books, sort), [books, sort])
   const some = state === "reading" || books.length > 0
   return (
     <BooksGrid
       books={sorted}
       count={false}
-      empty={{
-        icon: LibraryBig,
-        title: "No Books Yet",
-        body: "Connect your Storyteller server, or import a book in the menu above.",
-      }}
+      // Under the links there is no room for a button on the closed phone.
+      empty={{ icon, title, body }}
       header={
         <>
           <PageTitle account>Library</PageTitle>

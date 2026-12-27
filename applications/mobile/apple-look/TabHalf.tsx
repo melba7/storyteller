@@ -1,14 +1,21 @@
 // LOFI-FORK: Books and Podcasts in one tab (see docs/POLISH-DESIGN.md, FORK.md).
 import { useIsFocused } from "expo-router"
-import { type ReactNode, useLayoutEffect } from "react"
+import { type ReactNode, createContext, use, useLayoutEffect } from "react"
 
-import { showSection, useTabSection } from "./section"
+import { type Section, showSection, useTabSection } from "./section"
 import { openedHalf, rootsFor } from "./tabRoots"
 
 interface StackState {
   key: string
   index: number
   routes: readonly { key: string; name: string }[]
+}
+
+const Half = createContext<Section>("podcasts")
+
+/** The half that the tab of a page shows. A page of the other half is drawn, but not shown. */
+export function useTabHalf(): Section {
+  return use(Half)
 }
 
 /**
@@ -47,5 +54,5 @@ export function TabHalf({
       target: state.key,
     })
   }, [navigation, section, state])
-  return children
+  return <Half value={section}>{children}</Half>
 }

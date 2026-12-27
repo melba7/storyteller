@@ -1,7 +1,5 @@
 // LOFI-FORK: Books' Home (see docs/POLISH-DESIGN.md, FORK.md).
-import { useRouter } from "expo-router"
 import { StatusBar } from "expo-status-bar"
-import { LibraryBig } from "lucide-react-native"
 import { RefreshControl, ScrollView, View } from "react-native"
 
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
@@ -10,11 +8,9 @@ import { useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
 import { topOfHome } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
-import { ACCOUNT_SERVER_HREF } from "@/apple-look/settings/places"
 import { Shelf } from "@/components/Shelf"
 import { type BookWithRelations } from "@/database/books"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
-import { pushOnce } from "@/modules/podcasts/routes"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { InTheRoom, useFreeHeight } from "@/podcasts/ListState"
 import { ScreenBar } from "@/podcasts/ScreenBar"
@@ -23,25 +19,10 @@ import { BooksUnread, PullProblem } from "./BooksGrid"
 import { HomeTop } from "./HomeTop"
 import { type BookShelf, useBooks, useShelves } from "./useBooks"
 import { useCardCover } from "./useCardCover"
+import { useNoBooks } from "./useNoBooks"
 import { useRefreshBooks } from "./useRefreshBooks"
 
 const NO_BOOKS: BookWithRelations[] = []
-
-/** What a library without a single book says, and the way to its books. */
-export function NoBooksYet() {
-  const router = useRouter()
-  return (
-    <EmptyState
-      icon={LibraryBig}
-      title="No Books Yet"
-      body="Connect your Storyteller server, or import a book in Library."
-      action={{
-        label: "Connect a Server",
-        onPress: () => pushOnce(router, ACCOUNT_SERVER_HREF),
-      }}
-    />
-  )
-}
 
 /**
  * The book Mo is in, then the shelves: what is read now and what was read come first. On the open
@@ -53,6 +34,7 @@ export function BooksHome() {
   const isOpen = useStandingFold() !== null
   const tile = useCardCover()
   const room = useFreeHeight()
+  const noBooks = useNoBooks("Library")
   // Until the servers have answered there may be books on their way.
   const waits =
     state === "reading" ||
@@ -97,7 +79,7 @@ export function BooksHome() {
             </InTheRoom>
           ) : waits ? null : books.length === 0 ? (
             <InTheRoom>
-              <NoBooksYet />
+              <EmptyState {...noBooks} />
             </InTheRoom>
           ) : (
             <View
