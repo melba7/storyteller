@@ -304,9 +304,12 @@ static UIViewController *mover(UIViewController *one, int depth) {
 }
 
 // How the app's window stands in its scene, and which page is just coming or leaving. A window that
-// fills its scene has its corner at 0 0 and the scene's own size.
+// fills its scene has its corner at 0 0 and the scene's own size. iOS has windows of its own in the
+// scene, for the keyboard, and one of them is the first after the guard has put the app's one back.
 static NSString *stand(UIWindowScene *scene) {
-  UIWindow *window = scene.windows.firstObject;
+  UIWindow *window = nil;
+  for (UIWindow *each in scene.windows)
+    if (!window && each.windowLevel == UIWindowLevelNormal) window = each;
   if (!window) return @"no window";
   CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
   CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
