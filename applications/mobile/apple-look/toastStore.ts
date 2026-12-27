@@ -25,9 +25,11 @@ export function createToasts(
     const timer = setTimeout(run, ms)
     return () => clearTimeout(timer)
   },
+  now: () => number = Date.now,
 ) {
   let shown: ShownToast | null = null
   let count = 0
+  let since = 0
   let cancel = () => {}
   const listeners = new Set<() => void>()
   // The places it can be drawn, the last one on top: a page over the tabs brings its own.
@@ -56,14 +58,19 @@ export function createToasts(
     show(note: ToastNote) {
       cancel()
       count += 1
+      since = now()
       publish({ ...note, key: count })
       cancel = later(hide, note.undo || note.upNext ? UNDO_MS : TOAST_MS)
     },
-    /** Gives the line with this key more time, if it is still there. */
+    /**
+     * Gives the line with this key more time, if it is still there. The time counts from when it
+     * came: a page that takes it over gives it no new one. The file of an episode that its Undo
+     * brings back waits only so long (PodcastDownloadAhead.swift).
+     */
     stay(key: number, ms: number) {
       if (shown?.key !== key) return
       cancel()
-      cancel = later(hide, ms)
+      cancel = later(hide, since + ms - now())
     },
     hide,
     /** Takes a line back and puts it away. */

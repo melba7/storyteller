@@ -10,7 +10,8 @@
 # written into the job's log, as tour.sh does. It exits 1 when a step of a walk failed.
 #
 # A simulator that has just started keeps the whole Mac busy for minutes, and a touch comes late then.
-# So it is started once and stays on between the walks, and the first walk waits until the Mac is calm.
+# So it is started once and stays on between the walks, and the first walk waits up to two minutes for
+# the Mac to be calm.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 APP="" RESULTS="" WALKS=""
@@ -41,8 +42,9 @@ load() { sysctl -n vm.loadavg | awk '{ print int($2) }'; }
 walk "$RESULTS/before" library=look quiet wait=1 || cat "$RESULTS/before/run.log"
 "$HERE/mac-load.sh"
 WAITED=0
-while [ "$(load)" -gt 12 ] && [ "$WAITED" -lt 600 ]; do sleep 15; WAITED=$((WAITED + 15)); done
-echo "The Mac was calm after $WAITED seconds."
+# GitHub's Macs stay busy for as long as a simulator is on, so a longer wait brings nothing there.
+while [ "$(load)" -gt 12 ] && [ "$WAITED" -lt 120 ]; do sleep 15; WAITED=$((WAITED + 15)); done
+echo "The walks begin after $WAITED seconds, load $(load)."
 "$HERE/mac-load.sh"
 FAILED=""
 NUMBER=0

@@ -8,14 +8,18 @@ import { TOAST_MS, UNDO_MS, UNDO_SPOKEN_MS, createToasts } from "./toastStore"
 
 function setup() {
   const waiting: { run: () => void; ms: number; off: boolean }[] = []
-  const toasts = createToasts((run, ms) => {
-    const one = { run, ms, off: false }
-    waiting.push(one)
-    return () => {
-      one.off = true
-    }
-  })
-  return { toasts, waiting }
+  const clock = { now: 0 }
+  const toasts = createToasts(
+    (run, ms) => {
+      const one = { run, ms, off: false }
+      waiting.push(one)
+      return () => {
+        one.off = true
+      }
+    },
+    () => clock.now,
+  )
+  return { toasts, waiting, clock }
 }
 
 describe("the line that says what was done", () => {
@@ -82,6 +86,20 @@ describe("the line that says what was done", () => {
     toasts.show({ text: "Saved" })
     toasts.stay(key, UNDO_SPOKEN_MS)
     expect(waiting.at(-1)).toMatchObject({ ms: TOAST_MS, off: false })
+  })
+
+  it("gets no new time from a page that takes it over", () => {
+    const { toasts, waiting, clock } = setup()
+    toasts.show({ text: "Removed from Up Next", undo: () => {} })
+    const { key } = toasts.get()!
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    // With VoiceOver, the player is closed ten seconds later: now the tabs draw the line.
+    clock.now = 10_000
+    toasts.stay(key, UNDO_SPOKEN_MS)
+    expect(waiting.at(-1)).toMatchObject({
+      ms: UNDO_SPOKEN_MS - 10_000,
+      off: false,
+    })
   })
 
   it("is drawn in one place, the one on top", () => {

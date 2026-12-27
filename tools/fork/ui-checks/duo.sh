@@ -22,19 +22,34 @@ screen_id() {
 
 # fold closed|open: folds or unfolds the simulator $UDID, waits until the app has laid itself out
 # again (FOLD_REST seconds, 8 on a busy Mac), and puts the id of the screen that is on now in SCREEN.
+POSE=""
+UPRIGHT=yes
 fold() {
   local angle=closed size="{1398, 2034}"
   [ "$1" = closed ] || { angle=flat; size="{2007, 2853}"; }
   "$HINGE" -d "$UDID" "$angle" > /dev/null || return 1
   sleep "${FOLD_REST:-8}"
+  pose "$1"
   SCREEN="$(screen_id "$UDID" "$size")"
   [ -n "$SCREEN" ]
+}
+
+# pose closed|open|half: puts into POSE which screen is on and how it is turned, in duo-touch's words,
+# as long as the phone stands upright. Asking the simulator takes seconds, and a busy Mac often gives
+# no answer at all. When POSE is empty, duo-touch asks.
+pose() {
+  if [ -z "$UPRIGHT" ]; then POSE=""
+  elif [ "$1" = closed ]; then POSE="--screen outer --turned rot0"
+  else POSE="--screen inner --turned rot90"; fi
 }
 
 # turn_phone portrait|landscape-left|landscape-right: turns the simulator $UDID and waits until the
 # app has laid itself out again. Maestro's setOrientation does nothing on a Duo, because XCTest
 # cannot turn one (https://developer.apple.com/forums/thread/854490).
 turn_phone() {
+  POSE=""
+  UPRIGHT=""
+  [ "$1" != portrait ] || UPRIGHT=yes
   "$HINGE" -d "$UDID" "$1" > /dev/null || return 1
   sleep 5
 }

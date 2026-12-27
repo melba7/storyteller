@@ -180,8 +180,8 @@ be reached: "walks" takes lines of steps for `duo-steps.sh`, with ";" between
 them, and `walks.sh` goes through them one after the other. Their logs,
 pictures, films and lists of what stood where are in the job's log too, between
 `=== IMAGE name BEGIN` and `=== IMAGE END`. The simulator is started once and
-stays on, and the first walk waits until the Mac is calm, because touches come
-late on a busy one.
+stays on, and the first walk waits up to two minutes for the Mac to be calm,
+because touches come late on a busy one. GitHub's Macs often stay busy.
 
 ## What a simulator cannot show
 
@@ -273,8 +273,10 @@ X and Y are points of the screen as it is seen: 951 x 669 on the open Duo, 669 x
 951 when it is turned upright, 466 x 678 closed. It asks the simulator which
 screen is on and how it is turned (`xcrun devicectl device info displays`);
 `--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
-Several steps in one call go over one connection. Touches in the status bar's
-strip and closer than about 5 points to an edge do not reach the app.
+The scripts do that by themselves after a fold (`POSE` in `duo.sh`), because a
+busy Mac often gives no answer. Several steps in one call go over one
+connection. Touches in the status bar's strip and closer than about 5 points to
+an edge do not reach the app.
 
 `duo-eyes.m` is put into the app at its start (`DYLD_INSERT_LIBRARIES`, as
 `freeze.m`). It writes down every touch the app gets and, when asked, everything
@@ -293,7 +295,9 @@ script. Its word `touches` prints which touches reached the app since the last
 time, and which of iOS's gestures took them. A swipe that does nothing says
 there what became of it. Its library has only podcasts; with `library=look` as
 the first word it is the one of `look.sh`, with books, playlists and downloads,
-and `page=NAME` opens a page of `look-pages.mjs`.
+and `page=NAME` opens a page of `look-pages.mjs`. `slow=on meet=player,1` opens
+the phone while the player still slides in, which no hand and no other word
+meets.
 
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long

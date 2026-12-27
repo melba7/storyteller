@@ -91,7 +91,9 @@ drive_open() {
   sleep "${1:-8}"
 }
 
-finger() { "$TOUCH" -d "$UDID" "$@"; }
+# POSE is what duo.sh knows of the screen that is on, in two options of duo-touch.
+# shellcheck disable=SC2086
+finger() { "$TOUCH" -d "$UDID" $POSE "$@"; }
 tap() { finger tap "$1" "$2" > /dev/null; }
 double_tap() { finger double "$1" "$2" > /dev/null; }
 press() { finger press "$1" "$2" "${3:-1.2}" > /dev/null; }

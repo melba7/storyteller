@@ -303,10 +303,51 @@ static UIViewController *mover(UIViewController *one, int depth) {
   return one.presentedViewController.presentingViewController == one ? mover(one.presentedViewController, depth + 1) : nil;
 }
 
+// How the app's window stands in its scene, and which page is just coming or leaving. A window that
+// fills its scene has its corner at 0 0 and the scene's own size.
+static NSString *stand(UIWindowScene *scene) {
+  UIWindow *window = scene.windows.firstObject;
+  if (!window) return @"no window";
+  CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
+  CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
+  UIViewController *moves = mover(window.rootViewController, 0);
+  return [NSString stringWithFormat:@"window %.0fx%.0f at %.0f %.0f in %.0fx%.0f%@%@", size.width, size.height, corner.x,
+                                    corner.y, room.width, room.height, window.isHidden ? @" hidden" : @"",
+                                    moves ? [@" moves " stringByAppendingString:NSStringFromClass(moves.class)] : @""];
+}
+static void noteStand(NSString *when, UIWindowScene *scene) {
+  note([NSString stringWithFormat:@"  %@%@ time %.3f", when, stand(scene), NSDate.date.timeIntervalSince1970]);
+}
+
+// The moment in which iOS tells the app of its scene's new size or side, as the app's own guard hears
+// it (WindowGuard.swift), and the next moment, in which the window has come along or was left behind.
+@interface DuoEyesScene : NSObject
+@end
+@implementation DuoEyesScene
+- (void)observeValueForKeyPath:(NSString *)path ofObject:(id)scene change:(NSDictionary *)change context:(void *)context {
+  if (!NSThread.isMainThread) {
+    note(@"  scene changed beside the main thread");
+    return;
+  }
+  noteStand(@"scene changed, ", scene);
+  dispatch_async(dispatch_get_main_queue(), ^{ noteStand(@"right after it, ", scene); });
+}
+@end
+
+// Who hides and shows the app's window: the guard, when the window was left behind.
+static void (*hideBefore)(id, SEL, BOOL);
+static void hideAndNote(UIWindow *window, SEL _cmd, BOOL hidden) {
+  hideBefore(window, _cmd, hidden);
+  if ([window isKindOfClass:UIWindow.class] && window.windowLevel == UIWindowLevelNormal && window.windowScene)
+    noteStand(hidden ? @"hides, " : @"shows, ", window.windowScene);
+}
+
 // How the app's window follows its scene while the phone folds or turns, for an app that lies on its
-// side afterwards. A window that fills its scene has its corner at 0 0 and the scene's own size.
+// side afterwards: one line for every change.
 static void follow(void) {
   static NSString *last;
+  static NSHashTable *watched;
+  static DuoEyesScene *watcher;
   // Ten in iOS's slow motion ("slow=on" of duo-steps.sh).
   static float pace = 1;
   float (*times)(void) = dlsym(RTLD_DEFAULT, "UIAnimationDragCoefficient");
@@ -314,20 +355,21 @@ static void follow(void) {
     pace = times();
     note([NSString stringWithFormat:@"  every movement takes %.0f times as long, time %.3f", pace, NSDate.date.timeIntervalSince1970]);
   }
+  if (!watched) {
+    watched = [NSHashTable weakObjectsHashTable];
+    watcher = [DuoEyesScene new];
+  }
   for (UIScene *each in UIApplication.sharedApplication.connectedScenes) {
     if (![each isKindOfClass:UIWindowScene.class]) continue;
     UIWindowScene *scene = (UIWindowScene *)each;
-    UIWindow *window = scene.windows.firstObject;
-    if (!window) continue;
-    CGSize room = scene.coordinateSpace.bounds.size, size = window.bounds.size;
-    CGPoint corner = [window convertPoint:CGPointZero toCoordinateSpace:scene.coordinateSpace];
-    UIViewController *moves = mover(window.rootViewController, 0);
-    NSString *line = [NSString stringWithFormat:@"  window %.0fx%.0f at %.0f %.0f in %.0fx%.0f%@%@", size.width, size.height,
-                                                corner.x, corner.y, room.width, room.height, window.isHidden ? @" hidden" : @"",
-                                                moves ? [@" moves " stringByAppendingString:NSStringFromClass(moves.class)] : @""];
+    if (![watched containsObject:scene]) {
+      [watched addObject:scene];
+      [scene addObserver:watcher forKeyPath:@"effectiveGeometry" options:0 context:NULL];
+    }
+    NSString *line = stand(scene);
     if ([line isEqual:last]) continue;
     last = line;
-    note([NSString stringWithFormat:@"%@ time %.3f", line, NSDate.date.timeIntervalSince1970]);
+    noteStand(@"", scene);
   }
 }
 
@@ -386,6 +428,8 @@ __attribute__((constructor)) static void begin(void) {
     look();
   });
   if (!getenv("DUO_EYES_PLAIN")) {
+    Method hide = class_getInstanceMethod(UIWindow.class, @selector(setHidden:));
+    hideBefore = (void (*)(id, SEL, BOOL))method_setImplementation(hide, (IMP)hideAndNote);
     NSTimer *often = [NSTimer timerWithTimeInterval:0.03 repeats:YES block:^(NSTimer *timer) { follow(); }];
     [NSRunLoop.mainRunLoop addTimer:often forMode:NSRunLoopCommonModes];
   }

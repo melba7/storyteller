@@ -36,6 +36,8 @@
 #   do=tap,X,Y,wait,0.2,...   several of duo-touch's own steps over one connection
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
 #   open=NAME                 the same without waiting for it, so that a fold can meet it on its way
+#   meet=NAME,SECONDS         the same, and unfolds the phone so long after the page began to slide (the
+#                             fold itself comes a second or more later on a busy Mac; best with "slow=on")
 #   rest=SECONDS              how long to wait before each picture from here on (1.5)
 #   folds=SECONDS             how long to wait after each fold from here on (8)
 #
@@ -69,7 +71,7 @@ touches() {
 not_there() { ! where_is "$1" > /dev/null 2>&1; }
 folded() {
   case "$1" in
-    half) "$HINGE" -d "$UDID" half > /dev/null && sleep 6 ;;
+    half) "$HINGE" -d "$UDID" half > /dev/null && sleep 6 && pose half ;;
     *) fold "$1" ;;
   esac
 }
@@ -94,6 +96,25 @@ page() {
     xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null
     [ "$left$2" = 0now ] || sleep 2.5
   done < "$DRIVE_DIR/way.txt"
+}
+meet() {
+  local log="$DATA/tmp/duo-eyes/touches.log" way="$DRIVE_DIR/meet.txt" link from waited=0
+  node "$HERE/steps-library.mjs" way "$DRIVE_DIR/ids.json" "${1%,*}" > "$way" || { cat "$way"; return 1; }
+  while read -r link; do
+    from="$(wc -l < "$log")"
+    if [ "$(tail -n 1 "$way")" = "$link" ]; then
+      xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null &
+    else
+      xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null && sleep 6
+    fi
+  done < "$way"
+  until tail -n "+$((from + 1))" "$log" | grep -q " moves "; do
+    sleep 0.05
+    waited=$((waited + 1))
+    [ "$waited" -lt 400 ] || { echo "No page began to slide."; return 1; }
+  done
+  sleep "${1#*,}"
+  fold open
 }
 # The sentence, the parts of the chapter and of the book, and when it was written down. The list is
 # read from a copy, because a second reader could keep the app out of its own file.
@@ -199,6 +220,7 @@ one() {
     do) finger $(parts "$value") > /dev/null ;;
     page) page "$value" "" ;;
     open) page "$value" now ;;
+    meet) meet "$value" ;;
     rest) REST="$value" ;;
     folds) FOLD_REST="$value" ;;
     is) where_is "$(spaced "$value")" > /dev/null ;;

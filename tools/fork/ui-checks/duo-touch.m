@@ -221,7 +221,10 @@ int main(int argc, const char **argv) {
         Screen s = inner ? (Screen){3, 669, 951, 1} : (Screen){1, 466, 678, 0};
         NSArray *turns = @[ @"rot0", @"rot90", @"rot180", @"rot270" ];
         if (turned && ![turns containsObject:turned]) stop(@"--turned is rot0, rot90, rot180 or rot270.");
-        if (!(which && turned) && !askScreen(udid, which, &s))
+        // A busy Mac does not always answer at the first time.
+        BOOL known = which && turned;
+        for (int tries = 0; !known && tries < 4; tries++) known = askScreen(udid, which, &s);
+        if (!known)
             fprintf(stderr, "The simulator did not say which screen is on, so the %s one is taken as it is built.\n",
                     inner ? "inner" : "outer");
         if (turned) s.turns = (int)[turns indexOfObject:turned];

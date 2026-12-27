@@ -33,6 +33,19 @@ describe("the app on a phone that is opened while a page slides", () => {
     expect(guard.indexOf("window.isHidden = false")).toBeGreaterThan(hidden)
   })
 
+  it("looks again a little later: a slide that just ends tells nobody any more", () => {
+    const changed = guard.slice(
+      guard.indexOf("func changed("),
+      guard.indexOf("func lookAfterSlide("),
+    )
+    expect(changed).toContain("lookAfterSlide(window)")
+    const pauses = /for pause in \[([^\]]+)\]/.exec(changed)?.[1]?.split(", ")
+    expect(pauses?.length).toBeGreaterThan(1)
+    // The window comes along in the same moment as the phone, so the first look finds it in place.
+    expect(Number(pauses?.[0])).toBeGreaterThanOrEqual(0.2)
+    expect(changed).toContain("windowLevel == .normal { bringRound(window) }")
+  })
+
   it("never holds the phone in a position", () => {
     expect(guard).not.toMatch(
       /requestGeometryUpdate|OrientationLocked|supportedInterfaceOrientations/,

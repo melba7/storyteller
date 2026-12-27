@@ -10,12 +10,18 @@
 // Now the window is looked at when the slide is over. Only one that was left behind is hidden and
 // shown again, in one go, so nobody sees it: iOS gives a window that comes onto the screen the side
 // and the size of its scene. At every other opening, closing and turn nothing happens here.
+//
+// A phone that is opened just as the slide ends has no slide any more that tells of its end, and its
+// window was left behind all the same. So the app's window is also looked at three times in the two
+// seconds after every change.
 
 import UIKit
 
 @MainActor
 enum WindowGuard {
   private static var watching: [NSKeyValueObservation] = []
+  /// The looks that are still to come after the last change.
+  private static var looks: Task<Void, Never>?
 
   /// Called once, while the app launches.
   static func install() {
@@ -32,15 +38,26 @@ enum WindowGuard {
     watching = scenes.map { scene in
       scene.observe(\.effectiveGeometry) { scene, _ in
         guard Thread.isMainThread else { return }
-        MainActor.assumeIsolated {
-          for window in scene.windows { lookAfterSlide(window) }
-        }
+        MainActor.assumeIsolated { changed(scene) }
       }
     }
   }
 
-  /// The scene has another size or side. The window comes along by itself, unless a page is just
-  /// coming or leaving.
+  /// The scene has another size or side. The window comes along by itself, in the same moment, unless
+  /// a page is just coming or leaving.
+  private static func changed(_ scene: UIWindowScene) {
+    for window in scene.windows { lookAfterSlide(window) }
+    looks?.cancel()
+    looks = Task { @MainActor in
+      for pause in [0.2, 0.5, 1.0] {
+        try? await Task.sleep(nanoseconds: UInt64(pause * 1_000_000_000))
+        guard !Task.isCancelled else { return }
+        // Not iOS's own windows over the app, for the keyboard and for alerts.
+        for window in scene.windows where window.windowLevel == .normal { bringRound(window) }
+      }
+    }
+  }
+
   private static func lookAfterSlide(_ window: UIWindow) {
     guard let slide = runningSlide(in: window) else { return }
     slide.animate(alongsideTransition: nil) { _ in
