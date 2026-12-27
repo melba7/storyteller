@@ -1027,3 +1027,18 @@ One line per lesson.
   hold the two times against each other. The first mend made the timer longer,
   and with it the wait of all the good things that hung on it: part what may
   happen soon from what has to wait.
+- 2026-12-27: A tap that took a fifth of a second did nothing on rows and tiles
+  that have a menu when they are held. iOS asks for that menu 0.15 seconds after
+  the finger came down, and the row took the question for a hold. Our walks only
+  knew quick taps. Try each thing that can be tapped with a slow finger too.
+- 2026-12-27: Another height of the reader's page moves every cut between its
+  pages, and by how much can't be reckoned: WebKit moves whole lines, and the
+  space between two paragraphs goes where a page ends. So the script tries,
+  looks where the line stands now, and tries again. WebKit on Linux (WebKitGTK)
+  cuts as iOS does and does hundreds of steps in minutes; Chrome cuts
+  differently.
+- 2026-12-27: Five hundred steps through made-up chapters found nothing more,
+  and one real fault was left: a book whose words stand in no paragraph went
+  back a page with each change. All our chapters were made of paragraphs. Try
+  the odd ones: words right in the body, tables, drop caps, a page that is a
+  picture.

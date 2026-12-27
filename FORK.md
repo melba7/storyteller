@@ -270,7 +270,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
 - Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (16 markers). Missing files, an import
+  `modules/readium/ios/EPUBView.swift` (26 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
@@ -283,11 +283,15 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   in a chapter that is loaded ahead, whose sentences are others: the two columns
   of a wide phone were missing there. It leaves the margins to React Native's
   layout, which moves the whole page in (`apple-look/pageScript.test.ts` runs
-  the script). `app/(root)/read/[uuid].tsx` (14 markers) has the reading theme's
-  paper and a way back while a book opens or will not open, offers the recap,
-  and stays as it is behind its sheets and the player. `lib/pose.ts` (1 marker)
-  tells the reader that an iPhone Duo is open by its window, and by the hinge
-  only for the two seconds after a fold (`apple-look/fold.ts`).
+  the script). When the page gets another size it goes back to its place, and
+  when it only gets higher or lower it keeps its first line
+  (`LofiReaderPage.swift` and `LofiFirstLine.swift`, run by the tests in
+  `apple-look/reader/`). `app/(root)/read/[uuid].tsx` (14 markers) has the
+  reading theme's paper and a way back while a book opens or will not open,
+  offers the recap, and stays as it is behind its sheets and the player.
+  `lib/pose.ts` (1 marker) tells the reader that an iPhone Duo is open by its
+  window, and by the hinge only for the two seconds after a fold
+  (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
   `database/serverBooks.ts` (5), `store/localApi.ts` (3), `store/serverApi.ts`
   (3), `store/persistence/files.ts` (3), `store/actions.ts` (1),

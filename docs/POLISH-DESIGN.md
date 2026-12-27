@@ -440,23 +440,36 @@ the way to the chapters, is lit while they show and closes them again. A book
 that is missing or did not open says so in the middle of the page, as every page
 does.
 
-**Reader.** The page of the book is not touched. A tap or a swipe beside it, at
-the wide sides of an open phone, turns it like one on its edge. Its bar holds
-Back, Contents, reading settings, bookmark and "…" (speed, sleep timer, sounds,
-pages or scrolling, search). At the bottom stands the app's mini player, in its
-place and its shape in every position: the chapter over the page one is on, and
-play; the long one of the open flat phone, and every bar that is 340 wide or
-more, also has one sentence back and on. The long one has the page at its right
-end. A tap opens the player. A thin track along the glass's lower edge goes
-through the chapter, and a sideways drag anywhere on the bar moves it. Open: two
-pages, one on each side of the fold; upright and closed: one. A highlight and
-the sentence that is read aloud lie behind the words, which keep the page's ink;
-in the list of highlights a bar at the side has the colour. A swipe to the left
-deletes a highlight there, as it does a bookmark. The contents are built like
-the player's list of chapters: the name, and at the right end how long it is
-read aloud. "Reading Settings" is as high as its rows and does not dim the page,
-which shows each change at once. A tap on the page closes the sheet and does
-nothing else.
+**Reader.** Only an open phone that is held upright changes the page of the
+book; the next paragraph says how. A tap or a swipe beside the page, at the wide
+sides of an open phone, turns it like one on its edge. Its bar holds Back,
+Contents, reading settings, bookmark and "…" (speed, sleep timer, sounds, pages
+or scrolling, search). At the bottom stands the app's mini player, in its place
+and its shape in every position: the chapter over the page one is on, and play;
+the long one of the open flat phone, and every bar that is 340 wide or more,
+also has one sentence back and on. The long one has the page at its right end. A
+tap opens the player. A thin track along the glass's lower edge goes through the
+chapter, and a sideways drag anywhere on the bar moves it. Open: two pages, one
+on each side of the fold; upright and closed: one. A highlight and the sentence
+that is read aloud lie behind the words, which keep the page's ink; in the list
+of highlights a bar at the side has the colour. A swipe to the left deletes a
+highlight there, as it does a bookmark. The contents are built like the player's
+list of chapters: the name, and at the right end how long it is read aloud.
+"Reading Settings" is as high as its rows and does not dim the page, which shows
+each change at once. A tap on the page closes the sheet and does nothing else.
+
+**Room for the hand** (Mo, 27 December: "Figure out the right distance for
+bottom and move the text up. Keep that part blank and unresponsive so I can hold
+the device from there"). On an open phone that is held upright, flat or half
+folded, the page ends 132 above the lower edge. That is 22 mm of glass, 25 with
+the frame: a thumb's width, and as much as a Kindle has under its page. The
+words went down to 14 mm above the edge before, with the bar where the thumb is.
+The bar stands above the empty part now. A tap or a swipe there does nothing. A
+hand that rests there for 0.3 seconds puts the bars away and the words get their
+room, 60 more, which is about two lines; a tap on the words brings the bars back
+and the page ends higher again. Only the end of the page moves each time. The
+line it begins with stays the same, and with it the place one reads at. In every
+other position the words still keep the bars' room all the time.
 
 ### 7.3 Settings, one place
 
