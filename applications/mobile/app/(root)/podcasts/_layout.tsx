@@ -14,8 +14,9 @@ import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
  * another sheet on one that is leaving. (A cancelled swipe sends `gestureCancel`: the sheet's
  * own `transitionEnd` is not sent for it.)
  *
- * The transcript page is a full-screen modal, and iOS tells the player under it that it will
- * disappear, just as for a swipe down: that is not the player closing, so it is not passed on.
+ * iOS tells the pages of a window that is taken from its scene that they will disappear, just as for
+ * a swipe down. For a player under the transcript that is not the player closing, so it is not
+ * passed on.
  * The end of the sheet's slide up lets a waiting "View Transcript" push the page
  * (modules/podcasts/playerPresented.ts).
  */
@@ -75,11 +76,13 @@ export default function PodcastsLayout() {
       <Stack.Screen name="sleep" options={PLAYER_SHEET} />
       <Stack.Screen name="account" options={{ presentation: "modal" }} />
       {/* The transcript covers the whole display, folded or open, upright or turned, and fades in
-          over the player. One page at a time, like the player (transcriptGate.ts guards the rest). */}
+          over the player, which stays where it is: with "fullScreenModal" iOS fades the player out
+          meanwhile, and the page under both shone through for a quarter of a second. One page at a
+          time, like the player (transcriptGate.ts guards the rest). */}
       <Stack.Screen
         name="transcript"
         dangerouslySingular
-        options={{ presentation: "fullScreenModal", animation: "fade" }}
+        options={{ presentation: "transparentModal", animation: "fade" }}
       />
     </Stack>
   )

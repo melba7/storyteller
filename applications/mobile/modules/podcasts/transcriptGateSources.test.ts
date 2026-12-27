@@ -40,13 +40,15 @@ describe("how the transcript page is opened and closed", () => {
     ])
   })
 
-  it("the layout makes the transcript a singular full-screen modal", () => {
+  it("the layout makes the transcript one page that fades in over the player", () => {
     const layout = read("app/(root)/podcasts/_layout.tsx")
     expect(layout).toMatch(
       /<Stack\.Screen[^>]*name="transcript"[^>]*dangerouslySingular/s,
     )
+    // As a "fullScreenModal" it takes the player away. iOS fades the one out while the other fades
+    // in, and the page under the player shone through both.
     expect(layout).toMatch(
-      /<Stack\.Screen[^>]*name="transcript"[^>]*presentation: "fullScreenModal"/s,
+      /<Stack\.Screen[^>]*name="transcript"[^>]*presentation: "transparentModal", animation: "fade"/s,
     )
   })
 

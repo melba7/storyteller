@@ -16,12 +16,10 @@ describe("the app on a phone that is opened while a page slides", () => {
     const books = read("app/(root)/_layout.tsx")
     const podcasts = read("app/(root)/podcasts/_layout.tsx")
     expect(books).toContain('presentation: "transparentModal"')
-    expect(podcasts).toContain('presentation: "transparentModal"')
-    expect(podcasts).toContain('presentation: "fullScreenModal"')
+    expect(podcasts.match(/presentation: "transparentModal"/g)).toHaveLength(2)
     // While one of these comes or leaves, iOS keeps the window on the side it has.
     const styles = read("node_modules/react-native-screens/ios/RNSScreen.mm")
     expect(styles).toContain("= UIModalPresentationOverFullScreen;")
-    expect(styles).toContain("= UIModalPresentationFullScreen;")
   })
 
   it("leaves a window alone that came along by itself", () => {

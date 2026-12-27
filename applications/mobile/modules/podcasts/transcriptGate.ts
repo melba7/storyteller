@@ -1,6 +1,6 @@
 // LOFI-FORK: the podcasts section's transcript page (see FORK.md).
 //
-// The one door to the transcript page, a full-screen modal over the player. A double press of the
+// The one door to the transcript page, which covers the player. A double press of the
 // player's Transcript button must open one page, and a press while the page is fading away must
 // not push a modal onto one that is leaving (the native stack can be left stuck by that, as the
 // player's gate found out). So the gate lets exactly one open request through, goes back only
@@ -8,8 +8,8 @@
 //
 // The page's screen is unmounted the moment it is closed, long before the native fade ends, so
 // "gone" does not free a closing gate: a short timer does. The gate also tells the player's
-// listeners (app/(root)/podcasts/_layout.tsx) when the page covers it. A full-screen modal over
-// the player makes iOS tell the player "you will disappear", which is not a swipe down and must
+// listeners (app/(root)/podcasts/_layout.tsx) when the page covers it. What iOS tells the player
+// then ("you will disappear", when its window is taken from its scene) is not a swipe down and must
 // not make the player's own gate think the player is closing.
 //
 // `step` is a pure function: the time comes in with each event, so the tests need no clock. The

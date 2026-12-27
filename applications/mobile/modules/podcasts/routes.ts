@@ -150,7 +150,7 @@ export const LIBRARY_HREF = "/podcasts/(tabs)/(library)"
 export const SEARCH_HREF = "/podcasts/(tabs)/(search)"
 
 /**
- * The transcript page: a full-screen modal over the player (and over everything else), so it
+ * The transcript page: it covers the player (and everything else), so it
  * has no tab. It is opened through transcriptGate.ts.
  */
 export const TRANSCRIPT_HREF = "/podcasts/transcript"

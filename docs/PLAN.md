@@ -3,14 +3,12 @@
 **Handoff (2026-12-27):** the redesign AF1 to AF9 is out: pull request #114,
 TestFlight 95. Mo asked on 26 December to "merge upload what you have now and
 keep going in background for next build": that is AF10, with AF11 (room for the
-hand under a book's page), on the branch `claude/project-thread-wjm51x`. All of
-it is written, tested, read by both models and walked through by finger
-(GitHub's "UI checks" runs 52032600046 and 52047090336). The two faults that the
-walks found are mended too: a page turned back right after the bars went, and
-the window that was left behind (`WindowGuard.swift`). Next step: one more build
-with a walk through these two, then one pull request, the merge and the upload.
-docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
-taken and left out). Open question: none.
+hand under a book's page). Both are built, tested, read by both models and
+walked through by finger, and they come with pull request #117. Its merge starts
+the TestFlight upload; when GitHub has no Mac, Mo's Mac uploads it. Next step:
+write the number of that build into the status line. docs/POLISH-DESIGN.md has
+the design (section 8: what the design leads found, taken and left out). Open
+question: none.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -76,7 +74,7 @@ podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
 calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
-book's page (AF11, Mo's ask 2026-12-27) go into the build after it
+book's page (AF11, Mo's ask 2026-12-27): PR #117, for the build after 98
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3506,20 +3504,21 @@ other document has.
 - [x] **AF9. Up Next from the bubble** (Mo's ask of 26 December): a tap on the
       words of "Added to Up Next" opens it, beside Undo.
 - [x] **AF7. Ship.** One pull request (#114), merge, one TestFlight build.
-- [ ] **AF10. The next build** (Mo's ask of 26 December: "keep going in
+- [x] **AF10. The next build** (Mo's ask of 26 December: "keep going in
       background for next build"): the faults that the last rounds found, and
-      the paths that nobody has tried by finger yet. Mended so far: a book that
-      opened at the start of its chapter on a busy phone; a quick flick beside
-      the reader's page that turned back; the player that lay on its side on a
-      phone opened while it slid up; Search, which said under the keyboard or on
-      the fold that nothing was found, kept what it had found for words that
-      were gone, and stayed scrolled down after a search in Books; a page turned
+      the paths that nobody had tried by finger yet. Mended: a book that opened
+      at the start of its chapter on a busy phone; a quick flick beside the
+      reader's page that turned back; the player that lay on its side on a phone
+      opened while it slid up; Search, which said under the keyboard or on the
+      fold that nothing was found, kept what it had found for words that were
+      gone, and stayed scrolled down after a search in Books; a page turned
       beside the words that went back by itself in the second after a fold; Undo
       in Up Next, which lost an episode's notes, its file or its place; Books
       without a book, which asked for a server that is connected; the page
-      Downloaded, which counted a failed one; and a slow tap on a row or a tile
-      with a menu, which did nothing.
-- [ ] **AF11. Room for the hand** (Mo's ask of 27 December: "I don't want to go
+      Downloaded, which counted a failed one; a slow tap on a row or a tile with
+      a menu, which did nothing; and a page turned back right after the reader's
+      bars went or came, which was not taken as the new place.
+- [x] **AF11. Room for the hand** (Mo's ask of 27 December: "I don't want to go
       all the way to the bottom as it's hard to read that way", and "When I rest
       my hand at the blank space you're making, the controls should go away to
       give me more space. When I click text after that, it should reshape up").
@@ -3563,6 +3562,18 @@ other document has.
   opened from Up Next; when the phone is put away within three seconds after
   something was added to Up Next, with nothing playing, the next episodes are
   fetched only when the app is opened again.
+- The next build's checks (2026-12-26 and 27), found and left: VoiceOver loses
+  its place when the phone is opened just while a full page slides, because iOS
+  gives the window back then; a slow swipe back in the reader, during which the
+  other hand comes to rest and the bars go, is not taken as the new place, so
+  Play would begin a page too late; another text size in the reader shows
+  another first line; with VoiceOver "Removed from Up Next" is read again when
+  another page takes the line over; a keyboard that changes its height without
+  going away leaves "nothing found" at the old height; the automatic clean-up of
+  downloads does not know the seconds in which Undo is offered; a sound folder
+  that is linked but not yet on the phone counts as one without requests, so the
+  next request for a book's sounds is written alone; at the first connection
+  Books' Home says for a moment that the server has sent no books.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5
