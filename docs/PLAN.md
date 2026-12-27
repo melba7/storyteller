@@ -1,15 +1,5 @@
 # Plan
 
-**Handoff (2026-12-27):** the redesign AF1 to AF9 is out: pull request #114,
-TestFlight 95. Mo asked on 26 December to "merge upload what you have now and
-keep going in background for next build": that is AF10, with AF11 (room for the
-hand under a book's page). Both are built, tested, read by both models and
-walked through by finger, and they come with pull request #117. Its merge starts
-the TestFlight upload; when GitHub has no Mac, Mo's Mac uploads it. Next step:
-write the number of that build into the status line. docs/POLISH-DESIGN.md has
-the design (section 8: what the design leads found, taken and left out). Open
-question: none.
-
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
 Mo's first try, the Apple Podcasts redesign (A1 to A6) and a second bug check
@@ -74,7 +64,7 @@ podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
 calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
-book's page (AF11, Mo's ask 2026-12-27): PR #117, for the build after 98
+book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1)
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3576,7 +3566,11 @@ other document has.
   in which Undo is offered; a sound folder that is linked but not yet on the
   phone counts as one without requests, so the next request for a book's sounds
   is written alone; at the first connection Books' Home says for a moment that
-  the server has sent no books.
+  the server has sent no books; from the player to the show's page two things
+  move at once, the player down and the page in from the side; on an open phone
+  the rows of Up Next shine through for a moment when the lit Transcript button
+  leads back to the cover; the downloads of books were not tried by hand,
+  because the simulator app at GitHub is not signed.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5
