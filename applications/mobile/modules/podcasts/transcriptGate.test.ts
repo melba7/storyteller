@@ -206,43 +206,43 @@ describe("the module's one gate", () => {
     /** A page that has faded in, and what the router found when it was asked to go back. */
     function pageUp() {
       const router = fakeRouter()
-      const drawnAsItGoes: boolean[] = []
+      const seenAsItGoes: boolean[] = []
       router.back.mockImplementation(() => {
-        drawnAsItGoes.push(!gates.transcriptOver())
+        seenAsItGoes.push(!gates.transcriptOver())
       })
       gates.openTranscript(router)
       gates.transcriptShown()
-      return { router, drawnAsItGoes }
+      return { router, seenAsItGoes }
     }
 
-    it("is drawn until the page has faded in, and again before it fades out", () => {
-      const { router, drawnAsItGoes } = pageUp()
+    it("is in sight until the page has faded in, and again before it fades out", () => {
+      const { router, seenAsItGoes } = pageUp()
       expect(gates.transcriptOver()).toBe(false)
       gates.transcriptArrived()
       expect(gates.transcriptOver()).toBe(true)
       gates.closeTranscript(router)
-      expect(drawnAsItGoes).toEqual([true])
+      expect(seenAsItGoes).toEqual([true])
     })
 
-    it("is not drawn when it goes with the page, however often Close is pressed", () => {
-      const { router, drawnAsItGoes } = pageUp()
+    it("is out of sight when it goes with the page, however often Close is pressed", () => {
+      const { router, seenAsItGoes } = pageUp()
       gates.transcriptArrived()
       gates.closeTranscript(router, true)
       gates.closeTranscript(router)
-      expect(drawnAsItGoes).toEqual([false])
+      expect(seenAsItGoes).toEqual([false])
       expect(gates.transcriptOver()).toBe(true)
       gates.transcriptGone()
       expect(gates.transcriptOver()).toBe(false)
     })
 
-    it("is drawn when the page went away without Close", () => {
+    it("is in sight when the page went away without Close", () => {
       pageUp()
       gates.transcriptArrived()
       gates.transcriptGone()
       expect(gates.transcriptOver()).toBe(false)
     })
 
-    it("is drawn when the page is said to be there after Close", () => {
+    it("is in sight when the page is said to be there after Close", () => {
       const { router } = pageUp()
       gates.closeTranscript(router)
       gates.transcriptArrived()

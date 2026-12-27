@@ -167,7 +167,7 @@ export function openTranscript(router: TranscriptRouter) {
 
 /**
  * Closes the page (the Close button, the escape gesture, the player cleared), once. The player is
- * drawn again before the page fades out over it, unless it goes too.
+ * in sight again before the page fades out over it, unless it goes too.
  */
 export function closeTranscript(router: TranscriptRouter, andPlayer = false) {
   if (!andPlayer && gate.state !== "closing") setOver(false)
@@ -190,7 +190,7 @@ export function transcriptGone() {
   send(now("gone"), null)
 }
 
-/** Whether the page lies still over the player, which need not be drawn. */
+/** Whether the page lies still over the player, which stands out of sight then. */
 export function transcriptOver(): boolean {
   return over
 }

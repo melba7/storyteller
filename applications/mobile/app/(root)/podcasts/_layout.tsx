@@ -36,7 +36,7 @@ const playerListeners = {
   gestureCancel: () => playerStayed(),
 }
 
-/** Once the transcript's page has faded in, the player under it is not drawn (transcriptGate.ts). */
+/** Once the transcript's page has faded in, the player under it is out of sight (transcriptGate.ts). */
 const transcriptListeners = {
   transitionEnd: (event: { data: { closing: boolean } }) => {
     if (!event.data.closing) transcriptArrived()

@@ -53,7 +53,7 @@ describe("how the transcript page is opened and closed", () => {
     )
   })
 
-  it("the player is not drawn under the page once that has faded in", () => {
+  it("the player stands out of sight under the page once that has faded in", () => {
     const layout = read("app/(root)/podcasts/_layout.tsx")
     expect(layout).toMatch(
       /transcriptListeners = \{\s*transitionEnd:.*?if \(!event\.data\.closing\) transcriptArrived\(\)/s,
@@ -72,7 +72,7 @@ describe("how the transcript page is opened and closed", () => {
       /<SafeAreaProvider>\s*<View\s+style=\{under \? AWAY : HERE\}/,
     )
     expect(route).not.toContain("opacity")
-    // Close on an open phone leaves both, and the player stays undrawn while it goes.
+    // Close on an open phone leaves both, and the player stays out of sight while it goes.
     expect(read("podcasts/TranscriptScreen.tsx")).toMatch(
       /closeTranscript\(router, both\)\s*if \(both\) closePlayer\(router\)/,
     )
