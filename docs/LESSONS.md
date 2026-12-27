@@ -1073,3 +1073,7 @@ One line per lesson.
   drawings of the title in one step. The second one was held against what the
   page had been drawn with, looked like nothing new, and was dropped. Compare
   inside the function that `setState` is given, never in the event's handler.
+- 2026-12-27: One test of the Mac's tools failed on every Sunday. It gave the
+  script a search path of its own with one stand-in program on it, so the script
+  asked the real `date` what day it was. A test with its own search path needs
+  every stand-in on it.

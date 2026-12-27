@@ -247,7 +247,8 @@ class NightTests(Setup):
             shutil.move(os.path.join(self.bin, name), os.path.join(later, name))
         short = os.path.join(self.root, "system")
         os.makedirs(short)
-        shutil.copy(os.path.join(self.bin, "python3"), os.path.join(short, "python3"))
+        for name in ("python3", "date"):
+            shutil.copy(os.path.join(self.bin, name), os.path.join(short, name))
         done = self.night(PATH="%s:/usr/bin:/bin:/usr/sbin:/sbin" % short)
         self.assertEqual(done.returncode, 0, done.stdout)
         self.assertIn("swift build -c release --product podcast-transcribe", self.called())
