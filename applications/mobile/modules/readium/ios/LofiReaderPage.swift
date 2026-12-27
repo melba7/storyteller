@@ -32,7 +32,9 @@ enum LofiReaderPage {
             // `back` goes to the place, `isHere` says whether it is on the screen, and `parts` are the
             // parts of the chapter that name it to the app. Null: no place yet.
             let place = null;
-            // The first letter of the page while it stands still, and whether the page has just kept it.
+            // The first letter of the page the reader turned to, and whether the page has just kept it.
+            // It stays the same letter in every height. Where it could not become the first one, it
+            // stands lower, and with the first one there each change would go on back.
             let first = null;
             let keepsFirst = false;
             let ownHeight = null;
@@ -228,7 +230,7 @@ enum LofiReaderPage {
                     settling = setTimeout(() => {
                         settling = null;
                         keepsFirst = false;
-                        first = placeOfFirstLetter();
+                        first ??= placeOfFirstLetter();
                         place ??= first;
                         place?.parts.add(partHere());
                     }, TURNED_MS);
@@ -251,8 +253,12 @@ enum LofiReaderPage {
                     // The sentence that is read aloud can be on the next page now. It is followed there.
                     const isRead = page.getDecorations("overlay").items.length > 0;
                     if (!place?.isHere()) {
-                        if (place && isRead) place.back();
-                        else place = first;
+                        if (place && isRead) {
+                            place.back();
+                            first = null;
+                        } else {
+                            place = first;
+                        }
                     }
                 } else if (!isAsWide) {
                     layMarks();
@@ -278,6 +284,7 @@ enum LofiReaderPage {
                         return;
                     }
                     if (heightOfBody() === ownHeight) return;
+                    first = null;
                     settle();
                     requestAnimationFrame(goBack);
                 }).observe(document.body);

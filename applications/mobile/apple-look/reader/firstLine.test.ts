@@ -43,7 +43,14 @@ function element(own: Record<string, string> = {}) {
 type Part = { lines: number } | { picture: number }
 type Rect = { left: number; top: number; height: number }
 
-function openChapter(parts: Part[], own?: Record<string, string>) {
+/** `words` that stand right in the body, or in a table, whose cells take no break. */
+function openChapter(
+  parts: Part[],
+  {
+    own,
+    words,
+  }: { own?: Record<string, string>; words?: "bare" | "table" } = {},
+) {
   const body = element()
   const blocks = parts.map((part) => {
     const block = { ...element(own), part }
@@ -75,7 +82,7 @@ function openChapter(parts: Part[], own?: Record<string, string>) {
       if (y > 0 && y + tall > height) next()
     }
     for (const block of blocks) {
-      if (block.styles()["break-before"] && y > 0) next()
+      if (block.styles()["break-before"] && y > 0 && !words) next()
       else if (y > 0) y += BETWEEN
       y += block.points("padding-top")
       if ("picture" in block.part) {
@@ -139,7 +146,10 @@ function openChapter(parts: Part[], own?: Record<string, string>) {
   const first = () => cut().findIndex((line) => line.page === shown())
   /** What the page's other script remembers of a line. */
   const letter = (number: number) => {
-    const node = { parentElement: cut()[number]?.block }
+    const at = (line?: { block: Block }) => ({
+      parentElement: words === "bare" ? body : line?.block,
+    })
+    const node = at(cut()[number])
     return {
       node,
       ahead: 0,
@@ -149,9 +159,7 @@ function openChapter(parts: Part[], own?: Record<string, string>) {
       },
       before: () => {
         const line = cut()[number - 1]
-        return (
-          line && { node: { parentElement: line.block }, rect: rectOf(line) }
-        )
+        return line && { node: at(line), rect: rectOf(line) }
       },
     }
   }
@@ -220,6 +228,23 @@ describe("a page that gets higher or lower", () => {
       }
     })
 
+  for (const words of ["bare", "table"] as const)
+    it(`begins with the same line, or close to it, where no paragraph takes a break (${words})`, () => {
+      // The line stood near the end of its page, and each change of the bars went a page back.
+      const chapter = chapters["long paragraphs"]
+      const pages = openChapter(chapter, { words }).pages()
+      const above: number[] = []
+      for (let page = 1; page < pages; page++) {
+        const book = openChapter(chapter, { words })
+        book.turnTo(page)
+        const line = book.first()
+        book.resize(HIGH)
+        above.push(line - book.first())
+      }
+      expect(Math.max(...above)).toBeLessThan(4)
+      expect(above.filter((lines) => lines > 0).length).toBeLessThan(pages / 4)
+    })
+
   it("leaves little of the page before it empty when there is only text", () => {
     const book = openChapter(chapters["long paragraphs"])
     for (let page = 1; page < book.pages(); page++) {
@@ -270,7 +295,7 @@ describe("a page that gets higher or lower", () => {
 
   it("leaves a paragraph the style that the book gave it", () => {
     const own = { "padding-top": "3px", color: "red" }
-    const book = openChapter(chapters.talk, own)
+    const book = openChapter(chapters.talk, { own })
     for (let page = 1; page < 12; page++) {
       book.turnTo(page)
       book.resize(page % 2 ? HIGH : LOW)

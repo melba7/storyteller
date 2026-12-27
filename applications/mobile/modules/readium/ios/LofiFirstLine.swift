@@ -72,19 +72,22 @@ enum LofiFirstLine {
                     let lowest = at;
                     const next = at.page + 1;
                     const missing = () => (next - Math.floor(low / height) - lowest.page) * height - lowest.top;
-                    for (let tries = 0; tries < 6 && !at.isFirst && missing() > 4 * line; tries++) {
-                        // So far that half of the line no longer fits.
-                        const guess = low + missing() - line / 2;
-                        const space = guess < high ? guess : (low + high) / 2;
-                        at = look(letter, space % height);
-                        if (at.page + Math.floor(space / height) >= next) {
-                            high = space;
-                        } else {
-                            low = space;
-                            lowest = at;
+                    const trySpace = (enough) => {
+                        for (let tries = 0; tries < 6 && !at.isFirst && missing() > enough; tries++) {
+                            // So far that half of the line no longer fits.
+                            const guess = low + missing() - line / 2;
+                            const space = guess < high ? guess : (low + high) / 2;
+                            at = look(letter, space % height);
+                            if (at.page + Math.floor(space / height) >= next) {
+                                high = space;
+                            } else {
+                                low = space;
+                                lowest = at;
+                            }
+                            if (high - low < 2) break;
                         }
-                        if (high - low < line) break;
-                    }
+                    };
+                    trySpace(4 * line);
 
                     if (!at.isFirst) {
                         const paragraph = paragraphOf(letter.node);
@@ -97,6 +100,13 @@ enum LofiFirstLine {
                             room += (at.page > lowest.page ? 0 : height) - at.top - line / 2;
                             at = look(letter, low % height, paragraph, Math.max(room, 0));
                         }
+                    }
+                    // Words in a table, in a frame of the book's own or with no paragraph around them take
+                    // no break. Only the space before the chapter moves them, to the first line or close to it.
+                    if (!at.isFirst) {
+                        at = lowest = look(letter, low % height);
+                        trySpace(0);
+                        if (!at.isFirst) at = look(letter, high % height);
                     }
 
                     const scroller = document.scrollingElement || root;

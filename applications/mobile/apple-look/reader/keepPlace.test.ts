@@ -56,6 +56,7 @@ function openChapter(
   const resized = () => watchers.get(body)?.()
   const body = { style: { setProperty() {}, removeProperty() {} } }
   let isReadAloud = false
+  let isQuiet = false
   let width = 100
   let left = 0
   let isMeasured = false
@@ -64,16 +65,17 @@ function openChapter(
     const next = Math.min(Math.max(page, 0), pages() - 1) * width
     if (next === left) return
     left = next
-    tell("scroll")
+    if (!isQuiet) tell("scroll")
   }
   // Readium counts with a page of no width until it has measured one, and that gives the first page.
   const goTo = (page: number) => {
     toPage(isMeasured ? page : 0)
   }
   let picture = Infinity
+  const pageOf = (letter: number) =>
+    Math.floor(letter / width) + (letter < picture ? 0 : 1)
   const rect = (letter: number) => {
-    const page = Math.floor(letter / width) + (letter < picture ? 0 : 1)
-    const x = page * width - left + (letter % width) * 0.5
+    const x = pageOf(letter) * width - left + (letter % width) * 0.5
     return { left: x, right: x + 0.5, top: 10, bottom: 20 }
   }
   const nodes = Array.from({ length: TEXTS }, (_, at) => ({
@@ -90,7 +92,7 @@ function openChapter(
       requestLayout() {},
     }),
     scrollToId: (id: string) => {
-      goTo(Math.floor((Number(id) * LETTERS) / width))
+      goTo(pageOf(Number(id) * LETTERS))
       return true
     },
     scrollToLocator: () => false,
@@ -244,7 +246,12 @@ function openChapter(
         },
       })
       root.clientHeight += 60
+      // The page hears of a move only after the watchers.
+      const points = left
+      isQuiet = true
       watchers.get(root)?.()
+      isQuiet = false
+      if (left !== points) tell("scroll")
       resized()
       vi.runAllTimers()
       return asked
@@ -253,6 +260,11 @@ function openChapter(
     /** A picture that fills a page of its own stands before this letter. */
     putPictureBefore: (letter: number) => {
       picture = letter
+    },
+    /** The words get another size, or a font comes late. */
+    wordsGrow: () => {
+      resized()
+      vi.runAllTimers()
     },
     /** The voice reads: the app marks the sentence. */
     readAloud: () => {
@@ -427,7 +439,7 @@ describe("a page that only gets higher or lower", () => {
     expect(chapter.first()).toBe(1200)
   })
 
-  it("stays there, and that is the place from then on", () => {
+  it("stays there, and that letter is the place from then on", () => {
     // It went to the last sentence again, which was not on the page any more.
     const chapter = openChapter("scrollToId", "21")
     chapter.grow(() => {
@@ -435,8 +447,22 @@ describe("a page that only gets higher or lower", () => {
       return true
     })
     expect(chapter.first()).toBe(900)
-    chapter.fold(230)
-    expect(chapter.shows(900)).toBe(true)
+    chapter.fold(110)
+    expect(chapter.shows(1000)).toBe(true)
+  })
+
+  it("asks for the same letter until the reader turns the page", () => {
+    // Where the letter could not become the first one, each change went a page back.
+    const chapter = openChapter("scrollToId", "21")
+    const lower = () => {
+      chapter.toPage(9)
+      return true
+    }
+    expect(chapter.grow(lower)).toEqual([10])
+    expect(chapter.grow(lower)).toEqual([10])
+    chapter.turn()
+    chapter.turn()
+    expect(chapter.grow(lower)).toEqual([11])
   })
 
   it("stays when the app sends it there once more later", () => {
@@ -473,6 +499,25 @@ describe("a page that only gets higher or lower", () => {
       return true
     })
     expect(chapter.shows(21 * LETTERS)).toBe(true)
+  })
+
+  it("begins anew with the page it followed the voice to", () => {
+    const chapter = openChapter("scrollToId", "21")
+    chapter.readAloud()
+    chapter.grow(() => {
+      chapter.putPictureBefore(21 * LETTERS)
+      return true
+    })
+    expect(chapter.first()).toBe(1100)
+    expect(chapter.grow(() => true)).toEqual([11])
+  })
+
+  it("begins anew when the words get another size", () => {
+    const chapter = openChapter("scrollToId", "21")
+    chapter.putPictureBefore(21 * LETTERS)
+    chapter.wordsGrow()
+    expect(chapter.first()).toBe(1100)
+    expect(chapter.grow(() => true)).toEqual([11])
   })
 
   it("goes to the place where the first line cannot be kept", () => {
