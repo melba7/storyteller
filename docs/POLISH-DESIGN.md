@@ -468,8 +468,9 @@ The bar stands above the empty part now. A tap or a swipe there does nothing. A
 hand that rests there for 0.3 seconds puts the bars away and the words get their
 room, 60 more, which is about two lines; a tap on the words brings the bars back
 and the page ends higher again. Only the end of the page moves each time. The
-line it begins with stays the same, and with it the place one reads at. In every
-other position the words still keep the bars' room all the time.
+line it begins with stays the same, and with it the place one reads at; only in
+a table or beside a drop cap it can end up a little lower. In every other
+position the words still keep the bars' room all the time.
 
 ### 7.3 Settings, one place
 
