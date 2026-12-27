@@ -68,9 +68,9 @@ book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1)
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
-marks (PR #104 to #107, #109 to #113). The new reader lies in the podcasts
-folder and waits for the app that can read it (AG9). The Mac marks no new
-episodes any more (AG11).
+marks (PR #104 to #107, #109 to #113, #115). The new reader and the app that can
+read it are on Mo's phone since 2026-12-26 (AG9, TestFlight 95.1). The Mac marks
+no new episodes any more (AG11).
 
 v1 is done when the sounds feel right on Mo's phone (TestFlight) for Redwood and
 "The Strength of the Few". Each milestone fits in one session. Full checks run
@@ -3434,9 +3434,8 @@ of ideas, test them, if the work implement." How it works now is in
 - [x] AG8 The new reader's file is version 2, so that an app without AG7 leaves
       it alone (PR #113). There it would skip too far at the start of one stream
       in eight.
-- [ ] AG9 The new reader is in the podcasts folder, and the app that can read it
-      is on Mo's phone.
-
+- [x] AG9 The new reader is in the podcasts folder, and the app that can read it
+      is on Mo's phone since 2026-12-26 (TestFlight 95.1).
 - [x] AG10 The Mac gives the ad reader no lesson by itself any more
       (`teach-finish.sh`): its way of teaching would make it worse again.
 - [x] AG11 The Mac marks no new episodes any more. Asked what it should still
