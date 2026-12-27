@@ -273,8 +273,8 @@ X and Y are points of the screen as it is seen: 951 x 669 on the open Duo, 669 x
 951 when it is turned upright, 466 x 678 closed. It asks the simulator which
 screen is on and how it is turned (`xcrun devicectl device info displays`);
 `--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
-The scripts do that by themselves after a fold (`POSE` in `duo.sh`), because a
-busy Mac often gives no answer. Several steps in one call go over one
+The scripts do that by themselves after a fold and a turn (`POSE` in `duo.sh`),
+because a busy Mac often gives no answer. Several steps in one call go over one
 connection. Touches in the status bar's strip and closer than about 5 points to
 an edge do not reach the app.
 

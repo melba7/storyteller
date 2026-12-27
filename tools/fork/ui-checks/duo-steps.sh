@@ -10,6 +10,8 @@
 #   tab=NAME                  a tab of iOS's bar
 #   at=X,Y     hold=X,Y       a touch, short or long, at a point of the screen as it is seen
 #   swipe=X1,Y1,X2,Y2,SECONDS drag=X1,Y1,X2,Y2,SECONDS (the finger rests before it lets go)
+#   thumb=X,Y,SECONDS         another finger, which rests there while the next words go on: the hand
+#                             that holds the phone
 #   back                      the swipe from the left edge    down=N  up=N   scrolls N times
 #   link=PATH                 one of the app's own links      type=WORDS     key=NAME
 #   wait=SECONDS   start      starts the app afresh           names          lists what is on the page
@@ -159,6 +161,17 @@ slow() {
   [ "$1" = on ] || state=0
   xcrun simctl spawn "$UDID" notifyutil -s "$name" "$state" && xcrun simctl spawn "$UDID" notifyutil -p "$name"
 }
+# It goes on as soon as the app has the finger.
+thumb() {
+  local log="$DATA/tmp/duo-eyes/touches.log" from waited=0
+  from="$(wc -l < "$log")"
+  finger press $(parts "$1") > /dev/null &
+  until tail -n "+$((from + 1))" "$log" | grep -q "^down "; do
+    sleep 0.1
+    waited=$((waited + 1))
+    [ "$waited" -lt 100 ] || { echo "The app saw no finger."; return 1; }
+  done
+}
 twice() {
   local at
   at="$(where_is "$1")" || return 1
@@ -223,6 +236,7 @@ one() {
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
     do) finger $(parts "$value") > /dev/null ;;
+    thumb) thumb "$value" ;;
     page) page "$value" "" ;;
     open) page "$value" now ;;
     meet) meet "$value" ;;

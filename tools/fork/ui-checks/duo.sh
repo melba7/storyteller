@@ -23,7 +23,8 @@ screen_id() {
 # fold closed|open: folds or unfolds the simulator $UDID, waits until the app has laid itself out
 # again (FOLD_REST seconds, 8 on a busy Mac), and puts the id of the screen that is on now in SCREEN.
 POSE=""
-UPRIGHT=yes
+FOLDED=""
+TURNED=portrait
 fold() {
   local angle=closed size="{1398, 2034}"
   [ "$1" = closed ] || { angle=flat; size="{2007, 2853}"; }
@@ -34,13 +35,19 @@ fold() {
   [ -n "$SCREEN" ]
 }
 
-# pose closed|open|half: puts into POSE which screen is on and how it is turned, in duo-touch's words,
-# as long as the phone stands upright. Asking the simulator takes seconds, and a busy Mac often gives
-# no answer at all. When POSE is empty, duo-touch asks.
+# pose [closed|open|half]: puts into POSE which screen is on and how it is turned, in duo-touch's
+# words. Asking the simulator takes seconds, and a busy Mac often gives no answer at all. The inner
+# screen is built to stand, and "portrait" lays it on its side: that is how one holds an open phone.
+# POSE stays empty for a closed phone on its side, and then duo-touch asks.
 pose() {
-  if [ -z "$UPRIGHT" ]; then POSE=""
-  elif [ "$1" = closed ]; then POSE="--screen outer --turned rot0"
-  else POSE="--screen inner --turned rot90"; fi
+  FOLDED="${1:-$FOLDED}"
+  case "$FOLDED $TURNED" in
+    "closed portrait") POSE="--screen outer --turned rot0" ;;
+    "open portrait" | "half portrait") POSE="--screen inner --turned rot90" ;;
+    "open landscape-left" | "half landscape-left") POSE="--screen inner --turned rot0" ;;
+    "open landscape-right" | "half landscape-right") POSE="--screen inner --turned rot180" ;;
+    *) POSE="" ;;
+  esac
 }
 
 # turn_phone portrait|landscape-left|landscape-right: turns the simulator $UDID and waits until the
@@ -48,8 +55,8 @@ pose() {
 # cannot turn one (https://developer.apple.com/forums/thread/854490).
 turn_phone() {
   POSE=""
-  UPRIGHT=""
-  [ "$1" != portrait ] || UPRIGHT=yes
   "$HINGE" -d "$UDID" "$1" > /dev/null || return 1
   sleep 5
+  TURNED="$1"
+  pose
 }
