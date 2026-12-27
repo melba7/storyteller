@@ -1063,3 +1063,13 @@ One line per lesson.
   were wrong. A line for every move of the page, with who asked for it, showed
   it in one walk: the app's very first touch comes late there, and the page
   follows. Let the tool say what happens before looking for a cause in the code.
+- 2026-12-27: A page that was hidden with `opacity: 0` came back without the
+  glass behind two of its buttons when the phone had been opened meanwhile. Move
+  a page with glass out of sight instead. My first repair passed its test and
+  Fable's reading, and the walk showed that it did not hold and took the glass
+  off the page above as well. Walk through a repair before believing it.
+- 2026-12-27: After the phone was opened and closed over the player, its cover
+  stayed a tenth too small (in every build since 95). React Native told two
+  drawings of the title in one step. The second one was held against what the
+  page had been drawn with, looked like nothing new, and was dropped. Compare
+  inside the function that `setState` is given, never in the event's handler.

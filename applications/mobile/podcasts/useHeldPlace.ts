@@ -14,8 +14,7 @@ export function useHeldPlace() {
   return {
     maintainVisibleContentPosition: away ? HELD : undefined,
     onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-      const now = nativeEvent.contentOffset.y > 0
-      if (now !== away) setAway(now)
+      setAway(nativeEvent.contentOffset.y > 0)
     },
     scrollEventThrottle: 100,
   }

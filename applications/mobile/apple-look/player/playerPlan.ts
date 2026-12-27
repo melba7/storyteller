@@ -383,6 +383,19 @@ export interface DrawnTitle {
   length: number
 }
 
+/** What is known of the title after it was drawn once more: as before, or `next`. */
+export function drawnTitle(
+  last: DrawnTitle | null,
+  next: DrawnTitle,
+): DrawnTitle {
+  return last?.title === next.title &&
+    last.fontScale === next.fontScale &&
+    last.room === next.room &&
+    last.lines === next.lines
+    ? last
+    : next
+}
+
 /**
  * How many lines the title takes in this width. React Native tells the lines of a text only when
  * they change, so after a fold nothing is told about a title that has one line in both widths. Its

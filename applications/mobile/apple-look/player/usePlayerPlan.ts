@@ -14,6 +14,7 @@ import {
   type PlayerPlan,
   type PlayerWindow,
   ROW,
+  drawnTitle,
   listRoom,
   playerPlan,
   titleLinesIn,
@@ -85,15 +86,10 @@ export function usePlayerPlan({
       bars: strip !== null ? "strip" : plan.corner !== null ? "corner" : "top",
       list: listRoom(plan.panel, fontScale),
     },
-    onLines: (lines, length) => {
-      if (
-        drawn?.title !== title ||
-        drawn.fontScale !== fontScale ||
-        drawn.room !== room ||
-        drawn.lines !== lines
-      ) {
-        setDrawn({ title, fontScale, room, lines, length })
-      }
-    },
+    // Two drawings can be told in one step, so each is held against the one before it.
+    onLines: (lines, length) =>
+      setDrawn((last) =>
+        drawnTitle(last, { title, fontScale, room, lines, length }),
+      ),
   }
 }

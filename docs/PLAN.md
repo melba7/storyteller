@@ -3517,8 +3517,9 @@ other document has.
       without a book, which asked for a server that is connected; the page
       Downloaded, which counted a failed one; a slow tap on a row or a tile with
       a menu, which did nothing; a page turned back right after the reader's
-      bars went or came, which was not taken as the new place; and Home, which
-      shone through while the transcript came or went.
+      bars went or came, which was not taken as the new place; Home, which shone
+      through while the transcript came or went; and the player's cover, which
+      stayed a tenth too small after the phone was opened and closed over it.
 - [x] **AF11. Room for the hand** (Mo's ask of 27 December: "I don't want to go
       all the way to the bottom as it's hard to read that way", and "When I rest
       my hand at the blank space you're making, the controls should go away to
