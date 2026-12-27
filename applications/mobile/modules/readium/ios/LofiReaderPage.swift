@@ -230,7 +230,8 @@ enum LofiReaderPage {
                     settling = setTimeout(() => {
                         settling = null;
                         keepsFirst = false;
-                        first ??= placeOfFirstLetter();
+                        // The voice can have turned the page meanwhile.
+                        if (!first?.isHere()) first = placeOfFirstLetter();
                         place ??= first;
                         place?.parts.add(partHere());
                     }, TURNED_MS);

@@ -36,7 +36,7 @@ const TEXTS = 40
 const LETTERS = 50
 
 type Go = "scrollToId" | "scrollToPosition"
-type Letter = { rect: () => { left: number } }
+type Letter = { node: { at: number } }
 
 /**
  * A chapter in pages, with Readium's own ways to go to a place in it. On a busy phone the app goes
@@ -72,10 +72,12 @@ function openChapter(
     toPage(isMeasured ? page : 0)
   }
   let picture = Infinity
-  const pageOf = (letter: number) =>
-    Math.floor(letter / width) + (letter < picture ? 0 : 1)
+  let space = 0
+  const spot = (letter: number) =>
+    space + letter + (letter < picture ? 0 : width)
+  const pageOf = (letter: number) => Math.floor(spot(letter) / width)
   const rect = (letter: number) => {
-    const x = pageOf(letter) * width - left + (letter % width) * 0.5
+    const x = pageOf(letter) * width - left + (spot(letter) % width) * 0.5
     return { left: x, right: x + 0.5, top: 10, bottom: 20 }
   }
   const nodes = Array.from({ length: TEXTS }, (_, at) => ({
@@ -229,16 +231,14 @@ function openChapter(
     },
     /**
      * The bars go or come, and the page gets another height. `keep` stands for the script that keeps
-     * its first line then (firstLine.test.ts). Says on which page the letter is that it was given.
+     * its first line then (firstLine.test.ts). Says in which text the letter is that it was given.
      */
-    grow: (keep: () => boolean) => {
+    grow: (keep: () => boolean, wait = true) => {
       const asked: (number | null)[] = []
       Object.assign(readium, {
         firstLine: {
           keep: (letter: Letter | null) => {
-            asked.push(
-              letter && Math.floor((left + letter.rect().left) / width),
-            )
+            asked.push(letter && letter.node.at)
             return Boolean(letter) && keep()
           },
           close: () => false,
@@ -253,13 +253,17 @@ function openChapter(
       isQuiet = false
       if (left !== points) tell("scroll")
       resized()
-      vi.runAllTimers()
+      if (wait) vi.runAllTimers()
       return asked
     },
     toPage,
     /** A picture that fills a page of its own stands before this letter. */
     putPictureBefore: (letter: number) => {
       picture = letter
+    },
+    /** So many letters of space stand before the chapter's first one. */
+    putSpace: (letters: number) => {
+      space = letters
     },
     /** The words get another size, or a font comes late. */
     wordsGrow: () => {
@@ -430,12 +434,12 @@ describe("a page that only gets higher or lower", () => {
 
   it("goes on beginning with the letter it began with, also right after a turn", () => {
     const chapter = openChapter("scrollToId", "21")
-    expect(chapter.grow(() => true)).toEqual([10])
+    expect(chapter.grow(() => true)).toEqual([20])
     chapter.turn()
-    expect(chapter.grow(() => true)).toEqual([11])
+    expect(chapter.grow(() => true)).toEqual([22])
     // The hand rests while the page has only just been turned.
     chapter.toPage(12)
-    expect(chapter.grow(() => true)).toEqual([12])
+    expect(chapter.grow(() => true)).toEqual([24])
     expect(chapter.first()).toBe(1200)
   })
 
@@ -455,14 +459,23 @@ describe("a page that only gets higher or lower", () => {
     // Where the letter could not become the first one, each change went a page back.
     const chapter = openChapter("scrollToId", "21")
     const lower = () => {
-      chapter.toPage(9)
+      chapter.putSpace(50)
       return true
     }
-    expect(chapter.grow(lower)).toEqual([10])
-    expect(chapter.grow(lower)).toEqual([10])
+    expect(chapter.grow(lower)).toEqual([20])
+    expect(chapter.grow(lower)).toEqual([20])
     chapter.turn()
-    chapter.turn()
-    expect(chapter.grow(lower)).toEqual([11])
+    expect(chapter.grow(lower)).toEqual([21])
+  })
+
+  it("begins anew with the page the app went to in the second after a change", () => {
+    // The voice had gone on to the next page, and the next change led back to the one before.
+    const chapter = openChapter("scrollToId", "21")
+    chapter.grow(() => true, false)
+    chapter.readium.scrollToId("23")
+    vi.runAllTimers()
+    expect(chapter.first()).toBe(1100)
+    expect(chapter.grow(() => true)).toEqual([22])
   })
 
   it("stays when the app sends it there once more later", () => {
@@ -484,7 +497,7 @@ describe("a page that only gets higher or lower", () => {
     chapter.turn()
     chapter.turn()
     const before = chapter.part()
-    expect(chapter.grow(() => true)).toEqual([13])
+    expect(chapter.grow(() => true)).toEqual([24])
     expect(chapter.first()).toBe(1200)
     chapter.readium.scrollToPosition(before)
     vi.runAllTimers()
@@ -509,7 +522,7 @@ describe("a page that only gets higher or lower", () => {
       return true
     })
     expect(chapter.first()).toBe(1100)
-    expect(chapter.grow(() => true)).toEqual([11])
+    expect(chapter.grow(() => true)).toEqual([21])
   })
 
   it("begins anew when the words get another size", () => {
@@ -517,7 +530,7 @@ describe("a page that only gets higher or lower", () => {
     chapter.putPictureBefore(21 * LETTERS)
     chapter.wordsGrow()
     expect(chapter.first()).toBe(1100)
-    expect(chapter.grow(() => true)).toEqual([11])
+    expect(chapter.grow(() => true)).toEqual([21])
   })
 
   it("goes to the place where the first line cannot be kept", () => {
