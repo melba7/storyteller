@@ -339,7 +339,7 @@ static void detail(NSString *when, UIWindow *window) {
   CGAffineTransform t = window.transform;
   CATransform3D l = window.layer.transform;
   CALayer *over = window.layer.superlayer;
-  CATransform3D o = over ? over.transform : CATransform3DIdentity;
+  CATransform3D o = over ? over.transform : (CATransform3D){1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
   NSMutableString *more = [NSMutableString string];
   for (NSString *name in @[@"interfaceOrientation", @"_windowInterfaceOrientation", @"_toWindowOrientation",
                            @"_fromWindowOrientation", @"isInterfaceAutorotationDisabled", @"_isRotating",
