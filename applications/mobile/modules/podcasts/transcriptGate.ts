@@ -103,9 +103,9 @@ export type TranscriptRouter = {
 let gate: TranscriptGate = CLOSED_GATE
 let timer: ReturnType<typeof setTimeout> | null = null
 
-// Whether the page lies still over the whole player, which is then not drawn. On an open phone
-// Close leaves both, and iOS moves each page it takes away: the player slid down, in full view,
-// under the page that faded.
+// Whether the page lies still over the whole player, which is then out of sight
+// (app/(root)/podcasts/player.tsx). On an open phone Close leaves both, and iOS moves each page it
+// takes away: the player slid down, in full view, under the page that faded.
 let over = false
 const watchers = new Set<() => void>()
 

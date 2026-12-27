@@ -65,7 +65,13 @@ describe("how the transcript page is opened and closed", () => {
     expect(route).toContain(
       "useSyncExternalStore(watchTranscript, transcriptOver)",
     )
-    expect(route).toContain("opacity: 0")
+    // Out of the picture and not see-through: when the phone was opened meanwhile, the glass behind
+    // Close and "…" did not come back.
+    expect(route).toMatch(/AWAY = \{[^}]*transform: \[\{ translateY: \d{4,} \}/)
+    expect(route).toMatch(
+      /<SafeAreaProvider>\s*<View\s+style=\{under \? AWAY : HERE\}/,
+    )
+    expect(route).not.toContain("opacity")
     // Close on an open phone leaves both, and the player stays undrawn while it goes.
     expect(read("podcasts/TranscriptScreen.tsx")).toMatch(
       /closeTranscript\(router, both\)\s*if \(both\) closePlayer\(router\)/,
