@@ -38,6 +38,11 @@ enum LofiReaderPage {
             let first = null;
             let keepsFirst = false;
             let ownHeight = null;
+            // Where the page stood when the reader's finger came down, and whether the reader has turned
+            // it since the app was told. The words the app went to can still be on it then: a page
+            // that has just got lower or higher shares lines with the one before it.
+            let from = null;
+            let isTurned = false;
             // Runs while the page is being laid out anew: what scrolls then is not the reader.
             let settling = null;
             let turning = null;
@@ -130,9 +135,14 @@ enum LofiReaderPage {
             };
 
             // The app goes to a sentence or to words.
+            const appHasTheSay = () => {
+                from = null;
+                isTurned = false;
+            };
             const remember = (name, isHere) => {
                 const go = page[name];
                 page[name] = function (...args) {
+                    appHasTheSay();
                     const found = go.apply(this, args);
                     if (found !== false) {
                         place = { parts: new Set(), back: () => go.apply(this, args), isHere: () => isHere(...args) };
@@ -156,6 +166,7 @@ enum LofiReaderPage {
                 const part = inShort(args[0]);
                 if (settling && place && known.has(part)) return goBack();
                 if (!scrolls() && place?.parts.has(part)) return;
+                appHasTheSay();
                 known.add(part);
                 goToPart.apply(this, args);
                 if (!isMeasured) {
@@ -181,6 +192,8 @@ enum LofiReaderPage {
             const heightOfBody = () => getComputedStyle(document.body).height;
             const wasChanged = () => {
                 ownHeight = heightOfBody();
+                // The page can have another number then, and nobody has turned it.
+                if (from !== null) from = window.scrollX;
                 layMarks();
             };
             const standStill = () => {
@@ -198,8 +211,13 @@ enum LofiReaderPage {
                 if (root.clientWidth !== wide || root.clientHeight !== high) return;
                 clearTimeout(turning);
                 // A page can get higher as soon as it is turned.
-                const isTurned = !scrolls() && window.scrollX % window.innerWidth < 1;
-                first = isTurned ? placeOfFirstLetter() : null;
+                const isWhole = !scrolls() && window.scrollX % window.innerWidth < 1;
+                first = isWhole ? placeOfFirstLetter() : null;
+                if (isWhole && from !== null && Math.abs(window.scrollX - from) >= 1) {
+                    from = window.scrollX;
+                    isTurned = true;
+                    place = first;
+                }
                 turning = setTimeout(standStill, TURNED_MS);
             });
             // A finger on the page: from here on the reader moves it, not the fold. A turn from beside
@@ -208,6 +226,13 @@ enum LofiReaderPage {
                 clearTimeout(settling);
                 settling = null;
                 keepsFirst = false;
+                from = window.scrollX;
+            };
+            // Asked before the app is told a place (EPUBView's `emitCurrentLocator`).
+            page.wasTurned = () => {
+                const was = isTurned;
+                isTurned = false;
+                return was;
             };
             document.addEventListener("touchstart", page.readerTurns, { capture: true, passive: true });
 
@@ -222,6 +247,7 @@ enum LofiReaderPage {
                 for (const marks of ["highlights", "overlay"]) page.getDecorations(marks).requestLayout();
             };
             const settle = () => {
+                from = null;
                 clearTimeout(turning);
                 clearTimeout(settling);
                 settling = setTimeout(() => {

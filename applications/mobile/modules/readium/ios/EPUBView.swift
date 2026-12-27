@@ -713,7 +713,11 @@ class EPUBView: ExpoView {
         }
 
         let propLocator = props?.locator
-        let isPropLocatorOnPage = await propLocatorVisibility(
+        // LOFI-FORK: a page the reader turned back to can still show the sentence the app knows, right
+        // after the bars went or came. It was not told then, and Play began a page too late.
+        let turned = await epubNav.evaluateJavaScript("Boolean(globalThis.readium?.wasTurned?.())")
+        let wasTurned = (try? turned.get()) as? Bool ?? false
+        let isPropLocatorOnPage = wasTurned ? false : await propLocatorVisibility(
             propLocator,
             currentLocator: currentLocator,
             navigator: epubNav

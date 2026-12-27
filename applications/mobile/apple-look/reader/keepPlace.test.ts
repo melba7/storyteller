@@ -265,6 +265,23 @@ function openChapter(
     putSpace: (letters: number) => {
       space = letters
     },
+    /** The page's own space goes once the reader has turned the page, and it has another number. */
+    closesAt: (page: number) => {
+      Object.assign(readium, {
+        firstLine: {
+          close: () => {
+            if (left === page * width) return false
+            isQuiet = true
+            toPage(page)
+            isQuiet = false
+            setTimeout(() => {
+              tell("scroll")
+            })
+            return true
+          },
+        },
+      })
+    },
     /** The words get another size, or a font comes late. */
     wordsGrow: () => {
       resized()
@@ -280,12 +297,19 @@ function openChapter(
       toPage(left / width + 1)
       vi.runAllTimers()
     },
-    /** A finger turns the page. */
-    turn: () => {
+    /** A finger turns the page, or another number of pages. */
+    turn: (pages = 1, wait = true) => {
       tell("touchstart")
-      toPage(left / width + 1)
-      vi.runAllTimers()
+      toPage(left / width + pages)
+      if (wait) vi.runAllTimers()
     },
+    /** A finger that taps. */
+    tap: () => {
+      tell("touchstart")
+    },
+    /** What Swift asks before it tells the app a place. */
+    wasTurned: () =>
+      runInContext("Boolean(readium.wasTurned?.())", context) as boolean,
   }
 }
 
@@ -412,6 +436,78 @@ describe("the place in a book when the phone folds or turns", () => {
     expect(chapter.first()).toBeGreaterThan(21 * LETTERS)
     expect(VIEW).toContain("globalThis.readium?.readerTurns?.()")
     expect(swift("ReadiumModule.swift")).toMatch(/view\.turn\(forward: true\)/)
+  })
+
+  it("is the page the reader turned back to, also when it shows the words from before", () => {
+    // A page that has just got lower or higher shares lines with the one before it.
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.putSpace(-60)
+    chapter.turn(-1)
+    expect(chapter.first()).toBe(900)
+    chapter.fold(230)
+    // The first letter there is number 960, and not number 1050 any more.
+    expect(chapter.first()).toBe(690)
+  })
+
+  it("is told to the app once when the reader has turned the page", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    vi.runAllTimers()
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.turn(-1)
+    expect(chapter.wasTurned()).toBe(true)
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.turnFromBeside()
+    expect(chapter.wasTurned()).toBe(true)
+    // The app's own place counts from the moment the app goes there.
+    chapter.turn()
+    chapter.readium.scrollToId("30")
+    vi.runAllTimers()
+    expect(chapter.wasTurned()).toBe(false)
+    expect(VIEW).toMatch(
+      /readium\?\.wasTurned\?\.\(\)[\s\S]*let isPropLocatorOnPage = wasTurned \? false : await propLocatorVisibility/,
+    )
+  })
+
+  it("is not told again when the page closes a space of its own after the turn", () => {
+    // The page has another number then, and nobody has turned it.
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.closesAt(8)
+    chapter.turn(-1, false)
+    expect(chapter.wasTurned()).toBe(true)
+    vi.runAllTimers()
+    expect(chapter.first()).toBe(800)
+    expect(chapter.wasTurned()).toBe(false)
+  })
+
+  it("is no other one after a tap, whatever the page does then", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    chapter.tap()
+    // The voice turns the page while the finger is still there.
+    chapter.readium.scrollToId("23")
+    vi.runAllTimers()
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.tap()
+    chapter.readium.scrollToPosition("0.12")
+    vi.runAllTimers()
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.tap()
+    // The bars come, and the page has another height and another number.
+    chapter.grow(() => {
+      chapter.putSpace(50)
+      chapter.toPage(12)
+      return true
+    })
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.tap()
+    // On a busy phone Readium moves the page long after a fold.
+    chapter.fold(230)
+    chapter.toPage(3)
+    vi.runAllTimers()
+    expect(chapter.wasTurned()).toBe(false)
   })
 
   it("is another one when the app names a part it was never told of", () => {
