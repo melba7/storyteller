@@ -1054,3 +1054,12 @@ One line per lesson.
   could still be seen, and took that for "nobody turned the page". But a page
   that has just got higher shares lines with the one before it. Ask who moved
   the page, not what is still on it.
+- 2026-12-27: Home shone through for a quarter of a second whenever the
+  transcript came or went, for as long as the player had been a see-through page
+  (since TestFlight 95). No picture of a finished page shows that. Film every
+  way in and out once in iOS's slow motion (`slow=on`, `film=closed`).
+- 2026-12-27: The first swipe in a book did nothing in eight walks. I took it
+  for the web page's listeners, then for the simulator's start. Both guesses
+  were wrong. A line for every move of the page, with who asked for it, showed
+  it in one walk: the app's very first touch comes late there, and the page
+  follows. Let the tool say what happens before looking for a cause in the code.

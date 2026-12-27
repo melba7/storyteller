@@ -3516,8 +3516,9 @@ other document has.
       in Up Next, which lost an episode's notes, its file or its place; Books
       without a book, which asked for a server that is connected; the page
       Downloaded, which counted a failed one; a slow tap on a row or a tile with
-      a menu, which did nothing; and a page turned back right after the reader's
-      bars went or came, which was not taken as the new place.
+      a menu, which did nothing; a page turned back right after the reader's
+      bars went or came, which was not taken as the new place; and Home, which
+      shone through while the transcript came or went.
 - [x] **AF11. Room for the hand** (Mo's ask of 27 December: "I don't want to go
       all the way to the bottom as it's hard to read that way", and "When I rest
       my hand at the blank space you're making, the controls should go away to
@@ -3562,18 +3563,19 @@ other document has.
   opened from Up Next; when the phone is put away within three seconds after
   something was added to Up Next, with nothing playing, the next episodes are
   fetched only when the app is opened again.
-- The next build's checks (2026-12-26 and 27), found and left: VoiceOver loses
-  its place when the phone is opened just while a full page slides, because iOS
-  gives the window back then; a slow swipe back in the reader, during which the
-  other hand comes to rest and the bars go, is not taken as the new place, so
-  Play would begin a page too late; another text size in the reader shows
-  another first line; with VoiceOver "Removed from Up Next" is read again when
-  another page takes the line over; a keyboard that changes its height without
-  going away leaves "nothing found" at the old height; the automatic clean-up of
-  downloads does not know the seconds in which Undo is offered; a sound folder
-  that is linked but not yet on the phone counts as one without requests, so the
-  next request for a book's sounds is written alone; at the first connection
-  Books' Home says for a moment that the server has sent no books.
+- The next build's checks (2026-12-26 and 27), found and left: VoiceOver can
+  reach the page that lies under a player; it loses its place when the phone is
+  opened just while a full page slides, because iOS gives the window back then;
+  a slow swipe back in the reader, during which the other hand comes to rest and
+  the bars go, is not taken as the new place, so Play would begin a page too
+  late; another text size in the reader shows another first line; with VoiceOver
+  "Removed from Up Next" is read again when another page takes the line over; a
+  keyboard that changes its height without going away leaves "nothing found" at
+  the old height; the automatic clean-up of downloads does not know the seconds
+  in which Undo is offered; a sound folder that is linked but not yet on the
+  phone counts as one without requests, so the next request for a book's sounds
+  is written alone; at the first connection Books' Home says for a moment that
+  the server has sent no books.
 - The phone's share of passed ad breaks falls slowly with the months, because
   its reader learns nothing new, and the Mac marks no episodes to measure it on.
   When Mo hears more ads again, have a few dozen new episodes marked (about $5

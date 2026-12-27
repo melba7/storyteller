@@ -66,6 +66,10 @@ describe("how the transcript page is opened and closed", () => {
       "useSyncExternalStore(watchTranscript, transcriptOver)",
     )
     expect(route).toContain("opacity: 0")
+    // Close on an open phone leaves both, and the player stays undrawn while it goes.
+    expect(read("podcasts/TranscriptScreen.tsx")).toMatch(
+      /closeTranscript\(router, both\)\s*if \(both\) closePlayer\(router\)/,
+    )
   })
 
   it("the player's sheet does not take the page arriving for a swipe down", () => {
