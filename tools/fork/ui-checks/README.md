@@ -266,6 +266,7 @@ simulator the way Xcode's Device Hub does (the service
     duo-touch -d UDID press 300 200 1.2
     duo-touch -d UDID swipe 400 500 400 150 0.3
     duo-touch -d UDID double 300 200
+    duo-touch -d UDID two 334 900 520 400 150 400 0.4
     duo-touch -d UDID type "harbour" key return
     duo-touch -d UDID screen
 
@@ -275,8 +276,10 @@ screen is on and how it is turned (`xcrun devicectl device info displays`);
 `--screen inner|outer` and `--turned rot0|rot90|rot180|rot270` say it by hand.
 The scripts do that by themselves after a fold and a turn (`POSE` in `duo.sh`),
 because a busy Mac often gives no answer. Several steps in one call go over one
-connection. Touches in the status bar's strip and closer than about 5 points to
-an edge do not reach the app.
+connection. `two` rests a finger at the first point, as the hand that holds the
+phone, and a second later another one swipes between the other two points.
+Touches in the status bar's strip and closer than about 5 points to an edge do
+not reach the app.
 
 `duo-eyes.m` is put into the app at its start (`DYLD_INSERT_LIBRARIES`, as
 `freeze.m`). It writes down every touch the app gets and, when asked, everything

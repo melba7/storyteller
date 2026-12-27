@@ -15,6 +15,7 @@
 //   press X Y SECONDS            a touch that stays
 //   swipe X1 Y1 X2 Y2 SECONDS    a finger that moves and lets go while it moves (lists glide on)
 //   drag X1 Y1 X2 Y2 SECONDS     the same, but it rests before it lets go (nothing glides)
+//   two X Y X1 Y1 X2 Y2 SECONDS  a finger that rests at X Y, and after a second another one that swipes
 //   type TEXT                    the keys of a US keyboard, for the text field that has the cursor
 //   key return|delete|tab|escape|space|left|right|up|down
 //   wait SECONDS
@@ -153,18 +154,28 @@ static BOOL answered(xpc_connection_t c, double seconds) {
 
 enum { kStart = 0, kMove = 1, kEnd = 2 };
 
-static void touch(xpc_connection_t c, Screen s, uint64_t phase, double x, double y) {
+static xpc_object_t pointAt(Screen s, double x, double y) {
     double px, py;
     toPanel(s, x, y, &px, &py);
     xpc_object_t point = xpc_dictionary_create(NULL, NULL, 0);
     xpc_dictionary_set_double(point, "x", px);
     xpc_dictionary_set_double(point, "y", py);
+    return point;
+}
+
+// One finger, or two of them, as when Option is held in the Simulator.
+static void fingers(xpc_connection_t c, Screen s, uint64_t phase, xpc_object_t one, xpc_object_t two) {
     xpc_object_t p = xpc_dictionary_create(NULL, NULL, 0);
-    xpc_dictionary_set_value(p, "pointOne", point);
+    xpc_dictionary_set_value(p, "pointOne", one);
+    if (two) xpc_dictionary_set_value(p, "pointTwo", two);
     xpc_dictionary_set_uint64(p, "eventType", phase);
     xpc_dictionary_set_uint64(p, "edge", 0);
     xpc_dictionary_set_uint64(p, "target", s.target);
     post(c, message("IndigoDigitizerEvent", p, false));
+}
+
+static void touch(xpc_connection_t c, Screen s, uint64_t phase, double x, double y) {
+    fingers(c, s, phase, pointAt(s, x, y), NULL);
 }
 
 // A finger that moves in a straight line, 60 steps a second.
@@ -254,7 +265,7 @@ int main(int argc, const char **argv) {
         NSDictionary *keys = @{ @"return": @0x28, @"escape": @0x29, @"delete": @0x2A, @"tab": @0x2B,
                                 @"space": @0x2C, @"right": @0x4F, @"left": @0x50, @"down": @0x51, @"up": @0x52 };
         NSDictionary *counts = @{ @"tap": @2, @"double": @2, @"press": @3, @"swipe": @5, @"drag": @5,
-                                  @"type": @1, @"key": @1, @"wait": @1 };
+                                  @"two": @7, @"type": @1, @"key": @1, @"wait": @1 };
         NSUInteger at = 0;
         while (at < words.count) {
             NSString *step = words[at++];
@@ -263,7 +274,7 @@ int main(int argc, const char **argv) {
                 stop([NSString stringWithFormat:@"I do not know the step \"%@\", or it has too few words.", step]);
             NSArray<NSString *> *a = [words subarrayWithRange:NSMakeRange(at, count.unsignedIntegerValue)];
             at += a.count;
-            double n[5] = {0};
+            double n[7] = {0};
             for (NSUInteger i = 0; i < a.count; i++) n[i] = a[i].doubleValue;
             double began = now();
             if ([step isEqual:@"tap"] || [step isEqual:@"double"]) {
@@ -281,6 +292,18 @@ int main(int argc, const char **argv) {
                 move(c, s, n[0], n[1], n[2], n[3], n[4]);
                 if ([step isEqual:@"drag"]) rest(0.35);
                 touch(c, s, kEnd, n[2], n[3]);
+            } else if ([step isEqual:@"two"]) {
+                xpc_object_t hand = pointAt(s, n[0], n[1]);
+                fingers(c, s, kStart, hand, NULL);
+                rest(1);
+                int steps = MAX(2, (int)lround(n[6] * 60));
+                double moves = now();
+                fingers(c, s, kStart, hand, pointAt(s, n[2], n[3]));
+                for (int i = 1; i <= steps; i++) {
+                    rest(moves + n[6] * i / steps - now());
+                    fingers(c, s, kMove, hand, pointAt(s, n[2] + (n[4] - n[2]) * i / steps, n[3] + (n[5] - n[3]) * i / steps));
+                }
+                fingers(c, s, kEnd, hand, pointAt(s, n[4], n[5]));
             } else if ([step isEqual:@"type"]) {
                 for (NSUInteger i = 0; i < a[0].length; i++) {
                     uint64_t usage; BOOL shift;
