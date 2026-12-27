@@ -47,9 +47,25 @@ describe("how the transcript page is opened and closed", () => {
     )
     // As a "fullScreenModal" it takes the player away. iOS fades the one out while the other fades
     // in, and the page under the player shone through both.
+    expect(layout).toMatch(/OVER_ALL = \{\s*presentation: "transparentModal"/)
     expect(layout).toMatch(
-      /<Stack\.Screen[^>]*name="transcript"[^>]*presentation: "transparentModal", animation: "fade"/s,
+      /<Stack\.Screen[^>]*name="transcript"[^>]*\.\.\.OVER_ALL, animation: "fade"/s,
     )
+  })
+
+  it("the player is not drawn under the page once that has faded in", () => {
+    const layout = read("app/(root)/podcasts/_layout.tsx")
+    expect(layout).toMatch(
+      /transcriptListeners = \{\s*transitionEnd:.*?if \(!event\.data\.closing\) transcriptArrived\(\)/s,
+    )
+    expect(layout).toMatch(
+      /<Stack\.Screen[^>]*name="transcript"[^>]*listeners=\{transcriptListeners\}/s,
+    )
+    const route = read("app/(root)/podcasts/player.tsx")
+    expect(route).toContain(
+      "useSyncExternalStore(watchTranscript, transcriptOver)",
+    )
+    expect(route).toContain("opacity: 0")
   })
 
   it("the player's sheet does not take the page arriving for a swipe down", () => {

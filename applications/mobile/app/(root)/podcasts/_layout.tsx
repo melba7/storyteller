@@ -5,7 +5,10 @@ import { useCSSVariable } from "uniwind"
 
 import { playerLeaving, playerStayed } from "@/modules/podcasts/playerGate"
 import { playerPresented } from "@/modules/podcasts/playerPresented"
-import { transcriptCovers } from "@/modules/podcasts/transcriptGate"
+import {
+  transcriptArrived,
+  transcriptCovers,
+} from "@/modules/podcasts/transcriptGate"
 
 /**
  * What the player's sheet tells the player gate (modules/podcasts/playerGate.ts): a swipe down
@@ -32,6 +35,23 @@ const playerListeners = {
   },
   gestureCancel: () => playerStayed(),
 }
+
+/** Once the transcript's page has faded in, the player under it is not drawn (transcriptGate.ts). */
+const transcriptListeners = {
+  transitionEnd: (event: { data: { closing: boolean } }) => {
+    if (!event.data.closing) transcriptArrived()
+  },
+}
+
+/**
+ * The player and the transcript's page fill the glass of an open iPhone Duo, where a sheet is a card
+ * in the middle, and the page below shows while they are pulled down
+ * (apple-look/player/PullDown.tsx).
+ */
+const OVER_ALL = {
+  presentation: "transparentModal",
+  contentStyle: { backgroundColor: "transparent" },
+} as const
 
 /** iOS's own half sheet, as high as what is in it, for the player's speed and sleep timer. */
 const PLAYER_SHEET = {
@@ -64,11 +84,8 @@ export default function PodcastsLayout() {
         name="player"
         dangerouslySingular
         options={{
-          // It fills the glass of an open iPhone Duo, where a sheet is a card in the middle, and
-          // the page below shows while it is pulled down (apple-look/player/PullDown.tsx).
-          presentation: "transparentModal",
+          ...OVER_ALL,
           animation: reduceMotion ? "fade" : "slide_from_bottom",
-          contentStyle: { backgroundColor: "transparent" },
         }}
         listeners={playerListeners}
       />
@@ -82,7 +99,8 @@ export default function PodcastsLayout() {
       <Stack.Screen
         name="transcript"
         dangerouslySingular
-        options={{ presentation: "transparentModal", animation: "fade" }}
+        options={{ ...OVER_ALL, animation: "fade" }}
+        listeners={transcriptListeners}
       />
     </Stack>
   )

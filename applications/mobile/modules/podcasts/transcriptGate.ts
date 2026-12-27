@@ -103,6 +103,18 @@ export type TranscriptRouter = {
 let gate: TranscriptGate = CLOSED_GATE
 let timer: ReturnType<typeof setTimeout> | null = null
 
+// Whether the page lies still over the whole player, which is then not drawn. On an open phone
+// Close leaves both, and iOS moves each page it takes away: the player slid down, in full view,
+// under the page that faded.
+let over = false
+const watchers = new Set<() => void>()
+
+function setOver(next: boolean) {
+  if (next === over) return
+  over = next
+  for (const watcher of [...watchers]) watcher()
+}
+
 /**
  * Starts the timer for the gate's new state, or stops it. It is called only when the gate
  * changed, so a request that changes nothing (a dropped press) cannot push the end of the wait
@@ -153,8 +165,12 @@ export function openTranscript(router: TranscriptRouter) {
   send(now("open"), router)
 }
 
-/** Closes the page (the Close button, the escape gesture, the player cleared), once. */
-export function closeTranscript(router: TranscriptRouter) {
+/**
+ * Closes the page (the Close button, the escape gesture, the player cleared), once. The player is
+ * drawn again before the page fades out over it, unless it goes too.
+ */
+export function closeTranscript(router: TranscriptRouter, andPlayer = false) {
+  if (!andPlayer && gate.state !== "closing") setOver(false)
   send(now("close"), router)
 }
 
@@ -163,9 +179,28 @@ export function transcriptShown() {
   send(now("shown"), null)
 }
 
+/** The page has faded in: it covers the whole player. */
+export function transcriptArrived() {
+  if (gate.state === "open") setOver(true)
+}
+
 /** The page's screen unmounted. */
 export function transcriptGone() {
+  setOver(false)
   send(now("gone"), null)
+}
+
+/** Whether the page lies still over the player, which need not be drawn. */
+export function transcriptOver(): boolean {
+  return over
+}
+
+/** Tells when `transcriptOver` changes. Returns the function that ends it. */
+export function watchTranscript(watcher: () => void): () => void {
+  watchers.add(watcher)
+  return () => {
+    watchers.delete(watcher)
+  }
 }
 
 /**
