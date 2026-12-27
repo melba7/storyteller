@@ -6,6 +6,7 @@
 #
 #   fold=closed|half|open     turn=portrait|landscape-left|landscape-right    look=dark|light
 #   tap=NAME   press=NAME     what is called so (duo-find.mjs); "_" is a space, "NAME.2" the second one
+#   touch=NAME,SECONDS        a finger that rests on it for so long: 0.3 is a slow tap, 0.9 opens a menu
 #   tab=NAME                  a tab of iOS's bar
 #   at=X,Y     hold=X,Y       a touch, short or long, at a point of the screen as it is seen
 #   swipe=X1,Y1,X2,Y2,SECONDS drag=X1,Y1,X2,Y2,SECONDS (the finger rests before it lets go)
@@ -97,17 +98,20 @@ page() {
     [ "$left$2" = 0now ] || sleep 2.5
   done < "$DRIVE_DIR/way.txt"
 }
+# A page slides as long as the last line about the window says "moves".
+slides_now() { grep "^  window " "$1" | tail -n 1 | grep -q " moves "; }
 meet() {
-  local log="$DATA/tmp/duo-eyes/touches.log" way="$DRIVE_DIR/meet.txt" link from waited=0
+  local log="$DATA/tmp/duo-eyes/touches.log" way="$DRIVE_DIR/meet.txt" link last from waited=0
   node "$HERE/steps-library.mjs" way "$DRIVE_DIR/ids.json" "${1%,*}" > "$way" || { cat "$way"; return 1; }
+  last="$(tail -n 1 "$way")"
   while read -r link; do
-    from="$(wc -l < "$log")"
-    if [ "$(tail -n 1 "$way")" = "$link" ]; then
-      xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null &
-    else
-      xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null && sleep 6
-    fi
+    [ "$link" != "$last" ] || break
+    xcrun simctl openurl "$UDID" "storyteller:///$link" < /dev/null && sleep 6
+    while slides_now "$log" && [ "$waited" -lt 60 ]; do sleep 0.5 && waited=$((waited + 1)); done
   done < "$way"
+  from="$(wc -l < "$log")"
+  waited=0
+  xcrun simctl openurl "$UDID" "storyteller:///$last" < /dev/null &
   until tail -n "+$((from + 1))" "$log" | grep -q " moves "; do
     sleep 0.05
     waited=$((waited + 1))
@@ -191,6 +195,7 @@ one() {
     look) xcrun simctl ui "$UDID" appearance "$value" > /dev/null ;;
     tap) wait_for "$(spaced "$value")" 15 && tap_on "$(spaced "$value")" ;;
     press) wait_for "$(spaced "$value")" 15 && press_on "$(spaced "$value")" ;;
+    touch) wait_for "$(spaced "${value%,*}")" 15 && press_on "$(spaced "${value%,*}")" "${value##*,}" ;;
     tab) tab "$(spaced "$value")" ;;
     at) tap $(parts "$value") ;;
     hold) press $(parts "$value") ;;
