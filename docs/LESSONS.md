@@ -1042,3 +1042,15 @@ One line per lesson.
   back a page with each change. All our chapters were made of paragraphs. Try
   the odd ones: words right in the body, tables, drop caps, a page that is a
   picture.
+- 2026-12-27: The first mend for a window that iOS had left on its side was
+  written from what the code said, and the walks that should prove it never met
+  that state. When one did, the app lay there turned and cut off. A mend for a
+  state that is hard to meet is proved only when the state was met. So first
+  make it easy to meet (iOS's slow motion until the fold, `slow=slide`), then
+  try all the ways one can think of side by side in one trial: one of seven
+  held.
+- 2026-12-27: Right after the reader's bars went, a page that was turned back
+  was not taken as the new place. The page asked whether the sentence it knew
+  could still be seen, and took that for "nobody turned the page". But a page
+  that has just got higher shares lines with the one before it. Ask who moved
+  the page, not what is still on it.

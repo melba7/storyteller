@@ -295,9 +295,9 @@ script. Its word `touches` prints which touches reached the app since the last
 time, and which of iOS's gestures took them. A swipe that does nothing says
 there what became of it. Its library has only podcasts; with `library=look` as
 the first word it is the one of `look.sh`, with books, playlists and downloads,
-and `page=NAME` opens a page of `look-pages.mjs`. `slow=on meet=player,1` opens
-the phone while the player still slides in, which no hand and no other word
-meets.
+and `page=NAME` opens a page of `look-pages.mjs`. `slow=slide meet=player,1`
+opens the phone while the player still slides in, which no hand and no other
+word meets.
 
 Run by itself, `duo-drive.sh` is a check on a simulator of its own ("Storyteller
 touch Duo"): on the open Duo it scrolls New, opens a show by a tap, presses long

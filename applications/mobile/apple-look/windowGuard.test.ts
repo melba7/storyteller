@@ -26,11 +26,15 @@ describe("the app on a phone that is opened while a page slides", () => {
 
   it("leaves a window alone that came along by itself", () => {
     const asked = guard.indexOf("isLeftBehind(window) else { return }")
-    const hidden = guard.indexOf("window.isHidden = true")
+    const letGo = guard.indexOf("window.windowScene = nil")
     expect(asked).toBeGreaterThan(0)
-    expect(hidden).toBeGreaterThan(asked)
-    // It is never left hidden.
-    expect(guard.indexOf("window.isHidden = false")).toBeGreaterThan(hidden)
+    expect(letGo).toBeGreaterThan(asked)
+    // It is never left without its scene.
+    expect(guard.indexOf("window.windowScene = scene")).toBeGreaterThan(letGo)
+  })
+
+  it("does not hide the window: shown again it had its new size, but still lay turned", () => {
+    expect(guard).not.toContain("isHidden = true")
   })
 
   it("looks again a little later: a slide that just ends tells nobody any more", () => {

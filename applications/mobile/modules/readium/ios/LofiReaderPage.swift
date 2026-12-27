@@ -211,7 +211,7 @@ enum LofiReaderPage {
                 if (root.clientWidth !== wide || root.clientHeight !== high) return;
                 clearTimeout(turning);
                 // A page can get higher as soon as it is turned.
-                const isWhole = !scrolls() && window.scrollX % window.innerWidth < 1;
+                const isWhole = !scrolls() && Math.abs(window.scrollX) % window.innerWidth < 1;
                 first = isWhole ? placeOfFirstLetter() : null;
                 if (isWhole && from !== null && Math.abs(window.scrollX - from) >= 1) {
                     from = window.scrollX;

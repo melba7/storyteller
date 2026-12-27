@@ -1,9 +1,9 @@
 // LOFI-FORK: the podcasts section's player (see FORK.md).
 //
-// WindowGuard.swift hides and shows the app's window once when an iPhone Duo was opened while the
-// player slid up. iOS then tells the player's page that it will disappear and, in the same moment,
-// that it will appear. The first is what a player that leaves says too, so the second has to tell the
-// gate that it stayed.
+// WindowGuard.swift takes the app's window from its scene and puts it back when an iPhone Duo was
+// opened while the player slid up. iOS then can tell the player's page that it will disappear and, in
+// the same moment, that it will appear. The first is what a player that leaves says too, so the second
+// has to tell the gate that it stayed.
 import { readFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { runInNewContext } from "node:vm"

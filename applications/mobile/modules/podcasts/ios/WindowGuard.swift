@@ -7,9 +7,11 @@
 // 27.2). So the player lay on its side on a phone that was opened in the half second in which it slid
 // up, until the phone was turned. A sheet does not hold the window.
 //
-// Now the window is looked at when the slide is over. Only one that was left behind is hidden and
-// shown again, in one go, so nobody sees it: iOS gives a window that comes onto the screen the side
-// and the size of its scene. At every other opening, closing and turn nothing happens here.
+// Now the window is looked at when the slide is over. Only one that was left behind lets go of its
+// scene and takes it again, in one go, so nobody sees it: iOS gives a window that comes to a scene the
+// side and the size of that scene. (Hiding and showing the window gave it the size, but left it
+// turned, so a part of the app was cut off.) At every other opening, closing and turn nothing happens
+// here.
 //
 // A phone that is opened just as the slide ends has no slide any more that tells of its end, and its
 // window was left behind all the same. So the app's window is also looked at three times in the two
@@ -81,8 +83,10 @@ enum WindowGuard {
     // The next page is already on its way, and holds the window again.
     if runningSlide(in: window) != nil { return lookAfterSlide(window) }
     guard !window.isHidden, isLeftBehind(window) else { return }
+    let scene = window.windowScene
     let isKey = window.isKeyWindow
-    window.isHidden = true
+    window.windowScene = nil
+    window.windowScene = scene
     window.isHidden = false
     if isKey { window.makeKey() }
   }

@@ -56,6 +56,7 @@ function openChapter(
   const resized = () => watchers.get(body)?.()
   const body = { style: { setProperty() {}, removeProperty() {} } }
   let isReadAloud = false
+  let direction: "ltr" | "rtl" = "ltr"
   let isQuiet = false
   let width = 100
   let left = 0
@@ -125,8 +126,9 @@ function openChapter(
       return width
     },
     innerHeight: 100,
+    // From right to left the page after the first one stands at -100.
     get scrollX() {
-      return left
+      return direction === "rtl" ? -left : left
     },
     scrollY: 0,
     location: { href: "readium://book/ch1.xhtml" },
@@ -142,7 +144,7 @@ function openChapter(
     setTimeout,
     requestAnimationFrame: (frame: () => void) => setTimeout(frame, 16),
     getComputedStyle: () => ({
-      direction: "ltr",
+      direction,
       writingMode: "horizontal-tb",
       // A chapter can be as high after a fold as it was before.
       height: "5000px",
@@ -302,6 +304,20 @@ function openChapter(
       tell("touchstart")
       toPage(left / width + pages)
       if (wait) vi.runAllTimers()
+    },
+    /** A swipe that is not far enough: the page goes back to where it was. */
+    springsBack: () => {
+      const from = left
+      tell("touchstart")
+      for (const at of [from + 30, from]) {
+        left = at
+        tell("scroll")
+      }
+      vi.runAllTimers()
+    },
+    /** The book reads from right to left. */
+    readsFromTheRight: () => {
+      direction = "rtl"
     },
     /** A finger that taps. */
     tap: () => {
@@ -508,6 +524,19 @@ describe("the place in a book when the phone folds or turns", () => {
     chapter.toPage(3)
     vi.runAllTimers()
     expect(chapter.wasTurned()).toBe(false)
+  })
+
+  it("is no other one after a swipe that springs back, in no book", () => {
+    const chapter = openChapter()
+    chapter.readium.scrollToId("21")
+    vi.runAllTimers()
+    chapter.springsBack()
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.readsFromTheRight()
+    chapter.springsBack()
+    expect(chapter.wasTurned()).toBe(false)
+    chapter.turn()
+    expect(chapter.wasTurned()).toBe(true)
   })
 
   it("is another one when the app names a part it was never told of", () => {

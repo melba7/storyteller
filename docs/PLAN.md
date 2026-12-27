@@ -4,11 +4,13 @@
 TestFlight 95. Mo asked on 26 December to "merge upload what you have now and
 keep going in background for next build": that is AF10, with AF11 (room for the
 hand under a book's page), on the branch `claude/project-thread-wjm51x`. All of
-it is written, tested and read by both models. Next step: look at the walks of
-GitHub's "UI checks" runs 52032600046 (AF10) and 52045153952 (AF11), then one
-pull request, the merge and the upload. docs/POLISH-DESIGN.md has the design
-(section 8: what the design leads found, taken and left out). Open question:
-none.
+it is written, tested, read by both models and walked through by finger
+(GitHub's "UI checks" runs 52032600046 and 52047090336). The two faults that the
+walks found are mended too: a page turned back right after the bars went, and
+the window that was left behind (`WindowGuard.swift`). Next step: one more build
+with a walk through these two, then one pull request, the merge and the upload.
+docs/POLISH-DESIGN.md has the design (section 8: what the design leads found,
+taken and left out). Open question: none.
 
 Done: 2 | Last cleanup: none | Podcasts: P1 to P6b, the bug check and the design
 (D1 to D5) merged (TestFlight 27.1); the Apple Podcasts sync fix, R1 to R8 from
@@ -3523,9 +3525,9 @@ other document has.
       give me more space. When I click text after that, it should reshape up").
       On an open phone held upright a book's page ends 132 points above the
       edge. A hand that rests there puts the bars away, a tap on the words
-      brings them back, and the page keeps its first line each time. Built and
-      tried in Safari's engine on the cloud's Linux; a look on the simulator is
-      still to come.
+      brings them back, and the page keeps its first line each time. Tried in
+      Safari's engine on the cloud's Linux and by finger in the simulator, flat,
+      half folded and while a book plays.
 - [x] **AF8. As fast as it can be** (Mo's ask of the same day: "Actually faster
       and any other tricks people use to make it feel faster and responsive").
       Two rounds by an Opus of its own: the start, the switch between Books and

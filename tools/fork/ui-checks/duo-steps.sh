@@ -30,6 +30,8 @@
 #                             or a turn meets them; 1 is as fast as always
 #   slow=on     slow=off      iOS's own slow motion, as in the Simulator's Debug menu: every movement, a
 #                             slide too, takes ten times as long from now on, the app's own ones as well
+#   slow=slide                the same, but only until the phone is opened, closed or turned: so that meets
+#                             a page that slides, and what the app does after it goes as fast as always
 #   net=N   net=off   net=on  sounds come with so many kilobytes a second (each has about 100), the
 #                             made server gives no answer, or all is as before; with "library=look"
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
@@ -40,7 +42,7 @@
 #   page=NAME                 a page of look-pages.mjs, with "library=look"
 #   open=NAME                 the same without waiting for it, so that a fold can meet it on its way
 #   meet=NAME,SECONDS         the same, and unfolds the phone so long after the page began to slide (the
-#                             fold itself comes a second or more later on a busy Mac; best with "slow=on")
+#                             fold itself comes a second or more later on a busy Mac; best with "slow=slide")
 #   rest=SECONDS              how long to wait before each picture from here on (1.5)
 #   folds=SECONDS             how long to wait after each fold from here on (8)
 #
@@ -68,7 +70,7 @@ spaced() { echo "$1" | sed -e 's/_/ /g' -e 's/\.\([0-9][0-9]*\)$/#\1/' -e 's/^:/
 parts() { echo "$1" | tr ',' ' '; }
 touches() {
   local log="$DATA/tmp/duo-eyes/touches.log"
-  tail -n "+$((SEEN + 1))" "$log" | cut -c 1-900
+  tail -n "+$((SEEN + 1))" "$log" | cut -c 1-170
   SEEN="$(wc -l < "$log" | tr -d ' ')"
 }
 not_there() { ! where_is "$1" > /dev/null 2>&1; }
@@ -158,9 +160,8 @@ away() {
 }
 slow() {
   local name=com.apple.UIKit.SimulatorSlowMotionAnimationState state=1
-  # TRIAL: "slow=slide" is slow until the scene changes, as when only the slide took so long.
-  rm -f "$DATA/tmp/duo-eyes/until-fold"
-  [ "$1" != slide ] || echo yes > "$DATA/tmp/duo-eyes/until-fold"
+  rm -f "$DATA/tmp/duo-eyes/slow-slide"
+  [ "$1" != slide ] || touch "$DATA/tmp/duo-eyes/slow-slide"
   [ "$1" != off ] || state=0
   xcrun simctl spawn "$UDID" notifyutil -s "$name" "$state" && xcrun simctl spawn "$UDID" notifyutil -p "$name"
 }
@@ -235,8 +236,6 @@ one() {
     busy) echo "$value" > "$DATA/tmp/duo-eyes/busy" ;;
     slides) echo "$value" > "$DATA/tmp/duo-eyes/slides" ;;
     slow) slow "$value" ;;
-    cure) if [ "$value" = off ]; then rm -f "$DATA/tmp/duo-eyes/cure"; else parts "$value" > "$DATA/tmp/duo-eyes/cure"; fi ;;
-    methods) xcrun simctl spawn "$UDID" notifyutil -p duo.eyes.methods && sleep 2 ;;
     net) echo "${value#on}" > "$SERVED/net" ;;
     twice) wait_for "$(spaced "$value")" 15 && twice "$(spaced "$value")" ;;
     double) double_tap $(parts "$value") ;;
@@ -269,14 +268,14 @@ trap 'kill "$LIBRARY_SERVER" 2> /dev/null' EXIT
 "$HINGE" -d "$UDID" portrait > /dev/null
 fold closed || exit 2
 drive_open 9 || exit 2
-rm -f "$DATA/tmp/duo-eyes/busy" "$DATA/tmp/duo-eyes/slides" "$DATA/tmp/duo-eyes/cure" "$DATA/tmp/duo-eyes/until-fold"
+rm -f "$DATA/tmp/duo-eyes/"{busy,slides,slow-slide}
 slow off > /dev/null
 echo "The screen is: $(seen_screen)"
 for STEP in "$@"; do
   COUNT=$((COUNT + 1))
   NUMBER="$(printf '%02d' "$COUNT")-$(echo "$STEP" | tr -c 'a-zA-Z0-9\n' '-' | cut -c 1-40)"
   if one "$STEP"; then echo "ok: $NUMBER $(date +%H:%M:%S)"; else echo "FAILED: $NUMBER"; FAILED="$FAILED $NUMBER"; fi
-  case "$STEP" in is=* | not=* | names | pages | touches | cure=* | methods | crashes=* | stands | stands=* | busy=* | slides=* | slow=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
+  case "$STEP" in is=* | not=* | names | pages | touches | crashes=* | stands | stands=* | busy=* | slides=* | slow=* | net=* | quiet | film=* | rest=* | folds=*) continue ;; esac
   [ -n "$PICTURES" ] || [ "$STEP" = shot ] || continue
   sleep "$REST"
   picture "$NUMBER"
