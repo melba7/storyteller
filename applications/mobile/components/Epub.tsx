@@ -16,6 +16,7 @@ import { HandRest } from "@/apple-look/reader/HandRest"
 import { PageSides } from "@/apple-look/reader/PageSides"
 import { ReaderBar } from "@/apple-look/reader/ReaderBar"
 import { ReaderWaiting } from "@/apple-look/reader/ReaderWaiting"
+import { TouchLock } from "@/apple-look/reader/TouchLock"
 import { readerMarks } from "@/apple-look/reader/markColors"
 import {
   lineForm,
@@ -143,6 +144,8 @@ export function Epub({
   )
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
+  // While the lock is on, only the lock answers a touch (apple-look/reader/TouchLock.tsx).
+  const [locked, setLocked] = useState(false)
 
   // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
   // closes, as iOS's own menu does; the words stay selected.
@@ -199,6 +202,8 @@ export function Epub({
   }
 
   const hidden = !preferences?.showReaderUi
+  // The bars go away while locked, but the page keeps its size: the lock moves no line.
+  const barsHidden = hidden || locked
   const scrolls = preferences?.layout.scroll ?? false
   // With the menu of chosen words open, a touch beside the page closes it, as one anywhere else
   // outside a menu does, and turns no page. The words are let go of as well.
@@ -339,7 +344,7 @@ export function Epub({
         book={book}
         format={format}
         bar={place.bar}
-        hidden={hidden}
+        hidden={barsHidden}
         activeBookmarks={activeBookmarks}
         scrolls={scrolls}
         sentences={lineForm(lineWidth({ width }, place.line)) === "short"}
@@ -353,7 +358,12 @@ export function Epub({
           })
         }}
       />
-      <MiniPlayer book={book} format={format} hidden={hidden} place={place} />
+      <MiniPlayer
+        book={book}
+        format={format}
+        hidden={barsHidden}
+        place={place}
+      />
       {menu && (
         <SelectionMenu
           bookUuid={book.uuid}
@@ -376,6 +386,17 @@ export function Epub({
           }}
         />
       )}
+      <TouchLock
+        bar={place.bar}
+        locked={locked}
+        onLocked={(lock) => {
+          if (lock && menu) {
+            setMenu(null)
+            void epubViewRef.current?.clearSelection()
+          }
+          setLocked(lock)
+        }}
+      />
     </View>
   )
 }
