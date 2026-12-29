@@ -53,7 +53,10 @@ export interface ReaderPlace {
 }
 
 /** From the glass to the edge of the screen, in the strip and at the bottom. */
-const EDGE = 24
+export const EDGE = 24
+/** In the strip: one button every 52, as iOS has them there, and 12 between two pieces of glass. */
+export const STRIP_STEP = 52
+export const STRIP_GAP = 12
 /** Above this height a window that stands is a closed phone's. An open one is 669 high. */
 const OPEN_HEIGHT = 672
 /** Between the row of buttons on top and the sides of a page. */

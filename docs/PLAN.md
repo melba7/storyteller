@@ -64,7 +64,8 @@ podcasts folder; the Mac's nightly scorecard is quick again (AE8); the skip
 after the show's "We'll be right back" (AE7) goes into the next update | One
 calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
-book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1)
+book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
+lock for the reader's screen (AH1, Mo's ask 2026-12-29): built, PR open
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3523,6 +3524,18 @@ other document has.
       Two rounds by an Opus of its own: the start, the switch between Books and
       Podcasts, opening pages, search, and buttons that answer at the tap. The
       numbers and what is left are in docs/SPEED-AUDIT.md.
+
+## A lock for the reader's screen (Mo's ask 2026-12-29)
+
+- [x] **AH1. Touch lock** (Mo's words: "a lock in top right where I can press it
+      and screen is not responsive except lock so I can hold it however. Should
+      be clear if it is on or off at a glance", then "Or top left"). A lock
+      stands just right of Back in the row on top, or under the other buttons in
+      the strip of an iPhone Duo, and stays when the bars go. Off it is an open
+      lock in glass; on it is a closed lock filled with the accent that says
+      "Locked". While it is on a clear layer takes every touch (no page turns,
+      bars, menus or the bar at the bottom), the bars go away and the page keeps
+      its size. iOS's own swipes from the edges stay.
 
 ## Later
 

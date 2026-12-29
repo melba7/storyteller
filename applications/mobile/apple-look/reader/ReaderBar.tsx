@@ -18,14 +18,12 @@ import {
   openContents,
   openReadingSettings,
 } from "./readerLinks"
-import { type ReaderPlace } from "./readerPlace"
+import { EDGE as STRIP_EDGE, type ReaderPlace, STRIP_STEP } from "./readerPlace"
 
 const ROUND: ViewStyle = { width: BUTTON.height, height: BUTTON.height }
 /** One button every 52 in the strip, as iOS has them there, and every 56 in a row. */
-const IN_STRIP: ViewStyle = { width: BUTTON.height, height: 52 }
+const IN_STRIP: ViewStyle = { width: BUTTON.height, height: STRIP_STEP }
 const IN_ROW: ViewStyle = { width: 56, height: BUTTON.height }
-/** Between the strip's glass and the edge of the screen. */
-const STRIP_EDGE = 24
 
 /**
  * Back alone in a circle, and in one capsule Contents, the reading settings, the bookmark and "…".

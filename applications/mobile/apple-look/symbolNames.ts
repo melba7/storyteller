@@ -102,6 +102,8 @@ export const SYMBOLS: Readonly<Record<string, Pair>> = {
   ListStart: ["text.line.first.and.arrowtriangle.forward"],
   ListTree: ["list.bullet.indent"],
   ListX: ["text.badge.xmark"],
+  Lock: ["lock.fill"],
+  LockOpen: ["lock.open"],
   Menu: ["line.3.horizontal"],
   MessageSquareOff: ["captions.bubble", "captions.bubble.fill"],
   MessageSquareQuote: ["quote.bubble", "quote.bubble.fill"],
