@@ -4,11 +4,15 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { rememberTabFrom, resetLastTab } from "@/modules/podcasts/lastTab"
 
 import { bookGroupHref, bookHref, shelfHref } from "./bookRoutes"
+import { showSection } from "./section"
 
 const LIBRARY = ["(root)", "podcasts", "(tabs)", "(library)", "books"]
 
 describe("links to book pages", () => {
-  beforeEach(resetLastTab)
+  beforeEach(() => {
+    resetLastTab()
+    showSection("podcasts")
+  })
 
   it("stay in the tab one is in", () => {
     expect(bookHref(LIBRARY, "7")).toEqual({
@@ -29,6 +33,17 @@ describe("links to book pages", () => {
     rememberTabFrom(LIBRARY)
     expect(bookHref(["(root)", "read", "[uuid]"], "7").pathname).toBe(
       "/podcasts/(tabs)/(library)/book/[uuid]",
+    )
+  })
+
+  it("open in Home while Books is shown, as Books has no other tab", () => {
+    showSection("books")
+    expect(bookHref(LIBRARY, "7").pathname).toBe(
+      "/podcasts/(tabs)/(home)/book/[uuid]",
+    )
+    rememberTabFrom(LIBRARY)
+    expect(shelfHref(["(root)", "read", "[uuid]"], "read").pathname).toBe(
+      "/podcasts/(tabs)/(home)/shelf/[type]",
     )
   })
 })

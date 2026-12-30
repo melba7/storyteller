@@ -47,7 +47,9 @@ export function toTheTabs(
   section: Section,
 ): void {
   showSection(section)
-  router.dismissTo(HAS_TABS ? firstPage(lastTabSegments(), section) : "/")
+  // Books has Home only.
+  const tab = section === "books" ? ["(home)"] : lastTabSegments()
+  router.dismissTo(HAS_TABS ? firstPage(tab, section) : "/")
 }
 
 /**
@@ -62,8 +64,8 @@ export function leaveForBook(
   router.dismissTo(bookHref([], uuid))
 }
 
-/** The same from a book that is gone, whose own page would be empty: down to all the books. */
+/** The same from a book that is gone, whose own page would be empty: down to the bookcase. */
 export function leaveForLibrary(router: Pick<Router, "dismissTo">): void {
   showSection("books")
-  router.dismissTo(HAS_TABS ? firstPage(["(library)"], "books") : "/")
+  router.dismissTo(HAS_TABS ? firstPage(["(home)"], "books") : "/")
 }

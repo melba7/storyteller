@@ -8,8 +8,12 @@ import {
   arrangeBookcase,
   moveOnBookcase,
   readBookcase,
+  hideBook,
+  removeOrnament,
   removeShelf,
   renameShelf,
+  showBook,
+  placeAmongAll,
 } from "./bookcase"
 
 const book = (
@@ -65,6 +69,7 @@ describe("arrangeBookcase", () => {
       places: { a: "fav" },
       order: { fav: ["plant", "a"] },
       ornaments: [{ id: "plant", kind: "plant", shelf: "fav" }],
+      hidden: [],
     })
     expect(shelves.map(({ title }) => title)).toEqual([
       "Reading",
@@ -206,6 +211,7 @@ describe("readBookcase", () => {
       places: { a: "ok" },
       order: { read: ["a"] },
       ornaments: [],
+      hidden: [],
     })
   })
 })
@@ -223,5 +229,49 @@ describe("readBookcase's own shelves", () => {
         }),
       ).own,
     ).toEqual([{ id: "a", name: "One" }])
+  })
+})
+
+describe("books taken off the phone", () => {
+  it("stands a hidden book on no shelf until it is put back", () => {
+    const books = [book("a", "Read"), book("b", "Read")]
+    const hidden = hideBook(NO_ORNAMENTS, "a")
+    expect(ids(arrangeBookcase(books, hidden)[2])).toEqual(["b"])
+    expect(hideBook(hidden, "a")).toBe(hidden)
+    const back = showBook(hidden, "a")
+    expect(back.hidden).toEqual([])
+    expect(ids(arrangeBookcase(books, back)[2])?.sort()).toEqual(["a", "b"])
+  })
+
+  it("throws an ornament away", () => {
+    expect(
+      removeOrnament(EMPTY_BOOKCASE, "plant").ornaments.map(({ id }) => id),
+    ).toEqual(["globe", "candle"])
+  })
+
+  it("reads back the hidden books, and none from older kept data", () => {
+    expect(
+      readBookcase(JSON.stringify(hideBook(EMPTY_BOOKCASE, "x"))).hidden,
+    ).toEqual(["x"])
+    expect(readBookcase(JSON.stringify({ own: [] })).hidden).toEqual([])
+  })
+})
+
+describe("moving while a search shows only some books", () => {
+  const all = ["a", "b", "c", "d", "e"]
+  it("puts the item before the shown one it was dropped in front of", () => {
+    // Shown: b, d. Dropping "e" in front of "d" puts it in front of "d" among all.
+    expect(placeAmongAll(["b", "d"], all, "e", 1)).toBe(3)
+    expect(placeAmongAll(["b", "d"], all, "e", 0)).toBe(1)
+  })
+  it("puts it after the last shown one when dropped at the end", () => {
+    expect(placeAmongAll(["b", "d"], all, "a", 5)).toBe(3)
+  })
+  it("leaves the item itself out of both lists", () => {
+    // Without "b", index 1 is after "d", which is third among a, c, d, e.
+    expect(placeAmongAll(["b", "d"], all, "b", 1)).toBe(3)
+  })
+  it("goes to the end of a shelf where nothing is shown", () => {
+    expect(placeAmongAll([], all, "z", 0)).toBe(5)
   })
 })

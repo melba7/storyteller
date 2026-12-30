@@ -94,11 +94,20 @@ describe("leaveForBook", () => {
 })
 
 describe("leaveForLibrary", () => {
-  it("leads from a book that is gone to Books' Library, whichever tab one was in", () => {
+  it("leads from a book that is gone to Books' Home, whichever tab one was in", () => {
     const moves = router()
     rememberTabFrom(tab("(search)"))
     leaveForLibrary(moves)
     expect(sectionNow()).toBe("books")
-    expect(moves.dismissTo).toHaveBeenCalledExactlyOnceWith(`${LIBRARY}/books`)
+    expect(moves.dismissTo).toHaveBeenCalledExactlyOnceWith(`${HOME}/books`)
+  })
+})
+
+describe("toTheTabs", () => {
+  it("shows Books in Home, its only tab, whichever tab one was in", () => {
+    const moves = router()
+    rememberTabFrom(tab("(new)"))
+    toTheTabs(moves, "books")
+    expect(moves.dismissTo).toHaveBeenCalledExactlyOnceWith(`${HOME}/books`)
   })
 })
