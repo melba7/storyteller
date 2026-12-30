@@ -66,7 +66,9 @@ calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
 lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
-anything without spoilers (AI1, Mo's ask 2026-12-30): built, PR open
+anything without spoilers (AI1, Mo's ask 2026-12-30): built, PR open |
+Bookshelves on Home (BS1 to BS4, Mo's ask 2026-12-30): built, merging with Ask
+anything into one TestFlight build
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3551,7 +3553,34 @@ other document has.
       rarest words (`lofi/askBook.ts`). Mockup:
       https://claude.ai/artifact/Mv99aBrYy44ZrmKKzvXAoP
 
+## Bookshelves on Home (Mo's ask 2026-12-30)
+
+Mo: "I want that look of shelves for my books. Maybe diff shelves for each
+category like reading etc and holding them moving always me to change where
+they're at." Mockup: https://claude.ai/artifact/KWnp4XmAGqhZxp8CPn2Gqp. Home's
+rows become a bookcase (the coordinator's pick; the rows stay one switch away).
+
+- [x] **BS1. The bookcase's order, kept on the phone.** Shelves Reading, To Read
+      and Read follow the books' statuses; Mo's own shelves come after them.
+      Each shelf keeps its own order of books and ornaments in AsyncStorage (no
+      database change). Moving a book to a status shelf sets that status; to an
+      own shelf it keeps its status. Done when the pure rules are tested.
+- [x] **BS2. Books that stand.** A cover with a top and a page edge, on a plank
+      under each row, rows that wrap, ornaments drawn by us.
+- [x] **BS3. Hold and drag.** Holding a book or an ornament lifts it; it follows
+      the finger, the others make room, the page scrolls at its edges, and
+      letting go puts it there. A status change says so with Undo. VoiceOver has
+      "Move to" actions.
+- [x] **BS4. On Home.** Home shows the bookcase in place of its rows, with "New
+      Shelf", renaming and removing an own shelf. Not yet seen on a phone: waits
+      on the iOS build.
+
 ## Later
+
+- Bookcase: the collections, Downloaded and Next Up have no shelf on it (they
+  are in Library); a change made in the first moment after the app starts,
+  before the kept bookcase is read, is made on an empty one; a book that had no
+  status gets no Undo; ornaments can't be added or removed yet.
 
 - Scene sounds (Opus 5.6's plan, 2026-12-26), not yet done: show the passage's
   paragraph and section breaks to the scorer (the book reader and the spoiler

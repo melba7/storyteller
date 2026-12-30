@@ -1,11 +1,18 @@
 // LOFI-FORK: Books' Home (see docs/POLISH-DESIGN.md, FORK.md).
 import { StatusBar } from "expo-status-bar"
-import { RefreshControl, ScrollView, View } from "react-native"
+import { useState } from "react"
+import { RefreshControl, View } from "react-native"
+import Animated, {
+  useAnimatedRef,
+  useScrollViewOffset,
+  useSharedValue,
+} from "react-native-reanimated"
 
 import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
+import { Bookcase } from "@/apple-look/bookcase/Bookcase"
 import { topOfHome } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
 import { Shelf } from "@/components/Shelf"
@@ -25,6 +32,12 @@ import { useRefreshBooks } from "./useRefreshBooks"
 const NO_BOOKS: BookWithRelations[] = []
 
 /**
+ * Home shows its books on a bookcase (Mo's ask 2026-12-30). "rows" brings back the rows of covers
+ * it had before, one for each status, the downloads, Next Up and each collection.
+ */
+const HOME_LOOK: "bookcase" | "rows" = "bookcase"
+
+/**
  * The book Mo is in, then the shelves: what is read now and what was read come first. On the open
  * phone what is read now stands beside the card and not on a shelf (`topOfHome`).
  */
@@ -42,12 +55,24 @@ export function BooksHome() {
   // The first shelf is always there, also without a book.
   const [reading, ...others] = useShelves(books) as [BookShelf, ...BookShelf[]]
   const shown = state === "failed" || waits ? NO_BOOKS : books
-  const top = topOfHome(shown, reading.books, isOpen)
+  const top = topOfHome(shown, reading.books, isOpen && HOME_LOOK === "rows")
   const shelves = [{ ...reading, books: top.shelf }, ...others]
+  const scrollRef = useAnimatedRef<Animated.ScrollView>()
+  const offset = useScrollViewOffset(scrollRef)
+  const contentHeight = useSharedValue(0)
+  const viewHeight = useSharedValue(0)
+  const [carrying, setCarrying] = useState(false)
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
-      <ScrollView
+      <Animated.ScrollView
+        ref={scrollRef}
+        // While a book is carried only the bookcase moves the page.
+        scrollEnabled={!carrying}
+        onContentSizeChange={(_, height) => contentHeight.set(height)}
+        onLayout={({ nativeEvent }) =>
+          viewHeight.set(nativeEvent.layout.height)
+        }
         className="bg-background flex-1"
         contentInsetAdjustmentBehavior="automatic"
         // The page's top is above the first shelf, where iOS lets no code scroll without this.
@@ -81,6 +106,14 @@ export function BooksHome() {
             <InTheRoom>
               <EmptyState {...noBooks} />
             </InTheRoom>
+          ) : HOME_LOOK === "bookcase" ? (
+            <View style={{ paddingTop: top.card ? SPACE.shelves - 16 : 0 }}>
+              <Bookcase
+                books={books}
+                scroll={{ ref: scrollRef, offset, contentHeight, viewHeight }}
+                onDragging={setCarrying}
+              />
+            </View>
           ) : (
             <View
               style={{
@@ -103,7 +136,7 @@ export function BooksHome() {
             </View>
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
       <StatusBar verticalBarBehaviorIOS="automatic" />
       <ScreenBar large account title="Home" />
     </>
