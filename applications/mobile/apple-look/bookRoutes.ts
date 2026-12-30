@@ -6,8 +6,12 @@
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { HAS_TABS, tabBase } from "@/modules/podcasts/routes"
 
+import { sectionNow } from "./section"
+
 function inTab(segments: readonly string[], page: string): string {
   if (!HAS_TABS) return `/${page}`
+  // Books shows Home alone, so its pages open there.
+  if (sectionNow() === "books") return `${tabBase(["(home)"])}/${page}`
   const tab = segments.includes("(tabs)") ? segments : lastTabSegments()
   return `${tabBase(tab)}/${page}`
 }

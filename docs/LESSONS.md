@@ -1077,3 +1077,7 @@ One line per lesson.
   script a search path of its own with one stand-in program on it, so the script
   asked the real `date` what day it was. A test with its own search path needs
   every stand-in on it.
+- 2026-12-30: A component of ours put in `ScreenBar`'s `right` showed nothing:
+  the native bar keeps only `Stack.Toolbar.*` elements and drops any other kind.
+  Give it the element from a function or a hook (as `useHomeMenu`), never a
+  component.

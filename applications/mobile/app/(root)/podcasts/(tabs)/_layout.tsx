@@ -9,6 +9,7 @@ import { TabsToast } from "@/apple-look/TabsToast"
 import { OnTheBars, useUnderBars } from "@/apple-look/UnderBars"
 import { WindowFrame } from "@/apple-look/WindowFrame"
 import { useMiniNow } from "@/apple-look/mini/playedLast"
+import { useSection } from "@/apple-look/section"
 import { useContinue } from "@/lofi/continueListening"
 import { rememberTabFrom } from "@/modules/podcasts/lastTab"
 import { THEMES } from "@/modules/podcasts/theme"
@@ -40,6 +41,9 @@ export default function PodcastTabsLayout() {
   // The player is a modal over the tabs, so it asks this module which tab you were in.
   const segments = useSegments()
   useEffect(() => rememberTabFrom(segments), [segments])
+  // Books has Home only (Mo, 2026-12-30): its bookcase page finds, imports and lists the rest. iOS
+  // builds the bar anew when tabs come and go, so each switch starts the tabs at their first page.
+  const books = useSection() === "books"
   return (
     <InTabs value>
       <WindowFrame>
@@ -56,11 +60,11 @@ export default function PodcastTabsLayout() {
             <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="house.fill" />
           </NativeTabs.Trigger>
-          <NativeTabs.Trigger name="(new)">
+          <NativeTabs.Trigger name="(new)" hidden={books}>
             <NativeTabs.Trigger.Label>New</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" />
           </NativeTabs.Trigger>
-          <NativeTabs.Trigger name="(library)">
+          <NativeTabs.Trigger name="(library)" hidden={books}>
             <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="square.stack.fill" />
           </NativeTabs.Trigger>
@@ -68,6 +72,7 @@ export default function PodcastTabsLayout() {
             its own, which can cover half the screen when an iPhone Duo is opened. */}
           <NativeTabs.Trigger
             name="(search)"
+            hidden={books}
             role="search"
             disableAutomaticSearchActivation
           >

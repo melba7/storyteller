@@ -20,6 +20,8 @@ export interface SavedBookcase {
   /** The order of each shelf, by its id: books' and ornaments' ids. */
   order: Record<string, string[]>
   ornaments: { id: string; kind: OrnamentKind; shelf: string }[]
+  /** Books taken off the phone, by id: they stand on no shelf until they are put back. */
+  hidden: string[]
 }
 
 /** What the bookcase needs of a book. */
@@ -48,6 +50,7 @@ export const EMPTY_BOOKCASE: SavedBookcase = {
     { id: "globe", kind: "globe", shelf: "to-read" },
     { id: "candle", kind: "candle", shelf: "read" },
   ],
+  hidden: [],
 }
 
 export type BookcaseItem<B> =
@@ -96,7 +99,9 @@ export function arrangeBookcase<B extends BookcaseBook>(
     ...saved.own.map(({ id, name }) => ({ id, title: name, items: [] })),
   ]
   const members = new Map<string, B[]>(shelves.map(({ id }) => [id, []]))
+  const hidden = new Set(saved.hidden)
   for (const book of books) {
+    if (hidden.has(book.uuid)) continue
     const place = saved.places[book.uuid]
     const shelf =
       place && own.has(place)
@@ -177,6 +182,25 @@ export function moveOnBookcase<B extends BookcaseBook>(
     : { saved: next, status: { book: id, name: target.status } }
 }
 
+/**
+ * While a search shows only some books, where a drop at `index` among the shown items of a shelf
+ * falls among all its items: in front of the shown item it was dropped before, or after the last
+ * shown one. So the books the search hides keep their places. Both lists are counted without `id`.
+ */
+export function placeAmongAll(
+  shown: readonly string[],
+  all: readonly string[],
+  id: string,
+  index: number,
+): number {
+  const seen = shown.filter((it) => it !== id)
+  const every = all.filter((it) => it !== id)
+  const before = seen[index]
+  if (before !== undefined) return every.indexOf(before)
+  const last = seen.at(-1)
+  return last === undefined ? every.length : every.indexOf(last) + 1
+}
+
 export function addShelf(
   saved: SavedBookcase,
   name: string,
@@ -209,6 +233,7 @@ export function removeShelf(saved: SavedBookcase, id: string): SavedBookcase {
   const order = { ...saved.order }
   delete order[id]
   return {
+    ...saved,
     own: saved.own.filter((s) => s.id !== id),
     places,
     order,
@@ -216,6 +241,26 @@ export function removeShelf(saved: SavedBookcase, id: string): SavedBookcase {
       o.shelf === id ? { ...o, shelf: STATUS_SHELVES[0].id } : o,
     ),
   }
+}
+
+/** Takes a book off the shelves, where it was in its shelf's order too. */
+export function hideBook(saved: SavedBookcase, id: string): SavedBookcase {
+  if (saved.hidden.includes(id)) return saved
+  return { ...saved, hidden: [...saved.hidden, id] }
+}
+
+/** Puts a book that was taken off back on the shelf of its status (or Mo's own). */
+export function showBook(saved: SavedBookcase, id: string): SavedBookcase {
+  if (!saved.hidden.includes(id)) return saved
+  return { ...saved, hidden: saved.hidden.filter((it) => it !== id) }
+}
+
+/** An ornament that is thrown away. */
+export function removeOrnament(
+  saved: SavedBookcase,
+  id: string,
+): SavedBookcase {
+  return { ...saved, ornaments: saved.ornaments.filter((o) => o.id !== id) }
 }
 
 const isText = (value: unknown): value is string => typeof value === "string"
@@ -263,5 +308,8 @@ export function readBookcase(raw: string | null): SavedBookcase {
         ORNAMENT_KINDS.includes(o["kind"] as OrnamentKind),
     )
     .map(({ id, kind, shelf }) => ({ id, kind, shelf }))
-  return { own, places, order, ornaments }
+  const hidden = (Array.isArray(data["hidden"]) ? data["hidden"] : []).filter(
+    isText,
+  )
+  return { own, places, order, ornaments, hidden }
 }

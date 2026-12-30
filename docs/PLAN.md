@@ -67,8 +67,8 @@ TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
 lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
 anything without spoilers (AI1, Mo's ask 2026-12-30): built, PR open |
-Bookshelves on Home (BS1 to BS4, Mo's ask 2026-12-30): built, merging with Ask
-anything into one TestFlight build
+Bookshelves on Home (BS1 to BS6, Mo's asks 2026-12-30): BS1 to BS4 on TestFlight
+103.1; BS5 and BS6 (Books' one tab, search, menu, delete) built
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3572,15 +3572,30 @@ rows become a bookcase (the coordinator's pick; the rows stay one switch away).
       letting go puts it there. A status change says so with Undo. VoiceOver has
       "Move to" actions.
 - [x] **BS4. On Home.** Home shows the bookcase in place of its rows, with "New
-      Shelf", renaming and removing an own shelf. Not yet seen on a phone: waits
-      on the iOS build.
+      Shelf", renaming and removing an own shelf. On TestFlight 103.1.
+- [x] **BS5. Books has one tab.** Mo: "for books tab no need for new, library or
+      search". On the Books side only Home is in the tab bar (Podcasts keeps all
+      four); the bar itself stays, as the mini player sits in it. Home gets a
+      "Title or author" field that filters the bookcase (a move during a search
+      keeps the places of the books it hides) and a "…" menu: Import Book,
+      Downloaded, Next Up, Start Reading, Recently Added, the collections, and
+      "Put Back on the Shelves". Book links lead into Home while Books is shown.
+- [x] **BS6. Delete a book.** Mo: "add delete book option", then "Both" (off the
+      phone and off the server). Holding a book brings up a bin at the bottom;
+      letting go over it asks: "Remove from This Phone" (its files go, it leaves
+      the bookcase, Undo or Put Back bring it back) or "Delete from Server…",
+      which warns once more and then calls the server's
+      `DELETE /api/v2/books/:id?preventReImport=true`. A book only on the phone
+      is deleted. An ornament dropped there goes, with Undo.
 
 ## Later
 
 - Bookcase: the collections, Downloaded and Next Up have no shelf on it (they
-  are in Library); a change made in the first moment after the app starts,
-  before the kept bookcase is read, is made on an empty one; a book that had no
-  status gets no Undo; ornaments can't be added or removed yet.
+  are in Home's menu); hiding Books' other tabs builds the tab bar anew, so
+  switching between Books and Podcasts closes the pages open in Home; a change
+  made in the first moment after the app starts, before the kept bookcase is
+  read, is made on an empty one; a book that had no status gets no Undo;
+  ornaments can't be added or removed yet.
 
 - Scene sounds (Opus 5.6's plan, 2026-12-26), not yet done: show the passage's
   paragraph and section breaks to the scorer (the book reader and the spoiler

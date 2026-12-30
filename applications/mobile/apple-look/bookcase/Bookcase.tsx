@@ -36,10 +36,13 @@ import { type UUID } from "@/uuid"
 import { BookcaseShelf, type ShownItem } from "./BookcaseShelf"
 import { type DragHandlers } from "./DragItem"
 import { Ornament, StandingBook } from "./Standing"
+import { overBin } from "./binPlace"
 import {
   addShelf,
   arrangeBookcase,
   moveOnBookcase,
+  placeAmongAll,
+  removeOrnament,
   removeShelf,
   renameShelf,
 } from "./bookcase"
@@ -51,6 +54,7 @@ import {
   rowCount,
   shelfSizes,
 } from "./shelfRows"
+import { useDeleteBook } from "./useDeleteBook"
 
 /** A finger this close to the top or bottom of the window scrolls the page, up to this fast. */
 const EDGE = 110
@@ -70,13 +74,20 @@ export interface BookcaseScroll {
 
 export function Bookcase({
   books,
+  all,
   scroll,
   onDragging,
+  onOverBin,
 }: {
+  /** The books shown: all of them, or those a search found. */
   books: BookWithRelations[]
+  /** All books, so that a move during a search keeps the places of the books it hides. */
+  all: BookWithRelations[]
   scroll: BookcaseScroll
   /** The page stops scrolling by itself while something is carried. */
   onDragging: (dragging: boolean) => void
+  /** Whether what is carried is over the bin (`binPlace.ts`), which the page draws. */
+  onOverBin: (over: boolean) => void
 }) {
   const router = useRouter()
   const tab = useBookTab()
@@ -95,17 +106,21 @@ export function Bookcase({
     setChosen((now) => {
       const waiting = Object.entries(now).filter(
         ([uuid, name]) =>
-          books.find((b) => b.uuid === uuid)?.status?.name !== name,
+          all.find((b) => b.uuid === uuid)?.status?.name !== name,
       )
       return waiting.length === Object.keys(now).length
         ? now
         : Object.fromEntries(waiting)
     })
-  }, [books])
+  }, [all])
 
   const shelves = useMemo(
     () => arrangeBookcase(books, saved, chosen),
     [books, saved, chosen],
+  )
+  const allShelves = useMemo(
+    () => (all === books ? shelves : arrangeBookcase(all, saved, chosen)),
+    [all, books, shelves, saved, chosen],
   )
   const [drag, setDrag] = useState<{ id: string; width: number } | null>(null)
   const [target, setTarget] = useState<{ shelf: string; index: number } | null>(
@@ -116,6 +131,10 @@ export function Bookcase({
   const aim = useRef<{ shelf: string; index: number } | null>(null)
   /** Lifted, and its place on the screen is being asked: a finger let go by then lifts nothing. */
   const lifting = useRef(false)
+  const inBin = useRef(false)
+  const armed = useRef(false)
+  const binHot = useSharedValue(false)
+  const deleteBook = useDeleteBook()
 
   // Where each shelf's rows begin on the bookcase, and where they stand without the lifted thing.
   const shelfTops = useRef(new Map<string, number>())
@@ -180,6 +199,12 @@ export function Bookcase({
       root.current?.measureInWindow((rx, ry) => {
         if (!lifting.current) return
         lifting.current = false
+        // The bin wakes only once the finger has been outside it, so a book that stands where
+        // the bin comes up is not thrown away by lifting it and letting go.
+        inBin.current = false
+        armed.current = false
+        binHot.set(false)
+        onOverBin(false)
         start.current = { x: rx, y: ry, scroll: scroll.offset.get() }
         rootX.set(rx)
         rootY.set(ry)
@@ -202,12 +227,14 @@ export function Bookcase({
       })
     },
     [
+      binHot,
       carrying,
       fingerX,
       fingerY,
       grabX,
       grabY,
       onDragging,
+      onOverBin,
       rootX,
       rootY,
       scroll.offset,
@@ -219,15 +246,17 @@ export function Bookcase({
 
   const move = useCallback(
     (id: string, to: string, index: number) => {
-      const book = books.find((b) => b.uuid === id)
-      const from = shelves.find((s) => s.items.some((it) => it.id === id))
+      const book = all.find((b) => b.uuid === id)
+      const from = allShelves.find((s) => s.items.some((it) => it.id === id))
       const fromIndex = from?.items.findIndex((it) => it.id === id) ?? 0
+      const ids = (list: typeof shelves) =>
+        list.find((s) => s.id === to)?.items.map((it) => it.id) ?? []
       const { saved: next, status } = moveOnBookcase(
         saved,
-        books,
+        all,
         id,
         to,
-        index,
+        placeAmongAll(ids(shelves), ids(allShelves), id, index),
         chosen,
       )
       const statusUuid = status
@@ -264,7 +293,7 @@ export function Bookcase({
               undo: () => {
                 changeBookcase(
                   (now) =>
-                    moveOnBookcase(now, books, id, from.id, fromIndex, {
+                    moveOnBookcase(now, all, id, from.id, fromIndex, {
                       [id]: status.name,
                     }).saved,
                 )
@@ -274,7 +303,25 @@ export function Bookcase({
           : {}),
       })
     },
-    [books, chosen, dispatch, saved, shelves, statuses],
+    [all, allShelves, chosen, dispatch, saved, shelves, statuses],
+  )
+
+  /** Over the bin a book is asked about, and an ornament simply goes. */
+  const throwAway = useCallback(
+    (id: string) => {
+      const book = all.find((b) => b.uuid === id)
+      if (book) {
+        deleteBook(book)
+        return
+      }
+      const before = saved.ornaments
+      changeBookcase((now) => removeOrnament(now, id))
+      showToast({
+        text: "Ornament Removed",
+        undo: () => changeBookcase((now) => ({ ...now, ornaments: before })),
+      })
+    },
+    [all, deleteBook, saved.ornaments],
   )
 
   const end = useCallback(() => {
@@ -284,22 +331,42 @@ export function Bookcase({
     onDragging(false)
     const thing = carried.current
     const to = aim.current
+    const binned = inBin.current
     carried.current = null
     aim.current = null
-    if (thing && to) move(thing.id, to.shelf, to.index)
+    inBin.current = false
+    binHot.set(false)
+    onOverBin(false)
+    if (thing && binned) throwAway(thing.id)
+    else if (thing && to) move(thing.id, to.shelf, to.index)
     setDrag(null)
     setTarget(null)
-  }, [carrying, move, onDragging])
+  }, [binHot, carrying, move, onDragging, onOverBin, throwAway])
 
-  const latest = useRef({ begin, over, end })
-  latest.current = { begin, over, end }
+  const bin = useCallback(
+    (x: number, y: number) => {
+      if (!carrying.get()) return
+      const now = overBin(x, y, window.width, window.height)
+      if (!now) armed.current = true
+      if (!armed.current || now === inBin.current) return
+      inBin.current = now
+      binHot.set(now)
+      onOverBin(now)
+      if (now) void Haptics.selectionAsync().catch(() => {})
+    },
+    [binHot, carrying, onOverBin, window.height, window.width],
+  )
+
+  const latest = useRef({ begin, over, end, bin })
+  latest.current = { begin, over, end, bin }
   const handlers: DragHandlers = useMemo(
     () => ({
       onBegin: (...args) => latest.current.begin(...args),
       onOver: (x, y) => {
         fingerX.set(x)
         fingerY.set(y)
-        latest.current.over(x, y)
+        latest.current.bin(x, y)
+        if (!inBin.current) latest.current.over(x, y)
       },
       onEnd: () => latest.current.end(),
     }),
@@ -308,7 +375,7 @@ export function Bookcase({
 
   // Near the window's top or bottom the page scrolls under what is carried.
   useFrameCallback(() => {
-    if (!carrying.get()) return
+    if (!carrying.get() || binHot.get()) return
     const y = fingerY.get()
     const speed =
       y < EDGE
@@ -341,9 +408,10 @@ export function Bookcase({
           (scroll.offset.get() - startScroll.get()) -
           10,
       },
-      { scale: 1.08 },
+      { scale: binHot.get() ? 0.7 : 1.08 },
       { rotate: "-3deg" },
     ],
+    opacity: binHot.get() ? 0.6 : 1,
   }))
 
   const liftedItem = drag

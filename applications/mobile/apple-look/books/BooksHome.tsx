@@ -1,6 +1,6 @@
 // LOFI-FORK: Books' Home (see docs/POLISH-DESIGN.md, FORK.md).
 import { StatusBar } from "expo-status-bar"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { RefreshControl, View } from "react-native"
 import Animated, {
   useAnimatedRef,
@@ -12,10 +12,14 @@ import { BooksHomeSkeleton } from "@/apple-look/BooksHomeSkeleton"
 import { ContinueCard } from "@/apple-look/ContinueCard"
 import { useStandingFold } from "@/apple-look/Halves"
 import { PageTitle } from "@/apple-look/PageTitle"
+import { Bin } from "@/apple-look/bookcase/Bin"
 import { Bookcase } from "@/apple-look/bookcase/Bookcase"
+import { BookcaseSearch } from "@/apple-look/bookcase/BookcaseSearch"
+import { useHomeMenu } from "@/apple-look/bookcase/HomeMenu"
 import { topOfHome } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
 import { Shelf } from "@/components/Shelf"
+import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { SignInAgainCard } from "@/lofi/SignInAgainCard"
 import { EmptyState } from "@/podcasts/EmptyState"
@@ -24,6 +28,7 @@ import { ScreenBar } from "@/podcasts/ScreenBar"
 
 import { BooksUnread, PullProblem } from "./BooksGrid"
 import { HomeTop } from "./HomeTop"
+import { searchLibrary } from "./bookSearch"
 import { type BookShelf, useBooks, useShelves } from "./useBooks"
 import { useCardCover } from "./useCardCover"
 import { useNoBooks } from "./useNoBooks"
@@ -47,7 +52,7 @@ export function BooksHome() {
   const isOpen = useStandingFold() !== null
   const tile = useCardCover()
   const room = useFreeHeight()
-  const noBooks = useNoBooks("Library")
+  const noBooks = useNoBooks("the menu above")
   // Until the servers have answered there may be books on their way.
   const waits =
     state === "reading" ||
@@ -62,6 +67,15 @@ export function BooksHome() {
   const contentHeight = useSharedValue(0)
   const viewHeight = useSharedValue(0)
   const [carrying, setCarrying] = useState(false)
+  const [overBin, setOverBin] = useState(false)
+  // A function's element: the bar keeps only its own kinds of children (Stack.Toolbar.Menu).
+  const menu = useHomeMenu(books)
+  // Books' only tab: what Library and Search had, finding a book, is this field.
+  const [term, setTerm] = useState("")
+  const found = useMemo(
+    () => (term.trim() ? searchLibrary(books, term).books : books),
+    [books, term],
+  )
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
@@ -107,12 +121,26 @@ export function BooksHome() {
               <EmptyState {...noBooks} />
             </InTheRoom>
           ) : HOME_LOOK === "bookcase" ? (
-            <View style={{ paddingTop: top.card ? SPACE.shelves - 16 : 0 }}>
-              <Bookcase
-                books={books}
-                scroll={{ ref: scrollRef, offset, contentHeight, viewHeight }}
-                onDragging={setCarrying}
-              />
+            <View
+              style={{
+                gap: SPACE.shelves - 16,
+                paddingTop: top.card ? SPACE.shelves - 16 : 0,
+              }}
+            >
+              <BookcaseSearch term={term} onTerm={setTerm} />
+              {found.length === 0 ? (
+                <Text className="text-muted-foreground text-center text-[15px]">
+                  No book has “{term.trim()}” in its title or author.
+                </Text>
+              ) : (
+                <Bookcase
+                  books={found}
+                  all={books}
+                  scroll={{ ref: scrollRef, offset, contentHeight, viewHeight }}
+                  onDragging={setCarrying}
+                  onOverBin={setOverBin}
+                />
+              )}
             </View>
           ) : (
             <View
@@ -138,7 +166,13 @@ export function BooksHome() {
         </View>
       </Animated.ScrollView>
       <StatusBar verticalBarBehaviorIOS="automatic" />
-      <ScreenBar large account title="Home" />
+      {carrying ? <Bin hot={overBin} /> : null}
+      <ScreenBar
+        large
+        account
+        title="Home"
+        right={HOME_LOOK === "bookcase" ? menu : undefined}
+      />
     </>
   )
 }
