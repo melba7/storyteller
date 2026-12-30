@@ -1,5 +1,5 @@
 // LOFI-FORK: the reader's buttons (see docs/POLISH-DESIGN.md, FORK.md).
-import { ALargeSmall, ChevronLeft, List } from "lucide-react-native"
+import { ALargeSmall, ChevronLeft, List, Sparkles } from "lucide-react-native"
 import { View, type ViewStyle } from "react-native"
 
 import { GlassCapsule } from "@/apple-look/GlassCapsule"
@@ -15,6 +15,7 @@ import { ReaderMore } from "./ReaderMore"
 import {
   type OpenBook,
   leaveReader,
+  openAsk,
   openContents,
   openReadingSettings,
 } from "./readerLinks"
@@ -26,7 +27,8 @@ const IN_STRIP: ViewStyle = { width: BUTTON.height, height: STRIP_STEP }
 const IN_ROW: ViewStyle = { width: 56, height: BUTTON.height }
 
 /**
- * Back alone in a circle, and in one capsule Contents, the reading settings, the bookmark and "…".
+ * Back alone in a circle, and in one capsule Contents, the reading settings, Ask anything (in the
+ * "…" menu in a closed phone's strip), the bookmark and "…".
  * They have the ink of the reading theme; only a bookmark that is set has the accent.
  */
 export function ReaderBar({
@@ -89,8 +91,23 @@ export function ReaderBar({
             style={box}
             onPress={() => openReadingSettings(open)}
           />
+          {/* A closed phone's strip has no room for a fifth button: the "…" menu has it there. */}
+          {inStrip ? null : (
+            <BarButton
+              symbol={{ name: "sparkles", fallback: Sparkles }}
+              label="Ask anything"
+              style={box}
+              onPress={() => openAsk(open)}
+            />
+          )}
           <BookmarkItem activeBookmarks={activeBookmarks} box={box} />
-          <ReaderMore book={book} format={format} style={box} {...more} />
+          <ReaderMore
+            book={book}
+            format={format}
+            style={box}
+            ask={inStrip}
+            {...more}
+          />
         </View>
       </GlassCapsule>
     </HideableView>

@@ -70,6 +70,7 @@ const LINKS = {
   "reader-highlights": [READER, `navigation-menu/highlights?${inBook}`],
   "reader-search": [READER, `navigation-menu/search?${inBook}`],
   "reader-previously": [READER, `navigation-menu/previously?${inBook}`],
+  "reader-ask": [READER, `navigation-menu/ask?${inBook}`],
   "reading-settings": [READER, "reading-settings"],
   "reader-speed": [READER, "speed-menu?uuid={lamp}"],
   "reader-sleep": [READER, "sleep"],

@@ -8,6 +8,7 @@
     "FORK.md",
     "applications/mobile/app/(root)/podcasts/",
     "applications/mobile/app/(root)/listening-stats.tsx",
+    "applications/mobile/app/(root)/navigation-menu/ask.tsx",
     "applications/mobile/app/(root)/navigation-menu/previously.tsx",
     "applications/mobile/app/(root)/navigation-menu/search.tsx",
     "applications/mobile/app/(root)/sleep.tsx",
