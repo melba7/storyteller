@@ -17,6 +17,8 @@ export interface ReaderNow {
   sounds: boolean | null
   scrolls: boolean
   told: Told
+  /** "Ask anything", where the bar has no room for its button (the strip of a closed phone). */
+  ask?: boolean
 }
 
 const TOLD: readonly (Told & { title: string; voice?: true })[] = [
@@ -84,6 +86,9 @@ export function moreEntries(now: ReaderNow): TapMenuEntry[] {
       { id: "scroll", title: "Scrolling", icon: "scroll", on: now.scrolls },
     ]),
     section("book", [
+      ...(now.ask
+        ? [{ id: "ask", title: "Ask Anything", icon: "sparkles" }]
+        : []),
       { id: "search", title: "Search in Book", icon: "magnifyingglass" },
       { id: "details", title: "Go to Book", icon: "book.closed" },
       {

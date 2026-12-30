@@ -17,7 +17,7 @@ import {
 
 import { BarButton } from "./BarButton"
 import { moreEntries, toldBy } from "./moreMenu"
-import { type OpenBook, goToBook, openContents } from "./readerLinks"
+import { type OpenBook, goToBook, openAsk, openContents } from "./readerLinks"
 
 /** Everything that is not in the bar itself. */
 export function ReaderMore({
@@ -27,6 +27,7 @@ export function ReaderMore({
   sentences,
   sounds,
   onScrolls,
+  ask,
   style,
 }: {
   book: BookWithRelations
@@ -36,6 +37,8 @@ export function ReaderMore({
   sentences: boolean
   sounds: ReturnType<typeof useBookSounds>
   onScrolls: (scrolls: boolean) => void
+  /** Whether the menu has "Ask anything": the bar has no room for its button. */
+  ask: boolean
   style: ViewStyle
 }) {
   const open: OpenBook = { uuid: book.uuid, format }
@@ -53,6 +56,7 @@ export function ReaderMore({
     sounds: sounds.offered ? sounds.on : null,
     scrolls,
     told: preferences?.detailView ?? { mode: "text", scope: "chapter" },
+    ask,
   })
 
   const onSelect = (id: string) => {
@@ -72,6 +76,7 @@ export function ReaderMore({
     else if (id === "sounds") sounds.open()
     else if (id === "pages") onScrolls(false)
     else if (id === "scroll") onScrolls(true)
+    else if (id === "ask") openAsk(open)
     else if (id === "search") openContents(open, "search")
     else if (id === "details") goToBook(open)
   }

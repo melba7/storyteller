@@ -39,6 +39,12 @@ describe("the reader's more menu", () => {
     expect(words).toEqual(["pages", "scroll", "search", "details", "told"])
   })
 
+  it("offers Ask Anything where the bar has no button for it", () => {
+    expect(ids(now)).not.toContain("ask")
+    const words = ids({ ...now, ask: true })
+    expect(words.indexOf("ask")).toBe(words.indexOf("search") - 1)
+  })
+
   it("leaves the sentences to the line at the bottom where they fit", () => {
     expect(ids({ ...now, sentences: false })).not.toContain("back")
   })

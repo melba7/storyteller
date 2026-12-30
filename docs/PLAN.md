@@ -65,7 +65,8 @@ after the show's "We'll be right back" (AE7) goes into the next update | One
 calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
-lock for the reader's screen (AH1, Mo's ask 2026-12-29): built, PR open
+lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
+anything without spoilers (AI1, Mo's ask 2026-12-30): built, PR open
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3536,6 +3537,19 @@ other document has.
       "Locked". While it is on a clear layer takes every touch (no page turns,
       bars, menus or the bar at the bottom), the bars go away and the page keeps
       its size. iOS's own swipes from the edges stay.
+
+## Ask anything without spoilers (Mo's ask 2026-12-30)
+
+- [x] **AI1. Ask anything** (Mo's words: "add that ask anything feature with no
+      spoilers", with a picture of another reading app; then "Can it work
+      offline and still be good?"). A sparkle in the reader's bar (in the "…"
+      menu in a closed phone's strip) opens "Ask Anything" in the contents
+      sheet: a field, three ready questions, a "No spoilers" switch that is on
+      each time, and answers with the passages they came from, which lead to
+      that place in the book. Apple's model on the phone answers offline from
+      the passages just before the place and those that share the question's
+      rarest words (`lofi/askBook.ts`). Mockup:
+      https://claude.ai/artifact/Mv99aBrYy44ZrmKKzvXAoP
 
 ## Later
 
