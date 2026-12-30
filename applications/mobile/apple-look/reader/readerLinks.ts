@@ -22,6 +22,14 @@ export function openContents(
   })
 }
 
+/** "Ask anything" about the book up to the place, in the contents sheet without its tabs. */
+export function openAsk(book: OpenBook) {
+  pushOnce(router, {
+    pathname: "/navigation-menu/ask",
+    params: { ...book, mode: "text" },
+  })
+}
+
 export function openReadingSettings({ uuid }: OpenBook) {
   pushOnce(router, { pathname: "/reading-settings", params: { uuid } })
 }

@@ -31,8 +31,9 @@ export default function NavigationMenuLayout() {
   const [strip, setStrip] = useState(0)
   const clock = pushedUp ? strip : 0
   const tab = getNavigationMenuTabFromPathname(pathname)
-  // One of these pages without a button of its own: the chapters lead to it.
+  // Pages without a button of their own: the chapters lead to the recap, the reader to Ask.
   const isRecap = pathname.endsWith("/previously")
+  const isAsk = pathname.endsWith("/ask")
 
   useEffect(() => {
     if (tab) {
@@ -46,7 +47,7 @@ export default function NavigationMenuLayout() {
 
   return (
     <ReaderSheet
-      title={isRecap ? "Previously" : "Contents"}
+      title={isRecap ? "Previously" : isAsk ? "Ask Anything" : "Contents"}
       onBack={
         isRecap
           ? () => {
@@ -57,7 +58,7 @@ export default function NavigationMenuLayout() {
       height={height}
       overPages={params.mode !== "audio"}
     >
-      {isRecap ? null : (
+      {isRecap || isAsk ? null : (
         <View
           className="px-4 pt-1 pb-3"
           style={clock > 0 && { paddingRight: clock }}
@@ -95,6 +96,7 @@ export default function NavigationMenuLayout() {
           <Tabs.Screen name="highlights" />
           <Tabs.Screen name="search" />
           <Tabs.Screen name="previously" />
+          <Tabs.Screen name="ask" />
         </Tabs>
       </SafeAreaListener>
     </ReaderSheet>

@@ -680,6 +680,11 @@ type PodcastsNativeModule = {
    * before them say who is meant. Null when the model will not read them.
    */
   retellBook(parts: string[], words: string): Promise<string | null>
+  /**
+   * The answer to a question about a book from its numbered `passages`, with their numbers in
+   * brackets. Null when the model will not read them.
+   */
+  askBook(question: string, passages: string[]): Promise<string | null>
   /** Keeps what starts to play for the Home Screen widget, and has iOS draw it again. */
   keepForWidget(item: WidgetItem): Promise<void>
   /** The links of what the widget shows. */
