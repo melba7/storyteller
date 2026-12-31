@@ -1122,3 +1122,4 @@ One line per lesson.
   in it after every test had passed, one of them the build that failed. Have a
   big round read once more by someone new, with the finds and the diff but
   without one's own opinion.
+- 2026-12-31: `yarn oxfmt FILE` on one file does not sort its imports as the check does; format the whole folder (`yarn oxfmt applications/mobile/modules/podcasts/`) before `check.sh`.
