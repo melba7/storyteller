@@ -4,10 +4,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import { type AskPlace, type AskWhat, askAnything } from "./askAnything"
 import { searchChapter } from "./bookSearch"
 
-const { readBookText, recapUnavailable, askBook } = vi.hoisted(() => ({
-  readBookText: vi.fn(),
-  recapUnavailable: vi.fn(),
-  askBook: vi.fn(),
+const { readBookText, recapUnavailable, askBook, askClaude } = vi.hoisted(
+  () => ({
+    readBookText: vi.fn(),
+    recapUnavailable: vi.fn(),
+    askBook: vi.fn(),
+    askClaude: vi.fn(),
+  }),
+)
+vi.mock("expo-secure-store", () => ({}))
+vi.mock("./askClaude", async (actual) => ({
+  ...(await actual<typeof import("./askClaude")>()),
+  askClaude,
 }))
 vi.mock("./readBookText", () => ({ readBookText }))
 vi.mock("@/modules/podcasts/index", () => ({
@@ -40,6 +48,35 @@ const ask = (place: AskPlace, what: Partial<AskWhat> = {}) =>
     ...what,
   })
 const sent = (call = 0): string => askBook.mock.calls[call]![1].join(" ")
+
+describe("askAnything with Claude", () => {
+  it("asks Claude with the key and more of the book, not the iPhone", async () => {
+    askClaude.mockResolvedValue({ answer: "Quotes: x [2]\nAnswer: It burned." })
+    const asked = await ask(
+      { locator: at("one.xhtml", 0.9) },
+      { claude: "sk-test" },
+    )
+    expect(askBook).not.toHaveBeenCalled()
+    expect(recapUnavailable).not.toHaveBeenCalled()
+    const [key, , texts, whole] = askClaude.mock.calls[0]!
+    expect(key).toBe("sk-test")
+    expect(whole).toBe(false)
+    expect((texts as string[]).join(" ")).not.toContain("thief")
+    expect((texts as string[]).length).toBeGreaterThan(2)
+    expect(asked).toMatchObject({ answer: "It burned.", online: true })
+    expect("upTo" in asked && asked.upTo?.chapter).toBe(0)
+  })
+
+  it("passes on why Claude did not answer", async () => {
+    askClaude.mockResolvedValue({
+      why: "Claude did not accept your key.",
+      key: true,
+    })
+    expect(
+      await ask({ locator: at("one.xhtml", 0.9) }, { claude: "bad" }),
+    ).toEqual({ why: "Claude did not accept your key.", key: true })
+  })
+})
 
 describe("askAnything", () => {
   it("asks with passages up to the place only, and gives the cited ones", async () => {

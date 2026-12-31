@@ -150,6 +150,9 @@ export type AskOptions = {
   earlier?: string
   /** The most letters, less when the model would not read them all. */
   letters?: number
+  /** The most passages, and how many of them are the scene just before the place. */
+  most?: number
+  recent?: number
 }
 
 /**
@@ -160,7 +163,13 @@ export function askPassages(
   chapters: readonly { text: string }[],
   place: Place,
   question: string,
-  { whole = false, earlier = "", letters = LETTERS }: AskOptions = {},
+  {
+    whole = false,
+    earlier = "",
+    letters = LETTERS,
+    most = MOST,
+    recent: before = RECENT,
+  }: AskOptions = {},
 ): Passage[] {
   const sample = chapters[place.chapter]?.text ?? ""
   const heavy = (sample.match(HEAVY)?.length ?? 0) > sample.length / 4
@@ -187,14 +196,14 @@ export function askPassages(
   let used = 0
   const choose = (index: number) => {
     const length = all[index]?.text.length ?? Infinity
-    if (chosen.has(index) || chosen.size >= MOST || used + length > budget) {
+    if (chosen.has(index) || chosen.size >= most || used + length > budget) {
       return false
     }
     chosen.add(index)
     used += length
     return true
   }
-  for (let i = recent - 1; i >= Math.max(0, recent - RECENT); i--) choose(i)
+  for (let i = recent - 1; i >= Math.max(0, recent - before); i--) choose(i)
 
   let wanted = askingWords(question)
   if (wanted.length === 0) wanted = askingWords(earlier)
@@ -224,7 +233,7 @@ export function askPassages(
     if (first !== -1) choose(first)
   }
   for (const [n, { index }] of scored.entries()) {
-    if (chosen.size >= MOST) break
+    if (chosen.size >= most) break
     if (choose(index) && n < WITH_BEFORE && index > 0) choose(index - 1)
   }
   return ordered(all, chosen)
@@ -233,6 +242,43 @@ export function askPassages(
 function ordered(all: Passage[], chosen: Set<number>): Passage[] {
   return [...chosen].sort((a, b) => a - b).map((i) => all[i]!)
 }
+
+/**
+ * The passage with what comes before and after it in its chapter, a paragraph or two each way,
+ * cut between sentences. `to` is where the reader is in this chapter: nothing after it is shown.
+ */
+export function passageAround(
+  text: string,
+  { at, end }: { at: number; end: number },
+  to = Infinity,
+  more = 600,
+): { before: string; passage: string; after: string } {
+  const last = Math.min(text.length, to)
+  const stop = Math.min(end, last)
+  let start = Math.max(0, at - more)
+  if (start > 0) {
+    // A sentence that ends just before the cut still counts as a place to start.
+    const from = Math.max(0, start - 3)
+    const next = SENTENCE_START.exec(text.slice(from, at))
+    start = next ? from + next.index + next[0].length : at
+  }
+  let finish = Math.min(last, stop + more)
+  if (finish < last) {
+    const ends = [
+      ...text.slice(stop, finish).matchAll(/[.!?…]["'\u201d\u2019]?(?=\s)/g),
+    ]
+    const cut = ends.at(-1)
+    finish = cut ? stop + cut.index + cut[0].length : stop
+  }
+  return {
+    before: text.slice(start, at).trimStart(),
+    passage: text.slice(at, stop),
+    after: text.slice(stop, finish).trimEnd(),
+  }
+}
+
+/** The space after a sentence's end, where the next one starts. */
+const SENTENCE_START = /[.!?…]["'\u201d\u2019]?\s/
 
 /** A passage's number in an answer, as the model is asked to give them: "[2]" or "[1, 3]". */
 const CITED = /\s*\[(\d{1,2}(?:\s*[,;]\s*\d{1,2})*)\]/g

@@ -1,7 +1,13 @@
 // LOFI-FORK: "Ask anything" about a book without spoilers (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { askPassages, askingWords, readAnswer, sourceLabel } from "./askBook"
+import {
+  askPassages,
+  askingWords,
+  passageAround,
+  readAnswer,
+  sourceLabel,
+} from "./askBook"
 
 const filler = (n: number) =>
   "The rain fell on the inn all day long. ".repeat(n)
@@ -218,5 +224,47 @@ describe("sourceLabel", () => {
       "Chapter 4 · “Why do you keep coming?”…”",
     )
     expect(sourceLabel(undefined, "Sam said")).toBe("“Sam said…”")
+  })
+})
+
+describe("passageAround", () => {
+  const text =
+    "One came. Two went home. Three sat down. Four rose up. Five fell. Six slept."
+  const at = text.indexOf("Three")
+  const end = text.indexOf(" Four")
+
+  it("adds whole sentences before and after the passage", () => {
+    expect(passageAround(text, { at, end }, Infinity, 16)).toEqual({
+      before: "Two went home. ",
+      passage: "Three sat down.",
+      after: " Four rose up.",
+    })
+  })
+
+  it("shows nothing after the reader's place", () => {
+    const to = text.indexOf(" Five")
+    expect(passageAround(text, { at, end }, to, 100).after).toBe(
+      " Four rose up.",
+    )
+    expect(passageAround(text, { at, end: to + 6 }, to).passage).toBe(
+      "Three sat down. Four rose up.",
+    )
+  })
+})
+
+describe("askPassages for a bigger model", () => {
+  it("takes more passages and more of the scene before the place", () => {
+    const book = [
+      { text: "The rain fell on the inn all day long. ".repeat(400) },
+    ]
+    const place = { chapter: 0, at: 15000, end: 15000 }
+    expect(askPassages(book, place, "What now?")).toHaveLength(2)
+    expect(
+      askPassages(book, place, "What now?", {
+        letters: 40000,
+        most: 40,
+        recent: 8,
+      }),
+    ).toHaveLength(8)
   })
 })

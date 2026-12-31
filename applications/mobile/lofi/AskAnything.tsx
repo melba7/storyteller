@@ -9,6 +9,7 @@ import { useKeyboardState } from "react-native-keyboard-controller"
 import { Skeleton, SkeletonGroup } from "@/apple-look/Skeleton"
 import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
+import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
@@ -25,6 +26,8 @@ import {
 import { getReturnToPosition } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
+import { ClaudeKeyField, ClaudeSwitch, useClaude } from "./AskClaudeKey"
+import { AskSource } from "./AskSource"
 import { type Asked, askAnything } from "./askAnything"
 import { type Passage, sourceLabel } from "./askBook"
 import {
@@ -115,6 +118,7 @@ function Asking({
   const find = openedFind(tried, returnTo)
   const [question, setQuestion] = useState("")
   const [whole, setWhole] = useState(false)
+  const claude = useClaude()
   const [exchanges, setExchanges] = useState<Exchange[]>([])
   const count = useRef(0)
   const opening = useRef(false)
@@ -140,7 +144,7 @@ function Asking({
         format,
         pages,
         { locator, scale, find, returnTo: returnTo?.locator },
-        { question: typed, whole, earlier },
+        { question: typed, whole, earlier, claude: claude.key },
       ).then((asked) => {
         setExchanges((shown) =>
           shown.map((each) => (each.id === id ? { ...each, asked } : each)),
@@ -217,40 +221,46 @@ function Asking({
             submitBehavior="submit"
           />
         </View>
-        <Pressable
-          accessibilityRole="switch"
-          accessibilityState={{ checked: !whole }}
-          accessibilityLabel="No spoilers"
-          accessibilityHint={
-            whole
-              ? "Answers may come from the whole book."
-              : "Answers come only from the book up to your place."
-          }
-          className={
-            whole
-              ? "bg-muted flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5"
-              : "bg-primary flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5"
-          }
-          onPress={() => {
-            setWhole(!whole)
-          }}
-        >
-          <Icon
-            as={EyeOff}
-            size={14}
-            className={
-              whole ? "text-muted-foreground" : "text-primary-foreground"
+        <View className="flex-row flex-wrap gap-2">
+          <Pressable
+            accessibilityRole="switch"
+            accessibilityState={{ checked: !whole }}
+            accessibilityLabel="No spoilers"
+            accessibilityHint={
+              whole
+                ? "Answers may come from the whole book."
+                : "Answers come only from the book up to your place."
             }
-          />
-          <Text
-            variant="pill"
             className={
-              whole ? "text-muted-foreground" : "text-primary-foreground"
+              whole
+                ? "bg-muted flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5"
+                : "bg-primary flex-row items-center gap-1.5 self-start rounded-full px-3 py-1.5"
             }
+            onPress={() => {
+              setWhole(!whole)
+            }}
           >
-            {whole ? "Spoilers allowed" : "No spoilers"}
-          </Text>
-        </Pressable>
+            <Icon
+              as={EyeOff}
+              size={14}
+              className={
+                whole ? "text-muted-foreground" : "text-primary-foreground"
+              }
+            />
+            <Text
+              variant="pill"
+              className={
+                whole ? "text-muted-foreground" : "text-primary-foreground"
+              }
+            >
+              {whole ? "Spoilers allowed" : "No spoilers"}
+            </Text>
+          </Pressable>
+          <ClaudeSwitch on={claude.on} onPress={claude.toggle} />
+        </View>
+        {claude.asking ? (
+          <ClaudeKeyField onSave={claude.save} onCancel={claude.cancel} />
+        ) : null}
       </View>
 
       {exchanges.length === 0 && (
@@ -279,14 +289,31 @@ function Asking({
             setExchanges((all) => all.filter((one) => one.id !== each.id))
             ask(each.question)
           }}
+          onKey={claude.askKey}
         />
       ))}
 
       <Text variant="caption" className="text-muted-foreground px-5 pt-5">
         {whole
           ? "Spoilers allowed: answers may come from anywhere in the book."
-          : "Answered by your iPhone from the book up to your place, and nothing after it. It works offline and can get things wrong."}
+          : claude.on
+            ? "Answered by Claude online from the book up to your place, and nothing after it. Each question costs a few cents on your Claude account."
+            : "Answered by your iPhone from the book up to your place, and nothing after it. It works offline and can get things wrong."}
       </Text>
+      {claude.on ? (
+        <View className="flex-row gap-1 px-2">
+          <Button variant="ghost" onPress={claude.askKey}>
+            <Text variant="caption" className="text-primary">
+              Change Key
+            </Text>
+          </Button>
+          <Button variant="ghost" onPress={claude.forget}>
+            <Text variant="caption" className="text-primary">
+              Remove Key
+            </Text>
+          </Button>
+        </View>
+      ) : null}
     </ScrollView>
   )
 }
@@ -296,12 +323,16 @@ function Answer({
   titles,
   onOpen,
   onAgain,
+  onKey,
 }: {
   exchange: Exchange
   titles: Parameters<typeof chapterTitles>[1]
   onOpen: (chapters: SearchChapter[], passage: Passage) => void
   onAgain: () => void
+  onKey: () => void
 }) {
+  // The source being read in its place, by its index in the answer's sources.
+  const [reading, setReading] = useState<number | null>(null)
   const names =
     asked && "chapters" in asked ? chapterTitles(asked.chapters, titles) : []
   return (
@@ -336,6 +367,13 @@ function Answer({
               </Text>
             </Pressable>
           ) : null}
+          {asked.key ? (
+            <Pressable accessibilityRole="button" onPress={onKey}>
+              <Text variant="rowTitle" className="text-primary">
+                Change Key
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : (
         <>
@@ -343,14 +381,19 @@ function Answer({
             {asked.answer}
           </Text>
           <View className="flex-row flex-wrap gap-2">
-            {asked.sources.map((passage) => (
+            {asked.sources.map((passage, index) => (
               <Pressable
                 key={`${passage.chapter} ${passage.at}`}
                 accessibilityRole="button"
-                accessibilityHint="Goes to this place in the book."
-                className="border-border max-w-full rounded-full border px-3 py-1.5 active:opacity-50"
+                accessibilityState={{ expanded: reading === index }}
+                accessibilityHint="Shows this part of the book."
+                className={
+                  reading === index
+                    ? "bg-muted border-border max-w-full rounded-full border px-3 py-1.5 active:opacity-50"
+                    : "border-border max-w-full rounded-full border px-3 py-1.5 active:opacity-50"
+                }
                 onPress={() => {
-                  onOpen(asked.chapters, passage)
+                  setReading(reading === index ? null : index)
                 }}
               >
                 <Text variant="pill" numberOfLines={1}>
@@ -359,6 +402,21 @@ function Answer({
               </Pressable>
             ))}
           </View>
+          {reading !== null && asked.sources[reading] ? (
+            <AskSource
+              text={asked.chapters[asked.sources[reading].chapter]?.text ?? ""}
+              passage={asked.sources[reading]}
+              upTo={asked.upTo}
+              onGo={() => {
+                onOpen(asked.chapters, asked.sources[reading]!)
+              }}
+            />
+          ) : null}
+          {asked.online ? (
+            <Text variant="caption" className="text-muted-foreground">
+              Answered by Claude
+            </Text>
+          ) : null}
         </>
       )}
     </View>
