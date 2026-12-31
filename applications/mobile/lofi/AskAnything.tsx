@@ -14,22 +14,28 @@ import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { bookmarkPressed } from "@/store/actions"
-import { useAppDispatch } from "@/store/appState"
+import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
   localApi,
   useGetBookPositionsQuery,
+  useGetBookPreferencesQuery,
   useGetBookQuery,
+  useGetGlobalPreferencesQuery,
 } from "@/store/localApi"
+import { getReturnToPosition } from "@/store/selectors/bookshelfSelectors"
 import { type UUID } from "@/uuid"
 
 import { type Asked, askAnything } from "./askAnything"
-import { type Passage } from "./askBook"
+import { type Passage, sourceLabel } from "./askBook"
 import {
   type SearchChapter,
   chapterTitles,
   foundLocator,
+  placeInBook,
   spokenClips,
+  stillAt,
 } from "./bookSearch"
+import { keepOpened, lastOpened, openedFind } from "./openedFind"
 
 type Format = "readaloud" | "ebook"
 
@@ -98,6 +104,15 @@ function Asking({
       locator: book.position?.locator,
     }
   })
+  const { data: all } = useGetGlobalPreferencesQuery()
+  const { data: own } = useGetBookPreferencesQuery({ uuid: book.uuid })
+  const scale = own?.typography?.scale ?? all?.typography.scale
+  const returnTo = useAppSelector((state) =>
+    getReturnToPosition(state, book.uuid),
+  )
+  // A passage or a find opened from this sheet before: the place is still the one from before it.
+  const [tried] = useState(lastOpened)
+  const find = openedFind(tried, returnTo)
   const [question, setQuestion] = useState("")
   const [whole, setWhole] = useState(false)
   const [exchanges, setExchanges] = useState<Exchange[]>([])
@@ -109,14 +124,29 @@ function Asking({
     if (typed === "") return
     const id = ++count.current
     setQuestion("")
-    setExchanges((all) => [{ id, question: typed, whole, asked: null }, ...all])
-    void askAnything(book.uuid, format, pages, locator, typed, whole).then(
-      (asked) => {
-        setExchanges((all) =>
-          all.map((each) => (each.id === id ? { ...each, asked } : each)),
+    const last = exchanges[0]?.asked
+    const earlier =
+      last && "answer" in last
+        ? { question: exchanges[0]!.question, answer: last.answer }
+        : null
+    setExchanges((shown) => [
+      { id, question: typed, whole, asked: null },
+      ...shown,
+    ])
+    // The question is drawn first: cutting a long book into passages takes a moment.
+    requestAnimationFrame(() => {
+      void askAnything(
+        book.uuid,
+        format,
+        pages,
+        { locator, scale, find, returnTo: returnTo?.locator },
+        { question: typed, whole, earlier },
+      ).then((asked) => {
+        setExchanges((shown) =>
+          shown.map((each) => (each.id === id ? { ...each, asked } : each)),
         )
-      },
-    )
+      })
+    })
   }
 
   async function open(chapters: SearchChapter[], passage: Passage) {
@@ -124,6 +154,13 @@ function Asking({
     if (opening.current) return
     opening.current = true
     const chapter = chapters[passage.chapter]!
+    // From one look to the next, the way back still leads to where the listener was before the first.
+    const from =
+      (stillAt(find, placeInBook(chapters, locator, scale)) &&
+        returnTo?.locator) ||
+      locator
+    const found = { ...passage, marks: [] }
+    keepOpened({ found, from })
     const clips =
       format === "readaloud"
         ? await dispatch(
@@ -138,12 +175,12 @@ function Asking({
         bookUuid: book.uuid,
         locator: foundLocator(
           chapter,
-          { ...passage, marks: [] },
+          found,
           positions ?? [],
           spokenClips(clips?.data, chapter.href),
         ),
         timestamp: Date.now(),
-        currentLocator: locator,
+        currentLocator: from,
       }),
     )
     onClose()
@@ -326,10 +363,4 @@ function Answer({
       )}
     </View>
   )
-}
-
-/** A source's name: its chapter and the first words of the passage. */
-function sourceLabel(chapter: string | undefined, text: string): string {
-  const words = text.split(/\s+/).slice(0, 5).join(" ")
-  return chapter ? `${chapter} · “${words}…”` : `“${words}…”`
 }

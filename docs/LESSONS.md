@@ -1085,3 +1085,7 @@ One line per lesson.
   in had been hidden, and the router then draws nothing at all. Every walk
   before the build had gone to Books from Home, and the app opens on New. Walk
   into a new page from every tab, and first from the one where the app opens.
+- Judge Apple's on-device model on a real book on the Mac before tuning words:
+  tests on made-up text passed while both prompts named the wrong person. With
+  `permissiveContentTransformations`, only plain-text answers pass a novel's
+  content; a `@Generable` answer was refused on most questions.
