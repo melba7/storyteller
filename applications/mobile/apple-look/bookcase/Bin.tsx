@@ -10,7 +10,7 @@ import { Text } from "@/components/ui/text"
 
 import { binFrame } from "./binPlace"
 
-/** Over the tab bar while a book or an ornament is carried; red while it is over it. */
+/** Over the mini player while a book or an ornament is carried; red while it is over it. */
 export function Bin({ hot }: { hot: boolean }) {
   const { width, height } = useWindowFrame()
   const frame = binFrame(width, height)

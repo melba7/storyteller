@@ -18,6 +18,7 @@ import { db, rawDb } from "@/database/db"
 import { type DB } from "@/database/schema"
 import { getServer } from "@/database/servers"
 import { describeError } from "@/describeError"
+import { showDownload } from "@/lofi/shelfDownloads"
 import { logger } from "@/logger"
 import {
   type ReadiumManifest,
@@ -236,6 +237,7 @@ async function runDownload(
         Object.assign(book[format], state)
       }),
     )
+    showDownload(dispatch, bookUuid, format, state)
   }
 
   function throwIfCancelled() {

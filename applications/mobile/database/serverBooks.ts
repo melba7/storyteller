@@ -2,7 +2,7 @@ import { type Insertable, sql } from "kysely"
 
 import { type BookWithRelations as ServerBook } from "@storyteller-platform/web/src/database/books"
 
-import { freeFormatIds } from "@/lofi/keptRows"
+import { freeFormatIds, keptStatuses } from "@/lofi/keptRows"
 import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -439,6 +439,7 @@ export async function upsertServerBooks(
     }
 
     if (bookToStatusRecords.length > 0) {
+      const keep = keptStatuses(serverBooks, existingPositionMap) // LOFI-FORK
       const chunks = partitionByLength(bookToStatusRecords, 50)
       for (const chunk of chunks) {
         await tr
@@ -452,7 +453,8 @@ export async function upsertServerBooks(
                 statusUuid: eb.ref("excluded.statusUuid"),
               }))
               // LOFI-FORK: a status that the server was not told of yet was lost
-              .where("bookToStatus.dirty", "=", "false"),
+              .where("bookToStatus.dirty", "=", "false")
+              .where("bookToStatus.bookUuid", "not in", keep),
           )
           .execute()
       }

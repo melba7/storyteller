@@ -1,9 +1,11 @@
 // LOFI-FORK: lets the atmosphere sounds follow the pages while you read a
 // readaloud book on screen with the narration stopped (see FORK.md).
 // store/store.ts imports this file once, for its listeners and for those of sleepShake.ts,
-// continueBook.ts, refusedServers.ts, shelfPlaces.ts and statusFollowsPlace.ts.
+// continueBook.ts, refusedServers.ts, shelfPlaces.ts, statusFollowsPlace.ts and the bookcase's
+// hiddenBooks.ts.
 import { AppState } from "react-native"
 
+import "@/apple-look/bookcase/hiddenBooks"
 import { logger } from "@/logger"
 import { LofiScore } from "@/modules/lofi-score"
 import { ReaderSession } from "@/modules/lofi-score/readerSession"

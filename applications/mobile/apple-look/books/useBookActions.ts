@@ -15,12 +15,11 @@ const UNTRACKED = { track: false } as const
 
 /**
  * What the entries of a book's menu do. Taking files off the phone asks first. The book's own page
- * hears of it right before they go, and whether the whole book goes with them, and then again once
- * they are gone.
+ * hears of it right before they go, and whether the whole book goes with them.
  */
 export function useBookActions(
   book: BookWithRelations,
-  page?: { onRemove: (wholeBook: boolean) => void; onRemoved: () => void },
+  page?: { onRemove: (wholeBook: boolean) => void },
 ) {
   const dispatch = useAppDispatch()
   const carryOn = useCarryOn()
@@ -41,7 +40,7 @@ export function useBookActions(
               { bookUuid: book.uuid, format, deleteRecord },
               UNTRACKED,
             ),
-          ).then(page?.onRemoved)
+          )
         },
       },
     ])

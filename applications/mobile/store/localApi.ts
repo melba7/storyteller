@@ -502,7 +502,8 @@ export const localApi = createApi({
       },
       invalidatesTags: ["Servers"],
     }),
-    listServers: build.query<Server[], void>({
+    // LOFI-FORK: without the list of its books, as getServer below
+    listServers: build.query<Omit<Server, "lastListBooksResponse">[], void>({
       async queryFn() {
         return { data: await getServers() }
       },

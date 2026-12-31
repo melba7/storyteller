@@ -228,13 +228,19 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   another reader than the one they belong to. The covers take the login of a new
   sign-in (`store/localApi.ts`).
 - A status that was changed on the phone stays until the server has been told of
-  it: `database/statuses.ts` (1 marker), `database/serverBooks.ts`,
+  it: `database/statuses.ts` (2 markers), `database/serverBooks.ts`,
   `store/listeners/listBooksListener.ts` and
-  `store/listeners/positionSyncListener.ts` (3). A book that is begun or
-  finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`).
-- `applications/mobile/store/listeners/bookImportedListener.ts` (2 markers): a
+  `store/listeners/positionSyncListener.ts` (12). A book that is begun or
+  finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`), and
+  that stays until the server has heard of the place (`lofi/keptRows.ts`).
+- Which places in books the servers are told of (`lofi/tellPlaces.ts`):
+  `store/listeners/positionSyncListener.ts` sends only those that changed, the
+  last one first, and all of them once a minute, and leaves a server without an
+  answer alone until the next round. `store/listeners/bookOpenListener.ts` asks
+  for the place from another device while a book opens.
+- `applications/mobile/store/listeners/bookImportedListener.ts` (3 markers): a
   book that another app opens leads into the tabs, with Books in them, and its
-  page opens there.
+  page opens there. An import that fails leaves nothing behind.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
@@ -294,15 +300,17 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   by its window, and by the hinge only for the two seconds after a fold
   (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
-  `database/serverBooks.ts` (5), `store/localApi.ts` (3), `store/serverApi.ts`
-  (3), `store/persistence/files.ts` (3), `store/actions.ts` (1),
-  `hooks/useAvailableFormats.ts` (1) and in `store/listeners/`
-  `downloadListener.ts` (1), `listBooksListener.ts` (3), `playerListeners.ts`
-  and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
-  authors are matched by name, covers are kept outside the image cache, a
-  stopped download ends instead of hanging, and a sync no longer stops at one
-  odd book. The download queue is upstream's from 2.13 with this version's
-  downloader, so take upstream's file when 2.13 is merged.
+  `database/serverBooks.ts` (6), `database/servers.ts` (1), `store/localApi.ts`
+  (4), `store/serverApi.ts` (3), `store/persistence/files.ts` (3),
+  `store/actions.ts` (1), `hooks/useAvailableFormats.ts` (1) and in
+  `store/listeners/` `downloadListener.ts` (1), `listBooksListener.ts` (5),
+  `playerListeners.ts` and `serverListeners.ts` (1). Removing a server keeps
+  what belongs to you, authors are matched by name, covers are kept outside the
+  image cache, a stopped download ends instead of hanging, and a sync no longer
+  stops at one odd book. A book that was deleted on the server from the phone
+  does not come back with a late list (`lofi/deletedBooks.ts`). The download
+  queue is upstream's from 2.13 with this version's downloader, so take
+  upstream's file when 2.13 is merged.
 - Light and dark: `store/listeners/themeListener.ts` (2 markers) gives the
   reader's two themes the colours of the chosen reading themes, which no longer
   colour the rest of the app, and sets the look of the app's window.

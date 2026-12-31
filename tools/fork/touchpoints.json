@@ -98,13 +98,13 @@
     },
     {
       "file": "applications/mobile/store/listeners/bookOpenListener.ts",
-      "markers": 12,
-      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts). The sentences read from the database are not asked back from the native side, which had just been given them."
+      "markers": 15,
+      "purpose": "Takes the early return for a book that is already open only when its audio is loaded (not loading, and it has tracks or is an ebook). A second open while the first load runs now does the full load instead of queueing an empty track list. The effect is wrapped in endLoadingOnFailure (lofi/bookOpenFailure.ts), so an open that throws ends the loading instead of leaving the book's page hidden. The place given to a book that was never opened has the time 0 and not the time of now, so it can't overwrite the place that another device sends. The book that played before is left through leaveBook (lofi/keepPlace.ts), which reads its place, empties the player and saves the place, one book after the other. A stored place without a sentence starts the voice there and not at the start of its chapter (lofi/bookPlace.ts). The sentences read from the database are not asked back from the native side, which had just been given them. The place that another device read to since is asked for while the book opens (lofi/tellPlaces.ts)."
     },
     {
       "file": "applications/mobile/store/listeners/bookImportedListener.ts",
-      "markers": 2,
-      "purpose": "A book that another app opens closes what lies over the tabs and shows Books in them (apple-look/goToSection.ts), instead of putting a second book list over the first. The imported book's page then opens in the tab one is in."
+      "markers": 3,
+      "purpose": "A book that another app opens closes what lies over the tabs and shows Books in them (apple-look/goToSection.ts), instead of putting a second book list over the first. The imported book's page then opens in the tab one is in. An import that fails at the end leaves no book without files."
     },
     {
       "file": "applications/mobile/store/slices/bookshelfSlice.ts",
@@ -173,13 +173,13 @@
     },
     {
       "file": "applications/mobile/database/statuses.ts",
-      "markers": 1,
-      "purpose": "Only the status that the server was told of counts as sent, not one that was chosen meanwhile."
+      "markers": 2,
+      "purpose": "Only the status that the server was told of counts as sent, not one that was chosen meanwhile. Statuses that wait are read for the books of a server only."
     },
     {
       "file": "applications/mobile/database/serverBooks.ts",
-      "markers": 5,
-      "purpose": "Data fixes for the sync: a renamed or freed tag, a kept book holding the ids of the book it was merged into, and authors linked by name no longer stop it, and what the server took off a book goes on the phone too, as in upstream's 2.13. A status that the server has not been told of yet stays."
+      "markers": 6,
+      "purpose": "Data fixes for the sync: a renamed or freed tag, a kept book holding the ids of the book it was merged into, and authors linked by name no longer stop it, and what the server took off a book goes on the phone too, as in upstream's 2.13. A status that the server has not been told of yet stays. So does one that the server has none for, or whose place is newer on the phone (keptStatuses in lofi/keptRows.ts)."
     },
     {
       "file": "applications/mobile/hooks/useAvailableFormats.ts",
@@ -193,8 +193,8 @@
     },
     {
       "file": "applications/mobile/store/localApi.ts",
-      "markers": 3,
-      "purpose": "Removing a book deletes all its files with its covers, and \"Set as defaults\" in the reading settings shows at once. The covers take the new login after a sign-in."
+      "markers": 4,
+      "purpose": "Removing a book deletes all its files with its covers, and \"Set as defaults\" in the reading settings shows at once. The covers take the new login after a sign-in. The servers are read without the list of all their books."
     },
     {
       "file": "applications/mobile/store/serverApi.ts",
@@ -208,8 +208,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/listBooksListener.ts",
-      "markers": 3,
-      "purpose": "Books that left the server stay when they are downloaded, bookmarked or highlighted (staysWithoutServer in lofi/keptBooks.ts), and open pages show the new state after a sync. It also tells whether a server's list of books is on its way."
+      "markers": 5,
+      "purpose": "Books that left the server stay when they are downloaded, bookmarked or highlighted (staysWithoutServer in lofi/keptBooks.ts), and open pages show the new state after a sync. It also tells whether a server's list of books is on its way. A book that was deleted on the server from this phone does not come back with a list that was on its way (lofi/deletedBooks.ts), and a list that changed nothing is not written down again."
     },
     {
       "file": "applications/mobile/store/listeners/playerListeners.ts",
@@ -218,8 +218,8 @@
     },
     {
       "file": "applications/mobile/store/listeners/positionSyncListener.ts",
-      "markers": 3,
-      "purpose": "A reading status is sent only when no list of the server's books is on its way, which could bring the old one back, and again when one was asked for meanwhile."
+      "markers": 12,
+      "purpose": "A reading status is sent only when no list of the server's books is on its way, which could bring the old one back, and again when one was asked for meanwhile. Only places that changed are sent, the last one first, and all of them once a minute; one that nobody read to is only asked for, and a server without an answer is left alone until the next round (lofi/tellPlaces.ts). One failed read of the database does not end the loop any more."
     },
     {
       "file": "applications/mobile/store/listeners/serverListeners.ts",
@@ -275,6 +275,11 @@
       "file": "applications/mobile/modules/readium/src/Readium.types.ts",
       "markers": 2,
       "purpose": "Names those colours among the reader's props (apple-look/reader/markColors.ts), and the call that lets go of the chosen words."
+    },
+    {
+      "file": "applications/mobile/database/servers.ts",
+      "markers": 1,
+      "purpose": "The servers are read without the list of all their books."
     }
   ],
   "allowedChanges": [

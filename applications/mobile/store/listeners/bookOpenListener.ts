@@ -5,6 +5,7 @@ import { describeError } from "@/describeError"
 import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
 import { sentenceFrom } from "@/lofi/bookPlace" // LOFI-FORK
 import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
+import { furtherPlace, movedTo } from "@/lofi/tellPlaces" // LOFI-FORK
 import { logger } from "@/logger"
 import {
   type ReadiumManifest,
@@ -88,6 +89,7 @@ startAppListening({
 
     listenerApi.throwIfCancelled()
 
+    const further = furtherPlace(book, listenerApi.dispatch) // LOFI-FORK
     let clips: ReadiumClip[] = []
 
     if (format === "audiobook") {
@@ -187,6 +189,9 @@ startAppListening({
           .execute()
       }
     }
+
+    // LOFI-FORK: the first sentence here overwrote the place that another device read to since
+    book = await movedTo(book, await further, listenerApi.dispatch)
 
     listenerApi.throwIfCancelled()
 

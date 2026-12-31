@@ -4,7 +4,7 @@ import { router } from "expo-router"
 
 import { bookHref } from "@/apple-look/bookRoutes"
 import { toTheTabs } from "@/apple-look/goToSection"
-import { createBook } from "@/database/books"
+import { createBook, deleteBook } from "@/database/books"
 import { type BookToCreator } from "@/database/schema"
 import { getStatusByName } from "@/database/statuses"
 import { describeError } from "@/describeError"
@@ -213,6 +213,8 @@ async function importLocalBook(
     })
   } catch (e) {
     try {
+      // LOFI-FORK: a book that was written down in part stood in the library without its files
+      await deleteBook(uuid)
       await deleteImportedBookFiles(uuid, ebookCoverUrl)
     } catch (cleanupError) {
       logger.error(`Failed to clean up files for partial import ${uuid}`)

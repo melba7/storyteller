@@ -2,6 +2,8 @@
 // FORK.md).
 import { type Kysely, type Transaction } from "kysely"
 
+import { type BookWithRelations as ServerBook } from "@storyteller-platform/web/src/database/books"
+
 import { type DB } from "@/database/schema"
 import { type UUID, randomUUID } from "@/uuid"
 
@@ -72,4 +74,21 @@ export async function freeFormatIds(
       .where("uuid", "=", uuid)
       .execute()
   }
+}
+
+/**
+ * The listed books whose status on the phone stays. The server has none for some, and they went back
+ * under "To Read". And it has not heard of a place that is newer here, so its status is the one from
+ * before: a book that was finished in the subway stood under "Reading" again.
+ */
+export function keptStatuses(
+  listed: ServerBook[],
+  placesHere: Map<UUID, number>,
+) {
+  return listed
+    .filter(({ uuid, status, position }) => {
+      const here = placesHere.get(uuid) ?? 0
+      return !status || here > (position?.timestamp ?? 0)
+    })
+    .map(({ uuid }) => uuid)
 }

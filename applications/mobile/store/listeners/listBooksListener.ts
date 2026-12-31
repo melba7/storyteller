@@ -24,6 +24,7 @@ import {
   setLastListBooksResponse,
 } from "@/database/servers"
 import { deepEquals } from "@/deepEquals"
+import { withoutDeleted } from "@/lofi/deletedBooks" // LOFI-FORK
 import { staysWithoutServer } from "@/lofi/keptBooks"
 import { logger } from "@/logger"
 import { type AppDispatch } from "@/store/appState"
@@ -66,7 +67,7 @@ startAppListening({
       const server = await getServer(serverUuid)
       const lastListBooksResponse = await getLastListBooksResponse(serverUuid)
 
-      const serverBooks = action.payload
+      const serverBooks = withoutDeleted(action.payload) // LOFI-FORK
 
       if (lastListBooksResponse) {
         const lastResponseBookByUuid = new Map(
@@ -123,16 +124,17 @@ startAppListening({
         )
         await upsertServerBooks(updatedServerBooks, serverUuid)
 
-        await trimDeletedServerBooks(serverBooks, serverUuid)
-
-        await setLastListBooksResponse(serverUuid, serverBooks)
-
-        // LOFI-FORK: open pages (a book, a series, an author) kept showing the old state
+        // LOFI-FORK: open pages (a book, a series, an author) kept showing the old state. And a list
+        // of some megabytes was written down again although nothing in it had changed
         if (
           deletedLocalBooks.length ||
           newServerBooks.length ||
           updatedServerBooks.length
         ) {
+          await trimDeletedServerBooks(serverBooks, serverUuid)
+
+          await setLastListBooksResponse(serverUuid, serverBooks)
+
           listenerApi.dispatch(
             localApi.util.invalidateTags([
               "Books",

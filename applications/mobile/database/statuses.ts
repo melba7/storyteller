@@ -27,13 +27,19 @@ export function getStatuses() {
 }
 
 export function getDirtyStatuses() {
-  return db
-    .selectFrom("status")
-    .selectAll("status")
-    .innerJoin("bookToStatus", "bookToStatus.statusUuid", "status.uuid")
-    .select(["bookToStatus.bookUuid", "bookToStatus.dirty"])
-    .where("bookToStatus.dirty", "=", "true")
-    .execute()
+  return (
+    db
+      .selectFrom("status")
+      .selectAll("status")
+      .innerJoin("bookToStatus", "bookToStatus.statusUuid", "status.uuid")
+      .select(["bookToStatus.bookUuid", "bookToStatus.dirty"])
+      // LOFI-FORK: only for the books of a server. One from Files stays "dirty" for good
+      .innerJoin("book", "book.uuid", "bookToStatus.bookUuid")
+      .select(["book.serverUuid"])
+      .where("book.serverUuid", "is not", null)
+      .where("bookToStatus.dirty", "=", "true")
+      .execute()
+  )
 }
 
 // LOFI-FORK: only for the status that was sent. A newer one has to be sent too
