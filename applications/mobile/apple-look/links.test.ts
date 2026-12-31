@@ -1,15 +1,13 @@
 // LOFI-FORK: where links into the app lead (see FORK.md).
-import { beforeEach, describe, expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 
-import { rememberTabFrom, resetLastTab } from "@/modules/podcasts/lastTab"
+import { rememberTabFrom } from "@/modules/podcasts/lastTab"
 
 import { halfOfLink, intoTabs } from "./links"
 
 const HOME = "/podcasts/(tabs)/(home)"
 
 describe("intoTabs", () => {
-  beforeEach(resetLastTab)
-
   it("leads upstream's book pages into the tabs", () => {
     expect(intoTabs("storyteller:///book/7?from=x")).toBe(
       `${HOME}/book/7?from=x`,
@@ -18,16 +16,17 @@ describe("intoTabs", () => {
     expect(intoTabs("storyteller://author/3")).toBe(`${HOME}/author/3`)
   })
 
-  it("opens a book in the tab one is in", () => {
+  it("opens a book in Home, whichever tab one is in, as Books has no other", () => {
     rememberTabFrom(["podcasts", "(tabs)", "(library)"])
-    expect(intoTabs("/book/7")).toBe("/podcasts/(tabs)/(library)/book/7")
+    expect(intoTabs("/book/7")).toBe(`${HOME}/book/7`)
   })
 
   it("takes the bare address of the app for Books' Home", () => {
     for (const path of ["/", "storyteller://", "storyteller:///"]) {
       expect(intoTabs(path)).toBe(`${HOME}/books`)
     }
-    expect(intoTabs("/search")).toBe("/podcasts/(tabs)/(search)/books")
+    // Its page has the search field too.
+    expect(intoTabs("/search")).toBe(`${HOME}/books`)
   })
 
   it("leads to the account sheet, where the settings are", () => {

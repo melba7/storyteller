@@ -66,10 +66,12 @@ calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
 lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
-anything without spoilers (AI1, Mo's ask 2026-12-30): merged (PR #122); better
-answers (AI2, Mo's ask 2026-12-31): built | Bookshelves on Home (BS1 to BS6,
-Mo's asks 2026-12-30): BS1 to BS4 on TestFlight 103.1; BS5 and BS6 (Books' one
-tab, search, menu, delete) built
+anything without spoilers (AI1, Mo's ask 2026-12-30): merged (PR #122,
+TestFlight 103.1); better answers (AI2, Mo's ask 2026-12-31): built |
+Bookshelves on Home (BS1 to BS6, Mo's asks 2026-12-30): merged (PR #123 and
+#124, TestFlight 103.1 and 104.1) | Seventh bug review, the whole app for bugs
+and speed (AJ1 and AJ2, Mo's ask 2026-12-30): AJ1 (Books opened black; Books
+without a tab bar) built, AJ2 (all the rest) under way
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3587,11 +3589,12 @@ rows become a bookcase (the coordinator's pick; the rows stay one switch away).
       Shelf", renaming and removing an own shelf. On TestFlight 103.1.
 - [x] **BS5. Books has one tab.** Mo: "for books tab no need for new, library or
       search". On the Books side only Home is in the tab bar (Podcasts keeps all
-      four); the bar itself stays, as the mini player sits in it. Home gets a
-      "Title or author" field that filters the bookcase (a move during a search
-      keeps the places of the books it hides) and a "…" menu: Import Book,
-      Downloaded, Next Up, Start Reading, Recently Added, the collections, and
-      "Put Back on the Shelves". Book links lead into Home while Books is shown.
+      four); the bar itself stays, as the mini player sits in it (AJ1 took the
+      bar away; the mini player does without it). Home gets a "Title or author"
+      field that filters the bookcase (a move during a search keeps the places
+      of the books it hides) and a "…" menu: Import Book, Downloaded, Next Up,
+      Start Reading, Recently Added, the collections, and "Put Back on the
+      Shelves". Book links lead into Home while Books is shown.
 - [x] **BS6. Delete a book.** Mo: "add delete book option", then "Both" (off the
       phone and off the server). Holding a book brings up a bin at the bottom;
       letting go over it asks: "Remove from This Phone" (its files go, it leaves
@@ -3600,14 +3603,31 @@ rows become a bookcase (the coordinator's pick; the rows stay one switch away).
       `DELETE /api/v2/books/:id?preventReImport=true`. A book only on the phone
       is deleted. An ornament dropped there goes, with Undo.
 
+## Seventh bug review (Mo's ask 2026-12-30)
+
+Mo: "Do an in depth bug check using 5.6 max for full app to make it work as
+intended and as fast as possible."
+
+- [x] **AJ1. Books without a black screen and without a tab bar.** Mo, with a
+      picture of TestFlight 104.1: "When I open books, it's just a black
+      screen", then: "Don't need the home bar on the bottom for books anymore.
+      Since it's only one icon". Choosing Books in New, where the app opens, hid
+      the tab one was in, and the router draws nothing then. Now the bar goes as
+      a whole while Books is shown, and all four tabs stay as they are. The mini
+      player stays. Books has the Home tab alone: the switch, links and book
+      pages lead there, and Podcasts leads back to the tab one came from. It
+      goes out in a small build of its own, before the rest of this round.
+- [ ] **AJ2. The rest of the review**, each fault with a test that fails because
+      of it: the bookcase, the books' places and statuses, the reader and the
+      book player, the podcast pages, the podcast player, the ads and the scene
+      sounds. Slow spots are measured before and after.
+
 ## Later
 
 - Bookcase: the collections, Downloaded and Next Up have no shelf on it (they
-  are in Home's menu); hiding Books' other tabs builds the tab bar anew, so
-  switching between Books and Podcasts closes the pages open in Home; a change
-  made in the first moment after the app starts, before the kept bookcase is
-  read, is made on an empty one; a book that had no status gets no Undo;
-  ornaments can't be added or removed yet.
+  are in Home's menu); a change made in the first moment after the app starts,
+  before the kept bookcase is read, is made on an empty one; a book that had no
+  status gets no Undo; ornaments can't be added or removed yet.
 
 - Scene sounds (Opus 5.6's plan, 2026-12-26), not yet done: show the passage's
   paragraph and section breaks to the scorer (the book reader and the spoiler

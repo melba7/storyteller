@@ -245,9 +245,9 @@ startAppListening({
         localApi.util.invalidateTags(["Books", "Tags", "Creators", "Series"]),
       )
 
-      // LOFI-FORK: in the tab one is in. From a reader, a player or a sheet, which lie over the tabs,
-      // it would put a second set of tabs on top: there the book waits in the library.
-      if (tabsAreBare()) router.push(bookHref([], uuid))
+      // LOFI-FORK: in the tabs. From a reader, a player or a sheet, which lie over the tabs, it would
+      // put a second set of tabs on top: there the book waits in the library.
+      if (tabsAreBare()) router.push(bookHref(uuid))
     } catch (e) {
       logger.error("Failed to import local book file")
       logger.error(describeError(e))

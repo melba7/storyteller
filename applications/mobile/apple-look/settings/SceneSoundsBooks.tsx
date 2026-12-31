@@ -15,7 +15,6 @@ import {
 } from "@/lofi/sceneSounds"
 import { useSceneSounds } from "@/lofi/useSceneSounds"
 import { type LofiStatus } from "@/modules/lofi-score"
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { PICTURE, PICTURE_INSET, PictureRow } from "./PictureRow"
@@ -87,9 +86,7 @@ export function SceneSoundsBooks({ status }: { status: LofiStatus }) {
                 {book ? <EbookCover book={book} /> : null}
               </View>
             }
-            {...(book
-              ? { onPress: () => leave(bookHref(lastTabSegments(), book.uuid)) }
-              : {})}
+            {...(book ? { onPress: () => leave(bookHref(book.uuid)) } : {})}
           />
         )
       })}

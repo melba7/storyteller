@@ -22,7 +22,6 @@ import { BookTile } from "./BookTile"
 import { coverHeight, rowOfCovers, underCover } from "./bookSizes"
 import { cellShift, rowOf } from "./gridCells"
 import { type About, countLine } from "./tileWords"
-import { useBookTab } from "./useBookTab"
 import { useMarksTexts } from "./useMarksTexts"
 import { useRefreshBooks } from "./useRefreshBooks"
 
@@ -108,7 +107,6 @@ export function BooksGrid({
   // The books on the phone are not read yet, so an empty list says nothing about them.
   const { isSuccess, isError } = useListBooksQuery()
   const reading = !isError && !(isSuccess && ready)
-  const tab = useBookTab()
   const marks = useMarksTexts()
   const inTabs = useInTabs()
   const room = useFreeHeight()
@@ -192,7 +190,6 @@ export function BooksGrid({
             book={book}
             width={cell}
             room={rowOfCovers(books.slice(...rowOf(index, columns)), cell)}
-            tab={tab}
             about={about}
             marks={marks}
           />

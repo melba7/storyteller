@@ -24,6 +24,18 @@ describe("rootsFor", () => {
     })
   })
 
+  it("gives a new first page one name, however often the stack asks for it", () => {
+    // Home asked twice as it came to the front, and drew the page of Books twice.
+    const stack = { key: "stack:0-0-1", index: 0, routes: [index] }
+    const asked = [rootsFor(stack, "books"), rootsFor(stack, "books")]
+    expect(asked[0]?.routes[0]?.key).toMatch(/^books:/)
+    expect(asked[1]).toEqual(asked[0])
+    const other = { ...stack, key: "stack:0-0-2" }
+    expect(rootsFor(other, "books")?.routes[0]?.key).not.toBe(
+      asked[0]?.routes[0]?.key,
+    )
+  })
+
   it("goes back to the same first page, which has kept its place", () => {
     expect(rootsFor({ index: 0, routes: [books, index] }, "podcasts")).toEqual({
       index: 0,

@@ -24,7 +24,6 @@ import { scheduleOnRN } from "react-native-worklets"
 import { showToast } from "@/apple-look/Toast"
 import { bookHref } from "@/apple-look/bookRoutes"
 import { coverHeight } from "@/apple-look/books/bookSizes"
-import { useBookTab } from "@/apple-look/books/useBookTab"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
 import { pushOnce } from "@/modules/podcasts/routes"
@@ -90,7 +89,6 @@ export function Bookcase({
   onOverBin: (over: boolean) => void
 }) {
   const router = useRouter()
-  const tab = useBookTab()
   const dispatch = useAppDispatch()
   const { data: statuses = [] } = useListStatusesQuery()
   const saved = useSavedBookcase()
@@ -502,7 +500,7 @@ export function Bookcase({
               side={{ left, right }}
               lifted={drag?.width ?? 0}
               handlers={handlers}
-              onOpen={(book) => pushOnce(router, bookHref(tab, book.uuid))}
+              onOpen={(book) => pushOnce(router, bookHref(book.uuid))}
               moveTargets={shelves
                 .filter((s) => s.id !== shelf.id)
                 .map(({ id, title }) => ({ id, title }))}

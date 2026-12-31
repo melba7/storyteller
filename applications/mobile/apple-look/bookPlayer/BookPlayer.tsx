@@ -112,13 +112,13 @@ export function BookPlayer({
 
   /**
    * The player lies over the tabs, and sometimes over the reader too. What it leads to opens down
-   * there, in the tab one came from: a link from up here would put a second set of tabs on top.
+   * there: a link from up here would put a second set of tabs on top.
    */
   const leaveTo = (href: Parameters<typeof router.dismissTo>[0]) => {
     showSection("books")
     router.dismissTo(href)
   }
-  const goToAuthor = (id: string) => leaveTo(bookGroupHref([], "author", id))
+  const goToAuthor = (id: string) => leaveTo(bookGroupHref("author", id))
   const showChapters = () => show(chaptersOpen ? "art" : "chapters")
   const over = ready ? chapterCount(index, chapters.length) : null
 
@@ -138,7 +138,7 @@ export function BookPlayer({
           },
           second: {
             label: "Go to Book",
-            onPress: () => leaveTo(bookHref([], uuid)),
+            onPress: () => leaveTo(bookHref(uuid)),
           },
         }}
         onClose={onClose}
@@ -227,7 +227,7 @@ export function BookPlayer({
                   params: { uuid, format, mode: "audio" },
                 })
               },
-              goToBook: () => leaveTo(bookHref([], uuid)),
+              goToBook: () => leaveTo(bookHref(uuid)),
               goToAuthor,
             },
           )}

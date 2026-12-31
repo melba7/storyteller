@@ -30,7 +30,6 @@ import { showSection } from "@/apple-look/section"
 import { AudiobookCover } from "@/components/AudiobookCover"
 import { type BookWithRelations } from "@/database/books"
 import { type MenuLayout } from "@/modules/podcasts/episodeMenuModel"
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { pushOnce } from "@/modules/podcasts/routes"
 import { layoutEntries } from "@/modules/podcasts/tapMenuEntries"
 import { AUDIOBOOK_TOC_LOOKAHEAD_SECONDS } from "@/modules/readium"
@@ -104,7 +103,7 @@ export function BookMini({ uuid, format, open }: MiniBook & { open: boolean }) {
       if (id === "close") stopAndClose()
       if (id !== "page") return
       showSection("books")
-      router.navigate(bookHref(lastTabSegments(), uuid))
+      router.navigate(bookHref(uuid))
     },
   }
   return (

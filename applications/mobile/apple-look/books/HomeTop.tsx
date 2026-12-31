@@ -16,7 +16,6 @@ import { usePageFrame } from "@/podcasts/usePageFrame"
 
 import { BookRow } from "./BookRow"
 import { CARD_ROWS, cardHeight } from "./bookSizes"
-import { useBookTab } from "./useBookTab"
 import { useCardCover } from "./useCardCover"
 
 /**
@@ -110,7 +109,6 @@ function Rows({
   /** How high the card is that they stand beside. */
   height: number
 }) {
-  const tab = useBookTab()
   const { width } = usePageFrame()
   return (
     <Arrive>
@@ -124,7 +122,6 @@ function Rows({
             book={book}
             width={width}
             cover={CARD_ROWS.cover}
-            tab={tab}
           />
         ))}
       </View>

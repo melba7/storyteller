@@ -9,12 +9,10 @@ import { useAfterFirstFrame } from "@/podcasts/useAfterFirstFrame"
 import { useListBooksQuery } from "@/store/localApi"
 
 import { moreBooks } from "./moreBooks"
-import { useBookTab } from "./useBookTab"
 
 /** The rest of the book's series and what else its author wrote. They wait for the page to open. */
 export function MoreShelves({ book }: { book: BookWithRelations }) {
   const { data: library = [] } = useListBooksQuery()
-  const tab = useBookTab()
   const ready = useAfterFirstFrame()
   const shelves = ready ? moreBooks(book, library) : []
   if (shelves.length === 0) return null
@@ -24,7 +22,7 @@ export function MoreShelves({ book }: { book: BookWithRelations }) {
         <Shelf
           key={about.uuid}
           label={title}
-          href={bookGroupHref(tab, about.group, about.uuid)}
+          href={bookGroupHref(about.group, about.uuid)}
           books={books}
           about={about}
         />
