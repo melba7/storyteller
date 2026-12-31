@@ -104,6 +104,11 @@ export async function sendAheadEpisodes(
   sentEpisodes = text
 }
 
+/** The Mac marks nothing any more: the table of episodes is not read again until a run asks. */
+export function restAheadEpisodes(): void {
+  aheadWanted = false
+}
+
 /**
  * Sends the tables again whenever a show or an episode comes, goes or changes its name. Starts once.
  * A saved place changes neither table, and while something plays one is told every minute.

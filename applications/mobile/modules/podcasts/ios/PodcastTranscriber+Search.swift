@@ -13,7 +13,9 @@ extension PodcastTranscriber {
   /// thread, not the caller's.
   func search(_ query: String) async -> [[String: Any]] {
     // The task hands back Sendable values; the dictionaries for JavaScript are made here.
-    let found = await Task.detached(priority: .userInitiated) { [self] in searchNow(query) }.value
+    let found = await onlyNewest("everywhere") { [self] in
+      TranscriptSearch.search(query, episodes: transcripts(only: nil))
+    }
     return found.flatMap { episode in
       episode.hits.map { hit -> [String: Any] in
         [
@@ -29,9 +31,9 @@ extension PodcastTranscriber {
   /// as a phrase, how many lines match, and the first few hits. For the search on a show's page.
   func rankedSearch(_ query: String, episodeIds: [String]) async -> [[String: Any]] {
     let wanted = Set(episodeIds)
-    let found = await Task.detached(priority: .userInitiated) { [self] in
+    let found = await onlyNewest("show") { [self] in
       TranscriptSearch.ranked(query, episodes: transcripts(only: wanted))
-    }.value
+    }
     return found.map { episode -> [String: Any] in
       [
         "episodeId": episode.episodeId, "phrase": episode.phrase, "lines": episode.lines,
@@ -45,25 +47,36 @@ extension PodcastTranscriber {
     }
   }
 
-  private func searchNow(_ query: String) -> [TranscriptSearch.EpisodeHits] {
-    TranscriptSearch.search(query, episodes: transcripts(only: nil))
+  /// Runs a search in the background and ends the one before it on the same page, which reads no
+  /// further file: the listener has typed on, and nobody waits for its answer.
+  private func onlyNewest<Found: Sendable>(
+    _ page: String, _ search: @escaping @Sendable () -> [Found]
+  ) async -> [Found] {
+    let task = Task.detached(priority: .userInitiated) { search() }
+    let endBefore = lock.withLock { () -> (@Sendable () -> Void)? in
+      defer { endSearch[page] = { task.cancel() } }
+      return endSearch[page]
+    }
+    endBefore?()
+    return await task.value
   }
 
   /// The lines of every finished transcript of a downloaded episode (only those in `only`, when
-  /// given).
-  private func transcripts(only: Set<String>?) -> [(id: String, lines: [TranscriptLine])] {
-    guard let downloads = PodcastDownloader.shared.store else { return [] }
-    var episodes: [(id: String, lines: [TranscriptLine])] = []
-    for info in all() {
-      guard info["state"] as? String == "done", let id = info["episodeId"] as? String,
-        only?.contains(id) ?? true,
-        let entry = downloads.entry(for: id),
-        case .downloaded(_, let sha, _, _) = entry.state,
-        let folder = try? downloads.folder(for: id),
-        let transcript = TranscriptStore(folder: folder, sha256: sha).loadTranscript()
-      else { continue }
-      episodes.append((id: id, lines: transcript.lines))
-    }
-    return episodes
+  /// given), each read when the search comes to it.
+  private func transcripts(
+    only: Set<String>?
+  ) -> some Sequence<(id: String, lines: [TranscriptLine])> {
+    let downloads = PodcastDownloader.shared.store
+    return all().lazy.prefix { _ in !Task.isCancelled }
+      .compactMap { info -> (id: String, lines: [TranscriptLine])? in
+        guard info["state"] as? String == "done", let id = info["episodeId"] as? String,
+          only?.contains(id) ?? true,
+          let entry = downloads?.entry(for: id),
+          case .downloaded(_, let sha, _, _) = entry.state,
+          let folder = try? downloads?.folder(for: id),
+          let lines = TranscriptStore(folder: folder, sha256: sha).loadLines()
+        else { return nil }
+        return (id: id, lines: lines)
+      }
   }
 }

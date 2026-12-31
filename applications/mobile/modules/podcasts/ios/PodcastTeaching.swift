@@ -78,6 +78,14 @@ final class PodcastTeaching: @unchecked Sendable {
     }
   }
 
+  /// iOS is short of memory: what the ad reader keeps of its last windows goes. Called on the
+  /// main thread, so not while the files are being read, which takes a moment.
+  func easeMemory() {
+    guard lock.try() else { return }
+    defer { lock.unlock() }
+    taught?.files.net?.reader?.forget()
+  }
+
   /// Checks that the text is the file whose SHA-256 is `sha256`, and that it reads as the file
   /// `name`, then keeps it and notes it in the state. False when it was refused; the old file
   /// stays then.

@@ -96,25 +96,46 @@ export function exchangeToSave(
   return same ? null : { at: now, came: saved.came, went }
 }
 
+/** When each episode of `ahead-ads.json` was marked, or null for text that is not that file. */
+function markTimes(text: string): unknown[] | null {
+  let value: unknown
+  try {
+    value = JSON.parse(text)
+  } catch {
+    return null
+  }
+  if (!isRecord(value) || !Array.isArray(value["episodes"])) return null
+  return value["episodes"]
+    .filter(isRecord)
+    .map((episode: Record<string, unknown>) => episode["marked"])
+}
+
+const DAY_SECONDS = 24 * 60 * 60
+
+/** How many marks are at most this old; one without a time counts as new. */
+function newerThan(times: unknown[], seconds: number, now: number): number {
+  return times.filter(
+    (time) => typeof time !== "number" || now - time <= seconds,
+  ).length
+}
+
 /**
  * The number of marks in `ahead-ads.json`: the episodes whose marks are not more than 14 days
  * old, as the phone ignores older ones. `nowSeconds` is seconds since 1970. Zero for text that is
  * not that file.
  */
 export function countAheadMarks(text: string, nowSeconds: number): number {
-  let value: unknown
-  try {
-    value = JSON.parse(text)
-  } catch {
-    return 0
-  }
-  if (!isRecord(value) || !Array.isArray(value["episodes"])) return 0
-  const fourteenDays = 14 * 24 * 60 * 60
-  return value["episodes"].filter((episode: unknown) => {
-    if (!isRecord(episode)) return false
-    const marked = episode["marked"]
-    return typeof marked !== "number" || nowSeconds - marked <= fourteenDays
-  }).length
+  return newerThan(markTimes(text) ?? [], 14 * DAY_SECONDS, nowSeconds)
+}
+
+/**
+ * Whether the Mac marks nothing any more: its file `ahead-ads.json` holds no mark of the last
+ * three days, while a Mac at work marks new episodes every hour. Text that is not that file says
+ * nothing, so the Mac counts as at work.
+ */
+export function macIsSilent(text: string, nowSeconds: number): boolean {
+  const times = markTimes(text)
+  return times !== null && newerThan(times, 3 * DAY_SECONDS, nowSeconds) === 0
 }
 
 function plural(n: number, one: string, many: string): string {

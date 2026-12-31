@@ -9,6 +9,7 @@ import {
   exchangeDetail,
   exchangeLine,
   exchangeToSave,
+  macIsSilent,
   parseExchange,
 } from "./macExchange"
 
@@ -129,5 +130,30 @@ describe("parseExchange and countAheadMarks", () => {
     expect(countAheadMarks(text, now)).toBe(2)
     expect(countAheadMarks("not json", now)).toBe(0)
     expect(countAheadMarks("{}", now)).toBe(0)
+  })
+})
+
+describe("macIsSilent", () => {
+  const now = 2_000_000_000
+  const DAY = 86_400
+  const marked = (...times: unknown[]) =>
+    JSON.stringify({
+      version: 1,
+      episodes: times.map((time) => ({ feed: "a", guid: "1", marked: time })),
+    })
+
+  it("is silent when the last mark is older than three days", () => {
+    expect(macIsSilent(marked(now - 4 * DAY, now - 9 * DAY), now)).toBe(true)
+    expect(macIsSilent(marked(), now)).toBe(true)
+  })
+
+  it("is not silent while one episode was marked in the last three days", () => {
+    expect(macIsSilent(marked(now - 9 * DAY, now - 2 * DAY), now)).toBe(false)
+  })
+
+  it("takes a mark without a time, or a file it cannot read, for a Mac at work", () => {
+    expect(macIsSilent(marked(undefined), now)).toBe(false)
+    expect(macIsSilent("half a fi", now)).toBe(false)
+    expect(macIsSilent("{}", now)).toBe(false)
   })
 })

@@ -378,6 +378,12 @@ the phone has linked. It also copies `ahead-ads.json` (see "The nightly
 read-ahead" below) when the nightly job has made one, and `ad-cues.json` when
 `teach_cues.py` has written one.
 
+The phone looks at that folder when the app starts or comes back (at most every
+ten minutes), and at Play. When `ahead-ads.json` holds no mark of the last three
+days, the Mac marks nothing any more: then the phone looks only twice a day, and
+Play and the listening after it are left alone (`macIsSilent` in
+`macExchange.ts`). The first new mark brings the old pace back.
+
 | File                 | Made by                 | Holds                                                |
 | -------------------- | ----------------------- | ---------------------------------------------------- |
 | `ad-model.json`      | `teach_train.py`        | weights of the small word model                      |

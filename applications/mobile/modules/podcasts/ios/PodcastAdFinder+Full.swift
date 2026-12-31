@@ -43,10 +43,11 @@ extension PodcastAdFinder {
         progress: { [weak self] done, total in
           guard let self else { return }
           if done == 0 { PodcastTimeline.mark(id, "full pass started: \(total) pieces") }
-          set(id, .finding(percent: AdsRules.percent(done: done, total: total)))
           // Each piece is saved as a partial file, which replaces the local ads in it: they go
-          // in again, and the playing episode skips its ads at once.
+          // in again, and the playing episode skips its ads at once. The app is told after that,
+          // because it reads the file then.
           if done > 0 { addLocalToPartial(local, ads: ads, duration: transcript.duration) }
+          set(id, .finding(percent: AdsRules.percent(done: done, total: total)))
           refreshIfPlaying(id)
         },
         shouldContinue: { [weak self] in self?.mayContinue(PrepStep(id: id, stage: .rest)) ?? false })

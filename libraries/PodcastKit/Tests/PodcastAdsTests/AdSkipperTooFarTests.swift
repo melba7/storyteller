@@ -123,6 +123,31 @@ final class AdSkipperTooFarTests: XCTestCase {
     XCTAssertEqual(skipper.ads, [ad(60, 110), ad(300, 360)])
   }
 
+  func testATrimThatWasOnlyOnTheWayIsForgotten() {
+    // Back is tapped again and again, to hear what came before the ad.
+    var skipper = skipped([ad(60, 120)])
+    for (at, place) in [105.0, 90, 75].enumerated() {
+      let trim = skipper.backSeek(to: place, now: 101 + Double(at))
+      XCTAssertEqual(trim?.end, place)
+      if let trim { skipper.forget(trim) }
+    }
+    XCTAssertNil(skipper.backSeek(to: 55, now: 104))
+    skipper.seeked(to: 55)
+    XCTAssertEqual(skipper.ads, [ad(60, 120)])
+    XCTAssertEqual(skipper.reached(position: 60.1, rate: 1, duration: 1000, now: 110)?.target, 120)
+    // The file is read again without it.
+    skipper.replace(file: file([ad(60, 120)]))
+    XCTAssertEqual(skipper.ads, [ad(60, 120)])
+  }
+
+  func testForgettingATrimKeepsTheOneBefore() throws {
+    var skipper = skipped([ad(60, 120)])
+    skipper.backSeek(to: 105, now: 101)
+    let second = try XCTUnwrap(skipper.backSeek(to: 90, now: 106))
+    skipper.forget(second)
+    XCTAssertEqual(skipper.ads, [ad(60, 105)])
+  }
+
   func testInAChainTheAdThatHoldsTheSpotIsTrimmed() {
     var skipper = skipped([ad(60, 100), ad(100.2, 120)])
     let trim = skipper.backSeek(to: 110, now: 105)

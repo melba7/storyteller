@@ -85,6 +85,9 @@ public struct AdSkipper: Sendable {
   public static let tooFarSeconds = 20.0
   /// ... and at most this far before where the skip landed.
   public static let tooFarReach = 60.0
+  /// ... and stays there for this long. Back tapped again before that was on its way to hear what
+  /// came before the ad.
+  public static let staySeconds = 3.0
 
   /// The sure and unsure ads that were not undone before, whatever the switches say.
   private var candidates: [FoundAd]
@@ -185,11 +188,28 @@ public struct AdSkipper: Sendable {
     return trim
   }
 
+  /// The listener did not stay where this trim of the last skip put them: the ad is as long as
+  /// before it.
+  public mutating func forget(_ trim: AdTrim) {
+    trims.removeAll { $0 == trim }
+    guard let skip = last?.skip,
+      let whole = ([skip.ad] + skip.chained).first(where: { $0.start == trim.adStart })
+    else { return }
+    candidates = candidates.map { $0.start == whole.start ? whole.trimmed(by: trims) : $0 }
+  }
+
   /// The playhead was moved to `position`. An ad it lands in is not skipped, so a seek into an
   /// ad (and Undo, and playing from an ad's start in the list) plays it.
   public mutating func seeked(to position: Double) {
     lastSeek = position
     enteredBySeek = Set(candidates.filter { $0.start <= position && position < $0.end }.map(\.start))
+  }
+
+  /// The listener stepped forward, which is no wish to hear what the step lands in: an ad that is
+  /// found there later is left like any other.
+  public mutating func steppedForward() {
+    lastSeek = nil
+    enteredBySeek = []
   }
 
   /// An episode was loaded to start at `position`. That is the app's choice and not the listener's
