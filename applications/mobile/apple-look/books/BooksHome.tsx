@@ -1,8 +1,13 @@
 // LOFI-FORK: Books' Home (see docs/POLISH-DESIGN.md, FORK.md).
 import { StatusBar } from "expo-status-bar"
-import { useMemo, useState } from "react"
+import { type Ref, useDeferredValue, useMemo, useState } from "react"
 import { RefreshControl, View } from "react-native"
-import Animated, {
+import {
+  KeyboardAwareScrollView,
+  type KeyboardAwareScrollViewRef,
+} from "react-native-keyboard-controller"
+import type Animated from "react-native-reanimated"
+import {
   useAnimatedRef,
   useScrollViewOffset,
   useSharedValue,
@@ -16,8 +21,10 @@ import { Bin } from "@/apple-look/bookcase/Bin"
 import { Bookcase } from "@/apple-look/bookcase/Bookcase"
 import { BookcaseSearch } from "@/apple-look/bookcase/BookcaseSearch"
 import { useHomeMenu } from "@/apple-look/bookcase/HomeMenu"
+import { useSavedBookcase } from "@/apple-look/bookcase/bookcaseStore"
 import { topOfHome } from "@/apple-look/continueCard"
 import { SPACE } from "@/apple-look/look"
+import { useKeyboardAhead } from "@/apple-look/useKeyboardAhead"
 import { Shelf } from "@/components/Shelf"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -42,6 +49,9 @@ const NO_BOOKS: BookWithRelations[] = []
  */
 const HOME_LOOK: "bookcase" | "rows" = "bookcase"
 
+/** So much of what a search found stays in sight between the field and the keyboard. */
+const OVER_KEYBOARD = 190
+
 /**
  * The book Mo is in, then the shelves: what is read now and what was read come first. On the open
  * phone what is read now stands beside the card and not on a shelf (`topOfHome`).
@@ -49,6 +59,15 @@ const HOME_LOOK: "bookcase" | "rows" = "bookcase"
 export function BooksHome() {
   const { refreshing, refresh, problem } = useRefreshBooks()
   const { books, state } = useBooks()
+  // A book that was taken off the phone is not the one to go on with either.
+  const { hidden } = useSavedBookcase()
+  const here = useMemo(
+    () =>
+      hidden.length > 0
+        ? books.filter(({ uuid }) => !hidden.includes(uuid))
+        : books,
+    [books, hidden],
+  )
   const isOpen = useStandingFold() !== null
   const tile = useCardCover()
   const room = useFreeHeight()
@@ -58,8 +77,8 @@ export function BooksHome() {
     state === "reading" ||
     (state !== "failed" && books.length === 0 && refreshing)
   // The first shelf is always there, also without a book.
-  const [reading, ...others] = useShelves(books) as [BookShelf, ...BookShelf[]]
-  const shown = state === "failed" || waits ? NO_BOOKS : books
+  const [reading, ...others] = useShelves(here) as [BookShelf, ...BookShelf[]]
+  const shown = state === "failed" || waits ? NO_BOOKS : here
   const top = topOfHome(shown, reading.books, isOpen && HOME_LOOK === "rows")
   const shelves = [{ ...reading, books: top.shelf }, ...others]
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
@@ -71,7 +90,10 @@ export function BooksHome() {
   // A function's element: the bar keeps only its own kinds of children (Stack.Toolbar.Menu).
   const menu = useHomeMenu(books)
   // Books' only tab: what Library and Search had, finding a book, is this field.
-  const [term, setTerm] = useState("")
+  useKeyboardAhead()
+  const [typed, setTyped] = useState("")
+  // The letters come at once and the shelves after them, also with many books.
+  const term = useDeferredValue(typed)
   const found = useMemo(
     () => (term.trim() ? searchLibrary(books, term).books : books),
     [books, term],
@@ -79,10 +101,16 @@ export function BooksHome() {
   // The page's first view is what scrolls, so that iOS can shrink the large title.
   return (
     <>
-      <Animated.ScrollView
-        ref={scrollRef}
+      <KeyboardAwareScrollView
+        // It hands on Reanimated's own scroll view, which its types don't say.
+        ref={scrollRef as unknown as Ref<KeyboardAwareScrollViewRef>}
         // While a book is carried only the bookcase moves the page.
         scrollEnabled={!carrying}
+        bottomOffset={OVER_KEYBOARD}
+        mode="layout"
+        disableScrollOnKeyboardHide
+        keyboardDismissMode="on-drag"
+        keyboardShouldPersistTaps="handled"
         onContentSizeChange={(_, height) => contentHeight.set(height)}
         onLayout={({ nativeEvent }) =>
           viewHeight.set(nativeEvent.layout.height)
@@ -109,7 +137,7 @@ export function BooksHome() {
             {waits ? (
               <BooksHomeSkeleton />
             ) : top.card ? (
-              <ContinueCard books={books} tile={tile} />
+              <ContinueCard books={here} tile={tile} />
             ) : null}
           </HomeTop>
           {state === "failed" ? (
@@ -127,7 +155,7 @@ export function BooksHome() {
                 paddingTop: top.card ? SPACE.shelves - 16 : 0,
               }}
             >
-              <BookcaseSearch term={term} onTerm={setTerm} />
+              <BookcaseSearch term={typed} onTerm={setTyped} />
               {found.length === 0 ? (
                 <Text className="text-muted-foreground text-center text-[15px]">
                   No book has “{term.trim()}” in its title or author.
@@ -164,7 +192,7 @@ export function BooksHome() {
             </View>
           )}
         </View>
-      </Animated.ScrollView>
+      </KeyboardAwareScrollView>
       <StatusBar verticalBarBehaviorIOS="automatic" />
       {carrying ? <Bin hot={overBin} /> : null}
       <ScreenBar

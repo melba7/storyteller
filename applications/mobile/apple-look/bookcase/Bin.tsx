@@ -1,9 +1,10 @@
 // LOFI-FORK: the bin that shows while something is carried on the bookcase (see docs/PLAN.md BS6,
 // FORK.md).
 import { Trash2 } from "lucide-react-native"
-import { View, useWindowDimensions } from "react-native"
+import { View } from "react-native"
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated"
 
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { Icon } from "@/components/ui/icon"
 import { Text } from "@/components/ui/text"
 
@@ -11,8 +12,8 @@ import { binFrame } from "./binPlace"
 
 /** Over the tab bar while a book or an ornament is carried; red while it is over it. */
 export function Bin({ hot }: { hot: boolean }) {
-  const window = useWindowDimensions()
-  const frame = binFrame(window.width, window.height)
+  const { width, height } = useWindowFrame()
+  const frame = binFrame(width, height)
   return (
     <Animated.View
       entering={FadeIn.duration(150)}
