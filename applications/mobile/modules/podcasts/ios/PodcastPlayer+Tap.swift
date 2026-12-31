@@ -32,6 +32,7 @@ extension PodcastAdSkipping {
       skipper.steppedForward()
       return true
     case .skip(let skip):
+      dropHeldTrim()
       skipper.noteSkip(skip, now: now)
       jump(skip, from: place)
       return true

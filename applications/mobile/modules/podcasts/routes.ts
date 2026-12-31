@@ -185,7 +185,10 @@ function hrefKey(href: PushTarget): string {
   return `${href.pathname}?${JSON.stringify(params)}`
 }
 
-/** When the finger made the press that is being answered, by iOS's clock, in milliseconds. */
+/**
+ * When the finger made the press that is being answered, in milliseconds: by iOS's clock, which
+ * starts with the phone, or by the time of day for a book on its shelf.
+ */
 let pressedAt: number | undefined
 
 /** The answer to a press, given with the time of its finger. VoiceOver's press has none. */
@@ -223,8 +226,9 @@ export function pushOnce<H extends PushTarget>(
 ): void {
   const key = hrefKey(href)
   if (lastPush?.key === key) {
+    // Before the last press lies only one that was timed by the other clock.
     const between = (pressedAt ?? Infinity) - (lastPush.at ?? 0)
-    if (lastPush.timer || between < DOUBLE_TAP_MS) return
+    if (lastPush.timer || (between >= 0 && between < DOUBLE_TAP_MS)) return
   }
   if (lastPush?.timer) clearTimeout(lastPush.timer)
   const push = {

@@ -237,6 +237,18 @@ describe("pushOnce", () => {
     expect(r.push).toHaveBeenCalledTimes(2)
   })
 
+  it("opens it again when the press before was timed by another clock", () => {
+    const r = router()
+    const open = timedPress(() => pushOnce(r, showHref([], "once-clocks")))
+    // A book on its shelf tells the time of day, and its card how long the phone has been on.
+    open(press(Date.now()))
+    vi.advanceTimersByTime(60_000)
+    open(press(10_000))
+    vi.advanceTimersByTime(60_000)
+    open(press(Date.now()))
+    expect(r.push).toHaveBeenCalledTimes(3)
+  })
+
   it("goes by the timer alone for a press without a finger, as VoiceOver's", () => {
     const r = router()
     const open = timedPress(() => pushOnce(r, showHref([], "once-spoken")))

@@ -35,6 +35,8 @@ public struct Ramp: Sendable, Hashable {
     public private(set) var start: TimeInterval
     public private(set) var duration: TimeInterval
     public private(set) var shape: RampShape
+    /// The move before this one, which goes on until this one starts. None or one.
+    private var before: [Ramp] = []
 
     public init(value: Double) {
         from = value
@@ -51,6 +53,7 @@ public struct Ramp: Sendable, Hashable {
     public var endTime: TimeInterval { start + duration }
 
     public func value(at time: TimeInterval) -> Double {
+        if time < start, let move = before.first { return move.value(at: time) }
         guard duration > 0 else { return to }
         let x = (time - start) / duration
         if x <= 0 { return from }
@@ -70,9 +73,14 @@ public struct Ramp: Sendable, Hashable {
         duration > 0 && time < start + duration
     }
 
-    /// Starts moving to `target` from wherever the ramp is at `time`.
+    /// Starts moving to `target` from wherever the ramp is at `time`. That may lie ahead: the
+    /// ramp goes on as it does until then. A move that has not started by then is given up.
     public mutating func go(to target: Double, over duration: TimeInterval, at time: TimeInterval, shape: RampShape) {
         let current = value(at: time)
+        if time >= start {
+            before = []
+            before = [self]
+        }
         from = current
         to = target
         start = time
@@ -82,6 +90,7 @@ public struct Ramp: Sendable, Hashable {
 
     /// Jumps straight to `value`.
     public mutating func jump(to value: Double, at time: TimeInterval) {
+        before = []
         from = value
         to = value
         start = time

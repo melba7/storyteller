@@ -14,18 +14,18 @@ import { localApi } from "@/store/localApi"
 import { serverApi } from "@/store/serverApi"
 import { type UUID } from "@/uuid"
 
+import { LATELY_MS } from "./keptRows"
+
 type Place = Awaited<ReturnType<typeof getDownloadedPositions>>[number]
 
 const ALL_AFTER_MS = 60_000
 /** So long between two places means that the app was away: then all are due, and at once. */
 const AWAY_MS = 10_000
-/** A book that was read here so lately is told of without its files as well. */
-const LATELY_MS = 30 * 24 * 60 * 60 * 1000
 /** A book does not open later than this because its server is slow. */
 const ANSWER_MS = 700
 
-/** By book, the time of the place that its server is known to have. */
-const known = new Map<UUID, number>()
+/** By book, the time of the place that its server is known to have, and when it said so. */
+const known = new Map<UUID, { timestamp: number; heard: number }>()
 /** The servers that gave no answer in this round. */
 const silent = new Set<UUID>()
 let lastSeen = 0
@@ -49,21 +49,28 @@ export async function placesToTell(downloaded: Place[]) {
   const all = now - lastFull >= ALL_AFTER_MS || now - lastSeen >= AWAY_MS
   lastSeen = now
   if (all) lastFull = now
+  const unheard = new Set(silent)
   silent.clear()
 
   const isNew = ({ bookUuid, timestamp }: Place) =>
-    timestamp > 0 && known.get(bookUuid) !== timestamp
+    timestamp > 0 && known.get(bookUuid)?.timestamp !== timestamp
+  // A server without an answer is asked for all again, after the others: that may take a minute.
+  const isUnheard = ({ serverUuid }: Place) =>
+    serverUuid !== null && unheard.has(serverUuid)
   const here = new Set(downloaded.map(({ bookUuid }) => bookUuid))
   const lately = (await readLately()).filter((it) => !here.has(it.bookUuid))
   return [
-    ...(all ? downloaded : downloaded.filter(isNew)),
+    ...downloaded.filter((it) => all || isUnheard(it) || isNew(it)),
     ...lately.filter(isNew),
-  ].sort((a, b) => b.timestamp - a.timestamp)
+  ].sort(
+    (a, b) =>
+      Number(isUnheard(a)) - Number(isUnheard(b)) || b.timestamp - a.timestamp,
+  )
 }
 
 /** The server has the place that this book had at `timestamp`, from here or from another device. */
 export function placeIsKnown(bookUuid: UUID, timestamp: number) {
-  known.set(bookUuid, timestamp)
+  known.set(bookUuid, { timestamp, heard: Date.now() })
 }
 
 function askPlace(bookUuid: UUID, serverUuid: UUID, dispatch: AppDispatch) {
@@ -117,16 +124,18 @@ export function notAnswered(serverUuid: UUID | null, error: unknown) {
 
 /**
  * The place that another device read to since, or null. The first sentence that plays here would
- * overwrite it, on the server too. The book's files are opened while the server is asked.
+ * overwrite it, on the server too. The book's files are opened while the server is asked, also one
+ * that gave no answer just now: the phone may have been taken out of a pocket a second ago.
  */
 export async function furtherPlace(
   { uuid: bookUuid, serverUuid, position }: BookWithRelations,
   dispatch: AppDispatch,
 ) {
   const here = position?.timestamp ?? 0
-  const justAsked =
-    known.get(bookUuid) === here && Date.now() - lastFull < ALL_AFTER_MS
-  if (!serverUuid || isSilent(serverUuid) || justAsked) return null
+  const last = known.get(bookUuid)
+  const justHeard =
+    last?.timestamp === here && Date.now() - last.heard < ALL_AFTER_MS
+  if (!serverUuid || justHeard) return null
   const there = await Promise.race([
     askPlace(bookUuid, serverUuid, dispatch).catch(() => null),
     new Promise<null>((resolve) => setTimeout(resolve, ANSWER_MS, null)),

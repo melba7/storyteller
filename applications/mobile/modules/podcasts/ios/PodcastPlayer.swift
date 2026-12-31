@@ -179,12 +179,13 @@ final class PodcastPlayer {
     lockScreen.setEpisode(
       episodeId: episode.id, title: episode.title, showTitle: episode.showTitle, artworkUrl: episode.artworkUrl)
 
-    // A place the listener chose inside the show's intro is played from there.
+    // A place the listener chose inside the show's intro or outro is played from there.
     let intro = episode.startChosen ? 0 : showState.settings.introSeconds
     let start = ShowRules.start(
       savedPosition: episode.savedPosition, duration: episode.duration, played: episode.played,
       intro: intro)
     itemStart = start
+    if episode.startChosen { showState.chosenPlace = start }
     recovery.loaded(startingAt: start)
     if start > 0 { movePlayhead(to: start) }
     noteSaved(
@@ -278,7 +279,7 @@ final class PodcastPlayer {
     adSkipping.seeked(to: target)
     sound.seeked(to: target)
     chapterSeeked(to: target)
-    outroSeeked(to: target)
+    showState.chosenPlace = target
     movePlayhead(to: target)
     recovery.moved(to: target)
     // A far seek on an episode that plays through its own download waits for bytes the download
@@ -319,12 +320,12 @@ final class PodcastPlayer {
 
   func skip(by seconds: Double) {
     let target = Skip.target(from: place, by: seconds, duration: currentDuration)
-    let hearsTheOutro = showState.outroChosen
+    let chosen = showState.chosenPlace
     // A tap forward asks the ad skipping first (PodcastPlayer+Tap.swift): it may leave an ad, say
     // yes to a question or confirm a maybe instead of the plain move.
     if seconds <= 0 || !adSkipping.tappedForward(plain: target) { seek(to: target) }
     // Skipping on into the outro is no wish to hear it.
-    if seconds > 0 { showState.outroChosen = hearsTheOutro }
+    if seconds > 0 { showState.chosenPlace = chosen }
   }
 
   /// Sets the speed (clamped to 0.5x to 3x in tenths) and returns the speed now in use.

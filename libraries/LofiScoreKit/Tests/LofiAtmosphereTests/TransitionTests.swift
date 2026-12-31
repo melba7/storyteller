@@ -263,6 +263,27 @@ final class TransitionTests: XCTestCase {
         XCTAssertEqual(h.muffle("party.wav"), 1, accuracy: 0.01, "and the door shuts on the party")
     }
 
+    func testAMoveThatWaitsForItsWordsLetsAFadeThatRunsGoOn() throws {
+        var street = Self.scene("p2", .outdoors, Self.street.layers, transition: .leaveThroughDoor)
+        street.transitionAt = 0
+        var car = Self.scene("p4", .vehicle, Self.car.layers, transition: .boardVehicle)
+        car.transitionAt = 0.8
+        let h = try Harness([(0, Self.party), (10, street), (11, car)])
+        h.settle(upTo: 10)
+        h.player.sentenceDidStart(globalSentenceIndex: 10, duration: 3)
+        h.scheduler.advance(by: 3)
+        // The street is still coming in when "a while later he climbed into the car" begins.
+        var last = h.gain("street.wav")
+        h.player.sentenceDidStart(globalSentenceIndex: 11, duration: 10)
+        for tick in 1...20 {
+            h.scheduler.advance(by: 0.1)
+            let now = h.gain("street.wav")
+            XCTAssertEqual(now, last, accuracy: 0.05, "a jump at \(tick)")
+            XCTAssertGreaterThanOrEqual(now, last, "it still comes in")
+            last = now
+        }
+    }
+
     func testBoardingACarShutsTheDoorAndStartsTheEngineBeforeTheRideBegins() throws {
         // No transition in the track: boarding is inferred from the street to the car.
         let h = try Harness([(0, Self.street), (10, Self.car)])

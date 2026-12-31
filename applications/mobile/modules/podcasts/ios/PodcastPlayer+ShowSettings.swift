@@ -47,8 +47,9 @@ struct ShowPlaybackState {
   /// Where the outro begins for the loaded episode, if it has one.
   var outroStart: Double?
   var outroHandled = false
-  /// The listener moved to a place inside the outro, so it is played.
-  var outroChosen = false
+  /// The place the listener moved to last, or chose to start from. The outro's start may not be
+  /// known yet, so whether it lies in the outro is asked later.
+  var chosenPlace: Double?
 }
 
 @MainActor
@@ -59,7 +60,7 @@ extension PodcastPlayer {
       ?? ShowPlaybackSettings()
     showState.settings = settings
     showState.outroHandled = false
-    showState.outroChosen = false
+    showState.chosenPlace = nil
     speed = ShowRules.speed(show: settings.speed, player: showState.listenerSpeed)
     // The player still holds the last episode here, so its length would be the wrong one. The
     // outro is worked out once the new item has loaded (endAtOutroIfReached).
@@ -90,20 +91,13 @@ extension PodcastPlayer {
       intro: showState.settings.introSeconds)
   }
 
-  /// The listener moved the playhead to `target`: inside the outro, they want to hear the credits.
-  func outroSeeked(to target: Double) {
-    guard showState.settings.outroSeconds > 0 else { return }
-    if showState.outroStart == nil { refreshOutro() }
-    showState.outroChosen = ShowRules.isInOutro(target, outroStart: showState.outroStart)
-  }
-
   /// Called every half second: ends the episode when playing reaches the outro.
   func endAtOutroIfReached() {
     guard !showState.outroHandled, showState.settings.outroSeconds > 0, wantsToPlay else { return }
     if showState.outroStart == nil { refreshOutro() }
     guard
       ShowRules.shouldEnd(
-        position: position, outroStart: showState.outroStart, chosen: showState.outroChosen)
+        position: position, outroStart: showState.outroStart, chosen: showState.chosenPlace)
     else { return }
     showState.outroHandled = true
     if let duration = currentDuration { noteSaved(.skipping, audioSeconds: duration - position) }

@@ -39,6 +39,24 @@ final class GainTests: XCTestCase {
         fade.go(to: 0, over: 2, at: 2, shape: .equalPower)
         XCTAssertEqual(fade.value(at: 3), cos(.pi / 4), accuracy: 1e-12)
     }
+
+    func testAMoveThatStartsLaterLetsTheOneBeforeGoOnUntilThen() {
+        var ramp = Ramp(value: 0)
+        ramp.go(to: 1, over: 10, at: 0, shape: .linear)
+        // Two seconds in, a move is planned for the sixth.
+        ramp.go(to: 0, over: 2, at: 6, shape: .linear)
+        for (time, value) in [(2, 0.2), (4, 0.4), (6, 0.6), (7, 0.3), (8, 0)] as [(Double, Double)] {
+            XCTAssertEqual(ramp.value(at: time), value, accuracy: 1e-12, "at \(time)")
+        }
+        XCTAssertTrue(ramp.isRunning(at: 2))
+
+        // Another plan in its place, before it has started.
+        ramp.go(to: 1, over: 10, at: 20, shape: .linear)
+        ramp.go(to: 0, over: 1, at: 15, shape: .linear)
+        XCTAssertEqual(ramp.value(at: 7), 0.3, accuracy: 1e-12)
+        XCTAssertEqual(ramp.value(at: 16), 0)
+        XCTAssertEqual(ramp.value(at: 25), 0)
+    }
 }
 
 final class SchedulerTests: XCTestCase {

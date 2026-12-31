@@ -157,6 +157,11 @@ export function useDownloadState(
   return useSyncExternalStore(subscribe, () => current[episodeId]?.state)
 }
 
+/** Whether the app itself began this episode's download, which then waits for Wi-Fi. */
+export function isAutomatic(episodeId: string): boolean {
+  return current[episodeId]?.automatic === true
+}
+
 /**
  * Bytes taken by finished downloads, asked of Swift again whenever the set of finished
  * downloads changes. Null until the first answer, so a screen does not show a zero.
@@ -194,13 +199,17 @@ function tell(title: string, cause: unknown) {
   Alert.alert(title, readableError(cause))
 }
 
-/** What a tap on a download button does. Deleting asks first. */
+/**
+ * What a tap on a download button does. Deleting asks first. `automatic` is for a download that
+ * comes back and that the app itself had begun: it waits for Wi-Fi again.
+ */
 export function pressDownload(
   action: DownloadAction,
   episode: Pick<
     StoredEpisode,
     "id" | "showId" | "title" | "audioUrl" | "audioType"
   > & { imageUrl?: string | null; chaptersUrl?: string | null },
+  automatic = false,
 ) {
   switch (action) {
     case "download":
@@ -213,7 +222,7 @@ export function pressDownload(
               episode.id,
               episode.audioUrl,
               episode.audioType,
-              false,
+              automatic,
               show?.language ?? null,
               episode.showId,
               // The picture the player shows for it, so the saved cover is the same one.
@@ -225,7 +234,7 @@ export function pressDownload(
               episode.id,
               episode.audioUrl,
               episode.audioType,
-              false,
+              automatic,
               null,
               episode.showId,
               episode.imageUrl ?? null,

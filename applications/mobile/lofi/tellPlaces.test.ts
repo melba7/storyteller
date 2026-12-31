@@ -164,12 +164,41 @@ describe("the places that are sent", () => {
     expect(await round(20)).toHaveLength(4)
   })
 
+  it("are all of them as soon as a server answers again, not a minute later", async () => {
+    await round()
+    vi.setSystemTime(Date.now() + 3_600_000)
+    books[0]!.position = { locator: at(0.7), timestamp: Date.now() - 1000 }
+    server.there.silent = true
+    // One question a round is enough to hear that nobody answers.
+    expect(await round()).toHaveLength(1)
+    expect(await round()).toHaveLength(1)
+    server.there.silent = false
+    await round()
+    expect(await onPhone()).toBe("Reading 0.7")
+    // And then only what changed, as before.
+    expect(await round()).toEqual([])
+  })
+
   it("wait when the server gives no answer to the first one", async () => {
     server.there.silent = true
     expect(await round()).toEqual(["POST b"])
     expect(await round()).toEqual(["POST b"])
     server.there.silent = false
-    expect(await round()).toEqual(["POST b", "POST a", "POST redwood"])
+    expect(await round()).toEqual(["POST b", "POST a", "POST redwood", "GET c"])
+  })
+
+  it("of a server that gives no answer let the others go first", async () => {
+    const { notAnswered, placesToTell } = await import("./tellPlaces")
+    const { getDownloadedPositions } = await import("@/database/positions")
+    const serverUuid = "other" as UUID
+    const here = (await getDownloadedPositions()).map((place) =>
+      place.bookUuid === ("a" as UUID) ? { ...place, serverUuid } : place,
+    )
+    const due = async () =>
+      (await placesToTell(here)).map(({ bookUuid }) => bookUuid)
+    expect(await due()).toEqual(["b", "a", REDWOOD, "c"])
+    notAnswered(HOME, { status: "FETCH_ERROR" })
+    expect(await due()).toEqual(["a", "b", REDWOOD, "c"])
   })
 })
 
@@ -201,6 +230,38 @@ describe("a book that was finished without signal", () => {
     await round()
     await list()
     expect(await onPhone()).toBe("Read 1")
+  })
+})
+
+describe("a book that was read without signal and never told of", () => {
+  const DAY = 24 * 60 * 60 * 1000
+  const readBefore = (days: number) =>
+    db
+      .updateTable("position")
+      .set({ timestamp: Date.now() - days * DAY })
+      .where("bookUuid", "=", REDWOOD)
+      .execute()
+  /** Its files are gone since, and it is marked as read on the server's own page. */
+  async function finishedElsewhere(days: number) {
+    await download(REDWOOD)
+    await read(REDWOOD, 0.9)
+    await readBefore(days)
+    await db.updateTable("audiobook").set({ downloadStatus: "NONE" }).execute()
+    await round()
+    books[0]!.status = { name: "Read" }
+    await list()
+    await round(61)
+    await list()
+  }
+
+  it("takes its status from the server once the place was told", async () => {
+    await finishedElsewhere(10)
+    expect(await onPhone()).toBe("Read 0.9")
+  })
+
+  it("takes it as well when the place is too old to be told", async () => {
+    await finishedElsewhere(40)
+    expect(await onPhone()).toBe("Read 0.9")
   })
 })
 
@@ -246,17 +307,33 @@ describe("a book that opens before it was asked for", () => {
     expect(await open()).toBe(0.4)
   })
 
-  it("asks nothing when all were just asked for, or the server is silent", async () => {
+  it("asks nothing when the server just had its place", async () => {
     await round()
     server.asked.length = 0
     expect(await open()).toBe(0.4)
     expect(server.asked).toEqual([])
-    await read(REDWOOD, 0.5)
+  })
+
+  it("does not wait when there is no signal", async () => {
     server.there.silent = true
     await round()
-    server.asked.length = 0
-    expect(await open()).toBe(0.5)
-    expect(server.asked).toEqual([])
+    const before = performance.now()
+    expect(await open()).toBe(0.4)
+    expect(performance.now() - before).toBeLessThan(500)
+  })
+
+  it("asks when the last round got no answer, whenever that round was", async () => {
+    await round()
+    // The other device reads on for an hour while this phone sleeps. It wakes without signal.
+    vi.setSystemTime(Date.now() + 3_600_000)
+    books[0]!.position = { locator: at(0.7), timestamp: Date.now() - 1000 }
+    server.there.silent = true
+    await round()
+    server.there.silent = false
+    expect(await open()).toBe(0.7)
+    await read(REDWOOD, 0.71, Date.now() + 500)
+    await round()
+    expect(books[0]?.position?.locator).toEqual(at(0.71))
   })
 
   it("does not wait for a slow server", async () => {

@@ -28,8 +28,10 @@ extension PodcastPlayer {
   }
 
   /// A finished episode starts over: the start is the player's choice, so an ad that holds 0:00
-  /// is skipped as it is when an episode is loaded.
+  /// is skipped as it is when an episode is loaded, and so is the outro after credits that the
+  /// listener had chosen to hear.
   func startOver() {
+    showState.chosenPlace = nil
     movePlayheadByPlayer(to: 0)
     adSkipping.startedOver(at: 0)
   }

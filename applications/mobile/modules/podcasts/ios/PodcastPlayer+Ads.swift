@@ -130,7 +130,9 @@ final class PodcastAdSkipping {
     heldTrim = (trim, wait)
   }
 
-  private func dropHeldTrim() {
+  /// The listener did not stay: they moved again, or left the ad after all with Forward or
+  /// Skip ad. Call it before the new skip is noted, because the trim belongs to the last one.
+  func dropHeldTrim() {
     guard let held = heldTrim else { return }
     held.wait.cancel()
     heldTrim = nil
@@ -340,6 +342,7 @@ final class PodcastAdSkipping {
       if onlyInAd { return nil }
       return (at, true)
     case .skip(let skip):
+      dropHeldTrim()
       skipper.noteSkip(skip, now: now)
       jump(skip, from: place)
       return (skip.target, true)

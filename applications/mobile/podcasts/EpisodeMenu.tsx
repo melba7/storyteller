@@ -49,7 +49,7 @@ import { SFIcon } from "./SFIcon"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { localFileActions } from "./localFileActions"
-import { pressDownload, useDownloadState } from "./useDownloads"
+import { isAutomatic, pressDownload, useDownloadState } from "./useDownloads"
 import { addToUpNext, removeQueued, useQueued } from "./useUpNext"
 
 export function archiveAction(episode: StoredEpisode) {
@@ -258,8 +258,9 @@ export function useEpisodeMenu(
     playlist: () => void chooseAndAddToPlaylist(episode, show),
     archive: () => {
       const { archived } = episode
-      const done = archiveAction(episode).onPress()
       const again = undoDownloads(archived, download?.action ?? null)
+      const automatic = isAutomatic(episode.id)
+      const done = archiveAction(episode).onPress()
       showToast({
         text: archived ? "Unarchived" : "Archived",
         symbol: { name: "archivebox", fallback: Archive },
@@ -267,7 +268,7 @@ export function useEpisodeMenu(
           void done
             .then(archiveAction({ ...episode, archived: !archived }).onPress)
             .then(() => {
-              if (again) pressDownload("download", episode)
+              if (again) pressDownload("download", episode, automatic)
             })
         },
       })
