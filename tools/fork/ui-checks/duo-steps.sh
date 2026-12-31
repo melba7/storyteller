@@ -37,6 +37,8 @@
 #   net=N   net=off   net=on  sounds come with so many kilobytes a second (each has about 100), the
 #                             made server gives no answer, or all is as before; with "library=look"
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
+#                             (put it before a tap that closes a menu: the names under a picture are
+#                             asked of the app's window, and MenuTapGuard.swift takes that for the tap)
 #   shot                      a picture, also after "quiet"
 #   film=closed  film=open    films that screen until film=off, for what moves; the other one is dark
 #   twice=NAME  double=X,Y    two quick taps on one place

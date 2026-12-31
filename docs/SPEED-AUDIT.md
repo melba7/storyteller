@@ -211,14 +211,36 @@ What is left, by what it could bring:
 1. The bar of a page. iOS lays its glass buttons out in every push: 125 of 347
    busy samples of the main thread for a book. Fewer buttons would be faster,
    and would look different.
-2. The sound after a tap on Play. What comes before it is native: waking the
-   audio session, and reading the exact times of the whole file, which skipping
-   ads needs.
+2. The sound after a tap on Play of a downloaded episode in a list: the exact
+   times of its whole file are read first, which skipping ads needs. The episode
+   in the mini player and the next one of Up Next are opened ahead since
+   2026-12-31.
 3. Closing the full player: a quarter of the work is its views being thrown away
    before the slide. It would take a change in react-native-screens.
 4. A tile on New still makes some fifteen native views for its held menu and its
    preview. They no longer stand out in a sample of the start.
-5. Handing a read-along book's sentences to the native side takes 330 ms for
-   10,000 of them, before its first page can come. As one text instead of ten
-   thousand records it would be far less, which is a change in Swift.
-6. `useTone` reads nine style variables in each of eight to ten places of a row.
+5. `useTone` reads nine style variables in each of eight to ten places of a row.
+
+## The seventh review (2026-12-31)
+
+It read every part of the app for slow spots too. The slides themselves take as
+long as before; what became faster lies behind them:
+
+- A letter in Podcasts' search took 212 ms on 2,400 episodes without a JIT, as
+  on the phone, and takes 12 ms. Each different word is kept once, with the
+  episodes that have it (`modules/podcasts/wordIndex.ts`).
+- A search in the transcripts reads each one about six times faster, one at a
+  time (`PodcastTranscriber+Search.swift`).
+- The bookcase drew every book of the library at once. It draws the rows near
+  the window (`apple-look/bookcase/shelfWindow.ts`).
+- The sentences of a read-along book stay text on their way to iOS, which reads
+  them once and off its main thread (`lofi/openSentences.ts`). As ten thousand
+  records they took 330 ms before the first page could come.
+- Play no longer waits on the main thread until the phone's audio is awake
+  (`PodcastAudioSession.swift`).
+- Every downloaded book's place went to its server every three seconds, one
+  after the other. Now it is the ones that changed, and all of them once a
+  minute (`lofi/tellPlaces.ts`).
+- The phone read the Mac's files in iCloud at every Play and every ten minutes
+  of listening. While the Mac marks nothing it is twice a day
+  (`macExchangeStore.ts`).
