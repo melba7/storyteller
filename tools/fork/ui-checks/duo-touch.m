@@ -15,6 +15,8 @@
 //   press X Y SECONDS            a touch that stays
 //   swipe X1 Y1 X2 Y2 SECONDS    a finger that moves and lets go while it moves (lists glide on)
 //   drag X1 Y1 X2 Y2 SECONDS     the same, but it rests before it lets go (nothing glides)
+//   carry X1 Y1 X2 Y2 SECONDS REST  a finger that rests until the thing comes up, takes it along,
+//                                and rests with it so long before it lets go
 //   two X Y X1 Y1 X2 Y2 SECONDS  a finger that rests at X Y, and after a second another one that swipes
 //   type TEXT                    the keys of a US keyboard, for the text field that has the cursor
 //   key return|delete|tab|escape|space|left|right|up|down
@@ -178,11 +180,12 @@ static void touch(xpc_connection_t c, Screen s, uint64_t phase, double x, double
     fingers(c, s, phase, pointAt(s, x, y), NULL);
 }
 
-// A finger that moves in a straight line, 60 steps a second.
-static void move(xpc_connection_t c, Screen s, double x1, double y1, double x2, double y2, double seconds) {
+// A finger that rests, then moves in a straight line, 60 steps a second.
+static void move(xpc_connection_t c, Screen s, double x1, double y1, double x2, double y2, double seconds, double first) {
     int steps = MAX(2, (int)lround(seconds * 60));
-    double began = now();
     touch(c, s, kStart, x1, y1);
+    rest(first);
+    double began = now();
     for (int i = 1; i <= steps; i++) {
         rest(began + seconds * i / steps - now());
         touch(c, s, kMove, x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps);
@@ -265,7 +268,7 @@ int main(int argc, const char **argv) {
         NSDictionary *keys = @{ @"return": @0x28, @"escape": @0x29, @"delete": @0x2A, @"tab": @0x2B,
                                 @"space": @0x2C, @"right": @0x4F, @"left": @0x50, @"down": @0x51, @"up": @0x52 };
         NSDictionary *counts = @{ @"tap": @2, @"double": @2, @"press": @3, @"swipe": @5, @"drag": @5,
-                                  @"two": @7, @"type": @1, @"key": @1, @"wait": @1 };
+                                  @"carry": @6, @"two": @7, @"type": @1, @"key": @1, @"wait": @1 };
         NSUInteger at = 0;
         while (at < words.count) {
             NSString *step = words[at++];
@@ -289,8 +292,12 @@ int main(int argc, const char **argv) {
                 rest(n[2]);
                 touch(c, s, kEnd, n[0], n[1]);
             } else if ([step isEqual:@"swipe"] || [step isEqual:@"drag"]) {
-                move(c, s, n[0], n[1], n[2], n[3], n[4]);
+                move(c, s, n[0], n[1], n[2], n[3], n[4], 0);
                 if ([step isEqual:@"drag"]) rest(0.35);
+                touch(c, s, kEnd, n[2], n[3]);
+            } else if ([step isEqual:@"carry"]) {
+                move(c, s, n[0], n[1], n[2], n[3], n[4], 0.7);
+                rest(n[5]);
                 touch(c, s, kEnd, n[2], n[3]);
             } else if ([step isEqual:@"two"]) {
                 xpc_object_t hand = pointAt(s, n[0], n[1]);
