@@ -16,13 +16,9 @@ extension PodcastPlayer {
     streamDownload = nil
     playsPlainAddress = false
     if let file = PodcastDownloader.shared.localFile(for: episode.id) {
-      // The precise option makes iOS read the file's frame table when it opens it, so a seek
-      // (an ad skip) lands where it should also on a file whose bitrate changes. Without it,
-      // iOS guesses the byte from the average bitrate. The stream that is still being fetched
-      // (below) cannot have it: that would wait for the whole file.
-      let asset = AVURLAsset(
-        url: file, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
-      return AVPlayerItem(asset: asset)
+      // Opened with its exact times, which the stream that is still being fetched (below) cannot
+      // have: that would wait for the whole file.
+      return AVPlayerItem(asset: PodcastOpenAssets.shared.take(file))
     }
     let entry = PodcastDownloader.shared.store?.entry(for: episode.id)
     // A new episode's automatic download that is waiting or still running gives way to a
@@ -80,9 +76,26 @@ extension PodcastPlayer {
       id, isStream: streamDownload != nil || playsPlainAddress, duration: currentDuration)
   }
 
+  /// The loaded item failed. When its own download broke off with part of the file on the phone
+  /// (the way out of the house changes the network, and a server that gives no proof of the same
+  /// file cannot be asked for the rest; or the phone is full), the player has come to the end of
+  /// what had arrived, and the rest plays from the plain address. Once for each load, because it
+  /// has no download after that. Returns whether it did: without a connection the address would
+  /// fail too.
+  func carriesOnFromAddress() -> Bool {
+    guard wantsToPlay, PodcastNetwork.shared.hasConnection, let loader = streamDownload,
+      let reason = loader.brokeOff()
+    else { return false }
+    // The failed item's clock reads 0: the last good place counts.
+    recovery.itemFailed()
+    PodcastTimeline.mark(loader.episodeId, "download broke off, plain address")
+    fallBackToStream(from: loader, reason: reason)
+    return true
+  }
+
   /// Playing from the download does not work (the server refused it or sends no length, the
-  /// listener removed it, or play waits for bytes far past the download): the same place plays
-  /// from the episode's plain address instead.
+  /// listener removed it, it broke off, or play waits for bytes far past the download): the same
+  /// place plays from the episode's plain address instead.
   func fallBackToStream(from loader: PodcastStreamDownload, reason: StreamFallback) {
     guard streamDownload === loader else { return }
     cancelStreamWatchdog()
@@ -91,14 +104,16 @@ extension PodcastPlayer {
     // A seek to the saved place may not have happened yet, on an item that never became ready or
     // one that is ready and waits for bytes: the plain address must start where the seek went.
     let ready = player.currentItem?.status == .readyToPlay
-    let place = seekPending ? seekTarget : (ready ? position : max(position, itemStart))
+    let place =
+      recovery.reloadPlace
+      ?? (seekPending ? seekTarget : (ready ? position : max(position, itemStart)))
     // The old item is let go first, so its requests failing in stop() never reach the player.
     removeItemObservers()
     forgetPendingSeek()
     loader.stop()
     streamDownload = nil
     playsPlainAddress = true
-    if reason == .noLength || reason == .stalled, let type = current?.type {
+    if reason.fetchesTheFile, let type = current?.type {
       // The ad finder still needs the file, and stop() dropped the part that had arrived: an
       // ordinary download fetches it (any length), and the next play uses it instead of waiting
       // again. stop() forgot the show's language, so it is noted again for the transcriber.
@@ -111,6 +126,7 @@ extension PodcastPlayer {
     item.audioTimePitchAlgorithm = .timeDomain
     player.replaceCurrentItem(with: item)
     watch(item)
+    recovery.loaded(startingAt: place)
     if place > 0 { movePlayhead(to: place) }
     if wantsToPlay { player.play() }
     sound.refresh()
@@ -122,32 +138,41 @@ extension PodcastPlayer {
   /// Play was asked for while the episode plays from its own download: after a few seconds, a
   /// player that still waits with its clock where it was, for bytes well past what the download
   /// has, falls back to the plain address (see StreamWatchdog). A resume far into the episode is a
-  /// request for bytes the download has not reached, and it is answered only when it gets there.
-  /// A slow start waits for the download's next bytes and keeps waiting. One check for each start
-  /// of play, and for each seek made while the listener wants to play (a far seek waits the same
-  /// way).
+  /// request for bytes the download has not reached, and it is answered only when it gets there;
+  /// on a slow line the first looks see already that it won't in time. A slow start waits for the
+  /// download's next bytes and keeps waiting. One check for each start of play, and for each seek
+  /// made while the listener wants to play (a far seek waits the same way).
   func startStreamWatchdog() {
     cancelStreamWatchdog()
     guard let loader = streamDownload, let id = current?.id else { return }
     let clockAtStart = position
     streamWatchdog = Task { [weak self] in
-      try? await Task.sleep(nanoseconds: UInt64(StreamWatchdog.seconds * 1_000_000_000))
-      guard !Task.isCancelled, let self else { return }
-      // The episode may have changed or the download may have been given up in the meantime.
-      guard self.streamDownload === loader, self.current?.id == id else { return }
-      self.streamWatchdog = nil
-      let waits = loader.waitingOffsets()
-      guard
-        StreamWatchdog.shouldFallBack(
-          wantsToPlay: self.wantsToPlay, usesDownload: true,
-          waiting: self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate,
-          clockMoved: StreamWatchdog.clockMoved(from: clockAtStart, to: self.position),
-          beyondDownload: StreamWatchdog.waitsBeyondDownload(
-            waitingAt: waits.offsets, available: waits.available),
-          hasConnection: PodcastNetwork.shared.hasConnection)
-      else { return }
-      PodcastTimeline.mark(id, "stream stalled, plain address")
-      self.fallBackToStream(from: loader, reason: .stalled)
+      let atStart = await loader.waitingOffsets().available
+      var elapsed = 0.0
+      for look in StreamWatchdog.looks {
+        try? await Task.sleep(nanoseconds: UInt64((look - elapsed) * 1_000_000_000))
+        elapsed = look
+        guard !Task.isCancelled, let self else { return }
+        // The episode may have changed or the download may have been given up in the meantime.
+        guard self.streamDownload === loader, self.current?.id == id else { return }
+        let waits = await loader.waitingOffsets()
+        guard !Task.isCancelled,
+          StreamWatchdog.shouldFallBack(
+            wantsToPlay: self.wantsToPlay, usesDownload: true,
+            waiting: self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate,
+            clockMoved: StreamWatchdog.clockMoved(from: clockAtStart, to: self.position),
+            beyondDownload: StreamWatchdog.waitsBeyondDownload(
+              waitingAt: waits.offsets, available: waits.available),
+            hasConnection: PodcastNetwork.shared.hasConnection),
+          look >= StreamWatchdog.seconds
+            || StreamWatchdog.isHopeless(
+              waitingAt: waits.offsets, available: waits.available,
+              arrived: waits.available - atStart, elapsed: elapsed)
+        else { continue }
+        PodcastTimeline.mark(id, "stream stalled, plain address")
+        // Falling back cancels this check, which has done its work.
+        return self.fallBackToStream(from: loader, reason: .stalled)
+      }
     }
   }
 

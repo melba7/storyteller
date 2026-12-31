@@ -68,15 +68,17 @@ extension PodcastPlayer {
       if let local {
         file = await PodcastChapterSource.fromFile(local)
         if Task.isCancelled { return }
-        // The file's chapters show at once; the feed's may take a moment.
-        self?.setChapters(PodcastChapterSource.savingPictures(file, episodeId: id), for: id)
       }
+      // What is on the phone shows at once: the feed's chapters as they were last time (all there
+      // is without a signal), else the file's. The feed's of today may take a moment.
+      var kept: [Chapter] = []
+      if let address { kept = await PodcastChapterSource.kept(address) }
+      await self?.showChapters(ChapterList.choose(feed: kept, file: file), for: id)
       if let address {
         let feed = await PodcastChapterSource.fromFeed(address)
         if Task.isCancelled { return }
         if !feed.isEmpty {
-          let chosen = ChapterList.choose(feed: feed, file: file)
-          self?.setChapters(PodcastChapterSource.savingPictures(chosen, episodeId: id), for: id)
+          await self?.showChapters(ChapterList.choose(feed: feed, file: file), for: id)
           return
         }
       }
@@ -109,9 +111,16 @@ extension PodcastPlayer {
     setChapters(chapters, for: id)
   }
 
+  /// Shows these chapters once their pictures are saved, unless another episode was loaded by then.
+  private func showChapters(_ chapters: [Chapter], for id: String) async {
+    let ready = await PodcastChapterSource.savingPictures(chapters, episodeId: id)
+    if Task.isCancelled { return }
+    setChapters(ready, for: id)
+  }
+
   private func setChapters(_ chapters: [Chapter], for id: String) {
     let state = ChapterState.shared
-    guard state.episodeId == id else { return }
+    guard state.episodeId == id, state.chapters != chapters else { return }
     state.chapters = chapters
     // The place playback is at now was not reached by playing, so it is not skipped.
     state.skipper.seeked(to: place, in: chapters)

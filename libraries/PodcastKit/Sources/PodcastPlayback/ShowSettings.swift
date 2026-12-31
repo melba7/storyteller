@@ -130,10 +130,17 @@ public enum ShowRules {
     return end < duration ? end : nil
   }
 
-  /// Whether the episode should end now: the outro's start is known and reached.
-  public static func shouldEnd(position: Double, outroStart: Double?) -> Bool {
-    guard let outroStart, position.isFinite else { return false }
-    return position >= outroStart
+  /// Whether the episode should end now: the outro's start is known and reached, and the listener
+  /// has not `chosen` a place inside the outro.
+  public static func shouldEnd(position: Double, outroStart: Double?, chosen: Bool = false) -> Bool {
+    !chosen && isInOutro(position, outroStart: outroStart)
+  }
+
+  /// Whether a place is inside the outro. One the listener moved to is a request to hear the
+  /// credits.
+  public static func isInOutro(_ place: Double, outroStart: Double?) -> Bool {
+    guard let outroStart, place.isFinite else { return false }
+    return place >= outroStart
   }
 
   /// Whether Play starts the episode over: the outro `ended` it, and both the player's clock

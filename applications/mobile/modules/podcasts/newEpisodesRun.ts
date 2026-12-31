@@ -63,6 +63,7 @@ async function startNew(
         show?.language ?? null,
         episode.showId,
         show?.imageUrl ?? null,
+        episode.chaptersUrl,
       )
     } catch (cause) {
       console.warn("Couldn't start an automatic download", cause)

@@ -408,6 +408,8 @@ type PodcastsNativeModule = {
 
   /** Loads an episode and, with `autoplay`, starts it. */
   load(options: PlaybackLoadOptions): Promise<void>
+  /** Opens an episode's download, if it has one, so Play starts sooner. Nothing is loaded. */
+  openAhead(episodeId: string): Promise<void>
   play(): Promise<void>
   pause(): Promise<void>
   togglePlayPause(): Promise<void>
@@ -515,6 +517,8 @@ type PodcastsNativeModule = {
     showId: string | null,
     /** The episode's picture, so a small cover is kept with the download for the lock screen. */
     artworkUrl: string | null,
+    /** The feed's chapters file, which is fetched along with the episode. */
+    chaptersUrl: string | null,
   ): Promise<void>
   /**
    * Copies an audio file from the Files app in and installs it like a finished download. The

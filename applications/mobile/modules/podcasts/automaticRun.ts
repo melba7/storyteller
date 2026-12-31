@@ -106,6 +106,7 @@ async function downloadForPlaylists(
         languages.get(episode.showId) ?? null,
         episode.showId,
         episode.imageUrl ?? covers.get(episode.showId) ?? null,
+        episode.chaptersUrl,
       )
     } catch (cause) {
       console.warn("Couldn't start a playlist download", cause)
@@ -195,7 +196,7 @@ async function deletePlayed(now: number, settings: AutomaticSettings) {
   )
   for (const id of ids) {
     try {
-      await deleteDownload(id)
+      await deleteDownload(id, false)
     } catch (cause) {
       console.warn("Couldn't delete a played download", cause)
     }

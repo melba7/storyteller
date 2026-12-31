@@ -243,6 +243,7 @@ final class PodcastDownloader: NSObject, URLSessionDownloadDelegate, @unchecked 
     }
     emitRemoved(episodeId)
     PodcastTranscriber.shared.removed(episodeId)
+    PodcastChapterSource.removePictures(of: episodeId)
     announceEnd()
   }
 

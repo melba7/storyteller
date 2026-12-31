@@ -42,10 +42,16 @@ final class PodcastPlayer {
   var watchingBook = false
   /// Up Next: the episodes after this one (see PodcastPlayer+UpNext.swift).
   var queue = UpNextQueue.load(from: UpNextFile.url)
+  /// Episodes added to Up Next closely after each other are saved and sent together
+  /// (PodcastPlayer+UpNext.swift).
+  var gathersAdds = false
+  var hasUntoldAdds = false
   /// The episode loaded now, as a queue item, so it can go back to the queue.
   var current: QueueItem?
   /// The loaded episode played to its end.
   var currentEnded = false
+  /// The next of Up Next was opened ahead (PodcastPlayer+UpNext.swift).
+  var nextIsOpened = false
   /// Skips the saved ads of a downloaded episode (see PodcastPlayer+Ads.swift).
   lazy var adSkipping = PodcastAdSkipping(self)
   /// Voice boost and silence trimming (see PodcastPlayer+Sound.swift).
@@ -123,9 +129,10 @@ final class PodcastPlayer {
   /// The listener chose this episode. The one playing goes back to the top of Up Next.
   func load(_ episode: Episode) {
     queue.startedFromList(episode.id, previous: playingItem(), previousFinished: currentEnded)
+    begin(episode)
+    // Written and sent once the audio has been asked for: it is the whole queue with its notes.
     saveQueue()
     emitQueue()
-    begin(episode)
   }
 
   /// Loads an episode and, unless told not to, starts it.
@@ -134,6 +141,7 @@ final class PodcastPlayer {
     cancelStreamWatchdog()
     watchTheBook()
     currentEnded = false
+    nextIsOpened = false
     // Whatever starts an episode is the listener's, unless the queue says otherwise right after.
     queueStart.listenerStarted()
     current = QueueItem(
@@ -157,15 +165,11 @@ final class PodcastPlayer {
     } catch {
       emitError(episode.id, "The audio session couldn't start: \(error.localizedDescription)")
     }
+    if episode.autoplay { PodcastAudioSession.wake() }
 
     // A downloaded episode plays from its file; any other streams from its address, or from
     // its own download as it arrives.
     let item = makeItem(for: episode)
-    // The episode is the listener's now: its download, if it was fetched ahead, is no longer
-    // marked ahead or automatic. At once, not with the look at Up Next a few seconds from now,
-    // and after the item is made, which cancels a moving automatic download (see
-    // PodcastDownloadAhead).
-    PodcastDownloadAhead.shared.handOver(episode.id)
     // Keeps voices natural at any speed.
     item.audioTimePitchAlgorithm = .timeDomain
     player.defaultRate = Float(speed.value)
@@ -175,9 +179,11 @@ final class PodcastPlayer {
     lockScreen.setEpisode(
       episodeId: episode.id, title: episode.title, showTitle: episode.showTitle, artworkUrl: episode.artworkUrl)
 
+    // A place the listener chose inside the show's intro is played from there.
+    let intro = episode.startChosen ? 0 : showState.settings.introSeconds
     let start = ShowRules.start(
       savedPosition: episode.savedPosition, duration: episode.duration, played: episode.played,
-      intro: showState.settings.introSeconds)
+      intro: intro)
     itemStart = start
     recovery.loaded(startingAt: start)
     if start > 0 { movePlayhead(to: start) }
@@ -185,7 +191,7 @@ final class PodcastPlayer {
       .skipping,
       audioSeconds: ListeningStats.introSkipped(
         savedPosition: episode.savedPosition, duration: episode.duration,
-        played: episode.played, intro: showState.settings.introSeconds))
+        played: episode.played, intro: intro))
     adSkipping.begin(episode.id, startingAt: start, chosen: episode.startChosen)
     // The episode that plays is transcribed and checked for ads before the others.
     PodcastTranscriber.shared.prefer(episode.id)
@@ -194,6 +200,11 @@ final class PodcastPlayer {
     beginChapters(episode, startingAt: start)
     publish()
     if episode.autoplay { play() }
+    // The episode is the listener's now: its download, if it was fetched ahead, is no longer
+    // marked ahead or automatic. At once, not with the look at Up Next a few seconds from now,
+    // and after the item is made, which cancels a moving automatic download (see
+    // PodcastDownloadAhead).
+    PodcastDownloadAhead.shared.handOver(episode.id)
   }
 
   // MARK: Controls
@@ -210,7 +221,7 @@ final class PodcastPlayer {
   func startPlaying() {
     wantsToPlay = true
     notePlayStart()
-    try? AVAudioSession.sharedInstance().setActive(true)
+    PodcastAudioSession.wake()
     // A finished episode starts over. It must be finished by the clock and by the listener's place:
     // a resume past the feed's length is a seek on its way (the clock is behind it), and a scrub
     // back after the end is a seek on its way too (the place is behind it). Neither starts over.
@@ -267,6 +278,7 @@ final class PodcastPlayer {
     adSkipping.seeked(to: target)
     sound.seeked(to: target)
     chapterSeeked(to: target)
+    outroSeeked(to: target)
     movePlayhead(to: target)
     recovery.moved(to: target)
     // A far seek on an episode that plays through its own download waits for bytes the download
@@ -307,10 +319,12 @@ final class PodcastPlayer {
 
   func skip(by seconds: Double) {
     let target = Skip.target(from: place, by: seconds, duration: currentDuration)
+    let hearsTheOutro = showState.outroChosen
     // A tap forward asks the ad skipping first (PodcastPlayer+Tap.swift): it may leave an ad, say
     // yes to a question or confirm a maybe instead of the plain move.
-    if seconds > 0, adSkipping.tappedForward(plain: target) { return }
-    seek(to: target)
+    if seconds <= 0 || !adSkipping.tappedForward(plain: target) { seek(to: target) }
+    // Skipping on into the outro is no wish to hear it.
+    if seconds > 0 { showState.outroChosen = hearsTheOutro }
   }
 
   /// Sets the speed (clamped to 0.5x to 3x in tenths) and returns the speed now in use.
@@ -450,6 +464,7 @@ final class PodcastPlayer {
     // Only an item that is ready has a clock worth remembering (a failing one reads 0).
     if player.currentItem?.status == .readyToPlay { recovery.noted(place) }
     statsTick()
+    openNextNearTheEnd()
     endAtOutroIfReached()
     chapterTick()
     sleepTick()
@@ -479,6 +494,7 @@ final class PodcastPlayer {
 
   private func itemStatusChanged(_ failure: String?) {
     if let failure {
+      if carriesOnFromAddress() { return }
       wantsToPlay = false
       recovery.itemFailed()
       if recoverOffline() { return }
@@ -492,6 +508,7 @@ final class PodcastPlayer {
   }
 
   private func failed(_ message: String) {
+    if carriesOnFromAddress() { return }
     wantsToPlay = false
     recovery.itemFailed()
     if recoverOffline() { return }

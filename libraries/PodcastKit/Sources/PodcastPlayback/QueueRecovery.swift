@@ -23,6 +23,19 @@ public struct QueueStartNote: Equatable, Sendable {
     fromAddress && !hasPlayed && !alreadyRecovered
   }
 
+  /// Seconds that an episode the queue started from an address may stay without a byte. A
+  /// request with no answer ends after a minute, and iOS puts a silent app with a locked screen
+  /// to sleep after half of that, so the listener would have no sound until the phone is opened.
+  public static let patience: Double = 10
+
+  /// Whether to give up on a start that is still silent after `patience` seconds, as if it had
+  /// failed: the queue started it from an address, and not one byte of it has come.
+  public func givesUp(wantsToPlay: Bool, waiting: Bool, hasBytes: Bool) -> Bool {
+    wantsToPlay && waiting && !hasBytes
+      && Self.shouldRecover(
+        fromAddress: fromAddress, hasPlayed: hasPlayed, alreadyRecovered: recovered)
+  }
+
   /// The listener started something (or reloaded a failed episode): nothing is remembered.
   public mutating func listenerStarted() { self = QueueStartNote() }
 

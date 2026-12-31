@@ -1050,6 +1050,42 @@ describe("keeping the place", () => {
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 300, false, true)
   })
 
+  it("keeps an episode that an outro skip ended played when the next one starts", async () => {
+    const { playback, deps, handlers, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(470, true)
+    handlers.onPlaybackEnded?.({
+      episodeId: "e1",
+      position: 600,
+      duration: 600,
+      played: true,
+    })
+    state(470, false)
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 600, true, true)
+  })
+
+  it("asks for the saved place and the way to play at once, before the sound", async () => {
+    const { playback, native, deps } = setup()
+    let answer: (saved: StoredEpisode | null) => void = () => {}
+    deps.getEpisode.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    deps.playThroughDownload.mockReturnValueOnce(true)
+    const played = playback.playEpisode(episode(), show)
+    await vi.waitFor(() =>
+      expect(deps.playThroughDownload).toHaveBeenCalledTimes(1),
+    )
+    expect(native.load).not.toHaveBeenCalled()
+    answer(episode({ positionSeconds: 50 }))
+    await played
+    expect(native.load).toHaveBeenCalledWith(
+      expect.objectContaining({ savedPosition: 50, playThroughDownload: true }),
+    )
+  })
+
   it("does not save again the place a seek has just saved", async () => {
     const { playback, deps, state } = setup()
     await playback.playEpisode(episode(), show)

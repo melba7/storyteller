@@ -9,6 +9,7 @@
 import AVFoundation
 import Foundation
 import PodcastChapters
+import PodcastDownloads
 import PodcastFeed
 
 enum PodcastChapterSource {
@@ -19,20 +20,56 @@ enum PodcastChapterSource {
 
   // MARK: The feed
 
-  /// The feed's JSON chapters. Nothing when the address is bad, the server fails or the
-  /// answer is not a chapters file.
+  /// The feed's JSON chapters, which are kept for the next time. Nothing when the address is bad,
+  /// the server fails or the answer is not a chapters file.
   static func fromFeed(_ address: String) async -> [Chapter] {
     guard let given = URL(string: address), let scheme = given.scheme?.lowercased(),
       scheme == "http" || scheme == "https", given.host != nil
     else { return [] }
     for url in given.addressesToTry {
-      let chapters = await read(url)
-      if !chapters.isEmpty { return chapters }
+      guard let data = await read(url) else { continue }
+      let chapters = ChapterJSON.parse(data)
+      guard !chapters.isEmpty else { continue }
+      keep(data, from: address)
+      return chapters
     }
     return []
   }
 
-  private static func read(_ url: URL) async -> [Chapter] {
+  /// The chapters that were fetched from this address the last time, so a downloaded episode has
+  /// them without a signal too. Async, so the file is read off the main thread.
+  static func kept(_ address: String) async -> [Chapter] {
+    guard let file = keptFile(address), let data = try? Data(contentsOf: file) else { return [] }
+    return ChapterJSON.parse(data)
+  }
+
+  /// An episode is being downloaded: its chapters file comes along, unless it is there already.
+  static func fetchAhead(_ address: String?) {
+    guard let address, let file = keptFile(address),
+      !FileManager.default.fileExists(atPath: file.path)
+    else { return }
+    Task.detached(priority: .utility) { _ = await fromFeed(address) }
+  }
+
+  private static func keep(_ data: Data, from address: String) {
+    guard let file = keptFile(address) else { return }
+    try? FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try? data.write(to: file, options: .atomic)
+  }
+
+  /// In the caches: a few kilobytes that can be fetched again.
+  private static func keptFile(_ address: String) -> URL? {
+    guard !address.isEmpty else { return nil }
+    return caches?.appendingPathComponent("PodcastChapterFiles", isDirectory: true)
+      .appendingPathComponent(Sha256Stream.hash(of: Data(address.utf8)) + ".json")
+  }
+
+  private static var caches: URL? {
+    FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
+  }
+
+  private static func read(_ url: URL) async -> Data? {
     var request = URLRequest(url: url)
     request.timeoutInterval = 20
     request.setValue("StorytellerLofi/1.0 podcast client", forHTTPHeaderField: "User-Agent")
@@ -41,17 +78,17 @@ enum PodcastChapterSource {
     guard let (bytes, response) = try? await URLSession.shared.bytes(for: request),
       (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
       response.expectedContentLength <= Int64(maxJSONBytes)
-    else { return [] }
+    else { return nil }
     var data = Data()
     do {
       for try await byte in bytes {
         data.append(byte)
-        if data.count > maxJSONBytes { return [] }
+        if data.count > maxJSONBytes { return nil }
       }
     } catch {
-      return []
+      return nil
     }
-    return ChapterJSON.parse(data)
+    return data
   }
 
   // MARK: The file
@@ -104,24 +141,41 @@ enum PodcastChapterSource {
   // MARK: Pictures
 
   /// Saves each chapter's picture bytes as a file in the caches folder and gives the chapter
-  /// the file's address instead. Chapters with a web address or no picture stay as they are.
-  static func savingPictures(_ chapters: [Chapter], episodeId: String) -> [Chapter] {
+  /// the file's address instead. Chapters with a web address or no picture stay as they are. It is
+  /// async so that it runs off the main thread: there can be 50 pictures, just as the sound starts.
+  static func savingPictures(_ chapters: [Chapter], episodeId: String) async -> [Chapter] {
     guard chapters.contains(where: { $0.imageData != nil }) else { return chapters }
-    let safe = String(episodeId.filter { $0.isLetter || $0.isNumber || $0 == "-" })
-    guard !safe.isEmpty,
-      let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first
-    else { return chapters.map(withoutBytes) }
-    let folder = caches.appendingPathComponent("PodcastChapterArt", isDirectory: true)
-      .appendingPathComponent(safe, isDirectory: true)
+    guard let folder = pictures(of: episodeId) else { return chapters.map(withoutBytes) }
     try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     return chapters.map { chapter in
       guard let data = chapter.imageData, chapter.imageURL == nil else { return withoutBytes(chapter) }
       let isPNG = data.starts(with: [0x89, 0x50, 0x4E, 0x47])
       let file = folder.appendingPathComponent("\(chapter.key).\(isPNG ? "png" : "jpg")")
       var saved = withoutBytes(chapter)
-      if (try? data.write(to: file, options: .atomic)) != nil { saved.imageURL = file.absoluteString }
+      // The same picture is there from the last time that the episode was loaded.
+      let size = (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+      if size == data.count || (try? data.write(to: file, options: .atomic)) != nil {
+        saved.imageURL = file.absoluteString
+      }
       return saved
     }
+  }
+
+  /// The episode's download was removed: its chapters' pictures go too, unless it is loaded now
+  /// and shows them.
+  static func removePictures(of episodeId: String) {
+    guard let folder = pictures(of: episodeId) else { return }
+    Task { @MainActor in
+      guard PodcastPlayer.shared.current?.id != episodeId else { return }
+      try? FileManager.default.removeItem(at: folder)
+    }
+  }
+
+  private static func pictures(of episodeId: String) -> URL? {
+    let safe = String(episodeId.filter { $0.isLetter || $0.isNumber || $0 == "-" })
+    guard !safe.isEmpty else { return nil }
+    return caches?.appendingPathComponent("PodcastChapterArt", isDirectory: true)
+      .appendingPathComponent(safe, isDirectory: true)
   }
 
   private static func withoutBytes(_ chapter: Chapter) -> Chapter {

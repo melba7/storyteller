@@ -11,7 +11,6 @@
 // an ad, StartHold.longest), so nothing the scan does, or fails to do, can keep the audio from
 // starting. Play runs on the main actor, so the habits it reads are a copy that a background task
 // filled when the stream's head was made (PodcastHabits): no file is read here.
-import AVFoundation
 import Foundation
 import PodcastAds
 import UIKit
@@ -102,7 +101,7 @@ extension PodcastPlayer {
     startHold = hold
     // The listener wants to play: an ad found now, with the playhead inside it, is left at once.
     wantsToPlay = true
-    try? AVAudioSession.sharedInstance().setActive(true)
+    PodcastAudioSession.wake()
     PodcastTimeline.mark(id, "start held")
     hold.begin()
     publish()

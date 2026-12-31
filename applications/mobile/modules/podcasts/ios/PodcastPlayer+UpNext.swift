@@ -44,9 +44,12 @@ extension PodcastPlayer {
       canPlay: {
         QueueSource.url(for: $0, localFile: downloader.localFile(for: $0.id)) != nil
       })
-    if queue.items.count != before {
-      saveQueue()
-      emitQueue()
+    // Written and sent last, so the next episode does not wait for it.
+    defer {
+      if queue.items.count != before {
+        saveQueue()
+        emitQueue()
+      }
     }
     guard let next = taken.item,
       let source = QueueSource.url(for: next, localFile: downloader.localFile(for: next.id))
@@ -61,8 +64,44 @@ extension PodcastPlayer {
     let recovered = queueStart.recovered
     begin(Self.episode(next, at: source))
     queueStart.queueStarted(fromAddress: !source.isFileURL, recovered: recovered)
+    if !source.isFileURL { giveUpWithoutAByte(next.id) }
     adSkipping.offerUndo(of: ended, passedOver: taken.passedOver)
     return true
+  }
+
+  /// The queue started an episode from its address. When not one byte of it has come after a few
+  /// seconds, though the phone says it is connected, it counts as failed: the first episode on the
+  /// phone plays, while the app is still awake (see `recoverOffline`).
+  private func giveUpWithoutAByte(_ id: String) {
+    Task { [weak self] in
+      try? await Task.sleep(nanoseconds: UInt64(QueueStartNote.patience * 1_000_000_000))
+      guard let self, self.current?.id == id else { return }
+      let hasBytes: Bool
+      if let loader = self.streamDownload {
+        hasBytes = await loader.waitingOffsets().available > 0
+      } else {
+        let item = self.player.currentItem
+        hasBytes = item?.status == .readyToPlay || !(item?.loadedTimeRanges.isEmpty ?? true)
+      }
+      guard self.current?.id == id,
+        self.queueStart.givesUp(
+          wantsToPlay: self.wantsToPlay,
+          waiting: self.player.timeControlStatus == .waitingToPlayAtSpecifiedRate,
+          hasBytes: hasBytes)
+      else { return }
+      PodcastTimeline.mark(id, "no byte came, the next one on the phone")
+      _ = self.recoverOffline()
+    }
+  }
+
+  /// Called every half second: opens the next episode of Up Next while this one is nearly over, so
+  /// it starts without waiting for its file to be read (PodcastOpenAssets).
+  func openNextNearTheEnd() {
+    guard !nextIsOpened, wantsToPlay, let next = queue.items.first,
+      let end = showState.outroStart ?? currentDuration, end - position < PodcastOpenAssets.lead
+    else { return }
+    nextIsOpened = true
+    PodcastOpenAssets.shared.open(next.id)
   }
 
   /// A queue item as the player loads it, from `source`, to play from its place at once.
@@ -118,7 +157,7 @@ extension PodcastPlayer {
 
   func addToUpNext(_ item: QueueItem, at place: QueuePlace) {
     queue.add(item, at: place, playingId: current?.id)
-    changed()
+    added()
   }
 
   func moveInUpNext(from: Int, to: Int) {
@@ -147,8 +186,27 @@ extension PodcastPlayer {
   }
 
   private func changed() {
+    hasUntoldAdds = false
     saveQueue()
     emitQueue()
+  }
+
+  /// An episode was added. A list comes one episode after the other ("Play All", a selection), and
+  /// the whole queue was written and sent for each. So the first one goes out at once, and those
+  /// that follow it closely go out together.
+  private func added() {
+    guard !gathersAdds else {
+      hasUntoldAdds = true
+      return
+    }
+    changed()
+    gathersAdds = true
+    Task { [weak self] in
+      try? await Task.sleep(nanoseconds: 150_000_000)
+      guard let self else { return }
+      self.gathersAdds = false
+      if self.hasUntoldAdds { self.added() }
+    }
   }
 
   func saveQueue() {

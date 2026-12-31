@@ -26,9 +26,11 @@ public enum ChapterRules {
   }
 
   /// The previous chapter button: the start of this chapter when more than 3 seconds into it,
-  /// else the start of the one before (the start of the episode from the first chapter).
+  /// else the start of the one before (the start of the episode from the first chapter). After a
+  /// chapter's own end (a gap, the credits after the last one) it is the chapter just heard.
   public static func previousTarget(at position: Double, in chapters: [Chapter]) -> Double {
-    guard let index = current(at: position, in: chapters) else { return 0 }
+    guard position.isFinite, let index = chapters.lastIndex(where: { $0.start <= position })
+    else { return 0 }
     if position - chapters[index].start > previousGrace { return chapters[index].start }
     return index > 0 ? chapters[index - 1].start : 0
   }

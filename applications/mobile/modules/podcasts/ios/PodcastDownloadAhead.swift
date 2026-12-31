@@ -168,6 +168,7 @@ final class PodcastDownloadAhead {
       started.insert(id)
       // The language is noted before the download can finish, as when the app asks for one.
       PodcastTranscriber.shared.noteLanguage(item.language, for: id)
+      PodcastChapterSource.fetchAhead(item.chaptersUrl)
       // A parked download goes on from where it stopped, not as a new one.
       if downloader.resumeParked(id) { continue }
       do {

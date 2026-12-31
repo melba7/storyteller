@@ -50,13 +50,18 @@ extension PodcastStreamDownload {
 
   /// The byte each request that still waits has got to, and the bytes on disk, for the player's
   /// watchdog (StreamWatchdog). None once the download is over: it is whole, or failed, or its
-  /// fallback is on its way to the player. Called from the main actor; waits for the loader's
-  /// queue, as `stop()` does.
-  func waitingOffsets() -> (offsets: [Int64], available: Int64) {
-    queue.sync { () -> (offsets: [Int64], available: Int64) in
-      guard !ended, !stopped else { return ([], available) }
-      let waiting = pending.filter { !$0.isCancelled && !$0.isFinished }
-      return (waiting.compactMap { $0.dataRequest?.currentOffset }, available)
+  /// fallback is on its way to the player. The main actor asks, and does not stand still while the
+  /// loader's queue is at work.
+  func waitingOffsets() async -> (offsets: [Int64], available: Int64) {
+    await withCheckedContinuation { answer in
+      queue.async {
+        guard !self.ended, !self.stopped else {
+          return answer.resume(returning: ([], self.available))
+        }
+        let waiting = self.pending.filter { !$0.isCancelled && !$0.isFinished }
+        answer.resume(
+          returning: (waiting.compactMap { $0.dataRequest?.currentOffset }, self.available))
+      }
     }
   }
 

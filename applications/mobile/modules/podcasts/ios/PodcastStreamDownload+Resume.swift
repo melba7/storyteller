@@ -25,6 +25,19 @@ enum StreamFallback: Sendable {
   /// player's watchdog gives this reason (PodcastPlayer+Stream.swift). As for `noLength`, the
   /// player starts an ordinary download, so the ads can still be found.
   case stalled
+  /// The download ended with part of the file on the phone, and the player has come to the end of
+  /// that part (`brokeOff`). The player starts an ordinary download here too.
+  case brokeOff
+  /// The same, because the phone is full: there is no room for another download.
+  case phoneFull
+
+  /// Whether the player starts an ordinary download of the episode beside its plain address.
+  var fetchesTheFile: Bool {
+    switch self {
+    case .noLength, .stalled, .brokeOff: return true
+    case .noFirstByte, .removed, .phoneFull: return false
+    }
+  }
 }
 
 extension PodcastStreamDownload {
@@ -84,6 +97,16 @@ extension PodcastStreamDownload {
     }
     resuming = false
     completionHandler(.allow)
+  }
+
+  /// Why the download ended before the file was whole, or nil: it moves, it is whole, or the
+  /// player has let go of it. Called from the main actor when the player's item failed; waits for
+  /// the loader's queue, as `stop()` does.
+  func brokeOff() -> StreamFallback? {
+    queue.sync {
+      guard !stopped, failure != nil else { return nil }
+      return phoneIsFull ? .phoneFull : .brokeOff
+    }
   }
 
   // MARK: Giving up streaming

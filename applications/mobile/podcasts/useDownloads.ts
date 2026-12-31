@@ -200,7 +200,7 @@ export function pressDownload(
   episode: Pick<
     StoredEpisode,
     "id" | "showId" | "title" | "audioUrl" | "audioType"
-  > & { imageUrl?: string | null },
+  > & { imageUrl?: string | null; chaptersUrl?: string | null },
 ) {
   switch (action) {
     case "download":
@@ -218,6 +218,7 @@ export function pressDownload(
               episode.showId,
               // The picture the player shows for it, so the saved cover is the same one.
               episode.imageUrl ?? show?.imageUrl ?? null,
+              episode.chaptersUrl,
             ),
           () =>
             startDownload(
@@ -228,6 +229,7 @@ export function pressDownload(
               null,
               episode.showId,
               episode.imageUrl ?? null,
+              episode.chaptersUrl,
             ),
         )
         .catch((cause: unknown) =>

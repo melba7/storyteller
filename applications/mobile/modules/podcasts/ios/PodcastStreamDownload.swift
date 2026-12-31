@@ -86,6 +86,8 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
   /// The task finished without error: the file is whole and is being filed.
   var completed = false
   var failure: Error?
+  /// The download failed because the phone had no room left.
+  var phoneIsFull = false
 
   /// Nil when downloads are not available or the episode cannot be played this way. `scansHead`
   /// says whether the first minutes are scanned for ads: only when ad skipping is on for the
@@ -171,9 +173,12 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     do {
       let staged = try store.newStagingFile(episodeId: episodeId)
       stagedURL = staged
-      head.begin(staged: staged)
       writer = try FileHandle(forWritingTo: staged)
       reader = try FileHandle(forReadingFrom: staged)
+      // The request goes out first: the list of downloads is written while it is on its way. What
+      // it brings is handled on this queue, after this.
+      fetch()
+      head.begin(staged: staged)
       let entry = DownloadEntry(
         episodeId: episodeId, url: address.absoluteString, fileExtension: fileExtension,
         state: .downloading(bytes: 0, expected: nil), automatic: false,
@@ -181,9 +186,8 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
       try store.put(entry)
       PodcastDownloader.shared.emit(entry)
     } catch {
-      return failed(DownloadFailure(diskFull: DownloadFailure.isDiskFull(error)))
+      failed(DownloadFailure(diskFull: DownloadFailure.isDiskFull(error)))
     }
-    fetch()
   }
 
   /// One foreground data task for the current address. Wi-Fi only is read now, as for a
@@ -374,6 +378,7 @@ final class PodcastStreamDownload: NSObject, AVAssetResourceLoaderDelegate, URLS
     releaseBackground()
     let reason = DownloadRecovery.reason(for: failure)
     self.failure = PodcastFetchError(message: reason)
+    phoneIsFull = failure.diskFull
     try? writer?.close()
     writer = nil
     session?.invalidateAndCancel()

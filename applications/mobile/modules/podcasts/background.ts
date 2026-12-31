@@ -19,6 +19,8 @@ const MINIMUM_INTERVAL = 60
 const BOOKMARKS_DELAY_MS = 1500
 /** Later, because reading feeds keeps the screens busy while the person starts to scroll. */
 const REFRESH_DELAY_MS = 8000
+/** After the first screen is up, before the person presses Play. */
+const OPEN_DELAY_MS = 2500
 /** After the first screen is up, before the person reaches for Books. */
 const BOOKS_DELAY_MS = 3000
 /** Fewer than a refresh the person asked for, for the same reason. */
@@ -47,6 +49,20 @@ async function importBookmarks() {
     await keepBookmarkWords()
   } catch (cause) {
     console.warn("Couldn't import the headphone bookmarks", cause)
+  }
+}
+
+/**
+ * Opens the download of the episode that the mini player shows, so Play does not wait until its
+ * file is read. Nothing for an episode that is loaded already or has no download.
+ */
+async function openLastAhead() {
+  try {
+    const { player } = await import("./playerInstance")
+    const { episode, loaded } = player.getView()
+    if (episode && !loaded) await Podcasts?.openAhead(episode.id)
+  } catch (cause) {
+    console.warn("Couldn't open the last episode ahead", cause)
   }
 }
 
@@ -125,6 +141,7 @@ if (Podcasts !== null) {
     waiting.forEach(clearTimeout)
     waiting = [
       setTimeout(importBookmarks, BOOKMARKS_DELAY_MS),
+      setTimeout(openLastAhead, OPEN_DELAY_MS),
       setTimeout(readBooksAhead, BOOKS_DELAY_MS),
       setTimeout(refreshInForeground, REFRESH_DELAY_MS),
     ]

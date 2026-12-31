@@ -35,6 +35,26 @@ final class QueueRecoveryTests: XCTestCase {
     XCTAssertFalse(note.failed())
   }
 
+  func testAStartWithoutAByteIsGivenUp() {
+    // The phone says it is connected and nothing comes through (a tunnel, a login page).
+    var note = QueueStartNote()
+    note.queueStarted(fromAddress: true, recovered: false)
+    XCTAssertTrue(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: false))
+    // Slow is not silent, and a pause or a playing episode is left alone.
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: true))
+    XCTAssertFalse(note.givesUp(wantsToPlay: false, waiting: true, hasBytes: false))
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: false, hasBytes: false))
+    note.playedAudio()
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: false))
+    // The recovery's own start, a file, and what the listener chose are not given up.
+    note.queueStarted(fromAddress: true, recovered: true)
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: false))
+    note.queueStarted(fromAddress: false, recovered: false)
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: false))
+    note.listenerStarted()
+    XCTAssertFalse(note.givesUp(wantsToPlay: true, waiting: true, hasBytes: false))
+  }
+
   func testFileStartDoesNotRecover() {
     var note = QueueStartNote()
     note.queueStarted(fromAddress: false, recovered: false)

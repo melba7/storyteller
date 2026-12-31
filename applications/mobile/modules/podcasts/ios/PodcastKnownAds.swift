@@ -103,5 +103,7 @@ extension EpisodeShows {
   static let shared = EpisodeShows(
     url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("Podcasts", isDirectory: true)
-      .appendingPathComponent(EpisodeShows.fileName))
+      .appendingPathComponent(EpisodeShows.fileName),
+    // The player notes the show as an episode starts, on the main thread.
+    writesOn: DispatchQueue(label: "EpisodeShows", qos: .utility))
 }

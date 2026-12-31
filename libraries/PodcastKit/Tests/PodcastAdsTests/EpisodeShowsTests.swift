@@ -23,6 +23,19 @@ final class EpisodeShowsTests: XCTestCase {
     XCTAssertEqual(again.show(for: "ep2"), "show-b")
   }
 
+  func testTheNotesAreKnownAtOnceAndWrittenOnTheirQueue() {
+    let queue = DispatchQueue(label: "test")
+    let shows = EpisodeShows(url: url, writesOn: queue)
+    queue.suspend()
+    shows.remember("show-a", for: "ep1")
+    shows.remember("show-b", for: "ep2")
+    XCTAssertEqual(shows.show(for: "ep2"), "show-b")
+    XCTAssertNil(EpisodeShows(url: url).show(for: "ep2"))
+    queue.resume()
+    queue.sync {}
+    XCTAssertEqual(EpisodeShows(url: url).show(for: "ep2"), "show-b")
+  }
+
   func testTheNewestNameOfAShowIsKnown() {
     let shows = EpisodeShows(url: url)
     XCTAssertNil(shows.name(ofShow: "show-a"))

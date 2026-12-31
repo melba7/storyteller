@@ -21,6 +21,7 @@ export async function startDownload(
   language: string | null = null,
   showId: string | null = null,
   artworkUrl: string | null = null,
+  chaptersUrl: string | null = null,
 ): Promise<void> {
   await Podcasts?.download(
     episodeId,
@@ -30,6 +31,7 @@ export async function startDownload(
     language,
     showId,
     artworkUrl,
+    chaptersUrl,
   )
 }
 
