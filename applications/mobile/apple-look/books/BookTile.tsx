@@ -19,14 +19,12 @@ const NO_WORDS: TileWords = { text: "" }
 /**
  * One cover, which nothing stands on, its title on up to two lines and one quiet line. A tap opens
  * the book, and holding it opens its menu, which goes on with the book first. `room` is as high as
- * the highest cover of its row, so that all covers stand on one line. `tab` comes from
- * `useBookTab()`.
+ * the highest cover of its row, so that all covers stand on one line.
  */
 export function BookTile({
   book,
   width,
   room,
-  tab,
   about,
   tone,
   button = false,
@@ -35,7 +33,6 @@ export function BookTile({
   book: BookWithRelations
   width: number
   room: number
-  tab: readonly string[]
   /** What the page's title names already. */
   about?: About | undefined
   /** The colours of the page, where that is not the app's own. */
@@ -48,7 +45,7 @@ export function BookTile({
   /** Whether a book that is only a text has a small mark (`useMarksTexts()`). */
   marks?: boolean
 }) {
-  const { words, kind, now, part, link, said } = useBookFacts(book, tab, about)
+  const { words, kind, now, part, link, said } = useBookFacts(book, about)
   const height = coverHeight(width, coverKind(book))
   const over = Math.max(0, room - height)
   const plays = button && now !== undefined

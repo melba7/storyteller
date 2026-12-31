@@ -18,7 +18,6 @@ import { CARD, cardPlan, coverKind } from "./bookSizes"
 import { type Way } from "./carryOn"
 import { chapterName } from "./chapterName"
 import { useBookColors } from "./useBookColors"
-import { useBookTab } from "./useBookTab"
 import { useCarryOn } from "./useCarryOn"
 
 interface Props {
@@ -52,7 +51,6 @@ export function BigCard(props: Props) {
 
 function Face({ book, now, other, room, tile }: Props) {
   const router = useRouter()
-  const tab = useBookTab()
   const carryOn = useCarryOn()
   const tone = useTone()
   // The library's list knows no chapters and no lengths, so the one book on the card is read whole.
@@ -88,7 +86,7 @@ function Face({ book, now, other, room, tile }: Props) {
         className="absolute inset-0"
         accessibilityRole="button"
         accessibilityLabel={`Continue card, ${[book.title, ...facts].join(", ")}`}
-        onPress={timedPress(() => pushOnce(router, bookHref(tab, book.uuid)))}
+        onPress={timedPress(() => pushOnce(router, bookHref(book.uuid)))}
       />
       {/* Very large words are higher than the cover. It stands in their middle then. */}
       <View pointerEvents="none" className="justify-center">

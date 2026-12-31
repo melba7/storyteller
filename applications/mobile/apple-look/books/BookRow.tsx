@@ -20,16 +20,14 @@ export function BookRow({
   book,
   width,
   cover,
-  tab,
   result = false,
 }: {
   book: BookWithRelations
   width: number
   cover: number
-  tab: readonly string[]
   result?: boolean
 }) {
-  const { words, now, part, link, said } = useBookFacts(book, tab)
+  const { words, now, part, link, said } = useBookFacts(book)
   return (
     <View className="flex-row items-center" style={{ width }}>
       <BookTileLink {...link}>

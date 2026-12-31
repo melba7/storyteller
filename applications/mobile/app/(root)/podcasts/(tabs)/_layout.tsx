@@ -41,13 +41,16 @@ export default function PodcastTabsLayout() {
   // The player is a modal over the tabs, so it asks this module which tab you were in.
   const segments = useSegments()
   useEffect(() => rememberTabFrom(segments), [segments])
-  // Books has Home only (Mo, 2026-12-30): its bookcase page finds, imports and lists the rest. iOS
-  // builds the bar anew when tabs come and go, so each switch starts the tabs at their first page.
+  // Books has Home only: its bookcase finds, imports and lists the rest, so it needs no bar (Mo,
+  // 2026-12-30). The bar goes as a whole and the tabs stay as they are. With three of them hidden the
+  // router built all pages anew at each switch, and drew nothing when one of the three was in front.
   const books = useSection() === "books"
   return (
     <InTabs value>
       <WindowFrame>
         <NativeTabs
+          hidden={books}
+          disableHiddenAnimation
           tintColor={tint}
           minimizeBehavior="onScrollDown"
           iconColor={{ default: label, selected: tint }}
@@ -60,11 +63,11 @@ export default function PodcastTabsLayout() {
             <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="house.fill" />
           </NativeTabs.Trigger>
-          <NativeTabs.Trigger name="(new)" hidden={books}>
+          <NativeTabs.Trigger name="(new)">
             <NativeTabs.Trigger.Label>New</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="square.grid.2x2.fill" />
           </NativeTabs.Trigger>
-          <NativeTabs.Trigger name="(library)" hidden={books}>
+          <NativeTabs.Trigger name="(library)">
             <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
             <NativeTabs.Trigger.Icon sf="square.stack.fill" />
           </NativeTabs.Trigger>
@@ -72,7 +75,6 @@ export default function PodcastTabsLayout() {
             its own, which can cover half the screen when an iPhone Duo is opened. */}
           <NativeTabs.Trigger
             name="(search)"
-            hidden={books}
             role="search"
             disableAutomaticSearchActivation
           >

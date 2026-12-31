@@ -8,7 +8,6 @@ import { bookGroupHref } from "@/apple-look/bookRoutes"
 import { pushOnce, timedPress } from "@/modules/podcasts/routes"
 
 import { type PageLink } from "./bookPage"
-import { useBookTab } from "./useBookTab"
 
 /**
  * Draws `children` as the way to these pages: one opens at once, more are chosen from a menu, so
@@ -27,9 +26,8 @@ export function PageLinks({
   style?: StyleProp<ViewStyle>
 }) {
   const router = useRouter()
-  const tab = useBookTab()
   const open = ({ group, uuid }: PageLink) =>
-    pushOnce(router, bookGroupHref(tab, group, uuid))
+    pushOnce(router, bookGroupHref(group, uuid))
   const [only, ...more] = links
   if (!only) return null
   if (more.length) {
