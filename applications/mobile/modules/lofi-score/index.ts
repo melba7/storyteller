@@ -112,6 +112,9 @@ export type LinkedFileWrite =
   | { status: "written" | "notLinked" | "folderGone" }
   | { status: "unwritable"; message: string }
 
+/** Whose the linked sounds folder is (see `linkedFolderOwner`). */
+export type LinkedFolderOwner = "mine" | "someoneElse" | "notLinked"
+
 /** What copying a big file out of the linked sounds folder came to. */
 export type LinkedFileCopy =
   | { status: "copied"; bytes: number }
@@ -275,6 +278,11 @@ type LofiScoreNativeModule = {
    * `Podcasts/phone-notes.jsonl`), replacing the one there.
    */
   writeLinkedFolderFile(path: string, text: string): Promise<LinkedFileWrite>
+  /**
+   * Whose the linked sounds folder is: `someoneElse` when another person shared it with this one
+   * through iCloud Drive, `notLinked` when none is linked or it cannot be opened.
+   */
+  linkedFolderOwner(): Promise<LinkedFolderOwner>
   /**
    * Copies a file below the linked sounds folder (such as `Podcasts/prepared/<name>.mp3`) to `to`,
    * a file address or path in the app's own folders, replacing what is there. The path may not

@@ -15,6 +15,7 @@ import { LofiScore } from "@/modules/lofi-score"
 
 import { getAdSkipSettings } from "./adsNative"
 import { rows } from "./db"
+import { folderPodcastsOn } from "./folderShareStore"
 import { Podcasts } from "./index"
 import {
   DIARY_FILE,
@@ -157,6 +158,8 @@ async function writeQueue(
 export async function syncPhoneNotes(
   readQueue: () => Promise<QueueEntry[]> = currentQueue,
 ): Promise<void> {
+  // A folder someone else shared is theirs: this phone's notes would write over their files.
+  if (!(await folderPodcastsOn())) return
   for (const part of [writeNotes, writeDiary, () => writeQueue(readQueue)]) {
     try {
       await part()

@@ -13,6 +13,7 @@ import { LofiScore } from "@/modules/lofi-score"
 import { type AppleExport, parseAppleExport } from "./applePodcasts"
 import { onLibraryChanged, wordsVersion } from "./changes"
 import { listShows, rows } from "./db"
+import { folderPodcastsOn } from "./folderShareStore"
 import { backupIsNewer } from "./githubBackup"
 import { readBackupAhead, sha256Of } from "./githubBackupSync"
 import { Podcasts } from "./index"
@@ -46,7 +47,7 @@ const refused: Refusals = {}
 
 /** The Apple Podcasts export in the linked folder, or null when it is not there to read. */
 async function appleExport(): Promise<AppleExport | null> {
-  if (!LofiScore) return null
+  if (!LofiScore || !(await folderPodcastsOn())) return null
   try {
     const read = await LofiScore.readLinkedFolderFileStatus(APPLE_FILE)
     return read.status === "found" ? parseAppleExport(read.text) : null

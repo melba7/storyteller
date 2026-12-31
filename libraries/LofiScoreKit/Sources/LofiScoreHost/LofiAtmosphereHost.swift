@@ -434,6 +434,20 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         }
     }
 
+    /// Whose the linked folder is (``LinkedFolderOwner``), or nil when no folder is linked or it
+    /// cannot be opened.
+    public func linkedFolderOwner() async -> LinkedFolderOwner? {
+        let bookmark = await onQueue { [self] in settings.linkedFolderBookmark }
+        guard let bookmark else { return nil }
+        let resolve = environment.resolveBookmark
+        return await withCheckedContinuation { continuation in
+            reads.async {
+                guard let folder = try? resolve(bookmark) else { return continuation.resume(returning: nil) }
+                continuation.resume(returning: LinkedFolderOwner.of(folder))
+            }
+        }
+    }
+
     /// Writes one small file into the linked folder (``LinkedFolderFile/write(_:data:in:fileManager:)``),
     /// on the same queue as the reads. `notLinked` when no folder is linked.
     public func writeLinkedFile(_ path: String, data: Data) async -> LinkedFolderFile.WriteOutcome {
