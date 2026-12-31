@@ -3566,6 +3566,16 @@ other document has.
       own words. Tried on Mo's Mac with Apple's model on 16 questions about his
       book: it named the right person or event far more often; it still mixes up
       who is whose teacher now and then (a small model).
+- [x] **AI3. Claude online, sources read in place** (Mo's words: "add the online
+      Claude option as an option that I can turn on with an icon in ask me
+      anything interface. Also, I should be able to click on extract of text
+      that shows me like a full paragraph or 2 then a button that takes me to
+      the text. Keep the ability to go back to my previous spot"). A "Claude"
+      pill beside "No spoilers" switches the answers to Claude online with Mo's
+      own API key (Mo's pick), kept in the iPhone's keychain; Claude reads up to
+      about 40,000 letters before the place. A source chip now opens its passage
+      with the sentences around it (never past the place) and "Go to This
+      Place"; the reader's "Back to previous position" leads back.
 
 ## Bookshelves on Home (Mo's ask 2026-12-30)
 

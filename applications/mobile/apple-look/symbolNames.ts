@@ -58,6 +58,7 @@ export const SYMBOLS: Readonly<Record<string, Pair>> = {
   Clapperboard: ["film", "film.fill"],
   Clock: ["clock", "clock.fill"],
   ClockFading: ["timer"],
+  Cloud: ["cloud", "cloud.fill"],
   CloudOff: ["wifi.slash"],
   CloudRain: ["cloud.rain", "cloud.rain.fill"],
   Columns2: ["rectangle.split.2x1", "rectangle.split.2x1.fill"],
