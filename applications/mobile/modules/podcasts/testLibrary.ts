@@ -1,8 +1,8 @@
 // LOFI-FORK: the podcasts section's tests (see FORK.md).
 //
 // A phone whose `podcasts.db` is Node's own SQLite, so that a test can run the app's real reads and
-// writes (db.ts and the files beside it). Import this file before anything of the app. Only tests
-// import it.
+// writes (db.ts and the files beside it). Only tests load this file, with `vi.hoisted`, because it
+// has to come before anything of the app.
 import type { DatabaseSync } from "node:sqlite"
 
 import { vi } from "vitest"

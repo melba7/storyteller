@@ -67,11 +67,11 @@ TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
 lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
 anything without spoilers (AI1, Mo's ask 2026-12-30): merged (PR #122,
-TestFlight 103.1); better answers (AI2, Mo's ask 2026-12-31): built |
+TestFlight 103.1); better answers (AI2, Mo's ask 2026-12-31): merged (PR #126) |
 Bookshelves on Home (BS1 to BS6, Mo's asks 2026-12-30): merged (PR #123 and
 #124, TestFlight 103.1 and 104.1) | Seventh bug review, the whole app for bugs
 and speed (AJ1 and AJ2, Mo's ask 2026-12-30): AJ1 (Books opened black; Books
-without a tab bar) built, AJ2 (all the rest) under way
+without a tab bar) merged (PR #125, TestFlight 105.1), AJ2 (all the rest) built
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3617,17 +3617,61 @@ intended and as fast as possible."
       player stays. Books has the Home tab alone: the switch, links and book
       pages lead there, and Podcasts leads back to the tab one came from. It
       goes out in a small build of its own, before the rest of this round.
-- [ ] **AJ2. The rest of the review**, each fault with a test that fails because
-      of it: the bookcase, the books' places and statuses, the reader and the
-      book player, the podcast pages, the podcast player, the ads and the scene
-      sounds. Slow spots are measured before and after.
+- [x] **AJ2. The rest of the review.** Seven readings, one for each part of the
+      app, found about 95 faults and slow spots. Nearly all are mended, each
+      fault with a test that fails because of it wherever a test can reach it;
+      what was left is under "Later". Three fresh checkers then read the whole
+      change and found eight more, which are mended too.
+
+  - Bookcase: a carried book stays under the finger while the page scrolls, a
+    second finger no longer drops it, and it goes back when the phone is opened
+    or closed. Only the books near the window are drawn. A search shows the
+    shelves with hits first.
+  - Books' places: the server is told only of what changed. A book that was only
+    downloaded stays under "To Read", one that was finished without signal stays
+    "Read", and a book that opens asks for the place of another device first. A
+    deleted book does not come back with a late list.
+  - Reader: every button works while a thumb rests on the glass, the lock too,
+    which now stays on when the app comes back. A long read-along book opens
+    sooner, because its sentences stay text on their way to iOS. What was found
+    about Ask Anything went into AI2.
+  - Podcast pages: a letter in the search takes 12 ms where it took 212 (without
+    a JIT, 2,400 episodes). "5m ago" moves on. Undo after Archive brings the
+    download back. Lists read notes only as far as a row shows them.
+  - Podcast player: Play no longer waits for the phone's audio to wake on the
+    main thread, and the episode in the mini player is opened ahead. A stream
+    that breaks off goes on from the plain address at the same place. Chapters
+    are there without a signal.
+  - Ads: a step forward inside an ad that is not known yet no longer makes it
+    play to its end, and Back tapped several times no longer cuts an ad short
+    for good. A search in the transcripts is about six times faster. The
+    exchange with the Mac rests while the Mac marks nothing.
+  - Scene sounds: a pause or a step back keeps the scene, a move is heard on its
+    words, a newer score is taken while the book is open, pages turned by hand
+    leave a podcast alone, and the sounds' engine stops 3 seconds after a pause.
 
 ## Later
 
+- The seventh bug review (2026-12-30 and 31), found and left: once a book was
+  moved by hand on the bookcase both shelves keep their order, so new books go
+  to the end; on the closed phone with the page at its top the bin lies over the
+  row "Reading"; a device whose clock is ahead pulls the book that plays back
+  every 3 seconds; a show with a private feed that Mo added himself does not
+  appear under "Shows" in the search, which asks Apple's directory there; an
+  episode that ended, was moved on the lock screen and then gave way to another
+  one stays "played"; two books with one title can both stand on the shelves
+  when the server has two entries for them; Books' own pages New, Library and
+  Search (`(new)/books.tsx`, `(library)/books.tsx`, `(search)/books.tsx`) can't
+  be reached on iOS any more, but some tests of the look still read them.
+
+- For Mo to choose: a download ahead that failed is not tried again by itself (a
+  written decision, to save mobile data); Apple's model reads every downloaded
+  episode whole, to ask three questions at most, and the phone gets warm from it
+  (`PodcastAdFinder+Full.swift`).
+
 - Bookcase: the collections, Downloaded and Next Up have no shelf on it (they
-  are in Home's menu); a change made in the first moment after the app starts,
-  before the kept bookcase is read, is made on an empty one; a book that had no
-  status gets no Undo; ornaments can't be added or removed yet.
+  are in Home's menu); a book that had no status gets no Undo; ornaments can't
+  be added or removed yet.
 
 - Scene sounds (Opus 5.6's plan, 2026-12-26), not yet done: show the passage's
   paragraph and section breaks to the scorer (the book reader and the spoiler

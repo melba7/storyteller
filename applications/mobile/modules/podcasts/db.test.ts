@@ -1,9 +1,7 @@
 // LOFI-FORK: the library's own reads on a real file (db.ts and the files beside it, see FORK.md).
 import type { DatabaseSync } from "node:sqlite"
 
-import { beforeEach, describe, expect, it } from "vitest"
-
-import { openLibrary } from "./testLibrary"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 import { libraryVersion, wordsVersion } from "./changes"
 import {
@@ -37,6 +35,9 @@ import { DEFAULT_RULES, type DownloadedFilter } from "./playlistRules"
 import { newPlaylist } from "./playlists"
 import { DEFAULT_SHOW_SETTINGS } from "./showSettings"
 import { addEpisode, addShow } from "./testDatabase"
+
+// Before anything of the app: it stands in for the phone's own files.
+const { openLibrary } = await vi.hoisted(() => import("./testLibrary"))
 
 let db: DatabaseSync
 beforeEach(() => {

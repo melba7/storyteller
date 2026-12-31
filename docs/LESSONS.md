@@ -1089,3 +1089,36 @@ One line per lesson.
   tests on made-up text passed while both prompts named the wrong person. With
   `permissiveContentTransformations`, only plain-text answers pass a novel's
   content; a `@Generable` answer was refused on most questions.
+- 2026-12-31: With a thumb resting on the glass every button in the app was
+  deaf, also the lock that is made for that hand. React Native 0.88 tells a
+  button of its press only when no finger at all is left. No walk had ever put
+  two fingers down. Walk with a hand that holds the phone as well (`two=` in
+  `duo-steps.sh`).
+- 2026-12-31: "5m ago" stood still for hours. A clock that is read while a
+  component draws is read once: the React Compiler keeps the answer for as long
+  as nothing else changes. Give the minute to the component (`useMinuteNow`).
+  `clockRules.test.ts` finds every such read.
+- 2026-12-31: New episodes were missing from the search. The notice "no words
+  have changed" had taken the place of one that waited and said that they had.
+  When two notices become one, the one that asks for more has to win.
+- 2026-12-31: A recogniser was given up although it had not had its time: the
+  limit also counted the minutes in which iOS held the app still. Measure a
+  limit with a clock that stands while the app does.
+- 2026-12-31: A book's Continue card did nothing after the book had been opened
+  from its shelf. The shelf told the time of the tap by the time of day and the
+  card by how long the phone had been on. Two times that are compared need one
+  clock, or a rule for the case that they have not.
+- 2026-12-31: A round of questions that got no answer counted as "just asked",
+  so a book opened at an old place although the signal was back. Keep the time
+  of the answer, not the time of the question.
+- 2026-12-31: All Swift tests passed and the iOS app did not compile: a local
+  variable had the name of a new method, in a file that Docker never sees
+  (`#if canImport(AVFoundation)`). A change in such a file is done when the Mac
+  has built it, not before.
+- 2026-12-31: A small script of mine that formats every changed file rewrote 951
+  lines of `Atmosphere.md`. Read the numbers of `git diff --stat` before each
+  commit; a big one in a file with a small change is a mistake.
+- 2026-12-31: Three checkers who had not seen the work before found eight faults
+  in it after every test had passed, one of them the build that failed. Have a
+  big round read once more by someone new, with the finds and the diff but
+  without one's own opinion.

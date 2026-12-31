@@ -3,8 +3,6 @@ import type { DatabaseSync } from "node:sqlite"
 
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { asked, openLibrary } from "./testLibrary"
-
 import { deletePlaylist, listPlaylists, smartCounts } from "./dbPlaylists"
 import { STAR_ORDER_SQL } from "./episodeSql"
 import { UP_NEXT_CANDIDATES_SQL } from "./homeSql"
@@ -12,6 +10,9 @@ import { firstState, forgetReads, smartCountsKey } from "./libraryQuery"
 import { LATEST_SQL } from "./roomsSql"
 import { addEpisode, addShow } from "./testDatabase"
 import { warmUp } from "./warmUp"
+
+// Before anything of the app: it stands in for the phone's own files.
+const { asked, openLibrary } = await vi.hoisted(() => import("./testLibrary"))
 
 vi.mock("./chartWarm", () => ({ warmCharts: () => Promise.resolve() }))
 
