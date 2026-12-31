@@ -3670,8 +3670,10 @@ book server", "And same book sounds", "She has the new iPhone. Not the duo".
       with her in iCloud Drive. Her phone sees that the folder is someone
       else's, takes the sounds, scores and ad finders from it, and leaves Mo's
       follow list and notes alone. A switch under Import and Export shows it.
-- [ ] **SH2. Every page on an ordinary iPhone.** `look.sh phone=iphone` on the
-      newest ordinary iPhone, light and dark, with plain text size.
+- [x] **SH2. Every page on an ordinary iPhone.** `look.sh phone=iphone` on the
+      newest ordinary iPhone, light and dark, with plain text size. Done
+      2026-12-31 on Mo's Mac: 264 pictures, nothing cut or squeezed. The only
+      note was that the empty Books search's link changed nothing on its own.
 
 ## Later
 
