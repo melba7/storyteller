@@ -124,6 +124,9 @@ public final class AmbiencePlayer: @unchecked Sendable {
     private var narrating = false
     private var routeMuted = false
     private var playhead: Int?
+    /// The furthest sentence heard, while the ones just before it are read again
+    /// (``AtmosphereConfig/replaySentences``). The scene stays as it is until then.
+    private var replayingUntil: Int?
     private var transport = Ramp(value: 0)
     private var dip = Ramp(value: 1)
     /// Extra gain in a gap in the narration (``AtmosphereConfig/gapLiftDB``).
@@ -212,6 +215,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
             director.setTrack(givenTrack?.bookID == id ? givenTrack?.track : nil)
             missing = []
             playhead = nil
+            replayingUntil = nil
             cutOneShot(over: config.fadeOut)
             cancelTransition()
             lastTransition = nil
@@ -228,6 +232,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
             bookID = nil
             director.setTrack(nil)
             playhead = nil
+            replayingUntil = nil
             cutOneShot(over: config.fadeOut)
             cancelTransition()
             lastTransition = nil
@@ -249,6 +254,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
             missing = []
             cancelCue()
             if track == nil { retireAll(over: config.sceneFade, at: scheduler.now) }
+            replayingUntil = nil
             evaluate(seek: true)
             updateTransport(at: scheduler.now)
             updateYield()
@@ -278,6 +284,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
         scheduler.perform { [self] in
             guard let index else { return }
             playhead = index
+            replayingUntil = nil
             settledSince = scheduler.now
             // A deliberate jump is a fresh start: a one-off heard before it may play again.
             lastOneShotIndex = nil
@@ -295,6 +302,9 @@ public final class AmbiencePlayer: @unchecked Sendable {
             guard let globalSentenceIndex else { return }
             let isJump = playhead.map { globalSentenceIndex < $0 } ?? true
             if isJump { settledSince = scheduler.now }
+            let furthest = replayingUntil ?? playhead ?? globalSentenceIndex
+            let stepBack = furthest - globalSentenceIndex
+            replayingUntil = stepBack > 0 && stepBack <= config.replaySentences ? furthest : nil
             playhead = globalSentenceIndex
             sentenceDuration = duration
             endGapLift(over: config.gapLiftFall)
@@ -424,7 +434,7 @@ public final class AmbiencePlayer: @unchecked Sendable {
     // MARK: - Deciding
 
     private func evaluate(seek: Bool) {
-        guard let playhead, director.track != nil, bookID != nil else { return }
+        guard let playhead, replayingUntil == nil, director.track != nil, bookID != nil else { return }
         let now = scheduler.now
         let before = director.applied.scene
         let beforeEntry = director.applied.entryIndex
@@ -442,11 +452,12 @@ public final class AmbiencePlayer: @unchecked Sendable {
             } ?? false
             let inferred = config.inferTransitions && !acrossChapter ? SceneTransition.inferred(from: before, to: target.scene) : nil
             let transition: SceneTransition? = seek ? nil : target.scene.transition ?? inferred
-            apply(target, fade: fade, at: now, from: before, transition: transition)
+            // A scored move is heard on the words that say it: the door, and the places on both
+            // sides of it.
+            let onWords = transition != nil && target.scene.transition != nil && target.entryIndex == playhead
+            let delay = onWords ? min(config.maxOneShotDelay, (sentenceDuration ?? 0) * (target.scene.transitionAt ?? 0)) : 0
+            apply(target, fade: fade, at: now + delay, from: before, transition: transition)
             if let transition {
-                // A scored move plays its door or engine on the words that say it.
-                let onWords = target.scene.transition != nil && target.entryIndex == playhead
-                let delay = onWords ? min(config.maxOneShotDelay, (sentenceDuration ?? 0) * (target.scene.transitionAt ?? 0)) : 0
                 runTransition(transition, from: before, to: target.scene, at: now, after: delay)
             }
             if !seek, let moment = target.scene.moment, target.entryIndex == playhead {

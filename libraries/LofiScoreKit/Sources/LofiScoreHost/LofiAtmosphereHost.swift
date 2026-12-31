@@ -103,6 +103,8 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     private var started = false
     private var book: (id: String, trackFile: URL?)?
     private var bookText: BookTextState = .none
+    /// Scores came while the open book's text was being read, so it is read once more.
+    private var lookAgain = false
     private var lastError: String?
     private var recentEvents: [String] = []
     // The linked sounds folder (on `queue`).
@@ -341,7 +343,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         await onQueue { [self] in
             settings.importedFolderName = summary.folderName
             reloadAtmosphere()
-            reopenBookIfUnscored()
+            reopenBook(newScores: true)
         }
         return summary
     }
@@ -406,6 +408,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             settings.linkedFolderBookmark = nil
             settings.linkedFolderName = nil
             settings.lastSyncDate = nil
+            settings.lastFullSyncDate = nil
             settings.lastSyncResult = nil
         }
     }
@@ -533,7 +536,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         guard syncing else { return }
         let scoresJustArrived = progress.scoresReady && syncProgress?.scoresReady != true && progress.copied > 0
         syncProgress = progress
-        if scoresJustArrived { reopenBookIfUnscored() }
+        if scoresJustArrived { reopenBook(newScores: true) }
     }
 
     /// On `queue`.
@@ -546,18 +549,22 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         // The first progress report comes just before the first copy, so a look that failed
         // without one never began copying: the folder is gone, unreadable, or has nothing.
         let copyBegan = syncProgress != nil
+        // The open book was told of the scores while the recordings were still being copied.
+        let scoresTold = syncProgress.map { $0.scoresReady && $0.copied > 0 } ?? false
         syncProgress = nil
         settings.lastSyncDate = Date()
         switch result {
         case let .success((summary, refreshed)):
             syncUnfinished = summary.stopped || summary.notDownloaded > 0
+            if !syncUnfinished { settings.lastFullSyncDate = lastSyncStarted }
             if let refreshed, refreshed != settings.linkedFolderBookmark { settings.linkedFolderBookmark = refreshed }
             settings.lastSyncResult = summary.description
             HostLog.note("sounds folder (\(reason.rawValue)): \(summary.description)")
             if summary.changed || summary.fresh {
                 settings.importedFolderName = summary.folderName
                 if summary.fresh || summary.recordings > 0 { reloadAtmosphere() }
-                if summary.fresh || summary.scores > 0 || summary.atmosphereTracks > 0 { reopenBookIfUnscored() }
+                let newScores = summary.scores > 0 || summary.atmosphereTracks > 0
+                if !scoresTold, summary.fresh || newScores { reopenBook(newScores: newScores) }
             }
             completion(.success(summary))
         case let .failure(error):
@@ -574,11 +581,16 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
     }
 
     /// A score may have arrived for the open book: look at its text again when it has no
-    /// atmosphere track yet. A book that already has one is left alone.
-    private func reopenBookIfUnscored() {
+    /// atmosphere track yet. With `newScores` (files copied just now) a book that has one looks
+    /// too: it may have been scored again, or the scenes left silent may have been filled.
+    private func reopenBook(newScores: Bool = false) {
         guard let book, atmosphereOn else { return }
+        guard !bookText.isLoading else {
+            lookAgain = true
+            return
+        }
         let hasTrack = track?.bookID == book.id && track?.track != nil
-        guard !hasTrack, !bookText.isLoading else { return }
+        guard newScores || !hasTrack else { return }
         HostLog.note("book \(book.id): looking for its score again")
         loadBookText(replacing: true)
     }
@@ -617,7 +629,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         await onQueue { [self] in
             HostLog.note("book \(id): score saved in the book (mood: \(parts.mood), atmosphere: \(parts.atmosphere)) at \(file.lastPathComponent)")
             guard book?.id == id else { return }
-            reopenBookIfUnscored()
+            reopenBook()
         }
     }
 
@@ -640,6 +652,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
             settings.linkedFolderBookmark = nil
             settings.linkedFolderName = nil
             settings.lastSyncDate = nil
+            settings.lastFullSyncDate = nil
             settings.lastSyncResult = nil
             reloadAtmosphere()
         }
@@ -697,6 +710,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
         guard let book else { return }
         let id = book.id
         bookText = .loading(id)
+        lookAgain = false
         let environment = environment
         bookWork.async { [weak self] in
             let outcome = Self.openText(bookID: id, trackFile: book.trackFile, environment: environment)
@@ -708,16 +722,22 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
                 case let .success((text, found)):
                     HostLog.note("book \(id): following the text; " + (found.map { "atmosphere track by \($0.track.engineID) from \($0.origin)" } ?? "no atmosphere track yet"))
                     self.bookText = .ready(id, text.spoilerGuard)
-                    // The track first, so it is there when the book opens.
+                    // The track first, so it is there when the book opens. One that is playing
+                    // already is left alone.
+                    let isNew = self.track?.bookID != id || self.track?.track != found?.track
                     self.track = (id, found?.track, found?.origin)
-                    self.atmosphere?.setTrack(found?.track, forBook: id)
+                    if isNew { self.atmosphere?.setTrack(found?.track, forBook: id) }
                     if replacing {
                         self.follower.replaceText(text, toBook: id)
                     } else {
                         self.follower.attachText(text, toBook: id)
                     }
-                    // A book without a score: its score may have arrived in the linked folder.
-                    if found == nil { self.syncSoundsFolderIfDue(reason: .bookOpened) }
+                    if self.lookAgain {
+                        self.loadBookText(replacing: true)
+                    } else if found == nil {
+                        // A book without a score: its score may have arrived in the linked folder.
+                        self.syncSoundsFolderIfDue(reason: .bookOpened)
+                    }
                 case let .failure(error):
                     HostLog.note("book \(id): no atmosphere, \(error)")
                     self.bookText = .unavailable(id, reason: "\(error)")
@@ -935,6 +955,7 @@ public final class LofiAtmosphereHost: @unchecked Sendable {
                 linkedFolder: settings.linkedFolderBookmark == nil ? nil : .init(
                     name: settings.linkedFolderName ?? settings.importedFolderName ?? "sounds folder",
                     lastSync: settings.lastSyncDate?.timeIntervalSince1970,
+                    lastFullSync: settings.lastFullSyncDate?.timeIntervalSince1970,
                     lastResult: settings.lastSyncResult,
                     syncing: syncing,
                     copied: syncing ? syncProgress?.copied : nil,
@@ -1000,6 +1021,8 @@ public struct LofiHostStatus: Codable, Sendable, Hashable {
         public var name: String
         /// Seconds since 1970, when the folder was last looked at.
         public var lastSync: Double?
+        /// When the last look began that left nothing behind.
+        public var lastFullSync: Double?
         /// What the last look found, or why it failed.
         public var lastResult: String?
         public var syncing: Bool

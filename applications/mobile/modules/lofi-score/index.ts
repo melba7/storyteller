@@ -123,6 +123,8 @@ export type LofiLinkedFolder = {
   name: string
   /** Seconds since 1970, when the folder was last looked at. */
   lastSync?: number
+  /** When the last look began that left nothing behind: what was there then is on the phone. */
+  lastFullSync?: number
   /** What the last look found, or why it failed. */
   lastResult?: string
   syncing: boolean

@@ -169,13 +169,13 @@ export type SceneSounds =
   | { kind: "stuck"; label: string; detail: string }
   | { kind: "none"; label: string }
 
-/** Whether the phone has looked at the folder since a score was written and reached it. */
+/** Whether the phone has taken everything from the folder since a score was written and reached it. */
 export function onPhone(
   scoredAt: number | undefined,
   folder: LofiLinkedFolder | null | undefined,
 ): boolean {
   if (scoredAt === undefined) return true
-  return (folder?.lastSync ?? 0) >= scoredAt + ARRIVAL_MARGIN
+  return (folder?.lastFullSync ?? 0) >= scoredAt + ARRIVAL_MARGIN
 }
 
 /** "Your Mac checked 5 minutes ago." or a nudge when it has been quiet too long. */

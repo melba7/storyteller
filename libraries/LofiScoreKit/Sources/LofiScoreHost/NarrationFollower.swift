@@ -293,9 +293,9 @@ public final class NarrationFollower: @unchecked Sendable {
     ///
     /// - placed at the top of the page, never further into it, so nothing on the page the
     ///   listener has not reached yet can show in the sounds;
-    /// - paging back keeps the scene, as a short rewind does; a jump of more than
-    ///   ``Configuration/readerMaxPageStep`` sentences (the table of contents, a bookmark)
-    ///   is a seek;
+    /// - paging back a few sentences keeps the scene, as a short rewind does, and further back
+    ///   the scene of that page comes; a jump of more than ``Configuration/readerMaxPageStep``
+    ///   sentences (the table of contents, a bookmark) is a seek;
     /// - after ``Configuration/readerIdleTimeout`` without a page turn, or with
     ///   ``readerStopped()``, the sounds fade out as on a pause.
     ///

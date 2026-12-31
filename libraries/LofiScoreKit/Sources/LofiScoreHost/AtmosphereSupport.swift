@@ -8,9 +8,9 @@ import LofiText
 
 extension AmbiencePlayer: NarrationSink {}
 
-/// Finds a book's atmosphere track: the score inside the book first, then imported scores
-/// (`Scores/<book>.score.json`), then plain atmosphere tracks
-/// (`AtmosphereTracks/<book>.atmosphere.json`). A track is used only when its first entries
+/// Finds a book's atmosphere track: the score inside the book first (or the imported one of the
+/// same name, which may be newer), then imported scores (`Scores/<book>.score.json`), then plain
+/// atmosphere tracks (`AtmosphereTracks/<book>.atmosphere.json`). A track is used only when its first entries
 /// are this book's sentences, unchanged; matching reads the fingerprints of a few sentences
 /// near the start and nothing else.
 public enum AtmosphereTrackFinder {
@@ -25,9 +25,12 @@ public enum AtmosphereTrackFinder {
         fileManager: FileManager = .default
     ) -> (track: AtmosphereTrack, origin: String)? {
         if let epubDirectory,
-           let track = (try? BookScore.atmosphereTrack(at: epubDirectory.appendingPathComponent(BookScore.pathInBook))) ?? nil,
-           matches(track, spoilerGuard: spoilerGuard) {
-            return (track, "the book's score")
+           let inBook = score(at: epubDirectory.appendingPathComponent(BookScore.pathInBook), for: spoilerGuard) {
+            // The Mac writes a score into the sounds folder first and into the book on the server
+            // second, so its file of the same name is as new as the one in the book, or newer.
+            let files = scoreFolders.lazy.map { $0.appendingPathComponent(inBook.bookID + ".score.json") }
+            if let made = files.compactMap({ score(at: $0, for: spoilerGuard) }).first { return (made, "an imported score") }
+            return (inBook, "the book's score")
         }
         for (folders, origin, scores) in [(scoreFolders, "an imported score", true), (trackFolders, "an imported atmosphere track", false)] {
             let found = TrackMatchMemory.lookUp(
@@ -43,6 +46,12 @@ public enum AtmosphereTrackFinder {
             if let found { return (found.track, origin) }
         }
         return nil
+    }
+
+    /// The atmosphere track in the score at `file`, when it is this book's.
+    private static func score(at file: URL, for spoilerGuard: SpoilerGuard) -> AtmosphereTrack? {
+        guard let track = (try? BookScore.atmosphereTrack(at: file)) ?? nil, matches(track, spoilerGuard: spoilerGuard) else { return nil }
+        return track
     }
 
     static func isCandidate(_ file: URL, scores: Bool) -> Bool {
@@ -75,6 +84,13 @@ public enum AtmosphereTrackFinder {
 }
 
 extension LofiAtmosphereHost {
+    /// The book as the sounds know it, for a file the narrator loaded. The read-aloud goes by the
+    /// app's own id, in `extracted/<uuid>/readaloud/`. The audiobook of the same title has no text
+    /// for the sounds to follow, so it is a book of its own.
+    public static func bookID(uuid: String, trackFile: URL) -> String {
+        trackFile.path.contains("/readaloud/") ? uuid : uuid + "#audiobook"
+    }
+
     /// The Info.plist key that says which sounds a build may play: "personal" (Mo's own
     /// builds, the default) or "publish" (an App Store build). The app's `fork.config.ts`
     /// sets it from `LOFI_SOUND_EDITION` at build time.

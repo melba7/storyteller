@@ -125,6 +125,13 @@ public final class AtmosphereSettings: @unchecked Sendable {
         set { defaults.set(newValue, forKey: prefix + "lastSyncDate") }
     }
 
+    /// When the last look began that ended well and left nothing behind: whatever was in the
+    /// folder then is on the phone.
+    public var lastFullSyncDate: Date? {
+        get { defaults.object(forKey: prefix + "lastFullSyncDate") as? Date }
+        set { defaults.set(newValue, forKey: prefix + "lastFullSyncDate") }
+    }
+
     public var lastSyncResult: String? {
         get { defaults.string(forKey: prefix + "lastSyncResult") }
         set { defaults.set(newValue, forKey: prefix + "lastSyncResult") }

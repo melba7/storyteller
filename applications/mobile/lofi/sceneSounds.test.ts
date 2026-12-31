@@ -58,6 +58,7 @@ const synced = {
   name: "LofiMusic",
   syncing: false,
   lastSync: at("2026-12-25T19:00:00Z"),
+  lastFullSync: at("2026-12-25T19:00:00Z"),
 }
 
 describe("the Mac's status file", () => {
@@ -85,7 +86,7 @@ describe("what a book's page says", () => {
   })
 
   it("says sounds are on their way while the phone has not looked since they were made", () => {
-    const early = { ...synced, lastSync: at("2026-12-24T06:17:00Z") }
+    const early = { ...synced, lastFullSync: at("2026-12-24T06:17:00Z") }
     expect(sceneSoundsFor("hell", status, [], early, false, NOW).kind).toBe(
       "arriving",
     )
@@ -94,7 +95,7 @@ describe("what a book's page says", () => {
     )
     const later = {
       ...synced,
-      lastSync: at("2026-12-24T06:16:00Z") + ARRIVAL_MARGIN,
+      lastFullSync: at("2026-12-24T06:16:00Z") + ARRIVAL_MARGIN,
     }
     expect(sceneSoundsFor("hell", status, [], later, false, NOW).kind).toBe(
       "ready",
@@ -179,10 +180,18 @@ describe("requests", () => {
 
 describe("looking at the folder by itself", () => {
   it("looks when a ready book has not reached the phone, and not while it is looking", () => {
-    const early = { ...synced, lastSync: at("2026-12-24T06:00:00Z") }
+    const early = { ...synced, lastFullSync: at("2026-12-24T06:00:00Z") }
     expect(needsLook(status, early)).toBe(true)
     expect(needsLook(status, { ...early, syncing: true })).toBe(false)
     expect(needsLook(status, synced)).toBe(false)
+  })
+
+  it("does not take a look that failed, or left files behind, for one that brought the sounds", () => {
+    const { lastFullSync: _none, ...failed } = synced
+    expect(needsLook(status, failed)).toBe(true)
+    expect(sceneSoundsFor("hell", status, [], failed, false, NOW).kind).toBe(
+      "arriving",
+    )
   })
 })
 

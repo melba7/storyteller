@@ -6,6 +6,7 @@
 // sounds arrive without "Check for new files". The rules are in sceneSounds.ts.
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react"
 
+import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { logger } from "@/logger"
 import {
   type LinkedFileRead,
@@ -116,18 +117,18 @@ async function readBoth(folder: LofiLinkedFolder | null | undefined) {
  */
 export function useSceneSounds(folder: LofiLinkedFolder | null | undefined) {
   const state = useSyncExternalStore(subscribe, () => shared)
-  const linked = !!folder
+  // Nobody sees the page of a locked phone.
+  const isRead = useIsNotBackground() && !!folder
   // The folder's fields change on every poll of the status; the timer reads the newest.
   const folderRef = useRef(folder)
   folderRef.current = folder
-  const lastSync = folder?.lastSync
 
   useEffect(() => {
-    if (!linked) return
+    if (!isRead) return
     void readBoth(folderRef.current)
     const timer = setInterval(() => void readBoth(folderRef.current), 60_000)
     return () => clearInterval(timer)
-  }, [linked, lastSync])
+  }, [isRead])
 
   /** Asks the Mac for a book's scene sounds, or takes the ask back. */
   const ask = useCallback(

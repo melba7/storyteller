@@ -47,6 +47,27 @@ export function readerHidden() {
   session.hidden(Date.now())
 }
 
+let watching: Promise<() => boolean> | null = null
+
+/**
+ * Whether a podcast plays: the sounds of the pages stay out of it, and end when one starts. The
+ * podcasts' player is loaded with the first page turn, not with the store.
+ */
+async function podcastPlays(): Promise<boolean> {
+  watching ??= import("@/modules/podcasts/playerInstance").then(
+    ({ player }) => {
+      const plays = () => player.getView().isPlaying
+      let played = plays()
+      player.subscribe(() => {
+        if (plays() && !played) void LofiScore?.readerStopped()
+        played = plays()
+      })
+      return plays
+    },
+  )
+  return (await watching)()
+}
+
 /**
  * The page turned while the narration is stopped: tell the sounds which
  * sentence now tops the page, found the same way the app keeps the audio in
@@ -88,7 +109,7 @@ startAppListening({
         )
         .unwrap()
       const clip = await getClip(book, format, locator, positions)
-      if (!clip) return
+      if (!clip || (await podcastPlays())) return
       await LofiScore.readerReached(bookUuid, clip.relativeUrl, clip.start)
     } catch (error) {
       logger.error(`Lofi atmosphere, following the page: ${String(error)}`)

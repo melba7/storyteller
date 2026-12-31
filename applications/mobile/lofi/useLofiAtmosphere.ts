@@ -2,6 +2,7 @@
 // Settings (see FORK.md).
 import { useCallback, useEffect, useState } from "react"
 
+import { useIsNotBackground } from "@/hooks/useIsNotBackground"
 import { logger } from "@/logger"
 import {
   type LofiAmbientSound,
@@ -17,10 +18,16 @@ export type LofiAtmosphere = ReturnType<typeof useLofiAtmosphere>
 /**
  * Reads the atmosphere's state from the native module, every `pollInterval`
  * milliseconds while mounted (or once, with null), and changes its settings.
+ * It rests while the app is not on the screen, where nobody sees the page, and
+ * reads again on coming back; with `inPocket` it goes on there.
  * `available` is false where the module does not exist (Android, the web).
  */
-export function useLofiAtmosphere(pollInterval: number | null) {
+export function useLofiAtmosphere(
+  pollInterval: number | null,
+  inPocket = false,
+) {
   const [status, setStatus] = useState<LofiStatus | null>(null)
+  const isRead = useIsNotBackground() || inPocket
 
   const refresh = useCallback(async () => {
     if (!LofiScore) return
@@ -34,13 +41,14 @@ export function useLofiAtmosphere(pollInterval: number | null) {
   }, [])
 
   useEffect(() => {
+    if (!isRead) return
     void refresh()
     if (pollInterval === null) return
     const timer = setInterval(() => void refresh(), pollInterval)
     return () => {
       clearInterval(timer)
     }
-  }, [refresh, pollInterval])
+  }, [refresh, pollInterval, isRead])
 
   const apply = useCallback(
     async (

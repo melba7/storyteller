@@ -44,6 +44,10 @@ public struct AtmosphereConfig: Sendable, Hashable {
     public var chapterDipDB: Double = -8
     /// Least time between two changes of scene, unless the listener seeks.
     public var minDwell: TimeInterval = 20
+    /// A step back of up to this many sentences (the rewind after a pause, "back 15 seconds")
+    /// says again what was just heard: the scene stays as it is until the narrator is past it.
+    /// The same number as ``NarrationFollower/Configuration/rewindTolerance``.
+    public var replaySentences: Int = 8
     /// A scene the scorer was less sure of than this never replaces the one playing.
     public var minConfidence: Double = 0.35
     /// A swell or hush (``StoryScene/Moment``): the narrator pauses this long after the
@@ -78,7 +82,9 @@ public struct AtmosphereConfig: Sendable, Hashable {
     /// A scene this many sentences old with no newer one (a track scored only part way)
     /// fades to silence.
     public var maxLagSentences: Int = 80
-    public var stopEngineAfterPause: TimeInterval = 120
+    /// The engine keeps the phone's audio awake, and iOS takes the app for playing while it
+    /// runs, so it stops soon after the sounds have faded out.
+    public var stopEngineAfterPause: TimeInterval = 3
     public var gainUpdateRate: Double = 30
     /// How long the music takes to step aside for a crowd, and to come back.
     public var musicYieldFade: TimeInterval = 4
@@ -186,7 +192,8 @@ public struct AtmosphereDirector: Sendable {
         // hold back the next real change by starting the dwell again.
         let small = !seek && !isMoment && Self.isSmall(next.scene, after: applied.scene)
         applied = next
-        if !small { appliedAt = now }
+        // A jump by the listener is no change of the story, so the next one does not wait for it.
+        if seek { appliedAt = -.infinity } else if !small { appliedAt = now }
         return .change(next, fade: fade)
     }
 

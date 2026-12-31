@@ -238,6 +238,31 @@ final class TransitionTests: XCTestCase {
         XCTAssertGreaterThan(h.gain("street.wav"), 0)
     }
 
+    func testAMoveIsHeardOnTheWordsThatSayIt() throws {
+        var street = Self.scene("p2", .outdoors, Self.street.layers, transition: .leaveThroughDoor)
+        street.transitionAt = 0.5
+        let h = try Harness([(0, Self.party), (10, street)])
+        h.settle(upTo: 10)
+        let partyGain = h.gain("party.wav")
+
+        // "They talked on for a while, and then he opened the door", eight seconds long.
+        h.player.sentenceDidStart(globalSentenceIndex: 10, duration: 8)
+        h.scheduler.advance(by: 3.5)
+        XCTAssertEqual(h.played, [])
+        XCTAssertEqual(h.gain("street.wav"), 0, "the door is still shut")
+        XCTAssertEqual(h.gain("party.wav"), partyGain, accuracy: 0.001)
+        XCTAssertEqual(h.muffle("party.wav"), 0)
+
+        h.scheduler.advance(by: 2.6)
+        XCTAssertEqual(h.played, ["open.wav"])
+        XCTAssertGreaterThan(h.gain("street.wav"), 0, "the street comes in through the open door")
+        XCTAssertEqual(h.muffle("party.wav"), 0)
+
+        h.scheduler.advance(by: 1.5)
+        XCTAssertEqual(h.played, ["open.wav", "close.wav"])
+        XCTAssertEqual(h.muffle("party.wav"), 1, accuracy: 0.01, "and the door shuts on the party")
+    }
+
     func testBoardingACarShutsTheDoorAndStartsTheEngineBeforeTheRideBegins() throws {
         // No transition in the track: boarding is inferred from the street to the car.
         let h = try Harness([(0, Self.street), (10, Self.car)])

@@ -35,8 +35,9 @@ shelved (`shelved/lofi-music/` at the repository root).
   are too much under a voice. With the music shelved nothing answers that request; it
   stays so the music can come back (`shelved/lofi-music/README.md`).
 - **Changes are calm.** A new scene crossfades over 6 s, a level change over 4 s, and two
-  changes are at least 20 s apart unless the listener seeks. When a new chapter starts and
-  has not said where it is yet, the last scene drops 8 dB until it does.
+  changes are at least 20 s apart unless the listener seeks. The first change after a start
+  or a seek does not wait, and a step back of up to 8 sentences keeps the scene. When a new
+  chapter starts and has not said where it is yet, the last scene drops 8 dB until it does.
 - **A catalogue of sounds.** 48 sound families (rain, fireplace, crowd, murmur, room tone,
   an empty hall, a kitchen, a workshop, a farmyard, an engine, a spaceship, footsteps, …)
   with 360 more specific kinds under them (a drizzle, a school corridor between lessons,
@@ -378,8 +379,9 @@ book's sentences.
 `META-INF/storyteller-lofi/score.json`: `{"format":1,"atmosphere":<atmosphere track>}`, with
 a `"mood"` track too when the shelved music made one.
 `lofi-atmosphere score --atmosphere A.atmosphere.json [--mood A.track.json] --out A.score.json`
-writes one. The app looks for a book's atmosphere in the score inside the book, then in
-imported scores, then in imported atmosphere tracks.
+writes one. The app looks for a book's atmosphere in the score inside the book (or the
+imported score of the same name, when that is this book's: a rescored book's new score is
+there first), then in imported scores, then in imported atmosphere tracks.
 
 **Sounds**, an `Atmosphere` folder inside the sounds folder (still called `LofiMusic` on
 the Mac, from when it held the music):
