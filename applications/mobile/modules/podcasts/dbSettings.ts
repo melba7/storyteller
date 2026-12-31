@@ -38,7 +38,7 @@ export async function saveShowSettings(
     ...showSettingsToValues(settings),
     showId,
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
   try {
     await syncShowSettings()
   } catch (cause) {

@@ -1,18 +1,8 @@
 // LOFI-FORK: the podcasts section's forgiving episode search (see FORK.md).
 //
 // Pure rules for finding episodes by what the listener types: lower case, no accents or
-// punctuation, words in any order, a start of a word, a typo or two, the show's name, the
-// notes, and words that mean nearly the same. No database and no phone code in here.
-import { stripHtml } from "./episodeRowLook"
-
-/** One episode as the search reads it: its words, already cut up once. */
-export type SearchDoc = {
-  id: string
-  title: string[]
-  show: string[]
-  notes: string[]
-  publishedAt: number | null
-}
+// punctuation, a start of a word, a typo or two, and words that mean nearly the same.
+// wordIndex.ts has the words of the episodes and puts these rules to use.
 
 /** Lower case, without accents or apostrophes; other punctuation becomes a space. */
 export function normalize(text: string): string {
@@ -91,152 +81,43 @@ export function allowedTypos(word: string): number {
 }
 
 /**
- * How well a typed word matches the words of a field: 1 for the same word, 0.9 for the start
- * of one (the last typed word may be any length, the others 3 letters or more), 0.6 for a word
- * with typos, 0.5 for a part inside a word (4 letters or more), 0 for no match.
+ * How well a word of an episode matches the typed `word`: 1 for the same word, 0.9 for one that begins
+ * with it (the last typed word may be any length, the others 3 letters or more), 0.6 for a word with
+ * typos, 0.5 for one it stands in (4 letters or more), 0 for no match.
  */
-export function wordMatch(
+export function wordMatcher(
   word: string,
-  fieldTokens: string[],
   isLast: boolean,
-): number {
+): (token: string) => number {
   const allowed = allowedTypos(word)
-  const prefixOk = isLast || word.length >= 3
-  let best = 0
-  for (const token of fieldTokens) {
+  const startIsEnough = isLast || word.length >= 3
+  return (token) => {
     if (token === word) return 1
-    if (best >= 0.9) continue
-    if (prefixOk && token.startsWith(word)) {
-      best = 0.9
-    } else if (
-      best < 0.6 &&
+    if (startIsEnough && token.startsWith(word)) return 0.9
+    if (
       allowed > 0 &&
       token[0] === word[0] &&
-      Math.abs(token.length - word.length) <= allowed &&
       editDistance(word, token, allowed) <= allowed
     ) {
-      best = 0.6
-    } else if (best < 0.5 && word.length >= 4 && token.includes(word)) {
-      best = 0.5
+      return 0.6
     }
-  }
-  return best
-}
-
-/** The different words of an episode's notes. */
-export function noteWords(notes: string): string[] {
-  return [...new Set(tokens(stripHtml(notes)))]
-}
-
-/** The episode's words, cut up once so that each search only compares. */
-export function makeDoc(input: {
-  id: string
-  title: string
-  showTitle: string
-  notes: string
-  publishedAt: number | null
-}): SearchDoc {
-  return {
-    id: input.id,
-    title: tokens(input.title),
-    show: tokens(input.showTitle),
-    notes: noteWords(input.notes),
-    publishedAt: input.publishedAt,
+    return word.length >= 4 && token.includes(word) ? 0.5 : 0
   }
 }
 
 /** Related words count for less than the typed ones. */
 const RELATED_WEIGHT = 0.4
-const FIELD_WEIGHTS = { title: 3, show: 2, notes: 1 } as const
 
-/** A related word counts only as the same word or the start of one. */
-function relatedMatch(words: string[], fieldTokens: string[]): number {
-  let best = 0
-  for (const word of words) {
-    for (const token of fieldTokens) {
-      if (token === word) return RELATED_WEIGHT
-      if (word.length >= 3 && token.startsWith(word))
-        best = 0.9 * RELATED_WEIGHT
-    }
+/** The same for the words that mean nearly the same: only the same word or the start of one counts. */
+export function relatedMatcher(
+  related: readonly string[],
+): (token: string) => number {
+  return (token) => {
+    if (related.includes(token)) return RELATED_WEIGHT
+    return related.some((word) => word.length >= 3 && token.startsWith(word))
+      ? 0.9 * RELATED_WEIGHT
+      : 0
   }
-  return best
-}
-
-/** The best weighted match of one typed word over the title, the show and the notes. */
-function bestForWord(
-  word: string,
-  isLast: boolean,
-  related: string[],
-  doc: SearchDoc,
-): { score: number; inTitle: boolean } {
-  let score = 0
-  let inTitle = false
-  for (const field of ["title", "show", "notes"] as const) {
-    const direct = wordMatch(word, doc[field], isLast)
-    const match = Math.max(direct, relatedMatch(related, doc[field]))
-    if (field === "title" && match > 0) inTitle = true
-    score = Math.max(score, match * FIELD_WEIGHTS[field])
-  }
-  return { score, inTitle }
-}
-
-/**
- * The score of an episode for the typed words (already tokenized), 0 for no match. Every word
- * must be found; with 3 words or more one may be missing, at half the score. `related[i]` are
- * words that mean nearly the same as `query[i]`.
- */
-export function scoreDoc(
-  query: string[],
-  doc: SearchDoc,
-  related: string[][] = [],
-): number {
-  let total = 0
-  let misses = 0
-  let allInTitle = true
-  query.forEach((word, i) => {
-    const found = bestForWord(
-      word,
-      i === query.length - 1,
-      related[i] ?? [],
-      doc,
-    )
-    if (found.score === 0) misses++
-    total += found.score
-    if (!found.inTitle) allInTitle = false
-  })
-  if (misses > (query.length >= 3 ? 1 : 0) || misses === query.length) return 0
-  if (misses > 0) total *= 0.5
-  if (doc.title.join(" ").includes(query.join(" "))) total += 2
-  if (allInTitle) total += 1
-  return total
-}
-
-/**
- * The ids of the best matching episodes for what was typed, best first, at most `limit`.
- * Ties go to the newest episode, undated last.
- */
-export function rankEpisodes(
-  input: string,
-  docs: SearchDoc[],
-  limit = 100,
-  related: string[][] = [],
-): string[] {
-  const query = queryWords(input)
-  if (query.length === 0) return []
-  const scored: { doc: SearchDoc; score: number }[] = []
-  for (const doc of docs) {
-    const score = Math.round(scoreDoc(query, doc, related) * 10) / 10
-    if (score > 0) scored.push({ doc, score })
-  }
-  scored.sort(
-    (a, b) =>
-      b.score - a.score ||
-      (a.doc.publishedAt === null ? 1 : 0) -
-        (b.doc.publishedAt === null ? 1 : 0) ||
-      (b.doc.publishedAt ?? 0) - (a.doc.publishedAt ?? 0) ||
-      (a.doc.id < b.doc.id ? -1 : a.doc.id > b.doc.id ? 1 : 0),
-  )
-  return scored.slice(0, limit).map((entry) => entry.doc.id)
 }
 
 /**

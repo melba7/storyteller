@@ -12,7 +12,7 @@ import {
   queryForKey,
   readAhead,
   rememberRead,
-  smartCountKey,
+  smartCountsKey,
   takeAhead,
 } from "./libraryQuery"
 import { DEFAULT_RULES } from "./playlistRules"
@@ -101,14 +101,18 @@ describe("the Library tab's lists", () => {
     }
   })
 
-  it("keeps a smart playlist's count read, so its row has the count on the first draw", () => {
-    const playlist = { id: "p1", rules: DEFAULT_RULES, sort: "newest" as const }
-    const key = smartCountKey(playlist)
-    expect(key.startsWith("smart-count:p1:")).toBe(true)
-    rememberRead(key, ["e1", "e2"])
-    expect(firstState(key).data).toEqual(["e1", "e2"])
-    // Changing the rules is another key, which starts loading.
-    expect(smartCountKey({ ...playlist, sort: "oldest" })).not.toBe(key)
+  it("keeps the smart playlists' counts, so their rows have them on the first draw", () => {
+    const playlist = { id: "p1", rules: DEFAULT_RULES }
+    const key = smartCountsKey([playlist, { ...playlist, id: "p2" }])
+    rememberRead(key, [2, 5])
+    expect(firstState(key).data).toEqual([2, 5])
+    // Another playlist, or another rule, is another key, which starts loading.
+    const other = {
+      ...playlist,
+      rules: { ...DEFAULT_RULES, starredOnly: true },
+    }
+    for (const playlists of [[], [playlist], [other, playlist]])
+      expect(firstState(smartCountsKey(playlists)).loading).toBe(true)
   })
 
   it("never keeps a playlist's own read, whose editor seeds its draft from it", () => {

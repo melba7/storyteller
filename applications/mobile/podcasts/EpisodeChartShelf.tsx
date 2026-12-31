@@ -3,12 +3,12 @@ import { FlatList, View } from "react-native"
 
 import { SkeletonGroup } from "@/apple-look/Skeleton"
 import { EPISODE_ROWS, pagesOfRows } from "@/modules/podcasts/homeLook"
-import { minuteNow } from "@/modules/podcasts/sameProps"
 import { type ChartEpisode } from "@/modules/podcasts/topEpisodes"
 
 import { ResultShape, useResultHeight } from "./ResultRow"
 import { ShelfRoom } from "./ShelfRoom"
 import { TrendingEpisodeRow } from "./TrendingEpisodeRow"
+import { useMinuteNow } from "./useMinuteNow"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 
@@ -26,7 +26,7 @@ export function EpisodeChartShelf({
   const row = useRestingCard<FlatList<ChartEpisode[]>>(step)
   const columns = pagesOfRows(episodes)
   // One clock for the whole shelf, so "20h ago" does not differ between rows.
-  const now = minuteNow()
+  const now = useMinuteNow()
   return (
     <ShelfRoom>
       <FlatList

@@ -4,6 +4,7 @@ import { History as HistoryIcon } from "lucide-react-native"
 import { Alert } from "react-native"
 
 import { clearHistory } from "@/modules/podcasts/dbEpisodes"
+import { HISTORY_LIMIT } from "@/modules/podcasts/episodeSql"
 import { readableError } from "@/modules/podcasts/nativeError"
 
 import { EpisodeListScreen } from "./EpisodeListScreen"
@@ -42,6 +43,10 @@ export function History({ beside }: { beside?: Beside }) {
       title="History"
       episodes={history}
       days
+      limit={{
+        count: HISTORY_LIMIT,
+        words: "Only the last 1,000 episodes are shown.",
+      }}
       beside={beside}
       empty={{
         icon: HistoryIcon,

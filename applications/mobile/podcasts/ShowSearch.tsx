@@ -14,17 +14,17 @@ import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
 import { ORDER_WORDS } from "@/modules/podcasts/episodeRowSize"
-import type { SearchDoc } from "@/modules/podcasts/fuzzySearch"
 import type { SpokenEpisodeMatch } from "@/modules/podcasts/index"
 import type { Show, StoredEpisode } from "@/modules/podcasts/library"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { player } from "@/modules/podcasts/playerInstance"
 import { relatedWordsFor } from "@/modules/podcasts/relatedWordsNative"
-import { cutUp } from "@/modules/podcasts/searchIndex"
+import { showIndex } from "@/modules/podcasts/searchIndex"
 import { fieldWords } from "@/modules/podcasts/showPage"
-import { rankShowSearch, showDoc } from "@/modules/podcasts/showSearch"
+import { rankShowSearch } from "@/modules/podcasts/showSearch"
 import { spokenTime } from "@/modules/podcasts/spoken"
 import { searchShowTranscripts } from "@/modules/podcasts/transcriptsNative"
+import { type WordIndex } from "@/modules/podcasts/wordIndex"
 
 import { PressableScale } from "./PressableScale"
 import { useDebouncedSearch } from "./useDebouncedSearch"
@@ -47,7 +47,7 @@ export function useShowSearch(
 ) {
   const words = useRef<{
     of: readonly StoredEpisode[]
-    docs: Promise<SearchDoc[]>
+    index: Promise<WordIndex>
   } | null>(null)
   const search = useCallback(
     async (typed: string): Promise<ShowFound[]> => {
@@ -55,10 +55,10 @@ export function useShowSearch(
       // Cut up here and not as the page is drawn: every show's page would open that much later, and
       // stand still again after each change of the library, for a field that is rarely used.
       if (words.current?.of !== all) {
-        words.current = { of: all, docs: cutUp(all, showDoc) }
+        words.current = { of: all, index: showIndex(all) }
       }
-      const [docs, related, spoken] = await Promise.all([
-        words.current.docs,
+      const [index, related, spoken] = await Promise.all([
+        words.current.index,
         relatedWordsFor(typed),
         searchShowTranscripts(
           typed,
@@ -66,7 +66,7 @@ export function useShowSearch(
         ).catch(() => []),
       ])
       const byId = new Map(all.map((episode) => [episode.id, episode]))
-      return rankShowSearch(typed, docs, spoken, related).flatMap((hit) => {
+      return rankShowSearch(typed, index, spoken, related).flatMap((hit) => {
         const episode = byId.get(hit.id)
         return episode ? [{ episode, spoken: hit.spoken }] : []
       })

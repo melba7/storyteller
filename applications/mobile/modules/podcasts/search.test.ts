@@ -1,13 +1,18 @@
 // LOFI-FORK: the podcasts section's episode search in your shows (see FORK.md).
 //
-// The two queries are run against a real SQLite (Node's own, in memory) with the library's
-// real tables, so the columns and the join are tested, not just the text of the queries.
+// The queries are run against a real SQLite (Node's own, in memory) with the library's real tables,
+// so the columns and the join are tested, not just the text of the queries.
 import { describe, expect, it } from "vitest"
 
-import { rankEpisodes } from "./fuzzySearch"
 import { migrationStatements } from "./schema"
-import { SEARCH_INDEX_SQL, hitFromRow, hitsByIdsQuery } from "./search"
-import { docFromRow } from "./searchIndex"
+import {
+  SEARCH_NOTES_SQL,
+  SEARCH_TITLES_SQL,
+  hitFromRow,
+  hitsByIdsQuery,
+} from "./search"
+import { createSearchIndex } from "./searchIndex"
+import { rankEpisodes } from "./wordIndex"
 
 describe("hitsByIdsQuery", () => {
   it("has one mark for each id", () => {
@@ -67,17 +72,51 @@ describe.skipIf(!Database)("running the queries", () => {
     return db
   }
 
-  it("reads the words of every episode that is not archived, with its show", () => {
-    const docs = library().prepare(SEARCH_INDEX_SQL).all().map(docFromRow)
-    expect(docs.map((doc) => doc.id).sort()).toEqual(["e1", "e2", "e3", "e4"])
-    expect(docs.find((doc) => doc.id === "e1")?.show).toEqual(["space", "show"])
+  function indexOf(db: ReturnType<typeof library>) {
+    const read = {
+      titles: async () => db.prepare(SEARCH_TITLES_SQL).all(),
+      notes: async (after: number) => db.prepare(SEARCH_NOTES_SQL).all(after),
+    }
+    return createSearchIndex(read, () => 0).all()
+  }
+
+  it("reads every episode that is not archived, the newest first and undated last", async () => {
+    const { ids } = await indexOf(library())
+    expect(ids).toEqual(["e2", "e3", "e1", "e4"])
   })
 
-  it("ranks them, with a typo, by the show's name and by the notes", () => {
-    const docs = library().prepare(SEARCH_INDEX_SQL).all().map(docFromRow)
-    expect(rankEpisodes("moon mars", docs)).toEqual(["e2"])
-    expect(rankEpisodes("lunr camp", docs)).toEqual(["e1"])
-    expect(rankEpisodes("other show", docs)).toEqual(["e3", "e4"])
+  it("ranks them, with a typo, by the show's name and by the notes", async () => {
+    const index = await indexOf(library())
+    expect(rankEpisodes("moon mars", index)).toEqual(["e2"])
+    expect(rankEpisodes("lunr camp", index)).toEqual(["e1"])
+    expect(rankEpisodes("other show", index)).toEqual(["e3", "e4"])
+  })
+
+  it("breaks ties with the newest first and undated last, then by id", async () => {
+    const db = library()
+    db.exec("UPDATE episodes SET title = 'Moon', notes = ''")
+    db.exec("UPDATE episodes SET published_at = 2000 WHERE id = 'e1'")
+    expect(rankEpisodes("moon", await indexOf(db))).toEqual([
+      "e2",
+      "e1",
+      "e3",
+      "e4",
+    ])
+  })
+
+  it("reads the notes from place to place, not the whole file each time", () => {
+    const db = library()
+    const page = db.prepare(SEARCH_NOTES_SQL)
+    expect(page.all(0).map(({ place }) => place)).toEqual([1, 2, 3, 4])
+    expect(page.all(2)).toEqual([
+      { place: 3, notes: "" },
+      { place: 4, notes: "" },
+    ])
+    expect(page.all(4)).toEqual([])
+    const plan = db.prepare(`EXPLAIN QUERY PLAN ${SEARCH_NOTES_SQL}`).all(0)
+    expect(plan).toMatchObject([
+      { detail: "SEARCH episodes USING INTEGER PRIMARY KEY (rowid>?)" },
+    ])
   })
 
   it("brings the full rows of the ranked episodes, with the show's name and picture", () => {

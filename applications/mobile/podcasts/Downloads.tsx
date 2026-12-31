@@ -31,6 +31,7 @@ import {
   useDownloadsLoaded,
   useStorageUsed,
 } from "./useDownloads"
+import { useMinuteNow } from "./useMinuteNow"
 import { usePageFrame } from "./usePageFrame"
 import { useShowMap } from "./useShowMap"
 import { useStandingList } from "./useStandingList"
@@ -190,7 +191,7 @@ const DownloadRow = memo(function DownloadRow({
   chosen: boolean
   onChoose: ((episodeId: string) => void) | undefined
 }) {
-  const line = downloadLine(episode, info, Date.now())
+  const line = downloadLine(episode, info, useMinuteNow())
   if (!episode || !show) return <LeftOver info={info} status={line} />
   return (
     <EpisodeRow

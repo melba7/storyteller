@@ -38,15 +38,18 @@ let soonTimer: ReturnType<typeof setTimeout> | null = null
 
 /**
  * Tells the screens now, and drops a notice that was waiting, as this one covers it.
- * `wordsChanged` is false for a change that touches no search word, such as a saved place.
+ * `wordsChanged` is false for a change that touches no search word, such as a saved place: the words
+ * of a big library take seconds to read again.
  */
 export function notifyLibraryChanged(wordsChanged = true): void {
+  // The notice that was waiting was about words.
+  const waiting = soonTimer !== null
   if (soonTimer !== null) {
     clearTimeout(soonTimer)
     soonTimer = null
   }
   version += 1
-  if (wordsChanged) words += 1
+  if (wordsChanged || waiting) words += 1
   for (const listener of [...listeners]) listener()
 }
 

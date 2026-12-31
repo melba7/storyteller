@@ -10,8 +10,8 @@ import { continueEpisode } from "./continueEpisode"
 import {
   getEpisode,
   getShow,
+  lastPlayed,
   listEpisodes,
-  lastPlayedEpisode,
   saveArtworkColor,
   savePlayback,
 } from "./db"
@@ -30,7 +30,7 @@ export const player = createPlayback({
   native: Podcasts,
   savePlayback,
   saveArtworkColor,
-  lastPlayedEpisode,
+  lastPlayed,
   getShow,
   getEpisode,
   setInterval: (callback, ms) => setInterval(callback, ms),

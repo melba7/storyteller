@@ -50,7 +50,7 @@ export async function addBookmark(
     bookmark.title,
     bookmark.createdAt,
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
   keepBookmarkWords().catch((cause: unknown) =>
     console.warn("Couldn't keep a bookmark's words", cause),
   )
@@ -67,13 +67,13 @@ export async function renameBookmark(
     bookmarkTitle(title, bookmark.positionSeconds),
     bookmark.id,
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 export async function deleteBookmark(id: string): Promise<void> {
   const db = await database()
   await db.execute(DELETE_BOOKMARK_SQL, [id])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 export async function listEpisodeBookmarks(
@@ -114,7 +114,7 @@ export function keepBookmarkWords(): Promise<void> {
         await db.execute(SET_BOOKMARK_WORDS_SQL, [words, id])
       },
     })
-    if (filled > 0) notifyLibraryChanged()
+    if (filled > 0) notifyLibraryChanged(false)
   }
   filling = filling.then(run, run)
   return filling
@@ -152,7 +152,7 @@ export function importPendingBookmarks(): Promise<number> {
         }
       })
       await Podcasts.removePendingBookmarks(pending.map((p) => p.id))
-      if (saved.length > 0) notifyLibraryChanged()
+      if (saved.length > 0) notifyLibraryChanged(false)
       return saved.length
     } finally {
       importing = null

@@ -31,6 +31,7 @@ import { addAudioFiles } from "./addAudioFiles"
 import { useShows } from "./hooks"
 import { useRecentShows } from "./useEpisodeLists"
 import { NEW_PLAYLIST, useNewPlaylist } from "./useLibraryLinks"
+import { useMinuteNow } from "./useMinuteNow"
 import { useGridFrame } from "./usePageFrame"
 import { useStatusBarStyle } from "./usePodcastsTheme"
 
@@ -76,7 +77,7 @@ function LibraryPage() {
   // The rows are laid out here, as one-column list items, so a fold or unfold changes the columns
   // without remounting the list.
   const rows = useMemo(() => chunkRows(grid, columns), [grid, columns])
-  const now = Date.now()
+  const now = useMinuteNow()
   return (
     <FlatList
       className="bg-background flex-1"

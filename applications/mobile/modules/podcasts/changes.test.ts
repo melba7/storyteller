@@ -71,6 +71,17 @@ describe("a notice that may wait", () => {
     stop()
   })
 
+  it("still counts changed words when a notice without any takes its place", () => {
+    vi.useFakeTimers()
+    const words = wordsVersion()
+    notifyLibraryChangedSoon()
+    notifyLibraryChanged(false)
+    expect(wordsVersion()).toBe(words + 1)
+    notifyLibraryChanged(false)
+    vi.advanceTimersByTime(SOON_MS * 3)
+    expect(wordsVersion()).toBe(words + 1)
+  })
+
   it("tells at once for a plain notice and drops the waiting one", () => {
     vi.useFakeTimers()
     const listener = vi.fn()

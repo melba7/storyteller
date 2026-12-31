@@ -9,6 +9,7 @@ import { Text } from "@/components/ui/text"
 import { Podcasts } from "@/modules/podcasts/index"
 import { summedLength } from "@/modules/podcasts/lengths"
 import { EmptyState } from "@/podcasts/EmptyState"
+import { useMinuteNow } from "@/podcasts/useMinuteNow"
 
 import { ListeningBars } from "./ListeningBars"
 import { SettingsPage } from "./SettingsPage"
@@ -66,7 +67,7 @@ function Content({
   const [shown, setShown] = useState<"week" | "month">("week")
   const count = shown === "week" ? 7 : 30
   const { podcasts, books } = listening
-  const today = new Date().toDateString()
+  const today = new Date(useMinuteNow()).toDateString()
   const periods = useMemo(() => {
     const now = new Date(today)
     return {

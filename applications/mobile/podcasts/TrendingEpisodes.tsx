@@ -1,5 +1,4 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { minuteNow } from "@/modules/podcasts/sameProps"
 import {
   EPISODES_CHART,
   type EpisodesState,
@@ -9,6 +8,7 @@ import { ChartList } from "./ChartList"
 import { ResultShape, useResultHeight } from "./ResultRow"
 import { TrendingEpisodeRow } from "./TrendingEpisodeRow"
 import { useChartLists } from "./useChartLists"
+import { useMinuteNow } from "./useMinuteNow"
 
 const IDS = [EPISODES_CHART]
 
@@ -20,7 +20,7 @@ export function TrendingEpisodes() {
   const { states, retry } = useChartLists(IDS, true)
   const state = states[EPISODES_CHART] as EpisodesState | undefined
   // One clock for the whole list, so "20h ago" does not differ between rows.
-  const now = minuteNow()
+  const now = useMinuteNow()
   return (
     <ChartList
       title="Trending Episodes"

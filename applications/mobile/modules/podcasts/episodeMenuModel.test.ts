@@ -7,6 +7,7 @@ import {
   menuLayout,
   queuedLine,
   showMenuLayout,
+  undoDownloads,
 } from "./episodeMenuModel"
 import { rowActions } from "./rowSwipe"
 
@@ -207,6 +208,23 @@ describe("menuLayout", () => {
     expect(downloadIcon("retry")).toBe("arrow.down.circle")
     expect(downloadIcon("cancel")).toBe("xmark.circle")
     expect(downloadIcon("delete")).toBe("trash")
+  })
+})
+
+describe("undoDownloads", () => {
+  it("brings back what archiving deleted or stopped", () => {
+    expect(undoDownloads(false, "delete")).toBe(true)
+    expect(undoDownloads(false, "cancel")).toBe(true)
+  })
+
+  it("downloads nothing that was not on the phone or on its way", () => {
+    expect(undoDownloads(false, "download")).toBe(false)
+    expect(undoDownloads(false, "retry")).toBe(false)
+    expect(undoDownloads(false, null)).toBe(false)
+  })
+
+  it("downloads nothing when Unarchive is taken back", () => {
+    expect(undoDownloads(true, "delete")).toBe(false)
   })
 })
 

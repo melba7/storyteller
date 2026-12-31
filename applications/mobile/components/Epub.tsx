@@ -150,11 +150,12 @@ export function Epub({
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
 
-  // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
-  // closes, as iOS's own menu does; the words stay selected.
+  // When an iPhone Duo opens, a phone turns or another chapter comes up, the words move away from
+  // under the menu. It closes, as iOS's own menu does; the words stay selected.
+  const chapter = locator.href
   useEffect(() => {
     setMenu(null)
-  }, [width, height])
+  }, [width, height, chapter])
 
   const dispatch = useAppDispatch()
 

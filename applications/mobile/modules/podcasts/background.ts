@@ -80,19 +80,20 @@ async function refreshInForeground() {
 }
 
 if (Podcasts !== null) {
-  // The first screen's shows and episodes are read now, while the app is still starting (not
-  // when iOS starts the app in the background for a task).
+  // Not when iOS starts the app in the background for a task.
   if (AppState.currentState !== "background") {
-    import("./warmUp")
-      .then(({ warmUp }) => warmUp())
-      .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
     // The last played episode is loaded now, so the mini player is in the tab bar from the
-    // first frame. It is safe to ask twice: the mini player asks again when it opens.
+    // first frame. It is safe to ask twice: the mini player asks again when it opens. It comes
+    // first, because the library's file answers one read after the other.
     import("./playerInstance")
       .then(({ player }) => player.restoreLast())
       .catch((cause: unknown) =>
         console.warn("Couldn't restore the last episode", cause),
       )
+    // The first screen's shows and episodes are read now, while the app is still starting.
+    import("./warmUp")
+      .then(({ warmUp }) => warmUp())
+      .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
     // The skip button's seconds are read now, so it never shows the default ones first.
     import("./playbackSettingsStore")
       .then(({ getPlaybackSettings }) => getPlaybackSettings())

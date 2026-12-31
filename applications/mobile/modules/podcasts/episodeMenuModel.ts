@@ -3,6 +3,7 @@
 // What the menu of an episode offers and in which order. It is the same menu for the "…" of a row,
 // a long press on it, the bars and the big cards. It starts with what the row's two swipes do. The
 // screen binds each id to what it does.
+import { type DownloadAction } from "./downloads"
 
 export type MenuItemId =
   | "save"
@@ -58,6 +59,17 @@ export type MenuFacts = {
   download: { title: string; destructive: boolean; icon: string } | null
   /** Extra entries for an added file, in their own group after Archive. */
   extra?: MenuItem[]
+}
+
+/**
+ * Whether taking back "Archive" has to download the episode again: archiving deletes its download, or
+ * ends one that still runs. `download` is what its download entry does, null when it has none.
+ */
+export function undoDownloads(
+  archived: boolean,
+  download: DownloadAction | null,
+): boolean {
+  return !archived && (download === "delete" || download === "cancel")
 }
 
 const PLAY_NEXT: MenuItem = {

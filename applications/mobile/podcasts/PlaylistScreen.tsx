@@ -2,11 +2,9 @@
 import { Stack, useRouter, useSegments } from "expo-router"
 import { ListMusic } from "lucide-react-native"
 
-import { Text } from "@/components/ui/text"
 import {
   PLAYLIST_PAGE_LIMIT,
   followedOnly,
-  pageCapped,
   rulesUnderTitle,
 } from "@/modules/podcasts/playlistRules"
 import { type Playlist } from "@/modules/podcasts/playlists"
@@ -70,16 +68,10 @@ export function PlaylistScreen({
         </Stack.Toolbar.MenuAction>,
       ]}
       // The page reads only the first episodes, so Select All and its actions reach only these.
-      footer={
-        pageCapped(playlist.rules, episodes.data?.length ?? 0) ? (
-          <Text
-            variant="caption"
-            className="text-muted-foreground py-6 text-center"
-          >
-            {`Only the first ${PLAYLIST_PAGE_LIMIT} episodes are shown.`}
-          </Text>
-        ) : undefined
-      }
+      limit={{
+        count: PLAYLIST_PAGE_LIMIT,
+        words: `Only the first ${PLAYLIST_PAGE_LIMIT} episodes are shown.`,
+      }}
     />
   )
 }

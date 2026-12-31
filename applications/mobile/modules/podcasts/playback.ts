@@ -150,7 +150,7 @@ export interface PlaybackDeps {
     notify: boolean,
   ): Promise<void>
   saveArtworkColor(showId: string, color: string): Promise<void>
-  lastPlayedEpisode(): Promise<StoredEpisode | null>
+  lastPlayed(): Promise<{ episode: StoredEpisode; show: Show | null } | null>
   getShow(id: string): Promise<Show | null>
   getEpisode(id: string): Promise<StoredEpisode | null>
   setInterval(callback: () => void, ms: number): unknown
@@ -503,10 +503,9 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function showLast() {
-    const episode = await deps.lastPlayedEpisode()
-    if (!episode || view.episode) return
-    const show = await deps.getShow(episode.showId)
-    if (view.episode) return
+    const last = await deps.lastPlayed()
+    if (!last || view.episode) return
+    const { episode, show } = last
     set({
       episode,
       show,

@@ -1,9 +1,10 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
-import { PixelRatio, View } from "react-native"
+import { View } from "react-native"
 
 import { PlayCircle } from "@/apple-look/PlayCircle"
 import { SPACE } from "@/apple-look/look"
 import { PLAY_LINE, playLineWords } from "@/apple-look/tileRules"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { Text } from "@/components/ui/text"
 import { capsuleLook } from "@/modules/podcasts/episodeRowLook"
 import {
@@ -11,7 +12,6 @@ import {
   lineBeside,
   tileLine,
 } from "@/modules/podcasts/latestShelf"
-import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EpisodePeek } from "./EpisodePeek"
@@ -19,6 +19,7 @@ import { pressEpisode, useEpisodeStatus } from "./PlayButton"
 import { PressableScale } from "./PressableScale"
 import { tap } from "./haptics"
 import { useEpisodeSpeed } from "./useListenSpeed"
+import { useMinuteNow } from "./useMinuteNow"
 import { TILE_MAX_SCALE } from "./useTileScale"
 
 /**
@@ -32,8 +33,9 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
   const status = useEpisodeStatus(episode.id)
   const speed = useEpisodeSpeed(episode, show)
   const { progress } = capsuleLook(episode, speed)
-  const line =
-    progress === null ? tile.eyebrow : tileLine(episode, minuteNow(), speed)
+  const now = useMinuteNow()
+  const line = progress === null ? tile.eyebrow : tileLine(episode, now, speed)
+  const fontScale = useFontScale()
   const title =
     status !== "idle" ? "text-primary" : played ? "text-muted-foreground" : ""
   return (
@@ -70,7 +72,7 @@ export function LatestTile({ tile, size }: { tile: Tile; size: number }) {
                 {lineBeside(
                   line,
                   playLineWords(size),
-                  Math.min(TILE_MAX_SCALE, PixelRatio.getFontScale()),
+                  Math.min(TILE_MAX_SCALE, fontScale),
                 )}
               </Text>
             </View>

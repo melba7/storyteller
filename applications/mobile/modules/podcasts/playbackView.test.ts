@@ -82,7 +82,7 @@ function setup(last: StoredEpisode | null = null) {
     native: native as unknown as NativePlayer,
     savePlayback: vi.fn<PlaybackDeps["savePlayback"]>(() => Promise.resolve()),
     saveArtworkColor: vi.fn(() => Promise.resolve()),
-    lastPlayedEpisode: vi.fn(() => Promise.resolve(last)),
+    lastPlayed: vi.fn(() => Promise.resolve(last && { episode: last, show })),
     getShow: vi.fn(() => Promise.resolve<Show | null>(show)),
     getEpisode: vi.fn(() => Promise.resolve<StoredEpisode | null>(null)),
     setInterval: vi.fn((callback: () => void, ms: number) => {
