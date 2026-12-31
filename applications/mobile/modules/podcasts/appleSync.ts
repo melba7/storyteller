@@ -25,6 +25,7 @@ import {
   appliedKey,
   dueShows,
   feedKey,
+  keyInFeed,
   parseAppleExport,
   planFollows,
   planPlayedOnce,
@@ -60,12 +61,13 @@ async function episodesOnPhone(
 ): Promise<Set<string>> {
   const have = new Set<string>()
   for (const show of feedShows(library)) {
-    if (!finishedFeeds.has(feedKey(show.feedUrl))) continue
+    const key = feedKey(show.feedUrl)
+    if (!finishedFeeds.has(key)) continue
     for (const row of await rows(
       "SELECT guid FROM episodes WHERE show_id = ?",
       [show.id],
     )) {
-      have.add(appliedKey(show.feedUrl, String(row["guid"])))
+      have.add(keyInFeed(key, String(row["guid"])))
     }
   }
   return have
@@ -172,7 +174,7 @@ async function syncOnce(): Promise<void> {
     await saveList(PENDING_KEY, once.pending)
     return marked
   })
-  if (changed > 0 || followed > 0) notifyLibraryChanged()
+  if (changed > 0 || followed > 0) notifyLibraryChanged(followed > 0)
   setAppleSyncStatus({
     reading: false,
     readAt: Date.now(),

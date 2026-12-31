@@ -28,6 +28,41 @@ public enum TranscriptSearch {
   /// Lower case, accents folded, apostrophes dropped, other punctuation as a space, spaces
   /// collapsed and trimmed.
   public static func normalise(_ text: String) -> String {
+    if let plain = plainBytes(text) { return String(decoding: plain, as: UTF8.self) }
+    return folded(text)
+  }
+
+  /// What `normalise` makes of a text with only the letters, digits and punctuation of English,
+  /// which nearly every line is, or nil for any other text. It goes by bytes and not by
+  /// characters, so it is many times quicker.
+  static func plainBytes(_ text: String) -> [UInt8]? {
+    var kept: [UInt8] = []
+    kept.reserveCapacity(text.utf8.count)
+    var gap = false
+    var bytes = text.utf8.makeIterator()
+    while let byte = bytes.next() {
+      switch byte {
+      case UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "0")...UInt8(ascii: "9"),
+        UInt8(ascii: "A")...UInt8(ascii: "Z"):
+        if gap, !kept.isEmpty { kept.append(space) }
+        gap = false
+        // This bit makes a capital letter a small one, and every digit has it already.
+        kept.append(byte | 0x20)
+      case UInt8(ascii: "'"): break
+      case 0..<0x80: gap = true
+      case 0xE2:
+        // U+2010 to U+2027: dashes, quotation marks (two of them are apostrophes) and dots.
+        guard bytes.next() == 0x80, let last = bytes.next(), 0x90...0xA7 ~= last else { return nil }
+        if last != 0x98, last != 0x99 { gap = true }
+      default: return nil
+      }
+    }
+    return kept
+  }
+
+  private static let space = UInt8(ascii: " ")
+
+  static func folded(_ text: String) -> String {
     let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
       .lowercased()
     var kept = ""
@@ -53,10 +88,33 @@ public enum TranscriptSearch {
 
   /// The indexes of the matching lines, and whether they hold the words as a phrase.
   static func matchingLines(_ words: [String], in lines: [TranscriptLine]) -> (lines: [Int], phrase: Bool) {
-    let tokens = lines.map { normalise($0.text).split(separator: " ").map(String.init) }
-    let phrase = tokens.indices.filter { containsPhrase(tokens[$0], words) }
+    let spoken = lines.map { wholeWords($0.text) }
+    let together = wholeWords(words.joined(separator: " "))
+    let phrase = spoken.indices.filter { holds(spoken[$0], together) }
     if !phrase.isEmpty { return (phrase, true) }
-    return (tokens.indices.filter { index in words.allSatisfy { tokens[index].contains($0) } }, false)
+    let apart = words.map(wholeWords)
+    return (
+      spoken.indices.filter { index in apart.allSatisfy { holds(spoken[index], $0) } }, false)
+  }
+
+  /// The normalised words of a text with a space before and after each, so that one text holds
+  /// another only as whole words.
+  private static func wholeWords(_ text: String) -> [UInt8] {
+    let words =
+      plainBytes(text) ?? Array(folded(text).precomposedStringWithCanonicalMapping.utf8)
+    return [space] + words + [space]
+  }
+
+  /// Whether `line` has `words` in it somewhere.
+  private static func holds(_ line: [UInt8], _ words: [UInt8]) -> Bool {
+    guard line.count >= words.count else { return false }
+    return line.withUnsafeBufferPointer { line in
+      words.withUnsafeBufferPointer { words in
+        (0...(line.count - words.count)).contains { start in
+          words.indices.allSatisfy { line[start + $0] == words[$0] }
+        }
+      }
+    }
   }
 
   /// The first `hitsPerEpisode` of these lines as hits, with the lines around them.
@@ -70,10 +128,12 @@ public enum TranscriptSearch {
     }
   }
 
-  /// The hits of each episode that has any, stopping once `hitsInAll` are found.
+  /// The hits of each episode that has any, stopping once `hitsInAll` are found: a lazy sequence
+  /// reads no episode after that.
   public static func search(
-    _ query: String, episodes: [(id: String, lines: [TranscriptLine])]
+    _ query: String, episodes: some Sequence<(id: String, lines: [TranscriptLine])>
   ) -> [EpisodeHits] {
+    guard queryWords(query) != nil else { return [] }
     var found: [EpisodeHits] = []
     var count = 0
     for episode in episodes {
@@ -85,14 +145,5 @@ public enum TranscriptSearch {
       count += hits.count
     }
     return found
-  }
-
-  private static func containsPhrase(_ line: [String], _ words: [String]) -> Bool {
-    guard !words.isEmpty, line.count >= words.count else { return false }
-    for start in 0...(line.count - words.count)
-    where Array(line[start..<(start + words.count)]) == words {
-      return true
-    }
-    return false
   }
 }

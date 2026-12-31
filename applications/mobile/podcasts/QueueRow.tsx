@@ -31,6 +31,7 @@ import { DownloadSign } from "./DownloadSign"
 import { DOWNLOAD_TITLES } from "./EpisodeMenu"
 import { OrderRowLook, type RowColors } from "./RowLook"
 import { pressDownload, useDownload } from "./useDownloads"
+import { useMinuteNow } from "./useMinuteNow"
 
 /** Where a row's words start: the picture and the gap after it. The separators start there. */
 export const QUEUE_TEXT_INSET = ORDER_WORDS
@@ -59,11 +60,12 @@ export function QueueRowContent({
   colors: QueueColors
 }) {
   const download = useDownload(item.id)
+  const now = useMinuteNow()
   return (
     <OrderRowLook
       uri={item.artworkUrl ?? null}
       title={item.title}
-      text={queueMetaText(item, episode, speed, Date.now())}
+      text={queueMetaText(item, episode, speed, now)}
       sign={
         download ? (
           <DownloadSign info={download} colors={colors} inLine />

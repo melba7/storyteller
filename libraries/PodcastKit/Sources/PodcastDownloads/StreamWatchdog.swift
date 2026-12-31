@@ -12,6 +12,24 @@ public enum StreamWatchdog {
   /// Seconds after play started that the player may wait before the plain address plays instead.
   public static let seconds: Double = 8
 
+  /// When a start is looked at, in seconds. The last look ends the wait; the ones before it only
+  /// when it `isHopeless`.
+  public static let looks: [Double] = [2, 4, seconds]
+
+  /// How much faster than so far an early look takes the line to be. The first second goes into
+  /// making the connection, and a play that leaves its download too early skips no ads.
+  public static let faith: Double = 3
+
+  /// Whether the download will be short of the byte the player waits for when the wait is over,
+  /// also at `faith` times the speed of the `arrived` bytes that came in `elapsed` seconds.
+  public static func isHopeless(
+    waitingAt offsets: [Int64], available: Int64, arrived: Int64, elapsed: Double
+  ) -> Bool {
+    guard let furthest = offsets.max(), elapsed > 0 else { return false }
+    let canCome = Double(max(0, arrived)) / elapsed * faith * (seconds - elapsed)
+    return Double(furthest - available) > canCome
+  }
+
   /// How far the clock must move, in seconds, to count as playing.
   public static let movedBy: Double = 0.5
 

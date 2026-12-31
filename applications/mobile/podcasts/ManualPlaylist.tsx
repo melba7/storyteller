@@ -84,19 +84,16 @@ export function ManualPlaylist({
 
   // A drag still waiting to be saved is saved when the screen goes, not lost.
   const pending = useRef<string[] | null>(null)
-  const playlistId = useRef(playlist.id)
-  playlistId.current = playlist.id
   useEffect(
     () => () => {
       if (timer.current) clearTimeout(timer.current)
       if (pending.current) {
-        saveItemOrder(playlistId.current, pending.current).catch(
-          (cause: unknown) =>
-            console.warn("Couldn't save the playlist's order", cause),
+        saveItemOrder(playlist.id, pending.current).catch((cause: unknown) =>
+          console.warn("Couldn't save the playlist's order", cause),
         )
       }
     },
-    [],
+    [playlist.id],
   )
 
   function reorder(next: string[]) {

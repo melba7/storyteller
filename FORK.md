@@ -68,6 +68,11 @@ Files and folders that belong to the fork, which upstream never touches:
   book with missing or broken files throws, in words for the listener. It is in
   upstream's Readium module, because `BookService.swift` throws it (see the
   touch points below).
+- `applications/mobile/modules/readium/ios/LofiSentences.swift`: the sentences
+  of a read-along book without the same work ten thousand times over: the
+  addresses of their files, their places in a chapter, and opening a book with
+  them as the text they are stored as. It is there because `BookService.swift`
+  uses it.
 - `applications/mobile/lofi/`: the React Native UI of the sounds, and the code
   behind the fixes on the Books side that the touch points below call:
   `bookOpenFailure.ts` ends a book's loading when opening it fails,
@@ -228,20 +233,26 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   another reader than the one they belong to. The covers take the login of a new
   sign-in (`store/localApi.ts`).
 - A status that was changed on the phone stays until the server has been told of
-  it: `database/statuses.ts` (1 marker), `database/serverBooks.ts`,
+  it: `database/statuses.ts` (2 markers), `database/serverBooks.ts`,
   `store/listeners/listBooksListener.ts` and
-  `store/listeners/positionSyncListener.ts` (3). A book that is begun or
-  finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`).
-- `applications/mobile/store/listeners/bookImportedListener.ts` (2 markers): a
+  `store/listeners/positionSyncListener.ts` (12). A book that is begun or
+  finished on the phone is marked there too (`lofi/statusFollowsPlace.ts`), and
+  that stays until the server has heard of the place (`lofi/keptRows.ts`).
+- Which places in books the servers are told of (`lofi/tellPlaces.ts`):
+  `store/listeners/positionSyncListener.ts` sends only those that changed, the
+  last one first, and all of them once a minute, and leaves a server without an
+  answer alone until the next round. `store/listeners/bookOpenListener.ts` asks
+  for the place from another device while a book opens.
+- `applications/mobile/store/listeners/bookImportedListener.ts` (3 markers): a
   book that another app opens leads into the tabs, with Books in them, and its
-  page opens there.
+  page opens there. An import that fails leaves nothing behind.
 - `applications/mobile/store/store.ts` (2 markers): imports
   `lofi/readerFollow.ts` for its listeners. With the narration stopped, it finds
   the clip at the top of each page you turn to, the same way the app keeps the
   audio in step with the page, and hands it to the atmosphere, which plays the
   scene from there and never from further down the page. It also imports the
   podcasts background task, which iOS may start the app for.
-- `applications/mobile/store/listeners/bookOpenListener.ts` (11 markers) and
+- `applications/mobile/store/listeners/bookOpenListener.ts` (19 markers) and
   `applications/mobile/store/slices/bookshelfSlice.ts` (5 markers): a book
   opened again while its first open still loads (two quick taps, or a screen
   that mounts twice) gets the full load, and keeps its loading flag until then,
@@ -269,8 +280,15 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
 - Menus: `components/ui/menu.tsx` (1 marker) takes its button from
   `apple-look/MenuView.tsx`. With Expo's own button, the tap that closed a menu
   also landed on the page under it.
-- Broken books: `modules/readium/ios/BookService.swift` (5 markers) and
-  `modules/readium/ios/EPUBView.swift` (27 markers). Missing files, an import
+- A read-along book's sentences, ten thousand in a long book:
+  `bookOpenListener.ts` leaves them the text they are stored as
+  (`lofi/openSentences.ts`, `modules/readium/src/ReadiumModule.ts` with 1
+  marker), and `modules/readium/ios/BookService.swift`, `ReadiumModule.swift` (4
+  markers) and `STMediaOverlays.swift` (1) no longer make an address for each of
+  them or read the chapter again at every sentence that is spoken
+  (`LofiSentences.swift`).
+- Broken books: `modules/readium/ios/BookService.swift` (11 markers) and
+  `modules/readium/ios/EPUBView.swift` (28 markers). Missing files, an import
   that is no EPUB and a reader with no open book ended the app; now they throw
   `LofiBrokenBook` or are skipped. The bookmark button also looks for the
   bookmark's sentence on the page, a new highlight's words are no longer
@@ -287,22 +305,24 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   when it only gets higher or lower it keeps its first line
   (`LofiReaderPage.swift` and `LofiFirstLine.swift`, run by the tests in
   `apple-look/reader/`). A page the reader has turned is told to the app also
-  when the sentence from before is still on it. `app/(root)/read/[uuid].tsx` (14
+  when the sentence from before is still on it. `app/(root)/read/[uuid].tsx` (23
   markers) has the reading theme's paper and a way back while a book opens or
-  will not open, offers the recap, and stays as it is behind its sheets and the
-  player. `lib/pose.ts` (1 marker) tells the reader that an iPhone Duo is open
-  by its window, and by the hinge only for the two seconds after a fold
-  (`apple-look/fold.ts`).
+  will not open, offers the recap, keeps the page locked when the app comes
+  back, and stays as it is behind its sheets and the player. `lib/pose.ts` (1
+  marker) tells the reader that an iPhone Duo is open by its window, and by the
+  hinge only for the two seconds after a fold (`apple-look/fold.ts`).
 - The Books library's data: `database/books.ts` (8 markers),
-  `database/serverBooks.ts` (5), `store/localApi.ts` (3), `store/serverApi.ts`
-  (3), `store/persistence/files.ts` (3), `store/actions.ts` (1),
-  `hooks/useAvailableFormats.ts` (1) and in `store/listeners/`
-  `downloadListener.ts` (1), `listBooksListener.ts` (3), `playerListeners.ts`
-  and `serverListeners.ts` (1). Removing a server keeps what belongs to you,
-  authors are matched by name, covers are kept outside the image cache, a
-  stopped download ends instead of hanging, and a sync no longer stops at one
-  odd book. The download queue is upstream's from 2.13 with this version's
-  downloader, so take upstream's file when 2.13 is merged.
+  `database/serverBooks.ts` (6), `database/servers.ts` (1), `store/localApi.ts`
+  (4), `store/serverApi.ts` (3), `store/persistence/files.ts` (3),
+  `store/actions.ts` (1), `hooks/useAvailableFormats.ts` (1) and in
+  `store/listeners/` `downloadListener.ts` (1), `listBooksListener.ts` (5),
+  `playerListeners.ts` and `serverListeners.ts` (1). Removing a server keeps
+  what belongs to you, authors are matched by name, covers are kept outside the
+  image cache, a stopped download ends instead of hanging, and a sync no longer
+  stops at one odd book. A book that was deleted on the server from the phone
+  does not come back with a late list (`lofi/deletedBooks.ts`). The download
+  queue is upstream's from 2.13 with this version's downloader, so take
+  upstream's file when 2.13 is merged.
 - Light and dark: `store/listeners/themeListener.ts` (2 markers) gives the
   reader's two themes the colours of the chosen reading themes, which no longer
   colour the rest of the app, and sets the look of the app's window.
@@ -322,7 +342,7 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   counts below zero.
 - `applications/mobile/vitest.config.mts` (1 marker): runs the tests in
   `apple-look/` and `lofi/` too.
-- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (29
+- `applications/mobile/modules/readium/ios/AudiobookPlayerActor.swift` (32
   markers): the narration hold. When the atmosphere swells at a big scene
   change, the bridge stops the narrator at the end of the sentence for under a
   second (0.8 s by default, switchable in Settings) and then carries on. These
@@ -342,7 +362,9 @@ markers, and `tools/fork/touchpoints.json` lists them with their marker counts:
   the sleep timer, the book's end, a lost Bluetooth or car route that stopped it
   and unload clear it), and the interruption handler resumes the book after a
   call only when it was playing, as Apple asks. Before, a paused book could
-  start by itself when a call ended.
+  start by itself when a call ended. Three more lines are for the change from
+  one file of a book to the next: a voice that is about to play goes on playing,
+  the first sentence of the new file is told, and so is its start.
 
 The Expo module needs no touch point: it starts with the app and follows the
 narrator through `LofiNarratorBridge.swift`.

@@ -3,10 +3,19 @@
 // Reading and saving playlists, and the episodes a smart playlist's rules take. Not imported
 // by any test, because op-sqlite is native; the SQL is in playlistSql.ts and playlistRules.ts.
 import { notifyLibraryChanged } from "./changes"
-import { database, fullEpisode, listEpisodesByIds, listShows, rows } from "./db"
-import { type Show, type StoredEpisode, episodeFromRow } from "./library"
+import {
+  database,
+  fullEpisode,
+  listEpisodesByIds,
+  listEpisodesInOrder,
+  listShows,
+  rows,
+} from "./db"
+import { type Show, type StoredEpisode, listEpisodeFromRow } from "./library"
 import { type PlaylistEntry, resolveItems, snapshotOf } from "./manualPlaylist"
 import {
+  filterDownloaded,
+  playlistCountQuery,
   playlistIdsQuery,
   playlistQuery,
   serializeRules,
@@ -51,41 +60,64 @@ export async function savePlaylist(playlist: Playlist): Promise<void> {
     playlist.createdAt,
     playlist.kind,
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 export async function deletePlaylist(id: string): Promise<void> {
   const db = await database()
   await db.execute(DELETE_PLAYLIST_SQL, [id])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /**
- * The episodes a smart playlist's rules take, in its order. The "downloaded" rule is not
- * applied here (the database doesn't know): see filterDownloaded. A `limit` caps the rows
- * (see playlistQuery).
+ * The first `limit` episodes a smart playlist takes, in its order. The database does not know what is
+ * on the phone (`onPhone`): where the rules ask for it, the ids are read first, and then only the
+ * episodes that stay, not the whole library with its notes.
  */
 export async function smartEpisodes(
   playlist: Pick<Playlist, "rules" | "sort">,
-  now: number = Date.now(),
-  limit?: number,
+  onPhone: ReadonlySet<string>,
+  limit: number,
 ): Promise<StoredEpisode[]> {
-  const { sql, params } = playlistQuery(
-    playlist.rules,
-    playlist.sort,
-    now,
-    limit,
-  )
-  return (await rows(sql, params)).map(episodeFromRow)
+  const { rules, sort } = playlist
+  if (rules.downloaded !== "any") {
+    const all = await smartEpisodeIds(playlist)
+    const taken = filterDownloaded(all, rules, onPhone).slice(0, limit)
+    return listEpisodesInOrder(taken.map(({ id }) => id))
+  }
+  const { sql, params } = playlistQuery(rules, sort, Date.now(), limit)
+  return (await rows(sql, params)).map(listEpisodeFromRow)
 }
 
-/** The ids of those episodes, in the same order: enough to count them without reading them. */
+/**
+ * The ids of all episodes a smart playlist's rules take, in its order, and which of them are played.
+ * The "downloaded" rule is still to be applied: see filterDownloaded.
+ */
 export async function smartEpisodeIds(
-  playlist: Pick<Playlist, "rules" | "sort">,
+  { rules, sort }: Pick<Playlist, "rules" | "sort">,
   now: number = Date.now(),
-): Promise<{ id: string }[]> {
-  const { sql, params } = playlistIdsQuery(playlist.rules, playlist.sort, now)
-  return (await rows(sql, params)).map((row) => ({ id: String(row["id"]) }))
+): Promise<{ id: string; played: boolean }[]> {
+  const { sql, params } = playlistIdsQuery(rules, sort, now)
+  return (await rows(sql, params)).map((row) => ({
+    id: String(row["id"]),
+    played: row["played"] === 1,
+  }))
+}
+
+/** How many episodes a smart playlist takes. Where what is on the phone decides, the ids of them. */
+export type SmartCount = number | { id: string }[]
+
+/** One read of the counts of these smart playlists, in their order (its key is smartCountsKey). */
+export function smartCounts(
+  playlists: readonly Pick<Playlist, "rules" | "sort">[],
+): Promise<SmartCount[]> {
+  return Promise.all(
+    playlists.map(async (playlist) => {
+      if (playlist.rules.downloaded !== "any") return smartEpisodeIds(playlist)
+      const { sql, params } = playlistCountQuery(playlist.rules, Date.now())
+      return Number((await rows(sql, params))[0]?.["n"] ?? 0)
+    }),
+  )
 }
 
 // MARK: Hand-filled playlists
@@ -104,7 +136,7 @@ export async function addToPlaylist(
     snapshotOf(await fullEpisode(episode), show),
     Date.now(),
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 export async function removeFromPlaylist(
@@ -113,7 +145,7 @@ export async function removeFromPlaylist(
 ): Promise<void> {
   const db = await database()
   await db.execute(REMOVE_ITEM_SQL, [playlistId, episodeId])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /** Keeps the order of a playlist's items: the ids in their new order. */
@@ -127,7 +159,7 @@ export async function saveItemOrder(
       await tx.execute(SET_ITEM_POSITION_SQL, [position, playlistId, id])
     }
   })
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /** A hand-filled playlist's episodes in order, ready to show and play. */

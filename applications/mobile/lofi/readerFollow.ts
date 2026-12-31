@@ -1,9 +1,11 @@
 // LOFI-FORK: lets the atmosphere sounds follow the pages while you read a
 // readaloud book on screen with the narration stopped (see FORK.md).
 // store/store.ts imports this file once, for its listeners and for those of sleepShake.ts,
-// continueBook.ts, refusedServers.ts, shelfPlaces.ts and statusFollowsPlace.ts.
+// continueBook.ts, refusedServers.ts, shelfPlaces.ts, statusFollowsPlace.ts and the bookcase's
+// hiddenBooks.ts.
 import { AppState } from "react-native"
 
+import "@/apple-look/bookcase/hiddenBooks"
 import { logger } from "@/logger"
 import { LofiScore } from "@/modules/lofi-score"
 import { ReaderSession } from "@/modules/lofi-score/readerSession"
@@ -43,6 +45,27 @@ export function readerShown(bookUuid: string) {
  */
 export function readerHidden() {
   session.hidden(Date.now())
+}
+
+let watching: Promise<() => boolean> | null = null
+
+/**
+ * Whether a podcast plays: the sounds of the pages stay out of it, and end when one starts. The
+ * podcasts' player is loaded with the first page turn, not with the store.
+ */
+async function podcastPlays(): Promise<boolean> {
+  watching ??= import("@/modules/podcasts/playerInstance").then(
+    ({ player }) => {
+      const plays = () => player.getView().isPlaying
+      let played = plays()
+      player.subscribe(() => {
+        if (plays() && !played) void LofiScore?.readerStopped()
+        played = plays()
+      })
+      return plays
+    },
+  )
+  return (await watching)()
 }
 
 /**
@@ -86,7 +109,7 @@ startAppListening({
         )
         .unwrap()
       const clip = await getClip(book, format, locator, positions)
-      if (!clip) return
+      if (!clip || (await podcastPlays())) return
       await LofiScore.readerReached(bookUuid, clip.relativeUrl, clip.start)
     } catch (error) {
       logger.error(`Lofi atmosphere, following the page: ${String(error)}`)

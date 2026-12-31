@@ -52,7 +52,7 @@ export function useSleepTimer(): SleepTimerState {
 
 /** The time now, read again every second while `running`. */
 export function useNow(running: boolean): number {
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!running) return
     setNow(Date.now())

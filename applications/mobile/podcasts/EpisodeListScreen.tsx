@@ -1,7 +1,7 @@
 // LOFI-FORK: the podcasts section's screens (see FORK.md).
 import { Stack } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
-import { type ReactElement, type ReactNode, useCallback, useMemo } from "react"
+import { type ReactElement, useCallback, useMemo } from "react"
 import { FlatList } from "react-native"
 
 import { Text } from "@/components/ui/text"
@@ -11,7 +11,6 @@ import { groupByDay } from "@/modules/podcasts/history"
 import { type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
 import { listFacts } from "@/modules/podcasts/playlistLook"
-import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { EmptyState } from "./EmptyState"
 import { EpisodeRow } from "./EpisodeRow"
@@ -21,6 +20,7 @@ import { TRY_AGAIN, useFreeHeight } from "./ListState"
 import { RowsSkeleton } from "./RowsSkeleton"
 import { SelectionBar, SelectionSpacer } from "./SelectionBar"
 import { type Query, useLibraryQuery, useShows } from "./hooks"
+import { useMinuteNow } from "./useMinuteNow"
 import { usePageFrame } from "./usePageFrame"
 import { type Selection, useSelection } from "./useSelection"
 import { useShowMap } from "./useShowMap"
@@ -68,8 +68,8 @@ interface ListProps {
   onPlay?: () => void
   /** What a playlist's rules take, under the facts. */
   words?: string | undefined
-  /** What stands under the last row. */
-  footer?: ReactNode
+  /** The most episodes the list reads, and what stands under the last of them. */
+  limit?: { count: number; words: string }
 }
 
 /**
@@ -131,7 +131,7 @@ function EpisodeList({
   empty,
   onPlay,
   words,
-  footer,
+  limit,
   beside,
   selection,
 }: ListProps & { beside?: Beside | undefined; selection?: Selection }) {
@@ -146,7 +146,8 @@ function EpisodeList({
   )
   const own = useOwnSigns(source)
   // To the minute, so "Today" turns into "Yesterday" though the same rows are read again.
-  const now = days ? minuteNow() : 0
+  const minute = useMinuteNow()
+  const now = days ? minute : 0
   const items = useMemo<Item[]>(
     () =>
       days
@@ -232,7 +233,14 @@ function EpisodeList({
       }
       ListFooterComponent={
         <>
-          {footer}
+          {limit && (episodes.data?.length ?? 0) >= limit.count ? (
+            <Text
+              variant="caption"
+              className="text-muted-foreground py-6 text-center"
+            >
+              {limit.words}
+            </Text>
+          ) : null}
           {selection?.on ? <SelectionSpacer /> : null}
         </>
       }

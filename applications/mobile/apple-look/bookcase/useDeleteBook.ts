@@ -4,6 +4,7 @@ import { Alert } from "react-native"
 
 import { showToast } from "@/apple-look/Toast"
 import { type BookWithRelations } from "@/database/books"
+import { bookWasDeleted } from "@/lofi/deletedBooks"
 import { useAppDispatch } from "@/store/appState"
 import { localApi } from "@/store/localApi"
 import { serverApi } from "@/store/serverApi"
@@ -11,6 +12,7 @@ import { type UUID } from "@/uuid"
 
 import { hideBook, showBook } from "./bookcase"
 import { changeBookcase } from "./bookcaseStore"
+import { type Failure, deletingProblem, mayBeGone } from "./serverDeletion"
 
 /** The server's own "delete a book" (DELETE /api/v2/books/:id), which upstream's app never calls. */
 const deletingApi = serverApi.injectEndpoints({
@@ -63,6 +65,41 @@ export function useDeleteBook() {
     })
   }
 
+  /** Asks the server for its books: one that is no longer there was deleted, whatever it said. */
+  async function isGone(bookUuid: UUID, serverUuid: UUID) {
+    const { data } = await dispatch(
+      serverApi.endpoints.listBooks.initiate(
+        { serverUuid },
+        { forceRefetch: true, subscribe: false },
+      ),
+    )
+    return data ? !data.some(({ uuid }) => uuid === bookUuid) : false
+  }
+
+  async function deleteForGood(book: BookWithRelations, serverUuid: UUID) {
+    showToast({ text: "Deleting…" })
+    const { error } = await dispatch(
+      deletingApi.endpoints.deleteServerBook.initiate(
+        { bookUuid: book.uuid, serverUuid },
+        { track: false },
+      ),
+    )
+    const failure = error as Failure | undefined
+    if (
+      failure &&
+      !(mayBeGone(failure) && (await isGone(book.uuid, serverUuid)))
+    ) {
+      showToast({ text: deletingProblem(failure) })
+      return
+    }
+    bookWasDeleted(book.uuid)
+    const text = await deleteHere(book).then(
+      () => "Deleted from the Server",
+      () => "Deleted from the server, but it is still on this phone.",
+    )
+    showToast({ text })
+  }
+
   function fromServer(book: BookWithRelations, serverUuid: UUID) {
     Alert.alert(
       `Delete “${book.title}” for Good?`,
@@ -72,29 +109,7 @@ export function useDeleteBook() {
         {
           text: "Delete for Good",
           style: "destructive",
-          onPress: () => {
-            dispatch(
-              deletingApi.endpoints.deleteServerBook.initiate({
-                bookUuid: book.uuid,
-                serverUuid,
-              }),
-            )
-              .unwrap()
-              .then(
-                () =>
-                  deleteHere(book)
-                    .then(() => showToast({ text: "Deleted from the Server" }))
-                    .catch(() =>
-                      showToast({
-                        text: "Deleted from the server, but it is still on this phone.",
-                      }),
-                    ),
-                () =>
-                  showToast({
-                    text: "The server didn’t delete it. Your account may not be allowed to.",
-                  }),
-              )
-          },
+          onPress: () => void deleteForGood(book, serverUuid),
         },
       ],
     )

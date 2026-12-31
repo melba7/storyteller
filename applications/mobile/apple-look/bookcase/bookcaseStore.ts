@@ -1,8 +1,9 @@
 // LOFI-FORK: the bookcase's shelves and order, kept on the phone (see docs/PLAN.md BS1, FORK.md).
 //
 // Kept in AsyncStorage like the podcasts' ride length (no database change). One copy is shared by
-// every page. A failure to read gives the empty bookcase; a failure to save keeps the change for as
-// long as the app runs.
+// every page. A change waits for what was kept, so that it never takes the place of all of it; after
+// a failure to read it is tried again with the next change. A failure to save keeps the change for
+// as long as the app runs.
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import { useSyncExternalStore } from "react"
 
@@ -10,32 +11,47 @@ import { EMPTY_BOOKCASE, type SavedBookcase, readBookcase } from "./bookcase"
 
 const KEY = "books.bookcase"
 
+type Change = (saved: SavedBookcase) => SavedBookcase
+
 let current = EMPTY_BOOKCASE
-let started = false
-/** Something was changed before the first read answered, so that read is not used. */
-let changed = false
+let reading: "not yet" | "now" | "done" = "not yet"
+/** What was changed before the bookcase was read. */
+let waiting: Change[] = []
 const listeners = new Set<() => void>()
 
 function publish(next: SavedBookcase) {
+  if (next === current) return
   current = next
   for (const listener of [...listeners]) listener()
 }
 
-function start() {
-  if (started) return
-  started = true
+function keep() {
+  AsyncStorage.setItem(KEY, JSON.stringify(current)).catch((cause: unknown) => {
+    console.warn("Couldn't keep the bookcase", cause)
+  })
+}
+
+function read() {
+  if (reading !== "not yet") return
+  reading = "now"
   AsyncStorage.getItem(KEY).then(
     (raw) => {
-      if (!changed) publish(readBookcase(raw))
+      reading = "done"
+      const kept = readBookcase(raw)
+      const next = waiting.reduce((saved, change) => change(saved), kept)
+      waiting = []
+      publish(next)
+      if (next !== kept) keep()
     },
-    () => {
-      started = false
+    (cause: unknown) => {
+      reading = "not yet"
+      console.warn("Couldn't read the bookcase", cause)
     },
   )
 }
 
 function subscribe(listener: () => void) {
-  start()
+  read()
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -45,16 +61,17 @@ function subscribe(listener: () => void) {
 const get = () => current
 
 /** Shows the change at once and keeps it. */
-export function changeBookcase(
-  change: (saved: SavedBookcase) => SavedBookcase,
-) {
-  changed = true
+export function changeBookcase(change: Change) {
   const next = change(current)
-  if (next === current) return
+  if (reading === "done") {
+    if (next === current) return
+    publish(next)
+    keep()
+    return
+  }
+  waiting.push(change)
   publish(next)
-  AsyncStorage.setItem(KEY, JSON.stringify(next)).catch((cause: unknown) => {
-    console.warn("Couldn't keep the bookcase", cause)
-  })
+  read()
 }
 
 export function useSavedBookcase(): SavedBookcase {

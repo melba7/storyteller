@@ -58,6 +58,8 @@ export default function BookScreen() {
     stays && // LOFI-FORK
     !isAudioLoading
   useRecapOffer(book, format, "text", showEpub && !covered) // LOFI-FORK
+  // LOFI-FORK: the page is made anew when the app comes back, and stays as locked as it was
+  const [locked, setLocked] = useState(false)
 
   useEffect(() => {
     dispatch(bookshelfSlice.actions.bookOpened({ bookUuid: uuid, format }))
@@ -99,6 +101,8 @@ export default function BookScreen() {
           locator={locator}
           covered={covered} // LOFI-FORK
           sheetCloses={closes} // LOFI-FORK
+          locked={locked} // LOFI-FORK
+          onLocked={setLocked} // LOFI-FORK
         />
       )}
     </ReaderTheme>

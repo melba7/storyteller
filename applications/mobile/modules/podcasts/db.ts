@@ -15,12 +15,12 @@ import { rememberUnsubscribed } from "./appleMemory"
 import { notifyLibraryChanged, wordsVersion } from "./changes"
 import { deleteDownloads } from "./downloadsNative"
 import {
+  LAST_LISTENED_SHOW_SQL,
   LAST_LISTENED_SQL,
   RECORD_LISTEN_SQL,
   SHOW_ACTIVITY_SQL,
   SHOW_EPISODES_SQL,
 } from "./episodeSql"
-import { rankEpisodes } from "./fuzzySearch"
 import {
   type Show,
   type StoredEpisode,
@@ -35,13 +35,15 @@ import { relatedWordsFor } from "./relatedWordsNative"
 import { migrationStatements } from "./schema"
 import {
   type EpisodeHit,
-  SEARCH_INDEX_SQL,
+  SEARCH_NOTES_SQL,
+  SEARCH_TITLES_SQL,
   SEARCH_LIMIT,
   hitFromRow,
   hitsByIdsQuery,
 } from "./search"
 import { createSearchIndex } from "./searchIndex"
 import { removeManyFromUpNext } from "./upNextNative"
+import { rankEpisodes } from "./wordIndex"
 
 let opened: Promise<DB> | null = null
 
@@ -56,6 +58,8 @@ export function database(): Promise<DB> {
           : `${IOS_DOCUMENT_PATH}/SQLite`,
     })
     await db.execute("PRAGMA foreign_keys = ON")
+    // As Books' file has it. A read that looks at every episode takes a third of the time.
+    await db.execute("PRAGMA mmap_size = 268435456")
     const result = await db.execute("PRAGMA user_version")
     const version = Number(result.rows[0]?.["user_version"] ?? 0)
     const statements = migrationStatements(version)
@@ -115,7 +119,7 @@ export async function saveOwnOrder(ids: string[]): Promise<void> {
       ])
     }
   })
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 export async function getShow(id: string): Promise<Show | null> {
@@ -158,19 +162,31 @@ export async function listEpisodesByIds(
   return found.map(episodeFromRow)
 }
 
+/** The same, in the order of the ids. */
+export async function listEpisodesInOrder(
+  ids: readonly string[],
+): Promise<StoredEpisode[]> {
+  const found = await listEpisodesByIds(ids)
+  const byId = new Map(found.map((episode) => [episode.id, episode]))
+  return ids.flatMap((id) => byId.get(id) ?? [])
+}
+
 export async function getEpisode(id: string): Promise<StoredEpisode | null> {
   const found = await rows("SELECT * FROM episodes WHERE id = ?", [id])
   return found[0] ? episodeFromRow(found[0]) : null
 }
 
 const searchIndex = createSearchIndex(
-  () => rows(SEARCH_INDEX_SQL),
+  {
+    titles: () => rows(SEARCH_TITLES_SQL),
+    notes: (after) => rows(SEARCH_NOTES_SQL, [after]),
+  },
   wordsVersion,
 )
 
 /** Reads the words of all episodes now, for a field one is about to type into. */
 export function readSearchAhead(): void {
-  searchIndex.docs().catch(() => {})
+  searchIndex.all().catch(() => {})
 }
 
 /**
@@ -180,7 +196,7 @@ export function readSearchAhead(): void {
 export function onceNotesAreIn(then: () => void): () => void {
   if (searchIndex.whole()) return () => {}
   let wanted = true
-  searchIndex.docs().then(
+  searchIndex.all().then(
     () => {
       if (wanted) then()
     },
@@ -192,7 +208,7 @@ export function onceNotesAreIn(then: () => void): () => void {
 }
 
 /**
- * Episodes of followed shows that match what was typed, best first (see fuzzySearch.ts).
+ * Episodes of followed shows that match what was typed, best first (see wordIndex.ts).
  * Typos, the start of a word, the show's name and nearly the same words are allowed. It does not
  * wait for the notes: until they are in, the titles and the shows answer (`onceNotesAreIn`).
  */
@@ -207,7 +223,7 @@ export async function searchEpisodes(
   let ids = rankEpisodes(input, titles, limit, related)
   // Without a title that fits, "nothing found" has to wait for the notes.
   if (ids.length === 0 && !searchIndex.whole()) {
-    ids = rankEpisodes(input, await searchIndex.docs(), limit, related)
+    ids = rankEpisodes(input, await searchIndex.all(), limit, related)
   }
   if (ids.length === 0) return []
   const query = hitsByIdsQuery(ids)
@@ -244,10 +260,23 @@ export async function savePlayback(
   if (notify) notifyLibraryChanged(false)
 }
 
-/** The episode played most recently, for the mini player after the app restarts. */
-export async function lastPlayedEpisode(): Promise<StoredEpisode | null> {
-  const found = await rows(LAST_LISTENED_SQL)
-  return found[0] ? episodeFromRow(found[0]) : null
+/**
+ * The episode played most recently and its show, for the mini player after the app restarts. Both are
+ * asked for at once: the file answers one read after the other, and the start has many more.
+ */
+export async function lastPlayed(): Promise<{
+  episode: StoredEpisode
+  show: Show | null
+} | null> {
+  const [[episode], [show]] = await Promise.all([
+    rows(LAST_LISTENED_SQL),
+    rows(LAST_LISTENED_SHOW_SQL),
+  ])
+  if (!episode) return null
+  return {
+    episode: episodeFromRow(episode),
+    show: show ? showFromRow(show) : null,
+  }
 }
 
 /** Keeps the main colour of a show's artwork, worked out once by the player. */
@@ -260,7 +289,7 @@ export async function saveArtworkColor(
     color,
     showId,
   ])
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /**

@@ -1,6 +1,7 @@
 // LOFI-FORK: the podcasts section's smart playlists (see FORK.md).
 import { describe, expect, it } from "vitest"
 
+import { listColumns } from "./episodeSql"
 import {
   AUTO_DOWNLOAD_LIMIT,
   DEFAULT_RULES,
@@ -11,9 +12,9 @@ import {
   rulesUnderTitle,
   filterDownloaded,
   followedOnly,
-  pageCapped,
   parseRules,
   parseSort,
+  playlistCountQuery,
   playlistDownloads,
   playlistIdsQuery,
   playlistQuery,
@@ -38,7 +39,7 @@ function rules(patch: Partial<PlaylistRules>): PlaylistRules {
 function pick(
   patch: Partial<PlaylistRules>,
   sort: PlaylistSort = "newest",
-  limit?: number,
+  limit = PLAYLIST_PAGE_LIMIT,
 ) {
   const db = openTestDatabase()
   addShow(db, "s1")
@@ -86,12 +87,14 @@ function pick(
 }
 
 describe("playlistIdsQuery", () => {
-  it("has the same WHERE, params and order as the full query, and selects only the id", () => {
+  it("has the same WHERE, params and order as the full query, and only the id and played", () => {
     for (const sort of ["newest", "oldest", "shortest", "longest"] as const) {
       const patch = { showIds: ["s1", "s2"], played: ["unplayed" as const] }
-      const full = playlistQuery(rules(patch), sort, NOW)
+      const full = playlistQuery(rules(patch), sort, NOW, 9)
       const ids = playlistIdsQuery(rules(patch), sort, NOW)
-      expect(ids.sql).toBe(full.sql.replace("SELECT *", "SELECT id"))
+      expect(`${ids.sql} LIMIT 9`).toBe(
+        full.sql.replace(listColumns(), "id, played"),
+      )
       expect(ids.params).toEqual(full.params)
     }
   })
@@ -102,7 +105,10 @@ describe("playlistIdsQuery", () => {
     addEpisode(db, { id: "a", show_id: "s1", published_at: NOW - 3 })
     addEpisode(db, { id: "b", show_id: "s1", published_at: NOW - 1 })
     const { sql, params } = playlistIdsQuery(rules({}), "newest", NOW)
-    expect(db.prepare(sql).all(...params)).toEqual([{ id: "b" }, { id: "a" }])
+    expect(db.prepare(sql).all(...params)).toEqual([
+      { id: "b", played: 0 },
+      { id: "a", played: 0 },
+    ])
   })
 
   it("reads the table once when no rule narrows the episodes down", () => {
@@ -128,21 +134,27 @@ describe("playlistQuery with a limit", () => {
     expect(pick({}, "newest", 2)).toEqual(["fresh", "week"])
     expect(playlistQuery(rules({}), "newest", NOW, 2).sql).toMatch(/LIMIT 2$/)
   })
+})
 
-  it("reads everything without a limit, and when the downloaded rule filters afterwards", () => {
-    expect(playlistQuery(rules({}), "newest", NOW).sql).not.toMatch(/LIMIT/)
-    expect(
-      playlistQuery(rules({ downloaded: "downloaded" }), "newest", NOW, 2).sql,
-    ).not.toMatch(/LIMIT/)
-  })
-
-  it("says when the page may show only the first episodes", () => {
-    expect(pageCapped(rules({}), PLAYLIST_PAGE_LIMIT)).toBe(true)
-    expect(pageCapped(rules({}), PLAYLIST_PAGE_LIMIT - 1)).toBe(false)
-    // The downloaded rule reads every row, so nothing is left out.
-    expect(
-      pageCapped(rules({ downloaded: "downloaded" }), PLAYLIST_PAGE_LIMIT),
-    ).toBe(false)
+describe("playlistCountQuery", () => {
+  it("counts the episodes the other queries take", () => {
+    const db = openTestDatabase()
+    addShow(db, "s1")
+    addEpisode(db, { id: "a", show_id: "s1", published_at: NOW - 3 })
+    addEpisode(db, { id: "b", show_id: "s1", played: 1 })
+    addEpisode(db, { id: "c", show_id: "s1", archived: 1 })
+    for (const patch of [
+      {},
+      { played: ["played" as const] },
+      { release: "week" as const },
+      { showIds: [] },
+    ]) {
+      const count = playlistCountQuery(rules(patch), NOW)
+      const ids = playlistIdsQuery(rules(patch), "newest", NOW)
+      expect(db.prepare(count.sql).get(...count.params)).toEqual({
+        n: db.prepare(ids.sql).all(...ids.params).length,
+      })
+    }
   })
 })
 

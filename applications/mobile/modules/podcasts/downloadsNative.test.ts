@@ -25,6 +25,7 @@ describe("startDownload", () => {
       "en",
       "s1",
       "https://a.test/e1.jpg",
+      "https://a.test/e1.json",
     )
     expect(download).toHaveBeenCalledWith(
       "e1",
@@ -34,6 +35,7 @@ describe("startDownload", () => {
       "en",
       "s1",
       "https://a.test/e1.jpg",
+      "https://a.test/e1.json",
     )
   })
 
@@ -45,6 +47,7 @@ describe("startDownload", () => {
       "https://a.test/e1.mp3",
       "audio/mpeg",
       false,
+      null,
       null,
       null,
       null,

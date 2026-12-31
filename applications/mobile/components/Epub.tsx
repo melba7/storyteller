@@ -67,6 +67,9 @@ type Props = {
   covered?: boolean
   /** A sheet stands in front of the page without dimming it: a tap on the page only closes it. */
   sheetCloses?: boolean
+  /** Only the lock answers a touch (apple-look/reader/TouchLock.tsx). */
+  locked: boolean
+  onLocked: (locked: boolean) => void
 }
 
 const forwardNavKeyCodes = [93, 117]
@@ -83,6 +86,8 @@ export function Epub({
   locator,
   covered = false,
   sheetCloses = false,
+  locked,
+  onLocked,
 }: Props) {
   const shouldKeepAwake = useAppSelector(getShouldKeepReaderAwake)
 
@@ -144,14 +149,13 @@ export function Epub({
   )
 
   const [menu, setMenu] = useState<ReaderMenu | null>(null)
-  // While the lock is on, only the lock answers a touch (apple-look/reader/TouchLock.tsx).
-  const [locked, setLocked] = useState(false)
 
-  // When an iPhone Duo opens or a phone turns, the words move away from under the menu. It
-  // closes, as iOS's own menu does; the words stay selected.
+  // When an iPhone Duo opens, a phone turns or another chapter comes up, the words move away from
+  // under the menu. It closes, as iOS's own menu does; the words stay selected.
+  const chapter = locator.href
   useEffect(() => {
     setMenu(null)
-  }, [width, height])
+  }, [width, height, chapter])
 
   const dispatch = useAppDispatch()
 
@@ -394,7 +398,7 @@ export function Epub({
             setMenu(null)
             void epubViewRef.current?.clearSelection()
           }
-          setLocked(lock)
+          onLocked(lock)
         }}
       />
     </View>

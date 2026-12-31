@@ -47,6 +47,9 @@ struct ShowPlaybackState {
   /// Where the outro begins for the loaded episode, if it has one.
   var outroStart: Double?
   var outroHandled = false
+  /// The place the listener moved to last, or chose to start from. The outro's start may not be
+  /// known yet, so whether it lies in the outro is asked later.
+  var chosenPlace: Double?
 }
 
 @MainActor
@@ -57,6 +60,7 @@ extension PodcastPlayer {
       ?? ShowPlaybackSettings()
     showState.settings = settings
     showState.outroHandled = false
+    showState.chosenPlace = nil
     speed = ShowRules.speed(show: settings.speed, player: showState.listenerSpeed)
     // The player still holds the last episode here, so its length would be the wrong one. The
     // outro is worked out once the new item has loaded (endAtOutroIfReached).
@@ -91,7 +95,10 @@ extension PodcastPlayer {
   func endAtOutroIfReached() {
     guard !showState.outroHandled, showState.settings.outroSeconds > 0, wantsToPlay else { return }
     if showState.outroStart == nil { refreshOutro() }
-    guard ShowRules.shouldEnd(position: position, outroStart: showState.outroStart) else { return }
+    guard
+      ShowRules.shouldEnd(
+        position: position, outroStart: showState.outroStart, chosen: showState.chosenPlace)
+    else { return }
     showState.outroHandled = true
     if let duration = currentDuration { noteSaved(.skipping, audioSeconds: duration - position) }
     player.pause()

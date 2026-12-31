@@ -28,6 +28,7 @@ import { useEpisodeColumn } from "./EpisodeSection"
 import { EpisodeStatusLine } from "./EpisodeStatusLine"
 import { EpisodeTranscript } from "./EpisodeTranscript"
 import { SFIcon } from "./SFIcon"
+import { useMinuteNow } from "./useMinuteNow"
 import { usePageFrame } from "./usePageFrame"
 
 /** Between the buttons and the line that is there while something happens to the episode. */
@@ -90,7 +91,7 @@ export function EpisodeBody({
   const tone = useTone()
   const { left, right } = usePageFrame()
   const column = useEpisodeColumn()
-  const line = episodeLine(episode, Date.now())
+  const line = episodeLine(episode, useMinuteNow())
   return (
     <View
       className="items-center"

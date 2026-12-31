@@ -7,8 +7,10 @@ import { SheetRow } from "@/apple-look/reader/SheetRow"
 import { chapterTimes } from "@/apple-look/reader/chapterTimes"
 import { useReaderFormSheetScrollPaddingBottom } from "@/components/toolbarItems/readerFormSheetLayout"
 import { type BookWithRelations } from "@/database/books"
+import { describeError } from "@/describeError"
 import { isSameChapter } from "@/links"
 import { contentsPlace } from "@/lofi/bookPlace"
+import { logger } from "@/logger"
 import {
   type ReadiumLink,
   type ReadiumLocator,
@@ -77,13 +79,14 @@ export function TableOfContents({
   const findPlace = async (link: ReadiumLink) => {
     if (openingRef.current) return null
     openingRef.current = true
-    let place: ReadiumLocator | null = null
-    try {
-      place = await contentsPlace(book, format, link)
-    } finally {
-      // With a place the sheet closes.
-      if (!place) openingRef.current = false
-    }
+    const place = await contentsPlace(book, format, link).catch(
+      (error: unknown) => {
+        logger.error(`A chapter was not found: ${describeError(error)}`)
+        return null
+      },
+    )
+    // With a place the sheet closes.
+    if (!place) openingRef.current = false
     return place
   }
 

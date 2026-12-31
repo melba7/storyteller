@@ -77,6 +77,28 @@ describe("the app's screens", () => {
     ).toEqual(filesWith(/<NativeTabs\b/))
   })
 
+  it("lay out the bookcase in one step too", () => {
+    const own =
+      /\b(?:useWindowDimensions|useSafeAreaInsets|useVerticalBarEdgeIOS)\(/
+    expect(
+      filesWith(own).filter((path) =>
+        /^apple-look\/(?:bookcase|books)\//.test(path),
+      ),
+    ).toEqual([])
+  })
+
+  it("take a touch for a tap only where the finger stayed", () => {
+    // gesture-handler 3.3 knows no limit of its own: a finger that slid over a book opened it, and
+    // one that pulled the player down from its seek bar jumped to another place first.
+    const taps = [...SCREENS, ...HOOKS].flatMap(([path, code]) =>
+      [...code.matchAll(/Gesture\.Tap\(\)[^]*?(?:\.onEnd|\.onStart)\(/g)].map(
+        ([tap]) => ({ path, near: tap.includes(".maxDistance(") }),
+      ),
+    )
+    expect(taps.length).toBeGreaterThan(2)
+    expect(taps.filter(({ near }) => !near)).toEqual([])
+  })
+
   it("ask for the text size alone where they need no more", () => {
     // `useWindowDimensions` has it too, but draws what asks anew for every new size of the window.
     // Rows, tiles, headings and bars asked so, and an iPhone Duo that was opened drew all four tabs

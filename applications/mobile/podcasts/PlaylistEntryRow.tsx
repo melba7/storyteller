@@ -17,6 +17,7 @@ import { ChosenGround } from "./ChosenGround"
 import { type Beside } from "./ListPage"
 import { PlaylistRowSwipe } from "./QueueRowSwipe"
 import { OrderRowLook } from "./RowLook"
+import { useMinuteNow } from "./useMinuteNow"
 
 /**
  * Takes an episode out of a playlist, and gives back what puts it in again at its place: `order` is
@@ -57,6 +58,7 @@ export function PlaylistEntryRow({
 }) {
   const router = useRouter()
   const segments = useSegments()
+  const now = useMinuteNow()
   const { episode, show, inLibrary } = entry
 
   function open() {
@@ -92,7 +94,7 @@ export function PlaylistEntryRow({
         <OrderRowLook
           uri={episode.imageUrl ?? show?.imageUrl ?? null}
           title={episode.title}
-          text={entryDetails(entry, Date.now())}
+          text={entryDetails(entry, now)}
         />
       </PlaylistRowSwipe>
     </ChosenGround>

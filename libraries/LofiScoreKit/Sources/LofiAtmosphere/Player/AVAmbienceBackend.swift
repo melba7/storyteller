@@ -199,6 +199,13 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
         // used up: the player plays queued files back to back with no gap.
         scheduleLoop(slot, on: player, file: file, token: token)
         scheduleLoop(slot, on: player, file: file, token: token)
+        try startNode(player, in: graph)
+    }
+
+    /// `play()` on an engine that is not running ends the app, and iOS stops the engine on a
+    /// thread of its own when headphones come or go, so it is asked right before.
+    private func startNode(_ player: AVAudioPlayerNode, in graph: Graph) throws {
+        guard graph.engine.isRunning else { throw AmbienceError.engineNotRunning }
         player.play()
     }
 
@@ -256,7 +263,7 @@ public final class AVAmbienceBackend: AmbienceBackend, @unchecked Sendable {
         withLock { onceGeneration += 1 }
         oncePlayer.volume = min(1, max(0, gain))
         oncePlayer.scheduleFile(file, at: nil, completionHandler: nil)
-        oncePlayer.play()
+        try startNode(oncePlayer, in: graph)
     }
 
     public func stopOnce(fade: TimeInterval) {

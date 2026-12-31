@@ -100,6 +100,19 @@ final class AdSkipperTests: XCTestCase {
     XCTAssertNotNil(skipper.reached(position: 100.1, rate: 1, duration: 1000, now: 0))
   }
 
+  func testAnAdFoundAroundAStepForwardIsLeft() {
+    // Skip forward was tapped in an ad nobody knew yet, and landed in it again.
+    var stepped = skipper([])
+    stepped.seeked(to: 42)
+    stepped.steppedForward()
+    let skip = stepped.replace(file: file([ad(0, 60)]), playhead: 46, duration: 1000, now: 0)
+    XCTAssertEqual(skip?.target, 60)
+    // Someone who went there with the seek bar hears it.
+    var sought = skipper([])
+    sought.seeked(to: 42)
+    XCTAssertNil(sought.replace(file: file([ad(0, 60)]), playhead: 46, duration: 1000, now: 0))
+  }
+
   func testSeekingPastAnAdLeavesItAlone() {
     var skipper = skipper([ad(100, 160)])
     skipper.seeked(to: 500)

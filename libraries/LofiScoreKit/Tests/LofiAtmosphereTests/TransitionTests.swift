@@ -238,6 +238,52 @@ final class TransitionTests: XCTestCase {
         XCTAssertGreaterThan(h.gain("street.wav"), 0)
     }
 
+    func testAMoveIsHeardOnTheWordsThatSayIt() throws {
+        var street = Self.scene("p2", .outdoors, Self.street.layers, transition: .leaveThroughDoor)
+        street.transitionAt = 0.5
+        let h = try Harness([(0, Self.party), (10, street)])
+        h.settle(upTo: 10)
+        let partyGain = h.gain("party.wav")
+
+        // "They talked on for a while, and then he opened the door", eight seconds long.
+        h.player.sentenceDidStart(globalSentenceIndex: 10, duration: 8)
+        h.scheduler.advance(by: 3.5)
+        XCTAssertEqual(h.played, [])
+        XCTAssertEqual(h.gain("street.wav"), 0, "the door is still shut")
+        XCTAssertEqual(h.gain("party.wav"), partyGain, accuracy: 0.001)
+        XCTAssertEqual(h.muffle("party.wav"), 0)
+
+        h.scheduler.advance(by: 2.6)
+        XCTAssertEqual(h.played, ["open.wav"])
+        XCTAssertGreaterThan(h.gain("street.wav"), 0, "the street comes in through the open door")
+        XCTAssertEqual(h.muffle("party.wav"), 0)
+
+        h.scheduler.advance(by: 1.5)
+        XCTAssertEqual(h.played, ["open.wav", "close.wav"])
+        XCTAssertEqual(h.muffle("party.wav"), 1, accuracy: 0.01, "and the door shuts on the party")
+    }
+
+    func testAMoveThatWaitsForItsWordsLetsAFadeThatRunsGoOn() throws {
+        var street = Self.scene("p2", .outdoors, Self.street.layers, transition: .leaveThroughDoor)
+        street.transitionAt = 0
+        var car = Self.scene("p4", .vehicle, Self.car.layers, transition: .boardVehicle)
+        car.transitionAt = 0.8
+        let h = try Harness([(0, Self.party), (10, street), (11, car)])
+        h.settle(upTo: 10)
+        h.player.sentenceDidStart(globalSentenceIndex: 10, duration: 3)
+        h.scheduler.advance(by: 3)
+        // The street is still coming in when "a while later he climbed into the car" begins.
+        var last = h.gain("street.wav")
+        h.player.sentenceDidStart(globalSentenceIndex: 11, duration: 10)
+        for tick in 1...20 {
+            h.scheduler.advance(by: 0.1)
+            let now = h.gain("street.wav")
+            XCTAssertEqual(now, last, accuracy: 0.05, "a jump at \(tick)")
+            XCTAssertGreaterThanOrEqual(now, last, "it still comes in")
+            last = now
+        }
+    }
+
     func testBoardingACarShutsTheDoorAndStartsTheEngineBeforeTheRideBegins() throws {
         // No transition in the track: boarding is inferred from the street to the car.
         let h = try Harness([(0, Self.street), (10, Self.car)])

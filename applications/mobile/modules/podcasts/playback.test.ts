@@ -84,7 +84,7 @@ function setup(last: StoredEpisode | null = null) {
     native: native as unknown as NativePlayer,
     savePlayback: vi.fn<PlaybackDeps["savePlayback"]>(() => Promise.resolve()),
     saveArtworkColor: vi.fn(() => Promise.resolve()),
-    lastPlayedEpisode: vi.fn(() => Promise.resolve(last)),
+    lastPlayed: vi.fn(() => Promise.resolve(last && { episode: last, show })),
     getShow: vi.fn(() => Promise.resolve<Show | null>(show)),
     getEpisode: vi.fn((_id: string) =>
       Promise.resolve<StoredEpisode | null>(null),
@@ -1048,6 +1048,42 @@ describe("keeping the place", () => {
     state(0, false)
     state(300, false)
     expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 300, false, true)
+  })
+
+  it("keeps an episode that an outro skip ended played when the next one starts", async () => {
+    const { playback, deps, handlers, state } = setup()
+    await playback.playEpisode(episode(), show)
+    state(470, true)
+    handlers.onPlaybackEnded?.({
+      episodeId: "e1",
+      position: 600,
+      duration: 600,
+      played: true,
+    })
+    state(470, false)
+    await playback.playEpisode(episode({ id: "e2" }), show)
+    expect(deps.savePlayback).toHaveBeenLastCalledWith("e1", 600, true, true)
+  })
+
+  it("asks for the saved place and the way to play at once, before the sound", async () => {
+    const { playback, native, deps } = setup()
+    let answer: (saved: StoredEpisode | null) => void = () => {}
+    deps.getEpisode.mockReturnValueOnce(
+      new Promise((resolve) => {
+        answer = resolve
+      }),
+    )
+    deps.playThroughDownload.mockReturnValueOnce(true)
+    const played = playback.playEpisode(episode(), show)
+    await vi.waitFor(() =>
+      expect(deps.playThroughDownload).toHaveBeenCalledTimes(1),
+    )
+    expect(native.load).not.toHaveBeenCalled()
+    answer(episode({ positionSeconds: 50 }))
+    await played
+    expect(native.load).toHaveBeenCalledWith(
+      expect.objectContaining({ savedPosition: 50, playThroughDownload: true }),
+    )
   })
 
   it("does not save again the place a seek has just saved", async () => {

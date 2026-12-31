@@ -2,12 +2,14 @@
 import { LegendList } from "@legendapp/list/react-native"
 import { TriangleAlert } from "lucide-react-native"
 import { type ComponentProps, type ReactNode, useMemo } from "react"
-import { RefreshControl, View, useWindowDimensions } from "react-native"
+import { RefreshControl, View } from "react-native"
 
 import { GridSkeleton } from "@/apple-look/GridSkeleton"
 import { useInTabs } from "@/apple-look/InTabs"
 import { PageTitle } from "@/apple-look/PageTitle"
+import { useWindowFrame } from "@/apple-look/WindowFrame"
 import { SPACE } from "@/apple-look/look"
+import { useFontScale } from "@/apple-look/useFontScale"
 import { useGridPlace } from "@/apple-look/useGridPlace"
 import { Text } from "@/components/ui/text"
 import { type BookWithRelations } from "@/database/books"
@@ -102,7 +104,8 @@ export function BooksGrid({
   /** The author or the series that the page is about, which no line under a cover repeats. */
   about?: About | undefined
 }) {
-  const { height, fontScale } = useWindowDimensions()
+  const { height } = useWindowFrame()
+  const fontScale = useFontScale()
   const { refreshing, refresh, problem } = useRefreshBooks()
   // The books on the phone are not read yet, so an empty list says nothing about them.
   const { isSuccess, isError } = useListBooksQuery()

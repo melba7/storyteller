@@ -12,7 +12,6 @@ import { colorOf } from "@/apple-look/tone"
 import { type BookWithRelations } from "@/database/books"
 import { useAvailableFormats } from "@/hooks/useAvailableFormats"
 import { useIsFocused } from "@/hooks/useIsFocused"
-import { useListAllServerBooks } from "@/hooks/useListAllServerBooks"
 import { PLAIN_PAGE } from "@/modules/podcasts/showPage"
 import { EmptyState } from "@/podcasts/EmptyState"
 import { useEpisodeTop } from "@/podcasts/EpisodePane"
@@ -109,13 +108,11 @@ function Page({
   const focused = useIsFocused()
   useColorUnderBars(focused ? page : null)
   const available = useAvailableFormats(book)
-  const { refetch } = useListAllServerBooks()
   const act = useBookActions(book, {
     // The page of a book that goes closes first. Otherwise it stays.
     onRemove: (wholeBook) => {
       if (wholeBook) goBack()
     },
-    onRemoved: refetch,
   })
   const [getServerBook, { isLoading }] = useLazyGetServerBookQuery()
   const { serverUuid } = book

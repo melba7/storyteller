@@ -8,7 +8,7 @@ import { Text } from "@/components/ui/text"
 import { type ShelfEntry } from "@/modules/podcasts/home"
 import { agoLabel, cardLabel } from "@/modules/podcasts/homeLook"
 import { type Show } from "@/modules/podcasts/library"
-import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
+import { sameProps } from "@/modules/podcasts/sameProps"
 
 import { Artwork } from "./Artwork"
 import { EpisodeEnd, EpisodePill } from "./EpisodeButtons"
@@ -17,6 +17,7 @@ import { MenuPeek } from "./EpisodePeek"
 import { PressableScale } from "./PressableScale"
 import { ShelfRoom } from "./ShelfRoom"
 import { useDownloadState } from "./useDownloads"
+import { useMinuteNow } from "./useMinuteNow"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 import { useTileScale } from "./useTileScale"
@@ -124,7 +125,7 @@ export function ContinueShelf({
   const { width, gap, step } = useShelfTile("row")
   const row = useRestingCard<FlatList<ShelfEntry>>(step)
   const height = useRowHeight()
-  const now = minuteNow()
+  const now = useMinuteNow()
   const started = useMemo(
     () => entries.filter((entry) => showById.has(entry.episode.showId)),
     [entries, showById],

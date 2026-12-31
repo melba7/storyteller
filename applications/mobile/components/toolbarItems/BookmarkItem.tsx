@@ -7,6 +7,7 @@ import Animated, {
   useSharedValue,
   withSpring,
 } from "react-native-reanimated"
+import { useStore } from "react-redux"
 import { useCSSVariable } from "uniwind"
 
 import { Button } from "@/components/ui/button"
@@ -15,7 +16,7 @@ import { type Bookmark } from "@/database/bookmarks"
 import { cn } from "@/lib/utils"
 import { buildAudiobookLocator } from "@/modules/readium"
 import { SFIcon } from "@/podcasts/SFIcon"
-import { useAppSelector } from "@/store/appState"
+import { type RootState, useAppSelector } from "@/store/appState"
 import {
   useCreateBookmarkMutation,
   useDeleteBookmarksMutation,
@@ -83,15 +84,13 @@ export function BookmarkItem({
   const bookmarkScale = useSharedValue(1)
   const bookmarkRotation = useSharedValue(0)
 
-  const position = useAppSelector(getPosition)
-  const currentTrack = useAppSelector(getCurrentTrack)
-  const tracks = useAppSelector(getTracks)
+  const store = useStore<RootState>()
 
   const buttonAnimatedStyle = useAnimatedStyle((): ViewStyle => ({
-    transform: [{ scale: bookmarkScale.value }],
+    transform: [{ scale: bookmarkScale.get() }],
   }))
   const iconAnimatedStyle = useAnimatedStyle((): ViewStyle => ({
-    transform: [{ rotate: `${bookmarkRotation.value}deg` }],
+    transform: [{ rotate: `${bookmarkRotation.get()}deg` }],
   }))
 
   if (!bookUuid) return null
@@ -101,11 +100,10 @@ export function BookmarkItem({
   const showActive = activeBookmarks.length > 0
 
   const runBookmarkConfirmationAnimation = () => {
-    // oxlint-disable-next-line react-compiler/react-compiler -- this writes to shared values, not to a returned object
-    bookmarkScale.value = BOOKMARK_CONFIRMATION_SCALE
-    bookmarkScale.value = withSpring(1, BOOKMARK_SCALE_SPRING)
-    bookmarkRotation.value = -BOOKMARK_WIGGLE_DEGREES
-    bookmarkRotation.value = withSpring(0, BOOKMARK_WIGGLE_SPRING)
+    bookmarkScale.set(BOOKMARK_CONFIRMATION_SCALE)
+    bookmarkScale.set(withSpring(1, BOOKMARK_SCALE_SPRING))
+    bookmarkRotation.set(-BOOKMARK_WIGGLE_DEGREES)
+    bookmarkRotation.set(withSpring(0, BOOKMARK_WIGGLE_SPRING))
   }
 
   return (
@@ -124,9 +122,16 @@ export function BookmarkItem({
               bookmarkUuids: activeBookmarks.map((bookmark) => bookmark.uuid),
             })
           } else {
+            // Read at the tap: it is another place with each second of the voice.
+            const now = store.getState()
+            const currentTrack = getCurrentTrack(now)
             const locatorForCreate = isStandaloneAudiobook
               ? currentTrack
-                ? buildAudiobookLocator(tracks, currentTrack, position)
+                ? buildAudiobookLocator(
+                    getTracks(now),
+                    currentTrack,
+                    getPosition(now),
+                  )
                 : undefined
               : book?.position?.locator
 

@@ -132,21 +132,27 @@ public protocol HeadTranscribing: AnyObject, Sendable {
       var yielded: AVAudioFramePosition = 0
       while remaining > 0 {
         let count = AVAudioFrameCount(min(AVAudioFramePosition(chunk), remaining))
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: count) else {
-          throw TranscriptError.failed("Not enough memory to read the audio")
+        // Each second's buffer goes at once. The converter hands it to Objective-C, which may keep
+        // those of a whole piece, about 100 MB, until the loop is over.
+        let read = try autoreleasepool { () throws -> AVAudioFrameCount in
+          guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: count) else {
+            throw TranscriptError.failed("Not enough memory to read the audio")
+          }
+          // A copy of a file that is still downloading may end inside what its header promises:
+          // for it a read error is the end of the audio.
+          do {
+            try audio.read(into: buffer, frameCount: count)
+          } catch where tolerant {
+            return 0
+          }
+          guard buffer.frameLength > 0 else { return 0 }
+          let converted = try convert(buffer, with: converter, to: target)
+          yielded += AVAudioFramePosition(converted.frameLength)
+          continuation.yield(AnalyzerInput(buffer: converted))
+          return buffer.frameLength
         }
-        // A copy of a file that is still downloading may end inside what its header promises:
-        // for it a read error is the end of the audio.
-        do {
-          try audio.read(into: buffer, frameCount: count)
-        } catch where tolerant {
-          break
-        }
-        if buffer.frameLength == 0 { break }
-        remaining -= AVAudioFramePosition(buffer.frameLength)
-        let converted = try convert(buffer, with: converter, to: target)
-        yielded += AVAudioFramePosition(converted.frameLength)
-        continuation.yield(AnalyzerInput(buffer: converted))
+        if read == 0 { break }
+        remaining -= AVAudioFramePosition(read)
       }
       return Double(yielded) / target.sampleRate
     }

@@ -47,6 +47,9 @@ export const MAX_BIG_BYTES = 40_000_000
 /** The teaching files run at most this often (milliseconds). */
 export const TEACHING_EVERY_MS = 10 * 60 * 1000
 
+/** The same while the Mac marks nothing any more (`macIsSilent` in macExchange.ts). */
+export const SILENT_EVERY_MS = 12 * 60 * 60 * 1000
+
 export type TeachingListed = { sha256: string; bytes: number }
 export type TeachingList = Partial<Record<TeachingName, TeachingListed>>
 
@@ -170,15 +173,28 @@ export function showTableText(
 }
 
 /** Whether a run may start: the first one, or ten minutes since the last (or the clock moved back). */
-export function dueForTeaching(last: number | null, now: number): boolean {
-  return last === null || now < last || now - last >= TEACHING_EVERY_MS
+export function dueForTeaching(
+  last: number | null,
+  now: number,
+  silent = false,
+): boolean {
+  const every = silent ? SILENT_EVERY_MS : TEACHING_EVERY_MS
+  return last === null || now < last || now - last >= every
 }
 
 /** At Play the exchange runs at most this often (milliseconds). */
 export const PLAY_EVERY_MS = 60 * 1000
 
-/** Whether a Play may start a run: the first one, or a minute since the last (or the clock moved back). */
-export function dueForPlay(last: number | null, now: number): boolean {
+/**
+ * Whether a Play may start a run: the first one, or a minute since the last (or the clock moved
+ * back). While the Mac is silent there is nothing to fetch, so Play is left alone.
+ */
+export function dueForPlay(
+  last: number | null,
+  now: number,
+  silent = false,
+): boolean {
+  if (silent) return false
   return last === null || now < last || now - last >= PLAY_EVERY_MS
 }
 

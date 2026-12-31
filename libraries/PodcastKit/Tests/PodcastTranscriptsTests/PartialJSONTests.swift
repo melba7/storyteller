@@ -22,6 +22,17 @@ final class PartialJSONTests: XCTestCase {
     return PartialTranscript(identity: identity, duration: 600, reached: 300, words: words)
   }
 
+  func testTheLinesOfAFinishedTranscriptAreReadWithoutItsWords() throws {
+    let store = TranscriptStore(folder: folder, sha256: sha)
+    XCTAssertNil(store.loadLines())
+    let line = TranscriptLine(start: 0, end: 2, text: "Hello there.")
+    let transcript = Transcript(
+      identity: partial(words: []).identity, duration: 600, lines: [line],
+      words: [TranscriptWord(text: "Hello", start: 0, end: 1)])
+    try store.finish(transcript)
+    XCTAssertEqual(store.loadLines(), [line])
+  }
+
   func testThereIsNoPartialJSONWithoutAPartialFile() {
     XCTAssertNil(TranscriptStore(folder: folder, sha256: sha).partialJSON())
   }

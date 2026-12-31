@@ -304,8 +304,9 @@ extension AudiobookPlayerActor {
         hold.boundaryPlayer = nil
     }
 
-    /// A call or another app's audio during a hold: the system would have paused the
-    /// narrator, but it is already stopped, so the app hears of the pause from here.
+    /// A call, another app's audio or a lost pair of AirPods during a hold: the system would have
+    /// paused the narrator, but it is already stopped, so the app hears of the pause from here.
+    /// Without this the hold's end would start the voice again, from the phone's own speaker.
     private func lofiWatchInterruptions() {
         let hold = LofiNarrationHold.shared
         guard !hold.watchingInterruptions else { return }
@@ -321,6 +322,20 @@ extension AudiobookPlayerActor {
             Task {
                 let player = AudiobookPlayerActor.shared
                 if await player.lofiEndHold() { await player.lofiReportPaused() }
+            }
+        }
+        _ = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification,
+            object: AVAudioSession.sharedInstance(),
+            queue: .main
+        ) { notification in
+            guard let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                  AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable
+            else { return }
+            // Only the listener starts the book again, not the end of a call.
+            Task {
+                let player = AudiobookPlayerActor.shared
+                if await player.lofiHoldIsActive { await player.pause() }
             }
         }
     }

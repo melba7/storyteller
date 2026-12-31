@@ -121,6 +121,8 @@ export function PlayerTrack({
     })
   const tap = Gesture.Tap()
     .enabled(known)
+    // A finger that pulls the player down from here is no tap: gesture-handler has no limit itself.
+    .maxDistance(10)
     .onEnd((event) => {
       "worklet"
       scheduleOnRN(finish, barFraction(event.x, width))

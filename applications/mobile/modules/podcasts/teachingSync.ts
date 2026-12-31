@@ -11,7 +11,7 @@ import * as FileSystem from "expo-file-system/legacy"
 import { LofiScore } from "@/modules/lofi-score"
 
 import { type AppleExport, parseAppleExport } from "./applePodcasts"
-import { onLibraryChanged } from "./changes"
+import { onLibraryChanged, wordsVersion } from "./changes"
 import { listShows, rows } from "./db"
 import { backupIsNewer } from "./githubBackup"
 import { readBackupAhead, sha256Of } from "./githubBackupSync"
@@ -104,11 +104,22 @@ export async function sendAheadEpisodes(
   sentEpisodes = text
 }
 
-/** Sends the tables again whenever the library changes. Starts once. */
+/** The Mac marks nothing any more: the table of episodes is not read again until a run asks. */
+export function restAheadEpisodes(): void {
+  aheadWanted = false
+}
+
+/**
+ * Sends the tables again whenever a show or an episode comes, goes or changes its name. Starts once.
+ * A saved place changes neither table, and while something plays one is told every minute.
+ */
 export function watchTeachingShows(): void {
   if (watching) return
   watching = true
+  let sent = wordsVersion()
   onLibraryChanged(() => {
+    if (wordsVersion() === sent) return
+    sent = wordsVersion()
     sendTeachingShows().catch((cause) =>
       console.warn(
         "Couldn't tell the phone which feeds are which shows",

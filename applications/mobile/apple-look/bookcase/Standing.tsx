@@ -1,13 +1,6 @@
 // LOFI-FORK: what stands on the bookcase's planks (see docs/PLAN.md BS2, FORK.md).
 import { View } from "react-native"
-import Svg, {
-  Circle,
-  Ellipse,
-  Line,
-  Path,
-  Polygon,
-  Rect,
-} from "react-native-svg"
+import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg"
 
 import { useTone } from "@/apple-look/Tone"
 import { BookCover } from "@/apple-look/books/BookCover"
@@ -15,14 +8,33 @@ import { coverHeight, coverKind } from "@/apple-look/books/bookSizes"
 import { type BookWithRelations } from "@/database/books"
 
 import { type OrnamentKind } from "./bookcase"
-import { PAGE_EDGE, PLANK } from "./shelfRows"
+import { PAGE_EDGE, PLANK, type ShelfSizes } from "./shelfRows"
 
 const PAGES = "#f4eee2"
 const PAGE_LINES = "#d6cdbb"
+/** The pages' edge, as wide as `PAGE_EDGE`, with three fine lines along it. */
+const PAGES_EDGE = `linear-gradient(90deg, ${[0.24, 0.49, 0.74]
+  .map((at) => [at, at + 0.12].map((stop) => `${stop * 100}%`))
+  .map(
+    ([from, to]) =>
+      `${PAGES} ${from}, ${PAGE_LINES} ${from}, ${PAGE_LINES} ${to}, ${PAGES} ${to}`,
+  )
+  .join(", ")})`
+
+/** How high a book or an ornament stands over its plank. */
+export function standingHeight(
+  thing: BookWithRelations | OrnamentKind,
+  { cover, room }: ShelfSizes,
+): number {
+  return typeof thing === "string"
+    ? Math.round(room * 0.86)
+    : coverHeight(cover, coverKind(thing)) + PAGE_EDGE
+}
 
 /**
  * A book standing up: its cover in front, and behind it the top and the edge of its pages, as if
- * seen a little from the right and above. It is `cover` + `PAGE_EDGE` wide.
+ * seen a little from the right and above. It is `cover` + `PAGE_EDGE` wide. The pages are two plain
+ * views, set askew: a drawing of the size of the cover for every book took longer than the cover.
  */
 export function StandingBook({
   book,
@@ -33,33 +45,30 @@ export function StandingBook({
 }) {
   const height = coverHeight(cover, coverKind(book))
   const e = PAGE_EDGE
-  const w = cover + e
   return (
-    <View style={{ width: w, height: height + e }}>
-      <Svg
-        width={w}
-        height={height + e}
-        style={{ position: "absolute" }}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        <Polygon points={`0,${e} ${e},0 ${w},0 ${cover},${e}`} fill={PAGES} />
-        <Polygon
-          points={`${cover},${e} ${w},0 ${w},${height} ${cover},${height + e}`}
-          fill={PAGES}
-        />
-        {[0.3, 0.55, 0.8].map((at) => (
-          <Line
-            key={at}
-            x1={cover + e * at}
-            y1={e * (1 - at)}
-            x2={cover + e * at}
-            y2={height + e * (1 - at)}
-            stroke={PAGE_LINES}
-            strokeWidth={0.6}
-          />
-        ))}
-      </Svg>
+    <View style={{ width: cover + e, height: height + e }}>
+      <View
+        style={{
+          position: "absolute",
+          left: e / 2,
+          top: 0,
+          width: cover,
+          height: e,
+          backgroundColor: PAGES,
+          transform: [{ skewX: "-45deg" }],
+        }}
+      />
+      <View
+        style={{
+          position: "absolute",
+          left: cover,
+          top: e / 2,
+          width: e,
+          height,
+          backgroundImage: PAGES_EDGE,
+          transform: [{ skewY: "-45deg" }],
+        }}
+      />
       <View style={{ position: "absolute", left: 0, top: e }}>
         <BookCover book={book} width={cover} radius={2} />
         {/* The fold of the cover beside its spine. */}

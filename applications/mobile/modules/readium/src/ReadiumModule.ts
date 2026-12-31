@@ -33,6 +33,12 @@ declare class ReadiumModule extends NativeModule<ReadiumEvents> {
     expandedBookUri: string,
     clips?: ReadiumClip[],
   ): Promise<ReadiumManifest | string>
+  // LOFI-FORK: only iOS has it (ios/LofiSentences.swift)
+  lofiOpenPublication(
+    bookUuid: UUID,
+    expandedBookUri: string,
+    sentences: string,
+  ): Promise<void>
   buildAudiobookManifest(bookUuid: UUID): Promise<ReadiumManifest>
   locateLink(bookUuid: UUID, link: ReadiumLink): Promise<ReadiumLocator>
   getPositions(bookUuid: UUID): Promise<ReadiumLocator[]>

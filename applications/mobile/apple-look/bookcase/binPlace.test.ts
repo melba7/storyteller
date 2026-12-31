@@ -6,7 +6,7 @@ import { BIN, binFrame, overBin } from "./binPlace"
 describe("overBin", () => {
   const frame = binFrame(390, 844)
 
-  it("stands in the middle, over the tab bar and the mini player", () => {
+  it("stands in the middle, over the mini player", () => {
     expect(frame.left).toBe(95)
     expect(frame.top + frame.height).toBe(844 - BIN.overBottom)
   })

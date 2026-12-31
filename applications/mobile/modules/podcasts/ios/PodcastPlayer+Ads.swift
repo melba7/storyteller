@@ -26,6 +26,9 @@ final class PodcastAdSkipping {
   private var observer: Any?
   /// The last skip that was counted and noted in this episode (see `jump`).
   var lastNoted = NotedSkip()
+  /// The listener went back into the ad that was just skipped. It is saved once they have stayed
+  /// there (`hold`).
+  private var heldTrim: (trim: AdTrim, wait: Task<Void, Never>)?
   /// The episode before this one, when it ended with a skipped ad that can still be taken back.
   var ended: EndedEpisode?
   /// The questions of the loaded episode, announced when the playhead enters one.
@@ -66,6 +69,7 @@ final class PodcastAdSkipping {
   func begin(_ id: String, startingAt position: Double, chosen: Bool = false) {
     removeMarkers()
     PodcastSkipNotice.shared.clear()
+    dropHeldTrim()
     ended = nil
     episodeId = id
     lastNoted = NotedSkip()
@@ -103,22 +107,48 @@ final class PodcastAdSkipping {
   }
 
   /// The playhead was moved by the listener, a lock screen button or Undo. A move back into the
-  /// ad that was just skipped says the skip went too far: that ad ends there from now on. The
-  /// trim is saved with the ads and counted; the skipper already uses it.
+  /// ad that was just skipped says the skip went too far: that ad ends there from now on, unless
+  /// the listener moves again at once.
   func seeked(to position: Double) {
+    dropHeldTrim()
     if let trim = skipper.backSeek(to: position, now: now) {
-      // A stream's ads file is written by its head scan too, so the head takes the trim first.
-      if streamHead?.markTrimmed(trim) != true {
-        store?.markTrimmed(detector: PodcastAdFinder.detectorName, trim)
-      }
-      StatsStore.shared.countAd(.tooFar)
       PodcastSkipLogger.shared.trimmed(trim)
-      let kind = skipper.ads.first { $0.start == trim.adStart }?.kind
-      note(.trimmed, start: trim.adStart, end: trim.end, kind: kind)
-      sendAdsChange()
+      hold(trim)
     }
     PodcastSkipLogger.shared.seeked(to: position, knownAds: skipper.ads)
     skipper.seeked(to: position)
+  }
+
+  /// Saves the trim, which the skipper uses already, after a few seconds without another move.
+  private func hold(_ trim: AdTrim) {
+    let wait = Task { [weak self] in
+      try? await Task.sleep(nanoseconds: UInt64(AdSkipper.staySeconds * 1_000_000_000))
+      guard !Task.isCancelled, let self else { return }
+      self.heldTrim = nil
+      self.save(trim)
+    }
+    heldTrim = (trim, wait)
+  }
+
+  /// The listener did not stay: they moved again, or left the ad after all with Forward or
+  /// Skip ad. Call it before the new skip is noted, because the trim belongs to the last one.
+  func dropHeldTrim() {
+    guard let held = heldTrim else { return }
+    held.wait.cancel()
+    heldTrim = nil
+    skipper.forget(held.trim)
+  }
+
+  /// The trim is saved with the ads and counted.
+  private func save(_ trim: AdTrim) {
+    // A stream's ads file is written by its head scan too, so the head takes the trim first.
+    if streamHead?.markTrimmed(trim) != true {
+      store?.markTrimmed(detector: PodcastAdFinder.detectorName, trim)
+    }
+    StatsStore.shared.countAd(.tooFar)
+    let kind = skipper.ads.first { $0.start == trim.adStart }?.kind
+    note(.trimmed, start: trim.adStart, end: trim.end, kind: kind)
+    sendAdsChange()
   }
 
   /// Tells the app that the loaded episode's saved ads changed (a trim), so the seek bar's marks
@@ -242,7 +272,11 @@ final class PodcastAdSkipping {
     guard
       let skip = skipper.reached(
         position: owner.position, rate: rate > 0 ? rate : 1, duration: duration, now: now)
-    else { return }
+    else {
+      // Told too late to count as the ad's start (the main thread was busy): an ad the playhead
+      // is in is left all the same, unless the listener went into it.
+      return refresh()
+    }
     jump(skip)
   }
 
@@ -308,6 +342,7 @@ final class PodcastAdSkipping {
       if onlyInAd { return nil }
       return (at, true)
     case .skip(let skip):
+      dropHeldTrim()
       skipper.noteSkip(skip, now: now)
       jump(skip, from: place)
       return (skip.target, true)

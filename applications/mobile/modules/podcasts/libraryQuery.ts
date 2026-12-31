@@ -35,11 +35,14 @@ export const LIBRARY_KEYS = {
 
 const SMART_COUNT_PREFIX = "smart-count:"
 
-/** The key of a smart playlist's count read, which changes with its rules and sort. */
-export function smartCountKey(
-  playlist: Pick<Playlist, "id" | "rules" | "sort">,
+/** The key of the one read that counts these smart playlists, which changes with their rules. */
+export function smartCountsKey(
+  playlists: readonly Pick<Playlist, "id" | "rules">[],
 ): string {
-  return `${SMART_COUNT_PREFIX}${playlist.id}:${serializeRules(playlist.rules)}:${playlist.sort}`
+  const each = playlists.map(
+    ({ id, rules }) => `${id}:${serializeRules(rules)}`,
+  )
+  return `${SMART_COUNT_PREFIX}${each.join(" ")}`
 }
 
 // The last read of each of those keys, so a screen shows what the library held a moment ago

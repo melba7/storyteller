@@ -3,7 +3,7 @@ import { CirclePlus } from "lucide-react-native"
 import { Alert } from "react-native"
 
 import { showToast } from "@/apple-look/Toast"
-import { listEpisodes, unsubscribe } from "@/modules/podcasts/db"
+import { listShowEpisodes, unsubscribe } from "@/modules/podcasts/db"
 import { subscribe } from "@/modules/podcasts/dbFeeds"
 import { showPlayTarget } from "@/modules/podcasts/episodeRowLook"
 import { type Show } from "@/modules/podcasts/library"
@@ -65,7 +65,7 @@ export function confirmUnfollow(
 /** Plays the show's newest episode, or goes on with the one that was started. */
 export async function playShow(show: Show) {
   try {
-    const target = showPlayTarget(await listEpisodes(show.id))
+    const target = showPlayTarget(await listShowEpisodes(show.id))
     if (target) await player.playEpisode(target.episode, show)
   } catch (cause) {
     tell("The Show Didn’t Start", cause)

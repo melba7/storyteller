@@ -3,6 +3,7 @@ import { ListStart } from "lucide-react-native"
 import { Alert } from "react-native"
 
 import { showToast } from "@/apple-look/toastStore"
+import { fullEpisode } from "@/modules/podcasts/db"
 import {
   type PlaylistEntry,
   playAllPlan,
@@ -34,7 +35,8 @@ export async function playAll(entries: readonly PlaylistEntry[]) {
       },
       queue: async (id, place) => {
         const entry = byId.get(id)
-        if (entry) await queueEpisode(entry.episode, entry.show, place)
+        if (!entry) return
+        await queueEpisode(await fullEpisode(entry.episode), entry.show, place)
       },
     })
     const added = plan.queue.flatMap(({ id }) => (queued.has(id) ? [] : [id]))

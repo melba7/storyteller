@@ -67,6 +67,8 @@ export type NewEpisode = {
   publishedAt: number | null
   audioUrl: string
   audioType: string
+  /** The feed's chapters file, which is fetched along with the download. */
+  chaptersUrl?: string | null
   /** Set while the episode waits for the Mac's copy: when it was first held (coming.ts). */
   waitingSince?: number
 }
@@ -145,6 +147,7 @@ export function newEpisodes(
             publishedAt: episode.publishedAt,
             audioUrl: episode.audioUrl,
             audioType: episode.audioType,
+            chaptersUrl: episode.chaptersUrl,
           },
         ]
   })

@@ -26,6 +26,7 @@ import {
   downloadIcon,
   menuLayout,
   queuedLine,
+  undoDownloads,
 } from "@/modules/podcasts/episodeMenuModel"
 import { type DownloadInfo, Podcasts } from "@/modules/podcasts/index"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
@@ -48,7 +49,7 @@ import { SFIcon } from "./SFIcon"
 import { shareContent } from "./ShareButton"
 import { chooseAndAddToPlaylist } from "./addToPlaylist"
 import { localFileActions } from "./localFileActions"
-import { pressDownload, useDownloadState } from "./useDownloads"
+import { isAutomatic, pressDownload, useDownloadState } from "./useDownloads"
 import { addToUpNext, removeQueued, useQueued } from "./useUpNext"
 
 export function archiveAction(episode: StoredEpisode) {
@@ -60,7 +61,7 @@ export function archiveAction(episode: StoredEpisode) {
       const done = archived
         ? unarchiveEpisodes([episode.id])
         : archiveEpisodes([episode.id])
-      done.catch((cause: unknown) =>
+      return done.catch((cause: unknown) =>
         console.warn("Couldn't change the episode's archive", cause),
       )
     },
@@ -134,6 +135,7 @@ export function downloadAction(
     title: DOWNLOAD_TITLES[look.action],
     icon: downloadIcon(look.action),
     destructive: look.action === "delete",
+    action: look.action,
     onPress: () => pressDownload(look.action, episode),
   }
 }
@@ -255,12 +257,20 @@ export function useEpisodeMenu(
     },
     playlist: () => void chooseAndAddToPlaylist(episode, show),
     archive: () => {
-      archiveAction(episode).onPress()
+      const { archived } = episode
+      const again = undoDownloads(archived, download?.action ?? null)
+      const automatic = isAutomatic(episode.id)
+      const done = archiveAction(episode).onPress()
       showToast({
-        text: episode.archived ? "Unarchived" : "Archived",
+        text: archived ? "Unarchived" : "Archived",
         symbol: { name: "archivebox", fallback: Archive },
-        undo: archiveAction({ ...episode, archived: !episode.archived })
-          .onPress,
+        undo: () => {
+          void done
+            .then(archiveAction({ ...episode, archived: !archived }).onPress)
+            .then(() => {
+              if (again) pressDownload("download", episode, automatic)
+            })
+        },
       })
     },
     ...(download ? { download: download.onPress } : {}),

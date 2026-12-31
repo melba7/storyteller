@@ -283,6 +283,14 @@ describe("dueForTeaching", () => {
   it("runs when the clock went back", () => {
     expect(dueForTeaching(9000, 1000)).toBe(true)
   })
+
+  it("looks twice a day at a Mac that marks nothing any more", () => {
+    const TWELVE_HOURS = 12 * 60 * 60 * 1000
+    expect(dueForTeaching(1000, 1000 + TEN_MINUTES, true)).toBe(false)
+    expect(dueForTeaching(1000, 1000 + TWELVE_HOURS - 1, true)).toBe(false)
+    expect(dueForTeaching(1000, 1000 + TWELVE_HOURS, true)).toBe(true)
+    expect(dueForTeaching(9000, 1000, true)).toBe(true)
+  })
 })
 
 describe("dueForPlay", () => {
@@ -294,6 +302,11 @@ describe("dueForPlay", () => {
 
   it("runs when the clock went back", () => {
     expect(dueForPlay(9000, 1000)).toBe(true)
+  })
+
+  it("leaves Play alone while the Mac marks nothing any more", () => {
+    expect(dueForPlay(null, 5000, true)).toBe(false)
+    expect(dueForPlay(1000, 1000 + 60 * 60 * 1000, true)).toBe(false)
   })
 })
 

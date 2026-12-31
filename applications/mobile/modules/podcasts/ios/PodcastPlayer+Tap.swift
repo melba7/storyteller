@@ -26,10 +26,13 @@ extension PodcastAdSkipping {
       lastSkip: recent?.skip, lastSkipAge: recent.map { now - $0.at } ?? .infinity)
     switch action {
     case .plain(let to):
-      // The listener's own seek, as before; only the place is kept out of a skipped ad.
+      // The listener's own seek, as before; only the place is kept out of a skipped ad, also of
+      // one that is found later.
       owner.seek(to: to)
+      skipper.steppedForward()
       return true
     case .skip(let skip):
+      dropHeldTrim()
       skipper.noteSkip(skip, now: now)
       jump(skip, from: place)
       return true

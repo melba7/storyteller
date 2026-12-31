@@ -6,6 +6,9 @@ import { scheduleOnRN } from "react-native-worklets"
 
 import { sideSwipe } from "./sideSwipe"
 
+/** A finger that goes further is no tap: gesture-handler itself knows no such limit. */
+const TAP_REACH = 10
+
 interface Turns {
   onBack: () => void
   onNext: () => void
@@ -36,10 +39,12 @@ function Side({
   onBack,
   onNext,
 }: Turns & { at: "left" | "right"; width: number; onTap: () => void }) {
-  const tap = Gesture.Tap().onEnd(() => {
-    "worklet"
-    scheduleOnRN(onTap)
-  })
+  const tap = Gesture.Tap()
+    .maxDistance(TAP_REACH)
+    .onEnd(() => {
+      "worklet"
+      scheduleOnRN(onTap)
+    })
   const from = useSharedValue(0)
   const swipe = sideSwipe({ from, onBack, onNext })
   return (

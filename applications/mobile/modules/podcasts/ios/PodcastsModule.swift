@@ -126,6 +126,11 @@ public final class PodcastsModule: Module {
       await MainActor.run { PodcastPlayer.shared.load(episode) }
     }
 
+    // Opens an episode's download now, so Play does not wait for its file to be read (see
+    // PodcastOpenAssets). The app asks for the one the mini player shows after a start.
+    AsyncFunction("openAhead") { (episodeId: String) async in
+      await MainActor.run { PodcastOpenAssets.shared.open(episodeId) }
+    }
     AsyncFunction("play") { () async in await MainActor.run { PodcastPlayer.shared.play() } }
     AsyncFunction("pause") { () async in await MainActor.run { PodcastPlayer.shared.pause() } }
     AsyncFunction("togglePlayPause") { () async in
@@ -311,12 +316,14 @@ public final class PodcastsModule: Module {
     // audio type, used to name the file. `automatic` marks a new episode the app fetches by
     // itself: those always wait for Wi-Fi. `language` is the feed's, for the transcript.
     // `showId` is the episode's show, so the ads the phone knows for it are found in a download
-    // that is checked before it is ever played.
+    // that is checked before it is ever played. `chaptersUrl` is the feed's chapters file, which
+    // is fetched along with it.
     AsyncFunction("download") {
       (episodeId: String, url: String, type: String, automatic: Bool, language: String?,
-       showId: String?, artworkUrl: String?) throws in
+       showId: String?, artworkUrl: String?, chaptersUrl: String?) throws in
       if let showId, !showId.isEmpty { EpisodeShows.shared.remember(showId, for: episodeId) }
       PodcastCovers.shared.remember(artworkUrl, for: episodeId)
+      PodcastChapterSource.fetchAhead(chaptersUrl)
       PodcastTranscriber.shared.noteLanguage(language, for: episodeId)
       do {
         try PodcastDownloader.shared.download(

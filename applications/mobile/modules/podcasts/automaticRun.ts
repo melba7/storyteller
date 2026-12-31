@@ -30,10 +30,15 @@ import {
 } from "./automaticSettings"
 import { withoutHeld } from "./coming"
 import { heldEpisodeIds } from "./comingRun"
-import { listEpisodes, listEpisodesByIds, listShows } from "./db"
+import {
+  listEpisodesByIds,
+  listEpisodesInOrder,
+  listShowEpisodes,
+  listShows,
+} from "./db"
 import { importPendingBookmarks } from "./dbBookmarks"
 import { refreshAllShows } from "./dbFeeds"
-import { listPlaylists, smartEpisodes } from "./dbPlaylists"
+import { listPlaylists, smartEpisodeIds } from "./dbPlaylists"
 import { archiveEpisodes, syncShowSettings } from "./dbSettings"
 import {
   deleteDownload,
@@ -72,25 +77,26 @@ async function downloadForPlaylists(
   const onPhone = new Set(
     infos.filter((info) => info.state === "downloaded").map((i) => i.episodeId),
   )
-  const matches = new Map<string, Awaited<ReturnType<typeof smartEpisodes>>>()
+  const matches = new Map<string, { id: string; played: boolean }[]>()
   for (const playlist of playlists) {
     matches.set(
       playlist.id,
       filterDownloaded(
-        await smartEpisodes(playlist, now),
+        await smartEpisodeIds(playlist, now),
         playlist.rules,
         onPhone,
       ),
     )
   }
   const wanted = playlistDownloads(playlists, matches, new Set(), skipPlayed)
+  const missing = withoutHeld(
+    playlistDownloads(playlists, matches, known, skipPlayed),
+    await heldEpisodeIds(),
+  )
   const shows = await listShows()
   const languages = new Map(shows.map((s) => [s.id, s.language]))
   const covers = new Map(shows.map((s) => [s.id, s.imageUrl]))
-  for (const episode of withoutHeld(
-    playlistDownloads(playlists, matches, known, skipPlayed),
-    await heldEpisodeIds(),
-  )) {
+  for (const episode of await listEpisodesInOrder(missing.map((e) => e.id))) {
     try {
       await startDownload(
         episode.id,
@@ -100,6 +106,7 @@ async function downloadForPlaylists(
         languages.get(episode.showId) ?? null,
         episode.showId,
         episode.imageUrl ?? covers.get(episode.showId) ?? null,
+        episode.chaptersUrl,
       )
     } catch (cause) {
       console.warn("Couldn't start a playlist download", cause)
@@ -153,7 +160,7 @@ async function archiveByRules(now: number) {
   for (const show of shows) {
     try {
       const ids = episodesToArchive(
-        await listEpisodes(show.id),
+        await listShowEpisodes(show.id),
         show.settings,
         context,
       )
@@ -189,7 +196,7 @@ async function deletePlayed(now: number, settings: AutomaticSettings) {
   )
   for (const id of ids) {
     try {
-      await deleteDownload(id)
+      await deleteDownload(id, false)
     } catch (cause) {
       console.warn("Couldn't delete a played download", cause)
     }

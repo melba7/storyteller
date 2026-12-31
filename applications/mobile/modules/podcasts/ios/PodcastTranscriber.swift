@@ -30,6 +30,9 @@ final class PodcastTranscriber: @unchecked Sendable {
   var inBackgroundTask = false
   var lastAsked: Date?
   var started = false
+  /// Ends the search in the transcripts that each page started last
+  /// (PodcastTranscriber+Search.swift).
+  var endSearch: [String: @Sendable () -> Void] = [:]
   private let languages: TranscriptLanguages?
   private let recogniser = AppleSpeech.makeRecogniser()
 
@@ -74,7 +77,7 @@ final class PodcastTranscriber: @unchecked Sendable {
   func playbackChanged(isPlaying: Bool) {
     lock.withLock { playing = isPlaying }
     PodcastAdFinder.shared.playbackChanged(isPlaying: isPlaying)
-    if isPlaying { kick() }
+    if isPlaying { kickSoon() }
   }
 
   /// Every episode's state, for the app to read at start.
@@ -110,6 +113,8 @@ final class PodcastTranscriber: @unchecked Sendable {
   /// forgets the ones whose download is gone. Safe to call often.
   func scan() {
     guard let downloads = PodcastDownloader.shared.store else { return }
+    // Read before the downloads are: one that ends meanwhile is not taken for one that is gone.
+    let known = lock.withLock { Set(statuses.keys) }
     var present = Set<String>()
     for entry in downloads.entries() {
       let id = entry.episodeId
@@ -135,8 +140,7 @@ final class PodcastTranscriber: @unchecked Sendable {
         set(id, settled)
       }
     }
-    let gone = lock.withLock { Set(statuses.keys).subtracting(present) }
-    for id in gone { removed(id) }
+    for id in known.subtracting(present) { removed(id) }
     // Keep the language of an episode that is still downloading too: it is saved when the
     // download starts and is needed when the file arrives.
     languages?.prune(keeping: Set(downloads.entries().map(\.episodeId)))
@@ -158,7 +162,13 @@ final class PodcastTranscriber: @unchecked Sendable {
   /// loads an episode and when it unloads.
   func prefer(_ id: String?) {
     lock.withLock { urgent = id }
-    kick()
+    kickSoon()
+  }
+
+  /// `kick` for the player, which calls on the main thread as an episode starts: to pick the next
+  /// piece of work, the list of downloads and the whole Up Next file are read.
+  private func kickSoon() {
+    DispatchQueue.global(qos: .userInitiated).async { [self] in kick() }
   }
 
   /// Takes the next piece of work off the queue: every waiting episode's head before any rest,
@@ -193,9 +203,7 @@ final class PodcastTranscriber: @unchecked Sendable {
       guard worker == nil, ready, appActive || playing || inBackgroundTask else {
         return false
       }
-      var priority = TaskPriority.utility
-      if let urgent, waiting.contains(urgent) { priority = .userInitiated }
-      worker = Task.detached(priority: priority) { [self] in await drain() }
+      worker = Task.detached(priority: .utility) { [self] in await drain() }
       return true
     }
     if !started && hasWork { askForBackgroundTime() }
@@ -203,7 +211,11 @@ final class PodcastTranscriber: @unchecked Sendable {
 
   private func drain() async {
     while allowedNow, let step = takeNext() {
-      await transcribe(step)
+      // The playing episode is waited for. The others leave the fast cores alone.
+      let isPlaying = lock.withLock { urgent == step.id }
+      await Task.detached(priority: isPlaying ? .userInitiated : .utility) { [self] in
+        await transcribe(step)
+      }.value
     }
     lock.withLock { worker = nil }
     kick()

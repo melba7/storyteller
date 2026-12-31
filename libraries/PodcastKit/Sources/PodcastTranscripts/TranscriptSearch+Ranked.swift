@@ -17,7 +17,7 @@ extension TranscriptSearch {
   /// Every episode that has a match, best first: the words said as a phrase before the words
   /// said apart, then the episode where they are said in more lines. Ties keep the order given.
   public static func ranked(
-    _ query: String, episodes: [(id: String, lines: [TranscriptLine])]
+    _ query: String, episodes: some Sequence<(id: String, lines: [TranscriptLine])>
   ) -> [EpisodeMatch] {
     guard let words = queryWords(query) else { return [] }
     let found = episodes.compactMap { episode -> EpisodeMatch? in

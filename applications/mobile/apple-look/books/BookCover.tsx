@@ -16,13 +16,14 @@ export function BookCover({
   book,
   width,
   alone = false,
-  radius = width > 100 ? RADIUS.cover : RADIUS.smallCover,
+  radius: corners,
 }: {
   book: BookWithRelations
   width: number
   alone?: boolean
   radius?: number
 }) {
+  const radius = corners ?? (width > 100 ? RADIUS.cover : RADIUS.smallCover)
   const kind: CoverKind = coverKind(book)
   const size = { width, height: coverHeight(width, kind) }
   return (

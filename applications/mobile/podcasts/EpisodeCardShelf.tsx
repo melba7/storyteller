@@ -10,11 +10,12 @@ import { lyingCard } from "@/modules/podcasts/homeLook"
 import { type UpNextItem } from "@/modules/podcasts/index"
 import { type Show, type StoredEpisode } from "@/modules/podcasts/library"
 import { type ListSource } from "@/modules/podcasts/listSource"
-import { minuteNow, sameProps } from "@/modules/podcasts/sameProps"
+import { sameProps } from "@/modules/podcasts/sameProps"
 
 import { EpisodeCard } from "./EpisodeCard"
 import { ShelfRoom } from "./ShelfRoom"
 import { useEpisodesByIds } from "./hooks"
+import { useMinuteNow } from "./useMinuteNow"
 import { useShelfFrame, useShelfTile } from "./usePageFrame"
 import { useRestingCard } from "./useRestingCard"
 
@@ -72,7 +73,7 @@ export function EpisodeCardShelf({
   const { width, height, gap, step } = useCardTile()
   const row = useRestingCard<FlatList<CardEntry>>(step)
   // To the minute (the cards' words count in minutes), so the cards can skip a draw.
-  const now = minuteNow()
+  const now = useMinuteNow()
   const cards = useMemo(
     () =>
       entries.filter(

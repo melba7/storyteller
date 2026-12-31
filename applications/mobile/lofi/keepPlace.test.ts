@@ -78,6 +78,7 @@ vi.mock("@/store/tracks", () => ({
     Promise.resolve([audio(uuid)]),
 }))
 vi.mock("@/uuid", () => ({ randomUUID: () => crypto.randomUUID() }))
+vi.mock("@/modules/readium/src/ReadiumModule", () => ({ default: {} }))
 vi.mock("@/modules/readium", async () => {
   const { buildAudiobookLocator, getAudiobookLocatorPosition } =
     await import("@/modules/readium/audiobook")

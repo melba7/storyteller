@@ -226,7 +226,8 @@ private final class FeedReader: NSObject, XMLParserDelegate {
   private func finishItem() {
     defer { item = nil }
     guard let item, let audio = item.audio else { return }
-    let notes = [item.content, item.description, item.summary]
+    // Lazy: most feeds fill all three with the same text, and only the first one is used.
+    let notes = [item.content, item.description, item.summary].lazy
       .map(FeedParser.notesText).first { !$0.isEmpty } ?? ""
     let title = FeedParser.plainLine(item.title)
     episodes.append(

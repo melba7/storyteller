@@ -13,7 +13,6 @@ import { LIBRARY_KEYS } from "@/modules/podcasts/libraryQuery"
 import { type PlaylistEntry } from "@/modules/podcasts/manualPlaylist"
 import {
   PLAYLIST_PAGE_LIMIT,
-  filterDownloaded,
   serializeRules,
 } from "@/modules/podcasts/playlistRules"
 import { type Playlist } from "@/modules/podcasts/playlists"
@@ -47,26 +46,21 @@ export function usePagePlaylist(id: string): Query<Playlist | null> {
   )
 }
 
-/** The episodes of a smart playlist, in its order, read again when the library changes. */
-export function useSmartEpisodes(
-  playlist: Playlist | null | undefined,
-): Query<StoredEpisode[]> {
+/**
+ * The first episodes of a smart playlist, in its order, read again when the library changes. One that
+ * asks what is on the phone is read again when a download ends or goes, too, and shows its rows
+ * meanwhile.
+ */
+export function useSmartEpisodes(playlist: Playlist): Query<StoredEpisode[]> {
   const onPhone = useDownloadedIds()
-  const key = playlist
-    ? `smart:${playlist.id}:${serializeRules(playlist.rules)}:${playlist.sort}`
-    : "smart:none"
-  const found = useLibraryQuery(
-    () =>
-      playlist
-        ? smartEpisodes(playlist, Date.now(), PLAYLIST_PAGE_LIMIT)
-        : Promise.resolve([]),
-    key,
+  const { id, rules, sort } = playlist
+  const asksPhone = rules.downloaded !== "any"
+  const phone = asksPhone ? [...onPhone].join(",") : ""
+  return useLibraryQuery(
+    () => smartEpisodes(playlist, onPhone, PLAYLIST_PAGE_LIMIT),
+    `smart:${id}:${serializeRules(rules)}:${sort}:${phone}`,
+    { keepPrevious: asksPhone },
   )
-  const data = useMemo(() => {
-    if (!playlist || !found.data) return found.data
-    return filterDownloaded(found.data, playlist.rules, onPhone)
-  }, [found.data, playlist, onPhone])
-  return { ...found, data }
 }
 
 /** A hand-filled playlist's episodes, in order. */

@@ -95,6 +95,29 @@ final class AtmosphereHostTests: XCTestCase {
         XCTAssertEqual(AtmosphereTrackFinder.bookName(of: tracks.appendingPathComponent("abc.score.json")), "abc")
     }
 
+    func testAScoreMadeAgainIsTakenFromTheFolderNotFromTheDownload() throws {
+        let guardian = try Books.text().spoilerGuard
+        let scores = folder.appendingPathComponent("Scores", isDirectory: true)
+        let book = folder.appendingPathComponent("Book", isDirectory: true)
+        func find() -> (track: AtmosphereTrack, origin: String)? {
+            AtmosphereTrackFinder.find(bookID: "uuid", epubDirectory: book, scoreFolders: [scores], trackFolders: [], spoilerGuard: guardian)
+        }
+        // The download brought the score the book had then, with silent scenes.
+        try write(Self.score(atmosphere: Self.track(for: guardian, bookID: "Reader")), to: "Book/" + BookScore.pathInBook)
+        XCTAssertEqual(find()?.origin, "the book's score")
+
+        // The Mac filled them later. It names the file after the book, as the score does.
+        var filled = try Self.track(for: guardian, bookID: "Reader")
+        filled.engineID = "claude.test/a2"
+        try write(Self.score(atmosphere: filled), to: "Scores/Reader.score.json")
+        XCTAssertEqual(find()?.track.engineID, "claude.test/a2")
+        XCTAssertEqual(find()?.origin, "an imported score")
+
+        // A file of that name for another text is not this book's.
+        try write(Self.score(atmosphere: Self.track(for: guardian, bookID: "Reader", tamper: true)), to: "Scores/Reader.score.json")
+        XCTAssertEqual(find()?.origin, "the book's score")
+    }
+
     func testReadsWhatAScoreHolds() throws {
         let guardian = try Books.text().spoilerGuard
         let both = try BookScore.contents(of: Self.score(atmosphere: Self.track(for: guardian, bookID: "b")))
@@ -446,6 +469,35 @@ final class AtmosphereHostTests: XCTestCase {
         XCTAssertEqual(status.atmosphere.source, "none")
     }
 
+    func testAReadAloudOpenedAfterItsAudiobookHasItsSounds() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
+        let extracted = folder.appendingPathComponent("books/extracted/book-1", isDirectory: true)
+        let audiobook = extracted.appendingPathComponent("audiobook/part1.mp3")
+        let readaloud = extracted.appendingPathComponent("readaloud/OEBPS/audio.wav")
+        try write(Data([0]), to: "app/Music/Atmosphere/Crowd/hallway.wav")
+        let (host, _) = makeHost(defaults: defaults)
+        host.start()
+
+        // The audiobook plays while the read-aloud is still coming.
+        host.narratorLoadedBook(id: LofiAtmosphereHost.bookID(uuid: "book-1", trackFile: audiobook), trackFile: audiobook)
+        host.narratorPlayingChanged(true)
+        _ = try await waitFor(host) { $0.book?.text == "unavailable" }
+
+        try prepareBook()
+        let id = LofiAtmosphereHost.bookID(uuid: "book-1", trackFile: readaloud)
+        XCTAssertEqual(id, "book-1", "the app and the server know it by that")
+        host.narratorLoadedBook(id: id, trackFile: readaloud)
+        var status = try await waitFor(host) { $0.book?.text == "ready" }
+        XCTAssertTrue(status.atmosphere.track)
+        narrate(host)
+        _ = try await waitFor(host) { $0.atmosphere.playing == ["crowd"] }
+
+        // Back to the audiobook: the last scene of the text does not play on under all of it.
+        host.narratorLoadedBook(id: LofiAtmosphereHost.bookID(uuid: "book-1", trackFile: audiobook), trackFile: audiobook)
+        status = try await waitFor(host) { $0.atmosphere.playing.isEmpty }
+        XCTAssertNotEqual(status.book?.id, "book-1")
+    }
+
     func testAnAudiobookWithoutTextHasNoAtmosphere() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "lofi-atmosphere-\(UUID().uuidString)"))
         try write(Data([0]), to: "app/Music/Atmosphere/Rain/rain.wav")
@@ -623,6 +675,20 @@ final class AtmosphereHostTests: XCTestCase {
         status = try await waitFor(host) { $0.atmosphere.playing == ["crowd"] }
         XCTAssertEqual(status.atmosphere.sounds, 2, "the sounds were not reloaded for a score")
 
+        // The Mac fills the scenes it had left out; the open book gets them without closing too.
+        var rainy = AtmosphereTrack(engineID: "claude.test/a1", bookID: "Reader", wordsBetweenEntries: 50)
+        for entry in try Self.track(for: guardian, bookID: "Reader").entries {
+            let position = try XCTUnwrap(try guardian.position(chapterOrdinal: 0, sentenceIndex: entry.sentenceIndex))
+            let sentence = try XCTUnwrap(try guardian.window(at: position).lines.last?.text)
+            let scene = StoryScene(placeID: "p2", placeName: "the yard", setting: .outdoors, layers: [SceneLayer(.rain)], confidence: 0.9)
+            rainy.insert(.init(position: position, sentence: sentence, scene: scene))
+        }
+        try write(Self.score(atmosphere: rainy), to: "Linked/tracks/Reader.score.json")
+        let again = try await host.syncSoundsFolder(reason: .manual)
+        XCTAssertEqual(again?.scores, 1)
+        status = try await waitFor(host) { $0.atmosphere.playing == ["rain"] }
+        XCTAssertEqual(status.book?.text, "ready")
+
         // Unlinking keeps the sounds.
         await host.unlinkSoundsFolder()
         status = await host.status()
@@ -633,6 +699,8 @@ final class AtmosphereHostTests: XCTestCase {
 
         // A linked folder that went away is reported, not fatal.
         _ = try await host.linkSoundsFolder(folder.appendingPathComponent("Linked"))
+        let looked = await host.status().folder.linkedFolder
+        let full = try XCTUnwrap(looked?.lastFullSync)
         try fileManager.removeItem(at: folder.appendingPathComponent("Linked"))
         do {
             _ = try await host.syncSoundsFolder(reason: .manual)
@@ -640,6 +708,8 @@ final class AtmosphereHostTests: XCTestCase {
         } catch {}
         status = await host.status()
         XCTAssertTrue(status.folder.linkedFolder?.lastResult?.hasPrefix("Could not read the folder") == true)
+        XCTAssertGreaterThan(try XCTUnwrap(status.folder.linkedFolder?.lastSync), try XCTUnwrap(looked?.lastSync))
+        XCTAssertEqual(status.folder.linkedFolder?.lastFullSync, full, "that look brought nothing")
 
         // A folder with nothing to copy says what to pick instead, in a sentence, and the
         // link stays with the folder it was (see testAWrongPickKeepsTheLinkAndTheSounds).

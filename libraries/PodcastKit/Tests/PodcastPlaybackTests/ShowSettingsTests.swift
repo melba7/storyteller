@@ -67,6 +67,25 @@ final class ShowSettingsTests: XCTestCase {
     XCTAssertFalse(ShowRules.shouldEnd(position: 99999, outroStart: nil))
   }
 
+  func testAPlaceChosenInTheOutroIsHeard() {
+    // A scrub to 25 seconds before the end of a show that skips its last 45 seconds.
+    XCTAssertFalse(ShowRules.shouldEnd(position: 1775, outroStart: 1755, chosen: 1775))
+    XCTAssertFalse(ShowRules.shouldEnd(position: 1799, outroStart: 1755, chosen: 1755))
+    // A place before the outro is played into it, which ends the episode as before.
+    XCTAssertTrue(ShowRules.shouldEnd(position: 1755, outroStart: 1755, chosen: 1754))
+    XCTAssertTrue(ShowRules.shouldEnd(position: 1755, outroStart: 1755, chosen: nil))
+    // No usable place.
+    XCTAssertTrue(ShowRules.shouldEnd(position: 1755, outroStart: 1755, chosen: .nan))
+  }
+
+  func testAPlaceInTheOutroCanBeChosenBeforeTheLengthIsKnown() {
+    // A line of the transcript of an episode that is not loaded yet, tapped in a search.
+    let chosen = 1775.0
+    XCTAssertFalse(ShowRules.shouldEnd(position: chosen, outroStart: nil, chosen: chosen))
+    let outroStart = ShowRules.outroStart(duration: 1800, outro: 45)
+    XCTAssertFalse(ShowRules.shouldEnd(position: chosen + 1, outroStart: outroStart, chosen: chosen))
+  }
+
   func testPlayAfterTheOutroEndedTheEpisodeStartsOver() {
     // Ended at the outro: Play starts the episode again instead of playing the credits.
     XCTAssertTrue(

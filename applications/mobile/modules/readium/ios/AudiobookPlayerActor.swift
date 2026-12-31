@@ -530,7 +530,7 @@ public actor AudiobookPlayerActor {
     }
 
     private func loadTrack(index: Int, position: Double, shouldContinuePlaying: Bool? = nil) async {
-        let isPlaying = shouldContinuePlaying ?? (player.timeControlStatus == .playing)
+        let isPlaying = shouldContinuePlaying ?? (player.timeControlStatus != .paused) // LOFI-FORK: one that is about to play counts, or a second quick "next" left the book standing
 
         observers.forEach {
             player.removeTimeObserver($0)
@@ -564,6 +564,7 @@ public actor AudiobookPlayerActor {
                 if currentIndex >= tracks.count - 1 { await AudiobookPlayerActor.shared.pause() } // LOFI-FORK: the book's end is a stop, so a call after it does not play the end again
                 if currentIndex < tracks.count - 1 {
                     await AudiobookPlayerActor.shared.loadTrack(index: currentIndex + 1, position: 0.0, shouldContinuePlaying: true)
+                    await AudiobookPlayerActor.shared.emitClipChange(relativeUri: tracks[currentIndex + 1].relativeUri, positionSeconds: 0.0) // LOFI-FORK: the first sentence of a file starts at 0, and a marker there is never crossed
                 }
             }
         }
@@ -663,7 +664,8 @@ public actor AudiobookPlayerActor {
             }
         }
 
-
+        // LOFI-FORK: a start before the observer above stood was never told, and the app took the voice for paused
+        if player.timeControlStatus == .playing { isPlayingChangedCallbacks.forEach { $0(true) } }
     }
 
     private func setLastPaused(date: Date) {

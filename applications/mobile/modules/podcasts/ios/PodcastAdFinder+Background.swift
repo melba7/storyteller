@@ -49,6 +49,9 @@ extension PodcastAdFinder {
       self?.lock.withLock { self?.appActive = false }
       if self?.hasWork == true { self?.askForBackgroundTime(force: true) }
     }
+    center.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: nil
+    ) { _ in PodcastTeaching.shared.easeMemory() }
     DispatchQueue.main.async { [weak self] in
       PodcastPower.startWatching()
       let active = UIApplication.shared.applicationState == .active

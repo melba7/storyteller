@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { findShowByFeed } from "@/modules/podcasts/applePodcasts"
-import { listEpisodes } from "@/modules/podcasts/db"
+import { listShowEpisodes } from "@/modules/podcasts/db"
 import { fetchFeed, subscribe } from "@/modules/podcasts/dbFeeds"
 import { readableError } from "@/modules/podcasts/nativeError"
 import { adoptFollowedPreview } from "@/modules/podcasts/playerInstance"
@@ -38,7 +38,9 @@ export function usePreview(
   // Following only moves on to the show's page while this page is still the one on screen.
   const isFocused = useIsFocused()
   const focused = useRef(isFocused)
-  focused.current = isFocused
+  useEffect(() => {
+    focused.current = isFocused
+  }, [isFocused])
   const mounted = useRef(true)
   useEffect(() => {
     mounted.current = true
@@ -47,7 +49,16 @@ export function usePreview(
     }
   }, [])
 
+  const followed = useMemo(
+    // The same key following uses, so an http or www spelling still finds the followed show.
+    () => findShowByFeed(shows.data ?? [], feedUrl),
+    [shows.data, feedUrl],
+  )
+  // A show of the library gets its own page in a moment, so its whole feed is not read for this one.
+  const waits = shows.loading || followed !== undefined
+
   useEffect(() => {
+    if (waits) return
     let current = true
     setPreview(null)
     setError(null)
@@ -68,13 +79,7 @@ export function usePreview(
     return () => {
       current = false
     }
-  }, [feedUrl, attempt])
-
-  const followed = useMemo(
-    // The same key following uses, so an http or www spelling still finds the followed show.
-    () => findShowByFeed(shows.data ?? [], feedUrl),
-    [shows.data, feedUrl],
-  )
+  }, [feedUrl, attempt, waits])
 
   // Replaces this page with the show's own, once, when the show is in the library. An episode
   // this page was opened for (a Top Episodes row) goes to the library's page for that episode,
@@ -89,7 +94,7 @@ export function usePreview(
       router.replace(show)
       return
     }
-    listEpisodes(followed.id).then(
+    listShowEpisodes(followed.id).then(
       (episodes) => {
         if (!mounted.current) return
         const id = matchEpisodeId(episodes, { guid, audioUrl, title })

@@ -10,6 +10,8 @@ private final class FakeRecogniser: PieceRecogniser, @unchecked Sendable {
   let osVersion = "26.0"
   var duration = 700.0
   var unsupported = false
+  /// It never comes back for a piece, whatever it is told.
+  var isStuck = false
   private let lock = NSLock()
   private var asked: [(Double, Double)] = []
   var requests: [(Double, Double)] { lock.withLock { asked } }
@@ -23,6 +25,7 @@ private final class FakeRecogniser: PieceRecogniser, @unchecked Sendable {
 
   func recognise(file: URL, locale: String, from: Double, to: Double) async throws -> [TranscriptWord] {
     lock.withLock { asked.append((from, to)) }
+    if isStuck { await withCheckedContinuation { (_: CheckedContinuation<Void, Never>) in } }
     return (Int(from.rounded(.up))..<Int(to.rounded(.down))).map {
       TranscriptWord(text: "w\($0)", start: Double($0) + 0.1, end: Double($0) + 0.6)
     }
@@ -67,6 +70,23 @@ final class TranscriptRunnerTests: XCTestCase {
     XCTAssertFalse(FileManager.default.fileExists(atPath: store.partialURL.path))
     XCTAssertEqual(store.status(), .done)
     XCTAssertEqual(store.loadTranscript(), transcript)
+  }
+
+  func testARecogniserThatNeverAnswersDoesNotHoldTheOthersUp() async throws {
+    let stuck = FakeRecogniser()
+    stuck.isStuck = true
+    do {
+      _ = try await TranscriptRunner.run(
+        audio: audio, sha256: sha, locale: "en-US", recogniser: stuck, store: store,
+        patience: { _ in 0.1 })
+      XCTFail("should have given up")
+    } catch {
+      XCTAssertEqual(error as? TranscriptError, .failed("The speech recogniser did not answer"))
+    }
+    // The next look tries it again.
+    XCTAssertEqual(store.status(), .waiting)
+    XCTAssertEqual(TranscriptRunner.patience(for: 30), 120)
+    XCTAssertEqual(TranscriptRunner.patience(for: 300), 600)
   }
 
   func testProgressIsSavedAfterEachPieceAndAStopResumesFromIt() async throws {

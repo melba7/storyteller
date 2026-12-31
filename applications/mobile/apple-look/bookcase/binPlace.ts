@@ -1,8 +1,8 @@
 // LOFI-FORK: the bin that shows while something is carried on the bookcase (see docs/PLAN.md BS6,
 // FORK.md).
 
-/** Its size, and how high it stands over the window's bottom: over the tab bar and the mini player. */
-export const BIN = { width: 200, height: 56, overBottom: 170 } as const
+/** Its size, and how high it stands over the window's bottom: over the mini player. */
+export const BIN = { width: 200, height: 56, overBottom: 100 } as const
 
 /** A finger this near the bin, around it, counts as over it. */
 const REACH = 24

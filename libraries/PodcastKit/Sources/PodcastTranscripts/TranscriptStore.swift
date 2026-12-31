@@ -34,6 +34,20 @@ public struct TranscriptStore: Sendable {
     return transcript
   }
 
+  /// The lines of the finished transcript, for a search. Its words, most of the file, are not
+  /// made into values.
+  public func loadLines() -> [TranscriptLine]? {
+    struct Lines: Decodable {
+      var version: Int
+      var lines: [TranscriptLine]
+    }
+    guard let data = try? Data(contentsOf: transcriptURL),
+      let saved = try? JSONDecoder().decode(Lines.self, from: data),
+      saved.version == Transcript.currentVersion
+    else { return nil }
+    return saved.lines
+  }
+
   /// The transcript's JSON as saved, for the app to read.
   public func transcriptJSON() -> String? {
     guard loadTranscript() != nil, let data = try? Data(contentsOf: transcriptURL) else { return nil }

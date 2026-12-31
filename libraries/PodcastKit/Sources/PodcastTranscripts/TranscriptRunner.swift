@@ -24,6 +24,14 @@ public enum RunOutcome: Sendable, Equatable {
 }
 
 public enum TranscriptRunner {
+  /// How long the language's speech model may take to come, in seconds. iOS fetches it when it is
+  /// not on the phone, and may wait for a signal without end.
+  public static let modelPatience = 600.0
+
+  /// How long the recogniser may take for so many seconds of audio. It is many times faster than
+  /// the talk. A call that never came back would hold up every other episode's transcript too.
+  public static func patience(for audio: Double) -> Double { max(120, 2 * audio) }
+
   /// Transcribes `audio` a piece at a time, saving a partial file after each piece and
   /// carrying on from an earlier one. `shouldContinue` is asked before each piece; a
   /// cancelled task stops too. When the last piece is done the final file is written and the
@@ -32,10 +40,12 @@ public enum TranscriptRunner {
   public static func run(
     audio: URL, sha256: String, locale requested: String, recogniser: PieceRecogniser,
     store: TranscriptStore, until stopAt: Double? = nil, pieceSeconds: Double? = nil,
-    overlap: Double = Pieces.overlap,
+    overlap: Double = Pieces.overlap, patience: (Double) -> Double = patience(for:),
     progress: @Sendable (Int) -> Void = { _ in }, shouldContinue: @Sendable () -> Bool = { true }
   ) async throws -> RunOutcome {
-    let locale = try await recogniser.prepare(locale: requested)
+    let locale = try await withTimeLimit(
+      seconds: modelPatience, message: "The speech model could not be downloaded"
+    ) { try await recogniser.prepare(locale: requested) }
     let duration: Double
     do { duration = try recogniser.duration(of: audio) } catch {
       throw TranscriptError.failed("The audio could not be read.")
@@ -54,8 +64,13 @@ public enum TranscriptRunner {
     {
       if let stopAt, reached >= stopAt - 0.01 { return .paused(reached: reached) }
       guard shouldContinue(), !Task.isCancelled else { return .paused(reached: reached) }
-      let heard = try await recogniser.recognise(
-        file: audio, locale: locale, from: piece.readFrom, to: piece.readTo)
+      let heard = try await withTimeLimit(
+        seconds: patience(piece.readTo - piece.readFrom),
+        message: "The speech recogniser did not answer"
+      ) {
+        try await recogniser.recognise(
+          file: audio, locale: locale, from: piece.readFrom, to: piece.readTo)
+      }
       words = Pieces.merge(saved: words, new: heard, keepFrom: piece.keepFrom)
       reached = piece.readTo
       try store.savePartial(

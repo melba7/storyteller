@@ -150,7 +150,7 @@ export interface PlaybackDeps {
     notify: boolean,
   ): Promise<void>
   saveArtworkColor(showId: string, color: string): Promise<void>
-  lastPlayedEpisode(): Promise<StoredEpisode | null>
+  lastPlayed(): Promise<{ episode: StoredEpisode; show: Show | null } | null>
   getShow(id: string): Promise<Show | null>
   getEpisode(id: string): Promise<StoredEpisode | null>
   setInterval(callback: () => void, ms: number): unknown
@@ -493,6 +493,16 @@ export function createPlayback(deps: PlaybackDeps) {
     }
   }
 
+  /** The answer, or `otherwise` when it fails: nothing a start asks for keeps it from playing. */
+  async function orElse<T>(otherwise: T, ask: () => Promise<T>): Promise<T> {
+    try {
+      return await ask()
+    } catch (cause) {
+      deps.report?.(cause)
+      return otherwise
+    }
+  }
+
   /**
    * After the app starts: remember the last episode, so the mini player can show it. The speed
    * is read also when nothing was played yet, because the lists say what is left at it.
@@ -503,10 +513,9 @@ export function createPlayback(deps: PlaybackDeps) {
   }
 
   async function showLast() {
-    const episode = await deps.lastPlayedEpisode()
-    if (!episode || view.episode) return
-    const show = await deps.getShow(episode.showId)
-    if (view.episode) return
+    const last = await deps.lastPlayed()
+    if (!last || view.episode) return
+    const { episode, show } = last
     set({
       episode,
       show,
@@ -574,37 +583,34 @@ export function createPlayback(deps: PlaybackDeps) {
   ) {
     let episode = given
     const turn = ++playTurn
+    const readsSaved = (!startChosen || given.partial) && !isPreviewId(given.id)
+    // Both at once, because the sound waits for them.
+    const [saved, throughDownload] = await Promise.all([
+      orElse(null, async () => (readsSaved ? deps.getEpisode(given.id) : null)),
+      orElse(
+        false,
+        async () => (await deps.playThroughDownload?.(given, show)) ?? false,
+      ),
+    ])
     // A row read a while ago (a search result, a list not read again) can hold an old place:
     // the library's saved place wins, unless the listener chose where to start.
     // A list's row also holds only the start of its notes (see `StoredEpisode.partial`).
-    if ((!startChosen || episode.partial) && !isPreviewId(episode.id)) {
-      try {
-        const saved = await deps.getEpisode(episode.id)
-        if (saved && episode.partial) episode = withFullText(episode, saved)
-        if (saved && !startChosen) {
-          episode = {
-            ...episode,
-            positionSeconds: saved.positionSeconds,
-            played: saved.played,
-          }
-        }
-      } catch (cause) {
-        deps.report?.(cause)
+    if (saved && episode.partial) episode = withFullText(episode, saved)
+    if (saved && !startChosen) {
+      episode = {
+        ...episode,
+        positionSeconds: saved.positionSeconds,
+        played: saved.played,
       }
-    }
-    let throughDownload = false
-    try {
-      throughDownload =
-        (await deps.playThroughDownload?.(episode, show)) ?? false
-    } catch (cause) {
-      deps.report?.(cause)
     }
     // A newer play pressed while this one was deciding wins.
     if (turn !== playTurn) return
     const wasLoaded = view.loaded
     const before = nativeId ?? view.episode?.id
     const wasPlaying = view.isPlaying || view.isBuffering
-    const wasHeard = view.loaded && persist(view.position)
+    // An episode that ended is saved as played already. The place it ended at would say it isn't,
+    // when that is where the show's last seconds begin, which are skipped.
+    const wasHeard = view.loaded && !endedSincePlay && persist(view.position)
     markedEarly = false
     markedPlayed = false
     takeovers++

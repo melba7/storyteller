@@ -5,6 +5,7 @@
 // session: it never changes the session, Now Playing or the remote commands. The one thing
 // it asks of the narrator is a short hold where the atmosphere swells or hushes.
 
+import AVFoundation
 import ExpoModulesCore
 import LofiScoreHost
 import Readium
@@ -248,10 +249,16 @@ public final class LofiScoreModule: Module {
     }
 
     // The page now starts at the clip at `start` seconds into `relativeUrl` (the audio file),
-    // as the app found it to keep the audio in step with the page.
+    // as the app found it to keep the audio in step with the page. Another app's music goes on
+    // while you read: the sounds would end it, because they play in the narrator's session.
     AsyncFunction("readerReached") { (bookUuid: String, relativeUrl: String, start: Double) async in
+      let host = LofiScoreRuntime.shared.host
+      guard !AVAudioSession.sharedInstance().isOtherAudioPlaying else {
+        host.readerStopped()
+        return
+      }
       guard let clip = await AudiobookPlayerActor.shared.lofiClip(audioResource: relativeUrl, at: start) else { return }
-      LofiScoreRuntime.shared.host.readerReached(bookID: bookUuid, clip: NarratorClip(clip))
+      host.readerReached(bookID: bookUuid, clip: NarratorClip(clip))
     }
 
     // The sound check's stops in the open book, up to where the narration is now. Each one
@@ -334,7 +341,7 @@ final class LofiScoreRuntime: @unchecked Sendable {
       let player = AudiobookPlayerActor.shared
       await player.lofiObserve(
         track: { track in
-          host.narratorLoadedBook(id: track.bookUuid, trackFile: track.fileURL)
+          Self.tell(host, of: track)
         },
         playing: { isPlaying, clip in
           holds.narratorPlayingChanged(isPlaying)
@@ -349,7 +356,7 @@ final class LofiScoreRuntime: @unchecked Sendable {
       )
       // In case a book was already loaded before the observers were in place.
       if let state = await player.lofiState() {
-        host.narratorLoadedBook(id: state.track.bookUuid, trackFile: state.track.fileURL)
+        Self.tell(host, of: state.track)
         if state.isPlaying {
           holds.narratorPlayingChanged(true)
           host.narratorPlayingChanged(true)
@@ -359,6 +366,12 @@ final class LofiScoreRuntime: @unchecked Sendable {
         }
       }
     }
+  }
+
+  /// A title's audiobook and its read-aloud have one uuid, and only the read-aloud has a text.
+  private static func tell(_ host: LofiAtmosphereHost, of track: LofiNarratorTrack) {
+    let id = LofiAtmosphereHost.bookID(uuid: track.bookUuid, trackFile: track.fileURL)
+    host.narratorLoadedBook(id: id, trackFile: track.fileURL)
   }
 }
 

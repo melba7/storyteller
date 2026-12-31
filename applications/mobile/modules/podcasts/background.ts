@@ -19,6 +19,8 @@ const MINIMUM_INTERVAL = 60
 const BOOKMARKS_DELAY_MS = 1500
 /** Later, because reading feeds keeps the screens busy while the person starts to scroll. */
 const REFRESH_DELAY_MS = 8000
+/** After the first screen is up, before the person presses Play. */
+const OPEN_DELAY_MS = 2500
 /** After the first screen is up, before the person reaches for Books. */
 const BOOKS_DELAY_MS = 3000
 /** Fewer than a refresh the person asked for, for the same reason. */
@@ -47,6 +49,20 @@ async function importBookmarks() {
     await keepBookmarkWords()
   } catch (cause) {
     console.warn("Couldn't import the headphone bookmarks", cause)
+  }
+}
+
+/**
+ * Opens the download of the episode that the mini player shows, so Play does not wait until its
+ * file is read. Nothing for an episode that is loaded already or has no download.
+ */
+async function openLastAhead() {
+  try {
+    const { player } = await import("./playerInstance")
+    const { episode, loaded } = player.getView()
+    if (episode && !loaded) await Podcasts?.openAhead(episode.id)
+  } catch (cause) {
+    console.warn("Couldn't open the last episode ahead", cause)
   }
 }
 
@@ -80,19 +96,20 @@ async function refreshInForeground() {
 }
 
 if (Podcasts !== null) {
-  // The first screen's shows and episodes are read now, while the app is still starting (not
-  // when iOS starts the app in the background for a task).
+  // Not when iOS starts the app in the background for a task.
   if (AppState.currentState !== "background") {
-    import("./warmUp")
-      .then(({ warmUp }) => warmUp())
-      .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
     // The last played episode is loaded now, so the mini player is in the tab bar from the
-    // first frame. It is safe to ask twice: the mini player asks again when it opens.
+    // first frame. It is safe to ask twice: the mini player asks again when it opens. It comes
+    // first, because the library's file answers one read after the other.
     import("./playerInstance")
       .then(({ player }) => player.restoreLast())
       .catch((cause: unknown) =>
         console.warn("Couldn't restore the last episode", cause),
       )
+    // The first screen's shows and episodes are read now, while the app is still starting.
+    import("./warmUp")
+      .then(({ warmUp }) => warmUp())
+      .catch((cause: unknown) => console.warn("Couldn't read ahead", cause))
     // The skip button's seconds are read now, so it never shows the default ones first.
     import("./playbackSettingsStore")
       .then(({ getPlaybackSettings }) => getPlaybackSettings())
@@ -124,6 +141,7 @@ if (Podcasts !== null) {
     waiting.forEach(clearTimeout)
     waiting = [
       setTimeout(importBookmarks, BOOKMARKS_DELAY_MS),
+      setTimeout(openLastAhead, OPEN_DELAY_MS),
       setTimeout(readBooksAhead, BOOKS_DELAY_MS),
       setTimeout(refreshInForeground, REFRESH_DELAY_MS),
     ]

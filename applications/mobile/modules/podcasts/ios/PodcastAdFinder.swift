@@ -98,7 +98,7 @@ final class PodcastAdFinder: @unchecked Sendable {
 
   func playbackChanged(isPlaying: Bool) {
     lock.withLock { playing = isPlaying }
-    if isPlaying { kick() }
+    if isPlaying { kickSoon() }
   }
 
   /// Every episode's state, for the app to read at start.
@@ -134,6 +134,8 @@ final class PodcastAdFinder: @unchecked Sendable {
   func scan() {
     guard let downloads = PodcastDownloader.shared.store else { return }
     let unavailable = AppleAds.unavailable()
+    // Read before the downloads are: one that ends meanwhile is not taken for one that is gone.
+    let known = lock.withLock { Set(statuses.keys) }
     var present = Set<String>()
     for entry in downloads.entries() {
       let id = entry.episodeId
@@ -193,7 +195,7 @@ final class PodcastAdFinder: @unchecked Sendable {
         }
       }
     }
-    for id in lock.withLock({ Set(statuses.keys).subtracting(present) }) { removed(id) }
+    for id in known.subtracting(present) { removed(id) }
     if AdsRules.looksAgainLater(unavailable) { scanAgainLater() }
     lookAhead()
     kick()
@@ -268,7 +270,12 @@ final class PodcastAdFinder: @unchecked Sendable {
   /// loads an episode and when it unloads.
   func prefer(_ id: String?) {
     lock.withLock { urgent = id }
-    kick()
+    kickSoon()
+  }
+
+  /// `kick` for the player, away from the main thread, as in PodcastTranscriber.
+  private func kickSoon() {
+    DispatchQueue.global(qos: .userInitiated).async { [self] in kick() }
   }
 
   /// A not playing episode's transcript reached its head (the first three minutes): the ads in

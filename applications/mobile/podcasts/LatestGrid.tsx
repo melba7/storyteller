@@ -14,7 +14,6 @@ import { GRID_ROW_GAP, latestShelfTiles } from "@/modules/podcasts/latestShelf"
 import { type Show } from "@/modules/podcasts/library"
 import { chunkRows } from "@/modules/podcasts/pageFrame"
 import { SEARCH_HREF, latestHref, pushOnce } from "@/modules/podcasts/routes"
-import { minuteNow } from "@/modules/podcasts/sameProps"
 
 import { EmptyState } from "./EmptyState"
 import { LatestGridSkeleton } from "./LatestGridSkeleton"
@@ -23,6 +22,7 @@ import { InTheRoom } from "./ListState"
 import { SectionHeader } from "./SectionHeader"
 import { useLatest } from "./useEpisodeLists"
 import { useHeldPlace } from "./useHeldPlace"
+import { useMinuteNow } from "./useMinuteNow"
 import { useGridFrame } from "./usePageFrame"
 import { useRefreshShows } from "./useRefreshShows"
 
@@ -45,7 +45,7 @@ export function LatestGrid({
   const grid = useGridFrame("shows")
   const latest = useLatest()
   const { refreshing, problem, refresh } = useRefreshShows()
-  const now = minuteNow()
+  const now = useMinuteNow()
   const tiles = useMemo(
     () => latestShelfTiles(latest.data ?? [], shows, now),
     [latest.data, shows, now],

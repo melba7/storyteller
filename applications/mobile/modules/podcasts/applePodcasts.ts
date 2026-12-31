@@ -190,7 +190,12 @@ export function planPlayed(
 
 /** The key of one finished episode, for the applied list. */
 export function appliedKey(feed: string, guid: string): string {
-  return `${feedKey(feed)}\n${guid}`
+  return keyInFeed(feedKey(feed), guid)
+}
+
+/** The same for an episode of a feed whose key is known: a show may have thousands. */
+export function keyInFeed(key: string, guid: string): string {
+  return `${key}\n${guid}`
 }
 
 /**

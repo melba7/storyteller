@@ -397,7 +397,8 @@ export async function refreshAllShows(
     if (result.status === "fulfilled") added.push(...result.value)
     else failed.push((shows[at] as Show).title)
   }
-  notifyLibraryChanged()
+  // The shows with news have told of their words.
+  notifyLibraryChanged(false)
   return { failed, added }
 }
 

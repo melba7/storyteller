@@ -89,6 +89,15 @@ public final class AdReader: @unchecked Sendable {
   /// How many windows were read so far. For the tests.
   var windowsRead: Int { lock.withLock { readCount } }
 
+  /// Lets go of what was read of the last windows, up to 36 MB of the shipped reader's. They are
+  /// read again when they are asked for.
+  public func forget() {
+    lock.withLock {
+      kept = [:]
+      order = []
+    }
+  }
+
   /// The seven scores (`AdNetLines.outputs`) of each line, or nil when the task it runs in was
   /// cancelled. `name` is the show's name when it is known, and `duration` the length of the whole
   /// episode.

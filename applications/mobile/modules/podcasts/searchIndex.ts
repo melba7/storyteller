@@ -1,22 +1,17 @@
 // LOFI-FORK: the podcasts section's forgiving episode search (see FORK.md).
 //
-// The words of every episode in the library, kept in memory so that each search only compares
-// them. The index is read again only after the library changed (see changes.ts).
-import { type SearchDoc, makeDoc, noteWords } from "./fuzzySearch"
+// Makes the index of a search (wordIndex.ts) without holding up the screen: of the whole library,
+// where it is made again only after a word in it changed (see changes.ts), and of one show.
+import { type WordIndex, addEpisode, addNotes, emptyIndex } from "./wordIndex"
 
 type Row = Record<string, unknown>
 
-/** The search words of one row of SEARCH_INDEX_SQL. */
-export function docFromRow(row: Row): SearchDoc {
-  const text = (value: unknown) => (typeof value === "string" ? value : "")
-  const date = row["published_at"]
-  return makeDoc({
-    id: text(row["id"]),
-    title: text(row["title"]),
-    showTitle: text(row["show_title"]),
-    notes: text(row["notes"]),
-    publishedAt: typeof date === "number" ? date : null,
-  })
+/** The two reads of the library's file (search.ts). `place` is where an episode stands in it. */
+export interface SearchReads {
+  /** All episodes, without their notes. */
+  titles(): Promise<Row[]>
+  /** The notes of the next episodes after this place, none once all were read. */
+  notes(after: number): Promise<Row[]>
 }
 
 /** So long words are cut up at a stretch. Then fingers and pictures have their turn. */
@@ -30,74 +25,109 @@ const turns = {
 /** Does `each` for all of them, in stretches: a whole library takes longer than a tap may wait. */
 async function inStretches<T>(
   all: readonly T[],
-  each: (one: T, at: number) => void,
+  each: (one: T) => void,
   { now, rest }: typeof turns,
 ): Promise<void> {
   let since = now()
-  for (const [at, one] of all.entries()) {
-    each(one, at)
+  for (const one of all) {
+    each(one)
     if (now() - since < STRETCH_MS) continue
     await rest()
     since = now()
   }
 }
 
-/** Cuts up the words of many episodes without holding up the screen. */
-export async function cutUp<T>(
-  episodes: readonly T[],
-  cut: (episode: T) => SearchDoc,
-): Promise<SearchDoc[]> {
-  const docs: SearchDoc[] = []
-  await inStretches(episodes, (episode) => docs.push(cut(episode)), turns)
-  return docs
+/**
+ * The index of a show's episodes, for its page. The show's name is left out: every episode on the
+ * page shares it, so it would match them all.
+ */
+export async function showIndex(
+  episodes: readonly { id: string; title: string; notes: string | null }[],
+): Promise<WordIndex> {
+  const index = emptyIndex()
+  await inStretches(
+    episodes,
+    ({ id, title, notes }) => {
+      addNotes(
+        index,
+        addEpisode(index, { id, title, showTitle: "" }),
+        notes ?? "",
+      )
+    },
+    turns,
+  )
+  return index
 }
 
 type Built = {
   version: number
-  titles: Promise<SearchDoc[]>
-  docs: Promise<SearchDoc[]>
+  titles: Promise<WordIndex>
+  all: Promise<WordIndex>
   whole: boolean
 }
 
+const text = (value: unknown) => (typeof value === "string" ? value : "")
+
 /**
- * An index that reads its rows with `load` the first time, and again whenever `version()`
- * (the library's change count) is not the one it was built for. A failed read is not kept.
+ * An index that is read the first time it is asked for, and again whenever `version()` (the count of
+ * changed words) is not the one it was read for. A failed read is not kept.
  *
- * The titles and the shows' names of all episodes are cut up first, a tenth of a second's work, and
- * `titles` has them. The notes, some seconds for a big library, are added to the same docs after
- * that, and `docs` waits for them. `whole` says whether they are all in.
+ * The titles and the shows' names of all episodes come first, a tenth of a second's work, and
+ * `titles` has them. The notes, some seconds for a big library, are added to the same index after
+ * that, a few hundred episodes at a time, and `all` waits for them. `whole` says whether they are in.
  */
 export function createSearchIndex(
-  load: () => Promise<Row[]>,
+  read: SearchReads,
   version: () => number,
   by = turns,
 ) {
   let built: Built | null = null
 
   function build(now: number): Built {
-    const rows = load()
-    const titles = rows.then(async (all) => {
-      const docs: SearchDoc[] = []
+    const index = emptyIndex()
+    const numbers = new Map<unknown, number>()
+
+    async function readTitles() {
       await inStretches(
-        all,
-        (row) => docs.push(docFromRow({ ...row, notes: "" })),
-        by,
-      )
-      return docs
-    })
-    const docs = Promise.all([rows, titles]).then(async ([all, made]) => {
-      await inStretches(
-        all,
-        ({ notes }, at) => {
-          if (typeof notes === "string") made[at]!.notes = noteWords(notes)
+        await read.titles(),
+        (row) => {
+          const episode = {
+            id: text(row["id"]),
+            title: text(row["title"]),
+            showTitle: text(row["show_title"]),
+          }
+          numbers.set(row["place"], addEpisode(index, episode))
         },
         by,
       )
+      return index
+    }
+
+    async function readNotes(): Promise<WordIndex> {
+      for (let after = 0; ;) {
+        const rows = await read.notes(after)
+        // A word changed meanwhile, so these are old. Who waits for them gets the newer ones.
+        if (version() !== now) return latest().all
+        if (rows.length === 0) break
+        await inStretches(
+          rows,
+          (row) => {
+            const episode = numbers.get(row["place"])
+            if (episode === undefined) return
+            addNotes(index, episode, text(row["notes"]))
+          },
+          by,
+        )
+        after = Number(rows[rows.length - 1]!["place"])
+      }
       entry.whole = true
-      return made
-    })
-    const entry: Built = { version: now, titles, docs, whole: false }
-    docs.catch(() => {
+      return index
+    }
+
+    const titles = readTitles()
+    const all = titles.then(readNotes)
+    const entry: Built = { version: now, titles, all, whole: false }
+    all.catch(() => {
       if (built === entry) built = null
     })
     return entry
@@ -111,7 +141,7 @@ export function createSearchIndex(
 
   return {
     titles: () => latest().titles,
-    docs: () => latest().docs,
+    all: () => latest().all,
     whole: () => built?.version === version() && built.whole,
   }
 }

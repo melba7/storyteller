@@ -1,12 +1,15 @@
 // LOFI-FORK: the podcasts section's search on a show's page (see FORK.md).
 import { describe, expect, it } from "vitest"
 
-import { makeDoc } from "./fuzzySearch"
 import type { SpokenEpisodeMatch } from "./index"
-import { rankShowSearch, showDoc, spokenScore } from "./showSearch"
+import { showIndex } from "./searchIndex"
+import { rankShowSearch, spokenScore } from "./showSearch"
 
-const doc = (id: string, title: string, notes = "", publishedAt = 0) =>
-  showDoc({ id, title, notes, publishedAt })
+const episode = (id: string, title: string, notes = "") => ({
+  id,
+  title,
+  notes,
+})
 
 const said = (
   episodeId: string,
@@ -17,21 +20,6 @@ const said = (
   phrase,
   lines,
   hits: [{ episodeId, seconds: 60, text: "x", before: "", after: "" }],
-})
-
-describe("showDoc", () => {
-  it("leaves out the show's name, which every episode of the page shares", () => {
-    expect(doc("a", "Elon Musk", "notes here").show).toEqual([])
-    expect(doc("a", "Elon Musk").title).toEqual(
-      makeDoc({
-        id: "a",
-        title: "Elon Musk",
-        showTitle: "",
-        notes: "",
-        publishedAt: 0,
-      }).title,
-    )
-  })
 })
 
 describe("spokenScore", () => {
@@ -49,34 +37,35 @@ describe("spokenScore", () => {
   })
 })
 
-describe("rankShowSearch", () => {
-  const docs = [
-    doc("old-title", "Elon Musk returns", "", 1),
-    doc("new-title", "Elon Musk", "", 5),
-    doc("notes", "Episode 2000", "With Elon Musk talking cars", 9),
-    doc("typo", "Elom Musk interview", "", 3),
-    doc("nothing", "Bob Dylan", "music talk", 8),
-    doc("spoken-only", "Episode 1999", "", 7),
-  ]
+describe("rankShowSearch", async () => {
+  // The newest first, as the show's page has them.
+  const page = await showIndex([
+    episode("notes", "Episode 2000", "With Elon Musk talking cars"),
+    episode("nothing", "Bob Dylan", "music talk"),
+    episode("spoken-only", "Episode 1999"),
+    episode("new-title", "Elon Musk"),
+    episode("typo", "Elom Musk interview"),
+    episode("old-title", "Elon Musk returns"),
+  ])
 
   it("finds nothing for nothing typed", () => {
-    expect(rankShowSearch("  ", docs, [])).toEqual([])
+    expect(rankShowSearch("  ", page, [])).toEqual([])
   })
 
   it("puts the best match first: the title, then the notes, then typos", () => {
-    const ranked = rankShowSearch("elon musk", docs, []).map((hit) => hit.id)
+    const ranked = rankShowSearch("elon musk", page, []).map((hit) => hit.id)
     expect(ranked).toEqual(["new-title", "old-title", "typo", "notes"])
   })
 
   it("an exact title beats a longer one with the same words", () => {
-    const ranked = rankShowSearch("elon musk", docs, []).map((hit) => hit.id)
+    const ranked = rankShowSearch("elon musk", page, []).map((hit) => hit.id)
     expect(ranked.indexOf("new-title")).toBeLessThan(
       ranked.indexOf("old-title"),
     )
   })
 
   it("adds episodes where the words are only said, after the titles (typos too), before notes", () => {
-    const ranked = rankShowSearch("elon musk", docs, [
+    const ranked = rankShowSearch("elon musk", page, [
       said("spoken-only", true, 3),
     ])
     expect(ranked.map((hit) => hit.id)).toEqual([
@@ -92,14 +81,14 @@ describe("rankShowSearch", () => {
   })
 
   it("lifts an episode whose title and transcript both match", () => {
-    const ranked = rankShowSearch("elon musk", docs, [
+    const ranked = rankShowSearch("elon musk", page, [
       said("old-title", true, 20),
     ]).map((hit) => hit.id)
     expect(ranked[0]).toBe("old-title")
   })
 
   it("ranks the episode where it is said more often higher", () => {
-    const ranked = rankShowSearch("tesla", docs, [
+    const ranked = rankShowSearch("tesla", page, [
       said("notes", false, 2),
       said("nothing", false, 12),
     ]).map((hit) => hit.id)
@@ -107,26 +96,30 @@ describe("rankShowSearch", () => {
   })
 
   it("leaves out transcript matches of episodes not on the page", () => {
-    expect(rankShowSearch("tesla", docs, [said("elsewhere", true, 9)])).toEqual(
+    expect(rankShowSearch("tesla", page, [said("elsewhere", true, 9)])).toEqual(
       [],
     )
   })
 
-  it("breaks a tie by the newest episode", () => {
-    const tie = [doc("a", "Space talk", "", 1), doc("b", "Space talk", "", 2)]
+  it("breaks a tie by the newest episode, which stands first", async () => {
+    const tie = await showIndex([
+      episode("b", "Space talk"),
+      episode("a", "Space talk"),
+    ])
     expect(rankShowSearch("space", tie, []).map((hit) => hit.id)).toEqual([
       "b",
       "a",
     ])
   })
 
-  it("uses related words, for less than the typed ones", () => {
-    const ranked = rankShowSearch(
-      "car",
-      [doc("auto", "Automobile news", "", 1), doc("car", "Car news", "", 0)],
-      [],
-      [["automobile"]],
-    ).map((hit) => hit.id)
+  it("uses related words, for less than the typed ones", async () => {
+    const index = await showIndex([
+      episode("auto", "Automobile news"),
+      episode("car", "Car news"),
+    ])
+    const ranked = rankShowSearch("car", index, [], [["automobile"]]).map(
+      (hit) => hit.id,
+    )
     expect(ranked).toEqual(["car", "auto"])
   })
 })

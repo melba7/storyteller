@@ -40,8 +40,7 @@ const button = new EventTarget()
 const picture = new EventTarget()
 
 /** What React Native 0.88.0 does with each event of iOS's. */
-function send(type: string, view: EventTarget | null) {
-  const nativeEvent = {}
+function send(type: string, view: EventTarget | null, nativeEvent = {}) {
   for (const listener of reactNative.listeners[type] ?? [])
     listener({ eventName: type, nativeEvent })
   if (view !== null)
@@ -51,11 +50,11 @@ function send(type: string, view: EventTarget | null) {
 
 const heard = () => reactNative.heard.map(({ type }) => type)
 
-describe("a touch", () => {
-  beforeEach(() => {
-    reactNative.heard.length = 0
-  })
+beforeEach(() => {
+  reactNative.heard.length = 0
+})
 
+describe("a touch", () => {
   it("reaches its button once when the view under the finger is still there", async () => {
     send("topTouchStart", picture)
     send("topTouchMove", picture)
@@ -85,12 +84,52 @@ describe("a touch", () => {
   })
 })
 
+describe("a hand that rests on the glass", () => {
+  const finger = (identifier: number, timestamp: number) => ({
+    identifier,
+    timestamp,
+  })
+  /** One finger comes down or goes, while `rest` stay. */
+  const about = (
+    type: string,
+    view: EventTarget | null,
+    touch: ReturnType<typeof finger>,
+    rest: ReturnType<typeof finger>[],
+  ) => {
+    const touches = type === "topTouchEnd" ? rest : [...rest, touch]
+    const changedTouches = [touch]
+    const targetTouches = touches.filter((other) => other === touch)
+    send(type, view, { ...touch, touches, changedTouches, targetTouches })
+  }
+
+  it.each([
+    ["is there", button],
+    ["is gone", null],
+  ])("is let go of before the next finger, whose view %s", async (_, view) => {
+    const thumb = finger(1, 0)
+    about("topTouchStart", picture, thumb, [])
+    await Promise.resolve()
+    about("topTouchStart", button, finger(2, 5000), [thumb])
+    await Promise.resolve()
+    about("topTouchEnd", view, finger(2, 5080), [thumb])
+    await Promise.resolve()
+    about("topTouchEnd", picture, finger(1, 9000), [])
+    await Promise.resolve()
+    expect(heard()).toEqual([
+      "topTouchStart",
+      "topTouchCancel",
+      "topTouchStart",
+      "topTouchEnd",
+    ])
+  })
+})
+
 describe("the installed React Native", () => {
   const read = (file: string) =>
     readFileSync(path.join(__dirname, "..", file), "utf8")
 
   it("still loses these touches", () => {
-    // It does not from 0.88.2 on. Then lostTouch.ts can go, and this test with it.
+    // It does not from 0.88.2 on. Then lostTouch.ts needs only its `letRest`, and this test can go.
     for (const build of ["prod", "dev"])
       expect(
         read(

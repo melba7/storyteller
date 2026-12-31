@@ -130,9 +130,14 @@ public enum ShowRules {
     return end < duration ? end : nil
   }
 
-  /// Whether the episode should end now: the outro's start is known and reached.
-  public static func shouldEnd(position: Double, outroStart: Double?) -> Bool {
+  /// Whether the episode should end now: the outro's start is known and reached, and the place
+  /// that the listener moved to last (`chosen`) is not inside the outro. One that is, is a
+  /// request to hear the credits.
+  public static func shouldEnd(
+    position: Double, outroStart: Double?, chosen: Double? = nil
+  ) -> Bool {
     guard let outroStart, position.isFinite else { return false }
+    if let chosen, chosen >= outroStart { return false }
     return position >= outroStart
   }
 

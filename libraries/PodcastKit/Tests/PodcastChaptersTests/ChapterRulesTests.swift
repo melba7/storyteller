@@ -46,6 +46,14 @@ final class ChapterRulesTests: XCTestCase {
     XCTAssertEqual(ChapterRules.previousTarget(at: 5, in: []), 0)
   }
 
+  func testPreviousAfterAChaptersOwnEndGoesToTheChapterJustHeard() {
+    let own = [Chapter(start: 0, end: 50, title: "a"), Chapter(start: 60, end: 600, title: "b")]
+    // The credits after the last chapter, and the gap between two: not the episode's start.
+    XCTAssertEqual(ChapterRules.previousTarget(at: 700, in: own), 60)
+    XCTAssertEqual(ChapterRules.previousTarget(at: 55, in: own), 0)
+    XCTAssertEqual(ChapterRules.previousTarget(at: .nan, in: own), 0)
+  }
+
   func testNextGoesToTheNextChapterAndNowhereFromTheLast() {
     XCTAssertEqual(ChapterRules.nextTarget(at: 0, in: chapters), 60)
     XCTAssertEqual(ChapterRules.nextTarget(at: 60, in: chapters), 600)

@@ -93,11 +93,16 @@ final class AdReaderTests: XCTestCase {
     let first = reader.windowsRead
     _ = reader.scores(lines: Array(lines.prefix(100)), name: nil, duration: nil)
     XCTAssertEqual(reader.windowsRead, first, "the same text is not read again")
+    // Short of memory: it is read once more, and once only.
+    reader.forget()
+    let again = reader.scores(lines: Array(lines.prefix(100)), name: nil, duration: nil)
+    XCTAssertEqual(reader.windowsRead, 2 * first)
+    XCTAssertNotNil(again)
     let grown = reader.scores(lines: lines, name: nil, duration: nil)
     let fresh = try XCTUnwrap(AdReader(data: AdReaderFixture.data))
     let whole = fresh.scores(lines: lines, name: nil, duration: nil)
     XCTAssertEqual(grown, whole)
-    XCTAssertLessThan(reader.windowsRead - first, fresh.windowsRead / 2)
+    XCTAssertLessThan(reader.windowsRead - 2 * first, fresh.windowsRead / 2)
   }
 
   func testACancelledTaskGetsNothing() async throws {

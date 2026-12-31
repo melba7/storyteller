@@ -19,9 +19,13 @@ public final class EpisodeShows: @unchecked Sendable {
   private let url: URL
   private let lock = NSLock()
   private var notes: [Note]
+  /// Where the file is written. Nil: before `remember` returns.
+  private let queue: DispatchQueue?
 
-  public init(url: URL) {
+  /// `queue` has to be a serial one, so the newest notes are written last.
+  public init(url: URL, writesOn queue: DispatchQueue? = nil) {
     self.url = url
+    self.queue = queue
     if let data = try? Data(contentsOf: url),
       let saved = try? JSONDecoder().decode([Note].self, from: data)
     {
@@ -53,10 +57,15 @@ public final class EpisodeShows: @unchecked Sendable {
       notes.removeAll { $0.episode == episodeId }
       notes.append(Note(episode: episodeId, show: show, name: name))
       if notes.count > Self.most { notes.removeFirst(notes.count - Self.most) }
-      // The folder may not exist yet (the first note of a new install), as in KnownAds.save.
-      try? FileManager.default.createDirectory(
-        at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-      if let data = try? JSONEncoder().encode(notes) { try? data.write(to: url, options: .atomic) }
     }
+    if let queue { queue.async { self.write() } } else { write() }
+  }
+
+  private func write() {
+    let notes = lock.withLock { self.notes }
+    // The folder may not exist yet (the first note of a new install), as in KnownAds.save.
+    try? FileManager.default.createDirectory(
+      at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    if let data = try? JSONEncoder().encode(notes) { try? data.write(to: url, options: .atomic) }
   }
 }

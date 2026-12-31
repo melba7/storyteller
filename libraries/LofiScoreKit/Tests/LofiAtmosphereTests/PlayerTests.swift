@@ -77,10 +77,9 @@ final class PlayerTests: XCTestCase {
         // fire at full: -16 voice, -10 bed, file at -23 LUFS: 3 dB down.
         XCTAssertEqual(Double(try XCTUnwrap(h.backend.audible[tavernFire])), pow(10, -3.0 / 20), accuracy: 0.002)
 
-        // The street arrives at 10 but the tavern has only played 8 s: it waits for the dwell.
-        h.narrate(10, then: 4)
-        XCTAssertEqual(h.audible, [tavernFire])
-        h.scheduler.advance(by: 16)
+        // The street arrives at 10, eight seconds after the start. A start is no change of the
+        // story, so the street does not wait.
+        h.narrate(10, then: 7)
         XCTAssertEqual(h.audible, ["town.wav", h.audible.first { $0.hasPrefix("rain-") } ?? "missing rain"])
         let rain = try XCTUnwrap(h.audible.first { $0.hasPrefix("rain-") })
         // town at soft: -16 voice, -10 bed, -3 soft, file at -30: 1 dB up, then the scene
@@ -88,8 +87,13 @@ final class PlayerTests: XCTestCase {
         XCTAssertEqual(Double(try XCTUnwrap(h.backend.audible["town.wav"])), pow(10, 1.0 / 20) / 2, accuracy: 0.002,
                        "a quieter file is turned up to the same level")
 
+        // The hall arrives at 20 but the street has only played 7 s: it waits for the dwell.
+        h.narrate(20, then: 4)
+        XCTAssertEqual(h.audible, ["town.wav", rain])
+        XCTAssertEqual(h.yields, [])
+
         // The hall has a crowd: the music steps aside, and comes back when the scene moves on.
-        h.narrate(20, then: 25)
+        h.scheduler.advance(by: 21)
         XCTAssertEqual(h.yields, [true])
         XCTAssertTrue(h.snapshot.musicYielding)
         XCTAssertTrue(h.audible.contains("crowd.wav"))
@@ -120,14 +124,69 @@ final class PlayerTests: XCTestCase {
         h.scheduler.advance(by: 2)
         XCTAssertTrue(h.audible.isEmpty)
         XCTAssertFalse(h.backend.slots.contains { $0.playing })
-        XCTAssertTrue(h.backend.isEngineRunning)
-        h.scheduler.advance(by: 120)
-        XCTAssertFalse(h.backend.isEngineRunning)
+        XCTAssertTrue(h.backend.isEngineRunning, "a short pause starts again at once")
+        h.scheduler.advance(by: 2)
+        XCTAssertFalse(h.backend.isEngineRunning, "a paused book does not keep the phone's audio awake")
 
         h.player.narratorDidPlay()
         h.scheduler.advance(by: 4)
         XCTAssertTrue(h.backend.isEngineRunning)
         XCTAssertEqual(h.audible.count, 1)
+    }
+
+    private var scenesHeard: (Harness) -> Int {
+        { h in h.events.filter { if case .sceneChanged = $0 { true } else { false } }.count }
+    }
+
+    func testAShortStepBackKeepsTheScene() throws {
+        let h = Harness(track: try Self.track())
+        h.narrate(0, then: 30)
+        h.narrate(10, then: 8)
+        XCTAssertTrue(h.audible.contains("town.wav"))
+        let heard = scenesHeard(h)
+
+        // The rewind after a pause: two sentences are read again.
+        h.player.narratorDidPause()
+        h.scheduler.advance(by: 5)
+        h.player.narratorDidPlay()
+        h.narrate(8, then: 4)
+        XCTAssertTrue(h.audible.contains("town.wav"), "what was just heard is said again, in the street")
+        for sentence in 9...12 { h.narrate(sentence, then: 4) }
+        XCTAssertTrue(h.audible.contains("town.wav"))
+        XCTAssertEqual(scenesHeard(h), heard, "the sounds never went back into the tavern")
+    }
+
+    func testALongWayBackGoesToTheOlderPlaceAndComesForwardWithoutTheWait() throws {
+        let h = Harness(track: try Self.track())
+        h.narrate(0, then: 30)
+        h.narrate(10, then: 8)
+        h.narrate(5, then: 4)
+        XCTAssertTrue(h.audible.contains("town.wav"), "back 15 seconds, once")
+        h.narrate(1, then: 4)
+        XCTAssertFalse(h.audible.contains("town.wav"), "and again and again: this was in the tavern")
+        XCTAssertTrue(h.audible.contains { $0.hasPrefix("fire-") })
+        h.narrate(9, then: 2)
+        h.narrate(10, then: 7)
+        XCTAssertTrue(h.audible.contains("town.wav"), "the street comes with its sentence")
+        XCTAssertFalse(h.audible.contains { $0.hasPrefix("fire-") })
+    }
+
+    func testAChangeThatWasWaitingLeavesAStepBackAlone() throws {
+        let h = Harness(track: try testTrack([
+            (0, "p1", [SceneLayer(.fireplace, .full)], 0.9),
+            (10, "p2", [SceneLayer(.oldTown)], 0.9),
+            (14, "p4", [SceneLayer(.wind)], 0.9),
+        ]))
+        h.narrate(0, then: 30)
+        h.narrate(10, then: 4)
+        h.narrate(14, then: 2)
+        XCTAssertEqual(h.audible, ["town.wav"], "the moor waits for the street to have been heard")
+        h.narrate(9, then: 20)
+        XCTAssertEqual(h.audible, ["town.wav"], "its time came while the street was read again")
+        h.narrate(13, then: 2)
+        XCTAssertEqual(h.audible, ["town.wav"])
+        h.narrate(14, then: 7)
+        XCTAssertEqual(h.audible, ["wind.wav"])
     }
 
     func testSwitchingOffOrAMutedRouteSilencesItAndReleasesTheMusic() throws {

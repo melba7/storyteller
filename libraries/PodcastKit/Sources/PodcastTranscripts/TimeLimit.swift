@@ -4,7 +4,8 @@ import Foundation
 /// Runs `operation` and gives its result, or throws `TranscriptError.failed(message)` when it
 /// has not finished after `seconds`. The operation is cancelled at the limit, and the answer does
 /// not wait for an operation that ignores the cancel, so a call that never returns cannot hold
-/// the caller for ever. The caller's own cancel is passed on to the operation.
+/// the caller for ever. The caller's own cancel is passed on to the operation. Only the time that
+/// the app is awake counts, give or take a few seconds: iOS may stop it in the middle for hours.
 public func withTimeLimit<T: Sendable>(
   seconds: Double, message: String, _ operation: @escaping @Sendable () async throws -> T
 ) async throws -> T {
@@ -16,7 +17,12 @@ public func withTimeLimit<T: Sendable>(
         do { race.finish(.success(try await operation())) } catch { race.finish(.failure(error)) }
       }
       race.timer = Task {
-        try? await Task.sleep(nanoseconds: UInt64(max(0, seconds) * 1_000_000_000))
+        var left = seconds
+        while left > 0, !Task.isCancelled {
+          let step = min(left, 5)
+          try? await Task.sleep(nanoseconds: UInt64(step * 1_000_000_000))
+          left -= step
+        }
         race.finish(.failure(TranscriptError.failed(message)))
       }
     }

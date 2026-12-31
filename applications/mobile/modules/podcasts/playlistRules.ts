@@ -3,6 +3,7 @@
 // Pure rules: what a smart playlist asks for, how that becomes a database query, how it is
 // sorted, what is filtered afterwards (what is on the phone is not in the database), and
 // how it reads in words. The database calls are in dbPlaylists.ts.
+import { listColumns } from "./episodeSql"
 import { shortLength } from "./lengths"
 
 export type PlayedState = "unplayed" | "inProgress" | "played"
@@ -195,40 +196,36 @@ const ORDER_SQL: Record<PlaylistSort, string> = {
 export const PLAYLIST_PAGE_LIMIT = 500
 
 /**
- * The whole query: the episodes the rules take, in the playlist's order. A `limit` keeps a
- * broad playlist from reading a whole big library with its notes; it is not applied with the
- * "downloaded" rule, which is applied to the rows afterwards (see filterDownloaded) and would
- * lose the matches past the limit.
+ * The first `limit` episodes that the rules take, in the playlist's order (read the rows with
+ * `listEpisodeFromRow`). The "downloaded" rule is not in it: its episodes are chosen from
+ * `playlistIdsQuery`, or the matches past the limit would be lost.
  */
 export function playlistQuery(
   rules: PlaylistRules,
   sort: PlaylistSort,
   now: number,
-  limit?: number,
+  limit: number,
 ): { sql: string; params: (string | number)[] } {
-  const query = playlistSelect("*", rules, sort, now)
-  if (limit === undefined || rules.downloaded !== "any") return query
+  const query = playlistSelect(listColumns(), rules, sort, now)
   return { ...query, sql: `${query.sql} LIMIT ${Math.floor(limit)}` }
 }
 
-/**
- * True when a playlist's page may show only the first `PLAYLIST_PAGE_LIMIT` episodes of more:
- * it read as many rows as the limit lets it (the "downloaded" rule reads every row).
- */
-export function pageCapped(
-  rules: Pick<PlaylistRules, "downloaded">,
-  shown: number,
-): boolean {
-  return rules.downloaded === "any" && shown >= PLAYLIST_PAGE_LIMIT
-}
-
-/** The same query with only each episode's id, enough to count the episodes without reading them. */
+/** The same query for all of them, with only each episode's id and whether it is played. */
 export function playlistIdsQuery(
   rules: PlaylistRules,
   sort: PlaylistSort,
   now: number,
 ): { sql: string; params: (string | number)[] } {
-  return playlistSelect("id", rules, sort, now)
+  return playlistSelect("id, played", rules, sort, now)
+}
+
+/** How many episodes the rules take, as `n`. */
+export function playlistCountQuery(
+  rules: PlaylistRules,
+  now: number,
+): { sql: string; params: (string | number)[] } {
+  const { where, params } = rulesWhere(rules, now)
+  return { sql: `SELECT COUNT(*) AS n FROM episodes WHERE ${where}`, params }
 }
 
 function playlistSelect(
@@ -329,14 +326,6 @@ export function rulePills(rules: PlaylistRules, showCount?: number): string[] {
 /** How many of a playlist's first episodes are kept downloaded. */
 export const AUTO_DOWNLOAD_LIMIT = 5
 
-type Downloadable = {
-  id: string
-  showId: string
-  audioUrl: string
-  audioType: string
-  played?: boolean
-}
-
 /**
  * The episodes to download for the playlists that ask for it: each playlist's first
  * `AUTO_DOWNLOAD_LIMIT` episodes, in the playlists' order, once each, leaving out what is
@@ -345,7 +334,7 @@ type Downloadable = {
  * download the whole library, five at a time). With `skipPlayed`, played episodes are left
  * out too, so deleting played downloads does not start a fight with this.
  */
-export function playlistDownloads<T extends Downloadable>(
+export function playlistDownloads<T extends { id: string; played?: boolean }>(
   playlists: readonly {
     id: string
     autoDownload: boolean

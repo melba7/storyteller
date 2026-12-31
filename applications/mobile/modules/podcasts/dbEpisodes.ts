@@ -11,7 +11,7 @@ import {
   SET_STARRED_SQL,
   STAR_ORDER_SQL,
 } from "./episodeSql"
-import { type StoredEpisode, episodeFromRow } from "./library"
+import { type StoredEpisode, listEpisodeFromRow } from "./library"
 
 /** Stars or unstars episodes, all in one transaction. */
 export async function setStarred(
@@ -26,7 +26,7 @@ export async function setStarred(
       await tx.execute(SET_STARRED_SQL, [starred ? at : null, id])
     }
   })
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /** Marks episodes played (keeping their place) or unplayed (forgetting it). */
@@ -41,22 +41,22 @@ export async function setPlayed(
     for (const id of ids)
       await tx.execute(SET_PLAYED_SQL, [flag, flag, flag, Date.now(), id])
   })
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }
 
 /** The starred episodes, the one starred last first. */
 export async function listStarred(): Promise<StoredEpisode[]> {
-  return (await rows(STAR_ORDER_SQL)).map(episodeFromRow)
+  return (await rows(STAR_ORDER_SQL)).map(listEpisodeFromRow)
 }
 
-/** The episodes listened to, the most recent first. */
+/** The episodes listened to, the most recent first, at most `HISTORY_LIMIT`. */
 export async function listHistory(): Promise<StoredEpisode[]> {
-  return (await rows(HISTORY_SQL)).map(episodeFromRow)
+  return (await rows(HISTORY_SQL)).map(listEpisodeFromRow)
 }
 
 /** Empties the listening history. Places and played marks stay. */
 export async function clearHistory(): Promise<void> {
   const db = await database()
   await db.execute(CLEAR_HISTORY_SQL)
-  notifyLibraryChanged()
+  notifyLibraryChanged(false)
 }

@@ -199,6 +199,15 @@ describe("the reader's and the Books player's sheets", () => {
     )
   })
 
+  it("close the menu of chosen words when another chapter comes up under it", () => {
+    // It stayed over the new chapter's words after a jump from Contents.
+    const page = code("components/Epub.tsx")
+    expect(page).toContain("const chapter = locator.href")
+    expect(page).toMatch(
+      /useEffect\(\(\) => \{\s+setMenu\(null\)\s+\}, \[width, height, chapter\]\)/,
+    )
+  })
+
   it("give VoiceOver the Delete that lies behind a bookmark or a highlight", () => {
     // It could only be swiped into sight, and iOS's own rows offer theirs as an action.
     expect(code("apple-look/reader/SheetRow.tsx")).toMatch(

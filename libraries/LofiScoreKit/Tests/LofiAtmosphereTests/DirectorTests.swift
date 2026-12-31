@@ -62,9 +62,11 @@ final class DirectorTests: XCTestCase {
         guard case let .change(street, quick) = director.step(at: 10, now: 5, seek: true) else { return XCTFail("a seek changes at once") }
         XCTAssertEqual(street.scene.placeID, "p2")
         XCTAssertEqual(quick, director.config.quickFade)
-        XCTAssertEqual(director.step(at: 30, now: 10), .wait(until: 25))
-        guard case let .change(back, _) = director.step(at: 30, now: 25) else { return XCTFail("expected a change") }
+        guard case let .change(back, _) = director.step(at: 30, now: 10) else {
+            return XCTFail("a seek is not a change of the story: the first one after it does not wait")
+        }
         XCTAssertEqual(back.scene.level(of: .fireplace), .faint)
+        XCTAssertEqual(director.step(at: 60, now: 12), .wait(until: 30), "the next one does")
     }
 
     func testAChapterStartDipsTheLastScene() throws {

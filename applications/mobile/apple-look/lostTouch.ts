@@ -8,7 +8,11 @@
 // file does it until the app has that version.
 import reactNative from "react-native/react-private-interface"
 
-const { dispatchNativeEvent, RawEventEmitter } = reactNative
+import { letRest } from "./restingFinger"
+
+const { RawEventEmitter } = reactNative
+/** A finger that only holds the phone is left out, whichever way a touch comes. */
+const tell = letRest(reactNative.dispatchNativeEvent)
 
 const TOUCHES = [
   "topTouchStart",
@@ -24,15 +28,14 @@ let waiting: { eventName: string; nativeEvent: object } | null = null
 function passOn() {
   const lost = waiting
   waiting = null
-  if (lost)
-    dispatchNativeEvent(new EventTarget(), lost.eventName, lost.nativeEvent)
+  if (lost) tell(new EventTarget(), lost.eventName, lost.nativeEvent)
 }
 
 Object.defineProperty(reactNative, "dispatchNativeEvent", {
   value: ((view, type, nativeEvent) => {
     if (nativeEvent === waiting?.nativeEvent) waiting = null
-    dispatchNativeEvent(view, type, nativeEvent)
-  }) satisfies typeof dispatchNativeEvent,
+    tell(view, type, nativeEvent)
+  }) satisfies typeof tell,
 })
 
 for (const type of TOUCHES) {

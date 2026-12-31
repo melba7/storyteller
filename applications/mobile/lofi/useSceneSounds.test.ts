@@ -6,25 +6,41 @@ import { type LinkedFileRead } from "@/modules/lofi-score"
 import { REQUESTS_FILE, parseRequests, requestsText } from "./sceneSounds"
 import { useSceneSounds } from "./useSceneSounds"
 
-/** The linked folder: its files, and whether iCloud has them on the phone. */
+/** The linked folder: its files, whether iCloud has them on the phone, and how often it was read. */
 const folder = vi.hoisted(() => ({
   files: new Map<string, string>(),
   away: undefined as "notDownloaded" | "unreadable" | "folderGone" | undefined,
+  reads: 0,
 }))
 
-/** Whether the page opens just now: only then its effect runs, once. */
-const page = vi.hoisted(() => ({ opens: false }))
+/** Whether the page opens just now: only then its effect runs, and again when what it needs changes. */
+const page = vi.hoisted(() => ({
+  opens: false,
+  onScreen: true,
+  deps: undefined as readonly unknown[] | undefined,
+}))
 
 vi.mock("react", () => ({
   useCallback: (run: unknown) => run,
-  useEffect: (run: () => () => void) => page.opens && run()(),
+  useEffect: (
+    run: () => (() => void) | undefined,
+    deps: readonly unknown[],
+  ) => {
+    if (!page.opens || page.deps?.every((each, at) => each === deps[at])) return
+    page.deps = deps
+    run()?.()
+  },
   useRef: (first: unknown) => ({ current: first }),
   useSyncExternalStore: (_: unknown, read: () => unknown) => read(),
+}))
+vi.mock("@/hooks/useIsNotBackground", () => ({
+  useIsNotBackground: () => page.onScreen,
 }))
 vi.mock("@/logger", () => ({ logger: { error: vi.fn() } }))
 vi.mock("@/modules/lofi-score", () => ({
   LofiScore: {
     readLinkedFolderFileStatus: (path: string): Promise<LinkedFileRead> => {
+      folder.reads += 1
       const text = folder.files.get(path)
       if (text === undefined) return Promise.resolve({ status: "missing" })
       if (folder.away === "unreadable")
@@ -57,6 +73,7 @@ const drawn = useSceneSounds
 /** The page of a book opens, and what it reads has been read. */
 async function open() {
   page.opens = true
+  page.deps = undefined
   drawn(LINKED)
   page.opens = false
   await new Promise((done) => setTimeout(done, 0))
@@ -66,6 +83,29 @@ async function open() {
 beforeEach(() => {
   folder.files.clear()
   folder.away = undefined
+  folder.reads = 0
+  page.onScreen = true
+})
+
+describe("reading the folder", () => {
+  const settled = () => new Promise((done) => setTimeout(done, 0))
+
+  it("is not done again because a look at it has just ended", async () => {
+    await open()
+    const before = folder.reads
+    page.opens = true
+    for (const lastSync of [1, 2, 3])
+      drawn({ name: "LofiMusic", syncing: false, lastSync })
+    page.opens = false
+    await settled()
+    expect(folder.reads).toBe(before)
+  })
+
+  it("rests while the phone is locked", async () => {
+    page.onScreen = false
+    await open()
+    expect(folder.reads).toBe(0)
+  })
 })
 
 describe("asking the Mac for a book's scene sounds", () => {

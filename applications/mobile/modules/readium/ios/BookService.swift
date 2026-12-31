@@ -150,8 +150,9 @@ final class BookService {
             return nil
         }
 
+        let file = locator.href.string // LOFI-FORK: addresses are made once for a file, here and below (LofiSentences.swift)
         return bookClips.first {
-            RelativeURL(epubHREF: $0.textResource)?.string == locator.href.string &&
+            LofiAddress.of($0.textResource)?.string == file &&
             $0.fragmentId == fragment
         }
     }
@@ -178,7 +179,8 @@ final class BookService {
         guard let bookClips = clips[bookId] else {
             return []
         }
-        return bookClips.filter { RelativeURL(epubHREF: $0.textResource)?.string == locator.href.string }
+        let file = locator.href.string // LOFI-FORK
+        return bookClips.filter { LofiAddress.of($0.textResource)?.string == file }
     }
 
     func getFragment(for bookId: String, before locator: Locator) -> OverlayPar? {
@@ -188,7 +190,8 @@ final class BookService {
         guard let bookClips = clips[bookId] else {
             return nil
         }
-        guard let currentIndex = bookClips.firstIndex(where: { RelativeURL(epubHREF: $0.textResource)?.string == locator.href.string && $0.fragmentId == currentFragment }) else {
+        let file = locator.href.string // LOFI-FORK
+        guard let currentIndex = bookClips.firstIndex(where: { LofiAddress.of($0.textResource)?.string == file && $0.fragmentId == currentFragment }) else {
             return nil
         }
         if currentIndex == bookClips.startIndex {
@@ -205,7 +208,8 @@ final class BookService {
         guard let bookClips = clips[bookId] else {
             return nil
         }
-        guard let currentIndex = bookClips.firstIndex(where: { RelativeURL(epubHREF: $0.textResource)?.string == locator.href.string && $0.fragmentId == currentFragment }) else {
+        let file = locator.href.string // LOFI-FORK
+        guard let currentIndex = bookClips.firstIndex(where: { LofiAddress.of($0.textResource)?.string == file && $0.fragmentId == currentFragment }) else {
             return nil
         }
         let nextIndex = bookClips.index(after: currentIndex)
@@ -228,12 +232,9 @@ final class BookService {
         guard let resource = publication.get(link) else {
             return nil
         }
-        let htmlContent = try await resource.readAsString().get()
         if #available(iOS 16.0, *) {
-            let fragmentRegex = try Regex("id=\"\(fragment)\"")
-            if let startOfFragment = htmlContent.firstMatch(of: fragmentRegex)?.range.lowerBound {
-                let fragmentPosition = htmlContent.distance(from: htmlContent.startIndex, to: startOfFragment)
-                let progression = Double(fragmentPosition) / Double(htmlContent.distance(from: htmlContent.startIndex, to: htmlContent.endIndex))
+            // LOFI-FORK: a chapter is read once, and not again at every sentence
+            if let progression = try await LofiSentencePlaces.shared.place(of: fragment, in: href, of: publication, resource: resource) {
                 guard let startOfChapterProgression = try await locateFromPositions(for: bookId, link: link).locations.totalProgression else {
                     return nil
                 }
@@ -345,6 +346,11 @@ final class BookService {
 
     private static func directoryKey(_ url: FileURL) -> String {
         return url.string.hasSuffix("/") ? String(url.string.dropLast()) : url.string
+    }
+
+    // LOFI-FORK: for `lofiOpenPublication` (LofiSentences.swift)
+    func lofiHasOpen(_ bookId: String, at url: FileURL) -> Bool {
+        return publications[bookId] != nil && publicationDirectories[bookId] == BookService.directoryKey(url)
     }
 
     /// Opens the Readium 2 Publication at the given `url`.

@@ -51,6 +51,35 @@ final class StreamWatchdogTests: XCTestCase {
         waitingAt: [300_001 + StreamWatchdog.aheadBytes], available: 300_000))
   }
 
+  /// A resume at 40:00 (38 MB in) on a slow line: after 2 seconds it is clear that the download
+  /// will not be there after 8, so the listener does not wait for them in silence.
+  func testAHopelessWaitIsSeenEarly() {
+    XCTAssertEqual(StreamWatchdog.looks.last, StreamWatchdog.seconds)
+    XCTAssertTrue(
+      StreamWatchdog.isHopeless(
+        waitingAt: [0, 38_000_000], available: 1_500_000, arrived: 1_500_000, elapsed: 2))
+    // Nothing arrived at all, and the wait is far.
+    XCTAssertTrue(
+      StreamWatchdog.isHopeless(
+        waitingAt: [38_000_000], available: 0, arrived: 0, elapsed: 4))
+  }
+
+  /// A fast line starts slowly too (the connection is made in the first second), so an early look
+  /// gives it three times the speed it has had: the ads can be skipped only in the download.
+  func testAFastLineIsGivenItsTime() {
+    XCTAssertFalse(
+      StreamWatchdog.isHopeless(
+        waitingAt: [38_000_000], available: 5_000_000, arrived: 5_000_000, elapsed: 2))
+    XCTAssertFalse(
+      StreamWatchdog.isHopeless(
+        waitingAt: [38_000_000], available: 25_000_000, arrived: 25_000_000, elapsed: 4))
+    // A download that was moving before the seek counts only what came since.
+    XCTAssertTrue(
+      StreamWatchdog.isHopeless(
+        waitingAt: [80_000_000], available: 20_000_000, arrived: 1_000_000, elapsed: 2))
+    XCTAssertFalse(StreamWatchdog.isHopeless(waitingAt: [], available: 0, arrived: 0, elapsed: 2))
+  }
+
   func testTheClockMovedOnlyByHalfASecondOrMore() {
     XCTAssertFalse(StreamWatchdog.clockMoved(from: 100, to: 100.2))
     XCTAssertTrue(StreamWatchdog.clockMoved(from: 100, to: 100.5))

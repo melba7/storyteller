@@ -23,7 +23,11 @@ export async function createServer(server: NewServer) {
 }
 
 export async function getServers() {
-  return await db.selectFrom("server").selectAll().execute()
+  return await db
+    .selectFrom("server")
+    // LOFI-FORK: not the list of all its books, some megabytes that were read with it at each start
+    .select(["uuid", "name", "baseUrl", "username", "createdAt", "updatedAt"])
+    .execute()
 }
 
 export async function getServer(uuid: UUID) {

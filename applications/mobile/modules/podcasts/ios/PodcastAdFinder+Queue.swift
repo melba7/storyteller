@@ -69,11 +69,7 @@ extension PodcastAdFinder {
       guard worker == nil, ready,
         AdsRules.mayRun(appActive: appActive, playing: playing, inBackgroundTask: inBackgroundTask)
       else { return false }
-      var priority = TaskPriority.utility
-      if let urgent, waiting.contains(urgent) || partialWanted.contains(urgent) {
-        priority = .userInitiated
-      }
-      worker = Task.detached(priority: priority) { [self] in await drain() }
+      worker = Task.detached(priority: .utility) { [self] in await drain() }
       return true
     }
     if !started && hasWork { askForBackgroundTime() }
@@ -82,27 +78,38 @@ extension PodcastAdFinder {
   private func drain() async {
     while allowedNow {
       if let step = takeNext() {
-        switch step.stage {
-        case .head: await findPartial(step.id)
-        case .rest:
-          await find(step.id)
-          // Right after the episode's find, awaited, so a background turn stays open for it.
-          // The finder cannot know whether the feed has chapters for the episode, so only the
-          // episode the player has loaded without a chapters address is made here; the others
-          // are made when they play (PodcastPlayer+Chapters.swift).
-          let known = await MainActor.run { PodcastPlayer.shared.hasNoFeedChapters(step.id) }
-          if known {
-            await PodcastMadeChapters.shared.run(step.id)
-          }
-        }
+        await work(on: step.id) { [self] in await run(step) }
       } else if let id = takeChaptersWanted() {
-        await PodcastMadeChapters.shared.run(id)
+        await work(on: id) { await PodcastMadeChapters.shared.run(id) }
       } else {
         break
       }
     }
     lock.withLock { worker = nil }
     kick()
+  }
+
+  /// One piece of work with the priority it deserves: the playing episode is waited for, and the
+  /// others leave the fast cores alone.
+  private func work(on id: String, _ piece: @escaping @Sendable () async -> Void) async {
+    let isPlaying = lock.withLock { urgent == id }
+    await Task.detached(priority: isPlaying ? .userInitiated : .utility, operation: piece).value
+  }
+
+  private func run(_ step: PrepStep) async {
+    switch step.stage {
+    case .head: await findPartial(step.id)
+    case .rest:
+      await find(step.id)
+      // Right after the episode's find, awaited, so a background turn stays open for it.
+      // The finder cannot know whether the feed has chapters for the episode, so only the
+      // episode the player has loaded without a chapters address is made here; the others
+      // are made when they play (PodcastPlayer+Chapters.swift).
+      let known = await MainActor.run { PodcastPlayer.shared.hasNoFeedChapters(step.id) }
+      if known {
+        await PodcastMadeChapters.shared.run(step.id)
+      }
+    }
   }
 
   func mayContinue(_ step: PrepStep) -> Bool {

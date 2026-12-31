@@ -10,6 +10,8 @@
 #   tab=NAME                  a tab of iOS's bar
 #   at=X,Y     hold=X,Y       a touch, short or long, at a point of the screen as it is seen
 #   swipe=X1,Y1,X2,Y2,SECONDS drag=X1,Y1,X2,Y2,SECONDS (the finger rests before it lets go)
+#   carry=X1,Y1,X2,Y2,SECONDS,REST  a finger that holds a thing until it comes up and takes it along; the
+#                             picture shows it while it rests there (give it 5 seconds)    let   it lets go
 #   two=X,Y,X1,Y1,X2,Y2,SECONDS  a finger that rests at X,Y, as the hand that holds the phone, and after a
 #                             second another one that swipes (one that ends where it began is a tap)
 #   back                      the swipe from the left edge    down=N  up=N   scrolls N times
@@ -35,6 +37,8 @@
 #   net=N   net=off   net=on  sounds come with so many kilobytes a second (each has about 100), the
 #                             made server gives no answer, or all is as before; with "library=look"
 #   is=NAME   not=NAME        says ok or FAILED               quiet          no pictures from here on
+#                             (put it before a tap that closes a menu: the names under a picture are
+#                             asked of the app's window, and MenuTapGuard.swift takes that for the tap)
 #   shot                      a picture, also after "quiet"
 #   film=closed  film=open    films that screen until film=off, for what moves; the other one is dark
 #   twice=NAME  double=X,Y    two quick taps on one place
@@ -170,6 +174,13 @@ twice() {
   at="$(where_is "$1")" || return 1
   double_tap $at
 }
+CARRIES=""
+carry() {
+  finger carry "$@" > /dev/null &
+  CARRIES=$!
+  # The app is asked for its screen first, then the thing comes up and is taken along.
+  sleep "$(echo "$5 + 2" | bc)"
+}
 FILM=""
 film() {
   local size="{1398, 2034}" waited=0
@@ -207,6 +218,8 @@ one() {
     hold) press $(parts "$value") ;;
     swipe) swipe $(parts "$value") ;;
     drag) finger drag $(parts "$value") > /dev/null ;;
+    carry) carry $(parts "$value") ;;
+    let) wait "$CARRIES" ;;
     two) finger two $(parts "$value") > /dev/null ;;
     back) swipe_back ;;
     down) scroll_down "$value" ;;

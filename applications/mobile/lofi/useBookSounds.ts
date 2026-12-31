@@ -10,6 +10,7 @@ import { pushOnce } from "@/modules/podcasts/routes"
 import { Storyteller } from "@/modules/readium"
 import { useAppSelector } from "@/store/appState"
 import {
+  getCurrentTrack,
   getCurrentlyPlayingBookUuid,
   getCurrentlyPlayingFormat,
 } from "@/store/selectors/bookshelfSelectors"
@@ -37,8 +38,10 @@ export function useBookSounds(mode: "audio" | "text") {
   // Only the text says where the sounds belong.
   const follows = format === "readaloud"
   const bookUuid = follows ? playing : null
+  // A phone that is locked right after Play still finds out that the book needs its score.
   const { available, status, refresh } = useLofiAtmosphere(
     follows ? 15000 : null,
+    true,
   )
 
   // The sheet changed the switch behind this page's back.
@@ -62,15 +65,17 @@ export function useBookSounds(mode: "audio" | "text") {
     }
   }, [mode, bookUuid])
 
-  // Before the listener plays on from one of the check's stops.
+  // Before the listener plays on from one of the check's stops. The player takes no place while the
+  // book's audio is still loading, and by the next page the listener may have gone on for hours.
+  const loaded = useAppSelector(getCurrentTrack)?.bookUuid
   useEffect(() => {
-    if (!bookUuid) return
+    if (!bookUuid || loaded !== bookUuid) return
     restoreLeftoverPlace(Storyteller, AsyncStorage, bookUuid).catch(
       (error: unknown) => {
         logger.error(`Lofi sound check, restoring: ${String(error)}`)
       },
     )
-  }, [bookUuid])
+  }, [bookUuid, loaded])
 
   const on = status?.atmosphere.enabled ?? true
   return {
