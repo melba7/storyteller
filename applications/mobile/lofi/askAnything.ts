@@ -6,8 +6,13 @@ import {
 } from "@/modules/readium/src/Readium.types"
 import { type UUID } from "@/uuid"
 
-import { type Passage, askPassages, readAnswer } from "./askBook"
-import { type SearchChapter, placeInBook } from "./bookSearch"
+import { LETTERS, type Passage, askPassages, readAnswer } from "./askBook"
+import {
+  type Found,
+  type SearchChapter,
+  placeInBook,
+  readSoFar,
+} from "./bookSearch"
 import { readBookText } from "./readBookText"
 
 /** The answer and the passages it came from, or why there is none (`again` when trying can help). */
@@ -15,31 +20,70 @@ export type Asked =
   | { answer: string; sources: Passage[]; chapters: SearchChapter[] }
   | { why: string; again?: boolean }
 
-/** The answer to `question` from the book up to `locator`, or from all of it when `whole`. */
+/** Where the listener is, as the sheet saw it when it opened. */
+export type AskPlace = {
+  locator: ReadiumLocator | undefined
+  /** The size of the reader's text: with large letters a page has fewer of them. */
+  scale?: number | undefined
+  /** A passage or a find that was opened from the sheet, and the place from before it. */
+  find?: Found | null
+  returnTo?: ReadiumLocator | null | undefined
+}
+
+export type AskWhat = {
+  question: string
+  /** "No spoilers" is off. */
+  whole?: boolean
+  /** The question and answer before, so that "Why did he do that?" knows who is meant. */
+  earlier?: { question: string; answer: string } | null
+}
+
+/** The answer to a question from the book up to the listener's place, or from all of it. */
 export async function askAnything(
   bookUuid: UUID,
   format: "ebook" | "readaloud",
   pages: readonly ReadiumLink[],
-  locator: ReadiumLocator | undefined,
-  question: string,
-  whole = false,
+  { locator, scale, find = null, returnTo = null }: AskPlace,
+  { question, whole = false, earlier = null }: AskWhat,
 ): Promise<Asked> {
   try {
     const chapters = await readBookText(bookUuid, format, pages)
-    const place = placeInBook(chapters, locator)
+    const now = placeInBook(chapters, locator, scale)
+    // After a look at a passage the place is still where the listener had read to.
+    const place = readSoFar(
+      find,
+      now,
+      returnTo ? placeInBook(chapters, returnTo, scale) : null,
+    )
     if (!place || chapters.length === 0) {
       return { why: "The words of this book can’t be read." }
     }
-    const passages = askPassages(chapters, place, question, whole)
+    // A place told as a part of the chapter may be off: only what lies surely before it counts.
+    const upTo = place.off ? { ...place, end: place.at } : place
+    const options = { whole, earlier: earlier?.question ?? "" }
+    let passages = askPassages(chapters, upTo, question, options)
     if (passages.length === 0) {
       return { why: "You are only at the start of this book." }
     }
     const unavailable = await Podcasts!.recapUnavailable()
     if (unavailable !== null) return { why: unavailable }
-    const answer = await Podcasts!.askBook(
-      question,
-      passages.map((each) => each.text),
-    )
+    const context = earlier ? `${earlier.question}\n${earlier.answer}` : ""
+    const ask = () =>
+      Podcasts!.askBook(
+        question,
+        passages.map((each) => each.text),
+        whole,
+        context,
+      )
+    let answer = await ask()
+    if (answer === null && passages.length > 3) {
+      // The model would not read them all, too long or one passage it will not touch: fewer.
+      passages = askPassages(chapters, upTo, question, {
+        ...options,
+        letters: LETTERS / 2,
+      })
+      answer = await ask()
+    }
     const { text, cited } = readAnswer(answer ?? "", passages.length)
     if (text === "") {
       return { why: "The iPhone’s model would not answer this one." }

@@ -413,8 +413,9 @@ public final class PodcastsModule: Module {
     }
     // "Ask anything" in a book, answered by the same model from passages up to the reader's place
     // (see AppleBookAnswer): nil when the model would not read them.
-    AsyncFunction("askBook") { (question: String, passages: [String]) async throws -> String? in
-      try await AppleBookAnswer.answer(question, from: passages)
+    AsyncFunction("askBook") {
+      (question: String, passages: [String], whole: Bool, earlier: String) async throws -> String? in
+      try await AppleBookAnswer.answer(question, from: passages, whole: whole, earlier: earlier)
     }
 
     // What the Home Screen widget shows (see ContinueCard).

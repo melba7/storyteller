@@ -66,9 +66,10 @@ calm app: the redesign (AF1 to AF9, Mo's ask 2026-12-25): merged (PR #114,
 TestFlight 95); what the checks found since (AF10) and room for the hand under a
 book's page (AF11, Mo's ask 2026-12-27): merged (PR #117, TestFlight 99.1) | A
 lock for the reader's screen (AH1, Mo's ask 2026-12-29): merged (PR #121) | Ask
-anything without spoilers (AI1, Mo's ask 2026-12-30): built, PR open |
-Bookshelves on Home (BS1 to BS6, Mo's asks 2026-12-30): BS1 to BS4 on TestFlight
-103.1; BS5 and BS6 (Books' one tab, search, menu, delete) built
+anything without spoilers (AI1, Mo's ask 2026-12-30): merged (PR #122); better
+answers (AI2, Mo's ask 2026-12-31): built | Bookshelves on Home (BS1 to BS6,
+Mo's asks 2026-12-30): BS1 to BS4 on TestFlight 103.1; BS5 and BS6 (Books' one
+tab, search, menu, delete) built
 
 The phone alone to 90% of ad breaks (AG1 to AG11, Mo's ask 2026-12-25): 91% by
 ear on the sealed test and 93% on all four tests together, 78% and 83% by the
@@ -3552,6 +3553,17 @@ other document has.
       the passages just before the place and those that share the question's
       rarest words (`lofi/askBook.ts`). Mockup:
       https://claude.ai/artifact/Mv99aBrYy44ZrmKKzvXAoP
+- [x] **AI2. Better answers** (Mo's words: "making the AI answer thing as good
+      as it can possibly be", then "Not the best answers" with three answers
+      from his book). Passages: up to nine, words cut to their stem ("hiding"
+      finds "hid"), the passage where the rarest word first comes up, the
+      passage before each best one, and the question before for a follow-up. The
+      place counts large text and stays put after a source is opened. The model
+      first copies the sentences it answers from, then answers; only the answer
+      is shown and the copied sentences name the sources. "Whole book" has its
+      own words. Tried on Mo's Mac with Apple's model on 16 questions about his
+      book: it named the right person or event far more often; it still mixes up
+      who is whose teacher now and then (a small model).
 
 ## Bookshelves on Home (Mo's ask 2026-12-30)
 

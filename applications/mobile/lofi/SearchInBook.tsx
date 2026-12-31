@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button"
 import { Icon } from "@/components/ui/icon"
 import { Input } from "@/components/ui/input"
 import { Text } from "@/components/ui/text"
-import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import { bookmarkPressed } from "@/store/actions"
 import { useAppDispatch, useAppSelector } from "@/store/appState"
 import {
@@ -39,6 +38,7 @@ import {
   spokenClips,
   stillAt,
 } from "./bookSearch"
+import { keepOpened, lastOpened, openedFind } from "./openedFind"
 import { readBookText } from "./readBookText"
 
 /** The most places shown. A listener with more of them types another word. */
@@ -50,8 +50,6 @@ let last: { bookUuid: UUID | undefined; query: string; later: boolean } = {
   query: "",
   later: false,
 }
-/** The find that was opened last, and the place that the way back leads to from there. */
-let opened: { found: Found; from: ReadiumLocator | undefined } | null = null
 
 export function SearchInBook({
   bookUuid,
@@ -97,8 +95,8 @@ export function SearchInBook({
   )
   const opening = useRef(false)
   // Contents or a bookmark may have led somewhere else since, with another way back.
-  const [tried] = useState(opened)
-  const find = returnTo && returnTo.locator === tried?.from ? tried.found : null
+  const [tried] = useState(lastOpened)
+  const find = openedFind(tried, returnTo)
 
   useEffect(() => {
     if (!bookUuid || !pages) return
@@ -138,7 +136,7 @@ export function SearchInBook({
     // was before the first.
     const from =
       (stillAt(find, place) && returnTo?.locator) || book?.position?.locator
-    opened = { found: each, from }
+    keepOpened({ found: each, from })
     // A long book has thousands of sentences, so they are read only for the place that is opened.
     const clips =
       format === "readaloud"
