@@ -31,11 +31,17 @@ import {
   planPlayedOnce,
   withLibraryFeeds,
 } from "./applePodcasts"
-import { problemFor, retryDelay, setAppleSyncStatus } from "./appleStatus"
+import {
+  OWN_SHOWS,
+  problemFor,
+  retryDelay,
+  setAppleSyncStatus,
+} from "./appleStatus"
 import { notifyLibraryChanged } from "./changes"
 import { database, listShows, rows } from "./db"
 import { subscribe } from "./dbFeeds"
 import { markPlayedFromAppleStatements } from "./episodeSql"
+import { folderPodcastsOn } from "./folderShareStore"
 import { feedShows } from "./localFiles"
 import { readableError } from "./nativeError"
 
@@ -103,6 +109,11 @@ function askAgainLater() {
 }
 
 async function syncOnce(): Promise<void> {
+  // A folder someone else shared holds their follow list, not this listener's.
+  if (!(await folderPodcastsOn())) {
+    setAppleSyncStatus({ reading: false, problem: OWN_SHOWS })
+    return
+  }
   const read = await readFile()
   if (read.status === "notDownloaded") askAgainLater()
   else {

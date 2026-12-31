@@ -9,9 +9,13 @@ import { GroupedSection } from "@/apple-look/GroupedList"
 import { Text } from "@/components/ui/text"
 import {
   NOT_LINKED,
+  OWN_SHOWS,
   describeStatus,
   useAppleSyncStatus,
 } from "@/modules/podcasts/appleStatus"
+import { syncApplePodcasts } from "@/modules/podcasts/appleSync"
+import { folderPodcastsFooter } from "@/modules/podcasts/folderShare"
+import { useFolderPodcasts } from "@/modules/podcasts/folderShareStore"
 import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import { LOCAL_SHOW_ID } from "@/modules/podcasts/localFiles"
 import { readableError } from "@/modules/podcasts/nativeError"
@@ -24,7 +28,7 @@ import { useEpisodes } from "@/podcasts/hooks"
 import { SettingsPage } from "./SettingsPage"
 import { importResult } from "./importResult"
 import { ACCOUNT_SOUNDS_HREF } from "./places"
-import { ActionRow, FactRow, LinkRow } from "./rows"
+import { ActionRow, FactRow, LinkRow, SwitchRow } from "./rows"
 import { useLeaveSheet } from "./useLeaveSheet"
 
 export function SharePage() {
@@ -67,13 +71,28 @@ function FilesGroup() {
 function AppleGroup() {
   const router = useRouter()
   const status = useAppleSyncStatus()
-  const problem = !status.reading && status.problem !== null
+  const folder = useFolderPodcasts()
+  const problem =
+    !status.reading && status.problem !== null && status.problem !== OWN_SHOWS
   const line = describeStatus(status, Date.now())
   return (
     <GroupedSection
       title="Apple Podcasts"
-      footer="The shows you follow in Apple Podcasts come here through your Mac."
+      footer={
+        folder
+          ? folderPodcastsFooter(folder.owner, folder.on)
+          : "The shows you follow in Apple Podcasts come here through your Mac."
+      }
     >
+      {folder ? (
+        <SwitchRow
+          title="Follow List From the Mac"
+          on={folder.on}
+          onChange={(on) =>
+            void folder.setOn(on).then(() => syncApplePodcasts())
+          }
+        />
+      ) : null}
       {problem && status.problem === NOT_LINKED ? (
         // Nothing went wrong: it only needs the folder, which the page Sounds asks for.
         <LinkRow

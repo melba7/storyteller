@@ -3660,6 +3660,19 @@ intended and as fast as possible."
     words, a newer score is taken while the book is open, pages turned by hand
     leave a podcast alone, and the sounds' engine stops 3 seconds after a pause.
 
+## A second person on the app (Mo's ask 2026-12-31)
+
+Mo: "I want to give my app to Shanzeh. Fix everything so it works on her phone
+as well. She should have her own podcast subs totally separate from me but same
+book server", "And same book sounds", "She has the new iPhone. Not the duo".
+
+- [x] **SH1. Her own shows from a shared sounds folder.** Mo shares LofiMusic
+      with her in iCloud Drive. Her phone sees that the folder is someone
+      else's, takes the sounds, scores and ad finders from it, and leaves Mo's
+      follow list and notes alone. A switch under Import and Export shows it.
+- [ ] **SH2. Every page on an ordinary iPhone.** `look.sh phone=iphone` on the
+      newest ordinary iPhone, light and dark, with plain text size.
+
 ## Later
 
 - The seventh bug review (2026-12-30 and 31), found and left: once a book was

@@ -224,6 +224,12 @@ public final class LofiScoreModule: Module {
       }
     }
 
+    // Whose the linked folder is: "mine", "someoneElse" (someone shared it with this person
+    // through iCloud Drive) or "notLinked" (none linked, or it cannot be opened).
+    AsyncFunction("linkedFolderOwner") { () async -> String in
+      await LofiScoreRuntime.shared.host.linkedFolderOwner()?.rawValue ?? "notLinked"
+    }
+
     // Writes a small text file into the linked folder, replacing the one there: "written",
     // "notLinked", "folderGone" or "unwritable" (with `message`).
     AsyncFunction("writeLinkedFolderFile") { (path: String, text: String) async -> [String: Any] in

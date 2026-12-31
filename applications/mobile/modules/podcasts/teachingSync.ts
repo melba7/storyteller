@@ -17,6 +17,7 @@ import { backupIsNewer } from "./githubBackup"
 import { readBackupAhead, sha256Of } from "./githubBackupSync"
 import { Podcasts } from "./index"
 import { type StoredEpisode, episodeFromRow, sortEpisodes } from "./library"
+import { folderPodcastsOn } from "./folderShareStore"
 import { feedShows } from "./localFiles"
 import { currentQueue } from "./phoneNotesSync"
 import { type QueueEntry } from "./phoneQueue"
@@ -46,7 +47,7 @@ const refused: Refusals = {}
 
 /** The Apple Podcasts export in the linked folder, or null when it is not there to read. */
 async function appleExport(): Promise<AppleExport | null> {
-  if (!LofiScore) return null
+  if (!LofiScore || !(await folderPodcastsOn())) return null
   try {
     const read = await LofiScore.readLinkedFolderFileStatus(APPLE_FILE)
     return read.status === "found" ? parseAppleExport(read.text) : null

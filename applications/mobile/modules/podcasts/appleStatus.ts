@@ -54,6 +54,9 @@ export function useAppleSyncStatus(): AppleSyncStatus {
 export const NOT_LINKED =
   "Link your sounds folder under Sounds to bring your follows from Apple Podcasts."
 
+/** The words when this phone keeps its own shows (folderShare.ts). */
+export const OWN_SHOWS = "Off: this phone keeps its own shows."
+
 /** Why a read found nothing, in plain words; null when it found the file. */
 export function problemFor(read: LinkedFileRead): string | null {
   switch (read.status) {
