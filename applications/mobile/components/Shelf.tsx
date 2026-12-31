@@ -6,7 +6,6 @@ import { SectionHeader } from "@/apple-look/SectionHeader"
 import { useTone } from "@/apple-look/Tone"
 import { rowOfCovers } from "@/apple-look/books/bookSizes"
 import { type About } from "@/apple-look/books/tileWords"
-import { useBookTab } from "@/apple-look/books/useBookTab"
 import { useMarksTexts } from "@/apple-look/books/useMarksTexts"
 import { SPACE } from "@/apple-look/look"
 import { type BookWithRelations } from "@/database/books"
@@ -36,7 +35,6 @@ interface Props {
 
 export function Shelf({ label, href, books, about, button = false }: Props) {
   const router = useRouter()
-  const tab = useBookTab()
   const marks = useMarksTexts()
   const { left, right } = usePageFrame()
   const { inside } = useShelfFrame()
@@ -86,7 +84,6 @@ export function Shelf({ label, href, books, about, button = false }: Props) {
               book={book}
               width={width}
               room={room}
-              tab={tab}
               about={about}
               tone={tone.kind === "cover" ? tone : undefined}
               button={button}

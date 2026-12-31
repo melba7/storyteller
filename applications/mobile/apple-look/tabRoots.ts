@@ -30,8 +30,19 @@ interface TabRoute {
 
 /** A stack's state: the pages up to `index` are open, the ones after it only drawn ahead. */
 interface TabState {
+  key?: string
   index: number
   routes: readonly TabRoute[]
+}
+
+/**
+ * A new first page. It has a name of its own in its tab, in the form the router gives a page
+ * ("books:0-0-1"): a tab asks for it twice when it comes to the front in the same moment, and with
+ * two names the page was drawn, thrown away and drawn again.
+ */
+function newRoot(name: string, stack: string | undefined): TabRoute {
+  if (stack === undefined) return { name }
+  return { name, key: `${name}:${stack.split(":").at(-1)}-${name}` }
 }
 
 function isRoot(route: TabRoute): boolean {
@@ -74,7 +85,8 @@ export function rootsFor(
   if (first?.name === wanted && !above.some(isRoot)) return null
 
   const all = [...state.routes]
-  const root = all.find((route) => route.name === wanted) ?? { name: wanted }
+  const root =
+    all.find((route) => route.name === wanted) ?? newRoot(wanted, state.key)
   const other = all.find((route) => isRoot(route) && route.name !== wanted)
   const last = open.findLastIndex((route) => route.name === wanted)
   const leaves = last === -1 && first !== undefined && isRoot(first)

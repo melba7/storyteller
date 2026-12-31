@@ -3,16 +3,15 @@
 // Links from outside (a notification, another app, the tour) still name upstream's addresses of
 // the book pages. On iOS those pages are in the tabs, so the address is changed before the router
 // reads it (app/+native-intent.tsx).
-import { lastTabSegments } from "@/modules/podcasts/lastTab"
 import {
   ACCOUNT_HREF,
   ACCOUNT_STATS_HREF,
-  tabBase,
+  HOME_HREF,
 } from "@/modules/podcasts/routes"
 
 import { type Section } from "./section"
 
-/** The pages of Books that stand in every tab, by the first word of their address. */
+/** The pages of Books, by the first word of their address. */
 const BOOK_PAGES = [
   "book",
   "shelf",
@@ -35,19 +34,18 @@ const withoutScheme = (path: string) =>
   path.replace(/^[a-z][a-z0-9+.-]*:\/\//i, "").replace(/^\/+/, "")
 
 /**
- * The address in the tabs for one of upstream's, with whatever follows it kept. The bare address of
- * the app is Books' Home, as it is for upstream. Any other address stays as it is.
+ * The address in the tabs for one of upstream's, with whatever follows it kept. Books has the Home
+ * tab alone. Its first page is the bare address of the app, as it is for upstream, and has the search
+ * field too. Any other address stays as it is.
  */
 export function intoTabs(path: string): string {
   // The router skips an empty answer (modules/podcasts/launchSection.ts).
   if (path === "") return path
   const address = withoutScheme(path)
   const page = /^[^/?#]*/.exec(address)?.[0] ?? ""
-  const tab = tabBase(lastTabSegments())
-  if (page === "") return `${tabBase([])}/books`
-  if (page === "search")
-    return `${tabBase(["(search)"])}/books${address.slice(page.length)}`
-  if (BOOK_PAGES.includes(page)) return `${tab}/${address}`
+  if (page === "" || page === "search")
+    return `${HOME_HREF}/books${address.slice(page.length)}`
+  if (BOOK_PAGES.includes(page)) return `${HOME_HREF}/${address}`
   const moved = MOVED[page]
   return moved ? moved + address.slice(page.length) : path
 }

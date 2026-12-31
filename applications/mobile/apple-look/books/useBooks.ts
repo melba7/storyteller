@@ -12,8 +12,6 @@ import { type Collection } from "@/database/collections"
 import { useIsFocused } from "@/hooks/useIsFocused"
 import { useListBooksQuery, useListCollectionsQuery } from "@/store/localApi"
 
-import { useBookTab } from "./useBookTab"
-
 const NO_BOOKS: BookWithRelations[] = []
 const NO_COLLECTIONS: Collection[] = []
 
@@ -62,7 +60,6 @@ export function useShelves(
   books: BookWithRelations[],
   types: readonly ShelfType[] = HOME_SHELVES,
 ): BookShelf[] {
-  const tab = useBookTab()
   const { data: collections = NO_COLLECTIONS } = useListCollectionsQuery()
   return useMemo(
     () => [
@@ -70,7 +67,7 @@ export function useShelves(
         id: type,
         title: SHELF_TITLES[type],
         books: SHELF_FILTERS[type](books),
-        href: shelfHref(tab, type),
+        href: shelfHref(type),
       })),
       ...collections.map(({ uuid, name }) => ({
         id: uuid,
@@ -78,9 +75,9 @@ export function useShelves(
         books: SHELF_FILTERS["recently-added"](
           books.filter((book) => book.collections.some((c) => c.uuid === uuid)),
         ),
-        href: bookGroupHref(tab, "collection", uuid),
+        href: bookGroupHref("collection", uuid),
       })),
     ],
-    [books, types, collections, tab],
+    [books, types, collections],
   )
 }

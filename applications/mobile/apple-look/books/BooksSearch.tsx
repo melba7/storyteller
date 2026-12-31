@@ -33,7 +33,6 @@ import { BookRow } from "./BookRow"
 import { TagTiles } from "./TagTiles"
 import { type FoundGroup, searchLibrary } from "./bookSearch"
 import { tagTiles } from "./tagTiles"
-import { useBookTab } from "./useBookTab"
 import { useBooks } from "./useBooks"
 
 /** A cover is as high as a show's among Podcasts' results. */
@@ -221,7 +220,6 @@ export function BooksSearch() {
 
 function Row({ item }: { item: Item }) {
   const { left, right, width } = usePageFrame()
-  const tab = useBookTab()
   return (
     <View style={{ paddingLeft: left, paddingRight: right }}>
       {item.kind === "heading" ? (
@@ -235,13 +233,7 @@ function Row({ item }: { item: Item }) {
         </Text>
       ) : item.kind === "book" ? (
         <View style={{ paddingVertical: AROUND }}>
-          <BookRow
-            result
-            book={item.book}
-            width={width}
-            cover={COVER}
-            tab={tab}
-          />
+          <BookRow result book={item.book} width={width} cover={COVER} />
           {item.last ? null : <Line />}
         </View>
       ) : (
@@ -263,7 +255,6 @@ function Line() {
 
 function GroupRow({ found, last }: { found: FoundGroup; last: boolean }) {
   const router = useRouter()
-  const tab = useBookTab()
   const { group, uuid, name, count } = found
   return (
     <LibraryRow
@@ -272,7 +263,7 @@ function GroupRow({ found, last }: { found: FoundGroup; last: boolean }) {
       count={count}
       label={`Open ${group} ${name}`}
       line={!last}
-      onPress={() => pushOnce(router, bookGroupHref(tab, group, uuid))}
+      onPress={() => pushOnce(router, bookGroupHref(group, uuid))}
     />
   )
 }

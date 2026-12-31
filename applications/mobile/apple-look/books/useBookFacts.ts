@@ -10,12 +10,8 @@ import { carryOn } from "./carryOn"
 import { type About, kindOf, tileWords } from "./tileWords"
 import { useBookActions } from "./useBookActions"
 
-/** `tab` comes from `useBookTab()`, `about` is what the page's title names. */
-export function useBookFacts(
-  book: BookWithRelations,
-  tab: readonly string[],
-  about?: About,
-) {
+/** `about` is what the page's title names. */
+export function useBookFacts(book: BookWithRelations, about?: About) {
   const { data: statuses = [] } = useListStatusesQuery()
   const available = useAvailableFormats(book)
   const act = useBookActions(book)
@@ -33,7 +29,7 @@ export function useBookFacts(
     part: progress?.fraction ?? null,
     /** The page that a tap opens, and the menu that opens on holding. */
     link: {
-      href: bookHref(tab, book.uuid),
+      href: bookHref(book.uuid),
       entries: bookMenu(book, { statuses, available }),
       onSelect: act,
     },

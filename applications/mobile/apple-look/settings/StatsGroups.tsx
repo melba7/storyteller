@@ -100,7 +100,7 @@ export function BooksHeard({ times }: { times: Record<string, number> }) {
           title={book.title}
           line={summedLength(seconds)}
           picture={<BookPicture book={book} />}
-          onPress={() => leave(bookHref(lastTabSegments(), book.uuid))}
+          onPress={() => leave(bookHref(book.uuid))}
         />
       ))}
       {gone > 0 ? (
