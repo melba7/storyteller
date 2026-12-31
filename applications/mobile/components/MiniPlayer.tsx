@@ -1,10 +1,9 @@
-import { useMemo, useRef } from "react"
-
 import { ReaderLine } from "@/apple-look/reader/ReaderLine"
 import { type ReaderPlace } from "@/apple-look/reader/readerPlace"
 import { type BookWithRelations } from "@/database/books"
 import { getHrefChapterTitle, positionToPageCount } from "@/links"
 import { shortLength, spokenLength } from "@/modules/podcasts/lengths"
+import { type ReadiumLocator } from "@/modules/readium/src/Readium.types"
 import {
   miniPlayerSliderChapterPositionChanged,
   playerPositionSeeked,
@@ -35,17 +34,18 @@ type Props = {
 export function MiniPlayer({ book, format, hidden, place }: Props) {
   const locator = book.position?.locator
   const { data: bookPrefs } = useGetBookPreferencesQuery({ uuid: book.uuid })
-  const position = useAppSelector(getPosition)
-  const bookPosition = useAppSelector(getBookPosition)
+  const audio = bookPrefs?.detailView?.mode === "audio"
+  // Each second of the voice is another one. A line that shows pages does not listen to them.
+  const position = useAppSelector((state) => (audio ? getPosition(state) : 0))
+  const bookPosition = useAppSelector((state) =>
+    audio ? getBookPosition(state) : 0,
+  )
   const bookDuration = useAppSelector(getBookDuration)
   const currentTrackIndex = useAppSelector(getCurrentTrackIndex)
   const trackCount = useAppSelector(getTrackCount)
   const trackDuration = useAppSelector(getCurrentTrackDuration)
 
   const rate = useAppSelector(getPlaybackRate)
-
-  const trackPositionRef = useRef(position)
-  trackPositionRef.current = position
 
   const dispatch = useAppDispatch()
 
@@ -56,65 +56,22 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
     format,
   })
 
-  const chapterTitle = useMemo(() => {
-    if (!manifest?.toc) return null
-    if (!locator?.href) return null
+  const chapterTitle =
+    manifest?.toc && locator?.href
+      ? getHrefChapterTitle(locator.href, manifest.toc)
+      : null
 
-    return getHrefChapterTitle(locator.href, manifest.toc)
-  }, [manifest?.toc, locator?.href])
+  const chapterPositions =
+    positions?.filter((position) => position.href === locator?.href) ?? []
 
-  const chapterPositions = useMemo(() => {
-    return (
-      positions?.filter((position) => position.href === locator?.href) ?? []
-    )
-  }, [positions, locator?.href])
-
-  // Counted from 1. A place after the last one of the list is at the book's end.
-  const placeInBook = useMemo(() => {
-    if (locator?.locations?.position) return locator.locations.position
-    if (!positions?.length) return 1
-    const index = positions.findIndex(
-      (position) =>
-        (position.locations?.totalProgression ?? 0) >=
-        (locator?.locations?.totalProgression ?? 0),
-    )
-    return index === -1 ? positions.length : index + 1
-  }, [
-    positions,
-    locator?.locations?.position,
-    locator?.locations?.totalProgression,
-  ])
-
-  const progress = useMemo(() => {
-    if (bookPrefs?.detailView?.mode === "audio") {
-      if (bookPrefs?.detailView?.scope === "book") {
-        return bookPosition
-      }
-      return position
-    }
-    if (bookPrefs?.detailView?.scope === "book") return placeInBook
-    const chapterPosition =
-      chapterPositions.findIndex(
-        (position) =>
-          (position.locations?.progression ?? 0) >=
-          (locator?.locations?.progression ?? 0),
-      ) ?? 0
-
-    return chapterPosition === -1
-      ? (chapterPositions.length ?? 1)
-      : chapterPosition + 1
-  }, [
-    placeInBook,
-    bookPrefs?.detailView?.mode,
-    bookPrefs?.detailView?.scope,
-    chapterPositions,
-    locator?.locations?.progression,
-    bookPosition,
-    position,
-  ])
-
-  const audio = bookPrefs?.detailView?.mode === "audio"
   const ofBook = bookPrefs?.detailView?.scope === "book"
+  const progress = audio
+    ? ofBook
+      ? bookPosition
+      : position
+    : ofBook
+      ? placeInBook(locator, positions)
+      : placeInChapter(locator, chapterPositions)
 
   const progressEnd = audio
     ? ofBook
@@ -195,4 +152,31 @@ export function MiniPlayer({ book, format, hidden, place }: Props) {
       }
     />
   )
+}
+
+/** Counted from 1. A place after the last one of the list is at the book's end. */
+function placeInBook(
+  locator: ReadiumLocator | undefined,
+  positions: ReadiumLocator[] | null | undefined,
+): number {
+  if (locator?.locations?.position) return locator.locations.position
+  if (!positions?.length) return 1
+  const index = positions.findIndex(
+    (position) =>
+      (position.locations?.totalProgression ?? 0) >=
+      (locator?.locations?.totalProgression ?? 0),
+  )
+  return index === -1 ? positions.length : index + 1
+}
+
+function placeInChapter(
+  locator: ReadiumLocator | undefined,
+  chapterPositions: ReadiumLocator[],
+): number {
+  const index = chapterPositions.findIndex(
+    (position) =>
+      (position.locations?.progression ?? 0) >=
+      (locator?.locations?.progression ?? 0),
+  )
+  return index === -1 ? chapterPositions.length : index + 1
 }

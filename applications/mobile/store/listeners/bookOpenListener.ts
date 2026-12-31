@@ -5,6 +5,7 @@ import { describeError } from "@/describeError"
 import { endLoadingOnFailure } from "@/lofi/bookOpenFailure" // LOFI-FORK
 import { sentenceFrom } from "@/lofi/bookPlace" // LOFI-FORK
 import { leaveBook } from "@/lofi/keepPlace" // LOFI-FORK
+import { openWithSentences } from "@/lofi/openSentences" // LOFI-FORK
 import { furtherPlace, movedTo } from "@/lofi/tellPlaces" // LOFI-FORK
 import { logger } from "@/logger"
 import {
@@ -90,7 +91,7 @@ startAppListening({
     listenerApi.throwIfCancelled()
 
     const further = furtherPlace(book, listenerApi.dispatch) // LOFI-FORK
-    let clips: ReadiumClip[] = []
+    let clips: ReadiumClip[] | undefined = [] // LOFI-FORK: undefined are read when they are needed
 
     if (format === "audiobook") {
       if (!book.position) {
@@ -126,8 +127,17 @@ startAppListening({
     } else {
       logger.debug("Opening Readium publication")
 
+      // LOFI-FORK: the stored sentences stay text on their way to iOS, which has the book open then
+      const isOpen =
+        format === "readaloud" &&
+        (await openWithSentences(
+          book.uuid,
+          getLocalBookExtractedUrl(book.uuid, format),
+        ))
+      if (isOpen) clips = undefined
+
       const storedClips =
-        format === "readaloud"
+        format === "readaloud" && !isOpen // LOFI-FORK
           ? await listenerApi
               .dispatch(
                 localApi.endpoints.getBookOverlayClips.initiate(
@@ -147,7 +157,7 @@ startAppListening({
         storedClips?.length ? storedClips : undefined,
       )
 
-      if (format === "readaloud") {
+      if (format === "readaloud" && !isOpen) {
         // LOFI-FORK: a long book's ten thousand sentences came straight back from the native side
         clips = storedClips?.length
           ? storedClips

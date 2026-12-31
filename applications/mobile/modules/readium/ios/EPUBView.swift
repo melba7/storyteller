@@ -1523,7 +1523,8 @@ extension EPUBView: EPUBNavigatorDelegate {
 
                 await navigator.evaluateJavaScript("""
                 storyteller.fragmentIds = \(jsFragmentsArray);
-                storyteller.fragmentIds.map((id) => document.getElementById(id)).forEach((element) => {
+                // LOFI-FORK: a sentence that is not on the page ended the script here as well
+                storyteller.fragmentIds.map((id) => document.getElementById(id)).filter(Boolean).forEach((element) => {
                     storyteller.observer.observe(element)
                 });
             """)

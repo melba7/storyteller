@@ -57,7 +57,7 @@ public struct OverlayPar: Sendable {
         }
 
         return OverlayPar(
-            relativeUrl: RelativeURL(epubHREF: map["relativeUrl"] as! String)!.url,
+            relativeUrl: LofiAddress.of(map["relativeUrl"] as! String)!.url, // LOFI-FORK: made once for a file (LofiSentences.swift)
             fragmentId: fragmentId,
             textResource: map["textResource"] as! String,
             start: map["start"] as! Double,

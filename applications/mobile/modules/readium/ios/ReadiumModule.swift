@@ -111,6 +111,11 @@ public class ReadiumModule: Module {
             return pub.jsonManifest ?? "{}"
         }
 
+        // LOFI-FORK: the sentences as the text they are stored as (LofiSentences.swift)
+        AsyncFunction("lofiOpenPublication") { (bookId: String, publicationUri: URL, sentences: String) async throws in
+            try await BookService.shared.lofiOpenPublication(for: bookId, at: FileURL(url: publicationUri)!, sentences: sentences)
+        }
+
         AsyncFunction("getOverlayClips") { (bookId: String) in
             return BookService.shared.getOverlayClips(for: bookId).map { $0.toJson() }
         }

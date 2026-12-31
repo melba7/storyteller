@@ -39,18 +39,30 @@ function driver(raw: DatabaseSync) {
   }
 }
 
+const files = new WeakMap<Kysely<DB>, DatabaseSync>()
+
+/** The `execute` of the app's `rawDb`: the rows as they are stored. */
+export function executeRaw(db: Kysely<DB>, query: string, values: Values) {
+  const rows =
+    files
+      .get(db)
+      ?.prepare(query)
+      .all(...plain(values)) ?? []
+  return Promise.resolve({ rows })
+}
+
 export async function openBooksDatabase(
   migrations: Record<string, Migration>,
 ): Promise<Kysely<DB>> {
+  const file = new DatabaseSync(":memory:")
   const db = new Kysely<DB>({
-    dialect: new SqliteDialect({
-      database: driver(new DatabaseSync(":memory:")) as never,
-    }),
+    dialect: new SqliteDialect({ database: driver(file) as never }),
     plugins: [
       new CamelCasePlugin(),
       new ParseJSONResultsPlugin({ objectStrategy: "create" }),
     ],
   })
+  files.set(db, file)
   const { error } = await new Migrator({
     db,
     provider: { getMigrations: () => Promise.resolve(migrations) },

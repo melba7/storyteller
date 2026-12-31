@@ -7,7 +7,7 @@ import { vi } from "vitest"
 import { type DB } from "@/database/schema"
 import { type UUID } from "@/uuid"
 
-import { openBooksDatabase } from "./booksDatabase"
+import { executeRaw, openBooksDatabase } from "./booksDatabase"
 
 const phone = vi.hoisted(() => {
   Object.assign(globalThis, { __DEV__: false, window: globalThis })
@@ -23,6 +23,8 @@ vi.mock("@/database/db", () => ({
     return phone.db
   },
   rawDb: {
+    execute: (query: string, values: unknown[]) =>
+      executeRaw(phone.db as Kysely<DB>, query, values),
     reactiveExecute: () => () => {},
     flushPendingReactiveQueries: () => Promise.resolve(),
   },
